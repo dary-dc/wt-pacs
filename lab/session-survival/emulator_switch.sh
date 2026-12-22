@@ -3,7 +3,7 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] \
+#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [CELLULAR_HOLDERS_OFF=1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] \
 #     lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -63,6 +63,13 @@ if [[ -n "${MOBILE_DATA_ALWAYS_ON:-}" ]]; then
   adb shell settings put global mobile_data_always_on "$MOBILE_DATA_ALWAYS_ON"
   always_on "set"
 fi
+if [[ -n "${CELLULAR_HOLDERS_OFF:-}" ]]; then  # cellular down while Wi-Fi is default, as on the phone: http3-switch.md
+  log "cellular's holders disabled"
+  for pkg in $(python3 $HERE/emulator_networks.py holders); do
+    echo "$pkg: $(adb shell pm disable-user --user 0 "$pkg" 2>&1 | tr -d '\r')" | tee -a "$OUT/cellular-holders.txt"
+  done
+  touch "$OUT/cellular-holders.txt"
+fi
 log "default following svc wifi"
 python3 $HERE/emulator_networks.py switch --cycles 3 | tee "$OUT/default-switch.jsonl"
 
@@ -94,6 +101,10 @@ if [[ -n "${SOCKETS:-}" ]]; then
   python3 $HERE/emulator_networks.py sockets > "$OUT/sockets.jsonl" &
   PIDS+=("$!")
 fi
+if [[ -n "${CELLULAR_HOLDERS_OFF:-}" ]]; then
+  for _ in $(seq 60); do python3 $HERE/emulator_networks.py networks | grep -q CELLULAR || break; sleep 2; done
+  log "before round 0: $(python3 $HERE/emulator_networks.py networks | grep -q CELLULAR && echo 'cellular up' || echo 'cellular down')"
+fi
 log "handover run"
 python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
   --rounds "$ROUNDS" --arms "${ARMS:-built}" ${SEED:+--seed "$SEED"} --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
@@ -101,7 +112,7 @@ sleep 5
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"
 [[ -z "${MOBILE_DATA_ALWAYS_ON:-}" ]] || always_on "after the rounds"
 [[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
-python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" | tee "$OUT/rounds.jsonl"
+python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" ${CELLULAR_HOLDERS_OFF:+"$OUT/clocks.txt"} | tee "$OUT/rounds.jsonl"
 python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" ${H3:+"$OUT/h3-path.jsonl"} | tee "$OUT/summary.txt"
 if [[ -n "${SOCKETS:-}" ]]; then
   python3 $HERE/emulator_networks.py order "$OUT/handover.jsonl" "$OUT/sockets.jsonl" "$OUT/clocks.txt" | tee "$OUT/order.jsonl"

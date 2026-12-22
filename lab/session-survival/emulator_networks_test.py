@@ -51,6 +51,39 @@ class Rounds(unittest.TestCase):
         got = en.per_round([{"round": 9, "began": 10, "ended": 30}], [{"unix_ms": 5, "cellular": 100}])
         self.assertIsNone(got[0]["after"])
 
+    def test_a_drop_is_void_unless_the_last_reading_before_it_has_wifi_default_and_no_cellular(self):
+        """The drop's page time less the offset is the readings' clock; only the last reading before it counts, and a
+        round with no reading before its drop is void."""
+        def at(drop_at, readings):
+            r = {"round": 0, "began": 0, "ended": 100, "switches": [{"to": "mobile", "at": drop_at}, {"to": "wifi", "at": 90}]}
+            return en.per_round([r], readings, offset=5)[0]
+        down = {"unix_ms": 10, "default": "WIFI", "cellular": None}
+        up = {"unix_ms": 20, "default": "WIFI", "cellular": 102}
+        self.assertFalse(at(20, [down, up])["drop_void"])
+        self.assertTrue(at(26, [down, up])["drop_void"])
+        self.assertEqual(at(26, [down, up])["at_drop"]["unix_ms"], 20)
+        self.assertTrue(at(30, [{"unix_ms": 10, "default": "CELLULAR", "cellular": None}])["drop_void"])
+        self.assertFalse(at(20, [{"unix_ms": 5, "default": "CELLULAR", "cellular": None}, down])["drop_void"])
+        self.assertTrue(at(14, [down])["drop_void"])
+        self.assertNotIn("drop_void", en.per_round([{"round": 0, "began": 0, "ended": 1}], [down])[0])
+
+
+class Holders(unittest.TestCase):
+    def test_a_request_for_cellular_held_or_logged_names_its_package_and_nothing_else_does(self):
+        """A REQUEST for CELLULAR alone, current or in the request log, names its package; a LISTEN, the system's
+        BACKGROUND_REQUEST and a request for several transports do not."""
+        caps = "Capabilities: INTERNET&NOT_RESTRICTED Uid: 10147 RequestorUid: 10147"
+        dump = "\n".join([
+            f"      NetworkRequest [ REQUEST id=235, [ Transports: CELLULAR {caps} RequestorPkg: com.example.search Und",
+            f"  2026-12-22T15:26:21 - RELEASE uid/pid:10148/1 activeRequest: 234 callbackRequest: 234 [NetworkRequest "
+            f"[ REQUEST id=234, [ Transports: CELLULAR {caps} RequestorPkg: com.example.mail UnderlyingNetworks: Null] ]]",
+            f"      NetworkRequest [ LISTEN id=12, [ Transports: CELLULAR {caps} RequestorPkg: android Und",
+            f"      NetworkRequest [ BACKGROUND_REQUEST id=2, [ Transports: CELLULAR {caps} RequestorPkg: android Und",
+            f"      NetworkRequest [ REQUEST id=9, [ Transports: CELLULAR|WIFI {caps} RequestorPkg: com.example.both Und",
+            f"      NetworkRequest [ REQUEST id=236, [ Transports: CELLULAR {caps} RequestorPkg: com.example.search Und",
+        ])
+        self.assertEqual(en.cellular_holders(dump), ["com.example.mail", "com.example.search"])
+
 
 UDP = """  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
  1: 1002000A:D3A1 0202000A:1151 01 00000000:00000000 00:00000000 00000000 10123        0 4242 2 0 0

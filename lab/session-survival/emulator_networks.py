@@ -7,8 +7,11 @@ on. docs/transport/evidence/emulator-network-switch.md. Standard library only.
                                                      a JSON line a step: Wi-Fi off, then on, and the default after each
   emulator_networks.py [--adb PATH] watch [--every 2]  a JSON line a reading, until killed: the default, each network's
                                                      id, and mobile_data_always_on
-  emulator_networks.py rounds HANDOVER WATCH         a JSON line a round of handover.py's rows: the reading before it,
-                                                     the first after it, the cellular ids seen inside it
+  emulator_networks.py rounds HANDOVER WATCH [CLOCKS]
+                                                     a JSON line a round of handover.py's rows: the reading before it,
+                                                     the first after it, the cellular ids seen inside it; with CLOCKS,
+                                                     the last before its Wi-Fi drop and whether that drop is void
+  emulator_networks.py [--adb PATH] holders          the packages holding, or logged holding, a REQUEST for CELLULAR
   emulator_networks.py order HANDOVER SOCKETS CLOCKS  a JSON line a switch: the page's events after it in the order they
                                                      came, and the networks of the sockets before and after the first
                                                      dial it brought
@@ -57,9 +60,17 @@ def parse(dump):
     return {"default": int(default.group(1)) if default else None, "distinct_ipv4": len(seen), "networks": networks}
 
 
+def dumpsys(adb):
+    return subprocess.run([adb, "shell", "dumpsys", "connectivity"], check=True, capture_output=True, text=True).stdout
+
+
 def read(adb):
-    out = subprocess.run([adb, "shell", "dumpsys", "connectivity"], check=True, capture_output=True, text=True).stdout
-    return parse(out)
+    return parse(dumpsys(adb))
+
+
+def cellular_holders(dump):
+    """Not a LISTEN, nor the system's BACKGROUND_REQUEST: a REQUEST keeps the cellular network up while Wi-Fi is default."""
+    return sorted(set(re.findall(r"\[ REQUEST id=\d+, \[ Transports: CELLULAR .*?RequestorPkg: (\S+)", dump)))
 
 
 def default_transport(state):
@@ -168,15 +179,23 @@ def switch_order(row, readings, offset):
     return out
 
 
-def per_round(rounds, readings):
-    """`began` and `ended` are handover.py's host-clock milliseconds, as is each reading's `unix_ms`."""
+def per_round(rounds, readings, offset=None):
+    """`began` and `ended` are handover.py's host-clock milliseconds, as is each reading's `unix_ms`; a switch's `at` is
+    the page's, less `offset` on the host's. With `offset`, a drop is void unless the last reading before it has Wi-Fi
+    the default and no cellular network."""
     out = []
     for r in rounds:
         before = [x for x in readings if x["unix_ms"] < r["began"]]
         after = [x for x in readings if x["unix_ms"] > r["ended"]]
         inside = [x["cellular"] for x in readings if r["began"] <= x["unix_ms"] <= r["ended"]]
-        out.append({"round": r["round"], "before": before[-1] if before else None, "after": after[0] if after else None,
-                    "cellular_inside": sorted(set(inside), key=lambda c: (c is None, c))})
+        line = {"round": r["round"], "before": before[-1] if before else None, "after": after[0] if after else None,
+                "cellular_inside": sorted(set(inside), key=lambda c: (c is None, c))}
+        if offset is not None:
+            drop = r["switches"][0]["at"] - offset if r.get("switches") else float("-inf")
+            last = [x for x in readings if x["unix_ms"] < drop]
+            line["at_drop"] = last[-1] if last else None
+            line["drop_void"] = not last or last[-1]["default"] != "WIFI" or last[-1]["cellular"] is not None
+        out.append(line)
     return out
 
 
@@ -195,6 +214,7 @@ def main(argv=None):
     ap.add_argument("--adb", default="adb")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("networks")
+    sub.add_parser("holders")
     s = sub.add_parser("switch")
     s.add_argument("--cycles", type=int, default=3)
     s.add_argument("--timeout", type=float, default=30)
@@ -208,9 +228,12 @@ def main(argv=None):
     r = sub.add_parser("rounds")
     r.add_argument("handover")
     r.add_argument("watch")
+    r.add_argument("clocks", nargs="?")
     a = ap.parse_args(argv)
     if a.cmd == "networks":
         print(json.dumps(read(a.adb)))
+    elif a.cmd == "holders":
+        print("\n".join(cellular_holders(dumpsys(a.adb))))
     elif a.cmd == "switch":
         switch(a)
     elif a.cmd == "watch":
@@ -223,7 +246,8 @@ def main(argv=None):
             readings, offset = rows(a.sockets), offset_ms(open(a.clocks).read())
             lines = [line for row in rows(a.handover) for line in switch_order(row, readings, offset)]
         else:
-            lines = per_round(rows(a.handover), rows(a.watch))
+            offset = offset_ms(open(a.clocks).read()) if a.clocks else None
+            lines = per_round(rows(a.handover), rows(a.watch), offset)
         for line in lines:
             print(json.dumps(line))
 
