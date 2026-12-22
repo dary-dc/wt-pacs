@@ -53,11 +53,50 @@ a second host's cells to it.
 
 ## Results
 
-*Misses so far.* Run 51138057982 (2026-12-22 18:40 UTC) stopped before a counted round: the 4× throttle's cgroup was
+*Misses.* Run 51138057982 (2026-12-22 18:40 UTC) stopped before a counted round: the 4× throttle's cgroup was
 not writable as the runner's user, and the server's controller was not the harness's default; nothing from it is kept. Fixed in
 `eec2a3ceb` and the commit after it, before any round was counted. Run 51140876261 (18:58 UTC) failed again: the fill and ask harness's page passed `onPreview`,
 which the release's client refuses (every visit `unknown option "onPreview"`, 0 frames), and `g512` alone found no
 Python environment; cancelled, nothing kept. **Counted:** the rows of the first run in which every job completes; any
 earlier run's rows are misses, reported, not pooled.
 
-None yet. The rows will land under `lab/decode-bench/emsdk/raw/repin/`.
+### Run 51143006908, 2026-12-22 18:59–19:57 UTC (measured)
+
+At `314de397d`; the arms' sha256 in each job's `arms-*.sha256`; rows in
+[`lab/decode-bench/emsdk/raw/repin/`](../../../lab/decode-bench/emsdk/raw/repin/); read by
+`node lab/decode-bench/emsdk/summary.mjs <rows> --ref del --arms delA,em6 --bar 0.97 [--key decodedMs] --aa delA`.
+*Fixtures and limits:* GitHub `ubuntu-24.04` runners, 4 vCPU, one per job; Chromium 141.0.7390.37 headless; the relay
+of `total-time/run.mjs` on its own core; 10 rounds. Runner times, as ratios inside a job only, not a phone's or a
+reader's wait. The 4 cores hold the page, one decoder and the relay; nothing past 4× throttle is claimed.
+
+*Exactness.* Every frame delivered was exact: 12 060 timed frames, and 24 623 through the relay (cold asks and fills). `--mutate sample` failed 201 of 201. *Misses:* 9 of 1 440 visits ended with no
+frame because the throttle's cgroup could not be removed (`EBUSY`, all at 4×, spread over the three arms); the relay
+voided 1 of 720 cold asks and 78 of 120 `g512` fills (synthetic, deciding nothing), none elsewhere.
+
+**A frame** (em6 ÷ del, median of rounds, rounds ≤ ×0.97; A/A: delA's median):
+
+| set | 1× | 4× |
+| --- | --- | --- |
+| `g512` (synthetic) | ×0.998, 2/10 (A/A ×0.997) | ×0.974, 4/10 (×0.986) |
+| tomosynthesis 614×1359 | ×0.975, 4/10 (×0.994) | ×1.012, 3/10 (×1.030) |
+| tomosynthesis 931×2124 | ×0.982, 2/10 (×0.995), resolved | ×1.006, 2/10 (×1.040) |
+| projections 1914×2572 | ×1.008, 0/10 (×1.030) | ×0.971, 5/10 (×0.991) |
+| synthesized 2D | ×0.977, 3/10 (×0.997), resolved | ×0.948, 6/10 (×0.970) |
+| full-field (`ffdm_a`) | ×0.940, 7/10 (×0.993), resolved | ×1.003, 2/10 (×1.021) |
+
+**A cold ask** (`decodedMs`): ×0.963–1.053 over the 24 cells, at most 5 of 10 rounds ≤ ×0.97; within A/A in 23, and the
+one resolved (931×2124, 50 Mbit, 1×) reads ×0.992. **A fill:** ×0.987–1.007 on every sound cell, within A/A in every
+one; `g512`'s fill cells are mostly void.
+
+**Verdict by P-EMSDK's rule: not adopted; the pin stays at 3.1.74.** No frame or cold-ask cell is ≤ ×0.97 in 8 of 10
+rounds (the best, full-field at 1×, 7 of 10), so the rule fails on every set, as predicted. No fill is over ×1.01, and no
+cell is worse beyond the A/A arm. *Refuted:* the projections' gain (predicted ×0.85–0.93) is not seen here, ×1.008 at 1×
+and ×0.971 at 4×, within A/A; this run differs from EMSDKNET in OpenJPH (0.33.0, not 0.31.0), the host (a runner, not the
+lab's 4-core VM) and the server's controller, and does not say which of them moved it. *Scope:* one runner a job, ten
+rounds, Chromium 141; Firefox and phones not measured.
+
+**For the owner.** EMSDKNET's call stands, now with a second host's cells: on this runner the newer toolchain is neither
+faster nor slower beyond its spread on any set. What it would still give is smaller decoders (measured on the built
+files, gzip -9): 6.0.11's five files are 6.4 KB smaller compressed than 3.1.74's (dav1d glue −0.7 KB, dav1d −3.6 KB,
+OpenJPH glue −0.4 KB, OpenJPH −1.7 KB, the hasher −0.05 KB). Adopting it for that alone is a choice the rule does not make.
+ The rows will land under `lab/decode-bench/emsdk/raw/repin/`.
