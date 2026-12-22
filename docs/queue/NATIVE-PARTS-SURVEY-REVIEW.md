@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:11 UTC
-heartbeat: 2026-12-22 16:11 UTC
+heartbeat: 2026-12-22 16:12 UTC
 by: D45EZBvq
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: claude/native-parts-survey, <commit>" (not merged, per the
 
 ## Resume
 
+2026-12-22 16:12 UTC: 16:20 UTC: repo claims checked (boundaries, crates, LL numbers match). One finding so far: iOS binary via the app's scheme (LL §2.2) dropped from (b), §7 and plain words. Next: spot-check sources N1,N5,N19-N21,N26b,N27,N36-N38 by fetch; gate --quick; verdict.
 2026-12-22 16:11 UTC: claimed. Next: the brief.
 
 ## Result
