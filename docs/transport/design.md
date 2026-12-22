@@ -75,7 +75,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ~83 Mbit/s, HTJ2K wire-bound almost everywhere if its phone decode keeps the cloud's ratio (unmeasured).
   *Decides:* the phone's HTJ2K decode per frame, the loss a radio leaves, loaded RTT per profile.
   *Evidence:* `claude/link-targets:docs/transport/link-profiles.md` (theory, sources; a draft PR), building on
-  [`link-conditions.md`](link-conditions.md).
+  [`link-conditions.md`](link-conditions.md). The phone's HTJ2K decode a frame: pre-registered, not run
+  ([`../client/evidence/exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q1).
 * **HTJ2K alone over WebTransport against TCP-based stacks (HTTP/2 `fetch`, WebSocket) and HTTP/3 `fetch`**, on the
   profiles above, the codec fixed so only the transport varies. *Theory so far, not measured:* HTTP/3 `fetch` in
   Chromium runs the same QUIC stack with the same 6 MB stream window, so on a clean link it should tie, gaining a

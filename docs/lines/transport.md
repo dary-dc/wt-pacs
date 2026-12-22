@@ -128,6 +128,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/release-v0`, not merged. Its review's blocker and findings closed 2026-12-21 (each open's view bytes at the
   fill, for its goodput); the fix's review is owed before the phone runs it.
 * The phone's migration and H1-H3 cells with S (the sitting; tools from PR 586).
+* The phone's HTJ2K decode a frame by size, and C9's shared against transferred frames (2026-12-22): pre-registered
+  in [`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md),
+  cells E and M of `viewer_cells.py` on `claude/phone-decode-memory`, a draft PR stacked on PR 591; dry run only; its
+  blind review's findings closed 12-22 (Chrome's renderers only, the battery pause in the driver, `--read`'s refutation
+  tests); the fix's review is owed before the phone sitting runs it.
 
 ## Waits for the owner
 

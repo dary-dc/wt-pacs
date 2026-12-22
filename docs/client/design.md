@@ -306,7 +306,9 @@ frames at several speeds: each step's wait and the frames painted against the st
 
 **Transferred pixels** ([`transferred-buffer-per-frame.md`](evidence/transferred-buffer-per-frame.md)): *answered
 2026-12-03*, merged with the release of that date: transferred frames are the default and `pixels: "shared"` the lab's
-old arm ([`navigation-memory.md`](evidence/navigation-memory.md) §7).
+old arm ([`navigation-memory.md`](evidence/navigation-memory.md) §7). Whether that arm goes (C9 of
+`claude/paths-inventory:docs/paths-inventory.md`): a phone run, pre-registered, not run
+([`exact-decode-and-frame-memory-on-a-phone.md`](evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2).
 
 **Settings removed 2026-12-01** (the owner's yes to `simplify-fable.md` §6.5 lines 4–6, Amendment 2 of the week's
 queue; the last commit holding each is `014822c5e`, and the lab's levers refuse their names): the ask-order settings
