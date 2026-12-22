@@ -690,6 +690,34 @@ async function aFrameStoppedOnPurposeEndsItsStreamAlone(rig: SessionRig, check: 
   check(!named.includes(4), `${rig.name}: the session's end names what the fill still owed, not the stopped frame (${named})`);
 }
 
+/** **Only a frame in flight on a stream of its own is stopped**: the WebSocket's one stream carries every frame, so
+ *  nothing on it is stopped; on a stream carrying several frames (a mode the server no longer sends) a delivered frame
+ *  is no longer stoppable, so its stop cannot cut the next. docs/WIRE.md §A stop on a media stream ends that stream only */
+async function onlyAFrameOnItsOwnStreamIsStopped(rig: SessionRig, check: Check) {
+  const s = await rig.open();
+  if (!s.stopFrames) {
+    rig.lacks?.(`${rig.name}: only a frame on its own stream is stopped — no stopFrames (docs/CLIENTS.md §The seam)`);
+    return s.close();
+  }
+  const got: number[] = [];
+  s.fillFrames(3, 5, (f) => got.push(f.frameIndex), () => {});
+  if (rig.oneStream) {
+    await rig.fake().trickleFrame(4, enc.encode("on-the-one-stream".repeat(20)), 4, 40);
+    await settle();
+    const stopped = s.stopFrames(() => false);
+    check(stopped.length === 0, `${rig.name}: nothing on the one stream is stopped (${stopped})`);
+    await new Promise((r) => setTimeout(r, 250));
+    check(got.join() === "4", `${rig.name}: the frame in flight lands (${got})`);
+  } else {
+    await rig.fake().pushOnOneStream([[3, enc.encode("three")], [4, enc.encode("four")]]);
+    await settle();
+    const stopped = s.stopFrames(() => false);
+    check(stopped.length === 0 && got.join() === "3,4", `${rig.name}: frames delivered on a shared stream are not stopped (stopped ${stopped}, got ${got})`);
+  }
+  check(!(await rig.fake().didClose()), `${rig.name}: the session stays open`);
+  s.close();
+}
+
 /** **A refused series is named by its code and reason**, whichever carrier refused it and
  *  whether the dial or the first ask is what fails: a page tells "not found" from "busy" by them. */
 async function aRefusedSeriesIsNamedByItsCode(rig: SessionRig, check: Check) {
@@ -721,6 +749,7 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
     aRefusedSeriesIsNamedByItsCode,
     anUnreadableEnvelopeStopsItsStreamAlone,
     aFrameStoppedOnPurposeEndsItsStreamAlone,
+    onlyAFrameOnItsOwnStreamIsStopped,
   ]);
 }
 
