@@ -159,6 +159,10 @@ Closes 2026-12-29 23:59 UTC.
 | WASTE-CLIENT-REVIEW | 12-22 15:20 | WASTE-CLIENT done | blind, §Reviews; not merged | 12-26 12:00 |
 | WASTE-DECODE | 12-22 15:20 | — | `docs/queue/WASTE-DECODE/page.md`, §The waste brief; counts on `claude/waste-decode` | 12-25 12:00 |
 | WASTE-DECODE-REVIEW | 12-22 15:20 | WASTE-DECODE done | blind, §Reviews; not merged | 12-26 12:00 |
+| PAINT-REUSE-FIX | 12-22 16:30 | WASTE-DECODE-REVIEW done | `claude/paint-reuse` from `claude/release-v0`: the change, its tests, an interleaved run's rows; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
+| PAINT-REUSE-FIX-REVIEW | 12-22 16:30 | PAINT-REUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| IDLE-DECODERS-FIX | 12-22 16:30 | WASTE-DECODE-REVIEW done | `claude/idle-decoders` from `claude/release-v0`: a setting, default unchanged, its tests, the page and rows of its interleaved run; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
+| IDLE-DECODERS-FIX-REVIEW | 12-22 16:30 | IDLE-DECODERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
@@ -934,6 +938,42 @@ By §The waste brief of this file (read it whole); area CLIENT.
 ### WASTE-DECODE
 
 By §The waste brief of this file (read it whole); area DECODE.
+
+### PAINT-REUSE-FIX
+
+*Plan.* Decided: whether a paint of a new frame of the same size, format and window keeps the window table and the three
+textures instead of making them again. Evidence: `docs/queue/WASTE-DECODE/page.md` §Results (on this branch): each switch
+re-allocates the frame's and the picture's textures and builds and uploads a 65 536-entry table whose key has not changed,
+34–42 times a session where once is the floor. Options, simplest first: (1) in `client/paint/paint-worker.js`, the table
+built and uploaded only when its key changes, the key extended by what `tableShape` and `windowTable` read of the frame
+(bits, sign, components, depth cut), and the frame's and picture's textures made only when the size or format changes,
+`texSubImage2D` into the kept ones; (2) nothing, if (1) changes no paint's time beyond noise. Checked by: `client/paint`
+checks and `voi.test.mjs` pass; a new test that a frame of other bits, sign or components after another paints with its
+own table, mutated (the key without bits must fail it); `lab/waste-decode/count.mjs` (on `claude/waste-decode`) on
+`dbts_a1` counting one table and three textures a session; the paint's time a switch, before and after, interleaved on
+one machine and quoted only between its arms. A bug with no trade-off: built.
+
+### PAINT-REUSE-FIX-REVIEW
+
+By §Reviews: the claims rerun, the mutants redone, the counts recomputed, nothing outside the paint module changed.
+
+### IDLE-DECODERS-FIX
+
+*Plan.* Decided: whether decoders with nothing owed are ended and started again on need. Evidence:
+`docs/queue/WASTE-DECODE/page.md` §Results: after the fill, 3 decoders hold 38.7 MB (`dbts_a1`) to 95.2 MB (`dbts_b1`)
+of WASM heap that never shrinks, and the exact series' downloader starts its decoder at the dial though no exact frame may
+be asked (4.3 MB). The pool's resizing was measured for pace and not adopted (`docs/ARCHITECTURE.md` §The decoders,
+*Follow the queue, measured*); memory after the fill was not counted there. Options, simplest first: (1) the exact
+series' decoder started on its first ask; (2) a downloader's decoders ended once nothing has been owed for T seconds,
+started on the next want; (3) nothing. What rules each out: the wait of the first exact frame (1) and of a jump after
+the idle (2), measured on the product's viewer interleaved against today, and the memory held after the fill counted by
+`lab/waste-decode/count.mjs`; a longer wait beyond noise rules an option out unless the owner takes the trade. Built as a
+setting, the default unchanged; the page is pushed before its first counted run; a change of default is proposed, not
+made.
+
+### IDLE-DECODERS-FIX-REVIEW
+
+By §Reviews: the page before the run, the rows against the page, the claim inside its fixtures, each arm at its best.
 
 ### WASTE-OPEN
 
