@@ -2,7 +2,7 @@
 
 [`docs/client/evidence/keep-ahead-depth.md`](../../docs/client/evidence/keep-ahead-depth.md) §4. The arms' second tree
 is `claude/release-v0` `55da266aa` with `stop-arm.patch` applied: `claude/jump-wait` `16f37f70d`'s client change and a
-lab preset `keep-2s`. Neither is proposed here.
+lab preset `keep-2s`. The third tree (`CAP=`, §7) is the second with `cap-arm.patch` on top. None is proposed here.
 
 ```bash
 git worktree add --detach /tmp/kad/stop 55da266aa && git -C /tmp/kad/stop apply "$PWD/lab/keep-ahead-depth/stop-arm.patch"

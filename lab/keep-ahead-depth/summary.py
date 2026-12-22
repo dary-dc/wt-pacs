@@ -8,7 +8,7 @@ import sys
 
 ONE_STEP = {"JUMP", "RETURN"}
 FRAME_MB = 23_206_924 / 50 / 1e6  # dbts_b1-q8-g8: the bundle's frame bytes, mean
-CANDIDATES = ("W", "WS", "K2S")
+CANDIDATES = ("W", "WS", "K2S", "WC", "K2C")
 SHOWN = {"SCROLL": 50, "SIL17": 50, "SIL30": 50, "JUMP": 2, "RETURN": 31}  # distinct frames each path shows, frame 0 included
 
 
@@ -21,7 +21,7 @@ def main(paths):
     kept = [r for r in rows if not r.get("error") and not r.get("void") and r.get("steps")]
     print(f"{len(rows)} visits, {len(kept)} kept, {len(rows) - len(kept)} void or failed")
     cells = sorted({r["cell"] for r in kept}, key=["SCROLL", "SIL17", "SIL30", "JUMP", "RETURN"].index)
-    arms = [a for a in ("N", "N2", "W", "NS", "WS", "K2S") if any(r["label"] == a for r in kept)]
+    arms = [a for a in ("N", "N2", "W", "NS", "WS", "K2S", "WC", "K2C") if any(r["label"] == a for r in kept)]
     med = {}
     print("\n| cell | arm | n | wait ms | − N | steps ≥ 100 ms | MB | − N MB | never shown MB |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for c in cells:

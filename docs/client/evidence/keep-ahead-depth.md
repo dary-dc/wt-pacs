@@ -117,6 +117,29 @@ SIL and JUMP rows were seen before this amendment; §5's predictions were not ch
 So the prediction, overall: **outcome Z** on this series and link, the K arms gaining on SCROLL but failing JUMP, unless
 the stop clears the jump to within 50 ms.
 
+## 7 · The stop under a keep part, re-checked once (pre-registered 2026-12-22, before its counted visits)
+
+*Found reading the code while §4's run ran* (D, `stop-arm.patch` on `downloader.js` `serveWant`): the stop spares every
+frame in `keepOrder`, and under any K > 0 `keepOrder` is the whole want past D, every frame of the series not decoded
+(the controller sends the order whole when K > 0, [`ask-model.md`](ask-model.md) §14.4); `goodput × keepMs` cuts it
+only in `serveKeep`. So **under K > 0 the stop stops nothing of the keep part**, and WS and K2S test the stop only on the
+decode part's frames. A K arm may lose JUMP to this, not to K: the losers are re-checked once (`CLAUDE.md` §Measurement).
+
+**The arm's change** (`cap-arm.patch`, on top of `stop-arm.patch`, lab only, not proposed here): one function,
+`keepReach()`, the keep order's head that `goodput × keepMs` covers, used by `serveKeep` as before and by the stop,
+which now spares only the decode part, the whole groups of that reach, and what an ask waits on. Arms **WC** and **K2C**
+are W's and K2S's presets on it.
+
+**Protocol.** As §4, `CAP=` the third tree; arms N, N2, NS, K2S, K2C, WC; cells JUMP and SCROLL; rounds 11 to 18,
+Williams order over the six; rows `rows/recheck.jsonl`.
+
+**Predictions** (T). WC = WS on JUMP within the noise: at 20 Mbit/s the reach of 10 s is the whole rest of `dbts_b1`, so
+it spares what WS spares. K2C's jump is sooner than K2S's by 150 ms or more (the keep group in flight, up to 3.7 MB,
+is stopped), but still later than N's by 50 to 150 ms (what already sits in the relay's queue and the path, about 0.35 MB,
+arrives first), so it fails the rule's 50 ms narrowly. K2C's SCROLL is within the noise of K2S's (the cap changes
+nothing while the reader moves one way). *Refuted* if K2C's jump is within 50 ms of N's (then K2C passes), or no sooner
+than K2S's (then the keep group in flight is not the jump's cost).
+
 ## Where it holds
 
 One tomosynthesis series (`dbts_b1-q8-g8`, 50 frames, W 15), one link (20 Mbit/s, 40 ms round trip, no loss), one

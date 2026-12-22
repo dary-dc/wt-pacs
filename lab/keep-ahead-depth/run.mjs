@@ -1,5 +1,5 @@
 // The keep-ahead depth's cells, viewer against viewer, through one relay that carries both planes.
-// docs/client/evidence/keep-ahead-depth.md §3.
+// docs/client/evidence/keep-ahead-depth.md §4; CAP=tree adds arms WC and K2C (§7).
 //
 //   BASE=tree STOP=tree DIR=demo-series ID=dbts_b1-q8-g8 ARMS=N,N2,W,NS,WS,K2S CELLS=SCROLL,SIL17,SIL30,JUMP,RETURN \
 //     RUNS=8 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/keep-ahead-depth/run.mjs
@@ -21,6 +21,7 @@ const LINK = ["--delay-ms", "20", "--rate-kbit", "20000", "--queue-pkts", "170",
 const ARMS = {
   N: ["base", ""], N2: ["base", ""], W: ["base", "&preset=wider"],
   NS: ["stop", ""], WS: ["stop", "&preset=wider"], K2S: ["stop", "&preset=keep-2s"],
+  WC: ["cap", "&preset=wider"], K2C: ["cap", "&preset=keep-2s"],
 };
 const UNITS = (env.ARMS || Object.keys(ARMS).join(",")).split(",").map((a) => [a, ...ARMS[a]]);
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
@@ -68,7 +69,7 @@ const servers = [
   run("taskset", ["-c", "0-2", SERVER, "--port", "4433", "--series", path.join(DIR, `${ID}.sbnd`), ...certArgs], BASE, path.join(RUN, "lossy.log")),
   run("taskset", ["-c", "0-2", SERVER, "--port", "4434", "--series", path.join(DIR, `${EXACT}.sbnd`), ...certArgs], BASE, path.join(RUN, "exact.log")),
 ];
-const HOSTS = { base: [BASE, 8765], stop: [STOP, 8766] };
+const HOSTS = { base: [BASE, 8765], stop: [STOP, 8766], ...(env.CAP ? { cap: [env.CAP, 8767] } : {}) };
 const hosts = Object.entries(HOSTS).map(([name, [root, port]]) => run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", String(port),
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
