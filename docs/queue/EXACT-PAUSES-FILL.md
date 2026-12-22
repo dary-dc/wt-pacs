@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 22:04 UTC
-heartbeat: 2026-12-22 22:23 UTC
+heartbeat: 2026-12-22 22:28 UTC
 by: BiA9UnZo
-outputs: claude/exact-pauses-fill 684b8fc87
+outputs: claude/exact-pauses-fill 657a4700d
 
 ## Resume
 
+2026-12-22 22:28 UTC: page pushed at 4217b6dac before the run; counted run started 22:28 from tree /tmp/claude-0/ep-tree (684b8fc87 + log.patch, lab-levers build), rows to lab/exact-pauses/rows-1222.jsonl, log run-1222.log; ~4 h; next: commit rows every ~30 min, then summary.py, REF=P, results into the page. If stalled: the rows on the branch are counted, resume with FIRST=<next round> in a fresh tree built the same way
 2026-12-22 22:23 UTC: 23:05 rig at 684b8fc87 (lab/exact-pauses/run.mjs; lab tree /tmp/claude-0/ep-tree with log.patch, lab-levers build); smoke round on DEEP18 running; next: the page (docs/client/evidence/exact-frame-behind-the-fill.md) pushed, then the counted run RUNS=10 all forms
 2026-12-22 22:11 UTC: 22:50 client arms built at 0d8a2bac0 (lab key pause: fill=P, keep=P', stop=P+R; tests mutated); demo-series dbts_b1 coded; next: lab/exact-pauses rig (B = lossy server on 4435 with --send-window-follows-cwnd, lab-levers build + log.patch in a worktree), page pushed before the run
 2026-12-22 22:04 UTC: taken 22:05; claude/exact-pauses-fill from release-v0 524e57ed0; next: tools check, build P/P'/B/R, the page
