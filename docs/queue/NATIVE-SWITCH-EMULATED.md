@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 00:23 UTC
-heartbeat: 2026-12-22 03:11 UTC
+heartbeat: 2026-12-22 03:14 UTC
 by: d1Vd17Qn
 outputs: claude/native-switch-emulated fc68c784d, draft PR 613
 
 ## Resume
 
+2026-12-22 03:14 UTC: 62d481477: cells' rows committed (runner-cells/, runs.tsv, summary.tsv). Next: results + plain prose in the page, line doc, ledger done
 2026-12-22 03:11 UTC: 10 of 12 cells done in run 50949525501; waiting on lost-500/0/pace and lost-0/1/pace
 2026-12-22 02:42 UTC: waiting on run 50949525501's pace cells (~03:25); then /tmp/claude-0/fetch_cells.sh
 2026-12-22 02:23 UTC: waiting on run 50949525501's cells; then /tmp/claude-0/fetch_cells.sh
