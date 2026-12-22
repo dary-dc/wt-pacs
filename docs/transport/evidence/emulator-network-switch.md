@@ -247,7 +247,7 @@ the death comes later than the phone's (6.5 s) is expected and not a criterion: 
 
 | outcome | what it leads to |
 | --- | --- |
-| 10 of 10 each way `died`, one re-dial each | the emulator stands in for the phone at a switch **with the setting at 0**; EMULATOR-SWITCH-ORDER's three questions run on this branch, by their brief |
+| 10 of 10 each way `died`, one re-dial each | the emulator stands in for the phone at a switch **with the setting at 0**; the event-order study's three questions run on the emulator with it |
 | the return `kept` in any round | the emulator is closed for switches |
 | any other mix, a void round, or no round reached after the setup runs | the emulator is closed for switches; each round reported as it fell |
 
