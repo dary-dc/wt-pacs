@@ -24,7 +24,11 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
+2026-12-22: `claude/want-order-once` (draft PR into `claude/release-v0`): the view computes its want order on a want, not
+on every frame landed; interleaved against its parent the view worker's busy samples fell 63 %
+(`claude/work-ledger:docs/queue/WANT-ORDER-ONCE/page.md`); its blind review is next.
+
+Nothing else is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 **Known, not carried by a row:**
