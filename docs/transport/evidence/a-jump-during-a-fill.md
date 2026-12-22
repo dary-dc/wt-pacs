@@ -176,15 +176,34 @@ of a stopped frame sent again: the rows hold the relay's packets of the whole vi
 bytes are not separated from the late frames today's client takes whole (not measured).
 
 **The rule** (§1): both candidates pass on both forms (J at least 0.69 s sooner in every run, `better`; F `tie`; S
-`not conclusive`, never `worse`). **Outcome P.** By §1 the simpler, `WT1` (the stop of frames in flight,
+`not conclusive` in this run, n = 10, which did not decide it: a `tie` for both on both forms in the rerun below, n = 20). **Outcome P.** By §1 the simpler, `WT1` (the stop of frames in flight,
 `4bb4789f9`), is proposed; the branch's tip is that client (`d6959ad1c` reverted). `WT` (frames arriving after the jump
 stopped at their head too) is a further 0.85 s at `c150` and ties `WT1` at `c40`; its back is ×0.89–0.94 where `WT1`'s
 is not decided: the owner's choice, one commit.
 
 **Against §4's predictions** (median ratios, each run): J holds in all four cells (`WT1` `c40` 0.60–0.61, `c150`
-0.73–0.79; `WT` `c40` 0.59–0.64, `c150` 0.46–0.49). F holds (0.994–1.001). S holds but `WT1` at `c150` run 2 (×1.038,
-above 1.03). B holds, `WT` at `c40` a little below the band (×0.74). Packets miss at `c40` (`WT1` ×0.87, `WT` ×0.78–0.88,
+0.73–0.79; `WT` `c40` 0.59–0.64, `c150` 0.46–0.49). F holds (0.994–1.001). S is **refuted** in one cell, `WT1` at `c150` run 2 (×1.038,
+above 1.03); it holds in the other seven, and in all eight of the rerun below. B holds, `WT` at `c40` a little below the band (×0.74). Packets miss at `c40` (`WT1` ×0.87, `WT` ×0.78–0.88,
 not ±10 %): today's client takes the late frames whole and drops them, which costs more than the stop's re-sent frame.
+
+### The scroll rerun, 2026-12-22 (measured)
+
+Run by the same session as above (not blind). Counted run 51110716553 at `5bffbbe85`, every row citing the amended page at
+`d060f42f0` (on the remote before the run's commit); one job a form and run on its own `ubuntu-24.04` runner, the four at
+once; Chrome 158.0.8127.88. 320 visits, 20 rounds × 4 arms a job, kind `scroll` only; 0 `VOID`, 0 `TIMEOUT`, no failed or
+inexact frame. The busiest core over a visit: median 0.08–0.28, max 1.0 in one `c150` visit, 0.5 or under in every other.
+The relay's queue overflowed in all 160 `c150` visits and 34 of 160 at `c40`, as in the first run. Rows:
+`lab/htj2k-transports/rows/jump-wait/scroll/` (`summary.md`, `aa/`).
+
+| form | `WT0` | `WT0'` (A/A) | `WT1` | `WT` | `aa_rule.py --confirm --bar 0.05`, `WT1` · `WT` |
+| --- | --- | --- | --- | --- | --- |
+| `c40` | 14.89 / 14.88 | ×1.000 / ×1.000 | 15.17 / 15.17 (×1.019 / ×1.019) | 14.91 / 14.92 (×1.002 / ×1.001) | tie · tie (sd 0.035, mdl 4.4 %) |
+| `c150` | 18.22 / 17.78 | ×0.995 / ×1.006 | 18.24 / 18.17 (×0.999 / ×1.022) | 17.72 / 17.97 (×0.974 / ×0.999) | tie · tie (sd 0.027, mdl 3.3 %) |
+
+Medians of S in s, runs 1 / 2, and the median ratio to `WT0` by round. **S is a tie for both candidates on both forms:
+outcome P stands, for `WT1` and for `WT`.** Against the rerun's prediction (×0.97–1.03): it holds in all eight cells.
+`WT1` ends a scroll at `c40` 0.28 s later in each run (×1.019), here and in the first run (×1.02): inside the 5 % bar, so
+the rule calls it a tie; `WT` does not show it (×1.00). Why `WT1` alone does is not explained (not measured).
 
 **Where the wait goes, now.** Of today's gap to H2 (0.85–0.90 s at `c40`, 2.0–2.3 s at `c150`) the stop closes 0.70–0.72 s
 at `c40` and, at `c150`, 0.77–0.92 s (`WT1`) or 1.58–1.83 s (`WT`). What is left to H2 (`WT` 0.12–0.21 s at `c40`, 0.43–0.44 at `c150`) is not
@@ -199,6 +218,6 @@ window is kept and goes on taking the link (not measured). The run was not blind
 **For the owner, in plain words.** When the reader jumps to a far image while a series is loading, our viewer kept
 downloading the images it had already started and showed the new one only after them. Now it tells the server to
 stop those images, and the jump shows about 0.7 s sooner on a short round trip and 0.8–0.9 s sooner on a long one,
-with no measured cost to a normal load or a scroll. Stopping also the images that start arriving just after the jump (one more
+with no cost beyond the noise to a normal load or a scroll (a second run decided the scroll: within 2 %, at most 0.3 s). Stopping also the images that start arriving just after the jump (one more
 commit) brings the long round trip to 1.5 s, close to an ordinary web server's 1.1 s; that commit is your choice. No
 server change was needed.
