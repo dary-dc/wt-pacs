@@ -8,7 +8,7 @@ Reviewed 2026-12-22 by a session that wrote none of the work, against GATHER-STU
 ## Checked (each rerun here, not read from the PR body)
 
 * **Each merge at its reviewed commit.** The second parent of all 19 `--no-ff` merges equals the commit the brief names
-  (601, 614, 600, 597, 595, 603-excepted, 607, 610, 611, 612, 613, 618), and for the rest the commit its last review
+  (601, 614, 600, 597, 595, 607, 610, 611, 612, 613, 618; 603 left out), and for the rest the commit its last review
   passed: 602 `ecd39bce5` (PR head `90e692e50` adds only a line-doc commit), 615 `33756f7cc` (PR head `6b7c7a89a` adds
   three unreviewed commits, rightly left out), 617 `183f9c832`, 606 `23048eb7b`, 599 `16d3d984f`, 598 `b32a2cc05`,
   608 `110ba2809`, 616 `8d6648d3d`. For each merge, the commits it brings (`git rev-list M^1..M^2`) are no more than
