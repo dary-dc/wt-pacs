@@ -5,6 +5,10 @@ on. docs/transport/evidence/emulator-network-switch.md. Standard library only.
   emulator_networks.py [--adb PATH] networks         one JSON line: the networks and the default
   emulator_networks.py [--adb PATH] switch [--cycles 3] [--timeout 30]
                                                      a JSON line a step: Wi-Fi off, then on, and the default after each
+  emulator_networks.py [--adb PATH] watch [--every 2]  a JSON line a reading, until killed: the default, each network's
+                                                     id, and mobile_data_always_on
+  emulator_networks.py rounds HANDOVER WATCH         a JSON line a round of handover.py's rows: the reading before it,
+                                                     the first after it, the cellular ids seen inside it
 """
 import argparse
 import json
@@ -61,6 +65,36 @@ def wait_for(adb, want, timeout):
         time.sleep(0.5)
 
 
+def net_of(state, transport):
+    return next((n["net"] for n in state["networks"] if transport in n["transports"]), None)
+
+
+def reading(state, always_on, unix_ms):
+    return {"unix_ms": unix_ms, "default": default_transport(state), "cellular": net_of(state, "CELLULAR"),
+            "wifi": net_of(state, "WIFI"), "mobile_data_always_on": always_on}
+
+
+def watch(a):
+    while True:
+        state = read(a.adb)
+        always_on = subprocess.run([a.adb, "shell", "settings", "get", "global", "mobile_data_always_on"],
+                                   check=True, capture_output=True, text=True).stdout.strip()
+        print(json.dumps(reading(state, always_on, round(time.time() * 1000))), flush=True)
+        time.sleep(a.every)
+
+
+def per_round(rounds, readings):
+    """`began` and `ended` are handover.py's host-clock milliseconds, as is each reading's `unix_ms`."""
+    out = []
+    for r in rounds:
+        before = [x for x in readings if x["unix_ms"] < r["began"]]
+        after = [x for x in readings if x["unix_ms"] > r["ended"]]
+        inside = [x["cellular"] for x in readings if r["began"] <= x["unix_ms"] <= r["ended"]]
+        out.append({"round": r["round"], "before": before[-1] if before else None, "after": after[0] if after else None,
+                    "cellular_inside": sorted(set(inside), key=lambda c: (c is None, c))})
+    return out
+
+
 def switch(a):
     for cycle in range(a.cycles):
         for action, want in (("disable", "CELLULAR"), ("enable", "WIFI")):
@@ -79,11 +113,21 @@ def main(argv=None):
     s = sub.add_parser("switch")
     s.add_argument("--cycles", type=int, default=3)
     s.add_argument("--timeout", type=float, default=30)
+    sub.add_parser("watch").add_argument("--every", type=float, default=2)
+    r = sub.add_parser("rounds")
+    r.add_argument("handover")
+    r.add_argument("watch")
     a = ap.parse_args(argv)
     if a.cmd == "networks":
         print(json.dumps(read(a.adb)))
-    else:
+    elif a.cmd == "switch":
         switch(a)
+    elif a.cmd == "watch":
+        watch(a)
+    else:
+        rows = lambda path: [json.loads(l) for l in open(path) if l.strip()]
+        for line in per_round(rows(a.handover), rows(a.watch)):
+            print(json.dumps(line))
 
 
 if __name__ == "__main__":

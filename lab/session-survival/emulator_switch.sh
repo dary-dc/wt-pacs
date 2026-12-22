@@ -3,12 +3,14 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   lab/session-survival/emulator_switch.sh <out-dir> [rounds]
+#   BROWSER=<package> lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 ROUNDS="${2:-10}"
+PACE="${3:-1000}"
+BROWSER="${BROWSER:-com.android.chrome}"
 HERE=lab/session-survival
 T="$(mktemp -d)"
 PIDS=()
@@ -43,11 +45,13 @@ log "default following svc wifi"
 python3 $HERE/emulator_networks.py switch --cycles 3 | tee "$OUT/default-switch.jsonl"
 
 log "browser"
-adb shell pm list packages | grep -E 'chrome|webview' | sort | tee "$OUT/browser.txt"
-adb shell dumpsys package com.android.chrome | grep -E 'versionName|versionCode' | sort -u | tee -a "$OUT/browser.txt"
+adb shell pm list packages | grep -E 'chrome|chromium|webview' | sort | tee "$OUT/browser.txt"
+echo "driven: $BROWSER" | tee -a "$OUT/browser.txt"
+adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort -u | tee -a "$OUT/browser.txt"
 adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
-adb shell am set-debug-app --persistent com.android.chrome
-adb shell am start -W -n com.android.chrome/com.google.android.apps.chrome.Main -d about:blank > /dev/null
+adb shell am force-stop com.android.chrome
+adb shell am set-debug-app --persistent "$BROWSER"
+adb shell am start -W -n "$BROWSER/com.google.android.apps.chrome.Main" -d about:blank > /dev/null
 adb forward tcp:9222 localabstract:chrome_devtools_remote
 for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version > "$OUT/devtools-version.json" && break; sleep 1; done
 cat "$OUT/devtools-version.json"
@@ -55,11 +59,16 @@ echo "flags: $(adb shell cat /data/local/tmp/chrome-command-line)" | tee -a "$OU
 
 log "diagnosis load, not counted: the page's console for 20 s"
 python3 lab/phone/devtools.py --adb "$(command -v adb)" console --seconds 20 \
-  --url "http://localhost:8792/$HERE/index.html?variant=built&fill=60&pace=500" > "$OUT/console.jsonl" || true
+  --url "http://localhost:8792/$HERE/index.html?variant=built&fill=60&pace=$PACE" > "$OUT/console.jsonl" || true
 head -c 4000 "$OUT/console.jsonl"
 echo "clocks: emulator $(adb shell date +%s%3N) host $(date +%s%3N)" | tee "$OUT/clocks.txt"
+python3 $HERE/emulator_networks.py watch > "$OUT/watch.jsonl" &
+PIDS+=("$!")
 log "handover run"
 python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
-  --rounds "$ROUNDS" --fill 60 --pace 500 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
+  --rounds "$ROUNDS" --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
+sleep 5
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"
+[[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
+python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" | tee "$OUT/rounds.jsonl"
 python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" | tee "$OUT/summary.txt"

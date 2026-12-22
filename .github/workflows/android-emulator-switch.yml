@@ -24,6 +24,7 @@ env:
   IMAGE: system-images;android-36;google_apis;x86_64
   ANDROID_USER_HOME: /home/runner/.android
   ANDROID_AVD_HOME: /home/runner/.android/avd
+  CHROMIUM_REVISION: '1779747'
 
 jobs:
   switch:
@@ -54,6 +55,12 @@ jobs:
             -camera-back none > emulator.log 2>&1 &
           emulator -accel-check | tail -2
           sleep 30 && tail -5 emulator.log
+      - name: Chromium snapshot
+        run: |
+          curl -sfL -o chromium.zip \
+            "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$CHROMIUM_REVISION/chrome-android-desktop.zip"
+          sha256sum chromium.zip | tee chromium.sha256
+          unzip -q -j chromium.zip chrome-android-desktop/apks/ChromePublic.apk && rm chromium.zip
       - name: Rust
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
@@ -77,9 +84,11 @@ jobs:
           timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
           adb shell getprop ro.build.fingerprint
       - name: The cell
-        run: lab/session-survival/emulator_switch.sh out 10
+        run: |
+          adb install -r ChromePublic.apk
+          BROWSER=org.chromium.chrome lab/session-survival/emulator_switch.sh out 10 1000
       - if: always()
-        run: mkdir -p out && cp emulator.log out/
+        run: mkdir -p out && cp emulator.log out/ && cp chromium.sha256 out/ || true
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

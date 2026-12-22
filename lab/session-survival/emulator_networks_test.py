@@ -27,5 +27,30 @@ class Parse(unittest.TestCase):
         self.assertIsNone(en.default_transport(en.parse(CELL)))
 
 
+class Rounds(unittest.TestCase):
+    def test_a_reading_of_each_network_and_the_setting(self):
+        """A reading names the default's transport and each network's id by its transport, the setting as read."""
+        state = en.parse("Active default network: 100\n" + WIFI + "\n" + CELL + "\n")
+        self.assertEqual(en.reading(state, "null", 5),
+                         {"unix_ms": 5, "default": "CELLULAR", "cellular": 100, "wifi": 101,
+                          "mobile_data_always_on": "null"})
+        self.assertIsNone(en.reading(en.parse(WIFI), "1", 5)["cellular"])
+
+    def test_each_round_its_last_reading_before_first_after_and_cellular_inside(self):
+        """A round takes the last reading before it began, the first after it ended, and every cellular id seen between,
+        a vanished network as none, listed last."""
+        readings = [{"unix_ms": t, "cellular": c} for t, c in
+                    ((5, 100), (9, 100), (15, 100), (20, None), (25, 102), (35, 102), (40, 102))]
+        got = en.per_round([{"round": 0, "began": 10, "ended": 30}], readings)
+        self.assertEqual(got[0]["before"]["unix_ms"], 9)
+        self.assertEqual(got[0]["after"]["unix_ms"], 35)
+        self.assertEqual(got[0]["cellular_inside"], [100, 102, None])
+
+    def test_a_round_with_no_reading_after_it(self):
+        """The last round, read by no later reading, says none rather than borrowing one from before."""
+        got = en.per_round([{"round": 9, "began": 10, "ended": 30}], [{"unix_ms": 5, "cellular": 100}])
+        self.assertIsNone(got[0]["after"])
+
+
 if __name__ == "__main__":
     unittest.main()
