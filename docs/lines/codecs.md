@@ -22,6 +22,9 @@ measured, and every result names its fixtures.
 
 * **AV1 4:2:0 grey and spatial-layer walk out** (12-22): `claude/av1-unused-out`, draft PR into `claude/release-v0`;
   `dav1d_wrap.c`'s two unused exports owed.
+* **The decoders' emscripten pin** (2026-12-22): 6.0.11 against 3.1.74 with an A/A arm on GitHub runners: not adopted,
+  the pin stays at 3.1.74 ([`../decode/evidence/emscripten-6-pin.md`](../decode/evidence/emscripten-6-pin.md); #657, reviewed,
+  its page and lab files in the release, its build not). The 6.4 KB gz the newer build saves is the owner's call.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
