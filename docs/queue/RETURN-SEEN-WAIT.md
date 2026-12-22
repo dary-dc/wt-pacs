@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:49 UTC
-heartbeat: 2026-12-22 19:46 UTC
+heartbeat: 2026-12-22 19:55 UTC
 by: pxBqi9eC
 outputs: claude/return-seen-wait 2c661eff4
 
 ## Resume
 
+2026-12-22 19:55 UTC: counted run: 112 of 135 visits at 20:08, rows pushed; next as before
 2026-12-22 19:46 UTC: counted run: 80 of 135 visits at 19:58, rows pushed; next as before
 2026-12-22 19:36 UTC: counted run under way (rounds 1-8, 47 visits of 135 incl smoke at 19:48), raw rows pushed as they land; when RUN-END in /tmp/rsw/fix.log: python3 lab/return-seen-wait/summary.py lab/return-seen-wait/rows/fix.jsonl, §6 verdict, line doc, draft PR into claude/release-v0
 2026-12-22 19:22 UTC: fix 278ec340b (test+3 mutants), §5 pre-registered c68934fb1; running smoke round 0 then rounds 1-8, N,N2,F x 5 cells: bash /tmp/rsw/fix-run.sh (worktrees /tmp/rsw/base 524e57ed0, /tmp/rsw/fix 278ec340b, symlinked pkg/cert/target/dev-transport); rows lab/return-seen-wait/rows/fix.jsonl; next: summary, verdict §6, line doc, PR
