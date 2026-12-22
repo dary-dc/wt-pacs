@@ -129,6 +129,8 @@ Closes 2026-12-29 23:59 UTC.
 | SENT-BYTES-REVIEW | 12-22 14:20 | SENT-BYTES done | blind, §Reviews; not merged | 12-26 12:00 |
 | FAST-LINK-DESIGN | 12-22 14:20 | — | `claude/fast-link-design`: a design page and its tools, nothing on a host; draft PR | 12-24 20:00 |
 | FAST-LINK-DESIGN-REVIEW | 12-22 14:20 | FAST-LINK-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
+| FAST-LINK-DESIGN-FIX | 12-22 14:45 | FAST-LINK-DESIGN-REVIEW done | `claude/fast-link-design`; the page and `floors.py` corrected in place; PR 625 updated | 12-26 20:00 |
+| FAST-LINK-DESIGN-FIX-REVIEW | 12-22 14:45 | FAST-LINK-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | HTTP3-SWITCH-EMULATED | 12-22 14:20 | EMULATOR-DATA-OFF done | `claude/http3-switch-emulated` over `claude/emulator-data-off`; rows; draft PR | 12-25 12:00 |
 | HTTP3-SWITCH-EMULATED-REVIEW | 12-22 14:20 | HTTP3-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
 | NATIVE-HARNESS-CLOSE-FIX | 12-22 14:20 | — | on `claude/native-switch-harness` (PR 615), a test that fails first | 12-23 20:00 |
@@ -743,6 +745,21 @@ brings the bytes down by 10 % or more with F, J and G tied or better. No change 
 first:* per arm at 100, 300 and 1 000 Mbit/s and at 5, 40 and 150 ms: what binds (link, windows: `STREAM_RWND`, the send window, Chrome's; the controller; Chrome's receive path, `rig-limits.md` §1; decode), and
 the floor in time for a fill, a jump and the gap. Then the rig: arms, order, checks that the host and the client are not the limit, bytes sent (SENT-BYTES's definition), a real path's own queue against the relay's. The host is one with 1 Gbit/s or more
 that the owner names at the run: nothing here names, reaches or changes a host. If theory says every arm ties, say so and propose no run.
+
+### FAST-LINK-DESIGN-FIX
+
+*Plan.* Close `docs/queue/FAST-LINK-DESIGN-REVIEW/findings.md` on `claude/fast-link-design` (PR 625), in place, theory only, nothing on a host:
+* **B1**, simplest first: P2 and P3 restated so the theory makes them. The run reads the browser's receive cost per MB (check 2) and
+  predicts each arm's F per cell from that measured rate through `floors.py`; refuted on F outside a stated band of that prediction;
+  the outcomes keyed to the measured rate, not to a fixed ratio. P3 with WT's round trips to the first byte as a range, or reported only.
+* **M1** (which machine each receive rate is from), **M2** (the exact series' decode, `link-profiles.md` §2, in §2 and §6's scope),
+  **M3** (tests that kill the five surviving mutants; the page lists its mutants), **m1 to m4** as the findings word them; nothing else.
+Checked by: `floors.py` regenerates `floors.txt` and every number on the page; the findings' 15 mutants and the new ones killed; the
+diff touches only those lines, the tests and the model.
+
+### FAST-LINK-DESIGN-FIX-REVIEW
+
+Blind, §Reviews: each finding closed or argued, the mutants redone, nothing else changed; "ready to merge: branch, commit" or the fix rows.
 
 ### HTTP3-SWITCH-EMULATED
 
