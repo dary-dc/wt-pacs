@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624 over #623); the rest
+Last verified 2026-12-22 (T3's cwnd window, PR 655; the studies gathered on `claude/release-gather-studies`, draft PR #624 over #623); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -56,7 +56,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T1** withdraw `bbr`, retire `bbr-bound`? Decides: the loss mix on real links. Needs a phone on a real link.
 * **T2** initial window 12 000 or 38 400 B; `--initial-rtt-ms`. Decides: the cells at loaded RTTs, then a real link.
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
-  streams; a wire change is the owner's. The relay. The cwnd window as memory default: not adopted (PR 651); its cause next.
+  streams; a wire change is the owner's. The relay. The cwnd window as memory default: not adopted (PR 651); its causes (PR 655, draft): no ceiling on the deep queue,
+  frames written twice on the slow lossy fill, the 20M far ask not the window's re-set; a bounded variant waits on the
+  frames written twice being removed.
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
 * **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
   -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
