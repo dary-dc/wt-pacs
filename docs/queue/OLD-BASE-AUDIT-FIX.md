@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 01:02 UTC
-heartbeat: 2026-12-22 01:02 UTC
+heartbeat: 2026-12-22 01:03 UTC
 by: 3Trka2Su
 outputs: (none yet)
 
 ## Resume
 
+2026-12-22 01:03 UTC: Reading B1's lines on claude/old-base-audit 026837e23; next: correct them in place, then grep docs/ (335 hits of shared stream/stream mode/per-frame) and classify each file
 2026-12-22 01:02 UTC: claimed. Next: the brief.
 
 ## Result
