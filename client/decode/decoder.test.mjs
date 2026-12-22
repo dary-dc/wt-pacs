@@ -12,7 +12,10 @@ const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
 const DAV1D = `var Dav1dModule = () => ({ HEAPU8: new Uint8Array(1 << 16), HEAPU16: Uint16Array.of(7), _malloc: () => 0, _free() {},
   _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layer: () => 0, _av1_layout: () => 0,
   _av1_bits: () => 10, _av1_plane: () => 0, _av1_stride: () => 1, _av1_width: () => 1, _av1_height: () => 1, _av1_matrix: () => 0 });`;
-globalThis.fetch = async (url) => new Response(String(url).includes("dav1d") ? DAV1D : GLUE);
+// The digest check's hasher and its manifest are the built ones, read from disk.
+const BUILT = /manifest\.sha256$|xxh3\.wasm$/;
+globalThis.fetch = async (url) =>
+  new Response(BUILT.test(String(url)) ? readFileSync(String(url).replace(/^file:\/\//, "")) : String(url).includes("dav1d") ? DAV1D : GLUE);
 
 let failed = 0;
 const check = (ok, what) => {
@@ -70,6 +73,27 @@ check((await frameUnder(undefined)).m.pixels instanceof ArrayBuffer, "a later st
   const d = await done;
   check(d.kind === "done", `the optimal-quality frame decodes (${d.reason})`);
   check(sent[0]?.route === "av1-dav1d" && sent[0]?.refusal === "no VideoDecoder", `its frame names the route and the refusal (${sent[0]?.route}; ${sent[0]?.refusal})`);
+}
+
+/** Each frame is checked against its own index's digest and reaches the consumer under that index; a mismatch is never exact. */
+{
+  const { hasher } = await import("./xxh3.js");
+  const xxh3 = await hasher();
+  const { m: plain } = await frameUnder(undefined);
+  const right = xxh3.init().update(new Uint8Array(plain.pixels)).digest("hex");
+  const sent = [];
+  const ready = next();
+  onmessage({ data: { kind: "init", toConsumer: { postMessage: (m) => sent.push(m) }, decoder: { glue: "g", wasm: "w" }, digests: [right, right, "0123456789abcdef"] } });
+  check((await ready).kind === "ready", "a decoder with digests starts");
+  const done = [];
+  for (const index of [1, 2]) {
+    const d = next();
+    onmessage({ data: { kind: "decode", index, bytes: new Uint8Array(4), stamps: {} } });
+    done.push(await d);
+  }
+  check(sent[0]?.index === 1 && sent[0]?.exact === true && done[0].exact === true, `frame 1 matches its own digest, under its index (${sent[0]?.index}, ${sent[0]?.exact})`);
+  check(sent[1]?.index === 2 && sent[1]?.exact === false && done[1].exact === false, `frame 2's mismatch is not exact (${sent[1]?.index}, ${sent[1]?.exact})`);
+  check(/0123456789abcdef/.test(sent[1]?.reason), `the mismatch names the digest it missed (${sent[1]?.reason})`);
 }
 
 /** The next frame starts once its codec says the one before it is out, before that one is delivered; both are delivered. */
