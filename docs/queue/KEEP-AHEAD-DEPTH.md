@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 16:37 UTC
-heartbeat: 2026-12-22 17:54 UTC
+heartbeat: 2026-12-22 18:15 UTC
 by: VUuvbdkU
 outputs: claude/keep-ahead-depth 7c30a56df
 
@@ -21,6 +21,7 @@ than 50 ms, its extra MB shown beside it); no product change; the product's view
 
 ## Resume
 
+2026-12-22 18:15 UTC: Counted rounds 1-8 done and pushed (rows/rows.jsonl, 240 visits). §7 re-check running: CAP=/tmp/kad/cap ARMS=N,N2,NS,K2S,K2C,WC CELLS=JUMP,SCROLL RUNS=8 FIRST=11 OUT=rows/recheck.jsonl. Next: §6 results, verdict, fix rows
 2026-12-22 17:54 UTC: rows.jsonl at 168 of 240, pushed; run continues. Resume as before
 2026-12-22 17:34 UTC: rows.jsonl at 103 of 240, pushed; run continues. Resume as before: rerun the missing rounds with FIRST, then the §7 re-check
 2026-12-22 17:14 UTC: rows.jsonl at 38 of 240 visits, pushed; run continues (pid of node lab/keep-ahead-depth/run.mjs). If stalled: count rounds done, rerun with FIRST=<next round> RUNS=<left> appending; then §7 re-check per its protocol
