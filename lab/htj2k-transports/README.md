@@ -28,7 +28,7 @@ node lab/htj2k-transports/run.mjs --form b3-40 --mutate NAME --rounds 1     # ex
 python3 lab/htj2k-transports/summary.py OUT rows/b3-150-1.jsonl rows/b3-150-2.jsonl
 ```
 
-Flags: `--rounds N`, `--arms A,B`, `--kinds plain,jump`, `--limit-ms` (the visit timeout without `--timeouts`, 180 000),
+Flags: `--rounds N`, `--arms A,B` (also `WT-window`, `WT-bound`, `WT-burst`: [`sent-bytes.md`](../../docs/transport/evidence/sent-bytes.md) §4), `--kinds plain,jump`, `--limit-ms` (the visit timeout without `--timeouts`, 180 000),
 `--idle-ms`, `--series DIR`, `--server PATH`, `--chrome PATH` (default Playwright's Chromium), `--page COMMIT`
 (default `97962bda9`), `--out FILE`. Mutants (`--mutate`), each with the check it must fire: `cubic` (the kernel's
 default controller left; check 1; on a runner, where it is cubic), `ge-r-100` (check 2's run length), `one-direction-log`
@@ -42,6 +42,11 @@ median, max}` (the visit's busiest core, and the median and maximum of its one-s
 and `F G gaps` (plain) or `J JF` (jump); `exact` by frame index; `protocols` (each `GET`'s `nextHopProtocol`);
 `tcpCongestion` (`ss -tin` in the server's namespace, TCP arms) and `upgrade` (WS); `relay` `{args, client->server,
 server->client, guardP99, log}`, each way's tally and drop-log `lines runs meanRun maxRun`; `void` reasons, `crash`.
+For `sent-bytes.md` §2 also: `relay.bytes` and `relay.unread` each way, `server` (`cpuMs`; with the telemetry build, the
+closing path rows' `sentBytes sentPackets lostBytes lostPackets mtu`, the report's `frames` written, `cc` the controller
+trace by mode), `tcp` (`ss`'s counters), `kernel` (the runner's), `sent` (`needed server resent unshown headers ratio
+relayOffered relayCrossed`) and `B` (plain) or `BJ` (jump). Forms `c150-q400` (a 400 ms queue) and `c150-kernel`
+(`lab/sent-bytes/kernel_link.py` in place of the relay).
 
 **Where the build departs from §8's text.** A visit whose dial or `fetch` the link failed before every owed frame landed (the pilot saw a WebTransport opening handshake and every H3 `fetch` fail at 3 % bursty loss) is kept as `failed` and counted as a `TIMEOUT` at the limit, never `VOID` (§8: `VOID` is a machine fault only). A `TIMEOUT` jump visit whose ask never went takes J as the whole limit. Check 4 is read as: frame 40's last
 byte before every fill frame owed at the ask but the one then in flight (an HTTP/2 or HTTP/3 `GET` of the rest may

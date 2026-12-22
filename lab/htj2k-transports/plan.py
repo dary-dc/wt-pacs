@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job per form (and per run
-label when counted; per mutant, on the first form, under mutants). lab/htj2k-transports/README.md
+label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too. lab/htj2k-transports/README.md
 
     python3 lab/htj2k-transports/plan.py [PLAN]
 """
@@ -13,7 +13,7 @@ MINUTES = {"smoke": 40, "pilot": 60, "mutants": 35, "counted": 180}
 
 
 def jobs(plan):
-    mode, forms, page = plan["mode"], plan["forms"], ["--page", plan["page"]]
+    mode, forms, page = plan["mode"], plan["forms"], ["--page", plan["page"], *plan.get("args", [])]
     if mode == "off":
         return []
     if mode == "smoke":

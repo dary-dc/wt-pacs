@@ -61,10 +61,11 @@ Where each number comes from, per visit:
 toward the client within 1 % (both count the same packets; the TUN's own drops, `unread`, are added to the relay's
 side). A visit outside it is VOID (§6).
 
-**In the product's telemetry build** the numerator is already there: the closing path row per session carries
-`sent_bytes` (= `udp_tx.bytes`, tested by `a_session_shorter_than_the_interval_leaves_its_totals`), `sent_packets`,
-`lost_bytes`; the session's summary carries the frame bytes it wrote. What a server cannot know is what the reader
-needed; the telemetry report gives the ratio over frames written, and the reader's share comes from the client.
+**In the product's telemetry build** the numerator is already there: each session's closing path row
+(`WTPACS_PATH_TELEMETRY`) carries `sent_bytes` (= `udp_tx.bytes`, tested by
+`a_session_shorter_than_the_interval_leaves_its_totals`), `sent_packets` and `lost_bytes`, and the report
+(`WTPACS_TELEMETRY`) each frame's bytes written. What a server cannot know is what the reader needed: that is the
+client's, so the ratio is computed where both meet (here, the rig's row).
 
 ## 3 · Theory: why quinn's sender may offer twice what crosses, and the kernel's not
 
