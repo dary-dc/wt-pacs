@@ -5,7 +5,7 @@
  *
  *   NODE_PATH=$(npm root -g) node lab/session-survival/handover_dry.mjs --base URL --control PORT --out rows.jsonl
  *     [--events rebind,rebind|cut|rebind,cut] [--rounds 2] [--arms built|fetch] [--fill 40] [--pace 250] [--at 3,6]
- *     [--series dry]
+ *     [--series dry] [--clients ARM=/path/consumer.js: that arm loads another copy of the client]
  * CHROME_ARGS adds launch flags (fetch_dry.sh's: QUIC forced to the relay, its certificate trusted).
  */
 import fs from "node:fs";
@@ -24,7 +24,6 @@ const ARMS = arg("--arms", "built").split(",");
 const FILL = Number(arg("--fill", 40));
 const PACE = Number(arg("--pace", 250));
 const SERIES = arg("--series", "dry");
-/** `--clients release=/client/arm-release/consumer.js`: that variant loads another copy of the client, a past revision. */
 const CLIENTS = Object.fromEntries(arg("--clients", "").split(",").filter(Boolean).map((kv) => kv.split("=")));
 const clientOf = (v) => (CLIENTS[v] ? `&client=${CLIENTS[v]}` : "");
 
