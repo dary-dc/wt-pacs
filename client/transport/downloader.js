@@ -881,13 +881,13 @@ async function connect() {
   if (!opening) issueFill();
 }
 
-/** A first dial that never settles is tried again, as a re-dial is; one that fails says so at once. */
+/** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
 async function firstDial() {
   for (let n = 1; ; n++) {
     try {
       return await connect();
     } catch (e) {
-      if (!cfg.survival || n >= deadlines.tries || e?.name !== "DialTimeoutError") throw e;
+      if (!cfg.survival || closed || n >= deadlines.tries) throw e;
       await sleep(deadlines.redialMs);
     }
   }

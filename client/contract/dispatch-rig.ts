@@ -1941,14 +1941,20 @@ async function anUndefinedOptionKeepsItsDefault(DownloaderClient: DownloaderCtor
   c.close();
 }
 
-/** A first dial refused outright fails `connect` at once and names why; only a dial that never settles is tried again. */
-async function aRefusedFirstDialFailsAtOnce(DownloaderClient: DownloaderCtor, check: Check) {
-  const { connect } = begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: 1 });
-  const outcome = await Promise.race([
-    connect.then((c) => (c.close(), "started"), (e) => String((e as Error)?.message ?? e)),
-    settle(3000).then(() => "still pending at 3 s"),
-  ]);
-  check(/dial refused/.test(outcome), `dial: a refused first dial fails connect and names why (${outcome})`);
+/**
+ * A first dial that fails is tried again as a re-dial is, `tries` dials in all, then fails `connect` naming why: Chromium fails a
+ * handshake that heard nothing for 4 s, a dark path, as it fails a refusal.
+ */
+async function aFailedFirstDialIsTriedAsARedialIs(DownloaderClient: DownloaderCtor, check: Check) {
+  const outcome = (connect: Promise<{ close(): void }>) =>
+    Promise.race([
+      connect.then((c) => (c.close(), "started"), (e) => String((e as Error)?.message ?? e)),
+      settle(3000).then(() => "still pending at 3 s"),
+    ]);
+  const twice = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries - 1 }).connect);
+  check(twice === "started", `dial: a first dial failed ${QUICK.tries - 1} times starts on the next (${twice})`);
+  const always = await outcome(begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries }).connect);
+  check(/dial refused/.test(always), `dial: a first dial failed ${QUICK.tries} times fails connect and names why (${always})`);
 }
 
 /** A command during a resumption waits for it rather than dialling beside it: one session, and the ask on it. */
@@ -2074,7 +2080,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     whenTheRedialsRunOutAnOwedAskIsNamed,
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,
-    aRefusedFirstDialFailsAtOnce,
+    aFailedFirstDialIsTriedAsARedialIs,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
