@@ -461,7 +461,7 @@ export class Controller {
     if (lost) {
       this.store.lost(i);
       if (this.#rewant) return;
-      this.#emit("failed", { scope: "frame", i, reason: `${reason}; asked again` });
+      this.#emit("failed", { scope: "frame", i: i % this.#n, reason: `${reason}; asked again` });
       this.#rewant = setTimeout(() => ((this.#rewant = null), this.store.want(this.want(), this.decodeFirst)), this.#retryMs);
       return;
     }

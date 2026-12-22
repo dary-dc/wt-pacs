@@ -1359,6 +1359,13 @@ test("a late level picture of a whole checked false is not painted", async () =>
   assert.deepEqual(events.filter(([t]) => t === "withheld").at(-1)?.[1], { i: 0, reason: "htj2k gave 1, not 2", exact: false });
 });
 
+/** A lost frame is named by its slice, as a refused one is: a level series' whole of frame 1 of 3 is frame 1, not 4. */
+test("a lost whole is named by its slice", () => {
+  const { c, events } = rig({ frames: 3, level: 1, retryMs: 1 });
+  c.refused(4, "the session was lost and could not be re-dialled", true);
+  assert.equal(events.filter(([t]) => t === "failed").at(-1)[1].i, 1);
+});
+
 for (const [name, fn] of tests) {
   try {
     await fn();

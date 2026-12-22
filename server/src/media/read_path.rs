@@ -163,7 +163,7 @@ impl FillReader {
     /// The whole of `span`, handed off to the wire. `next` is the frame the planner will ask
     /// for after it, and its read is running by the time this returns.
     pub async fn read(&mut self, span: FrameSpan, next: Option<FrameSpan>) -> Result<Bytes> {
-        let (held, spare) = self.settle().await?;
+        let (held, spare) = self.settle(span).await?;
         let spare = match held {
             Some((s, missed)) if s == span => {
                 self.stats.count(missed);
@@ -197,14 +197,15 @@ impl FillReader {
     }
 
     /// Awaits whatever the last call started, so its buffer can be reused whether or not
-    /// this frame is the one it holds.
-    async fn settle(&mut self) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
+    /// this frame is the one it holds. A failed read of another frame was abandoned: it fails nothing.
+    async fn settle(&mut self, span: FrameSpan) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
         match mem::replace(&mut self.ahead, Ahead::Idle) {
             Ahead::Idle => Ok((None, Vec::new())),
-            Ahead::Named(span, fetch) => {
-                let (buf, missed) = fetch.land().await?;
-                Ok((Some((span, missed)), buf))
-            }
+            Ahead::Named(named, fetch) => match fetch.land().await {
+                Ok((buf, missed)) => Ok((Some((named, missed)), buf)),
+                Err(_) if named != span => Ok((None, Vec::new())),
+                Err(err) => Err(err),
+            },
         }
     }
 
@@ -367,7 +368,13 @@ impl TileReader {
         for &want in iter::once(&span).chain(upcoming).take(named) {
             if self.holding(want).is_none() {
                 let w = self.free_slot(span, upcoming);
-                self.wait(w).await?;
+                if let Err(err) = self.wait(w).await {
+                    // Only a failure of w's own abandoned read is dropped: a ring read still in w is not.
+                    let abandoned = self.slots[w].read.is_none() && self.slots[w].key.is_none();
+                    if !abandoned {
+                        return Err(err);
+                    }
+                }
                 self.begin(w, want)?;
             }
         }
@@ -983,6 +990,60 @@ mod tests {
         assert!(rt.block_on(tile.read(span, &[])).is_err(), "precondition: the read did not fail");
         let out = rt.block_on(tile.read(span, &[])).expect("read again");
         assert_eq!(&out[..], &frame_pattern(0, LEN)[..], "the frame came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **A fill that seeks is not failed by the read it left behind**: the frame the fill named
+    /// next and then did not ask for fails on the device, and the frame asked for instead still
+    /// arrives whole.
+    #[test]
+    fn a_seek_is_not_failed_by_the_read_it_abandoned() {
+        let dir = scratch("fillseek");
+        let path = write_bundle(&dir, 4, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3] = spans(&store, &[0, 1, 2, 3])[..] else { unreachable!("four frames") };
+
+        let mut fill = FillReader::new(Arc::clone(&store));
+        rt.block_on(fill.read(f0, Some(f1))).expect("frame 0");
+        while matches!(&fill.ahead, Ahead::Named(_, Fetch::Pooled(read)) if !read.is_finished()) {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        store.fail_blocking_reads(1);
+        rt.block_on(fill.read(f1, Some(f2))).expect("frame 1, read ahead");
+        let out = rt.block_on(fill.read(f3, None)).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **A tile read is not failed by a read it abandoned**: a frame named ahead and then not
+    /// asked for fails on the device, and the next frames asked for, which recycle its slot,
+    /// still arrive whole.
+    #[test]
+    fn a_tile_read_is_not_failed_by_a_read_it_abandoned() {
+        let dir = scratch("tileabandon");
+        let path = write_bundle(&dir, 5, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3, f4] = spans(&store, &[0, 1, 2, 3, 4])[..] else { unreachable!("five frames") };
+        let landed = |tile: &TileReader| {
+            while tile.slots.iter().any(|s| matches!(&s.read, Some(InFlight::Pool(read)) if !read.is_finished())) {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+        };
+
+        let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), 2);
+        rt.block_on(tile.read(f0, &[f1])).expect("frame 0");
+        landed(&tile);
+        store.fail_blocking_reads(1);
+        rt.block_on(tile.read(f1, &[f2])).expect("frame 1, frame 2 named");
+        landed(&tile);
+        let out = rt.block_on(tile.read(f3, &[f4])).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
         std::fs::remove_dir_all(&dir).ok();
     }
 
