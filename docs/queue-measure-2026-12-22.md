@@ -95,6 +95,10 @@ Closes 2026-12-29 23:59 UTC.
 | TEST-GAPS-REVIEW | 12-22 00:00 | TEST-GAPS done | blind, §Reviews; not merged | 12-26 12:00 |
 | DEFECT-HUNT | 12-22 00:00 | — | `docs/queue/DEFECT-HUNT/page.md`; a failing test per defect on `claude/defect-hunt` | 12-25 12:00 |
 | DEFECT-HUNT-REVIEW | 12-22 00:00 | DEFECT-HUNT done | blind, §Reviews; not merged | 12-26 12:00 |
+| INGEST-DEFECTS-FIX | 12-22 03:00 | DEFECT-HUNT-REVIEW done | `claude/ingest-defects-fix` from `claude/release-v0`; draft PR into it | 12-27 12:00 |
+| INGEST-DEFECTS-FIX-REVIEW | 12-22 03:00 | INGEST-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| CLIENT-DEFECTS-FIX | 12-22 03:00 | DEFECT-HUNT-REVIEW done | `claude/client-defects-fix` from `claude/release-v0`; draft PR into it | 12-27 12:00 |
+| CLIENT-DEFECTS-FIX-REVIEW | 12-22 03:00 | CLIENT-DEFECTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -495,6 +499,37 @@ Checked by: rows recompute with `read.py`; the diff touches only the page, its r
 ### SHORT-TRANSFER-GAP-FIX-REVIEW
 
 Blind, §Reviews: B1, m1 and m2 closed, the new section pushed before its rows, nothing else changed; ends "ready to merge:
+branch, commit" or fix rows.
+
+### INGEST-DEFECTS-FIX
+
+*Plan.* Decides nothing new: closes I4, I2, I1, I3 of `docs/queue/DEFECT-HUNT/page.md` (reviewed in
+`docs/queue/DEFECT-HUNT-REVIEW/findings.md`). Start at `claude/release-v0`'s tip; cherry-pick the four tests from `claude/defect-hunt`
+`034c09b5d`; for each, the page's smallest fix, then drop its `#[ignore]` and rename it to the claim it now makes:
+* **I4**: refuse an update whose instance group changes Number of Frames (and Instance Number, the page's suspicion it covers).
+* **I2**: compare the addition's metadata over the union of both key sets.
+* **I1**: in the no-op branch of `study_db::record`, verify the rows as stored, not the package's.
+* **I3**: `sender::next` builds nothing while the series has no new instance, whatever its revisions.
+Checked by: each test fails on the tip and passes with its fix; each fix reverted alone fails its test (mutated); the receiver's
+ADR (`docs/adr/pacs-receiver.md`) and `docs/lines/metadata.md`'s defects entry corrected in place; nothing else changed.
+
+### INGEST-DEFECTS-FIX-REVIEW
+
+Blind, §Reviews: I4, I2, I1, I3 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
+branch, commit" or fix rows.
+
+### CLIENT-DEFECTS-FIX
+
+*Plan.* Closes C2 and C3 of `docs/queue/DEFECT-HUNT/page.md`, in the forms of `docs/queue/DEFECT-HUNT-REVIEW/findings.md` m1, m2.
+Start at `claude/release-v0`'s tip; bring the two tests from `claude/defect-hunt` `6719c6f9c` without the `DEFECTS=1` gate:
+* **C2**: `toWire` fails a frame whose re-dial failed as lost (`err instanceof DialError`, as the command path does).
+* **C3**: `#failedCheck` on a level series' whole also drops slice `k % n`'s level picture, withholds it and marks it failed-checked.
+Checked by: each test fails on the tip and on its reverted fix, the client suites green; `docs/client/design.md` unchanged unless
+a line it states moves; nothing else changed.
+
+### CLIENT-DEFECTS-FIX-REVIEW
+
+Blind, §Reviews: C2 and C3 closed, each test shown failing on its reverted fix, nothing else changed; ends "ready to merge:
 branch, commit" or fix rows.
 
 ### Reviews
