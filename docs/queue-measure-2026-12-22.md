@@ -38,7 +38,9 @@ Closes 2026-12-29 23:59 UTC.
 | NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW | 12-22 01:45 | NATIVE-SWITCH-PHONE-HARNESS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | EMULATOR-PILOT | 12-22 00:00 | — | `claude/emulator-pilot`; page, workflow, rows; draft PR | 12-24 12:00 |
 | EMULATOR-PILOT-REVIEW | 12-22 00:00 | EMULATOR-PILOT done | blind, §Reviews; not merged | 12-25 12:00 |
-| EMULATOR-SWITCH-ORDER | 12-22 00:00 | EMULATOR-PILOT-REVIEW done | `claude/emulator-switch-order`; page, rows; draft PR | 12-26 12:00 |
+| EMULATOR-PILOT-FIX | 12-22 02:00 | EMULATOR-PILOT-REVIEW done | `claude/emulator-pilot`; page corrected, one re-check run, rows; PR 617 | 12-25 12:00 |
+| EMULATOR-PILOT-FIX-REVIEW | 12-22 02:00 | EMULATOR-PILOT-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
+| EMULATOR-SWITCH-ORDER | 12-22 00:00 | EMULATOR-PILOT-REVIEW done, EMULATOR-PILOT-FIX-REVIEW done | `claude/emulator-switch-order`; page, rows; draft PR | 12-26 12:00 |
 | EMULATOR-SWITCH-ORDER-REVIEW | 12-22 00:00 | EMULATOR-SWITCH-ORDER done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-SWITCH-EMULATED | 12-22 00:00 | — | `claude/native-switch-emulated`; rows, results; draft PR | 12-25 12:00 |
 | NATIVE-SWITCH-EMULATED-REVIEW | 12-22 00:00 | NATIVE-SWITCH-EMULATED done | blind, §Reviews; not merged | 12-26 12:00 |
@@ -191,6 +193,20 @@ on 2026-12-21 (`docs/phone-rows/raw/2026-12-21/phone-network/a-migration/`), in 
 version and the certificate route it needed are recorded. Fail any: say which, stop, and the two rows that need it end "not run".
 A server on the runner may see one address for both networks (the emulator's NAT): find out and say what that hides.
 *Rules out:* any claim on time.
+
+### EMULATOR-PILOT-FIX
+
+*Appended by EMULATOR-PILOT-REVIEW (B1, m1 to m3: `docs/queue/EMULATOR-PILOT-REVIEW/findings.md`).* *Decides:* whether check 3's
+fail is the emulator's or the pilot's build, so EMULATOR-SWITCH-ORDER runs on the emulator or ends "not run".
+*Plan.* (1) Correct the page in place: name the three differences from the phone's run (Chrome 133 against the phone's 158; 30 s
+rounds against the phone protocol's 60 s, the mobile session watched about 10.7 s after Wi-Fi's return; `mobile_data_always_on`
+unread) in its Limits and in "Why the return differs"; the "unchanged, as on the phone" sentence says the pace. (2) Pre-register,
+pushed before it runs, one re-check run as a dated section: the phone's pace (`--pace <60000 / frames>`), `settings get global
+mobile_data_always_on` and the cellular network's id read before the rounds and after each round, and the newest Chrome or Chromium
+that installs on an x86_64 image from a sourced build (name it; none newer than 133: say so and keep 133); 10 rounds, check 3 read
+as before; whether to change `mobile_data_always_on` is decided on the page before the run, with its reason. (3) m1 to m3: commit
+the masked connectivity dumps, say what `distinct_ipv4` rests on, the job fails on an empty `handover.jsonl`. (4) The verdict
+rewritten with its scope; misses reported, not rerun. *Rules out:* any claim on time.
 
 ### EMULATOR-SWITCH-ORDER
 
