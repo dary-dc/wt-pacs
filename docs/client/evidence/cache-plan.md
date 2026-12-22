@@ -1687,3 +1687,46 @@ parent `b390ad038` with an A/A, interleaved, 7 pairs a cell (5 for the other sto
 Every cell a tie, the A/A within 3 ms. What the fix gives back: the unfixed change's sooner first picture in the 8–49 cell
 (432 → 276 ms at 143 ms a decode) came from decoders left idle for the head; it now waits behind kept frames already with a
 decoder, as in the parent. The scroll cells of the table above, re-timed on the fix: `claude/work-ledger:docs/queue/SCROLL-BACKLOG-FIX/read.txt`.
+
+### 11.17 · The kept pass on need (2026-12-22)
+
+**The waste** (*measured*, `claude/work-ledger:docs/queue/WASTE-CLIENT/page.md` R9): `serveKept` ran from every `pump`
+and `serveWant`, about 1 800 times a 600-frame session, each a filter of the whole decode order: 810 776 calls of its
+`owed` test cold, where the cache held nothing of the want.
+
+**The change** (`client/transport/downloader.js`). A pass runs after a want change, and after that only while a frame of
+the want is kept and unread or a frame read for a want is still owed (`keptForWant`); a cache write of a frame the want
+holds sets it again. The queues now stay in the want's order as frames land (`enqueue`), which the pass used to restore
+on every event, and the pass sorts each queue by the frame's place in the want rather than ranking only the next frames
+the decoders take. What decodes first is the same: the decoders take only from the front, and the front holds the want's
+earliest queued frames either way (theory). §11.16's rule is kept: the want's next frames read in its order, at most as
+many as the decoders take.
+
+**Tested** (`client/transport/downloader.test.mjs`, S11 to S14): a cold fill of 200 frames looks at each once (the parent
+looks 120 200 times); frames landing out of order and a reversed want decode in the want's order; a reopen with a jump
+reads in the same order as the parent; a frame read for the want leaves the queue when wire frames take its place, and is
+read again. Each failed on a mutant (the parent; a landed frame pushed at the queue's end; no pass on a want change; a
+frame read for a want not counted). The line that sets the flag on a cache write of a wanted frame has no test: it covers
+a decode's end racing its acknowledgement, which the stand-ins cannot order.
+
+**Measured** (protocol pushed before the run: `claude/work-ledger:docs/queue/KEPT-PASS-ON-NEED/page.md`, `d2d507d79`;
+rows, driver and `read.txt` beside it). Parent `55da266aa` against the change `3b981d989`, interleaved in a seeded order,
+2026-12-22 16:52–17:03 UTC. Counts: the client waste count's harness unchanged (`lab/waste-client/` at `claude/waste-client`
+`8a5abc31b`), 5 rounds each; medians (range):
+
+| visit | `owed` calls: parent → change | `serveKept` share of the downloader's busy samples | downloader busy samples |
+| --- | --- | --- | --- |
+| cold | 810 776 → **600** | 16.6 % (10.3–18.5) → **0 %** | 3 220 → 2 670 |
+| reopen | 808 216 → 808 216 | 22.2 % → 22.7 % | 1 413 → 1 406 |
+
+Frames on the wire, decodes (600) and cache reads (1 200 reopen) equal in both arms. First picture and fill, the viewer's
+own status line with no probe, 7 pairs (`time.mjs`), medians, ms: cold 151 → 135 and 1 287 → 1 213; reopen 163 → 180 and
+977 → 1 003. The pre-registered slowdown (above 10 % in median with the change slower in 5 pairs or more) is not met: the
+reopen's first picture is 10.4 % above in median but slower in 4 of 7 pairs, inside both arms' ranges (125–198 ms).
+
+**Verdict, with its scope.** Cold, the pass is gone: one look a want. A reopen is unchanged, as predicted: every frame of
+its want is kept until read, so the pass still runs on each event and filters the whole order, 22.7 % of the
+downloader's busy samples. Bounding that needs the set of the want's kept, unread frames kept beside the order (option
+(b)), owed. Limits: one series shape (600 frames, 512 × 512 12-bit lossless HTJ2K, CT-like, a 512-frame window), the
+loopback, a 4-core cloud container, headless Chromium, the default preset; counts and shares between arms on one
+machine, never a phone's time.
