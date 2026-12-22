@@ -497,44 +497,49 @@ async function aDeliveredFrameIsNotFailed() {
 }
 await aDeliveredFrameIsNotFailed();
 
-/** After an ask during a fill, the remainder is re-issued exactly once, on the asked frame's head: not before it, not again when the ask lands. */
-async function theRemainderIsReissuedOnce() {
-  {
-    const expected = ["", "3-6", "3-6"];
-    const fills = [];
-    const asks = new Map();
-    let onFrame;
-    globalThis.fakeTransport = {
-      connect: async () => ({
-        requestFrame: (i, onHead) => new Promise((resolve) => asks.set(i, { resolve, onHead })),
-        stats: () => ({ closed: null, lastByteAt: performance.now() }),
-        fillFrames: (from, to, f) => {
-          fills.push(`${from}-${to}`);
-          onFrame = f;
-        },
-        endStream: async () => {},
-        close() {},
-      }),
-    };
-    const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // refill";
-    await import("./downloader.js?refill");
-    const config = { decode: false, decoders: 0, transport, survival: false };
-    await onmessage({ data: { kind: "start", config } });
-    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
-    await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
-    for (const i of [0, 1, 2]) onFrame(frame(i));
-    await onmessage({ data: { kind: "ask", index: 7 } });
-    await settle();
-    const seen = [fills.slice(1).join()];
-    asks.get(7).onHead?.();
-    seen.push(fills.slice(1).join());
-    asks.get(7).resolve(frame(7));
-    await settle();
-    seen.push(fills.slice(1).join());
-    check(seen.join("|") === expected.join("|"), `remainders after the ask, its head, its landing: ${seen.join(" | ")}, not ${expected.join(" | ")}`);
-  }
+/**
+ * After an ask during a fill, nothing is asked again on the asked frame's head or its landing; once the server names
+ * 5-7 unwritten, 5 and 6 are asked, and 3 and 4, which it wrote, are not. docs/WIRE.md §Proposed: the server names
+ * what an ended fill did not write
+ */
+async function theRemainderIsAskedOnceTheServerNamesIt() {
+  const fills = [];
+  const asks = new Map();
+  let onFrame;
+  let onEnded;
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: (i, onHead) => new Promise((resolve) => asks.set(i, { resolve, onHead })),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      fillFrames: (from, to, f, _e, ended) => {
+        fills.push(`${from}-${to}`);
+        onFrame = f;
+        onEnded = ended;
+      },
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // refill";
+  await import("./downloader.js?refill");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  for (const i of [0, 1, 2]) onFrame(frame(i));
+  await onmessage({ data: { kind: "ask", index: 7 } });
+  await settle();
+  asks.get(7).onHead?.();
+  asks.get(7).resolve(frame(7));
+  await settle();
+  const before = [fills.slice(1).join(), [...asks.keys()].join()];
+  onEnded(5, 7);
+  await settle();
+  for (const i of [3, 4]) onFrame(frame(i));
+  await settle();
+  check(before.join("|") === "|7", `nothing asked again on the head or the landing (fills ${before[0]}, asks ${before[1]})`);
+  check(fills.length === 1 && [...asks.keys()].join() === "7,5,6", `5 and 6 asked, 3 and 4 not (fills ${fills}, asks ${[...asks.keys()]})`);
 }
-await theRemainderIsReissuedOnce();
+await theRemainderIsAskedOnceTheServerNamesIt();
 
 /**
  * The downloader keeps each decoder's end of its pixel channel reachable for the decoder's life: Firefox deletes
@@ -1083,6 +1088,18 @@ async function anEndedRunsWrittenFramesAreNotAskedAgain() {
   check(JSON.stringify(w.fills.at(-1)) === "[16,31]", `once they landed, the next want is one run (runs ${JSON.stringify(w.fills)})`);
 }
 await anEndedRunsWrittenFramesAreNotAskedAgain();
+
+/** A run whose last frame an ask took, every other frame landed and no `fill_ended` came, has ended: the next want is a run. */
+async function aRunEndedByItsFramesLandingLetsTheNextRunGo() {
+  const w = await wantWorld("run-landed", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()] } });
+  await onmessage({ data: { kind: "ask", index: 7 } });
+  for (let i = 0; i < 7; i++) w.onFill(frame(i));
+  await w.serveOne();
+  await onmessage({ data: { kind: "want", indices: [...Array(8).keys()].map((k) => 10 + k) } });
+  check(JSON.stringify(w.fills) === "[[0,7],[10,17]]", `the next want is a run (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+}
+await aRunEndedByItsFramesLandingLetsTheNextRunGo();
 
 // The cache of coded frames, on a stand-in OPFS: docs/client/evidence/cache-plan.md §11.6.
 const XXH3 = new URL("../decode/wasm/built/xxh3/xxh3.wasm", import.meta.url);
@@ -1815,5 +1832,5 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, a want leaving its run stopping what it dropped, a frame its held successor needs not stopped, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, an ended run's written frames asked once: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, a want leaving its run stopping what it dropped, a frame its held successor needs not stopped, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, an ended run's written frames asked once, a run ended by its frames landing: ok");
 process.exit(failed ? 1 : 0);

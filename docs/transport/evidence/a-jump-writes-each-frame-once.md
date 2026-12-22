@@ -9,7 +9,7 @@ before the first counted row, and every row names the commit that holds it (`pag
 [`the-window-from-the-delivered-rate.md`](the-window-from-the-delivered-rate.md) §9 measured that on a jump during a
 fill the server writes the frames in flight at the ask twice: frames written ÷ needed 1.24–1.29 on every QUIC arm and
 form, 1.00 over the WebSocket. The change ([`../../WIRE.md`](../../WIRE.md) §Proposed: the server names what an ended
-fill did not write, built at `5d8867ba5`) has the server answer a message that ends a fill with `fill_ended {next, to}`
+fill did not write, built at `5d8867ba5`, its ask path at the commit the counted rows name) has the server answer a message that ends a fill with `fill_ended {next, to}`
 and the downloader keep the ended run's other frames owed until they land. Decided here: **whether that removes the
 second copy without slowing the reader**, and so whether the wire change is proposed for the release.
 
@@ -32,15 +32,21 @@ frame from the dial. CPU and the count check as [`sent-bytes.md`](sent-bytes.md)
 
 ## 3 · Theory
 
-**Today (read, `client/transport/downloader.js` at `56e6a4ddd`).** On the jump the downloader asks frame 40, which ends the
-fill on the server between two frames. The frames the fill had written and the network still held — about what the
-send window held at the ask — keep coming. When 40 lands the downloader forgets every frame of the ended run not yet
-in hand ("what the run wrote is here by then"), asks them again, and drops their late copies. On the shared stream 40
-arrived behind them, so the forgetting lost nothing; with the asked frame's stream ranked first (since 2026-12-11) it
-overtakes them, so each frame in flight at the ask is written twice. **Measured** there: 0.24–0.29 of the needed bytes,
-about 4–5 frames of 2.14 MB (**derived**: 0.24 × 36.4 MB ÷ 2.14 MB = 4.1).
+**Today (read, `client/transport/downloader.js` at `56e6a4ddd`).** The rig's jump is an ask: the page asks frame 40
+(`requestFrame`) while its want stays 0–15 (`lab/htj2k-transports/page.js`). The ask ends the fill on the server between
+two frames; the frames the fill had written and the network still held keep coming. On the asked frame's envelope head
+the downloader re-issues the rest of the run as one `stream_frames` from its first frame not yet in hand ("the remainder
+is re-issued on the asked frame's envelope head"), and that names the frames still in flight, so the server writes them
+again. A want that moves (the rig's `move` kind) reaches the same end by another path: the downloader forgets the ended
+run's frames when the asked frame lands ("what the run wrote is here by then") and asks them again. On the shared stream
+the asked frame came behind everything the fill had written, so its head meant they were here; with its stream ranked
+first (since 2026-12-11) it overtakes them. **Measured** there: 0.24–0.29 of the needed bytes, about 4–5 frames of
+2.14 MB (**derived**: 0.24 × 36.4 MB ÷ 2.14 MB = 4.1). *Corrected 2026-12-22, before any counted row:* this paragraph
+named only the forgetting on the asked frame's landing; the smoke run (`9f56f1128`, one round) showed the jump kind
+unchanged by a client that fixed that alone, which led to the re-issue on the head.
 
-**With the change.** Frames the fill wrote stay owed and their late copies are kept; only `next..=to` is asked again.
+**With the change.** Nothing is re-issued on the asked frame's head or its landing. When the server names `next..=to`
+unwritten, the run's frames before `next` stay owed and their late copies are kept; those from `next` are asked again.
 The second copy of a frame in flight goes. Predicted share: **0** but for a frame both the run and an ask carried; frame
 40 lies outside the fill (0–15), so no such frame on this visit. **JF**: the duplicated bytes no longer queue in front of
 the fill's rest; **derived** at 20 Mbit/s, 0.24–0.29 × 36.4 MB ≈ 8.7–10.6 MB is 3.5–4.2 s of link time, so JF earlier by
@@ -48,7 +54,7 @@ up to that, less what the re-ask's round trip cost today. **J**: the ask leaves 
 first in both arms, so a tie. **F**: a plain visit ends no fill, the server sends no `fill_ended`, the clients take the same
 path: a tie. **BJ**: falls with the share, by about its 0.24–0.29 × (offered ÷ written).
 
-**What differs besides (read).** Today the rest of the fill is re-asked as one `stream_frames` once 40 lands; with the
+**What differs besides (read).** Today the rest of the fill is re-issued as one `stream_frames` on 40's head; with the
 change the frames named unwritten are asked four at a time (`askDepth`) while the run's late frames are owed, and the
 asks are topped up as each lands. Theory says that holds the link as full (four 2.14 MB frames against a path that holds
 375 kB at 150 ms, **derived**), so it costs JF nothing; the run says.

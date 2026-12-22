@@ -249,9 +249,10 @@ host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.m
 **The defect (measured).** On a jump during a fill the server writes the frames in flight at the ask twice: frames
 written ÷ needed 1.24–1.29 on every QUIC arm and form, 1.00 over the WebSocket
 ([`transport/evidence/the-window-from-the-delivered-rate.md`](transport/evidence/the-window-from-the-delivered-rate.md) §9).
-**The cause (read):** the downloader forgets an ended run's frames when the ask lands, "what the run wrote is here by
-then". That held on the shared stream; with the asked frame's stream ranked above the fill's (§Media streams) the ask
-lands first, the re-ask names frames the run already wrote, and their late copies are dropped on arrival.
+**The cause (read):** the downloader re-issues the rest of the run on the asked frame's envelope head, and on a want
+that moves it forgets the ended run's frames when the ask lands, "what the run wrote is here by then". Both held on the
+shared stream; with the asked frame's stream ranked above the fill's (§Media streams) the ask comes first, the re-ask
+names frames the run already wrote, and the server writes them again.
 
 **Why the client cannot fix it alone (read).** The client must tell a frame the ended fill wrote, still on its way, from
 one it never wrote. With one stream a frame, an unwritten frame and an unarrived one look the same: no stream, no
@@ -270,8 +271,9 @@ bytes. Waiting for quiet costs a round trip or more on every jump; re-asking cos
   `N..=B` but the frames an ask had served (`fill_resumes`, lab only). No state is kept past the message; a fill that
   ran to its end, or ended with nothing left, sends none.
 
-**The client under (b).** A run the want's head left keeps each frame the want still holds owed until it lands, or
-until a `fill_ended` names it unwritten, which asks it again at once. A frame the want dropped is forgotten as today
+**The client under (b).** An ask during a fill re-issues nothing on the asked frame's head: the run's frames stay owed
+until each lands or a `fill_ended` names it unwritten, which asks it again at once; a run whose every frame landed, or
+whose last frame an ask took, has ended without one. A run the want's head left is kept the same way. A frame the want dropped is forgotten as today
 (its stream stopped if its head is in, its late copy dropped otherwise). The session's loss forgets every ended frame,
 as the replacement wrote none.
 

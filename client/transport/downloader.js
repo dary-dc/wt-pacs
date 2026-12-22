@@ -36,6 +36,8 @@ let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
 let dialled = false;
 let asksInFlight = 0;
+/** The server recites `wanted`'s run: it is not asked again until the run ends or the server names what it left. */
+let filling = false;
 // The dial and the decoders start together; dispatch waits on this, the dial does not.
 let decodersUp = false;
 let decoderLoss = "none is configured";
@@ -256,6 +258,7 @@ function arrived(index, frame) {
   redials = 0;
   wanted.delete(index);
   ended.delete(index);
+  if (!wanted.size) filling = false;
   watch();
   sessionBytes += frame.bytes.length + 8;
   arrivals.bytes += frame.bytes.length;
@@ -447,6 +450,7 @@ function serveWant() {
     // The run no longer serves the head: the next ask ends it on the server.
     for (const i of wanted) ended.add(i);
     wanted.clear();
+    filling = false;
     // What it has in flight that the want dropped stops there, so the ask waits behind none of it. docs/transport/evidence/a-jump-during-a-fill.md
     for (const i of session?.stopFrames?.((i) => order.has(i) || keepOrder.includes(i) || waitedOn(i)) ?? []) forget(i);
     // The head is asked at once, so a head the ended run had in flight crosses twice.
@@ -474,8 +478,11 @@ const waitedOn = (index) => {
   return false;
 };
 
-/** The server wrote none of `next..=to`: an ended frame among them is asked again. */
+/** The server wrote none of `next..=to`: an ended frame among them is asked again, and an ask ended the run it recited. */
 function unwritten(next, to) {
+  if (filling) for (const i of wanted) i < next ? ended.add(i) : forget(i);
+  if (filling) wanted.clear();
+  filling = false;
   for (const i of ended) if (i >= next && i <= to) forget(i);
   serveWant();
 }
@@ -571,7 +578,9 @@ function fillHandlers(from, to) {
       const issued = runs;
       arrived(frame.frameIndex, frame);
       // A second fill of the same run would end the first on the server and send its head again.
-      if (frame.frameIndex === to && runs === issued) issueFill();
+      if (frame.frameIndex !== to || runs !== issued) return;
+      filling = false;
+      issueFill();
     },
     onEnded: (next, last) => ep === epoch && unwritten(next, last),
     // A refused range is one frame_error at `from`, so the run fails whole.
@@ -579,17 +588,20 @@ function fillHandlers(from, to) {
       if (ep !== epoch || lost()) return;
       const issued = runs;
       for (let i = from; i <= to; i++) if (wanted.has(i)) fail(i, reason);
-      if (runs === issued) issueFill();
+      if (runs !== issued) return;
+      filling = false;
+      issueFill();
     },
   };
 }
 
 function issueFill() {
-  if (asksInFlight > 0 || !session || session.stats().closed) return;
+  if (filling || asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
   const { onFrame, onError, onEnded } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError, onEnded);
+  filling = true;
   runs += 1;
   issuedAt = performance.now();
   watch();
@@ -624,6 +636,7 @@ const reaskOwed = () => { for (const i of owedAsks()) ask(i, session); };
 
 function retire() {
   for (const i of ended) forget(i);
+  filling = false;
   epoch += 1;
   asksInFlight = 0;
   session.close();
@@ -857,6 +870,7 @@ async function connect() {
     const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
+    filling = Boolean(opening);
     return opening;
   })();
   let opening = null;
