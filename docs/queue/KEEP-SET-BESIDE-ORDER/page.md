@@ -1,6 +1,6 @@
 # The reopen's kept pass bounded: protocol (pushed before the first counted run)
 
-Row KEEP-SET-BESIDE-ORDER, `docs/queue-measure-2026-12-22.md`. Written 2026-12-22 20:35 UTC by the row's session.
+Row KEEP-SET-BESIDE-ORDER, `docs/queue-measure-2026-12-22.md`. Written 2026-12-22 20:23 UTC by the row's session.
 Change: `claude/keep-set-beside-order` at `7bee3ca59` (parent `claude/kept-pass-on-need` `170fe89bb`, reviewed ready).
 Harness: `lab/waste-client/` of `claude/waste-client` at `8a5abc31b`, copied unchanged into both arms' work trees;
 `run.sh`, `time.mjs` and `read.py` beside this page are KEPT-PASS-ON-NEED's, copied unchanged (its seeds included).
