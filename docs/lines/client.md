@@ -31,7 +31,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 its review; lab settings `idleDecoderMs` and `decodersAtStart`, off; ending idle decoders proposed as the default, not made
 ([`idle-decoders.md`](../client/evidence/idle-decoders.md)); the exact decoder on its first ask run 2026-12-22 (lab `?exactOpts`),
 proposed as the default too, not made; a group's decoder kept past T while its next frame is owed (fixed 2026-12-22, PR 646,
-reviewed 2026-12-22 at b89f93e58: ready to merge). Owed: the same sessions on a phone.
+reviewed 2026-12-22 at b89f93e58: ready to merge); an `Object.prototype` name refused as an option key, and a check that
+`?exactOpts` reaches the exact downloader (2026-12-22, PR 646, its review next). Owed: the same sessions on a phone.
 
 **Known, not carried by a row:**
 
