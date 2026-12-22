@@ -7,7 +7,7 @@ ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 DIR="${1:?usage: build.sh DIR}"
 git -C "$ROOT" worktree add --detach "$DIR" HEAD >/dev/null
 cp "$HERE/quinn-proto-0.11.19-lab-no-pacing.patch" "$DIR/patches/"
-sed -i 's/WHAT="probe-every-space reply-repeated-initial"/WHAT="probe-every-space reply-repeated-initial lab-no-pacing"/' "$DIR/scripts/patch_crate.sh"
+sed -i 's/WHAT="probe-every-space port-only-mapped"/WHAT="probe-every-space port-only-mapped lab-no-pacing"/' "$DIR/scripts/patch_crate.sh"
 grep -q 'lab-no-pacing"' "$DIR/scripts/patch_crate.sh"
 (cd "$DIR" && cargo build --release -q -p series-server --features lab-levers,telemetry)
 # git apply skips, silently, a git-style patch for a path outside the directory it runs in, so the build is checked.

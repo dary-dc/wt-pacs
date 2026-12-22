@@ -124,7 +124,6 @@ mod tests {
             congestion: Congestion::Bbr,
             initial_window: Some(4),
             initial_rtt_ms: Some(5),
-            reply_repeated_initial: false,
             segmentation_offload: true,
         };
         assert_eq!(parse(&flags).tuning, tuning);
@@ -136,7 +135,7 @@ mod tests {
     fn the_default_build_refuses_every_lab_lever() {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
-            &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
+            &["--send-window-follows-cwnd"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"],
         ];
         for flag in flags {
@@ -162,7 +161,7 @@ mod tests {
         assert_eq!(parse(&[]).lab, LabLevers::default());
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
-            "--send-window-follows-cwnd", "--reply-repeated-initial",
+            "--send-window-follows-cwnd",
             "--advise-tile-names", "--fill-resumes-after-asks",
         ];
         let lab = LabLevers {
@@ -171,7 +170,6 @@ mod tests {
             stall_after_bytes: Some(7),
             segmentation_offload: false,
             send_window_follows_cwnd: true,
-            reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
         };

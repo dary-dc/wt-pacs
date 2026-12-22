@@ -236,7 +236,8 @@ re-port, and two `lab/disk-access-bench/arms/*.patch` name `--hold-sessions` (wh
 (m3); for `--reply-repeated-initial`, `patches/quinn-proto-0.11.19-reply-repeated-initial.patch`, its word in
 `scripts/patch_crate.sh`'s `WHAT`, and its lines in `patched/quinn-proto/{build.rs,Cargo.toml}`. That patch is applied to the
 quinn-proto every build compiles, so this changes the shipped binary's dependency; for it, one patch fewer to carry at the
-next quinn-proto bump. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run.
+next quinn-proto bump. *Undo:* a revert while the transport stands still. *Would change it:* a queued re-run. *Done for
+`--reply-repeated-initial`, 2026-12-22.*
 The other levers: **keep**, each has lab scripts; their product-build fields (S6's row) **merge into one**
 `cfg(feature = "lab-levers")` where the type allows, a separate change.
 

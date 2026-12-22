@@ -1939,7 +1939,10 @@ B it is 220 ms ahead of H on the 0.8 % of Chromium opens that lose part of the f
 *The owner's reading, 2026-10-14:* H over R — the same browser gain from a setting, not a carried quinn-proto patch.
 Proposed, not merged: draft #41 (`7b4519c5`) makes 100 ms the default and removes R's flag, patch and tests; its test
 dials with the first flight swallowed and fails at quinn's 333 ms. Until the owner adopts it the server keeps quinn's
-333 ms and R stays a flag, off by default; `git cherry-pick 7b4519c5` restores the proposal. The A/A caveat stands: R's cells A and C ran every
+333 ms and R stays a flag, off by default; `git cherry-pick 7b4519c5` restores the proposal. *Corrected 2026-12-22:* R's flag, its
+quinn-proto patch and its two tests are removed at the owner's word, a carried patch fewer for a lever no deployment
+pulls; the server keeps quinn's 333 ms. The last tree that carries R is `524e57ed0`; its patch is
+`patches/quinn-proto-0.11.19-reply-repeated-initial.patch` there. The A/A caveat stands: R's cells A and C ran every
 arm at a 38 400-byte initial window, against today's 12 000; IRTTMEASURE's H ran at 12 000.
 
 ### After a blink, 2026-09-19

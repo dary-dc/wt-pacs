@@ -25,10 +25,6 @@ pub struct LabLevers {
     /// frames. docs/transport/link-conditions.md §ASKAHEAD
     #[arg(long, default_value_t = false)]
     pub send_window_follows_cwnd: bool,
-    /// Lab only: answer a client's repeated Initial with the unacknowledged handshake flight,
-    /// once a connection. docs/transport/transport-conclusions.md §3, Answering a repeated Initial.
-    #[arg(long, default_value_t = false)]
-    pub reply_repeated_initial: bool,
     /// Lab only: row 259's arm T1, one `WILLNEED` per tile name past the slots. docs/adr/disk-access.md §9
     #[arg(long, default_value_t = false)]
     pub advise_tile_names: bool,
@@ -45,7 +41,6 @@ impl Default for LabLevers {
             stall_after_bytes: None,
             segmentation_offload: true,
             send_window_follows_cwnd: false,
-            reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
         }
@@ -91,9 +86,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if let Some(bytes) = lab.stall_after_bytes {
         warn!(bytes, "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one");
     }
-    if lab.reply_repeated_initial {
-        warn!("--reply-repeated-initial: a repeated Initial is answered; this is a lab flag, not a deployment one");
-    }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
     }
@@ -101,7 +93,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
-    config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;
     config
 }
 
