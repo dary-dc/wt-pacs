@@ -77,7 +77,7 @@ send side, which carries only asks, Chrome does not expose it, and it is not mea
 **Over a WebSocket, TypeScript** (`ws-session.ts`). The same `FrameSession` over one socket to
 `wss://` on the same host and port number; the certificate hash is ignored, since a WebSocket
 cannot pin one and the browser's trust store decides. Binary messages are joined into one media
-byte stream and read exactly as a shared uni stream is; a text message is a FoD message. An
+byte stream and read exactly as a QUIC uni stream is; a text message is a FoD message. An
 opening `fill` rides the upgrade's URL as over WebTransport, armed and never sent. When the socket
 closes, the bytes already received are read first, so a frame the close cut short is named
 as truncated rather than merely owed.
@@ -330,8 +330,10 @@ complete.
 Both clients read the **index ahead of the codestream**, so a loss can be named. A stream that
 ends short reports `truncated: G of D bytes` for that index through the refusal path a server
 `frame_error` takes: an asked frame rejects its promise, a fill frame reaches `onError`. The reader
-then stops on that stream. Under the default `shared` mode that stream carries the whole run, so
-whatever was behind the lost frame is gone too and a run-wide response is right; under `per-frame` it is one frame. The report is **not
+then stops on that stream. Over WebTransport that stream carries one frame, the only shape since 2026-12-02
+([`adr/stream-shape.md`](adr/stream-shape.md) §Asks first); over WebSocket it carries the whole run, so whatever was
+behind the lost frame is gone too. *Corrected 2026-12-22: this paragraph read the shared stream as the default, removed
+2026-12-02; what follows is that reading.* The report is **not
 narrowed** by mode: nothing on the wire says which mode is in force, and a stream that ends
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
@@ -361,7 +363,7 @@ size, a full core through a fill, ~150 MB/s on that host, and no code here raise
 2.5 ms per MB at 250 KB and 3.9 at 32 KB (~50 µs per frame plus 2.3 ms per MB) — that, not
 throughput, is all a session off the main thread could move. A stream per frame costs the browser
 a quarter of its throughput at 250 KB and three fifths at 32 KB, and a third more latency at depth
-1; `shared` stays the default. The default reader coalesces up to 256 KB, handing a 250 KB frame
+1; `shared` stayed the default (*corrected 2026-12-22*: since 2026-12-11 the release sends a stream a frame, [`adr/stream-shape.md`](adr/stream-shape.md) §Adopted). The default reader coalesces up to 256 KB, handing a 250 KB frame
 over in ~5 reads and a 32 KB frame in less than one, so a BYOB read per frame is fewer reads only
 for large frames. On the target link none of this binds.
 

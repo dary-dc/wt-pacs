@@ -120,7 +120,7 @@ clock (n = 4, interleaved).
 | `rmem_max` 212 992 | −5.9 % (3/6) | −3.0 % (3/6) | — | — | +7.5 % (3/6) | +6 % (4/6) |
 
 The rule, fixed before the run, was +10 % MB/s at 5/6 with neither thread's CPU per MB up by more
-than 5 % and no more drops. **No variant clears it, so `shared` and quinn's windows stay the defaults.**
+than 5 % and no more drops. **No variant clears it, so `shared` and quinn's windows stayed the defaults** (*corrected 2026-12-22*: since 2026-12-11 the release sends a stream a frame, [`adr/stream-shape.md`](adr/stream-shape.md) §Adopted).
 What is established: **a stream per frame costs a browser receiver a quarter of its throughput at
 250 KB and three fifths at 32 KB, and a third more latency at depth 1** — the network service pays
 per stream what it pays per packet, and the renderer opens a reader per stream; the 42 ms over 87

@@ -92,7 +92,7 @@ above present, so a skip not on the workflow's list fails it, and the deploy ima
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
 `scripts/perf_counts.mjs` drives the product's downloader against the release server, over its WebSocket (the same asks
-and envelopes as QUIC's shared stream), on a 24-frame synthetic series filled, stepped through as a cine and asked on
+and envelopes as QUIC's streams), on a 24-frame synthetic series filled, stepped through as a cine and asked on
 demand, and fails on any change from `scripts/perf_counts.baseline` in the client's asks, the server's reads of the
 bundle (through strace, every read forced to a miss) or the envelope bytes; a changed count is a reviewed line there.
 A doubled read on either reader, a fill asked twice and a padded frame each turn it red. Not counted: the io_uring
