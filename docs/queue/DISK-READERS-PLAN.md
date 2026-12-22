@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 17:24 UTC
-heartbeat: 2026-12-22 17:30 UTC
+heartbeat: 2026-12-22 17:34 UTC
 by: EVkKbGnB
-outputs: claude/disk-readers 598b08324
+outputs: claude/disk-readers 3305a65ce
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: unit tests per lever, `run.sh --plan` and a `--quick` smoke here (un
 
 ## Resume
 
+2026-12-22 17:34 UTC: run.sh and summary.py pushed (3305a65ce). Next: run.sh --quick smoke here (untimed), then the page docs/disk-access/evidence/asked-frame-readers.md
 2026-12-22 17:30 UTC: levers pushed (598b08324 on claude/disk-readers: --force-misses, --ask-slots, tests mutated). Next: threads column in server_ab, lab/disk-readers/run.sh, then the theory page docs/disk-access/evidence/asked-frame-readers.md
 2026-12-22 17:24 UTC: claimed. Next: the brief.
 
