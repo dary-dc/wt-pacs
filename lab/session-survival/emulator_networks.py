@@ -12,6 +12,8 @@ on. docs/transport/evidence/emulator-network-switch.md. Standard library only.
   emulator_networks.py order HANDOVER SOCKETS CLOCKS  a JSON line a switch: the page's events after it in the order they
                                                      came, and the networks of the sockets before and after the first
                                                      dial it brought
+  emulator_networks.py dials HANDOVER SOCKETS CLOCKS  a JSON line a dial after a switch: the link type of the `change`
+                                                     before it, and its sockets' networks as `order` reads them
   emulator_networks.py [--adb PATH] sockets [--port 4433] [--every 1]
                                                      a JSON line a reading, until killed: each UDP socket to that port,
                                                      the network its local address is on (adbd as root)
@@ -156,15 +158,43 @@ def switch_order(row, readings, offset):
                 "dial": dial_i, "ready": ready_i, "ready_before_closed": None if ready_i is None else
                 (closed is None or ready_i < closed), "before": None, "after": None}
         if ready_i is not None:
-            dial_at, ready_at = events[dial_i]["at"] - offset, events[ready_i]["at"] - offset
-            earlier = [r for r in readings if r["unix_ms"] < dial_at]
-            if earlier:
-                line["before"] = sorted(s["network"] for s in earlier[-1]["sockets"])
-                old = {s["port"] for s in earlier[-1]["sockets"]}
-                later = next((r for r in readings if r["unix_ms"] > ready_at and {s["port"] for s in r["sockets"]} - old), None)
-                if later:
-                    line["after"] = sorted(s["network"] for s in later["sockets"] if s["port"] not in old)
+            line["before"], line["after"] = socket_networks(
+                readings, events[dial_i]["at"] - offset, events[ready_i]["at"] - offset)
         out.append(line)
+    return out
+
+
+def socket_networks(readings, dial_at, ready_at):
+    """The sockets' networks in the last reading before the dial, and the new sockets' in the first reading after its
+    ready that holds a port the earlier did not; None for a reading missing."""
+    earlier = [r for r in readings if r["unix_ms"] < dial_at]
+    if not earlier:
+        return None, None
+    old = {s["port"] for s in earlier[-1]["sockets"]}
+    later = next((r for r in readings if r["unix_ms"] > ready_at and {s["port"] for s in r["sockets"]} - old), None)
+    return (sorted(s["network"] for s in earlier[-1]["sockets"]),
+            later and sorted(s["network"] for s in later["sockets"] if s["port"] not in old))
+
+
+def switch_dials(row, readings, offset):
+    """Per switch, every dial it brought, in the worker's order: the link type the latest `change` since the switch
+    named (None before any), how many `change`s since the switch came before it, its time after the switch on the
+    readings' clock (to order dials across rounds, not a phone's time), and its sockets as `switch_order` reads them."""
+    events = row["result"]["events"] if row.get("result") else []
+    ats = [s["at"] for s in row["switches"]] + [float("inf")]
+    out = []
+    for k, sw in enumerate(row["switches"]):
+        named, changes = None, 0
+        for e in (e for e in events if sw["at"] <= e["at"] < ats[k + 1]):
+            if e["kind"] == "change":
+                named, changes = e["link"]["type"], changes + 1
+            elif e["kind"] == "dial":
+                ready = next((r for r in events if r["kind"] == "dial-ready" and r["dial"] == e["dial"]), None)
+                before, after = socket_networks(readings, e["at"] - offset, ready["at"] - offset) if ready else (None, None)
+                out.append({"round": row["round"], "arm": row["arm"], "to": sw["to"], "dial": e["dial"],
+                            "on_change_naming": named, "changes_before": changes,
+                            "after_switch_ms": round(e["at"] - offset - sw["at"]), "ready": ready is not None,
+                            "before": before, "after": after})
     return out
 
 
@@ -199,9 +229,10 @@ def main(argv=None):
     s.add_argument("--cycles", type=int, default=3)
     s.add_argument("--timeout", type=float, default=30)
     sub.add_parser("watch").add_argument("--every", type=float, default=2)
-    o = sub.add_parser("order")
-    for name in ("handover", "sockets", "clocks"):
-        o.add_argument(name)
+    for cmd in ("order", "dials"):
+        o = sub.add_parser(cmd)
+        for name in ("handover", "sockets", "clocks"):
+            o.add_argument(name)
     k = sub.add_parser("sockets")
     k.add_argument("--port", type=int, default=4433)
     k.add_argument("--every", type=float, default=1)
@@ -219,9 +250,10 @@ def main(argv=None):
         watch_sockets(a)
     else:
         rows = lambda path: [json.loads(l) for l in open(path) if l.strip()]
-        if a.cmd == "order":
+        if a.cmd in ("order", "dials"):
             readings, offset = rows(a.sockets), offset_ms(open(a.clocks).read())
-            lines = [line for row in rows(a.handover) for line in switch_order(row, readings, offset)]
+            per_row = switch_order if a.cmd == "order" else switch_dials
+            lines = [line for row in rows(a.handover) for line in per_row(row, readings, offset)]
         else:
             lines = per_round(rows(a.handover), rows(a.watch))
         for line in lines:

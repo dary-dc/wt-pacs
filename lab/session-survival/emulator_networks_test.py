@@ -129,9 +129,45 @@ class Order(unittest.TestCase):
         self.assertEqual([(l["to"], l["change"], l["closed"], l["dial"]) for l in lines],
                          [("mobile", None, None, None), ("wifi", None, None, None)])
 
+    def test_the_old_socket_is_read_from_the_last_reading_before_the_dial(self):
+        """An earlier reading on another network does not stand for the old socket at the dial."""
+        socks = [{"unix_ms": 150, "sockets": [{"port": 5, "network": "WIFI"}]}] + SOCKS
+        self.assertEqual(en.switch_order(ROW, socks, 0)[1]["before"], ["CELLULAR"])
+        self.assertEqual(en.switch_order(ROW, socks, 0)[1]["after"], ["WIFI"])
+
+    def test_a_new_session_ready_while_the_old_never_closed_was_ready_before_it(self):
+        """The old session still open when the round's events end: the new one was ready first."""
+        events = [e for e in ROW["result"]["events"] if not (e["kind"] == "closed" and e["dial"] == 2)]
+        back = en.switch_order({**ROW, "result": {"events": events}}, [], 0)[1]
+        self.assertIsNone(back["closed"])
+        self.assertTrue(back["ready_before_closed"])
+
     def test_the_offset_is_the_emulators_clock_less_the_hosts(self):
         """`clocks.txt` as the cell writes it."""
         self.assertEqual(en.offset_ms("clocks: emulator 1000 host 1271\n"), -271)
+
+
+class Dials(unittest.TestCase):
+    def test_each_dial_after_a_switch_with_the_type_the_latest_change_named(self):
+        """Every dial a switch brought, in the worker's order, carries the type of the latest `change` since the switch
+        (none before any), how many came before it, and its own sockets, the second dial's read apart from the first."""
+        row = {"round": 1, "arm": "built&change=recycle", "switches": [{"to": "wifi", "at": 200}], "result": {"events": [
+            ev("dial", 10, dial=2), ev("dial-ready", 11, dial=2), ev("dial", 201, dial=3), ev("dial-ready", 202, dial=3),
+            ev("change", 210, link={"type": "cellular"}), ev("dial", 211, dial=4), ev("dial-ready", 212, dial=4),
+            ev("change", 220, link={"type": "cellular"}), ev("change", 221, link={"type": "wifi"}),
+            ev("dial", 222, dial=5), ev("dial-ready", 223, dial=5), ev("dial", 230, dial=6)]}}
+        socks = [{"unix_ms": 205, "sockets": [{"port": 7, "network": "CELLULAR"}]},
+                 {"unix_ms": 215, "sockets": [{"port": 7, "network": "CELLULAR"}, {"port": 8, "network": "CELLULAR"}]},
+                 {"unix_ms": 225, "sockets": [{"port": 7, "network": "CELLULAR"}, {"port": 8, "network": "CELLULAR"},
+                                              {"port": 9, "network": "WIFI"}]}]
+        lines = en.switch_dials(row, socks, 0)
+        self.assertEqual([(l["dial"], l["on_change_naming"], l["changes_before"], l["after_switch_ms"], l["ready"])
+                          for l in lines],
+                         [(3, None, 0, 1, True), (4, "cellular", 1, 11, True), (5, "wifi", 3, 22, True),
+                          (6, "wifi", 3, 30, False)])
+        self.assertEqual([(l["before"], l["after"]) for l in lines],
+                         [(None, None), (["CELLULAR"], ["CELLULAR"]), (["CELLULAR", "CELLULAR"], ["WIFI"]), (None, None)])
+        self.assertEqual(en.switch_dials(row, socks, 5)[1]["after_switch_ms"], 6)
 
 
 if __name__ == "__main__":
