@@ -29,7 +29,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 2026-12-22: #684 (`claude/page-messages-trim`, draft into `claude/release-v0`) takes out the page messages and fields the
 surface census found unread. Its blind review found one blocker (the downloader-cost page lost its resume count) and
-two minors; all three are fixed on the branch, and the fixes' blind review comes next. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
+two minors; all three are fixed on the branch, and the fixes' blind review found them closed with no blocker. One
+line of `docs/design/api-v0.md` §3 (the downloader's out kinds) is fixed next, then reviewed. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 
