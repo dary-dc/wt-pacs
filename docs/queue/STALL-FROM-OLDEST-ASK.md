@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 18:18 UTC
-heartbeat: 2026-12-22 18:44 UTC
+heartbeat: 2026-12-22 18:52 UTC
 by: 7faAaVG5
-outputs: claude/stall-from-oldest-ask 459710341
+outputs: claude/stall-from-oldest-ask e27ab90f9
 
 ## Resume
 
+2026-12-22 18:52 UTC: slow rows pushed e27ab90f9: 0 re-dials, 7/7 each arm. Rule met. Running deep (outside the rule: radio gave no false re-dial, so (b)'s risk unexercised): VARIANTS=built,release RUN_ARGS='--clients release=/client/arm-release/consumer.js --out $R/deep-rows.jsonl' cells.sh deep 7; next: R11 count, page results, ARCHITECTURE rule, line doc, PR
 2026-12-22 18:44 UTC: radio rows pushed 459710341: 0 re-dials either arm, 7/7 completed each; slow running; next: slow rows, then R11 count, then the page's results and ARCHITECTURE's rule, line doc, draft PR into claude/release-v0
 2026-12-22 18:38 UTC: dry rows pushed 7f341c11c: built re-dials 3 010-3 019 ms after the cut, release 6 418-6 435 (6/6 each); radio and slow cells running (/tmp/claude-0/counted.sh, rows to lab/session-survival/rows/stall-pace-2026-12-22/); next: read them against the rule, then R11 with lab/waste-client from claude/waste-client 0acec6f46
 2026-12-22 18:33 UTC: protocol pushed 42725e747 (docs/transport/evidence/stall-at-a-reading-pace.md); counted runs: client/arm-release/ = release 524e57ed0 transport/*.js + worker.js; dry: DRY_ARGS='--arms built,release --clients release=/client/arm-release/consumer.js' bash lab/session-survival/handover_dry.sh 3 OUT; cells: VARIANTS=built,release RUN_ARGS='--clients release=/client/arm-release/consumer.js' bash lab/session-survival/cells.sh radio|slow 7; rows to lab/session-survival/rows/stall-pace-2026-12-22/
