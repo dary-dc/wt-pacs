@@ -639,10 +639,17 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
+/** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
+let linkType = navigator.connection?.type;
+
 /** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
-  if (cfg.networkChange === "redial") lost(true, { idle: true });
-  if (cfg.networkChange === "recycle" && session) startRecycle();
+  const type = navigator.connection?.type;
+  // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
+  const moved = type === undefined || (type !== linkType && type !== "none");
+  linkType = type;
+  if (moved && cfg.networkChange === "redial") lost(true, { idle: true });
+  if (moved && cfg.networkChange === "recycle" && session) startRecycle();
   watch();
 }
 
@@ -832,9 +839,10 @@ async function openSession(opening) {
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
   boot.dial ??= now();
-  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch(async (e) => {
+  const next = await TransportSession.connect(dial.url, dial.certHash, options).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
-    if (cfg.transportFileOnFailure && cfg.transportFile) await followTransportFile();
+    // Read during the wait before the next try, not ahead of it: the next dial takes whatever pair is in hand.
+    if (cfg.transportFileOnFailure && cfg.transportFile) void followTransportFile();
     throw e;
   });
   boot.sessionOpen ??= now();
