@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-22 15:31 UTC
-heartbeat: 2026-12-22 16:09 UTC
+heartbeat: 2026-12-22 16:19 UTC
 by: fctiKcCw
-outputs: claude/waste-decode
+outputs: claude/waste-decode c1991bcc0; page docs/queue/WASTE-DECODE/page.md
 
 ## Plan
 
@@ -16,6 +16,7 @@ Checked by: rows committed raw on `claude/waste-decode`, the counts recomputable
 
 ## Resume
 
+2026-12-22 16:19 UTC: 16:25 page results pushed (f1d35ee0a), fix rows PAINT-REUSE-FIX and IDLE-DECODERS-FIX with reviews appended (13a0b4d71), line doc c1991bcc0. Running scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/WASTE-DECODE/gate.log; then ledger.py done.
 2026-12-22 16:09 UTC: 16:50 indexed set at round 2 of 3 (rows-indexed.jsonl); two pair rounds voided by a harness race (page navigated before its counters registered), fixed at the next commit, re-run after. Next: page results, fix rows, line doc, done.
 2026-12-22 16:01 UTC: 16:25 counted rows (3 rounds × 4 fixtures) in lab/waste-decode/rows.jsonl; an indexed second set (each decode's index) running into rows-indexed.jsonl, SEED=20261223. Next: page results, fix rows PAINT-REUSE-FIX and IDLE-DECODERS-FIX with reviews appended, line doc, done.
 2026-12-22 15:56 UTC: 16:10 counted rows of dbts_a1 and dbts_b1 exact (3 rounds) pushed on claude/waste-decode (lab/waste-decode/rows.jsonl), counter check passed (rows-mutation.jsonl); AV1 pair rounds (q8 g1 and g8 views of dbts_a1 with its exact) running into the same file. Next: summary.py, table on the page, fix rows.
