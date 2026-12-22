@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 19:40 UTC
-heartbeat: 2026-12-22 19:40 UTC
+heartbeat: 2026-12-22 19:43 UTC
 by: XoCJw7jR
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ branch, commit" or fix rows appended to `queue-measure-2026-12-22.md`. Outputs i
 
 ## Resume
 
+2026-12-22 19:43 UTC: checked: order (§9 pushed 18:51:36, first counted 19:02), rows recompute, patch matches its definition (3 mutants caught), B1/m1-m3/n1 closed; next: page + findings, verdict
 2026-12-22 19:40 UTC: plan pushed; next: read the corrected page (B1, m1-m3, n1), §9 order, recompute one-way.jsonl
 2026-12-22 19:40 UTC: claimed. Next: the brief.
 
