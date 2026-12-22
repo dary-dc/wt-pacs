@@ -209,7 +209,7 @@ weighed again.
 
 ## 8. Worth a trial, and the smallest trial of each on an emulator
 
-Behaviour on an emulator, never a phone's times (`docs/queue-measure-2026-12-22.md` §Rules of this file).
+Each shows behaviour on an emulator; no time from one is quoted as a phone's.
 
 1. **(a), the page unchanged over the loopback WebSocket.** The app-shell probe already runs on the Android 16 emulator
    in CI (*AS* §9.4, [`app-shell-emulator.md`](app-shell-emulator.md)). Smallest trial: the shell loads the product's
