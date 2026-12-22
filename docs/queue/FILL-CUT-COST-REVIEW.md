@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 01:06 UTC
-heartbeat: 2026-12-22 01:06 UTC
+heartbeat: 2026-12-22 01:08 UTC
 by: 3fTqC4SZ
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or appends FILL-CUT-COST-FIX and -FIX-REVI
 
 ## Resume
 
+2026-12-22 01:08 UTC: 01:25 UTC: every table cell recomputed from rows-2026-12-22 by an independent script (identical); 15 rounds x 12 arms, 15 distinct orders. Next: pre-registration timing vs void rows, read granularity, design.md diff, code diff, gate, then findings.
 2026-12-22 01:06 UTC: claimed. Next: the brief.
 
 ## Result
