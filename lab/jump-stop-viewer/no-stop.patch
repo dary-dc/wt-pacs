@@ -1,0 +1,11 @@
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -448,8 +448,6 @@ function serveWant() {
+     // The run no longer serves the head: the next ask ends it on the server.
+     for (const i of wanted) ended.add(i);
+     wanted.clear();
+-    // What it has in flight that the want dropped stops there, so the ask waits behind none of it. docs/transport/evidence/a-jump-during-a-fill.md
+-    session?.stopFrames?.((i) => order.has(i) || keepOrder.includes(i) || waitedOn(i));
+   }
+   // The head is asked at once, so a head the ended run had in flight crosses twice.
+   if (ended.delete(head)) records.delete(head);

@@ -1,0 +1,22 @@
+192 visits, 190 kept, 2 void or failed
+
+| cell | arm | n | median ms | slow mode | fast mode's median | MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| JUMP | N | 16 | 722 | 7 | 567 | 11.0 |
+| JUMP | N2 | 16 | 579 | 6 | 568 | 11.0 |
+| JUMP | S | 16 | 1051 | 11 | 561 | 11.9 |
+| JUMP | W | 16 | 1241 | 11 | 642 | 12.9 |
+| JUMP | WS | 16 | 666 | 6 | 657 | 12.4 |
+| JUMP | WC | 16 | 664 | 5 | 649 | 12.4 |
+| SCROLL | N | 15 | 3660 | — | — | 23.2 |
+| SCROLL | N2 | 15 | 3547 | — | — | 23.2 |
+| SCROLL | S | 16 | 3532 | — | — | 23.2 |
+| SCROLL | W | 16 | 2226 | — | — | 23.2 |
+| SCROLL | WS | 16 | 2251 | — | — | 23.2 |
+| SCROLL | WC | 16 | 2196 | — | — | 23.2 |
+
+JUMP's noise: median 144 ms, slow-mode count 2
+S against N: median +328 ms, slow mode +4: worse
+WC against W: median -576 ms, slow mode -6: no worse
+WS against W: median -576 ms, slow mode -5: no worse
+outcome: DROP

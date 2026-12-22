@@ -34,9 +34,9 @@ stream being ignored" (RFC 9000 §19.5). The server drops the rest of that frame
 goes on past it), and serves the session on; a client that still wants the frame asks again. A client
 stops a media stream when it cannot read an envelope there: it fails that frame with the reason (`invalid
 frame length N`, or truncated), cancels the stream's reader, and stays connected, the TypeScript and WASM
-clients alike. The TypeScript client also stops the stream of a fill frame that a new want dropped, so the asked
-frame does not wait behind it ([`transport/evidence/a-jump-during-a-fill.md`](transport/evidence/a-jump-during-a-fill.md));
-the WASM client does not. So a server framing bug shows on the client, as that frame failed, and not in the server's
+clients alike. The TypeScript session can also stop the stream of a fill frame that a new want dropped; the downloader
+does not ask it to, as on the viewer it showed no gain ([`transport/evidence/a-jump-during-a-fill.md`](transport/evidence/a-jump-during-a-fill.md) §8);
+the WASM client cannot. So a server framing bug shows on the client, as that frame failed, and not in the server's
 log, where the stop is a DEBUG line. *Corrected 2026-12-12, a wire change (the owner's call):* "A stream
 stop is a goodbye whatever its code", on any stream, so the WASM client's stop on an envelope it could not
 decode ended its session as a side effect, while the TypeScript client stopped nothing and stayed. A page
