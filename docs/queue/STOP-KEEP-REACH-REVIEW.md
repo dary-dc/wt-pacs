@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 20:14 UTC
-heartbeat: 2026-12-22 20:14 UTC
+heartbeat: 2026-12-22 20:17 UTC
 by: fM9vrvpx
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: claude/stop-keep-reach, c1f4a5123" or fix rows appended wi
 
 ## Resume
 
+2026-12-22 20:17 UTC: Test re-run (fails on parent, 6 mutants killed), page-before-rows checked, verdict recomputed (matches). Next: findings on the DROP outcome not enacted, the review page, done
 2026-12-22 20:14 UTC: claimed. Next: the brief.
 
 ## Result
