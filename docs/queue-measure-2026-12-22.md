@@ -309,6 +309,8 @@ Closes 2026-12-29 23:59 UTC.
 | STALL-FROM-OLDEST-ASK-FIX-REVIEW | 12-22 21:12 | STALL-FROM-OLDEST-ASK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | START-UNDER-BLACKOUT (appended by STALL-FROM-OLDEST-ASK-REVIEW, 12-22 21:12) | 12-22 21:12 | — | `claude/start-under-blackout` from `claude/release-v0`; tests that fail first; draft PR | 12-28 12:00 |
 | START-UNDER-BLACKOUT-REVIEW | 12-22 21:12 | START-UNDER-BLACKOUT done | blind, §Reviews; not merged | 12-29 12:00 |
+| STALL-PAGE-HANG-FIX (appended by START-UNDER-BLACKOUT, 12-22 22:59) | 12-22 22:59 | — | `claude/stall-from-oldest-ask`, its own PR #668 | 12-28 12:00 |
+| STALL-PAGE-HANG-FIX-REVIEW | 12-22 22:59 | STALL-PAGE-HANG-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-FIXES | 12-22 22:05 | LAB-OUT-OF-PRODUCT-FIX done | `claude/release-gather-fixes` from `claude/release-v0`: the reviewed fixes, one draft PR, CI green | 12-24 12:00 |
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
@@ -2492,3 +2494,17 @@ timed for a verdict; a `--plan` and, if the container allows, a smoke of the sta
 By §Reviews; check the lever reaches the fill on every path (the planner's fill, not the asked reader) and changes
 nothing in the default build.
 
+### STALL-PAGE-HANG-FIX
+
+Appended by START-UNDER-BLACKOUT (*A problem found*). *Plan.* Decided: `docs/transport/evidence/stall-at-a-reading-pace.md`
+on `claude/stall-from-oldest-ask` says the `release` arm "hung silently at the start in 5 of 13 starts"; those pages were
+unfinished, not hung: `run.mjs` printed a page its timeout ended as "0/80 delivered" (fixed on `claude/start-under-blackout`,
+#681; two such pages there had 56 and 72 frames, `docs/transport/evidence/start-under-a-blackout.md`). Simplest: correct the
+line and its plain-words paragraph in place (they count `done: false` rows as starts that hung), citing #681's page; the
+`built` arm's one "Opening handshake failed." is #681's fix, not this change's. Nothing else on the branch changes. Checked
+by: the rows' `done` field in `dark*.jsonl` read again, the corrected counts recomputed from them.
+
+### STALL-PAGE-HANG-FIX-REVIEW
+
+Blind, §Reviews: the counts recomputed from the rows, nothing but the page changed; ends "ready to merge: branch, commit"
+or fix rows.
