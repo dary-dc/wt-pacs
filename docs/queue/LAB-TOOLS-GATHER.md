@@ -2,10 +2,11 @@ state: started
 started: 2026-12-22 00:08 UTC
 heartbeat: 2026-12-22 00:15 UTC
 by: 4nQ4zr6V
-outputs: (none yet)
+outputs: claude/lab-tools f67b8a9c2 (also claude/release-lab-tools)
 
 ## Resume
 
+2026-12-22 00:15 UTC: claude/lab-tools = claude/release-lab-tools f67b8a9c2 (line doc added). Waiting on CI gate run 50933155926 (cdb7ab7ab's run cancelled by the newer push); then draft PR into claude/release-v0, done.
 2026-12-22 00:15 UTC: claude/lab-tools = claude/release-lab-tools cdb7ab7ab. Here: 12 node/python suites pass, switch-client 16 cargo tests pass; gate stops at prerequisites (no wasm-pack, WASM pkg missing; log in LAB-TOOLS-GATHER/gate.log). Waiting on CI gate run 50932806565; then PR, line doc, done.
 2026-12-22 00:13 UTC: claude/lab-tools = claude/release-lab-tools cdb7ab7ab; node/python tests of the seven pass here (12 suites). Running: scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/LAB-TOOLS-GATHER/gate.log; cd lab && cargo test -p switch-client. Then read CI's gate on claude/release-lab-tools.
 2026-12-22 00:13 UTC: All seven merged on claude/lab-tools cdb7ab7ab, pushed. Next: each tool's tests, the gate, push as claude/release-lab-tools, read CI.
