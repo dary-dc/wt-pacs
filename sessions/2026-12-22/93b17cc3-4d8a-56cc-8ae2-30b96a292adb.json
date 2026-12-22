@@ -1,0 +1,28 @@
+{
+ "input": 134,
+ "read": 6473914,
+ "w5m": 0,
+ "w1h": 103828,
+ "out": 31197,
+ "requests": 69,
+ "side_requests": 0,
+ "start_load": 44226,
+ "peak_context": 133239,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.7499,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T23:35:11.924Z",
+ "through": "2026-12-22T23:41:24.049Z",
+ "session_id": "93b17cc3-4d8a-56cc-8ae2-30b96a292adb",
+ "line": "usage: 69 requests (0 subagent), read 6474k, write 0 5m + 104k 1h, input 134, output 31k, start load 44k, peak context 133k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$2.75 at list price, claude-opus-5-5, through 2026-12-22 23:41 UTC",
+ "branch": "claude/transport-names-proposal",
+ "remote_session": "cse_01BSzJmyoRq6CQu6S2Yw5Xgt",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
