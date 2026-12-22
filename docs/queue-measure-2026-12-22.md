@@ -171,6 +171,8 @@ Closes 2026-12-29 23:59 UTC.
 | PAINT-REUSE-FIX-REVIEW | 12-22 16:30 | PAINT-REUSE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | IDLE-DECODERS-FIX | 12-22 16:30 | WASTE-DECODE-REVIEW done | `claude/idle-decoders` from `claude/release-v0`: a setting, default unchanged, its tests, the page and rows of its interleaved run; draft PR into `claude/release-v0`, not merged | 12-27 12:00 |
 | IDLE-DECODERS-FIX-REVIEW | 12-22 16:30 | IDLE-DECODERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| EXACT-DECODER-ON-ASK (appended by IDLE-DECODERS-FIX, 12-22 17:50) | 12-22 17:50 | IDLE-DECODERS-FIX-REVIEW done | on `claude/idle-decoders`: the exact downloader's lab options reachable, the page's option (1) pre-registered and run; rows; no PR of its own | 12-28 12:00 |
+| EXACT-DECODER-ON-ASK-REVIEW | 12-22 17:50 | EXACT-DECODER-ON-ASK done | blind, §Reviews; not merged | 12-29 12:00 |
 | WASTE-OPEN | 12-22 15:20 | — | `docs/queue/WASTE-OPEN/page.md`, §The waste brief; counts on `claude/waste-open` | 12-25 12:00 |
 | WASTE-OPEN-REVIEW | 12-22 15:20 | WASTE-OPEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | SENT-BYTES-FIX | 12-22 15:20 | SENT-BYTES-PAGE-FIX-REVIEW done | `claude/sent-bytes-fix`; the change behind its test; draft PR | 12-26 12:00 |
@@ -1048,6 +1050,22 @@ FILL-STOPS-SHORT's waits once pushed.
 ### IDLE-DECODERS-FIX-REVIEW
 
 By §Reviews: the page before the run, the rows against the page, the claim inside its fixtures, each arm at its best.
+
+### EXACT-DECODER-ON-ASK
+
+*Plan.* Appended by IDLE-DECODERS-FIX (`docs/client/evidence/idle-decoders.md` §Not run, on `claude/idle-decoders`).
+Decided: whether the exact series' decoder starts on its first ask (`decodersAtStart: false`, built, off) instead of at
+the dial. Options, simplest first: (1) a lab `?exactOpts` read by `lab/viewer/levers.js` and spread into
+`connectExact`'s options in `client/viewer/viewer.js`, one line each, refused for any key outside `LAB_KEYS`; (2) nothing,
+the 4.3 MB left, if the first exact frame waits longer beyond noise. Checked by: the AV1 view pair of `dbts_a1` built by
+`scripts/demo-series.sh`; a session of `lab/idle-decoders/session.mjs`'s shape (open, fill, idle, the lossless ask of
+the slice shown, its wait to the exact frame shown, the exact downloader's decoders and heap before the ask) in both arms,
+6 rounds interleaved, its predictions added to the page and pushed before the first counted row; the page's noise rule.
+Fixtures and limits as the page's. Default unchanged; a change proposed, not made.
+
+### EXACT-DECODER-ON-ASK-REVIEW
+
+By §Reviews: the page's addition before its rows, the rows recomputed, the lever refused outside `LAB_KEYS`, the claim inside its fixtures.
 
 ### WASTE-OPEN
 
