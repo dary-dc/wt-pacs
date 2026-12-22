@@ -63,7 +63,7 @@ target/release/series-server --port "$SRV" --bind 127.0.0.1 --series "$T/series.
 PIDS+=("$!")
 python3 lab/scripts/link_impair.py --udp "$IN:$SRV" --control-port "$CTRL" "${RELAY[@]}" > "$T/relay.log" 2>&1 &
 PIDS+=("$!")
-python3 server/dev-server.py --port "$HTTP" > /dev/null 2>&1 &
+python3 server/dev-server.py --port "$HTTP" --transport "$CFG" > /dev/null 2>&1 &
 PIDS+=("$!")
 echo "{\"wt_url\": \"https://127.0.0.1:$IN/\", \"cert_sha256\": \"$HASH\"}" > "$CFG"
 sleep 2

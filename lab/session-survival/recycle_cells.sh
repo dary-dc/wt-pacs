@@ -62,7 +62,7 @@ open(p, "w").write(s.replace(a, "  epoch += 1;\n  asksInFlight = 0;\n  session.c
 PY
 
 HTTP=$((45000 + RANDOM % 5000))
-python3 server/dev-server.py --port "$HTTP" > /dev/null 2>&1 &
+python3 server/dev-server.py --port "$HTTP" --transport "$CFG" > /dev/null 2>&1 &
 PIDS+=("$!")
 
 one() {  # round variant prev
