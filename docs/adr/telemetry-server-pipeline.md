@@ -110,6 +110,9 @@ totals but for the close packet the sampled side sends itself, which can leave a
 in 9 of 30 test runs; corrected 2026-12-09 by its review), so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
 rows (`closed: false`). The lab host runs it with `lab/host/deploy.sh <commit> stats` and collects it with
 `path-stats.sh` ([`../design/lab-host.md`](../design/lab-host.md) §5).
+*Changed 2026-12-22 (the owner: no client address in a row):* where the client was is `client_address`, each
+distinct address numbered in order of first sight in the process (an IPv4-mapped one counted as IPv4), with
+`client_port` and `client_family` (4 or 6); the address itself is never written.
 
 ## What a row records
 

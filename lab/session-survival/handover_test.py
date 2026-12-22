@@ -20,11 +20,23 @@ def round_row(resumed=(), network="wifi", frames=None):
     }
 
 
+ADDRESSES = {}
+
+
 def path(session, remote, unix_ms):
-    return {"session_id": session, "remote": remote, "unix_ms": unix_ms}
+    """A path row as the server writes it: the address `remote` names only by its number."""
+    ip, port = remote.rsplit(":", 1)
+    number = ADDRESSES.setdefault(ip, len(ADDRESSES))
+    return {"session_id": session, "client_address": number, "client_port": int(port), "client_family": 4,
+            "unix_ms": unix_ms}
 
 
 class Verdict(unittest.TestCase):
+    def test_a_port_change_at_the_same_address_is_a_move(self):
+        """A NAT's rebinding changes the port alone: the session still moved."""
+        v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "10.0.0.2:5009", 3800)])
+        self.assertEqual(v["outcomes"][0], "moved")
+
     def test_a_session_whose_address_changes_without_a_redial_moved(self):
         """A migration is the server seeing one session at two addresses while the page never re-dialled."""
         v = handover.verdict(round_row(), [path(7, "10.0.0.2:5000", 100), path(7, "100.64.1.9:6000", 3800)])

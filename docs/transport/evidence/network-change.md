@@ -297,7 +297,7 @@ Each is something theory makes firm; a check that fails stops the cell, or the m
 | C2 | the same, with the lab page open on the phone | a `change` row whose `type` differs from the row before (and `offline`/`online` if Chrome sends them) within 5 s after each OS line | no type-changing `change` on the phone: the `change=redial` and `change=recycle` arms cannot act; measurement 3 and 1's `change` clause stop, said |
 | C3 | start the page server on the lab host's origin with the transport file passed from outside `client/`, hash `client/dev-transport.json` before and after | unchanged; the page loads from the host's origin and its dial reaches 4434 | a rewritten file voids the cell (the 2026-12-21 repeat's tries 1 and 2); a page that cannot load or dial from the host's origin: the three-arm form |
 | C4 | list the phone's tabs before the first round and after each | only the driver's own tab, opened and closed by it | a tab taken by URL, or a leftover, voids that round (try 2) |
-| C5 | one dial on Wi-Fi, then Wi-Fi off and one dial on mobile data | the server's path rows show two different `remote` labels | without it measurement 3's address clause cannot be scored: 3 stops |
+| C5 | one dial on Wi-Fi, then Wi-Fi off and one dial on mobile data | the server's path rows show two different `client_address` numbers | without it measurement 3's address clause cannot be scored: 3 stops |
 | C6 | `phone_net.py`'s clock rows at the start and the end | phone minus host within 2 s, spread under 0.1 s | server-side times (R, the address) are quoted with the offset's uncertainty; past 2 s the cell is void |
 | C7 | one warm-up round per cell on Wi-Fi, no switch, rows discarded | every frame arrives; the store is opened, so no arm meets a cold store | a failed warm-up stops the cell |
 | C8 | for measurement 4: the warm-up fill's duration on Wi-Fi, `W` | `W` ≥ 2 s, so a frame is in flight at a switch at `0.4 W` | if `W` < 2 s the fixture is too small for 4: 4 does not run, said |
@@ -413,7 +413,7 @@ nor held. A count (failed dials, mobile addresses) needs no such rule: one is on
    per round and `T` itself beside them. A difference above `3R` is a miss, reported. The decision's contrast, `A` minus
    `F`, is reported the same way.
 3. *Predicted*: "the return's wait falls from 0.25–0.65 s to the pre-switch median". *Refuted*: "if the new session's
-   first server row carries the mobile address" (its `remote` label equal to the mobile session's), read on the session
+   first server row carries the mobile address" (its `client_address` equal to the mobile session's), read on the session
    `C` dialled at the type-changing `change` (`t_change` at Wi-Fi back, above), "or the wait does not fall" — `C`'s median wait at Wi-Fi back not below
    `O`'s. Below `O`'s but above the cell's own pre-switch band (min–max of the rounds' pre-switch medians) is a partial
    fall, reported as such.

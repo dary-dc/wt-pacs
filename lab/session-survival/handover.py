@@ -71,6 +71,11 @@ def run(a):
                 time.sleep(a.settle)
 
 
+def client(path_row):
+    """Where the server saw the client: its address's number, port and family (server/telemetry/src/path.rs)."""
+    return path_row["client_address"], path_row["client_port"], path_row["client_family"]
+
+
 def verdict(row, path_rows):
     """A round's outcome at each switch, over the sessions the round opened (a dead one's server half outlives its round
     by the idle timeout): `moved` (a session's address changed at the server, no re-dial), `died` (re-dialled),
@@ -86,7 +91,7 @@ def verdict(row, path_rows):
     for p in sorted(path_rows, key=lambda p: p["unix_ms"]):
         if row["began"] <= first[p["session_id"]] <= row["ended"] and p["unix_ms"] <= row["ended"]:
             seen.setdefault(p["session_id"], []).append(p)
-    changes = [(b["unix_ms"], s) for s, r in seen.items() for a, b in zip(r, r[1:]) if a["remote"] != b["remote"]]
+    changes = [(b["unix_ms"], s) for s, r in seen.items() for a, b in zip(r, r[1:]) if client(a) != client(b)]
     at = [s["at"] for s in row["switches"]]
     ends = at[1:] + [float("inf")]
     switches = []

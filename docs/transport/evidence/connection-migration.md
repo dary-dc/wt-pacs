@@ -117,9 +117,11 @@ round refutes the theory for this phone and this Chrome.
 **The instrument.**
 
 * The server, built with `--features telemetry`, writes one path row per session every `WTPACS_PATH_TELEMETRY_MS`,
-  each with `remote` (the client's address as quinn sees it now) and `unix_ms` (wall clock). quinn 0.11 exposes no
-  connection ID and no migration event, so **a move is one session with two `remote`s**. The product's log is
-  unchanged.
+  each with where quinn sees the client now and `unix_ms` (wall clock). quinn 0.11 exposes no
+  connection ID and no migration event, so **a move is one session at two places**. Since 2026-12-22 a row holds no
+  address: `client_address` numbers each distinct address in order of first sight in the process, beside
+  `client_port` and `client_family` (`server/telemetry/src/path.rs`); a port change, an address change and a re-dial
+  from another network stay told apart. The product's log is unchanged.
 * The page, [`../../../lab/session-survival/index.html`](../../../lab/session-survival/index.html)`?pace=MS`, asks for
   frame 0, 1, … one every MS ms, a reader stepping through, and keeps each ask's time and arrival. One arm, `built`
   (the downloader as shipped). *Corrected 2026-12-07* (MIGRATION-PHONE-CELL-REVIEW B2): at a reading pace `built`'s
