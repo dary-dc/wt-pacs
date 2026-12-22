@@ -81,8 +81,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   passed 12-22 with `mobile_data_always_on` at 0 (`claude/emulator-data-off`, draft PR into `claude/emulator-pilot`), and
   the event order ran on it ([`switch-event-order.md`](../transport/evidence/switch-event-order.md)): questions 1 and 2
   read; question 3 ran 12-22 (`claude/http3-switch-emulated`, [`http3-switch.md`](../transport/evidence/http3-switch.md)):
-  HTTP/3 `fetch` carried 20 of 20 each way, and again with no cellular network up at the drop (12-22, PR 628); its
-  review owed.
+  HTTP/3 `fetch` carried 20 of 20 each way, cellular up or not at the drop; review owed.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
