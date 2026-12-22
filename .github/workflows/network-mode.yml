@@ -1,0 +1,61 @@
+# Host networking against rootless publish on one runner: docs/transport/evidence/rootless-publish.md.
+# Runs on a push to its own branch that changes lab/network-mode/ask.json; no secret, nothing written back.
+name: network-mode
+
+on:
+  push:
+    branches: [claude/rootless-publish]
+    paths: [lab/network-mode/ask.json]
+
+permissions:
+  contents: read
+
+env:
+  RUST_VERSION: 1.97.0
+  SERIES: fill_23m
+  FRAMES: 92
+  FRAME_BYTES: 250000
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The client
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          (cd lab && cargo build --release -p window-harness --bin cold_fill)
+          find . -path '*/release/cold_fill' -type f | head -1 | xargs -I{} cp {} "$RUNNER_TEMP/cold_fill"
+      - name: The server's image, into rootless podman
+        run: |
+          docker build -f deploy/Containerfile --target server -t localhost/wt-pacs-server:run .
+          docker save localhost/wt-pacs-server:run | podman load
+          command -v pasta || { sudo apt-get update -q && sudo apt-get install -y -q passt; }
+      - name: The namespace, the fixture, the run's flags
+        run: |
+          lab/network-mode/setup.sh "$RUNNER_TEMP/studies" "$SERIES" "$FRAMES" "$FRAME_BYTES" | tee "$RUNNER_TEMP/env.txt"
+          full="--cpus 2 --ulimit memlock=67108864:67108864 --ulimit nofile=65535:65535 --security-opt seccomp=$PWD/deploy/seccomp-uring.json"
+          for flags in "$full" "--security-opt seccomp=$PWD/deploy/seccomp-uring.json" ""; do
+            if podman run --rm $flags --entrypoint true localhost/wt-pacs-server:run; then break; fi
+          done
+          echo "env run_flags $flags" | tee -a "$RUNNER_TEMP/env.txt"
+          echo "RUN_FLAGS=$flags" >> "$GITHUB_ENV"
+      - name: The run
+        run: |
+          set -o pipefail
+          python3 lab/network-mode/run.py localhost/wt-pacs-server:run "$RUNNER_TEMP/studies" "$SERIES" "$RUNNER_TEMP/cold_fill" \
+            | tee "$RUNNER_TEMP/rows.jsonl"
+      - if: always()
+        run: podman logs network-mode-server > "$RUNNER_TEMP/server.log" 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: network-mode-rows
+          path: |
+            ${{ runner.temp }}/env.txt
+            ${{ runner.temp }}/rows.jsonl
+            ${{ runner.temp }}/server.log
