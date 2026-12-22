@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-22 19:23 UTC
-heartbeat: 2026-12-22 19:23 UTC
+heartbeat: 2026-12-22 19:25 UTC
 by: jkBexJMm
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: a blind code review of `claude/sent-bytes-fix` from 1ccc0726a (the revi
 
 ## Resume
 
+2026-12-22 19:25 UTC: 19:40 tests green (5), seven mutants redone, all killed; next: m3-m5 wording vs page table, full cargo test, comment_budget, result
 2026-12-22 19:23 UTC: 19:30 plan pushed d020a75b1; diff 1ccc0726a..56e6a4ddd read (tests + wording only); next: cargo test, mutants one at a time on delivered_window.rs
 2026-12-22 19:23 UTC: claimed. Next: the brief.
 
