@@ -46,10 +46,20 @@ CLEAN X 2 of 45, DEEP18 none. The trial's page: `docs/client/evidence/exact-fram
 * **Verdict.** Twice: the fix passes if no FIX visit writes a frame twice. Refill end: the median of the paired difference
   FIX − REL by round with a 95 % bootstrap interval (10 000 resamples, seed 1223); the fix passes if the interval's upper end
   is at most **+40 ms** (about one round trip on this link). Both pass: the first outcome.
+* **Correction and rerun, 2026-12-23 (a later session, pre-registered before the rerun's first counted visit).** The
+  FIX tree above was not REL plus the fix: `lab/next-run/README.md` wrote `19cec357c`'s whole `client/transport/downloader.js`
+  into it, `claude/release-v0`'s downloader with the fix, which differs from the trial's file by 184 insertions and 94
+  deletions (the re-dial count, the stall clock, `regrouped`, the trial's lab keys). The rerun's FIX tree is `2f051f131` with
+  `lab/one-bundle/log.patch` and the fix's own hunk (`git diff 19cec357c~1 19cec357c -- client/transport/downloader.js`, 7
+  lines) and nothing else. Everything else as above: REL against FIX, LTE, cell X, 12 rounds, the same tests, margin and
+  seed; a smoke round first, not counted. Rows in `lab/next-run/rows/count-1223-hunk.jsonl`.
 * **Limits.** A cloud container of 4 cores (the servers and the page on 0-2, the relay on 3); its times are quoted only
   between these two arms. One series, one form, one cell; nothing on a phone or a real cellular link.
 
 ## Results (measured, 2026-12-23, this session)
+
+*Corrected 2026-12-23:* these rows are the release's downloader with the fix against the trial's downloader, not the fix
+alone (§Protocol, *Correction*); kept as measured, not the fix's effect. The fix alone: §Rerun.
 
 Run as pre-registered (protocol at `faba648f8`), 12 rounds, 24 visits, none void or failed; a smoke round before it, not
 counted, in [`smoke-1223.jsonl`](../../../lab/next-run/rows/smoke-1223.jsonl). Rows:
