@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:28 UTC
-heartbeat: 2026-12-23 17:28 UTC
+heartbeat: 2026-12-23 17:30 UTC
 by: MfHrKMEn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings in `docs/queue/IDEAL-PROTOCOL-FIX-REVIEW/findings.md`; blockers append 
 
 ## Resume
 
+2026-12-23 17:30 UTC: 2026-12-23 17:45 UTC: diff 23c194d09..842fa01d4 read hunk by hunk; M1 closed (grep's 8 extra files are SendStream/endStreams false matches), m1-m5 n1 answered, nothing outside the brief; links 3 = base, line docs within 12 288 on scratch merge b21f32c15. Found: B1 bytes judgement 1.046 vs 1.00 not like for like under the page's own cap. Next: findings.md, FIX-2 rows, done blocked.
 2026-12-23 17:28 UTC: claimed. Next: the brief.
 
 ## Result
