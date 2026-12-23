@@ -1,0 +1,28 @@
+{
+ "input": 320,
+ "read": 28696813,
+ "w5m": 0,
+ "w1h": 237591,
+ "out": 101574,
+ "requests": 167,
+ "side_requests": 0,
+ "start_load": 44214,
+ "peak_context": 267002,
+ "idle_over_5m": 15,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 9.6729,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T12:53:10.815Z",
+ "through": "2026-12-23T15:43:21.434Z",
+ "session_id": "3103000d-9993-5b5c-bdfb-571765277afb",
+ "line": "usage: 167 requests (0 subagent), read 28697k, write 0 5m + 238k 1h, input 320, output 102k, start load 44k, peak context 267k, 0 misses (0 rewritten), 15 waits over 5 min, 0 compactions, ~$9.67 at list price, claude-opus-5-5, through 2026-12-23 15:43 UTC",
+ "branch": "claude/release-emulator-check",
+ "remote_session": "cse_01BSzJmygVNXG3DJEQ7m4U4X",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
