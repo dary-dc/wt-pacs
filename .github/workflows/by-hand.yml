@@ -105,7 +105,7 @@ jobs:
           done
           EOF
           mkdir -p /tmp/by-hand && echo before > /tmp/by-hand/phase
-          nohup bash /tmp/watch.sh > /tmp/watch.log 2>&1 &
+          nohup bash /tmp/watch.sh > /tmp/watch.log 2>/dev/null &
           sleep 5
 
       - name: The page, from its own blocks
