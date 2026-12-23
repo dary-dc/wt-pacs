@@ -1,0 +1,96 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798054151.333718 COMMIT=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798054151.333725 NAME=viewer.test
++ 1798054151.333728 ADDR=127.0.0.1
++ 1798054151.333730 EMAIL=nobody@viewer.test
++ 1798054151.333734 FROM=/opt/series
++ 1798054151.333736 SERIES=us_cine_smoke
++ 1798054151.333739 NEW=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798054151.333747 CORES='--cpus 2'
++ 1798054151.333754 VISIT_REPORTS=0
++ 1798054151.333763 set -o pipefail
++ 1798054151.334073 docker rm -f wt-pacs-web wt-pacs-server
+wt-pacs-web
+wt-pacs-server
++ 1798054151.462947 docker volume rm wt-pacs-transport
+wt-pacs-transport
++ 1798054151.478685 docker volume rm wt-pacs-reports
+wt-pacs-reports
++ 1798054151.490065 docker rmi ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Untagged: ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:af1b2cb5c0d7f25d5da7beff0568054c1cca7ab41d0dae975b02f2750d04803d
+Untagged: ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:297fe736216f71a5b27950e9534be18f11cc18d0cdc1f36261103b96ed450bbf
++ 1798054152.005338 rm -f /etc/wt-pacs/seccomp-uring.json
++ 1798054152.006594 rm -rf /srv/wt-pacs-studies
++ 1798054152.007833 rm -rf /etc/letsencrypt/live/viewer.test
++ 1798054152.008972 rm -rf /etc/wt-pacs /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798054152.010589 ufw status
++ 1798054152.010730 grep -q '^Status: active'
++ 1798054152.058776 for p in 80/tcp 443/tcp 4433/tcp 4433/udp
++ 1798054152.058797 ufw delete allow 80/tcp
+Rule deleted
+Rule deleted (v6)
++ 1798054152.212119 for p in 80/tcp 443/tcp 4433/tcp 4433/udp
++ 1798054152.212145 ufw delete allow 443/tcp
+Rule deleted
+Rule deleted (v6)
++ 1798054152.344287 for p in 80/tcp 443/tcp 4433/tcp 4433/udp
++ 1798054152.344314 ufw delete allow 4433/tcp
+Rule deleted
+Rule deleted (v6)
++ 1798054152.484047 for p in 80/tcp 443/tcp 4433/tcp 4433/udp
++ 1798054152.484078 ufw delete allow 4433/udp
+Rule deleted
+Rule deleted (v6)
++ 1798054152.613336 NEEDRESTART_SUSPEND=1
++ 1798054152.613352 apt-get purge -y -q --autoremove docker.io containerd runc certbot
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  bridge-utils* certbot* containerd* dns-root-data* dnsmasq-base* docker.io*
+  python3-acme* python3-certbot* python3-configargparse* python3-icu*
+  python3-josepy* python3-parsedatetime* python3-rfc3339* runc* ubuntu-fan*
+0 upgraded, 0 newly installed, 15 to remove and 251 not upgraded.
+After this operation, 284 MB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217587 files and directories currently installed.)
+Removing ubuntu-fan (0.12.16+24.04.1) ...
+ubuntu-fan: removing default /etc/network/fan configuration
+Removing bridge-utils (1.7.1-1ubuntu2) ...
+Removing certbot (2.9.0-1ubuntu0.1) ...
+Removing docker.io (29.1.3-0ubuntu3~24.04.2) ...
+'/usr/share/docker.io/contrib/nuke-graph-directory.sh' -> '/var/lib/docker/nuke-graph-directory.sh'
+[0;1;38;5;185mStopping 'docker.service', but its triggering units are still active:[0m
+[0;1;38;5;185mdocker.socket[0m
+Removing containerd (2.2.1-0ubuntu1~24.04.4) ...
+Removing dns-root-data (2024071801~ubuntu0.24.04.1) ...
+Removing dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Removing python3-certbot (2.9.0-1ubuntu0.1) ...
+Removing python3-acme (2.9.0-1) ...
+Removing python3-configargparse (1.7-1) ...
+Removing python3-icu (2.12-1build2) ...
+Removing python3-josepy (1.14.0-1) ...
+Removing python3-parsedatetime (2.6-3) ...
+Removing python3-rfc3339 (1.1-4) ...
+Removing runc (1.3.4-0ubuntu1~24.04.1) ...
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 216927 files and directories currently installed.)
+Purging configuration files for ubuntu-fan (0.12.16+24.04.1) ...
+Purging configuration files for docker.io (29.1.3-0ubuntu3~24.04.2) ...
+
+Nuking /var/lib/docker ...
+  (if this is wrong, press Ctrl+C NOW!)
+
++ sleep 10
+
++ rm -rf /var/lib/docker/buildkit /var/lib/docker/containers /var/lib/docker/engine-id /var/lib/docker/network /var/lib/docker/nuke-graph-directory.sh /var/lib/docker/plugins /var/lib/docker/rootfs /var/lib/docker/runtimes /var/lib/docker/swarm /var/lib/docker/tmp /var/lib/docker/volumes
+dpkg: warning: while removing docker.io, directory '/usr/libexec/docker/cli-plugins' not empty so not removed
+Purging configuration files for dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Purging configuration files for bridge-utils (1.7.1-1ubuntu2) ...
+Purging configuration files for certbot (2.9.0-1ubuntu0.1) ...
+Purging configuration files for containerd (2.2.1-0ubuntu1~24.04.4) ...
+packages have been installed but needrestart is suspended
++ 1798054168.048563 rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt
