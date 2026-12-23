@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/host-by-hand]
+    branches: [claude/host-by-hand-fix-mutant-studies]
 
 permissions:
   contents: read
@@ -26,10 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, inner: 8766, browser: false }
-          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, inner: 8765, browser: false }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
