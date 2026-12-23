@@ -1,0 +1,28 @@
+{
+ "input": 196,
+ "read": 12545356,
+ "w5m": 0,
+ "w1h": 154978,
+ "out": 76278,
+ "requests": 103,
+ "side_requests": 0,
+ "start_load": 44207,
+ "peak_context": 184389,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.2752,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T08:22:36.688Z",
+ "through": "2026-12-23T09:13:34.653Z",
+ "session_id": "78136a9d-2f2c-5bc7-bf31-35296d570ee3",
+ "line": "usage: 103 requests (0 subagent), read 12545k, write 0 5m + 155k 1h, input 196, output 76k, start load 44k, peak context 184k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$5.28 at list price, claude-opus-5-5, through 2026-12-23 09:13 UTC",
+ "branch": "claude/half-rtt-flake",
+ "remote_session": "cse_01BSzJmyqveoysie9i1H1Tma",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
