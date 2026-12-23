@@ -385,6 +385,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
 | WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown; the owner's yes 12-23 12:45, lab only) | 12-23 12:50 | — | `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
 | WT-START-PROBE-RTT-FIX-REVIEW | 12-23 03:00 | WT-START-PROBE-RTT-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
+| WT-START-WINDOW-READ (appended by WT-START-PROBE-RTT-FIX, 12-23: a 0.3 MB window after Startup, lab only) | 12-23 14:20 | — | `claude/wt-start-window-read` from `claude/wt-start-probe-rtt`; draft PR | 12-30 12:00 |
+| WT-START-WINDOW-READ-REVIEW | 12-23 14:20 | WT-START-WINDOW-READ done | blind, §Reviews; not merged | 12-31 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | TRANSPORT-BY-LINK-FIX (added 12-23 01:48 by TRANSPORT-BY-LINK-REVIEW) | 12-23 01:48 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
@@ -2784,6 +2786,24 @@ capped rounds) and every fast one into Startup; the run reads, per visit, the mo
 ProbeBw before it, as a second check of the prediction. `docs/queue/WT-START-MODE-REVIEW/findings.md`.
 
 ### WT-START-PROBE-RTT-FIX-REVIEW
+
+Blind, §Reviews.
+
+### WT-START-WINDOW-READ (appended by WT-START-PROBE-RTT-FIX, 2026-12-23)
+
+*Decides:* why quinn BBR, with its ProbeRtt clock started at the connection, leaves Startup in 7 of 20 visits into a
+0.25–0.36 MB window it never grows while its pacing rate reads 2.4–3.0 Gbit/s (`docs/transport/evidence/late-quic-start.md`
+§11 on `claude/wt-start-probe-rtt`, PR 739), and whether today's `bbr` can do the same after its start's ProbeRtt.
+*Plan, simplest first.* (1) Read quinn-proto 0.11.19's `bbr/mod.rs` and `bw_estimation.rs`, verbatim: what sets `cwnd`
+once `is_at_full_bandwidth` (theory: `cwnd + bytes_acked_this_window()`, or the target from the bandwidth estimate),
+and what the reported pacing reads. (2) Replay: a unit test driving `BbrConfig::default().build` with the acknowledgement
+pattern a kept trace (`rows/trace/1000-40-3-r3-WTs-plain.cc.jsonl.gz`) implies, to reproduce the frozen window offline;
+mutated. (3) Only if (2) cannot: the controller trace gains BBR's own fields (bandwidth estimate, `cwnd`,
+`is_at_full_bandwidth`, the gains, `bytes_acked` a batch) from its `Debug`, a page section pushed first, then §10's rig,
+WT and WTs, ten rounds. End: the defect named at its line, and a fix proposed for the owner (not built in the
+product), or why none. Separately the owner's: `cubic-restart` as the default (§9). Nothing on a phone or the lab host.
+
+### WT-START-WINDOW-READ-REVIEW
 
 Blind, §Reviews.
 
