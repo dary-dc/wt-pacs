@@ -3,10 +3,13 @@
  * downloader's worker, it installs the fake WebTransport there, then answers the page's
  * commands over the BroadcastChannel named by its own `?ch=` — the control path into a
  * worker the page cannot otherwise reach. Exports the real TransportSession over the fake: the
- * TypeScript client's, or the WASM client's under `?client=wasm`.
+ * TypeScript client's, the WASM client's under `?client=wasm`, or the WebSocket client's under `?client=ws`, whose fake
+ * takes `?hang=`, `?refuse=` and `dials` alone.
  */
 import { TransportSession as OverTs } from "../transport/ts/session.ts";
+import { TransportSession as OverWs } from "../transport/ts/ws-session.ts";
 import { FakeTransport, installFakeTransport, pinnedHash } from "./fake-transport.ts";
+import { FakeWebSocket, installFakeWebSocket } from "./fake-websocket.ts";
 
 const query = new URL(import.meta.url).searchParams;
 installFakeTransport();
@@ -21,6 +24,12 @@ const dialledAt: number[] = [];
 // Before the first dial, which is what loads this module: `?hang=` dials never settle, `?refuse=` are refused.
 FakeTransport.hangNext = Number(query.get("hang") ?? 0);
 FakeTransport.failNext = Number(query.get("refuse") ?? 0);
+const overWs = query.get("client") === "ws";
+if (overWs) {
+  installFakeWebSocket();
+  FakeWebSocket.hangNext = FakeTransport.hangNext;
+  FakeWebSocket.failNext = FakeTransport.failNext;
+}
 
 /** The transport file as the page last set it, its first `missing` reads answered 404; every other fetch goes out. */
 let transportFile: { url: string; body: unknown; missing: number } | null = null;
@@ -32,7 +41,7 @@ globalThis.fetch = async (input, init) => {
 };
 
 const WASM = new URL("../../transport/wasm/session-adapter.js", import.meta.url).href;
-const Session: typeof OverTs = query.get("client") === "wasm" ? (await import(WASM)).TransportSession : OverTs;
+const Session: typeof OverTs = query.get("client") === "wasm" ? (await import(WASM)).TransportSession : overWs ? OverWs : OverTs;
 /** The latest dial's `wsUrl` option, which only the WebSocket client reads. */
 let wsUrl: string | undefined;
 export const TransportSession = {
@@ -46,7 +55,7 @@ type Command = { id: number; cmd: string; args: unknown[] };
 
 function run(cmd: string, args: unknown[]): unknown {
   const t = FakeTransport.last as FakeTransport | undefined;
-  if (cmd === "dials") return FakeTransport.dials;
+  if (cmd === "dials") return overWs ? FakeWebSocket.dials : FakeTransport.dials;
   if (cmd === "dialledAt") return dialledAt;
   if (cmd === "replacedClosed") return FakeTransport.all.slice(0, -1).every((t) => t.didClose);
   if (cmd === "failDials") return void (FakeTransport.failNext = args[0] as number);

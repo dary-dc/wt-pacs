@@ -386,7 +386,8 @@ answer to an address nobody has proved, logs nothing.
 `lab/admission/results-2026-12-06/`): the second WebTransport's `ready` rejects in about 10 ms with
 `WebTransportError` source `session`, "Opening handshake failed."; a WebSocket closes with 1006 and no reason, and the
 browser dialled it twice; once the first session closed, the next dial opened. The page cannot tell this from a
-server that is down. The downloader's first dial fails at once with that error, and a re-dial after a lost session
+server that is down. The downloader's first dial failed at once with that error (*corrected 2026-12-23*: it is tried
+five times now, as a re-dial is, `docs/ARCHITECTURE.md` §A dial that never settles), and a re-dial after a lost session
 tries five times a second apart (`client/transport/downloader.js`, `deadlines`; read, not run against a bound).
 
 ## The WebSocket mapping

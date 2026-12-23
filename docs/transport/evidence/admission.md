@@ -50,7 +50,8 @@ The server suite: 157 + 7 + 1 passed.
 | WebSocket | close 1006, no reason (the server logged two refusals: the browser dialled twice) | 16 |
 | third WebTransport, after the first closed | open | 19 |
 
-A page cannot tell a refusal from a server that is down. The downloader's first dial fails at once with that error;
+A page cannot tell a refusal from a server that is down. The downloader's first dial failed at once with that error
+(*corrected 2026-12-23*: tried five times now, as a re-dial is: `docs/ARCHITECTURE.md` §A dial that never settles);
 a re-dial after a lost session tries five times a second apart (`client/transport/downloader.js`, `deadlines`;
 *read*, not run against a bound).
 

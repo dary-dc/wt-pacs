@@ -519,7 +519,7 @@ nothing that arrived re-fetched and nothing re-decoded. A resume is the same req
 told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`, where `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
-`dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
+`dialMs` is closed and counts as a failed try, the first dial included, and so does a dial that fails before its open. Given `transportFile`, the transport file's
 absolute URL (the viewer's), every dial after the first reads it again and dials the URL and hash it names, so an open
 page follows a server restarted on a new certificate ([`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §An open page
 follows a server restart). Until 2026-09-24 a quiet fill started a probe ask
@@ -577,7 +577,8 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | spent re-dials fail the owed asks too | `whenTheRedialsRunOutAnOwedAskIsNamed` | only the fill is named |
 | spent re-dials are given back | `theRedialsAreGivenBackOnceSpent` | the next death fails at once |
 | an option passed as `undefined` keeps its default | `anUndefinedOptionKeepsItsDefault` | survival switched off |
-| only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
+| a first dial lost outright is dialled again, over the TS and WebSocket clients | `aFirstDialLostOutrightIsDialledAgain` | only a dial that never settles is |
+| a first dial lost at every try fails after its tries, by name | `aFirstDialLostAtEveryTryFailsByName` | one try more, or none |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
 | `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
