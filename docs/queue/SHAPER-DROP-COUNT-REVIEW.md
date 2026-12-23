@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:01 UTC
-heartbeat: 2026-12-23 18:01 UTC
+heartbeat: 2026-12-23 18:05 UTC
 by: 8vu5RHv7
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ of it, blind: re-derive before reading the writer's reasoning; blockers append F
 
 ## Resume
 
+2026-12-23 18:05 UTC: Kernel source (v6.8) re-read, run 6 recomputed by own script, shaper_drops.py reproduced and mutated (4/4 killed), pages grepped: no blocker; two minors on read-time scope. Next: findings.md in the ledger, ledger done.
 2026-12-23 18:01 UTC: claimed. Next: the brief.
 
 ## Result
