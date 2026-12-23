@@ -680,6 +680,8 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 | OPENING-RUN-SENT-TWICE-FIX-2-REVIEW (appended by OPENING-RUN-SENT-TWICE-FIX-REVIEW, 12-23) | 12-23 20:05 | OPENING-RUN-SENT-TWICE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-J1-TRACE (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23: B1, E's J1 loss unexplained by its rows) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW done | `claude/one-downloader-trial`; `exact-frames-as-further-indexes.md` §J1 traced, rows; PR 771 updated | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-J1-TRACE done | blind, §Reviews; not merged | 12-29 20:00 |
+| WS-DEAD-READER-FIX (appended by NATIVE-LOAD-RUN, 12-23: P6, a vanished reader's WebSocket place held past 120 s) | 12-23 20:30 | — | `claude/ws-dead-reader` from `claude/release-v0`; draft PR into `claude/release-v0` | 12-27 12:00 |
+| WS-DEAD-READER-FIX-REVIEW (appended by NATIVE-LOAD-RUN, 12-23) | 12-23 20:30 | WS-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -4488,6 +4490,28 @@ Blind, §Reviews: B1 closed, nothing else changed; it ends "ready to merge: bran
 
 Blind, §Reviews: the build against §5 and §A1, each new test mutated, the rows recomputed from the artifacts, the verdict against the pre-registered rule.
 
+
+### WS-DEAD-READER-FIX
+
+*Appended 2026-12-23 by NATIVE-LOAD-RUN* (`docs/server/evidence/load-by-transport.md` §7 on `claude/native-load-run`, P6: in the
+*vanished* cell, clean, N = 16, all 16 WebSocket places still held at 120 s in 6 of 6 rounds; QUIC's back in 30.0–30.2 s;
+`tcp_retries2=6` brought the WebSocket's back in 41–49 s). *Decides:* nothing; a defect the server pays for: a reader whose
+network vanishes keeps a place, a task and its kernel buffers until TCP gives up (about 15 minutes at the default
+`tcp_retries2=15`, *theory*).
+*Plan.* (1) The simplest form: `TCP_USER_TIMEOUT` set where the WebSocket's listener gets its socket options
+(`server/src/transport/websocket.rs`, beside `TCP_CONGESTION` if PR 724 is in, else on the listener alone), 30 000 ms, the
+QUIC idle timeout the other doors free a place in; read back once into the banner as the controller is. No flag: a constant
+named once, with a `docs/` pointer. Check in source (Linux `inet_csk_clone_lock`) that an accepted socket inherits it, else
+set it on each accepted socket. Nothing else changes; a host sysctl is not the fix (it would reach every TCP socket on the host).
+(2) Checked by: a test that an accepted socket carries the timeout (`getsockopt`), mutated once; then the vanished cell again
+with `lab/load-by-transport` from `claude/native-load-run`, the fix cherry-picked (`--order hold --arms WS,WT --rounds 6`),
+the WebSocket's places back within 35 s, the other cells unchanged. (3) `docs/transport/design.md`'s WebSocket line and the
+evidence page's §7 moved by the result in the same commit; the line doc's entry.
+
+### WS-DEAD-READER-FIX-REVIEW
+
+Blind, §Reviews: the timeout set once and inherited (source), the test mutated, the cell's rows recomputed from the
+artifacts; it ends "ready to merge: branch, commit" or fix rows.
 ### DECISIONS-WITH-A-HOME
 
 *The owner, 2026-12-23:* nginx kept beside the transport server should be an ADR, so that it is not argued again; look for the same fault elsewhere in the docs. *Decides:* which settled decisions have no single home.
