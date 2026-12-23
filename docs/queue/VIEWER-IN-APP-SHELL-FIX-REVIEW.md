@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 07:19 UTC
-heartbeat: 2026-12-23 07:19 UTC
+heartbeat: 2026-12-23 07:21 UTC
 by: WqhZDPVs
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 07:21 UTC: rerun artifact byte-equal to committed rows; verdict.py and an independent count agree but for '12 fill sessions' (9 carried frames); plain words keep M2's and M1's old claims. Next: cargo test/fmt on the relay in /tmp/wt-v, scratch merge onto release-v0, findings
 2026-12-23 07:19 UTC: claimed. Next: the brief.
 
 ## Result
