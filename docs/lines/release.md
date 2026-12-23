@@ -91,7 +91,7 @@ load. *Never run*: Firefox, WebKit.
 * **The deployment from zero** (a reading, 2026-12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR
   740. The owner decided two programs (12-23): one binary set aside; D (two containers trimmed) against two plain
   services, a host holding 6 files not a clone, several transport servers, the server's image beside a host's own nginx.
-  Its blind review is owed.
+  Reviewed 12-23: the site's name and nginx's `http2` floor fixed, six wordings; the fix's review is owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
