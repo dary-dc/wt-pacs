@@ -218,6 +218,12 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   mostly single datagrams behind a policer). Cubic's 20 % equals its loss to a plain queue (24 % under `SH10`); tc's 41 % mixes
   segments and sends. Rule amendment 2 `672a1aa48`; the section corrected at `92df41c07`. The host check proposed now carries
   `--segmentation-offload false` against the default, with tc's counters.
+* **Bundles behind the host's policer** (POLICER-BUNDLES, 2026-12-23, `claude/policer-bundles` from `claude/policer-cause`,
+  draft PR into it; the section on `claude/policer-bundles-doc` from `claude/policer-cause-doc`, draft PR into it; review owed:
+  POLICER-BUNDLES-REVIEW): a CI cell (`.github/workflows/policer-bundles.yml`, `lab/policer-bundles/`, rule `0aae0ff12` before
+  any row, rows `7046612c6`). The host's `policer-10` keeps two datagrams of every bundle (netem hands them to the 3 kB fifo
+  together); behind it `cubic-restart` collapses (×13.8 without offload), behind a policer on arrival nothing does and W beats
+  HTTP/2. Next: POLICER-PROFILE-FIX (appended), then its review; `bbr`'s collapse on the host stays unexplained.
 
 ## PRs
 
