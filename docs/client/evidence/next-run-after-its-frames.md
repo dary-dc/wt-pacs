@@ -80,11 +80,34 @@ against 587 ms; the first picture ties (1 338.5 ms against 1 335 ms).
 **Against the theory.** Twice: 0, as predicted. The refill end gained about twice the 74 ms the re-sent frame's bytes
 alone predict; not explained here (the second copy also reset nothing, `reset_stream_tx` 0 in every visit).
 
+## Rerun: the fix alone (measured, 2026-12-23, a later session)
+
+Run as pre-registered (§Protocol, *Correction and rerun*, at `5738c1182`, pushed 20:09 UTC; first counted visit 20:16:30Z),
+12 rounds, 24 visits, none void or failed; a smoke round before it, not counted, in
+[`smoke-1223-hunk.jsonl`](../../../lab/next-run/rows/smoke-1223-hunk.jsonl). Rows:
+[`count-1223-hunk.jsonl`](../../../lab/next-run/rows/count-1223-hunk.jsonl); the summary's output:
+[`count-1223-hunk-summary.txt`](../../../lab/next-run/rows/count-1223-hunk-summary.txt). Fixtures and limits as §Protocol;
+another 4-core cloud container, so its times are not compared with the first rows'.
+
+| | REL | FIX (the fix's hunk alone) |
+|---|---|---|
+| visits writing a frame twice | **10 of 12**, frame 14 (once with 12 too), 5 078 212 B in all | **0 of 12** |
+| bytes on the link, sent for each byte needed (median) | 1.050× | **1.002×** |
+| the view server's writes (median) | 17 frames, 7 839 478 B | 16 frames, 7 378 024 B |
+| the refill end, from the press (median; negative is before it) | 8.5 ms | −143.5 ms |
+
+The refill end, FIX − REL paired by round: **−143 ms [−220, −100]**, n 12, against the +40 ms margin (seed 1223; seed 7 gives
+[−219.5, −100.5]). Both pre-registered tests pass: the first outcome. The two REL visits that wrote nothing twice end their
+refill at −110 and −108 ms, within FIX's spread (−176 to −64): derived, most of the difference is the re-sent frame's.
+`reset_stream_tx` 0 in every visit. The servers' CPU at most 0.1 s a visit. Not pre-registered, so only noted: the exact
+frame's wait after the press, median 624 ms against 643 ms; the first picture 1 524 ms against 1 542 ms.
+
 ## Verdict and its scope
 
-The next run can wait for its run's frames without slowing the fill: on this link it ends the fill sooner and sends
-nothing twice. The client and server are the product's; the link is a stand-in (a relay with a fixed rate, delay and
-random loss), which lacks a radio's varying rate and its handovers, so the −152 ms is not a reader's wait on LTE. Scope: one series (`dbts_b1-q8-g8`), the LTE stand-in form, cell X, loopback through the relay in a
+The next run can wait for its run's frames without slowing the fill: the fix alone, on the trial's downloader, ends the
+fill sooner on this link (−143 ms [−220, −100]) and sends nothing twice (§Rerun; the first rows measured two downloaders,
+§Results). In the release's own downloader the mechanism is shown by the unit tests, not by the rig. The client and server are the product's; the link is a stand-in (a relay with a fixed rate, delay and
+random loss), which lacks a radio's varying rate and its handovers, so the −143 ms is not a reader's wait on LTE. Scope: one series (`dbts_b1-q8-g8`), the LTE stand-in form, cell X, loopback through the relay in a
 4-core cloud container, headless Chromium; times only between the two arms. The servers' CPU was at most 0.06 s a visit,
 far from saturating the three cores they share. Nothing measured on LOSS, CLEAN or DEEP18, where the trial saw the
 re-send less often (LOSS X 8 of 45, CLEAN X 2 of 45), nor on a phone or a real cellular link.

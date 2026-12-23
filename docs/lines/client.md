@@ -45,7 +45,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 | PR | what |
 | --- | --- |
-| #774 | the next run once a run's frames land; review owed |
+| #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | the demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #502 | modules revalidated on every open: dropped from V0 by the owner 12-15, left open |
