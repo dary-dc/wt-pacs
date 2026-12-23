@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 15:53 UTC
-heartbeat: 2026-12-23 15:59 UTC
+heartbeat: 2026-12-23 16:17 UTC
 by: 7sqCWfKz
-outputs: (none yet)
+outputs: claude/release-wire-asks-trim c359e3427 ready to merge (PR 750); findings docs/queue/WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW/findings.md; RELAY-OPENING-ASK-FILL-ONLY appended
 
 ## Plan
 
@@ -20,3 +20,11 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 2026-12-23 15:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. **Ready to merge: `claude/release-wire-asks-trim`, `c359e3427`** (merge `d567d6a38` of PR 687 `e78d86b0d` onto the gather `9b067f95b`; PR 750). Findings: `docs/queue/WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW/findings.md`.
+Nothing else changed: the merge equals git's own auto-merge outside the four conflicted files; the two commits after it touch the line doc only (12 287 bytes).
+Each resolution read against both parents: `EndSession`/`Step::End` kept as the goodbye the gather's #641 makes from a FIN or a WebSocket Close; the wire's `end_session` refused, `?ask=frame:N` ignored, both fill bounds required, in every gathered test too. No simpler resolution keeps both (the trim's form loses the goodbye mid-fill, mutant M1).
+Measured, this container (fixtures: the server's synthetic 2-200-frame test series, loopback; behaviour only): server tests default 162 and `lab-levers` 181 pass; 7 own mutants, 6 caught, 1 equivalent (a WebSocket Close skipped, in a file the merge does not touch). CI's gate green on `b5587f694` (run 51370107437) and `c359e3427` (run 51373861597); the once-red strip check on `d567d6a38` is STRIP-ON-DEMAND-COUNTS's.
+M1 (not a blocker): the lab relay gathered from PR 735 still turns `?ask=frame:N` into a served frame the server now ignores; fix row RELAY-OPENING-ASK-FILL-ONLY and its review appended (with m1, a stale sentence in `switch-designs.md`). m2: `Command::EndSession` now names only the goodbye; a rename is left to the line.
+The transport line doc is 1 byte under its cap and on a branch this review does not own: this review's entry is this status file.
+For the owner: the merge that puts the wire trim on top of the gathered release is right as pushed: the trim holds, and the fix that ends a session promptly when a reader leaves still works. One lab tool still accepts the retired one-frame URL ask; a small row now removes it.
