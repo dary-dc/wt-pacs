@@ -16,6 +16,7 @@ Checked by: commands' output quoted in findings.md.
 
 ## Resume
 
+2026-12-23 09:31 UTC: 09:31: read both branches; tests and mutants rerun (all killed); summary.md recomputed identical. Next: CI gate via claude/release-ws-controller at 7cbe995d0, line-doc size step, findings.md
 2026-12-23 09:31 UTC: 2026-12-23 09:31 UTC: read both branches; server tests rerun (12 ws + flag, green), 5 server mutants and 5 host-setup mutants killed, EPERM shown unprivileged; summary.md recomputed identical; summary/checks mutants killed. Next: release-* CI run, design.md/lines diff, line-doc size step, findings.md
 2026-12-23 09:28 UTC: claimed. Next: the brief.
 
