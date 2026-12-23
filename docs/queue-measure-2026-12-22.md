@@ -38,6 +38,8 @@ Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-3-REVIEW | 12-23 18:56 | RELEASE-GATHER-3 done | blind, §Reviews; not merged: the owner's word | 12-24 16:00 |
 | REPORTS-WITHOUT-LOOPBACK (the coordinating session, 12-23: a host is waiting for it) | 12-23 19:04 | — | `claude/reports-without-loopback`, a draft PR into `claude/release-v0` | 12-24 12:00 |
 | REPORTS-WITHOUT-LOOPBACK-REVIEW | 12-23 19:04 | REPORTS-WITHOUT-LOOPBACK done | blind, §Reviews; not merged | 12-24 18:00 |
+| BY-HAND-NO-INNER (appended by REPORTS-WITHOUT-LOOPBACK, 12-23: the by-hand page keeps the old hop) | 12-23 19:50 | REPORTS-WITHOUT-LOOPBACK-REVIEW done, BY-HAND-ANY-HOST-FIX-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-26 20:00 |
+| BY-HAND-NO-INNER-REVIEW (appended by REPORTS-WITHOUT-LOOPBACK, 12-23) | 12-23 19:50 | BY-HAND-NO-INNER done | blind, §Reviews; not merged | 12-27 12:00 |
 | CHECK-WINDOWED-SERIES (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/check-windowed-series`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | CHECK-WINDOWED-SERIES-REVIEW | 12-23 18:56 | CHECK-WINDOWED-SERIES done | blind, §Reviews | 12-27 12:00 |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
@@ -4999,6 +5001,26 @@ Checked by: the receiver's existing tests on the new form; a report kept, an aut
 the body left unread red. No host, no phone.
 
 ### REPORTS-WITHOUT-LOOPBACK-REVIEW
+
+Blind, §Reviews.
+
+### BY-HAND-NO-INNER (appended by REPORTS-WITHOUT-LOOPBACK, 2026-12-23)
+
+*Found:* PR 772 keeps visit reports with no hop (`proxy_pass` to an upstream with no live server, ADR §4 corrected 2026-12-23), but
+`deploy/BY-HAND.md` renders the receiver from the published web image, so it keeps `INNER` and the site's plain listen on
+`127.0.0.1:INNER` until an image carries the new receiver. *Decided:* the page drops `INNER`. *Plan, simplest first.* Starts only once
+`claude/release-v0` holds PR 772 and `image.yml` has published the web image at that commit; else ends `blocked` saying which is
+missing. Then on `claude/host-by-hand`: `INNER` and its setting line go; `page()` sets `HTTP_LISTEN="$LISTEN ssl"` and `TLS_LISTEN`
+to the `$H2` and certificate lines alone, and drops the `INNER` sed; step 1's port check is 4433 alone and its name check adds
+`visit_report_body`; steps 6 and §What the proof ran say one listen; §A host whose nginx another program manages says what is not
+"as above": nothing for the reports (no port, no hop) and HTTP/2 where the module is missing (`H2`). `by-hand.yml`: `NEW` the image
+at PR 772's merge, `inner` out of the matrix, and the ARM64 runner keeps the host's own `127.0.0.1:8765` site, now to show the
+reports never reach it. Ruled out: keeping `INNER` for older images (the page names one image, `NEW`). Checked by: the proof's run
+on the branch's push, all four runners green, a team's report kept on each with reports on; the mutant with `HTTP_LISTEN` still
+`127.0.0.1:8765` while that port holds the host's other site shows nothing changes for the reports (no hop is made), and the
+mutant with the old image's receiver red. No host, no phone.
+
+### BY-HAND-NO-INNER-REVIEW
 
 Blind, §Reviews.
 
