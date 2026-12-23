@@ -467,6 +467,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23) | 12-23 05:00 | FRAMES-OVER-HTTP3-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| ON-DEMAND-FROM-KEPT-FIX | 12-23 05:00 | — | `claude/on-demand-from-kept` (PR 702): the page corrected in place, then the run with *nearby* and (c) bounded on a series past the window, pre-registered; draft PR updated | 12-28 20:00 |
+| ON-DEMAND-FROM-KEPT-FIX-REVIEW | 12-23 05:00 | ON-DEMAND-FROM-KEPT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 
 ## The phone: one sitting
 
@@ -3311,3 +3313,24 @@ Blind, §Reviews.
 ### PHONE-SITTING-3-SHEET-REVIEW
 
 Blind, §Reviews.
+
+### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 05:30)
+
+*Plan.* From `docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/review.md` B1, m1 to m3, n1; on `claude/on-demand-from-kept` (PR 702).
+*Decides:* whether (c) earns code beside the existing *nearby* preset, and in which form. (1) First, the page corrected in place
+with a dated *Corrected 2026-12-23* note (CLAUDE.md §Docs): §3's *Outside the bar*, the plain-words paragraph and `design.md`'s
+*Open* line say that on a 64-frame series inside the 128-frame window the submitted (c) is *nearby*; m1 (a)'s loss scoped to
+software GL's paint and a bar it cannot clear; m2 (b) a memory option, with the tests a build rewrites; m3 the rest cell; n1.
+Push. (2) Then a new pre-registered section (§4), pushed before its first counted run: arms `today`, `aa`, `nearby` (the release
+under `?preset=nearby`), `c` (as submitted), `c8` (`docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/advocates/c-best.patch`, 8 kept frames
+around the reader); fixtures g1024 at 64 frames and at 192 (past the window, made by the same generator); speeds 20, 30/s
+(40/s past this host's paint path, reported only); measures as §2 plus time to frame 0 and `held` at its peak; a bar with
+headroom (on the cell where today is lowest at or under 30/s). Simplest first: if `c8` is within twice the A/A spread of `c`
+on `downShown`, the smaller form wins; if `c` ties `nearby` on both fixtures, (c) adds nothing *nearby* lacks but the
+preset's name. Same host rules: interleaved, seeded, A/A first, times only between arms on one machine. (3) Line doc
+`docs/lines/client.md` updated. Checked by: the rows recomputed by `docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/recompute/recompute.py`.
+
+### ON-DEMAND-FROM-KEPT-FIX-REVIEW
+
+Blind, §Reviews: each corrected sentence against the rows and the advocates' notes; §4 pushed before its first counted row;
+the rows recomputed; `c8` the advocate's patch unchanged.
