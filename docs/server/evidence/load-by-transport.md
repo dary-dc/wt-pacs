@@ -321,6 +321,60 @@ has gone unacknowledged for the user timeout, and the keep-alive timer ends an i
 *Limits*: one runner's kernel, the emulated link, desktop Chrome headless; seconds here are a kernel timer's behaviour
 on the runner, not a phone's.
 
+### A5 · 2026-12-23, nginx's WebSocket tunnel and a vanished reader, before its first row (pre-registered by the tunnel fix's session)
+
+*Decides:* whether, behind nginx (`deploy/README.md` §The WebSocket on 443), a vanished reader's WebSocket place returns
+as it does without nginx (§A4), and if not, which of nginx's two levers returns it: keep-alive on the 443 listener
+(`so_keepalive=20s:5s:2`) or that and `send_timeout 30s` on `/id/` (`claude/ws-tunnel-dead-reader` 96e2659ba). Each
+outcome: WS-nginx's places back within 35 s in both vanished cells, no change to nginx and the fix withdrawn; else the
+simplest arm with every place back within 35 s in both vanished cells and every idle session surviving is the fix
+(keep-alive alone if it does, both levers only if it misses mid-fill); none, the fix reworked before review.
+
+*Theory, source* (nginx `src/http/ngx_http_upstream.c`, `ngx_http_upstream_process_upgraded`, line 3486 at
+`release-1.28.0`; the function's text is identical at `release-1.24.0`, `1.28.0`, `1.29.4`, `1.29.8` and `1.30.0`,
+compared by this session 12-23). The tunnel arms three timers and none on the reader's side for reading:
+
+```
+        ngx_add_timer(upstream->write, u->conf->send_timeout);
+        ngx_add_timer(upstream->read, u->conf->read_timeout);
+        ngx_add_timer(downstream->write, clcf->send_timeout);
+```
+
+the last only `if (downstream->write->active && !downstream->write->ready)`, that is, while the reader will not take
+bytes. Linux `net/ipv4/tcp_timer.c` at v6.8: `tcp_keepalive_timer` ends a connection with nothing in flight after the
+keep-alive time and its probes (with `TCP_USER_TIMEOUT` set, at `elapsed >= msecs_to_jiffies(user_timeout) &&
+icsk->icsk_probes_out > 0`); `tcp_probe_timer` ends one whose peer's window stays zero for the user timeout ("if the
+socket is orphaned or the user specifies TCP_USER_TIMEOUT, we kill the socket when the retry count and the time
+exceeds the corresponding system limit"). Derived from these, for a server with §A4's 30 s user timeout (cherry-picked
+here) behind nginx:
+
+* **vanished-idle**, WS-nginx: the server's peer is nginx, which answers, and nginx reads the reader with no timer: held
+  until `proxy_read_timeout 1h`. Mid-fill, WS-nginx: nginx's writes to the reader stop, its buffer fills, it stops
+  reading the server, the server's socket sees a zero window and ends it 30 s later (`tcp_probe_timer`), before nginx's
+  60 s default `send_timeout`. With keep-alive (20 s, then 2 probes 5 s apart) the idle tunnel's socket errors 30 s
+  after its last byte, nginx closes the tunnel and the server reads the close.
+
+*The run*: order `tunnel` on **clean**, N = 16, arms WS (direct, as §A4), WS-nginx (deploy/nginx without either lever),
+WS-nginx-keepalive (the listener's alone), WS-nginx-fix (both), in the Williams order seeded as §A2; cells
+**vanished** (mid-fill, as §A2), **vanished-idle** (the `idle` page, frame 0 fetched, the same drop at 21.5 s, places
+watched 180 s), **idle** (as §A2); six rounds, `--run tunnel`; nginx in the server's namespace on 443, built by
+`nginxConf` from `deploy/nginx/entrypoint.sh` and `websocket.conf` (its test checks the three forms differ by the two
+levers alone). A place is the server's socket on 4433, as §A2; nginx's tunnels on 443 and its error log's reasons are
+recorded beside it. *Predictions*, each judged on all six rounds, seconds from the clients' kill after the drop:
+
+* **T1**, WS-nginx, vanished-idle: no place back by 180 s. Refuted by one back within 60 s.
+* **T2**, WS-nginx, vanished: every place back within 35 s, by the server's user timeout (nginx's log names no client
+  timeout). Refuted by one later than 45 s.
+* **T3**, WS-nginx-keepalive and WS-nginx-fix, vanished-idle: every place back within 35 s. Refuted by one later than 45 s.
+* **T4**, every arm, idle: all 16 sessions survive. Refuted by one lost.
+* **T5**, WS, both vanished cells: every place back within 35 s (§A4's F1 and its keep-alive with the user timeout).
+
+*Limits*: the runner's distro nginx (its version in every row; the product's image is 1.29), one process
+(`master_process off`, `user root` inside the user namespace), no `http2 on` on the listener (the WebSocket is HTTP/1.1
+either way, *theory*); the page served beside it, not by nginx, so a keep-alive's cost to the page's own connections is
+not read here; one runner's kernel, the emulated link, desktop Chrome headless; seconds are kernel and nginx timers on
+the runner, not a phone's.
+
 ## 7 · Results, 2026-12-23
 
 **Run.** Workflow run 51411941859 at `062401aa7`, the protocol as amended at `cf5c911b1` (§A2, §A3) pushed before it;
