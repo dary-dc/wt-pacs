@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 05:14 UTC
-heartbeat: 2026-12-23 06:28 UTC
+heartbeat: 2026-12-23 06:49 UTC
 by: 13fSgzSa
-outputs: claude/app-trial-react-native c005a4c5b
+outputs: claude/app-trial-react-native e6a551666, draft PR 720
 
 ## Resume
 
@@ -15,3 +15,13 @@ outputs: claude/app-trial-react-native c005a4c5b
 2026-12-23 05:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+claude/app-trial-react-native at e6a551666 (from claude/release-v0 d38be878b), draft PR 720: lab/rn-app/ (React Native 0.81.6, Hermes, no Expo), lab/rn-app/core (one Rust module: C entry points for iOS, JNI for Android), .github/workflows/rn-app.yml, docs/native/evidence/react-native-app.md with rows; native line doc.
+Protocol pushed first at 2792a1fab. Counted run: CI 51266081279 at c005a4c5b (Android emulator API 36 x86_64, SwiftShader Vulkan; iOS 18.6 simulator, Xcode 16.4, Metal). Measured, behaviour only.
+Passes: Android 4 of 4 visits, iOS 2 of 2: 56 of 56 frames exact by digest; the first frame, a jump and 10 scroll steps painted equal to client/paint/reference.js (max delta 0); the screenshot equal to the paint.
+Change (Android only): Wi-Fi lost and back, one re-dial per change on the system's word, no session ended, no frame lost, 2 of 2. No change fell inside a fill (the fill ends in 2-3 s); iOS change not run (the simulator has no network of its own).
+JavaScript untouched: controller.js, store.js, clock.js, depth-cut.js (752 lines); stand-ins: performance.timeOrigin and Promise.withResolvers (absent on Hermes, as predicted), wasm-glue.js redirected (import.meta), the downloader/paint/events seams (23 lines). downloader.js, consumer.js, cache.js not run: bytes stay in Rust (client/native's view.rs, unchanged).
+Lines written: shared ~610, Android only 221, iOS only 159. Copies: nine socket to screen, none into JavaScript, two of them this trial's (read-back, bitmap). Threads: JS holds indices; core-calls paints; tokio net reads; decoder decodes.
+No defect of ours found: no fix row. Not run here: scripts/gate.sh (the WASM client's build is missing in the container; gate.yml does not run on this branch); comment budget, links, line-doc size checked.
+In plain words: a phone app built with React Native, with no web page inside it, showed the demo series exactly right on Android's emulator and iPhone's simulator, using our own planning code unchanged and our Rust code for network, decoding and drawing; on Android it reconnected by itself each time Wi-Fi went off and on. Not yet shown: a switch while images are still arriving, a switch on iPhone, a real phone, speed.
+Owner: whether a change during a fill and on iOS are worth a further trial; whether this way goes on to the comparison of the app trials.
