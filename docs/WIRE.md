@@ -421,7 +421,8 @@ accept path resets `icsk_user_timeout`), and TCP keep-alive: after 20 s with not
 probes 5 s apart. A peer that answers neither the server's data nor a probe for 30 s fails the
 session's read or write, whether the server was writing to it or not (*theory*, Linux's
 `tcp_timer.c`: the retransmission timer and the keep-alive timer both end the connection on the
-user timeout), and the session ends as any failed read does, a WARN; a live tab's kernel answers
+user timeout; *measured*, 16 of 16 vanished peers dropped in 30.7–31.0 s, 6 of 6 rounds, one CI runner,
+`docs/server/evidence/load-by-transport.md` §7.1 on `claude/ws-dead-reader-run`), and the session ends as any failed read does, a WARN; a live tab's kernel answers
 the probes, so an idle page keeps its session, as on QUIC. Before the user timeout, a peer that
 vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
 default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 on

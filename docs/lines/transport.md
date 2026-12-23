@@ -63,8 +63,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
-* **A vanished WebSocket reader** (#779): its place held past 120 s; `TCP_USER_TIMEOUT` 30 s now, rerun on
-  `claude/ws-dead-reader-run`; behind nginx, open.
+* **A vanished WebSocket reader** (#779): its place held past 120 s; `TCP_USER_TIMEOUT` 30 s: back in 31 s (**measured**,
+  `claude/ws-dead-reader-run` §7.1); behind nginx, open.
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
