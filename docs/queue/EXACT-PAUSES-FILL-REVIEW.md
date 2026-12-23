@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 01:22 UTC
-heartbeat: 2026-12-23 01:25 UTC
+heartbeat: 2026-12-23 01:26 UTC
 by: yrX8bT5Y
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or blockers with their fix rows appended. 
 
 ## Resume
 
+2026-12-23 01:26 UTC: 02:10: claims recomputed independently (own bootstrap, seed 7) and agree; check_links' 3 unresolved identical on release-v0; findings so far minor (an against-P CLEAN figure is against REL; one PR visit pressed 787 ms late unreported); next: findings file, simpler form, result
 2026-12-23 01:25 UTC: 01:55: tests green (ts run, downloader, controller 80/80); 4 mutants redone, each fails its test (step held, no resume, controller no unpause, later head not stopped); next: page vs rule, scope, arms at best, diff scope
 2026-12-23 01:24 UTC: 01:40: page pushed 22:25:20 before first counted visit 22:30:16 (GitHub activity); rows 1120 = 112 cells x 10, Williams prev chain consistent, 0 void/err; both summaries recomputed byte-identical; next: tests, mutants, page claims vs rule, arms at best
 2026-12-23 01:22 UTC: claimed. Next: the brief.
