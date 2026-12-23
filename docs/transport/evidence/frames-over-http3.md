@@ -319,7 +319,7 @@ Chromium 162.0.8232.0 (snapshot `1779747`), a certificate made by the server scr
 default, and stayed, so setting `mobile_data_always_on` first did not keep drops clean. Over the 6 clean drops the wait
 added was 1 ms (`redial`), −4 to 6 ms (the fill), and about 1 s wherever a session re-dialled after the next ask was due
 (`built` once, `recycle` once): `trial` read it end to end, "not decided at this n" over one paired round. **Fixed
-before any phone run** (`<NEXT>`): before each try the driver waits up to 90 s for no cellular network, and writes the
+before any phone run** (`ef32befbb`): before each try the driver waits up to 90 s for no cellular network, and writes the
 seconds waited, whether cellular was still up, and the packages holding a request for it (`--cellular-down-s`, with a
 test that fails without it).
 
