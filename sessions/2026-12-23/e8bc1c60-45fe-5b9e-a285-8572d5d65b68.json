@@ -1,0 +1,28 @@
+{
+ "input": 208,
+ "read": 11608604,
+ "w5m": 0,
+ "w1h": 130719,
+ "out": 48373,
+ "requests": 108,
+ "side_requests": 0,
+ "start_load": 44237,
+ "peak_context": 160130,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.3358,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T19:03:37.129Z",
+ "through": "2026-12-23T19:41:04.131Z",
+ "session_id": "e8bc1c60-45fe-5b9e-a285-8572d5d65b68",
+ "line": "usage: 108 requests (0 subagent), read 11609k, write 0 5m + 131k 1h, input 208, output 48k, start load 44k, peak context 160k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$4.34 at list price, claude-opus-5-5, through 2026-12-23 19:41 UTC",
+ "branch": "claude/check-windowed-series",
+ "remote_session": "cse_01BSzJmybHLJpsqT2FFzavXP",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
