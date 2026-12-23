@@ -559,6 +559,8 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 | DEPLOY-TWO-PROGRAMS-REVIEW | 12-23 13:45 | DEPLOY-TWO-PROGRAMS done | blind, §Reviews; not merged | 12-29 12:00 |
 | ONE-CONNECTION-TRIAL | 12-23 13:45 | — | `claude/one-connection-trial` from `claude/exact-pauses-fill`; page, rows; draft PR | 12-28 12:00 |
 | ONE-CONNECTION-TRIAL-REVIEW | 12-23 13:45 | ONE-CONNECTION-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| ONE-CONNECTION-TRIAL-FIX | 12-23 15:00 | ONE-CONNECTION-TRIAL-REVIEW done | `claude/one-connection-trial`; PR 747 updated | 12-29 12:00 |
+| ONE-CONNECTION-TRIAL-FIX-REVIEW | 12-23 15:00 | ONE-CONNECTION-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
@@ -4224,3 +4226,22 @@ commit" or fix rows.
 ### ONE-CONNECTION-TRIAL-REVIEW
 
 Blind, §Reviews.
+
+### ONE-CONNECTION-TRIAL-FIX
+
+*Plan.* Decides: whether PR 747 can carry its verdict (two downloaders stay) with claims inside its scope and figures that
+recompute. From `docs/queue/ONE-CONNECTION-TRIAL-REVIEW/findings.md`, on `claude/one-connection-trial`, corrected in place as
+`docs/adr/disk-access.md` §2 does:
+* **B1**: the verdict rests on the press term (measured tie against PR on LOSS and DEEP18; derived, still a tie with the hop's
+  first-picture cost subtracted, the arithmetic shown); J1 the briefed design's further cost; the first picture the stand-in's
+  hop; why the variant ranking the shown slice's ask above the exact frame owes no trial (it cannot change the press term). The
+  plain words likewise. No rerun.
+* **B2**: J1 LTE against PR as the summaries give it; the derived-versus-measured J1 sentence; the owner's "0.4 to 1.3 s".
+* **m1 to m3** as the findings word them; nothing else.
+Checked by: every changed figure against the committed summaries; the diff touches only those lines; the line doc's size on the
+merged tree.
+
+### ONE-CONNECTION-TRIAL-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1 to m3 closed, every changed figure recomputed from the rows, nothing else changed; ends "ready to
+merge: branch, commit" or fix rows.
