@@ -50,3 +50,78 @@ fetch-range: ok
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
    (7 s)
+ok test_delta_counts_what_rose
+   (28 s)
+ok test_phone_logs_written_labelled
+   (0 s)
+
+== lab: the fast link's floors meet the 20 Mbit/s rows they are checked against
+ok test_a_measured_receive_cost_replaces_the_range
+   (0 s)
+
+== lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
+SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+
+== lab: the device kit's plan, bundle reader, collector and the phone's network log
+all tests passed
+   (0 s)
+all tests passed
+   (0 s)
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmptcz1kwax/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798046331574.8372, 'host_after_ms': 1798046331776.5237, 'host_ms': 1798046331776.539}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmptcz1kwax/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798046331777.7825, 'host_after_ms': 1798046331979.6262, 'host_ms': 1798046331979.6426}])
+   (1 s)
+
+== lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+skipped: nested workers under the driver — no FIREFOX_PATH
+   (0 s)
+
+== lab: the AV1 fetch refuses a lossy source its set does not mark
+provenance: 17/17 cases
+   (0 s)
+
+== lab: the AV1 fetch writes the frame rate its source states
+SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+
+== lab: row 258's verdict rule
+ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
+   (0 s)
+
+== lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+
+   (8 s)
+
+   (14 s)
+
+== lab: the Go and h3 clients compile
+go: downloading golang.org/x/text v0.17.0
+   (15 s)
+   (8 s)
+
+== lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+
+   (13 s)
+
+   (13 s)
+
+   (27 s)
+
+   (12 s)
+
+== client: the native core's decode — every committed frame digest of the product's forms, through ingest/tools.sh's dav1d and OpenJPH, lossless AV1 refused by name — and its view module's want, store, credits and hand-over
+SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+
+== client: the native core over raw QUIC, against the server and a WebTransport client
+
+   (8 s)
+
+== client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+
+== client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+
+GATE OK in 163 s, parts native,lab; skipped:
+  SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+  SKIPPED: the native decode needs ingest/tools.sh's build (INGEST_BUILD=...)
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool

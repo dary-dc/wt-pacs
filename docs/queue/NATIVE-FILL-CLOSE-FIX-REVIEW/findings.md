@@ -41,8 +41,8 @@ and `window.rs`") missed this caller, outside `client/native`.
   `Ok` would pass (*read*, not run). The code closes on both paths as the brief asks.
 * **m3. `view.rs` and `window.rs` still return on `?` without closing** (outside this brief, which names `native-fill`).
 * **m4. No CI ran on `bdaa7f1a0`**: no workflow triggers on `claude/native-fill-close` (gate runs on `claude/release-*`),
-  and neither session ran the gate's product part (no WASM build here). The native and lab parts: see the gate log beside
-  this file.
+  and neither session ran the gate's product part (no WASM build here). `scripts/gate.sh --quick --no-browser --parts native,lab`
+  on `bdaa7f1a0`: GATE OK in 163 s, five steps skipped for missing tools (`gate.log` beside this file).
 
 ## Simpler form
 
