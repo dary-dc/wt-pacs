@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 11:52 UTC
+heartbeat: 2026-12-23 12:13 UTC
 by: XB6Lb2Bz
-outputs: claude/fetch-fill-phone-tools 8580b279d, PR 730 (draft)
+outputs: claude/fetch-fill-phone-tools a7156ab00, PR 730 (draft)
 
 ## Plan
 Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 12:13 UTC: a7156ab00: the third dry run's rows and paragraph. Next: line doc check on a scratch merge, PR body, result, ledger.py done
 2026-12-23 11:52 UTC: waiting on the third dry run 51314556655 (11:52; tries now wait for cellular to go). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-3/, one paragraph, then ledger.py done
 2026-12-23 11:33 UTC: 8580b279d: the protocol's clause on the wait for cellular. Waiting on the third dry run 51314556655 (11:33). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-3/, one paragraph, then ledger.py done
 2026-12-23 11:14 UTC: waiting on the third dry run 51314556655 (11:14). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-3/, one paragraph, the protocol's clause on the wait for cellular, then ledger.py done
