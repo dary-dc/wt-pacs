@@ -29,11 +29,11 @@ OK
 ok   it lands 300 ms after the switch (300)
    (0 s)
 trace: the sawtooth, each step's wait: ok
-   (1 s)
+   (0 s)
 
 == lab: the net check's arms by their slots, and the HTTP/3 comparison's void rules, readings and verdict
 ok test_the_command_reads_the_switch_log_and_the_rows_files_and_ignores_the_restore_line
-   (0 s)
+   (1 s)
 h3 cells and net log: every claim holds
    (0 s)
 h3 ask during a fill and the fill's levers: every claim holds
@@ -43,13 +43,13 @@ ok test_levers_floor_from_c3
 
 == lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry
 OK
-   (1 s)
+   (0 s)
 fetch-range: ok
    (0 s)
 
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
-   (7 s)
+   (8 s)
 ok test_delta_counts_what_rose
    (28 s)
 ok test_phone_logs_written_labelled
@@ -67,7 +67,7 @@ all tests passed
    (0 s)
 all tests passed
    (0 s)
-ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppyk3lzn5/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798044018516.4448, 'host_after_ms': 1798044018717.952, 'host_ms': 1798044018717.966}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppyk3lzn5/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798044018719.42, 'host_after_ms': 1798044018920.8445, 'host_ms': 1798044018920.858}])
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpx7jjlzch/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798044257276.4358, 'host_after_ms': 1798044257477.5222, 'host_ms': 1798044257477.5334}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmpx7jjlzch/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798044257478.4607, 'host_after_ms': 1798044257679.967, 'host_ms': 1798044257679.979}])
    (1 s)
 
 == lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
@@ -83,17 +83,28 @@ SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/req
 
 == lab: row 258's verdict rule
 ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
-   (0 s)
+   (1 s)
 
 == lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
 
-   (32 s)
+   (0 s)
 
-   (30 s)
+   (1 s)
 
 == lab: the Go and h3 clients compile
-go: downloading golang.org/x/text v0.17.0
-   (19 s)
-   (10 s)
+   (1 s)
+   (0 s)
 
 == lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+
+   (1 s)
+
+   (0 s)
+
+   (17 s)
+
+   (1 s)
+
+GATE OK in 68 s, parts lab; skipped:
+  SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)

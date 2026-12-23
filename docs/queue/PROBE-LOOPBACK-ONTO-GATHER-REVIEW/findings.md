@@ -26,7 +26,7 @@ Not conflicted but changed by the merge: `app-shell-emulator.md` line 122, the "
   `mutant.txt` holds `listensWhereThePageDials` with `<failure ... Connection refused`; title-bar mutant `loads.json`: coop, dip, dip-cleartext-default `timeout`,
   dip-empty-allowlist and url `row`, its taps at `[0,0]` and `[0,126]` (under the bar) against the fixed build's `[0,199]`, `[0,325]`; fixed build 7 of 7 `row`.
   The mutant step removes exactly what the release lacked (the `NoActionBar` theme, `fitsSystemWindows`, the label), so it is the release's layout.
-* CI gate: run 51365087495 on `03bbdaa1e` all five jobs green; run 51374700578 on `e51f8915c` parts, deploy, product green. Local `gate.sh --quick --parts lab`: see `gate.log`.
+* CI gate: run 51365087495 on `03bbdaa1e` all five jobs green; run 51374700578 on `e51f8915c` parts, deploy, product green. Local `gate.sh --quick --parts lab` on `e51f8915c`: green (`gate.log`; its skips named there: pydicom/FFmpeg rate test, netem namespace test).
 * Line-doc size on the branch over `claude/release-gather-2` (a fast-forward): every line doc within 12 288 bytes.
 
 ## Blockers
