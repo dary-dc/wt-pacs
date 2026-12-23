@@ -4,6 +4,17 @@ heartbeat: 2026-12-23 19:58 UTC
 by: ie2KxxwH
 outputs: (none yet)
 
+## Plan
+
+Decides: whether `claude/opening-run-sent-twice` at `51664e7c3` (PR 774) is ready to merge into `claude/release-v0`.
+1. Diff against its base: only `downloader.js`'s trigger, its test, the protocol page and `lab/next-run/` change.
+2. Test rerun; mutants redone (old trigger back; `owes` off by one at `from` and at `to`); a lost-frame case read.
+3. Simpler form looked for (the brief's (a) one-line move; is the helper needed).
+4. Protocol page pushed before the first counted row (commit order); rows recomputed from `count-1223.jsonl`:
+   twice-written visits, bytes ratio, refill difference and interval; inside the fixtures named.
+5. CI read on the branch / a `claude/release-*` push; line-doc size on a scratch merge.
+Ends "ready to merge: branch, commit" or the fix rows and their reviews.
+
 ## Resume
 
 2026-12-23 19:58 UTC: claimed. Next: the brief.
