@@ -321,8 +321,8 @@ Closes 2026-12-29 23:59 UTC.
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATHER-FIXES-FIX (appended by GATHER-FIXES-REVIEW, 12-22 23:45: B1, B2; m1, m2, n1) | 12-22 23:45 | — | `claude/release-gather-fixes`, pulled first; draft PR 679 updated, CI green | 12-25 12:00 |
 | GATHER-FIXES-FIX-REVIEW (appended by GATHER-FIXES-REVIEW, 12-22) | 12-22 23:45 | GATHER-FIXES-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
-| FLAKY-CHECKS-FIX (appended by GATHER-FIXES-FIX, 12-23: m2) | 12-23 01:10 | — | `claude/flaky-checks-fix` from `claude/release-gather-fixes`; draft PR into it | 12-27 12:00 |
-| FLAKY-CHECKS-FIX-REVIEW (appended by GATHER-FIXES-FIX, 12-23) | 12-23 01:10 | FLAKY-CHECKS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| FLAKY-CHECKS-FIX (appended by GATHER-FIXES-FIX, 12-23: m2) | 12-23 00:30 | — | `claude/flaky-checks-fix` from `claude/release-gather-fixes`; draft PR into it | 12-27 12:00 |
+| FLAKY-CHECKS-FIX-REVIEW (appended by GATHER-FIXES-FIX, 12-23) | 12-23 00:30 | FLAKY-CHECKS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
 | GATE-LAB-ASIDE-REVIEW | 12-22 22:05 | GATE-LAB-ASIDE done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE-FIX (appended by GATE-LAB-ASIDE-REVIEW, 12-22 23:35) | 12-22 23:35 | GATE-LAB-ASIDE-REVIEW done | `claude/gate-lab-aside`, PR 676 updated; tests that fail first | 12-25 12:00 |
