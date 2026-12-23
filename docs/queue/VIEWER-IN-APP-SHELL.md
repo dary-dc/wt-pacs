@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 05:30 UTC
+heartbeat: 2026-12-23 05:43 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 25b077967
 
 ## Resume
 
+2026-12-23 05:43 UTC: Run 7: with k decoders, the k-th always crashes (both WebViews). Next run: DevTools capture of every worker's errors (devtools.mjs).
 2026-12-23 05:30 UTC: Run 6 (79e5286c3): Android serves every decoder file yet decoder workers crash (plain error event) on both WebViews. 25b077967: diagnostic Android-only run, decoders 1/2/3.
 2026-12-23 05:10 UTC: iOS counted: run 51244816959 at 3426e7a67, rows in docs/native/evidence/viewer-in-app-shell/run-51244816959-3426e7a67 (all hold but the cache on iOS 18.6: createWritable undefined). Android diagnosis run 51250998006 at 79e5286c3 running.
 2026-12-23 04:53 UTC: Run 5: Android page loads and the check runs, but every decoder worker (spawned inside the downloader worker) crashes at start on both WebViews; 79e5286c3 logs served decoder files to tell whether nested-worker requests reach shouldInterceptRequest. Run 5's iOS job (with the createWritable probe) still running.
