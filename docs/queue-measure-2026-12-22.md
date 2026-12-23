@@ -592,6 +592,10 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | APP-ENGINE-AND-MESSAGES-FIX-REVIEW (appended by APP-ENGINE-AND-MESSAGES-REVIEW, 12-23) | 12-23 16:10 | APP-ENGINE-AND-MESSAGES-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-LOAD-BASELINE | 12-23 15:10 | — | `docs/server/session-cost.md` (or the page that owns it) on `claude/native-load-baseline` from `claude/release-v0`; tables, a pre-registered run; draft PR | 12-27 12:00 |
 | NATIVE-LOAD-BASELINE-REVIEW | 12-23 15:10 | NATIVE-LOAD-BASELINE done | blind, §Reviews; not merged | 12-28 12:00 |
+| NATIVE-FILL-CLOSE-FIX (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | — | `claude/native-fill-close` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| NATIVE-FILL-CLOSE-FIX-REVIEW (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-FILL-CLOSE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-LOAD-RUN (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-LOAD-BASELINE-REVIEW done, NATIVE-FILL-CLOSE-FIX-REVIEW done | `claude/native-load-run` from `claude/native-load-baseline`; driver, workflow, rows, §Results; draft PR into `claude/native-load-baseline` | 12-29 12:00 |
+| NATIVE-LOAD-RUN-REVIEW (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-LOAD-RUN done | blind, §Reviews; not merged | 12-29 23:00 |
 | DECISIONS-WITH-A-HOME | 12-23 15:10 | — | `docs/adr/two-programs.md`, `docs/adr/README.md`, a list in `docs/queue/DECISIONS-WITH-A-HOME/page.md`; `claude/decisions-with-a-home` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | DECISIONS-WITH-A-HOME-REVIEW | 12-23 15:10 | DECISIONS-WITH-A-HOME done | blind, §Reviews; not merged | 12-27 12:00 |
 | HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
@@ -4367,6 +4371,24 @@ Blind, §Reviews: B1 and M1 closed; nothing else changed.
 ### NATIVE-LOAD-BASELINE-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-FILL-CLOSE-FIX
+
+*Appended 2026-12-23 by NATIVE-LOAD-BASELINE* (`docs/server/evidence/load-by-transport.md` §A1, on `claude/native-load-baseline`). *Decides:* nothing; a defect the server pays for. `client/native/src/main.rs` closes its connection and returns without `Endpoint::wait_idle()`, which quinn 0.11.11 (`connection.rs:407–411`) says may leave the CONNECTION_CLOSE unsent, so the server holds the place and the session's memory to its 30 s idle timeout; an error exit never closes.
+*Plan.* (1) Close on every exit, the error path included, and await the endpoint's idle with a bound (a second or two, the simplest that lets the close leave). (2) A test against the server of `client/native`'s tests: after `native-fill` exits, the server's place is back within a second (the admission count read as `admission.md`'s tests do); it fails on `claude/release-v0`'s code and on a mutant without the wait. (3) The gate, the line doc. Nothing else changes.
+
+### NATIVE-FILL-CLOSE-FIX-REVIEW
+
+Blind, §Reviews.
+
+### NATIVE-LOAD-RUN
+
+*Appended 2026-12-23 by NATIVE-LOAD-BASELINE.* *Decides:* each cost's baseline (the WebSocket on BBR) and whether the native client matches it: `docs/server/evidence/load-by-transport.md` §5 with §A1, pre-registered at `16bb20e46` on `claude/native-load-baseline` (run as written, not rewritten; a departure the runner forces is a dated amendment before any counted row).
+*Plan.* (1) Branch from `claude/native-load-baseline`, PR 724's commit and NATIVE-FILL-CLOSE-FIX's cherry-picked. (2) Build only what §5 and §A1 name: a driver in `lab/load-by-transport/` (N sessions an arm, the kernel link's four forms in `sent-bytes.md` §5's namespaces, the readings of §3 and §A1), the NQ-ackfreq lab lever, and `native-fill`'s hold and second dial only if the idle and reconnect cells are kept for NQ; each new test mutated once. (3) A new workflow on the row's branch by the queue file's §CI machines rule: a smoke, the pilot (the link's ceiling at N × 20 Mbit/s), then the counted run, two runners, rows committed as they land. (4) §Results in the page: the table of every cost by arm and N, the saturation found, misses, each prediction against its rows, the verdict by §5's rule with its scope; `docs/native/design.md` and `docs/transport/design.md` moved by the result in the same commit; the plain-prose explanation for the owner.
+
+### NATIVE-LOAD-RUN-REVIEW
+
+Blind, §Reviews: the build against §5 and §A1, each new test mutated, the rows recomputed from the artifacts, the verdict against the pre-registered rule.
 
 ### DECISIONS-WITH-A-HOME
 
