@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 01:27 UTC
-heartbeat: 2026-12-23 01:30 UTC
+heartbeat: 2026-12-23 01:31 UTC
 by: fXMdqCSQ
-outputs: (none yet)
+outputs: findings docs/queue/APPLE-NETWORK-CHANGE-FIX-REVIEW/findings.md on claude/work-ledger; PR 680 not merged; FIX-2 rows appended f2f523d4e
 
 ## Plan
 
@@ -22,3 +22,11 @@ Checks, simplest first:
 2026-12-23 01:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge, by two wording slips only; fix row APPLE-NETWORK-CHANGE-FIX-2 and its review appended (f2f523d4e). Findings: docs/queue/APPLE-NETWORK-CHANGE-FIX-REVIEW/findings.md. Reviewed: claude/apple-network-change 2a77eaabd..6cc8d62a2, PR 680.
+Holds (checked): B1's correction in place with dated notes on every line the findings named but one; the quiet cell's section committed at 35748ed1f before the run 51212532825 (00:51:48, at 8688247a0, page and code in one push, the page first) and unchanged after but for its results; 3 rounds a cell an arm, seed 1223, both runners as briefed.
+Rows: rows.jsonl, where.txt, page.log byte-identical to the artifacts, server.log identical with ANSI codes stripped (as stated); no ask between the cut and R+1 s in any of 24 rounds; every table range, the 0.50-0.51 s own close, the 0.026 s nearest frame and §2's corrected 0.002-0.012 s recomputed by my own script.
+M1 to M5, m1 to m5 as worded; Apple's eight multipath and better-path quotes, MDN's online_event and PlatformHave.h re-fetched and verbatim; m6's skip accepted (the line doc is at the gate's 12 288 bytes). Links (3 pre-existing), comment budget, paths green; docs and lab only.
+n1: §5 still asks for "the same early close on an iPhone", the retracted reading. n2: the quiet results say all 12 wt sessions ended "closed by peer" on the server; macos-26's six ended "stream reset by peer", each at the page's own close (the point, none timed out, holds).
+Not done: the transport line doc, on the work's branch and at its byte limit.
+In plain words: the fix does what the review asked. The new silent test was registered before it ran, its data are exactly what GitHub produced, and every number on the page checks out. Safari keeps the connection through a 3- or 20-second drop when the page sends nothing. Two sentences still need fixing: one still calls Safari's close "early", and one says the server logged every closed session the same way when one Mac logged them differently. Neither changes a conclusion. A small fix row and its review are queued.
