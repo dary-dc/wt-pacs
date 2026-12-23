@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the QUIC part's levers), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -41,6 +41,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Reconnect against migrate, theory and protocol** ([`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
   PR 582, fixed after its blind review; the fix's review owed). network-change.md's native-migrating row (`R + X(F)`)
   carries the same amplification-limit gap, for that file's line.
+* **Levers closed for a browser, read for a QUIC part** (2026-12-23, theory and sources, [`quic-part-levers.md`](../native/evidence/quic-part-levers.md), draft PR into `claude/release-v0`): 0-RTT, ACK frequency and the raw receive-cost arm back; a payload above 1 472 B stays closed (the path); one endpoint per core back only with connection-ID steering. Its blind review next.
 * **A client that keeps its connection across a network change** (documents only): four candidates at their best, the
   choice open: [`../native/design.md`](../native/design.md) §Open 1–5, [`migrating-client.md`](../native/evidence/migrating-client.md)
   (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
