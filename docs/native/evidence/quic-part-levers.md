@@ -23,6 +23,11 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 | socket(7) | man7.org `socket.7.html` | `45a08136d02b` |
 | Linux v6.12, `net/core/sock_reuseport.c` | the kernel's GitHub mirror, tag `v6.12` | `4822e988a545` |
 | Linux v6.12, `kernel/bpf/crypto.c` | the kernel's GitHub mirror, tag `v6.12` | `42224d219be6` |
+| Linux v6.12, `include/net/inet_hashtables.h` | the kernel's GitHub mirror, tag `v6.12` | `be728da1a31c` |
+| Linux v6.12, `net/ipv4/inet_hashtables.c` | the kernel's GitHub mirror, tag `v6.12` | `3f6571db1137` |
+| Linux v6.12, `net/ipv4/udp.c` | the kernel's GitHub mirror, tag `v6.12` | `aef73b6f1327` |
+| Linux v6.12, `net/core/filter.c` | the kernel's GitHub mirror, tag `v6.12` | `7c08a0f9164b` |
+| Linux v6.12, `include/uapi/linux/bpf.h` | the kernel's GitHub mirror, tag `v6.12` | `7d67e542c00f` |
 | draft-ietf-quic-load-balancers-21, August 2025 | ietf.org archive | `3510ae6292c6` |
 
 ## 1 · The levers
@@ -161,8 +166,24 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
        which §5.1 rules out at any W > 1.
     2. The block cipher written in BPF bytecode in the reuseport program. No kfunc needed; a cipher per short-header
        packet inside the verifier's limits, unwritten.
-    3. A TC (`SCHED_CLS`) program on the interface, which has the kfuncs, decrypts the ID and assigns the socket. Two
-       programs, the key shared through a map, and the program on the interface rather than the socket.
+    3. A TC (`SCHED_CLS`) program on the interface, which has the kfuncs, decrypts the ID. **It cannot simply assign
+       the socket** (source). `bpf_sk_assign` marks the packet's socket as prefetched (`skb->destructor = sock_pfree`,
+       `filter.c:7495–7511`). For such a UDP socket `inet_steal_sock` returns it as is only `if (sk->sk_state !=
+       TCP_CLOSE)`, otherwise it calls `inet_lookup_reuseport` (`inet_hashtables.h:460–475`), which, `if
+       (sk->sk_reuseport)`, runs `reuseport_select_sock` (`inet_hashtables.c:351–367`). UDP's receive takes that path
+       (`udp.c:2425`). A quinn server endpoint's socket is unconnected, so the group's program or hash replaces the TC
+       program's choice: the lottery steering exists to avoid (the consequence theory). Two ways it can work (theory,
+       neither built):
+       * *Sockets outside a reuseport group*: W sockets each bound alone (W ports, or W addresses), the TC program
+         assigning every packet, long headers by a hash. Replies leave from each socket's own port or address, so the
+         one the client dialled must be restored on egress (a third program) or the client sees the server move, which
+         RFC 9000 leaves to clients: "Clients are responsible for initiating all migrations" (§9).
+       * *A hand-off the reuseport program reads*: the TC stage writes the decrypted index into a map for that packet
+         (keyed by its 4-tuple), and the reuseport program returns it. The reuseport program's context carries no mark
+         from TC, only "A hash of the packet 4 tuples" (`bpf.h`, `struct sk_reuseport_md`). A map write and read per
+         packet, entries to expire, and two programs that must agree on every packet.
+       (*Corrected*; *was*: "decrypts the ID and assigns the socket. Two programs, the key shared through a map, and
+       the program on the interface rather than the socket", which does not hold inside a reuseport group at v6.12.)
     4. A userspace demux: one socket reads, decrypts and hands the packet to the endpoint's core. One more handoff
        per packet, paid out of the per-core gain.
   * The rest is unchanged: a generator per endpoint, the lottery of the per-core ask
@@ -267,5 +288,6 @@ The last, one server thread per CPU core, saves server CPU but drops any phone t
 three out of four at four cores, unless the server routes each packet by the connection's ID rather than by its
 address. Linux can do that routing, but the IDs must then be encrypted so an observer cannot follow a phone across
 networks, and the kernel's routing hook cannot decrypt them today: it needs the cipher written by hand, a second
-program in front of it, or the server sorting packets itself. (*Corrected*; *was*: "Linux can do that routing. The IDs
-must then be encrypted", which made it sound simpler.) Nothing here needs a decision before a QUIC part exists.
+program in front of it that passes its answer on through shared memory or gives up the shared port, or the server
+sorting packets itself. (*Corrected*; *was*: "Linux can do that routing. The IDs must then be encrypted", which made it
+sound simpler; and *was*: "a second program in front of it", which alone is re-chosen by the kernel's own lottery.) Nothing here needs a decision before a QUIC part exists.
