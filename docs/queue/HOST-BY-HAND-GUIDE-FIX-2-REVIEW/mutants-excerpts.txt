@@ -1,0 +1,61 @@
+# Run 51397643928 (by-hand-mutants at f61f32b7a), each job's failing lines
+
+## none (job 158808349824)
+< HTTP/1.1 200 OK
+[36;1mecho "the host is as found"[0m
+the host is as found
+2026/12/23 17:44:52 [emerg] 9675#9675: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## step-2-undo-dropped (job 158808349864)
+> /srv/wt-pacs-wt/us_cine_smoke d 755 10001 4096 
+> /srv/wt-pacs-wt/us_cine_smoke/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/us_cine_smoke/metadata.json f 644 10001 42 
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:43 [emerg] 9413#9413: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## listen-http2 (job 158808349975)
+< HTTP/1.1 200 OK
+< < HTTP/1.1 200 OK
+> < HTTP/2 200 
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:59 [emerg] 5735#5735: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## link-not-flipped (job 158808350382)
+< HTTP/1.1 200 OK
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:59 [emerg] 7454#7454: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## viewer-missing (job 158808349876)
+< HTTP/1.1 200 OK
+ls: cannot access '/srv/wt-pacs/client/viewer/index.html': No such file or directory
+##[error]Process completed with exit code 2.
+2026/12/23 17:44:04 [emerg] 5150#5150: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## back-start-fails (job 158808349321)
+< HTTP/1.1 200 OK
+Error response from daemon: No such container: wt-pacs-server-gone
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:29 [emerg] 7760#7760: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## keep-rm-fails (job 158808349898)
+< HTTP/1.1 200 OK
+Error response from daemon: No such container: wt-pacs-server-previous-gone
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:37 [emerg] 8905#8905: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## undo-reload-fails (job 158808349866)
+< HTTP/1.1 200 OK
+2026/12/23 17:44:44 [emerg] 8883#8883: open() "/nonexistent.conf" failed (2: No such file or directory)
+##[error]Process completed with exit code 1.
+2026/12/23 17:44:44 [emerg] 8889#8889: unknown directive "http2" in /tmp/h2-on.conf:2
+
+## the failing check, by its trace (link-not-flipped, back-start-fails)
++ 1798047899.325505 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a'
+true ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+++ 1798047899.338330 readlink /srv/wt-pacs
++ 1798047899.339272 '[' /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 = /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a ']'
+##[error]Process completed with exit code 1.
++ 1798047869.022552 check d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798047869.023247 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798047869.023263 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5'
+##[error]Process completed with exit code 1.
