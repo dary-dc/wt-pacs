@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 00:50 UTC
-heartbeat: 2026-12-23 01:11 UTC
+heartbeat: 2026-12-23 01:17 UTC
 by: 6yEUEHeL
-outputs: (none yet)
+outputs: claude/work-ledger, docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/ at 45b77f6f5; reviewed PR 674 at 98ff8aa99
 
 ## Plan
 
@@ -23,3 +23,12 @@ Findings in `docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/findings.md` here; end "re
 2026-12-23 00:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 674 (`claude/element-buffer-control` at `98ff8aa99`): no blocker; not merged (the brief). Findings: `docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/findings.md`.
+Protocol `92c9a357b` precedes the rows `e5a1a52b4`; §1 unchanged after it. Every number of §3 recomputed from the rows; every quote of §2 found verbatim at its source (WHATWG, MSE ED, Chromium, Firefox, WebKit).
+Rerun (measured 2026-12-23, the page's fixtures and limits: headless Chromium 159 on loopback, aioquic 1.10.0, usb_cine/usb_cine_long rebuilt to the same byte sizes, seed 1, 3 rounds): every row's state, appends and requests identical, UDP within 100 B. Rows in `rerun/`.
+Mutants killed: the quota arm without its switch appends all 65 fragments with no eviction; a server that never answers 304 makes the reload cost 302 744 B.
+Minor: m1 P2's cause written as fact in the plain words and §4 unscoped to loopback; m2 P4/P5 judged by criteria narrowed after the run (both match the MSE removal rule and Chromium's collection, which the page should quote); m3 WebKit gives a video-only buffer the whole 304/165 MiB, not 90 %; m4 `us-element-play.md` §4's "append refused" row not updated. Nits n1–n3.
+Gate stopped at its prerequisites here (no wasm-pack; nothing installed); the change is `lab/` and `docs/` only, comment budget ok. The line doc is on the author's branch and was not touched.
+ready to merge: `claude/element-buffer-control`, `98ff8aa99`.
+In plain words: the measurement was done as promised, it gives the same answer when run again on another machine, and its quotes are real. A few sentences claim slightly more than the test showed (mainly why "metadata only" still downloaded the whole clip, which was only seen on a local connection), and the Apple budget is a little larger than written. None of that changes the conclusion that the browser's buffer alone neither rules the video element in nor out.
