@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 04:48 UTC
-heartbeat: 2026-12-23 05:49 UTC
+heartbeat: 2026-12-23 06:08 UTC
 by: guVX7b6R
 outputs: claude/probe-loopback-fix c369e52a9; claude/viewer-cells-messages f36508a87 PR 709; claude/probe-loopback-design 5d8a2d61b PR 710
 
 ## Resume
 
+2026-12-23 06:08 UTC: waiting on run 51259735160 (c369e52a9)
 2026-12-23 05:49 UTC: run 51257331073 failed on a System UI ANR dialog over every load (emulator); driver waits it out c369e52a9; run 1's rows on the ledger; waiting on the new run
 2026-12-23 05:43 UTC: waiting on run 51257331073 (d22b7a141); PR body drafted; next: artifact, checksums into the run sheet, rows to ledger, PR, done
 2026-12-23 05:34 UTC: run 51251819254 (64b6ab1a4): 6 of 7 loads by tap wrote rows, WebSocket exact to 4 MiB, links 25/25 visits; the default build's links cut at 10 min by the driver's wait (warning on screen). Fixed d22b7a141; run 51257331073 in progress; next: its artifact and checksums into the run sheet, rows to the ledger, probe PR, done
