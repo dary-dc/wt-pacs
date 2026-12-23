@@ -73,18 +73,18 @@ def one_round(a, arm, cut):
     row = {"browser": a.browser, "version": version, "arm": arm, "cut": cut, "quiet": a.quiet}
     try:
         call("POST", f"/session/{sid}/url", {"url": f"{a.base}/lab/short-drops/page.html?arm={arm}{'&quiet' if a.quiet else ''}"})
-        if not poll(sid, "return globalThis.armed ?? globalThis.roundResult ?? null", 30):
+        if not poll(sid, "const d = document.documentElement.dataset; return d.armed ?? d.roundResult ?? null", 30):
             return {**row, "error": "not armed in 30 s"}
         row["removedAt"] = int(time.time() * 1000)
         if how:
             path(how, a.addr, False)
-        call("POST", f"/session/{sid}/execute/sync", {"script": "globalThis.cutAt = arguments[0]", "args": [row["removedAt"]]})
+        call("POST", f"/session/{sid}/execute/sync", {"script": "document.documentElement.dataset.cutAt = arguments[0]", "args": [row["removedAt"]]})
         if how:
             time.sleep(gone_s)
             path(how, a.addr, True)
             row["restoredAt"] = int(time.time() * 1000)
-            call("POST", f"/session/{sid}/execute/sync", {"script": "globalThis.restoredAt = arguments[0]", "args": [row["restoredAt"]]})
-        got = poll(sid, "return globalThis.roundResult ?? null", ROUND_S)
+            call("POST", f"/session/{sid}/execute/sync", {"script": "document.documentElement.dataset.restoredAt = arguments[0]", "args": [row["restoredAt"]]})
+        got = poll(sid, "return document.documentElement.dataset.roundResult ?? null", ROUND_S)
         return {**row, **json.loads(got)} if got else {**row, "error": f"no result in {ROUND_S} s"}
     finally:
         if how and "restoredAt" not in row:

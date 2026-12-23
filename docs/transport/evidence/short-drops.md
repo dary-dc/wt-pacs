@@ -151,7 +151,12 @@ refutes P4 (its keep-alive did not fail, or did not fire).
 
 ### Runs
 
-*(Filled by the run.)*
+**Setup** (not counted; the control cut only, one round an arm): run 51255107350 at `f91cccf2e`. Chrome 159.0.8154.59 and
+Safari 27.2 served every ask on both runners; Chrome's `h3` asks went over `h3`, **Safari's over `h2`** (`nextHopProtocol`,
+6 of 6 a runner): Safari did not take the Alt-Svc for this origin, so its `h3` arm is `fetch` over HTTP/2 and reads as P6,
+not P7. Firefox 162.0 armed but never saw the cut: the driver's script set the page's global and the page did not see it;
+the rig now passes the cut through the root element's data attributes, every browser alike. The `pf` filter checked in
+`where.txt`: a request during it timed out with the address present, one after it served.
 
 ## 3. Should the client hold its asks while the network is away?
 

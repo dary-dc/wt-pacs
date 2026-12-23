@@ -4,6 +4,8 @@ const arm = params.get("arm"), quiet = params.has("quiet");
 const MODULES = { wt: "/client/transport/ts/dist/session.js", ws: "/client/transport/ts/dist/ws-session.js" };
 const BEFORE = 3, AFTER = 3, PACE_MS = 500, WATCH_MS = 25_000, QUIET_AFTER_RESTORE_MS = 1_000, FETCH_TIMEOUT_MS = 15_000;
 const out = { arm, quiet, ua: navigator.userAgent, frames: [], online: [] };
+// The driver and the page meet on the root element's data attributes: a Firefox WebDriver script's globals did not reach the page.
+const mark = document.documentElement.dataset;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 for (const kind of ["online", "offline"]) addEventListener(kind, () => out.online.push({ kind, at: Date.now() }));
@@ -53,17 +55,17 @@ async function round() {
   const session = await open(transport);
   let i = 0;
   while (i < BEFORE) if (!(await ask(session, hashes, i++))) return;
-  globalThis.armed = Date.now();
+  mark.armed = Date.now();
   if (quiet) {
-    while (!globalThis.restoredAt) await sleep(50);
+    while (!mark.restoredAt) await sleep(50);
     await sleep(QUIET_AFTER_RESTORE_MS);
-  } else while (!globalThis.cutAt) await sleep(50);
+  } else while (!mark.cutAt) await sleep(50);
   let served = 0;
   while (served < AFTER) {
     if (await ask(session, hashes, i++)) { served++; await sleep(PACE_MS); continue; }
     // The ask failed: watch for the browser's own close, then try the same session once after the path is back;
     // `fetch` has no close to watch, so it tries once the path is back.
-    while (!out.closed && !(arm === "h3" && globalThis.restoredAt) && Date.now() < globalThis.cutAt + WATCH_MS) await sleep(100);
+    while (!out.closed && !(arm === "h3" && mark.restoredAt) && Date.now() < Number(mark.cutAt) + WATCH_MS) await sleep(100);
     if (!out.closed) await ask(session, hashes, i++);
     break;
   }
@@ -71,7 +73,7 @@ async function round() {
 }
 
 round().catch((e) => { out.error = `${e.name}: ${e.message}`; }).finally(() => {
-  out.cutAt = globalThis.cutAt ?? null;
-  globalThis.roundResult = JSON.stringify(out);
+  out.cutAt = mark.cutAt ? Number(mark.cutAt) : null;
+  mark.roundResult = JSON.stringify(out);
   document.getElementById("out").textContent = JSON.stringify(out, null, 1);
 });
