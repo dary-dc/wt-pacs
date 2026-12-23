@@ -1,0 +1,26 @@
+macos-26 500ms order 0: last answer 0.13, loss 15.65, first answer after 16.24, lag after the loss 0.59
+macos-26 chrome-500ms order 1: last answer 17.98, loss nan, first answer after 19.13, lag after the loss nan
+macos-26 chrome-500ms order 2: last answer 14.70, loss nan, first answer after 15.85, lag after the loss nan
+macos-26 2s order 3: last answer 0.00, loss 15.61, first answer after 16.09, lag after the loss 0.48
+macos-26 ws-500ms order 4: last answer 0.00, loss 15.06, first answer after 16.06, lag after the loss 1.00
+macos-26 ws-500ms order 5: last answer 0.00, loss 15.36, first answer after 16.07, lag after the loss 0.71
+macos-26 one order 6: last answer 0.00, loss 15.04, first answer after 16.04, lag after the loss 1.00
+macos-26 one order 7: last answer 0.00, loss 15.37, first answer after 16.04, lag after the loss 0.67
+macos-26 2s order 10: last answer 0.00, loss 15.56, first answer after 16.07, lag after the loss 0.51
+macos-26 500ms order 11: last answer 0.00, loss 15.40, first answer after 16.06, lag after the loss 0.65
+macos-15 500ms order 0: last answer 0.00, loss 15.06, first answer after 16.06, lag after the loss 0.99
+macos-15 chrome-500ms order 1: last answer 8.31, loss nan, first answer after 9.46, lag after the loss nan
+macos-15 chrome-500ms order 2: last answer 14.61, loss nan, first answer after 15.76, lag after the loss nan
+macos-15 2s order 3: last answer 0.00, loss 15.48, first answer after 16.09, lag after the loss 0.61
+macos-15 ws-500ms order 4: last answer 0.00, loss 15.43, first answer after 16.07, lag after the loss 0.64
+macos-15 ws-500ms order 5: last answer 0.00, loss 15.54, first answer after 16.09, lag after the loss 0.55
+macos-15 one order 6: last answer 0.00, loss 15.36, first answer after 16.04, lag after the loss 0.68
+macos-15 one order 7: last answer 0.00, loss 15.55, first answer after 16.10, lag after the loss 0.55
+macos-15 2s order 10: last answer 0.00, loss 15.38, first answer after 16.07, lag after the loss 0.69
+macos-15 500ms order 11: last answer 0.00, loss 15.29, first answer after 16.04, lag after the loss 0.75
+500ms {'loss': '15.06-15.65 (4)', 'asks after the first': '16.04-16.32 (8)', 'silence': '16.04-16.11 (4)', 'asks minus the first answer after': '-0.00-0.08 (8)'}
+chrome-500ms {'asks after the first': '0.53-3.12 (8)', 'silence': '1.15-1.15 (4)', 'asks minus the first answer after': '-18.55--6.39 (8)'}
+2s {'loss': '15.38-15.61 (4)', 'asks after the first': '16.06-16.12 (8)', 'silence': '16.07-16.09 (4)', 'asks minus the first answer after': '-0.00-0.03 (8)'}
+ws-500ms {'loss': '15.06-15.54 (4)', 'silence': '16.06-16.09 (4)'}
+one {'loss': '15.04-15.55 (4)', 'silence': '16.04-16.10 (4)'}
+as-counted {'loss': '15.05-15.50 (4)', 'asks after the first': '16.05-16.12 (8)'}

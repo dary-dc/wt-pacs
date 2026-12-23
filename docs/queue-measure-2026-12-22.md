@@ -472,6 +472,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | SAFARI-STEPPING-STALL-REVIEW | 12-23 07:45 | SAFARI-STEPPING-STALL done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-PAINT-HOLD-FIX | 12-23 08:30 | SAFARI-STEPPING-STALL done | `claude/safari-paint-hold` from `claude/safari-stepping-stall`: the call that holds the view worker, then its fix and a repaint after a restored context; draft PR | 12-28 12:00 |
 | SAFARI-PAINT-HOLD-FIX-REVIEW | 12-23 08:30 | SAFARI-PAINT-HOLD-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| SAFARI-STEPPING-STALL-FIX | 12-23 08:40 | SAFARI-STEPPING-STALL-REVIEW done | `claude/safari-stepping-stall`: B1, the thread held and its end corrected from the rows; m1–m3; no run | 12-27 12:00 |
+| SAFARI-STEPPING-STALL-FIX-REVIEW | 12-23 08:40 | SAFARI-STEPPING-STALL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
 | VIEWER-ACROSS-DROPS-FIX-REVIEW | 12-23 07:39 | VIEWER-ACROSS-DROPS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3461,8 +3463,29 @@ repaints the current frame — checked by the arm `one` painting again after the
 paints 7 of 7 steps on both runner images with the probe silent under 2 s, Chrome unchanged, the new test mutated; or the
 page says why not. If the hold is in Safari alone with nothing the page can change, the page says so and the owner's
 check on a real Mac or iPhone (`?preset=on-demand`, a few steps) decides whether it ships as a known limit.
+*Read first* (SAFARI-STEPPING-STALL-REVIEW, B1): the rows do not show the view worker held until the loss. Its loss
+handler ran 0.48–1.00 s before the release, and the release comes at about 16 s whatever the loss's time. The probe
+waits on the downloader's worker as well. So the first reading tells the two workers apart: each one posts a
+lab-only heartbeat from its own timer, stamped by the page. Only then time the calls in the worker that is silent.
 
 ### SAFARI-PAINT-HOLD-FIX-REVIEW (appended by SAFARI-STEPPING-STALL, 12-23 08:30)
+
+Blind, §Reviews.
+
+### SAFARI-STEPPING-STALL-FIX (appended by SAFARI-STEPPING-STALL-REVIEW, 12-23 08:40: blocker B1; m1–m3)
+
+*Plan.* `docs/queue/SAFARI-STEPPING-STALL-REVIEW/findings.md` B1. Decided: the words only, on `claude/safari-stepping-stall`
+(PR 726), no run. The page `where-safari-holds-the-asks.md` §6 and §7, the PR body, `design.md`'s §Open entry,
+`redial-after-a-drop.md`'s correction and `docs/lines/client.md` say what the rows show: the stall is in the page's
+workers, not the transport or the server (stands); the probe's answer crosses the view worker and the downloader's worker,
+so which is held is not read; the view worker posted the loss 0.48–1.00 s before the release, which falls at 16.04–16.10 s
+from the step whatever the loss's time; the page's main thread ran on time (the steps' own timers). Simplest first:
+(1) correct in place, *Corrected 2026-12-23* as the page's model; (2) if a sentence cannot be made true from the rows,
+drop the claim and say so. m1–m3 as a clause each. Checked by: each number in the changed lines found in
+`recompute.txt` or the committed rows; the line doc within 12 288 bytes on a scratch merge onto `claude/viewer-across-drops`
+(12 284 now: trim to fit).
+
+### SAFARI-STEPPING-STALL-FIX-REVIEW (appended by SAFARI-STEPPING-STALL-REVIEW, 12-23 08:40)
 
 Blind, §Reviews.
 
