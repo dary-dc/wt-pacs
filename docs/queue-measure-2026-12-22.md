@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 12:50 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -383,7 +383,7 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | FAST-LINK-RUN-FIX-REVIEW | 12-23 01:00 | FAST-LINK-RUN-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | WT-START-MODE | 12-23 01:00 | — | `claude/wt-start-mode` from `claude/fast-link-run`: a page pushed first, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
-| WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown; **held** for the owner's word, the brief's rule: proposed, not built) | 12-23 03:00 | — | `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
+| WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown; the owner's yes 12-23 12:45, lab only) | 12-23 12:50 | — | `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
 | WT-START-PROBE-RTT-FIX-REVIEW | 12-23 03:00 | WT-START-PROBE-RTT-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -498,7 +498,7 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | POLICER-BUNDLES-FIX-REVIEW | 12-23 07:00 | POLICER-BUNDLES-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | HALF-RTT-FLAKE | 12-23 08:15 | — | `claude/half-rtt-flake` from `claude/release-v0`: the cause, the smallest fix; draft PR | 12-28 12:00 |
 | HALF-RTT-FLAKE-REVIEW | 12-23 08:15 | HALF-RTT-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
-| RELEASE-EMULATOR-CHECK | 12-23 08:15 | RELEASE-GATHERED done | `claude/release-emulator-check` from `claude/release-v0`: a CI cell, rows; draft PR | 12-28 12:00 |
+| RELEASE-EMULATOR-CHECK | 12-23 12:50 | — | `claude/release-emulator-check` from `claude/release-v0` with `19b9465fa` merged in: a CI cell, rows; draft PR | 12-28 12:00 |
 | RELEASE-EMULATOR-CHECK-REVIEW | 12-23 08:15 | RELEASE-EMULATOR-CHECK done | blind, §Reviews; not merged | 12-29 12:00 |
 | FIRST-VISIT-443-BUILD | 12-23 08:15 | FIRST-VISIT-ROUND-TRIPS-REVIEW done, FIRST-VISIT-H3-VIEWER-REVIEW done | `claude/first-visit-443` from `claude/release-v0`: the deploy's change, its checks; draft PR | 12-28 12:00 |
 | FIRST-VISIT-443-BUILD-REVIEW | 12-23 08:15 | FIRST-VISIT-443-BUILD done | blind, §Reviews; not merged | 12-29 12:00 |
@@ -518,12 +518,21 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | FETCH-FILL-PHONE-TOOLS-REVIEW | 12-23 08:15 | FETCH-FILL-PHONE-TOOLS done | blind, §Reviews; not merged | 12-29 12:00 |
 | FETCH-FILL-PHONE-TOOLS-FIX (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23 12:20: B1, B2, m1, m2, n1) | 12-23 12:20 | — | `claude/fetch-fill-phone-tools`: B1, B2, m1, m2, n1 of `docs/queue/FETCH-FILL-PHONE-TOOLS-REVIEW/findings.md`, one clean emulator dry run; PR 730 updated | 12-28 12:00 |
 | FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23) | 12-23 12:20 | FETCH-FILL-PHONE-TOOLS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
-| GATHER-READY-2 | 12-23 13:15 | RELEASE-GATHERED-REVIEW done | `claude/release-gather-2` from `claude/release-v0`; the list on the ledger; draft PR | 12-28 12:00 |
+| GATHER-READY-2 | 12-23 12:50 | — | `claude/release-gather-2` from `claude/release-v0` with `19b9465fa` merged in; the list on the ledger; draft PR | 12-28 12:00 |
 | GATHER-READY-2-REVIEW | 12-23 13:15 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
-| APP-TRIALS-COMPARED | 12-23 16:00 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
+| APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 16:00 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
+| WEB-VIEW-OWN-TRANSPORT | 12-23 12:50 | — | `claude/web-view-own-transport` from `claude/app-trial-no-socket`; page, rows; draft PR | 12-27 12:00 |
+| WEB-VIEW-OWN-TRANSPORT-REVIEW | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-HOLD-SOURCE | 12-23 12:50 | — | a section of `where-safari-holds-the-asks.md` on `claude/safari-hold-source` from `claude/safari-paint-hold`; draft PR | 12-27 12:00 |
+| SAFARI-HOLD-SOURCE-REVIEW | 12-23 12:50 | SAFARI-HOLD-SOURCE done | blind, §Reviews; not merged | 12-28 12:00 |
+| DEPLOY-FROM-ZERO | 12-23 12:50 | — | `docs/design/deploy-from-zero.md` on `claude/deploy-from-zero` from `claude/release-v0`; draft PR | 12-27 12:00 |
+| DEPLOY-FROM-ZERO-REVIEW | 12-23 12:50 | DEPLOY-FROM-ZERO done | blind, an advocate for today's deployment and one for each option; not merged | 12-28 12:00 |
+| NEW-GOAL-RULE-TEST | 12-23 12:50 | — | `docs/queue/NEW-GOAL-RULE-TEST/page.md` | 12-26 12:00 |
+| APPLE-VERSIONS-FLOOR | 12-23 12:50 | — | `claude/apple-versions-floor` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| APPLE-VERSIONS-FLOOR-REVIEW | 12-23 12:50 | APPLE-VERSIONS-FLOOR done | blind, §Reviews; not merged | 12-27 12:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
@@ -3678,7 +3687,7 @@ Blind, §Reviews.
 
 ### RELEASE-EMULATOR-CHECK
 
-*Decides:* whether the gathered release has a fault on Android that desktop Chromium does not show, before anyone's phone is used. *Plan.* The product's viewer and images at `claude/release-v0`'s tip, in Chrome on the Android emulator, on CI: a cold open; a jump and a scroll in each preset; the fallback with UDP dropped from the start, then UDP back and a second visit (the remembered network must be forgotten); Wi-Fi lost for mobile and back, twice. Beside it the same at `0318beb2d`. Every frame's digest. Behaviour, never time. A fault gets its fix row the same day.
+*Decides:* whether the gathered release has a fault on Android that desktop Chromium does not show, before anyone's phone is used. *Plan.* The product's viewer and images at `claude/release-v0`'s tip, in Chrome on the Android emulator, on CI (*12-23 12:50:* the tip is read as `19b9465fa`, the release's next commit, whether or not `claude/release-v0` has moved to it; that commit's images are not published, so build them): a cold open; a jump and a scroll in each preset; the fallback with UDP dropped from the start, then UDP back and a second visit (the remembered network must be forgotten); Wi-Fi lost for mobile and back, twice. Beside it the same at `0318beb2d`. Every frame's digest. Behaviour, never time. A fault gets its fix row the same day.
 
 ### RELEASE-EMULATOR-CHECK-REVIEW
 
@@ -3777,7 +3786,10 @@ Blind, §Reviews.
 
 ### APP-TRIALS-COMPARED
 
-*Plan.* The trials' results in one table under APP-OPTIONS' frame: what each kept of our code, wrote anew, copied per frame and did across a network change, Android and Apple; what no trial could show (a phone's time, a store, a real iPhone). Which facts separate them, and the owner's choices; no ranking where nothing measured decides.
+*The owner, 2026-12-23 12:45:* theory is the base and probably the most important part of this phase; a trial shows only that a way is possible. *Decides:* what the team discusses: which ways into an app go on, and what each would need.
+*Plan.* On `docs/app/README.md` and `evidence/ways-into-an-app.md`, one characterization a way, in one frame: how it works, in a few plain sentences; what it needs from the platform; what happens at Wi-Fi lost, Wi-Fi back and the app away and back, step by step and in round trips; what binds its speed; what it keeps of our code and what it adds; copies and threads; pros; cons;
+which Android and iOS versions; what is not known and the cheapest thing that settles it. The ways: every one of §4 (a loopback, a scheme, messages, shared memory, the web view's own HTTP/3, its own WebTransport, React Native, Flutter, Compose, .NET MAUI, full Rust). **WebKit and Android each on their own**, since what is possible differs: on iOS say what WKWebView's own networking, `Network.framework`'s QUIC, quinn in the app and Multipath TCP each do at a switch, from Apple's and WebKit's own pages and source.
+The trials enter as one line a way, "shown possible on", with the evidence linked; no verdict drawn from an emulator. A loopback gets no head start: say what it buys over the scheme and the message port and what it costs, against the phone's figures of `local-link-cost.md` §6. Where the drawing runs (the screen's thread or another) is theory here, for every way. An advocate for each way before the table is final. No ranking where no source or measurement decides; the owner's choices last. WEB-VIEW-OWN-TRANSPORT's cells are marked owed until it ends.
 
 ### APP-TRIALS-COMPARED-REVIEW
 
@@ -3808,6 +3820,7 @@ Blind, §Reviews.
 ### GATHER-READY-2
 
 *Plan.* As GATHER-FIXES: every PR whose last review says ready to merge and which is not in `claude/release-v0`, each at its reviewed commit, on `claude/release-gather-2`: evidence, tests and lab tools, and fixes that change no default. Left out and listed with their question: anything that changes what a reader gets or a default (among them 695, 700, 702, 703). The gate on the branch; line docs within their size.
+*12-23 12:50:* start from `19b9465fa` (its gate and deploy checks are green), not from the release's move. The evidence of the app trials and of the network change goes in as documents, their lab apps with them; the choices listed for the owner each in one plain line: what a reader gets, what it costs.
 
 ### GATHER-READY-2-REVIEW
 
@@ -3914,3 +3927,45 @@ ask, the run's page pushed before it, nothing else changed.
 ### FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23)
 
 Blind, §Reviews: B1 and B2 closed, the mutants redone, nothing else changed.
+
+### WEB-VIEW-OWN-TRANSPORT (the coordinator, 2026-12-23 12:50)
+
+*Decides:* whether the shipped viewer runs in a phone's web view with nothing added: no link, no native part, the page dialling the server itself (`ways-into-an-app.md` §4.1 f). It is the way with the least new code and the one no trial ran. *Plan.* Theory first, on the page before any run: does each web view expose `WebTransport` (Android's WebView; WKWebView on iOS 26 and 27), from the engines' source and release notes; on which origin the page may dial;
+what the page then does at a switch. Then the viewer as `19b9465fa` has it (it no longer asks for isolation, PR 665), in the shells of `lab/viewer-shell`, the same visits and passes as `viewer-without-socket.md`; on Android the emulated switch too, 3 rounds. The WebSocket fallback is a second arm. If `WebTransport` is absent, that is the result, with the engine's own words. Behaviour, never time. Fixtures and limits as that page's.
+
+### WEB-VIEW-OWN-TRANSPORT-REVIEW
+
+Blind, §Reviews.
+
+### SAFARI-HOLD-SOURCE (the coordinator, 2026-12-23 12:50)
+
+*Decides:* whether readers on real Apple devices are likely hit by the 15 s hold of PR 731; no Apple device is available, so theory has to carry it. *Plan.* A reading of WebKit's source at a tag that carries Safari 27.2, or the nearest, said. (1) The path of a WebGL `OffscreenCanvas` transferred from the page, in a worker nested as ours is: from the task's end to the compositor, call by call; where the worker waits, on whom, and which constant gives about 15 s; why the context is then lost.
+(2) What frees that wait on a real GPU and what of it is absent in a virtual machine with no Apple GPU; which conditions would hold a real device too. (3) WebKit's own bugs and layout tests on it, and how other public viewers put a worker's WebGL on screen in Safari. (4) Whether any fault is ours: the order of our calls, the canvas's size set again, a frame drawn with no `requestAnimationFrame`. A cheap change that follows from the source is one more arm in the existing stand-in (`lab/redial-after-drop/handoff.html`), pre-registered, on the macOS runners, beside today's and the bitmap hand-off.
+Each claim quoted from its file and line; what the source does not decide is said. The last paragraph recommends: build the bitmap hand-off now, or wait for a device.
+
+### SAFARI-HOLD-SOURCE-REVIEW
+
+Blind, §Reviews.
+
+### DEPLOY-FROM-ZERO (the owner, 2026-12-23 12:45)
+
+*The owner:* make the deployment better: fewer pieces, simpler, faster and more efficient. A reading; nothing is built or changed. *Decides:* which simplifications are proposed. *Plan.* (1) The need, before any option: what a deployment must do for a reader and for whoever runs the host, each item traced to who asked for it. (2) Today, counted: every process, container, image, port, file, script, timer, secret and manual step from an empty host to a running page, and of a second deploy; its lines, tests aside; what each piece is for and what breaks without it;
+the time and bytes of a deploy where a CI run or a status file has them, else *not measured*. (3) Options from zero, not from today's shape: at least the Rust server alone serving page, series and transport from one binary (TCP 443 and UDP 443, certificate included); one container; the binary under systemd with no container; today's two containers with fewer pieces; what comparable QUIC or media servers ship, from their own pages. For each: how it works, pieces left, what it loses (rollback, isolation, HTTP features nginx gives), what it does to a first visit, updates, certificate renewal, one host against several, pros, cons. Read `docs/transport/evidence/first-visit-*`, `udp-443.md` and PR 727 first.
+(4) Pieces to remove today whatever the option, each with its proof of non-use (the `exact` server's profile, the deploy agent, the isolation headers, the lab's parts in the images are to be asked, not assumed). (5) `deploy/README.md` is 80 kB: what an operator needs of it. An option set aside says its goal, its reason and what brings it back. No host name or address anywhere.
+
+### DEPLOY-FROM-ZERO-REVIEW
+
+Blind, §Reviews; an advocate for today's deployment and one for each option.
+
+### NEW-GOAL-RULE-TEST (the owner, 2026-12-23 12:45: "another check before approving")
+
+*Decides:* whether the rule of `docs/queue/RULED-OUT-RECHECK/page.md` §4, with "a new goal starts its own subproject from zero", goes into `CLAUDE.md`, and in which words. *Plan.* By a session that wrote none of it. (1) Take the 40 entries that no longer hold, and three later cases: the loopback link recommended before the scheme and the message port were tried (`local-link-cost.md`, `docs/native/design.md` Open 4); the start-up guard put to the owner as open after PR 665 had removed the need; .NET MAUI left off APP-OPTIONS. For each: would the rule as written have prevented it, caught it later, or missed it, and which words decide.
+(2) What the rule misses becomes a better wording, or is said to need no rule. (3) An advocate against it: what it costs a study in lines and time, and where it would reopen what is rightly closed. (4) At most four lines for `CLAUDE.md`, in its style, tested again on the same cases. It checks others' work, so it has no review row.
+
+### APPLE-VERSIONS-FLOOR (the owner, 2026-12-23 12:45)
+
+*Decided by the owner:* on Apple devices the product assumes the two latest major versions (now iOS and iPadOS 26 and 27). *Plan.* Documents only: the rule once, in the document that owns browser support, with what it settles (no cache path is built for iOS 18.6, whose lack of `createWritable` is moot) and what it does not (WebTransport came to Safari in 26.4: what a reader on 26.0 to 26.3 gets, read from the client's fallback). macOS's Safari: say what the same rule would mean, for the owner. Correct in place what still speaks of iOS below 26 as a target.
+
+### APPLE-VERSIONS-FLOOR-REVIEW
+
+Blind, §Reviews.

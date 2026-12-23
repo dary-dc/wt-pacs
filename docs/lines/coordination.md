@@ -73,6 +73,15 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-23, 12:50 UTC (the night read; the owner's words of midday; the window filled)
+
+**Start here; it replaces §02:45 below where they differ.**
+* **The release is where it was:** RELEASE-GATHERED stopped at its push of `19b9465fa` to `claude/release-v0`, refused by the worker's own permission check, and did not go round it. The fast-forward is asked of the owner; after it the row goes on from step (3). RELEASE-EMULATOR-CHECK and GATHER-READY-2 no longer wait for it: both start from `19b9465fa`. No later row is given a push to the release branch: the coordinator does that step.
+* **The owner, 12:45:** WT-START-PROBE-RTT-FIX may be built and timed, lab only. The app trials are compared before any other Flutter trial, and **theory leads**: each way characterized in one frame, a trial entering only as "shown possible" (APP-TRIALS-COMPARED, brief rewritten; the team's presentation follows the same frame). On Apple devices the two latest major versions are assumed (APPLE-VERSIONS-FLOOR). No Apple device is available, so Safari's 15 s hold is read in WebKit's source (SAFARI-HOLD-SOURCE). The deployment is to be made simpler, with fewer pieces: explained first, then DEPLOY-FROM-ZERO. High priority work starts at once when a window is underused.
+* **Corrected:** the web view with no socket was shown on iOS too (the app's scheme, simulator, iOS 18.6 and 26.2), not on Android only; what iOS lacks is a network change, which the simulator cannot give. The start-up guard is no longer the owner's question: `19b9465fa` holds PR 665, which removed it.
+* **A gap found:** no trial ran the shipped viewer in a web view on its own WebTransport, the way with the least new code: WEB-VIEW-OWN-TRANSPORT.
+* **Waits for the owner:** the release's push; an exact frame that pauses the download (PR 694, 695); on demand's slices from the kept copies (PR 702); .NET MAUI's trial; the `CLAUDE.md` rule, after NEW-GOAL-RULE-TEST; when this workstation may be idle for the disk runs.
+
 ## Resume 2026-12-23, 02:45 UTC (the release gathered and queued for the lab host; the app as a new goal; close of the day's session)
 
 **Start here; it replaces §13:00 below where they differ.** First: `git fetch`, `python3 -I docs/queue/due.py origin/claude/work-ledger --all`, and the Results of what DONE.log lists after 02:40.
