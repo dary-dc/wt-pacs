@@ -7,7 +7,7 @@
 
 ## Decision
 
-*On demand* (`?fill=0`) stays as it is. What a fast scroll shows past the decoder's rate is documented, not designed: no row
+*On demand* (`?preset=on-demand`) stays as it is. What a fast scroll shows past the decoder's rate is documented, not designed: no row
 builds or measures it until *on demand* is a goal of the product.
 
 ## The owner's words
