@@ -26,7 +26,7 @@ sends no goodbye before its assertions, so #629's goodbye path is not on its way
 tree was not rebuilt here: `no629` on the tip stands in for "the base's load" and drops the base's own older goodbye
 test too.
 
-**First fix, not enough** (measured, `witness/`). f7f5e989a: the two 300 ms sleeps became waits on the server's log, a
+**First attempt, not enough** (measured, `witness/`). f7f5e989a: the two 300 ms sleeps became waits on the server's log, a
 new debug line `fill written` at a fill's last frame and the existing `ask written`, read from the test's own
 runtime's threads. 40 runs each, interleaved, seed 20261224:
 
@@ -35,21 +35,38 @@ runtime's threads. 40 runs each, interleaved, seed 20261224:
 | 4a4e1d1cd (before) | 15/40 |
 | f7f5e989a | 11/40 |
 
-Not fixed. The failing orders (`witness/rows.*.log`) show why: the ask is now written in the dark, yet it finishes
-40th to 50th. The test timed the **order in which its own client finished reading** each frame; starved of cores,
-that client reads after the frames have all arrived, and then its order follows the stream ids, the ask's id last
-(theory: RFC 9000 §3.2, "Before a stream is created, all streams of the same type with lower-numbered stream IDs MUST
-be created", so the ask's first packet opens every fill stream below it, and quinn's `accept_uni` hands them out lowest
-first). The test measured its reader, not the server. A single-thread variant tried on the way failed alone in 4 of 4
-runs, the same way.
+Not fixed. In the failing orders (`witness/rows.*.log`) the ask, now written in the dark, still finishes 40th to
+50th: what is late is the test's own client, not the server's write (theory at the time: a starved reader; the
+second attempt rules that out, the next paragraph but one names the client library). A single-thread variant tried
+on the way failed alone in 4 of 4 runs.
 
-**Second fix** (47d81f9bb). The relay passes the server's first **600 datagrams** after the dark, then none, and the
-test asserts which frames arrived **whole**: the ask's frame among them, at most half the fill. What arrived is set by
-the server's sending order and the count, not by how fast the test reads. Alone, the frames whole were `[0, 1, 2, 63,
-3, 4, 5, 6, 7, 8]` in three of three runs. Mutated: the ask given a fill's priority (`link.rs`, `take_priority` for
-asks too) fails 3 of 3 (`[0..=9]`, no 63); the `fill written` line removed fails at once ("the server never logged").
+**Second attempt, not enough** (measured, `arrival/`). 47d81f9bb: the relay passes the server's first **600
+datagrams** after the dark, then none, and the test asserts which frames arrived **whole** (the ask's frame among
+them, at most half the fill), so the reader's speed no longer sets the answer. Alone: `[0, 1, 2, 63, 3, 4, 5, 6, 7,
+8]` whole in 3 of 3 runs. 40 runs each, interleaved, seed 20261225: before 12/40, 47d81f9bb 12/40. In 11 of its 12
+failures the ask's frame was not among `[0..=8]` or `[0..=9]`; the 12th waited 10 s for the `fill written` line in
+a suite that ended 12.8 s after it started (`arrival/rows.*.log`). Theory for that one, not tested: `tracing`'s
+global level is rebuilt by whichever test registers a subscriber last (`tracing-core` 0.1.36 `callsite.rs`
+`rebuild_interest`, `LevelFilter::set_max(max_level)`), so a log line is no event to wait on in a shared test binary.
 
-Before against after (measured, `arrival/`), 40 runs each, interleaved, seed 20261225:
+**What held the ask back** (read, then screened). The test's client is the WebTransport library `wtransport` 0.7.2.
+Its driver reserves a place in a queue of **four** before it accepts each incoming stream and holds it until that
+stream's header arrives (`driver/mod.rs`, `accept_uni`: `ready_uni_h3_streams.clone().reserve_owned().await` on
+`mpsc::channel(4)`, released by `h3_slot.send` in the task that reads the header). The ask's stream has the highest
+id; its first packet opens every fill stream below it (RFC 9000 §3.2, "Before a stream is created, all streams of the
+same type with lower-numbered stream IDs MUST be created"), and quinn hands them out lowest first. Four fill streams
+with no data yet stop the driver short of the ask, however early its bytes came. Whether they have data by then is a
+matter of timing, so of load. This is the test's client library; a browser's is another (not read).
+
+**Fix** (af1bced46), three parts: the test dials **raw QUIC** (`wt-pacs/1`, the server's native mapping, the same
+`Link` and priorities), whose quinn client hands each stream over as it arrives; it waits for the fill's last frame
+and then the ask to be **handed to QUIC**, through a test-only watch in `link.rs` keyed by the peer's address, not on
+a log line or a sleep; and the relay **drops everything the server sent before** each count it is given, however late
+it reads it. The `fill written` debug line of the first attempt is removed. Screen, 12 whole-suite runs of af1bced46
+alone (not counted): 0 failures. Mutated: the ask given a fill's priority fails 3 of 3 (`[0..=10]` whole, no 63); the
+watch's note removed fails at once ("the server never wrote it").
+
+Before against after (measured, `raw/`), 40 runs each, interleaved, seed 20261226:
 
 RESULT_TABLE
 
