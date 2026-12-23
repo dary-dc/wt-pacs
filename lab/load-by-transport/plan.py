@@ -25,9 +25,11 @@ def jobs(plan):
     if mode == "pilot":
         return [{"name": f"{link} pilot", "args": ["--link", link, "--order", "pilot", *page]} for link in LINKS]
     if mode == "counted":
-        out = [{"name": f"{order} {link} run {r}", "args": ["--link", link, "--order", order, "--run", r, *page]}
+        n = {"main": "1,16", "second": "16", "hold": "16", "trace": "1,16"}  # what the pilot found the links carry (amendment A3)
+        out = [{"name": f"{order} {link} run {r}", "args": ["--link", link, "--order", order, "--run", r, "--sessions", n[order], *page]}
                for order in ("main", "second", "hold") for link in ORDERS[order] for r in plan["runs"]]
-        return out + [{"name": f"trace {link}", "args": ["--link", link, "--order", "trace", "--run", "trace", "--trace", *page]} for link in LINKS]
+        return out + [{"name": f"trace {link}", "args": ["--link", link, "--order", "trace", "--run", "trace", "--trace", "--sessions", n["trace"], *page]}
+                      for link in LINKS]
     raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot or counted")
 
 

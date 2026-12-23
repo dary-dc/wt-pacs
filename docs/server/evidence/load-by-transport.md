@@ -279,6 +279,27 @@ the predictions or the rule changes.
 * **strace** runs once per arm, link and N, in its own job (`trace`), not counted. A job is one link and one order of a
   run; the visit's limit is 180 s until the pilot sets it.
 
+### A3 · 2026-12-23, after the pilot and before any counted row
+
+The pilot (run 51401874358, one job a link, rows `lab/load-by-transport/rows/pilot/`, not counted): the flood, then one
+visit per arm (the ten of §A1 and §A2) at each N. *Measured*, GitHub `ubuntu-24.04` runners, 4 cores:
+
+| link | N = 1: TCP / UDP carried of 20 Mbit/s | N = 16: of 320 | N = 64: of 1280, core 0 busy in the UDP flood | arms saturated at 16 / 64 |
+| --- | --- | --- | --- | --- |
+| clean | 19.1 / 19.3 | 306 / 309 | 873 / 939, 0.99 | 8 / 10 of 10 |
+| r1 | 1.5 / 19.3 | 28 / 309 | 105 / 1018, 0.98 | 1 (WT) / 10 |
+| bursts | 3.7 / 19.3 | 44 / 309 | 166 / 1130, 0.92 | 1 (WT) / 10 |
+| police | 19.1 / 19.3 | 306 / 309 | 1146 / 755, 0.65 | 0 / 8 |
+
+(TCP under random loss carries what its controller allows, not the link's rate; UDP is the link's reading.) **No link
+carries N × 20 Mbit/s at N = 64** on these runners, and every arm's visit there is saturated, server and clients both. By
+§5's own rule the counted run is **N = 1 and 16**; N between 16 and 64 was not searched. The second order runs at N = 16
+only; the held cells at 16 as written. **Where the runner saturates**: the router's `netem`, `tbf` and bridge run in
+softirq on the core that sends, so core 0 carries the link's work for the server's direction beside the server (its
+softirq share 0.35–0.41 at N = 16 on **clean**, 0.52–0.75 at 64); the server's system time includes the part done in its
+own context. Every arm pays it for the same bytes; the per-arm CPU is the server's process with that included, a limit
+stated with every CPU figure. The visit's limit stays 180 s (the slowest pilot fill at N = 16, 58.7 s, × 3).
+
 ## For the owner, in plain words
 
 A phone app that talks to our server over QUIC directly does not get a different server: it is served by exactly the code
