@@ -1,0 +1,35 @@
+a profile, a deadline or a command outside the helper's list is refused and changes nothing
+lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+  4433: 19.3 ms, 5000: 0.0 ms
+a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+  datagrams of each send: 5 2 5 5 7 4 6 5 7 4 3 4 4 2 5 4 5 4 5 2
+outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+clear removes the profile and its deadline
+the deadline removes the profile on its own
+a second apply cancels the first's deadline
+clear leaves a root qdisc that is not the helper's
+apply over a root fq, as on a host whose default qdisc is fq
+each profile of interest is on the product's port with its own arguments
+clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay
+  200 sent, 200 back over 49 ms; echo 0.1 ms
+policer-10 lets its 32 kB bucket through and drops the rest of the same burst
+  200 sent, 27 back
+policer-10 judges each datagram on arrival: with the bucket full, sends of 3, 7 and 24 arrive whole, one of 32 in part
+  sent:arrived 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26; police decisions: 330 for 330 datagrams
+far-40 adds its 100 ms one way, deep-18 its 23 ms
+far-40 and deep-18 hold a burst of 900 whole: their limit counts the delay line too
+  far-40: 900 sent, 900 back
+  deep-18: 900 sent, 900 back
+loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4
+  loss1-40: 53 of 5000 lost, mean run 1.0
+  loss3-40: 161 of 5000 lost
+  burst1-40: 138 of 10000 lost, mean run 3.83
+the job holds the profile for its time, then removes it, and logs both
+the job's SIGTERM (the runner's timeout) removes the profile at once
+route-bbr refuses what is not one unicast peer on the default route, and changes nothing
+route-bbr puts one peer's accepted connections under BBR, leaves another peer on the default, and route-clear ends it
+  10.78.0.2: bbr
+  10.77.0.2: cubic
+the route's deadline removes it on its own, and clear (the profile's) leaves it
+PASS
+Terminated

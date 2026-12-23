@@ -1,0 +1,20 @@
+a profile, a deadline or a command outside the helper's list is refused and changes nothing
+lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+  4433: 19.2 ms, 5000: 0.0 ms
+a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+  datagrams of each send: 7 5 8 4 5 8 8 1 4 5 4 5 7 4 6 6 4 1 5 6
+outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+clear removes the profile and its deadline
+the deadline removes the profile on its own
+a second apply cancels the first's deadline
+clear leaves a root qdisc that is not the helper's
+apply over a root fq, as on a host whose default qdisc is fq
+each profile of interest is on the product's port with its own arguments
+clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay
+  200 sent, 200 back over 49 ms; echo 0.1 ms
+policer-10 lets its 32 kB bucket through and drops the rest of the same burst
+  200 sent, 53 back
+policer-10 judges each datagram on arrival: with the bucket full, sends of 3, 7 and 24 arrive whole, one of 32 in part
+  sent:arrived 3:3 7:7 24:24 32:32 3:3 7:7 24:24 32:32 3:3 7:7 24:24 32:32 3:3 7:7 24:24 32:32 3:3 7:7 24:24 32:32; police decisions: 330 for 330 datagrams
+FAIL: policer-10 passed a send of 32 whole or not at all: 32
+Terminated

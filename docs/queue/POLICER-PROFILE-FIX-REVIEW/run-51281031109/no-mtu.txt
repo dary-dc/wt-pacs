@@ -1,0 +1,29 @@
+a profile, a deadline or a command outside the helper's list is refused and changes nothing
+lte-40 delays the product's port by its one-way 19 ms and leaves another port alone
+  4433: 19.3 ms, 5000: 0.0 ms
+a GSO send is split before netem: under 50 % loss, a send of 10 datagrams arrives in part, not all or none
+  datagrams of each send: 4 6 4 4 2 2 5 4 4 5 4 5 4 6 5 6 6 4 4 6
+outage drops the product's ports, UDP 4433 and TCP 443, and leaves another port alone
+clear removes the profile and its deadline
+the deadline removes the profile on its own
+a second apply cancels the first's deadline
+clear leaves a root qdisc that is not the helper's
+apply over a root fq, as on a host whose default qdisc is fq
+each profile of interest is on the product's port with its own arguments
+clean-40 returns a burst of 200 full datagrams whole, at its 40 Mbit/s (48 ms), and adds no delay
+  200 sent, 200 back over 49 ms; echo 0.1 ms
+policer-10 lets its 32 kB bucket through and drops the rest of the same burst
+  200 sent, 26 back
+policer-10 judges each datagram on arrival: with the bucket full, sends of 3, 7 and 24 arrive whole, one of 32 in part
+  sent:arrived 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26 3:3 7:7 24:24 32:26; police decisions: 330 for 330 datagrams
+far-40 adds its 100 ms one way, deep-18 its 23 ms
+far-40 and deep-18 hold a burst of 900 whole: their limit counts the delay line too
+  far-40: 900 sent, 900 back
+  deep-18: 900 sent, 900 back
+loss1-40 and loss3-40 lose about 1 and 3 % at random; burst1-40 about 1 % in runs of about 4
+  loss1-40: 54 of 5000 lost, mean run 1.0
+  loss3-40: 142 of 5000 lost
+  burst1-40: 150 of 10000 lost, mean run 4.41
+the job holds the profile for its time, then removes it, and logs both
+bash: /tmp/tmp.JrUqSor5Y2/link-profile.sh: No such file or directory
+Terminated
