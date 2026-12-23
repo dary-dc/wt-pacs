@@ -379,6 +379,8 @@ Closes 2026-12-29 23:59 UTC.
 | FAST-LINK-RUN-FIX-REVIEW | 12-23 01:00 | FAST-LINK-RUN-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | WT-START-MODE | 12-23 01:00 | — | `claude/wt-start-mode` from `claude/fast-link-run`: a page pushed first, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
+| WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown) | 12-23 03:00 | — | **held** for the owner's word (WT-START-MODE's brief: the change is proposed, not built); `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
+| WT-START-PROBE-RTT-FIX-REVIEW | 12-23 03:00 | WT-START-PROBE-RTT-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | TRANSPORT-BY-LINK-FIX (added 12-23 01:48 by TRANSPORT-BY-LINK-REVIEW) | 12-23 01:48 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
@@ -2653,6 +2655,23 @@ that splits the modes. If one cause is shown, a one-line product change is propo
 Nothing in `server/src` but behind a lab feature. Fixtures and limits as FAST-LINK-RUN's.
 
 ### WT-START-MODE-REVIEW
+
+Blind, §Reviews.
+
+### WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 2026-12-23; held for the owner's word)
+
+*Decides:* whether starting quinn BBR's ProbeRtt clock at the connection's start makes every visit's start the fast
+one, and costs nothing else. *Plan.* From `docs/transport/evidence/late-quic-start.md` §8 on `claude/wt-start-mode`
+(PR 703). (1) A third quinn-proto 0.11.19 patch in `patches/`, applied by `scripts/patch_crate.sh`: `BbrConfig::build`
+sets the new controller's `probe_rtt_last_started_at` to `Some(now)`; a unit test that a fresh BBR is not in ProbeRtt
+after its first batch, mutated. (2) A page section pushed before any counted row: the prediction (every visit fast,
+F0 ~200 ms, F ~450–500 ms at 1000 · 40; nothing else moves in the first 10 s), what refutes it. (3) §7's rig (no net
+log), arms today's `bbr` and the patched one, interleaved, ten rounds, both kinds, the server traced in both; one cell
+more, 300 · 40, if the first holds. Simplest first: the patch, not a controller change; `cubic-restart` as the default is
+a separate decision for the owner (design.md and the code disagree on today's default, §9). Fixtures and limits as
+WT-START-MODE's.
+
+### WT-START-PROBE-RTT-FIX-REVIEW
 
 Blind, §Reviews.
 
