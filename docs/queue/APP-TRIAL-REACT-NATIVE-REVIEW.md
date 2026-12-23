@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 06:51 UTC
-heartbeat: 2026-12-23 06:57 UTC
+heartbeat: 2026-12-23 06:58 UTC
 by: ZeNrDAGE
-outputs: (none yet)
+outputs: docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md on claude/work-ledger; PR 720 not merged; fix rows appended
 
 ## Plan
 
@@ -23,3 +23,12 @@ Blockers append a fix row and its review; else "ready to merge" is not this row'
 2026-12-23 06:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+PR 720, `claude/app-trial-react-native` at `e6a551666`, read blind; not merged. Findings: `docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md`.
+Held: protocol `2792a1fab` before counted run 51266081279 (`c005a4c5b`), protocol text unchanged after; the 11 committed rows byte-identical to the artifacts; nothing in `client/`, `server/` or an existing workflow changed; the new workflow obeys §CI machines.
+Recomputed (measured): the product's WASM decoder on the run's `dbts_a1.sbnd` gives frames 0, 28, 38 their digests; frame 38's reference paint equals the screenshot crop, 0 of 3 686 400 bytes differ, Android and iOS. 5 of 5 verdict mutants killed.
+B1 (blocker): the gate's dependency step fails on the branch merged onto `claude/release-v0`: `lab/Cargo.lock` holds 26 crates at versions `Cargo.lock` lacks (wgpu/naga 30.0.2 vs 30.0.1, jni 0.21.1 vs 0.22.4, …); the app's painter was so built on other wgpu patch versions than the product's.
+M1: after Wi-Fi returns nothing is asked (all frames already held), so "nothing lost" across the second change rests on a dial only. m1–m4: visit 1's asks were in fact owed across the re-dial; `decodeThread` names the collecting thread; frames 0/28's paints not recomputable (`.rgba` not uploaded); Xcode, emulator, pods unpinned. n1–n3 counts and a comment.
+Appended: APP-TRIAL-REACT-NATIVE-FIX (lock to the root's versions, run repeated with paints uploaded) and its review.
+Not run: `scripts/gate.sh` (the container lacks the WASM client's build); its absence checks, comment budget and line-doc size run on the merged tree; no line doc changed (no branch of this row's own).
+In plain words: the app trial's results are real; I re-decoded the images myself and the phone screen matched our reference pixel for pixel on both systems. But the branch would turn the release's automatic checks red, because the app pulled slightly newer versions of some libraries than the product uses; that must be fixed and the run repeated. The "nothing lost across both Wi-Fi switches" claim is also only shown for the first switch.
