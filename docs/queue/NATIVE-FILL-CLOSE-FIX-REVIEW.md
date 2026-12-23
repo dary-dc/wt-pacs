@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or blockers with their fix row and its rev
 
 ## Resume
 
+2026-12-23 17:15 UTC: diff read (bdaa7f1a0 vs release-v0): 6 files, inside the brief. Next: rerun exit.rs on the fix (repeated), on release-v0's client/native, and on mutants (no wait_idle; error path not closing) in /tmp/claude-0/rv; then gate --quick --no-browser --parts native,lab; CI run read.
 2026-12-23 17:15 UTC: claimed. Next: the brief.
 
 ## Result
