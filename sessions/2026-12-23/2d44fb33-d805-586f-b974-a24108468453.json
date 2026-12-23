@@ -1,0 +1,28 @@
+{
+ "input": 187,
+ "read": 10706834,
+ "w5m": 0,
+ "w1h": 128353,
+ "out": 44621,
+ "requests": 96,
+ "side_requests": 0,
+ "start_load": 44230,
+ "peak_context": 157764,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.0614,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T20:35:17.462Z",
+ "through": "2026-12-23T21:35:55.716Z",
+ "session_id": "2d44fb33-d805-586f-b974-a24108468453",
+ "line": "usage: 96 requests (0 subagent), read 10707k, write 0 5m + 128k 1h, input 187, output 45k, start load 44k, peak context 158k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$4.06 at list price, claude-opus-5-5, through 2026-12-23 21:35 UTC",
+ "branch": "claude/ws-dead-reader",
+ "remote_session": "cse_01BSzJmySWEtRQMDjF2DfDAp",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
