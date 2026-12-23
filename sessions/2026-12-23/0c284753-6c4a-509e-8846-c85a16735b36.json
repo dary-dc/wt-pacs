@@ -1,0 +1,28 @@
+{
+ "input": 103,
+ "read": 2735658,
+ "w5m": 131657,
+ "w1h": 63945,
+ "out": 15164,
+ "requests": 53,
+ "side_requests": 19,
+ "start_load": 44211,
+ "peak_context": 93356,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.0207,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T15:39:37.470Z",
+ "through": "2026-12-23T15:42:33.936Z",
+ "session_id": "0c284753-6c4a-509e-8846-c85a16735b36",
+ "line": "usage: 53 requests (19 subagent), read 2736k, write 132k 5m + 64k 1h, input 103, output 15k, start load 44k, peak context 93k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$2.02 at list price, claude-opus-5-5, through 2026-12-23 15:42 UTC",
+ "branch": "claude/decisions-with-a-home",
+ "remote_session": "cse_01BSzJn1JWqJW4SzSqW23uhh",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
