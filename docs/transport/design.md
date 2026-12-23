@@ -106,7 +106,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
   [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
   its rows cannot tell the two apart. On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop
-  at the 100 ms queue (WT a median 364 packets a fill, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
+  at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
@@ -141,9 +141,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **A link above 100 Mbit/s:** up to 300 Mbit/s the link holds every arm (*theory*). On a CI runner (*measured*, one run,
-  **provisional**: its P1 failed) Chrome 158 read QUIC at 1.5–2.4 Gbit/s, so at 1 Gbit/s the link held every arm: WT tied
-  the WebSocket at 5 ms and 150 ms and led it ×1.27 at 40 ms; at 300 Mbit/s and 40 ms the WebSocket led ×0.88 while the
-  QUIC arms overflowed the queue. *Decides:* the review's ruling on P1, then a real path only for what moved.
+  counted by its review's ruling, which the owner may overrule) Chrome 158 read QUIC at 1.5–2.4 Gbit/s (*derived*), so at
+  1 Gbit/s the link held every arm: WT tied the WebSocket at 5 ms and, by `aa_rule.py`, led it by 2.6 % at 150 ms. At
+  40 ms the QUIC arms start in one of two ways: fast, WT fills in ×0.55 (1 Gbit/s) and ×0.82 (300 Mbit/s, one visit) of
+  the WebSocket's time; ~0.3 s later, in ×1.01 and ×1.14. *Decides:* what makes the slow start, then a real path only
+  for what moved.
   [`evidence/fast-link.md`](evidence/fast-link.md) §7.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
