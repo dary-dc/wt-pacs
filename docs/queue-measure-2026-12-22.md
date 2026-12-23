@@ -502,6 +502,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | FIRST-VISIT-443-FIX-REVIEW | 12-23 09:25 | FIRST-VISIT-443-FIX done | blind, §Reviews; not merged | 12-29 18:00 |
 | FIRST-VISIT-PORT-HINT | 12-23 09:30 | — | `claude/first-visit-port-hint` from `claude/first-visit-h3-viewer`: a page, its pre-registered cell on the product viewer in a container, rows; draft PR | 12-29 12:00 |
 | FIRST-VISIT-PORT-HINT-REVIEW | 12-23 09:30 | FIRST-VISIT-PORT-HINT done | blind, §Reviews; not merged | 12-29 18:00 |
+| FIRST-VISIT-PORT-HINT-BUILD | 12-23 10:45 | FIRST-VISIT-PORT-HINT-REVIEW done | `claude/first-visit-port-hint-build` from `claude/release-v0`: the hint in the viewer's HTML, rendered from `WT_URL`; its checks; draft PR | 12-29 12:00 |
+| FIRST-VISIT-PORT-HINT-BUILD-REVIEW | 12-23 10:45 | FIRST-VISIT-PORT-HINT-BUILD done | blind, §Reviews; not merged | 12-29 18:00 |
 | APP-TRIAL-FLUTTER | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-flutter` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-FLUTTER-REVIEW | 12-23 08:15 | APP-TRIAL-FLUTTER done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-COMPOSE | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-compose` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3675,6 +3677,23 @@ is that `dial` in (1) ties `reader-wt-443`, which is −1 against `today`. The s
 from `WT_URL`, so nginx's entrypoint renders it). Real thing: the viewer, the release's nginx and server.
 
 ### FIRST-VISIT-PORT-HINT-REVIEW
+
+Blind, §Reviews.
+
+### FIRST-VISIT-PORT-HINT-BUILD (appended by FIRST-VISIT-PORT-HINT, 12-23 10:45)
+
+*Decides:* whether the viewer ships the hint FIRST-VISIT-PORT-HINT measured (`docs/transport/evidence/first-visit-round-trips.md`
+§The port's lookup, PR 733): `<link rel="dns-prefetch" href="<the transport's origin>">` after `<title>` in
+`client/viewer/index.html`, which took −0.98 round trips off the dial, level with UDP 443. *Plan.* Simplest first: (1) nginx's
+entrypoint (`deploy/nginx/entrypoint.sh`) renders the line from `WT_URL`'s origin, as it renders `WT_ORIGINS`, into the page it
+serves at `/` (and `EXACT_WT_URL`'s when set); (2) a placeholder in `index.html` that the entrypoint and `client/viewer/page.sh`
+both fill. Rule out a script-made hint (it leaves after the parser's preloads) and a hint that names no port. Checks: the
+rendered page carries the line with the deploy's origin, a page with no `WT_URL` carries none or the default's; `deploy/` stub
+tests as `deploy_test.sh` runs them, each mutated; the image's own Content-Security-Policy does not block it (dns-prefetch is
+not a fetch; read the CSP spec and say so). No change to the transport, its port or `udp-443.md`'s setting. Real thing: the
+release's nginx image's entrypoint.
+
+### FIRST-VISIT-PORT-HINT-BUILD-REVIEW
 
 Blind, §Reviews.
 
