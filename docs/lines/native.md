@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the viewer in an app shell), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the viewer in an app shell, and with no socket), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -33,6 +33,13 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   [`../native/evidence/viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md); reviewed and fixed (an iOS rerun:
   the stall of 1 fill in 24 on iOS 18.6 did not recur, cause not found); its fix review next. Owed: the owner's word on the start-up guard and on the cache below iOS 26; the
   painter's fractional cells on a GPU (`client/paint/README.md`), which the emulator's Δ 1 at DPR 2.63 falls under.
+* **The viewer with no socket to the app** (2026-12-23): `claude/app-trial-no-socket` (draft PR into
+  `claude/viewer-in-app-shell`), the client `app` over the app's scheme (iOS) and a message port or shared memory
+  (Android), and the WebView's own HTTP/3 across emulated switches. Results:
+  [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md); reviewed, its fixes in
+  (2026-12-23: no runner path, the switch gaps recomputed, the move read in the net log, the scheme's close its abort,
+  a split header tested, seven mutants killed); the fixes' review next.
+  Owed: START-LOSS-REDIAL (a session lost before `started` ends the page); the owner's choice of link.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two

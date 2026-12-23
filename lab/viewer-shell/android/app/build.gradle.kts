@@ -25,4 +25,5 @@ android {
 
 dependencies {
     implementation("androidx.webkit:webkit:1.19.0-alpha04")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
