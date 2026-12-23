@@ -1,0 +1,35 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== Steps run by hand on the merged tree (release-v0 f893d7743 + the branch, be3dec905): the gate stops at its prerequisites (no wasm-pack here)
+line docs within 12 288 bytes
+comment budget ok
+pass client/decode/htj2k.test.mjs
+pass client/decode/decoder.test.mjs
+pass client/decode/wasm-glue.test.mjs
+pass client/decode/xxh3.test.mjs
+pass client/transport/downloader.test.mjs
+pass client/transport/consumer.test.mjs
+pass client/transport/cache.test.mjs
+pass client/decode/av1.test.mjs
+pass client/paint/voi.test.mjs
+pass client/view/controller.test.mjs
+pass client/view/window.test.mjs
+pass client/viewer/list.test.mjs
+pass client/viewer/dial-link.test.mjs
+pass client/viewer/pair.test.mjs
+pass client/viewer/pair-source.test.mjs
+pass client/viewer/fullscreen.test.mjs
+pass client/viewer/screen.test.mjs
+pass client/viewer/strip.test.mjs
+pass client/viewer/slider.test.mjs
+pass client/viewer/touch.test.mjs
+pass client/viewer/telemetry.test.mjs
+pass client/viewer/viewer-names.test.mjs
+pass client/viewer/one-port.test.mjs
+pass client/view/depth-cut.test.mjs
+pass client/view/view.test.mjs
+pass client/view/view-worker.test.mjs
+pass client/view/presets.test.mjs
+pass client/view/clock.test.mjs
