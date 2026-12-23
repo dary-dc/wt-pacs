@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:33 UTC
-heartbeat: 2026-12-23 07:08 UTC
+heartbeat: 2026-12-23 07:16 UTC
 by: qT4cxsDp
-outputs: claude/viewer-in-app-shell 78fbf7596, PR 716, run 51267646542
+outputs: claude/viewer-in-app-shell 1572ef1c6, PR 716, run 51267646542
 
 ## Resume
 
+2026-12-23 07:16 UTC: 1572ef1c6 pushed: rerun rows+results, harness stale-file fix, sessions.py; run 51274196673 (accidental, from the lab push) cancelled. Next: checks, line doc, result, ledger done
 2026-12-23 07:08 UTC: waiting on run 51267646542 ios job (started 06:42); then artifact viewer-shell-ios -> docs/native/evidence/viewer-in-app-shell/run-51267646542-8c013addc/, verdict.py, §Rerun results
 2026-12-23 06:49 UTC: 78fbf7596 pushed; scratch merge onto release-v0 clean, line docs under; gate cannot run here (no wasm-pack). Waiting on run 51267646542 ios job; then artifact viewer-shell-ios -> docs/native/evidence/viewer-in-app-shell/run-51267646542-8c013addc/
 2026-12-23 06:39 UTC: 78fbf7596 pushed: M1, M2 (scoped), m1, line doc. Waiting on run 51267646542 ios job; then fetch artifact viewer-shell-ios into docs/native/evidence/viewer-in-app-shell/run-51267646542-8c013addc/, verdict.py, write §Rerun results
