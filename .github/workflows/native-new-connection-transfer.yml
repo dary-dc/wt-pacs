@@ -1,0 +1,76 @@
+# docs/native/evidence/first-version-trial.md §6 on a runner whose kernel has sch_netem: the default server against the
+# fixed one, interleaved by the seed, then the same under the controller trace. Rows leave as an artifact.
+name: native-new-connection-transfer
+
+on:
+  push:
+    branches: [claude/native-new-connection-transfer]
+    paths: [.github/workflows/native-new-connection-transfer.yml]  # a run is asked by changing this file
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SEED: 20261223
+  DEFAULT_REV: dc65f17f8aa49ea0d4fec41dac7e52de45ac48dc
+
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: The fixed build, then the default at the trial's commit
+        run: |
+          mkdir -p bin/fixed bin/default trace/fixed trace/default
+          cargo build --release -p series-server -p pack-series
+          (cd lab && cargo build --release -p switch-client)
+          cp target/release/{series-server,pack-series,switch-client} bin/
+          cp target/release/series-server bin/fixed/
+          cargo build --release -p series-server --features telemetry
+          cp target/release/series-server trace/fixed/
+          git worktree add ../default "$DEFAULT_REV"
+          (cd ../default && cargo build --release -p series-server && cp target/release/series-server "$OLDPWD/bin/default/" \
+            && cargo build --release -p series-server --features telemetry && cp target/release/series-server "$OLDPWD/trace/default/")
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables tcpdump >/dev/null
+          sudo modprobe sch_netem
+          mkdir -p out
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; ip -V; tc -V; tcpdump --version 2>&1 | head -1; git rev-parse HEAD; } | tee out/host.txt
+      - name: Counted, W-jump and W-read, 12 rounds
+        run: |
+          sudo python3 lab/switch-client/first_version.py out/counted --seed "$SEED" --rounds 12 --cells W-jump,W-read \
+            --bin bin --servers default=bin/default,fixed=bin/fixed || echo "exit $?" >out/counted-failed
+          sudo chown -R "$USER" out
+          cd lab/switch-client
+          for s in default fixed; do python3 first_version_rows.py ../../out/counted/$s > ../../out/counted/$s/summary.txt; done
+          python3 transfer_rows.py ../../out/counted | tee ../../out/counted/transfer.txt
+      - name: Traced, W-jump, 12 rounds
+        run: |
+          sudo python3 lab/switch-client/first_version.py out/trace --seed "$SEED" --rounds 12 --cells W-jump \
+            --bin bin --servers default=trace/default,fixed=trace/fixed --trace || echo "exit $?" >out/trace-failed
+          sudo chown -R "$USER" out
+          cd lab/switch-client
+          for s in default fixed; do python3 first_version_rows.py ../../out/trace/$s > ../../out/trace/$s/summary.txt; done
+          python3 transfer_rows.py ../../out/trace | tee ../../out/trace/transfer.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: native-new-connection-transfer
+          path: |
+            out/
+            !out/**/series/
+            !out/**/key.pem
