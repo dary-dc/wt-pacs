@@ -1,0 +1,16 @@
+runs 144, misses 0: 
+k1 W-read make-before-break: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6262-0.6268 s (5), its slack 0.0056-0.3069 s (5)
+k1 W-read move: late in 0 of 12 rounds (phi, by: []); owed frame's wait none, its slack none
+k1 W-read reconnect: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6259-0.6271 s (5), its slack 0.0033-0.3054 s (5)
+k1 W-read-edge make-before-break: late in 5 of 12 rounds (phi, by: [(0.319, 0.008), (0.322, 0.012), (0.327, 0.017), (0.326, 0.016), (0.318, 0.009)]); owed frame's wait 0.6260-0.6267 s (7), its slack -0.0175-0.0186 s (7)
+k1 W-read-edge move: late in 0 of 12 rounds (phi, by: []); owed frame's wait none, its slack none
+k1 W-read-edge reconnect: late in 5 of 12 rounds (phi, by: [(0.319, 0.008), (0.322, 0.013), (0.327, 0.018), (0.326, 0.017), (0.318, 0.008)]); owed frame's wait 0.6260-0.6267 s (7), its slack -0.0175-0.0200 s (7)
+k2 W-read make-before-break: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6258-0.6266 s (5), its slack 0.9415-1.2431 s (5)
+k2 W-read move: late in 0 of 12 rounds (phi, by: []); owed frame's wait none, its slack none
+k2 W-read reconnect: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6258-0.6267 s (5), its slack 0.9422-1.2438 s (5)
+k2 W-read-edge make-before-break: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6256-0.6268 s (7), its slack 0.9194-0.9568 s (7)
+k2 W-read-edge move: late in 0 of 12 rounds (phi, by: []); owed frame's wait none, its slack none
+k2 W-read-edge reconnect: late in 0 of 12 rounds (phi, by: []); owed frame's wait 0.6255-0.6263 s (7), its slack 0.9197-0.9568 s (7)
+N1 k2: late in 0 runs (refuted if any)
+N2/N3 k1 reconnect arms: late outside phi (0.304, 0.342): 0; on time inside (0.314, 0.332): 0 (refuted if either)
+N4 move: late in 0 runs (refuted if any)
