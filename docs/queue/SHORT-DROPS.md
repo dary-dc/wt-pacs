@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 05:10 UTC
-heartbeat: 2026-12-23 05:30 UTC
+heartbeat: 2026-12-23 05:31 UTC
 by: 4nJQXWzB
-outputs: claude/short-drops f91cccf2e
+outputs: claude/short-drops 1d4d978cd
 
 ## Resume
 
+2026-12-23 05:31 UTC: 06:08 setup run 2 on CI at 1d4d978cd (Firefox's cut via data attributes); next: read it, then set the counted run line (drop '--cuts none --rounds 1') in .github/workflows/short-drops.yml and push
 2026-12-23 05:30 UTC: 05:52 setup run 51255107350 on CI (cut none, 1 round); next: read it, fix the rig, set the counted run line in .github/workflows/short-drops.yml and push
 2026-12-23 05:19 UTC: 05:40 page pre-registered + rig pushed at claude/short-drops f91cccf2e; setup run (cut none, 1 round, 6 jobs) on CI; next: read it (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/short-drops), fix the rig, then set the workflow's run line to the counted run (drop '--cuts none --rounds 1') and push
 2026-12-23 05:13 UTC: 05:30 claimed; reading engine sources (Chromium 377fd61, quiche 75bf985, Firefox df822cb) for the page's predictions; branch claude/short-drops from claude/apple-network-change 6529c618a not yet pushed; next: page docs/transport/evidence/short-drops.md, pushed before any counted run
