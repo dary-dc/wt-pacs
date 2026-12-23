@@ -16,7 +16,8 @@ GONE_S = {"none": 3, "removed-3s": 3, "removed-20s": 20}
 STEP_MS = 500
 PAINT_WAIT_S = 60
 DRIVERS = {"chrome": 4444, "safari": 4445}
-PAGES = {"chrome": "http://127.0.0.1:8765", "safari": "http://127.0.0.1:8766"}
+PAGES = {("chrome", "fix"): "http://127.0.0.1:8765", ("safari", "fix"): "http://127.0.0.1:8766",
+         ("chrome", "current"): "http://127.0.0.1:8767", ("safari", "current"): "http://127.0.0.1:8768"}
 
 # The page's own status line, watched: each change of the frame number or of the error it shows, on the host's clock.
 WATCH = """
@@ -47,11 +48,12 @@ PAINTED = "return window.redialWatch.log.find((r) => r.at >= arguments[1] && r.n
 READ = "return window.redialWatch;"
 
 
-def capabilities(browser, spki):
+def capabilities(browser, spki, netlog):
     if browser == "safari":
         return {"browserName": "safari"}
     return {"browserName": "chrome", "goog:chromeOptions": {"args": [
-        f"--ignore-certificate-errors-spki-list={spki}", "--no-first-run", "--no-default-browser-check"]}}
+        f"--ignore-certificate-errors-spki-list={spki}", "--no-first-run", "--no-default-browser-check",
+        f"--log-net-log={netlog}", "--net-log-capture-mode=Everything"]}}
 
 
 def driver_command(browser):
@@ -74,14 +76,14 @@ def address(addr, present):
     subprocess.run(["sudo", "ifconfig", "lo0", "alias" if present else "-alias", addr], check=True)
 
 
-def one_round(a, browser, cut):
-    v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki)}})
+def one_round(a, browser, arm, cut):
+    v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki, (a.out / f"netlog-{a.order}.json").resolve())}})
     sid = v["sessionId"]
     run = lambda js, *args: call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
-    row = {"browser": browser, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
+    row = {"browser": browser, "arm": arm, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
     removed = False
     try:
-        call(browser, "POST", f"/session/{sid}/url", {"url": f"{PAGES[browser]}/?preset=on-demand"})
+        call(browser, "POST", f"/session/{sid}/url", {"url": f"{PAGES[browser, arm]}/?preset=on-demand"})
         first = f"1 / {a.frames}"
         deadline = time.monotonic() + 60
         while run("return document.getElementById('number')?.textContent ?? null") != first:
@@ -107,13 +109,16 @@ def one_round(a, browser, cut):
         row["page"] = run(READ)
         row["status"] = run("return document.getElementById('status').textContent")
         shot = call(browser, "GET", f"/session/{sid}/screenshot")
-        (a.out / f"round-{a.order}-{browser}-{cut}.png").write_bytes(base64.b64decode(shot))
+        (a.out / f"round-{a.order}-{browser}-{arm}-{cut}.png").write_bytes(base64.b64decode(shot))
         return row
     finally:
         if removed:
             address(a.addr, True)
         row["closedAt"] = int(time.time() * 1000)
-        call(browser, "DELETE", f"/session/{sid}")
+        try:
+            call(browser, "DELETE", f"/session/{sid}")
+        except RuntimeError as e:  # the round's reads stay; its cleanup's failure is noted on it
+            row["cleanup"] = str(e)[:200]
 
 
 def main():
@@ -126,24 +131,25 @@ def main():
     p.add_argument("--seed", type=int, default=1223)
     p.add_argument("--cuts", default=",".join(GONE_S))
     p.add_argument("--browsers", default=",".join(DRIVERS))
+    p.add_argument("--arms", default="fix", help="fix: this tree's page; current: the page before the fix (run.sh)")
     a = p.parse_args()
     browsers = a.browsers.split(",")
-    order = [(b, cut, r) for r in range(a.rounds) for b in browsers for cut in a.cuts.split(",")]
+    order = [(b, arm, cut, r) for r in range(a.rounds) for b in browsers for arm in a.arms.split(",") for cut in a.cuts.split(",")]
     random.Random(a.seed).shuffle(order)
     drivers = [subprocess.Popen(driver_command(b)) for b in browsers]
     try:
         time.sleep(3)
         with (a.out / "rows.jsonl").open("a") as rows:
-            for k, (browser, cut, r) in enumerate(order):
+            for k, (browser, arm, cut, r) in enumerate(order):
                 a.order = k
                 try:
-                    row = one_round(a, browser, cut)
+                    row = one_round(a, browser, arm, cut)
                 except Exception as e:  # a driver failure is a row too, never a lost round
-                    row = {"browser": browser, "cut": cut, "error": f"driver: {e}"}
+                    row = {"browser": browser, "arm": arm, "cut": cut, "error": f"driver: {e}"}
                 rows.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "order": k, "round": r, **row}) + "\n")
                 rows.flush()
                 wait = row.get("paintedAt") and row["paintedAt"] - row["restoredAt"]
-                print(f"round {k}: {browser} {cut} owed={row.get('owed')} painted R+{wait} ms {row.get('error', '')}", flush=True)
+                print(f"round {k}: {browser} {arm} {cut} owed={row.get('owed')} painted R+{wait} ms {row.get('error', '')}", flush=True)
     finally:
         for d in drivers:
             d.terminate()
