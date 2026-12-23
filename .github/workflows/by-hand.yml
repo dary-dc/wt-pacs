@@ -26,16 +26,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", reports: 1, browser: true }
-          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", reports: 1, browser: false }
-          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", reports: 1, browser: true }
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", reports: 0, browser: false }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
+          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, inner: 8766, browser: false }
+          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, inner: 8765, browser: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
       NGINX: ${{ matrix.nginx }}
       CORES: ${{ matrix.cores }}
-      REPORTS: ${{ matrix.reports }}
+      VISIT_REPORTS: ${{ matrix.visit_reports }}
+      INNER: ${{ matrix.inner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,6 +88,10 @@ jobs:
           sudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html
           printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' \
             | sudo tee "$SITES/other.test.conf"
+          # With INNER moved off 8765, the host's own nginx answers there, so a hop still sent to 8765 is seen.
+          if [ "$INNER" != 8765 ]; then
+            printf 'server {\n  listen 127.0.0.1:8765;\n  return 200 "another site on 8765";\n}\n' | sudo tee -a "$SITES/other.test.conf"
+          fi
           sudo nginx -t
           if systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx || { sudo journalctl -u nginx -n 30 --no-pager; exit 1; }; }; else sudo nginx; fi
           sudo install -d /opt/series && sudo cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/
@@ -115,7 +120,7 @@ jobs:
           find /etc/nginx /etc/wt-pacs /srv /opt/series /var/lib/wt-pacs-reports /etc/letsencrypt /tmp/wt-pacs-default.before -printf '%p %y %m %U %s %l\n' 2>/dev/null | sort
           docker ps -a --format '{{.Names}} {{.Image}}' | sort
           docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | sort
-          ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|8765)$' | sort
+          ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|87[0-9][0-9])$' | sort
           nginx -T 2>/dev/null | sha256sum
           EOF
           sudo bash /tmp/snapshot.sh > /tmp/before.txt; wc -l /tmp/before.txt
@@ -150,7 +155,7 @@ jobs:
             echo 'set -euxo pipefail'
             echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"
             printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 LISTEN=443 SITES=%s FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$1" "$SITES" "$NEW"
-            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q REPORTS=%s\n' "$CORES" "$REPORTS"
+            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q VISIT_REPORTS=%s INNER=%s\n' "$CORES" "$VISIT_REPORTS" "$INNER"
             blocks session
             cat /tmp/proof.sh
           }
@@ -169,12 +174,21 @@ jobs:
           }
           # A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.
           reports() {
-            local want=204; [ "$REPORTS" = 1 ] || want=404
+            local want=204; [ "$VISIT_REPORTS" = 1 ] || want=404
             for from in team automated; do
               curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"by-hand\"}" "https://$NAME/visit-report" | grep -x "$want"
             done
-            [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * REPORTS )) ]
+            [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * VISIT_REPORTS )) ]
             if grep -q automated /var/lib/wt-pacs-reports/visits.log 2>/dev/null; then echo "an automated visit kept"; return 1; fi
+          }
+          # A rotation as the page gives it: the log renamed, nginx reopens, a team's report lands in the new file.
+          reopen() {
+            [ "$VISIT_REPORTS" = 1 ] || return 0
+            mv /var/lib/wt-pacs-reports/visits.log /var/lib/wt-pacs-reports/visits.log.1 && nginx -s reopen && sleep 2
+            curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"team","visit":"reopen"}' "https://$NAME/visit-report" | grep -x 204
+            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log)" = 1 ] && [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log.1)" = 2 ]
+            stat -c '%U %a' /var/lib/wt-pacs-reports /var/lib/wt-pacs-reports/visits.log
+            if grep -F '[emerg]' /var/log/nginx/error.log | grep -F visits.log; then return 1; fi
           }
           EOF
           {
@@ -185,6 +199,7 @@ jobs:
             phase back; blocks back; echo 'reports 2'
             phase update-again; blocks update
             phase keep; blocks keep
+            phase reopen; echo reopen
           } > /tmp/by-hand.sh
           {
             settings "$NEW"
@@ -216,7 +231,7 @@ jobs:
           echo browser > /tmp/by-hand/phase
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey" --decoder htj2k | tee /tmp/browser.log
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey&client=ws" --decoder htj2k --client ws | tee -a /tmp/browser.log
-          [ "$(sudo cat /var/lib/wt-pacs-reports/visits.log | wc -l)" = 2 ]
+          [ "$(sudo cat /var/lib/wt-pacs-reports/visits.log | wc -l)" = 1 ]
 
       - name: Every undo
         shell: bash
@@ -251,7 +266,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: by-hand-${{ matrix.nginx }}-${{ matrix.runner }}-reports-${{ matrix.reports }}
+          name: by-hand-${{ matrix.nginx }}-${{ matrix.runner }}-reports-${{ matrix.visit_reports }}-inner-${{ matrix.inner }}
           path: |
             /tmp/by-hand.sh
             /tmp/by-hand.log

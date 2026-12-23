@@ -17,7 +17,8 @@ and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 * the io_uring seccomp profile, `/etc/wt-pacs/seccomp-uring.json`;
 * the folders `/srv/wt-pacs-studies` (the series, read-only to the server) and `/srv/wt-pacs-wt` (what the server
   writes for nginx: emptied at each start, so it holds nothing else);
-* `/var/lib/wt-pacs-reports/visits.log`, the visit reports users chose to send, one JSON line each (root only, `0700`);
+* `/var/lib/wt-pacs-reports/visits.log`, the visit reports users chose to send, one JSON line each (nginx's worker
+  user only, `0700`);
 * with certbot, its deploy hook `/etc/letsencrypt/renewal-hooks/deploy/wt-pacs` (step 4);
 * `/tmp/wt-pacs-default.before`, step 1's note of the default server, until step 1's undo.
 
@@ -38,7 +39,8 @@ SITES=<folder>         # the folder the host's nginx includes sites from (step 1
 FROM=<folder>          # where <id>.sbnd and <id>.metadata.json are now
 SERIES=<id>            # the series the page opens on
 CORES="--cpus 2"       # or --cpuset-cpus 2,3: §Cores
-REPORTS=1              # 0: the page offers no visit reports and none are kept
+VISIT_REPORTS=1        # 0: the page offers no visit reports and none are kept; nothing else
+INNER=8765             # the port on 127.0.0.1 of the site's inner hop (visit reports), free on the host
 ```
 
 ```sh session
@@ -51,16 +53,18 @@ echo "nginx $v; HTTP/2 for this site: ${H2:-no}"
 empty() { local out; out=$(eval "$1") || true; [ -z "$out" ] || { printf '%s\n^ should have been empty\n' "$out"; return 1; }; }
 
 page() {
+  case "$VISIT_REPORTS" in 0|1) ;; *) echo "VISIT_REPORTS \"$VISIT_REPORTS\" is neither 0 nor 1" >&2; return 1 ;; esac &&
   docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$1" &&
   docker create --name wt-pacs-page "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null &&
   install -d "/srv/wt-pacs-pages/$1" &&
   docker cp wt-pacs-page:/srv/wt-pacs/. "/srv/wt-pacs-pages/$1/" &&
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
-  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN=127.0.0.1:8765 \
+  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN="127.0.0.1:$INNER" \
     -e TLS_LISTEN="listen $LISTEN ssl; $H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" \
-    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e REPORTS="$REPORTS" -e WEBSOCKET= "ghcr.io/dary-dc/wt-pacs-web:$1" \
-    -c 'VISIT_REPORT=$([ "$REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
-    sed "s/server_name  _;/server_name $NAME;/" > "/etc/wt-pacs/site-$1.conf" &&
+    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e VISIT_REPORTS="$VISIT_REPORTS" -e INNER="$INNER" -e WEBSOCKET= \
+    "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'VISIT_REPORT=$([ "$VISIT_REPORTS" = 1 ] && sed -e "s#/reports/#/var/lib/wt-pacs-reports/#" \
+      -e "s#127.0.0.1:8765/#127.0.0.1:$INNER/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
+    sed -e "s/server_name  _;/server_name $NAME;/" -e "s#alias /studies/#alias /srv/wt-pacs-studies/#" > "/etc/wt-pacs/site-$1.conf" &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
 
@@ -89,7 +93,8 @@ check() {
   [ "$(readlink /srv/wt-pacs)" = "/srv/wt-pacs-pages/$1" ] &&
   curl -fsS "https://$NAME/wt/$SERIES/dev-transport.json" | grep -F "\"wt_url\": \"https://$NAME:4433/id/" | grep -F '"cert_sha256": ""' &&
   curl -fsS -o /dev/null -D - "https://$NAME/" | grep -i '^cross-origin-embedder-policy: require-corp' &&
-  curl -sS -o /dev/null -w '%{http_code}\n' "https://$NAME/visit-report" | grep -x "$([ "$REPORTS" = 1 ] && echo 204 || echo 404)"
+  curl -fsS "https://$NAME/series/metadata" | cmp - "/srv/wt-pacs-studies/$SERIES.metadata.json" &&
+  curl -sS -o /dev/null -w '%{http_code}\n' "https://$NAME/visit-report" | grep -x "$([ "$VISIT_REPORTS" = 1 ] && echo 204 || echo 404)"
 }
 ```
 
@@ -107,7 +112,7 @@ Nothing changes. Each `empty` must print nothing; the rest is for reading.
 uname -m; docker version -f 'docker {{.Server.Version}}'; nproc; free -m | sed -n 2p
 nginx -V 2>&1 | head -n1; nginx -V 2>&1 | grep -o -- --with-http_v2_module || echo "no HTTP/2 module"
 nginx -T 2>/dev/null | grep -E '^\s*include |listen[^;]*\b443\b'
-empty 'ss -Hlntu | grep -E ":(4433|8765)\s"'
+empty 'ss -Hlntu | grep -E ":(4433|$INNER)\s"'
 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
@@ -117,7 +122,7 @@ ls -l "$FROM/$SERIES.sbnd" "$FROM/$SERIES.metadata.json"
 curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' > /tmp/wt-pacs-default.before; cat /tmp/wt-pacs-default.before
 ```
 
-**Worked if:** the ports 4433 (UDP for the transport, TCP for its WebSocket) and 8765 are free, no name of these steps
+**Worked if:** the ports 4433 (UDP for the transport, TCP for its WebSocket) and `INNER` are free, no name of these steps
 exists, the site's names (`map`s, `log_format`, `limit_req_zone`s, `server_name`) are not the host's, the certificate
 names `NAME` and has time left, and the free cores and memory are what `CORES` assumes. The last line notes what a
 request for a name the host does not serve gets now (its default server), to compare at step 8. **Undo:**
@@ -132,18 +137,27 @@ rm -f /tmp/wt-pacs-default.before
 install -d -m 0755 /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages
 install -d -o 10001 -m 0755 /srv/wt-pacs-wt
 install -d -o 10001 -m 0700 /etc/wt-pacs/tls
-install -d -m 0700 /var/lib/wt-pacs-reports
+WORKER=$(nginx -T 2>/dev/null | awk '$1 == "user" && !u { sub(";", "", $2); u = $2 } END { print u }')
+: "${WORKER:=$(nginx -V 2>&1 | grep -o -- '--user=[^ ]*' | cut -d= -f2)}"
+id "${WORKER:=nobody}"
+install -d -o "$WORKER" -m 0700 /var/lib/wt-pacs-reports
 ```
 
 The server runs as uid 10001; the series stay outside the page's root, so no `location` added there later serves them.
-nginx's master process, root, opens the reports' log, so the folder is root's alone and outlives every update and the
-way back. **Worked if:** `ls -ld /etc/wt-pacs /etc/wt-pacs/tls /srv/wt-pacs-* /var/lib/wt-pacs-reports` shows them. **Undo:**
+The reports' folder is nginx's worker user's alone (`user` in `nginx -T`, else the one nginx was built with, else
+`nobody`): at a log reopen, nginx.org's *Controlling nginx*: "The master process will then re-open all currently open log
+files and assign them an unprivileged user under which the worker processes are running, as an owner. [...] Worker
+processes also open new files and close old files right away." A folder only root can enter leaves the workers writing to
+the renamed file. The page rotates nothing; a new log is `mv /var/lib/wt-pacs-reports/visits.log
+/var/lib/wt-pacs-reports/visits.log.1 && nginx -s reopen`, and the host's own rotation of nginx's logs sends nginx the same
+signal. The folder outlives every update and the way back. **Worked if:** `ls -ld /etc/wt-pacs /etc/wt-pacs/tls
+/srv/wt-pacs-* /var/lib/wt-pacs-reports` shows them, the last owned by `WORKER`. **Undo:**
 
 ```sh undo
 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
 ```
 
-The reports are the users' visits: copy `/var/lib/wt-pacs-reports/visits.log` off the host first if they are to be kept.
+The reports are the users' visits: copy `/var/lib/wt-pacs-reports/visits.log*` off the host first if they are to be kept.
 
 ```sh undo
 rm -rf /var/lib/wt-pacs-reports
@@ -232,10 +246,11 @@ grep -n "server_name\|listen" "/etc/wt-pacs/site-$COMMIT.conf"
 The tag is one manifest for x86-64 and ARM64, so the host pulls its own platform. `page` copies the web image's
 `/srv/wt-pacs` to `/srv/wt-pacs-pages/<commit>`, points its `wt` at `/srv/wt-pacs-wt`, renders the nginx site from the
 image's own template into `/etc/wt-pacs/site-<commit>.conf` (answering to `NAME`, the host's certificate, and with
-`REPORTS=1` the image's own receiver of visit reports logging to `/var/lib/wt-pacs-reports`, `README.md` §Visit reports),
+`VISIT_REPORTS=1` the image's own receiver of visit reports logging to `/var/lib/wt-pacs-reports`, `README.md` §Visit reports),
 and removes the web image. **Worked if:** the page's `index.html` is there, the site's `server_name` is `NAME`, its
-`listen` lines are `LISTEN` and `127.0.0.1:8765`, and with `REPORTS=1` `grep access_log "/etc/wt-pacs/site-$COMMIT.conf"`
-names `/var/lib/wt-pacs-reports/visits.log`. **Undo:**
+`listen` lines are `LISTEN` and `127.0.0.1:INNER`, `grep alias "/etc/wt-pacs/site-$COMMIT.conf"` names
+`/srv/wt-pacs-studies/` and no `/studies/`, and with `VISIT_REPORTS=1` `grep -E 'access_log|proxy_pass'` on it names
+`/var/lib/wt-pacs-reports/visits.log` and `127.0.0.1:INNER`. **Undo:**
 
 ```sh undo
 rm -f /srv/wt-pacs; rm -rf /srv/wt-pacs-pages/* /etc/wt-pacs/site-*.conf
@@ -293,7 +308,8 @@ check "$COMMIT"
 
 **Worked if:** the server runs `COMMIT`, the page link names it, the series' transport file names
 `https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), the
-page is cross-origin isolated, and it offers visit reports (`GET /visit-report` 204), or with `REPORTS=0` does not (404).
+page is cross-origin isolated, `/series/metadata` is `SERIES`' (the viewer opened with no `?series=` reads it),
+and it offers visit reports (`GET /visit-report` 204), or with `VISIT_REPORTS=0` does not (404).
 Then a browser opens `https://NAME/` and shows the series.
 **Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server`.
 
@@ -364,5 +380,6 @@ way of removing it. Everything else is as above.
 `install`, `certbot`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh
 runner whose nginx already serves another site, checking that site answers the same before, during and after, and that
 the host is left as it was found. Between them it renews the certificate and runs the hook as certbot would, sends a
-team's and an automated visit report after the update and after the way back, and opens a series in Chromium over
-WebTransport and over the WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+team's and an automated visit report after the update and after the way back, renames the log and reopens it as above
+and sends one more, and opens a series in Chromium over WebTransport and over the WebSocket; on one runner `INNER` is
+8766 and the host's own nginx answers on 8765. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
