@@ -23,9 +23,9 @@ measured, and every result names its fixtures.
 * **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix reviewed 12-22,
   ready: fill misses printed unjudged; 3 hosts' runs next.
 * **What binds first as sessions grow** (PR 678, [page](../disk-access/evidence/what-binds-first.md), 2026-12-22, theory):
-  the device wherever cold, a shared volume's card; the fill's second buffer predicted redundant; `run.sh --fills`
-  adds paced fills, a warm asker, the send window's arms and device and page-cache counters for the 3 hosts' runs;
-  the lever for a one-buffer fill is queued with its review.
+  the device wherever cold, on a shared volume the card or the filer; the fill's second buffer predicted redundant;
+  `run.sh --fills` adds paced fills, a warm asker, the send window's arms and a read-twice measure for the 3 hosts'
+  runs; reviewed 12-23, four figures and the measure fixed 12-23, its review next; the one-buffer lever queued.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
   it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The

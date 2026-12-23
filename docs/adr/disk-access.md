@@ -2148,8 +2148,11 @@ count where a run can tell the arms apart: theory and a protocol, not run,
 
 ### What binds first (2026-12-22)
 
-The device, wherever reads are cold, before memory, the CPU or the pool's threads; a shared network volume's card
-first, as it carries cold bytes twice; four reads at once worth their memory only below ~60–250 kB a frame; the fill's
+The device, wherever reads are cold, before memory, the CPU or the pool's threads; on a shared network volume the
+card's transmit side or the filer, which first not known (~~the card first, as it carries cold bytes twice~~: it is full
+duplex); four reads at once worth a 10 % bar on the NVMe below ~280 kB a frame, on the throttled volume after its burst
+at none, in its burst not derivable from the rows held (~~only below ~60–250 kB a frame~~; *corrected 2026-12-23*, the
+volume's latencies are whole 256 KiB reads); the fill's
 second buffer predicted redundant beside quinn's send window; read-ahead that outgrows the cache read twice and, by
 refault activation, crowding re-read studies: theory and what the hosts' runs add,
 [`../disk-access/evidence/what-binds-first.md`](../disk-access/evidence/what-binds-first.md).
