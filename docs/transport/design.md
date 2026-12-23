@@ -161,7 +161,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
   0.1–0.3 s of that wait; the OS's default moves within about 0.2 s (measured 2026-12-22, 21 switches,
   [`evidence/network-change.md`](evidence/network-change.md) §8), so the rest is the browser's noticing (derived across
-  two evenings, if mobile carries packets at the OS's move, which the rows do not show). A move waits for
+  two evenings, if mobile carries packets at the OS's move, which the rows do not show). At their best a reconnect and a
+  move differ by −0.12 to +0.11 s on every switch with numbers, and the move's one gain, a half-received frame, an ask by
+  offset also buys (*theory*): [`evidence/switch-designs.md`](evidence/switch-designs.md). A move waits for
   the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
   write, its HTTP/3 pool and a native app are told by the OS (source). On the Android emulator (mobile data's always-on
   request off), `change` reached the page before the session's `closed` at every switch, 20 of 20 each way (behaviour
