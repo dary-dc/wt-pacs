@@ -29,7 +29,8 @@ without root or `docker compose`; makes `TLS_DIR` (`/etc/wt-pacs/tls`) and `STUD
 80 (the certificate's challenge), 443 and 4433 and UDP 4433 in the host's firewall, through ufw when it is active, else
 in iptables live and in iptables-persistent's `/etc/iptables/rules.v4`, before the filter table's first rule, else not
 at all, said; copies certbot's pair for `DOMAIN`, when there is one, as `cert.pem` and `key.pem` (the key `0600`, the
-server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); and writes `deploy/.env`'s `DOMAIN`,
+server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); loads `tcp_bbr` and permits it
+(§Why each step); and writes `deploy/.env`'s `DOMAIN`,
 `PUBLISH_ADDR`, `WT_URL`, `TLS_DIR`, `STUDIES`, `SERIES` and `EVERY_SERIES=1`, keeping its other lines (§Run it's table).
 
 **`deploy/deploy.sh <commit>`**, one line a step on stdout. It refuses (exit 2) a commit that is not 40 hex or not in
@@ -75,6 +76,16 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
+* **`bbr` permitted for the WebSocket.** The server sets its WebSocket's TCP controller, `--ws-congestion bbr`, on its
+  listener ([`../docs/transport/design.md`](../docs/transport/design.md) §Decided). Without `CAP_NET_ADMIN`, which
+  docker does not grant, the kernel lets a process set only the names in `net.ipv4.tcp_allowed_congestion_control`:
+  "Show/set the congestion control choices available to non-privileged processes. The list is a subset of those
+  listed in tcp_available_congestion_control. Default is "reno" and the default setting (tcp_congestion_control)."
+  (the kernel's `Documentation/networking/ip-sysctl.rst`, read 2026-12-23). So `host-setup.sh` loads `tcp_bbr` and appends `bbr` to
+  that list, live and in `/etc/sysctl.d/60-wt-pacs.conf`; it changes no socket's default, where setting
+  `tcp_congestion_control` would move every TCP socket on the host. *Shown* in a cloud container, 2026-12-23: an
+  unprivileged process was refused (`EPERM`) the one controller not on the list and kept the default; not yet on a
+  deployed host. Refused, the server keeps the host's default, logs one WARN and prints it as `ws_congestion=`.
 * **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
   `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
   and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).

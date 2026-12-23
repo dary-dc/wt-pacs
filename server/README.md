@@ -13,11 +13,12 @@ main.rs            flags: ServeConfig is flattened in, its flags and defaults de
    │                                                           (TransportTuning is flattened into it)
 run_server         load the TLS identity, print its SHA-256 for the client to pin
    │               bind QUIC: --bind's address, else dual-stack then IPv4 any, tried in order;
-   │                 with --websocket, TCP on the same port
+   │                 with --websocket, TCP on the same port, TCP_CONGESTION --ws-congestion (bbr) on the listener
    │               --series: FrameStore::open — once per process: the bundle's index, the RWF_NOWAIT probe
    │               --root:   SeriesTree::new — nothing opened until a session names a series
    │               banner::print (wt_url=, cert_sha256=, frames= or root=, read_fast_path=, transport=, …);
-   │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1
+   │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1;
+   │                 ws_congestion= the controller read back, the host's default when the kernel refused (one WARN)
    │               Sessions::new { series, read_mode, mode, opening_ask, stall, cwnd_ahead },
    │                 warning for each lab lever that is on
    ├─▶ WebSocket accept loop (its own task)   one task per TCP connection
