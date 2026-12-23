@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 09:09 UTC
+heartbeat: 2026-12-23 09:11 UTC
 by: XB6Lb2Bz
 outputs: claude/fetch-fill-phone-tools 0f3cf04d0, PR 730 (draft)
 
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 09:11 UTC: waiting on dry run 51293865938 (the server step was building at 09:50). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/ (gh api .../actions/runs/51293865938/artifacts), the dry run's paragraph in §The phone cell, then ledger.py done
 2026-12-23 09:09 UTC: 0f3cf04d0: PR 730 (draft, into claude/frames-over-http3-design); line doc 12 285 B on a scratch merge onto release-v0. Waiting on dry run 51293865938. Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/, the dry run's paragraph, then ledger.py done
 2026-12-23 09:08 UTC: 631dbd79e: the phone cell pre-registered on frames-over-http3.md. Waiting on dry run 51293865938 (947ec96af). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/, the dry run's paragraph, the line doc, draft PR into claude/frames-over-http3-design
 2026-12-23 09:06 UTC: 947ec96af: the reach check on mobile data added; dry run 51293865938 at 947ec96af (earlier two cancelled, superseded). Next: the protocol section in frames-over-http3.md (docs only), then the run's artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/
