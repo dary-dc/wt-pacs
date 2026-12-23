@@ -21,11 +21,12 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   5.14 and 5.15; read, not run; on `claude/app-options`, PR 707. Blind review: Swift's buffer copies twice in the app
   (5.3 corrected per API), the shipped engine itemised (5.14); fixed, its fix review next.
 * **Every way, from zero** (2026-12-23): the evidence's §9, the iPhone's ways from WebKit's public headers, Android's
-  shorter, the Rust bindings; read, not run; on `claude/app-options`, PR 707; its blind review next. Two trials
-  queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
+  shorter, the Rust bindings; read, not run; on `claude/app-options`, PR 707. Reviewed blind, three blockers; fixed
+  2026-12-23 (every way's copies to App Store, five rows added, an advocate per finalist), its fix review next. Two
+  trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
-  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed.
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.
