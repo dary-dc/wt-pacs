@@ -302,7 +302,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   above; with it both close 30 s after the reader's last byte (11.7–12.5 s after the drop there), and no live idle
   session was ended. A reader that vanishes mid-fill is ended by the server's 30 s user timeout (#779) once nginx stops
   reading it, 30.4–30.6 s, with or without this; nginx's tunnel follows at its 60 s `send_timeout`; without #779 the
-  place too would wait for that, *theory* (`docs/server/evidence/load-by-transport.md` §7.T on
+  place too would wait for that, *theory* (`docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
   `claude/ws-tunnel-dead-reader-run`: a CI runner, 16 readers, nginx 1.24.0, the server with #779).
   It reaches every connection on 443, the page's too: one probe and its acknowledgement after each 20 s idle until
   nginx's `keepalive_timeout` (75 s) closes them, *theory*, not measured.
