@@ -238,7 +238,7 @@ pace.
 
 *Run by a session that wrote neither §2 nor §4, against the page at `5d04828ef` (§4 as built, the seed fixed there);
 the counted run [51191549660](https://github.com/dary-dc/wt-pacs/actions/runs/51191549660) at `169db3816`, one runner
-job a cell, ten rounds, 100 visits a cell. Rows: [`lab/fast-link/rows/`](../../../lab/fast-link/rows/) (`CELL-run-1.jsonl`,
+job a cell, ten rounds, 100 visits a cell. Rows: [`lab/fast-link/rows/`](../../../lab/fast-link/rows/) (the files that name the runner's checkout path, which the release's personal-path check refuses, stay at `14e859023`) (`CELL-run-1.jsonl`,
 check 1 in `CELL-run-1.check1.json`, `summary.md` from `lab/fast-link/summary.py`, `aa_rule.py`'s inputs in `summary/`).
 Nothing compared across runners: every ratio is within one cell's job.*
 

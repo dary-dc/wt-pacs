@@ -67,11 +67,11 @@ No time from this rig is a phone's or a reader's wait.
 ## Results, 2026-12-23 (*measured*, the counted run)
 
 The page was pushed at `a6ba864bc`; its last edits before the run (a file's name, the rig's provenance) are at
-`486fd6cf3`, the run's commit. Run 51254030398 of `android-emulator-data-channel`, the workflow's first: no setup run.
+`486fd6cf3`, the run's commit. Run 51254030398 of `android-emulator-data-channel` (the one-run workflow, at `92de2c1c5`), the workflow's first: no setup run.
 Chromium `162.0.8232.0` (`org.chromium.chrome`) on `android-36`; the peer in Google Chrome `158.0.8127.88` on the runner;
 `mobile_data_always_on` 0, the search app's `REQUEST` for cellular disabled, cellular down before round 0 and at the last
 reading before every drop, a new cellular network inside each round (`rounds.jsonl`). 10 rounds, both arms in each in the
-seed's order, no round void, no page failure. Raw rows: [`data-channel-switch/2026-12-23/`](data-channel-switch/2026-12-23/)
+seed's order, no round void, no page failure. Raw rows: [`data-channel-switch/2026-12-23/`](data-channel-switch/2026-12-23/) (`emulator.log` at `92de2c1c5`)
 (`server.log` with its colour codes stripped, the runner's address masked in `peer-browser.log`; the rest as the run
 wrote it); `summary.txt` is `handover.py summary` at the run's commit.
 

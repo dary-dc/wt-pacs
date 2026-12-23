@@ -130,7 +130,7 @@ tally), the count check, the relay's self-timing p99 over 1 ms, or **a core over
 saturated, and that visit claims nothing. A form over 25 % VOID is read twice, strict and round-paired, and a verdict
 that differs between the two is not read. A TIMEOUT visit takes the time at its limit (the pilot's slowest arm's median
 × 3, amended into `timeouts.json` and here before the counted run). *Amended 2026-12-23 from the pilot (run 51253934236, two rounds a form, 144 visits, none VOID or TIMEOUT, the busiest
-core over a visit at most 0.39; rows in `lab/tcp-controllers/rows/pilot/`), plain / jump in s:* `c40` 44.1 / 59.6 ·
+core over a visit at most 0.39; rows in `lab/tcp-controllers/rows/pilot/` at `bd137bdb5`), plain / jump in s:* `c40` 44.1 / 59.6 ·
 `r1-40` 282.5 / 350.7 · `b1-40` 133.1 / 166.0 · `r1-60-50` 397.7 / 507.2 · `c40-q400` 44.1 / 59.2 · `c40-police` 48.2 / 66.1.
 The CI mutant run is not repeated: check 1's per-arm controller is the new code, its test fails under both mutants
 (`checks.test.mjs`, the arm's controller read as `bbr`; the form's rate fixed), and the smoke's 72 visits read `cubic`
@@ -173,7 +173,7 @@ own time, which is why the controller's reaction is predicted to matter more tha
 **Run.** Run [51258674562](https://github.com/dary-dc/wt-pacs/actions/runs/51258674562) at `1b10625d1`, every row naming
 this page at `13306dc75` (the pilot's timeouts amended in, pushed before the run). Twelve jobs (six forms × two runs),
 ten rounds, six arms × plain and jump: **1 440 visits, none VOID, none TIMEOUT, every frame exact.** Rows and tables:
-[`lab/tcp-controllers/rows/counted/`](../../../lab/tcp-controllers/rows/counted/) (`summary.md` from `summary.py`,
+[`lab/tcp-controllers/rows/counted/`](../../../lab/tcp-controllers/rows/counted/) (the files that name the runner's checkout path, which the release's personal-path check refuses, stay at `bd137bdb5`) (`summary.md` from `summary.py`,
 `aa_rule.py`'s inputs in `summary/`). **Fixtures:** GitHub `ubuntu-24.04` runners, 4 cores, kernel 7.0.0, Chrome
 158.0.8127.88 headless, the relay's TUN plane as §4 and §8. **Saturation:** the busiest core over a visit at most 0.57
 (`r1-60-50`), median 0.04–0.12 per form; two visits had one second at a full core; relay self-timing p99 at most
@@ -310,7 +310,7 @@ Smoke first (one round a form), not counted. **Fixtures** §10's: GitHub `ubuntu
 **Run.** Run [51286339376](https://github.com/dary-dc/wt-pacs/actions/runs/51286339376) at `c3fd44dab`, every row naming
 this page at `299119a2c` (pushed before the smoke run, 51283781013, whose rows are in `rows/smoke/` and count for nothing).
 Four jobs (two forms × two runs), ten rounds, three arms × plain and jump: **240 visits, none VOID, none TIMEOUT, every
-frame exact.** Rows and tables: [`lab/ws-controller/rows/counted/`](../../../lab/ws-controller/rows/counted/) (`summary.md`
+frame exact.** Rows and tables: [`lab/ws-controller/rows/counted/`](../../../lab/ws-controller/rows/counted/) (the files that name the runner's checkout path, which the release's personal-path check refuses, stay at `bd137bdb5`) (`summary.md`
 from `lab/ws-controller/summary.py`). **Fixtures:** §10's: GitHub `ubuntu-24.04` runners, Chrome 158 headless, the relay's
 TUN plane, 20 Mbit/s and 40 ms; the server's namespace default `cubic` for every arm. **Saturation:** the busiest core over
 a visit at most 0.20; not reached. Nothing is claimed past 20 Mbit/s, one reader, or these two loss forms.
