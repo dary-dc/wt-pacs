@@ -46,7 +46,8 @@ the gate's limit and not over it.
   * `client_body_early_read` is shorter, but it needs nginx 1.31.5 or later, and the image ships 1.29.
   * A `proxy_pass` to a nonexistent unix path needs no `upstream` block. But it tries a connect(), and any local user who
     creates that path receives the reports. Ruled out.
-  * An `upstream` with no server is refused by nginx's configuration parser (*theory*, not run).
+  * An `upstream` with no server is refused by nginx (*measured*, 1.29.8 `nginx -t`: "[emerg] no servers are inside
+    upstream").
   * The dead upstream is therefore the simplest stock form on 1.24 and later. It also removes the old hop's location and its
     allow/deny rules: 8 lines in and 7 out.
 * **The follow-on row.** `deploy/BY-HAND.md` on `claude/host-by-hand` renders the whole template, so it inherits the
