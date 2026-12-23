@@ -84,6 +84,7 @@ document.body.classList.toggle("paired", meta.lossy !== undefined);
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
 const errors = [];
+const shownAt = new Map();
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
@@ -403,6 +404,7 @@ function viewEvents() {
     },
     shown: (s) => {
       shown = s;
+      shownAt.set(s.i, errors.length);
       shownAt(visit, s);
       visit.steps.painted(s.drawnMs + issuedAt, s.i);
       const mark = markOf(s);
@@ -455,7 +457,7 @@ function status() {
     `renderer ${rendererName}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
-    ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
+    ...[lastError(errors, shown, shownAt)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
 }
 function size() {
