@@ -136,8 +136,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1). On Safari 27.2 (two macOS runners,
-  loopback) the noticing is about 0.1 s: Safari ends the session 0.04–0.18 s after its address goes, a 3 s loss as
-  surely as a 20 s one (**measured**); "Apple readers need native" does not follow from Safari's not migrating, and the
+  loopback) the session fails at the page's first send after its address goes, 3 s gone or 20 s, 12 of 12; with nothing
+  sent, not measured (**measured**; corrected 2026-12-23 from "the noticing is about 0.1 s"); "Apple readers need native" does not follow from Safari's not migrating, and the
   share of Apple readers is unknown ([`evidence/apple-network-change.md`](evidence/apple-network-change.md)).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
