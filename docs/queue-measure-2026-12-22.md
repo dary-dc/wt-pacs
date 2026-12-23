@@ -413,6 +413,10 @@ Closes 2026-12-29 23:59 UTC.
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
 | TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-SITTING-1-READ | 12-23 01:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
+| PHONE-SITTING-1-READ-REVIEW | 12-23 01:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
+| PROBE-LOOPBACK-FIX | 12-23 01:15 | — | `claude/probe-loopback-fix` from `claude/app-shell-probe`: the fix, its tests, a CI build of both apps; draft PR | 12-25 12:00 |
+| PROBE-LOOPBACK-FIX-REVIEW | 12-23 01:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 01:06 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 01:06 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
@@ -2982,5 +2986,24 @@ Blind, §Reviews.
 programs: a difference between them is said to be the controller's, and only the crossed arms may speak of the transport. One lost packet's life in each, in plain words, for the owner to learn from. A cell where the runner saturates claims nothing.
 
 ### TCP-CONTROLLERS-REVIEW
+
+Blind, §Reviews.
+
+### PHONE-SITTING-1-READ
+
+*The data:* `docs/queue/PHONE-SITTING-1-2026-12-22.md` and its rows, `docs/phone-rows/raw/2026-12-22/phone-sitting-1/`; the session that ran it applied no rule. *Plan.* (1) Recompute its tables from the rows. Apply the rules fixed before the run, as written: cell S's to *nearby* and *on demand*, the links' bands, the probe's checks. A rule that cannot be applied is said so, not bent. (2) Two cautions come with cell S: "40 held" counts steps painted, not frames on the phone when Wi-Fi went; *on demand* first asked 6 s after the loss, since frames come
+in groups of 8, so it met the switch late. Say what each leaves unproven. (3) Mobile data stays 2.23 to 2.93 s after Wi-Fi is back, 21 of 21, where about 30 s was predicted: correct the claims built on the old figure (sitting 2's connect-first arm, sitting 3's conditions, `network-change.md`), and say whether 2.2 s is enough to open a second connection and move, on the measured dial. (4) The links: frames over their bands while fills are inside: an idle phone's slow clocks is a theory; name the smallest check. Against the network's 53 to 65 ms a
+frame, does any link bind? WebSocket not measured: no word on it. Fixtures and limits as the status names them.
+
+### PHONE-SITTING-1-READ-REVIEW
+
+Blind, §Reviews.
+
+### PROBE-LOOPBACK-FIX
+
+*Measured on the phone, 2026-12-23:* `EchoServer.kt` listens on `InetAddress.getLoopbackAddress()`, `::1` there, and the page dials `127.0.0.1`: every WebSocket check failed for the probe's own fault. *Plan.* Listen on `127.0.0.1` by its number, the address the page dials; one test that fails when the listener's address and the dialled one differ. Say why the emulator did not show it, from the platform's source. Second: the first two buttons are drawn under the title bar on Android 16 with target 37; keep them clear of it, checked on the emulator by a tap at their place. Third:
+before any timed visit the probe opens its WebSocket once and shows in plain words if it cannot. `viewer_cells.py` (its own branch, merged in the release) also gets two plain messages: a deploy whose report has no `steps`, and Chrome in the background. Any in-app relay has the same trap: one line where the app's design names the link. CI builds both apps; their checksums go in the run sheet's step 6 and 7 for the next sitting, which repeats W1, W2, W1t and the timed WebSocket beside one other link.
+
+### PROBE-LOOPBACK-FIX-REVIEW
 
 Blind, §Reviews.
