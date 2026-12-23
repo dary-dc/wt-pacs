@@ -4,6 +4,18 @@ heartbeat: 2026-12-23 04:45 UTC
 by: fMrAZnKr
 outputs: (none yet)
 
+## Plan
+
+Decides: whether the fill's end, a frame's wait and an ask follow the controller or the transport (QUIC vs TCP), under loss.
+Simplest first: the transports rig (`lab/htj2k-transports/run.mjs`, the release's downloader and the series-server) as it is,
+two arms added and a few forms; no new driver. Arms, in a Williams order a round: WT-cubic (`cubic-restart`), WT (`bbr`),
+WT-delivered (`bbr-delivered`), WT' (A/A of WT), WS-cubic and WS (the kernel's `cubic`, `bbr`: the server namespace's default,
+read back per socket by `ss -i`). Cells: c40, r1-40, b1-40 (20 Mbit/s, 40 ms), r1-60-50 (50 Mbit/s, 60 ms), c40-q400 (deep
+queue), c40-police (a 10 ms bucket: the same drops as a policer, derived). Readings F, G (longest wait), J during a fill, sent
+and resent bytes, the relay's drops, the server's CPU; a core over 95 % voids the visit. Page with predictions pushed before
+smoke; smoke, pilot (timeouts), counted two runs × ten rounds on GitHub runners (new workflow on this branch only).
+Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the mutant `cubic` must fire check 1 on WS.
+
 ## Resume
 
 2026-12-23 04:45 UTC: claimed. Next: the brief.
