@@ -393,6 +393,26 @@ reader's place past 120 s gets a fix row and its review (the dead reader, review
 their CPU move the open `bbr` or `bbr-bound` question in `docs/transport/design.md`, the owner's; NQ-ackfreq's CPU cut is a
 lab lever's, recorded in `docs/native/design.md` as a measured option, not built into the product here.
 
+### 7.1 · 2026-12-23, the user timeout's rerun (§A4)
+
+Run 51433431063 (`ws-dead-reader`, `claude/ws-dead-reader-run` at `68e2b2eb6`: this page's tools with `claude/ws-dead-reader`'s
+fix cherry-picked; page `52349e82d`), one `ubuntu-24.04` runner, rows `lab/load-by-transport/rows/fix/hold-clean-fix.jsonl`
+(48 visits, 2 arms × 4 cells × 6 rounds, clean, N = 16, no visit saturated, no client failed). The WS banner reads
+`ws_user_timeout_ms=30000`. *Measured*, the last of the 16 places back, each round:
+
+| cell | WS, before (§7) | WS, with the user timeout | WT, with it |
+| --- | --- | --- | --- |
+| vanished | all 16 held at 120 s | 30.7–31.0 s | 30.0–30.2 s |
+| killed | 0.08–0.28 s | 0.07–0.21 s | 30.1–30.2 s |
+| reconnect | 0.27–0.31 s | 0.31–0.34 s | 0.31–0.33 s |
+| idle | 16 of 16 survive 60 s | 16 of 16, 6 of 6 rounds | 16 of 16, 6 of 6 |
+
+**F1 holds** (every WS place back within 35 s; the extra 0.7–1.0 s over WT's is, *theory*, the retransmission timer's tick
+after the 30 s and the 10 Hz reading); **F2 holds**; **F3 holds** (all within 0.5 s); **F4 holds**. Scope: the fixtures of
+§A2 and §A3 on one runner's kernel; the direct listener only, not a reader behind nginx (`docs/WIRE.md` §The WebSocket
+mapping). Source for the idle path, Linux v6.12 `net/ipv4/tcp_timer.c`, `tcp_keepalive_timer`, quoted: "If the
+TCP_USER_TIMEOUT option is enabled, use that to determine when to timeout instead."
+
 ## For the owner, in plain words
 
 *Rewritten 2026-12-23 with the run's results; the earlier text said, before any row, that the app's library acknowledges
@@ -409,7 +429,7 @@ come from its QUIC sender, and the server option that bounds its sending (`bbr-b
 1.14 and the processor time to 2 to 11 times the WebSocket's. Asking the app's library to acknowledge less often cut the
 processor time by about a third in the one setting tried. One thing found against the WebSocket: when a reader's network
 vanishes, the WebSocket keeps that reader's place for two minutes or more (still held when the test stopped looking, every time), where QUIC
-frees it in 30 s; a fix is queued. These are cloud test machines with sixteen readers at most; the test machine itself
+frees it in 30 s; with the fix (§7.1) it comes back in 31 s, as QUIC's. These are cloud test machines with sixteen readers at most; the test machine itself
 ran out at sixty-four, so nothing is said past sixteen. Whether to make the bounded sender the default is your
 decision, already open; this run adds that it also cuts the server's processor time and the bytes for both the browser
 and the app.
