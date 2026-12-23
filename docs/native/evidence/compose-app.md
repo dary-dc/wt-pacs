@@ -210,7 +210,8 @@ browser's plan is not shown. The plan in Kotlin instead (*theory*): a port of th
 `Store` and its want then in Kotlin and Rust's `show` replaced by a `want(order)` call as *RN*'s.
 
 **Lines written** (*measured*, `wc -l` at `ca6375dbb`): shared: the Rust core 509 (`lib.rs` 338, `gpu.rs` 124,
-`display.rs` 47 copied from *RN*), the bindings' runner 3, common Kotlin 219 (`App.kt` 58, `Visit.kt` 161), Gradle 80;
+`display.rs` 47 copied from *RN*), the bindings' runner 3, common Kotlin 219 (`App.kt` 58, `Visit.kt` 161), Gradle 82 (`build.gradle.kts` 6, `settings.gradle.kts` 15,
+`app/build.gradle.kts` 57, `gradle.properties` 4; first given as 80, corrected 2026-12-23);
 Android only: `android.rs` 41, `MainActivity.kt` 98, the manifest 13; iOS only: `MainViewController.kt` 34,
 `App.swift` 81, `Info.plist` 26, `build.sh` 31. The decoders' cross-build 85 (*RN*'s, copied). The runner's scripts and
 verdict (`android/run.sh`, `ios/run.sh`, `serve.sh`, `verdict.mjs`): 253; the workflow, `compose-app.yml`, 229, not
