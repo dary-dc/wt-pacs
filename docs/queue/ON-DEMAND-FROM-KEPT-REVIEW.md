@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:31 UTC
-heartbeat: 2026-12-23 04:31 UTC
+heartbeat: 2026-12-23 04:32 UTC
 by: 4hSkjAjG
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decides: whether PR 702's page (claude/on-demand-from-kept, d37bb2803) holds, an
 
 ## Resume
 
+2026-12-23 04:32 UTC: 04:45: plan pushed (3daba3862 ledger). Three blind advocates (a,b,c) reading the blind copy (page §1-2, patches) in scratch; verdict unread. Next: protocol-before-rows check, rows vs protocol, recompute §3 from rows, review.md in docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/.
 2026-12-23 04:31 UTC: claimed. Next: the brief.
 
 ## Result
