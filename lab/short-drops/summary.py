@@ -1,4 +1,4 @@
-"""Each cell's rounds read from the rows: closed (when, from the cut), the first ask served after the restore (from it), failures.
+"""Each cell's rounds read from the rows: closed (when, from the cut), the first ask served after the cut (from the restore, its own wait, its connection reused), failures.
 docs/transport/evidence/short-drops.md §Results. Usage: summary.py ROWS_DIR..."""
 import json
 import sys
@@ -25,7 +25,7 @@ def read(row):
         "wait_s": (served[0]["at"] - served[0]["asked"]) / 1000 if served else None,
         "served": len(served),
         "failed": [f["error"][:40] for f in failed],
-        "reused": [f.get("connectMs") == 0 for f in served if "connectMs" in f],
+        "reused": [served[0].get("connectMs") == 0] if served and "connectMs" in served[0] else [],
         "proto": sorted({f.get("proto") for f in served if f.get("proto")}),
         "error": row.get("error"),
     }
