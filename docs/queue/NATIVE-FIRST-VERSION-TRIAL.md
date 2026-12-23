@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 16:57 UTC
-heartbeat: 2026-12-23 17:36 UTC
+heartbeat: 2026-12-23 18:01 UTC
 by: 2a4ke75B
 outputs: claude/native-first-version-trial a748d1a71
 
 ## Resume
 
+2026-12-23 18:01 UTC: run 51394052771 still in its cells step at 18:01. Next as above.
 2026-12-23 17:36 UTC: run 51394052771 in its cells step (17:36). Next as above: artifact -> rows, read, results, PR.
 2026-12-23 17:26 UTC: page pushed 26e830e4a before any counted run; workflow a748d1a71 run 51394052771 in progress. Next: when done, gh api .../actions/runs/51394052771/artifacts -> download zip, commit rows to lab/switch-client/rows/2026-12-23-first-version/ (no key.pem), read P1-P5 with first_version_rows.py, results in first-version-trial.md §5, design.md lines, line doc, draft PR into claude/native-first-version.
 2026-12-23 17:21 UTC: client + driver pushed (53ef2a813), dry run unshaped passes. Next: first_version_rows.py, page, workflow.
