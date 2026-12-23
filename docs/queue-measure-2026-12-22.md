@@ -385,6 +385,14 @@ Closes 2026-12-29 23:59 UTC.
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-22 22:20 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
 | FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-22 22:35 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
 | FILL-ONE-BUFFER-REVIEW | 12-22 22:35 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
+| RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
+| RULED-OUT-RECHECK-REVIEW | 12-23 00:30 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-OPTIONS | 12-23 00:30 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: one page; draft PR | 12-26 12:00 |
+| APP-OPTIONS-REVIEW | 12-23 00:30 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
+| VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
+| VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
+| TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
+| TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -2520,6 +2528,9 @@ By §Reviews.
 *The owner, 2026-12-22:* perhaps a WebSocket from the start on a wired, clean link, QUIC with its fallback on a wireless one. *Plan.* Theory from what is measured, no run. (1) What each transport wins and loses by rate, round trip and loss: the fill, a jump, a scroll, the server's CPU; where the two part by more than the bar. (2) **What a page can know:** whether a link is wired (`navigator.connection.type` by browser and system, verbatim; a wired computer behind a lossy path; a wireless one that is clean), against what it can **measure**: the first frames' rate, the round trip, losses the server sees.
 (3) Rules, simplest first: always QUIC with fallback; by link type; by a measurement in the first second, remembered for the host; the server's choice. For each, the reader it harms and by how much, and what a change of link mid-session does. A computer on Wi-Fi that moves between access points is counted. End: is a rule worth its code, and the smallest test.
 
+*Added 2026-12-23, the owner:* (4) **what a native client knows**, against a page: the link's type, the system's own estimate of its rate, metered or not, and the event when it changes (Android `NetworkCapabilities`, Apple `NWPath`, Windows and Linux), verbatim from the official references, with what each needs permission for. Is that
+a good rule for choosing a transport, or does it mislead (a wired computer behind a slow line, Wi-Fi before a mobile router, a VPN)? One answer for a page, one for an app. Start from FAST-LINK-RUN as its review leaves it: no rate was found above which a WebSocket fills faster, and at 300 Mbit/s and 40 ms it was ahead (provisional).
+
 ### TRANSPORT-BY-LINK-REVIEW
 
 By §Reviews.
@@ -2714,3 +2725,44 @@ the dispatch rig whole over TS, and over WASM where the container builds it, els
 ### FIRST-DIAL-CLOSED-WAIT-FIX-REVIEW
 
 Blind, §Reviews: the clause's mutant redone, one product line and the rig changed; ends "ready to merge: branch, commit" or fix rows.
+
+### RULED-OUT-RECHECK
+
+*The owner, 2026-12-23:* worried about how options are investigated: the page inside an app was studied for the first time on 2026-12-20, though the shells had been read in October. *Seen, to be checked:* `docs/native/README.md` §4 (October) judged app shapes for a native client, desktop first; Tauri was noted as "a web UI again" and React Native as failing "desktop first" on Linux. The question
+later became a connection that survives a network change, and nobody went back to that table. *Plan.* (1) From the documents, the queue files and the ADRs: every option ruled out, shelved, dominated or paused, with the reason in its own words, the goal it was judged for, and the kind of reason: a hard constraint with its source, a measurement with its fixture, a judgement, or an assumption nobody checked. (2) For each, does the goal or the fact still hold
+today? Those that no longer do are named first, each with the cheapest thing that would settle it; a row is appended for each that deserves one, none for the rest. (3) **The frame**, proposed and tried on two past cases, one good and one that failed: what an option study must hold (how it works; what it needs; what it costs and gains, each labelled; what would rule it out; what would bring it back; which goal it is judged for), and one rule for when a goal changes. Short: a rule nobody will follow is not proposed.
+An advocate for the way it is done today is heard. Nothing is changed in the standing rules by this row: the owner decides. End: the plain list, and the frame on half a page.
+
+### RULED-OUT-RECHECK-REVIEW
+
+Blind, §Reviews: a sample of ten entries checked against their documents, and a search for ruled-out options the list missed.
+
+### APP-OPTIONS
+
+*The owner, 2026-12-23:* the option called first is not thereby the best; the analysis decides. What a framework costs depends on what is taken from it, so options have sub-options; React Native may run code like ours and bind native code. *Start from* `app-frameworks.md`, `native-parts.md`, `app-shell-options.md`, `candidate-discovery.md`; do not redo them. *Plan.* (1) **Our client by module** (transport, planner and downloader, cache, decoders, painter, view and its worker, the
+interface, telemetry): lines, and which browser features each uses, read from the code: so, which run in a JavaScript engine without a browser as they are, with a small stand-in, or not at all. (2) **Sub-options by what is taken:** the web view only; screens around a web view; the framework's interface with our JavaScript logic and native transport, decoders and painter; the interface with Rust alone; for React Native also its C++ and Rust bindings (JSI, Turbo Modules, Nitro, `uniffi-bindgen-react-native`), its
+threads for JavaScript (worklets), WebAssembly and WebGPU or GL packages, each by its own page and its maturity in its own words. (3) **One frame for every option**, WebKit and WebView shells, Tauri, Capacitor, React Native, Flutter, Compose and full Rust included: how it works; what of ours is kept, in lines; what is new and per platform; what it does on a network change, on Android and on Apple; copies of a frame and threads; what a reader would see differ; stores and updates; the way back to the browser; what would rule it out; what is not known and the one trial that tells it.
+(4) Rank only where a sourced constraint or a measurement decides; otherwise say what the choice turns on. Official sources verbatim. End: one plain table and the choices that are the owner's.
+
+### APP-OPTIONS-REVIEW
+
+Blind, §Reviews, with an advocate for the web view, one for React Native and one for full Rust.
+
+### VIEWER-IN-APP-SHELL
+
+*Why:* `app-frameworks.md` §6: every route that keeps the page rests on the system's web view, and no run has shown the product's own viewer in one. *Plan.* The shipped viewer page, unchanged but for its start-up guard (relaxed on this branch only), in a `WKWebView` on the iOS simulator from the app's own scheme, and in an Android `WebView` on the emulator, its frames over the loopback WebSocket from the relay (`lab/loopback-relay`). Pre-registered. Passes, on each: a demo series' first frame and its whole fill
+painted, painted pixels equal to the decoded ones; a jump, a scroll and a second visit from the cache; the app sent to the background and back, then a frame asked. Each part that fails is named with its cause: that part is what the route would cost. iOS first; if one system blocks, the other is still delivered. Behaviour only: no time is a phone's.
+
+### VIEWER-IN-APP-SHELL-REVIEW
+
+Blind, §Reviews.
+
+### TCP-CONTROLLERS
+
+*The owner, 2026-12-23:* can a WebSocket run BBR and the others, to compare; and is it right that without one lost packet holding up the rest QUIC is faster or the same, depending on loss. *Known, start there:* H2-ARM-RUN and its extension (HTTP/2 under the kernel's BBR and CUBIC beside our session), FAST-LINK-RUN (a WebSocket under the kernel's BBR, clean links only). *Missing:* our own client over both transports, under loss, with the controllers crossed, and quinn's `bbr-delivered`. *Plan.* The product's client and server; arms: WebTransport under `cubic-restart`, `bbr`, `bbr-delivered`; WebSocket under the kernel's `cubic` and
+`bbr` (`TCP_CONGESTION`, read back from the socket), and an A/A. Cells, few: clean, 1 % random loss and burst loss at 20 to 50 Mbit/s and 40 to 60 ms; one deep queue; one policed. Three readings, kept apart: the fill's end; **how long a frame waits for one lost before it** (each frame's arrival, the longest gap); an asked frame during a fill. With them the bytes sent and dropped, and the server's CPU for a fill. Predictions first, among them: the fill's end follows the controller, not the transport; the frame waits and the ask are where the missing head-of-line blocking shows. The kernel's BBR and quinn's are two
+programs: a difference between them is said to be the controller's, and only the crossed arms may speak of the transport. One lost packet's life in each, in plain words, for the owner to learn from. A cell where the runner saturates claims nothing.
+
+### TCP-CONTROLLERS-REVIEW
+
+Blind, §Reviews.
