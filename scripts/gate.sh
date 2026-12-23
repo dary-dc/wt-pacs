@@ -176,6 +176,7 @@ run 1 node client/viewer/slider.test.mjs
 run 1 node client/viewer/touch.test.mjs
 run 1 node client/viewer/telemetry.test.mjs
 run 1 node client/viewer/viewer-names.test.mjs
+run 1 node client/viewer/one-port.test.mjs
 run 1 node client/view/depth-cut.test.mjs
 run 1 node client/view/view.test.mjs
 run 1 node client/view/view-worker.test.mjs

@@ -12,31 +12,29 @@
 import { execFileSync } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
-import { createServer as createTcpServer } from "node:net";
 import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { udpAndTcpOnOnePort } from "./one-port.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".json": "application/json", ".wasm": "application/wasm" };
 
 /** A UDP port that records whether anything dialled it. */
-async function listener() {
-  const s = createSocket("udp4");
+function recording(s) {
   s.dialled = false;
   s.on("message", () => (s.dialled = true));
-  await new Promise((r) => s.bind(0, "127.0.0.1", r));
   return s;
 }
-const honest = await listener();
-const crafted = await listener();
-/** TCP on the honest UDP port's number, where a WebSocket to the transport file's URL connects. */
-const honestTcp = createTcpServer((s) => {
+const crafted = recording(createSocket("udp4"));
+await new Promise((r) => crafted.bind(0, "127.0.0.1", r));
+/** The honest UDP port, and TCP on its number, where a WebSocket to the transport file's URL connects. */
+const { udp: honestUdp, tcp: honestTcp } = await udpAndTcpOnOnePort((s) => {
   honestTcp.dialled = true;
   s.destroy();
 });
-await new Promise((r) => honestTcp.listen(honest.address().port, "127.0.0.1", r));
+const honest = recording(honestUdp);
 
 /** The web image's Content-Security-Policy for the transport file's URL, its origins written by the entrypoint's own `origin`. */
 function deployPolicy() {
