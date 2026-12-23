@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 20:44 UTC
-heartbeat: 2026-12-23 20:46 UTC
+heartbeat: 2026-12-23 20:52 UTC
 by: m7a9KuR7
-outputs: (none yet)
+outputs: review of claude/native-nearby-depth 2f8e2b6ad (PR 778): ready to merge; findings docs/queue/NATIVE-NEARBY-DEPTH-REVIEW/findings.md
 
 ## Plan
 
@@ -16,3 +16,13 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-23 20:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+NATIVE-NEARBY-DEPTH-REVIEW done: no blocker. Ready to merge: claude/native-nearby-depth, 2f8e2b6ad (PR 778, into claude/native-first-version-trial). Not merged, as the brief says.
+The page was pushed at 20:11:11 UTC, before run 51427584719 was created at 20:11:25 (the workflow's only run). §1–4 are unchanged after it.
+The committed rows are byte-identical to the run's artifact 17702874695.
+A reader written here recomputes every count from the 144 runs: 0 misses. The only late runs are the 10 reconnect-arm runs at k = 1 inside the band, late by 8.3–17.5 ms. None was late at k = 2 or for the move. N1–N4 hold.
+§2's inputs (W, T_w, the re-ask and due times, the slack near the edge) recompute from §6's rows. The floor ⌈(W+T_w)/P⌉ = 2 holds.
+The lab gate is green on a scratch --no-ff merge onto the base. The line doc is 11 484 bytes. The product gate was not run here or in CI (gate.yml skips this base), and the diff touches no product file.
+Minors, for the gathering row: m1, the 27 ms in design.md is a derived bound labelled measured (8–18 ms measured); m2, first-version.md §2's D_os bounds are not restated after the correction; m3, four mutants of nearby_depth_rows.py survive its test (the result is unaffected); m4, two wording slips. Details: docs/queue/NATIVE-NEARBY-DEPTH-REVIEW/findings.md.
+The line doc's "Its blind review next" is left for the merging row: this review does not push to the work's branch.
+For the owner: the test was planned before it ran, its data is what the machine produced, and a recount agrees. One image ahead was late by at most 0.018 s, and only when Wi-Fi dropped right at the end of a download. Two images ahead were never late. The app holds far more than two, so nothing needs building. Emulated, not a phone.
