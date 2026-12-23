@@ -395,6 +395,14 @@ Closes 2026-12-29 23:59 UTC.
 | FILL-ONE-BUFFER-REVIEW | 12-22 22:35 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
 | RULED-OUT-RECHECK-REVIEW | 12-23 00:30 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
+| RULED-OUT-CORRECTIONS | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
+| RULED-OUT-CORRECTIONS-REVIEW | 12-23 00:45 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH-REVIEW | 12-23 00:45 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
+| QUIC-PART-LEVERS | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
+| QUIC-PART-LEVERS-REVIEW | 12-23 00:45 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-OWED-CELLS | 12-23 00:45 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
+| PHONE-OWED-CELLS-REVIEW | 12-23 00:45 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
 | APP-OPTIONS | 12-23 00:30 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: one page; draft PR | 12-26 12:00 |
 | APP-OPTIONS-REVIEW | 12-23 00:30 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
@@ -2821,6 +2829,67 @@ An advocate for the way it is done today is heard. Nothing is changed in the sta
 ### RULED-OUT-RECHECK-REVIEW
 
 Blind, §Reviews: a sample of ten entries checked against their documents, and a search for ruled-out options the list missed.
+
+### RULED-OUT-CORRECTIONS
+
+*From `docs/queue/RULED-OUT-RECHECK/page.md` §2 (b), (c) and the C69 row of §2 (a).* *Plan.* Decided: each line that still
+reads an option as out after a later decision overturned it is corrected in place, `docs/adr/disk-access.md` §2's way
+(the old claim kept, struck or marked, the later decision's date and link beside it). Entries: D2, D44, C30, Q2, C31, C41,
+D83, D99, Q8, Q11, N43, D51, D52, C69 and R143 (`getStats()` on Chromium 160, `decode/engines.md`:105: corrected where it
+is called absent, and one *Open* line in `docs/client/design.md`: whether the stall reads the stack's RTT); the tables in
+`docs/queue/RULED-OUT-RECHECK/areas/` give each one's source line. Options, simplest first: (a) one commit per document;
+(b) a single pass. Rules out: any change to code, to a decision, or to a claim the page does not list. Checked by:
+`scripts/check_links.py` clean; each change named against its entry in the PR body. An entry the worker finds still holds
+is left and said so.
+
+### RULED-OUT-CORRECTIONS-REVIEW
+
+Blind, §Reviews: each change read against its later decision; nothing else changed; any entry missed named.
+
+### DATA-CHANNEL-SWITCH
+
+*From `docs/queue/RULED-OUT-RECHECK/page.md` §2 (a), entries N36 and Q43.* *Decides:* whether a WebRTC data channel whose
+ICE is restarted on a network change (candidate H, `docs/native/evidence/candidate-discovery.md`:165, :192) keeps its
+association across a switch where the WebTransport session is re-dialled; if yes, H earns a phone cell in the one sitting
+and a design line; if no, it is out for the network change with the emulator's behaviour as its reason, and Safari/iOS
+stays its open scope. *Plan.* Behaviour only, on the Android emulator's switch rig as
+`docs/transport/evidence/emulator-network-switch.md` runs it (§CI machines of this file): a lab page opens a data channel
+to a lab peer on the runner, sends frames, calls `restartIce()` on `navigator.connection`'s change and on a send error;
+the WebTransport re-dial runs as the comparator, the arms interleaved in a seeded order. Per switch: the channel kept or
+closed, bytes lost, the order of events. Options, simplest first: the browser's own peer on the runner (a second page);
+a library peer. Rules out: any time quoted as a phone's; any change to the product. The page with predictions is pushed
+before the first counted switch.
+
+### DATA-CHANNEL-SWITCH-REVIEW
+
+Blind, §Reviews, with an advocate for the WebTransport re-dial.
+
+### QUIC-PART-LEVERS
+
+*From `docs/queue/RULED-OUT-RECHECK/page.md` §2 (a), entries R66, R114, R119, R144, C10, N47, N52.* *Decides:* which
+levers closed only for want of a browser peer (or of a raw door) come back for the QUIC part of candidates A and C, and
+which run settles each. *Plan.* One evidence page under `docs/native/evidence/`, named by its question: per lever, its
+original reason quoted, what a quinn peer changes (sourced), what it could gain or cost on a network change (theory,
+labelled), and the existing cell or rig that would measure it; R114 (one endpoint per core) read against a migrated
+connection's packets with connection-ID steering. 0-RTT is cited where the network-change queue already runs it, not
+redone. Rules out: building or running anything. `native/design.md` *Open* gains one line if a lever changes a choice.
+
+### QUIC-PART-LEVERS-REVIEW
+
+Blind, §Reviews: each lever's source re-read; any lever closed for a browser and missed by the page named.
+
+### PHONE-OWED-CELLS
+
+*From `docs/queue/RULED-OUT-RECHECK/page.md` §2 (a) and §3.* *Decides:* which cells set aside or withdrawn for want of a
+phone enter §The phone: one sitting. *Plan.* For each of R122 (the screen-lock pair), R138 (cancelling queued decodes),
+Q14 (the DBT hardware arm, its cells pre-registered), R93 against N72 (`bbr` against cubic-restart on the phone's Wi-Fi
+and tether), R157, R135, R136, R120, R73 (the 4× CPU stand-ins): the decision it would move, whether a protocol exists
+(cite it) or what one needs, and its cost in sitting time. Proposes the cells to add, with a reason each; the coordinator
+or the owner adds them to the sitting table. Rules out: running anything; rewriting an existing protocol.
+
+### PHONE-OWED-CELLS-REVIEW
+
+Blind, §Reviews: each cell's decision and protocol read; a phone-owed entry the page missed named.
 
 ### APP-OPTIONS
 
