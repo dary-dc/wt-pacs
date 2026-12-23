@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:39 UTC
-heartbeat: 2026-12-23 17:39 UTC
+heartbeat: 2026-12-23 17:43 UTC
 by: 2Jdz9n9C
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided by the brief: blind, §Reviews; the mutant redone; nothing else changed;
 
 ## Resume
 
+2026-12-23 17:43 UTC: findings pushed (ready to merge 0ce7d16f4, no fix row); next: line doc on the output branch? not merged, review only; then ledger.py done
 2026-12-23 17:39 UTC: claimed. Next: the brief.
 
 ## Result
