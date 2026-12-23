@@ -34,7 +34,7 @@ WebSocket under the same kind of controller, with or without loss … the transp
 fills ×0.93–1.07 of WT under the same family". The rows (measured, run 1 / run 2 paired median ratios WS-cubic ÷ WT-cubic):
 `c40-police` 0.93 / 0.93, verdict `better` (confirmed); `b1-40` 0.84 / 0.81, `tie` by the A/A rule. So under CUBIC the
 WebSocket filled 7 % *ahead* on the policer and 16–19 % ahead (not separated from noise) on bursty loss. Under BBR the
-statement holds (WS ÷ WT 1.01–1.07, `worse` on every form). The owner's question was exactly this one; the answer he reads
+statement holds (WS ÷ WT 1.01–1.07, `worse` on every form). The owner's question was exactly this one; the answer the owner reads
 says "QUIC ahead" where the rows say "ahead under BBR, ahead or behind under CUBIC". The verdict of §1 (the controller, not
 the transport) is unaffected: every crossed pair stays nearer 1 than its controller pair.
 

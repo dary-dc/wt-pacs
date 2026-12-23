@@ -445,6 +445,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | TCP-CONTROLLERS-REVIEW | 12-23 04:00 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | TCP-CONTROLLERS-FIX | 12-23 08:00 | TCP-CONTROLLERS done | `claude/ws-controller` from `claude/release-v0`: the server's WebSocket sockets on `bbr`, dials in the rig's rows; draft PR into `claude/release-v0` | 12-28 12:00 |
 | TCP-CONTROLLERS-FIX-REVIEW | 12-23 08:00 | TCP-CONTROLLERS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| TCP-CONTROLLERS-PAGE-FIX | 12-23 08:30 | TCP-CONTROLLERS-REVIEW done | `claude/tcp-controllers` (PR 723): B1 of `docs/queue/TCP-CONTROLLERS-REVIEW/findings.md`, the page and design.md corrected in place | 12-28 12:00 |
+| TCP-CONTROLLERS-PAGE-FIX-REVIEW | 12-23 08:30 | TCP-CONTROLLERS-PAGE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
 | PHONE-SITTING-1-READ-REVIEW | 12-23 03:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-SITTING-1-READ-FIX | 12-23 05:30 | PHONE-SITTING-1-READ-REVIEW done | `claude/phone-sitting-1-read` (PR 708) and the ledger's read and sitting page, corrected in place | 12-26 12:00 |
@@ -3273,6 +3275,22 @@ set to `cubic`, ten rounds, two runs, the page's rule (`aa_rule.py`); read the r
 ### TCP-CONTROLLERS-FIX-REVIEW
 
 Blind, §Reviews: the server change and its tests (mutated), the dial log, the run against the plan.
+
+### TCP-CONTROLLERS-PAGE-FIX
+
+*Appended by TCP-CONTROLLERS-REVIEW (2026-12-23).* *Why:* `docs/queue/TCP-CONTROLLERS-REVIEW/findings.md` B1: §10's outcome,
+§11 and design.md's T6 say the WebSocket filled 1–7 % behind WebTransport under the same family; under CUBIC the rows say
+WS-cubic ÷ WT-cubic 0.93 (`c40-police`, `better`) and 0.81–0.84 (`b1-40`, `tie`). *Plan.* Decided: the wording of three
+places only, no rerun, no number recomputed but these. (1) §10's outcome and §11 corrected in place, the CUBIC side stated
+with its verdicts (ahead under BBR by 1–7 %; under CUBIC 7 % behind on the policer, a tie at `b1-40` at 0.81–0.84, 1.00–1.06
+elsewhere), §1's verdict unchanged; (2) design.md T6's range to ×0.81–1.07 or split by family; (3) m1–m3 of the findings in
+the same commit. Checked by: each changed figure read from `lab/tcp-controllers/rows/counted/summary.md`; nothing else in the
+page changed (`git diff`); line doc's size step on a scratch merge onto `claude/fast-link-run`.
+
+### TCP-CONTROLLERS-PAGE-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1–m3 closed, each figure against `summary.md`, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### PHONE-SITTING-1-READ
 
