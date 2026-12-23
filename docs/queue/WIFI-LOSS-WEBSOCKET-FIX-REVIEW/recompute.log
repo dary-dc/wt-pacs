@@ -1,0 +1,35 @@
+plan==rows order: True
+1 0 fix wifi:nearby ws 0 101s 0 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails [] wsjs 0
+2 0 rel wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+3 0 rel wifi:nearby ws 0 101s 0 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails [] wsjs 0
+4 0 fix wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+5 1 fix wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+6 1 rel wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+7 1 fix wifi:nearby ws 0 101s 0 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails [] wsjs 0
+8 1 rel wifi:nearby ws 0 101s 0 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails [] wsjs 0
+9 2 rel wifi:nearby ws 1 101s 1 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails ['over_webtransport'] wsjs 1
+10 2 fix wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+11 2 rel wifi:on-demand ws 0 101s 0 transport.json 2 reset 0 recv/exact 151 151 filled False err None fails [] wsjs 0
+12 2 fix wifi:nearby ws 0 101s 0 transport.json 2 reset 0 recv/exact 160 160 filled True err None fails [] wsjs 0
+fix wifi:nearby exact_all 3/3
+fix wifi:nearby fill_ended 3/3
+fix wifi:nearby first_picture 3/3
+fix wifi:nearby no_error 3/3
+fix wifi:nearby over_webtransport 3/3
+fix wifi:nearby scroll_end_painted 3/3
+fix wifi:on-demand exact_all 3/3
+fix wifi:on-demand first_picture 3/3
+fix wifi:on-demand no_error 3/3
+fix wifi:on-demand over_webtransport 3/3
+fix wifi:on-demand scroll_end_painted 3/3
+release wifi:nearby exact_all 3/3
+release wifi:nearby fill_ended 3/3
+release wifi:nearby first_picture 3/3
+release wifi:nearby no_error 3/3
+release wifi:nearby over_webtransport 2/3
+release wifi:nearby scroll_end_painted 3/3
+release wifi:on-demand exact_all 3/3
+release wifi:on-demand first_picture 3/3
+release wifi:on-demand no_error 3/3
+release wifi:on-demand over_webtransport 3/3
+release wifi:on-demand scroll_end_painted 3/3
