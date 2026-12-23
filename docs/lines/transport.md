@@ -117,7 +117,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * A jump during a fill (PR 632): the client stops dropped fill frames in flight, J 0.70–0.92 s sooner, outcome P
   ([`a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md)). Owed: its fixes' blind review; the owner's choice of
   `d6959ad1c`; the WASM client's stop.
-* TCP-CONTROLLERS-PLACEHOLDER
+* Each transport under each controller (12-23, `claude/tcp-controllers`): 1 440 visits on runners, the fill follows
+  the controller (×2.6–21 on loss), WS ×0.93–1.07 of WT: [`tcp-controllers.md`](../transport/evidence/tcp-controllers.md)
+  §10. Owed: its blind review; its fix row (the WebSocket's sockets on `bbr`, dials logged).
 
 ## Waits for the owner
 
