@@ -17,6 +17,8 @@ and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 * the io_uring seccomp profile, `/etc/wt-pacs/seccomp-uring.json`;
 * the folders `/srv/wt-pacs-studies` (the series, read-only to the server) and `/srv/wt-pacs-wt` (what the server
   writes for nginx: emptied at each start, so it holds nothing else);
+* `/var/lib/wt-pacs-reports/visits.log`, the visit reports users chose to send, one JSON line each (root only, `0700`);
+* with certbot, its deploy hook `/etc/letsencrypt/renewal-hooks/deploy/wt-pacs` (step 4);
 * `/tmp/wt-pacs-default.before`, step 1's note of the default server, until step 1's undo.
 
 Nothing else: no clone, no compose, no compiler, no script left on the host. Docker and nginx are the host's.
@@ -36,6 +38,7 @@ SITES=<folder>         # the folder the host's nginx includes sites from (step 1
 FROM=<folder>          # where <id>.sbnd and <id>.metadata.json are now
 SERIES=<id>            # the series the page opens on
 CORES="--cpus 2"       # or --cpuset-cpus 2,3: §Cores
+REPORTS=1              # 0: the page offers no visit reports and none are kept
 ```
 
 ```sh session
@@ -55,8 +58,8 @@ page() {
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
   docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN=127.0.0.1:8765 \
     -e TLS_LISTEN="listen $LISTEN ssl; $H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" \
-    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e VISIT_REPORT= -e WEBSOCKET= "ghcr.io/dary-dc/wt-pacs-web:$1" \
-    -c 'envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
+    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e REPORTS="$REPORTS" -e WEBSOCKET= "ghcr.io/dary-dc/wt-pacs-web:$1" \
+    -c 'VISIT_REPORT=$([ "$REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
     sed "s/server_name  _;/server_name $NAME;/" > "/etc/wt-pacs/site-$1.conf" &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
@@ -85,7 +88,8 @@ check() {
   docker inspect -f '{{.Config.Image}}' wt-pacs-server | grep -Fx "ghcr.io/dary-dc/wt-pacs-server:$1" &&
   [ "$(readlink /srv/wt-pacs)" = "/srv/wt-pacs-pages/$1" ] &&
   curl -fsS "https://$NAME/wt/$SERIES/dev-transport.json" | grep -F "\"wt_url\": \"https://$NAME:4433/id/" | grep -F '"cert_sha256": ""' &&
-  curl -fsS -o /dev/null -D - "https://$NAME/" | grep -i '^cross-origin-embedder-policy: require-corp'
+  curl -fsS -o /dev/null -D - "https://$NAME/" | grep -i '^cross-origin-embedder-policy: require-corp' &&
+  curl -sS -o /dev/null -w '%{http_code}\n' "https://$NAME/visit-report" | grep -x "$([ "$REPORTS" = 1 ] && echo 204 || echo 404)"
 }
 ```
 
@@ -105,7 +109,7 @@ nginx -V 2>&1 | head -n1; nginx -V 2>&1 | grep -o -- --with-http_v2_module || ec
 nginx -T 2>/dev/null | grep -E '^\s*include |listen[^;]*\b443\b'
 empty 'ss -Hlntu | grep -E ":(4433|8765)\s"'
 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
-empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs 2>/dev/null'
+empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
 openssl x509 -in "$CHAIN" -noout -subject -ext subjectAltName -enddate
 test -r "$KEY"
@@ -128,13 +132,21 @@ rm -f /tmp/wt-pacs-default.before
 install -d -m 0755 /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages
 install -d -o 10001 -m 0755 /srv/wt-pacs-wt
 install -d -o 10001 -m 0700 /etc/wt-pacs/tls
+install -d -m 0700 /var/lib/wt-pacs-reports
 ```
 
 The server runs as uid 10001; the series stay outside the page's root, so no `location` added there later serves them.
-**Worked if:** `ls -ld /etc/wt-pacs /etc/wt-pacs/tls /srv/wt-pacs-*` shows them. **Undo:**
+nginx's master process, root, opens the reports' log, so the folder is root's alone and outlives every update and the
+way back. **Worked if:** `ls -ld /etc/wt-pacs /etc/wt-pacs/tls /srv/wt-pacs-* /var/lib/wt-pacs-reports` shows them. **Undo:**
 
 ```sh undo
 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
+```
+
+The reports are the users' visits: copy `/var/lib/wt-pacs-reports/visits.log` off the host first if they are to be kept.
+
+```sh undo
+rm -rf /var/lib/wt-pacs-reports
 ```
 
 ## 3. The series
@@ -169,6 +181,29 @@ server reads the pair once at start, so a renewal is these two `install` lines a
 rm -f /etc/wt-pacs/tls/cert.pem /etc/wt-pacs/tls/key.pem
 ```
 
+**A host that renews with certbot** does that itself, from a deploy hook, which certbot runs after each certificate it
+renews with `$RENEWED_LINEAGE` naming that certificate's folder; the hook acts only when it is `CHAIN`'s folder:
+
+```sh certbot
+cat > /etc/letsencrypt/renewal-hooks/deploy/wt-pacs <<EOF
+#!/bin/sh
+[ "\$RENEWED_LINEAGE" = "$(dirname "$CHAIN")" ] || exit 0
+install -o 10001 -m 0644 "$CHAIN" /etc/wt-pacs/tls/cert.pem && install -o 10001 -m 0600 "$KEY" /etc/wt-pacs/tls/key.pem && docker restart wt-pacs-server
+EOF
+chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+```
+
+Of the folder, certbot's documentation: "any executable files found in ``/etc/letsencrypt/renewal-hooks/pre``,
+``/etc/letsencrypt/renewal-hooks/deploy``, and ``/etc/letsencrypt/renewal-hooks/post`` will be run as pre, deploy, and post
+hooks respectively"; of the variable, `certbot --help`: "the shell variable $RENEWED_LINEAGE will point to the config live
+subdirectory (for example, "/etc/letsencrypt/live/example.com") containing the new certificates and keys". The host's
+own nginx reloads the renewed `CHAIN` for this site as it does for its others. **Worked if:**
+`RENEWED_LINEAGE="$(dirname "$CHAIN")" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs && healthy`. **Undo:**
+
+```sh undo
+rm -f /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+```
+
 ## 5. The io_uring profile
 
 ```sh install
@@ -194,9 +229,11 @@ ls /srv/wt-pacs/client/viewer/index.html && readlink /srv/wt-pacs/wt && grep -n 
 
 The tag is one manifest for x86-64 and ARM64, so the host pulls its own platform. `page` copies the web image's
 `/srv/wt-pacs` to `/srv/wt-pacs-pages/<commit>`, points its `wt` at `/srv/wt-pacs-wt`, renders the nginx site from the
-image's own template into `/etc/wt-pacs/site-<commit>.conf` (answering to `NAME`, the host's certificate, no visit
-reports kept, `README.md` §Visit reports), and removes the web image. **Worked if:** the page's `index.html` is there
-and the site's `server_name` is `NAME` and its `listen` lines are `LISTEN` and `127.0.0.1:8765`. **Undo:**
+image's own template into `/etc/wt-pacs/site-<commit>.conf` (answering to `NAME`, the host's certificate, and with
+`REPORTS=1` the image's own receiver of visit reports logging to `/var/lib/wt-pacs-reports`, `README.md` §Visit reports),
+and removes the web image. **Worked if:** the page's `index.html` is there, the site's `server_name` is `NAME`, its
+`listen` lines are `LISTEN` and `127.0.0.1:8765`, and with `REPORTS=1` `grep access_log "/etc/wt-pacs/site-$COMMIT.conf"`
+names `/var/lib/wt-pacs-reports/visits.log`. **Undo:**
 
 ```sh undo
 rm -f /srv/wt-pacs; rm -rf /srv/wt-pacs-pages/* /etc/wt-pacs/site-*.conf
@@ -250,14 +287,15 @@ check "$COMMIT"
 ```
 
 **Worked if:** the server runs `COMMIT`, the page link names it, the series' transport file names
-`https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), and the
-page is cross-origin isolated. Then a browser opens `https://NAME/` and shows the series (not run by the proof).
+`https://NAME:4433/id/…` with an empty `cert_sha256` (the certificate is the host's, trusted by the browser), the
+page is cross-origin isolated, and it offers visit reports (`GET /visit-report` 204), or with `REPORTS=0` does not (404).
+Then a browser opens `https://NAME/` and shows the series.
 **Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server`.
 
 ## Update, and the way back
 
 The new commit is fetched beside the running one; then one container is replaced and the old one is kept, stopped,
-until the check passes.
+until the check passes. The visit reports' log is the host's, so the update and the way back keep it.
 
 ```sh settings
 NEW=<commit>
@@ -317,6 +355,8 @@ way of removing it. Everything else is as above.
 ## What the proof ran
 
 `.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself; `session`,
-`install`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh runner whose
-nginx already serves another site, checking that site answers the same before, during and after, and that the host is
-left as it was found. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+`install`, `certbot`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh
+runner whose nginx already serves another site, checking that site answers the same before, during and after, and that
+the host is left as it was found. Between them it renews the certificate and runs the hook as certbot would, sends a
+team's and an automated visit report after the update and after the way back, and opens a series in Chromium over
+WebTransport and over the WebSocket. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
