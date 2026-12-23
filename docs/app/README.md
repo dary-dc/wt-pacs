@@ -20,7 +20,8 @@ Not asked: a client faster than the browser's, a desktop app, a rewrite for its 
    page ── link ── native QUIC part ── server            screens ── our JS (React Native only) ── Rust session,
      a loopback WebSocket                                          decoders, wgpu painter ── server
      b a scheme the app answers (both stream it)          a React Native   b Flutter   c Compose
-     c binary messages (Android)                          d .NET MAUI      e full Rust
+     c binary messages (Android; iOS 27, app to page)     d .NET MAUI      e full Rust
+                                                           f our JS on the platform's own engine
      d shared memory (Android, alpha)
    page ── its own HTTP/3 fetch ── server
      e Android's web view, no native part (whether it moves: re-opened)
@@ -28,14 +29,14 @@ Not asked: a client faster than the browser's, a desktop app, a rewrite for its 
      f the shipped client unchanged; re-dials as in the browser (Android: or a TWA)
 ```
 
-Each way's whole frame, Android and iOS apart, with its sources: *WA* §5. The trials show only that a way is possible
+Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what each way binds us to in language: *WA* §5.15. The trials show only that a way is possible
 (emulator and simulator, behaviour only, no phone); no change was run on iOS.
 
 | way | Android at a change | iOS at a change | ours kept; added | shown possible on | not known, the cheapest settlement |
 | --- | --- | --- | --- | --- | --- |
 | kept, a loopback | the part re-dials or moves; the page's socket stays up (*theory*: no change run) | the part moves with `.handover` if on Network.framework (Apple documents it for QUIC, *source*; untried) or quinn's on a rebind, else re-dials; Apple advises the socket closed and reopened at every return | all; a part, a relay, a scheme page on iOS | Android 16 emulator, iOS 18.6 and 26.2 simulators (a relay as the part; no change) | the loopback on a phone, timed |
 | kept, b scheme | as a, no socket | as a, nothing to reopen | all and a carrier (195 lines, shared by b–d); 87 lines of Swift | iOS 18.6 and 26.2 simulators | the scheme on an iPhone, timed |
-| kept, c messages | as a, no frame socket; re-dialled through the port, 5 of 6 (*measured*) | no binary messages: not possible | all and the carrier; 135 lines of Kotlin | Android 16 emulator, WebView 133 and 162, a change | a change with a frame on the wire |
+| kept, c messages | as a, no frame socket; re-dialled through the port, 5 of 6 (*measured*) | to iOS 26 not possible as binary; from iOS 27 a buffer, app to page, read as a Latin-1 string on the page's main thread (*source*, *WA* §5.3) | all and the carrier; 135 lines of Kotlin | Android 16 emulator, WebView 133 and 162, a change | a change with a frame on the wire |
 | kept, d shared memory | as c, 3 of 3 on WebView 162 | none found | all and the carrier; a ring | Android 16 emulator, WebView 162 only; an alpha library | when it leaves alpha |
 | kept, e WebView HTTP/3 | **moves**, 20 of 20 switches per WebView (*measured*), against its source's reading | re-dials: WebKit opts nothing in | all and a carrier; an HTTP/3 door at the server | Android 16 emulator, WebView 133 and 162 (the lab's door) | whether a phone's WebView moves |
 | kept, f its own WebTransport | re-dials as the browser (*theory*); **owed** | re-dials: WebKit handles no path event (**not found** in its source); **owed** | all; nothing added | **owed** | the trial itself |
@@ -44,6 +45,7 @@ Each way's whole frame, Android and iOS apart, with its sources: *WA* §5. The t
 | Compose | as React Native (*measured*) | as React Native (*theory*) | the Rust and its simpler plan; ~1 200 written, bindings generated; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the plan's parity with the browser's |
 | .NET MAUI | as React Native (*theory*) | as React Native (*theory*) | the Rust (on iOS by `__Internal`, documented for Xamarin.iOS, *source*); every screen in C# | not run | C# to our Rust on the iOS simulator |
 | full Rust | as React Native (*theory*) | as React Native (*theory*) | the Rust and its plan; every screen in a Rust toolkit | not run (its core ran in the Compose trial) | its window on emulator and simulator |
+| our JS on the platform's engine | as React Native (*theory*); the planner in another process, every call a message | as React Native (*theory*); the planner in the app, its calls synchronous, interpreted | the 752 lines (*theory*), the Rust; timers, a bridge and every screen per platform | not run | the planner on each engine, emulator and simulator |
 
 On iOS every way re-dials after a long absence: a suspended app's sockets may be taken (*WA* §5.12). The loopback has
 no head start over the scheme and the port: none binds against the network on one phone, and on iOS only it breaks at

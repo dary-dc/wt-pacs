@@ -7,9 +7,10 @@ question (the owner, 2026-12-23): a new goal, not the October one of a faster na
 pages, then the earlier studies read against this goal (§2.2), our client counted by module (§3), the options in two
 families kept apart (§4), one frame for each (§5). Eliminated only on a sourced hard constraint (`CLAUDE.md`
 §Measurement). The subproject's front page: [`../README.md`](../README.md). Corrected in place the same day after a
-blind review (§7 lists each change).*
+blind review (§7 lists each change). Extended the same day (§8): iOS's binary buffers into the page, and our
+JavaScript on the platform's own engine with no web view (§5.14), and what language each way binds us to (§5.15).*
 
-**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O80; O65–O80 fetched by a helper of the session that rewrote §5, WebKit's commit not recorded), each quote matched against
+**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O102; O84–O102 fetched by §8's session, WebKit at `c6cb3010c`; O65–O80 fetched by a helper of the session that rewrote §5, WebKit's commit not recorded), each quote matched against
 the fetched text by this session (Apple's pages through their documentation JSON, Chromium's through gitiles' text
 form; a `//` comment's lines joined); **derived**: a step written out from sources or from this repository at
 `67bb35c3d`; **theory**: follows, not checked; **not found**: looked for in the sources named and absent;
@@ -37,7 +38,13 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
   web views that ship; neither has been run. On Android a Trusted Web Activity keeps that page in Chrome itself.
 * **Without a socket inside the phone, the page reaches native code three ways, each sourced:** on iOS a scheme
   handler that streams a response "incrementally" (O20); on Android binary `ArrayBuffer` messages from WebView 116
-  (O10, O11) and, in alpha, memory shared between app and page (O13, O14). iOS messages carry no binary type (O21).
+  (O10, O11) and, in alpha, memory shared between app and page (O13, O14). iOS messages carry no binary type either
+  way (O21, O89); from iOS 27 only, the app can hand the page bytes one way as a named buffer, which the page reads
+  only as a Latin-1 string, on its main thread (O84–O87, §5.3).
+* **Our JavaScript runs with no web view on both platforms' own engines** (§5.14): JavaScriptCore in the app's process
+  on iOS, Android's JavaScriptEngine in an isolated process of the WebView's; neither gives a timer, `fetch`, a worker
+  or a canvas, and on Android every call between our JavaScript and the app is an asynchronous message across a
+  process (O93–O97, *derived*). A way, not eliminated; not run.
 * **Without a web view, sourced constraints fix where the work goes, and eliminate nothing:** React Native has no
   production WebAssembly (O30, O31), so the decoders are native, as they already are in `client/native`; Flutter's
   shaders take no unsigned integers (O38), Android's AGSL is GLSL ES 1.0 (O42), .NET MAUI's canvas is 2D (O45), so in
@@ -103,7 +110,8 @@ What each platform offers an app for this goal, before any of our studies (sourc
   available for QUIC connections and the server needs to support connection migration" (O18).
 * **Apple's web view.** A scheme handler streams: "You may call that method multiple times to deliver data
   incrementally, or call it once with all of the data" (O20). A message's body: "Allowed types are" NSNumber,
-  NSString, NSDate, NSArray, NSDictionary and NSNull (O21, the six named by link): no binary type. WebTransport:
+  NSString, NSDate, NSArray, NSDictionary and NSNull (O21, the six named by link): no binary type; the same six for
+  arguments into the page (O89). From iOS 27, bytes into the page as a named buffer, read as a string (O84; §5.3). WebTransport:
   "Added support for WebTransport" in Safari 26.4 (O22). In WKWebView, **on by default at WebKit's trunk**:
   `WebTransportEnabled` takes `WebKit: WebKit::defaultWebTransportEnabled()` (O52), which returns `true` under
   `HAVE(WEBTRANSPORT_WITHOUT_SOFT_LINKING)`, defined for iOS from a minimum of 27, and under `HAVE(WEBTRANSPORT)`, iOS 26
@@ -132,7 +140,7 @@ What each platform offers an app for this goal, before any of our studies (sourc
 | a Trusted Web Activity with a native part: "survives, **new**", the page in Chrome itself | `candidate-discovery.md` §2.1 | **holds**, as 4.1 f's Android host: isolation and WebTransport as in the browser (theory there) |
 | Tauri 2 recommended as the shell: "the only shell found whose official pages name both phones and computers" | `app-shell-options.md` §The answer | **moot** as a reason (no desktop asked); Tauri stays a host whose relay is Rust in its own process, no binding |
 | the loopback WebSocket keeps the client unchanged | `app-shell-options.md` §3, `native-parts.md` (a) | **holds**; 4.1 f keeps it unchanged with no link at all |
-| Android `ArrayBuffer` messages; iOS native to page in binary **not found** | `app-shell-options.md` §3 | **holds**; O10, O21 confirm both |
+| Android `ArrayBuffer` messages; iOS native to page in binary **not found** | `app-shell-options.md` §3 | **holds to iOS 26**; from iOS 27 a buffer, one way, read as a Latin-1 string (O84–O87) |
 | on iOS the page is served on the app's own scheme, the loopback blocked from `https` | `docs/native/design.md` §Rules, `ios-shell.md` i3, i4 | **holds** |
 | the shipped page's guard stops a page that is not isolated; the app's scheme is not isolated | `app-frameworks.md` §1, `ios-shell.md` i1 | **holds**; the owner's decision there stays open |
 | B on Android: the page's HTTP/3 `fetch`, "which Chromium then moves on every switch" (theory) | `docs/native/design.md` §Open 1 | **re-open**: O4 against O5 (§4.1 e) |
@@ -198,7 +206,7 @@ Every line of §3 is kept; what changes is the link between the page and what fe
   response then a 2 s pause reached the page whole (`local-link-cost.md` §6, on `claude/phone-sitting-1-read`). One
   new carrier behind `TransportSession` (`docs/CLIENTS.md` §The seam), asks as requests.
 * **(c) Messages**: Android, `ArrayBuffer` both ways (O10, O11, O12), WebView 116 and up; iOS, no binary in a body
-  (O21), so base64 or (b). One new carrier.
+  (O21), so base64 or (b), and from iOS 27 a named buffer one way, app to page (O84; §5.3). One new carrier.
 * **(d) Android's shared memory**: "Adds `SharedArrayBuffer` which supplies a `ByteBuffer` for the shared memory, this
   can be used in `WebMessageCompat`" (O13), **alpha** (1.19.0-alpha, O13, O14); the page cross-origin isolated by the
   allowlist, "WebView does not enable this feature by default because WebView does not support renderer process
@@ -263,6 +271,10 @@ The screens written again; our Rust kept; frames go from the Rust session to the
   either the platform's WebView or experimentally with WGPU" (O48); egui through our own wgpu and winit, which O49's
   eframe, naming no iOS, does not rule out (theory); Makepad, iOS and Android targets (O62); wgpu's Metal and Vulkan
   "First Class Support" (O50).
+
+* **(f) Our JavaScript on the platform's own engine**, no web view and no React Native: native screens; the planner
+  (`controller.js`, `store.js`, `clock.js`, `depth-cut.js`) on JavaScriptCore on iOS or Android's JavaScriptEngine,
+  "without creating a WebView instance" (O94); the Rust session, decoders and painter beside it, as in 4.2 a (§5.14).
 
 ## 5. One frame a way, Android and iOS apart
 
@@ -343,7 +355,7 @@ painter.
 | ours kept, ours added | the page and the carrier (`app-session.ts`, 195 lines, shared with messages and shared memory); outside it only the client's name; the part | the same carrier; 87 lines of Swift in the trial |
 | copies and threads | 4–5 copies (`local-link-cost.md` §2); the interceptor's thread, "a thread other than the UI thread" (L2), the part's. Drawing as 5.1 a. | 3–4 (`local-link-cost.md` §2.2, *theory*), against the loopback's 4–5; every `didReceive` goes through the app's main thread and the caller waits (`callOnMainRunLoopAndWait`, there), so a busy screen delays frames (*theory*, not timed). Drawing as 5.1 a. |
 | versions | `shouldInterceptRequest` with a request object from API 21 (*not read* here; the cheapest: its reference page) | `WKURLSchemeHandler` from iOS 11 (*not read* here; its reference page) |
-| pros | no socket; the page unchanged but for its carrier | iOS's one binary way without a socket (O20, O21); nothing to reopen at return |
+| pros | no socket; the page unchanged but for its carrier | iOS's one binary way without a socket to iOS 26 (O20, O21); from iOS 27 a buffer too (§5.3); nothing to reopen at return |
 | cons | the ask must ride the URL: a request has no body (L4) | each page→app message is a `fetch` of its own, in no bound order (*theory*); the main-thread hop above; the page is not isolated |
 | not known, and the cheapest thing that settles it | the carrier on Android, not run: the no-socket trial with the scheme on the emulator. Chromium's 64 KiB held tail, read in source, is **refuted** on one phone (`local-link-cost.md` §6) | the scheme on an iPhone, timed: the probe's scheme row on one iPhone; WebKit stopping the task on the page's abort (*theory*): one simulator run with the `/close` back |
 | shown possible on | not run on Android (Android ran messages, §5.3) | [`viewer-without-socket.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-no-socket/docs/native/evidence/viewer-without-socket.md) (`claude/app-trial-no-socket`): iOS 18.6 and 26.2 simulators, every pass but the cache on 18.6 |
@@ -352,19 +364,19 @@ painter.
 
 | | Android | iOS |
 | --- | --- | --- |
-| how it works | The app hands the page a message port; frames cross as `ArrayBuffer` messages both ways (O10, O11). | **Not available as binary**: a message's body allows "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21); frames would cross as base64 text, or the way is 5.2 b. |
-| needs from the platform | androidx.webkit's `WEB_MESSAGE_ARRAY_BUFFER` (O12), WebView 116 and up (O10) | — |
-| Wi-Fi lost | As 5.1 a for the part; the port does not break. In the trial the part's relay socket ended, the carrier closed and the page dialled again through the same port: 5 of 6 changes (WebView 133: 2 of 3; 162: 3 of 3); the miss, a session lost 0.6 s after the page's first dial, ends the page, a fault of our client's start, not the link's (a WebSocket or WebTransport session would end the same way, *theory*; fix row queued) (*measured*, emulator). | — |
-| Wi-Fi back | Nothing broke: the session re-dialled at the loss carried on, no new dial at Wi-Fi's return, and the asked slice painted (*measured*, emulator, the run's rows). | — |
-| app away and back | A frame asked on return, 3 of 3 on WebView 133 and 162 (*measured*, emulator, 15 s away). | — |
-| what binds its speed | The network: the message port 3.52 ms a paced frame (p90 3.91), 59.0 ms a 34 MB fill; the message channel 3.33 ms idle and 65.5 ms a fill, 13.83 ms with the UI busy 10 ms and 1 340.7 ms a fill (*measured*, `local-link-cost.md` §6, one S23), against 53–65 ms and 6.9–8.4 s on the network ("**no link binds**"). The channel's replies are `@UiThread` (L1), so a busy screen delays its frames; the port was not timed with the UI busy, so that it avoids this is *theory*, and the trial's shell posted on the port from the UI thread. | As base64 text: 0.58–5.8 ms a frame, 72–724 ms a fill, binding above about 380 Mbit/s, and base64 on the main thread (`local-link-cost.md` §3, *theory*) |
-| ours kept, ours added | the page and the carrier (as 5.2); 135 lines of Kotlin in the trial (`Carrier.kt`, the shared memory's ring included) | — |
-| copies and threads | 3–4 on §5.0's basis (the channel, `local-link-cost.md` §2.1, *theory*); the trial's table, on its own basis, ≥ 3; the port's thread or the UI thread, the part's. Drawing as 5.1 a. | — |
-| versions | WebView 116 and up (O10); seen on 133 and 162 | — |
-| pros | no frame socket; the port is passed to the downloader's worker, so frames skip the page's main thread; every pass on stock WebView 133, with no page isolation; the fastest fill timed but shared memory (one phone) | — |
-| cons | the channel through the UI thread is held by a busy screen (*measured*); the port's freedom from it is not measured | — |
-| not known, and the cheapest thing that settles it | a frame on the wire when Wi-Fi goes (the trial's first change came across the dial or before the asks): a change at a seeded point inside a fill, on the emulator | — |
-| shown possible on | `viewer-without-socket.md`: Android 16 emulator, WebViews 133 and 162, with an emulated change | not possible as binary |
+| how it works | The app hands the page a message port; frames cross as `ArrayBuffer` messages both ways (O10, O11). | **To iOS 26, not as binary**: a message's body allows "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21), and `callAsyncJavaScript`'s arguments the same six (O89); frames would cross as base64 text, or the way is 5.2 b. **From iOS 27, app to page only**: `addBuffer(_:name:to:)`, "Adds a data buffer that will be available to JavaScript through the `window.webkit.buffers` object" (O84); the page reads it only as `asLatin1String()` or `asUTF16String()` (O86) and turns the string into bytes itself; the app names each new buffer to the page by a text call (*derived*). Asks, page to app, stay text messages (O21), small enough (*theory*). |
+| needs from the platform | androidx.webkit's `WEB_MESSAGE_ARRAY_BUFFER` (O12), WebView 116 and up (O10) | iOS 27 (O84) for the buffer; to iOS 26, WebKit's messages (O21) |
+| Wi-Fi lost | As 5.1 a for the part; the port does not break. In the trial the part's relay socket ended, the carrier closed and the page dialled again through the same port: 5 of 6 changes (WebView 133: 2 of 3; 162: 3 of 3); the miss, a session lost 0.6 s after the page's first dial, ends the page, a fault of our client's start, not the link's (a WebSocket or WebTransport session would end the same way, *theory*; fix row queued) (*measured*, emulator). | As 5.1 a for the part; nothing between page and app breaks (*theory*: not run) |
+| Wi-Fi back | Nothing broke: the session re-dialled at the loss carried on, no new dial at Wi-Fi's return, and the asked slice painted (*measured*, emulator, the run's rows). | As Wi-Fi lost (*theory*) |
+| app away and back | A frame asked on return, 3 of 3 on WebView 133 and 162 (*measured*, emulator, 15 s away). | As 5.2: nothing to reopen (*theory*) |
+| what binds its speed | The network: the message port 3.52 ms a paced frame (p90 3.91), 59.0 ms a 34 MB fill; the message channel 3.33 ms idle and 65.5 ms a fill, 13.83 ms with the UI busy 10 ms and 1 340.7 ms a fill (*measured*, `local-link-cost.md` §6, one S23), against 53–65 ms and 6.9–8.4 s on the network ("**no link binds**"). The channel's replies are `@UiThread` (L1), so a busy screen delays its frames; the port was not timed with the UI busy, so that it avoids this is *theory*, and the trial's shell posted on the port from the UI thread. | As base64 text: 0.58–5.8 ms a frame, 72–724 ms a fill, binding above about 380 Mbit/s, and base64 on the main thread (`local-link-cost.md` §3, *theory*). As a buffer: the page's copy loop on the main thread, **not timed** (*theory*: one step a byte). |
+| ours kept, ours added | the page and the carrier (as 5.2); 135 lines of Kotlin in the trial (`Carrier.kt`, the shared memory's ring included) | the page and a carrier that reads the buffer named, turns it to bytes and frees its name; a Swift part that adds and removes buffers (not written) |
+| copies and threads | 3–4 on §5.0's basis (the channel, `local-link-cost.md` §2.1, *theory*); the trial's table, on its own basis, ≥ 3; the port's thread or the UI thread, the part's. Drawing as 5.1 a. | Buffer: 2–3 on §5.0's basis (*derived*, O85, O87): WebKit copies the app's bytes into shared memory unless they lie in a read-only region ("WebKit is going to immediately make a copy of the passed-in bytes", O85); the page's process maps it and the string is made over it without a copy (`ExternalStringImpl`, O87); the page copies the string into a `Uint8Array` by a loop of its own, one character a byte (no API found that does it: `TextEncoder` writes UTF-8, so every byte above 127 would become two, *derived*). `window.webkit` is `Exposed=Window` (O86), so the loop runs on the page's main thread and the bytes reach the worker by a transfer. Base64: as `local-link-cost.md` §3. Drawing as 5.1 a. |
+| versions | WebView 116 and up (O10); seen on 133 and 162 | buffer: iOS 27.0 (O84), the latest major only, so under a two-latest-majors floor iOS 26 needs 5.2 b or base64 (*derived*) |
+| pros | no frame socket; the port is passed to the downloader's worker, so frames skip the page's main thread; every pass on stock WebView 133, with no page isolation; the fastest fill timed but shared memory (one phone) | from iOS 27, binary into the page with no socket and no request a frame; a buffer added after the page loads is seen at its next read (the lookup is live, O87, *derived*) |
+| cons | the channel through the UI thread is held by a busy screen (*measured*); the port's freedom from it is not measured | one way only; the page's main thread copies every frame; a name is not listed to the page ("Prevent JS from iterating available matchers", O86), so each is told; memory is freed only when the page's strings over it are collected, not at `removeBuffer` (each string holds the shared memory, O87, *derived*) |
+| not known, and the cheapest thing that settles it | a frame on the wire when Wi-Fi goes (the trial's first change came across the dial or before the asks): a change at a seeded point inside a fill, on the emulator | the copy loop's time a frame on an iPhone on iOS 27: a page that reads a 1 MB buffer into bytes, timed, on a phone (no simulator time is a phone's) |
+| shown possible on | `viewer-without-socket.md`: Android 16 emulator, WebViews 133 and 162, with an emulated change | not run; base64 not run either |
 
 ### 5.4 The page kept (4.1 d), over memory shared with the app
 
@@ -558,6 +570,65 @@ ms a frame and 6.9–8.4 s a fill on another evening. The loopback's row is **no
   `local-link-cost.md` §The answer ranks "the loopback WebSocket first on both ... the scheme second" (*theory*, resting
   partly on the held tail its §6 refuted); that ranking is withdrawn here. Nothing ranks them further: no iPhone was timed.
 
+### 5.14 Our JavaScript on the platform's engine (4.2 f), no web view
+
+*Added 2026-12-23 (§8), read and not run.* The way React Native ran (5.7) without React Native: the planner's 752 lines
+on the engine each platform ships, the bytes kept in Rust as that trial kept them, so no frame enters JavaScript.
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | Android's JavaScriptEngine: "a connection to an isolated process" (O95), an isolate a context; our planner evaluated there as one script; the app talks to it only by `evaluateJavaScriptAsync` ("The response is always returned as a String", O94), `provideNamedData` ("a one-time transfer", O95) and message ports (strings or `ArrayBuffer`, O95). The context holds ECMAScript and an `android` object with `consumeNamedDataAsArrayBuffer` and `getNamedPort`, nothing else (`js_sandbox_isolate.cc`, O97, *derived*). | `JavaScriptCore` in the app's process: a `JSContext` on a `JSVirtualMachine`, "concurrent JavaScript execution supported by allocating separate instances of JSVirtualMachine" (O90); native functions called synchronously, by `JSExport` from Swift or Objective-C or by the C API's callbacks (O90, O91). The global object holds ECMAScript only (O93, *derived*). |
+| needs from the platform | API 26 and up "if the WebView implementation supports it", and features that differ "Depending on the underlying WebView version" (O94); `androidx.javascriptengine` 1.1.1 (O96) | iOS 7 for `JSContext` (O90), iOS 10 for `JSObjectMakeArrayBufferWithBytesNoCopy` (O91) |
+| Wi-Fi lost, Wi-Fi back, app away and back | As 5.7: the Rust session re-dials or moves; the engine holds no socket (*theory*) | As 5.7 (*theory*) |
+| what binds its speed | The network (*theory*). Every call between planner and Rust is a message across a process, asynchronous (O95, *derived*); its time **not read or timed**. Whether the isolate's engine compiles our JavaScript to machine code: **not read**. | The network (*theory*). JavaScriptCore compiles to machine code only in a process holding `dynamic-codesigning` or `com.apple.developer.cs.allow-jit` (O92), which an ordinary app does not (*theory*), so our planner runs in its interpreter: speed **not timed** |
+| what we write | the timers (`setTimeout`, 2 in `controller.js`, 2 in `clock.js`), `performance` (`clock.js`), `Promise.withResolvers` if absent (5.7's trial needed it on Hermes), the bundling into one script (the isolate takes a script, not modules, O94, *derived*), a Kotlin bridge from the ports to the Rust over JNI; every screen in Compose | the same globals and bundling (modules through the Objective-C API's loader are **not read**), a bridge from JavaScriptCore's C API to the Rust (both C, *derived*) or through Swift; every screen in SwiftUI or UIKit |
+| ours kept, ours added | the planner's 752 lines, as in 5.7's trial (*theory*: not run on this engine); `client/native`'s downloader, decoders and painter | the same |
+| copies and threads | No frame enters JavaScript (as 5.7). If bytes had to: `provideNamedData` or an `ArrayBuffer` message, from a `byte[]` into another process (≥ 2, *theory*). The isolate runs on its own process's thread; the app's side on the executor it names (O95). | No frame enters JavaScript. If bytes had to: `JSObjectMakeArrayBufferWithBytesNoCopy`, "whose backing store is the same as the one pointed to by bytes" (O91): none. One thread a virtual machine; its deferred work on "the run loop of the thread it was initialized on" (O90). |
+| WebAssembly | `WebAssembly.compile(ArrayBuffer)` where `JS_FEATURE_WASM_COMPILATION` holds (O95); not needed, the decoders are native | at WebKit's trunk WebAssembly stays on with no machine code, in its in-place interpreter (O92, *derived*); in iOS's shipped JavaScriptCore **not read**; not needed |
+| versions | 1.1.1 stable 2026-09-23, 1.2.0-alpha01 2026-11-18 (O96) | as above |
+| pros | no web view and no React Native: one dependency less than 5.7, the planner unported | the same, and the planner's calls into Rust synchronous, in one process |
+| cons | two engines to keep the planner on beside the browser's; every planner call a message across a process; every screen written per platform (or Compose Multiplatform, 5.9) | the interpreter only; every screen written per platform |
+| not known, and the cheapest thing that settles it | a planner call's round trip into the isolate: the 752 lines and a stand-in Rust on the emulator, behaviour and order only | the planner on `JSContext` on the simulator, behaviour only; its interpreter's time on an iPhone |
+| shown possible on | not run | not run |
+
+**Against React Native and against Rust** (*theory*, from 5.7's trial and §3): React Native gives the timers, the
+event loop and the bundling the bare engine lacks, and one screen language for both platforms; the bare engine drops
+the framework and its binding layer, and adds a bridge per platform, Android's across a process. Rewriting the 752
+lines in Rust once instead gives one language in the app and no engine, at the cost of a second planner to keep in
+step with the browser's; `client/native` already holds a simpler plan (`view.rs`), whose parity with the browser's is
+5.9's open question. An engine shipped in the app is 5.7's Hermes without React: "optimized for fast start-up of
+React Native apps", with "ahead-of-time static optimization and compact bytecode" (O102); it is the same on both
+platforms and synchronous in the app's process, and brings no timers of its own (*theory*), so it costs what 5.14's
+engines cost plus its binary. No source or run decides between the four.
+
+### 5.15 What each way binds us to
+
+*Added 2026-12-23 (§8).* Which platform calls exist only in the platform's own languages, and how each reaches our Rust.
+Android: `NetworkCallback` is Java only; the NDK gives a socket's network (`android_setsocknetwork`) and "The Java
+signed long value can be safely cast to a net_handle_t" (O98), but no callback (none listed, O98, *derived*). iOS:
+`Network.framework`'s path monitor (`nw_path_monitor_create`, iOS 12, O101) and QUIC options (`nw_quic_create_options`,
+iOS 15, O101) are the `nw_` family WebKit calls from C++ (O65), so Rust reaches them through C (*derived*).
+
+| way | Android: in Java or Kotlin only | Android: to Rust | iOS: in Swift or Objective-C only | iOS: to Rust |
+| --- | --- | --- | --- | --- |
+| kept, a–d (a link) | the web view, its interception and message ports; `NetworkCallback` | JNI, or UniFFI's Kotlin | the web view, the scheme handler, messages, buffers (O84) | a C ABI, or UniFFI's Swift |
+| kept, e and f (the web view's own network) | the web view only | none needed | the web view only | none needed |
+| React Native | the module's registration, `NetworkCallback` | JNI under the module (the trial) | the module's registration | a C ABI (the trial) |
+| Flutter | `NetworkCallback` | `dart:ffi` to C (O36) | none required (`nw_` is C) | `dart:ffi` |
+| Compose | the screens, `NetworkCallback` | UniFFI's Kotlin (the trial) | Compose Multiplatform's host | UniFFI or C |
+| .NET MAUI (*theory*) | `NetworkCallback` through .NET's bindings | P/Invoke | through .NET's bindings | `__Internal` (O82) |
+| full Rust | `NetworkCallback` (one JNI call, 5.11) | — | none: `nw_` is C | — |
+| our JS on the platform's engine (5.14) | the engine (an AndroidX library), `NetworkCallback` | JNI behind a Kotlin bridge | `JSContext`'s Objective-C API, if used | JavaScriptCore's C API, directly |
+
+**QUIC on Android**, three stacks (*source* where quoted): **quinn** in Rust (O55, O73): raw QUIC, its streams and
+datagrams, WebTransport through `client/native`; it moves on the app's rebind (O55) once told by `NetworkCallback`
+through JNI, and its socket can be put on a network from Rust (O98). **`HttpEngine`**, the platform's from API 34 ("Added
+in API level 34 Also in S Extensions 7"), and **Cronet**, shipped with the app: requests and "bidirectional sending and
+receiving of data over HTTP/2 or QUIC connections" (O99, O100); no WebTransport, datagram or raw QUIC stream in either
+reference (**not found**, O99, O100); they move QUIC sessions themselves on the platform's signal when migration is
+turned on (O17, O18); `bindToNetwork`: "If this network disconnects all requests will fail" (O99). Both are Java, so
+every byte reaches Rust over JNI (a copy, *theory*), and they reach our server only through an HTTP/3 door, as 5.5 does.
+
 ## 6. What the trials must show
 
 All behaviour on the Android emulator and the iOS simulator, no time quoted as a phone's (§1: behaviour on an emulator or
@@ -643,6 +714,14 @@ Each change in place; the review's findings are in the work ledger.
     data limit in 5.12. Wording: 5.6's cells marked owed; 5.3 iOS banded; React Native's and Flutter's own-build parts
     named; "must close" now Apple's advice; the reload in 5.13's gains; one label for WebKit's path events.
 
+## 8. Extended (2026-12-23): iOS's buffers and our JavaScript on the platform's engine
+
+At the owner's two questions of 2026-12-23, by a session that wrote none of §1–§7. Changed in place: §The answer's
+no-socket and new-way bullets; §2.1's Apple paragraph; §2.2's row on iOS binary; 4.1 c; 4.2 f added; 5.2's iOS
+*pros*; 5.3's iOS column, every cell; 5.14 and 5.15 added. Each "no binary type" on iOS now says to iOS 26, or names
+the buffer's limits. Nothing was built or run; WebKit read at `c6cb3010c` (trunk, not what an iPhone ships; the API's
+iOS 27.0 is Apple's own page, O84), Chromium's JavaScriptEngine at `HEAD`, Hermes at `30a3e65a4`.
+
 ## Fixtures and limits
 
 §5's trials (each on its own page, linked there): one Android 16 x86_64 emulator image (WebViews 133 and 162 for the
@@ -657,7 +736,9 @@ what a phone ships), this repository at `67bb35c3d`. Measured lines are other
 studies' (one phone's switch; one iOS simulator; one Android emulator). No framework built, no binary's size, start-up
 or frame time found or measured. Community and personal sources (O26, O28, O29, O30, O31, O32, O35) state no support
 beyond their pages. WebView's field trials were read in code only; the variations a server may send them, Cronet's
-options and Flutter's iOS C-interop page were not read. O31, O34 and O35 were not re-read at the correction (GitHub's
+options and Flutter's iOS C-interop page were not read. §8: no page read gives the cost of a call into Android's
+JavaScriptEngine or of JavaScriptCore's interpreter, nor whether iOS's shipped JavaScriptCore keeps WebAssembly; the
+Objective-C module loader and Cronet's experimental engine were not read. O31, O34 and O35 were not re-read at the correction (GitHub's
 pages refused).
 
 ## Sources (fetched 2026-12-23 UTC)
@@ -739,6 +820,25 @@ pages refused).
 * O81 https://developer.apple.com/videos/play/wwdc2022/10078/ ("Reduce networking delays for a more responsive app"; code caption 6:29 and transcript; fetched 2026-12-23 by the fix)
 * O82 https://learn.microsoft.com/en-us/previous-versions/xamarin/ios/platform/native-interop ("Referencing Native Libraries in Xamarin.iOS", §Static Libraries; fetched 2026-12-23 by the fix)
 * O83 https://docs.flutter.dev/reference/supported-platforms ("As of Flutter 3.50"; Android "24 to 37", iOS "15 to 27"; fetched 2026-12-23 by the fix)
+* O84 https://developer.apple.com/documentation/webkit/wkusercontentcontroller/addbuffer(_:name:to:) (through its documentation JSON: iOS 27.0, not beta; "Adds a data buffer that will be available to JavaScript through the `window.webkit.buffers` object"; "The buffer will only be visible to JavaScript executing in that content world.")
+* O85 WebKit `c6cb3010c`, `Source/WebKit/UIProcess/API/Cocoa/WKUserContentController.{h,mm,swift}` (`ios(27.0)`; `_addBuffer`: `SharedMemory::wrapMapWithZeroedEdges` for a read-only region, else `SharedMemory::copyBuffer`; the Swift form: "WebKit is going to immediately make a copy of the passed-in bytes into a safely managed object.")
+* O86 WebKit `c6cb3010c`, `Source/WebCore/page/WebKitBuffer.idl` (`DOMString asUTF16String(); DOMString asLatin1String();`), `WebKitBufferNamespace.cpp` ("Prevent JS from iterating available matchers."), `WebKitNamespace.idl` (`Exposed=Window`), `LocalDOMWindow.cpp` (`shouldHaveWebKitNamespaceForWorld`: a world's buffers give it `window.webkit`)
+* O87 WebKit `c6cb3010c`, `Source/WebKit/WebProcess/UserContent/SharedMemoryJSBuffer.cpp` (`ExternalStringImpl::create(spanReinterpretCast<const Latin1Character>(m_sharedMemory->span()), [protectedMemory = Ref { m_sharedMemory }] ...)`; `RangeError` for an odd length as UTF-16), `WebUserContentController.cpp` (`addJSBuffer`, `removeJSBuffer`, `buffer`), `UIProcess/UserContent/WebUserContentControllerProxy.cpp` (`AddJSBuffer` sent to every web process)
+* O88 WebKit `c6cb3010c`, `Source/WebKit/Shared/JavaScriptEvaluationResult.serialization.in` (a result's values: empty, `bool`, `double`, `String`, `Seconds`, arrays, maps, handles, nodes: no bytes)
+* O89 https://developer.apple.com/documentation/webkit/wkwebview/callasyncjavascript(_:arguments:in:in:completionhandler:) (iOS 14.0; "Supported value types are" NSNumber, NSString, NSDate, NSArray, NSDictionary, or NSNull, by link)
+* O90 https://developer.apple.com/documentation/javascriptcore/jscontext and `.../jsvirtualmachine` (iOS 7.0); WebKit `c6cb3010c` `Source/JavaScriptCore/API/JSVirtualMachine.h` ("Thread safety is supported by locking the virtual machine, with concurrent JavaScript execution supported by allocating separate instances of JSVirtualMachine."; "By default, a virtual machine will use the run loop of the thread it was initialized on.")
+* O91 WebKit `c6cb3010c`, `Source/JavaScriptCore/API/JSTypedArray.h` (`JSObjectMakeArrayBufferWithBytesNoCopy`, `ios(10.0)`: "A JSObjectRef Array Buffer whose backing store is the same as the one pointed to by bytes")
+* O92 WebKit `c6cb3010c`, `Source/JavaScriptCore/jit/ExecutableAllocator.cpp` (under `HAVE(IOS_JIT_RESTRICTIONS)`: `processHasEntitlement("dynamic-codesigning"_s) || processHasEntitlement("com.apple.developer.cs.allow-jit"_s)`), `runtime/Options.cpp` (`if (!Options::useJIT()) disableAllWasmJITOptions();`, which leaves `useWasm` and `useWasmIPInt`)
+* O93 WebKit `c6cb3010c`, `Source/JavaScriptCore/API/JSAPIGlobalObject.cpp` (the C API's global object; module loader entries `nullptr`)
+* O94 https://developer.android.com/develop/ui/views/layout/webapps/jsengine ("evaluate JavaScript code without creating a WebView instance"; "The sandbox is supported on API 26 and above if the WebView implementation supports it."; "The response is always returned as a String")
+* O95 https://developer.android.com/reference/androidx/javascriptengine/JavaScriptSandbox, `.../JavaScriptIsolate`, `.../Message` ("JavaScriptSandbox represents a connection to an isolated process."; `provideNamedData`: "This is a one-time transfer and the calls should be paired."; `createMessageChannel`, added in 1.1.0: "Messages delivered before JavaScript has set an onmessage handler will be silently dropped."; `Message`: "To send binary data, use createArrayBufferMessage."; `JS_FEATURE_WASM_COMPILATION`: "the JS API WebAssembly.compile(ArrayBuffer) can be used")
+* O96 https://developer.android.com/jetpack/androidx/releases/javascriptengine (1.1.1, September 23, 2026; 1.2.0-alpha01, November 18, 2026)
+* O97 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/js_sandbox/service/js_sandbox_isolate.cc (`v8::Context::New`, then `context->Global()->Set(context, gin::StringToV8(isolate, "android"), ...)`; the template's two functions)
+* O98 https://developer.android.com/ndk/reference/group/networking (`android_setsocknetwork`, `android_getaddrinfofornetwork`, `android_setprocnetwork`; "The Java signed long value can be safely cast to a net_handle_t")
+* O99 https://developer.android.com/reference/android/net/http/HttpEngine and `.../BidirectionalStream` ("Added in API level 34 Also in S Extensions 7"; "Class for bidirectional sending and receiving of data over HTTP/2 or QUIC connections."; `bindToNetwork`)
+* O100 https://developer.android.com/develop/connectivity/cronet/reference/org/chromium/net/CronetEngine
+* O101 https://developer.apple.com/documentation/network/nw_path_monitor_create() (iOS 12.0) and `.../nw_quic_create_options()` (iOS 15.0), through their documentation JSON
+* O102 https://github.com/facebook/hermes README at `30a3e65a4` ("Hermes is a JavaScript engine optimized for fast start-up of React Native apps."); "It features ahead-of-time static optimization and compact bytecode.")
 
 ## For the owner, in plain words
 
@@ -768,3 +868,12 @@ the background may lose every connection, so every way dials again after a long 
 phone is no faster than the app answering the page itself or a message port, and on iPhone it breaks at every return
 from the background, so it has no head start. Today's page on its own WebTransport inside the app is still being
 tried. Nothing is ranked beyond that; which ways go on is the team's and the owner's choice.
+
+**Added the same day (§8).** From iOS 27, an iPhone app can hand its page raw bytes for the first time, but only one
+way, and the page can read them only as text it must turn back into bytes on its main thread, one byte at a time; iOS
+26 still has no such way, so the app answering the page's requests stays the iPhone's way for both versions. And our
+planning JavaScript can run inside a native app with no web view, on the engine each phone already carries: on iPhone
+in the app itself, on Android in a separate process the app can only send messages to. Neither engine gives the
+timers and the rest React Native gave our code, so we would write those; the screens are written natively per
+platform. Nothing here was built or run; the trial that would tell most is our planner on each engine in the
+emulator and simulator, behaviour only.

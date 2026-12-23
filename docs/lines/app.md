@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-23 (the trials compared, corrected after review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-23 (iOS's buffers and the platform's engine added). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -17,6 +17,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   way advocated before the table was final; the front page's table in step; on `claude/app-options`, PR 707. Reviewed
   blind, five blockers (among them `Network.framework`'s documented QUIC move), corrected in place 2026-12-23 (its §7);
   the fix's own blind review next. The page's own WebTransport's cells owed until its trial ends.
+* **iOS's buffers and our JavaScript on the platform's engine** (2026-12-23): the evidence's §8, 5.3's iOS column,
+  5.14 and 5.15; read, not run; on `claude/app-options`, PR 707; its blind review next.
 
 ## Owed
 
