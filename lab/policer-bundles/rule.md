@@ -112,3 +112,46 @@ medians' ratio is within 0.67-1.5; else not decided.
 
 A model of a policer on one runner's kernel, not any provider's; times are a runner's, quoted only between arms
 interleaved on it; nothing on the lab host or a phone.
+
+## 2026-12-23, the fix: a policer that judges each datagram
+
+Pre-registered by POLICER-BUNDLES-FIX's session before its rows; the protocol above is kept as it ran. **Why**: the review
+of the first two runs measured WIRE judging each bundle whole, not each datagram (the probe's police `rule hit 562` for
+`Sent … 1202 pkt`: a veth hands a UDP GSO send, and a TCP TSO send, to its peer as one skb, and `police` passes or drops
+an skb as one unit). The earlier WIRE is kept in its rows and is named from here on a **bundle policer**.
+
+**Link**: WIRE as above, and on `set WIRE` the server's veth segments before it sends (`ethtool -K vs tx-udp-segmentation off
+tso off gso off`, restored on `clear`), so the police sees each datagram and each TCP segment. HOST and BUNDLE unchanged.
+
+**Setup check**, the probe as above with one kind added, **G32**: one `sendmsg` of 32 datagrams, 32 × 1 242 B ≈ 39.7 kB on
+the wire, more than the 32 kB bucket. **Predicted** (theory), datagrams received of those sent, 20 trials:
+
+| link | G2 (40) | G3 (60) | G7 (140) | G24 (480) | S24 (480) | G32 (640) |
+| --- | --- | --- | --- | --- | --- | --- |
+| BUNDLE | 40 | 0 | 0 | 0 | 480 | 0 |
+| HOST | 40 | 40 | 40 | 40 | 480 | 40 |
+| WIRE | 40 | 60 | 140 | 480 | 480 | 480-560 |
+
+WIRE's G32 is the decisive cell: a per-datagram policer passes the head of the send, 32 768 / 1 242 ≈ 26 a trial; a
+bundle policer passes none. And the police's decisions: `rule hit` in `probe-WIRE-qdisc.json` equals its `Sent … pkt` and
+lies in 1 840-1 850 (20 × 92 datagrams, and up to 10 of the link's own packets; the first runs saw 2). In the rounds, the
+same equality summed over WIRE's visits (`read.py`'s `WIRE police decisions / packets`). **If either misses**, the run's
+WIRE is not a per-datagram policer: its rows are reported as measured, V2 is not read from them, and option (2) of the
+brief (the police moved after a point that sees datagrams) is taken.
+
+**Arms**: WIRE's five (Wb, Wbo, Wr, Wro, H) and HOST's Wr and Wro as an anchor, 7 a round in `lab/order.mjs`'s order,
+**8 rounds**; the same visit, timing, fixture and rule as above.
+
+**Predictions (theory)**:
+
+* **V2** (the reader's loss behind a per-datagram policer): on WIRE, Wb or Wr collapses against H. *Predicted: does not
+  hold*: a datagram policer drops no more of a send than the bundle policer did for the same bucket (it passes the head a
+  bundle policer would drop whole), and on the bundle policer each offload arm tied its offload-off arm (×0.88, ×0.99 in the
+  second run). Refuted if either collapses.
+* On WIRE each offload arm ties its offload-off arm (Wb / Wbo, Wr / Wro). Not decided or a collapse is reported as such.
+* **Anchor**: on HOST, Wr collapses against Wro, as in both earlier runs (×13.8 in the first). If it does not, the cell has
+  changed and no verdict is drawn from the run.
+* H on WIRE is not compared with the earlier runs' H: its TCP segments are now judged one by one, which the earlier WIRE did
+  not do.
+
+**Limits**: as above; a runner's veth and kernel, a model of a policer, no provider's.
