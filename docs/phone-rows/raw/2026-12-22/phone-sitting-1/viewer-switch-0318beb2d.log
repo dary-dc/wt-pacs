@@ -1,0 +1,23 @@
+TimeoutError: timed out
+warm-up 0 lab dbts_b1-q8-g8 view: Uncaught (in promise)
+warm-up 0 lab dbts_b1-q8-g8 websocket: ok
+S 0 lab dbts_b1-q8-g8 nearby: ok
+S 0 lab dbts_b1-q8-g8 on-demand: ok
+S 1 lab dbts_b1-q8-g8 on-demand: ok
+S 1 lab dbts_b1-q8-g8 nearby: ok
+S 2 lab dbts_b1-q8-g8 on-demand: ok
+S 2 lab dbts_b1-q8-g8 nearby: ok
+S 3 lab dbts_b1-q8-g8 nearby: ok
+S 3 lab dbts_b1-q8-g8 on-demand: ok
+S 4 lab dbts_b1-q8-g8 on-demand: ok
+S 4 lab dbts_b1-q8-g8 nearby: ok
+S 5 lab dbts_b1-q8-g8 nearby: ok
+S 5 lab dbts_b1-q8-g8 on-demand: ok
+S 6 lab dbts_b1-q8-g8 nearby: ok
+S 6 lab dbts_b1-q8-g8 on-demand: ok
+S 7 lab dbts_b1-q8-g8 on-demand: ok
+S 7 lab dbts_b1-q8-g8 nearby: ok
+S 8 lab dbts_b1-q8-g8 nearby: ok
+S 8 lab dbts_b1-q8-g8 on-demand: ok
+S 9 lab dbts_b1-q8-g8 on-demand: ok
+S 9 lab dbts_b1-q8-g8 nearby: ok

@@ -1,0 +1,723 @@
+{"source": "clock", "phone_ms": 1797985650911.1565, "host_before_ms": 1797985650929.4348, "host_after_ms": 1797985650998.7915, "host_ms": 1797985650998.8}
+{"source": "ip", "host_ms": 1797985664976.899, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985664976.9438, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985664976.9834, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797985665044.8083, "phone_ms": 1797985664961.0, "line": "EVENT_NETWORK_INFO_CHANGED [547 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797985665070.876, "phone_ms": 1797985664987.0, "line": "notifyType CALLBACK_LOST [547 WIFI]"}
+{"source": "ip", "host_ms": 1797985665075.6492, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797985665114.0996, "phone_ms": 1797985665030.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985665120.9055, "phone_ms": 1797985665035.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985665166.9238, "phone_ms": 1797985665083.0, "line": "EVENT_NETWORK_INFO_CHANGED [549 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797985665233.8367, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985665236.5881, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797985665239.8992, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985665241.6633, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797985665270.9634, "phone_ms": 1797985665187.0, "line": "EVENT_NETWORK_INFO_CHANGED [549 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797985665284.7563, "phone_ms": 1797985665197.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985665301.6865, "phone_ms": 1797985665218.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985665303.7368, "phone_ms": 1797985665220.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797985689191.2383, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797985689222.7324, "phone_ms": 1797985688618.0, "line": "EVENT_NETWORK_INFO_CHANGED [550 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797985689446.3567, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797985689659.0195, "phone_ms": 1797985689531.0, "line": "EVENT_NETWORK_INFO_CHANGED [550 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "ip", "host_ms": 1797985689970.8428, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985690399.9492, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985690400.022, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797985690677.5427, "phone_ms": 1797985690119.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985690722.591, "phone_ms": 1797985690214.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797985690723.2253, "phone_ms": 1797985690219.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797985691171.0042, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985691171.0781, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797985692299.6248, "phone_ms": 1797985692196.0, "line": "notifyType CALLBACK_LOST [549 CELLULAR]"}
+{"source": "ip", "host_ms": 1797985692376.594, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797985692376.7983, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797985692377.0476, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797985710974.7139, "host_before_ms": 1797985711000.0544, "host_after_ms": 1797985711064.5073, "host_ms": 1797985711064.5142}
+{"source": "clock", "phone_ms": 1797985771020.075, "host_before_ms": 1797985771064.681, "host_after_ms": 1797985771112.115, "host_ms": 1797985771112.1257}
+{"source": "clock", "phone_ms": 1797985831070.8276, "host_before_ms": 1797985831112.312, "host_after_ms": 1797985831156.3398, "host_ms": 1797985831156.3481}
+{"source": "clock", "phone_ms": 1797985891130.566, "host_before_ms": 1797985891156.4873, "host_after_ms": 1797985891215.9622, "host_ms": 1797985891215.9722}
+{"source": "clock", "phone_ms": 1797985951177.8162, "host_before_ms": 1797985951216.1523, "host_after_ms": 1797985951264.409, "host_ms": 1797985951264.4192}
+{"source": "clock", "phone_ms": 1797986011223.8079, "host_before_ms": 1797986011264.8958, "host_after_ms": 1797986011310.459, "host_ms": 1797986011310.4683}
+{"source": "clock", "phone_ms": 1797986071264.479, "host_before_ms": 1797986071311.3787, "host_after_ms": 1797986071352.4531, "host_ms": 1797986071352.4666}
+{"source": "clock", "phone_ms": 1797986131310.1985, "host_before_ms": 1797986131352.731, "host_after_ms": 1797986131396.4712, "host_ms": 1797986131396.4814}
+{"source": "clock", "phone_ms": 1797986191357.005, "host_before_ms": 1797986191396.9465, "host_after_ms": 1797986191443.4397, "host_ms": 1797986191443.4458}
+{"source": "ip", "host_ms": 1797986248419.9097, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986248419.9849, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986249578.6294, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986249578.6533, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986249578.6772, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986249656.4026, "phone_ms": 1797986249570.0, "line": "EVENT_NETWORK_INFO_CHANGED [550 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986249677.8445, "phone_ms": 1797986249592.0, "line": "notifyType CALLBACK_LOST [550 WIFI]"}
+{"source": "ip", "host_ms": 1797986249689.6646, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986249708.5625, "phone_ms": 1797986249621.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986249709.9526, "phone_ms": 1797986249624.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986249763.4504, "phone_ms": 1797986249674.0, "line": "EVENT_NETWORK_INFO_CHANGED [551 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986249811.786, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986249811.828, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986249814.803, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986249814.8472, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986249839.1558, "phone_ms": 1797986249753.0, "line": "EVENT_NETWORK_INFO_CHANGED [551 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986249870.5903, "phone_ms": 1797986249762.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986249870.9385, "phone_ms": 1797986249771.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986249870.9766, "phone_ms": 1797986249778.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797986251403.2217, "host_before_ms": 1797986251443.642, "host_after_ms": 1797986251491.2212, "host_ms": 1797986251491.2273}
+{"source": "logcat", "host_ms": 1797986264782.6514, "phone_ms": 1797986264697.0, "line": "EVENT_NETWORK_INFO_CHANGED [552 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986264821.1853, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986264911.5828, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986264948.3228, "phone_ms": 1797986264862.0, "line": "EVENT_NETWORK_INFO_CHANGED [552 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986265249.786, "phone_ms": 1797986265163.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986265269.399, "phone_ms": 1797986265184.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986265274.8193, "phone_ms": 1797986265190.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986265588.194, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986265963.959, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986265964.0679, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986266742.7056, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986266742.831, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986267267.529, "phone_ms": 1797986267182.0, "line": "notifyType CALLBACK_LOST [551 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986267293.729, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986267293.9587, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986267294.2026, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986301309.38, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986301309.4226, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986301309.4536, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986301357.69, "phone_ms": 1797986301267.0, "line": "EVENT_NETWORK_INFO_CHANGED [552 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986301379.9358, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986301382.3557, "phone_ms": 1797986301294.0, "line": "notifyType CALLBACK_LOST [552 WIFI]"}
+{"source": "logcat", "host_ms": 1797986301413.4695, "phone_ms": 1797986301328.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986301436.4978, "phone_ms": 1797986301351.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986301454.1292, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986301454.3276, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986301457.4143, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986301458.8108, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986301462.409, "phone_ms": 1797986301377.0, "line": "EVENT_NETWORK_INFO_CHANGED [553 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "logcat", "host_ms": 1797986301530.5151, "phone_ms": 1797986301443.0, "line": "EVENT_NETWORK_INFO_CHANGED [553 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986301552.3635, "phone_ms": 1797986301456.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986301552.4133, "phone_ms": 1797986301467.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986301553.4192, "phone_ms": 1797986301468.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797986311435.209, "host_before_ms": 1797986311491.4116, "host_after_ms": 1797986311521.7656, "host_ms": 1797986311521.7734}
+{"source": "logcat", "host_ms": 1797986316496.2932, "phone_ms": 1797986316411.0, "line": "EVENT_NETWORK_INFO_CHANGED [554 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986316524.4558, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986316669.6963, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986316701.5571, "phone_ms": 1797986316612.0, "line": "EVENT_NETWORK_INFO_CHANGED [554 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986316879.771, "phone_ms": 1797986316788.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986316893.1519, "phone_ms": 1797986316805.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986316933.5286, "phone_ms": 1797986316848.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986317303.9976, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986317616.0957, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986317616.2095, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986318389.808, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986318389.8894, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986318898.0142, "phone_ms": 1797986318809.0, "line": "notifyType CALLBACK_LOST [553 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986318922.8245, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986318923.0244, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986318927.5115, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986353658.9177, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986353658.976, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986353659.0369, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986353685.5176, "phone_ms": 1797986353600.0, "line": "EVENT_NETWORK_INFO_CHANGED [554 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986353706.6614, "phone_ms": 1797986353619.0, "line": "notifyType CALLBACK_LOST [554 WIFI]"}
+{"source": "logcat", "host_ms": 1797986353728.4822, "phone_ms": 1797986353643.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986353734.095, "phone_ms": 1797986353647.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986353744.2117, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986353769.9504, "phone_ms": 1797986353684.0, "line": "EVENT_NETWORK_INFO_CHANGED [555 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986353811.0562, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986353811.3743, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986353814.141, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986353814.2007, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986353834.063, "phone_ms": 1797986353749.0, "line": "EVENT_NETWORK_INFO_CHANGED [555 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986353844.8755, "phone_ms": 1797986353755.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986353858.7817, "phone_ms": 1797986353773.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986353859.8806, "phone_ms": 1797986353775.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986368896.9836, "phone_ms": 1797986368811.0, "line": "EVENT_NETWORK_INFO_CHANGED [556 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986368923.614, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986369010.0344, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986369026.617, "phone_ms": 1797986368941.0, "line": "EVENT_NETWORK_INFO_CHANGED [556 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986369218.6873, "phone_ms": 1797986369130.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986369230.6587, "phone_ms": 1797986369145.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986369231.8662, "phone_ms": 1797986369147.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986369684.691, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986369984.1965, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986369984.249, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986370740.704, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986370740.779, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986371233.0293, "phone_ms": 1797986371148.0, "line": "notifyType CALLBACK_LOST [555 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986371239.4958, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986371239.7007, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986371246.9868, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986371480.2148, "host_before_ms": 1797986371521.9995, "host_after_ms": 1797986371567.119, "host_ms": 1797986371567.126}
+{"source": "ip", "host_ms": 1797986406233.5637, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986406233.623, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986406233.69, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986406258.1602, "phone_ms": 1797986406169.0, "line": "EVENT_NETWORK_INFO_CHANGED [556 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986406274.1306, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986406279.6338, "phone_ms": 1797986406194.0, "line": "notifyType CALLBACK_LOST [556 WIFI]"}
+{"source": "logcat", "host_ms": 1797986406312.1042, "phone_ms": 1797986406223.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986406312.8047, "phone_ms": 1797986406224.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986406349.158, "phone_ms": 1797986406262.0, "line": "EVENT_NETWORK_INFO_CHANGED [557 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986406361.6863, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986406361.8376, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986406363.8684, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986406363.925, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986406385.8916, "phone_ms": 1797986406300.0, "line": "EVENT_NETWORK_INFO_CHANGED [557 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986406420.3823, "phone_ms": 1797986406305.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986406420.7563, "phone_ms": 1797986406316.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986406420.7742, "phone_ms": 1797986406317.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986421504.3606, "phone_ms": 1797986421418.0, "line": "EVENT_NETWORK_INFO_CHANGED [558 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986421546.2363, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986421660.4963, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986421687.7197, "phone_ms": 1797986421601.0, "line": "EVENT_NETWORK_INFO_CHANGED [558 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986421931.5142, "phone_ms": 1797986421846.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986421944.465, "phone_ms": 1797986421859.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986421947.929, "phone_ms": 1797986421861.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986422328.7886, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986422757.0405, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986422757.156, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986423510.8772, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986423511.0054, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986423939.0386, "phone_ms": 1797986423852.0, "line": "notifyType CALLBACK_LOST [557 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986423961.7964, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986423962.0447, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986423965.6248, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986431522.0662, "host_before_ms": 1797986431567.2861, "host_after_ms": 1797986431608.9517, "host_ms": 1797986431608.9595}
+{"source": "ip", "host_ms": 1797986458386.8818, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986458386.9133, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986458386.946, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986458426.82, "phone_ms": 1797986458339.0, "line": "EVENT_NETWORK_INFO_CHANGED [558 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986458439.6472, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986458462.0771, "phone_ms": 1797986458367.0, "line": "notifyType CALLBACK_LOST [558 WIFI]"}
+{"source": "logcat", "host_ms": 1797986458480.6116, "phone_ms": 1797986458385.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986458482.452, "phone_ms": 1797986458393.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986458515.7507, "phone_ms": 1797986458425.0, "line": "EVENT_NETWORK_INFO_CHANGED [559 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986458554.6208, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986458554.775, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986458558.2563, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986458559.6267, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986458581.2424, "phone_ms": 1797986458496.0, "line": "EVENT_NETWORK_INFO_CHANGED [559 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986458603.1643, "phone_ms": 1797986458501.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986458603.214, "phone_ms": 1797986458511.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986458604.7712, "phone_ms": 1797986458512.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986473626.0188, "phone_ms": 1797986473540.0, "line": "EVENT_NETWORK_INFO_CHANGED [560 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986473671.087, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986473797.235, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986473833.1714, "phone_ms": 1797986473745.0, "line": "EVENT_NETWORK_INFO_CHANGED [560 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986474014.125, "phone_ms": 1797986473924.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986474025.6992, "phone_ms": 1797986473940.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986474032.2627, "phone_ms": 1797986473942.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986474454.3545, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986474673.945, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986474674.0085, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986475447.4404, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986475447.4941, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986476036.1875, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986476036.3843, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986476036.484, "phone_ms": 1797986475949.0, "line": "notifyType CALLBACK_LOST [559 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986476042.0132, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986491563.3372, "host_before_ms": 1797986491609.9944, "host_after_ms": 1797986491650.531, "host_ms": 1797986491650.537}
+{"source": "ip", "host_ms": 1797986511531.7603, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986511531.8154, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986511531.8706, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986511575.841, "phone_ms": 1797986511489.0, "line": "EVENT_NETWORK_INFO_CHANGED [560 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986511593.4202, "phone_ms": 1797986511507.0, "line": "notifyType CALLBACK_LOST [560 WIFI]"}
+{"source": "logcat", "host_ms": 1797986511618.5183, "phone_ms": 1797986511526.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986511634.88, "phone_ms": 1797986511546.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986511643.6855, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986511645.871, "phone_ms": 1797986511558.0, "line": "EVENT_NETWORK_INFO_CHANGED [561 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986511676.5964, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986511676.8647, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986511680.118, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986511680.2458, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986511699.824, "phone_ms": 1797986511613.0, "line": "EVENT_NETWORK_INFO_CHANGED [561 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986511717.171, "phone_ms": 1797986511621.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986511718.7375, "phone_ms": 1797986511632.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986511719.5188, "phone_ms": 1797986511634.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986526763.5686, "phone_ms": 1797986526677.0, "line": "EVENT_NETWORK_INFO_CHANGED [562 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986526801.713, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986526899.3257, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986526918.445, "phone_ms": 1797986526832.0, "line": "EVENT_NETWORK_INFO_CHANGED [562 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986527115.2363, "phone_ms": 1797986527025.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986527137.1304, "phone_ms": 1797986527045.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986527137.3254, "phone_ms": 1797986527047.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986527573.9985, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986527878.399, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986527878.4436, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986528631.26, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986528631.396, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986529138.0789, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986529139.765, "phone_ms": 1797986529052.0, "line": "notifyType CALLBACK_LOST [561 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986529142.5085, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986529143.108, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986551609.0974, "host_before_ms": 1797986551650.833, "host_after_ms": 1797986551701.6907, "host_ms": 1797986551701.7048}
+{"source": "ip", "host_ms": 1797986565021.921, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986565021.9448, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986565021.9902, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986565057.3967, "phone_ms": 1797986564970.0, "line": "EVENT_NETWORK_INFO_CHANGED [562 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986565082.354, "phone_ms": 1797986564995.0, "line": "notifyType CALLBACK_LOST [562 WIFI]"}
+{"source": "logcat", "host_ms": 1797986565113.0337, "phone_ms": 1797986565025.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986565131.6313, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986565134.7979, "phone_ms": 1797986565048.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986565150.373, "phone_ms": 1797986565063.0, "line": "EVENT_NETWORK_INFO_CHANGED [563 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986565160.852, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986565161.124, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986565161.444, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986565161.5017, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986565183.8362, "phone_ms": 1797986565097.0, "line": "EVENT_NETWORK_INFO_CHANGED [563 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986565196.2139, "phone_ms": 1797986565103.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986565205.2231, "phone_ms": 1797986565119.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986565208.6614, "phone_ms": 1797986565121.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986580201.9019, "phone_ms": 1797986580113.0, "line": "EVENT_NETWORK_INFO_CHANGED [564 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986580234.9521, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986580337.2427, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986580367.7053, "phone_ms": 1797986580282.0, "line": "EVENT_NETWORK_INFO_CHANGED [564 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986580618.9192, "phone_ms": 1797986580520.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986580621.3967, "phone_ms": 1797986580535.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986580622.645, "phone_ms": 1797986580537.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986581012.8767, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986581563.4946, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986581563.5964, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986582328.1309, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986582328.2117, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986582659.3823, "phone_ms": 1797986582572.0, "line": "notifyType CALLBACK_LOST [563 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986582663.4167, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986582663.6074, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986582671.1697, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986611659.1543, "host_before_ms": 1797986611701.9895, "host_after_ms": 1797986611746.566, "host_ms": 1797986611746.5764}
+{"source": "ip", "host_ms": 1797986617201.18, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986617201.2063, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986617201.2302, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986617261.7036, "phone_ms": 1797986617164.0, "line": "EVENT_NETWORK_INFO_CHANGED [564 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986617265.1067, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986617270.6045, "phone_ms": 1797986617183.0, "line": "notifyType CALLBACK_LOST [564 WIFI]"}
+{"source": "logcat", "host_ms": 1797986617309.6497, "phone_ms": 1797986617205.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986617310.7969, "phone_ms": 1797986617209.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986617351.4312, "phone_ms": 1797986617253.0, "line": "EVENT_NETWORK_INFO_CHANGED [565 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986617358.665, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986617361.115, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986617361.2793, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986617361.3516, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986617391.6907, "phone_ms": 1797986617299.0, "line": "EVENT_NETWORK_INFO_CHANGED [565 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986617404.743, "phone_ms": 1797986617305.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986617404.7793, "phone_ms": 1797986617318.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986617405.5444, "phone_ms": 1797986617319.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986632277.5378, "phone_ms": 1797986632190.0, "line": "EVENT_NETWORK_INFO_CHANGED [566 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986632300.7234, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986632415.6099, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986632437.3796, "phone_ms": 1797986632350.0, "line": "EVENT_NETWORK_INFO_CHANGED [566 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986632728.7693, "phone_ms": 1797986632643.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986632760.4712, "phone_ms": 1797986632674.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986632767.088, "phone_ms": 1797986632680.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986633078.3364, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986633205.746, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986633205.8442, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986633977.9248, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986633978.0017, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986634735.872, "phone_ms": 1797986634649.0, "line": "notifyType CALLBACK_LOST [565 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986634746.415, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986634754.2102, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986634754.364, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986669649.9614, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986669650.0422, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986669650.1003, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986669690.464, "phone_ms": 1797986669602.0, "line": "EVENT_NETWORK_INFO_CHANGED [566 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986669708.0632, "phone_ms": 1797986669620.0, "line": "notifyType CALLBACK_LOST [566 WIFI]"}
+{"source": "logcat", "host_ms": 1797986669722.5974, "phone_ms": 1797986669635.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986669723.1028, "phone_ms": 1797986669637.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986669732.6672, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986669776.715, "phone_ms": 1797986669690.0, "line": "EVENT_NETWORK_INFO_CHANGED [567 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986669808.0383, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986669808.7322, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986669808.7717, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986669809.1685, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986669827.156, "phone_ms": 1797986669741.0, "line": "EVENT_NETWORK_INFO_CHANGED [567 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986669865.169, "phone_ms": 1797986669746.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986669865.203, "phone_ms": 1797986669755.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986669865.2134, "phone_ms": 1797986669757.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797986671692.5564, "host_before_ms": 1797986671746.8323, "host_after_ms": 1797986671779.9883, "host_ms": 1797986671779.9946}
+{"source": "logcat", "host_ms": 1797986684890.2483, "phone_ms": 1797986684800.0, "line": "EVENT_NETWORK_INFO_CHANGED [568 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986684895.6482, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986685005.7932, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986685032.1594, "phone_ms": 1797986684945.0, "line": "EVENT_NETWORK_INFO_CHANGED [568 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986685351.2834, "phone_ms": 1797986685259.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986685374.0972, "phone_ms": 1797986685287.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986685382.3823, "phone_ms": 1797986685295.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986685654.6467, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986686122.8843, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986686122.9263, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986686875.9456, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986686876.0215, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986687364.7715, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986687364.9226, "phone_ms": 1797986687277.0, "line": "notifyType CALLBACK_LOST [567 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986687376.06, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986687376.6724, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986722510.0132, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986722510.0645, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986722510.0908, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986722553.9365, "phone_ms": 1797986722467.0, "line": "EVENT_NETWORK_INFO_CHANGED [568 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986722565.394, "phone_ms": 1797986722479.0, "line": "notifyType CALLBACK_LOST [568 WIFI]"}
+{"source": "ip", "host_ms": 1797986722568.8667, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986722583.638, "phone_ms": 1797986722495.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986722584.1309, "phone_ms": 1797986722497.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986722637.6868, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986722637.7778, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986722640.2708, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986722640.331, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986722643.9077, "phone_ms": 1797986722528.0, "line": "EVENT_NETWORK_INFO_CHANGED [569 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "logcat", "host_ms": 1797986722663.567, "phone_ms": 1797986722577.0, "line": "EVENT_NETWORK_INFO_CHANGED [569 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986722677.8506, "phone_ms": 1797986722584.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986722682.199, "phone_ms": 1797986722596.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986722683.5256, "phone_ms": 1797986722597.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797986731739.4163, "host_before_ms": 1797986731780.199, "host_after_ms": 1797986731827.6223, "host_ms": 1797986731827.6287}
+{"source": "logcat", "host_ms": 1797986737676.776, "phone_ms": 1797986737590.0, "line": "EVENT_NETWORK_INFO_CHANGED [570 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986737703.536, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986737804.4866, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986737837.852, "phone_ms": 1797986737751.0, "line": "EVENT_NETWORK_INFO_CHANGED [570 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986738132.138, "phone_ms": 1797986738034.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986738139.5874, "phone_ms": 1797986738053.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986738141.1504, "phone_ms": 1797986738055.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986738457.802, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986738859.371, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986738859.447, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986739636.6062, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986739643.024, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986740142.472, "phone_ms": 1797986740055.0, "line": "notifyType CALLBACK_LOST [569 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986740159.6113, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986740159.7646, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986740163.7344, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986775366.0696, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986775366.1306, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986775366.1924, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986775397.1116, "phone_ms": 1797986775310.0, "line": "EVENT_NETWORK_INFO_CHANGED [570 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797986775422.3865, "phone_ms": 1797986775334.0, "line": "notifyType CALLBACK_LOST [570 WIFI]"}
+{"source": "ip", "host_ms": 1797986775442.4138, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986775449.126, "phone_ms": 1797986775355.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986775449.2444, "phone_ms": 1797986775356.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986775502.961, "phone_ms": 1797986775416.0, "line": "EVENT_NETWORK_INFO_CHANGED [571 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986775530.8167, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986775530.9404, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986775535.0251, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986775535.1396, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986775597.864, "phone_ms": 1797986775506.0, "line": "EVENT_NETWORK_INFO_CHANGED [571 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986775611.5027, "phone_ms": 1797986775521.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986775616.0867, "phone_ms": 1797986775529.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986775617.101, "phone_ms": 1797986775531.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986790509.3462, "phone_ms": 1797986790422.0, "line": "EVENT_NETWORK_INFO_CHANGED [572 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986790538.2673, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986790646.0017, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986790676.1223, "phone_ms": 1797986790589.0, "line": "EVENT_NETWORK_INFO_CHANGED [572 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986790971.5906, "phone_ms": 1797986790880.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986790980.1472, "phone_ms": 1797986790893.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986790981.5964, "phone_ms": 1797986790895.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986791322.159, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986791739.5906, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986791739.6333, "line": "wlan0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986791781.423, "host_before_ms": 1797986791827.868, "host_after_ms": 1797986791869.2896, "host_ms": 1797986791869.3247}
+{"source": "ip", "host_ms": 1797986792505.9314, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986792505.965, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986792979.4993, "phone_ms": 1797986792892.0, "line": "notifyType CALLBACK_LOST [571 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986793003.276, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986793003.7114, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986793003.9507, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986828328.354, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986828328.4375, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986828328.4973, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986828391.0586, "phone_ms": 1797986828303.0, "line": "EVENT_NETWORK_INFO_CHANGED [572 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986828403.4902, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986828423.7468, "phone_ms": 1797986828332.0, "line": "notifyType CALLBACK_LOST [572 WIFI]"}
+{"source": "logcat", "host_ms": 1797986828442.4727, "phone_ms": 1797986828352.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986828442.499, "phone_ms": 1797986828353.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986828481.35, "phone_ms": 1797986828395.0, "line": "EVENT_NETWORK_INFO_CHANGED [573 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986828516.3328, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986828517.701, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986828520.9119, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986828520.98, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986828557.4475, "phone_ms": 1797986828470.0, "line": "EVENT_NETWORK_INFO_CHANGED [573 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986828581.8047, "phone_ms": 1797986828479.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986828585.816, "phone_ms": 1797986828499.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986828587.731, "phone_ms": 1797986828501.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986843429.3574, "phone_ms": 1797986843341.0, "line": "EVENT_NETWORK_INFO_CHANGED [574 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986843459.5808, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986843555.4294, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986843587.978, "phone_ms": 1797986843501.0, "line": "EVENT_NETWORK_INFO_CHANGED [574 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986843754.7327, "phone_ms": 1797986843666.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986843793.3818, "phone_ms": 1797986843706.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986843794.762, "phone_ms": 1797986843708.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986844213.6125, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986844551.5205, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986844551.6335, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986845305.3752, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986845305.4556, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986845792.4346, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986845792.6255, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986845799.6934, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986845812.4697, "phone_ms": 1797986845726.0, "line": "notifyType CALLBACK_LOST [573 CELLULAR]"}
+{"source": "clock", "phone_ms": 1797986851820.614, "host_before_ms": 1797986851869.5603, "host_after_ms": 1797986851908.4714, "host_ms": 1797986851908.4768}
+{"source": "ip", "host_ms": 1797986881627.1667, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986881627.243, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986881627.2688, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986881685.376, "phone_ms": 1797986881598.0, "line": "EVENT_NETWORK_INFO_CHANGED [574 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986881708.9717, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986881717.551, "phone_ms": 1797986881629.0, "line": "notifyType CALLBACK_LOST [574 WIFI]"}
+{"source": "logcat", "host_ms": 1797986881741.0933, "phone_ms": 1797986881652.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986881762.502, "phone_ms": 1797986881675.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986881783.3384, "phone_ms": 1797986881696.0, "line": "EVENT_NETWORK_INFO_CHANGED [575 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986881819.752, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986881819.9878, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986881822.0266, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986881822.079, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986881847.5012, "phone_ms": 1797986881761.0, "line": "EVENT_NETWORK_INFO_CHANGED [575 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986881870.2654, "phone_ms": 1797986881771.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986881873.7852, "phone_ms": 1797986881786.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986881878.2212, "phone_ms": 1797986881789.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986896810.2246, "phone_ms": 1797986896723.0, "line": "EVENT_NETWORK_INFO_CHANGED [576 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986896843.5083, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986896924.7896, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986896959.0037, "phone_ms": 1797986896872.0, "line": "EVENT_NETWORK_INFO_CHANGED [576 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986897165.5247, "phone_ms": 1797986897069.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986897167.7483, "phone_ms": 1797986897081.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986897170.5386, "phone_ms": 1797986897082.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986897622.681, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986897884.8855, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986897884.992, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986898649.6023, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986898649.6416, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986899182.8508, "phone_ms": 1797986899094.0, "line": "notifyType CALLBACK_LOST [575 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986899200.6497, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986899200.8948, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986899201.1357, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986911860.5742, "host_before_ms": 1797986911908.6555, "host_after_ms": 1797986911949.027, "host_ms": 1797986911949.0374}
+{"source": "ip", "host_ms": 1797986933361.0032, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986933361.028, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986933361.0508, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986933413.502, "phone_ms": 1797986933325.0, "line": "EVENT_NETWORK_INFO_CHANGED [576 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986933443.7268, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986933464.374, "phone_ms": 1797986933370.0, "line": "notifyType CALLBACK_LOST [576 WIFI]"}
+{"source": "logcat", "host_ms": 1797986933486.527, "phone_ms": 1797986933399.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986933490.6348, "phone_ms": 1797986933401.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986933530.8333, "phone_ms": 1797986933423.0, "line": "EVENT_NETWORK_INFO_CHANGED [577 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986933554.805, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986933555.0562, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986933555.695, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986933556.5781, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986933579.2383, "phone_ms": 1797986933491.0, "line": "EVENT_NETWORK_INFO_CHANGED [577 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986933596.556, "phone_ms": 1797986933498.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986933596.594, "phone_ms": 1797986933507.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986933599.2583, "phone_ms": 1797986933512.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986948546.6013, "phone_ms": 1797986948459.0, "line": "EVENT_NETWORK_INFO_CHANGED [578 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986948569.982, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986948674.4678, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986948691.725, "phone_ms": 1797986948604.0, "line": "EVENT_NETWORK_INFO_CHANGED [578 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986948891.719, "phone_ms": 1797986948797.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986948898.0928, "phone_ms": 1797986948811.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986948900.4812, "phone_ms": 1797986948813.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797986949335.7864, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986949841.9631, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986949842.0713, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986950616.6423, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986950616.745, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986950899.0957, "phone_ms": 1797986950812.0, "line": "notifyType CALLBACK_LOST [577 CELLULAR]"}
+{"source": "ip", "host_ms": 1797986950921.3691, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986950921.5635, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986950928.96, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797986971900.3503, "host_before_ms": 1797986971949.2668, "host_after_ms": 1797986971988.7693, "host_ms": 1797986971988.7798}
+{"source": "ip", "host_ms": 1797986985840.1086, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986985848.8403, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986985848.9346, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986985894.8052, "phone_ms": 1797986985804.0, "line": "EVENT_NETWORK_INFO_CHANGED [578 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797986985917.467, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797986985922.5994, "phone_ms": 1797986985834.0, "line": "notifyType CALLBACK_LOST [578 WIFI]"}
+{"source": "logcat", "host_ms": 1797986985944.646, "phone_ms": 1797986985857.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986985945.4856, "phone_ms": 1797986985858.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986985994.3198, "phone_ms": 1797986985907.0, "line": "EVENT_NETWORK_INFO_CHANGED [579 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797986986008.5156, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797986986008.7183, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986986013.0986, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797986986013.253, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797986986062.649, "phone_ms": 1797986985973.0, "line": "EVENT_NETWORK_INFO_CHANGED [579 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797986986080.124, "phone_ms": 1797986985980.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986986080.1606, "phone_ms": 1797986985990.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797986986080.364, "phone_ms": 1797986985993.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987001014.2292, "phone_ms": 1797987000906.0, "line": "EVENT_NETWORK_INFO_CHANGED [580 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987001024.7998, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987001114.586, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987001144.0437, "phone_ms": 1797987001057.0, "line": "EVENT_NETWORK_INFO_CHANGED [580 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987001393.059, "phone_ms": 1797987001302.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987001442.1682, "phone_ms": 1797987001355.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987001448.638, "phone_ms": 1797987001361.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797987001784.3127, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987002281.361, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987002281.5469, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987003032.0032, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987003032.1106, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987003399.0325, "phone_ms": 1797987003310.0, "line": "notifyType CALLBACK_LOST [579 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987003411.5945, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987003411.8403, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987003416.2231, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797987031947.2622, "host_before_ms": 1797987031988.9985, "host_after_ms": 1797987032036.0164, "host_ms": 1797987032036.022}
+{"source": "ip", "host_ms": 1797987038591.1384, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987038591.2007, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987038591.2627, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987038645.7336, "phone_ms": 1797987038558.0, "line": "EVENT_NETWORK_INFO_CHANGED [580 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797987038658.6797, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987038660.9297, "phone_ms": 1797987038573.0, "line": "notifyType CALLBACK_LOST [580 WIFI]"}
+{"source": "logcat", "host_ms": 1797987038675.9583, "phone_ms": 1797987038587.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987038677.7766, "phone_ms": 1797987038590.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987038767.6365, "phone_ms": 1797987038681.0, "line": "EVENT_NETWORK_INFO_CHANGED [581 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987038824.5815, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987038824.8074, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987038824.8704, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987038824.968, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987038847.3613, "phone_ms": 1797987038760.0, "line": "EVENT_NETWORK_INFO_CHANGED [581 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987038857.9697, "phone_ms": 1797987038765.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987038861.9802, "phone_ms": 1797987038775.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987038862.9185, "phone_ms": 1797987038776.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987053821.8904, "phone_ms": 1797987053734.0, "line": "EVENT_NETWORK_INFO_CHANGED [582 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987053845.231, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987053940.325, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987053967.4717, "phone_ms": 1797987053880.0, "line": "EVENT_NETWORK_INFO_CHANGED [582 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987054190.2102, "phone_ms": 1797987054102.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987054200.916, "phone_ms": 1797987054114.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987054202.4758, "phone_ms": 1797987054115.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797987054613.0696, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987054852.1558, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987054852.2644, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987055608.7957, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987055608.8804, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987056201.7566, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987056201.993, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987056211.0132, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987056217.9673, "phone_ms": 1797987056114.0, "line": "notifyType CALLBACK_LOST [581 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987091822.0918, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987091822.145, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987091822.1987, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987091862.2422, "phone_ms": 1797987091774.0, "line": "EVENT_NETWORK_INFO_CHANGED [582 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797987091880.3855, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987091936.216, "phone_ms": 1797987091848.0, "line": "notifyType CALLBACK_LOST [582 WIFI]"}
+{"source": "logcat", "host_ms": 1797987091978.4348, "phone_ms": 1797987091888.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987091979.1213, "phone_ms": 1797987091890.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987091997.3882, "phone_ms": 1797987091907.0, "line": "EVENT_NETWORK_INFO_CHANGED [583 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987092022.965, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987092023.1812, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987092025.3066, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987092025.4368, "line": "rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797987091972.543, "host_before_ms": 1797987092036.6497, "host_after_ms": 1797987092060.631, "host_ms": 1797987092060.6387}
+{"source": "logcat", "host_ms": 1797987092061.0483, "phone_ms": 1797987091974.0, "line": "EVENT_NETWORK_INFO_CHANGED [583 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987092074.667, "phone_ms": 1797987091978.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987092076.1558, "phone_ms": 1797987091989.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987092078.0415, "phone_ms": 1797987091990.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987107009.902, "phone_ms": 1797987106922.0, "line": "EVENT_NETWORK_INFO_CHANGED [584 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987107039.388, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987107161.9822, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987107186.764, "phone_ms": 1797987107099.0, "line": "EVENT_NETWORK_INFO_CHANGED [584 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987107404.3499, "phone_ms": 1797987107311.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987107407.7048, "phone_ms": 1797987107320.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987107409.3342, "phone_ms": 1797987107322.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797987107797.58, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987108120.0537, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987108120.159, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987108890.3606, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987108890.4497, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987109454.6912, "phone_ms": 1797987109361.0, "line": "notifyType CALLBACK_LOST [583 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987109479.4392, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987109479.6821, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987109479.918, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987143828.791, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987143828.825, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987143828.8496, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987143854.5188, "phone_ms": 1797987143766.0, "line": "EVENT_NETWORK_INFO_CHANGED [584 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "logcat", "host_ms": 1797987143888.8816, "phone_ms": 1797987143801.0, "line": "notifyType CALLBACK_LOST [584 WIFI]"}
+{"source": "ip", "host_ms": 1797987143898.393, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987143912.9856, "phone_ms": 1797987143822.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987143913.0938, "phone_ms": 1797987143825.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987143955.556, "phone_ms": 1797987143867.0, "line": "EVENT_NETWORK_INFO_CHANGED [585 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987143983.2554, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987143983.5364, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987143985.1208, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987143989.3877, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987144005.4592, "phone_ms": 1797987143917.0, "line": "EVENT_NETWORK_INFO_CHANGED [585 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987144014.148, "phone_ms": 1797987143923.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987144019.1396, "phone_ms": 1797987143932.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987144021.6855, "phone_ms": 1797987143934.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797987152013.7854, "host_before_ms": 1797987152060.8472, "host_after_ms": 1797987152102.5024, "host_ms": 1797987152102.5154}
+{"source": "logcat", "host_ms": 1797987158920.6516, "phone_ms": 1797987158832.0, "line": "EVENT_NETWORK_INFO_CHANGED [586 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987158956.2761, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987159059.401, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987159083.6223, "phone_ms": 1797987158996.0, "line": "EVENT_NETWORK_INFO_CHANGED [586 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987159294.1794, "phone_ms": 1797987159207.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987159313.716, "phone_ms": 1797987159226.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987159315.9678, "phone_ms": 1797987159228.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797987159733.7888, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987160240.6274, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987160240.7305, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987161016.2668, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987161016.329, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987161321.5986, "phone_ms": 1797987161234.0, "line": "notifyType CALLBACK_LOST [585 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987161338.124, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987161338.237, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987161340.1191, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987196141.402, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987196141.4795, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987196141.55, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987196195.7217, "phone_ms": 1797987196097.0, "line": "EVENT_NETWORK_INFO_CHANGED [586 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797987196216.9426, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987196223.5442, "phone_ms": 1797987196130.0, "line": "notifyType CALLBACK_LOST [586 WIFI]"}
+{"source": "logcat", "host_ms": 1797987196262.4446, "phone_ms": 1797987196174.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987196263.5024, "phone_ms": 1797987196175.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987196279.0425, "phone_ms": 1797987196185.0, "line": "EVENT_NETWORK_INFO_CHANGED [587 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987196294.9207, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987196295.21, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987196295.4763, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987196295.5508, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987196316.9917, "phone_ms": 1797987196229.0, "line": "EVENT_NETWORK_INFO_CHANGED [587 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987196325.0894, "phone_ms": 1797987196234.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987196333.9573, "phone_ms": 1797987196246.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987196335.9517, "phone_ms": 1797987196248.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987211354.1758, "phone_ms": 1797987211267.0, "line": "EVENT_NETWORK_INFO_CHANGED [588 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987211378.554, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987211489.255, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987211512.545, "phone_ms": 1797987211423.0, "line": "EVENT_NETWORK_INFO_CHANGED [588 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987211843.2803, "phone_ms": 1797987211756.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987211867.7026, "phone_ms": 1797987211780.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987211872.3853, "phone_ms": 1797987211784.0, "line": "Switching to new default network for"}
+{"source": "clock", "phone_ms": 1797987212035.1528, "host_before_ms": 1797987212102.7737, "host_after_ms": 1797987212124.1707, "host_ms": 1797987212124.1802}
+{"source": "ip", "host_ms": 1797987212149.0562, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987212601.7332, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987212601.8325, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987213369.801, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987213369.8765, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987213850.543, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987213859.6611, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987213867.6245, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987213872.0212, "phone_ms": 1797987213762.0, "line": "notifyType CALLBACK_LOST [587 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987248867.0884, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987248867.1113, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987248867.1353, "line": "Deleted wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987248923.204, "phone_ms": 1797987248835.0, "line": "EVENT_NETWORK_INFO_CHANGED [588 WIFI] going from CONNECTED to DISCONNECTED"}
+{"source": "ip", "host_ms": 1797987248950.49, "line": "Deleted wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987248993.0862, "phone_ms": 1797987248904.0, "line": "notifyType CALLBACK_LOST [588 WIFI]"}
+{"source": "logcat", "host_ms": 1797987249032.2756, "phone_ms": 1797987248942.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987249032.4014, "phone_ms": 1797987248943.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987249052.353, "phone_ms": 1797987248963.0, "line": "EVENT_NETWORK_INFO_CHANGED [589 CELLULAR] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987249077.4207, "line": "rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987249077.6682, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987249078.1409, "line": "rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987249078.2534, "line": "rmnet_data0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987249115.262, "phone_ms": 1797987249026.0, "line": "EVENT_NETWORK_INFO_CHANGED [589 CELLULAR] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987249152.329, "phone_ms": 1797987249033.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987249152.9805, "phone_ms": 1797987249044.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987249153.0056, "phone_ms": 1797987249045.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987264060.2305, "phone_ms": 1797987263971.0, "line": "EVENT_NETWORK_INFO_CHANGED [590 WIFI] going from CONNECTING to CONNECTING"}
+{"source": "ip", "host_ms": 1797987264090.7776, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987264225.886, "line": "wlan0 inet <address>"}
+{"source": "logcat", "host_ms": 1797987264259.6895, "phone_ms": 1797987264172.0, "line": "EVENT_NETWORK_INFO_CHANGED [590 WIFI] going from CONNECTING to CONNECTED"}
+{"source": "logcat", "host_ms": 1797987264591.6482, "phone_ms": 1797987264504.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987264615.6855, "phone_ms": 1797987264528.0, "line": "Switching to new default network for"}
+{"source": "logcat", "host_ms": 1797987264622.377, "phone_ms": 1797987264534.0, "line": "Switching to new default network for"}
+{"source": "ip", "host_ms": 1797987264855.5696, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987265088.1125, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987265088.2566, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987265848.4954, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987265848.5781, "line": "wlan0 inet6 <address>"}
+{"source": "logcat", "host_ms": 1797987266598.0886, "phone_ms": 1797987266510.0, "line": "notifyType CALLBACK_LOST [589 CELLULAR]"}
+{"source": "ip", "host_ms": 1797987266660.408, "line": "Deleted rmnet_data0 inet <address>"}
+{"source": "ip", "host_ms": 1797987266660.7039, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987266670.2017, "line": "Deleted rmnet_data0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797987272077.7463, "host_before_ms": 1797987272124.849, "host_after_ms": 1797987272167.062, "host_ms": 1797987272167.0723}

@@ -1,0 +1,29 @@
+20 opens, 0 failed
+S nearby on lab dbts_b1-q8-g8, 10 opens, delivered view
+  first picture, ms: median 1034, 795 to 1506
+  fill of the window, ms: median 1868, 1569 to 12284
+  goodput to the fill, Mbit/s: median 36, 4.91 to 44.2
+  scroll: median wait, ms: median 12, 11 to 12
+  scroll: longest wait, ms: median 19.5, 17 to 32
+  scroll: steps over 100 ms: median 0, 0 to 0
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  S: longest wait before the switch, ms: median 18.5, 16 to 32
+  S: longest wait across it, ms: median 17, 16 to 21
+  S: steps across it over 100 ms: median 0, 0 to 0
+  S: steps across it passed by unpainted: median 0, 0 to 0
+  S: frames held at Wi-Fi off: median 40, 40 to 40
+  S: errors: median 0, 0 to 0
+S on-demand on lab dbts_b1-q8-g8, 10 opens, delivered view
+  first picture, ms: median 1081, 769 to 1981
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 12, 12 to 12
+  scroll: longest wait, ms: median 770, 625 to 920
+  scroll: steps over 100 ms: median 6, 6 to 6
+  scroll: frames passed by unpainted: median 1, 1 to 2
+  S: longest wait before the switch, ms: median 216, 188 to 775
+  S: longest wait across it, ms: median 759, 625 to 920
+  S: steps across it over 100 ms: median 5, 5 to 5
+  S: steps across it passed by unpainted: median 1, 1 to 2
+  S: frames held at Wi-Fi off: median 6, 6 to 6
+  S: errors: median 0, 0 to 0
