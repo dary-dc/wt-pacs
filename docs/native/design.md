@@ -56,10 +56,12 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
 * A silence while an ask is owed stands in for the system's word (a server crash, a rebinding gone wrong); a carrier's
   NAT rebinding is left to quinn's passive move.
 * *Nearby* covers the rest: one frame held ahead was predicted to cover the wait at a 0.94 s pace (*derived*), but in
-  emulation a frame owed at Wi-Fi lost was late in 2 of 12 rounds (by up to 0.28 s): its depth is open (§Open 2).
-* What the move would add: predicted `ΔX`, 0.03–0.12 s (*derived*); *measured* (emulated) on a jump at Wi-Fi lost, 0.10–0.37 s,
-  over 100 ms in 11 of 12 rounds, because a new connection's whole frame takes 0.40–0.66 s: the move or an ask by
-  offset is put to the owner (§Open 2).
+  emulation a frame owed at Wi-Fi lost was late in 2 of 12 rounds (by up to 0.28 s), and in none of 12 once the
+  server's BBR no longer enters ProbeRtt at a connection's start (*measured*, emulated): its depth is open (§Open 2).
+* What the move would add: predicted `ΔX`, 0.03–0.12 s (*derived*); *measured* (emulated) on a jump at Wi-Fi lost,
+  0.13–0.14 s with the server's BBR fix, over 100 ms in 12 of 12 rounds (0.06–0.37 s before it, when every new
+  connection's first frame lost 0.04–0.33 s to ProbeRtt; [`evidence/first-version-trial.md`](evidence/first-version-trial.md)
+  §6): the move or an ask by offset is put to the owner (§Open 2).
 
 ## Decided
 
@@ -99,9 +101,9 @@ re-dial at best and costs up to one `R` for a frame over one datagram; it gains 
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move); for the first
 version, [`evidence/first-version.md`](evidence/first-version.md) §5. *Evidence so far* (emulated, one runner, `R` 80 ms,
-20 Mbit/s): the move ahead of make-before-break on a jump at Wi-Fi lost by 0.10–0.37 s, over 100 ms in 11 of 12 rounds,
-three times §4's `ΔX`; on a jump with Wi-Fi back, make-before-break 0.08 s ahead of the move ([`evidence/first-version-trial.md`](evidence/first-version-trial.md)).
-So the owner's choice of the move or an ask by offset, and *nearby*'s depth (one frame ahead was late in 2 of 12 rounds).
+20 Mbit/s): the move ahead of make-before-break on a jump at Wi-Fi lost by 0.13–0.14 s with the server's BBR fix, inside
+§4's `ΔX` band and over 100 ms in 12 of 12 rounds (0.10–0.37 s without it, §6); on a jump with Wi-Fi back, make-before-break 0.08 s ahead of the move ([`evidence/first-version-trial.md`](evidence/first-version-trial.md)).
+So the owner's choice of the move or an ask by offset, and *nearby*'s depth (one frame ahead was late in 2 of 12 rounds, none with the fix).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`
 (*NM* §1, §4). *Decides it*: *NM* I6 and its rule (D1 with mobile up at the switch below D1 without by more than 0.5 s).

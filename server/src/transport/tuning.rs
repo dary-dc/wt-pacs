@@ -160,6 +160,18 @@ mod tests {
         TransportTuning { congestion: Congestion::Cubic, ..TransportTuning::default() }
     }
 
+    /// A new connection's BBR stays in Startup through its first acknowledgements: its ten-second min-RTT clock starts
+    /// at the connection, so it does not enter ProbeRtt, and collapse its window, before it has a sample.
+    #[test]
+    fn a_new_bbr_starts_in_startup_not_probe_rtt() {
+        let now = std::time::Instant::now();
+        let mut bbr = Congestion::Bbr.factory(None).build(now, 1200);
+        bbr.on_sent(now, 1200, 0);
+        bbr.on_end_acks(now + std::time::Duration::from_millis(80), 1200, false, Some(0));
+        let state = format!("{:?}", bbr.into_any().downcast::<wtransport::quinn::congestion::Bbr>().unwrap());
+        assert!(state.contains("mode: Startup"), "{state}");
+    }
+
     /// The default, BBR, starts at quinn's 240 000 bytes, Cubic at its 12 000, and the flag's 38 400 reaches every
     /// controller.
     #[test]

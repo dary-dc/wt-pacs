@@ -1,6 +1,7 @@
 fn main() {
     println!("cargo:rerun-if-changed=../../patches/quinn-proto-0.11.19-probe-every-space.patch");
     println!("cargo:rerun-if-changed=../../patches/quinn-proto-0.11.19-port-only-mapped.patch");
+    println!("cargo:rerun-if-changed=../../patches/quinn-proto-0.11.19-bbr-min-rtt-from-start.patch");
     println!("cargo:rerun-if-changed=../../scripts/patch_crate.sh");
     let manifest = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap());
     let status = std::process::Command::new("bash")

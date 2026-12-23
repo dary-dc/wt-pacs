@@ -1,0 +1,72 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=1985383652720
+858	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+83459	handshake	-	-	conn=0 1rtt
+83017	answered	-	-	socket=0
+1020466	due	0	-	-
+84577	ask	0	-	conn=0
+173628	first_byte	0	-	-
+313862	half	0	306466	-
+477834	last_byte	0	607240	-
+1000823	cpu	-	-	us=15060
+1957466	due	1	-	-
+1022246	ask	1	-	conn=0
+1111008	first_byte	1	-	-
+1236339	half	1	316580	-
+1358770	last_byte	1	607240	-
+2894466	due	2	-	-
+1958550	ask	2	-	conn=0
+2000301	cpu	-	-	us=10652
+2045410	first_byte	2	-	-
+2172007	half	2	315160	-
+2295007	last_byte	2	607240	-
+3831466	due	3	-	-
+2896094	ask	3	-	conn=0
+2982848	first_byte	3	-	-
+3000315	cpu	-	-	us=9953
+3105516	half	3	303807	-
+3233369	last_byte	3	607240	-
+3233369	jump	32	-	from=3
+3233369	due	32	-	-
+3234452	ask	32	-	conn=0
+3321619	first_byte	32	-	-
+3443477	half	32	305236	-
+3443520	switch	32	-	kill -USR1 14434
+3444625	switch_exit	-	-	exit status: 0
+3446183	netlink	-	-	del_addr
+3446194	netlink	-	-	del_route
+3446196	netlink	-	-	del_route
+3446197	netlink	-	-	del_route
+3583791	send_error	-	-	socket=0 Network is unreachable (os error 101)
+3583806	send_error	-	-	socket=0 Network is unreachable (os error 101)
+3648648	netlink	-	-	new_route
+3648648	change	-	-	os src=10.1.0.2->10.2.0.2
+3648648	in_flight	-	-	32:305228
+3648880	dial	-	-	conn=1 socket=1
+3730851	ask	32	-	conn=1
+3648895	broken	32	305236	conn=0 connection lost
+3729457	answered	-	-	socket=1
+3648940	closed	-	-	conn=0 closed
+3730837	handshake	-	-	conn=1 1rtt
+3820874	first_byte	32	-	-
+4000626	cpu	-	-	us=14151
+5107369	due	33	-	-
+4171293	ask	33	-	conn=1
+4266011	half	32	313367	-
+4395687	last_byte	32	607240	-
+4395698	first_byte	33	-	-
+4520584	half	33	310705	-
+4645514	last_byte	33	607240	-
+5000753	cpu	-	-	us=12983
+6044369	due	34	-	-
+5109010	ask	34	-	conn=1
+5195853	first_byte	34	-	-
+5317718	half	34	303808	-
+5445514	last_byte	34	607240	-
+6001017	cpu	-	-	us=10526
+6981369	due	35	-	-
+6045699	ask	35	-	conn=1
+6134909	first_byte	35	-	-
+6256763	half	35	309484	-
+6382179	last_byte	35	607240	-
+6382214	end	-	-	done twice=305236 udp_rx=5299742 conns=2
