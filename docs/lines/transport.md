@@ -107,8 +107,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * Why a QUIC visit starts ~300 ms late (2026-12-23, WT-START-MODE, `claude/wt-start-mode` from `claude/fast-link-run`, draft PR 703):
   [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Run 1 (Chrome's net log on)
   changed Chrome's receive path and hid the mode; stage 2 (no net log, traced against untraced) showed it: quinn's BBR
-  enters ProbeRtt at the first acknowledgement. Owed: the owner's word on the quinn-proto patch, then
-  WT-START-PROBE-RTT-FIX (held) and its review; the review of this row.
+  enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
+  draft PR 739 into that branch): no late start, but a ~0.3 MB window after Startup in 7 of 20 visits; not proposed.
+  Owed: its review; WT-START-WINDOW-READ and its review; the review of this row.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its

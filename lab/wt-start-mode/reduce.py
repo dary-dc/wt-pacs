@@ -93,6 +93,7 @@ def server_side(cc, path, frame0_bytes, t0):
         "firstAck": row(cc[0]),
         "largestSampleMsBeforeFrame0": max((r["latest_us"] / 1e3 for r in cc if frame0 is None or r["t_us"] <= frame0["t_us"]), default=None),
         "atFrame0": row(frame0),
+        "modesToFrame0": list(dict.fromkeys(r["mode"] for r in cc if frame0 is None or r["t_us"] <= frame0["t_us"])),
         "smallWindowMsBeforeFrame0": small / 1e3,
         "end": row(cc[-1]),
         "path": closed and {k: closed[k] for k in ("rtt_us", "min_rtt_us", "cwnd", "congestion_events", "lost_packets", "sent_packets", "current_mtu")},

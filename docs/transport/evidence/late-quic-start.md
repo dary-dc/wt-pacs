@@ -225,7 +225,8 @@ other round trips and rates, a phone, `cubic-restart`, another browser.
 the new controller's `probe_rtt_last_started_at` to `Some(now)` (the `now` it is already passed), so BBR's first
 ProbeRtt comes 10 s into a connection, as every later one does, and never at the start. *Predicts (theory):* every
 visit at this cell is fast (F0 ~200 ms, F ~450–500 ms), nothing else changes in the first 10 s, and a fill longer than
-10 s meets its first ProbeRtt where it meets every later one today. Queued as WT-START-PROBE-RTT-FIX, held for the
+10 s meets its first ProbeRtt where it meets every later one today (*refuted in part by its run, §11: no visit late,
+but F0 ~280 ms and a small window after Startup in 7 of 20*). Queued as WT-START-PROBE-RTT-FIX, held for the
 owner's word, with its review: §7's rig, today's `bbr` against the patch, interleaved.
 
 ## 9 · For the owner, in plain words
@@ -241,3 +242,89 @@ and an untraced server showed the same split. The fix is a few lines in the quin
 10-second clock at the connection's start. It is not built; it is queued, held for your word, with a run to prove it.
 Separately: `docs/transport/design.md` §Decided says `cubic-restart` is the default controller, while the code's
 default is `bbr`; one of the two is out of date.
+
+## 10 · The fix on the same rig: BBR's ProbeRtt clock at the connection's start (pre-registered before its rows)
+
+*Fixed 2026-12-23 by the session that builds and runs it, before any counted row; the owner's word for a lab-only run
+12-23.*
+
+| outcome on WTs, the patched arm | leads to |
+| --- | --- |
+| every visit fast but a cold first visit with (b)'s mark, no ProbeRtt before frame 0, the fast visits' F0 and plain F as today's fast ones | the patch proposed for the default build, the owner's word; the cell `300-40` run as a second check |
+| any WTs visit slow without (b)'s mark, or a ProbeRtt before its frame 0 | not shown; no change; the slow visit's trace read at the step that carries it |
+| WT, today's `bbr`, has fewer than 3 slow visits of 20 | the run cannot tell the arms apart: say so, no change |
+
+* **The change, lab only.** `patches/quinn-proto-0.11.19-probe-rtt-clock-at-start.patch`: `BbrConfig::build` sets the
+  new controller's `probe_rtt_last_started_at` to `Some(now)` (the `now` quinn hands it as the connection is made), so
+  `is_min_rtt_expired` (§6's source lines) first holds 10 s into the connection, as it holds for every later ProbeRtt.
+  Applied by `scripts/patch_crate.sh` only under the server's feature `lab-probe-rtt-clock-at-start`; the default build
+  is unchanged, and the server's banner says `probe_rtt_clock_at_start` when it is on. Test:
+  `server/src/transport/tuning.rs` `bbr_s_first_probe_rtt_is_at_the_first_batch_unless_its_clock_starts_with_the_connection`,
+  run by the gate with and without the feature; four mutants fail it (the clock left at `None`, the clock an hour
+  ahead, `build.rs` ignoring the feature, the default build patched).
+* **Rig:** §7's, no net log, cell `1000-40`, run `3`, ten rounds, both kinds, seed `wt-start-probe-rtt-2026-12-23`.
+  Arms **WT** (the `lab-get,telemetry` build, today's `bbr`) and **WTs** (the same build with
+  `lab-probe-rtt-clock-at-start`), both traced, interleaved in the seeded order: 40 visits. Workflow
+  `.github/workflows/wt-start-probe-rtt.yml`, plan `lab/wt-start-mode/plan-clock-at-start.json`. If the first cell holds,
+  run `4` at `300-40` the same way.
+* **Reading:** `split.py` as in §8 (the slow count by F0 ≥ 350 ms, each theory's mark), and per arm (WT-START-MODE's
+  review asked for it) how many traced visits met ProbeRtt and reached ProbeBw before frame 0, and BBR's mode at frame 0
+  (`reduce.py`'s `modesToFrame0`, `atFrame0.mode`).
+* **Predictions (theory, from §8):** WT as in §8: 10 or more of 20 slow, ProbeRtt before frame 0 in every visit, and
+  the slow ones in ProbeBw at frame 0. WTs: no ProbeRtt before frame 0 in any visit; every visit fast (F0 < 350 ms)
+  but at most one cold first visit with (b)'s mark; F0 median ~200 ms, plain F ~450–500 ms, within 10 % of WT's fast
+  visits' medians; at frame 0 not in ProbeRtt; lost bytes at frame 0 no more than WT's fast visits'. **Refuted by**
+  any WTs visit slow without (b)'s mark, any ProbeRtt before a WTs frame 0, or WTs's fast medians more than 10 % above
+  WT's fast ones.
+* **Not read here:** what happens 10 s in (no fill here lasts that long; theory: the first ProbeRtt then is today's
+  every later one), other round trips and rates but `300-40`, a phone, another browser, `cubic-restart`.
+* **Fixtures and limits:** §5's.
+
+## 11 · The fix's run, 2026-12-23 (measured)
+
+Run 51339877305 at `a8468b2c4` (page `45f48aaa1`; smoke 51338054957, not counted), GitHub `ubuntu-24.04`, Chrome 158
+headless, cell `1000-40`, 40 visits, none failed, every frame exact; rows `lab/wt-start-mode/rows/1000-40-run-3.jsonl`,
+both arms' traces `rows/trace/1000-40-3-*`, the reading `rows/split-run-3.md`. No drop at the shaper or at Chrome's
+socket in any visit.
+
+| arm | slow (F0 ≥ 350 ms) | F0 median: all · fast · slow | ProbeRtt before F0 | mode at F0 | plain F, the ten fills |
+| --- | --- | --- | --- | --- | --- |
+| WT, today's `bbr` | 13 of 20 | 473 · 217 · 494 ms | 20 of 20 | ProbeBw 12, ProbeRtt 7, Startup 1 | 482, 484 (fast); 690–970 (slow) |
+| WTs, the clock at the start | 0 of 20 | 278 · 278 · — ms | 0 of 20 | Startup 20 | 580–586 (six); **3 493–4 464 (four)** |
+
+**What the patch did (measured):** the late start is gone (0 of 20 against 13 of 20; Fisher's exact p ≈ 1 × 10⁻⁵,
+derived), no WTs visit met ProbeRtt before frame 0, and every WTs F0 fell in 272–294 ms. (e) holds again on WT: its
+mark in 13 of 13 slow visits, 0 of 27 fast ones across both arms.
+
+**What it cost (measured), against §10's predictions:**
+
+* **F0 is not today's fast start.** WTs's median, 278 ms, is 28 % above WT's fast visits' 217 ms (predicted within
+  10 %: **refuted**), and 216 ms below WT's slow ones'. The trace says why: without the ProbeRtt, BBR's Startup grows
+  the window from 240 KB by what is acknowledged, ~95–105 ms under 1 MB in every WTs visit; today's fast visits jumped
+  to megabytes at the start's ProbeRtt (§8) and spent 4–10 ms there.
+* **Four of the ten WTs plain fills took 3.5–4.5 s**, 4–5 times WT's slowest (970 ms); two WTs jumps took 321 and 398
+  ms against WT's ≤ 109 ms. In 7 of 20 WTs visits (these six and one jump of 107 ms) BBR left Startup (Drain, then
+  ProbeBw) with its window at 0.25–0.36 MB and held it there to the end (one trace, round 3's fill: 295 111 B from 327
+  ms, 260 328 B at 3 700 ms, no loss), while its reported pacing rate was 2.4–3.0 Gbit/s. The other 13 stayed in Startup
+  to the end, their window 35–39 MB.
+* **Loss:** quinn counted lost bytes in 8 of 20 WTs visits and 5 of 20 WT visits, with no drop at the shaper or at
+  Chrome's socket.
+
+**Verdict, scoped (§5's fixtures):** not shown. The patch removes the late start but is not free: F0 lands ~60 ms
+after today's fast start, and in 7 of 20 visits BBR leaves Startup into a 0.25–0.36 MB window it does not grow, which
+made four fills 4–5 times slower and two jumps 3–4 times. So it is not proposed for the default build, and the second cell (`300-40`) is not run. Why
+the window stays small while the pacing rate is high is not read here: *theory*, two candidates from the source,
+`calculate_cwnd` growing the window only by `bytes_acked_this_window()` once full bandwidth is declared, or the
+bandwidth filter's estimate at Startup's exit; the next reading traces BBR's own fields (its bandwidth estimate,
+`cwnd`, `is_at_full_bandwidth`, the gains) a batch, on WTs at this cell. Today's `bbr` still carries the late start
+(§8); `cubic-restart` as the default stays the owner's separate decision (§9).
+
+## 12 · For the owner, in plain words (the fix's run)
+
+We tried the fix on the same test link: starting BBR's 10-second clock when the connection opens. It did what it was
+meant to do: no visit started late (none of 20, against 13 of 20 on today's server). But it is not safe to ship. Every
+start now took about 280 ms, a little slower than today's lucky fast starts (~220 ms), and in 7 of 20 visits the
+controller then settled on a sending window about a hundredth of what the link can carry and stayed there; in four
+of them a whole-series download took 3.5–4.5 seconds instead of under one. It looks like a second defect in quinn's
+BBR, which today's early ProbeRtt was hiding. Nothing in the product changed; the patch stays a lab-only build option. Next: a
+run that records BBR's own numbers to find why its window stops growing.

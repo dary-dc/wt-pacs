@@ -1,7 +1,8 @@
 # crates.io quinn-proto 0.11.19's manifest without dev-dependencies and metadata; the source is
 # that crate with patches/quinn-proto-0.11.19-probe-every-space.patch (docs/ARCHITECTURE.md
 # §What early SETTINGS cost) and -reply-repeated-initial.patch, off by default (docs/transport/
-# transport-conclusions.md §3, Answering a repeated Initial)
+# transport-conclusions.md §3, Answering a repeated Initial); feature lab-probe-rtt-clock-at-start adds
+# -probe-rtt-clock-at-start.patch (docs/transport/evidence/late-quic-start.md §10)
 
 [package]
 edition = "2021"
@@ -35,6 +36,7 @@ aws-lc-rs-fips = [
     "aws-lc-rs?/fips",
 ]
 bloom = ["dep:fastbloom"]
+lab-probe-rtt-clock-at-start = []
 default = [
     "rustls-ring",
     "log",

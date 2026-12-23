@@ -109,6 +109,10 @@ class Reduce(unittest.TestCase):
         """Below 1 MB from 60 to 200 ms, frame 0's row; the row before the data started is not counted."""
         self.assertEqual(visit(self.dir)["server"]["smallWindowMsBeforeFrame0"], 140)
 
+    def test_bbr_s_modes_to_frame_0_are_listed_once_each_in_their_first_order(self):
+        """Startup, ProbeRtt, Startup again to frame 0's row: two modes; ProbeBw after frame 0 is not one."""
+        self.assertEqual(visit(self.dir)["server"]["modesToFrame0"], ["Startup", "ProbeRtt"])
+
     def test_without_a_net_log_the_server_lands_on_the_driver_s_clock(self):
         """No net log: the connection's start is read from the visit's own CLOCK_MONOTONIC time."""
         visit(self.dir)
@@ -152,6 +156,18 @@ class Split(unittest.TestCase):
         start["client"]["firstMedia"] = start["client"]["ready"] + 149
         start["server"]["atFrame0"]["lost"] = 0
         self.assertEqual(split.signature({"start": start, "row": row}), {"a": False, "b": False, "c": False, "d": False, "e": False})
+
+    def test_each_arm_counts_its_visits_through_probe_rtt_and_probe_bw_and_its_mode_at_frame_0(self):
+        """WT met ProbeRtt twice and reached ProbeBw once before frame 0; WTs met neither and was in Startup; a jump's
+        time is not a plain fill's."""
+        server = lambda modes: {"modesToFrame0": modes, "atFrame0": {"mode": modes[-1]}}
+        rows = [{"arm": "WT", "kind": "plain", "F": 800, "start": {"server": server(["Startup", "ProbeRtt", "ProbeBw"])}},
+                {"arm": "WT", "kind": "jump", "F": 900, "start": {"server": server(["Startup", "ProbeRtt"])}},
+                {"arm": "WTs", "kind": "plain", "F": 470, "start": {"server": server(["Startup"])}},
+                {"arm": "WTs", "kind": "jump", "F": 9_000, "start": {"server": server(["Startup"])}}]
+        lines = split.arm_modes(rows).splitlines()
+        self.assertIn("| WT | 2 | 2 | 1 | ProbeBw 1, ProbeRtt 1 | 800 |", lines)
+        self.assertIn("| WTs | 2 | 0 | 0 | Startup 2 | 470 |", lines)
 
 
 if __name__ == "__main__":

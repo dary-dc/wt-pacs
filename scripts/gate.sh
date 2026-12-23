@@ -389,10 +389,11 @@ else
   skip "the lab's Go clients (lab/other-clients/go, lab/page-open/h3-host) — no go"
 fi
 run 1 cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
-step "lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass"
+step "lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass, BBR's clock patch applies"
 run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
 run 1 cargo test -p series-server --features lab-classify --quiet -- classify
 run 1 cargo test -p series-server --features lab-levers --quiet
+run 1 cargo test -p series-server --features lab-probe-rtt-clock-at-start --quiet -- bbr_s_first
 # The image workflow's lab tag, its features read from image.yml: lab/host/arms.sh's flags parse on that server.
 run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
 

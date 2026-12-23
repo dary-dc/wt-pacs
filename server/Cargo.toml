@@ -34,6 +34,8 @@ uring = ["dep:io-uring"]
 cert-compression = ["rustls/brotli", "rustls/zlib"]
 # Lab only: one file by HTTP/3 GET, with Range. docs/transport/evidence/exact-frames-under-loss.md §5
 lab-get = ["dep:h3", "dep:h3-quinn", "dep:http"]
+# Lab only: quinn's BBR starts its ProbeRtt clock at the connection's start. docs/transport/evidence/late-quic-start.md §10
+lab-probe-rtt-clock-at-start = ["quinn-proto/lab-probe-rtt-clock-at-start"]
 
 [dependencies]
 anyhow = { workspace = true }
