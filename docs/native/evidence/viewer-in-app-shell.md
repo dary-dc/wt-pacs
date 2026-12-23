@@ -128,6 +128,66 @@ folder per run's commit, `setup-<commit>`):
    cannot serve this client from `shouldInterceptRequest` (or `WebViewAssetLoader`, which rides on it) while the client
    starts its decoders from its downloader.
 
-## Results
+## Results, 2026-12-23 (measured, behaviour only)
 
-*Not yet run.*
+The protocol above was pushed at `b2b0bf444`, before any run; its one correction (Android's origin) at `e2e6652ac`,
+before the counted Android run. **Counted runs**: iOS, run 51244816959 at `3426e7a67` (no iOS file changed after it),
+rows [`viewer-in-app-shell/run-51244816959-3426e7a67/`](viewer-in-app-shell/run-51244816959-3426e7a67/); Android, run
+51261537959 at `e2e6652ac`, rows [`viewer-in-app-shell/run-51261537959-e2e6652ac/`](viewer-in-app-shell/run-51261537959-e2e6652ac/).
+`python3 lab/viewer-shell/verdict.py` on both gives the table. Every visit wrote its row; no miss, no content or render
+process lost, no visit timed out. Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
+`BE2A.250530.026.F3`, WebViews 133.0.6943.137 (*stock*) and 162.0.8232.0 (*snapshot*).
+
+| pass | iOS 18.6 | iOS 26.2 | Android, stock 133 | Android, snapshot 162 |
+| --- | --- | --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| fill, painted = decoded | 3 of 3 | 3 of 3 | **0 of 3**: 56 of 56 exact, every read-back worst \|Δ\| **1** | **0 of 3**: the same |
+| jump | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+| second visit from the cache | **0 of 3**: none read from the cache | 3 of 3 | 0 of 3 by the rule: 56 of 56 from the cache, exact; the read-backs as above | 0 of 3, the same |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
+
+Beside the passes (*measured*): no page was cross-origin isolated on iOS (as `ios-shell.md` i1) or on stock 133; the
+snapshot's was, through the allowlist. Every frame of every visit passed its digest. After each return the asked frame
+came over the wire (the status line's count rose by one), so the loopback socket or its redial carried it.
+
+**The two failures and their causes.**
+
+* **iOS 18.6 keeps no cache across a relaunch.** `typeof FileSystemFileHandle.prototype.createWritable` is
+  `"undefined"` there and `"function"` on iOS 26.2 (*measured*, every check row). `client/transport/cache.js` writes
+  each frame's file through `createWritable`, so on 18.6 `seriesDir` throws and the store falls back to memory, which a
+  relaunch loses (*derived*, from the code). *Source*: MDN's compatibility data,
+  `api/FileSystemFileHandle.json` (fetched 2026-12-23): `createWritable`, `"safari": {"version_added": "26"}`,
+  `safari_ios` mirroring it; `createSyncAccessHandle` (a worker's synchronous handle) `"version_added": "15.2"`. So
+  on an iPhone below iOS 26 the page in a shell, like Safari, caches nothing between visits; the page still fills
+  exact.
+* **On the emulator every read-back differs by one level from the CPU reference** (frames 0, 28, 55 and 55 windowed,
+  both WebViews, every visit), while iOS's Apple GPU and desktop Chromium's SwiftShader (setup above) gave 0. The
+  renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Theory, not
+  traced*: a rounding difference in that translator's shader arithmetic; nothing here tells whether a phone's GPU
+  paints exact. The digests say the decoded pixels are exact; only the paint differs.
+
+**Verdict, scope: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI,
+one HTJ2K series.** The product's viewer page, unchanged but for its start-up guard, runs in both systems' web views
+over the loopback relay: it opens, fills exact, jumps, scrolls, comes back from the background and asks a frame. What
+the route costs, as found: on iOS, the start-up guard (the app-scheme page is never isolated) and, below iOS 26, the
+cache between visits; on Android, the page cannot be served through `shouldInterceptRequest` (setup run 5), so the
+shell serves it over loopback; the emulator's paint is off by one level, which only a phone can confirm or clear. The
+relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+
+## In plain words, for the owner
+
+We put the real viewer page, the one the browser shows, inside two tiny test apps: one on Apple's iPhone simulator,
+one on an Android emulator, both on GitHub's machines, and fed it pictures through a small local relay standing in
+for the app's own network part. On both, the page opened the demo's breast tomosynthesis series, loaded all 56
+pictures intact, jumped and scrolled, survived being sent to the background and brought back, and fetched a new
+picture afterwards. So the plan of keeping our web client inside an app does not fail on the web views themselves.
+Three things need a word. On iPhones before iOS 26 the app would not keep pictures between visits, because that
+Safari version lacks the file-writing call our cache uses; the page still works, it just downloads again. On Android
+the app must serve the page from a little local web server rather than the usual "intercept" hook, because our
+decoder threads' files slip past that hook. And on the Android emulator the drawn picture was one brightness step off
+from the reference, probably the emulator's graphics, not the phone's; a real phone should be checked. To get this far
+we also fixed the relay, which ignored the page's first request. **Owner's decisions:** whether the client's start-up
+check may drop its isolation requirement for app shells (the iOS shell needs it), and whether the cache should gain a
+path for iOS below 26 (`createSyncAccessHandle` in the downloader's worker, available since 15.2), or accept no cache
+there.
