@@ -75,7 +75,7 @@ impl Planner {
     }
 
     /// Lab only: entries `n..` are exact frames; an ask for one keeps the fill, and a fill with no end stops at `n − 1`.
-    /// docs/client/evidence/one-downloader-design.md §2
+    /// docs/client/evidence/exact-frames-as-further-indexes.md
     pub fn exact_from(self, n: Option<u32>) -> Self {
         Self { exact_from: n, ..self }
     }

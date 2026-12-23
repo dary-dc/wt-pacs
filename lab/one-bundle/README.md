@@ -2,7 +2,7 @@
 
 The trial of [`docs/client/evidence/one-connection-for-both-series.md`](../../docs/client/evidence/one-connection-for-both-series.md)
 §Under the new goal §5, its page [`docs/client/evidence/exact-frames-as-further-indexes.md`](../../docs/client/evidence/exact-frames-as-further-indexes.md).
-The store is the one bundle of [`one-downloader-design.md`](../../docs/client/evidence/one-downloader-design.md) §2, made here
+The store is the one bundle of `docs/client/evidence/one-downloader-design.md` §2 (`claude/one-downloader-design` `70ed6d753`), made here
 rather than paired at the server's open: the wire, the planner, the ranks and the client see the same indexes either way.
 
 * `one-bundle.mjs`: `<view>.sbnd`'s N entries, then its exact series' N, as `<exact>-one.sbnd`.

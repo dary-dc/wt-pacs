@@ -96,7 +96,7 @@ const refetched = new Set();
 let paused = false;
 let stepped = false;
 let wantHead;
-/** Lab key: entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/one-downloader-design.md §2 */
+/** Lab key: entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/exact-frames-as-further-indexes.md */
 let exact = null;
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;

@@ -35,7 +35,7 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
-    /// Lab only: entries N.. of the bundle are the view's exact frames. docs/client/evidence/one-downloader-design.md §2
+    /// Lab only: entries N.. of the bundle are the view's exact frames. docs/client/evidence/exact-frames-as-further-indexes.md
     #[arg(long, value_name = "N")]
     pub exact_from: Option<u32>,
 }

@@ -45,7 +45,7 @@ At `230633ff2` on `claude/one-downloader-trial` (from `claude/one-connection-tri
 | the controller's `N + i` | `view-worker.js` `exactOnView`, `viewer.js` | through the trial |
 
 **The store: one bundle, not a pair at the server's open.** U:§5 names "the store's pairing a lab flag of `series-server`".
-Built instead is the one bundle of [`one-downloader-design.md`](one-downloader-design.md) §2 (reviewed 2026-12-23): the view's
+Built instead is the one bundle of `docs/client/evidence/one-downloader-design.md` §2 (`claude/one-downloader-design` `70ed6d753`, PR 761, reviewed 2026-12-23): the view's
 50 entries, then the exact series' 50, written by `lab/one-bundle/one-bundle.mjs`. Above the store the two are the same:
 `request_frame(N + i)`, the planner, the ranks, the wire and the client see the same indexes. What differs is only where the
 bytes are read from: one file against two, both in the page cache, and no second bundle to open at the session's start

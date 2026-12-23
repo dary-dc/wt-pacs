@@ -1,5 +1,5 @@
 // The view's bundle with its exact series' frames appended as entries N..2N−1; the page keeps the view's metadata.
-// docs/client/evidence/one-downloader-design.md §2, *One bundle*; lab/one-bundle/README.md
+// lab/one-bundle/README.md
 //
 //   node lab/one-bundle/one-bundle.mjs DIR VIEW_ID OUT_ID [--pack target/release/pack-series]
 import { execFileSync } from "node:child_process";
