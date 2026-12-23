@@ -34,7 +34,7 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 The rest: [`viewer/`](viewer/) the product's page (§The viewer), [`view/`](view/) what holds and paints its frames
 (§The viewer, *Where the frames are*), [`contract/`](contract/) the transport's clauses and the rigs,
 [`paint/`](paint/README.md) the painter. The lab's pages are in [`lab/harness/`](../lab/harness/),
-and the telemetry recorder in [`lab/client-telemetry/`](../lab/client-telemetry/).
+and [`telemetry/`](telemetry/) the telemetry recorder, off unless its bundle is loaded instead of the product's.
 
 **An AV1 series.** `opts.decoder.codec` names the series' codec: `"htj2k"` (or absent) is today's
 path untouched, `"av1"` loads `av1.js` and, at the decoder's start, both decoders it may need — dav1d-WASM

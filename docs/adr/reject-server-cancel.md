@@ -12,6 +12,13 @@
 > in the deque for cancel to reach. The rejection holds on both architectures. See §3e of
 > [`client-window-depth.md`](client-window-depth.md).
 >
+> **Corrected 2026-12-22: what this refuses is a server message, not a client's stop.** The cancel weighed here is a
+> `CancelFrames` message to a server-side ask queue, which no longer exists. A client stopping a frame's own media
+> stream (`docs/WIRE.md` §A stop on a media stream ends that stream only) is another mechanism, reaching the bytes
+> already handed to the transport that §3 says a cancel cannot: on a jump during a fill it made the asked frame land
+> 0.70–0.92 s sooner at 40 and 150 ms ([`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md),
+> measured, runners). Read §3's "the client still had to drain in-flight streams" as true of a client that does not stop them.
+>
 > **§1–§3 stand as a record, but the measurement is weaker than it reads.** Two regime defects found
 > later: the sweep ran at `D ≈ 1`, where the mechanism is zero by construction, and the trace has
 > `frame_modulo: 3` — three unique frames, so the cache saturates immediately and there is nothing for

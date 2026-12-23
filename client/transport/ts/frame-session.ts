@@ -97,6 +97,8 @@ export abstract class FrameSession {
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
   private reads = 0;
+  /** A WebTransport media stream's stop, by the frame its envelope head named; none over a WebSocket. */
+  private carrying = new Map<number, () => Promise<void>>();
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   private closedReason: string | null = null;
   private readonly wire: WireBuffers;
@@ -180,12 +182,16 @@ export abstract class FrameSession {
   }
 
   /** Read envelopes until the stream ends. docs/CLIENTS.md#a-truncated-frame-is-a-failure */
-  protected async pumpFramedStream(stream: ReadableStream<Uint8Array>) {
+  protected async pumpFramedStream(stream: ReadableStream<Uint8Array>, stoppable = false) {
     const onRead = () => {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
+    let carried = -1;
+    const stop = () => cancel();
+    const release = () => this.carrying.get(carried) === stop && this.carrying.delete(carried);
     const onHead = (index: number) => {
+      if (stoppable) this.carrying.set((carried = index), stop);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -212,6 +218,7 @@ export abstract class FrameSession {
       for (;;) {
         const env = await next();
         if (!env) break;
+        release();
         if (env.ok) {
           this.deliver(env.index, env.codestream, performance.now());
           continue;
@@ -223,8 +230,25 @@ export abstract class FrameSession {
     } catch {
       /* stream ended */
     }
+    release();
     // The stop on a stream left unread, so the server drops its rest; the session goes on. docs/WIRE.md#fod-messages
     await cancel().catch(() => {});
+  }
+
+  /**
+   * Stops the media stream of every frame in flight that `keep` refuses and no ask waits on, owed by nothing so its cut
+   * fails nothing; the server drops its rest and serves on. Returns the frames stopped. docs/WIRE.md §A stop on a media stream ends that stream only
+   */
+  stopFrames(keep: (frameIndex: number) => boolean): number[] {
+    const stopped: number[] = [];
+    for (const [index, stop] of this.carrying) {
+      if (keep(index) || this.waiters.has(index)) continue;
+      this.carrying.delete(index);
+      this.fill?.pending.delete(index);
+      stopped.push(index);
+      void stop().catch(() => {});
+    }
+    return stopped;
   }
 
   /** `onHead` runs once the frame's envelope head is read, before its body. */

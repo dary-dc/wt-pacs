@@ -1,3 +1,5 @@
 .series/
 .nginx/
 dist/
+.base/
+.base1/

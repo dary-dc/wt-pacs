@@ -1,5 +1,6 @@
 //! QUIC transport knobs. Cubic with nothing else set is quinn's stock configuration byte for byte.
 
+use crate::transport::delivered_window::DeliveredWindowConfig;
 use crate::transport::loss_bound::LossBoundConfig;
 use crate::transport::restart::SlowStartRestartConfig;
 use anyhow::{anyhow, Result};
@@ -19,6 +20,8 @@ pub enum Congestion {
     CubicRestart,
     /// BBR under BBRv3's loss bound. `loss_bound.rs`.
     BbrBound,
+    /// BBR with its window held to 2 × the BDP a round delivered. `delivered_window.rs`.
+    BbrDelivered,
     /// Lab only: `cubic-restart` that skips the cut on a loss that met no queue. lab/cc-classify.
     #[cfg(feature = "lab-classify")]
     CubicClassify,
@@ -37,6 +40,7 @@ impl Congestion {
             Self::Bbr => bbr,
             Self::CubicRestart => Arc::new(SlowStartRestartConfig::new(cubic)),
             Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
+            Self::BbrDelivered => Arc::new(DeliveredWindowConfig::new(bbr)),
             #[cfg(feature = "lab-classify")]
             Self::CubicClassify => Arc::new(cc_classify::LossClassifyConfig::new(Arc::new(SlowStartRestartConfig::new(cubic)))),
         }
@@ -48,6 +52,7 @@ impl Congestion {
             Self::Bbr => "bbr",
             Self::CubicRestart => "cubic-restart",
             Self::BbrBound => "bbr-bound",
+            Self::BbrDelivered => "bbr-delivered",
             #[cfg(feature = "lab-classify")]
             Self::CubicClassify => "cubic-classify",
         }
@@ -177,7 +182,7 @@ mod tests {
         let start = |t: TransportTuning| t.congestion.factory(t.initial_window).build(std::time::Instant::now(), 1200).initial_window();
         assert_eq!(start(TransportTuning::default()), 240_000);
         assert_eq!(start(stock()), 12_000);
-        for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound] {
+        for congestion in [Congestion::Cubic, Congestion::Bbr, Congestion::CubicRestart, Congestion::BbrBound, Congestion::BbrDelivered] {
             assert_eq!(start(TransportTuning { congestion, initial_window: Some(38_400), ..TransportTuning::default() }), 38_400);
         }
     }

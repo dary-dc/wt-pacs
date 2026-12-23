@@ -69,6 +69,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
+  Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
+  ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
+  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
+  ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
+  `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
+  (§5 there; found there: at a reading pace the downloader's 3 s stall never fires, not queued); §6's five measurements,
+  the owner's choice; before §7's first round, a switch offset per round in PR 590's driver, an advocate per option, the
+  lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
+  3 800, not 4 000.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
@@ -93,6 +102,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
+| #633 | the sent-bytes ratio defined and measured: at 150 ms the QUIC overflow is quinn's `bbr`, not the relay; `bbr-bound` halves the bytes, misses the rule on one link's fill (`claude/sent-bytes`, 2026-12-22; carries #603's and #604's branches) | draft, reviewed; its correction's review owed |
+| #658 | `bbr-delivered`: quinn's BBR with its window from the delivered rate, measured on five forms; bytes 0.59–0.61 of `bbr`'s at 150 ms, nothing slower; proposed as the default to the owner (`claude/sent-bytes-fix` into `claude/sent-bytes`, 2026-12-22; carries #632); the review's test gap (the best of the rounds, the floor) and three wordings closed 12-22 | draft, its fix review owed |
+| #604 | telemetry as product code, off by default: `server/telemetry/`, `client/telemetry/`, path rows with numbered client addresses (2026-12-22) | draft, its review owed; the dev image's build owed at the merge |
 
 ## Owed runs
 
@@ -120,6 +132,23 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
   (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
   rerun. Owed: the amendment's blind review.
+* Run 2026-12-22 on runners: the sent-bytes ratio (bytes on the wire ÷ frame bytes needed) at 150 ms through the relay
+  (queues 100 and 400 ms) and through a kernel qdisc, six arms, 720 visits:
+  [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9; outcome S, the design's *Open*
+  item now `bbr` or `bbr-bound`, the owner's. Reviewed 2026-12-22 (one blocker: the 40 ms overflow stated as absent);
+  corrected the same day, docs and one test, no rerun: §9's correction and the design's `bbr` option. Owed: the
+  correction's blind review; the same on a phone.
+* Run 2026-12-22 on runners: the window from the delivered rate (`bbr-delivered`) against `bbr`, `bbr-bound` and WS on
+  five forms, 1 000 visits: [`../transport/evidence/the-window-from-the-delivered-rate.md`](../transport/evidence/the-window-from-the-delivered-rate.md)
+  §9; no outcome by the letter (five cells `not conclusive`, none `worse`), `bbr-delivered` proposed as the default to the
+  owner. The jump's frames written twice (1.24–1.29) are not touched by the stop; cause read, fix queued (FILL-WRITTEN-ONCE).
+  Owed: its blind review; the owner's choice of default; the same on a phone.
+* A jump during a fill (2026-12-22, `claude/jump-wait`, draft PR 632 into `claude/htj2k-transports`): the client stops the
+  fill frames in flight a new want dropped; measured on runners, c40 and c150, J 0.70–0.92 s sooner, fill and scroll
+  a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
+  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test). Owed: their blind
+  review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
+  stopped too); the WASM client's stop.
 
 ## Waits for the owner
 

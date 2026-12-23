@@ -60,6 +60,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | A WebSocket carrying the same bytes, built, off by default; no TCP for the fill unless proven | 2026-10-02; 2026-11-11 | the owner | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback; [`../client/design.md`](../client/design.md) §Decided |
 | The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
+| The sent-bytes ratio is the transport's efficiency metric (bytes on the wire ÷ frame bytes the reader needed, floor ≈ 1.04); at 150 ms the QUIC overflow is our sender's (quinn's `bbr`), not the relay's | 2026-12-22 | measured | [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §2, §9 |
 | A stop on a media stream ends that stream only; leaving is the session's close or the control stream's end. A wire change: before, any stream stop was a goodbye | 2026-12-12 | the owner | [`../WIRE.md`](../WIRE.md) §FoD messages; the owner's call on EXACT-BEHIND-FILL (PR 524) |
 
 ## Open
@@ -97,16 +98,20 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ×1.01–1.23), every HTTP `fetch` arm jumps in ×0.30–0.55 of WT's time, clean included; at 150 ms the QUIC arms have
   about half their packets dropped at the relay's queue and the TCP arms about 3 %, so a TCP arm's difference there may
   be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
-* **quinn's `bbr` or the relay: why the QUIC arms overflow the queue.** Through the relay's 100 ms tail-drop queue at
-  20 Mbit/s, quinn's `bbr` (WT, H3) offers about twice what the link delivers at 150 ms, on clean forms too; the
-  kernel's `bbr` does not; at 40 ms 15–60 % of QUIC visits overflow, no TCP visit does. *Options (theory):* quinn's
-  `bbr`, a port of quiche's BBRv1, overshoots the path's capacity: a real queue drops the same, and the product's
-  sender loses about half its packets at long round trips; or the relay meets QUIC's packets unlike TCP's (their bursts
-  on the TUN): an artefact of the rig, absent on a real link. *Decides:* the same arms through a second link model (a
-  kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
-  [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
-  its rows cannot tell the two apart. On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop
-  at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
+  The jump's gap is mostly the fill frames in flight; the client's stop of them closes 0.7–0.9 s of it on clean links:
+  [`evidence/a-jump-during-a-fill.md`](evidence/a-jump-during-a-fill.md).
+* **quinn's `bbr` sends about twice what a 150 ms path holds: keep it, `bbr-delivered` or `bbr-bound`.** The excess is
+  our sender's (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's
+  `bbr` 1.07; its cause, a bandwidth estimate from pairs of acknowledgements kept at its maximum (theory, from the source).
+  *Options:* keep `bbr` (twice the bytes and about 2 × `bbr-delivered`'s server CPU at 150 ms, 3.5–4 × `bbr-bound`'s;
+  at 40 ms and on a 400 ms queue 3–12 of 20 visits send up to 2.6 × what crosses); `bbr-delivered`, its window held to 2 × the BDP a round delivered (ratio 1.23–1.25
+  at 150 ms, 1.04 where 2 × BDP fits the path, no overflowing visit at 40 ms or on the deep queue, CPU 0.48; F `tie` on
+  five forms, nothing `worse`; five cells `not conclusive` under the rule); `bbr-bound` (ratio 1.11–1.16; the fill on a
+  jump 2–5 % slower on two forms). *Proposed:* `bbr-delivered` as the default, to the owner, not made. *Decides:* the
+  owner; then the same on a phone. *Evidence:* [`evidence/the-window-from-the-delivered-rate.md`](evidence/the-window-from-the-delivered-rate.md)
+  §9 (measured, runners, 20 Mbit/s, 40 and 150 ms, tail drop 100/400 ms and a kernel qdisc, 1 % random loss on one
+  form), [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9; on a kernel netem + tbf shaper at 300 Mbit/s and 40 ms
+  the QUIC arms still drop at the 100 ms queue, no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
@@ -136,8 +141,19 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   items 1, 12; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback.
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP, and a swallowed dial costs 4 s; whether
   the WebSocket or the race is enabled waits on a field failure rate. [`transport-conclusions.md`](transport-conclusions.md) §9 item 10.
-* **A handover:** Chromium's WebTransport client does not migrate (source read, no phone tried), so every handover
-  is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+* **A handover:** no browser's WebTransport migrates (Chromium 159–160, Firefox 162, WebKit *derived*, read 2026-12-20; HTTP/3 `fetch`
+  only in Chromium on Android with a request open; Apple's and Android's native stacks only when an app opts in, with no
+  WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
+  is a cold re-dial: on one phone every switch did, the reader waiting 1.6–2.7 s off Wi-Fi and 0.25–0.65 s back
+  (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
+  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, not yet split. A move waits for
+  the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
+  write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
+  written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
+  ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
+  [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  What a move would keep, by mechanism and stack, and that this server's dual-stack quinn keeps no window on a port-only
+  change (*derived*): [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md).
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
 * **A link above 100 Mbit/s:** up to 300 Mbit/s the link holds every arm (*theory*). On a CI runner (*measured*, one run,
@@ -165,7 +181,7 @@ plane, [`../rig-limits.md`](../rig-limits.md) §3), one DBT volume `dbts_b1` and
 | --- | --- | --- | --- | --- |
 | T1 | withdraw `bbr`, retire `bbr-bound`? | relay, 1 % random loss: BBR fills in 0.11–0.12 of Cubic's time (**measured**); the phone's Wi-Fi: loss congestive, `cubic-restart` faster in 9 of 10 pairs (**measured**) ([`../client/evidence/congestion-controller.md`](../client/evidence/congestion-controller.md)) | the loss mix on real links, read from the server's round-trip samples; protocol `claude/design-congestion-controller:docs/transport/transport-conclusions.md` §Proposed | a host, a phone, a real link |
 | T2 | initial window 12 000 or 38 400 B; `--initial-rtt-ms` | 38 400 B: −28 to −33 % on a fresh session's first ask on the unshaped link, but +12 to +25 % on a 250 KB ask behind a 10-packet queue (**measured**, relay, [`../transport/transport-conclusions.md`](transport-conclusions.md) §3 *A 32-packet initial window* and its summary table); on the exact server no setting shown free: −708 ms a press at 18 Mbit/s behind a short queue with a view cost not excluded, −165 ms behind an 800 ms queue for +202 ms on the view (**measured**, `claude/exact-levers:lab/exact-levers/README.md`) | the same cells at loaded RTTs from published cellular and Wi-Fi measurements, then a real link | relay forms, then a real link |
-| T3 | how an ask waits behind a fill | behind up to Chromium's 6 MiB stream credit: 2.8 s at 18 Mbit/s, 0.08 s at 600 (**derived**, [`../design/wire.md`](../design/wire.md) §2); a send window that follows cwnd: the ask ×0.32–0.90, the fill up to +45 ms in one cell (**measured**, [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)); a stream a frame with asks ranked first (PR 473): jumps ×0.15–0.58 on the lossy and LTE forms, but after a jump on deep queues the fill ×1.06–1.07, and seven cells ×1.06–1.12 with a 6 MiB send window; ~7.8 % more packets after a jump, unexplained (**measured**, PR 473 §Fix) | why PR 473 ran slower, against its floor; then the send cap against ranked streams, interleaved; a wire change is the owner's | the relay |
+| T3 | how an ask waits behind a fill | behind up to Chromium's 6 MiB stream credit: 2.8 s at 18 Mbit/s, 0.08 s at 600 (**derived**, [`../design/wire.md`](../design/wire.md) §2); a send window that follows cwnd: the ask ×0.32–0.90, the fill up to +45 ms in one cell (**measured**, [`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md)); a stream a frame with asks ranked first (PR 473): jumps ×0.15–0.58 on the lossy and LTE forms, but after a jump on deep queues the fill ×1.06–1.07, and seven cells ×1.06–1.12 with a 6 MiB send window; ~7.8 % more packets after a jump, unexplained (**measured**, PR 473 §Fix); a jump that moves the want, with the client stopping the fill frames in flight it dropped: 0.70–0.92 s sooner (×0.60–0.79) at 40 and 150 ms on clean links, the fill and a scroll a tie (the scroll by a second run: ×0.97–1.02); stopping late arrivals too, ×0.46–0.49 at 150 ms (**measured**, runners, [`evidence/a-jump-during-a-fill.md`](evidence/a-jump-during-a-fill.md)) | why PR 473 ran slower, against its floor; then the send cap against ranked streams, interleaved; a wire change is the owner's | the relay |
 | T4 | the window's kept part on by default | a far jump during the download waited ×3.51 on emulated LTE, ×4.59 on the lossy form (**measured**, [`../design/client.md`](../design/client.md) §3) | after T3; whether one mode (the window) replaces the fill and on-demand modes | the relay, then a phone |
 | T5 | the exact frame on its own session (A) or first in the view's (C) | C's floor ×0.15–0.49 of A's during a download (**derived**, `dbts_b1`; `claude/work-ledger:docs/queue/EXACT-PATH-OPTIONS/page.md` §1); C needs the series named on the wire and a server session over several stores | a race of A against C built and timed (in flight) | the relay |
 | T6 | the WebSocket as default, fallback or race | 90 Mbit/s, 2 ms: fill and scroll tie, first picture not conclusive; 20 Mbit/s, 40 ms, 1 % loss: first picture ties, fill not conclusive (**measured**, 11 rounds a profile, [`../design/wire.md`](../design/wire.md) §1 *Timed since*); a swallowed UDP dial costs 4 s (**measured**); 3–5 % of networks impair UDP (**source**, 2016); off the host, 2026-12-08: the WebSocket and both WebTransport clients reach the lab host and deliver `usb_cine` whole and exact from GitHub-hosted runners at 114–197 ms, the WebSocket's fill no slower there (**measured**, a reading, not a comparison: §In flight *The lab host's first results*) | a field rate of UDP failures; the WebSocket on a phone's real link | a phone on the lab host (the cellular sitting's cell T) |

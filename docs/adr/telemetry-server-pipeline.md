@@ -7,7 +7,7 @@ a trait default. Supersedes the inline `FrameSink` / `RecordedSink` hooks and th
 field, whose name is not to be revived.  
 **Client side:** [`telemetry-instrument-clients-from-outside.md`](telemetry-instrument-clients-from-outside.md).
 
-Lab-only frame-pipeline timing. **A default build contains no telemetry code**, and
+Frame-pipeline timing, product code off by default since 2026-12-22 (the owner; its crate `server/telemetry/`, lab-only before). **A default build contains no telemetry code**, and
 `server/scripts/check_telemetry_absent.sh` proves it (§Absence).
 
 ## Context
@@ -22,7 +22,7 @@ it.
 | --- | --- | --- | --- |
 | App seam | `server/src/transport/pipeline.rs` | trait `FramePipeline` + `ProductPipeline` | read → write, or refuse |
 | Lab wrapper | same file | `RecordedPipeline<P>`, `#[cfg(feature = "telemetry")]` | stamp at each step's entry, delegate |
-| Recorder | `lab/server-telemetry/` (the crate the `telemetry` feature adds; `crate::record` in the server) | `Tap`, its sink and report, path sampling, `cc_trace` | the rows, the report, the controller trace |
+| Recorder | `server/telemetry/` (the crate the `telemetry` feature adds; `crate::record` in the server) | `Tap`, its sink and report, path sampling, `cc_trace` | the rows, the report, the controller trace |
 | Wire seam | `server/src/transport/link.rs` | `Link` | open the media path; write envelopes and refusals; `finish` the session |
 
 **The trait default `serve` owns the story**, written once; implementors override steps, never
@@ -94,7 +94,7 @@ WTPACS_TELEMETRY=1 target/release/series-server …
 
 The defaults were set on 2026-09-06 without a product answer; change them by env. Every session is
 recorded, and the final report is exact and inlines `server_frames` up to 1 000 000 rows
-(`INLINE_CAP`, `lab/server-telemetry/src/report.rs`). Both were env variables with no caller, `WTPACS_TELEMETRY_SAMPLE`
+(`INLINE_CAP`, `server/telemetry/src/report.rs`). Both were env variables with no caller, `WTPACS_TELEMETRY_SAMPLE`
 and `WTPACS_TELEMETRY_INLINE_CAP`, until 2026-10-03; code:
 `git show archive/arms-2026-10-03:server/src/record/tap.rs`.
 
@@ -110,6 +110,9 @@ totals but for the close packet the sampled side sends itself, which can leave a
 in 9 of 30 test runs; corrected 2026-12-09 by its review), so a session shorter than the interval is no longer missing; a loss classifier reads only the periodic
 rows (`closed: false`). The lab host runs it with `lab/host/deploy.sh <commit> stats` and collects it with
 `path-stats.sh` ([`../design/lab-host.md`](../design/lab-host.md) §5).
+*Changed 2026-12-22 (the owner: no client address in a row):* where the client was is `client_address`, each
+distinct address numbered in order of first sight in the process (an IPv4-mapped one counted as IPv4), with
+`client_port` and `client_family` (4 or 6); the address itself is never written.
 
 ## What a row records
 
@@ -355,6 +358,20 @@ The same review capped a wire-supplied FoD length at 4 MiB (`MAX_FOD_LEN`), whic
 client make the server allocate 4 GB. *2026-10-16:* the cap is now 64 KiB, and the WebSocket's frame cap with it
 ([`../WIRE.md`](../WIRE.md) §FoD messages). **Not measured:** `write_us` (v2's `send_us`) under real flow
 control on a shaped link.
+
+## Read as product code, 2026-12-22
+
+The crate moved from `lab/` to `server/telemetry/`, still behind the off-by-default `telemetry` feature (the owner,
+2026-12-22). Read once against `CLAUDE.md`: what each output's last user is, from `git grep` of its switch and its
+fields at the move. Nothing was removed; each proposal waits on the owner.
+
+| output | switch | its users at the move | proposal |
+| --- | --- | --- | --- |
+| controller trace, a row per batch of ACKs (`cc_trace.rs`, `Row`) | `WTPACS_CC_TRACE` | only the AV1 delivery runs, `lab/av1/delivery/total-time/run.mjs` and `top-first/run.mjs` (their `pacing`, `delivered`); unset on phones ([`../devices.md`](../devices.md)) | the only output a closed experiment alone uses: remove `Row` and its switch once the AV1 line owes no rerun of either |
+| congestion events (`cc_trace.rs`, `Loss`) | `WTPACS_LOSS_TRACE` | phone runs (`lab/phone/losses.py`: `rtt_latest_us`; [`../transport/network-mode.md`](../transport/network-mode.md) §3) and the loss classifier's rig (`lab/loss-class/run.py`: `now_ns`, `sent_ns`, `persistent`) | keep; `now_ns` and `sent_ns`, the `CLOCK_MONOTONIC` join with `link_impair.py --drop-log`, have only the classifier's rig as user: drop them with that rig |
+| path rows (`path.rs`) | `WTPACS_PATH_TELEMETRY` | the network-change tools (`handover.py`, `losses.py`), `lab/host/compose.stats.yml`, `deep_queue_cells.sh` | keep: the product's view of a migration, now with no client address (§Turning it on) |
+| frame and session rows, the row file, the report (`tap.rs`, `rows.rs`, `report.rs`, `sink.rs`) | `WTPACS_TELEMETRY` | the downloader's cells (`lab/harness/`), `verify_e2e.py`, `telemetry_e2e_baseline.sh`, the window harness's join on `ask_ordinal` | keep |
+| timer summary | `WTPACS_TELEMETRY_SUMMARY_MS` | `lab/scripts/telemetry_kill_test.sh` only, the hard-kill check, which neither the gate nor CI runs | keep (what a `SIGKILL` leaves); run that check in the gate or say it is not owed |
 
 ## Consequences
 
