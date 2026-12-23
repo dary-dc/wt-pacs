@@ -40,6 +40,7 @@ def visit(dir, resent_at=None, truncated=False):
         ev(150, TYPES[7], missing_packets=[7]),
         ev(160, TYPES[8]),
         ev(170, TYPES[9]),
+        ev(400, TYPES[8]),
         ev(470, TYPES[2], size=1400),
     ]
     if resent_at is not None:
@@ -69,7 +70,7 @@ class Reduce(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp())
 
     def test_the_client_steps_are_read_from_the_webtransport_client_s_creation(self):
-        """Each step is its first event's time less the client's creation; media, the first server uni after the ask."""
+        """Each step is its first event's time less the client's creation; media, the first server uni past HTTP/3's control."""
         c = visit(self.dir)["client"]
         self.assertEqual((c["firstSent"], c["firstReceived"], c["handshakeDone"], c["ready"]), (1, 41, 82, 83))
         self.assertEqual(c["askSent"], 83)
@@ -80,7 +81,7 @@ class Reduce(unittest.TestCase):
         c = visit(self.dir, resent_at=301)["client"]
         self.assertEqual(c["resent"], [{"t": 301, "level": "ENCRYPTION_INITIAL", "type": "PTO_RETRANSMISSION"}])
         self.assertEqual((c["acksWithGaps"], c["firstAckWithGap"]), (1, 150))
-        self.assertEqual(c["blockedReceived"], ["QUIC_SESSION_STREAMS_BLOCKED_FRAME_RECEIVED"])
+        self.assertEqual((c["blockedReceived"], c["firstBlocked"]), (["QUIC_SESSION_STREAMS_BLOCKED_FRAME_RECEIVED"], 160))
         self.assertEqual((c["windowUpdatesSent"], c["firstWindowUpdate"]), (1, 170))
 
     def test_received_bytes_fall_in_25_ms_bins_and_the_largest_silence_is_found(self):
@@ -107,11 +108,12 @@ class Reduce(unittest.TestCase):
 
 class Split(unittest.TestCase):
     def test_each_signature_marks_its_own_visit(self):
-        """(a) a sample ≥ 150 ms, (b) an early resend or a connection ≥ 100 ms late, (c) a BLOCKED frame, (d) a drop or lost bytes."""
+        """(a) a sample ≥ 150 ms, (b) an early resend or a connection ≥ 100 ms late, (c) a BLOCKED frame before frame 0
+        or media ≥ 150 ms after ready, (d) a drop or lost bytes."""
         start = visit(Path(tempfile.mkdtemp()), resent_at=60)
         row = {"counters": {"server->client": [{"dropped": 0}]}, "F0": 500}
         self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": True, "d": True})
-        start["client"]["blockedReceived"] = []
+        row["F0"] = 160
         start["server"]["atFrame0"]["lost"] = 0
         start["server"]["largestSampleMsBeforeFrame0"] = 150
         start["client"]["resent"] = []
@@ -123,7 +125,9 @@ class Split(unittest.TestCase):
         start["server"]["connectionStart"] = start["client"]["firstSent"] + 99
         start["server"]["largestSampleMsBeforeFrame0"] = 149
         start["client"]["resent"] = []
-        start["client"]["blockedReceived"] = []
+        start["client"]["firstMedia"] = start["client"]["ready"] + 150
+        self.assertTrue(split.signature({"start": start, "row": row})["c"])
+        start["client"]["firstMedia"] = start["client"]["ready"] + 149
         start["server"]["atFrame0"]["lost"] = 0
         self.assertEqual(split.signature({"start": start, "row": row}), {"a": False, "b": False, "c": False, "d": False})
 

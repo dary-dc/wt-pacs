@@ -31,7 +31,7 @@ def signature(r):
     return {
         "a": (s.get("largestSampleMsBeforeFrame0") or 0) >= 150,
         "b": resent_early or late_connection,
-        "c": bool(c.get("blockedReceived")) or (c.get("firstMedia") or 0) - (c.get("askSent") or 0) >= 150,
+        "c": (c.get("firstBlocked") is not None and c["firstBlocked"] < row["F0"]) or (c.get("firstMedia") or 0) - (c.get("ready") or 0) >= 150,
         "d": shaper_drops > 0 or (s.get("atFrame0") or {}).get("lost", 0) > 0,
     }
 

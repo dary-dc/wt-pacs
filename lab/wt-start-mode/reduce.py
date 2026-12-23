@@ -11,6 +11,7 @@ from pathlib import Path
 
 BIN_MS = 25
 BINS_TO_MS = 1000
+H3_CONTROL = 3
 
 
 def load_netlog(path):
@@ -41,12 +42,11 @@ def client_side(events):
     ready = at("QUIC_SESSION_WEBTRANSPORT_SESSION_READY")
     received = [(t - t0, p.get("size", 0)) for t, n, _, p in quic if n == "QUIC_SESSION_PACKET_RECEIVED"]
     ask = next((t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_STREAM_FRAME_SENT" and ready is not None and t - t0 >= ready), None)
-    first_media = next((t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_STREAM_FRAME_RECEIVED" and p["stream_id"] % 4 == 3
-                        and ask is not None and t - t0 >= ask), None)
+    first_media = at("QUIC_SESSION_STREAM_FRAME_RECEIVED", lambda p: p["stream_id"] % 4 == 3 and p["stream_id"] != H3_CONTROL)
     resent = [{"t": t - t0, "level": p.get("encryption_level"), "type": p.get("transmission_type")}
               for t, n, _, p in quic if n == "QUIC_SESSION_PACKET_SENT" and p.get("transmission_type") != "NOT_RETRANSMISSION"]
     gaps_seen = [t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_ACK_FRAME_SENT" and p.get("missing_packets")]
-    blocked = sorted({n for _, n, _, _ in quic if "BLOCKED" in n and n.endswith("RECEIVED")})
+    blocked = [(t - t0, n) for t, n, _, _ in quic if "BLOCKED" in n and n.endswith("RECEIVED")]
     updates = [t - t0 for t, n, _, _ in quic if n.endswith("_FRAME_SENT") and ("WINDOW_UPDATE" in n or "MAX_STREAMS" in n)]
     bins = [0] * (BINS_TO_MS // BIN_MS)
     for t, size in received:
@@ -65,7 +65,8 @@ def client_side(events):
         "resent": resent,
         "acksWithGaps": len(gaps_seen),
         "firstAckWithGap": gaps_seen[0] if gaps_seen else None,
-        "blockedReceived": blocked,
+        "blockedReceived": sorted({n for _, n in blocked}),
+        "firstBlocked": blocked[0][0] if blocked else None,
         "windowUpdatesSent": len(updates),
         "firstWindowUpdate": updates[0] if updates else None,
         "largestReceiveGap": {"ms": gap[0], "from": gap[1]},
