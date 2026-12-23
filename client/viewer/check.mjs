@@ -2,7 +2,8 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones] [--leave]
+//   --leave: one place for the address; a page left, by another page or by closing its tab, gives it back within 1 s
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
@@ -55,7 +56,7 @@ function metadataOf(sbnd) {
 }
 
 /** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged. */
-async function host(sbnd, name) {
+async function host(sbnd, name, perAddress = 64) {
   const key = `${T}/${name}-key.pem`;
   const cert = `${T}/${name}-cert.pem`;
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
@@ -65,7 +66,7 @@ async function host(sbnd, name) {
   const port = await freeUdpPort();
   // Every page dials from one address, and a closed page's session can stay counted: docs/transport/evidence/admission.md §2026-12-16.
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", "64"], { stdio: ["ignore", "pipe", "inherit"] });
+    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress)], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
@@ -479,6 +480,35 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
   return runs;
 }
 
+/**
+ * With one place for the address, a page left by either way gives it back within 1 s: the next page fills. The pages
+ * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
+ * each way on a server of its own.
+ */
+async function onLeaving(name, sbnd) {
+  const { browser } = await chromium();
+  const filled = async (at, url) => {
+    const tab = await (await browser.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
+    tab.on("pageerror", (e) => fail(`${at}: page error: ${e.message}`));
+    await tab.goto(url);
+    const fill = /received (\d+).*fill \d+ ms/;
+    const status = () => tab.textContent("#status");
+    await tab.waitForFunction((re) => new RegExp(re).test(document.getElementById("status").textContent), fill.source, { timeout: 15000 })
+      .catch(async () => fail(`${at}: no fill in 15 s, the status line reads ${JSON.stringify(await status())}`));
+    return tab;
+  };
+  try {
+    for (const [i, [way, leave]] of [["left for another page", (tab) => tab.goto("about:blank")], ["its tab closed", (tab) => tab.close()]].entries()) {
+      const { url } = await host(sbnd, `leave-${i}`, 1);
+      await leave(await filled(`${name}, before a page ${way}`, url));
+      await new Promise((r) => setTimeout(r, 1000));
+      await filled(`${name}, 1 s after a page ${way}`, url);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
 /** Every way the page can fall short, each by name. */
@@ -565,6 +595,10 @@ if (process.argv.includes("--tabs")) {
   const codec = metadataOf(sbnd).codec ?? "htj2k";
   const { url, requests, key } = await host(sbnd, "series");
   runs.push(...(await acrossTabs(`series (${codec})`, url, key, requests, codec, arg("--decoder"))));
+} else if (process.argv.includes("--leave")) {
+  const sbnd = path.resolve(arg("--series"));
+  const codec = metadataOf(sbnd).codec ?? "htj2k";
+  await onLeaving(`series (${codec})`, sbnd);
 } else if (arg("--restart")) {
   await acrossARestart(arg("--url"), arg("--restart"));
 } else if (arg("--url")) {

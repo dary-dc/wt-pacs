@@ -192,6 +192,7 @@ export class View {
 
   close() {
     this.#triggers.abort();
+    for (const d of this.#downloaders) d.postMessage({ kind: "close" });
     // Past the consumer's own close deadline, the page ends the downloaders it started.
     this.#call("close").finally(() => setTimeout(() => this.#downloaders.forEach((d) => d.terminate()), CLOSE_DEADLINE_MS));
   }
