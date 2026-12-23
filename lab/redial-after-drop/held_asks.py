@@ -24,7 +24,7 @@ ARMS = {
 HOLD_S = 30
 PAINT_WAIT_S = 60
 
-# Every change of the frame number, the status line and the telemetry panel, on the host's clock.
+# Every change of the frame number, the status line and the telemetry panel, on the host's clock; beat.js's posts, if loaded.
 WATCH = """
 if (window.heldWatch) return true;
 const w = window.heldWatch = { log: [], probe: [], steps: [], done: false };
@@ -37,6 +37,8 @@ const note = () => {
 for (const el of [num, st]) new MutationObserver(note).observe(el, { childList: true, characterData: true, subtree: true });
 new MutationObserver(() => w.probe.length < 4000 && w.probe.push(Date.now())).observe(tel, { childList: true, characterData: true, subtree: true });
 note();
+const beats = w.beats = [];
+new BroadcastChannel("lab-beat").onmessage = (e) => beats.length < 40000 && beats.push({ ...e.data, got: Date.now() });
 return true;
 """
 STEPS = """

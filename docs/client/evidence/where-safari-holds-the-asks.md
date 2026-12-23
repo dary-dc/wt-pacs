@@ -132,3 +132,29 @@ and whether this happens on a real Mac or iPhone or only on these test machines'
 finds the call and removes the wait, and makes the viewer draw again after Safari restores the context. One quick check
 only you can do: on a Mac or iPhone, open the demo with `?preset=on-demand` and press the right arrow a few times — if
 every press shows a new frame, real hardware is not affected.
+
+## 8. Which worker is silent, and which call holds it (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: the fix. Each outcome and where it leads:
+
+* **The view worker silent, inside one WebGL call** (that call posted ≥ 10 s): if it is in `upload()` (a texture's
+  delete, re-create or upload), keep the textures and upload into them when the size holds; otherwise the call named.
+* **The view worker silent, after its last call** (no call slow, an `after …` gap ≥ 10 s): the frame's hand-off at the
+  task's end; try `preserveDrawingBuffer` or an explicit `transferToImageBitmap` hand-off.
+* **The downloader or a decoder silent, the view worker beating**: the probe's silence and the asks' wait are that
+  worker's (the review's reading, B1); this page's §6 reading of the thread is corrected in place, and the calls of
+  that worker are timed next.
+* **None silent while the probe is**: the hold is in a message's delivery, not a thread; the page says so.
+
+Whichever holds, a `webglcontextrestored` handler that remakes the painter's state and repaints is built and checked by
+`one` painting again after the loss.
+
+**The reading** (lab only, no product change): `lab/redial-after-drop/beats.sh` makes, on the CI checkout alone, the
+view worker, the downloader and each decoder import `lab/redial-after-drop/beat.js` first. Each posts a beat every 100 ms
+on a `BroadcastChannel` the page stamps on receipt, and the view worker posts each WebGL, canvas-setter or
+`postMessage` call of 20 ms or more and each gap of 20 ms or more from its last such call to its next task. Arms
+`500ms`, `one`, `chrome-500ms` (§3), two rounds each, seed 1224, both runner images, workflow
+`safari-paint-hold.yml`; read by `beat_summary.py`. The first run in which every arm reads is counted.
+
+*Predictions* (theory): the stall still shows (Safari's first step only, the probe silent about 16 s); Chrome's
+workers no silence over 1 s. Refuted if beat.js removes the stall: then the page says so and reads without it.
