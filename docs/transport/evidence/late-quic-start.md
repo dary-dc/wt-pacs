@@ -324,7 +324,7 @@ bandwidth filter's estimate at Startup's exit; the next reading traces BBR's own
 We tried the fix on the same test link: starting BBR's 10-second clock when the connection opens. It did what it was
 meant to do: no visit started late (none of 20, against 13 of 20 on today's server). But it is not safe to ship. Every
 start now took about 280 ms, a little slower than today's lucky fast starts (~220 ms), and in 7 of 20 visits the
-controller then settled on a sending window about a hundredth of what the link can carry and stayed there, so a
-whole-series download took 3.5–4.5 seconds instead of under one in four of them (7 of 20 visits met that window). It looks like a second defect in quinn's BBR, which
-today's early ProbeRtt was hiding. Nothing in the product changed; the patch stays a lab-only build option. Next: a
+controller then settled on a sending window about a hundredth of what the link can carry and stayed there; in four
+of them a whole-series download took 3.5–4.5 seconds instead of under one. It looks like a second defect in quinn's
+BBR, which today's early ProbeRtt was hiding. Nothing in the product changed; the patch stays a lab-only build option. Next: a
 run that records BBR's own numbers to find why its window stops growing.
