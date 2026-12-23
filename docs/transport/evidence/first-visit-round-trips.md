@@ -262,6 +262,77 @@ no `crossorigin` and then `fetch()`, the second a full round trip later (at 160 
 * **The earlier loss of two round trips was the rig's**, not nginx's HTTP/3: §Results above is superseded on that point;
   its other findings (Alt-Svc alone, the second name, the hint, UDP 443 on the page's name) were not re-run here.
 
+## On the product viewer (pre-registered 2026-12-23, before the first counted visit)
+
+**Why.** The fair re-run's verdict left the reader's gain between half a round trip and one, measured on the downloader page;
+the rule of the real thing asks for the product viewer (`client/viewer/index.html`, at `4e85ab1d3`).
+
+**Decision** (the held [`deploy-h3-held.diff`](first-visit-round-trips/deploy-h3-held.diff)), on the `reader` pair's `frame`
+(frame 0 painted, ms from navigation), `reader-h3-record` against `reader-today`:
+
+| outcome | leads to |
+| --- | --- |
+| slope difference ≤ −0.75 round trips, won ≥ 6 of the rounds paired at every delay | the held diff is confirmed; the reader's first picture comes one round trip sooner |
+| between −0.25 and −0.75, won ≥ 6 at 80 and 160 ms | confirmed, narrowed: the reader gains about half a round trip |
+| above −0.25, or fewer wins | narrowed to the page alone: the reader's first picture does not move on this plane; the diff rests on the page's own round trip |
+
+**Rig.** The fair re-run's TUN plane as it is (same link, queue, CUBIC, nginx image, stand-in resolver), with `VIEWER=1`
+(`lab/page-open/run.mjs` at `4e85ab1d3`): the viewer at `/` of `static.test` (`today`, HTTP/2) or `h3.test` (`h3-record`,
+Alt-Svc and the HTTPS record), its metadata the 12-frame series' `/series/metadata` (the template's alias pointed at the run's
+file), the transport file as before. Four arms:
+
+| arm | page | how it reports |
+| --- | --- | --- |
+| `viewer-today`, `viewer-h3-record` | `/?opts={}&post=…&origin=navigation` | the brief's cell: the viewer's lab hook (`lab/viewer/levers.js`, served by nginx from `/lab/`) posts frame 0 and the fill |
+| `reader-today`, `reader-h3-record` | `/`, no lab parameter | `config` from Resource Timing; `frame` when the bar first reads "1 / 12" without " · …" and `fill` when the status line first names the fill, from a `MutationObserver` the harness adds before the page loads |
+
+**Why both.** In bring-up the lab hook was found on the path: `head.js` fetches the metadata and the transport file only after
+`levers.js` and its imports load, three serial fetches (`levers.js`; `hooks.js`, `trace.js`, `busy.js`; `check-page.js`) a
+reader's page never makes, which also moves the config out from under the page's preloads, where the fair re-run found HTTP/3's
+half round trip spent. The `reader` pair is the reader's page; the `viewer` pair is the brief's cell, reported beside it.
+**Measured in bring-up:** the bar's mark falls 87 to 96 ms after the hook's frame 0 (the hook reads the frame's own time, the
+mark the page's next DOM update), so the two pairs' `frame` are not compared with each other, only within a pair.
+
+Delays 40, 80, 160 ms; 7 rounds; the four arms in `lab/order.mjs`'s Williams order per round; cold profile; full Chromium
+(Playwright's). A VOID visit is reported, not rerun; each visit's queue tally goes to the run's stderr.
+
+```bash
+unshare -n sh -c "ip link set lo up && HOST=dns TUN=1 VIEWER=1 NGINX_ROOTFS=<dir> RELAY_ARGS='--rate-kbit 20000 --queue-pkts 300' \
+  RTTS=40,80,160 ROWS=lab/page-open/rows/first-visit-viewer-2026-12-23.json NODE_PATH=$(npm root -g) node lab/page-open/run.mjs 7"
+```
+
+`<dir>` as the fair re-run's (the amd64 manifest `sha256:3bcf852a…` unpacked by digest, every layer's sha256 checked,
+`nginx/1.29.8`).
+
+**Predictions** (**theory**: the fair re-run's rows; ±0.25 round trips a tie):
+
+1. `tls` ties in both pairs.
+2. `page`: `h3-record` −1 in both pairs (the TCP handshake's round trip).
+3. `reader` `config`: −1. The viewer asks the config from `head.js`, a classic script after its 18 preloads, whose ~0.3 MB
+   (uncompressed) do not fill either window ahead of it.
+4. `reader` `frame`: −0.5 to −1. The dial runs on its own connection whatever the page's protocol, so the config's gain
+   carries unless the decoder's WASM, asked by `head.js` once the metadata lands, now queues behind the modules on HTTP/3.
+5. `viewer` `config` and `frame`: −1 each (the hook's fetches come after the preloads have landed).
+6. `viewer` `config` later than `reader` `config` by 3 ± 0.5 round trips in each protocol (the hook's three serial fetches).
+7. `fill` is not decision-bearing: it is a 20 Mbit transfer of the series over its own connection; reported with its drops.
+
+Each is refuted by a slope outside its band, or (2 to 5) by fewer than 6 paired wins at any delay.
+
+**Disclosed before counting:** three uncounted bring-up runs (one round at 40 ms; one at 40 and 160 ms; one at 40 ms) were seen
+before these predictions were written. `reader` `config`, `h3-record` − `today`: −28 ms at 40, −168 at 160; `reader` `frame`
+−35 ms at 40 (the only bring-up with the bar's mark); `viewer` `frame` +29 at 40, −362 at 160. The link's queue dropped
+packets in 6 of 8 visits of the second run at 160 ms (and one at 40 ms), during the fill: the series is ~5 MB here where
+the downloader's visits ended at frame 0. The plane is kept as the brief names it, and every tally is reported.
+
+**Also checked** (the fair re-run's finding beside the question): the downloader's config preload now asks with `crossorigin`,
+as its `fetch()` does (`lab/page-open/downloader.html`; the same line in `lab/harness/cell.html`); checked by one uncounted
+round of the fair plane's `today` showing one `/wt/dev-transport.json` entry per visit.
+
+**Limits.** One 4-core container; the userspace relay at 20 Mbit, its queue's drops only; a stand-in resolver; the viewer
+with a 12-frame synthetic HTJ2K series (`lab/fixtures/decode_c512`, no digests), not a study; headless, software WebGPU or
+canvas; nginx without the image's Content-Security-Policy (as both runs above); fresh server processes every visit; times
+compared only between interleaved arms.
+
 ## For the owner, in plain words
 
 Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
