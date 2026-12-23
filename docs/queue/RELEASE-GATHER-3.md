@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 19:03 UTC
-heartbeat: 2026-12-23 20:02 UTC
+heartbeat: 2026-12-23 20:09 UTC
 by: kcuzY5tr
-outputs: claude/release-gather-3, 30c3a4c3f, PR 770
+outputs: claude/release-gather-3, 30c3a4c3f, draft PR 770
 
 ## Resume
 
@@ -18,3 +18,12 @@ outputs: claude/release-gather-3, 30c3a4c3f, PR 770
 2026-12-23 19:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Gathered on `claude/release-gather-3` (draft PR 770 into `claude/release-v0`, not merged): `f893d7743` + `0ce7d16f4` (PRs 759, 766) + `9086453cb` (PRs 743, 746), merge `152e09a36`. One conflict, `docs/lines/client.md` (both edits kept), none in code. Added past the two merges: `release-browsers.yml` (this branch only), the line docs trimmed under 12 288 bytes, and the runner's home written `~` in the during-dial fix's raw `emulator.log` (the personal-path check failed on it).
+Checks (*measured*, behaviour only, no time quoted): the whole gate green on `c88b83f27` (run 51418146637) and `9f52c1777` (51419271400), its deploy job building both images; and on the tip `30c3a4c3f` (51421265701). Fallback check on the gathered commit: 9 cases ok, "no WebTransport" fills over the WebSocket 40/40 exact (51421265699).
+Browsers, one 3-frame 16-bit HTJ2K series on a GitHub Ubuntu runner, software rendering: Chromium through the deploy compose 3/3 exact over WebTransport; Firefox (Playwright's build, Xvfb) 3/3 exact over WebTransport; Chromium with WebTransport deleted through nginx on 443 picks `ws` itself, 3/3 exact.
+WebKit (Playwright's Linux build, not Safari), WebTransport deleted: the page picks `ws` itself and receives 3/3 exact frames, but its painter fails "WebGL2 is not available" in the worker, headless and windowed under Xvfb, so the check reads no result: release-browsers stays red on that step. A fixture limit as far as is known (no WebGL2 in this WebKit's worker), not shown to be the product's: not run on Safari.
+Mutants after the merge (local): `networkMoved` cleared after the re-dial's connect 2 failed, in `adopt` 4, never 6, the release's `downloader.js` 6; four `head.js` mutants each fail `crafted.mjs`. Logs: `docs/queue/RELEASE-GATHER-3/`.
+Not run: `image.yml` (a push starts it on `claude/release-v0` only; not dispatched); the local gate (no `wasm-pack` here, not installed): CI's gate stands for it.
+For the owner, in plain words: the commit for the next deploy is ready for review. A phone that changes network keeps its fast connection, and an older Safari (26.0–26.3) opens the viewer over the slower WebSocket path instead of failing. Both work in Chromium and Firefox and both fixes' tests still catch their bugs. Safari itself was not tried: the Linux stand-in for it fetched the pictures correctly but cannot draw them.
+Owner decisions: whether to check the drawing on real Safari (a macOS runner, as the Safari rows did) before the deploy; merging PR 770 into `claude/release-v0`.
