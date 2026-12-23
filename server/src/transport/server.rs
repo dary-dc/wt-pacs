@@ -1967,20 +1967,6 @@ mod tests {
         assert!((1..=6).contains(&warned), "{warned} failed accepts in 500 ms");
     }
 
-    /// Hands each write of a log subscriber, a line, to a channel.
-    struct LogLines(tokio::sync::mpsc::UnboundedSender<String>);
-
-    impl std::io::Write for LogLines {
-        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-            self.0.send(String::from_utf8_lossy(buf).into_owned()).ok();
-            Ok(buf.len())
-        }
-
-        fn flush(&mut self) -> std::io::Result<()> {
-            Ok(())
-        }
-    }
-
     /// Counts the lines a log subscriber writes.
     struct LineCount(Arc<std::sync::atomic::AtomicUsize>);
 
@@ -2834,55 +2820,43 @@ mod tests {
     /// datagrams lost while the ask comes, a fresh ask for the fill's last frame arrives whole in the
     /// server's first datagrams after the loss, which carry under half the fill and not that frame's
     /// own copy. `docs/adr/stream-shape.md` §Asks first.
-    #[test]
-    fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
-        let (logged, written) = tokio::sync::mpsc::unbounded_channel();
-        let log = tracing::Dispatch::new(
-            tracing_subscriber::fmt()
-                .with_max_level(tracing::Level::DEBUG)
-                .with_ansi(false)
-                .with_writer(move || LogLines(logged.clone()))
-                .finish(),
-        );
-        let runtime = tokio::runtime::Builder::new_multi_thread()
-            .worker_threads(2)
-            .enable_all()
-            // Each of this runtime's threads keeps the log for its life, so the server's tasks write to `written`.
-            .on_thread_start(move || std::mem::forget(tracing::dispatcher::set_default(&log)))
-            .build()
-            .expect("runtime");
-        runtime.block_on(an_ask_against_the_fill(written));
-    }
-
-    async fn an_ask_against_the_fill(mut written: tokio::sync::mpsc::UnboundedReceiver<String>) {
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
         let (frames, asked) = (64u32, 63u32);
-        let mut until_logged = async |what: &str| {
-            let seen = async { while !written.recv().await.expect("log").contains(what) {} };
-            tokio::time::timeout(Duration::from_secs(10), seen).await.unwrap_or_else(|_| panic!("the server never logged {what:?}"));
-        };
         let fx = Fixture::new(frames);
         let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
-        let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
+        let server = tokio::spawn(run_server(ServeConfig { tuning, raw_quic: true, ..fx.config() }));
         until_bound(fx.port, Duration::from_secs(5)).await;
 
-        // The server's datagrams pass while `passing` counts down from above zero; the client's always pass.
+        // The client's datagrams always pass; the server's, as many as the last count sent on `light`.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
         back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
-        let passing = Arc::new(std::sync::atomic::AtomicI64::new(i64::MAX));
-        let pass = passing.clone();
+        let mut written = crate::transport::link::written::watch(back.local_addr().expect("relay upstream addr"));
+        let mut until_written = async |frame: u32, ask: bool| {
+            let seen = async { while written.recv().await.expect("watched") != (frame, ask) {} };
+            tokio::time::timeout(Duration::from_secs(10), seen).await.expect("the server never wrote it");
+        };
+        let (light, mut lights) = tokio::sync::mpsc::unbounded_channel();
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-            let mut client = None;
+            let (mut client, mut passing) = (None, u32::MAX);
             loop {
                 tokio::select! {
+                    biased;
+                    Some(count) = lights.recv() => {
+                        // What the server sent before the count is dropped, however late the relay reads it.
+                        while back.try_recv(&mut down).is_ok() {}
+                        passing = count;
+                    }
                     Ok((n, from)) = front.recv_from(&mut up) => {
                         client = Some(from);
                         back.send(&up[..n]).await.ok();
                     }
                     Ok(n) = back.recv(&mut down) => {
-                        if let (true, Some(to)) = (pass.fetch_sub(1, std::sync::atomic::Ordering::Relaxed) > 0, client) {
+                        if let (1.., Some(to)) = (passing, client) {
+                            passing -= 1;
                             front.send_to(&down[..n], to).await.ok();
                         }
                     }
@@ -2890,21 +2864,27 @@ mod tests {
             }
         });
 
-        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
-        let (mut control, _recv) = open_control(&connection).await;
-        passing.store(0, std::sync::atomic::Ordering::Relaxed);
-        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
-        until_logged("fill written").await;
-        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
-        until_logged("ask written").await;
+        // Raw QUIC, so no WebTransport client library stands between the arrival of a frame's stream and the test.
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
+        light.send(0).expect("dark");
+        control.write_all(&ask(FodMsg::StreamFrames { from: None, to: None })).await.expect("fill");
+        until_written(frames - 1, false).await;
+        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
+        until_written(asked, true).await;
         // About five times the asked frame's datagrams, a tenth of the fill's.
-        passing.store(600, std::sync::atomic::Ordering::Relaxed);
+        light.send(600).expect("light");
 
         let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
         let accepting = tokio::spawn(async move {
             while let Ok(mut uni) = connection.accept_uni().await {
                 let done = done.clone();
-                tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+                tokio::spawn(async move {
+                    let bytes = uni.read_to_end(usize::MAX).await.expect("a frame's stream");
+                    done.send(unwrap(&bytes[4..]).expect("envelope").0).ok()
+                });
             }
         });
         let mut whole = Vec::new();
