@@ -60,7 +60,7 @@ def cells(rows):
     """(order, link, N, cell) → run → arm → round → row."""
     out = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))
     for r in rows:
-        if r.get("order") in ("main", "second", "hold"):
+        if r.get("order") in ("main", "second", "hold", "tunnel"):
             out[(r["order"], r["link"], r["sessions"], r["cell"])][r["run"]][r["arm"]][r["round"]] = r
     return out
 
@@ -105,10 +105,13 @@ def summarise(rows):
                 a[name + "_vs_ws"] = round(statistics.median(ratios), 3) if ratios else None
             if order in VERDICT and arm != "WS":
                 a["verdicts"] = {name: judge(runs, arm, name) for name in VERDICT[order]}
-            if cell in ("idle", "killed", "vanished", "reconnect"):
+            if cell in ("idle", "killed", "vanished", "vanished-idle", "reconnect"):
                 a["places_back_ms"] = [max(r.get("places_returned_ms") or [None]) if len(r.get("places_returned_ms") or []) == n else None for r in visits]
                 a["places_open_after"] = [r.get("places_open_after") for r in visits]
                 a["survived"] = [sum(bool(s.get("survived")) for s in r["clients"]) if isinstance(r.get("clients"), list) else None for r in visits]
+                if any("nginx" in r for r in visits):
+                    a["tunnels_closed_ms"] = [r["nginx"].get("tunnels_closed_ms") for r in visits]
+                    a["tunnels_open_after"] = [r["nginx"].get("tunnels_open_after") for r in visits]
             entry["arms"][arm] = a
         out.append(entry)
     return out
@@ -130,6 +133,8 @@ def main(argv):
                 print(f"      {name}: {v} ({'; '.join(per_run)})")
             if "places_back_ms" in a:
                 print(f"      places back ms {a['places_back_ms']} open after {a['places_open_after']} survived {a['survived']}")
+            if "tunnels_closed_ms" in a:
+                print(f"      nginx's tunnels closed ms {a['tunnels_closed_ms']} open after {a['tunnels_open_after']}")
 
 
 def _fmt(v):

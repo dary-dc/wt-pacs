@@ -57,6 +57,14 @@ class Rule(unittest.TestCase):
         bad[2]["exact"] = 49
         self.assertEqual(summary.summarise(bad)[0]["arms"]["NQ"]["counted"], 11)
 
+    def test_a_tunnel_row_reads_its_places_and_nginx_tunnels(self):
+        """The tunnel order's vanished-idle cell is summarised: the last place back, and when nginx's tunnels closed."""
+        r = {**row("tunnel", 0, "WS-nginx-keepalive", 1), "order": "tunnel", "sessions": 2, "cell": "vanished-idle", "clients": [{}, {}],
+             "places_returned_ms": [11_000, 11_500], "places_open_after": 0, "nginx": {"tunnels_closed_ms": 11_600, "tunnels_open_after": 0}}
+        a = summary.summarise([r])[0]["arms"]["WS-nginx-keepalive"]
+        self.assertEqual(a["places_back_ms"], [11_500])
+        self.assertEqual(a["tunnels_closed_ms"], [11_600])
+
     def test_rows_load_from_a_directory(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "a.jsonl").write_text("\n".join(json.dumps(r) for r in rows(1.0)) + "\n")
