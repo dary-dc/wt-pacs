@@ -2326,6 +2326,69 @@ mod tests {
         server.abort();
     }
 
+    /// Under `--exact-from`, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
+    /// header, queued at 0 before its rank is set, is not held under the exact band. The server's datagrams are dropped
+    /// while the asks are made, so the exact frames are still queued when the view ask is read.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn under_exact_from_a_view_ask_is_not_held_behind_exact_frames_queued() {
+        let (view, exact) = (1u32, 8u32..16);
+        let fx = Fixture::new(16);
+        let lab = LabLevers { exact_from: Some(8), ..LabLevers::default() };
+        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+
+        let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+        let relay = front.local_addr().expect("relay addr");
+        let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
+        back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
+        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let darkened = dark.clone();
+        let relaying = tokio::spawn(async move {
+            let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
+            let mut client = None;
+            loop {
+                tokio::select! {
+                    Ok((n, from)) = front.recv_from(&mut up) => {
+                        client = Some(from);
+                        back.send(&up[..n]).await.ok();
+                    }
+                    Ok(n) = back.recv(&mut down) => {
+                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                            front.send_to(&down[..n], to).await.ok();
+                        }
+                    }
+                }
+            }
+        });
+
+        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        for frame in exact.clone() {
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("exact ask");
+        }
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: view }).await.expect("view ask");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+
+        let (done, mut ended) = tokio::sync::mpsc::unbounded_channel();
+        for _ in 0..=exact.len() {
+            let mut uni = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni()).await.expect("a frame never came").expect("uni");
+            let done = done.clone();
+            tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+        }
+        let mut order = Vec::new();
+        while order.len() <= exact.len() {
+            order.push(tokio::time::timeout(Duration::from_secs(10), ended.recv()).await.expect("a frame never ended").expect("frame"));
+        }
+        assert!(order.iter().any(|&i| i == view), "the view ask never arrived: {order:?}");
+        assert_ne!(order.last(), Some(&view), "the view ask ended after every exact frame queued before it: {order:?}");
+        relaying.abort();
+        server.abort();
+    }
+
     /// The server's SETTINGS leave with its handshake flight: a client that loses everything it
     /// sends after its first flight — so the server's handshake can never complete — still
     /// receives the HTTP/3 control stream, opening with SETTINGS. Without

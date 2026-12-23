@@ -137,14 +137,21 @@ impl Link {
 }
 
 impl Media {
+    /// The stream's priority. Its header is already queued at quinn's default, 0, which only view asks outrank.
+    /// `docs/client/evidence/exact-frames-as-further-indexes.md` §J1 traced.
+    fn rank(&mut self, idx: u32, ask: bool) -> i32 {
+        match (ask, self.exact_from) {
+            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
+            (true, _) => take_ask_priority(&mut self.asks),
+            (false, Some(_)) => take_priority(&mut self.fills).saturating_sub(EXACT_BAND),
+            (false, None) => take_priority(&mut self.fills),
+        }
+    }
+
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
     async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = match (ask, self.exact_from) {
-            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
-            (true, _) => take_ask_priority(&mut self.asks),
-            (false, _) => take_priority(&mut self.fills),
-        };
+        let priority = self.rank(idx, ask);
         let _ = uni.quic().set_priority(priority);
         // Lab only: an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
         if ask && self.exact_from.is_some() {
@@ -256,9 +263,12 @@ fn take_ask_priority(asks: &mut u32) -> i32 {
     p
 }
 
-/// Lab only: under every view ask (`> i32::MAX / 2` for a session's first billion) and over every fill (`≤ 0`), earlier above later.
+/// Lab only: the exact asks' ranks, `-1` down to `1 - EXACT_BAND`; under `--exact-from` the fill ranks below them.
+const EXACT_BAND: i32 = 1 << 30;
+
+/// Lab only: under quinn's default 0 and over every fill, earlier above later.
 fn take_exact_priority(exacts: &mut u32) -> i32 {
-    let p = (i32::MAX / 2 - i32::try_from(*exacts).unwrap_or(i32::MAX)).max(1);
+    let p = -1 - i32::try_from(*exacts).unwrap_or(i32::MAX).min(EXACT_BAND - 2);
     *exacts = exacts.saturating_add(1);
     p
 }
@@ -327,17 +337,20 @@ mod tests {
         assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
     }
 
-    /// Exact asks rank under every view ask and over every fill frame, earlier exact asks above later ones.
+    /// Under `--exact-from`, the ranks `Media::send` gives: exact asks under every view ask and under 0, where quinn queues
+    /// a new stream's header before its rank is set, and over every fill frame; earlier exact asks above later ones.
     #[test]
-    fn exact_asks_rank_between_view_asks_and_fill_frames() {
-        let (mut fills, mut asks, mut exacts) = (0, 0, 0);
-        let fill = take_priority(&mut fills);
-        let exact: Vec<i32> = (0..3).map(|_| take_exact_priority(&mut exacts)).collect();
-        let ask = take_ask_priority(&mut asks);
+    fn exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames() {
+        let mut media = Media { exact_from: Some(4), ..Media::default() };
+        let fill = media.rank(0, false);
+        let exact: Vec<i32> = (4..7).map(|i| media.rank(i, true)).collect();
+        let ask = media.rank(1, true);
         assert!(exact.windows(2).all(|w| w[0] > w[1]), "a later exact ask outranks an earlier one: {exact:?}");
-        assert!(exact.iter().all(|&e| e > fill && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
-        let mut many = 1_000_000_000;
-        assert!(take_exact_priority(&mut many) > take_priority(&mut fills), "a late exact ask fell to the fill's ranks");
+        assert!(exact.iter().all(|&e| e > fill && e < 0 && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
+        let mut late = Media { exact_from: Some(4), exacts: 1_000_000_000, ..Media::default() };
+        assert!(late.rank(5, true) > late.rank(0, false), "a late exact ask fell to the fill's ranks");
+        let mut release = Media::default();
+        assert_eq!(release.rank(0, false), 0, "without the lab flag the fill's ranks moved");
     }
 
     /// A budget cuts the envelope where it ends, head first, and only a budget that covers the
