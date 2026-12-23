@@ -192,7 +192,7 @@ above (`device.txt`, `arms.txt`: *release* `19b9465fa`, *fix* `2d58d522f`). Pass
 * **Every frame exact** in all 12 visits (`received 160, exact 160` where the preset fills, 151 for *on demand*); no
   `error:` on any status line, in either arm.
 * **The switches.** Every unit re-read the transport file once (nginx: two `dev-transport.json`), so every visit
-  re-dialled once across the four switches. At *fix* every re-dial was WebTransport (no `101` in nginx's log); at
+  re-dialled once across the four switches (*derived*). At *fix* every re-dial was WebTransport (no `101` in nginx's log); at
   *release* one of six went to the WebSocket (round 2, *wifi:nearby*: one `101`, `ws-session.js` fetched), the
   silence rule this row changes.
 * **The stall, by name**: in no unit did a WebSocket session end by a reset (`Connection reset without closing
