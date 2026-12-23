@@ -4,6 +4,15 @@ heartbeat: 2026-12-23 13:38 UTC
 by: wpQPegLC
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 742 (`where-safari-holds-the-asks.md` §14–§16 on `claude/safari-hold-source`) can stand as the source reading the brief asks for, and whether its recommendation (build the bitmap hand-off now) follows.
+1. Measurement (§15): pre-registration commit before run 51339378722's first counted round; rows committed match the artifacts; the 8/8, 4/4, 15.01–15.03 s figures recomputed from rows; claims kept inside runners (VMs, no Apple GPU).
+2. Source (§14): each quoted file:line re-read at the named WebKit commits (sparse fetch); the 15 s constant and the FlushContextSync path checked; what the source leaves undecided said.
+3. Brief coverage: (1)–(4) each answered or marked not done (WebKit bugs/tests, other viewers, our call order).
+4. Code: new arm and scripts read, nothing outside the brief changed, comment budget.
+Output: `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md` on the ledger; blockers append FIX rows; else "ready to merge" (not merged, per the row).
+
 ## Resume
 
 2026-12-23 13:38 UTC: claimed. Next: the brief.
