@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # The AV1 payloads the client ships and tests with: one temporal unit each, as the store holds it.
 #
-#   client/contract/av1/{g8,g10,g12,c8,c10,c12}.av1  90x70, with the generator's .sha256
+#   client/contract/av1/{g8,g10}.av1                 90x70, with the generator's .sha256
 #   client/contract/av1/inter.av1                    a frame of a group: must not decode alone
-#   client/contract/av1/{s13,n13,n16}.av1            grey split top10+low: 13-bit, 13 and 16 signed
-#   client/contract/av1/r8.av1                       8-bit RGB as its reversible colour transform
 #   client/contract/av1/{yuv420,yuv444}.av1          colour as YUV: must be refused, not returned
-#   client/contract/av1/{g8x20,whole12}/NNN.av1      every unit of a G = 8 and a one-group stream
+#   client/contract/av1/g8x20/NNN.av1                every unit of an 8-bit grey G = 8 stream
 #
 # Intra-only, which libaom 3.8.2 codes exactly at every depth; the groups without alt-ref frames,
 # which it then codes exactly too — client/decode/wasm/dav1d/README.md.
@@ -59,33 +57,13 @@ frame() {
 
 C="$ROOT/client/contract/av1"
 mkdir -p "$C"
-for cell in "g8 1 255 ct" "g10 1 1023 ct" "g12 1 4095 ct" "c8 3 255 field" "c10 3 1023 field" "c12 3 4095 field"; do
+for cell in "g8 1 255 ct" "g10 1 1023 ct"; do
   read -r name ch maxval mode <<<"$cell"
   frame "$C/$name.av1" 90 70 "$ch" "$maxval" "$mode"
   cp "$TMP/kept.sha256" "$C/$name.sha256"
 done
 frame "$C/inter.av1" 90 70 3 255 field 2 8 1
 
-# out maxval offset split: a grey source as [u32le top length][top10 unit][low unit]
-split() {
-  local out=$1 maxval=$2 offset=$3 split=$4
-  "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 1 "$maxval" 0 1 ct
-  "$PY" "$(dirname "$0")/split_planes.py" "$TMP/f.pnm" "$offset" "$split" "$TMP/p"
-  encode "$TMP/p.top" gray10le 90 70 1 1 0 "$TMP/top.av1"
-  encode "$TMP/p.low" gray 90 70 1 1 0 "$TMP/low.av1"
-  "$PY" -c 'import struct,sys; t,l=(open(f,"rb").read() for f in sys.argv[1:3]); open(sys.argv[3],"wb").write(struct.pack("<I",len(t))+t+l)' \
-    "$TMP/top.av1" "$TMP/low.av1" "$out"
-  cp "$TMP/p.sha256" "${out%.av1}.sha256"
-  echo "$out: $(stat -c%s "$out") B"
-}
-split "$C/s13.av1" 8191 0 3
-split "$C/n13.av1" 8191 4096 3
-split "$C/n16.av1" 65535 32768 6
-"$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 3 255 0 1 field
-"$PY" "$(dirname "$0")/rct_planes.py" "$TMP/f.pnm" >"$TMP/in.raw"
-encode "$TMP/in.raw" gbrp10le 90 70 3 1 0 "$C/r8.av1"
-cp "$TMP/f.pnm.sha256" "$C/r8.sha256"
-echo "$C/r8.av1: $(stat -c%s "$C/r8.av1") B"
 "$PY" "$ROOT/lab/scripts/gen_frame_pnm.py" "$TMP/f.pnm" 90 70 3 255 0 1 field
 "$PY" "$(dirname "$0")/pnm_planar.py" "$TMP/f.pnm" >"$TMP/in.raw"
 for yuv in yuv420 yuv444; do
@@ -97,7 +75,7 @@ done
 group() {
   local dir=$1 w=$2 h=$3 ch=$4 maxval=$5 mode=$6 n=$7 g=$8
   local fmt
-  case "$ch/$maxval" in 1/4095) fmt=gray12le ;; 3/255) fmt=gbrp ;; esac
+  case "$ch/$maxval" in 1/255) fmt=gray ;; esac
   rm -rf "$dir" && mkdir -p "$dir"
   : >"$TMP/in.raw"
   for ((i = 0; i < n; i++)); do
@@ -119,5 +97,4 @@ while at < len(buf):
 PY
   echo "$dir: $n units, $(cat "$dir"/*.av1 | wc -c) B"
 }
-group "$C/g8x20" 64 48 3 255 cine 20 8
-group "$C/whole12" 64 48 1 4095 ct 12 12
+group "$C/g8x20" 64 48 1 255 cine 20 8

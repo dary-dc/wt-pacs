@@ -55,7 +55,7 @@ struct Upload {
     hash: String,
     site: String,
     token: String,
-    length: Option<u64>,
+    length: u64,
 }
 
 enum State {
@@ -123,7 +123,6 @@ impl Carrier {
             (&Method::PATCH, ["uploads", name, token]) => {
                 self.append(site, name, token, headers, content).await
             }
-            (&Method::DELETE, ["uploads", name, token]) => self.cancel(site, name, token).await,
             (_, ["packages", _] | ["uploads", _, _]) => {
                 Ok(plain(StatusCode::METHOD_NOT_ALLOWED, ""))
             }
@@ -131,32 +130,38 @@ impl Carrier {
         }
     }
 
-    /// A careful creation (empty, `Upload-Complete: ?0`) or a one-shot upload (`?1`, or none).
+    /// The careful creation only: empty, `Upload-Complete: ?0`, `Upload-Length` (link.md §12.1).
     async fn create(
         &self,
         site: &str,
         name: &str,
         headers: &HeaderMap,
-        content: impl Content,
+        mut content: impl Content,
     ) -> io::Result<Response<String>> {
         let Some(name) = PackageName::parse(name) else {
             return Ok(plain(StatusCode::BAD_REQUEST, "not a package name\n"));
         };
-        let complete = flag(headers, "upload-complete");
-        if complete.is_some() && !interop(headers) {
+        let (Some(false), Some(length), true) = (
+            flag(headers, "upload-complete"),
+            integer(headers, "upload-length"),
+            interop(headers),
+        ) else {
             return Ok(plain(
                 StatusCode::BAD_REQUEST,
-                "Upload-Draft-Interop-Version: 10 required\n",
+                "Upload-Complete: ?0, Upload-Length and interop version 10\n",
+            ));
+        };
+        let empty = tokio::time::timeout(self.limits.stall, content.chunk()).await;
+        if !matches!(empty, Ok(None)) {
+            return Ok(plain(
+                StatusCode::BAD_REQUEST,
+                "a creation carries no content\n",
             ));
         }
-        let length = integer(headers, "upload-length");
-        if complete == Some(false) && length.is_none() {
-            return Ok(plain(StatusCode::BAD_REQUEST, "Upload-Length required\n"));
-        }
-        if length.is_some_and(|length| length > self.limits.max_size) {
+        if length > self.limits.max_size {
             return Ok(self.limit(plain(StatusCode::PAYLOAD_TOO_LARGE, "")));
         }
-        let turn = self.turn(&name).await;
+        let _turn = self.turn(&name).await;
         if let Some(early) = self.claim(site, &name)? {
             return Ok(early);
         }
@@ -168,17 +173,15 @@ impl Carrier {
         };
         self.write_upload(&name, &upload)?;
         fs::File::create(self.root.partial(&name))?;
-        let location = format!("/uploads/{name}/{}", upload.token);
-        self.append_at(
-            &turn,
-            &name,
-            upload,
-            0,
-            complete.unwrap_or(true),
-            content,
-            Some(location),
-        )
-        .await
+        let mut response = self.limit(plain(StatusCode::CREATED, ""));
+        set(&mut response, "upload-offset", "0".to_string());
+        set(&mut response, "upload-complete", "?0".to_string());
+        set(
+            &mut response,
+            "location",
+            format!("/uploads/{name}/{}", upload.token),
+        );
+        Ok(response)
     }
 
     /// What an existing upload of this revision makes of a new one: `None` lets it start.
@@ -256,15 +259,13 @@ impl Carrier {
         let _turn = self.turn(&name).await;
         let (offset, complete) = match self.state(&name)? {
             State::Uploading(offset) => (offset, "?0"),
-            State::Received | State::Judged(_) => (upload.length.unwrap_or_default(), "?1"),
+            State::Received | State::Judged(_) => (upload.length, "?1"),
             State::Gone => return Ok(plain(StatusCode::NOT_FOUND, "")),
         };
         let mut response = self.limit(plain(StatusCode::NO_CONTENT, ""));
         set(&mut response, "upload-offset", offset.to_string());
         set(&mut response, "upload-complete", complete.to_string());
-        if let Some(length) = upload.length {
-            set(&mut response, "upload-length", length.to_string());
-        }
+        set(&mut response, "upload-length", upload.length.to_string());
         Ok(response)
     }
 
@@ -298,13 +299,13 @@ impl Carrier {
                 "Upload-Complete, Upload-Offset and interop version 10\n",
             ));
         };
-        if integer(headers, "upload-length").is_some_and(|length| Some(length) != upload.length) {
+        if integer(headers, "upload-length").is_some_and(|length| length != upload.length) {
             return Ok(inconsistent_length());
         }
         let turn = self.turn(&name).await;
         match self.state(&name)? {
             State::Uploading(_) => {
-                self.append_at(&turn, &name, upload, offset, complete, content, None)
+                self.append_at(&turn, &name, upload, offset, complete, content)
                     .await
             }
             State::Received => Ok(answer(StatusCode::OK, "received")),
@@ -313,30 +314,15 @@ impl Carrier {
         }
     }
 
-    async fn cancel(&self, site: &str, name: &str, token: &str) -> io::Result<Response<String>> {
-        let Some((name, _)) = self.find_upload(site, name, token)? else {
-            return Ok(plain(StatusCode::NOT_FOUND, ""));
-        };
-        let _turn = self.turn(&name).await;
-        if !matches!(self.state(&name)?, State::Uploading(_)) {
-            return Ok(answer(StatusCode::CONFLICT, "complete"));
-        }
-        self.deactivate(&name)?;
-        Ok(plain(StatusCode::NO_CONTENT, ""))
-    }
-
-    /// Appends the content at `offset`, which must be the partial file's length; `created` is
-    /// the new upload's address when this is its creation request.
-    #[allow(clippy::too_many_arguments)]
+    /// Appends the content at `offset`, which must be the partial file's length.
     async fn append_at(
         &self,
         turn: &Turn,
         name: &PackageName,
-        mut upload: Upload,
+        upload: Upload,
         offset: u64,
         complete: bool,
         mut content: impl Content,
-        created: Option<String>,
     ) -> io::Result<Response<String>> {
         let partial = self.root.partial(name);
         let mut file = tokio::fs::OpenOptions::new()
@@ -355,16 +341,12 @@ impl Carrier {
             );
             return Ok(response);
         }
-        let limit = upload.length.unwrap_or(self.limits.max_size);
         let ended = loop {
             match self.next(turn, &mut content).await {
-                Next::Data(bytes) if at + bytes.len() as u64 > limit => {
+                Next::Data(bytes) if at + bytes.len() as u64 > upload.length => {
                     drop(file);
                     self.deactivate(name)?;
-                    return Ok(match upload.length {
-                        Some(_) => inconsistent_length(),
-                        None => self.limit(plain(StatusCode::PAYLOAD_TOO_LARGE, "")),
-                    });
+                    return Ok(inconsistent_length());
                 }
                 Next::Data(bytes) => {
                     file.write_all(&bytes).await?;
@@ -376,27 +358,19 @@ impl Carrier {
         };
         file.flush().await?;
         if !ended || !complete {
-            let status = match (ended, &created) {
-                (false, _) => StatusCode::BAD_REQUEST,
-                (true, Some(_)) => StatusCode::CREATED,
-                (true, None) => StatusCode::NO_CONTENT,
+            let status = match ended {
+                false => StatusCode::BAD_REQUEST,
+                true => StatusCode::NO_CONTENT,
             };
             let mut response = self.limit(plain(status, ""));
             set(&mut response, "upload-offset", at.to_string());
             set(&mut response, "upload-complete", "?0".to_string());
-            if let Some(location) = created {
-                set(&mut response, "location", location);
-            }
             return Ok(response);
         }
-        if upload.length.is_some_and(|length| length != at) {
+        if upload.length != at {
             drop(file);
             self.deactivate(name)?;
             return Ok(inconsistent_length());
-        }
-        if upload.length.is_none() {
-            upload.length = Some(at);
-            self.write_upload(name, &upload)?;
         }
         file.sync_all().await?;
         drop(file);
@@ -495,28 +469,28 @@ impl Carrier {
             Err(err) => return Err(err),
         };
         let fields: Vec<&str> = line.split_whitespace().collect();
-        let [hash, site, token, length] = fields[..] else {
-            return Err(io::Error::new(
+        let upload = match fields[..] {
+            [hash, site, token, length] => length.parse().ok().map(|length| Upload {
+                hash: hash.into(),
+                site: site.into(),
+                token: token.into(),
+                length,
+            }),
+            _ => None,
+        };
+        let invalid = || {
+            io::Error::new(
                 io::ErrorKind::InvalidData,
                 format!("upload of {name}: {line:?}"),
-            ));
+            )
         };
-        let length = length.parse().ok();
-        Ok(Some(Upload {
-            hash: hash.into(),
-            site: site.into(),
-            token: token.into(),
-            length,
-        }))
+        upload.map(Some).ok_or_else(invalid)
     }
 
     fn write_upload(&self, name: &PackageName, upload: &Upload) -> io::Result<()> {
-        let length = upload
-            .length
-            .map_or("-".to_string(), |length| length.to_string());
         let line = format!(
-            "{} {} {} {length}\n",
-            upload.hash, upload.site, upload.token
+            "{} {} {} {}\n",
+            upload.hash, upload.site, upload.token, upload.length
         );
         write_durably(
             &self

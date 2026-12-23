@@ -28,27 +28,11 @@ def frames(sbnd):
     return [b[o:o + length] for o, length in (struct.unpack_from("<QI", b, 16 + 12 * i) for i in range(n))]
 
 
-def samples(build, codec, data, h, w, ch):
-    """One served frame decoded as the client does: h×w×ch in stored values."""
-    if codec == "htj2k":
-        return ingest.decoded(build, "htj2k", data, h * w * ch)[0]
-    _, _, split, flags, offset, n = struct.unpack_from("<xBBBB3xII", data)
-    (length,) = struct.unpack_from("<I", data, 16)
-    frame = data[16 + 4 * n:16 + 4 * n + length]
-    if split:
-        (top,) = struct.unpack_from("<I", frame)
-        units = [frame[4:4 + top], frame[4 + top:]]
-    else:
-        units = [frame]
-    pictures = [ingest.decoded(build, "av1", u, h * w * 3)[0] for u in units]
-    return ingest.merge(dict(split=split, flags=flags), pictures)[:h, :w] - offset
-
-
-def through(build, work, name, px, codec, **tags):
+def through(build, work, name, px, **tags):
     """px n×h×w×ch as an object of `tags`, ingested; whether every frame comes back out of the bundle as written."""
     src = t.save(t.obj(px, **tags), work / f"{name}.dcm")
-    out = work / f"{name}-{codec}.sbnd"
-    run = subprocess.run([sys.executable, HERE / "from_dicom.py", build, src, out, "--codec", codec, "--jobs", "2"],
+    out = work / f"{name}.sbnd"
+    run = subprocess.run([sys.executable, HERE / "from_dicom.py", build, src, out, "--jobs", "2"],
                          capture_output=True, text=True)
     if run.returncode:
         return f"from_dicom.py failed: {run.stderr.strip()}"
@@ -57,7 +41,7 @@ def through(build, work, name, px, codec, **tags):
     n, h, w, ch = px.shape
     if (len(got), meta["frameCount"], meta["width"], meta["height"]) != (n, n, w, h):
         return f"{len(got)} frames, metadata {meta['frameCount']} of {meta['width']}×{meta['height']}"
-    same = sum(np.array_equal(samples(build, codec, f, h, w, ch), px[i]) for i, f in enumerate(got))
+    same = sum(np.array_equal(ingest.decoded(build, "htj2k", f, h * w * ch)[0], px[i]) for i, f in enumerate(got))
     return f"{same}/{n} frames as written"
 
 
@@ -72,7 +56,7 @@ def failed_pack(build, work, px):
     src = t.save(t.obj(px), work / "refused.dcm")
     out = work / "refused.sbnd"
     out.mkdir()
-    run = subprocess.run([sys.executable, HERE / "from_dicom.py", build, src, out, "--codec", "htj2k"],
+    run = subprocess.run([sys.executable, HERE / "from_dicom.py", build, src, out],
                          capture_output=True, text=True)
     left = sorted(p.name for p in work.iterdir() if p.name.startswith("refused.") and p.suffix != ".dcm")
     return run.returncode != 0 and "nothing written" in run.stderr, left
@@ -86,20 +70,16 @@ def main():
     rgb = rng.integers(0, 256, (2, 16, 24, 3))
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
-        for codec in ("htj2k", "av1"):
-            said = through(build, work, "ct", ct, codec, signed=True, modality="CT")
-            t.check(said == "3/3 frames as written", f"test_signed_ct_{codec}: 12-bit signed CT out of the bundle ({said})")
-            said = through(build, work, "rgb", rgb, codec, bits=8, stored=8, photometric="RGB", modality="XC")
-            t.check(said == "2/2 frames as written", f"test_rgb_{codec}: 8-bit RGB out of the bundle ({said})")
-        got = {c: json.loads((work / f"ct-{c}.metadata.json").read_text()).get("sourceFingerprint") for c in ("htj2k", "av1")}
-        t.check(got == {"htj2k": fingerprint(ct), "av1": fingerprint(ct)},
-                f"test_source_fingerprint: both codecs write the signed CT's one source fingerprint ({got}, want {fingerprint(ct)})")
+        said = through(build, work, "ct", ct, signed=True, modality="CT")
+        t.check(said == "3/3 frames as written", f"test_signed_ct: 12-bit signed CT out of the bundle ({said})")
+        said = through(build, work, "rgb", rgb, bits=8, stored=8, photometric="RGB", modality="XC")
+        t.check(said == "2/2 frames as written", f"test_rgb: 8-bit RGB out of the bundle ({said})")
+        got = json.loads((work / "ct.metadata.json").read_text()).get("sourceFingerprint")
+        t.check(got == fingerprint(ct), f"test_source_fingerprint: the signed CT's source fingerprint ({got}, want {fingerprint(ct)})")
         narrow = rng.integers(-100, 128, (2, 16, 24, 1))
-        for codec in ("htj2k", "av1"):
-            through(build, work, "s8", narrow, codec, bits=8, stored=8, signed=True, modality="OT")
-        got = {c: json.loads((work / f"s8-{c}.metadata.json").read_text()).get("sourceFingerprint") for c in ("htj2k", "av1")}
-        t.check(got == {"htj2k": fingerprint(narrow, "i1"), "av1": fingerprint(narrow, "i1")},
-                f"test_source_fingerprint_8_bit: an AV1 payload widened past 8 bits keeps the one-byte source's fingerprint ({got})")
+        through(build, work, "s8", narrow, bits=8, stored=8, signed=True, modality="OT")
+        got = json.loads((work / "s8.metadata.json").read_text()).get("sourceFingerprint")
+        t.check(got == fingerprint(narrow, "i1"), f"test_source_fingerprint_8_bit: a one-byte source's fingerprint over one byte a sample ({got})")
         said, left = failed_pack(build, work, ct & 0x7FF)
         t.check(said and left == ["refused.sbnd"],
                 f"test_failed_pack: refused as nothing written, no sidecar, no partial ({said}, {left})")

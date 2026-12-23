@@ -1,0 +1,13 @@
+# split.py: frames read after close(), split at the Close's write on the client and the server's read of it (s164k stop)
+parent session 2 warm: close write +1.04 ms, server read +13.14 ms; frame reads: before the Close left 3, in flight to the read 22, after the read 1
+parent session 3 miss: close write +0.77 ms, server read +1.29 ms; frame reads: before the Close left 1, in flight to the read 0, after the read 0
+parent session 4 warm: close write +0.98 ms, server read +10.45 ms; frame reads: before the Close left 3, in flight to the read 22, after the read 0
+parent session 5 miss: close write +1.26 ms, server read +10.07 ms; frame reads: before the Close left 1, in flight to the read 18, after the read 1
+parent session 6 warm: close write +1.60 ms, server read +2.02 ms; frame reads: before the Close left 0, in flight to the read 0, after the read 1
+parent session 7 miss: close write +0.60 ms, server read +1.12 ms; frame reads: before the Close left 0, in flight to the read 0, after the read 1
+fix session 1 miss: close write +1.27 ms, server read +1.80 ms; frame reads: before the Close left 3, in flight to the read 0, after the read 1
+fix session 2 warm: close write +0.96 ms, server read +1.20 ms; frame reads: before the Close left 1, in flight to the read 1, after the read 0
+fix session 3 miss: close write +1.42 ms, server read +1.57 ms; frame reads: before the Close left 3, in flight to the read 0, after the read 1
+fix session 4 warm: close write +1.12 ms, server read +1.42 ms; frame reads: before the Close left 2, in flight to the read 0, after the read 1
+fix session 5 miss: close write +0.96 ms, server read +1.46 ms; frame reads: before the Close left 0, in flight to the read 0, after the read 1
+fix session 6 warm: close write +1.50 ms, server read +1.68 ms; frame reads: before the Close left 3, in flight to the read 0, after the read 1

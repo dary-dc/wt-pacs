@@ -1,0 +1,27 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+cell slow: relay --delay-ms 40 --rate-kbit 700 --queue-pkts 50
+round 0 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42119 ms)
+round 0 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42123 ms)
+round 1 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42107 ms)
+round 1 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 41720 ms)
+round 2 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42171 ms)
+round 2 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 41921 ms)
+round 3 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42017 ms)
+round 3 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42113 ms)
+round 4 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42126 ms)
+round 4 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42209 ms)
+round 5 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42927 ms)
+round 5 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42201 ms)
+round 6 built noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 41921 ms)
+round 6 release noticed  never ms  first frame after the cut  never ms  (8 before, 8/8 delivered, 0 failed, 0 resumes, 42209 ms)
+
+ms from the cut, 7 rounds, interleaved
+  built noticed never                  first frame never                  took 42119 [41720 … 42201]      resumes 0,0,0,0,0,0,0 failed 0,0,0,0,0,0,0 n=7, completed 7/7
+  release noticed never                  first frame never                  took 42123 [41921 … 42927]      resumes 0,0,0,0,0,0,0 failed 0,0,0,0,0,0,0 n=7, completed 7/7

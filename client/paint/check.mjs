@@ -55,7 +55,7 @@ async function run(dpr, all, patches = {}, probe = "check") {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = probe === "limits" ? await page.evaluate(() => globalThis.limits()) : await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
+  const r = probe === "check" ? await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]) : await page.evaluate((p) => globalThis[p](), probe);
   await context.close();
   return r;
 }
@@ -77,6 +77,9 @@ function overLimit(l) {
   return wrong;
 }
 
+/** The paints of `tables()` in check.html whose centre is not their own table's entry, one line each. */
+const staleTables = (out) => out.filter((r) => r.got !== r.want).map((r) => `${r.name}: ${r.got}, its table gives ${r.want}`);
+
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
   let bad = 0;
@@ -95,7 +98,10 @@ if (mode === "check") {
   const wrong = overLimit(limit);
   for (const w of wrong) console.log(`  FAIL ${w}`);
   console.log(wrong.length ? "the painter's limit: NOT HELD" : `a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
-  process.exit(bad || wrong.length ? 1 : 0);
+  const stale = staleTables(await run(1, [], {}, "tables"));
+  for (const w of stale) console.log(`  FAIL ${w}`);
+  console.log(stale.length ? "the window table: NOT HELD" : "a frame of other bits, sign or samples paints through its own window table");
+  process.exit(bad || wrong.length || stale.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
@@ -126,7 +132,7 @@ let placeSampler = "usampler2D";
 let placeOffset = 0;
 `;
   const MUTANTS = {
-    "NEAREST for LINEAR": { "paint-worker.js": [["picture = texture(gl.RGBA8, frame.width, frame.height, gl.LINEAR);", "picture = texture(gl.RGBA8, frame.width, frame.height, gl.NEAREST);"]] },
+    "NEAREST for LINEAR": { "paint-worker.js": [["picture = texture(gl.RGBA8, width, height, gl.LINEAR);", "picture = texture(gl.RGBA8, width, height, gl.NEAREST);"]] },
     "the quad moved by 1/512 px": { "paint-worker.js": [["const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr;", "const x0 = Math.floor((width - s * dw) / 2) + v.panX * dpr + 1 / 512;"]] },
     "the window after the filter": { "paint-worker.js": [
       ["let gl = null;", `${AFTER}let gl = null;`],
@@ -161,6 +167,15 @@ let placeOffset = 0;
   for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
     const wrong = overLimit(await run(1, [], { "paint-worker.js": edits }, "limits"));
     console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
+  }
+  const TABLE_MUTANTS = {
+    "the table's key without bits": [["frame.cutShift, frame.bits, frame.signed", "frame.cutShift, frame.signed"]],
+    "the table's key without sign": [["frame.bits, frame.signed, frame.components", "frame.bits, frame.components"]],
+    "the kept frame texture not bound": [["if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, source);", "if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, tableTex);"]],
+  };
+  for (const [name, edits] of Object.entries(TABLE_MUTANTS)) {
+    const stale = staleTables(await run(1, [], { "paint-worker.js": edits }, "tables"));
+    console.log(`${name}: ${stale.length ? `caught, ${stale[0]}` : "not caught"}`);
   }
   process.exit(0);
 }

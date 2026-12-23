@@ -8,7 +8,7 @@ export class Painter {
   #last = null;
   #settle;
 
-  /** `renderer` resolves to the WebGL renderer string, or rejects with why nothing can be painted; `lab.settle`, a lab's. */
+  /** `renderer` resolves to the WebGL renderer string, or rejects with why nothing can be painted; `lab.settle`, a lab's settle module. */
   constructor(canvas, { onLost = () => {}, lab = {} } = {}) {
     this.#canvas = canvas;
     this.#settle = lab.settle;

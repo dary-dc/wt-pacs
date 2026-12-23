@@ -592,7 +592,9 @@ directory, which is the package root, plus which series; the PCS's tree may have
 container is pax tar. (5) Late instances come as **addition** packages, merged at the PACS. (6) Frames are never
 compressed again; on the limited-link profile the metadata is compressed as **one** stream, not file by file. (7) The
 sender is ours, and a deployment profile chooses its transport (TCP, or QUIC in a build that has it) and whether the
-metadata is compressed. (8) The PCS keeps each package until it is stored.
+metadata is compressed. (8) The PCS keeps each package until it is stored. *2026-12-22:* both choices of (7) are
+removed from the profile, neither having a site that used it: the transport is the script's TCP and the metadata is
+always one zstd stream (§15.9).
 *Corrected 2026-10-28:* rsync of the PCS's tree for PCS → PACS was reopened on 2026-10-28, so the package is one of the
 deliveries open with the team (the design state, `pacs-receive-design.md`, #168).
 
@@ -669,7 +671,7 @@ frame once.
 
 ```text
 package                  the header, 5 lines (§15.5)
-metadata                 one inner pax tar of the groups, zstd-compressed or not (§15.6)
+metadata                 one inner pax tar of the groups, one zstd frame (§15.6)
 <S>/series.sbnd          the bundle, stored as it is
 ```
 
@@ -701,7 +703,7 @@ How the two records meet:
 | the layout version | `layout`, unchanged |
 | kinds `series`, `study`, `delete`, `addition` | `series` and `addition` now; `update` reserved, its level told by `unit` (the study's UID for a study-level change, as #163 already reads it), which covers §4's `study`; `delete` is not in the owner's decisions and is not added |
 | the unit's UID and the revision | `unit`, `revision`; `study` too, since paths no longer carry it |
-| whether the metadata is compressed | **dropped**: the receiver tells by the zstd magic number (link.md §12.6), so the flag would be a second thing to keep true |
+| whether the metadata is compressed | **dropped**: the receiver tells by the zstd magic number (link.md §12.6), so the flag would be a second thing to keep true; since 2026-12-22 the metadata is always zstd (§15.9) |
 
 An addition's base is revision n − 1 of the same unit: revisions are strictly n+1 (the receiver ADR §7, 5), so the header needs
 no base field.
@@ -719,7 +721,8 @@ no base field.
 **Recommended: the member `metadata` is a pax tar of the groups, written by the same deterministic rules as the outer
 one (§15.7), then, on the limited-link profile, compressed as one zstd frame.** On the plain profile it is the same
 inner tar, uncompressed; the receiver tells the two by the magic `28 B5 2F FD` (RFC 8878 §3.1.1). A plain inner tar
-cannot start with it by accident: its first byte is the first path's, `-`.
+cannot start with it by accident: its first byte is the first path's, `-`. *2026-12-22:* the plain profile is removed
+(§15.9); the sender writes the zstd frame only.
 
 **The frame:** one frame, single-threaded, no dictionary, the content size and the frame checksum written, the level
 fixed by the sender's build (*default:* 3; level 1 measured as good as any, design-state §2; M2 decides). The frames in the bundle are never
@@ -759,10 +762,10 @@ of its three members.
 
 **The hash** is the XXH3-64 of the file, computed while writing it. The package is written as
 `<outbox>/<unit>.<n>.partial`, fsynced, renamed to its name, and the directory fsynced; only then is the revision
-recorded: `<outbox>/<unit>/<n>` holds the member paths it carried and whether its metadata was compressed. A rebuild
-reads that line, so a profile changed since builds the old revision as it was first built. *Changed by the build:*
-the file is `metadata zstd` or `metadata plain`, then one group path a line (the bundle, always `<S>/series.sbnd`, is
-not listed), written durably as the carrier's `write_durably` writes a verdict. A revision once stored gets an empty
+recorded: `<outbox>/<unit>/<n>` holds the member paths it carried, which a rebuild reads to build the old revision as
+it was first built. *Changed by the build:* the file is one group path a line (the bundle, always `<S>/series.sbnd`,
+is not listed; until 2026-12-22 a first line said `metadata zstd` or `metadata plain`, and an outbox recorded before
+then is read with that line as a group, so a rebuild from it stops at exit 5, read from the code and not tested), written durably as the carrier's `write_durably` writes a verdict. A revision once stored gets an empty
 `<outbox>/<unit>/<n>.stored`, written before its package is deleted, so "stored" is told from "lost". A build that died
 before its record leaves a package or a `.partial` of an unrecorded revision: the next call removes them (never sent,
 since sending follows the record) and builds that revision again.
@@ -798,19 +801,21 @@ One file per deployment, read at start:
 
 | setting | values | default |
 | --- | --- | --- |
-| `transport` | `tcp`; `quic` refused at start (*2026-12-01:* the carrier's HTTP/3 listener, which it once named, is removed: link.md §12.4) | `tcp` |
-| `metadata` | `zstd` (the limited-link profile) or `plain` | `zstd` until a site's link is shown not to gain (§5, design-state §2) |
 | `carrier`, `cert`, `key`, `cacert`, stall, attempts, backoff, poll and wait | as `send-package.sh` reads them (link.md §12.5) | as there |
 | `outbox` | where packages and their records are kept | — (required) |
 
-The receiver needs no profile: it reads both forms of the metadata member. The carrier never opens a package.
+There is no `metadata` setting: the metadata is always one zstd frame (§15.6). The build had `zstd` or `plain`, the
+default `zstd` until a site's link was shown not to gain (§5, design-state §2); none was, and `plain` was removed
+2026-12-22, so a `metadata` line is refused as any unknown setting is. The receiver needs no profile. The carrier never
+opens a package.
 
 *Changed by the build:* the file is one `<setting> <value>` a line, `#` to the end of a line a comment, an unknown
 setting refused (exit 2). `carrier`, `cert`, `key`, `cacert` and `outbox` are required; `stall`, `attempts`,
 `backoff`, `poll` and `wait` become `send-package.sh`'s `STALL_SECS`, `ATTEMPTS`, `BACKOFF_SECS`, `POLL_SECS` and
-`WAIT_SECS`. **`transport quic` is refused at start in every build:** the upload is `send-package.sh` over stock curl,
-which has no HTTP/3 (link.md §12.4), and no new transport was built. A QUIC sender is a client to write when C1 says
-QUIC is worth it.
+`WAIT_SECS`. **There is no `transport` setting:** the upload is `send-package.sh` over stock curl, which has no HTTP/3
+(link.md §12.4). The build had one, `tcp` only and `quic` refused, left from the carrier's removed HTTP/3 listener;
+it was removed 2026-12-22, so a `transport` line is now refused as any unknown setting is. A QUIC sender is a client
+to write when C1 says QUIC is worth it.
 
 ### 15.10 Test plan
 
@@ -839,18 +844,18 @@ failed; the code was then restored.
 | `build::a_changed_byte_fails_the_name_and_is_rebuilt` | a byte flipped in the header, the metadata or the bundle fails the package's name, and the rebuild restores the exact bytes | the name's hash not checked |
 | `build::the_allow_list_leaves_the_rest_out` | `c/` and `b/` holding group-named files, a raw frame, a `d/` in an instance, `mf.mxf`, `sf.jxl`, `mf.mp4`, dotfiles, `---.nothex` and another series: the package is `package`, `metadata`, `Se01/series.sbnd`, and the inner tar exactly the six groups in byte order | every directory under the series taken as an instance; any marker taken |
 | `build::an_unpackable_tree_is_refused_with_nothing_kept` | a link in place of the series group, two series groups, an instance without its group, a group off its name, no bundle: exit-5 errors, the outbox empty | each of the five checks removed, one at a time |
-| `build::the_profile_compresses_the_metadata_or_not` | `zstd`: one frame, its content size and checksum flag set, starting with the magic, of the very inner tar `plain` stores; the bundles equal to the tree's; the two names differ | the profile ignored |
+| `build::the_metadata_is_one_zstd_frame_of_the_inner_tar` | one frame, starting with the magic, its content size the inner tar's and its checksum flag set; the bundle equal to the tree's (*2026-12-22:* was `the_profile_compresses_the_metadata_or_not`, which also built `plain` and compared the inner tars) | the inner tar stored uncompressed; the checksum or the content size not written |
 | `build::a_late_instance_makes_an_addition` | nothing new builds nothing; a late instance builds revision 2, `kind addition`, of the exam and series groups and the new instance's two groups | the earlier revision's record not read |
 | `build::a_build_killed_before_its_record_is_built_again` | the record removed and a `.partial` left, as a kill between the rename and the record leaves them: the same revision, the same name, one package, no `.partial` | the counter advanced by a kept file without a record |
 | `send::a_stored_package_is_dropped_and_not_sent_again` | through the carrier and the script: exit 0, `<n>.stored` written, the package deleted; a second call uploads nothing | the stored mark (and the deletion) removed |
 | `send::a_lost_package_is_rebuilt_and_not_sent_twice` | no verdict within `wait 2`: exit 4; the kept file deleted; the next call rebuilds the same name, the carrier holds it, one arrival in all | the build time as mtime (the rebuild then conflicts, exit 3) |
 | `send::a_refusal_resends_the_kept_bytes` | a kept file with a flipped byte is rebuilt before it is sent; `refused retry` then `committed`: exit 0, both arrivals the built bytes; then an addition refused twice: exit 3 after exactly one resend, the package still kept | the kept file not checked before sending |
-| `send::a_quic_profile_is_refused_at_start` | `transport quic`: exit 2, no outbox made | `quic` accepted |
+| `send::a_profile_with_an_unknown_setting_is_refused_at_start` | `transport tcp`, the removed setting: exit 2, "is not a setting", no outbox made (*2026-12-22:* was `a_quic_profile_is_refused_at_start`, `transport quic` refused) | an unknown setting ignored |
 
 Not built here, being #163's: the receiver's refusal of a package by its name's hash, a flipped group byte by its
-group's name and a flipped bundle byte by its frame digest; and "the same groups stored" under both profiles, which is
-asserted at the sender instead (the inner tars are equal). The locale of "build twice" is not exercised: the writer
-calls nothing locale-dependent, and sorts by bytes.
+group's name and a flipped bundle byte by its frame digest; and "the same groups stored" under both profiles, which was
+asserted at the sender instead (the inner tars equal) until the plain profile was removed (§15.9). The locale of
+"build twice" is not exercised: the writer calls nothing locale-dependent, and sorts by bytes.
 
 ### 15.11 What the receiver (#163) must change
 
@@ -859,7 +864,8 @@ calls nothing locale-dependent, and sorts by bytes.
    study is the header's.
 3. **Three outer members**, in order: `package`, `metadata`, `<S>/series.sbnd`; anything else refused.
 4. **The `metadata` member:** a zstd frame (told by its magic) decompressed as a stream, bounded in total (*default:*
-   1 GiB, a placeholder until M1's largest series), else read as it is; then read as a pax tar with every check
+   1 GiB, a placeholder until M1's largest series); anything else is refused (2026-12-22: plain metadata gained on no
+   link, `pacs-receive-design.md`); then read as a pax tar with every check
    `stage()` applies to members now (regular files only, no duplicate, layout names, a group's hash and UID). A group
    inside is never compressed on its own: a group file begins with its key length, 8 (contract.md §Group files), so
    one that begins with the magic is refused.

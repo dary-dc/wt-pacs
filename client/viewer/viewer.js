@@ -73,7 +73,7 @@ const n = meta.frameCount;
 /** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
 const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
-const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
+const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module, fallback: headTransport.fallback } : headTransport;
 const pairing = pairFetched(meta);
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
@@ -283,14 +283,16 @@ async function dialEarly({ url, meta: m }) {
 /** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
 async function startOf(m, url, file, levels) {
   const { refuseWebCodecs, ...forDownloader } = options;
+  // An optimal-quality series is grey and unsplit at its depth: docs/av1/payload-format.md §Optimal quality
   const decoder = forDownloader.decoder ?? (m.codec === "av1"
-    ? { codec: "av1", refuseWebCodecs, ...(await builds.dav1d) }
+    ? { codec: "av1", refuseWebCodecs, ...(m.lossy?.depth && { layouts: [`g${m.lossy.depth}`] }), ...(await builds.dav1d) }
     : { ...(await builds.openjph), levels });
   const n = m.frameCount;
   // By entry: a level series' level pictures have none, its wholes their frame's.
   const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
   return {
     transport: headTransport.module,
+    fallback: headTransport.fallback,
     // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
     transportFile: levers.transport ? undefined : new URL(file, location).href,
     digests,
@@ -350,7 +352,6 @@ async function connectView() {
       await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
     }
   } catch (e) {
-    dialled?.downloader?.terminate();
     fail(`connect: ${e.message}`);
     hooks?.failed(String(e.message));
     throw e;
@@ -360,6 +361,7 @@ async function connectView() {
 async function connectExact(pair) {
   const opts = {
     transport: transport.module,
+    fallback: transport.fallback,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
     cache: cacheOf(pair.transport.wt_url, pair.meta),

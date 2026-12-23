@@ -99,7 +99,8 @@ PDF, which at this point should agree"; they do not, so:
   for updates (removals and previous hashes), the "something" the 10-25 decision above waits for.
 * **Proposed (#177), the sender's build** (pcs-transfer §15, theory): layout 2 — a 5-line header `package` (`layout 2`,
   `kind series|addition`, `study`, `unit`, `revision`; `update` reserved), one inner pax tar `metadata` holding every
-  group (one zstd frame on the limited-link profile, plain otherwise, told by the magic), `<S>/series.sbnd` as it is;
+  group (one zstd frame on the limited-link profile, plain otherwise, told by the magic;
+  *2026-12-22:* always zstd, the plain profile removed, pcs-transfer §15.9), `<S>/series.sbnd` as it is;
   an allow list, exit 5 on a tree it cannot pack; deterministic bytes (sorted, mode 0644, uid/gid 0, mtime 0, crates
   locked), so a rebuild keeps its name; `sender EXAM_DIR SERIES...` idempotent, kept revisions sent oldest first; a
   refusal resends the kept bytes, a rebuild only when they fail their name. The receiver's changes are its §15.11
@@ -109,7 +110,8 @@ PDF, which at this point should agree"; they do not, so:
   only (a member of 8 GiB or more refused); `--profile`, exit 2 for a profile error and 4 for other I/O; the package
   kept in the outbox with what each revision carried until `committed`, checked against its name before each call of
   `send-package.sh` (embedded, unchanged), rebuilt only when it fails or is gone; a late instance makes an addition of
-  the instances no earlier revision carried. `transport quic` is refused (the upload is curl's). tar 0.4.46, zstd
+  the instances no earlier revision carried. `transport quic` is refused (the upload is curl's; *2026-12-22:* the
+  `transport` setting is removed, ADR §15.9). tar 0.4.46, zstd
   0.13.3 (libzstd 1.5.7 bundled), xxhash-rust 0.8.19, locked; 11 tests, 18 mutations, all caught. Found: a lost kept
   file rebuilt after a late instance's bundle conflicts. Its reply word is still #164's `committed` (D3). Built
   **without resend-identity logic, on purpose**, until the update model (§5) is confirmed.
@@ -204,7 +206,7 @@ PDF, which at this point should agree"; they do not, so:
   each scored against resumable, fast, simple, with a reply; no recommendation beyond its table. The carrier choice
   after it is open with the owner (§14, D4).
 * **Built (#164, proposed):** the carrier crate at `9bb1c53` — draft-14, interop version 10, careful creation, one-shot
-  on the same endpoint, mutual TLS pinned per site, replies `received` then `committed`/`refused`, polled; TCP always,
+  on the same endpoint (*2026-12-22:* removed, with `DELETE`: no client sent either, link.md §12.1), mutual TLS pinned per site, replies `received` then `committed`/`refused`, polled; TCP always,
   HTTP/3 experimental; the PCS's script with a stall timeout. 17 tests (18 with `quic`); offset and script-timeout
   mutations caught. QUIC is a cargo feature, so the default binary cannot choose it by config at start, which
   the owner accepted 10-26 (§14, D4). **Does not match §3:** its reply is "committed" where §3 decided "stored", and it reads
@@ -327,7 +329,8 @@ Proposed steps (async; one worker per study at a time, so one writer per study D
   test forks only while no test holds a lock; 20 full runs and 40 parallel runs, 0 failures); steps 6b and 8 are
   tested at their call sites (`33ffdaf`, three mutations caught); 6b and 8 read through `common/from-disk`, the one
   helper D2 chose (`3471fb9`); **layout 2 and the addition merge are built** (`5d0ae2c`: one `metadata` member, zstd
-  or plain; kinds `series`, `addition`, `update`; a `layout 1` header refused; the merge in display order by Instance
+  or plain; kinds `series`, `addition`, `update` — since 2026-12-22 zstd only, and `update` and a `series` past revision 1
+  refused by name, none having a sender; a `layout 1` header refused; the merge in display order by Instance
   Number then coded UID, written in the work directory, read back whole from disk and renamed; the crash test adds an
   addition in the middle of its series), so the per-member compression flaw is gone. Built **without resend-identity
   logic, on purpose**, until the update model (§5) is confirmed: what it has is #149's (unit, revision) order per unit,

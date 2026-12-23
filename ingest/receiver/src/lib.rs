@@ -6,41 +6,14 @@ mod merge;
 mod package;
 mod study_db;
 
-pub use package::{Kind, Level};
-
 use anyhow::{bail, ensure, Context, Result};
-use package::{Bundle, Group, Header, Name};
+use package::{Bundle, Group, Header, Kind, Level, Name};
 use std::fmt;
 use std::fs::{self, File};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use study_db::Seen;
 use xxhash_rust::xxh3::xxh3_64;
-
-/// What a stored package changed, for what depends on it.
-#[derive(Debug, Clone)]
-pub struct Stored {
-    pub study: String,
-    pub unit: String,
-    pub revision: u32,
-    pub kind: Kind,
-    pub groups: Vec<(Level, String)>,
-    pub bundle: Option<String>,
-}
-
-/// Steps 9 and 10, Open (docs/adr/pacs-receiver.md §6–7): called after step 8; each retries and
-/// reports its own failures, and none undoes 6–8.
-pub trait Downstream {
-    fn derive(&self, stored: &Stored);
-    fn index(&self, stored: &Stored);
-}
-
-pub struct NotBuilt;
-
-impl Downstream for NotBuilt {
-    fn derive(&self, _: &Stored) {}
-    fn index(&self, _: &Stored) {}
-}
 
 /// Step 11: what `incoming/status/<package>` says, one line, for the carrier to relay.
 #[derive(Debug, Clone, PartialEq)]
@@ -97,7 +70,6 @@ enum Placed {
 pub struct Receiver {
     root: PathBuf,
     incoming: PathBuf,
-    downstream: Box<dyn Downstream>,
     _lock: File,
 }
 
@@ -121,16 +93,10 @@ impl Receiver {
         let receiver = Self {
             root: root.to_owned(),
             incoming: incoming.to_owned(),
-            downstream: Box::new(NotBuilt),
             _lock: lock,
         };
         receiver.recover()?;
         Ok(receiver)
-    }
-
-    pub fn with_downstream(mut self, downstream: Box<dyn Downstream>) -> Self {
-        self.downstream = downstream;
-        self
     }
 
     fn recover(&self) -> Result<()> {
@@ -157,7 +123,7 @@ impl Receiver {
             .collect()
     }
 
-    /// Step 2: complete arrivals only, updates first, then by name.
+    /// Step 2: complete arrivals only, by name, a header that does not read last.
     pub fn pending(&self) -> Result<Vec<String>> {
         let mut names = Vec::new();
         for entry in fs::read_dir(&self.incoming)? {
@@ -165,12 +131,7 @@ impl Receiver {
             let name = entry.file_name().to_string_lossy().into_owned();
             if entry.file_type()?.is_file() && !name.starts_with('.') && !name.ends_with(".partial")
             {
-                let rank = match package::read_header(&entry.path()) {
-                    Ok(h) if h.kind == Kind::Update => 0,
-                    Ok(_) => 1,
-                    Err(_) => 2,
-                };
-                names.push((rank, name));
+                names.push((package::read_header(&entry.path()).is_err(), name));
             }
         }
         names.sort();
@@ -191,11 +152,7 @@ impl Receiver {
         }
         let refused_before = self.incoming.join("refused").join(name);
         let outcome = match &result {
-            Ok(stored) => {
-                self.downstream.derive(stored);
-                self.downstream.index(stored);
-                Outcome::Stored
-            }
+            Ok(()) => Outcome::Stored,
             Err(e) if e.downcast_ref::<Conflict>().is_some() || refused_before.exists() => {
                 Outcome::Quarantined(format!("{e:#}"))
             }
@@ -227,7 +184,7 @@ impl Receiver {
         package: &Path,
         work: &Path,
         at: &mut dyn FnMut(Step),
-    ) -> Result<Stored> {
+    ) -> Result<()> {
         let named = Name::parse(name)?;
         let hash = disk::hash_file(package, false)?;
         ensure!(
@@ -247,6 +204,11 @@ impl Receiver {
             named.unit,
             named.revision
         );
+        ensure!(
+            header.kind != Kind::Series || header.revision == 1,
+            "a series package at revision {}: no sender replaces a stored series",
+            header.revision
+        );
         let study_dir = self.root.join(&header.study);
         let db_path = study_dir.join(study_db::FILE_NAME);
         let existing = study_dir.exists();
@@ -261,14 +223,6 @@ impl Receiver {
         } else {
             Seen::New { last: 0 }
         };
-        let stored = Stored {
-            study: header.study.clone(),
-            unit: header.unit.clone(),
-            revision: header.revision,
-            kind: header.kind,
-            groups: Vec::new(),
-            bundle: None,
-        };
         let recorded = matches!(seen, Seen::Stored { .. });
         match seen {
             Seen::Stored { hash, .. } if hash != named.hash => {
@@ -281,7 +235,7 @@ impl Receiver {
                 ))
                 .into())
             }
-            Seen::Stored { latest: false, .. } => return Ok(stored),
+            Seen::Stored { latest: false, .. } => return Ok(()),
             Seen::Stored { latest: true, .. } => {}
             Seen::New { last: 0 } if header.kind == Kind::Addition => {
                 bail!("an addition to series {}, which is not stored", header.unit)
@@ -354,16 +308,7 @@ impl Receiver {
             return Err(e.context("the study DB read back from disk"));
         }
         at(Step::Verified);
-
-        Ok(Stored {
-            groups: staged
-                .groups
-                .iter()
-                .map(|g| (g.level, g.uid.clone()))
-                .collect(),
-            bundle: staged.bundle.map(|b| b.series),
-            ..stored
-        })
+        Ok(())
     }
 
     /// Step 6c: the only step that changes the serving tree, each change one rename.

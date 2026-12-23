@@ -1,0 +1,84 @@
+== session 1, s164k warm stop, frames_read_after_close 0
+client close() js 1797957390.085 close write on client socket 1797957390.085811
+server socket reads before close (last 3):
+   -94.08 ms 3866 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -84.36 ms 3866 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 492
+   -71.03 ms 3867 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   1.22 ms 3868 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 1.22 ms
+last frame write: 5.88 ms; writes after close: 2
+bundle reads after close: 0 last at -4.32 ms
+threads: writer ['3866', '3867', '3868'] socket readers ['3866', '3867', '3868']
+== session 2, s164k warm stop, frames_read_after_close 26
+client close() js 1797957413.781 close write on client socket 1797957413.782038
+server socket reads before close (last 3):
+   -84.25 ms 3925 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -74.42 ms 3925 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 492
+   -65.7 ms 3924 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   13.14 ms 3924 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 13.14 ms
+last frame write: 12.94 ms; writes after close: 101
+bundle reads after close: 26 last at 13.32 ms
+threads: writer ['3923', '3924', '3925'] socket readers ['3924', '3925']
+== session 3, s164k miss stop, frames_read_after_close 1
+client close() js 1797957415.317 close write on client socket 1797957415.317771
+server socket reads before close (last 3):
+   -90.83 ms 3958 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -83.18 ms 3958 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 483
+   -73.63 ms 3958 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   1.29 ms 3959 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 1.29 ms
+last frame write: 6.33 ms; writes after close: 4
+bundle reads after close: 1 last at 0.2 ms
+threads: writer ['3958', '3959', '3961'] socket readers ['3958', '3959']
+== session 4, s164k warm stop, frames_read_after_close 25
+client close() js 1797957416.823 close write on client socket 1797957416.82398
+server socket reads before close (last 3):
+   -85.03 ms 3993 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -77.22 ms 3993 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 492
+   -66.59 ms 3994 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   10.45 ms 3994 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 10.45 ms
+last frame write: 10.64 ms; writes after close: 96
+bundle reads after close: 25 last at 10.42 ms
+threads: writer ['3993', '3994', '3995'] socket readers ['3993', '3994']
+== session 5, s164k miss stop, frames_read_after_close 20
+client close() js 1797957418.363 close write on client socket 1797957418.36426
+server socket reads before close (last 3):
+   -93.63 ms 4031 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -85.61 ms 4031 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 483
+   -75.22 ms 4031 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   10.07 ms 4030 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 10.07 ms
+last frame write: 9.87 ms; writes after close: 76
+bundle reads after close: 20 last at 10.3 ms
+threads: writer ['4030', '4031', '4032'] socket readers ['4030', '4031']
+== session 6, s164k warm stop, frames_read_after_close 1
+client close() js 1797957419.897 close write on client socket 1797957419.898598
+server socket reads before close (last 3):
+   -97.2 ms 4065 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -86.34 ms 4065 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 492
+   -75.86 ms 4066 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   2.02 ms 4066 recvfrom(11<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 2.02 ms
+last frame write: 4.33 ms; writes after close: 1
+bundle reads after close: 1 last at 4.43 ms
+threads: writer ['4065', '4066', '4067'] socket readers ['4065', '4066']
+== session 7, s164k miss stop, frames_read_after_close 1
+client close() js 1797957421.46 close write on client socket 1797957421.460602
+server socket reads before close (last 3):
+   -92.58 ms 4101 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 1583
+   -83.43 ms 4101 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 483
+   -73.9 ms 4101 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 68
+server socket reads after close (first 6):
+   1.12 ms 4102 recvfrom(12<TCP:[127.0.0.1:P->127.0.0.1:P]>, ""..., 4096, 0, NULL, NULL) = 30
+first read with data after close: 1.12 ms
+last frame write: 6.41 ms; writes after close: 2
+bundle reads after close: 1 last at 6.69 ms
+threads: writer ['4100', '4101', '4102'] socket readers ['4101', '4102']

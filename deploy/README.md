@@ -529,7 +529,7 @@ A container test of a deployment of this shape found each one (the deployment te
    container mounts it first, so web's must be 10001 too. Found by running it: the first start could not write
    the file. The key is 0600.
 9. **Every base image pinned by digest**: `rust:1.97-bookworm`, `debian:bookworm-slim` (the server's runtime,
-   the builder's release), `node:22.22.0-bookworm-slim` and `nginx:1.29-alpine` (1.29.8). `REGISTRY` names a
+   the builder's release), `node:22.22.0-bookworm-slim` and `nginx:1.29-alpine-slim` (1.29.8). `REGISTRY` names a
    mirror; a digest is the same wherever it is pulled from.
 10. **The small ones.** `cargo build --locked`, `npm ci`, `server_tokens off` and `charset utf-8`. The routes
     nothing used are gone: the content-hashed asset rule, since nothing emits a hashed name, and `/harness/`,
@@ -555,8 +555,9 @@ Cross-Origin-Embedder-Policy: require-corp
 Cross-Origin-Resource-Policy: same-origin
 ```
 
-Cross-origin isolation is what gives the page `SharedArrayBuffer`. Losing it degrades the client silently rather
-than failing, since the downloader refuses to start without it. Pages and the metadata are revalidated
+Cross-origin isolation is what gives the page `SharedArrayBuffer`, which only the lab's arms use; the product runs
+without it, and whether the headers stay is the owner's
+([`../docs/client/evidence/isolation-need.md`](../docs/client/evidence/isolation-need.md)). Pages and the metadata are revalidated
 (`Cache-Control: no-cache` on `text/html` and `application/json`); modules and WASM keep heuristic caching, so after a deploy a browser may run the previous build's modules for a tenth
 of that build's age ([`../docs/client/evidence/stale-client-code.md`](../docs/client/evidence/stale-client-code.md)). The
 `types` block is there because nginx's `mime.types` answers `.js` as `application/javascript` and has no `.mjs`.

@@ -78,12 +78,6 @@ const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
     pixels.set(i, f.bytes);
     settled(client);
   },
-  // A base decoded after its exact frame must not replace it: it is counted, never shown.
-  onPreview: (f) => {
-    previews.push({ i: f.frameIndex, page: at(), late: pixels.has(f.frameIndex) });
-    previewPixels.set(f.frameIndex, f.bytes);
-    settled(client);
-  },
   onError: (e) => {
     failures.push({ i: e.frameIndex, reason: e.reason });
     settled(client);

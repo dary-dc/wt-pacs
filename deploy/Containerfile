@@ -28,6 +28,8 @@ COPY lab/cc-classify/Cargo.toml ./lab/cc-classify/
 COPY lab/cc-classify/src ./lab/cc-classify/src
 COPY lab/noise-ingest/Cargo.toml ./lab/noise-ingest/
 COPY lab/noise-ingest/src ./lab/noise-ingest/src
+COPY lab/http3-get/Cargo.toml ./lab/http3-get/
+COPY lab/http3-get/src ./lab/http3-get/src
 # The one lab source `lab-frame-cache` compiles in, by path (server/src/media/lab_frame_cache.rs).
 COPY lab/disk-access-bench/src/frame_cache.rs ./lab/disk-access-bench/src/
 COPY patched ./patched
@@ -88,7 +90,7 @@ ARG VIEWS=view
 RUN client/transport/ts/build.sh --product && deploy/web-files.sh /web
 
 # ---------------------------------------------------------------- web
-FROM ${REGISTRY}/nginx:1.29-alpine@sha256:5616878291a2eed594aee8db4dade5878cf7edcb475e59193904b198d9b830de AS web
+FROM ${REGISTRY}/nginx:1.29-alpine-slim@sha256:c9366b8c560169b101ca0e5422ed063b20779e6454c2326b9c9704225c9b0c08 AS web
 COPY deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf deploy/nginx/websocket.conf /etc/nginx/templates/
 COPY deploy/nginx/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --from=bundles /web/ /srv/wt-pacs/

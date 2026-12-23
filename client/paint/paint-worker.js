@@ -3,7 +3,6 @@
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
-import { settled } from "./settle.js";
 import { tableShape, windowTable } from "./voi.js";
 import { now } from "../view/clock.js";
 
@@ -104,25 +103,35 @@ function texture(internal, w, h, filter) {
   return t;
 }
 
-/** Uploads straight from the shared buffer; skipped when the same frame is painted again. */
+/** Uploads straight from the shared buffer into textures kept while the size and format hold; skipped for the same frame. */
 function upload(frame, f, same) {
   if (same && source) return false;
-  gl.deleteTexture(source);
-  source = texture(f.internal, frame.width, frame.height, gl.NEAREST);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, frame.width, frame.height, f.fmt, f.type,
-    new f.View(frame.pixels, frame.byteOffset ?? 0, frame.width * frame.height * frame.components));
-  gl.deleteTexture(picture);
-  picture = texture(gl.RGBA8, frame.width, frame.height, gl.LINEAR);
-  cached.frame = { width: frame.width, height: frame.height };
+  const { width, height } = frame;
+  const sized = cached.frame?.width === width && cached.frame?.height === height;
+  if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, source);
+  else {
+    gl.deleteTexture(source);
+    source = texture(f.internal, width, height, gl.NEAREST);
+  }
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, f.fmt, f.type,
+    new f.View(frame.pixels, frame.byteOffset ?? 0, width * height * frame.components));
+  if (!sized) {
+    gl.deleteTexture(picture);
+    picture = texture(gl.RGBA8, width, height, gl.LINEAR);
+  }
+  cached.frame = { width, height, internal: f.internal };
   return true;
 }
 
-function windowPass(frame, display, f) {
-  const table = windowTable(frame, display);
+/** Windows the frame into the picture; the table is built and uploaded only when `key` changes. */
+function windowPass(frame, display, f, key) {
   const { entries, offset } = tableShape(frame);
-  gl.deleteTexture(tableTex);
-  tableTex = texture(gl.R8UI, 256, entries / 256, gl.NEAREST);
-  gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, entries / 256, gl.RED_INTEGER, gl.UNSIGNED_BYTE, table);
+  if (cached.table !== key) {
+    const table = windowTable(frame, display);
+    gl.deleteTexture(tableTex);
+    tableTex = texture(gl.R8UI, 256, entries / 256, gl.NEAREST);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, entries / 256, gl.RED_INTEGER, gl.UNSIGNED_BYTE, table);
+  }
   const { p, at } = program(`window:${f.sampler}:${frame.components}`, VERT_FULL, WINDOW(f.sampler, frame.components === 3));
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
@@ -211,8 +220,8 @@ export function start(offscreen, onLost) {
 }
 
 /**
- * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's `settle`
- * returns once drawn: `fence`, or `read`, which waits on a busy page in Firefox. README §When a paint has executed
+ * One paint, a null `frame` the cleared canvas: upload if the frame is new, window if the frame or the window changed, place always. A lab's
+ * `settle(gl)` returns once drawn: README §When a paint has executed
  */
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
@@ -234,15 +243,15 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   }
   const f = format(frame);
   const fresh = upload(frame, f, same);
-  const key = JSON.stringify([display.photometric, display.invert, display.rescale, display.voi, frame.cutShift]);
+  // Everything `windowTable` and `tableShape` read: the frame's samples are not in it.
+  const key = JSON.stringify([display.photometric, display.invert, display.rescale, display.voi, frame.cutShift, frame.bits, frame.signed, frame.components]);
   if (fresh || cached.table !== key) {
-    windowPass(frame, display, f);
+    windowPass(frame, display, f, key);
     cached.table = key;
   }
   placePass(display, width, height, dpr);
   const pixels = read ? readback(width, height) : null;
-  if (!read && settle === "fence") await settled(gl);
-  if (!read && settle === "read") gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+  if (!read && settle) await settle(gl);
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }
@@ -258,7 +267,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   try {
-    const r = await paint(data);
+    const r = await paint({ ...data, settle: data.settle && (await import(data.settle)).settle });
     self.postMessage({ kind: "painted", id: data.id, ...r }, r.pixels ? [r.pixels.buffer] : []);
   } catch (e) {
     self.postMessage({ kind: "painted", id: data.id, error: e.message });

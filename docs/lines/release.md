@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-23 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -74,8 +74,9 @@ load. *Never run*: Firefox, WebKit.
 **Open, and whose.** *The owner's*: who may open a study (ACCESS-OPTIONS) and the DNS-rebinding gap
 ([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's decisions; telemetry's M2 ([`client.md`](client.md)
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
-`claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed dial from the list
-(V0-TEST-GAPS-CLIENT-2-REVIEW m2); the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
+`claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
+tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
+join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
 
 **Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
 (`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
@@ -84,7 +85,10 @@ load. *Never run*: Firefox, WebKit.
 ## In flight
 
 * **The images' pushes**: each tried again on the registry's `unknown blob` (`deploy/README.md` §Dev and prod
-  images), PR 644, merged 2026-12-22. Owed: its first run on this branch.
+  images), PR 644, merged 2026-12-22.
+* **The reviewed fixes gathered** (#679, 2026-12-22), each PR at its reviewed commit, with #699's test fix. Out, the
+  owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders, 669's C ABI decoder; 648 a plan;
+  682. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
@@ -93,17 +97,15 @@ load. *Never run*: Firefox, WebKit.
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **One re-ask after a link drop**: PR 452's one re-ask withholds every wanted frame for the page's life after a drop
-  longer than the re-dial budget (about 6–30 s, *derived*); whether one is enough: `docs/client/design.md` §Open.
 
 ## PRs
 
 | PR | what | state |
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
-| #592 | the network-change studies (`claude/migration-docs`), all eight | reviewed with its fixes; gathered with #604 into #623 (2026-12-22) |
-| #623 | the 12-22 product changes gathered (`claude/release-gather-product`): #609 with #589, #604 with #592, #620, #621, #619, each at its reviewed commit | draft into this branch 2026-12-22, its blind review next, then the owner's word |
-| #624 | the 12-22 lab tools and studies gathered (`claude/release-gather-studies`) over #623; #603 left out | draft, its blind review next |
+| #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
+| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | reviewed; in this branch with #699 (2026-12-23) |
+| #699 | two server tests the WebTransport test client made flaky; the deploy check's list-page read (`claude/flaky-checks-fix`) | in this branch (2026-12-23) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |

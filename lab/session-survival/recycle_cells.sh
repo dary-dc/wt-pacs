@@ -51,6 +51,7 @@ target/debug/pack-series --metadata "$T/m.json" --frames "$T/frames" --output "$
 
 mkdir -p "$MUTANT"
 cp client/transport/*.js "$MUTANT/"
+printf 'import "/lab/session-survival/observe.js";\nimport "./downloader.js";\n' > "$MUTANT/worker.js"
 python3 - "$MUTANT/downloader.js" <<'PY'
 import sys
 p = sys.argv[1]
@@ -61,7 +62,7 @@ open(p, "w").write(s.replace(a, "  epoch += 1;\n  asksInFlight = 0;\n  session.c
 PY
 
 HTTP=$((45000 + RANDOM % 5000))
-python3 server/dev-server.py --port "$HTTP" > /dev/null 2>&1 &
+python3 server/dev-server.py --port "$HTTP" --transport "$CFG" > /dev/null 2>&1 &
 PIDS+=("$!")
 
 one() {  # round variant prev

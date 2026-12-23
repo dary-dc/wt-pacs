@@ -266,6 +266,11 @@ function handDecoders() {
       this.onmessage({ data: { kind: "done", index: m.index } });
       return m;
     }
+    fail() {
+      const m = this.decoding.shift();
+      this.onmessage({ data: { kind: "failed", index: m.index, reason: "undecodable: no frame" } });
+      return m;
+    }
     crash() {
       this.onerror({ message: "the stand-in crashed", preventDefault() {} });
     }
@@ -329,12 +334,12 @@ async function pixelsReachTheDecoders() {
 await pixelsReachTheDecoders();
 
 /** A downloader on hand-fed transport and decoders, filling frames 0–3, one decoder taking two frames at a time. */
-async function lossWorld(name, survival = false) {
+async function lossWorld(name, survival = false, more = {}) {
   const fed = handFed();
   const made = handDecoders();
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
   await import(`./downloader.js?${name}`);
-  await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival } } });
+  await onmessage({ data: { kind: "start", config: { decoders: 1, perDecoder: 2, transport, decoderWorker: "x", survival, ...more } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
   posted.length = 0;
@@ -438,6 +443,147 @@ async function lostTwiceFailsLoudly() {
   check(fed.asks.size === asked, `and is not asked again (${fed.asks.size} asks, not ${asked})`);
 }
 await lostTwiceFailsLoudly();
+
+const inGroups = { groupLength: 4, frameCount: 8 };
+const indicesOf = (d) => d.decoding.map((m) => m.index).join();
+
+/** A decoder lost mid-group, its keyframe already acknowledged: the new decoder is given the group from its keyframe, and the frame it held arrives. */
+async function aGroupLostWithItsDecoderIsDecodedAgain() {
+  const { fed, made, failed } = await lossWorld("group-crash", false, inGroups);
+  fed.fill(frame(0));
+  fed.fill(frame(1));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  made[0].crash();
+  await settle();
+  check(fed.asks.has(0) && fed.asks.has(1), `the keyframe is asked again with the frame the lost decoder held (${[...fed.asks.keys()]})`);
+  fed.asks.get(0)?.(frame(0));
+  fed.asks.get(1)?.(frame(1));
+  await settle();
+  check(indicesOf(made[1]) === "0,1", `the new decoder takes the group from its keyframe (${indicesOf(made[1])})`);
+  check(failed().length === 0, `frame 1 is not withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aGroupLostWithItsDecoderIsDecodedAgain();
+
+/** A frame the page acknowledges only after its decoder was lost is still decoded again when a later frame of its group needs it. */
+async function aLateAckKeepsTheGroupsReference() {
+  const { fed, made, failed } = await lossWorld("group-late-ack", false, inGroups);
+  for (const i of [0, 1, 2]) fed.fill(frame(i));
+  await settle();
+  made[0].finish();
+  await onmessage({ data: { kind: "ack", index: 0 } });
+  made[0].finish();
+  await settle();
+  made[0].crash();
+  await settle();
+  await onmessage({ data: { kind: "ack", index: 1 } });
+  for (const i of [0, 1, 2]) fed.asks.get(i)?.(frame(i));
+  await settle();
+  for (let k = 0; k < 2 && made[1]?.decoding.length; k++) made[1].finish();
+  await settle();
+  check(made[1]?.decoding.map((m) => m.index).join() === "2", `frame 2 reaches the new decoder after 0 and 1 (${made[1]?.decoding.map((m) => m.index)})`);
+  check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aLateAckKeepsTheGroupsReference();
+
+/**
+ * A decode failing mid-group, as one the stall bound flushed: the group is decoded again from its keyframe on a new
+ * decoder, once, so its later frames arrive; failing again, it and the rest of its group fail by name and nothing is asked a third time.
+ */
+async function aGroupBrokenMidwayIsDecodedAgainOnce() {
+  const broken = async (name) => {
+    const world = await lossWorld(name, false, inGroups);
+    for (const i of [0, 1, 2, 3]) world.fed.fill(frame(i));
+    await settle();
+    for (const i of [0, 1]) {
+      world.made[0].finish();
+      await onmessage({ data: { kind: "ack", index: i } });
+    }
+    await settle();
+    world.made[0].fail();
+    await settle();
+    for (const i of [0, 1, 2, 3]) world.fed.asks.get(i)?.(frame(i));
+    await settle();
+    return world;
+  };
+  const { fed, made, failed } = await broken("group-broken");
+  check(made[0].terminated && made.length === 2, `the decoder whose group broke is replaced (${made.length} made)`);
+  check([0, 1, 2, 3].every((i) => fed.asks.has(i)), `the group is asked again from its keyframe (${[...fed.asks.keys()]})`);
+  const took = [];
+  for (let k = 0; k < 4 && made[1]?.decoding.length; k++) took.push(made[1].finish().index);
+  await settle();
+  for (let k = 0; k < 4 && made[1]?.decoding.length; k++) took.push(made[1].finish().index);
+  check(took.join() === "0,1,2,3", `the new decoder decodes it through, its later frames with it (${took})`);
+  check(failed().length === 0, `nothing is withheld (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+
+  const again = await broken("group-broken-twice");
+  for (const i of [0, 1]) again.made[1].finish();
+  await settle();
+  again.fed.asks.clear();
+  again.made[1].fail();
+  await settle();
+  again.made[1].fail();
+  await settle();
+  const names = again.failed().map((m) => m.index).join();
+  check(again.made.length === 2 && again.fed.asks.size === 0, `failing again, the group is not asked a third time (${again.made.length} made, asks ${[...again.fed.asks.keys()]})`);
+  check(names === "2,3", `and its failed frame and the rest of its group fail by name (${names})`);
+}
+await aGroupBrokenMidwayIsDecodedAgainOnce();
+
+/** A decoder lost holding only its group's keyframe re-asks nothing before it, so a later mid-group failure there is still decoded again from the keyframe. */
+async function aLostKeyframeSpendsNoReask() {
+  const { fed, made, failed } = await lossWorld("group-key-lost", false, inGroups);
+  fed.fill(frame(0));
+  await settle();
+  made[0].crash();
+  await settle();
+  fed.asks.get(0)?.(frame(0));
+  for (const i of [1, 2, 3]) fed.fill(frame(i));
+  await settle();
+  for (const i of [0, 1]) {
+    made[1].finish();
+    await onmessage({ data: { kind: "ack", index: i } });
+    await settle();
+  }
+  fed.asks.clear();
+  made[1].fail();
+  await settle();
+  check(made.length === 3, `the decoder whose group broke is replaced (${made.length} made)`);
+  check([0, 1, 2].every((i) => fed.asks.has(i)), `the group is asked again from its keyframe (${[...fed.asks.keys()]})`);
+  check(failed().length === 0, `frame 2 is not failed (${failed().map((m) => `${m.index}: ${m.reason}`)})`);
+}
+await aLostKeyframeSpendsNoReask();
+
+/** A frame acknowledged late after its decoder was lost is decoded again only when the next frame of its own group waits on it. */
+async function aLateAckNothingWaitsOnIsNotDecodedAgain() {
+  const lateAck = async (name, frameCount, late) => {
+    const { fed, made } = await lossWorld(name, false, { groupLength: 4, frameCount });
+    await onmessage({ data: { kind: "want", indices: [...Array(frameCount).keys()] } });
+    for (let i = 0; i <= late + 1 && i < frameCount; i++) fed.fill(frame(i));
+    for (let i = 0; i < late; i++) {
+      await settle();
+      made[0].finish();
+      await onmessage({ data: { kind: "ack", index: i } });
+    }
+    await settle();
+    made[0].finish();
+    await settle();
+    made[0].crash();
+    await settle();
+    await onmessage({ data: { kind: "ack", index: late } });
+    for (const [i, answer] of fed.asks) answer(frame(i));
+    await settle();
+    const took = [];
+    for (let k = 0; k < 8 && made[1]?.decoding.length; k++) took.push(made[1].finish().index), await settle();
+    return took;
+  };
+  const seriesEnd = await lateAck("late-ack-series-end", 6, 5);
+  check(!seriesEnd.includes(5), `the series' last frame is not decoded again (${seriesEnd})`);
+  const groupEnd = await lateAck("late-ack-group-end", 8, 3);
+  check(!groupEnd.includes(3), `nor a group's last frame, the next group's keyframe in hand (${groupEnd})`);
+}
+await aLateAckNothingWaitsOnIsNotDecodedAgain();
 
 /**
  * A frame the page has is never failed: handed to the page, its decoder lost before the page's ack is back and the
@@ -1133,6 +1279,43 @@ async function aWantOfKeptFramesAsksNothing() {
 if (built) await aWantOfKeptFramesAsksNothing();
 
 /**
+ * A return to kept frames while an earlier run still lands: the landed frame the want has left waits for a decoder until
+ * the want's frames are decoded, so it does not share the cores with them; an ask does not wait. Mutants: `pump` ignores
+ * `waitsForWant`; no `decoded` mark; asks wait too.
+ */
+async function aLeftFrameWaitsForTheWant() {
+  const { w, made, dispatched, ack } = await cacheWorld("left", await storeHolding([0, 1, 2, 3]), { groupLength: 4, frameCount: 16, decoders: 2 });
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11] } });
+  w.onFill(frame(8));
+  await tick();
+  const first = made.find((d) => d.decoding.length);
+  await ack(first.finish());
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  await tick();
+  w.onFill(frame(9));
+  await tick();
+  check(!dispatched().includes(9), `frame 9 waits while 0 to 3 decode (${dispatched()})`);
+  for (let k = 0; k < 4; k++) {
+    const d = made.find((x) => x.decoding.some((m) => m.index < 4));
+    if (d) await ack(d.finish());
+    await tick();
+  }
+  check(dispatched().includes(9), `frame 9 is dispatched once they are decoded (${dispatched()})`);
+  const asked = await cacheWorld("left-asked", await storeHolding([0, 1, 2, 3]), { groupLength: 4, frameCount: 16, decoders: 2 });
+  await onmessage({ data: { kind: "want", indices: [8, 9, 10, 11] } });
+  asked.w.onFill(frame(8));
+  await tick();
+  await asked.ack(asked.made.find((d) => d.decoding.length).finish());
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  await tick();
+  asked.w.onFill(frame(9));
+  await onmessage({ data: { kind: "ask", index: 9 } });
+  await tick();
+  check(asked.dispatched().includes(9), `frame 9, asked, does not wait (${asked.dispatched()})`);
+}
+if (built) await aLeftFrameWaitsForTheWant();
+
+/**
  * At G = 8, a want from frame 3 that a decoder had taken on, run only after that decoder is lost, restarts the group
  * from its keyframe: frames 0-2, kept, are read from the cache and the run asks 3-7 alone. Mutant: `addToFill` ignores
  * the cache.
@@ -1160,7 +1343,8 @@ if (built) await aGroupRestartedReadsItsKeptFrames();
 
 /**
  * Test 3: a decoder lost holding a frame re-dispatches its copy with no ask; at G = 8, a mid-group frame whose
- * predecessor was acknowledged fails by name and is not asked. Mutant: `again()` always asks.
+ * predecessor was acknowledged is re-dispatched after its keyframe, both from the cache, still with no ask; a keyframe lost with
+ * it is taken from its copy, not asked. Mutants: `again()` always asks; the keyframe re-recorded over its record.
  */
 async function aLostDecoderRedispatchesItsCopy() {
   const one = await cacheWorld("lost", standInRoot(), { perDecoder: 2, askDepth: 1 });
@@ -1171,6 +1355,14 @@ async function aLostDecoderRedispatchesItsCopy() {
   one.made[0].crash();
   await tick();
   check(one.w.asks.length === 0 && one.made[1]?.decoding.map((m) => m.index).join() === "0,1", `both frames re-dispatched from their copies (asks ${one.w.asks}, ${one.made[1]?.decoding.map((m) => m.index)})`);
+  const both = await cacheWorld("lost-group", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
+  both.w.onFill(frame(0));
+  both.w.onFill(frame(1));
+  await tick();
+  both.made[0].crash();
+  await tick();
+  check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
   await onmessage({ data: { kind: "want", indices: [0] } });
   g.w.onFill(frame(0));
@@ -1179,7 +1371,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   await g.ack(g.made[0].finish());
   g.made[0].crash();
   await tick();
-  check(g.failed().some((m) => m.index === 1 && /frame 0 of its group/.test(m.reason)) && g.w.asks.length === 0, `G = 8: frame 1 fails by name, not asked (asks ${g.w.asks}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
+  check(g.failed().length === 0 && g.w.asks.length === 0 && g.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: frame 1 re-dispatched after its keyframe, not asked (asks ${g.w.asks}, ${g.made[1]?.decoding.map((m) => m.index)}, ${g.failed().map((m) => `${m.index}: ${m.reason}`)})`);
 }
 if (built) await aLostDecoderRedispatchesItsCopy();
 
@@ -1496,8 +1688,8 @@ async function aFrameWhoseWriteFailsIsAskedOnce() {
 if (built) await aFrameWhoseWriteFailsIsAskedOnce();
 
 /**
- * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails fails at once with its decode's
- * reason: a copy asked again could not reach the decoder past it. Mutant: it is asked of the wire.
+ * Test K8: in groups of 4, a kept frame past its group's keyframe whose decode fails is decoded again once from its
+ * keyframe, both read from the cache, and failing again fails with its decode's reason. Mutant: it is asked of the wire.
  */
 async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   const { w, made, failed } = await keepAheadWorld("keep-group-fails", standInRoot(), { decodeFirst: 8, groupLength: 4, frameCount: 40 });
@@ -1508,6 +1700,10 @@ async function aKeptFrameInAGroupThatFailsItsDecodeFails() {
   await tick();
   made[0].finish();
   made[0].fail();
+  await tick();
+  check(/(^|,)8,9$/.test(made[1]?.decoding.map((m) => m.index).join()) && !failed().length, `9 decoded again after its keyframe on a new decoder (${made[1]?.decoding.map((m) => m.index)})`);
+  while (made[1]?.decoding.length && made[1].decoding[0].index !== 9) made[1].finish();
+  made[1]?.fail();
   await tick();
   const nine = failed().find((m) => m.index === 9);
   check(!w.asks.includes(9) && nine?.reason === "the stand-in's decode failed", `9 not asked, failed by its decode (asks ${w.asks}, ${nine?.reason})`);
@@ -1605,6 +1801,25 @@ async function aFrameTheReaderLeftIsNotDecoded() {
   check(w.asks.length === 0 && w.fills.length === 0, `nothing asked (asks ${w.asks}, runs ${JSON.stringify(w.fills)})`);
 }
 if (built) await aFrameTheReaderLeftIsNotDecoded();
+
+/**
+ * Test S1b: a want led by a frame decoded and not yet acknowledged still decodes its kept rest: the frame awaiting its
+ * ack takes no decoder's turn, and nothing else wakes the downloader once the decoders are idle. Mutant: a frame
+ * awaiting its ack counted as owed by the cache.
+ */
+async function aFrameAwaitingItsAckLeavesTheRestTheirTurn() {
+  const { made, ack } = await cacheWorld("scroll-unacked", await storeHolding(range(0, 3)));
+  await onmessage({ data: { kind: "want", indices: [0] } });
+  await tick();
+  const decoded = made[0].finish();
+  await tick();
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2] } });
+  await tick();
+  await ack(decoded);
+  const seen = await drain(made, ack);
+  check(seen.join() === "1,2", `1 and 2 decoded from the cache though 0 was unacknowledged when they were wanted (${seen})`);
+}
+if (built) await aFrameAwaitingItsAckLeavesTheRestTheirTurn();
 
 /**
  * Test S2: queued frames still wanted are decoded in the latest want's order, its first D_min at ask priority, ahead of
@@ -1747,6 +1962,156 @@ async function keptFramesDecodeWhileTheHeadIsOnTheWire() {
 }
 if (built) await keptFramesDecodeWhileTheHeadIsOnTheWire();
 
+const { Session } = await import("node:inspector/promises");
+
+/** Calls of each function named `name` in the downloader loaded with `tag` in its URL while `run` runs, by V8's precise coverage. */
+async function callsOf(name, tag, run) {
+  const s = new Session();
+  s.connect();
+  await s.post("Profiler.enable");
+  await s.post("Profiler.startPreciseCoverage", { callCount: true, detailed: true });
+  await run();
+  const { result } = await s.post("Profiler.takePreciseCoverage");
+  await s.post("Profiler.stopPreciseCoverage");
+  s.disconnect();
+  const fns = result.filter((r) => r.url.includes(tag)).flatMap((r) => r.functions);
+  return fns.filter((f) => f.functionName === name).reduce((n, f) => n + f.ranges[0].count, 0);
+}
+
+/** Lands each frame of `indices` in turn: its ask if one is owed, else on the run. */
+const land = (w, indices) => { for (const i of indices) w.owed.shift()?.() ?? w.onFill?.(frame(i)); };
+
+/**
+ * Test S11: with nothing of the want kept, a cold fill of 200 frames looks through the want's frames for kept ones once
+ * for its want, not once for every frame landed or decoded. Mutant: `serveKept` looks on every call (the parent).
+ */
+async function aColdFillLooksForKeptFramesOnce() {
+  let seen = [];
+  const looks = await callsOf("owed", "cache-cold-looks", async () => {
+    const { w, made, ack } = await cacheWorld("cold-looks", standInRoot());
+    await onmessage({ data: { kind: "want", indices: range(0, 200) } });
+    await tick();
+    land(w, range(0, 200));
+    seen = await drain(made, ack);
+  });
+  check(seen.join() === range(0, 200).join(), `the 200 frames decoded in order (${seen.length})`);
+  check(looks <= 200, `at most one look at each frame of the want (${looks})`);
+}
+if (built) await aColdFillLooksForKeptFramesOnce();
+
+/**
+ * Test S12: cold, frames that land out of the want's order and a want that reverses what is queued are both decoded in
+ * the want's order. Mutants: a landed frame pushed at its queue's end; no pass when the want changes.
+ */
+async function aColdQueueFollowsTheWant() {
+  const landed = await cacheWorld("cold-landed", standInRoot());
+  await onmessage({ data: { kind: "want", indices: range(0, 4) } });
+  await tick();
+  for (const i of [3, 2, 1, 0]) landed.w.onFill(frame(i));
+  await tick();
+  const first = await drain(landed.made, landed.ack);
+  check(first.join() === "3,0,1,2", `the first to land, then the rest in the want's order (${first})`);
+  const jumped = await cacheWorld("cold-jump", standInRoot());
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  land(jumped.w, range(0, 10));
+  await tick();
+  await onmessage({ data: { kind: "want", indices: range(0, 10).reverse() } });
+  const then = await drain(jumped.made, jumped.ack);
+  check(then.join() === `0,${range(1, 10).reverse()}`, `0 with the decoder, then the reversed want (${then})`);
+}
+if (built) await aColdQueueFollowsTheWant();
+
+/** Test S13: a reopen that jumps reads the kept frames in the same order as before passes ran only on need. Mutant: no pass when the want changes. */
+async function aReopenAndAJumpReadInTheirOrder() {
+  const root = await storeHolding(range(0, 30));
+  const reads = await countReads(root);
+  const { made, ack } = await cacheWorld("reopen-jump", root, { decoders: 2, perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 30) } });
+  await tick();
+  for (let k = 0; k < 3; k++) await ack(made.find((d) => d.decoding.length).finish());
+  await onmessage({ data: { kind: "want", indices: range(15, 30).reverse() } });
+  const seen = await drain(made, ack);
+  check(reads.join() === `${range(0, 11)},${range(15, 30).reverse()}`, `0-10 read for the first want, then the jump's in its order (${reads})`);
+  // The stand-in's drain finishes the first decoder's frames first: 1 and 3 wait on the second.
+  check(seen.join() === `5,6,${range(15, 30).reverse()},1,3`, `the jump's frames in its order (${seen})`);
+}
+if (built) await aReopenAndAJumpReadInTheirOrder();
+
+/**
+ * Test S14: with no kept frame left unread, frames read for the want still leave the queue when frames landing from the
+ * wire take their place in what the decoders take, and are read again in their turn. Mutant: a frame read for the want
+ * not counted as kept for it.
+ */
+async function aReadFramePushedPastTheBoundLeavesTheQueue() {
+  const root = await storeHolding(range(5, 9));
+  const reads = await countReads(root);
+  const { w, made, ack } = await cacheWorld("bound-after-reads", root, { perDecoder: 2 });
+  await onmessage({ data: { kind: "want", indices: range(0, 10) } });
+  await tick();
+  land(w, [0, 1]);
+  const seen = await drain(made, ack);
+  check(reads.join() === "5,6,7,8,7,8", `7 and 8 read again in their turn (${reads})`);
+}
+if (built) await aReadFramePushedPastTheBoundLeavesTheQueue();
+
+/**
+ * A kept copy waits for the downloader to fall quiet, and reaches the disk once it has, however it got there: a run whose
+ * stream ends short after its one decoded frame leaves nothing owed, and frame 0 is still written.
+ */
+async function aWriteIsWokenByAFailedRun() {
+  const root = standInRoot();
+  const { w, made, ack, failed } = await cacheWorld("quiet-by-failure", root);
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
+  w.onFill(frame(0));
+  await tick();
+  await ack(made[0].finish());
+  w.onFillError(1, "truncated: 2 of 4 bytes");
+  await tick(20);
+  const after = await openCache(series, { root: async () => root });
+  check(after.has(0), `frame 0 reaches the disk once nothing is owed (on disk ${after.has(0)}; failed ${failed().map((m) => m.index)})`);
+}
+if (built) await aWriteIsWokenByAFailedRun();
+
+/**
+ * Test S15: a reopen of 200 kept frames looks at no more than ten frames of the want for each frame it
+ * decodes, not at the whole want on every frame read or decoded. Mutant: the pass filters the whole decode order (the parent).
+ */
+async function aReopenLooksOnlyAtTheNextFrames() {
+  let seen = [];
+  const root = await storeHolding(range(0, 200));
+  const looks = await callsOf("owed", "cache-reopen-looks", async () => {
+    const { made, ack } = await cacheWorld("reopen-looks", root);
+    await onmessage({ data: { kind: "want", indices: range(0, 200) } });
+    seen = await drain(made, ack);
+  });
+  check(seen.join() === range(0, 200).join(), `the 200 frames decoded in order (${seen.length})`);
+  check(looks <= 2_000, `at most ten looks a frame, not the parent's 120 200 (${looks})`);
+}
+if (built) await aReopenLooksOnlyAtTheNextFrames();
+
+/**
+ * Test S16: frames read for the want and pushed out of the queue by frames landing from the wire, none read for it left,
+ * are still read in their turn. Mutant: a kept, unread frame of the want not counted as kept for it.
+ */
+async function keptFramesPushedOutAreStillRead() {
+  const { w, made, ack } = await cacheWorld("pushed-out-read", await storeHolding(range(5, 10)));
+  await onmessage({ data: { kind: "want", indices: range(0, 11) } });
+  land(w, [0]);
+  await tick();
+  land(w, [1]);
+  await tick();
+  const seen = [];
+  for (const i of [2, 3, 4, 10]) {
+    seen.push(...(await drain(made, ack)));
+    land(w, [i]);
+    await tick();
+  }
+  seen.push(...(await drain(made, ack)));
+  check(seen.slice().sort((a, b) => a - b).join() === range(0, 11).join(), `all 11 frames decoded, 5-9 read (${seen})`);
+}
+if (built) await keptFramesPushedOutAreStillRead();
+
 /**
  * A frame asked of the wire again after its decoder was lost, the session having closed while idle and its re-dial
  * failing, is a lost ask: failed as `lost`, so the view wants it again, as every other frame whose dial failed
@@ -1834,9 +2199,10 @@ const landed = async (index) => {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" && m.index === index); n++) await new Promise((r) => setTimeout(r, 10));
 };
 
-/** With `networkChange: "redial"`, a change while nothing is owed (between paced asks) still re-dials at once, and the next ask rides the new session without a dial of its own. Mutant: resume returns when nothing is owed. */
+/** With `networkChange: "redial"`, a change while nothing is owed (between paced asks) still re-dials at once, and the next ask rides the new session without a dial of its own, on WebTransport. Mutants: resume returns when nothing is owed; the `!idle` guard on the move to the WebSocket dropped. */
 async function aChangeRedialsWhenNothingIsOwed() {
-  const w = await changeWorld("change-redial-idle", { networkChange: "redial" }, async () => alive(true));
+  const fallback = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // change-redial-idle's WebSocket";
+  const w = await changeWorld("change-redial-idle", { networkChange: "redial", fallback }, async () => alive(true));
   await onmessage({ data: { kind: "ask", index: 0 } });
   await landed(0);
   w.change();
@@ -1845,6 +2211,7 @@ async function aChangeRedialsWhenNothingIsOwed() {
   await onmessage({ data: { kind: "ask", index: 1 } });
   await landed(1);
   check(w.dials.length === 2 && posted.some((m) => m.kind === "frame" && m.index === 1), `the next ask lands on the session the change dialled (${w.dials.length} dials)`);
+  check(!posted.some((m) => m.kind === "carrier" && m.overWebSocket), "an idle change keeps the page off the WebSocket");
 }
 await aChangeRedialsWhenNothingIsOwed();
 
@@ -2015,5 +2382,133 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
+/** IndexedDB as far as the downloader's memory of failed hosts uses it, the hosts in `idb`. */
+const idb = new Map();
+const done = (f) => {
+  const r = {};
+  setTimeout(() => ((r.result = f()), r.onsuccess?.()));
+  return r;
+};
+globalThis.indexedDB = {
+  open: () => done(() => ({
+    createObjectStore() {},
+    transaction: () => ({ objectStore: () => ({
+      getAllKeys: () => done(() => [...idb.keys()]),
+      getAll: () => done(() => [...idb.values()]),
+      put: (at, host) => done(() => idb.set(host, at)),
+      delete: (host) => done(() => idb.delete(host)),
+    }) }),
+  })),
+};
+
+/** A page with a WebTransport carrier and the WebSocket one, each answering its nth dial with `quic(n)` and `tcp(n)`; asks frame 0. */
+async function carriersWorld(name, quic, tcp, survival = { stallMs: 60_000, redialMs: 1, tries: 2 }) {
+  const w = { dials: [] };
+  // A session that serves nothing also sends nothing: the stall watch finds it silent.
+  const session = (frames) => typeof frames === "object" ? frames : { ...alive(frames), close() {}, ...(!frames && { stats: () => ({ closed: null, lastByteAt: 0 }) }) };
+  globalThis.fakeQuic = { connect: async () => (w.dials.push("quic"), session(await quic(w.dials.filter((d) => d === "quic").length))) };
+  globalThis.fakeTcp = { connect: async () => (w.dials.push("tcp"), session(await tcp(w.dials.filter((d) => d === "tcp").length))) };
+  const of = (g) => `data:text/javascript,export const TransportSession = globalThis.${g}; // ${name}`;
+  posted.length = 0;
+  await import(`./downloader.js?${name}`);
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport: of("fakeQuic"), fallback: of("fakeTcp"), survival } } });
+  await onmessage({ data: { kind: "dial", url: "https://pacs.invalid:4433/", certHash: "ab" } });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+  await new Promise((r) => setTimeout(r, 20));
+  return w;
+}
+const unreached = () => Promise.reject(Object.assign(new Error("WebTransport handshake timed out"), { unreached: true }));
+
+/** A WebTransport dial that never reached the server goes to the WebSocket, which serves the page, and the host is remembered for a day while a WebTransport probe beside it is unreached too. Mutant: the `unreached` test dropped from the fallback's condition, and the remember call removed. */
+async function anUnreachedDialGoesToTheWebSocket() {
+  idb.clear();
+  const w = await carriersWorld("fallback", unreached, async () => true);
+  check(w.dials.join() === "quic,tcp,quic" && posted.some((m) => m.kind === "frame" && m.index === 0), `an unreached dial is followed by the WebSocket, which serves, and one probe (${w.dials})`);
+  check(posted.some((m) => m.kind === "carrier" && m.overWebSocket === true), "the consumer hears the page is on the WebSocket");
+  check(Date.now() - (idb.get("pacs.invalid") ?? 0) < 1000, `the host is remembered (${[...idb.keys()]})`);
+}
+await anUnreachedDialGoesToTheWebSocket();
+
+/** A network down as the page opens: WebTransport unreached, the WebSocket up once it is back, and the probe beside it reaching the server. The page stays on the WebSocket; the host is forgotten, the probe's session closed. Mutants: the probe not run on a fallback; its session left open. */
+async function aBlipAtOpenIsNotRemembered() {
+  idb.clear();
+  let closed = 0;
+  const w = await carriersWorld("blip", (n) => (n === 1 ? unreached() : Promise.resolve({ close: () => closed++ })), async () => true);
+  check(w.dials.join() === "quic,tcp,quic" && posted.some((m) => m.kind === "frame") && idb.size === 0, `a blip at open: ${w.dials}, ${idb.size} remembered`);
+  check(closed === 1, `the probe's session is closed (${closed})`);
+  check(posted.findLast((m) => m.kind === "carrier")?.overWebSocket === true, "the page stays on the WebSocket");
+}
+await aBlipAtOpenIsNotRemembered();
+
+/** A series refused behind WebTransport's `ready` is not a failed dial: no WebSocket, nothing remembered. Mutant: any WebTransport error falls back. */
+async function aRefusalIsNoFailedDial() {
+  idb.clear();
+  const w = await carriersWorld("refused", () => Promise.reject(new Error("session closed (code 4)")), async () => true);
+  check(!w.dials.includes("tcp") && posted.some((m) => m.kind === "failed") && idb.size === 0, `a refusal fails without the WebSocket (${w.dials}, ${idb.size} remembered)`);
+}
+await aRefusalIsNoFailedDial();
+
+/** Both carriers failing is a server down: the WebTransport error stands and nothing is remembered. Mutant: the remember call moved ahead of the WebSocket's dial. */
+async function bothDownRemembersNothing() {
+  idb.clear();
+  const w = await carriersWorld("both-down", unreached, () => Promise.reject(new Error("the WebSocket dial failed (code 1006)")));
+  const f = posted.find((m) => m.kind === "failed");
+  check(w.dials.slice(0, 2).join() === "quic,tcp" && /handshake timed out/.test(f?.reason) && idb.size === 0, `both down: ${w.dials}, "${f?.reason}", ${idb.size} remembered`);
+}
+await bothDownRemembersNothing();
+
+/** A host remembered within the day dials the WebSocket first, then only a WebTransport probe, still unreached: kept as it was; one remembered two days ago dials WebTransport, and is remembered anew if that is unreached. Mutants: the memory not read; a probe that failed forgetting the host. */
+async function aRememberedHostDialsTheWebSocketFirst() {
+  idb.clear();
+  const at = Date.now() - 3_600_000;
+  idb.set("pacs.invalid", at);
+  const fresh = await carriersWorld("remembered", unreached, async () => true);
+  check(fresh.dials.join() === "tcp,quic" && posted.some((m) => m.kind === "frame") && idb.get("pacs.invalid") === at, `remembered an hour ago: ${fresh.dials}`);
+  idb.set("pacs.invalid", Date.now() - 2 * 86_400_000);
+  const stale = await carriersWorld("remembered-stale", async () => true, async () => true);
+  check(stale.dials.join() === "quic", `remembered two days ago: ${stale.dials}`);
+  idb.set("pacs.invalid", Date.now() - 2 * 86_400_000);
+  await carriersWorld("remembered-stale-unreached", unreached, async () => true);
+  check(Date.now() - idb.get("pacs.invalid") < 1000, "a stale host unreached again is remembered anew");
+}
+await aRememberedHostDialsTheWebSocketFirst();
+
+/** A remembered host whose WebSocket fails dials WebTransport, and on success is forgotten: the way back. Mutant: the WebSocket's failure thrown as is. */
+async function aRememberedWebSocketThatFailsComesBack() {
+  idb.clear();
+  idb.set("pacs.invalid", Date.now());
+  const w = await carriersWorld("come-back", async () => true, () => Promise.reject(new Error("the WebSocket dial failed (code 1006)")));
+  check(w.dials.join() === "tcp,quic" && posted.some((m) => m.kind === "frame") && idb.size === 0, `back on WebTransport: ${w.dials}, ${idb.size} remembered`);
+}
+await aRememberedWebSocketThatFailsComesBack();
+
+/** A remembered host whose WebTransport probe reaches the server is forgotten: the next page dials WebTransport first. This page stays on the WebSocket. Mutant: a probe that reached the server not forgetting. */
+async function aRememberedHostsProbeComesBack() {
+  idb.clear();
+  idb.set("pacs.invalid", Date.now());
+  const w = await carriersWorld("probe-back", () => Promise.resolve({ close() {} }), async () => true);
+  check(w.dials.join() === "tcp,quic" && posted.some((m) => m.kind === "frame") && idb.size === 0, `a probe that reaches: ${w.dials}, ${idb.size} remembered`);
+}
+await aRememberedHostsProbeComesBack();
+
+/** A session closed under an ask (a network change, an outage) is re-dialled over WebTransport first; its fallback keeps the page on the WebSocket but remembers nothing. Mutants: every fallback remembered; any loss, not only silence, moving the page. */
+async function aRedialsFallbackIsNotRemembered() {
+  idb.clear();
+  let gone = null;
+  const closed = { ...alive(false), close() {}, requestFrame: () => Promise.reject(new Error((gone = "session closed"))), stats: () => ({ closed: gone, lastByteAt: 0 }) };
+  const w = await carriersWorld("redial-fallback", (n) => (n === 1 ? Promise.resolve(closed) : unreached()), async () => true);
+  check(w.dials.join() === "quic,quic,tcp" && posted.some((m) => m.kind === "frame") && idb.size === 0, `a re-dial's fallback: ${w.dials}, ${idb.size} remembered`);
+}
+await aRedialsFallbackIsNotRemembered();
+
+/** A WebTransport session proved silent with frames owed is re-dialled over the WebSocket for the rest of the page, unremembered. Mutant: the stall's proof not setting the page's carrier. */
+async function aSilentSessionRedialsOverTheWebSocket() {
+  idb.clear();
+  const w = await carriersWorld("stalled", async () => false, async () => true, { stallMs: 20, redialMs: 1, tries: 3 });
+  check(w.dials.join() === "quic,tcp" && posted.some((m) => m.kind === "frame") && idb.size === 0, `a silent session: ${w.dials}, ${idb.size} remembered`);
+}
+await aSilentSessionRedialsOverTheWebSocket();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a write woken by a failed run: ok");
 process.exit(failed ? 1 : 0);

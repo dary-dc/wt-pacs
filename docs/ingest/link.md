@@ -373,7 +373,8 @@ same endpoint takes a one-shot upload (`Upload-Complete: ?1` on the `POST`), so 
 Pinned to interop version 10, since we own both ends. **HTTP/3 is not built**; when §11.5 and the ADR's M5 call for it,
 it is the same handler behind a second listener on its own UDP port. (*2026-10-26:* built, following the owner's
 direction of one handler with its listeners chosen by configuration at start; the cargo feature and the experimental
-label are this build's choices, §12.4. *2026-12-01:* removed, §12.4.)
+label are this build's choices, §12.4. *2026-12-01:* removed, §12.4. *2026-12-22:* `DELETE` and the one-shot `POST`
+removed, no client sending either, §12.1.)
 
 **The deciding reason.** In HTTP the reply and the resume are the application's, not the transport's: written once,
 they work the same over TCP and QUIC (RFC 9110 defines the semantics "shared by all versions"; tus 1.0 "does not depend
@@ -467,7 +468,8 @@ to (a) on merits**; (a) keeps the ADR's choice and lets the final response carry
 **(c) A plain `POST`, retried whole.** The reply is the response and the `GET`; no resume, so its cost follows
 §11.2. It is not a separate mechanism: the draft lets a server answer a `POST` with `Upload-Complete: ?1` as a one-shot
 upload (§17.1.1: "falls back to a non-resumable upload without additional cost"), so (a)'s endpoint serves (c) and
-a site's script can start there and add resume later.
+a site's script can start there and add resume later. (*2026-12-22:* no longer: the carrier as built takes the careful
+creation only, §12.1, so (c) needs the one-shot `POST` restored.)
 
 **(d) rsync over ssh, with the reply over ssh.** The ADR's §3 found no reply channel in rsync; one exists without
 HTTPS if the PACS writes a status file per package into the PCS's directory and the PCS fetches it with the same ssh
@@ -508,7 +510,7 @@ with less checking. DICOMweb's STOW-RS carries instances, not a package, and res
   experimental", no release since 2025-05-06), on its own UDP port.
 * **Narrows** the subset: careful creation only, no 104 interim responses (hyper cannot send them), HTTP/1.1 only,
   interop version 10 pinned. The one-shot `POST` on the same endpoint is plain upload (c), for sites that need no
-  resume.
+  resume (*2026-12-22:* removed, no site sending it, §12.1).
 * **Adds** what the PCS builds: a curl script, not a Rust or C HTTP stack, and an HTTP/3-capable curl only where QUIC
   is enabled; and a stall timeout, since detection, not reconnection, is most of a drop's cost.
 * **Adds** a bound for "resume is needed": T ≤ M / 10 (§11.2), and a fair reading of rsync: a reply over ssh is
@@ -857,31 +859,34 @@ draft-ietf-httpbis-resumable-upload-14 (the file §11.8 pins), interop version 1
 | request | answers |
 | --- | --- |
 | `POST /packages/<name>`, `Upload-Complete: ?0`, `Upload-Length`, no content: the careful creation (§17.2) | `201`, `Location: /uploads/<name>/<token>`, `Upload-Limit: max-size=…` |
-| `POST /packages/<name>`, `Upload-Complete: ?1` or none, the whole package: the one-shot upload (§17.1.1) | `202 received` |
+| any other `POST /packages/<name>`: `Upload-Complete: ?1` or none, no `Upload-Length`, or content | `400`, nothing stored |
 | `HEAD /uploads/<name>/<token>` (§7) | `204`, `Upload-Offset`, `Upload-Complete`, `Upload-Length`, `Upload-Limit`, `Cache-Control: no-store` |
 | `PATCH /uploads/<name>/<token>`, `application/partial-upload`, `Upload-Offset`, `Upload-Complete` (§8) | `204` with `?0`; `202 received` with `?1`; `409` with the right `Upload-Offset` and the mismatching-upload-offset problem (§14.1); `400` inconsistent-upload-length, the upload deactivated (§8.2) |
-| `DELETE /uploads/<name>/<token>` (§9) | `204`, the upload deactivated; `409` once complete |
 | `GET /packages/<name>`: the poll | `200` and one line: `uploading <offset>`, `received`, `committed`, `refused retry <reason>` or `refused final <reason>`; `404` for a package this site does not hold |
 
 Every answer about the package rather than its upload carries `Upload-Complete: ?1` (§4.2.1) and that same line as
 its body, so the PCS reads one format everywhere. The choices the draft leaves to a server:
 
 * **No 104 interim response, ever.** hyper's HTTP/1 server cannot send one (§11.3a), and the draft excuses a server
-  "not capable of sending interim responses" (§6.2). A `POST`'s content is appended exactly as a `PATCH`'s, so the
-  one-shot upload is the same code; a client that wants to resume sends the empty `POST` first and learns the address.
+  "not capable of sending interim responses" (§6.2); the careful creation needs none.
+* **Only the careful creation.** The one-shot upload (§17.1.1, the package in the `POST` with `Upload-Complete: ?1`
+  or none) was built and removed 2026-12-22: no client sent it (`send-package.sh` never did), and it was the one
+  request whose length the carrier did not know before its content. It is a `400` now, as is a creation with content.
 * **The interop version is required** on every request that carries `Upload-Complete`; another or none is a `400`,
   never a guess (App. B).
-* **`Upload-Length` is required on a careful creation**: the PCS always knows its package's size. A one-shot upload
-  needs none and is bounded by `max-size` (default 8 GiB, §11.6 question 5).
+* **`Upload-Length` is required on the creation**: the PCS always knows its package's size, and `max-size` (default
+  8 GiB, §11.6 question 5) is checked against it before a byte is stored.
 * **The address carries a random 128-bit token** (§20.1: "hard to guess"), so a resend after a refusal gets a new
   address and the old one answers `404` (§4: reuse of a URI "SHOULD be avoided").
-* **Concurrency, the draft's recommended approach (§10):** a newer `HEAD`, `PATCH`, `DELETE` or creation on a
+* **Concurrency, the draft's recommended approach (§10):** a newer `HEAD`, `PATCH` or creation on a
   revision ends the request still open on it at once, so a PCS resuming after a stall never waits for the carrier to
   notice the dead connection. A request whose content sends nothing for `--stall-secs` (default 60) is ended as well.
 * **The offset is the partial file's length on disk**, so a restarted carrier keeps every upload. Completion fsyncs
   the file, renames `incoming/<name>.partial` to `incoming/<name>` and fsyncs the directory, then answers `received`.
-* **Nothing expires.** `Upload-Limit` says `max-size` only; an abandoned `.partial` stays until an operator or a
-  later creation of the same revision removes it (§12.8 question 2).
+* **Nothing expires, and nothing cancels.** `Upload-Limit` says `max-size` only; an abandoned `.partial` stays until
+  an operator's `rm incoming/<name>.partial` or a later creation of the same revision removes it (§12.8 question 2).
+  The draft's `DELETE` (§9) was built and removed 2026-12-22, since no client sent it (`send-package.sh` never did);
+  a `DELETE` now gets the `405` of any other method the carrier does not take.
 
 ### 12.2 The hand-off to the receiver
 
@@ -982,10 +987,11 @@ packer's: the script resends the same bytes) and deletes nothing.
 
 ### 12.6 Metadata compression
 
-The owner's 2026-10-26 direction: configurable per site at the sender; the receiver accepts both by the zstd magic
-number. **The carrier never opens a package**, so nothing in it depends on the choice: the switch is the PCS's packer's
-setting per site, and the check — a zstd frame begins with the bytes `28 B5 2F FD` (RFC 8878 §3.1.1) — is the
-receiver's when it opens the metadata member (design-state §3 step 4).
+The owner's 2026-10-26 direction was configurable per site at the sender, the receiver telling the two forms by the
+zstd magic number. *2026-12-22:* the sender's `plain` setting is removed, no link having been found where it gains
+(ADR §15.9); the sender writes one zstd frame always. **The carrier never opens a package**, so nothing in it depends
+on the form: the check — a zstd frame begins with the bytes `28 B5 2F FD` (RFC 8878 §3.1.1) — is the receiver's when
+it opens the metadata member (design-state §3 step 4).
 
 ### 12.7 Tests, each mutated
 
@@ -1004,6 +1010,7 @@ purpose and its test failed; the code was then restored.
 | `tls::tests::the_verifier_refuses_a_stranger` | the handshake's own check | the verifier accepting any certificate (the integration test above still passes then, since the listener also drops a certificate that maps to no site: two locks, this test is the first's) |
 | `upload::a_refused_package_is_resent_unless_final` | after `refused retry` a new upload at a new address, the old one dead; after `refused final`, `409` | a refusal never resent; a final one resent |
 | `upload::a_new_units_revisions_sent_at_once_all_start` | 512 first uploads of 16 new units at once, all `202`: a unit's owner is never read half-written | the owner file created, then written (a race: caught in 5 of 6 runs; the fix passed 15 of 15) |
+| `upload::only_the_careful_creation_is_taken` | a `POST` with `Upload-Complete: ?1` or none, even empty, or `?0` with content, is `400` and stores nothing | the one-shot `POST` accepted; a creation's content not refused |
 | `upload::lengths_are_held_to` | content past `Upload-Length` deactivates the upload; creation past `max-size` is `413` | the declared length not enforced |
 | `pcs::the_script_resumes_after_a_drop` | the script, through a proxy that cuts the connection after 600 kB of a 2 MB package, resumes past 0 and the receiver gets the exact bytes | the carrier's offset 0; the truncation; the script resuming from 0 |
 | `pcs::the_script_resumes_after_a_stall` | a link that goes silent both ways: curl's own stall timeout ends the request (`curl: (28)`), the resume ends the carrier's still-open one | no `--speed-time`; no supersede |
@@ -1025,7 +1032,8 @@ byte-equal to what was sent, so a wrong splice cannot pass as `committed`.
    retention period if it grows.
 6. The allow list re-read without a restart: *default: no.*
 7. The script always creates carefully (one request more than a one-shot): *default: yes*, a fiber site may switch
-   to the one-shot `POST` with `Upload-Complete: ?1` and no resume (§11.2).
+   to the one-shot `POST` with `Upload-Complete: ?1` and no resume (§11.2). *2026-12-22:* no site did, and the
+   carrier now refuses the one-shot `POST` (§12.1); a site that wants it needs it restored first.
 8. The QUIC listener: *default: compiled only with `--features quic`, not started without `--quic`*, until C1.
    *2026-12-01:* removed (§12.4); C1 would restore it from `014822c5e`.
 

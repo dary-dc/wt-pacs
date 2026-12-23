@@ -67,7 +67,7 @@ database, no slower than today, and the dev host, the fixtures and the gate stop
 | `digests` {algorithm, frames[]} | the exactness check; **moves into the `.sbnd` entry** under the target |
 
 The ingest also writes `width`, `height`, `channels`, `bitsAllocated`, `bitsStored`, `highBit`, `signed`,
-`modality`, `min`, `max` and, for AV1, `representation` and `preset`; the viewer reads none of them. It writes no
+`modality`, `min`, `max`; the viewer reads none of them. It writes no
 patient or study identifier, on purpose (`ingest/from-dicom/dicom_series.py`, `display`).
 
 **Measured** (`lab/page-open/README.md` §The order the page's files leave in, PORD `37d2af7`, synthetic 300-frame
@@ -926,7 +926,7 @@ Fetched 2026-10-19, first 12 hex of the fetched file's sha256.
 
 * **SQLite**: "35% Faster Than The Filesystem" (`2cba6be472d2`, the same as design.md §13); "How To Corrupt An SQLite Database File" (`e00709e3f37e`), §1.3 and §2.5; URI filenames, `immutable`
   and `mode=ro` (`9fba2ee18bc6`); WAL (`f3467b530b88`, the same as design.md §13).
-* **The parser**: `github.com/opendicom/DECK_WebTransport` at `f36230b3f46c` (2026-10-16), read and run as
+* **The parser**: the PCS's public repository at `f36230b3f46c` (2026-10-16), read and run as
   [`contract.md`](contract.md) §The parser at `f36230b` records.
 * **rusqlite** 0.40.2 on crates.io (`43b0cec6bd46`), its bundled `sqlite3.h` (`9e69a1353a42`), LICENSE
   (`c10c1f273375`).

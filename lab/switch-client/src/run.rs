@@ -218,6 +218,7 @@ impl Run<'_> {
     /// Closes the old connection, if any, and asks on the current one what it still owed.
     async fn retire_old(&mut self) {
         let Some(old) = self.old.take() else { return };
+        self.rows.row(Instant::now(), "close", None, None, &format!("conn={}", old.conn));
         old.session.connection.close(0u32.into(), b"moved");
         self.udp_rx += old.session.connection.stats().udp_rx.bytes;
         let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
@@ -614,7 +615,7 @@ mod tests {
 
     /// Reconnecting while the old address stays is make-before-break: each answer the old connection owes at the
     /// dial (a pace's asks, a fill's frames begun) finishes on it after the dial and is not asked again, and the old
-    /// connection closes after the last of them.
+    /// connection closes after the last of them (the client's `close` row, or the `closed` one if that comes first).
     #[tokio::test]
     async fn a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish() {
         let pace = ["--ask", "pace", "--frames", "0-39", "--pace-ms", "20"];
@@ -628,7 +629,8 @@ mod tests {
             let in_flight = if asked_old.is_empty() { started } else { asked_old };
             let owed: Vec<u32> = in_flight.into_iter().filter(|f| whole_at(*f).is_none_or(|t| t > dial)).collect();
             assert!(!owed.is_empty(), "nothing owed at the dial");
-            let closed = rows[the(&rows, "closed", "conn=0")].t;
+            let closes = |r: &&Row| (r.event == "close" || r.event == "closed") && r.note.starts_with("conn=0");
+            let closed = rows.iter().find(closes).expect("conn=0 never closed").t;
             for f in &owed {
                 assert!(whole_at(*f).is_some_and(|t| t > dial && t < closed), "frame {f}: dial {dial} closed {closed}");
                 let again = rows.iter().any(|r| r.event == "ask" && r.frame == Some(*f) && r.note == "conn=1");

@@ -99,12 +99,19 @@ assert.deepEqual(preloads.filter((f) => !code.has(f)), []);
 /** The decoder manifest is preloaded as the page's `fetch()` asks it, with `crossorigin`, else that fetch asks again: docs/client/evidence/manifest-preload.md */
 assert.match(read("client/viewer/index.html"), /<link rel="preload" href="\/client\/decode\/wasm\/build\/manifest\.sha256" as="fetch" crossorigin>/);
 
-/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not. */
+/** For each codec, head.js preloads nothing the list does not fetch for that series, and the list fetches no decoder file head.js would not but dav1d's, which the list warms and the view leaves to its worker. */
+const dav1d = ["/client/decode/av1-dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.js", "/client/decode/wasm/built/dav1d/dav1d.wasm"];
 for (const meta of [view(8), exact, undigested]) {
   const linked = (await headLinks(meta)).filter((f) => f.startsWith("/client/decode/"));
   assert.deepEqual(linked.filter((f) => !codeOf([meta]).includes(f)), []);
-  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f)), []);
+  assert.deepEqual(codeOf([meta]).filter((f) => !codeOf([]).includes(f) && !linked.includes(f) && !dav1d.includes(f)), []);
 }
+
+/** The list warms dav1d's three files for an AV1 view: its module, glue and WASM. */
+assert.deepEqual(dav1d.filter((f) => !codeOf([view(8)]).includes(f)), []);
+
+/** The view preloads no dav1d file, for any series: its decoder worker fetches dav1d at start or on WebCodecs' refusal (docs/client/evidence/dav1d-fetched-on-need.md). */
+for (const meta of [view(8), exact]) assert.deepEqual((await headLinks(meta)).filter((f) => dav1d.includes(f)), []);
 
 /** Where the host's transport is trusted, each AV1 view's link dials at once (viewer/dial-link.js); the exact series' and the preview's never do. */
 const dialling = "port=4433&n=50&size=2560x3328&bits=10&lossy=8.8.10&fp=0123456789abcdef";

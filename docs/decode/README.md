@@ -271,7 +271,7 @@ f6f5dce5a61e3db0d4b0e2e13357a73a21224fff9f77422195200300735315a4  openjph.js    
 
 * **Exact.** `parity.mjs` on nine sets, 783 frames — 8-bit colour ×2, 8-bit grey, 16-bit unsigned ×3, 16-bit
   signed, 12-bit signed ×2 — byte-identical to the package, to the encoder's input, on every getter, and its packed
-  range identical to the JS pass. The 107 AV1 payloads of the contract set decode exact through the dav1d build in
+  range identical to the JS pass. The 107 AV1 payloads of the contract set (most of them lossless AV1, refused by the client since 2026-12-22) decoded exact through the dav1d build in
   Chromium 141, Firefox 157.0.1 and WebKitGTK 2.52.6 with `SharedArrayBuffer` on
   (`lab/decode-bench/av1-engines/run.mjs`); WebKitGTK as shipped has none, the known limit (§AV1 in WebKit and Firefox).
 * **Reproducible.** Built from two clones at different paths with different caches, all eight outputs are
@@ -1981,6 +1981,10 @@ truncation (117/120 contract). The TypeScript client's `readMin` is a separate p
 
 ## AV1
 
+*What the product takes of it (2026-12-22):* grey 4:0:0 at 8 or 10 bits, one unit a frame, the optimal-quality view.
+The 4:2:0, 4:2:2 and 4:4:4 cells, 12 bits and the split payload are lossless AV1, the lab's, refused by name in the
+client ([`../av1/payload-format.md`](../av1/payload-format.md) §The product and the lab); the measurements below stand as run.
+
 ### WebCodecs, what it decodes exactly
 
 Headless Chromium 141.0.7390.37 (the lab's), Linux container, no GPU, 2026-10-03
@@ -2337,7 +2341,8 @@ on the same frames at 1× (range 0.67–1.12, faster in 9 of 10 rounds) and 0.62
 a container's times, not a phone's. Chromium is unchanged: it returns `I444`, and its frames and choice stay as before. Three
 mutations failed the new checks: G and B swapped, the RGB path removed, and grey taken as RGB.
 
-**Proposed: 8-bit grey coded as full-range 4:2:0.** *Built and measured since (queue row GREY420), not adopted:* every reader path takes it as grey, Firefox's frames reach the page through WebCodecs exactly, and its slow-CPU fills gain 13–26 % on fast links while Chromium's lose 0.2–3.4 % ([`docs/av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0). The ingest would code 8-bit grey with mid-grey
+**Proposed: 8-bit grey coded as full-range 4:2:0.** *Built and measured since (queue row GREY420), not adopted; the
+reader paths removed 2026-12-22 ([`../av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0):* every reader path took it as grey, Firefox's frames reach the page through WebCodecs exactly, and its slow-CPU fills gain 13–26 % on fast links while Chromium's lose 0.2–3.4 % ([`docs/av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0). The ingest would code 8-bit grey with mid-grey
 chroma and the full-range flag instead of 4:0:0. The cost is +0.07 % bytes on the ultrasound's grey (+0.06 %
 at 10 bits). The client would take `BGRX` with R = G = B as grey. Chromium still returns `I420` with neutral
 chroma, which `read()` already takes. In Firefox this would make every 8-bit grey series exact through

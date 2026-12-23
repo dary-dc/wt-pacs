@@ -190,7 +190,7 @@ run 1 bash client/scripts/check_worker_safe.sh
 step "client: the page's HTML preloads the TS client, ahead of the transport file (docs/CLIENTS.md §Choosing the client)"
 run 1 grep -F '<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>' client/viewer/index.html
 
-step "client: transport contract (every implementation, and the race)"
+step "client: transport contract (every implementation)"
 run 2 node client/contract/run.mjs
 
 if [[ $browser -eq 1 ]]; then
@@ -198,16 +198,16 @@ if [[ $browser -eq 1 ]]; then
   run 12 bash client/contract/run_browser.sh
   step "client: the viewer's page check — a complete, exact, drawn page, and the downloader's cache across tabs, both views (headless Chromium)"
   run 20 bash client/viewer/run_check.sh
-  step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form to dav1d alone, its depth named (headless Chromium)"
+  step "client: a depth cut's 10-bit codes decode through WebCodecs, a group from its keyframe on, as dav1d's; a 12-bit stored form, lossless AV1, refused by name before either decoder (headless Chromium)"
   run 1 node client/decode/depth-cut.browser.mjs
-  step "scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, dav1d's route (headless Chromium)"
+  step "scripts: a view over AV1 level 5 is checked through WebCodecs: the check passes a group, fails a short frame, a wrong size, a 12-bit stored form (headless Chromium)"
   run 1 bash scripts/av1-webcodecs-check_test.sh
   step "client: a crafted link to the viewer refused where lab/ is not served (headless Chromium)"
   run 1 node client/viewer/crafted.mjs
   step "client: a dialling link whose port went stale refused by name once the transport file lands (headless Chromium)"
   run 2 node lab/page-open/stale-port.mjs
   step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
-  run 6 node client/paint/settle-check.mjs
+  run 6 node lab/paint-settle/check.mjs
   step "client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)"
   if [[ $numpy -eq 1 ]]; then
     run 1 env PYTHON="$PYTHON" node client/paint/check.mjs --zoom1
@@ -219,11 +219,12 @@ fi
 step "client: type-check (product, the lab's recorder and its tests, contract and transport-ts tests)"
 run 1 bash -c "cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../client/telemetry/tsconfig.json && npx tsc -p ../../../client/telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed"
 
-step "ingest: the split and its merge, every depth, sign and k"
+step "lab: lossless AV1's split and its merge, every depth, sign and k; the product's ingest refuses lossless AV1 by name"
 if [[ $numpy -eq 1 ]]; then
-  run 1 "$PYTHON" ingest/coded-frames/merge_test.py
+  run 1 "$PYTHON" lab/av1/tools/merge_test.py
+  run 1 "$PYTHON" ingest/coded-frames/lossless_refused_test.py
 else
-  skip "the split's merge test needs numpy (PYTHON=... with numpy, README.md §Prerequisites)"
+  skip "the split's merge test and the ingest's refusal need numpy (PYTHON=... with numpy, README.md §Prerequisites)"
 fi
 
 step "ingest: the DICOM reader — order, planes, sign, functional groups, refusals"
@@ -244,7 +245,7 @@ else
   skip "the two ingests compared need ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
-step "ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written, HTJ2K and AV1"
+step "ingest: a synthetic DICOM series to .sbnd, every frame out of the bundle as written"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" && -x "$INGEST_BUILD/aom-3.15.1/bin/aomenc" && -d "$INGEST_BUILD/openjph" ]] \
   && "$PYTHON" -c "import numpy, pydicom, xxhash" 2>/dev/null; then
   run 1 cargo build --release --quiet -p pack-series
@@ -271,7 +272,7 @@ else
   skip "optimal quality's test needs ingest/tools.sh's build (INGEST_BUILD=...) and PYTHON=... with ingest/requirements.txt"
 fi
 
-step "client: the native core's decode — every committed frame digest, through ingest/tools.sh's dav1d and OpenJPH — and its view module's want, store, credits and hand-over"
+step "client: the native core's decode — every committed frame digest of the product's forms, through ingest/tools.sh's dav1d and OpenJPH, lossless AV1 refused by name — and its view module's want, store, credits and hand-over"
 if [[ -f "$INGEST_BUILD/payload/libdecode.so" ]]; then
   run 1 cargo test -p native-client --features decode --quiet -- decode:: view::
 else
@@ -291,6 +292,7 @@ run 1 sh lab/phone/read-path_test.sh
 run 1 "$PYTHON" lab/phone/link_test.py
 run 1 "$PYTHON" lab/phone/fill_test.py
 run 1 "$PYTHON" lab/phone/viewer_cells_test.py
+run 1 "$PYTHON" lab/phone/controllers_test.py
 run 1 node lab/viewer/trace.test.mjs
 
 step "lab: the net check's scrub masks the lab host in every line, stderr included, and its pipe fails with the check"
@@ -307,6 +309,8 @@ run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
 run 1 python3 lab/host/h3_test.py
+step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against"
+run 1 python3 lab/fast-link/floors_test.py
 
 step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
 as=()

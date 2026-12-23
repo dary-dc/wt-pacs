@@ -21,10 +21,10 @@ Design and what it is for: [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 | `decoder.js` | one decoder instance: loads the series' codec module and posts each frame it returns to the consumer |
 | `htj2k.js` | an HTJ2K codestream behind the codec modules' interface, one OpenJPH decoder object reused; pixels into the frame's buffer, sign extension and range in one pass |
 | `av1.js` | an AV1 payload behind the codec modules' interface, its decoder chosen per payload; loaded only for an AV1 series |
-| `av1-payload.js` | the payload's header read, and every malformed case refused by name |
+| `av1-payload.js` | the payload's header read, and every malformed case, and the lab's lossless forms, refused by name |
 | `av1-dav1d.js`, `av1-webcodecs.js` | one stream unit through dav1d-WASM or through WebCodecs, as a picture |
-| `av1-frame.js` | a picture checked against the header and merged to the contract: planes interleaved, split, colour transform and offset undone |
-| `av1-probe.js` | a 16×16 unit per layout WebCodecs may take, and its checksum (made by `ingest/coded-frames/make_golden.py`) |
+| `av1-frame.js` | a grey picture checked against the header and placed in the contract, its offset undone |
+| `av1-probe.js` | a 16×16 grey unit per depth WebCodecs may take, 8 and 10, and its checksum |
 | `wasm-glue.js` | an Emscripten module from its classic glue in a module worker, for OpenJPH and dav1d alike; a build under `wasm/built/` with its manifest digests |
 | `xxh3.js` | the frame check's XXH3-64, over the built xxHash |
 | `frame-buffer.js` | a decoded frame's memory: an `ArrayBuffer` the decoder transfers, or under the lab's `pixels: "shared"` a `SharedArrayBuffer` |
@@ -42,24 +42,27 @@ from `decode/wasm/built/dav1d/` (`glue`, `wasm`, `dir` as for OpenJPH; its notic
 `decode/wasm/built/THIRD_PARTY_NOTICES`) or WebCodecs; anything else makes `connect` reject
 with `unknown codec "…"` before a worker starts. Every entry is a payload of
 [`docs/av1/payload-format.md`](../docs/av1/payload-format.md): a 16-byte header that says the source's
-bits, the coded depth, the low bits split apart, signed and offset, the colour transform, then one
-frame (G = 1). The payload comes out in the same `{pixels, width, bits, signed, range}` as an HTJ2K
-frame, colour interleaved R, G, B; a malformed one fails with `undecodable: av1 payload: …` naming
-what is wrong, before or after decoding, and never as pixels.
+bits, the coded depth (8 or 10), signed and offset, then one grey unit. The payload comes out in the same
+`{pixels, width, bits, signed, range}` as an HTJ2K frame; a malformed one fails with `undecodable: av1 payload: …`
+naming what is wrong, before or after decoding, and never as pixels. Lossless AV1 — a split, the colour transform, a
+12-bit stream, three planes — is the lab's (`lab/av1/tools/lossless.py`): its payload fails by name (`… lossless AV1,
+decoded in the lab only`), and a series of codec `"av1"` without `lossy` is refused by `viewer/pair.js` before anything
+is fetched.
 
-**Which decoder, per payload.** WebCodecs when every stream of the payload is ≤ 10 bits, `VideoDecoder`
-exists, and the probe for each stream's layout — grey 8 or 10-bit, 4:4:4 8 or 10-bit, told apart
-before decoding by the header and the unit's `seq_profile` — returned its samples, once per worker;
-dav1d-WASM otherwise, and for a payload WebCodecs fails on. An optimal-quality series (`decoder.optimal`) takes WebCodecs first
+**Which decoder, per payload.** WebCodecs when `VideoDecoder` exists and the probe for the payload's depth —
+grey 8 or 10-bit — returned its samples, once per worker; dav1d-WASM otherwise, and for a payload WebCodecs fails on. An optimal-quality series (`decoder.optimal`) takes WebCodecs first
 at any depth and dav1d only after WebCodecs refused the frame; over 10 bits the first refusal holds for the worker
-([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). Both modules are imported, and dav1d's
-glue and WASM fetched, when the decoder starts, beside the dial; each is initialised on first use,
-and an import that fails is tried again on the next payload. Before, the first payload waited for all of
+([`docs/av1/payload-format.md`](../docs/av1/payload-format.md) §Decoder choice, per payload). WebCodecs' module is imported when the decoder starts, beside the dial,
+and probes the layout an optimal-quality series names (`g` and its depth); dav1d's module, glue and WASM are fetched
+then only on a refusal there (no `VideoDecoder`, a failed probe, the lab's lever) or for a series that names none,
+else on a payload's refusal: −253 to −263 ms to the first picture where WebCodecs takes the series, no cost where it
+refuses ([`dav1d-fetched-on-need.md`](../docs/client/evidence/dav1d-fetched-on-need.md) §2026-12-22, one cloud host).
+Each module is initialised on first use, and an import that fails is tried again on the next payload. Before, the first payload waited for all of
 it: **−1.0 serial round trips to the first exact frame through WebCodecs and −3.0 through dav1d on
 100–300 ms links, cold, every paired round** (10.02 → 8.98 and 11.93 → 8.96; HTJ2K 7.99); warm,
 nothing moves. On a link under 20 ms a ≤ 10-bit series pays for the fallback's 238 KB arriving
-beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (a depth hint that fetches dav1d only
-after WebCodecs refuses `g{depth}` resolves it on a branch, not here:
+beside its first frame (+26 ms at 10 ms, +67 on loopback), dav1d wins from 10 ms (the probe above, fetching dav1d only
+after WebCodecs refuses `g{depth}`, is that depth hint:
 [`docs/client/evidence/av1-cold-open-depth-hint.md`](../docs/client/evidence/av1-cold-open-depth-hint.md)). A page that knows
 the series is AV1 can `preload` the seven AV1 modules, the glue and the WASM, as `lab/page-open/codec.html`
 does: AV1 then reaches HTJ2K's 8.0. [`lab/page-open/README.md`](../lab/page-open/README.md)
@@ -74,15 +77,14 @@ keyframe sits at every multiple of G and the frames between decode only after it
 payload: an ask for any frame asks its whole group from the keyframe, a fill asks whole groups, and a
 group's frames go to one decoder in index order. A frame that fails fails the rest of its group,
 each by name. Each unit reaches the decoder as a payload of one frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §3, *Built*; the dispatch rig
-checks a G = 8 set and a one-group set (`client/contract/av1/{g8x20,whole12}`) frame by frame.
+checks an 8-bit grey G = 8 set (`client/contract/av1/g8x20`) frame by frame.
 A ≤ 10-bit series in groups decodes through WebCodecs, not flushed inside a group
 ([`docs/decode/README.md`](../docs/decode/README.md) §WebCodecs without a flush).
 
-**A scalable AV1 series.** A unit with a lossy base layer under a lossless top decodes through
-dav1d-WASM to its exact frame, the base decoded and passed over; the preview the base once made was
-removed on 2026-12-01 (the product shows no low-resolution preview; last at `014822c5e`). A unit without its top
-fails by name. WebCodecs returns the exact frame. [`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the
-dispatch rig checks `client/contract/av1/scalable/`.
+**A scalable AV1 series is refused.** A unit with spatial layers fails by name through dav1d-WASM (`a unit with 2
+spatial layers`), its base never shown as the frame; no ingest writes one. The walk that decoded the top was removed on
+2026-12-22, the preview the base once made on 2026-12-01. WebCodecs still returns the top it is fed.
+[`docs/av1/adr-unit.md`](../docs/av1/adr-unit.md) §6; the dispatch rig checks `client/contract/av1/scalable/l2g1`.
 
 **Optimal quality, exact on request** (2026-11-09; the product's approach and its status:
 [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) §The product). A series whose metadata carries `"codec": "av1"`,
@@ -140,12 +142,12 @@ matched the encoder's reconstruction; no such digest exists).
   No button goes back to the view.
 * **Routes**: WebCodecs first for a depth cut; dav1d-WASM only after WebCodecs refused the frame or its probe failed, the
   route in each frame's `info.route` and the refusal in `info.refusal` (§Which decoder, per payload). A 12-bit stored form
-  goes to dav1d alone, its depth named as the refusal (an optimal-quality series is ≤ 10 bits by the owner's rule; the
-  WebCodecs try over 10 bits was removed on 2026-12-01, last at `014822c5e`). The demo shows
+  is lossless AV1, refused by name before either decoder (an optimal-quality series is ≤ 10 bits by the owner's rule; the
+  WebCodecs try over 10 bits was removed on 2026-12-01, last at `014822c5e`; dav1d's 12-bit route on 2026-12-22). The demo shows
   no stored form (the owner, 2026-11-11: a lab option); the fallback keeps its browser check through the lab's
   `refuseWebCodecs` (`?opts={"refuseWebCodecs":true}`, `demo-check.mjs --refuse-webcodecs`), which refuses WebCodecs on a
   ≤ 10-bit series by name.
-* **The copy out of the decoder**: an unsplit unsigned plane with no offset is placed by a native copy a row, then its
+* **The copy out of the decoder**: an unsigned plane with no offset is placed by a native copy a row, then its
   range, on both routes; each decode copies into a fresh buffer ([`copying-a-frame-out-of-the-decoder.md`](../docs/client/evidence/copying-a-frame-out-of-the-decoder.md)).
 * **Groups.** `lossy.g` reaches the downloader as `groupLength` (§An AV1 series in groups): a jump mid-group decodes
   from the group's keyframe on one decoder, and the whole group lands in the store, so a scroll through it asks and
@@ -364,11 +366,11 @@ the frames are now held and painted in the view worker, and the path below is ot
    whole, so a scroll through it asks nothing more. Held by `transport/downloader.test.mjs`
    (`aJumpMidGroupDecodesFromItsKeyframe`, G 1, 8, 16) and `view/controller.test.mjs` (*a scroll through a group after
    a jump into it asks nothing*).
-4. **The route: WebCodecs first, dav1d-WASM only after a refusal.** `decode/av1.js` `route` and `decodeFrame`: a
-   payload of 10 bits or fewer goes to WebCodecs once its layout's probe passed; a deeper one (the stored form) goes to
-   dav1d alone, WebCodecs not tried, its depth named in `info.refusal`, which the overlay shows. Held by
-   `decode/av1.test.mjs` (the route cases), `decode/decoder.test.mjs` (the refusal reaches the consumer) and
-   `decode/depth-cut.browser.mjs` (a 12-bit unit to dav1d alone).
+4. **The route: WebCodecs first, dav1d-WASM only after a refusal.** `decode/av1.js` `decodeFrame`: a payload goes to
+   WebCodecs once its depth's probe passed, else to dav1d, the refusal named in `info.refusal`, which the overlay shows; a
+   deeper one (the stored form) is lossless AV1, refused by name before either. Held by `decode/av1.test.mjs` (the route
+   cases), `decode/decoder.test.mjs` (the refusal reaches the consumer) and `decode/depth-cut.browser.mjs` (a 12-bit
+   unit refused by name).
 5. **The depth cut, for D > 10 only.** WebCodecs decodes AV1 up to 10 bits, so a 12-bit series' view is coded from its
    10-bit codes; the painter windows code c at its full-depth value c · 2^(D−10) through one table, no shift pass.
    D ≤ 10 is coded at its own depth: `pairOf` refuses a cut that is not 10 bits from a `bitsStored` over 10. Held by
@@ -581,7 +583,7 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
 | `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
-| `groupLength` a whole number ≥ 1; cross-origin isolation unless `decode: false` | `consumer.test.mjs` | not checked |
+| `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
 frame waits in a queue only while no decoder can take it, and moving it frees none), the record's
@@ -603,9 +605,9 @@ python3 server/dev-server.py --port 8765
 # then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
 ```
 
-**The page must be cross-origin isolated**: the cine's `wait` clock blocks on a `SharedArrayBuffer`
-(`view/clock.js`), and `DownloaderClient.connect` refuses without it. Pixels are an `ArrayBuffer` the
-decoder transfers (a `SharedArrayBuffer` under the lab's `pixels: "shared"`). `dev-server.py` and `deploy/nginx` both send the headers.
+**Cross-origin isolation is the lab's**: its `wait` clock blocks on a `SharedArrayBuffer`, and its `pixels: "shared"`
+makes frames of them (refused on a page not isolated). The product's pixels are an `ArrayBuffer` the decoder transfers,
+and it runs without isolation ([`isolation-need.md`](../docs/client/evidence/isolation-need.md)). `dev-server.py` and `deploy/nginx` both send the headers.
 
 **The transport is a seam.** `config.transport` is a module URL exporting `TransportSession`,
 defaulting to `client/transport/ts/dist/session.js`. A third implementation plugs in there without

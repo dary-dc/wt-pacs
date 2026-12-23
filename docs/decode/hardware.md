@@ -575,7 +575,7 @@ levels, none exact (M, §19). Neither checked nor sampled stands.
 
 ## 14. Coded forms that reach hardware
 
-* **4:2:0 with neutral chroma at 8 bits** (GREY420, `ingest.py --grey8 420`, built, not adopted): +0.20–0.23 %
+* **4:2:0 with neutral chroma at 8 bits** (GREY420, `ingest.py --grey8 420`, built, not adopted; *removed 2026-12-22*, last at `55da266aa`): +0.20–0.23 %
   bytes (≈ 100–140 B a frame) on the two 8-bit grey series, lossless (M, row GREY420,
   [`../av1/payload-format.md`](../av1/payload-format.md) §8-bit grey as 4:2:0). For the lossy view the cost is
   **not measured**: the chroma planes are constant, so a small cost is expected (D), not shown. The client already

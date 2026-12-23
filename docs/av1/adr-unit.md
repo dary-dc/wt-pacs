@@ -135,6 +135,9 @@ proposal below:
 * **A failure fails the rest of its group by name** (invariant 4): a frame that does not decode
   drops its decoder's state, so each later frame is refused; a frame whose predecessor never
   reached a decoder is failed by the downloader. A frame refused for its order leaves the state.
+  *Changed 2026-12-22 (`claude/replaced-decoder-group`):* first, once a group a visit, the group is decoded again from its
+  keyframe on a new decoder, as for a decoder lost mid-group (`downloader.js` `fromKeyframe`); the rest fails
+  by name only if it fails again. Its earlier frames reach the page twice; the store keeps the first.
 * **A series in groups decodes through dav1d-WASM**, whatever its depth: the WebCodecs module
   flushes after every frame, and a flush makes the next chunk a keyframe. A split series is G = 1.
   *Changed since: WebCodecs keeps a decoder a stream and decodes the top in groups, the low intra
@@ -350,7 +353,15 @@ exact frame is late by that share.
 
 ## 6 · A scalable frame: its base as a preview, then the exact frame, from the same bytes
 
-*Built (the scalable-payload decoder build, queue row SVCDEC), not timed.* A scalable temporal unit (the two-layer
+*Removed 2026-12-22, the owner's decision on the complexity review (no ingest writes spatial layers; no series is
+served so).* dav1d-WASM now refuses a unit whose operating point 0 has spatial layers, by name (`a unit with 2 spatial
+layers`), before any picture of it is returned: at dav1d's default `all_layers` 1 the first picture is the base, which
+would otherwise be shown as the frame. `av1-dav1d.js`'s walk below is gone; WebCodecs still returns the top it is fed,
+as **Not covered** says. The preview went on 2026-12-01 (`9cc11ddfe`). Checked: `av1.test.mjs` (a scalable unit
+refused by name through the built WASM) and the dispatch rig (the frame fails by name between two exact single-layer
+frames). What follows is the design as it was built.
+
+*Built (the scalable-payload decoder build, queue row SVCDEC), not timed; removed, as above.* A scalable temporal unit (the two-layer
 scalable measurement, queue row SVCQ: a lossy base layer, a lossless
 top predicted from it) reaches the page twice through dav1d-WASM: its base as a **preview**, then
 its exact frame. One entry, one decode, no wire, store or server change.

@@ -204,6 +204,9 @@ switch) has not run on a phone; its first round on one is its check.
 silence from the later of the last byte and the last ask, so a reader asking every 250 ms keeps the silence under
 3 s. Both arms re-dialled at Chromium's own close, 6.45 s after the cut, not at 3 s. In a fill (no new asks) the stall
 fires at 3 016 ms (ARCHITECTURE §Detection by the bytes). Not fixed here; the cell measures what a reader gets today.
+*Fixed 2026-12-22* (*measured*, this dry run, both arms interleaved, 3 rounds an arm): silence is now counted from the
+oldest work still owed, and the re-dial comes 3 010–3 019 ms after the cut, against 6 418–6 435 ms for the release
+([`stall-at-a-reading-pace.md`](stall-at-a-reading-pace.md)).
 
 ## 6. By platform, at today's versions (2026-12-20)
 

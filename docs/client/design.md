@@ -36,7 +36,7 @@ pairing, WebCodecs first for AV1 with dav1d-WASM after a refusal, the label and 
 of coded frames, in the downloader, on by default (2026-12-01). Pixels cross in a transferred `ArrayBuffer` by default
 since 2026-12-03 (`pixels: "shared"` is the lab's old arm, [`evidence/navigation-memory.md`](evidence/navigation-memory.md) §7).
 The cine runs on the view worker's own timer (`client/view/clock.js`, source `timeout`); the other tick sources
-(`raf`, `channel`, `wait`, the page's posted ticks) are a lab's only. Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
+are a lab's only: the page's posted ticks. `raf`, `channel` and `wait` were deleted 2026-12-22, unrun since 2026-11-19 (last at `b1c7a996f`). Not built: M5's ring of frame slots, proposed for the owner and in no setting of the client; its status:
 [`evidence/speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md). Native has the same modules
 on threads ([`../native/README.md`](../native/README.md) §Built). The page's code: [`../../client/README.md`](../../client/README.md).
 
@@ -44,6 +44,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 
 * One owner per frame: the downloader owns what is owed (asked, in flight, decoding, unacked), the store what is held; it changes owner at the ack.
 * No frame is lost silently: a crash, an unreadable delivery or a decode that never returns ends in a re-decode or a loud failure.
+* A group broken mid-way (G > 1: its decoder lost, a decode failed) is decoded again from its keyframe on a new decoder, once a group a visit: [`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md) §3.
 * The controller decides what is wanted; the store decides from where; only the store sends the view's downloader a want (the controller asks the exact series' downloader itself, `#fetchExact`, and reads the counters for `?telemetry=1`).
 * The want stays ordered down to the wire; the server does not reorder ([`../adr/reject-server-ordering.md`](../adr/reject-server-ordering.md)).
 * A frame is (series, index, metadata version); the generation steps only when the series or its version changes.
@@ -67,13 +68,14 @@ they start with `../`.
 | --- | --- | --- |
 | An unsplit unsigned plane with no offset leaves the decoder by a native copy a row, then its range (the native pack), on WebCodecs and dav1d-WASM; the copy buffer stays fresh a decode (*the rule*: no regression, A/A resolved) | 2026-12-05 | [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §3.5 |
 | An OPFS cache for both web clients, no re-decoding (*superseded 2026-11-30*: re-decoding from local coded bytes is allowed for the cache, Amendment 1, "Yeah. At this point, we don't know which one is going to win") | 2026-10-10 | [`cache-in-opfs.md`](evidence/cache-in-opfs.md) |
-| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15 |
+| The cache keeps coded bytes, in the downloader, OPFS by `createWritable` a file a frame, memory where refused, no eviction; decoded frames measured as an arm later | 2026-12-01 | [`cache-plan.md`](evidence/cache-plan.md) §11, built §11.15; its pass over the want only on need, §11.17, and no further than the decoders take, §11.18; the rest located, not cut, §11.19 |
 | The page stays in the pixel path unless a measured cost says otherwise; the checks stay on, the cache read's re-check included | 2026-10-11 | [`page-out-of-pixel-path.md`](evidence/page-out-of-pixel-path.md) §8 |
 | The downloader re-asks the rest of a fill on the asked frame's head (`refill: "head"`); *the rule* | 2026-10-15 | [`re-asking-the-fill-after-an-ask.md`](evidence/re-asking-the-fill-after-an-ask.md) |
 | Two product clients, TS and WASM | 2026-10-16 | [`../CLIENTS.md`](../CLIENTS.md) |
 | The page names its client and transport in its HTML; a trusted deployment reads no transport file (not built here) | 2026-10-19 | `claude/page-without-transport-file:docs/CLIENTS.md` |
 | Client telemetry is for production too, sampled | 2026-10-23 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The view worker's shape: frames never return to the main thread; VOI part of paint; paint first; the store never decides a paint and alone asks the downloader | 2026-10-28 | [`view-worker-design.md`](evidence/view-worker-design.md) §Target |
+| A switch keeps the paint's textures while the frame's size and format hold, and its window table while its key (the window, photometric, rescale, the frame's bits, sign, components and depth cut) holds: 1 table and 3 textures a session (built on `claude/paint-reuse`, not merged) | 2026-12-22 | [`paint-reuse.md`](evidence/paint-reuse.md) |
 | The red team's revision: an ordered want, versioned frames, credits (*not built*: no count of dispatched unacked frames; a decoder takes at most two at a time, `perDecoder`, freed at its `done`), writes off thread, one `failed {scope, reason}`, eviction only over budget | 2026-10-29 | [`view-worker-design.md`](evidence/view-worker-design.md) §Review: the red team |
 | The ring of slots is a merge candidate once its mechanism is understood | 2026-10-30 | [`frame-memory-ownership.md`](evidence/frame-memory-ownership.md) *How the ring works* |
 | Build the core architecture with the simple cine only, on one branch; every option a setting defaulting to today | 2026-10-30 | [`speed-of-the-assembled-design.md`](evidence/speed-of-the-assembled-design.md) §The core, assembled |
@@ -167,6 +169,14 @@ evening ([`phone-run-method.md`](evidence/phone-run-method.md)), and round 2 (20
 laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large series are a main use case: no
 verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
+
+**One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
+downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
+session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
+the press waits for (one controller, the exact stream ranked first), at a wire, server and client cost; one worker gives the
+reader nothing, and the late session spares an idle worker, session and decoder at a dial on the press, the decoder being the
+lazy decoder's to take without one (*corrected 2026-12-22:* "give the reader nothing" for both). *Decides:* the lab's one-connection C re-run under BBR against the pause's winner,
+after the pause measurement ([`one-downloader.md`](evidence/one-downloader.md) §5).
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
@@ -290,6 +300,15 @@ owner's: an ask during a fill ([`ask-during-a-fill.md`](evidence/ask-during-a-fi
 ([`what-a-scroll-ahead-asks.md`](evidence/what-a-scroll-ahead-asks.md)), an ask behind the decoders
 ([`ask-behind-a-decoder-queue.md`](evidence/ask-behind-a-decoder-queue.md)).
 
+**The default's keep depth** (the owner, 2026-12-22: is K = 0 the best default). Options: K = 0 (*nearby*), seconds of
+link (*wider*, 10 s; 2 s), frames or MB, the rest under a size, K only one way. *Theory:* K moves nothing where the series
+fits its memory window; on several GB, seconds of link are a few frames. *Decides:* a K that removes a wait of 100 ms or
+more and costs no jump over 50 ms. *Evidence (measured, one series and link, 2026-12-22):* every K removes 0.35 to 1.3 s on
+a scroll, a silence and a return, and costs a far jump while it keeps about 80 ms; K only one way (2 s, after two steps the
+same way) removes 0.8 s on a scroll at no cost to either jump under `cubic-restart`, so it is proposed to the owner as
+the default, its MB beside it, scoped to that controller (T1); under `bbr` K = 0 stands
+([`keep-ahead-depth.md`](evidence/keep-ahead-depth.md) §8, §9.2.1).
+
 **On demand past the decoder's rate** (§Known limits; the owner, 2026-12-18: documented now, designed later). Options,
 each *theory*, nothing run: (a) a late frame painted when it is nearer the reader's position than the one shown, so a
 fast scroll shows more of its path, at a paint each; (b) the frames passed let go at once, so on demand holds about one
@@ -337,13 +356,19 @@ refusal. Kept against the audit: `refuseWebCodecs`, the demo check's lever for t
 6. The ring's Firefox result was run on Firefox 155, not the 159 its bar was set on
    ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)).
 
-**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses ([`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
+**Elsewhere:** the viewer's code fetched while the list is read: about three round trips off a first visit's click, a tie on a second, 0.4 MB a list visit on an empty cache (*measured*, one synthetic study, not merged; [`list-preload.md`](evidence/list-preload.md)); native's open items ([`../lines/native.md`](../lines/native.md); its evidence is `evidence/native-*.md`); dav1d fetched only when WebCodecs refuses, built and all three rules met on the product's viewer, −253 to −263 ms to the first picture accepted, none lost refused; the series list still warms dav1d (*measured* 2026-12-22, one cloud host, two DBT volumes, views opened cold; in review, not merged; [`dav1d-fetched-on-need.md`](evidence/dav1d-fetched-on-need.md),
 [`av1-cold-open-depth-hint.md`](evidence/av1-cold-open-depth-hint.md)); a wake before the exact ask
 ([`wake-before-lossless.md`](evidence/wake-before-lossless.md)); the WebGL painter on a real GPU; Firefox and WebKit
 ([`browser-av1-profile-support.md`](evidence/browser-av1-profile-support.md),
 [`browser-decode-routes.md`](evidence/browser-decode-routes.md); each result per engine: [`../decode/engines.md`](../decode/engines.md)); `sf.jxl` and G > 1 for AV1 cine from the PCS
 contract ([`../lines/codecs.md`](../lines/codecs.md)); the reviews' and proposals' open items in
 [`../lines/client.md`](../lines/client.md).
+
+**A return to a seen frame under *nearby*.** The old run's frames, landing outside the want, decode beside the return's
+own and double its decode on three cores (*measured*, [`return-seen-wait.md`](evidence/return-seen-wait.md) §4). A
+change that holds them back while the want decodes is **proposed** (2026-12-22, a pre-registered rank test, §11 to §12
+there): F's returns faster than today's (P 0.64, p 0.017) with no cost on the jump or the scroll cells, on one series,
+one link and a 4-core container; its gain on a phone is not measured.
 
 **What series that are not cine-like get.** Not stated yet. *So far (2026-11-22), theory and sources only*
 ([`non-cine-series.md`](evidence/non-cine-series.md)): three classes, not one. A large single frame at 12 bits or
@@ -354,3 +379,8 @@ stills are a stack of exact frames once the ingest admits a real series (mixed s
 source: refused today). Over 12 bits waits with tiles (2026-10-10). A frame larger than the device's largest texture
 is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothing and said nothing;
 [`../../client/paint/README.md`](../../client/paint/README.md) §The contract). *Decides:* the `non-cine-series` page, then the owner.
+
+**Whether the deploy keeps the cross-origin isolation headers.** Nothing the product runs needs isolation (2026-12-22,
+read, not run: [`isolation-need.md`](evidence/isolation-need.md)); the lab's `wait` clock and `pixels: "shared"` do.
+Keeping them costs a viewer framed by, or opened from, another origin's page (derived from the browsers' rules) and buys
+the product nothing. *Decides:* the owner.

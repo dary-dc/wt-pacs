@@ -73,7 +73,7 @@ export class View {
     return { downloader, port: port2, url, certHash, config, sent: firstWant ?? [], unstarted: unstarted.promise };
   }
 
-  /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it. */
+  /** The view worker joins a downloader `View.dial` started, dialling here unless given one; after this the page never talks to it, and a failed connect stops it. */
   connect(url, certHash, opts, issuedAt, dialled = View.dial(url, certHash, opts)) {
     watchPage(() => this.#worker.postMessage({ kind: "trigger" }), this.#triggers.signal);
     return this.#join("connect", dialled, issuedAt);
@@ -94,7 +94,10 @@ export class View {
     unstarted.catch((e) => this.#emit("failed", { scope: "series", reason: e.message }));
     if (this.#watch) downloader.onmessage = ({ data }) => this.#watch(data, "downloader");
     // The view worker's consumer hears nothing from a downloader that never ran, so the page ends the wait.
-    return Promise.race([this.#call(kind, { port, url, certHash, opts: config, issuedAt, sent }, [port]), unstarted]);
+    return Promise.race([this.#call(kind, { port, url, certHash, opts: config, issuedAt, sent }, [port]), unstarted]).catch((e) => {
+      downloader.terminate();
+      throw e;
+    });
   }
 
   /** Fatal: the view is gone, said once, and every call still waiting fails with it. */
@@ -157,7 +160,7 @@ export class View {
 
   /**
    * Cine on the view worker's own timer, the next frame due one period from now; a lab names its frame 0's time `t0`
-   * and another tick `source`, or `posted` for the page's `tick`s: client/view/clock.js.
+   * and `posted` for the ticks it sends: client/view/clock.js.
    */
   play(fps, t0 = now() - this.current * (1000 / fps), source = "timeout") {
     this.#playing = true;

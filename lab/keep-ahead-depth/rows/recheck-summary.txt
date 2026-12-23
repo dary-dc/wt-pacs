@@ -1,0 +1,21 @@
+96 visits, 96 kept, 0 void or failed
+
+| cell | arm | n | wait ms | − N | steps ≥ 100 ms | MB | − N MB | never shown MB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SCROLL | N | 8 | 3841 | +0 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | N2 | 8 | 4140 | +299 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | NS | 8 | 3814 | -26 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | K2S | 8 | 3292 | -548 | 1 | 23.2 | +0.0 | 0.0 |
+| SCROLL | WC | 8 | 3449 | -392 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | K2C | 8 | 3466 | -375 | 1 | 23.2 | +0.0 | 0.0 |
+| JUMP | N | 8 | 817 | +0 | 1 | 11.5 | +0.0 | 10.5 |
+| JUMP | N2 | 8 | 839 | +22 | 1 | 11.5 | +0.0 | 10.5 |
+| JUMP | NS | 8 | 1120 | +304 | 1 | 11.9 | +0.5 | 11.0 |
+| JUMP | K2S | 8 | 1050 | +234 | 1 | 13.4 | +1.9 | 12.5 |
+| JUMP | WC | 8 | 1120 | +302 | 1 | 12.4 | +1.0 | 11.5 |
+| JUMP | K2C | 8 | 782 | -35 | 1 | 12.4 | +0.9 | 11.5 |
+
+The rule (§1): a wait of 100 ms or more removed in a cell, no jump more than 50 ms later, beyond the noise floor.
+K2S: fails; removes SCROLL -548; costs JUMP +234
+WC: fails; removes SCROLL -392; costs JUMP +302
+K2C: passes; removes SCROLL -375; costs nothing

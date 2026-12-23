@@ -26,7 +26,7 @@ flowchart LR
 ```
 
 The product route carries one `series.sbnd` a package; **nothing on it makes the AV1 view series** (the receiver's
-`Downstream::derive` is not built), so today the view series and its exact series come from `from-parser
+step 9, deriving it, is not built), so today the view series and its exact series come from `from-parser
 --optimal-quality Q --group G` (`ingest/from-parser/src/main.rs`). A bundle is `SBND`, a 12-byte index entry a frame,
 the metadata JSON, then the coded frames (`common/series-bundle`). The frame digest is the XXH3-64 of the decoded
 samples, written by the ingest into the exact series' metadata. `from-parser` checks the source's samples against it
@@ -99,7 +99,8 @@ page sends intents and hears events, never a frame (`client/view/view.js`, `view
 by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
 series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
-the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources are a lab's.
+the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
+`wait`) were deleted 2026-12-22, never run since 2026-11-19; the last commit holding them is `b1c7a996f`.
 
 **What crosses each hop.** Coded bytes cross once, downloader → decoder, transferred (no copy); pixels are written
 once by the decoder into an `ArrayBuffer` it transfers, decoder → view worker, on a port the downloader handed out, so
@@ -157,7 +158,7 @@ lossless button, not the first paint: a failed check leaves the view and offers 
 
 On the server, per session (`server/src/transport/server.rs`): the ALPN routes the connection; under `--root` the
 URL's `/<Study>/<Series>` picks the bundle, or the session closes with code 1–5 (every bundle today is v1 and carries
-no digest, so any `?digest=` is refused, code 3, `series_tree.rs` `pairs`); `?ask=fill:A-B`
+no digest, so any `?digest=` is refused, code 3, before any open, `series_tree.rs` `find`); `?ask=fill:A-B`
 is served at once, behind the accept; then the client's control stream feeds the planner. On SIGTERM the server
 closes its QUIC endpoint (`STOPPING`, every WebTransport session; WebSocket sessions are not closed by it) and
 waits up to 250 ms; it keeps no session state, so a restarted server is followed by
@@ -980,9 +981,9 @@ the dwell: a constant that matches the estimator ships, the rule [`adr/client-wi
   ([`decode/README.md`](decode/README.md) §A frame that did not decode).
 * **Pixels written once, into an `ArrayBuffer` the decoder transfers** to the consumer: one owner at a
   time, counted by the collector (*corrected 2026-12-03*: a `SharedArrayBuffer` until then;
-  [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Cross-origin
-  isolation is still required, by the cine's `wait` clock (`client/view/clock.js`, `Atomics.wait` on a
-  shared cell), and `connect` refuses without it.
+  [`client/evidence/navigation-memory.md`](client/evidence/navigation-memory.md) §7). Nothing the product
+  runs needs cross-origin isolation; the lab's `pixels: "shared"` does, and the `wait` clock that did was deleted
+  2026-12-22 (last at `b1c7a996f`) ([`client/evidence/isolation-need.md`](client/evidence/isolation-need.md)).
 * **Sign extension and the sample range in one pass**, or in the decoder's own pack where the build
   provides it ([`decode/README.md`](decode/README.md) §The range in the pack).
 * `frame` goes to the consumer; `done` goes to the downloader, carrying the wire buffer back to the
@@ -1662,8 +1663,11 @@ at 10 s and 30 s idle timeouts alike. Not modelled: a new IP address.
 
 ### Detection by the bytes
 
-**No byte for `stallMs` (3 s) while frames are owed means the path is dead**, and each re-dial that
-silence causes doubles the wait for the next. Both transports stamp `stats().lastByteAt` on every chunk
+**No byte for `stallMs` (3 s) since the oldest work still owed means the path is dead**, and each re-dial
+that silence causes doubles the wait for the next until a session delivers a byte, when it is `stallMs` again.
+*Corrected 2026-12-22:* the silence was counted from the last ask, so a reader asking every 250 ms held it off until
+Chromium's own close at 6.4 s, and the doubled wait never came back
+([`transport/evidence/stall-at-a-reading-pace.md`](transport/evidence/stall-at-a-reading-pace.md)). Both transports stamp `stats().lastByteAt` on every chunk
 any stream delivers, so a frame slower than the wait is not a death while its bytes keep coming. Every
 trigger — `online` / `offline` and `navigator.connection` `change` in the worker; `visibilitychange`,
 `pageshow`, `freeze`, `resume` from the page — re-reads the silence and decides nothing else; on one
@@ -1757,7 +1761,8 @@ bit-exact in every variant. Fill time, median ms, and the lead over `none`; ever
 
 * **Today, the stall nearly doubles a 61 MB fill** (+22.5 to +25.4 s on ~25 s): three stalls, each
   waiting out `stallMs`, and the wait doubles after each re-dial it caused (§Detection by the
-  bytes), so the third costs 12.8 s.
+  bytes), so the third costs 12.8 s. Since 2026-12-22 a session that delivered gives the wait back, so each
+  stall here would wait 3 s (*theory*, not rerun).
 * **Recycling takes that to +2.1 s at 40–80 ms and +4.8 s at 160** — four swaps, ~0.53 s each at
   40–80 and ~1.2 s at 160: the frame in progress thrown away, the old session's standing queue, an
   ask's round trip and a fresh slow start (the decomposition is arithmetic, not measured).
@@ -1810,8 +1815,11 @@ Chromium nor QUIC's idle timeout ends it. An overloaded server that stalls a CON
 
 **The deadline.** The TS and WebSocket clients take `dialMs`: a dial whose `ready` has not settled is
 closed and rejected as a `DialTimeoutError`. The downloader passes 5 s — two lost handshake flights,
-derived, not measured — and retries `tries` times, the first dial included; a dial refused outright is
-reported at once. **Chrome's `close()` on a connecting dial rejects `ready` at once**, so the deadline
+derived, not measured — and retries `tries` times, the first dial included. *Corrected 2026-12-22, in place:* this
+said a dial refused outright is reported at once; Chromium fails a handshake that heard nothing for 4 s with the same
+"Opening handshake failed." as a refusal, so a viewer opened under a 3.5 s blackout failed to start, 14 of 14; every
+first dial that fails is now tried as a re-dial is, and starts, 7 of 7
+([`transport/evidence/start-under-a-blackout.md`](transport/evidence/start-under-a-blackout.md)). **Chrome's `close()` on a connecting dial rejects `ready` at once**, so the deadline
 must reject before it closes; the fake transport rejects the same way. Against the held server the
 downloader fails at **29.1 s**, five dials 1 s apart, naming the deadline. Not built: `dialMs` in the
 WASM client.
@@ -1851,8 +1859,10 @@ open WebTransport session in the back/forward cache (read, not measured).
 ## The TCP fallback
 
 WebTransport needs UDP. Some networks impair it — Chrome's field data puts it near 5 % — and some
-browsers have no WebTransport. **A WebSocket carrying the same envelopes is built, off by default**, as
-completion of the implementation, not a performance claim.
+browsers have no WebTransport. **A WebSocket carrying the same envelopes takes over when WebTransport
+cannot carry the page** (2026-12-22, the owner's choice): after a dial that never reached the server, remembered
+for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent, for the rest of the page
+([`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §Built).
 
 **How fast a client knows** (`lab/scripts/udp_reject_time.mjs`, headless Chromium, 6 rounds
 interleaved): a port answering ICMP unreachable rejects the dial in **2 ms**; a socket that swallows the
@@ -1870,11 +1880,12 @@ takes a 61 MB fill from ~25 s to 47–51 s, and recycling to 27–31 s (§Recycl
 for QUIC; `stream_frames` as the same protocol. A degraded viewer beats none, but the contract
 clauses about independent delivery are marked not applicable on it rather than green.
 
-### Race it
+### Race it — removed 2026-12-22
 
-**Open both and use whichever is ready first**, then drop the other: one extra connection attempt per
-open against the four seconds, paid otherwise by exactly the users the fallback is for. The rejection
-time above records the cost of not racing; no client should depend on it.
+*Corrected 2026-12-22, was "open both and use whichever is ready first":* the race was built (`race-session.ts`),
+reached by no page, and removed for the fallback above, which pays the four seconds once a day a host where the
+race paid a second handshake on every open and lost QUIC's streams on short links (the reasons:
+[`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §D). Its last commit is `524e57ed0`.
 
 ### What was built
 
@@ -1886,10 +1897,10 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   or telemetry rows. The opening ask rides the upgrade's URL (WSA, below), with the same flag.
 * **Client**: `client/transport/ts/frame-session.ts` is everything a session does whatever carries its
   bytes; `session.ts` and `ws-session.ts` are carriers over it, and the downloader takes either as
-  `transport`. `race-session.ts` (opt-in) races the two ([`CLIENTS.md`](CLIENTS.md) §The race).
+  `transport`, and the WebSocket's as `fallback` ([`CLIENTS.md`](CLIENTS.md) §The fallback).
 * **Contract**: every clause runs against the WebSocket client, with the per-frame halves of two
-  clauses and *a frame slow on its own stream holds no other* listed as not applicable; five race
-  clauses (QUIC first, TCP first, QUIC refused, the opening fill when either wins); `run_wire.sh` runs refusals and an
+  clauses and *a frame slow on its own stream holds no other* listed as not applicable (the race's five clauses
+  went with it, 2026-12-22); `run_wire.sh` runs refusals and an
   ask during a fill over the WebSocket, raw and through the downloader.
 * **The loopback smoke** ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md)): every frame
   bit-exact over WebTransport, WebSocket and the race, 3 rounds interleaved. No performance claim
@@ -1901,16 +1912,16 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   the upgrade's URL and serves it right behind the 101; `ws-session.ts` puts an opening fill there.
   **−1.03 to −1.09 round trips to the first frame**, every paired round: −43.6 ms at 40 (7/7), −83.8
   at 80 (10/10), −164.3 at 160 (7/7), the fill's end the same. The opening ask taken from the upgrade, for
-  every WebSocket client. On by default, like the opening ask; the race puts it on the WebSocket's URL alone
+  every WebSocket client. On by default, like the opening ask
   ([`../lab/tcp-fallback/`](https://github.com/dary-dc/wt-pacs/blob/e0dd6d4fbcba596f78ea97c604422b2615970308/lab/tcp-fallback/README.md) §The opening ask in the upgrade's URL).
 
 **Before it is enabled anywhere**: a device check of the iOS stall and of recycling. **What the shaped
 A/B on the workstation should measure**, variants interleaved: (1) a fill's wall time and per-frame
 inter-arrival p99, WebTransport against WebSocket, at 40 and 80 ms, clean and at 1 % / 3 % loss — the
 p99 is where head-of-line blocking shows; (2) an ask during a fill, which waits behind QUIC's send
-window or TCP's socket buffer, not the same size; (3) each dial's time to ready and which one the race
-keeps at each round trip — if TCP wins short links, QUIC wants a head start; (4) on a network that
-drops UDP, the race's time to ready against the four seconds.
+window or TCP's socket buffer, not the same size; (3) each carrier's time to ready at each round trip — if TCP
+wins short links, a head start for QUIC would; (4) on a network that drops UDP, the fallback's time to the first
+picture against the four seconds.
 
 ## Open
 

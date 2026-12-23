@@ -57,7 +57,10 @@ impl WsWriter {
             let chunk = body.slice(at..body.len().min(at + CHUNK));
             sink.feed(Message::Binary(chunk)).await.context("write frame")?;
         }
-        sink.flush().await.context("write frame")
+        sink.flush().await.context("write frame")?;
+        // The reader shares the socket's lock and can wait behind this task: a turn lets a Close in. docs/WIRE.md
+        tokio::task::yield_now().await;
+        Ok(())
     }
 
     pub(crate) async fn send_fod(&mut self, msg: &FodMsg) -> Result<()> {

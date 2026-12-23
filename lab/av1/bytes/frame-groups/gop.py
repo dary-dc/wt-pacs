@@ -19,6 +19,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parents[3] / "ingest/coded-frames"))
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
 sys.path.insert(0, str(HERE.parent / "breast"))
 import breast  # noqa: E402
 import ingest  # noqa: E402
@@ -33,7 +34,7 @@ def run_of(s, frames):
 
 
 def aom_args(preset, representation, depth, layout, g, altref):
-    args = [x for x in ingest.encoder_args(preset, representation, depth, layout) if x != "--kf-max-dist=0"]
+    args = [x for x in lossless.encoder_args(preset, representation, depth, layout) if x != "--kf-max-dist=0"]
     if g == 1:
         return args + ["--kf-max-dist=0"]
     return args + [f"--kf-min-dist={g}", f"--kf-max-dist={g}", f"--auto-alt-ref={int(altref)}"]
@@ -43,14 +44,14 @@ def encode_group(build, work, encoder, preset, representation, depth, layout, fr
     """One group of one stream, in an encoder run of its own: its temporal units."""
     y4m, ivf = work / "in.y4m", work / "out.ivf"
     if encoder == "aom":
-        ingest.write_y4m(y4m, frames, depth, layout)
+        lossless.write_y4m(y4m, frames, depth, layout)
         cmd = [build / f"aom-{size.AOM}/bin/aomenc", "-q", "-o", ivf, f"--limit={len(frames)}",
                *aom_args(preset, representation, depth, layout, g, altref), y4m]
     else:
         if depth > 10:
             raise ValueError(f"SVT-AV1 codes at most 10 bits, this stream is {depth}")
         # SVT-AV1 has no 4:0:0: grey goes as 4:2:0 with mid-grey chroma.
-        ingest.write_y4m(y4m, frames, depth, "420")
+        lossless.write_y4m(y4m, frames, depth, "420")
         cmd = [build / "svt/bin/SvtAv1EncApp", "-i", y4m, "-b", ivf, "--lossless", "1", "--preset", preset,
                "--input-depth", str(depth), "--lp", "1", "--keyint", str(max(g, 1)), "--irefresh-type", "2",
                "--scd", "0", "--enable-tf", str(int(altref))]
@@ -72,7 +73,7 @@ def exact_frames(s, header, first, pictures):
     count = len(pictures[0])
     if any(len(p) != count for p in pictures):
         return 0
-    return sum(size.exact(s, first + k, ingest.merge(header, [p[k][..., :1].astype(np.int32) for p in pictures])[:s.h, :s.w])
+    return sum(size.exact(s, first + k, lossless.merge(header, [p[k][..., :1].astype(np.int32) for p in pictures])[:s.h, :s.w])
                for k in range(count))
 
 
@@ -80,7 +81,7 @@ def av1_job(job):
     build, path, work_dir, frames, encoder, preset, representation, g, altref, keep = job
     s = size.Set(Path(path))
     a0, a1 = run_of(s, frames)
-    header, streams = ingest.plan(s, representation)
+    header, streams = lossless.plan(s, representation)
     header["offset"] = s.offset
     row = dict(set=s.name, encoder=encoder, preset=preset, representation=representation, group=g,
                altref=altref, first=a0, frames=a1 - a0, split=header["split"], depth=header["depth"])

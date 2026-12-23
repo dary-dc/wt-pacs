@@ -1,8 +1,7 @@
 //! The study DB: a table per level, a group's bytes and XXH3 keyed by its coded UID, and an audit
 //! table (docs/adr/pacs-receiver.md §4).
 
-use crate::group;
-use crate::package::{Group, Header, Kind, Level};
+use crate::package::{Group, Header, Level};
 use ::study_db::hash_text;
 pub use ::study_db::FILE_NAME;
 use anyhow::{bail, ensure, Context, Result};
@@ -43,7 +42,6 @@ impl Row {
 pub struct Change {
     pub prior: Vec<Row>,
     pub written: Vec<Row>,
-    pub removed: Vec<(Level, String)>,
     pub unit: String,
     pub revision: u32,
     /// False when the package was already recorded: nothing to undo.
@@ -63,9 +61,7 @@ pub fn create(path: &Path) -> Result<()> {
 
 pub fn open(path: &Path) -> Result<Connection> {
     let db = Connection::open(path).with_context(|| format!("open {}", path.display()))?;
-    db.pragma_update(None, "journal_mode", "WAL")?;
     db.pragma_update(None, "synchronous", "FULL")?;
-    db.busy_timeout(std::time::Duration::from_secs(5))?;
     Ok(db)
 }
 
@@ -93,8 +89,7 @@ pub fn seen(db: &Connection, unit: &str, revision: u32) -> Result<Seen> {
     })
 }
 
-/// Step 7, in one transaction. A series package replaces its series' rows whole; an update replaces
-/// rows that exist. The same (unit, revision, hash) already recorded writes nothing.
+/// Step 7, in one transaction: a row per group, the exam group replaced. The same (unit, revision, hash) already recorded writes nothing.
 pub fn record(
     db: &mut Connection,
     header: &Header,
@@ -127,23 +122,7 @@ pub fn record(
     let mut prior = BTreeMap::new();
     for row in &written {
         if let Some(old) = current(&tx, row.level, &row.uid)? {
-            if header.kind == Kind::Update && row.level == Level::Instance {
-                keeps_bundle_layout(&old, row)?;
-            }
             prior.insert((row.level.table(), row.uid.clone()), old);
-        } else if header.kind == Kind::Update {
-            bail!("no current {} {} to update", row.level.table(), row.uid);
-        }
-    }
-    if header.kind == Kind::Series {
-        for level in [Level::Instance, Level::Private] {
-            for old in in_series(&tx, level, &header.unit)? {
-                prior.entry((level.table(), old.uid.clone())).or_insert(old);
-            }
-            tx.execute(
-                &format!("DELETE FROM {} WHERE series = ?1", level.table()),
-                [&header.unit],
-            )?;
         }
     }
     for row in &written {
@@ -174,15 +153,6 @@ pub fn record(
             ));
         }
     }
-    for ((table, uid), old) in &prior {
-        if !written
-            .iter()
-            .any(|w| w.level == old.level && &w.uid == uid)
-        {
-            lines.push(format!("{table} {uid} {} -", hash_text(old.hash)));
-            change.removed.push((old.level, uid.clone()));
-        }
-    }
     let kind = header.kind.name();
     tx.execute(
         "INSERT INTO audit (at, package, kind, unit, revision, xxh3, changes) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
@@ -192,17 +162,6 @@ pub fn record(
     change.prior = prior.into_values().collect();
     change.written = written;
     Ok(change)
-}
-
-/// The series' bundle holds an instance's frames in display order, so an update may not change either.
-fn keeps_bundle_layout(old: &Row, new: &Row) -> Result<()> {
-    ensure!(
-        group::number_of_frames(&old.bytes)? == group::number_of_frames(&new.bytes)?
-            && group::instance_number(&old.bytes)? == group::instance_number(&new.bytes)?,
-        "an update changes instance {}'s Number of Frames or Instance Number, which its series' bundle follows",
-        new.uid
-    );
-    Ok(())
 }
 
 /// Step 6b for an addition: the exam and series groups are the stored ones, and its instances
@@ -246,13 +205,6 @@ pub fn verify(path: &Path, change: &Change) -> Result<()> {
             hash_text(row.hash)
         );
     }
-    for (level, uid) in &change.removed {
-        ensure!(
-            current(&db, *level, uid)?.is_none(),
-            "{} {uid} was removed and reads back",
-            level.table()
-        );
-    }
     Ok(())
 }
 
@@ -280,16 +232,8 @@ pub fn restore(path: &Path, change: &Change) -> Result<()> {
 }
 
 pub fn drop_db_cache(path: &Path) -> Result<()> {
-    let mut wal = path.as_os_str().to_owned();
-    wal.push("-wal");
-    for file in [path.as_os_str(), wal.as_os_str()] {
-        match File::open(file) {
-            Ok(f) => from_disk::drop_cached(&f).context("drop the study DB's pages")?,
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e).context("open the study DB to drop its pages"),
-        }
-    }
-    Ok(())
+    let file = File::open(path).context("open the study DB to drop its pages")?;
+    from_disk::drop_cached(&file).context("drop the study DB's pages")
 }
 
 pub fn current(db: &Connection, level: Level, uid: &str) -> Result<Option<Row>> {

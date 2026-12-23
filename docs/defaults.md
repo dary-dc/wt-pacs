@@ -43,7 +43,7 @@ The ultrasound fixtures are lossy-sourced (`docs/FIXTURES.md`), so no row below 
 
 `--series`/`--root` are required, one of the two. Lab-only (`lab-levers`), not shipped: `--force-pool-reads`,
 `--hold-sessions`, `--stall-after-bytes`, `--segmentation-offload`, `--send-window-follows-cwnd`,
-`--reply-repeated-initial`, `--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
+`--advise-tile-names`, `--fill-resumes-after-asks`; `--congestion cubic-classify` (`lab-classify`); `LAB_FRAME_CACHE_*` (`lab-frame-cache`).
 
 ## Server: environment, build and constants
 
@@ -106,7 +106,7 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 
 | default | value | set at | chosen by | kind |
 | --- | --- | --- | --- | --- |
-| codec for `--codec auto` | HTJ2K | `ingest/from-dicom/from_dicom.py:24`, `:38`, `:44` | `docs/FIXTURES.md` §From DICOM: "`auto` is HTJ2K: the per-series codec rule (queue row TOTAL4) adopted AV1 for no series" | measured |
+| codec | HTJ2K, the only one since 2026-12-22 | `ingest/from-dicom/from_dicom.py:35` | `docs/FIXTURES.md` §From DICOM: "the per-series codec rule (queue row TOTAL4) adopted AV1 for no series" | measured |
 | decompositions | 5 | `ingest/from-parser/encode.cpp:29`; `ingest/coded-frames/ingest.py:26` | `docs/decode/README.md` §Encoder settings (HTJ2KENC, 35 settings, 9 series): "No setting is 0.5 % under the served profile on any series but the 256² PET, where 3 decompositions save 0.9 %" | measured |
 | code block | 64 × 64 | `encode.cpp:30`; `ingest.py:26` | the same sweep | measured |
 | progression | RPCL | `encode.cpp:31`; `ingest.py:26` | bytes: "LRCP's bytes equal RPCL's on every cell"; order: `docs/av1/encoder-settings.md` §7, "a prefix of a frame is an exact smaller picture" | measured (a tie) and theory |
@@ -114,12 +114,12 @@ is 56 B"), `MAX_FRAME_LEN` 64 MiB (`common/frame-envelope/src/lib.rs:8–9`, "Th
 | tiles | one | `encode.cpp:26–27` | chosen by no measurement; `docs/av1/README.md`: "tiles delayed, not closed" | none |
 | colour transform | RCT on three components | `encode.cpp:32` | matches `ojph_compress`; **untested**: RCT against none on colour was never measured, and the only colour fixture (`usb_cine_rgb`) is lossy-sourced, so no bytes verdict could rest on it | none |
 | reversible 5/3 | on | `encode.cpp:33`; `ingest.py:26` | forced by lossless | theory |
-| SIZ depth | the series' BitsStored | `encode.cpp:24`; `ingest.py:243–245` (the input PNM's `maxval`, which `ojph_compress` reads) | HTJ2KENC: a 16-bit SIZ gives "1.0000–1.0017 of the bytes and no decode change" | measured |
-| frame digest | XXH3-64 | `ingest/from-parser/src/main.rs:159`; `ingest/coded-frames/ingest.py:357` | `docs/levers.md`: "SHA-256 → XXH3-64 \| row 136: hashing 16–41 % of HTJ2K CPU" | measured |
-| `--jobs` | 4 | `ingest/from-parser/src/main.rs:23`; `from_dicom.py:40` | `docs/levers.md`: "row 52: 4 workers 3.5–3.9×"; 4 against other counts not measured | measured (a speed-up at 4) |
+| SIZ depth | the series' BitsStored | `encode.cpp:24`; `ingest.py:142–144` (the input PNM's `maxval`, which `ojph_compress` reads) | HTJ2KENC: a 16-bit SIZ gives "1.0000–1.0017 of the bytes and no decode change" | measured |
+| frame digest | XXH3-64 | `ingest/from-parser/src/main.rs:159`; `ingest/coded-frames/ingest.py:82` | `docs/levers.md`: "SHA-256 → XXH3-64 \| row 136: hashing 16–41 % of HTJ2K CPU" | measured |
+| `--jobs` | 4 | `ingest/from-parser/src/main.rs:23`; `from_dicom.py:28` | `docs/levers.md`: "row 52: 4 workers 3.5–3.9×"; 4 against other counts not measured | measured (a speed-up at 4) |
 | pins | libaom 3.15.1, dav1d 1.5.4, OpenJPH 0.31.0 | `ingest/tools.sh:11–16` | `docs/av1/README.md` (VERSIONS): "libaom's head … writes the same bytes as 3.15.1 … Nothing adopted, no pin changed." | measured |
 
-Lossless AV1 (`from_dicom.py --codec av1`, never chosen by `auto`): its presets by modality, split, container depth,
+Lossless AV1 (the lab's since 2026-12-22, `lab/av1/tools/lossless.py`; the product's ingest refuses it): its presets by modality, split, container depth,
 4:0:0 grey, G = 1, one thread and screen tools are each measured (`docs/av1/payload-format.md`, `docs/av1/README.md`,
 `docs/av1/encoder-settings.md` POCGAP; `docs/FIXTURES.md` for the presets: "the fastest, … within 2 % of the
 slowest's bytes").
@@ -147,7 +147,7 @@ slowest's bytes").
 | header cap | 4 KiB | `ingest/receiver/src/package.rs:14` | stated in `pacs-receiver.md`; **derived**: the header is "exactly five lines" (`pacs-receiver.md`), so 4 KiB is far above any valid one and bounds the read before it is parsed | none |
 | group cap | 64 MiB | `package.rs:15` | stated in `pacs-receiver.md`: "a group past 64 MiB is refused before it is read"; **code**: it bounds the memory one group can take; **untested**: not checked against the largest instance a PCS sends | none |
 | metadata cap | 1 GiB | `package.rs:17` | `pacs-receiver.md`: "a placeholder until the largest series is measured" | none |
-| study database | WAL, `synchronous=FULL` | `ingest/receiver/src/study_db.rs:65–66` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
+| study database | SQLite's default rollback journal, `synchronous=FULL` (*corrected 2026-12-22:* WAL and a 5 s `busy_timeout` until then, dropped: one writer under the lock, no reader in the product) | `ingest/receiver/src/study_db.rs:64` | `pacs-receiver.md`: "the rows change together or not at all" | theory |
 | codec when the metadata names none | HTJ2K | `lib.rs:474` | **code**: the client's rule too (`client/transport/consumer.js`: "absent is HTJ2K", `docs/av1/adr-unit.md` §1), so a bundle without `codec` reads the same on both sides | none |
 | frame alignment | none, frames back to back | `common/series-bundle/src/writer.rs:51–56` | `docs/disk-layout/README.md`: "nothing pads a frame to a sector or a page" | none |
 | writer buffer | 8 KiB | `writer.rs:37` | `disk-layout/README.md`: "(b) is a tie. `pack-series` keeps its 8 KiB `BufWriter`." | measured (a tie) |

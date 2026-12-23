@@ -589,6 +589,18 @@ async function aDialThatNeverSettlesIsClosedAtItsDeadline(rig: SessionRig, check
   check(await rig.fake().didClose(), `${rig.name}: and the dial it abandoned is closed, not left open`);
 }
 
+/** The TS WebTransport client marks a dial that never reached the server, and not a series refused behind `ready`:
+ *  the mark alone sends the downloader to the WebSocket. */
+async function onlyAnUnreachedDialIsMarked(rig: SessionRig, check: Check) {
+  if (rig.name !== "transport-ts") return;
+  rig.hangNextDial();
+  const hung = await rig.dial(CERT, { dialMs: 100 }).then((s) => (s.close(), null), (e) => e);
+  check(hung?.unreached === true, `${rig.name}: a dial that never settles is marked unreached (${hung?.unreached})`);
+  rig.refuseNextDial(2, "series not found");
+  const refused = await rig.open().then((s) => (s.close(), null), (e) => e);
+  check(refused !== null && refused.unreached === undefined, `${rig.name}: a refusal is not (${refused?.message ?? "connected"}, ${refused?.unreached})`);
+}
+
 /** An opening fill rides the dial's URL and is armed at once: served behind the accept, never asked on control. */
 async function anOpeningFillRidesTheUrl(rig: SessionRig, check: Check) {
   const got: ConformantFrame[] = [];
@@ -678,6 +690,7 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
     anOnHeadThatThrowsFailsItsAsk,
     anAskIsOnTheWireBeforeItReturns,
     aDialThatNeverSettlesIsClosedAtItsDeadline,
+    onlyAnUnreachedDialIsMarked,
     anOpeningFillRidesTheUrl,
     anEmptyHashDialsUnpinned,
     mediaReadsCountsTheMediaReads,

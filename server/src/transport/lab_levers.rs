@@ -2,6 +2,8 @@
 
 use crate::media::frame_store::FrameStore;
 use crate::transport::server::{largest_frame, Series, ServeConfig, Sessions};
+use bytes::Bytes;
+use frame_envelope::FRAME_HEAD_LEN;
 use tracing::warn;
 use wtransport::endpoint::IncomingSessionFuture;
 use wtransport::quinn;
@@ -25,10 +27,6 @@ pub struct LabLevers {
     /// frames. docs/transport/link-conditions.md §ASKAHEAD
     #[arg(long, default_value_t = false)]
     pub send_window_follows_cwnd: bool,
-    /// Lab only: answer a client's repeated Initial with the unacknowledged handshake flight,
-    /// once a connection. docs/transport/transport-conclusions.md §3, Answering a repeated Initial.
-    #[arg(long, default_value_t = false)]
-    pub reply_repeated_initial: bool,
     /// Lab only: row 259's arm T1, one `WILLNEED` per tile name past the slots. docs/adr/disk-access.md §9
     #[arg(long, default_value_t = false)]
     pub advise_tile_names: bool,
@@ -45,7 +43,6 @@ impl Default for LabLevers {
             stall_after_bytes: None,
             segmentation_offload: true,
             send_window_follows_cwnd: false,
-            reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
         }
@@ -63,11 +60,11 @@ impl LabLevers {
                 ),
                 Series::Tree(_) => warn!("--send-window-follows-cwnd: cwnd + two of each series' largest frames; a lab flag"),
             }
-            sessions.cwnd_follows = true;
+            sessions.lab.cwnd_follows = true;
         }
-        sessions.advise_tile_names = self.advise_tile_names;
-        sessions.stall = self.stall_after_bytes;
-        sessions.fill_resumes = self.fill_resumes_after_asks;
+        sessions.lab.advise_tile_names = self.advise_tile_names;
+        sessions.lab.stall = self.stall_after_bytes;
+        sessions.lab.fill_resumes = self.fill_resumes_after_asks;
         sessions
     }
 
@@ -77,6 +74,58 @@ impl LabLevers {
         }
         store
     }
+}
+
+/// The levers a session carries, all off unless `LabLevers::onto` sets them.
+#[derive(Clone, Default)]
+pub(crate) struct SessionLevers {
+    pub(crate) advise_tile_names: bool,
+    pub(crate) stall: Option<u64>,
+    pub(crate) cwnd_follows: bool,
+    pub(crate) fill_resumes: bool,
+}
+
+impl SessionLevers {
+    /// Bytes the send window holds beyond cwnd for a session on `store`: two of its largest frames, when the lever is on.
+    pub(crate) fn cwnd_ahead(&self, store: &FrameStore) -> Option<u64> {
+        self.cwnd_follows.then(|| 2 * largest_frame(store))
+    }
+
+    pub(crate) fn link(&self, store: &FrameStore) -> LinkLevers {
+        LinkLevers { stall_left: self.stall, cwnd_ahead: self.cwnd_ahead(store) }
+    }
+}
+
+/// What a QUIC link does before each frame under `--stall-after-bytes` and `--send-window-follows-cwnd`.
+#[derive(Default)]
+pub(crate) struct LinkLevers {
+    /// Envelope bytes left before the session stalls.
+    stall_left: Option<u64>,
+    /// The send window is set to cwnd + this before each frame.
+    cwnd_ahead: Option<u64>,
+}
+
+impl LinkLevers {
+    /// The frame cut to the bytes left, when it crosses the stall; `None` sends it whole.
+    pub(crate) fn before_send(&mut self, quic: &quinn::Connection, head: &Bytes, body: &Bytes) -> Option<(Bytes, Bytes, bool)> {
+        if let Some(ahead) = self.cwnd_ahead {
+            quic.set_send_window(quic.stats().path.cwnd + ahead);
+        }
+        let left = self.stall_left.as_mut()?;
+        let whole = (FRAME_HEAD_LEN + body.len()) as u64;
+        if whole > *left {
+            return Some(within(head.clone(), body.clone(), *left as usize));
+        }
+        *left -= whole;
+        None
+    }
+}
+
+/// The envelope's first `budget` bytes as head and body, and whether that is all of it.
+fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
+    let whole = budget >= head.len() + body.len();
+    let body = body.slice(..budget.saturating_sub(head.len()).min(body.len()));
+    (head.slice(..budget.min(head.len())), body, whole)
 }
 
 /// Warns for each lever that is on, so a lab flag is never mistaken for a deployment.
@@ -91,9 +140,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if let Some(bytes) = lab.stall_after_bytes {
         warn!(bytes, "--stall-after-bytes: every session stalls; this is a lab flag, not a deployment one");
     }
-    if lab.reply_repeated_initial {
-        warn!("--reply-repeated-initial: a repeated Initial is answered; this is a lab flag, not a deployment one");
-    }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
     }
@@ -101,12 +147,31 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
-    config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;
     config
 }
 
 pub(super) async fn hold_session(incoming: quinn::Incoming) {
     if let Ok(_unanswered) = IncomingSessionFuture::with_quic_incoming(incoming).await {
         std::future::pending::<()>().await;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A budget cuts the envelope where it ends, head first, and only a budget that covers the
+    /// head and the body leaves the frame whole.
+    #[test]
+    fn a_budget_cuts_the_envelope_head_first() {
+        let (head, body) = (Bytes::from_static(b"HEADHEAD"), Bytes::from_static(b"body"));
+        let cut = |budget| {
+            let (h, b, whole) = within(head.clone(), body.clone(), budget);
+            (h.len(), b.len(), whole)
+        };
+        assert_eq!(cut(usize::MAX), (8, 4, true));
+        assert_eq!(cut(12), (8, 4, true));
+        assert_eq!(cut(11), (8, 3, false));
+        assert_eq!(cut(5), (5, 0, false));
     }
 }

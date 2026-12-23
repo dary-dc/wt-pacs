@@ -5,7 +5,7 @@
  *
  *   NODE_PATH=$(npm root -g) node lab/session-survival/handover_dry.mjs --base URL --control PORT --out rows.jsonl
  *     [--events rebind,rebind|cut|rebind,cut] [--rounds 2] [--arms built|fetch] [--fill 40] [--pace 250] [--at 3,6]
- *     [--series dry]
+ *     [--series dry] [--clients ARM=/path/consumer.js: that arm loads another copy of the client]
  * CHROME_ARGS adds launch flags (fetch_dry.sh's: QUIC forced to the relay, its certificate trusted).
  */
 import fs from "node:fs";
@@ -24,6 +24,8 @@ const ARMS = arg("--arms", "built").split(",");
 const FILL = Number(arg("--fill", 40));
 const PACE = Number(arg("--pace", 250));
 const SERIES = arg("--series", "dry");
+const CLIENTS = Object.fromEntries(arg("--clients", "").split(",").filter(Boolean).map((kv) => kv.split("=")));
+const clientOf = (v) => (CLIENTS[v] ? `&client=${CLIENTS[v]}` : "");
 
 const sock = dgram.createSocket("udp4");
 const poke = (m) => new Promise((r) => sock.send(m, CONTROL, "127.0.0.1", () => r()));
@@ -36,7 +38,7 @@ async function oneRound(arm, round) {
   if (process.env.DEBUG) page.on("console", (m) => console.log(`  [page] ${m.text()}`)).on("pageerror", (e) => console.log(`  [error] ${e.message}`));
   const began = Date.now();
   const fetchArm = arm === "fetch" ? `&arm=fetch&series=${SERIES}&tag=r${round}-${began}` : "";
-  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${arm}&fill=${FILL}&pace=${PACE}${fetchArm}`);
+  await page.goto(`${BASE}/lab/session-survival/index.html?variant=${arm}${clientOf(arm)}&fill=${FILL}&pace=${PACE}${fetchArm}`);
   await page.waitForFunction(() => globalThis.__wtpacsReady, null, { timeout: 30000 });
   const start = Date.now();
   const switches = [];
