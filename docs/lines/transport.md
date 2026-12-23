@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627; a start under a blackout, its clause); the rest
+Last verified 2026-12-23 (a blackout start, its close; the studies gathered, #624 over #623; the short sittings, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -79,7 +79,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **A viewer opened under a blackout** (`claude/start-under-blackout`, draft #681 into the release): a first dial
   Chromium's 4 s handshake idle timeout ends is tried again, as a re-dial is (14 of 14 failed to start before, 7 of 7 started
   after; [`start-under-a-blackout.md`](../transport/evidence/start-under-a-blackout.md)). Its stop once the client is closed
-  has its clause (§PRs); review next. The stall page's "5 of 13 hung" is corrected on its own branch.
+  has its clause, a close in the wait between dials too (§PRs). The stall page's "5 of 13 hung" is corrected on its own branch.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
@@ -108,7 +108,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
-| #686 | a clause: a closed client tries no further first dial (`claude/first-dial-closed-clause`, over #681) | draft, review next |
+| #686, next | a closed client tries no further first dial; a close in the wait between them ends them (`claude/first-dial-closed-wait`, over #681) | #686 reviewed; next draft, review next |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
 
 ## Owed runs
