@@ -803,7 +803,7 @@ async function askExact(index) {
 }
 
 /** A decoder worker, up once `d.up` settles; `start` puts it in the pool at once, `grow` once it is up. */
-function spawn(init = cfg) {
+function spawn(init = { decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests }) {
   // The decoder is a seam like the transport: a test points it at a controllable stand-in.
   const worker = new Worker(cfg.decoderWorker ?? new URL("../decode/decoder.js", import.meta.url), { type: "module" });
   const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null };
@@ -976,7 +976,7 @@ async function command(e) {
       serveWant();
       return void toConsumer({ kind: "started" });
     }
-    if (m.kind === "exact") return void exactOn(m);
+    if (m.kind === "exact") return void (cfg.oneDownloader && exactOn(m));
     if (m.kind === "ask" && exact && m.index >= exact.from) return void (await askExact(m.index));
     if (m.kind === "ask") {
       const s = await live();
