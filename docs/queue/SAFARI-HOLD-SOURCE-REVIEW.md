@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 13:38 UTC
-heartbeat: 2026-12-23 13:42 UTC
+heartbeat: 2026-12-23 13:43 UTC
 by: wpQPegLC
-outputs: (none yet)
+outputs: docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md on claude/work-ledger; PR 742 not merged; SAFARI-HOLD-SOURCE-FIX appended
 
 ## Plan
 
@@ -20,3 +20,11 @@ Output: `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md` on the ledger; blocke
 2026-12-23 13:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: review of PR 742 (`claude/safari-hold-source` `bdb6858bb`); not merged; findings in `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md`.
+Holds (checked): §15 pushed at `54f0ec093` before run 51339378722 (run created 4 s later on that commit); rows equal the artifacts; every table cell recomputed; the log's FlushContextSync failure at 15.02 s and the GPU process terminated, 8 of 8 held rounds; both GPU work queues idle in every sample (recounted from the full spindumps); WebKit lines re-read at `d953bbedb` (625.2.8.18.4, the runners') and `2c302603f`.
+B1 (blocker): §16 recommends §11's hand-off (frames via the page's thread) without the worker-side rival the source points to: `transferToImageBitmap` onto a `bitmaprenderer` context of the transferred canvas in the same worker (no flush in `ImageBitmapRenderingContext.cpp:110–120`, theory), which keeps `view.js` as it is.
+M1: brief (3)'s survey of other viewers not done. m1–m9: one wrong count ("243 samples": 200–344), logs that overlap the previous round, source-line precision, labels in design.md.
+Appended: SAFARI-HOLD-SOURCE-FIX (one pre-registered arm `worker-bitmap` on the existing rig, the survey, the minors) and its review. Line doc not touched: the branch is the author's; the fix row updates it.
+Fixtures and limits: the hand-off stand-in; GitHub's macOS runners (VMs, no Apple GPU), Safari 27.2, Chrome 159; behaviour only; nothing run by this review.
+For the owner: the source reading and the measurement are sound: Safari's worker waits on a request its idle GPU process never answers. Before choosing which hand-off to build, one cheap run tries the variant that keeps the drawing entirely in the worker; it is queued.
