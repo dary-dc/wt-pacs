@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """The asked-frame readers' rows, checked and paired: docs/disk-access/evidence/asked-frame-readers.md §Protocol.
+The paced fills' rows, printed without a verdict: docs/disk-access/evidence/what-binds-first.md §What the runs add.
 
     lab/disk-readers/summary.py ROWS.tsv forced|past-ram
+    lab/disk-readers/summary.py FILLS.tsv fills
 """
 import csv
 import statistics
@@ -136,5 +138,55 @@ def main(path, regime):
             print(f"{label}\tmiss share {share:.2%}")
 
 
+def ratio(r, num, den, scale=1.0):
+    try:
+        return float(r[num]) / float(r[den]) * scale
+    except (ValueError, ZeroDivisionError):
+        return float("nan")
+
+
+FILL_METRICS = [
+    ("RSS MB/session", lambda r: ratio(r, "rss_kib", "sessions", 1 / 1024)),
+    ("fill miss share", lambda r: ratio(r, "fill_misses", "fill_reads")),
+    ("warm miss share", lambda r: ratio(r, "warm_misses", "warm_reads")),
+    ("warm p50 ms", lambda r: ratio(r, "warm_p50_ns", "one", 1e-6)),
+    ("worst run's warm p99 ms", lambda r: ratio(r, "warm_max_p99_ns", "one", 1e-6)),
+    ("read twice", lambda r: ratio(r, "dev_bytes", "read_once")),
+    ("device MB/s", lambda r: ratio(r, "dev_bytes", "wall_ns", 1e3)),
+    ("device busy", lambda r: ratio(r, "dev_busy_ms", "wall_ns", 1e6)),
+]
+
+
+def read_ahead_overhang(rows):
+    """Bytes a fill's last advised window reads and never serves, a session, at the open pass's fewest sessions."""
+    least = min(r["sessions"] for r in rows if r["pass"] == "open")
+    try:
+        return statistics.median((int(r["dev_bytes"]) - int(r["fill_bytes"])) / least
+                                 for r in rows if r["pass"] == "open" and r["sessions"] == least)
+    except ValueError:
+        return float("nan")
+
+
+def fills(path):
+    """Medians over rounds per pass, session count and arm; no contrast is judged (none is pre-registered yet)."""
+    rows = list(csv.DictReader(open(path), delimiter="\t"))
+    for r in rows:
+        r["sessions"] = int(r["label"].removeprefix("fills"))
+        r["fill_reads"] = int(r["fill_hits"]) + int(r["fill_misses"])
+        r["warm_reads"] = int(r["warm_hits"]) + int(r["warm_misses"])
+        r["one"] = 1
+    overhang = read_ahead_overhang(rows)
+    for r in rows:
+        r["read_once"] = int(r["fill_bytes"]) + r["sessions"] * overhang
+    print("medians over rounds; device counters are host-wide; no verdict; refaults and activations raw only")
+    print(f"read twice: device bytes over fill bytes + sessions x {overhang / 1e6:.3g} MB read ahead unserved, "
+          "taken from the open pass's fewest sessions (1.0 there by construction)")
+    print("pass\tcell\tarm\trounds\t" + "\t".join(m[0] for m in FILL_METRICS))
+    for key in sorted({(r["pass"], r["sessions"], r["arm"]) for r in rows}):
+        mine = [r for r in rows if (r["pass"], r["sessions"], r["arm"]) == key]
+        vals = [statistics.median(f(r) for r in mine) for _, f in FILL_METRICS]
+        print(f"{key[0]}\tfills{key[1]}\t{key[2]}\t{len(mine)}\t" + "\t".join(f"{v:.3g}" for v in vals))
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    fills(sys.argv[1]) if sys.argv[2] == "fills" else main(*sys.argv[1:3])

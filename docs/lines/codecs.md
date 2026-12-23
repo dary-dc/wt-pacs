@@ -3,7 +3,7 @@
 Last verified 2026-12-16 against `claude/release-v0` `71550b59b`, its element entry `e77ad7165` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
-71550b59b:docs/lines/codecs.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The optimal-quality view, the study
+71550b59b:docs/lines/codecs.md`; PR states by `gh api` 12-16 03:05 UTC). The optimal-quality view, the study
 branches, the harvest and the owner's decisions: [`../av1/README.md`](../av1/README.md); HTJ2K at screen resolution:
 [`../htj2k-tiles.md`](../htj2k-tiles.md); the transport: [`transport.md`](transport.md).
 
@@ -22,22 +22,23 @@ measured, and every result names its fixtures.
 
 * **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix reviewed 12-22,
   ready: fill misses printed unjudged; 3 hosts' runs next.
+* **What binds first** (PR 678, [page](../disk-access/evidence/what-binds-first.md), theory): the device, where cold;
+  `run.sh --fills` adds paced fills, a read-twice measure for the hosts' runs; refixed 12-23, review next.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
-  PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
-  it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
-  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
-  open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
+  PR 536 merged at `3dc0bc3c3`); it dialled a WebTransport session it asked nothing of beside the MP4's fetch, so no
+  comparison was fair by construction. As it was: [`../design/us-element-play.md`](../design/us-element-play.md).
+  Next: a theory of the element and what follows it, not queued.
 * **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
   ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
   (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
-  19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
-  hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
-  runs), whether it is acceptable (§Waits).
+  19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86× today's bytes and buys a checked
+  hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU, whether
+  it is acceptable (§Owed runs, §Waits).
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.
-* The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
-  the raw rows copied into `lab/av1/`.
+* NOISE-AND-QUALITY's review nits: the glossary's *speckle* to quote its dependence on scanner settings;
+  its raw rows into `lab/av1/`.
 
 ## PRs
 
