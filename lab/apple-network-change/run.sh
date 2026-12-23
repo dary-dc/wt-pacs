@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The whole run on a macOS runner: what interfaces it has, then Safari's rounds across a removed address. Writes run/.
+# The whole run on a macOS runner (arguments go to drive.py): what interfaces it has, then Safari's rounds across a removed address. Writes run/.
 # docs/transport/evidence/apple-network-change.md §Protocol
 set -euo pipefail
 export FRAME_KIB=128
@@ -55,4 +55,4 @@ for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8765/lab/apple-net
 curl -sf --cacert "$RUN/ca.pem" -o /dev/null -w 'the WebSocket port answers TLS: %{http_code}\n' "https://$ADDR:4433/" || echo "the WebSocket port: curl $?"
 
 sudo safaridriver --enable
-python3 lab/apple-network-change/drive.py --out "$RUN" --addr "$ADDR"
+python3 lab/apple-network-change/drive.py --out "$RUN" --addr "$ADDR" "$@"

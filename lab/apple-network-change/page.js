@@ -1,8 +1,9 @@
 // One round in Safari: three frames, then asks at a pace across the driver's cut. docs/transport/evidence/apple-network-change.md §Protocol
-const arm = new URLSearchParams(location.search).get("arm");
+const params = new URLSearchParams(location.search);
+const arm = params.get("arm"), quiet = params.has("quiet");
 const MODULES = { wt: "/client/transport/ts/dist/session.js", ws: "/client/transport/ts/dist/ws-session.js" };
-const BEFORE = 3, AFTER = 3, PACE_MS = 500, WATCH_MS = 25_000;
-const out = { arm, ua: navigator.userAgent, frames: [], online: [] };
+const BEFORE = 3, AFTER = 3, PACE_MS = 500, WATCH_MS = 25_000, QUIET_AFTER_RESTORE_MS = 1_000;
+const out = { arm, quiet, ua: navigator.userAgent, frames: [], online: [] };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 for (const kind of ["online", "offline"]) addEventListener(kind, () => out.online.push({ kind, at: Date.now() }));
@@ -32,7 +33,10 @@ async function round() {
   let i = 0;
   while (i < BEFORE) if (!(await ask(session, hashes, i++))) return;
   globalThis.armed = Date.now();
-  while (!globalThis.cutAt) await sleep(50);
+  if (quiet) {
+    while (!globalThis.restoredAt) await sleep(50);
+    await sleep(QUIET_AFTER_RESTORE_MS);
+  } else while (!globalThis.cutAt) await sleep(50);
   let served = 0;
   while (served < AFTER) {
     if (await ask(session, hashes, i++)) { served++; await sleep(PACE_MS); continue; }

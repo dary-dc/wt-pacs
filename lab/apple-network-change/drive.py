@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROUND_S = 90
 CUTS = {"none": None, "blip": 3, "lost": 20}  # seconds the address is gone
+QUIET_CUTS = ("blip", "lost")
 DRIVER = "http://127.0.0.1:4444"
 
 
@@ -39,13 +40,13 @@ def poll(sid, js, until_s):
     return None
 
 
-def one_round(base, arm, cut, addr):
+def one_round(base, arm, cut, addr, quiet):
     v = call("POST", "/session", {"capabilities": {"alwaysMatch": {"browserName": "safari"}}})
     sid, version = v["sessionId"], v["capabilities"].get("browserVersion")
     gone_s = CUTS[cut]
-    row = {"safari": version, "arm": arm, "cut": cut}
+    row = {"safari": version, "arm": arm, "cut": cut, "quiet": quiet}
     try:
-        call("POST", f"/session/{sid}/url", {"url": f"{base}/lab/apple-network-change/page.html?arm={arm}"})
+        call("POST", f"/session/{sid}/url", {"url": f"{base}/lab/apple-network-change/page.html?arm={arm}{'&quiet' if quiet else ''}"})
         if not poll(sid, "return globalThis.armed ?? globalThis.roundResult ?? null", 30):
             return {**row, "error": "not armed in 30 s"}
         row["removedAt"] = int(time.time() * 1000)
@@ -56,6 +57,7 @@ def one_round(base, arm, cut, addr):
             time.sleep(gone_s)
             lo0(addr, True)
             row["restoredAt"] = int(time.time() * 1000)
+            call("POST", f"/session/{sid}/execute/sync", {"script": "globalThis.restoredAt = arguments[0]", "args": [row["restoredAt"]]})
         got = poll(sid, "return globalThis.roundResult ?? null", ROUND_S)
         return {**row, **json.loads(got)} if got else {**row, "error": f"no result in {ROUND_S} s"}
     finally:
@@ -71,8 +73,9 @@ def main():
     p.add_argument("--addr", required=True, help="the lo0 alias the session dials")
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--seed", type=int, default=1222)
+    p.add_argument("--quiet", action="store_true", help="the page sends nothing from the cut until 1 s after the restore")
     a = p.parse_args()
-    order = [(arm, cut, r) for r in range(a.rounds) for arm in ("wt", "ws") for cut in CUTS]
+    order = [(arm, cut, r) for r in range(a.rounds) for arm in ("wt", "ws") for cut in (QUIET_CUTS if a.quiet else CUTS)]
     random.Random(a.seed).shuffle(order)
     driver = subprocess.Popen(["safaridriver", "-p", "4444"])
     try:
@@ -80,7 +83,7 @@ def main():
         with (a.out / "rows.jsonl").open("a") as rows:
             for k, (arm, cut, r) in enumerate(order):
                 try:
-                    row = one_round(a.base, arm, cut, a.addr)
+                    row = one_round(a.base, arm, cut, a.addr, a.quiet)
                 except Exception as e:  # a driver failure is a row too, never a lost round
                     row = {"arm": arm, "cut": cut, "error": f"driver: {e}"}
                 rows.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "order": k, "round": r, **row}) + "\n")
