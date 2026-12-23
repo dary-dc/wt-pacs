@@ -227,6 +227,12 @@ to explain it.
 after the link, as the *sdk* copy did; the next run's *base* copy is then that build, and its screen and its two visits
 are the check.
 
+**The fix's run**: CI run 51312043180 at `0e00b66f4`, three jobs green, iOS rows in
+[`compose-app/run-51312043180-0e00b66f4/ios/`](compose-app/run-51312043180-0e00b66f4/ios/) (`sums.txt` 12 of 12). The
+build as made now records minos 15.1, sdk 18.5; all four copies read 393 × 852 points (`nativeBounds` 1179 × 2556), so
+the visits ran on the build itself: C1–C4 as before, every kept `.samples` matching its digest, and **C6 equal, 0 bytes
+differ, 2 of 2**; `fit.py` 0.000 for the view's own geometry in both (*measured*, behaviour only, one runtime).
+
 ## What the trial records
 
 **The binding** (*measured*, the generated files): UniFFI's Kotlin (1 345 lines, JNA) and Swift, both generated from
