@@ -4,7 +4,9 @@
     <!-- The network's state, which WebView's HTTP/3 needs to open a socket: docs/native/evidence/viewer-without-socket.md. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Cleartext to the loopback relay: docs/native/evidence/app-shell-emulator.md, W2. -->
-    <application android:label="Viewer shell" android:usesCleartextTraffic="true">
+    <!-- The roots the app trusts, a test root added under LINK=own: app/lab-res (docs/native/evidence/viewer-over-its-own-webtransport.md). -->
+    <application android:label="Viewer shell" android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
             <intent-filter>

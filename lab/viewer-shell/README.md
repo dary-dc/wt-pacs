@@ -24,3 +24,10 @@ no time from a simulator or an emulator is a phone's.
 `android/.../Carrier.kt`); Android adds the change visit. `android/h3_switch.sh` runs frames-over-http3's fetch-fill rounds
 with the page in this shell's WebView. The workflow `.github/workflows/app-trial-no-socket.yml` runs them all on a push to
 `claude/app-trial-no-socket`.
+
+**The page dialling the server itself** ([`docs/native/evidence/viewer-over-its-own-webtransport.md`](../../docs/native/evidence/viewer-over-its-own-webtransport.md)):
+`LINK=own` (both systems, `PRODUCT=` the tree the server and the page come from) adds nothing to the page: no relay, no
+port, no carrier. `serve.sh`'s `serve_own` starts `series-server --websocket` with a test root the system trusts, and
+`tcp_forward.py` for the fallback arm; each round runs the arms *wt* and *fallback* in a seeded order, and
+`carriers.py OUT/rows.jsonl DUMP` reads each visit's carrier from `tcpdump` of the server's ports. The workflow
+`.github/workflows/web-view-own-transport.yml` runs it on a push to `claude/web-view-own-transport`.

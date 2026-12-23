@@ -1,0 +1,238 @@
+# The shipped viewer in an app shell's web view over its own WebTransport, nothing added, and its WebSocket fallback, on
+# the iOS simulator and an Android emulator; behaviour only. docs/native/evidence/viewer-over-its-own-webtransport.md
+name: web-view-own-transport
+
+on:
+  push:
+    branches: [claude/web-view-own-transport]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-view-own-transport-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  # The viewer and the server as the release has them: claude/release-next.
+  PRODUCT_REF: 19b9465fa01c7c786f19c48852593747119bfcff
+  # "[setup]" in the commit's message: one round, a setup run.
+  ROUNDS: ${{ contains(github.event.head_commit.message, '[setup]') && '1' || '3' }}
+  CARGO_TERM_COLOR: never
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+
+  ios:
+    needs: series
+    # "[android]" in the commit's message runs Android alone, "[ios]" iOS alone.
+    if: ${{ !contains(github.event.head_commit.message, '[android]') }}
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.PRODUCT_REF }}
+          path: product
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The lab check's pixel watch on a page without SharedArrayBuffer (not isolated), its one line patched; nothing of the viewer
+        run: |
+          sed -i 's/v instanceof SharedArrayBuffer ||/(globalThis.SharedArrayBuffer \&\& v instanceof SharedArrayBuffer) ||/' product/lab/viewer/hooks.js
+          grep -q 'globalThis.SharedArrayBuffer && v instanceof SharedArrayBuffer' product/lab/viewer/hooks.js
+      - name: The server and the page's transports, the release's, built for macOS
+        working-directory: product
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          python3 lab/safari-session/macos_build.py
+          cargo build -q --release --no-default-features -p series-server
+          bash client/transport/ts/build.sh --product
+      - name: The newest Xcode, and every iOS 26 and iOS 27 runtime it holds
+        run: |
+          ls -d /Applications/Xcode*.app | tee xcodes.txt
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version; xcrun simctl list runtimes
+          RUNTIMES=$(xcrun simctl list runtimes -j | python3 -I -c 'import json, sys
+          got = [r["identifier"].rsplit(".", 1)[1] for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["platform"] == "iOS"]
+          print(*sorted((r for r in got if r.split("-")[1] in ("26", "27")), key=lambda r: [int(x) for x in r.split("-")[1:]]))')
+          echo "runtimes: $RUNTIMES"
+          [[ -n $RUNTIMES ]] || { echo "no iOS 26 or 27 runtime on this runner"; exit 1; }
+          echo "RUNTIMES=$RUNTIMES" >> "$GITHUB_ENV"
+      - name: The visits, the host's packets on the server's ports kept
+        run: |
+          mkdir -p out
+          sudo tcpdump -i lo0 -nn -tt -l 'port 4433 or port 4434' > out/dump.txt 2> out/tcpdump.log &
+          sleep 2
+          LINK=own PRODUCT="$PWD/product" OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out \
+            lab/viewer-shell/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json $RUNTIMES
+      - if: always()
+        run: |
+          sudo pkill tcpdump || true
+          sleep 1
+          python3 lab/viewer-shell/carriers.py out/rows.jsonl out/dump.txt || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: own-transport-ios
+          path: |
+            out/rows.jsonl
+            out/dump.txt
+            out/host/*.log
+            out/host/*.out
+            xcodes.txt
+
+  android:
+    needs: series
+    if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.PRODUCT_REF }}
+          path: product
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The lab check's pixel watch on a page without SharedArrayBuffer (not isolated), its one line patched; nothing of the viewer
+        run: |
+          sed -i 's/v instanceof SharedArrayBuffer ||/(globalThis.SharedArrayBuffer \&\& v instanceof SharedArrayBuffer) ||/' product/lab/viewer/hooks.js
+          grep -q 'globalThis.SharedArrayBuffer && v instanceof SharedArrayBuffer' product/lab/viewer/hooks.js
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 tcpdump > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n shell -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd shell -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The server and the page's transports, the release's
+        working-directory: product
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server
+          bash client/transport/ts/build.sh --product
+      - name: Gradle
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The Chromium snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee webview-apk.sha256
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          sudo tcpdump -i any -nn -tt -l 'port 4433 or port 4434' > out/dump.txt 2> out/tcpdump.log &
+      - name: The image's own WebView
+        run: |
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
+          LINK=own PRODUCT="$PWD/product" OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+      - name: The Chromium snapshot's WebView, made the provider
+        if: always()
+        run: |
+          adb install -r /tmp/SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
+          grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider: arm not run"; exit 1; }
+          LINK=own PRODUCT="$PWD/product" OUT=out lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json snapshot
+      - if: always()
+        run: |
+          sudo pkill tcpdump || true
+          sleep 1
+          python3 lab/viewer-shell/verdict.py --android-delta 1 out/rows.jsonl || true
+          python3 lab/viewer-shell/carriers.py out/rows.jsonl out/dump.txt || true
+          cp emulator.log webview-apk.sha256 out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: own-transport-android
+          path: |
+            out/rows.jsonl
+            out/*.txt
+            out/host-*/*.log
+            out/host-*/*.out
+            out/emulator.log

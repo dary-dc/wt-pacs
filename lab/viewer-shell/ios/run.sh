@@ -2,7 +2,8 @@
 # Every visit of docs/native/evidence/viewer-in-app-shell.md on each simulator runtime, rows to OUT/rows.jsonl.
 #   lab/viewer-shell/ios/run.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode; series-server, loopback-relay and
 #   client/transport/ts/dist/{ws,app}-session.js built; OPENSSL= an OpenSSL 3 (LibreSSL lacks -addext on older macOS);
-#   LINK= ws (default) or scheme, the page's link to the frames: docs/native/evidence/viewer-without-socket.md
+#   LINK= ws (default) or scheme, the page's link to the frames: docs/native/evidence/viewer-without-socket.md; own, the
+#   page dialling the server itself, both arms of docs/native/evidence/viewer-over-its-own-webtransport.md
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -21,7 +22,8 @@ mkdir -p "$OUT"
 source "$HERE/../serve.sh"
 DEVICES=()
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; for d in "${DEVICES[@]:-}"; do [[ -n $d ]] && xcrun simctl delete "$d" || true; done' EXIT
-serve "$SBND" "$METADATA" "$OUT/host"
+if [[ $LINK == own ]]; then serve_own "$SBND" "$METADATA" "$OUT/host" 127.0.0.1 viewer://app; else serve "$SBND" "$METADATA" "$OUT/host"; fi
+ARM=$LINK QUERY=
 
 app="$OUT/build/Shell.app"
 rm -rf "$app" && mkdir -p "$app"
@@ -44,6 +46,7 @@ for runtime in "${RUNTIMES[@]}"; do
   DEVICES+=("$d")
   xcrun simctl boot "$d"
   xcrun simctl bootstatus "$d" -b >/dev/null
+  [[ $LINK != own ]] || xcrun simctl keychain "$d" add-root-cert "$ROOT_PEM"
 done
 
 fresh() { xcrun simctl uninstall "$1" "$BUNDLE" || true; xcrun simctl install "$1" "$app"; }
@@ -60,7 +63,7 @@ wait_for() {
 
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent away and brought back between them).
 visit() {
-  local d=$1 runtime=$2 round=$3 name=$4 kind=$5 page=$6 result start=$(date +%s)
+  local d=$1 runtime=$2 round=$3 name=$4 kind=$5 page=$6$QUERY result start=$(date +%s)
   # The last visit's files go before the launch: the app's own removal can come after wait_for's first read.
   rm -f "$(xcrun simctl get_app_container "$d" "$BUNDLE" data)"/Documents/{check,before,return}.json
   xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --page "$page" --visit "$kind" >/dev/null
@@ -77,19 +80,22 @@ visit() {
   fi
   xcrun simctl terminate "$d" "$BUNDLE" || true
   printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
-    "$runtime" "$LINK" "$round" "$name" "$start" "$(date +%s)" "$result" >>"$OUT/rows.jsonl"
+    "$runtime" "$ARM" "$round" "$name" "$start" "$(date +%s)" "$result" >>"$OUT/rows.jsonl"
   echo "$runtime round $round $name: $(head -c 200 <<<"$result")"
 }
 
 CHECK="/client/viewer/index.html?check=1&deadline=300"
 for round in $(seq "$ROUNDS"); do
-  for k in "${!RUNTIMES[@]}"; do
-    d=${DEVICES[$k]} r=${RUNTIMES[$k]}
-    fresh "$d"
-    visit "$d" "$r" "$round" first check "$CHECK"
-    visit "$d" "$r" "$round" again check "$CHECK"
-    fresh "$d"
-    visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
+  for arm in $([[ $LINK == own ]] && own_arms "$round" || echo "$LINK"); do
+    [[ $LINK != own ]] || ARM="own-$arm" QUERY=$(own_query "$arm" 127.0.0.1)
+    for k in "${!RUNTIMES[@]}"; do
+      d=${DEVICES[$k]} r=${RUNTIMES[$k]}
+      fresh "$d"
+      visit "$d" "$r" "$round" first check "$CHECK"
+      visit "$d" "$r" "$round" again check "$CHECK"
+      fresh "$d"
+      visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
+    done
   done
 done
 python3 -I "$HERE/../verdict.py" "$OUT/rows.jsonl"
