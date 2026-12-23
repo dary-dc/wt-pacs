@@ -5,7 +5,7 @@ name: wifi-loss-fallback-check
 
 on:
   push:
-    branches: [claude/wifi-loss-websocket-fix]
+    branches: [claude/wifi-loss-websocket-fix, claude/wifi-switch-during-dial-fix]
     paths-ignore: ['docs/**']
 
 permissions:
