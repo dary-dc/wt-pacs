@@ -1,0 +1,16 @@
+[package]
+name = "app-painter"
+version = "0.1.0"
+edition = "2021"
+description = "The native client's downloader, decode and painter behind C calls, for an app that paints under its page"
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+anyhow = { workspace = true }
+native-client = { path = "../../client/native", features = ["paint", "decode"] }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+wgpu = "30.0.1"
+pollster = "0.4"
