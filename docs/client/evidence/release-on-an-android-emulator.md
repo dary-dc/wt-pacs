@@ -139,3 +139,36 @@ The earlier release did not have the WebSocket, so it did not do this. A fix is 
 everything else, but Wi-Fi switching on the release should wait for the fix.
 
 Raw rows: [`raw/release-on-an-android-emulator/`](raw/release-on-an-android-emulator/).
+
+## Rerun: the fix against the release, the two Wi-Fi scenarios (pre-registered 2026-12-23)
+
+*Pre-registered by the session that wrote the fix, before any counted run; pushed at the commit the result cites.*
+
+**The causes, *derived* from the rows above and the code, not measured.** (1) The false error: Wi-Fi's loss silences
+the WebTransport session; the stall watch's proof reaches `lost(true)` in `client/transport/downloader.js`, which moved
+the page to the WebSocket for the visit; the WebSocket's module, fetched only at that dial, failed with the network down,
+the ask was lost and asked again, and the status line kept the error after the frame landed. (2) The setup run's stall
+is a defect of its own, reached through (1): the WebSocket's close ended its media stream cleanly, so the frame the
+reset cut short was named `truncated` while the session did not yet read closed; the downloader took that as a refusal
+of the run, failed its frames by name instead of asking them again, and with nothing left wanted never dialled again.
+
+**The fix** (three changes, each tested in node and mutated): (a) silence moves the page to the WebSocket only when no
+network event (`navigator.connection`'s `change`, the worker's `online` or `offline`) came since the session opened;
+where the browser has no `navigator.connection` (Safari, Firefox), a switch between two live networks that fires no
+`offline` still moves the page, as before; (b) not taken: loading the WebSocket's module with every first dial costs
+every visit a fetch to spare a re-dial during an outage, which the re-dial loop already retries; (c) a lost ask's error
+leaves the status line once its frame is shown after it. And the stall's own fix: the WebSocket session reads closed
+from its `close` event, before the bytes already received are read, so a frame cut short is the session's loss and is
+asked again.
+
+**Arms.** *release*: the images at `19b9465fa`; *fix*: the images at the commit the workflow runs
+(`.github/workflows/wifi-loss-on-android.yml`). Same emulator, Chrome and series as above. *Order*: three rounds, the
+two arms' `wifi:nearby` and `wifi:on-demand` shuffled per round by `visits.py plan --seed 20261223`, 12 units. A new
+check, *over_webtransport*: the visit opened no WebSocket session (nginx's `101` lines, read once settled).
+
+**Predictions, and what refutes them.** *fix*: every check passes 3 of 3 in both scenarios, *over_webtransport*
+included; a fail of any refutes the fix for that behaviour. *release*: *over_webtransport* fails wherever the silence
+outlasts the stall watch (expected in most of its 6 visits, as the counted run's WebSocket dials showed); its *no_error*
+may fail, as 1 of 6 did. The stall, looked for by name in every unit: a WebSocket session ended by a reset
+(`Connection reset without closing handshake` in the server's log) with no session after it and the fill unfinished;
+at *fix* it can only occur if the page still reaches the WebSocket, which *over_webtransport* rules out.

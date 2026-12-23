@@ -2,7 +2,7 @@
 # The units of visits.py's plan, each on its arm's images brought up fresh: the emulator's Chrome over adb's DevTools,
 # the runner's Chrome over its own. docs/client/evidence/release-on-an-android-emulator.md
 #
-#   STUDIES=DIR SERIES=ID TLS_DIR=DIR NO_TLS=DIR ARMS="name=commit-dir[:desktop] ..." SEED=S ROUNDS=R \
+#   STUDIES=DIR SERIES=ID TLS_DIR=DIR NO_TLS=DIR ARMS="name=commit-dir[:desktop] ..." SEED=S ROUNDS=R [SCENARIOS="s ..."] \
 #     lab/release-on-android/run.sh <out-dir>
 #   each arm's images are tagged wt-pacs-server:<name> and wt-pacs-web:<name>; <commit-dir> holds that commit's deploy/
 set -euo pipefail
@@ -17,9 +17,10 @@ for a in $ARMS; do
   [[ "$rest" == *:desktop ]] && DESKTOP[$name]=1
   names+=("$name")
 done
-desktop_args=()
-for n in "${!DESKTOP[@]}"; do desktop_args+=(--desktop-arm "$n"); done
-python3 "$HERE/visits.py" plan --seed "$SEED" --rounds "$ROUNDS" --arms "$(IFS=,; echo "${names[*]}")" "${desktop_args[@]}" > "$OUT/plan.jsonl"
+plan_args=()
+for n in "${!DESKTOP[@]}"; do plan_args+=(--desktop-arm "$n"); done
+for s in ${SCENARIOS:-}; do plan_args+=(--scenario "$s"); done
+python3 "$HERE/visits.py" plan --seed "$SEED" --rounds "$ROUNDS" --arms "$(IFS=,; echo "${names[*]}")" "${plan_args[@]}" > "$OUT/plan.jsonl"
 wc -l < "$OUT/plan.jsonl"
 
 udp_off='sudo iptables -t raw -C OUTPUT -p udp --dport 4433 -j DROP 2>/dev/null || sudo iptables -t raw -I OUTPUT -p udp --dport 4433 -j DROP'

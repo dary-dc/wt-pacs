@@ -82,11 +82,11 @@ HOSTS_JS = r"""new Promise((resolve) => {
 })"""
 
 
-def plan(seed, rounds, arms, desktop_arms=()):
+def plan(seed, rounds, arms, desktop_arms=(), scenarios=SCENARIOS):
     """Every arm's scenarios once a round, the round's units shuffled by `seed`; a desktop arm has no Wi-Fi to lose."""
     out = []
     for r in range(rounds):
-        units = [{"round": r, "arm": a, "scenario": s} for a in arms for s in SCENARIOS
+        units = [{"round": r, "arm": a, "scenario": s} for a in arms for s in scenarios
                  if not (a in desktop_arms and s in EMULATOR_ONLY)]
         random.Random(f"{seed}:{r}").shuffle(units)
         out += units
@@ -232,6 +232,7 @@ def visit_jump_scroll(a, row, preset):
 
 
 def visit_wifi(a, row, preset):
+    before = int(sh(a.ws_count) or 0)
     tab, first = open_visit(a.port, a.adb, f"{a.origin}/?preset={preset}", row)
     row["switches"] = []
     if first:
@@ -248,6 +249,8 @@ def visit_wifi(a, row, preset):
     row["wifi_after"] = sh(f"{a.adb} shell cmd wifi status | head -1")
     finish(tab, row, fill_wanted=preset != "on-demand")
     tab.close()
+    row["websocket_sessions"] = settled(lambda: int(sh(a.ws_count) or 0)) - before
+    row["checks"]["over_webtransport"] = row["websocket_sessions"] == 0
 
 
 def visit_fallback(a, rows, base):
@@ -348,6 +351,7 @@ def main(argv=None):
     pl.add_argument("--rounds", type=int, default=3)
     pl.add_argument("--arms", required=True)
     pl.add_argument("--desktop-arm", action="append", default=[])
+    pl.add_argument("--scenario", action="append", choices=SCENARIOS, help="these only; default every one")
     un = sub.add_parser("unit")
     un.add_argument("--port", type=int, required=True)
     un.add_argument("--origin", required=True)
@@ -361,7 +365,7 @@ def main(argv=None):
     rd.add_argument("rows")
     a = p.parse_args(argv)
     if a.cmd == "plan":
-        for u in plan(a.seed, a.rounds, a.arms.split(","), a.desktop_arm):
+        for u in plan(a.seed, a.rounds, a.arms.split(","), a.desktop_arm, a.scenario or SCENARIOS):
             print(json.dumps(u))
     elif a.cmd == "unit":
         if a.origin != urllib.parse.urlsplit(a.origin)._replace(path="", query="", fragment="").geturl():

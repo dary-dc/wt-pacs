@@ -19,6 +19,14 @@ class Plan(unittest.TestCase):
             self.assertEqual(sum(1 for a, _ in got if a == "release"), len(visits.SCENARIOS))
             self.assertEqual({s for a, s in got if a == "desk"}, set(visits.SCENARIOS) - set(visits.EMULATOR_ONLY))
 
+    def test_named_scenarios_alone_are_planned_for_every_arm_each_round(self):
+        """With scenarios named, each round holds each arm's named scenarios once, and no other."""
+        units = visits.plan("s", 3, ["release", "fix"], scenarios=visits.EMULATOR_ONLY)
+        got = collections.Counter((u["round"], u["arm"], u["scenario"]) for u in units)
+        self.assertEqual(len(got), 3 * 2 * len(visits.EMULATOR_ONLY))
+        self.assertEqual(set(got.values()), {1})
+        self.assertEqual({s for _, _, s in got}, set(visits.EMULATOR_ONLY))
+
     def test_the_seed_orders_the_units_and_the_rounds_differ(self):
         """The same seed gives the same order; another seed, or another round, another."""
         a, b = visits.plan("s", 2, ["x", "y"]), visits.plan("t", 2, ["x", "y"])
