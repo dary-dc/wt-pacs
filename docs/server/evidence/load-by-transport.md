@@ -45,7 +45,7 @@ the WebSocket's own controller and `tcp_notsent_lowat`, admission's bounds and t
 
 | lever | the browser today | what the native client can do, and what it moves on the server |
 | --- | --- | --- |
-| **acknowledgement rate** | one ACK per 9.4–9.8 datagrams sent (**measured**, Chromium, `transport-waste.md` §6), 71 received a MB | RFC 9000 §13.2.2, *source*: "A receiver SHOULD send an ACK frame after receiving at least two ack-eliciting packets." A client that does so sends the server ~350 a MB (*derived*: 701 datagrams a MB ÷ 2), five times Chromium's: more `recvmmsg`, more ACK processing, more CPU a MB. quinn 0.11.19's client default is **not read** here; §5 records the ACKs the server receives a MB per arm. The native client must at least match Chromium's rate. |
+| **acknowledgement rate** | one ACK per 9.4–9.8 datagrams sent (**measured**, Chromium, `transport-waste.md` §6), 71 received a MB | RFC 9000 §13.2.2, *source*: "A receiver SHOULD send an ACK frame after receiving at least two ack-eliciting packets." A client that does so sends the server ~350 a MB (*derived*: 701 datagrams a MB ÷ 2), five times Chromium's: more `recvmmsg`, more ACK processing, more CPU a MB. quinn 0.11.19's client default is **not read** here; §5 records the ACKs the server receives a MB per arm. The native client must at least match Chromium's rate. *Corrected 2026-12-23, §A1*: quinn's default read, every second packet; the lever is the server's ACK_FREQUENCY request, not a client setting. |
 | **receive windows** | Chromium's 6 MB a stream, 15 MB a connection (*source*: `client/native/src/transport.rs`, `Windows::default`, "Chromium's by default") | bounds what the server may have in flight; *theory*: it does not bound the server's held memory below its own send window (10 MB), which holds unsent bytes too |
 | **how it leaves** | a closed page may hold its place to the idle timeout (Chromium 141: about 30 s, **measured**, `docs/transport/evidence/admission.md` §2026-12-16); the page now closes on `pagehide` (§2026-12-22) | an app that sends CONNECTION_CLOSE frees its place at once; one the OS suspends without closing holds it to the idle timeout (30 s, quinn's default by `docs/defaults.md`); a make-before-break move holds **two** sessions, and two places, for the overlap (`docs/native/design.md` §Decided) |
 
@@ -170,7 +170,7 @@ and stated as the place, not a ratio.
 in both runs, **loses** when `worse` in both, else **not decided**. §1's split (server's or client's) is assigned from
 NQ against WT: where NQ ties WT and both lose to WS, the cost is the server's.
 
-**5.6 · Advocates, before the count.** One advocate per arm, each from a session that wrote neither this page nor any of
+**5.6 · Advocates, before the count** (done: §A1). One advocate per arm, each from a session that wrote neither this page nor any of
 the three arms' code, reads the arm's code and this page and writes, as a dated amendment below, the settings that put its
 arm at its best inside the product (flags, sysctls in the server's namespace, client settings), each with its source.
 The run uses the settings as amended; a setting the product does not ship is run as a second copy of the arm, named.
@@ -188,7 +188,60 @@ client side; the browser's own CPU. The view's series (smaller frames) only by t
 
 ## Amendments
 
-None yet.
+### A1 · 2026-12-23, the three advocates, before any row
+
+One advocate per arm, each a fresh session that wrote neither this page nor the arms' code, read-only; their reports are
+condensed here, every *source* theirs with the file and line they read. quinn-proto 0.11.19 and quinn 0.11.11 were read
+from the crates.io sources matching `scripts/patch_crate.sh`'s checksums (the repository's patches touch no acknowledgement).
+
+**Copies added** (the product's flag or a sysctl in the server's namespace; "not shipped" where the default is not it):
+
+| copy | what | shipped | where it runs |
+| --- | --- | --- | --- |
+| **WS-lowat** | `net.ipv4.tcp_notsent_lowat=16384`, as `lab/htj2k-transports/run.mjs:128` sets for every earlier WS row | no | every cell: §2's WS bytes are this copy's, not the product's |
+| **WS-retries** | `net.ipv4.tcp_retries2=6` (about 25 s at the 200 ms least RTO, *theory*) | no | the dying cells only |
+| **WT-bound**, **NQ-bound** | `--congestion bbr-bound` (`tuning.rs:20`, `loss_bound.rs`) | a flag, not the default | every cell |
+| **WT-lean**, **NQ-lean** | `--congestion bbr-bound --send-window-follows-cwnd` | lab lever only | clean and police, N = 16 and 64 |
+| **NQ-ackfreq** | the server asks for about Chromium's ACK rate through quinn's `TransportConfig::ack_frequency_config` (`config/transport.rs:248`, default `None`) | **needs a build**: a lab lever of the server | clean and police, N = 16 and 64 |
+
+The main grid is WS, WS-lowat, WT, WT-bound, NQ, NQ-bound, in a Williams order over six; the lean and ACK copies are a
+second order of their own in their cells. Kept as shipped, each sourced: the WebSocket's Nagle off and keep-alive
+(`websocket.rs:132`, `:40–43`), its 64 KiB `CHUNK` and rustls's 16 KiB records; WT's GSO on and keep-alive off; no
+`SO_SNDBUF`/`SO_RCVBUF` and no `tcp_wmem` change for any arm (`server.rs:312–320`; `docs/ingest/link.md:1366`). Not run:
+`--segmentation-offload false` and a fixed `--send-window-bytes` (both lose in `sent-bytes.md` §9), a shorter idle timeout
+(no ADR accepts it).
+
+**§1's acknowledgement row, now read** (*source*): quinn's receiver acknowledges at once when the ack-eliciting packets since
+its last ACK exceed `ack_eliciting_threshold`, default 1, so every second packet, and at once on a gap
+(`connection/spaces.rs:651`, `:721`, `:747`); only the peer's ACK_FREQUENCY frame changes it (`:662`). So the lever is
+**the server's** (it may ask), not the native client's; a P4 loss on ACKs without NQ-ackfreq is "quinn's receiver default".
+quinn writes ACKs a batch of datagrams read, so the rate may be under 350 a MB: §5 reads it.
+
+**Found: `native-fill` may not deliver its close** (*source*): `main.rs:200` calls `connection.close(0, "done")` and `main`
+returns without `Endpoint::wait_idle()`, which quinn 0.11.11's `connection.rs:407–411` says may leave the CONNECTION_CLOSE
+unsent, so the server holds the place and the session's memory to the 30 s idle timeout; an error exit never calls `close`.
+*Action*: a fix row appended (the close awaited, tested and mutated) before the run; every NQ visit records the place's
+return time either way.
+
+**Protocol changes, each an advocate's point:**
+
+* **Dying is two cells**: *killed* (SIGKILL; the client's kernel lives and resets the server's next segment, which favours
+  WS, *theory*) and *vanished* (the router drops all of that client's traffic). P6 is judged on *vanished*.
+* **Softirq on all four cores**, not core 0: TCP's ACK processing and paced sends run in softirq and timers anywhere.
+* **Packets a MB** from the router's `tc -s` counters toward and from the server, not the server's veth counters, which
+  count GSO/TSO super-packets. veth carries TCP unsegmented: WS's per-packet CPU is a floor (a limit, §Fixtures).
+* **UDP** `/proc/net/snmp` `SndbufErrors` and `RcvbufErrors` in the server's namespace, each visit; context switches of the
+  server each visit, since pinning to one core gives tokio one worker, not the deploy's shape (said in the result).
+* **The idle cell records whether the session survived** its 60 s (WT's and NQ's idle timeout is 30 s with keep-alive off):
+  a closed session is a lost session, not a cost won. NQ joins the idle and reconnect cells only if the run row builds
+  `native-fill` a hold and a second dial; otherwise those cells are WS and WT only, and the page says so.
+* **`native-fill`**: one process a session (its own socket and port, as N devices), `TOKIO_WORKER_THREADS=1`; its byte-for-byte
+  check of every frame stays and loads the clients' cores, so each NQ visit reports them.
+* **No server-side loss is claimed** on police or bursts until the bound and lean copies have run beside the plain arm.
+
+**Predictions amended**: P1 is judged on WS (no lowat) and is predicted refuted on WS-lowat; P4 adds: NQ's ACKs received a MB
+3–5 × WT's, refuted under 2 ×; NQ-ackfreq within 1.5 × WT's. P6 on *vanished*: WS's place not back by 120 s, WS-retries' by
+40 s, WT's and NQ's (with the close fixed) within 35 s.
 
 ## For the owner, in plain words
 
@@ -196,8 +249,8 @@ A phone app that talks to our server over QUIC directly does not get a different
 that serves the browser's WebTransport. So most of what WebTransport costs the server today, the app costs too: about four
 to five times the processor work per megabyte of the WebSocket, ten or more megabytes of memory per reader while a
 series fills, and, behind a traffic policer, more than twice the bytes it needed. Those are the server's to fix, and fixing
-them helps the browser and the app alike. The app can change three things on its own: how often it acknowledges (it must
-not acknowledge five times as often as Chrome does, or the server works harder), how much it lets the server send ahead,
+them helps the browser and the app alike. The app can change two things on its own, and the server a third: how often it acknowledges (by the library's
+default it acknowledges about five times as often as Chrome does, which the server can ask it not to), how much it lets the server send ahead,
 and closing its connection when it leaves so the server's place is freed at once. One thing the comparison has missed so
 far: the WebSocket's memory has only ever been counted inside the server's process, but TCP keeps its buffers in the
 kernel, up to about 4 MB a connection, so the WebSocket looks cheaper on memory than it may be. The run in §5 counts both,
