@@ -57,6 +57,18 @@ class Rule(unittest.TestCase):
         bad[2]["exact"] = 49
         self.assertEqual(summary.summarise(bad)[0]["arms"]["NQ"]["counted"], 11)
 
+    def test_the_kernels_softirq_shrinks_a_process_ratio(self):
+        """WS at 1 ms/MB in its process and 3 ms/MB of softirq on core 0, NQ at 4 ms/MB in its process and one tick off core 0:
+        4 × on the process alone, 1 × with core 0's softirq, 0.8 × with every core's (a tick is 10 ms)."""
+        mb = 107_407_602 / 1e6
+        out = rows(4.0)
+        for r in out:
+            r["softirq_ticks"] = [round(3 * mb / 10), 0, 0, round(mb / 10)] if r["arm"] == "WS" else [0, 0, 0, 1]
+        nq = summary.summarise(out)[0]["arms"]["NQ"]
+        self.assertAlmostEqual(nq["cpu_ms_mb_vs_ws"], 4.0, delta=0.1)
+        self.assertAlmostEqual(nq["cpu_core0_softirq_ms_mb_vs_ws"], 1.0, delta=0.05)
+        self.assertAlmostEqual(nq["cpu_softirq_ms_mb_vs_ws"], 0.8, delta=0.05)
+
     def test_rows_load_from_a_directory(self):
         with tempfile.TemporaryDirectory() as d:
             (Path(d) / "a.jsonl").write_text("\n".join(json.dumps(r) for r in rows(1.0)) + "\n")

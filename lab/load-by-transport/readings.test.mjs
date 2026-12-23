@@ -44,6 +44,8 @@ test("saturation needs two bins running at 0.9", () => {
   assert.equal(s.saturated, true);
   assert.equal(s.by, "server");
   assert.equal(saturation(run([idle, [[10, 0], [95, 0], [95, 0], [95, 0]], [[10, 0], [95, 0], [95, 0], [95, 0]]])).by, "clients");
+  const router = [[10, 0], [95, 95], [10, 0], [10, 0]];
+  assert.equal(saturation(run([idle, router, router, idle])).by, "softirq");
 });
 
 /** Every arm an order names exists, and the main order is §A1's six with the A/A copy of the baseline. */

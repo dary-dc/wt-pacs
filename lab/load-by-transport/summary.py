@@ -19,6 +19,8 @@ READINGS = {
     "cpu_ms_mb": lambda r, mb: (r["server"]["user_ms"] + r["server"]["sys_ms"]) / mb,
     "sys_ms_mb": lambda r, mb: r["server"]["sys_ms"] / mb,
     "softirq_ms_mb": lambda r, mb: 10 * sum(r["softirq_ticks"]) / mb,
+    "cpu_softirq_ms_mb": lambda r, mb: (r["server"]["user_ms"] + r["server"]["sys_ms"] + 10 * sum(r["softirq_ticks"])) / mb,
+    "cpu_core0_softirq_ms_mb": lambda r, mb: (r["server"]["user_ms"] + r["server"]["sys_ms"] + 10 * r["softirq_ticks"][0]) / mb,
     "hwm_mb_session": lambda r, mb: r["server"]["hwm_rise_kb"] / 1024 / r["sessions"],
     "kmem_peak_mb_session": lambda r, mb: r["kernel_mem"]["peak"] / MB / r["sessions"],
     "kmem_mean_mb_session": lambda r, mb: r["kernel_mem"]["mean"] / MB / r["sessions"],
@@ -30,7 +32,7 @@ READINGS = {
     "fds_session": lambda r, mb: r["server"]["fds_peak"] / r["sessions"],
     "fill_ms": lambda r, mb: r["fill_ms"],
 }
-VERDICT = {"main": ["cpu_ms_mb", "softirq_ms_mb", "hwm_mb_session", "kmem_peak_mb_session", "memory_mb_session",
+VERDICT = {"main": ["cpu_ms_mb", "cpu_core0_softirq_ms_mb", "cpu_softirq_ms_mb", "softirq_ms_mb", "hwm_mb_session", "kmem_peak_mb_session", "memory_mb_session",
                     "sent_per_needed", "packets_in_mb"]}
 VERDICT["second"] = VERDICT["main"]
 
@@ -119,7 +121,7 @@ def main(argv):
     result = summarise(load(paths))
     if "--json" in argv:
         Path(argv[argv.index("--json") + 1]).write_text(json.dumps(result, indent=1) + "\n")
-    show = ["cpu_ms_mb", "softirq_ms_mb", "memory_mb_session", "kmem_peak_mb_session", "sent_per_needed", "packets_in_mb", "fill_ms"]
+    show = ["cpu_ms_mb", "cpu_core0_softirq_ms_mb", "cpu_softirq_ms_mb", "memory_mb_session", "kmem_peak_mb_session", "sent_per_needed", "packets_in_mb", "fill_ms"]
     for e in result:
         print(f"\n{e['order']} {e['link']} N={e['sessions']} {e['cell']}")
         print("  arm         n/sat  " + "  ".join(f"{s:>20}" for s in show))
