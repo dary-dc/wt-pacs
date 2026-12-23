@@ -500,9 +500,11 @@ cancelled and none of their rows is used.
 * **Bytes sent twice (quinn's lost count).** At 1000-40 one or two visits an arm, ≤ 32 KB. At 300-40 every visit of
   every arm: medians 10.3 MB (WT), 10.8 (WTs), 11.5 (WTf) a visit of ~35 MB, while the shaper dropped a median 718–779
   packets a visit. quinn counted ~7 100–8 000 packets lost a visit, and in one visit read (WTs, round 0) it sent 33 123
-  packets while 24 210 crossed the shaper, the client's received datagrams: most of what quinn resent was lost
-  before the shaper, on the server's side of the rig (*measured*; where is not read). The same in all three arms, so not
-  this patch's; the rig's "no drop at the shaper" does not see it.
+  packets while 24 210 crossed the shaper, the client's received datagrams. Across the 59 visits with a drop, the
+  packets quinn sent that never crossed number 18–25 for each drop the shaper counted (*measured*): *theory*, the
+  shaper drops a whole GSO send (up to 24 packets, the server's batch) and counts it as one, so its drop count reads
+  sends, not packets, and this rig's "no drop at the shaper" holds only as "none". The same in all three arms, so not
+  this patch's.
 * **Against §15's predictions:** all held (no ProbeRtt before frame 0 in WTf, every visit fast, F0 ~270–280 ms, none
   held, fills as WTs's unheld ones) but one: 17 and 19 of 20 WTf visits never left Startup, and the 4 that did ended at
   22.7–39.5 MB, above the predicted 13–29.
@@ -511,8 +513,7 @@ cancelled and none of their rows is used.
 sample passes all three tests in both cells. It removes the late start (0 of 40 against today's 32 of 40) and the held
 window (0 of 40 against the clock-only patch's 11 of 40); its first image is ~50 ms behind today's fast visits and ~210
 ms ahead of today's median. **Proposed to the owner** for the product's build or for quinn. Not read: 10 s in, other
-round trips, loss, a phone, another browser; the losses before the shaper at 300-40 have their own reading (the
-queue's row LOST-BEFORE-THE-SHAPER).
+round trips, loss, a phone, another browser; the shaper's drop count at 300-40 has its own reading.
 
 ## 17 · For the owner, in plain words (the patch with its first sample)
 
@@ -523,5 +524,5 @@ in about 270–280 ms every time: about 50 ms slower than today's lucky visits, 
 typical one, which is late. Nothing else got worse that we judged; jumps at the slower speed were ~40 ms slower in the
 middle, not judged. So it is worth proposing. Whether it goes into our build (a patch we carry) or to quinn's
 maintainers (it fixes their copy of Google's code) is your call. Separately, at 300 Mbit/s every server, today's
-included, resends about a third of the bytes, mostly lost before the test link's shaper; that has its own reading
-queued, and it is not caused by this patch.
+included, resends about a third of the bytes, and the test link's drop counter seems to count each lost batch of
+~24 packets as one; that has its own reading queued, and it is not caused by this patch.
