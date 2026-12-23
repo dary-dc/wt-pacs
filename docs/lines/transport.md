@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-23 (first visit round trips, on the viewer); 2026-12-22 (#624, #627); the rest 2026-12-16 against `claude/release-v0`
+Last verified 2026-12-23 (first visit round trips); 2026-12-22 (#624, #627); the rest 2026-12-16 against `claude/release-v0`
 `71550b59b`. Finished entries leave this file; git keeps them (`git show 71550b59b:docs/lines/transport.md`, then
 `f09556301`'s). The design is [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number)
 and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels: **measured**, **derived**, **theory**.
@@ -91,10 +91,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   Next: a decision page, not written.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 % behind, pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698
-  into `claude/release-v0`, review next; its fair re-run, `claude/first-visit-h3-fair` (`--tun`): take the held
-  HTTP/3 diff; on the viewer, `claude/first-visit-h3-viewer` (draft PR, review next): page and config −1, frame 0 −1.16 by
-  slope, 5 of 7 at 160 ms. The downloader's config preload fixed there.
+* **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698,
+  review next; fair re-run `claude/first-visit-h3-fair`: take the held HTTP/3 diff; on the viewer,
+  `claude/first-visit-h3-viewer`: page and config −1, frame 0 −1.16 (5/7 at 160 ms).
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
