@@ -172,7 +172,57 @@ check, *over_webtransport*: the visit opened no WebSocket session (nginx's `101`
 
 **Predictions, and what refutes them.** *fix*: every check passes 3 of 3 in both scenarios, *over_webtransport*
 included; a fail of any refutes the fix for that behaviour. *release*: *over_webtransport* fails wherever the silence
-outlasts the stall watch (expected in most of its 6 visits, as the counted run's WebSocket dials showed); its *no_error*
-may fail, as 1 of 6 did. The stall, looked for by name in every unit: a WebSocket session ended by a reset
+outlasts the stall watch (expected in most of its 6 visits; *corrected after the run:* the counted run's rows show no
+WebSocket session in any of its 6 Wi-Fi visits, the one that reached the WebSocket's dial failing at its module, so
+"most" had no ground); its *no_error* may fail, as 1 of 6 did. The stall, looked for by name in every unit: a WebSocket session ended by a reset
 (`Connection reset without closing handshake` in the server's log) with no session after it and the fill unfinished;
 at *fix* it can only occur if the page still reaches the WebSocket, which *over_webtransport* rules out.
+
+## Rerun results, 2026-12-23 (run `51376401967` at `2d58d522f`; the fallback check, run `51376401843`)
+
+*Measured.* Three rounds, 12 units, 12 visits, no void; the same emulator image, its Chrome 133.0.6943.137 and series as
+above (`device.txt`, `arms.txt`: *release* `19b9465fa`, *fix* `2d58d522f`). Passes of runs (`summary.txt`):
+
+| arm | scenario | checks | *over_webtransport* |
+| --- | --- | --- | --- |
+| fix | wifi:nearby, wifi:on-demand | every one 3/3 | 3/3 each |
+| release | wifi:nearby | every other 3/3 | 2/3 |
+| release | wifi:on-demand | every one 3/3 | 3/3 |
+
+* **Every frame exact** in all 12 visits (`received 160, exact 160` where the preset fills, 151 for *on demand*); no
+  `error:` on any status line, in either arm.
+* **The switches.** Every unit re-read the transport file once (nginx: two `dev-transport.json`), so every visit
+  re-dialled once across the four switches. At *fix* every re-dial was WebTransport (no `101` in nginx's log); at
+  *release* one of six went to the WebSocket (round 2, *wifi:nearby*: one `101`, `ws-session.js` fetched), the
+  silence rule this row changes.
+* **The stall, by name**: in no unit did a WebSocket session end by a reset (`Connection reset without closing
+  handshake`: 0 lines in the 12 server logs), and every *nearby* fill ended.
+* **Prediction refuted for *release***: the silence rule moved 1 of its 6 visits, not most; the false error did not
+  recur (0 of 6). So the emulator reaches that path in about 1 visit in 6 (1 of 6 here, 1 of 6 in the counted run);
+  the fix's 0 of 6 is what the fix predicts, but at 6 visits an arm it does not by itself show the fix: the node tests
+  do (`downloader.test.mjs`: a switch's silence re-dials WebTransport, by `change` and by `offline`, and an estimate's
+  `change` does not; `ts/test/run.ts`: a reset WebSocket reads closed when its cut frame is named), each failing on its
+  mutant.
+* **Safari's rule unmoved**: `client/viewer/fallback-check.mjs` passes 18 of 18 at both commits on the runner's
+  Playwright Chromium, *a session gone silent* finishing over the WebSocket at each (`rerun-fallback-check-51376401843/`);
+  the same 18 at `2d58d522f` in this session's container.
+
+**Verdict, with its scope.** The fix keeps the page on WebTransport across Wi-Fi's loss and return on the Android
+emulator (6 of 6 visits, every check passing, every frame exact) and leaves the move a silent session makes without a
+network switch, Safari's stall, as it was. The release's fault reappeared once in 6 (the move, without the error);
+the fix's absence of it is consistent, not proven, at this count. Scope: one emulator image and its Chrome 133, a
+software GPU, one synthetic series of 160 frames, the emulator's NAT for both networks, three rounds; no time read;
+not a phone; no browser without `navigator.connection.type` (Safari, Firefox) switched between two live networks, where
+silence still moves the page.
+
+**For the owner, in plain words.** When Wi-Fi dropped, the release sometimes took the quiet moment for a broken
+connection and finished the visit over the slower backup link, once leaving a false error on screen and, in a trial,
+stopping. The fix tells the two apart: if the phone has just changed network, the page reconnects the normal way. It also
+fixes the stop (a backup connection cut mid-picture was treated as a refused picture, so it was never asked for again)
+and clears an error from the status line once its picture arrives. On the emulator the fixed page never left the
+normal connection in 6 Wi-Fi visits, every picture exact; the release left it once in 6. Safari's case, the reason the
+backup exists, still switches as before. Not checked: a real phone, and iPhones switching between Wi-Fi and cellular,
+where the browser does not say the network changed.
+
+Raw rows: [`raw/release-on-an-android-emulator/rerun-51376401967/`](raw/release-on-an-android-emulator/rerun-51376401967/),
+[`raw/release-on-an-android-emulator/rerun-fallback-check-51376401843/`](raw/release-on-an-android-emulator/rerun-fallback-check-51376401843/).
