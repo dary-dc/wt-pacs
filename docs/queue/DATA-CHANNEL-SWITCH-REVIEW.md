@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 05:58 UTC
-heartbeat: 2026-12-23 05:59 UTC
+heartbeat: 2026-12-23 06:00 UTC
 by: 1dDV5mf9
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Output: `docs/queue/DATA-CHANNEL-SWITCH-REVIEW/findings.md`; ends "ready to merg
 
 ## Resume
 
+2026-12-23 06:00 UTC: 06:20 UTC: rows recomputed: kept 20/20, 0 bytes lost, offers, pair times hold; 'middle' of 10 is the 6th value (drop 1313 vs median 888, bimodal) -> M1; next: lab tests + mutants, line-doc size on merge, advocate, findings.md
 2026-12-23 05:59 UTC: 06:08 UTC: checks 1-2 hold (page a6ba864bc before run 51254030398 at 05:12:48Z, only run of the workflow; rows equal the artifact but the two stated masks); next: recompute from rows in /tmp/dcs, advocate check, findings.md
 2026-12-23 05:58 UTC: claimed. Next: the brief.
 
