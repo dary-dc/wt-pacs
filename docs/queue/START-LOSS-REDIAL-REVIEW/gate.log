@@ -1,0 +1,22 @@
+== review's own steps (gate stops at its WASM-pkg prerequisite in this container)
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo over $f $n; done; echo linedocs-checked'
+linedocs-checked
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 441 files, 4862 links, 5546 backticked paths (376 named beside their commit or removal); 3 unresolved
+exit 1
+== node client/transport/ts/test/run.mjs
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+all tests passed
+exit 0
+== bash -c 'cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../contract/tsconfig.json && echo typed'
+typed
+exit 0
