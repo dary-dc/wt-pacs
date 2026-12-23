@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 23:48 UTC
-heartbeat: 2026-12-23 00:20 UTC
+heartbeat: 2026-12-23 00:34 UTC
 by: k97wsE8o
-outputs: (none yet)
+outputs: claude/release-gather-fixes 4a4e1d1cd, draft PR 679
 
 ## Resume
 
+2026-12-23 00:34 UTC: 2026-12-23 00:34 UTC: all items done at 4a4e1d1cd (docs-only after 80f87b81d, whose gate+deploy passed, deploy on re-run). m2: 1/40 vs 11/40, from #629's merge; FLAKY-CHECKS-FIX appended. PR 679 body rewritten (the session's GitHub access re-appends a Generated-by footer). Next: CI on 4a4e1d1cd, then ledger.py done.
 2026-12-23 00:20 UTC: 2026-12-23 00:20 UTC: CI run 51202852143 on 80f87b81d: gate success; deploy failed in telemetry-check (the list-to-viewer click race), failed job re-run once. m2 bisect running (scratch m2/bisect.*). Next: rows to ledger, verdict, fix row, n1 body.
 2026-12-23 00:11 UTC: 2026-12-23 00:11 UTC: m2 bisect running (scratch run2.sh, seed 20261223): base, 01d713a9f, b3308eb9f, 89b53000d, tip, 20 full-suite runs each interleaved, ~21 min. CI 51202852143 on 80f87b81d: deploy failed in telemetry-check.mjs (#status null after the list's link click: a navigation race, the series is HTJ2K); gate running. Next: rows to ledger, name the merge, fix row(s), n1 body, re-run deploy.
 2026-12-23 00:09 UTC: 2026-12-23 00:09 UTC: m2 measured: the test failed 1/20 on 524e57ed0, 5/20 on 80f87b81d (rows docs/queue/GATHER-FIXES-FIX/m2/). Next: name the merge: builds at 01d713a9f (629), b3308eb9f (637+fix), 89b53000d (pre-673), 20 runs each interleaved; then fix row, n1 body.
