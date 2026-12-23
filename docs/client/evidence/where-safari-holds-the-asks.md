@@ -237,9 +237,9 @@ rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/r
   run; in §8's run, before the handler, none of its 8 Safari rounds (4 `500ms`, 4 `one`). (*Corrected 2026-12-23*: this
   read "5 of 8" in the table and "8 of 8 `500ms` rounds" here; `beat_summary.py` compared the first and last beats after
   the loss, so a repaint before the first missed it. It now counts from the last beat before the loss, and both runs'
-  `beats.txt` are regenerated from the same rows.) The restored context does
-  not hold the thread again in any round. So the reader's wait on these runners is now about 15 s once per context, not
-  the rest of the session.
+  `beats.txt` are regenerated from the same rows.) (*Corrected 2026-12-23*: this said the restored context does not hold
+  the thread again, so the wait was about 15 s once per context. These rounds carried one paint on each restored
+  context and watched 13.8–18.4 s after the loss, so they could not show it; §13 measured it: it holds again.)
 
 ## 10. The hand-off, on a stand-in (pre-registered 2026-12-23, by the session that runs it)
 
@@ -288,20 +288,26 @@ structural change, proposed here for review. *Theory, to be measured on the prod
 runners; the cost is the page's thread on every frame shown. *Decides it:* the owner's steps on a real Mac or iPhone
 first: if real hardware does not hold, the restore (built) bounds the runners' wait and nothing more is owed; if it
 holds, the hand-off is built and measured on the product, Safari's arms and Chrome's step-to-screen time interleaved.
+(*Corrected 2026-12-23* by §13: the restore does not bound the runners' wait, a restored context holds again, so the
+hand-off is owed on these runners whatever real hardware shows; the owner's check decides only whether readers on
+real hardware are hit as well.)
 
 ## 12. For the owner (2026-12-23)
 
 The freeze has a precise cause now. On these Mac test machines, Safari stalls our viewer's drawing thread for about
-15 seconds right after it shows a picture — not while drawing, but at the moment the finished picture is handed to the
-screen. Everything queued behind that thread waits, including the asks for the next frames. After 15 seconds Safari
-gives up its graphics context. Two things changed. The viewer now redraws as soon as Safari gives the context back, so
-instead of freezing for good it recovers after those 15 seconds, and it does not freeze again in that session (seen in
-every round). And we found a way around the stall itself: when the drawing thread hands the picture over as an image
-that the page puts on screen, instead of drawing straight onto the page's canvas, Safari never stalls on the same
-machines. That changes how the viewer's page shows its pictures, so it is written up as a proposal, not built. What
-decides it is your quick check on a real Mac or iPhone (`?preset=on-demand`, press the right arrow a few times): if
-every press shows a new frame, real hardware is fine and the recovery is enough; if it freezes, the hand-off is worth
-building.
+15 seconds right after it shows a picture: not while drawing, and most likely at the moment the finished picture is
+handed to the screen (inferred, and shown on a test page, not on the viewer itself). Everything queued behind that
+thread waits, including the asks for the next frames. Within a second after the stall ends, Safari gives up its
+graphics context. The viewer now redraws as soon as Safari gives the context back, so it no longer freezes for good.
+But it is not enough: a later check stepped through frames after that recovery, and the stall came back at the next
+picture, every time (*corrected 2026-12-23*: this said it does not freeze again in that session; the earlier rounds
+had shown only one picture after the recovery). So on these machines a reader would wait about 15 seconds every
+picture or two. We also found a way around the stall: when the drawing thread hands the picture over as an image that
+the page puts on screen, instead of drawing straight onto the page's canvas, Safari never stalled on the same
+machines. That changes how the viewer's page shows its pictures, so it is a proposal, not built; on these machines it
+is now the only fix found. Your quick check on a real Mac or iPhone (`?preset=on-demand`, press the right arrow a few
+times) tells whether real readers are hit too: if it freezes, the hand-off is urgent; if not, it is still owed for
+Safari on machines like these test ones.
 
 ## 13. Steps on a restored context (pre-registered 2026-12-23, by the session that runs it)
 
@@ -322,3 +328,21 @@ Interleaved with `500ms` (§3), two rounds each, seed 1224, both runner images, 
 `safari-paint-hold.yml`, read by `beat_summary.py` and `held_summary.py`. The first run in which every arm reads is
 counted. *Fixtures*: §3's (80 copies of one 16-bit grey frame on the runner's loopback); GitHub's macOS runners,
 virtual machines, not a real Apple GPU (§10).
+
+**Result, run 51299294269** (rig `8cb166661`, 2026-12-23 09:35–09:42 UTC, both images, 4 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/restore-1/`](../../../lab/redial-after-drop/rows/restore-1/), `summary.txt` and
+`beats.txt` per image; times from the first step).
+
+| arm | the restore | steps after it | view worker's longest silence from them | the last step's frame |
+|---|---|---|---|---|
+| `after-restore` | lost at 15.07–15.74 s, drawn again at 15.62–16.68 s | from 15.79–16.71 s: the first painted 0.02–0.05 s later, the other six never | 15.03–15.53 s, starting at the first; 4 of 4 | painted at 31.38–34.35 s, 12.6–15.3 s after the last step |
+| `500ms` | lost at 15.56–15.71 s | none sent | — (15.06–15.70 s from the first step) | painted at 15.62–15.77 s; 4 of 4 |
+
+* **A restored context holds again: refuted, 4 of 4 rounds, both images.** The restore's repaint and the next step's
+  paint went through, and then the view worker ran nothing for about 15 s, as on the first context; the steps' asks
+  were written 15.12–15.14 s after the first of them. The other workers beat throughout (longest silence 0.11–0.31 s).
+  The hold follows the context's second paint, the restore's being its first (*derived*, as §6's "second paint").
+* So on these runners the reader waits about 15 s every second paint, the restore included, not once per session:
+  the restore turns a permanent freeze into repeated ones. By this section's rule, §11's hand-off is owed on these
+  runners whatever real hardware shows. Not read: whether the context was lost a second time (the page's status keeps
+  the first loss's text after a restore).
