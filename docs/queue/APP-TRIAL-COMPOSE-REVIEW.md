@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 09:59 UTC
-heartbeat: 2026-12-23 09:59 UTC
+heartbeat: 2026-12-23 10:01 UTC
 by: xSY4nNRn
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ size on a scratch merge. Blockers append a fix row and its review; else it ends 
 
 ## Resume
 
+2026-12-23 10:01 UTC: 10:20: protocol 0b998fb82 before both counted runs, text unchanged after; 30 committed rows = artifacts, sums all check; product WASM recompute: digests of 0/28/38, every kept paint 0 differ (12 visits), Android rerun screen 0, iOS 2310696 differ as stated; lab lock follows root; comment budget, links, personal paths, line doc 9240 B on scratch merge. Next: code read (lib.rs, Kotlin, Swift, run.sh), verdict mutants, iOS scale cause, findings
 2026-12-23 09:59 UTC: claimed. Next: the brief.
 
 ## Result
