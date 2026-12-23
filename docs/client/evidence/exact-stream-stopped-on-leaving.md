@@ -1,6 +1,6 @@
 # The exact frame's stream stopped when the reader leaves its slice: its trial
 
-Row PR-STOP-ON-LEAVE-TRIAL (`claude/work-ledger:docs/queue-measure-2026-12-22.md`), 2026-12-23. The arm owed by
+The work ledger's row (`claude/work-ledger:docs/queue-measure-2026-12-22.md`), 2026-12-23. The arm owed by
 [`one-connection-for-both-series.md`](one-connection-for-both-series.md) §Under the new goal §5 (U:§5) once E failed J1
 against PR ([`exact-frames-as-further-indexes.md`](exact-frames-as-further-indexes.md), the two-downloader advocate's). The
 cancel is the one U:§3 counts. Labels: **read** (code), **derived** (arithmetic on what is cited), **measured** (rows here),
@@ -149,7 +149,7 @@ container's between interleaved arms, a mechanism's, never a reader's wait. Each
 rule. The press reading in X runs PR's code under PRS (no leave), so its ties are a check on the rig as much as on the arm.
 Nothing found here is a waste the product pays that has no row: PR's bytes sent twice a press are PR's pause's, already
 measured ([`exact-frame-behind-the-fill.md`](exact-frame-behind-the-fill.md)); the release's frame 14 sent twice on LTE has
-its fix row (OPENING-RUN-SENT-TWICE-FIX's brief, `claude/work-ledger`); the bytes the stop sends for nothing are its price,
+its fix queued (E's page, §Fixtures and limits (the run)); the bytes the stop sends for nothing are its price,
 quoted above.
 
 ## For the owner
