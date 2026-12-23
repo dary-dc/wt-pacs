@@ -143,11 +143,12 @@ visit's rows, `sums.txt`: the SHA-256 of every kept `.rgba` and `.samples`, whic
 
 All *measured*, behaviour only; the fill times in the rows (4.9–9.7 s from the open) are a CI runner's, not a phone's.
 
-**The change, per visit** (ms from the open, *measured*; the asks on the visit's clock, the network on Rust's):
-**1-change**, the system's word at 2 236, the new session at 2 240, the runner's `go` and the 55 asks at 2 378, after
-it; **2-change**, the word at 1 534, the session at 1 537, the asks at 1 415, before it: owed across the re-dial and
-served by the new session. The second change at ~23 s, after the fill: one re-dial each, no frame asked after it. As in
-*RN*, no frame was on the wire when Wi-Fi went, and Rust records nothing per session.
+**The change, per visit** (ms from the open, *measured*; the asks on the visit's clock less its `open` step, the network
+on Rust's, which starts at the open call, so the two differ by the call's few ms): **1-change**, the system's word at
+2 236, the new session at 2 240, the runner's `go` and the 55 asks at 2 280, after it; **2-change**, the asks at
+1 380, the word at 1 534, the session at 1 537: owed across the re-dial and served by the new session. The second
+change at ~23 s, after the fill: one re-dial each, no frame asked after it. As in *RN*, no frame was on the wire when
+Wi-Fi went, and Rust records nothing per session.
 
 **Threads** (*measured* where Rust can name them): the core's `collect` on `net` (tokio) in every visit; the paint on
 the visit's Kotlin thread, unnamed to Rust (a thread Rust did not start has no Rust name); the decoder on
@@ -157,3 +158,67 @@ the visit's Kotlin thread, unnamed to Rust (a thread Rust did not start has no R
 error dialogs hidden (`settings put global hide_error_dialogs 1`) and the focused window recorded beside each
 screenshot (`focus.txt`), and the view's size (Android: its width and height; iOS: its bounds at the screen's scale and
 the layer's drawable size) added to the rows, so C6's cause can be named. Nothing else changes; this run's rows stay.
+
+### Rerun with the screen's causes recorded (2026-12-23)
+
+As declared above, at `ca6375dbb`: CI run 51298676926, three jobs green, rows in
+[`compose-app/run-51298676926-ca6375dbb/`](compose-app/run-51298676926-ca6375dbb/) (`focus.txt` per Android visit;
+`sums.txt` against the artifacts as before). Same emulator, image, runtime and Xcode.
+
+| | Android (4 visits) | iOS (2 visits) |
+| --- | --- | --- |
+| C1–C4 | as the counted run: 56 of 56 exact, every kept paint equal to the reference (max \|Δ\| 0) | the same |
+| C5 | 1-change: asks at 1 258, word 1 387, session 1 390; 2-change: asks 1 482, word 1 613, session 1 616 (both owed across the re-dial); second change at ~25 s, one re-dial each, no session ended | not run |
+| C6 | **equal**: 0 bytes differ, 4 of 4; the app's window focused (`focus.txt`); the view 960 × 960 at (0, 300) | **differs as before**, 2 310 696 bytes, max 183, 2 of 2; the view reports 960 × 960 pixels at (0, 300) (320 points at scale 3), its layer's drawable 960 × 960, yet the screenshot's picture fits best (*measured*, a search over sizes and offsets) as the paint scaled to about 967 × 965 from y 304 |
+
+All *measured*, behaviour only. The paint on the surface is exact on both systems: what the core presented, read back,
+equals the reference to the code. On the simulator what reaches the screenshot is that texture resized by under 1 %
+after the view. **Cause not found.** Theory, two candidates: the simulator's composition of a Metal layer (the *RN*
+trial's `UIImageView` was equal on the same runtime), or Compose's placement of the UIKit view. What decides: the same
+`CAMetalLayer` view in a plain UIKit window without Compose, on the simulator, and on an iPhone; neither run here.
+
+## What the trial records
+
+**The binding** (*measured*, the generated files): UniFFI's Kotlin (1 345 lines, JNA) and Swift, both generated from
+the built library at each run, none committed; written by hand on top: the `Core` interface (6 calls, common), its
+Android implementation (6 lines), its Swift one (12), and `Surfaces.window` (JNI, 4 lines of Rust, 7 of Kotlin).
+
+**The plan** (*derived*): here `client/native`'s plan, so none of the browser's `controller.js` (531 lines) and
+`store.js` (130) runs and nothing in Kotlin plans; what is new for it is the display rule (15 lines of Rust). That plan
+is `window.rs`'s, simpler than the browser's (no decode-first order, no jump wait, no level choice): parity with the
+browser's plan is not shown. The plan in Kotlin instead (*theory*): a port of those ~660 lines, line for line, with the
+`Store` and its want then in Kotlin and Rust's `show` replaced by a `want(order)` call as *RN*'s.
+
+**Lines written** (*measured*, `wc -l` at `ca6375dbb`): shared: the Rust core 509 (`lib.rs` 338, `gpu.rs` 124,
+`display.rs` 47 copied from *RN*), the bindings' runner 3, common Kotlin 219 (`App.kt` 58, `Visit.kt` 161), Gradle 80;
+Android only: `android.rs` 41, `MainActivity.kt` 98, the manifest 13; iOS only: `MainViewController.kt` 34,
+`App.swift` 81, `Info.plist` 26, `build.sh` 31. The decoders' cross-build 85 (*RN*'s, copied). The runner's scripts and
+verdict (`android/run.sh`, `ios/run.sh`, `serve.sh`, `verdict.mjs`): 253; the workflow, `compose-app.yml`, 229, not
+counted.
+
+**Copies of a frame**: as derived above, six or seven from the socket to the screen; none crosses into Kotlin or
+Swift. The rows' read-back of the presented texture is the trial's own.
+
+**Verdict, scoped** (one demo series, `dbts_a1`, 56 HTJ2K frames; one emulator image and one simulator runtime on CI
+runners; Wi-Fi lost and back on the emulator only, the first change across the re-dial or just before the asks, the
+second after the fill): a Compose Multiplatform app holds the viewer with no web view and no socket inside the phone.
+`client/native`'s session, decoders, check, plan and painter build and run unchanged on both systems behind UniFFI's
+own generated Kotlin and Swift, with one JNI call written by hand; every frame is exact and every paint the core
+presents equals the reference to the code; on Android the screen equals it too, on the iOS simulator the screen shows
+it resized by under 1 %, cause not found. Not shown: a frame on the wire when Wi-Fi goes, a change on iOS, the
+browser's plan, a phone, time, memory, the screens a reader uses.
+
+## For the owner, in plain words
+
+We built the smallest Compose Multiplatform app that shows our viewer without a web page inside it. The screen is
+Compose; underneath, our Rust code does everything else: it connects, fetches, checks, decides which image to fetch
+next, and draws straight into the phone's own drawing surface, so no image ever passes through Kotlin or Swift. The
+connection between Kotlin or Swift and Rust is generated by a standard tool (UniFFI); only one small piece had to be
+written by hand on Android, to hand Rust the drawing surface. On Android's emulator and iPhone's simulator the app
+opened the demo series, fetched all 56 images, jumped to the middle and scrolled ten images, and every image was
+exactly right, checked pixel by pixel. On Android, switching Wi-Fi off and on made the app reconnect by itself each
+time, with every image still arriving exactly. Two things to know: on the iPhone simulator the screenshot shows our
+exact drawing slightly enlarged (less than 1 %) after it leaves our code, and we have not found why; and this app uses
+our Rust code's own simpler fetching plan, not the browser's planning code, which Compose cannot run (it would have to
+be rewritten in Kotlin, about 660 lines). Not shown: a real phone, speed, memory, a switch on iPhone, or a switch while
+an image is on its way.

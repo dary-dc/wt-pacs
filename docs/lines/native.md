@@ -20,6 +20,10 @@ only where it beats the browser on a measurement.
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 
+* **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
+  UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
+  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)); its blind review next.
+
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
