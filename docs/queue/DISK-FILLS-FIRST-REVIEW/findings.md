@@ -23,7 +23,7 @@ Blind review (`docs/queue-measure-2026-12-22.md` §Reviews), 2026-12-23, of draf
 * **The code claims.** `FILL_WINDOW` = 4 MiB, advised a quarter at a time (`read_path.rs:28`, test at `:741–752`);
   `--send-window-bytes` unset by default (`tuning.rs:91`, `TransportConfig::default()` otherwise). As stated.
 * **The script.** Read whole; `bash -n` clean; `comment_budget.sh` ok on both files; `--plan` rerun; the page's smoke
-  rerun (§Smoke below). The two pre-existing fixes (series path, whole-disk device) read and exercised by the rerun.
+  rerun (§Smoke rerun). The two pre-existing fixes (series path, whole-disk device) read and exercised by the rerun.
 * **Outside the brief:** nothing; the diff is the page, the ADR row and its pointer, the line doc, the two lab files.
 
 ## Blockers
@@ -59,6 +59,24 @@ under 10 % only past ~6.5 *f\** (~390 kB on the NVMe's 60 kB). The table shows i
 memory is worth, with that bar named), and correct the ADR summary and the Result's (2) to match. B2's fix changes the
 volume's inputs; B3 is the reading of whatever inputs remain.
 
+**B4. The run's two §4 signals cannot see a double read (`run.sh` `paced_cell`, `summary.py` `FILL_METRICS`; shown by
+the smoke rerun below).** The page reads §4's double read "as device bytes ÷ bytes served" and from `workingset_refault_file`.
+In the rerun, on a series this host had just written:
+* **refaults × 4 096 B equal the device's bytes in every cell** (1 946 × 4 096 = 7 970 816 = `dev_bytes`; 7 784 × 4 096 =
+  31 883 264; 5 of 6 cells exactly, the sixth within 19 pages), with no memory pressure (16 GiB host, 15.7 GiB available).
+  A series written on the host leaves shadow entries as its pages are evicted, so its **first** read counts as a refault.
+  The hosts make their series the same way, right before the run (`run.sh`, the `--past-ram` branch), so `refaults`
+  will track the device's bytes whether or not anything is read twice.
+* **`served_bytes` adds the warm asker's bytes** (cached by design: 2 runs × 64 × 164 000 B = 21 MB of 25 MB in the
+  1-session cell), and **every fill reads ~0.92 × `FILL_WINDOW` (3.87 MB) past its last frame that it never serves**
+  (`dev_bytes` − fill bytes = 3.87 MB at 1 session, 15.48 MB at 4). So `device ÷ served` read 0.32 and 0.85 here, with
+  nothing read twice; at the default `FILL_MIB` 8 the overhang alone is ~+46 % on the fill's bytes.
+*Fix:* a double-read measure that a first read and the end-of-fill overhang do not move: device bytes against the
+fills' bytes plus *N* × the advised overhang (the overhang measured, as here, at one session in the open pass), the
+warm asker's bytes out of the denominator, and the warm asker's own misses kept as the co-tenant signal; `refaults`
+either dropped or read only as a difference between the open and the limited pass, named so. Rerun the smoke and show
+the measure at ~1.0 with no pressure.
+
 ## Major
 
 **M1. The send window's memory was already measured, and is not cited (§3, "repeat nothing").** Row 171
@@ -84,10 +102,15 @@ memory a filling session holds, and a measured cost of shrinking it. *Fix:* cite
 
 ## Smoke rerun
 
-See the next section (filled once the rerun ends).
+2026-12-23 01:06 UTC, this session's cloud container (4 vCPU, 16 GiB, ext4 on a virtio disk `/dev/vda`, `lru_gen`
+absent, kernel 6.18), at `1062edaf6`: `ROUNDS=3 SESSIONS=1 FILL_SESSIONS="1 4" FILL_ROUNDS=1 FILL_MIB=4 run.sh --fills
+--past-ram /home/user/smoke/s.sbnd` (the page's own command), a 20 GiB series made by the script. Exit 0; release builds
+138 s, the cells 6 s; every column filled; the three arms in `order.py`'s order. Rows, `host.txt` and the summary in
+[`smoke/`](smoke/). Untimed, one round, nothing quoted as a rate. **The page's smoke claim reproduces**; B4 is what the rows
+show beyond it. Not run: `MEM_MAX` (no user systemd manager here).
 
 ## Verdict
 
 Not ready to merge: three blockers in the theory page (B1–B3), each changing a figure the ADR summary and the Result
-carry to the owner. The script change itself is sound as read and rerun; its fix row needs touch only the page, the
-ADR's paragraph, the line doc and M1's arm note. Fix row DISK-FILLS-FIRST-FIX and its review appended.
+carry to the owner, and one in the script (B4): as written, the hosts' runs could not answer §4. The rest of the script
+runs as the page says. Fix row DISK-FILLS-FIRST-FIX and its review appended to `docs/queue-measure-2026-12-22.md`.
