@@ -25,8 +25,8 @@ its last commit `23367a270`, tag `view/page-last`.
 ## In flight
 
 Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
-`claude/phone-run`. Safari holds 15 s per 2 paints (PRs 726, 731,
-[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)), restore or not: hand-off owed.
+`claude/phone-run`. Safari holds 15 s per 2 paints (PRs 726, 731, 742,
+[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): a lost flush: hand-off owed.
 
 **Known, not carried by a row:**
 
@@ -34,8 +34,8 @@ Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second press of a gone button.
-* The safety report for exactness failures (the 2026-11-14 decision) is not built.
-* `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
+* The safety report on exactness failures (decided 2026-11-14) is not built.
+* `prefer-software` has no reason recorded ([`hardware.md`](../decode/hardware.md) §18).
 * The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving.
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
