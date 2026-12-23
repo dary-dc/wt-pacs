@@ -74,6 +74,8 @@ jobs:
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features -p series-server
           (cd lab && cargo build -q --release -p loopback-relay)
+      - name: The page's transports, which serve.sh copies though this page loads none
+        run: bash client/transport/ts/build.sh --product
       - name: The decoders, built for the simulator
         run: BUILD="$PWD/ios-build" lab/viewer-shell/ios/decode.sh
       - run: xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes
