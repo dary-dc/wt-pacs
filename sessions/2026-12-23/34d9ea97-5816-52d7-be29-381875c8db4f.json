@@ -1,0 +1,28 @@
+{
+ "input": 190,
+ "read": 13244596,
+ "w5m": 0,
+ "w1h": 175578,
+ "out": 76551,
+ "requests": 99,
+ "side_requests": 0,
+ "start_load": 44214,
+ "peak_context": 204989,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 5.5853,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T08:36:48.975Z",
+ "through": "2026-12-23T09:21:59.674Z",
+ "session_id": "34d9ea97-5816-52d7-be29-381875c8db4f",
+ "line": "usage: 99 requests (0 subagent), read 13245k, write 0 5m + 176k 1h, input 190, output 77k, start load 44k, peak context 205k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$5.59 at list price, claude-opus-5-5, through 2026-12-23 09:21 UTC",
+ "branch": "claude/safari-paint-hold",
+ "remote_session": "cse_01BSzJn1ioKqCYd29iuLfLVD",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
