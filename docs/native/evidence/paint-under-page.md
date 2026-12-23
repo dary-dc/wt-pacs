@@ -125,3 +125,56 @@ picture on screen matched what the app drew exactly, the buttons sat on top of i
 reached the app and got its picture drawn. A swipe across 24 slices sent 24 small messages; a slider jump sent one.
 Leaving the app and coming back redrew the picture correctly. What this does not tell us yet is how it feels on a real
 phone with a real finger, and the page we used was a cut-down one with only the slice controls, not the full viewer.
+
+## Rerun 2026-12-23: the app on the client's own wgpu, the verdict's counts held
+
+**Why.** The blind review found the app built on wgpu 30.0.2 (a fresh resolve of `lab/app-painter`), not the client's
+30.0.1; checks 2 and 3 passing a scroll that moved nothing or a jump to the wrong slice; the read-backs deleted, so
+checks 4 and 5 could not be recomputed. Changed before this run: `lab/Cargo.lock` on the root lock's versions (14
+crates, `f4cc6a0aa`); check 2 holds 24 slices, check 3 the slice asked (⌊2n/3⌋, then 1); each screen and its read-back
+kept as lossless PNG in the artifact (`129122e24`). The protocol above is unchanged and run as written.
+
+**Verdict mutants** (*measured*, the run-51423143493 rows edited in a copy, `under_verdict.checks` on them): the scroll
+set to 0 messages, 0 slices, 0 painted fails check 2; the jump before set to slice 5, or the jump on return to 37,
+fails check 3; the rows as run pass both. On `b4c042aba`'s verdict the first two passed (the review's).
+
+**Run** CI 51441785520 at `129122e24` (push, success; protocol at `9f3996188`); rows, verdict and two screens in
+[`paint-under-page/run-51441785520-129122e24/`](paint-under-page/run-51441785520-129122e24/). One run cancelled before
+it (51441476730, at `f4cc6a0aa`, the lock alone; not counted). **Fixtures and limits** as the first run's: `dbts_a1`, 56
+frames, iPhone 16 simulators on iOS 18.6 and 26.2, GitHub's `macos-15`, the painter on the simulator's GPU, DOM pointer
+events, one series; the app built from the lock at `129122e24` (wgpu 30.0.1), by cargo's default use of the lock, not
+`--locked`. No time is claimed.
+
+| check (measured) | iOS 18.6, 3 rounds | iOS 26.2, 3 rounds |
+| --- | --- | --- |
+| 1. loaded, exact by digest | 56 of 56 each | 56 of 56 each |
+| 2. scroll: messages, slices, frames painted, bytes differing | 24, 24, 24, 0 each | 24, 24, 24, 0 each |
+| 3. jump: slice asked and reached, before / after the return | 37 and 37 / 1 and 1, each one message, one paint, 0 differing | the same |
+| 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each |
+| 5. controls over: slider / button / number | 0.139–0.141 / 0.088 / 0.063–0.072 | 0.139–0.141 / 0.088 / 0.063–0.072 |
+| 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (25–28) |
+| 7. one repaint on return, exact; no show answered "away" (none asked while away) | yes each | yes each |
+
+Mutants, round 1 on each runtime: `--opaque` **killed** (picture through 0.0, largest difference 255); `--drop 3`
+**killed** (17–19 paints against 25–28 expected). **Recomputed** here from the artifact (`paint-under-page-ios`, id
+17711754032): the branch's `under_verdict.py` over its `rows.jsonl` and its 40 kept PNGs (20 screens, 20 read-backs)
+writes a `verdict.json` byte-identical to the run's, checks 4 and 5 included.
+
+**Counted** (the protocol's count, at `129122e24`, by `wc -l`, the static and literal dynamic imports from
+`client/viewer/viewer.js`): the viewer's view modules 1136 lines (`view.js`, `view-worker.js`, `controller.js`,
+`store.js`, `presets.js`, `clock.js`), paint 422 (`paint-worker.js`, `settle.js`, `voi.js`, and `reference.js`, which
+the controller imports), decode 191 (`decoder.js`, `depth-cut.js`, `frame-buffer.js`, `wasm-glue.js`, `xxh3.js`):
+**1749 lines** the page no longer loads, and the codec's module chosen at run time on top (`htj2k.js` 81; `av1.js` with
+its two static imports 393, its decoders loaded by name not counted). Added code unchanged by this fix but the verdict:
+`under_verdict.py` 172 lines (130 before), `under.sh` 118 (121).
+
+**Verdict** (scope as the first run's): **outcome A** stands on the client's own wgpu, now with the counts the protocol
+predicts held by the verdict and the picture checks recomputable from what is kept. What was shown about the app away:
+one exact repaint on return and nothing asked of the painter while away; its stop while away is not exercised.
+
+**For the owner, in plain words.** We ran the trial again after the review: the app is now built on exactly the same
+graphics library version as the rest of the client, the checker now insists on the exact numbers we predicted (24
+slices for the swipe, slice 37 then slice 1 for the jumps) instead of only "the numbers agree with each other", and we
+keep every captured image so anyone can redo the pixel comparison. Everything passed again on both iPhone simulators,
+and the two deliberately broken versions were caught. One claim was narrowed: we never asked the app to draw while it
+was in the background, so we only know it redraws correctly when it comes back.

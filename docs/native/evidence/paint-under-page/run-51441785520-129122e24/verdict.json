@@ -1,0 +1,912 @@
+[
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1392,
+      "finger": 0.0884,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798062729056 painter open",
+     "1798062729056 load",
+     "1798062729124 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.0884,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798062729056 painter open",
+     "1798062729056 load",
+     "1798062729124 active",
+     "1798062809425 resign",
+     "1798062828571 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "slice": 1.0,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798062880447 painter open",
+     "1798062880448 load",
+     "1798062880517 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "slice": 0.9995,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798062880447 painter open",
+     "1798062880448 load",
+     "1798062880517 active",
+     "1798062896455 resign",
+     "1798062951184 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1392,
+      "finger": 0.0884,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 17,
+     "expected": 25,
+     "ok": false
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063011617 painter open",
+     "1798063011617 load",
+     "1798063011702 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1392,
+      "finger": 0.0884,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 18,
+     "expected": 27,
+     "ok": false
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063011617 painter open",
+     "1798063011617 load",
+     "1798063011702 active",
+     "1798063065292 resign",
+     "1798063116046 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1393,
+      "finger": 0.088,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063155213 painter open",
+     "1798063155213 load",
+     "1798063155369 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.088,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063155213 painter open",
+     "1798063155213 load",
+     "1798063155369 active",
+     "1798063190378 resign",
+     "1798063240779 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "slice": 1.0,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "events": [
+     "1798063252776 painter open",
+     "1798063252776 load",
+     "1798063252909 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 0.0,
+     "largestDiff": 255,
+     "controlsDrawn": {
+      "slice": 0.9995,
+      "finger": 1.0,
+      "number": 1.0
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063252776 painter open",
+     "1798063252776 load",
+     "1798063252909 active",
+     "1798063270505 resign",
+     "1798063284093 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1393,
+      "finger": 0.088,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 18,
+     "expected": 26,
+     "ok": false
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063295622 painter open",
+     "1798063295622 load",
+     "1798063295734 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1393,
+      "finger": 0.088,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 19,
+     "expected": 28,
+     "ok": false
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063295622 painter open",
+     "1798063295622 load",
+     "1798063295734 active",
+     "1798063352061 resign",
+     "1798063365697 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 2,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1392,
+      "finger": 0.0884,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063377160 painter open",
+     "1798063377160 load",
+     "1798063377232 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.0884,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063377160 painter open",
+     "1798063377160 load",
+     "1798063377232 active",
+     "1798063397714 resign",
+     "1798063412337 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 2,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1393,
+      "finger": 0.088,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 25,
+     "expected": 25,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063423082 painter open",
+     "1798063423082 load",
+     "1798063423242 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.088,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 27,
+     "expected": 27,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063423082 painter open",
+     "1798063423082 load",
+     "1798063423242 active",
+     "1798063476274 resign",
+     "1798063515174 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 3,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1392,
+      "finger": 0.0884,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 25,
+     "expected": 25,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063529710 painter open",
+     "1798063529710 load",
+     "1798063529780 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.0884,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 27,
+     "expected": 27,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063529710 painter open",
+     "1798063529710 load",
+     "1798063529780 active",
+     "1798063569609 resign",
+     "1798063583416 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 3,
+  "visit": "under",
+  "role": "trial",
+  "state": "passed",
+  "checks": {
+   "before": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.1393,
+      "finger": 0.088,
+      "number": 0.0719
+     }
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "asked": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "events": [
+     "1798063640711 painter open",
+     "1798063640711 load",
+     "1798063640897 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "screen": [
+      1179,
+      2556
+     ],
+     "pictureThrough": 1.0,
+     "largestDiff": 0,
+     "controlsDrawn": {
+      "slice": 0.141,
+      "finger": 0.088,
+      "number": 0.063
+     }
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "asked": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": true,
+    "controlsOver": true,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798063640711 painter open",
+     "1798063640711 load",
+     "1798063640897 active",
+     "1798063657166 resign",
+     "1798063671331 active"
+    ]
+   }
+  }
+ }
+]
