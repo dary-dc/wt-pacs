@@ -502,6 +502,8 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 | HALF-RTT-FLAKE-REVIEW | 12-23 08:15 | HALF-RTT-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-EMULATOR-CHECK | 12-23 12:50 | — | `claude/release-emulator-check` from `claude/release-v0` with `19b9465fa` merged in: a CI cell, rows; draft PR | 12-28 12:00 |
 | RELEASE-EMULATOR-CHECK-REVIEW | 12-23 08:15 | RELEASE-EMULATOR-CHECK done | blind, §Reviews; not merged | 12-29 12:00 |
+| WIFI-LOSS-WEBSOCKET-FIX | 12-23 15:10 | — | `claude/wifi-loss-websocket-fix` from `claude/release-emulator-check`: the cause, the smallest fix, the Wi-Fi visits rerun; draft PR into `claude/release-v0` | 12-27 12:00 |
+| WIFI-LOSS-WEBSOCKET-FIX-REVIEW | 12-23 15:10 | WIFI-LOSS-WEBSOCKET-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | FIRST-VISIT-443-BUILD | 12-23 08:15 | FIRST-VISIT-ROUND-TRIPS-REVIEW done, FIRST-VISIT-H3-VIEWER-REVIEW done | `claude/first-visit-443` from `claude/release-v0`: the deploy's change, its checks; draft PR | 12-28 12:00 |
 | FIRST-VISIT-443-BUILD-REVIEW | 12-23 08:15 | FIRST-VISIT-443-BUILD done | blind, §Reviews; not merged | 12-29 12:00 |
 | FIRST-VISIT-443-FIX | 12-23 09:25 | FIRST-VISIT-443-BUILD-REVIEW done | `claude/first-visit-443`: B1, B2 of `docs/queue/FIRST-VISIT-443-BUILD-REVIEW/findings.md`; PR 727 updated | 12-29 12:00 |
@@ -3740,6 +3742,14 @@ Blind, §Reviews.
 *Decides:* whether the gathered release has a fault on Android that desktop Chromium does not show, before anyone's phone is used. *Plan.* The product's viewer and images at `claude/release-v0`'s tip, in Chrome on the Android emulator, on CI (*12-23 12:50:* the tip is read as `19b9465fa`, the release's next commit, whether or not `claude/release-v0` has moved to it; that commit's images are not published, so build them): a cold open; a jump and a scroll in each preset; the fallback with UDP dropped from the start, then UDP back and a second visit (the remembered network must be forgotten); Wi-Fi lost for mobile and back, twice. Beside it the same at `0318beb2d`. Every frame's digest. Behaviour, never time. A fault gets its fix row the same day.
 
 ### RELEASE-EMULATOR-CHECK-REVIEW
+
+Blind, §Reviews.
+
+### WIFI-LOSS-WEBSOCKET-FIX
+
+Appended by RELEASE-EMULATOR-CHECK (2026-12-23), its fault: `docs/client/evidence/release-on-an-android-emulator.md` §Results on `claude/release-emulator-check`. *Decides:* how the release keeps WebTransport across a network switch while the silent-session rule still moves Safari's stalled sessions to the WebSocket. *Plan.* On the emulator, Wi-Fi's loss silences the session and `lost(true)` in `client/transport/downloader.js` moves the page to the WebSocket for the visit (*derived*): the WebSocket's module, fetched only then, failed with the network down and left `error: frame 22: Failed to fetch dynamically imported module …; asked again` on the status line after the frame landed (1 of 6 Wi-Fi visits counted); in a setup run the WebSocket dial succeeded, that session was reset at the next switch, and the page never dialled again. First the cause of each from the rows (`raw/release-on-an-android-emulator/`) and the code: whether the stall after the reset is the same rule or a defect of its own. Then the smallest fix, options simplest first: (a) silence moves the page only when no network change came since the session opened (`navigator.connection`'s `change`, where the browser has one; where it has none, say what is left); (b) the WebSocket's module loaded with the page's first dial, not at the switch; (c) a frame's lost-ask error cleared from the status line once that frame is shown. What rules each out: Safari's stall must still move (`client/viewer/fallback-check.mjs` stays green). Each claim tested in node and mutated; then `lab/release-on-android/run.sh`'s two Wi-Fi scenarios on CI, the fix against `19b9465fa`, interleaved, three rounds, behaviour only, and the setup run's stall looked for by name. The page's rerun section and the transport design's fallback line corrected in place.
+
+### WIFI-LOSS-WEBSOCKET-FIX-REVIEW
 
 Blind, §Reviews.
 
