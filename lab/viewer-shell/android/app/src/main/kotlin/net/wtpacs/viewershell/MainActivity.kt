@@ -1,6 +1,8 @@
 package net.wtpacs.viewershell
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -11,6 +13,8 @@ import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebMessagePortCompat
 import androidx.webkit.WebViewClientCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
@@ -20,7 +24,9 @@ import java.io.File
 
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
- * Started with extras `page` (a path and query) and `visit` (check or return); writes files/<visit>.json.
+ * Started with extras `page` (a path and query), `visit` (check, return or change) and `link` (messages or shared, for
+ * the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. A later start with
+ * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
 class MainActivity : Activity() {
     private val ui = Handler(Looper.getMainLooper())
@@ -48,6 +54,10 @@ class MainActivity : Activity() {
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
             .put("allowlist", allowlistOrigin())
             .put("events", events)
+        native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
+        } else note("document-start script not offered: no port for the app client")
         webView.webViewClient = Client()
         webView.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
@@ -87,6 +97,30 @@ class MainActivity : Activity() {
         events.put("${System.currentTimeMillis()} $event")
     }
 
+    /** The page's port to the app: each dial on it brings its own session's port. */
+    private fun givePort() {
+        val shared = intent.getStringExtra("link") == "shared"
+        native.put("link", if (shared) "shared" else "messages")
+        val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
+        mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
+            override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
+                val m = runCatching { JSONObject(message?.data ?: "") }.getOrNull() ?: return
+                val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
+                if (m.optString("link") == "dial") {
+                    note("dial")
+                    Carrier(session, m.getString("url"), shared, ::note)
+                }
+            }
+        })
+        WebViewCompat.postWebMessage(webView, WebMessageCompat("app-port", arrayOf(theirs)), Uri.parse(ORIGIN))
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val step = intent.getStringExtra("step")?.toIntOrNull() ?: return
+        run("ask($step)") { r -> write("step-$step", JSONObject().put("page", r)) }
+    }
+
     override fun onDestroy() {
         server.close()
         super.onDestroy()
@@ -121,9 +155,9 @@ class MainActivity : Activity() {
 
     /** `shellDrive[step]()` of drive.js, its result once it settles. */
     private fun run(step: String, done: (Any) -> Unit) {
-        val slot = "__shell_$step"
+        val slot = "__shell_" + step.filter { it.isLetterOrDigit() }
         webView.evaluateJavascript(
-            "shellDrive.$step().then(r => globalThis.$slot = JSON.stringify(r), e => globalThis.$slot = JSON.stringify({error: String(e)}))",
+            "shellDrive.${if ('(' in step) step else "$step()"}.then(r => globalThis.$slot = JSON.stringify(r), e => globalThis.$slot = JSON.stringify({error: String(e)}))",
             null,
         )
         poll("globalThis.$slot ?? null", done)
@@ -142,7 +176,11 @@ class MainActivity : Activity() {
             if (finished) return
             finished = true
             note("loaded")
-            if (visit == "check") {
+            givePort()
+            if (visit == "change") {
+                webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
+                run("first") { b -> write("change", JSONObject().put("page", b)) }
+            } else if (visit == "check") {
                 poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null") { read ->
                     val r = read as JSONObject
                     native.put("userAgent", r.opt("userAgent")).put("crossOriginIsolated", r.opt("isolated")).put("createWritable", r.opt("createWritable"))
@@ -167,6 +205,10 @@ class MainActivity : Activity() {
     companion object {
         const val PORT = 47200
         const val ORIGIN = "http://127.0.0.1:$PORT"
+
+        /** Before the page's own scripts: the port the app posts once the page has loaded. */
+        const val PORT_SCRIPT = "globalThis.viewerAppPort = new Promise((r) => addEventListener('message', " +
+            "(e) => { if (e.data === 'app-port') r(e.ports[0]); }));"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay. */
         val HEADERS = mapOf(

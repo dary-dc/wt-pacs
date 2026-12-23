@@ -1,6 +1,8 @@
 # The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic, the
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
+# LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
+# docs/native/evidence/viewer-without-socket.md).
 RELAY_PORT=47100
 SERVER_PORT=4433
 
@@ -25,9 +27,15 @@ serve() {
   SITE="$out/site"
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
-      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js; } \
+      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
+      && echo client/transport/ts/dist/app-session.js; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
-  printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s", "client": "ws", "ws_url": "ws://127.0.0.1:%s/"}\n' \
-    "$SERVER_PORT" "$hash" "$RELAY_PORT" >"$SITE/wt/dev-transport.json"
+  local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
+  case "${LINK:-ws}" in
+    scheme) client=app url=viewer://app/carrier ;;
+    port) client=app url=port: ;;
+  esac
+  printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
+    "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }

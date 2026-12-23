@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every visit of docs/native/evidence/viewer-in-app-shell.md on each simulator runtime, rows to OUT/rows.jsonl.
 #   lab/viewer-shell/ios/run.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode; series-server, loopback-relay and
-#   client/transport/ts/dist/ws-session.js built; OPENSSL= an OpenSSL 3 (LibreSSL lacks -addext on older macOS)
+#   client/transport/ts/dist/{ws,app}-session.js built; OPENSSL= an OpenSSL 3 (LibreSSL lacks -addext on older macOS);
+#   LINK= ws (default) or scheme, the page's link to the frames: docs/native/evidence/viewer-without-socket.md
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -10,6 +11,7 @@ shift 2
 RUNTIMES=("$@")
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
+LINK="${LINK:-ws}"
 BUNDLE=net.wtpacs.viewershell
 # The page kept open after its check, so the cache's trailing writes land (client/transport/cache.js `write`).
 LINGER=15
@@ -29,7 +31,8 @@ path, bundle = sys.argv[1:]
 plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Shell", "CFBundleName": "Shell",
                "CFBundlePackageType": "APPL", "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1",
                "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": "17.0", "UIDeviceFamily": [1],
-               "LSRequiresIPhoneOS": True, "UILaunchScreen": {}}, open(path, "wb"))
+               "LSRequiresIPhoneOS": True, "UILaunchScreen": {},
+               "NSAppTransportSecurity": {"NSAllowsLocalNetworking": True}}, open(path, "wb"))
 PY
 xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios17.0-simulator" "$HERE/Shell.swift" -o "$app/Shell"
 cp -R "$SITE" "$app/site"
@@ -71,7 +74,7 @@ visit() {
     result=$(printf '{"before": %s, "relaunch": %s, "return": %s}' "$before" "$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$away")" "$(wait_for "$d" return 60)")
   fi
   xcrun simctl terminate "$d" "$BUNDLE" || true
-  printf '{"system": "ios", "runtime": "%s", "round": %s, "visit": "%s", "result": %s}\n' "$runtime" "$round" "$name" "$result" >>"$OUT/rows.jsonl"
+  printf '{"system": "ios", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "result": %s}\n' "$runtime" "$LINK" "$round" "$name" "$result" >>"$OUT/rows.jsonl"
   echo "$runtime round $round $name: $(head -c 200 <<<"$result")"
 }
 

@@ -25,6 +25,7 @@
   const CLIENTS = {
     ts: ["/client/transport/ts/dist/session.js"],
     ws: ["/client/transport/ts/dist/ws-session.js"],
+    app: ["/client/transport/ts/dist/app-session.js"],
     wasm: ["/client/transport/wasm/session-adapter.js", "/client/transport/wasm/pkg/transport_wasm.js", "/client/transport/wasm/pkg/transport_wasm_bg.wasm"],
   };
   globalThis.viewerTransportFile = globalThis.viewerLab.then((lab) => lab.transport ?? fetch(viewerSeries.transport).then((r) => {
@@ -37,7 +38,7 @@
   if (dialling) globalThis.viewerTransportFile.catch(() => {});
   globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
     const client = q.get("client") ?? t.client ?? "ts";
-    if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
+    if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm, ws or app`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
     return { ...t, client, module: CLIENTS[client][0] };
   });

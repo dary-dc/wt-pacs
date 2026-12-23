@@ -41,6 +41,14 @@
       for (let k = 1; k <= 5; k++) scroll.push(await step("scroll", () => wheel(-100), n - k));
       return { n, first: { painted: true, ms: firstMs }, jump, scroll, status: status() };
     },
+    /** The change visit's: the first frame, then each slice the shell asks around a switch. */
+    async first() {
+      const ms = await until(() => painted(1), 120000);
+      return { n: total(), first: { painted: ms !== null, ms }, status: status() };
+    },
+    async ask(k) {
+      return { asked: await step("ask", () => slider(k - 1), k), status: status() };
+    },
     async after() {
       const n = total();
       const k = Math.floor(n / 2);

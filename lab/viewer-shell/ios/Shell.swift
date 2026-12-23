@@ -36,9 +36,91 @@ func write(_ name: String, _ object: [String: Any]) {
 
 func parsed(_ value: Any?) -> Any { (value as? String).flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } ?? NSNull() }
 
+/// One page session on `/carrier`: its body the relay's messages as records, `[kind u8][len u32 LE][payload]`, kinds
+/// as client/transport/ts/app-session.ts reads them. docs/native/evidence/viewer-without-socket.md §The links
+final class Carrier: NSObject, URLSessionWebSocketDelegate {
+  static let relay = "ws://127.0.0.1:47100/"
+  static var sessions: [String: Carrier] = [:]
+  static var next = 0
+  let id: String
+  let task: WKURLSchemeTask
+  var socket: URLSessionWebSocketTask!
+  var stopped = false
+  var answered = false
+
+  init(_ task: WKURLSchemeTask) {
+    Carrier.next += 1
+    id = String(Carrier.next)
+    self.task = task
+    super.init()
+    let query = task.request.url!.query.map { "?" + $0 } ?? ""
+    let session = URLSession(configuration: .ephemeral, delegate: self, delegateQueue: .main)
+    socket = session.webSocketTask(with: URL(string: Carrier.relay + query)!)
+    socket.maximumMessageSize = 64 << 20
+    Carrier.sessions[id] = self
+    socket.resume()
+    receive()
+  }
+
+  func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask, didOpenWithProtocol protocol: String?) { answer() }
+
+  func receive() {
+    socket.receive { result in
+      DispatchQueue.main.async {
+        switch result {
+        case .success(.data(let d)): self.record(0, d); self.receive()
+        case .success(.string(let s)): self.record(1, Data(s.utf8)); self.receive()
+        case .success: self.receive()
+        case .failure(let e):
+          let code = self.socket.closeCode.rawValue
+          let reason = self.socket.closeReason.flatMap { String(data: $0, encoding: .utf8) } ?? "\(e)"
+          self.end(code == 0 ? 1006 : code, reason)
+        }
+      }
+    }
+  }
+
+  /// The response goes out at the relay's open, as a WebSocket's dial settles at its 101.
+  func answer() {
+    guard !answered, !stopped else { return }
+    answered = true
+    let fields = headers.merging(["Content-Type": "application/octet-stream", "Carrier-Session": id, "Cache-Control": "no-store"]) { $1 }
+    task.didReceive(HTTPURLResponse(url: task.request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: fields)!)
+  }
+
+  func record(_ kind: UInt8, _ payload: Data) {
+    guard answered, !stopped else { return }
+    var head = Data([kind])
+    withUnsafeBytes(of: UInt32(payload.count).littleEndian) { head.append(contentsOf: $0) }
+    task.didReceive(head + payload)
+  }
+
+  func end(_ code: Int, _ reason: String) {
+    Carrier.sessions[id] = nil
+    guard !stopped else { return }
+    if answered { record(2, try! JSONSerialization.data(withJSONObject: ["code": code, "reason": reason])) }
+    else { task.didReceive(HTTPURLResponse(url: task.request.url!, statusCode: 502, httpVersion: "HTTP/1.1", headerFields: headers)!) }
+    stopped = true
+    task.didFinish()
+  }
+
+  /// `up` and `close` of a session, answered at once.
+  static func control(_ task: WKURLSchemeTask, _ url: URL) {
+    let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    let value = { (name: String) in items.first { $0.name == name }?.value }
+    let carrier = value("session").flatMap { sessions[$0] }
+    if url.path.hasSuffix("/up"), let m = value("m") { carrier?.socket.send(.string(m)) { _ in } }
+    if url.path.hasSuffix("/close") { carrier?.socket.cancel(with: .normalClosure, reason: nil) }
+    task.didReceive(HTTPURLResponse(url: url, statusCode: 204, httpVersion: "HTTP/1.1", headerFields: headers)!)
+    task.didFinish()
+  }
+}
+
 final class AppScheme: NSObject, WKURLSchemeHandler {
   func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     let url = task.request.url!
+    if url.path == "/carrier" { _ = Carrier(task); return }
+    if url.path.hasPrefix("/carrier/") { return Carrier.control(task, url) }
     guard let body = try? Data(contentsOf: site.appendingPathComponent(url.path)) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: headers)!)
       return task.didFinish()
@@ -49,7 +131,12 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
     task.didFinish()
   }
 
-  func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+  func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+    for c in Carrier.sessions.values where c.task === task {
+      c.stopped = true
+      c.socket.cancel(with: .normalClosure, reason: nil)
+    }
+  }
 }
 
 final class Shell: NSObject, WKNavigationDelegate {
