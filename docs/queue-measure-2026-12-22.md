@@ -415,7 +415,7 @@ Closes 2026-12-29 23:59 UTC.
 | QUIC-PART-LEVERS-REVIEW | 12-23 13:15 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-OWED-CELLS | 12-23 08:15 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
 | PHONE-OWED-CELLS-REVIEW | 12-23 08:15 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
-| APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: one page; draft PR | 12-26 12:00 |
+| APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: `docs/app/README.md` and one evidence page; draft PR | 12-26 12:00 |
 | APP-OPTIONS-REVIEW | 12-23 03:15 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 03:15 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
@@ -433,6 +433,8 @@ Closes 2026-12-29 23:59 UTC.
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 13:15 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 13:15 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 13:15 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
+| POLICER-BUNDLES | 12-23 13:15 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
+| POLICER-BUNDLES-REVIEW | 12-23 13:15 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 08:15 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 08:15 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
@@ -3108,5 +3110,14 @@ Blind, §Reviews.
 *The owner, 2026-12-23:* ways that need no socket inside the phone, wherever they exist. *Plan.* VIEWER-IN-APP-SHELL's shells and pass conditions, the WebSocket replaced: on iOS by the app's own scheme, on Android by its message channel and its shared memory, and, apart, by the web view's own HTTP/3 `fetch` with no native transport. What changes in the page (lines, one carrier behind `TransportSession`), what happens in the background and on return, across an emulated network change, and the copies of a frame; the phone's timings of 2026-12-23 for each link are quoted, not remeasured. Behaviour, not time.
 
 ### APP-TRIAL-NO-SOCKET-REVIEW
+
+Blind, §Reviews.
+
+### POLICER-BUNDLES
+
+*The owner, 2026-12-23,* asked whether we really lose to HTTP/2 on a link with a strict rate limit. *Start from* POLICER-CAUSE and its fix: the collapse on the lab host (33 to 38 s for 467 kB) was not reproduced on the datagram relay; the leading cause, theory for the host, is that the test's limiter (`tbf` with `limit 3kb`) drops whole every bundled send (GSO) of three datagrams or more, which a limiter in a provider's network, seeing single packets on the wire, would not. *Plan.* On a CI runner, a veth pair with the host's own `tbf` settings, no host. Arms:
+our server with bundled sends on and off (`--segmentation-offload`), each under `bbr` and `cubic-restart`; HTTP/2 beside them; and the same rate limited packet by packet (bundles split before the limiter, as a wire would). The prediction and its rule before any row. Decides: a flaw of our test link, or a loss a reader on a strictly limited line would meet; if the second, name the fix and append its row. Limits stated: a model of a policer, no provider's.
+
+### POLICER-BUNDLES-REVIEW
 
 Blind, §Reviews.
