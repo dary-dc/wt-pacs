@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 15:18 UTC
-heartbeat: 2026-12-23 15:18 UTC
+heartbeat: 2026-12-23 15:19 UTC
 by: u6wWzC3x
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or appends the fix row and its review.
 
 ## Resume
 
+2026-12-23 15:19 UTC: 15:35 UTC: replay done (no Docker daemon): parent fails as CI did (cp: cannot stat lab/paint-settle/fence.js) under both ignore files, fix passes; podman's ignore empties lab/http3-get at parent, not fix. Next: web-files_test.sh at parent/fix and the two mutants; then gate --quick on the merged tree.
 2026-12-23 15:18 UTC: claimed. Next: the brief.
 
 ## Result
