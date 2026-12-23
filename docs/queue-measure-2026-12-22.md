@@ -540,6 +540,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | WEB-VIEW-OWN-TRANSPORT-REVIEW | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-HOLD-SOURCE | 12-23 12:50 | — | a section of `where-safari-holds-the-asks.md` on `claude/safari-hold-source` from `claude/safari-paint-hold`; draft PR | 12-27 12:00 |
 | SAFARI-HOLD-SOURCE-REVIEW | 12-23 12:50 | SAFARI-HOLD-SOURCE done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-HOLD-SOURCE-FIX (appended by SAFARI-HOLD-SOURCE-REVIEW, 12-23: B1, M1, m1–m9) | 12-23 14:10 | — | `claude/safari-hold-source` (PR 742), pulled first; one pre-registered arm on `safari-hold-source.yml` | 12-28 12:00 |
+| SAFARI-HOLD-SOURCE-FIX-REVIEW (appended by SAFARI-HOLD-SOURCE-REVIEW, 12-23) | 12-23 14:10 | SAFARI-HOLD-SOURCE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-FROM-ZERO | 12-23 12:50 | — | `docs/design/deploy-from-zero.md` on `claude/deploy-from-zero` from `claude/release-v0`; draft PR | 12-27 12:00 |
 | DEPLOY-FROM-ZERO-REVIEW | 12-23 12:50 | DEPLOY-FROM-ZERO done | blind, an advocate for today's deployment and one for each option; not merged | 12-28 12:00 |
 | DEPLOY-FROM-ZERO-FIX | 12-23 13:20 | DEPLOY-FROM-ZERO-REVIEW done | `claude/deploy-from-zero`; PR 740 updated | 12-27 20:00 |
@@ -4044,6 +4046,27 @@ Each claim quoted from its file and line; what the source does not decide is sai
 ### SAFARI-HOLD-SOURCE-REVIEW
 
 Blind, §Reviews.
+
+### SAFARI-HOLD-SOURCE-FIX (appended by SAFARI-HOLD-SOURCE-REVIEW, 2026-12-23: blocker B1; M1; m1–m9)
+
+*Decides:* which hand-off §16 recommends: §11's (frames through the page's thread to a page-side `bitmaprenderer`) or the
+worker's own (`transferToImageBitmap` onto a `bitmaprenderer` context of the transferred canvas, in the same worker), or
+neither. *Plan.* From `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md`, on `claude/safari-hold-source` (pulled first).
+(1) **B1:** pre-register in `where-safari-holds-the-asks.md` a §17 (pushed before the run): one arm `worker-bitmap` in the
+stand-in (`handoff-worker.js`, the transferred canvas's context `bitmaprenderer`, the WebGL canvas the worker's own),
+Chrome's twin, beside `transferred` and `bitmap`; the source's prediction (`ImageBitmapRenderingContext.cpp:110–120` at
+`d953bbedb`: no flush) and what refutes it; run on both macOS images by `safari-hold-source.yml`, interleaved, `--stacks`.
+Held: §16 keeps §11's hand-off. Not held: §16 recommends the worker's, which leaves `view.js` as it is; either way the
+held SAFARI-BITMAP-HANDOFF's brief is named in the result for the coordinator to restate. (2) **M1:** how two or more
+public viewers put a worker's WebGL on screen in Safari, from their own code or docs, quoted; none found is said.
+(3) m1–m9 as worded, then the line doc within its size on the merged tree. Checked by: the new arm's rows recomputed, the
+pre-registration commit before the run, nothing outside the findings changed. A session that wrote neither the page
+(HNZNEYdc) nor its review (wpQPegLC).
+
+### SAFARI-HOLD-SOURCE-FIX-REVIEW (appended by SAFARI-HOLD-SOURCE-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1's arm pre-registered before its run and recomputed from its rows, M1's sources quoted, each minor
+closed as worded, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### DEPLOY-FROM-ZERO (the owner, 2026-12-23 12:45)
 
