@@ -341,6 +341,8 @@ Closes 2026-12-29 23:59 UTC.
 | PAGE-MESSAGES-TRIM-FIX-2-REVIEW | 12-23 00:05 | PAGE-MESSAGES-TRIM-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/wire-asks-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
+| WIRE-ASKS-TRIM-FIX (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10: B1; m1, m2, n1, n2) | 12-23 00:10 | — | `claude/wire-asks-trim`, PR 687 updated; CI's gate green on a `claude/release-*` push of its tip | 12-28 12:00 |
+| WIRE-ASKS-TRIM-FIX-REVIEW | 12-23 00:10 | WIRE-ASKS-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1) | 12-22 23:52 | — | `claude/url-aliases-out`, PR 685 updated; CI's gate green | 12-28 12:00 |
@@ -2391,6 +2393,23 @@ By §Reviews; the lists recounted from `downloader.js` at the tip, nothing else 
 ### WIRE-ASKS-TRIM-REVIEW
 
 By §Reviews.
+
+### WIRE-ASKS-TRIM-FIX (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10: B1; m1, m2, n1, n2)
+
+*Plan.* From `docs/queue/WIRE-ASKS-TRIM-REVIEW/findings.md`, on `claude/wire-asks-trim` d4f6a7a2a (PR 687). Decided: no
+product behaviour changes. (B1) `docs/lines/transport.md` under the 12 288-byte cap: simplest, fold the #687 entry and its
+table row to one line each; else move the oldest finished entry out as `docs/lines/README.md` says. (m1) `lab/README.md:17`
+and `docs/CLIENTS.md:672` name `/lab/harness/`, CLIENTS.md with a dated correction in place. (m2) the three lab harnesses'
+usage lines say the fill runs to `--frames - 1`, which must be the series' count; reading the banner instead only if one
+of them already parses it. (n1) `planner.rs:377` `{ from, to }`. (n2) `docs/WIRE.md` quotes the log line verbatim.
+Checked by: the local reachable steps green; the tip pushed also to `claude/release-wire-asks-trim-fix` and CI's `gate`
+job read green there, whole (the contract, WASM and browser steps included, which no run has reached on this work); a
+red step other than B1's is reported, fixed if it is this branch's, or the row ends blocked naming it.
+
+### WIRE-ASKS-TRIM-FIX-REVIEW (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10)
+
+Blind, §Reviews: B1 closed and CI's whole gate read green on the fix's tip; m1, m2, n1, n2 closed; nothing else changed.
+Ends "ready to merge: branch, commit" or fix rows.
 
 ### URL-ALIASES-OUT
 

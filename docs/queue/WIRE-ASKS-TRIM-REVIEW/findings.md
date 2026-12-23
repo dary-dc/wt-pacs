@@ -25,9 +25,19 @@ the branch tip itself.
   comment budget. `scripts/check_links.py`: 3 unresolved links, the same 3 on the base (not this change).
 * **Not run here:** `scripts/gate.sh` stops at its prerequisite (no WASM `pkg/`; log `gate.log` beside this file), so the
   transport contract (`client/contract/run.mjs` needs `pkg/`) and the browser steps did not run in the container. CI's gate
-  on `claude/release-wire-asks-trim` (the same commit, pushed for §Merges) is read in the Result.
+  on `claude/release-wire-asks-trim` (the same commit, pushed for §Merges): B1.
 
-## Findings (none blocks)
+## Findings
+
+* **B1 (blocker). CI's gate is red on d4f6a7a2a, and stops before any test.** Run 51202429722 on
+  `claude/release-wire-asks-trim` (the same commit), job `gate`: "docs/lines/transport.md is 12863 bytes, over 12 288"
+  (`docs/lines/README.md`'s cap; the base's is 12 279 bytes). `scripts/gate.sh` stops at its first failure, so the
+  transport contract, the WASM build and the browser steps, which the container could not run either, have run nowhere on
+  this work. The `deploy` job is green. Fix: the line doc under its cap (the PR's entry folded into one line, or the
+  oldest finished entry moved out as `docs/lines/README.md` says), and the whole gate read green on a `claude/release-*` push.
+
+The rest block nothing:
+
 
 * **m1. Two docs still name the dev host's `/harness/` route**, which this change removes: `lab/README.md:17` ("served by the
   dev host at `/harness/`") and `docs/CLIENTS.md:672` ("The dev host's `/harness/` route points there, so every URL … is
