@@ -1,0 +1,9 @@
+killed straddles read before nothing landed  phone_rows_test=1 emulated_rows_test=0
+killed E-os's note ignored in pairing  phone_rows_test=1 emulated_rows_test=0
+killed apart keyed on D1's presence, not mixed  phone_rows_test=1 emulated_rows_test=0
+killed a round with only reported pairs not printed  phone_rows_test=1 emulated_rows_test=0
+killed cycles column counts reported  phone_rows_test=1 emulated_rows_test=0
+killed done column counts reported  phone_rows_test=1 emulated_rows_test=0
+killed settings column from reported too  phone_rows_test=1 emulated_rows_test=0
+killed only straddles None read as pace  phone_rows_test=1 emulated_rows_test=0
+killed reported but still paired  phone_rows_test=1 emulated_rows_test=0

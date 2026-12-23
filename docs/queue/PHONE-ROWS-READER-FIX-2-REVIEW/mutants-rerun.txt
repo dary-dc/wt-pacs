@@ -1,0 +1,54 @@
+== mutate-mine.py
+killed straddles read before nothing landed  phone_rows_test=1 emulated_rows_test=0
+LIVES  E-os's note ignored in pairing  phone_rows_test=0 emulated_rows_test=0
+LIVES  apart keyed on D1's presence, not mixed  phone_rows_test=0 emulated_rows_test=0
+LIVES  a round with only reported pairs not printed  phone_rows_test=0 emulated_rows_test=0
+killed cycles column counts reported  phone_rows_test=1 emulated_rows_test=0
+killed done column counts reported  phone_rows_test=1 emulated_rows_test=0
+LIVES  settings column from reported too  phone_rows_test=0 emulated_rows_test=0
+LIVES  only straddles None read as pace  phone_rows_test=0 emulated_rows_test=0
+LIVES  reported but still paired  phone_rows_test=0 emulated_rows_test=0
+== rerun-PHONE-ROWS-READER-FIX-2_mutate.py
+killed straddles not read  phone_rows_test=1 emulated_rows_test=0
+killed pace taken as unstraddled  phone_rows_test=1 emulated_rows_test=0
+killed reported lines counted  phone_rows_test=1 emulated_rows_test=0
+killed reported rounds not counted apart  phone_rows_test=1 emulated_rows_test=0
+killed reported column zero  phone_rows_test=1 emulated_rows_test=0
+killed D1's note ignored in pairing  phone_rows_test=1 emulated_rows_test=0
+killed fill in flight at the switch's microsecond  phone_rows_test=1 emulated_rows_test=0
+killed fill: switch ignored for in-flight  phone_rows_test=1 emulated_rows_test=0
+killed C0 paired too (m1)  phone_rows_test=1 emulated_rows_test=0
+killed done counted as any end  phone_rows_test=1 emulated_rows_test=0
+killed land median from waits (m2)  phone_rows_test=1 emulated_rows_test=0
+== rerun-PHONE-ROWS-READER-FIX_mutate.py
+killed re-ask restarts the wait  phone_rows_test=1 emulated_rows_test=1
+killed wait from the ask  phone_rows_test=1 emulated_rows_test=1
+killed part zero when absent  phone_rows_test=1 emulated_rows_test=0
+killed first attempt paired  phone_rows_test=1 emulated_rows_test=0
+killed switches swapped  phone_rows_test=1 emulated_rows_test=0
+killed OS word any netlink  phone_rows_test=1 emulated_rows_test=0
+killed part not divided  phone_rows_test=1 emulated_rows_test=0
+killed fill: earliest-landing frame in flight  phone_rows_test=1 emulated_rows_test=0
+NOMATCH fill: switch ignored for in-flight
+killed land from the ask  phone_rows_test=1 emulated_rows_test=1
+killed pace: latest frame  phone_rows_test=1 emulated_rows_test=0
+killed positive counts ties  phone_rows_test=1 emulated_rows_test=0
+killed part from any broken row, any frame  phone_rows_test=1 emulated_rows_test=0
+killed block dropped from pairing  phone_rows_test=1 emulated_rows_test=0
+killed arms grouped by the setting  phone_rows_test=1 emulated_rows_test=0
+killed rounds grouped by the setting  phone_rows_test=1 emulated_rows_test=0
+killed presence from D1 alone  phone_rows_test=1 emulated_rows_test=0
+killed setting dropped from the round  phone_rows_test=1 emulated_rows_test=0
+killed waits counted as cycles  phone_rows_test=1 emulated_rows_test=0
+killed os_ms from a netlink before  phone_rows_test=1 emulated_rows_test=0
+== rerun-PHONE-ROWS-READER-FIX-REVIEW_mutate-mine.py
+killed presence read from the setting  phone_rows_test=1 emulated_rows_test=0
+killed presence from E-os alone  phone_rows_test=1 emulated_rows_test=0
+NOMATCH C0 paired too
+NOMATCH done counted as any end
+NOMATCH land median from waits
+NOMATCH fill in flight strict at the switch
+killed fill: no frame in flight falls to none  phone_rows_test=1 emulated_rows_test=0
+killed fill wait from the first byte  phone_rows_test=1 emulated_rows_test=0
+killed settings column unsorted single  phone_rows_test=1 emulated_rows_test=0
+killed pair across settings  phone_rows_test=1 emulated_rows_test=0

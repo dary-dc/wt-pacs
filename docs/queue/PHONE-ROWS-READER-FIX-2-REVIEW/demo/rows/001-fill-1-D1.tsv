@@ -1,0 +1,6 @@
+us	event	frame	bytes	note
+1000000	fill	0	-	conn=0
+1000000	first_byte	7	-	-
+1100000	switch	-	-	svc wifi disable
+1300000	last_byte	7	600000	-
+2000000	end	-	-	done twice=0 conns=2
