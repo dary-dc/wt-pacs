@@ -29,7 +29,7 @@ because the sender is the same quinn endpoint, controller, pacer, send window an
 
 * **the bytes sent again behind a policer**: quinn's `bbr` resent 41.0 MB, 120 % of the 34.3 MB a fill owes, behind the
   `c40-police` form, against the kernel's `bbr` 0.8 MB (**measured**, `docs/transport/evidence/tcp-controllers.md` §10);
-  BBR-COST's reading of why (quinn 0.11.19's bandwidth filter only raises its estimate; loss never shrinks the window) is
+  the reading of why (quinn 0.11.19's bandwidth filter only raises its estimate; loss never shrinks the window) is
   *source + theory*, not checked by intervention (`claude/bbr-cost:docs/transport/bbr-cost.md`, `41b3639fb`);
 * **the CPU a megabyte**: QUIC's per-packet work at the path's MTU in user space, 4.1–5.3 × the same server's WebSocket
   (**measured**, `docs/transport/evidence/transport-waste.md` §6), "needed by the choice of WebTransport" there;
