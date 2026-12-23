@@ -486,6 +486,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | APP-TRIAL-REACT-NATIVE-FIX-REVIEW | 12-23 06:55 | APP-TRIAL-REACT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-NO-SOCKET-FIX (appended by APP-TRIAL-NO-SOCKET-REVIEW, 12-23) | 12-23 10:30 | — | `claude/app-trial-no-socket` from `ce32f9143`: B1, M1, M2 and the minors in place; draft PR 735 updated | 12-27 12:00 |
+| APP-TRIAL-NO-SOCKET-FIX-REVIEW (appended by APP-TRIAL-NO-SOCKET-REVIEW, 12-23) | 12-23 10:30 | APP-TRIAL-NO-SOCKET-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23) | 12-23 10:00 | — | `claude/start-loss-redial` from `claude/release-v0`: the fix, a test that fails without it; draft PR | 12-27 12:00 |
 | START-LOSS-REDIAL-REVIEW | 12-23 10:00 | START-LOSS-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-28 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
@@ -3551,6 +3553,26 @@ branch, commit" or fix rows.
 ### APP-TRIAL-NO-SOCKET-REVIEW
 
 Blind, §Reviews.
+
+### APP-TRIAL-NO-SOCKET-FIX (appended by APP-TRIAL-NO-SOCKET-REVIEW, 12-23)
+
+*Plan.* From `docs/queue/APP-TRIAL-NO-SOCKET-REVIEW/findings.md`, on `claude/app-trial-no-socket` from `ce32f9143`, the
+page corrected in place, simplest first; no rerun of the emulators. **B1:** the runner's path prefix cut from
+`setup-797c4485c/h3-stock-driver.log` (or its traceback dropped, the error kept); `lab_get.rs` given as a link on its branch
+or beside its commit. **M1:** the longest silence across a switch recomputed from `summary-fetch.txt`'s
+`longest_silence_ms` (drops and returns apart), the reading named. **M2:** `fake-app.ts`'s scheme body re-chunked at seeded
+arbitrary boundaries, a test that fails with `if (have < 5) break;` removed; the scheme's `/close` dropped from
+`app-session.ts` and `Shell.swift` if the abort is the close (simplest), else a test that tells them apart; every mutant
+and its result named in the page. m1 to m3 as the findings say (m1: one round's net log read for migration events if the
+workflow gives it cheaply, else the verdict worded as the observation). Checked by: the contract on the three links, the
+mutants rerun, `check_personal_paths.sh`, `check_links.py` (no new unresolved), the comment budget and the line-doc size
+on the merge onto `claude/viewer-in-app-shell` in a scratch tree; `scripts/gate.sh --quick` where the container runs it,
+each skipped step named.
+
+### APP-TRIAL-NO-SOCKET-FIX-REVIEW (appended by APP-TRIAL-NO-SOCKET-REVIEW, 12-23)
+
+Blind, §Reviews: B1, M1, M2 closed as the findings ask (the two surviving mutants now killed, the numbers recomputed),
+the minors as they say, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23)
 
