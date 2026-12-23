@@ -5,7 +5,9 @@ preview, a residual, a layered stream). Which carriers were measured, what did t
 on the optimal-quality view?
 
 *Folded 2026-11-14 as a record. **Superseded** by the owner's design of 2026-11-09: one optimal-quality view, the
-exact HTJ2K frame on explicit request, the residual and the preview dropped ([`../design.md`](../design.md) §Decided).
+exact HTJ2K frame on explicit request, the residual and the preview dropped ([`../design.md`](../design.md) §Decided). *Corrected 2026-12-23:* since 2026-12-01 a
+resolution preview, an HTJ2K level no smaller than the screen, is one of three deliveries (§Decided there); the AV1
+preview carriers measured here stay out.
 Sources, each a pre-registered protocol and its run: `claude/av1-top-first:docs/av1/top-first.md` (theory, 2026-11-04,
 `c2830266`); `claude/av1-preview-noise:docs/av1/preview-noise.md` (2026-11-07, `b2b3df05`) and, on the same branch,
 `snr-preview.md` and `profile-carriers.md`; `claude/av1-profile-carriers:docs/av1/profile-carriers-review.md` (an

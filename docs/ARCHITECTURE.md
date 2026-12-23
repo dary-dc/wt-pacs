@@ -1984,5 +1984,6 @@ Read, not measured, unless it says so: a `SharedWorker` holding the session (no 
 transferable streams (add a hop, chunks cross a port); posting one compiled module to the workers (the
 engine already shares a compile per process); cheaper `postMessage` shapes and `scheduler.postTask`
 for ingest (the crossing is not what binds, §Under a throttled CPU, and WebKit has no `postTask`);
-`sendOrder`, `getStats`, `congestionControl` (absent in Chrome); textures as the frame cache (0.34 ms a
+`sendOrder`, `getStats`, `congestionControl` (absent in Chrome; *corrected 2026-12-23:* `getStats()` is present from
+Chromium 160.0.8173.0, a pre-release build, [`decode/engines.md`](decode/engines.md) row 12); textures as the frame cache (0.34 ms a
 paint for GPU memory lost on backgrounding); WebGPU for paint (nothing WebGL2 lacks here).

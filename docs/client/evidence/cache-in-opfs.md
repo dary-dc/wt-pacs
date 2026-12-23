@@ -206,6 +206,8 @@ dedicated workers (§4). Three candidates:
 * the decoder: puts up to ~17 ms a mammogram write on the decode clock, the fill's clock when decode-bound (§6). Rejected.
 * the downloader: one dedicated worker less, but its thread runs the receive loop, and a busy receive loop is the
   stall the downloader exists to remove ([`../ARCHITECTURE.md`](../../ARCHITECTURE.md) §Why a downloader). Not proposed.
+  *Corrected 2026-12-23:* since 2026-12-01 the downloader holds the cache, writing by async `createWritable`
+  ([`cache-plan.md`](cache-plan.md) §11.5; [`../design.md`](../design.md) §Decided).
 * **a store worker the page starts**: one thread more, and not a nested worker, so it does not depend on nested
   workers' sync handles, which §4 left unverified per engine. **Proposed.**
 

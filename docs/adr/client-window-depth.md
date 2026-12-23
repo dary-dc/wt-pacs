@@ -170,7 +170,8 @@ nothing set it by default.
 - **Damping** — a new `D` is adopted only when two consecutive evaluations agree on it
 
 Chromium has no `getStats` on WebTransport (headless 141 and Chrome alike), so there the idle-ask
-path is the only RTT source.
+path is the only RTT source. *Corrected 2026-12-23:* it is present from Chromium 160.0.8173.0, a pre-release build,
+with `smoothedRtt` and `minRtt` ([`../decode/engines.md`](../decode/engines.md) row 12); stable 160 is not measured.
 
 > **Corrected — L2's first estimator did not measure RTT.** The spec that preceded this took RTT as
 > the median of first-byte minus ask time over the last 8 frames. On a shared ordered stream that
