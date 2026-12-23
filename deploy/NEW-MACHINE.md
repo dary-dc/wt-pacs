@@ -218,7 +218,8 @@ start "$NEW"
 check "$NEW"
 ```
 
-From the first `docker stop` to `web healthy` the page and the transport are down (§What the proof ran). **If the
+From the first `docker stop` to `web healthy` the page and the transport are down: 6.6 to 8.9 s on the proof's
+runners (*measured*). **If the
 check fails**, the way back:
 
 ```sh back
