@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:08 UTC
-heartbeat: 2026-12-23 00:09 UTC
+heartbeat: 2026-12-23 00:15 UTC
 by: NAaf5CeZ
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Checked by: findings in `docs/queue/SERVER-FLAGS-TRIM-REVIEW/findings.md`; ends 
 
 ## Resume
 
+2026-12-23 00:15 UTC: claims rerun green (tests default/lab-levers/telemetry/classify/image feats, carrier, study-db, ws build excl. from-parser [needs libopenjph], lab ws; warnings same as parent); next: absence check parent vs branch, mutants, findings
 2026-12-23 00:09 UTC: diff read (release-v0 524e57ed0..1793b2742, 23 files); next: rerun tests default/lab-levers, carrier, absence check parent vs branch, workspace + lab builds, then mutants; scratch branch review-sft locally
 2026-12-23 00:08 UTC: claimed. Next: the brief.
 
