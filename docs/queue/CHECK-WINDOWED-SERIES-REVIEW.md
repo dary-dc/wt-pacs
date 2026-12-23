@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 19:43 UTC
-heartbeat: 2026-12-23 19:49 UTC
+heartbeat: 2026-12-23 19:51 UTC
 by: qRbpa3xA
-outputs: (none yet)
+outputs: docs/queue/CHECK-WINDOWED-SERIES-REVIEW/findings.md; ready to merge: claude/check-windowed-series b60715f14 (PR 773)
 
 ## Plan
 
@@ -21,3 +21,11 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-23 19:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind: no blocker. ready to merge: `claude/check-windowed-series`, `b60715f14` (PR 773, into `claude/release-v0`).
+Fixture: the row's stand-in (40 copies of the contract's 160×160 grey codestream, metadata 2048×2048 so the window is 32), the gate's 3-frame series; loopback, SwiftShader, client ts only (no `wasm-pack` here), behaviour only. The hosts' DBT series not run.
+Measured: every arm green at `b60715f14` (served: nearby, whole series, wider, on demand, telemetry; `--url`: nearby, `?preset=whole-series`, `--preset whole-series`; the 3-frame arms); the parent red on the wide series.
+Mutants: a frame short of the want, the page ignoring the address's preset, whole series keeping nothing: each red. A halved memory window: green in the check, red in `controller.test.mjs` (m1).
+Scratch merge onto `claude/release-v0`: no conflict; comment budget ok; `docs/lines/client.md` 12 284 of 12 288 bytes; `check_links.py`'s 3 misses are the release's own.
+m1 (README implies the window is checked independently; it comes from the controller's own functions), m2 (under `--url` the open's count is the page's own), m3 (theory: 30 s for the keep part may be short on a real link): wording and a check's limit, no cost to a reader, server or network, so no fix row. `docs/queue/CHECK-WINDOWED-SERIES-REVIEW/findings.md`.
+For the owner: the changed viewer check does what it says. It now passes on a series too big to decode at once, and still fails when a frame is missing, when the page ignores the preset in its address, or when "whole series" keeps nothing. It trusts the viewer's own sum of how many slices fit in memory; that sum is checked by its unit test instead.
