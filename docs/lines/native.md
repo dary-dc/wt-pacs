@@ -41,7 +41,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Reconnect against migrate, theory and protocol** ([`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
   PR 582, fixed after its blind review; the fix's review owed). network-change.md's native-migrating row (`R + X(F)`)
   carries the same amplification-limit gap, for that file's line.
-* **Levers closed for a browser, read for a QUIC part** (2026-12-23, theory and sources, [`quic-part-levers.md`](../native/evidence/quic-part-levers.md), draft PR into `claude/release-v0`): 0-RTT, ACK frequency and the raw receive-cost arm back; a payload above 1 472 B stays closed (the path); one endpoint per core back only with connection-ID steering. Its blind review next.
+* **Levers closed for a browser, read for a QUIC part** (2026-12-23, theory and sources, [`quic-part-levers.md`](../native/evidence/quic-part-levers.md), draft PR #711 into `claude/release-v0`): the client's keep-alive, 0-RTT, ACK frequency and the raw receive-cost arm back; a payload above 1 472 B stays closed (the path); one endpoint per core back only with connection-ID steering, decrypted outside a reuseport program. Review's fixes in (2026-12-23); their blind review next.
 * **A client that keeps its connection across a network change** (documents only): four candidates at their best, the
   choice open: [`../native/design.md`](../native/design.md) §Open 1–5, [`migrating-client.md`](../native/evidence/migrating-client.md)
   (PR 587); one minor and four nits owed at the next edit; a `design.html` owed. The survey beyond A–D
