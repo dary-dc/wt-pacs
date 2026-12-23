@@ -1,0 +1,74 @@
+# The server's image alone, beside a host's own nginx and certificate
+
+Part of [`deploy-from-zero.md`](../deploy-from-zero.md) §8, 2026-12-23. **Written from the files, not run on a host**:
+every step below is *theory* read from `deploy/Containerfile`, `deploy/server-start.sh`, `deploy/compose.yml`,
+`deploy/compose.host.yml` and `deploy/nginx/entrypoint.sh` at this branch's tip, except where *measured* is written. The
+placeholders are `<commit>` (40 hex, a commit the image workflow built), `<name>` (the host's name the certificate
+covers), `<addr>` (the address the transport binds), `<id>` (a series id).
+
+## What the host has, and what it gets
+
+It has nginx serving its own sites and a certificate for `<name>` (a chain file and a key file, wherever its tool keeps
+them). It gets one container, `series-server`, on the host's network (R5), and the page's files for its nginx. Nothing
+else of the repository: no clone, no compose.
+
+## Steps, by hand
+
+1. **The images.** `docker pull ghcr.io/dary-dc/wt-pacs-server:<commit>`. The tag is one manifest for x86-64 and ARM64
+   (`.github/workflows/image.yml`, job `manifest`), so the host pulls its own platform; nothing differs below.
+2. **The page's files**, from the web image without running it:
+   `docker create --name page ghcr.io/dary-dc/wt-pacs-web:<commit>`, then
+   `docker cp page:/srv/wt-pacs /srv/` and `docker cp page:/etc/nginx/templates /etc/wt-pacs/nginx`, then `docker rm page`.
+3. **Folders.** `install -d /srv/wt-pacs/studies` (each series as `<id>.sbnd` and `<id>.metadata.json`);
+   `install -d -o 10001 -m 0755 /srv/wt-pacs/wt` (the server writes the list, metadata and transport files there, and
+   **empties it at each start**, so it holds nothing else); `install -d -m 0700 -o 10001 /etc/wt-pacs/tls`.
+4. **The certificate, by path.** `install -o 10001 -m 0644 <chain file> /etc/wt-pacs/tls/cert.pem` and
+   `install -o 10001 -m 0600 <key file> /etc/wt-pacs/tls/key.pem`. A copy, not a mount of the files where they are: the
+   server runs as uid 10001 and a key kept `0600` by root is unreadable to it; and a certificate tool that keeps its
+   current pair as links to dated files would leave a file mount on the old pair after a renewal (*theory*). The server
+   reads the pair once at start, so a renewal is these two lines again and `docker restart wt-pacs-server`, which is what
+   `deploy/renew.sh` does.
+5. **The io_uring profile.** `deploy/seccomp-uring.json` at `<commit>`, to `/etc/wt-pacs/seccomp-uring.json`. Without it
+   the server still serves, and its banner says `read_ring=refused` (`deploy/README.md` §Container settings).
+6. **Run it:**
+
+   ```sh
+   docker run -d --name wt-pacs-server --restart unless-stopped --network host \
+     --cpus 2 \
+     --ulimit memlock=67108864 --ulimit nofile=65535 \
+     --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json \
+     -e EVERY_SERIES=1 -e SERIES=<id> -e WT_URL=https://<name>:4433/ \
+     -v /srv/wt-pacs/studies:/studies:ro -v /srv/wt-pacs/wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro \
+     --health-cmd 'series-probe --addr <addr>:4433 --cert-pem /certs/serving.pem' --health-interval 2s \
+     ghcr.io/dary-dc/wt-pacs-server:<commit> --bind <addr> --websocket
+   ```
+
+   `--cpus 2` is one of two ways to give it cores (below). The limits are compose's defaults; a daemon that cannot raise
+   them refuses the container, and lower values are given then (`deploy/README.md` §Container settings).
+7. **The firewall:** UDP and TCP 4433 to `<addr>` (the transport and its WebSocket).
+8. **nginx.** Render `/etc/wt-pacs/nginx/wt-pacs.conf.template` as `deploy/nginx/entrypoint.sh` does, with
+   `TLS_LISTEN` naming the host's own certificate files, `WT_ORIGINS="https://<name>:4433 wss://<name>:4433"`,
+   `HTTP_LISTEN=127.0.0.1:8765`, `SERIES=<id>` and the others empty, into the folder its nginx includes; `nginx -t`,
+   then reload. The template's paths are `/srv/wt-pacs` for the page and `/srv/wt-pacs/wt` for what the server writes,
+   the folders of steps 2 and 3; visit reports go to `/reports`, or `VISIT_REPORT` is left empty to keep none.
+9. **Check:** `curl -sS https://<name>/wt/<id>/dev-transport.json` names `https://<name>:4433/id/…` and an empty
+   `cert_sha256`; `docker inspect -f '{{.State.Health.Status}}' wt-pacs-server` says `healthy`; a browser opens
+   `https://<name>/`.
+
+**Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server` names the commit. **Going back:** steps 2
+and 6 with the commit before (`docker rm -f wt-pacs-server` first); the older image is still on the host unless pruned.
+
+## Its cores: a quota or a pin
+
+The server sizes nothing to the core count but tokio's worker threads, which tokio takes from Rust's
+`available_parallelism` (`deploy/README.md` §Container settings, *A CPU limit*, sourced there).
+
+| | `--cpus N` (a quota) | `--cpuset-cpus 2,3` (a pin) |
+| --- | --- | --- |
+| what the kernel does | N cores' worth of time in each period, on any of the host's cores; past it, the server waits for the next period (*theory*: CFS bandwidth control) | the server runs only on the cores named, never throttled; other processes still run there unless they are kept off (*theory*) |
+| tokio's worker threads | N rounded down: 4 with no limit, 2 at `--cpus 2`, 1 at `--cpus 1.5` (*measured* 2026-12-16, a probe on tokio 1.53.3, Docker 29.9.3, one 4-core cloud container) | the cores named: `available_parallelism` read 1, 2 and 3 under an affinity of 1, 2 and 3 cores (*measured* 2026-12-23, rustc 1.97.0, `taskset`, one 4-core cloud container; Docker's `--cpuset-cpus` itself not run) |
+| suits | a host whose cores are shared with nginx and others, or a fraction of a core | a host whose cores are known, the server's kept apart from nginx's |
+| risk | a burst over N waits out the period: a frame later, not lost (*theory*) | a busy neighbour on a pinned core slows the server, and nothing caps it there |
+
+Both can be given; the threads are then the smaller. **Not measured:** either under a reader's load, or which keeps a
+frame's time steadier.

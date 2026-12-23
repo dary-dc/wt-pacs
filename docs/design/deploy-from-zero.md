@@ -5,6 +5,13 @@ simplifications are proposed to the owner. Labels: *measured* (a run, a CI log, 
 lines read here), *sourced* (a project's own page, quoted in [`survey.md`](deploy-from-zero/survey.md)), *theory* (derived,
 not run). The piece-by-piece count with its file:line evidence is [`inventory.md`](deploy-from-zero/inventory.md).
 
+**Decided (the owner, 2026-12-23):** the static files and the transport stay **two programs**, nginx for the first. Each
+has its own request pattern (static files once a visit, frames throughout); nginx is one part less to look after; the
+static side can later sit in front (a balancer or another host) with several transport servers behind. So one binary for
+both, A and C below, is **set aside**; it comes back if the separation costs a reader something nginx cannot give. What
+is compared now is D and B with nginx (§3), what a host holds (§6), several transport servers (§7), and the server's
+image alone beside a host's own nginx (§8).
+
 ## 1. The need
 
 What a deployment must do, each item traced to who asked. Where the owner asked, the date is the owner's; "a brief" is a
@@ -116,6 +123,10 @@ What decides between them (*theory* where not marked):
 
 ### A. One binary: page, series and transport (TCP 443 and UDP 443)
 
+**Set aside by the owner, 2026-12-23** (§Decided). Its goal: the fewest pieces, and both first-visit gains with no hint.
+What brings it back: a reader cost the two programs cannot remove, such as the page and the transport needing one
+connection. The reading below is kept as written.
+
 *How:* `series-server` also answers HTTPS: HTTP/1.1 and HTTP/2 on TCP 443 (rustls, already a dependency) for the page,
 the modules, the metadata and the transport file, and HTTP/3 on UDP 443 for the same files and for WebTransport, from one
 QUIC endpoint. The WebSocket moves to TCP 443 under a path. The page's files are a folder beside the binary or embedded
@@ -167,6 +178,8 @@ without a hint. *Cons:* the most product code; route 1 is a patch the repository
 
 ### B. The binary under systemd, no container
 
+*B with A* is set aside with A; *B with today's nginx*, the two programs as plain services, is one of the two compared.
+
 *How:* CI publishes the binary (amd64, arm64) and the page's files by commit; `deploy.sh <commit>` fetches them into
 `releases/<commit>/`, points `current` at it, restarts the unit, runs the same checks, and points back on failure. The
 unit gives what the containers give today: `DynamicUser=` or a fixed user, `AmbientCapabilities=CAP_NET_BIND_SERVICE` to
@@ -202,7 +215,7 @@ restart. *Pros:* D's gains without a container runtime; H13's restarter native. 
 `restart: unless-stopped` restarts the container (*theory*, a script of about 10 lines). *Pieces left:* one service,
 two processes, the same ports. It drops the `web` service, the `transport` volume and its mounts, `depends_on`, one
 image stage and one image name per variant: about 40 lines (*counted* in `deploy/compose.yml` and `Containerfile`).
-**Set aside.** Its goal: fewer containers. Its reason: what it costs is not a supervisor but a server and nginx under
+**Set aside** (here, and by the owner's decision, 2026-12-23). Its goal: fewer containers. Its reason: what it costs is not a supervisor but a server and nginx under
 one CPU cap and one seccomp profile, mixed privilege in one container, and nginx restarted on every server restart;
 against that, about 40 lines. What brings it back: a host that can run only one container.
 
@@ -235,14 +248,26 @@ out. Of today's 12 steps, 8 do not depend on the option: the host, DNS, the prov
 series, CI's build, `deploy.sh`, the browser checks. The others (installing, `host-setup.sh` twice, certbot) change
 little. Renewal is a restart in every row today; a reload with no restart is open to each (A's paragraph).
 
-**Recommended to propose, provisional:** §4's removals now, whatever the option. Then D or B with nginx, weighed: both
-take the same measured first-visit gains (not yet measured together) with no product code. D keeps every reviewed
-piece, the pinned nginx and the gate's equivalence check, and changes the least. B with nginx removes Docker, compose and
-the seccomp profile, about 150–250 lines more than D, and gives H13 its restarter, at the price of a host nginx package
-and a rewritten `deploy.sh`. D is proposed first as the smaller step; B with nginx if Docker is the piece the owner wants
-gone. A + B as the target, as the only shape that removes pieces *and* takes both gains without a hint: the reading is
-done (the library refuses HTTP/3 requests as it stands), and what remains is route 1's spike.
-*Serves the value statement:* a reader's first picture sooner and fewer ways for a host to break.
+**The two that keep two programs, side by side** (*theory* unless marked; A, A + B and C set aside, §Decided):
+
+| | D: two containers, trimmed | B with nginx: two plain services |
+| --- | --- | --- |
+| what runs | dockerd; nginx and the server in their images | the host's nginx package; `series-server` under a unit |
+| what CI ships | the two images it builds today | a binary per platform and the page's files, which no workflow publishes today |
+| what a host holds | §6: 6 files and `.env` once the clone goes | §6: the binary, the page's files, 2 units, a site file |
+| nginx's version | pinned by digest; HTTP/3 module present (*measured*, `nginx -V`) | the host package's; its HTTP/3 module not known |
+| the gate's equivalence check | holds (it checks the web image) | the site file leaves the image it checks |
+| io_uring's narrowing | the seccomp profile (H11) | `SystemCallFilter=`, written anew |
+| a hung server (H13) | nothing restarts it (compose cannot) | `WatchdogSec=` or a timer: native |
+| a host with its own nginx (§8) | the server's image alone, as is | the binary alone, once CI publishes it |
+| first visit | page −1, dial −1 with the hint (each *measured* apart, not together) | the same |
+| change from today | §4's removals, §6's files, HTTP/3 on nginx | `deploy.sh` and `host-setup.sh` rewritten, CI publishes files |
+
+**Recommended to propose, provisional:** §4's removals and §6's six files now; then **D**, the smaller step, with every
+reviewed piece kept. B with nginx removes Docker and gives H13 its restarter, but needs CI to publish files it does not
+publish yet and moves nginx's version out of the repository's hands; it is proposed if Docker is the piece the owner wants
+gone. A host that already runs nginx takes §8 under either. *Serves the value statement:* a reader's first picture sooner
+and fewer ways for a host to break.
 
 ## 4. Pieces to remove whatever the option
 
@@ -273,9 +298,82 @@ work ledger's branches 7 times (`grep -o 'claude/[a-z0-9-]*'`), one name shaped 
 `CLAUDE.md` §Names forbids them in a checked-in document. A README
 rewritten so: about 14 kB if the variables live only in `docs/defaults.md`.
 
+## 6. A host holds only what it runs
+
+**Today** (*counted*): `deploy.sh` needs a clone of the whole repository (3 679 tracked files; 77 MB of objects) for four
+things: the commit's ancestry on the reviewed branches (`git fetch`, `merge-base`: H6), the compose files of that commit
+(`git checkout --detach`), a newer commit's own `deploy.sh` (`git show`), and going back (`git checkout` of the commit
+before). Of the clone, a host reads **6 files, 27.7 kB**: `compose.yml`, `compose.host.yml` and `seccomp-uring.json`
+(compose), `deploy.sh`, `renew.sh` (certbot's hook links into the clone) and `host-setup.sh` (once); plus the `.env`
+`host-setup.sh` writes, the certificate pair, the series and three volumes. Both images also carry the smoke series
+(`COPY fixtures/us_cine_smoke /studies`), the default when none is mounted.
+
+**Proposed for D** (*theory*, nothing built):
+
+* **What:** the 6 files, under a folder of the server's image (one `COPY` line), so they are built, tagged and pulled
+  with the commit they belong to.
+* **How they arrive:** `docker pull` of the server's image, then `docker create` and `docker cp` of that folder into
+  `releases/<commit>/` on the host; `current` links to it. `host-setup.sh`, the first time, arrives the same way.
+* **How a version is known:** the image tag and the folder's name are the commit; `readlink current` says which runs.
+* **How one goes back:** `current` pointed at the folder before and its images tagged back, as `:previous` is today; the
+  older images stay on the host until pruned, so it pulls nothing.
+* **H6 without a clone:** the image workflow runs on a push to the release branch and on `workflow_dispatch` from any
+  ref, so an image's tag alone does not prove review. One HTTPS request to the repository's public compare API
+  (`main...<commit>` reported *behind* or *identical*) answers what `merge-base` answers today.
+* **A newer commit's own checks (H9):** its `deploy.sh` is the one in its folder.
+
+**For B with nginx:** the binary, `series-probe`, `series-root.sh`, the start script, the page's files, 2 units and a
+site file, arriving as a file per commit and platform that CI would have to publish (none does today).
+
+## 7. The static side in front, several transport servers behind
+
+```
+ reader ──TCP 443──▶ static side: nginx (page, list, metadata, one transport file per series)
+        ──UDP/TCP p1─▶ transport server 1 (its series)          frames never pass the static side
+        ──UDP/TCP p2─▶ transport server 2 (its series)
+```
+
+"Behind" means **named, not proxied**: nginx carries no WebTransport (§3), and a UDP balancer spreading by address would
+cut a session when a reader's address changes, which QUIC survives by connection IDs the server picks (*theory*).
+Each series' transport file names its server.
+
+**What already allows it** (*counted*): each series has its own transport file, `/wt/<id>/dev-transport.json`, read per
+series by the page (`head.js:9-10`, `viewer.js:363`), written by `series-root.sh` from a `WT_URL`; the WebSocket follows
+`wt_url` when no `ws_url` is given (`ws-session.ts:27`); `--allow-origin` admits a page on another host
+(`server.rs:67`); `--port` and `--bind` place a server.
+
+**What the page must be told, and what changes then** (*counted*; nothing changed here, since no host runs several
+servers):
+
+* **The CSP's `connect-src`** lists one transport origin, from `WT_URL` (and the exact server's): every server's origin.
+* **The list's dialling links** take one port, from the top-level transport file, for every row, and only when that
+  server is on the page's host (`list.js:90-106`); a link dials `https://<the page's host>:<port>` (`dial-link.js:41`).
+  A series on another port would get a link to the wrong server, refused by `checkDial`; one on another host gets no
+  dialling link, losing the early dial's 0.97 round trip to frame 0's last byte (*measured*,
+  [`open-dial-first.md`](../client/evidence/open-dial-first.md), its fixtures). The port and host would come per row.
+* **Where the static files come from:** today the server's container writes them into a volume nginx reads
+  (`server-start.sh`, `series-root.sh`). With servers elsewhere, `series-root.sh` runs on the static side once per
+  server, with that server's `WT_URL`; it needs the metadata files, not the series. Its runs write one list each, so
+  they must be merged into one `index.json`.
+
+**What a server must not assume:** that the page is on its host (`--allow-origin`); that it writes what the static side
+serves; that it is alone on a host (its port, and the `memlock` budget, which is the uid's across servers,
+`deploy/README.md` §Container settings); a certificate pinned by hash (a public one for its own name); a series it does not
+hold. A restart drops only its own series' sessions.
+
+## 8. A host with nginx and a certificate of its own
+
+The server's image alone, on x86-64 or ARM64 (one tag for both), its cores a quota or a pin, the certificate's files given
+by path, every step by hand: [`server-alone.md`](deploy-from-zero/server-alone.md). Nine steps, written from the files
+and not run on a host. What it shows of the design: the page's files reach a host's own nginx only out of the web image
+(`docker cp`), and the nginx site comes from the image's template rendered by hand; both are what §6's published files
+would make direct.
+
 ## Open
 
-* Route 1's patch for A: its size and whether Chromium serves the page and the session on one connection (a spike).
+* D or B with nginx (§3's table): whether Docker is the piece the owner wants gone.
+* A quota or a pin for the server's cores under a reader's load (§8): not measured.
+* `server-alone.md`'s steps run on a host: not yet.
 * The HTTP/3 page and the dial hint measured together (decides D's gain); the first picture on a link that drops nothing.
 * `deploy.sh`'s own time on a host: not measured.
 * The share of networks that open only 443, or block UDP 443 alone: no source.
