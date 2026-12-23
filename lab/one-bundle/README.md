@@ -1,0 +1,24 @@
+# E: the exact frames as entries N..2N−1 of the view's one bundle
+
+The trial of [`docs/client/evidence/one-connection-for-both-series.md`](../../docs/client/evidence/one-connection-for-both-series.md)
+§Under the new goal §5, its page [`docs/client/evidence/exact-frames-as-further-indexes.md`](../../docs/client/evidence/exact-frames-as-further-indexes.md).
+The store is the one bundle of [`one-downloader-design.md`](../../docs/client/evidence/one-downloader-design.md) §2, made here
+rather than paired at the server's open: the wire, the planner, the ranks and the client see the same indexes either way.
+
+* `one-bundle.mjs`: `<view>.sbnd`'s N entries, then its exact series' N, as `<exact>-one.sbnd`.
+* The server's lab flag `--exact-from N` (`lab-levers`): a fill with no end stops at N − 1; an ask `≥ N` keeps the fill, ranks
+  under the view's asks and over the fill, and its write leaves the session's loop.
+* The page's lab key `oneDownloader`: the exact frames asked as `N + i` on the view's downloader, one OpenJPH decoder of their own.
+* `log.patch`: the lines `lab/ranked-deep-cause/session.mjs` reads, on this tree (that directory's patch no longer applies).
+* `rule.py`: §5's rule, form by form.
+
+```bash
+node lab/one-bundle/one-bundle.mjs demo-series dbts_b1-q8-g8 dbts_b1-one
+git worktree add --detach $TREE <commit> && cd $TREE && git apply lab/one-bundle/log.patch
+cargo build --release -p series-server --features lab-levers && ./server/scripts/gen_dev_cert.sh
+TREE=$TREE DIR=demo-series ARMS=REL,PR,E CELLS=nearby:X,nearby:XJ RUNS=12 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/exact-pauses/run.mjs
+python3 lab/one-bundle/rule.py rows.jsonl
+```
+
+The link relay no longer counts bytes; a visit's bytes are quinn's `udp_tx_bytes`, summed over its sessions (C's arm still
+reads the relay's count, now absent).

@@ -3,6 +3,7 @@
 //   TREE=tree DIR=demo-series FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=10 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 // TREE's server is built with --features lab-levers and lab/ranked-deep-cause/log.patch; its client carries the lab key `pause`.
 // ARMS=REL,PR,C picks arms; C, one connection for both series, needs lab/exact-race/build.sh and TREE_ONE: lab/exact-race/README.md.
+// E, the exact frames as entries N..2N−1 of the view's one bundle, needs lab/one-bundle's bundle and TREE built with its log.patch: lab/one-bundle/README.md.
 import { spawn } from "node:child_process";
 import dgram from "node:dgram";
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -32,6 +33,7 @@ const ARMS = {
   PR: { pause: "stop", cwnd: false },
   PK: { pause: "keep", cwnd: false },
   C: { pause: null, cwnd: false, one: true },
+  E: { pause: null, cwnd: false, exact: true },
 };
 const ARMS_ASKED = env.ARMS?.split(",");
 // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
@@ -78,11 +80,13 @@ for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // One binary for every arm; B's view server is the same with its send window following cwnd.
-const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log") };
-const PORT = { lossy: 4433, cwnd: 4435 };
-const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []]].map(([port, id, name, extra]) =>
+const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log"), entries: path.join(RUN, "entries.log") };
+const PORT = { lossy: 4433, cwnd: 4435, entries: 4437 };
+const ONE_ID = env.ONE_ID || `${EXACT}-one`;
+const E = ARMS_ASKED?.includes("E") ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
+const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []], ...E].map(([port, id, name, extra]) =>
   run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
-    TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug" }));
+    TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug,series_server::transport::server=debug" }));
 const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
@@ -104,7 +108,7 @@ await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /p
 
 /** CPU seconds (user + system) each process has used: the servers', and C's relay. */
 const cpuOf = (c) => { const f = readFileSync(`/proc/${c.pid}/stat`, "utf8").split(") ")[1].split(" "); return (Number(f[11]) + Number(f[12])) / 100; };
-const cpu = () => ({ lossy: cpuOf(servers[0]), cwnd: cpuOf(servers[1]), exact: cpuOf(servers[2]), ...(one ? { one: cpuOf(one) } : {}) });
+const cpu = () => ({ lossy: cpuOf(servers[0]), cwnd: cpuOf(servers[1]), exact: cpuOf(servers[2]), ...(E.length ? { entries: cpuOf(servers[3]) } : {}), ...(one ? { one: cpuOf(one) } : {}) });
 /** Server-to-page bytes on the link, each UDP port's last tally summed. */
 const linkBytes = (tally) => { const last = {}; for (const m of tally.matchAll(/udp :(\d+) [^\n]* bytes (\d+)/g)) last[m[1]] = Number(m[2]); return Object.values(last).reduce((a, b) => a + b, 0); };
 
@@ -148,14 +152,29 @@ async function sessionOf(log, from) {
   return { ...readSession(readFileSync(log).subarray(from).toString()), ended: false };
 }
 
+/** Under E, each ask's arrival, its stream opened and its write returned, and every fill write that held the loop over 1 ms, on the server's clock (ms). */
+function serialSend(text) {
+  const out = { asks: {}, held: [], dataBlocked: null };
+  for (const line of text.replace(/\x1b\[[0-9;]*m/g, "").split("\n")) {
+    const t = Date.parse(line.slice(0, 27));
+    const m = line.match(/(ask read|ask stream opened|ask write returned) frame=(\d+)/);
+    if (m) (out.asks[m[2]] ??= {})[m[1].split(" ").at(-1)] = t;
+    const h = line.match(/write held the loop frame=(\d+) ms=([\d.]+) cwnd=(\d+) rtt_us=(\d+) data_blocked=(\d+)/);
+    if (h) out.held.push({ t, frame: +h[1], ms: +h[2], cwnd: +h[3], rttUs: +h[4], dataBlocked: +h[5] });
+    const b = line.match(/data_blocked=(\d+)/);
+    if (b) out.dataBlocked = +b[1];
+  }
+  return out;
+}
+
 let ctrlPort = 9800;
 async function visit(label, form, { preset, cell }) {
   const arm = ARMS[label];
-  const view = arm.cwnd ? "cwnd" : "lossy";
-  const from = { view: size(LOG[view]) };
+  const view = arm.exact ? "entries" : arm.cwnd ? "cwnd" : "lossy";
+  const from = { view: size(LOG[view]), exact: size(LOG.exact) };
   const ctrl = ctrlPort++;
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
-    ...(arm.one ? ["--udp", `5433:${ONE}`] : ["--udp", `5433:${PORT[view]}`, "--udp", "5434:4434"]), "--tcp", `9700:${arm.one ? 8766 : 8765}`, "--control-port", String(ctrl), ...FORMS[form]], TREE);
+    ...(arm.one ? ["--udp", `5433:${ONE}`] : arm.exact ? ["--udp", `5433:${PORT[view]}`] : ["--udp", `5433:${PORT[view]}`, "--udp", "5434:4434"]), "--tcp", `9700:${arm.one ? 8766 : 8765}`, "--control-port", String(ctrl), ...FORMS[form]], TREE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
@@ -166,7 +185,7 @@ async function visit(label, form, { preset, cell }) {
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
-    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause } : {}));
+    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause } : arm.exact ? { oneDownloader: true } : {}));
     await page.goto(`http://127.0.0.1:9700/?view=worker&preset=${preset}&opts=${opts}`, { waitUntil: "commit" });
     const first = await page.waitForFunction(() => {
       const e = globalThis.__events ?? [];
@@ -232,7 +251,11 @@ async function visit(label, form, { preset, cell }) {
   row.server = server;
   row.void = /VOID/.test(tally);
   row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
-  row.linkBytes = linkBytes(tally);
+  if (arm.exact) row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
+  // The bytes on the link: quinn's own count of what each of the visit's sessions sent, the exact one's under REL and PR.
+  const exactSession = arm.exact || arm.one ? null : (await sessionOf(LOG.exact, from.exact)).udp_tx_bytes;
+  row.exactUdpTxBytes = exactSession;
+  row.linkBytes = arm.one ? linkBytes(tally) : (server.udp_tx_bytes ?? 0) + (exactSession ?? 0);
   const cpu1 = cpu();
   row.cpu = Object.fromEntries(Object.keys(cpu1).map((k) => [k, +(cpu1[k] - cpu0[k]).toFixed(2)]));
   return row;
