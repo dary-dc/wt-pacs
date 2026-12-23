@@ -85,7 +85,7 @@ site() { install -m 0644 "/etc/wt-pacs/site-$1.conf" "$SITES/zz-wt-pacs.conf" &&
 link() { ln -sfn "/srv/wt-pacs-pages/$1" /srv/wt-pacs.next && mv -T /srv/wt-pacs.next /srv/wt-pacs; }
 
 check() {
-  docker inspect -f '{{.Config.Image}}' wt-pacs-server | grep -Fx "ghcr.io/dary-dc/wt-pacs-server:$1" &&
+  docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server | grep -Fx "true ghcr.io/dary-dc/wt-pacs-server:$1" &&
   [ "$(readlink /srv/wt-pacs)" = "/srv/wt-pacs-pages/$1" ] &&
   curl -fsS "https://$NAME/wt/$SERIES/dev-transport.json" | grep -F "\"wt_url\": \"https://$NAME:4433/id/" | grep -F '"cert_sha256": ""' &&
   curl -fsS -o /dev/null -D - "https://$NAME/" | grep -i '^cross-origin-embedder-policy: require-corp' &&
@@ -224,7 +224,9 @@ rm -f /etc/wt-pacs/seccomp-uring.json
 ```sh install
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
 page "$COMMIT" && link "$COMMIT"
-ls /srv/wt-pacs/client/viewer/index.html && readlink /srv/wt-pacs/wt && grep -n "server_name\|listen" "/etc/wt-pacs/site-$COMMIT.conf"
+ls /srv/wt-pacs/client/viewer/index.html
+readlink /srv/wt-pacs/wt
+grep -n "server_name\|listen" "/etc/wt-pacs/site-$COMMIT.conf"
 ```
 
 The tag is one manifest for x86-64 and ARM64, so the host pulls its own platform. `page` copies the web image's
@@ -273,11 +275,14 @@ curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' | diff
 
 The file's name sorts it after the host's own sites, so a request for a name no site has still reaches the host's
 default server, which the `diff` shows unchanged. `nginx -t` refusing it leaves the running nginx as it was: undo now,
-before anything else reloads nginx. With this site, nginx 1.24.0 warns `duplicate extension "js"` at every `nginx -t`
-and reload (*measured*, the proof's runs); it is a warning only, and the proof's checks pass beside it. **Undo:**
+before anything else reloads nginx. With this site, nginx warns `duplicate extension "js"` at every `nginx -t` and
+reload (*measured* on 1.24.0, 1.28.0 and 1.31.11, the proof's runs); it is a warning only, and the proof's checks pass
+beside it. **Undo:**
 
 ```sh undo
-rm -f "$SITES/zz-wt-pacs.conf" && nginx -t && nginx -s reload
+rm -f "$SITES/zz-wt-pacs.conf"
+nginx -t
+nginx -s reload
 ```
 
 ## 9. Check
@@ -323,7 +328,8 @@ rm -rf "/srv/wt-pacs-pages/$NEW" "/etc/wt-pacs/site-$NEW.conf"; docker rmi "ghcr
 **Once it passes**, the old one goes:
 
 ```sh keep
-docker rm wt-pacs-server-previous && docker rmi "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
+docker rm wt-pacs-server-previous
+docker rmi "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
 rm -rf "/srv/wt-pacs-pages/$COMMIT" "/etc/wt-pacs/site-$COMMIT.conf"
 COMMIT=$NEW
 ```
