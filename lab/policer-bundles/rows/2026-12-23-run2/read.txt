@@ -1,0 +1,52 @@
+| link | arm | n | median ms | min | max |
+| --- | --- | --- | --- | --- | --- |
+| BUNDLE | H | 8 | 2314 | 1972 | 2456 |
+| BUNDLE | Wbo | 8 | 1025 | 895 | 1112 |
+| BUNDLE | Wr | 8 | 33172 | 32117 | 33833 |
+| BUNDLE | Wro | 8 | 1175 | 1142 | 1186 |
+| HOST | H | 8 | 1892 | 1847 | 2052 |
+| HOST | HH | 8 | 1937 | 1852 | 2057 |
+| HOST | Wb | 8 | 1683 | 1384 | 2153 |
+| HOST | Wbo | 8 | 1100 | 1006 | 1121 |
+| HOST | Wr | 8 | 14039 | 10646 | 15031 |
+| HOST | Wro | 8 | 1148 | 1139 | 1184 |
+| WIRE | H | 8 | 2294 | 2055 | 2652 |
+| WIRE | Wb | 8 | 907 | 886 | 1108 |
+| WIRE | Wbo | 8 | 1033 | 985 | 1122 |
+| WIRE | Wr | 8 | 1143 | 1134 | 1156 |
+| WIRE | Wro | 8 | 1151 | 1134 | 1172 |
+
+* BUNDLE Wb / Wbo: missing
+* BUNDLE Wr / Wro: collapse (x28.23)
+* BUNDLE Wb / H: missing
+* BUNDLE Wr / H: collapse (x14.34)
+* BUNDLE Wbo / H: not decided (x0.44)
+* BUNDLE Wro / H: not decided (x0.51)
+* HOST Wb / Wbo: not decided (x1.53)
+* HOST Wr / Wro: collapse (x12.23)
+* HOST Wb / H: tie (x0.89)
+* HOST Wr / H: collapse (x7.42)
+* HOST Wbo / H: not decided (x0.58)
+* HOST Wro / H: not decided (x0.61)
+* WIRE Wb / Wbo: tie (x0.88)
+* WIRE Wr / Wro: tie (x0.99)
+* WIRE Wb / H: not decided (x0.40)
+* WIRE Wr / H: not decided (x0.50)
+* WIRE Wbo / H: not decided (x0.45)
+* WIRE Wro / H: not decided (x0.50)
+
+* **V1 BUNDLE offload collapses**: False
+* **V3 HOST offload collapses**: True
+* **V2 WIRE W collapses against H**: False
+* **H refuted (BUNDLE or HOST >= x2 WIRE)**: False
+* **A/A HH ties H**: True
+
+misses: 8
+* BUNDLE Wb round 0: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 1: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 2: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 3: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 4: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 5: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 6: timeout waiting for frame 0: no byte for 15000 ms
+* BUNDLE Wb round 7: timeout waiting for frame 0: no byte for 15000 ms
