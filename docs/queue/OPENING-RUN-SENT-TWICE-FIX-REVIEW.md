@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or the fix rows and their reviews.
 
 ## Resume
 
+2026-12-23 20:02 UTC: Found B1: the FIX arm ran release-v0's whole downloader.js (19cec357c's file, 175+/39- over the trial's base, the trial's lab keys gone) on the trial tree at 2f051f131, against REL's trial downloader: not the fix alone; the one hunk applies cleanly to the trial's file. Next: rows recomputed, commit order, CI, then findings + fix row
 2026-12-23 20:02 UTC: Code read; test passes at 51664e7c3; mutants: old trigger killed by the test, owed guard and owes' from bound survive it, both killed by two probes (in scratch, to go into findings). Next: protocol commit order, rows recomputed from lab/next-run/rows/count-1223.jsonl, CI
 2026-12-23 19:58 UTC: claimed. Next: the brief.
 
