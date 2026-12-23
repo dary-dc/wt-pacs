@@ -23,8 +23,6 @@ env:
   CARGO_TERM_COLOR: never
   COMPOSE_BAKE: "false"
   IMAGE: system-images;android-36;google_apis;x86_64
-  ANDROID_USER_HOME: /home/runner/.android
-  ANDROID_AVD_HOME: /home/runner/.android/avd
   RELEASE: 19b9465fa01c7c786f19c48852593747119bfcff
   BEFORE: 0318beb2d
   SEED: '20261223'
@@ -47,8 +45,9 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: 3.11.17
-      - name: KVM for the emulator
+      - name: KVM for the emulator, the Android user home from $HOME
         run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Emulator, image and AVD, booted
