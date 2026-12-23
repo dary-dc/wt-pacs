@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-23 (the studies gathered, #624 over #623; the short sittings, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -81,22 +81,22 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **Press behind the fill** (12-22): P 0, P+R −0.8/−1.3 s, owner: [page](../client/evidence/exact-frame-behind-the-fill.md).
+  One connection: ties P+R, J1 +0.1–1.3 s; E fixed, trial owed: [page](../client/evidence/one-connection-for-both-series.md).
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
-  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
-  behind, all of it pacing; W's frame 0 behind every frame's first packet
+  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against cold nginx W is 5.4 %
+  behind, all pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
-  `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
+  `lab-get` path to `server/src`; waits for the owner.
+* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (unrun).
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.

@@ -2,6 +2,7 @@
 //
 //   TREE=tree DIR=demo-series FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=10 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 // TREE's server is built with --features lab-levers and lab/ranked-deep-cause/log.patch; its client carries the lab key `pause`.
+// ARMS=REL,PR,C picks arms; C, one connection for both series, needs lab/exact-race/build.sh and TREE_ONE: lab/exact-race/README.md.
 import { spawn } from "node:child_process";
 import dgram from "node:dgram";
 import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -30,7 +31,9 @@ const ARMS = {
   PB: { pause: "fill", cwnd: true },
   PR: { pause: "stop", cwnd: false },
   PK: { pause: "keep", cwnd: false },
+  C: { pause: null, cwnd: false, one: true },
 };
+const ARMS_ASKED = env.ARMS?.split(",");
 // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
 const K1_MS = { CLEAN: 1700, LTE: 2000, LOSS: 3700, DEEP18: 3600 };
 const CELLS = [
@@ -39,7 +42,8 @@ const CELLS = [
   { preset: "wider", cell: "X", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
   { preset: "wider", cell: "XK", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
   { preset: "wider", cell: "XJ", arms: ["REL", "P", "B", "PB", "PR", "PK"] },
-].filter((c) => !env.CELLS || env.CELLS.split(",").includes(`${c.preset}:${c.cell}`));
+].filter((c) => !env.CELLS || env.CELLS.split(",").includes(`${c.preset}:${c.cell}`))
+  .map((c) => (ARMS_ASKED ? { ...c, arms: ARMS_ASKED } : c));
 const JUMP_AFTER_MS = 100;
 // The refill has ended once the view's port forwarded no data packet for this long; a visit waits at most REFILL_CAP_MS.
 const QUIET_MS = 2500, REFILL_CAP_MS = 45000;
@@ -83,7 +87,26 @@ const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
   TREE, path.join(RUN, "host.log"));
-await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/)]);
+const ONE = 4436;
+const one = ARMS_ASKED?.includes("C") &&
+  run("taskset", ["-c", "0-2", path.join(TREE, "target/release/one-session-relay"), "--port", String(ONE), "--congestion", "bbr", "--send-window-bytes", "67108864", ...certArgs], TREE, path.join(RUN, "one.log"));
+// C's page from a static host of its own, whose tree serves lab/exact-race's session module: a Playwright route costs the first picture ~0.9 s.
+const oneHost = one && (() => {
+  for (const [name, query] of [["one", ""], ["one-exact", "?one=exact"]]) {
+    writeFileSync(path.join(RUN, `${name}-transport.json`), JSON.stringify({ wt_url: `https://127.0.0.1:5433/${query}`, cert_sha256: cert }));
+  }
+  return run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8766",
+    "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "one-transport.json"),
+    "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "one-exact-transport.json")],
+    env.TREE_ONE, path.join(RUN, "one-host.log"));
+})();
+await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/), ...(one ? [ready(one, /relay port=/), ready(oneHost, /port=87/)] : [])]);
+
+/** CPU seconds (user + system) each process has used: the servers', and C's relay. */
+const cpuOf = (c) => { const f = readFileSync(`/proc/${c.pid}/stat`, "utf8").split(") ")[1].split(" "); return (Number(f[11]) + Number(f[12])) / 100; };
+const cpu = () => ({ lossy: cpuOf(servers[0]), cwnd: cpuOf(servers[1]), exact: cpuOf(servers[2]), ...(one ? { one: cpuOf(one) } : {}) });
+/** Server-to-page bytes on the link, each UDP port's last tally summed. */
+const linkBytes = (tally) => { const last = {}; for (const m of tally.matchAll(/udp :(\d+) [^\n]* bytes (\d+)/g)) last[m[1]] = Number(m[2]); return Object.values(last).reduce((a, b) => a + b, 0); };
 
 /** The view worker's events as the page hears them, on the page's clock. */
 function watch() {
@@ -132,13 +155,14 @@ async function visit(label, form, { preset, cell }) {
   const from = { view: size(LOG[view]) };
   const ctrl = ctrlPort++;
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
-    "--udp", `5433:${PORT[view]}`, "--udp", "5434:4434", "--tcp", "9700:8765", "--control-port", String(ctrl), ...FORMS[form]], TREE);
+    ...(arm.one ? ["--udp", `5433:${ONE}`] : ["--udp", `5433:${PORT[view]}`, "--udp", "5434:4434"]), "--tcp", `9700:${arm.one ? 8766 : 8765}`, "--control-port", String(ctrl), ...FORMS[form]], TREE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
   await ready(relay, /READY/);
   const browser = await chromium.launch();
   const row = { label, preset, form, cell, id: ID };
+  const cpu0 = cpu();
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
@@ -208,6 +232,9 @@ async function visit(label, form, { preset, cell }) {
   row.server = server;
   row.void = /VOID/.test(tally);
   row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
+  row.linkBytes = linkBytes(tally);
+  const cpu1 = cpu();
+  row.cpu = Object.fromEntries(Object.keys(cpu1).map((k) => [k, +(cpu1[k] - cpu0[k]).toFixed(2)]));
   return row;
 }
 

@@ -11,7 +11,9 @@ import statistics
 import sys
 
 READINGS = [("xMs", "press to lossless, ms"), ("jumpMs", "J1 during the pause, ms"), ("refillMs", "refill end after the press, ms"),
-            ("firstShown", "first picture, ms"), ("twiceBytes", "bytes sent twice")]
+            ("firstShown", "first picture, ms"), ("twiceBytes", "bytes sent twice"),
+            ("linkBytes", "server-to-page bytes on the link, X cells, refill not capped"), ("cpuServers", "the servers' CPU, s"),
+            ("cpuWithRelay", "the servers' and C's relay's CPU, s")]
 BOOT = 10000
 REF = os.environ.get("REF", "REL")
 
@@ -19,6 +21,11 @@ REF = os.environ.get("REF", "REL")
 def reading(row, key):
     if key == "twiceBytes":
         return row.get("server", {}).get("twiceBytes")
+    cpu = row.get("cpu")
+    if key in ("cpuServers", "cpuWithRelay"):
+        return cpu and sum(v for k, v in cpu.items() if k != "one" or key == "cpuWithRelay")
+    if key == "linkBytes" and (row["cell"] == "XJ" or row.get("refillCapped") or not row.get("fillDone")):
+        return None
     return row.get(key)
 
 
@@ -52,8 +59,9 @@ def main(paths):
                     continue
                 lo, hi = interval(deltas, rng)
                 beyond = "faster" if hi < 0 else "slower" if lo > 0 else "tie"
-                print(f"{preset} {cell} {form} {key} {arm} {len(deltas)} {statistics.median(base):.0f} "
-                      f"{statistics.median(deltas):.0f} {lo:.0f} {hi:.0f} {beyond}")
+                f = ".2f" if key.startswith("cpu") else ".0f"
+                print(f"{preset} {cell} {form} {key} {arm} {len(deltas)} {statistics.median(base):{f}} "
+                      f"{statistics.median(deltas):{f}} {lo:{f}} {hi:{f}} {beyond}")
 
 
 if __name__ == "__main__":
