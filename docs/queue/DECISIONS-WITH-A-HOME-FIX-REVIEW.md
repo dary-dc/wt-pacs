@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:09 UTC
-heartbeat: 2026-12-23 17:09 UTC
+heartbeat: 2026-12-23 17:11 UTC
 by: 6CaNqBbN
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ read in the diff: corrected in place, dated, old wording or marker, pointer to i
 
 ## Resume
 
+2026-12-23 17:11 UTC: findings pushed (docs/queue/DECISIONS-WITH-A-HOME-FIX-REVIEW/findings.md): no blocker, n1-n3; next: ledger.py done
 2026-12-23 17:09 UTC: plan pushed; next: read diff a1b8c294f..df7d1c632 and ledger e965d2109
 2026-12-23 17:09 UTC: claimed. Next: the brief.
 
