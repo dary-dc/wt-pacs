@@ -1,10 +1,9 @@
 # Transport
 
-Last verified 2026-12-23 (frames over HTTP/3, #701); 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
-[`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
-T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
+Last verified 2026-12-23 (#701's fix); 2026-12-22 (#624 over #623; #627); the rest 2026-12-16 against `claude/release-v0`
+`71550b59b`. Finished entries leave this file and git keeps them (`git show 71550b59b:docs/lines/transport.md`; the
+longer 12-22 text: `f09556301`). The design is [`../transport/design.md`](../transport/design.md) (§Decided, §Open,
+§The questions by number) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
 
 ## Plan
@@ -36,8 +35,7 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 ```
 
 Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
-§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
-[`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
+§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines); decided: the design's §Decided. Since 2026-12-12 a stop on a media stream ends that stream
 only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
@@ -45,8 +43,8 @@ only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline 
 53 Mbit/s each way over UDP and 45–47 over TCP from GitHub-hosted runners at RTT 114–161 ms, capped outside both kernels
 (**measured**, [`../transport/evidence/host-ceiling.md`](../transport/evidence/host-ceiling.md)); a pull runner, a
 `-stats` server image, server arms switched ABBA (`lab/host/arms.sh`), a link profile or an outage on its egress. It
-answers reachability, exactness and deploy modes from off the host up to its uplink; not loss, radio, jitter, a
-UDP-blocked network, a device's paint, rootless publish or a field rate.
+answers reachability, exactness and deploy modes up to its uplink; not loss, radio, jitter, a UDP-blocked network, a
+device's paint, rootless publish or a field rate.
 
 ## In flight
 
@@ -58,8 +56,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay.
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
-  -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06, reviewed
+  (`claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
   `dbts_b1`: C about half A's first press during a download on every link the host carries; not decided by the
   protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
 * **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
@@ -91,12 +89,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
-  behind, all of it pacing; W's frame 0 behind every frame's first packet
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 % behind, all of it
+  pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
-  `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
+* **The exact frames under loss at mobile round trips** (#603): not gathered, its `lab-get` path being server code;
+  it waits for the owner beside the product's gather.
+* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
@@ -108,10 +106,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
-| #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
+| #589, #609, #604, #619 | the port-only change, telemetry as product code, test gaps | in #623 (`claude/release-gather-product`), review next |
+| #601 and the studies above | the lab's tools and the 12-22 studies, each reviewed | in #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
-| #701 | frames over HTTP/3: the options, the emulator cell on the product's server (the fill by `GET` moved 20 of 20, the session died 20 of 20), `lab-get` extended (`claude/frames-over-http3-design`) | draft, review next |
+| #701 | frames over HTTP/3: options, an emulator cell on the product's server, `lab-get` extended | draft; its trial now races (a) at its best, fix review next |
 
 ## Owed runs
 
@@ -123,15 +121,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
-* The fill by `GET` against the session at the phone's switches, on the product's server with its lab path
-  ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict, the smallest trial).
+* The fill by `GET` against the session as shipped and with `change=redial|recycle`, at the phone's switches
+  ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict).
 
 ## Waits for the owner
 
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
-* A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5): recommended since 12-23 for
-  the fill only, Chromium on Android, after its phone cell ([`../transport/evidence/frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict).
+* A GET path in the product (`stacks.md` §5.5 on `claude/transport-design`): for the fill only, Chromium on Android, if
+  its phone cell holds (`frames-over-http3.md` §Verdict).
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
@@ -142,7 +140,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../design/wire.md`](../design/wire.md), [`../WIRE.md`](../WIRE.md), [`../adr/stream-shape.md`](../adr/stream-shape.md),
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
-`claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (the owner's phone on
-its SIM against the lab host; its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
-`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/demo-network:scripts/demo-network.py`; on `claude/work-ledger`: the lab host's rows `docs/queue/HOST-*.md`,
+`LAB-HOST-*.md`, `EGRESS-*.md`; the cellular sitting of 2026-12-10 (the owner's phone on its SIM), its card
+`docs/phone-rows/run-card-2026-12.md`, rows `docs/phone-rows/raw/2026-12-10/sitting-cellular/`, record
+`docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.

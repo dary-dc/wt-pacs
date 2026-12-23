@@ -61,6 +61,7 @@ branch's lab code; a product version's count is an estimate (*theory*).
 | server code | transport ≈ 2 190 lines, `websocket.rs` 213 | + about 150–250: the lab path is 236 lines above its tests here (one file or a root, ranges, rows), its product form would read the frame pool by index and drop the rows and pace | as (b), plus the ask's rank: each `GET` is its own stream at one priority, so an ask no longer outranks the fill as it does today ("every ask ranked above the fill", [`../design.md`](../design.md)) unless the server ranks it | − the planner, the ask reader and the session, a part of the 937 lines of `server.rs`, `planner.rs`, `pipeline.rs` not counted here; + (b) |
 | server state per reader | a session: its planner, asks in hand (up to 8), the fill it recites; the admission bound "256 in all and 16 an address" | a session **and** an HTTP/3 connection with one open response; the admission bound counts sessions only, the `GET` door needs its own (option B's cost) | as (b) | one connection, no session state |
 | client | the downloader (`downloader.js` 963 lines) and the session (`frame-session.ts` 441) | + a ranged read with resume, as `lab/session-survival/fetch-range.js` (38 lines), owned by the downloader for the fill | + the ask by `GET`, and the fill aborted around it (the HTJ2K run's fill shape) | the downloader on `fetch` only |
+| at a network change | as shipped, a re-dial once the session is seen dead; **at its best**, built and off by default, `cfg.networkChange` `"redial"` or `"recycle"`, "a session dialled at a network change" (`client/transport/consumer.js` l. 38, `downloader.js` l. 645–652), the lab page's keys `change=redial\|recycle` ([`network-change.md`](network-change.md) §6, l. 265): `redial` dials at once on the OS's `change`, `recycle` dials a replacement while the old session delivers (l. 152) | the fill's connection moved by Chromium on the OS's event (*source*); the asks as (a), at its best included | as (b) | the connection moved, no session to re-dial |
 | the cache | the downloader's OPFS copy; the server's frame pool and page cache | unchanged: `no-store`, the downloader keeps what it reads | unchanged | unchanged |
 | the fallback | the WebSocket, built, off | the `GET` over HTTP/2 on TCP would be a fallback for the fill at no new wire (*theory*), not built | as (b) | HTTP/2 the fallback; the WebSocket could go |
 | an ask during a fill | one session, asks ranked above the fill; measured "×2.3-2.8 the floor during the fill" (ONE-DOWNLOADER) | the ask on WebTransport, the fill on HTTP/3: two connections, two controllers contending at the bottleneck (*theory*) | one connection's streams: the HTJ2K run's jump ×0.30–0.55, with "the jump's gap ... WT's as the release ships it" | as (c) |
@@ -70,13 +71,14 @@ branch's lab code; a product version's count is an estimate (*theory*).
 
 | | Wi-Fi lost, a fill in flight | Wi-Fi lost, reading frame by frame |
 | --- | --- | --- |
-| (a) | a re-dial: 1.6–2.7 s on one phone (*measured*), of which the dial 0.10–0.28 s (*theory*), the rest the phone's switch and the browser's noticing, 1.5–2.8 s, not split (*derived*, [`network-change.md`](network-change.md) §5); the half-received frame sent again, 0.10–0.55 s more after the re-dial on 262 kB–1 MB frames at 10 Mbit/s or 80 ms (*measured*, relay, [`fill-cut-cost.md`](fill-cut-cost.md)) | the same re-dial |
+| (a) as shipped | a re-dial: the reader's longest wait 1.6–2.7 s on one phone (*measured*); the switch → the re-dialled session ready, 1.77–2.90 s, is the whole that splits into the dial, 0.10–0.28 s (*theory*), and the phone's switch and the browser's noticing, 1.5–2.8 s, not split (*derived*, [`network-change.md`](network-change.md) §5 l. 199, l. 218); the half-received frame sent again, 0.10–0.55 s more after the re-dial on 262 kB–1 MB frames at 10 Mbit/s or 80 ms (*measured*, relay, [`fill-cut-cost.md`](fill-cut-cost.md)) | the same re-dial |
+| (a) at its best | `redial`: the dial at the `change` event, not at the close: `S + min(D_change, D_wt) + T + 2.1R + X(rest + F_partial)`, between `S` + 0.3 s and 1.6–2.7 s, `S` alone not separable (*theory*, [`network-change.md`](network-change.md) l. 111, l. 146); never run on a phone | the same; `recycle` back to Wi-Fi: no wait beyond the pre-switch median, 76–102 ms (*theory*, l. 152) |
 | (b) | Chromium on Android: the connection moves, told by the OS, not by a failed write (*source*); no re-dial; the body goes on from where it was: `S + D_os + R + X(f)` (*theory*, [`network-change.md`](network-change.md) l. 112) | the asks are WebTransport's: as (a) |
 | (c) | as (b) | the connection moves only if a `GET` is open at the switch; else it is closed and the next `GET` opens one, `2R + X(f)`, "at most 1.5–2.6 s" (*derived*, [`network-change.md`](network-change.md) l. 147), the half frame kept by `Range` |
 | (d) | as (b) | as (c) |
 | any, elsewhere | Firefox, Safari, desktop: a new connection; with `Range` the half frame is kept, `2R + X(f)` (*theory*) | as left |
 
-None of the `S + D` split is measured on a phone; no row above is a phone's time for (b), (c) or (d).
+None of the `S + D` split is measured on a phone; no row above is a phone's time for (a) at its best, (b), (c) or (d).
 
 ## The cell (pre-registered 2026-12-23)
 
@@ -87,8 +89,8 @@ the page `lab/session-survival/index.html`), the `GET` arms the fetch arm alread
 (`fetch.js`, its resume in `fetch-range.js`, [`h3-fetch.md`](h3-fetch.md) §The phone's cells with S: the tools), unchanged.
 Not the viewer's paint: the page records when each frame's bytes land, not when it is shown.
 
-**The server change, lab code on this branch only**, behind `lab-get` (from `claude/htj2k-transports`, not a second
-path): `--lab-get-root` serves the fetch arm's layout (`f/NNN`, `all`, `manifest.json`, made by `lab/host/h3.py`'s
+**The server change, lab code on this branch only**, behind `lab-get`: `server/src/transport/lab_get.rs` is `claude/htj2k-transports`' file copied here and extended (+181 −31),
+not merged from it, so the two branches' later merge is expected to conflict in that file: `--lab-get-root` serves the fetch arm's layout (`f/NNN`, `all`, `manifest.json`, made by `lab/host/h3.py`'s
 `content`); `--lab-get-pace-ms 500` waits 500 ms between a body's 64 KiB parts, so a body is open on the emulator's fast
 path as it would be on a slow link (the fill's 6 144 000 B take about 47 s; a 100 KB frame about 0.5 s of each 1 s
 pace); `--lab-get-rows` writes each connection's client address at its start and at each change (read every 200 ms) and
@@ -193,15 +195,19 @@ at every drop and at half the returns; where it did not, the next `GET` opened a
 
 * **Build (b), and only (b):** the fill as one ranged `GET` on the server's own HTTP/3 endpoint, used by the downloader
   in Chromium on Android only, behind a flag; WebTransport keeps the asks, the planner and every other browser. It is the
-  one option whose gain this cell shows, at about 150–250 server and 50–100 client lines (*theory*), no new FoD kind.
+  one option whose gain this cell shows, at about 150–250 server lines (*theory*, from the lab path's 236) and 50–100 client lines (an estimate, not derived: the
+  lab's ranged read with resume is 38, `fetch-range.js`; the flag, the browser's test and the fill's frames into the
+  downloader's store are not counted), no new FoD kind.
 * **Not (c) now:** an exact ask by `GET` moves only when a request is open when Chromium acts, about half the returns
   here; the jump's measured lead is "WT's as the release ships it, not WebTransport's", which the planner's fix
   addresses. **Not (d):** Firefox, Safari and desktop Chrome gain no migration from a `GET`, and the ask's rank above the
   fill would be rebuilt over HTTP.
 * **The smallest trial:** the phone's migration cell ([`network-change.md`](network-change.md) §5's instrument, one S23,
-  Chrome, 8 rounds) with `fetch-fill` against `built`, interleaved, on the product's server with this lab path, before
-  anything enters the product. **What would refute it:** the `GET` fill `died` or `fell back` at most of the phone's
-  drops, or the reader's longest wait at the drop not shorter than WebTransport's 1.6–2.7 s; or, on the clean lab path,
+  Chrome, 8 rounds) with `built`, `built&change=redial`, `built&change=recycle` and `fetch-fill`, interleaved in one
+  sitting, on the product's server with this lab path, before anything enters the product: (b) against (a) at its best,
+  not as shipped. **What would refute it:** the `GET` fill `died` or `fell back` at most of the phone's drops, or the
+  fill's longest wait at the drop not shorter, in most rounds, than the best (a) arm's of the same sitting (not the
+  2026-12-10 rows); or, on the clean lab path,
   the fill by `GET` slower than WebTransport's (the HTJ2K run's tie, `fill` ×1.00–1.03, would then be lost).
 
 Nothing here is a phone's time, a carrier's network slower than 10 s, Google Chrome's build, a loaded server, two
@@ -213,5 +219,6 @@ stand-in. When the emulated phone lost Wi-Fi and got it back, a download of the 
 kept going every time, 20 of 20, nothing lost or fetched twice, while our WebTransport session died and reconnected
 every time. Asking frame by frame over HTTP/3 also survived the Wi-Fi loss every time and the return half the time,
 because the browser only moves a connection with a download in progress. So the case for a small HTTP/3 path for the
-background fill, on Android Chrome only, is now real; whether it shortens the 1.6–2.7 s a reader waits on your phone is
-the one thing still to measure, on the phone, before anything is built into the product.
+background fill, on Android Chrome only, is now real; whether it beats WebTransport at its best, the client's switch (off
+today) that reconnects as soon as the phone reports a network change, raced in the same sitting, is the one thing still
+to measure, on the phone, before anything is built into the product.
