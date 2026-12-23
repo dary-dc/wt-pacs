@@ -492,6 +492,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | RELEASE-EMULATOR-CHECK-REVIEW | 12-23 08:15 | RELEASE-EMULATOR-CHECK done | blind, §Reviews; not merged | 12-29 12:00 |
 | FIRST-VISIT-443-BUILD | 12-23 08:15 | FIRST-VISIT-ROUND-TRIPS-REVIEW done, FIRST-VISIT-H3-VIEWER-REVIEW done | `claude/first-visit-443` from `claude/release-v0`: the deploy's change, its checks; draft PR | 12-28 12:00 |
 | FIRST-VISIT-443-BUILD-REVIEW | 12-23 08:15 | FIRST-VISIT-443-BUILD done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-VISIT-PORT-HINT | 12-23 09:30 | — | `claude/first-visit-port-hint` from `claude/first-visit-h3-viewer`: a page, its pre-registered cell on the product viewer in a container, rows; draft PR | 12-29 12:00 |
+| FIRST-VISIT-PORT-HINT-REVIEW | 12-23 09:30 | FIRST-VISIT-PORT-HINT done | blind, §Reviews; not merged | 12-29 18:00 |
 | APP-TRIAL-FLUTTER | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-flutter` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-FLUTTER-REVIEW | 12-23 08:15 | APP-TRIAL-FLUTTER done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-COMPOSE | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-compose` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3611,6 +3613,24 @@ Blind, §Reviews.
 *Decides:* whether the picture connection on UDP 443 of the page's own name, one round trip less on a first visit (FIRST-VISIT-ROUND-TRIPS, measured on a rig), can ship. *Plan.* Its `deploy-udp-443.diff` made a deploy setting, off by default, with the deploy's checks and `deploy/README.md`; what else listens on UDP 443 (the page's own HTTP/3, held) and how the two would share the port, from the sources; what a network that blocks UDP 443 or 4433 sees. If FIRST-VISIT-H3-VIEWER says HTTP/3 for the page earns its place, say which of the two takes the port and why. The default is the owner's.
 
 ### FIRST-VISIT-443-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### FIRST-VISIT-PORT-HINT (appended by FIRST-VISIT-443-BUILD, 12-23 09:30)
+
+*Decides:* whether the product page can win back the transport's first-visit lookup with the transport left on UDP 4433, so
+that UDP 443 stays free for the page's HTTP/3 (`docs/transport/evidence/udp-443.md` on `claude/first-visit-443`, PR 727). The
+lookup is `_4433._https.<page host>` (RFC 9460 §2.3 and §9.1, *derived* there); whether Chromium asks it early for a hint is
+neither sourced nor measured. *Plan.* Options, simplest first: (1) `<link rel="dns-prefetch" href="https://<host>:4433">` in the
+viewer's HTML; (2) `rel="preconnect"` to the same origin; (3) nothing earns it, and the port's only case is reach. On
+`run.mjs`'s TUN plane, as the viewer cell ran it (`first-visit-round-trips.md` §On the product viewer): arms `reader-today`,
+`reader-hint` (1), `reader-wt-443` (the transport at 443 on the page's name), with the HTTP/2 page, so that only the dial
+varies; 40/80/160 ms, 7 rounds, Williams order. Pre-register the page before the first counted visit. The prediction (theory)
+is that `dial` in (1) ties `reader-wt-443`, which is −1 against `today`. The stand-in resolver's log should show when
+`_4433._https` is asked in each arm. If (1) ties, append a build row that puts the hint in the viewer's HTML (the origin comes
+from `WT_URL`, so nginx's entrypoint renders it). Real thing: the viewer, the release's nginx and server.
+
+### FIRST-VISIT-PORT-HINT-REVIEW
 
 Blind, §Reviews.
 
