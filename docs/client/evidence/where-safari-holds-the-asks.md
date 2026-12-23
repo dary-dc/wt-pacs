@@ -290,7 +290,9 @@ first: if real hardware does not hold, the restore (built) bounds the runners' w
 holds, the hand-off is built and measured on the product, Safari's arms and Chrome's step-to-screen time interleaved.
 (*Corrected 2026-12-23* by §13: the restore does not bound the runners' wait, a restored context holds again, so the
 hand-off is owed on these runners whatever real hardware shows; the owner's check decides only whether readers on
-real hardware are hit as well.)
+real hardware are hit as well. *Superseded 2026-12-23* by §17: the same hand-off made in the worker, onto a
+`bitmaprenderer` context of the transferred canvas, frees the thread too, keeps the page's canvas transferred and sends
+no frame through the page's thread; it changes the view worker's paint call only, and `client/view/view.js` stays.)
 
 ## 12. For the owner (2026-12-23)
 
@@ -526,10 +528,18 @@ which is why the picture is lost and then comes back. During those 15 seconds th
 idle, waiting for work. So this is not the test machines' slow virtual graphics chip; it is a request Safari loses
 inside itself. That makes it more plausible, though not shown, that a real Mac or iPhone is hit too. Drawing the picture
 onto a second canvas instead hits the same wait; handing it over as an image (the bitmap hand-off) never goes through
-that step, and never froze. **Recommendation: build the bitmap hand-off now** (§11, held for your check),
+that step, and never froze. **Recommendation: build the bitmap hand-off now** (§11, held for your check; *corrected 2026-12-23* by §17: build it
+in the worker, onto the canvas the page already hands it, not through the page),
 measured on the product with Chrome's step-to-screen time interleaved, rather than wait for a device: it is small,
 it avoids the step that hangs by Safari's own code, and the device check then only tells how urgent it was. Reporting
 the hang to WebKit, with the test page, is yours to decide.
+
+*Added 2026-12-23 (§17).* We then tried the same image hand-off without involving the page at all: the drawing thread
+turns its finished picture into an image and puts it on the screen canvas it already owns. It never froze either, on
+both test machines, every time. So the fix to build is that smaller one: only the drawing thread's last step changes,
+the page stays as it is, and no picture has to travel through the page's own thread, which a busy page would delay.
+Still owed: that the picture really appears (the test checked the calls, not the screen) and what it costs per frame,
+both measured on the viewer itself.
 
 ## 17. The worker's own bitmap hand-off (pre-registered 2026-12-23, by the session that runs it, which wrote neither §1–§16 nor their review)
 
@@ -557,3 +567,32 @@ paint done within 2 s of its send, the worker's longest silence under 2 s, the c
 has draws pending waits elsewhere. **Refuted** if `worker-bitmap` holds in any round (a silence over 2 s, or a lost
 context); the round's stacks then say where. `transferred` holds and `bitmap` does not, as in §10 and §15; Chrome: no
 silence over 1 s in any arm.
+
+**Result, run 51347854385** (rig `4ec1cf074`, the pre-registration's own commit, created 13:48:00 UTC after its push;
+2026-12-23 13:50–13:59 UTC, both images, 12 rounds each, no void; *measured*, rows
+[`lab/redial-after-drop/rows/worker-bitmap-1/`](../../../lab/redial-after-drop/rows/worker-bitmap-1/): `handoff.txt`, each
+Safari round's `stacks/<arm>-<order>-log.txt` and `stacks-summary.txt` per image; Safari 27.2 and Chrome 159 on both;
+times from the first step).
+
+| arm | paints done (of 8) | worker's longest silence | context | `FlushContextSync` failure in the round's log |
+|---|---|---|---|---|
+| `transferred` (Safari) | 2, the other six at 15.04–15.11 s; 4 of 4 rounds | 15.40–15.71 s | lost at 15.06–15.71 s, restored within 0.36 s | 4 of 4 |
+| `worker-bitmap` (Safari) | 8, the last at 3.74–3.94 s; 4 of 4 | 0.12–0.13 s | never lost | 0 of 4 |
+| `bitmap` (Safari) | 8; 4 of 4 | 0.12–0.23 s | never lost | 0 of 4 |
+| Chrome, each arm | 8; 12 of 12 | 0.25–0.36 s | never lost | (not read) |
+
+* **The prediction holds: the worker's own bitmap hand-off is not held**, 4 of 4, both images: every paint done at its
+  step (the last at 3.74–3.94 s), the worker never silent past 0.13 s, the context never lost, and no failed flush or unresponsive
+  GPU process in its rounds' logs (each now cut at its round's start). Its stacks find the GPU process's work queues idle
+  as in every other round. So a `bitmaprenderer` on the **transferred** canvas, fed in the worker, avoids the held read
+  as the page-side one does (*measured*), as the source predicted: its commit reads an unaccelerated buffer of the
+  bitmap context with no flush (`ImageBitmapRenderingContext.cpp:110–120`; the buffer is `RenderingMode::Unaccelerated`,
+  *theory*).
+* `transferred` and `bitmap` repeat §10 and §15; Chrome holds in no arm.
+* *Limits*: the stand-in, not the product's viewer (no controller, store, downloader, decoders or session), so these
+  times are not a reader's wait; the runners' virtual GPU; two rounds an arm an image. **Not measured**: that the frame
+  reached the screen (no arm here reads the screen; the worker's calls returned), what the extra
+  `transferToImageBitmap` costs a frame, and any real Apple GPU.
+
+*Verdict, with its scope*: on these runners, the worker's own hand-off frees Safari's view worker as §11's does, without
+sending each frame through the page's thread. §16's recommendation moves to it (corrected there).

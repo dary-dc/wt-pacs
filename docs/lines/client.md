@@ -26,7 +26,7 @@ its last commit `23367a270`, tag `view/page-last`.
 
 Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
 `claude/phone-run`. Safari holds 15 s per 2 paints (PRs 726, 731, 742,
-[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): a flush the GPU process never answers: hand-off owed.
+[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): an unanswered flush; the worker's hand-off owed.
 
 **Known, not carried by a row:**
 
@@ -44,7 +44,7 @@ Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §
 
 ## PRs
 
-All drafts; merging or closing each is the owner's.
+All drafts; the owner merges or closes each.
 
 | PR | what |
 | --- | --- |
@@ -60,7 +60,7 @@ All drafts; merging or closing each is the owner's.
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each branch in `claude/release-v0` by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows of the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
