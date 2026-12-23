@@ -2640,7 +2640,9 @@ Sources, fetched 2026-11-02:
   `XXH_STRIPE_LEN 64`-byte stripes, and each lane does `xacc[lane] = XXH_mult32to64_add64(…)` (`XXH3_scalarRound`).
   GLSL ES 3.00 stops at 32 bits (above). WGSL: "The scalar types are bool, AbstractInt, AbstractFloat, i32, u32, f32,
   and f16". Each stripe adds into the accumulators of the stripe before it, so the hash is serial over the frame
-  *derived*.
+  *derived*. *Corrected 2026-12-23:* a block's stripe contributions are a sum formed in any order, so only the
+  scrambles between blocks are serial, and 64-bit lanes are built from `vec2<u32>` ([`hardware-10bit.md`](hardware-10bit.md)
+  §5.4, derived, untimed).
 * WebAssembly has the SIMD a merge needs: "Vector instructions (also known as SIMD instructions, single instruction
   multiple data) provide basic operations over values of vector type". The vector shift group is `shl | shr_sx`.
   The client's XXH3 is already a SIMD128 build (`xxh3.js`).
@@ -2656,9 +2658,9 @@ Sources, fetched 2026-11-02:
 | 5 | **F — the digest fused** into the merge, XXH3 updated a row at a time while the row is in cache | ≤ 1 %: at most the digest's re-read | ≤ 0.5 % | no, but the codec would return the digest, and `decoder.js` would compare it | unchanged | holds; below what 150 rounds resolve |
 | 6 | **Rg — the range from ingest metadata**, two numbers a frame | 0–2 %: two compares a sample, which did not separate from the spread in the exploratory profiles | ≤ 1 % | yes: metadata | the range is then the ingest's, versioned with the digests, and not read from the decoded samples | holds; it pays only as G's enabler |
 | 7 | **L — a `copyTo` layout** that lands planes where they are needed | 0 on a split frame: `copyTo` cannot shift or interleave (above) | — | — | — | — |
-| 8 | **K0 — no split at 10 bits** (`b1`), one 10-bit stream | ~15–20 % on `b1` alone, less what a 10-bit top decodes over an 8-bit one, which is *unverified* | — | yes: ingest | unchanged | already measured slower end to end: 0.97–1.15 of HTJ2K against k = 2's 0.95–0.99, at +2.7–2.9 % bytes ([`split-rule`](../../lab/av1/delivery/split-rule/README.md) §Bytes) |
+| 8 | **K0 — no split at 10 bits** (`b1`), one 10-bit stream | ~15–20 % on `b1` alone, less what a 10-bit top decodes over an 8-bit one, which is *unverified* | — | yes: ingest | unchanged | already measured slower end to end: 0.97–1.15 of HTJ2K against k = 2's 0.95–0.99, at +2.7–2.9 % bytes ([`split-rule`](../../lab/av1/delivery/split-rule/README.md) §Bytes). *Corrected 2026-12-23:* holds for the lossless split only; since 2026-11-10 the optimal-quality view is one stream at its own depth ≤ 10 ([`../av1/README.md`](../av1/README.md) §The owner's decisions) |
 | 9 | **D12 — the dav1d-WASM 12-bit path** (`a1`, `c1`) as one 12-bit stream | negative: D's frame is 1.6–2.0× W's | the merge's 6–11 %, against the low stream's whole decode | yes: ingest | unchanged | measured slower: 1.02–1.09 of HTJ2K against 0.94–0.97, and 1.52–1.54 at 4× on 50 Mbit, at +8–10 % bytes (same source) |
-| 10 | **a GPU digest** | — | — | yes | XXH3 does not map to the GPU (above). A parallel digest would be a new digest | not pursued |
+| 10 | **a GPU digest** | — | — | yes | XXH3 does not map to the GPU (above). A parallel digest would be a new digest. *Corrected 2026-12-23:* it maps, derived: block sums in parallel, one scramble chain ([`hardware-10bit.md`](hardware-10bit.md) §5.4, 2026-11-14), untimed | not pursued; untimed, no GPU here |
 
 How the savings are derived:
 
