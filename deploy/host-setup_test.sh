@@ -19,16 +19,18 @@ STUB
 cat >> "$T/bin/docker" <<STUB
 [ ! -e "$T/no-compose" ]
 STUB
+# A reload loads before.rules' nat rules on top of the live ones, as ufw's \`iptables-restore -n\` does, never taking one out.
 cat >> "$T/bin/ufw" <<STUB
 [ "\$1" != status ] || cat "$T/ufw" 2>/dev/null
+[ "\$1" != reload ] || [ ! -f "$T/etc/ufw/before.rules" ] || sed -n '/^\*nat/,/^COMMIT/s/^-A /nat /p' "$T/etc/ufw/before.rules" >> "$T/live"
 STUB
-# -C finds what -I put in and -D took out; a nat rule is kept as "nat <rule>".
+# -C finds what -I put in; -D takes out one copy, as iptables does; a nat rule is kept as "nat <rule>".
 cat >> "$T/bin/iptables" <<STUB
 t=""; [ "\$1" != -t ] || { t="\$2 "; shift 2; }
 case "\$1" in
   -C) shift; grep -qxF -- "\$t\$*" "$T/live" 2>/dev/null ;;
   -I) shift; echo "\$t\$*" >> "$T/live" ;;
-  -D) shift; grep -vxF -- "\$t\$*" "$T/live" > "$T/live.new"; mv "$T/live.new" "$T/live" ;;
+  -D) shift; awk -v r="\$t\$*" '\$0 == r && !gone { gone = 1; next } { print }' "$T/live" > "$T/live.new"; mv "$T/live.new" "$T/live" ;;
 esac
 STUB
 chmod +x "$T/bin/"*
@@ -47,7 +49,8 @@ check "$(setup) $(tail -n 1 "$T/out") $(ls "$T/tls" 2>/dev/null | wc -l)" "3 ref
   "no compose: refused, nothing written"
 
 fresh && echo 'Status: active' > "$T/ufw"
-check "$(setup) $(grep -c '^ufw allow' "$T/calls") $(grep -c '^iptables' "$T/calls" || true)" "0 4 0" "ufw active: its four rules, no iptables"
+check "$(setup) $(grep -c '^ufw allow' "$T/calls") $(grep -v '^iptables -t nat -C' "$T/calls" | grep -c '^iptables' || true)" "0 4 0" \
+  "ufw active: its four rules, iptables only asked for a live redirect"
 check "$(grep '^ufw allow' "$T/calls" | tr '\n' ' ')" "ufw allow 80/tcp ufw allow 443/tcp ufw allow 4433/tcp ufw allow 4433/udp " \
   "TCP 80 (the challenge), 443 and 4433, UDP 4433"
 
@@ -108,9 +111,12 @@ check "$(setup) $(tr '\n' '|' < "$T/etc/ufw/before.rules") $(grep -c '^ufw reloa
   "ufw active, WT_PORT=443: the redirect in before.rules' own nat table, ufw reloaded"
 check "$(setup) $(grep -c '^ufw reload' "$T/calls") $(grep -cxF -- "$DNAT" "$T/etc/ufw/before.rules")" "0 1 1" \
   "a second run: before.rules unchanged, no second reload"
+check "$(grep -cxF -- "nat ${DNAT#-A }" "$T/live")" 1 "ufw, WT_PORT=443: the redirect live once"
+PATH="$T/bin:$PATH" ufw reload
+check "$(grep -cxF -- "nat ${DNAT#-A }" "$T/live")" 2 "the owner's own ufw reload adds a second live copy (the stub, as ufw's iptables-restore -n)"
 PORT=4433
-check "$(setup) $(grep -c '^ufw reload' "$T/calls") $(grep -cxF -- "$DNAT" "$T/etc/ufw/before.rules" || true)" "0 2 0" \
-  "ufw, WT_PORT=4433 again: the redirect taken out of before.rules, ufw reloaded"
+check "$(setup) $(grep -c '^ufw reload' "$T/calls") $(grep -cxF -- "$DNAT" "$T/etc/ufw/before.rules" || true) $(grep -c '^nat ' "$T/live" || true)" \
+  "0 3 0 0" "ufw, WT_PORT=4433 again: the redirect taken out of before.rules and every live copy, ufw reloaded"
 fresh && PORT=8443
 check "$(setup) $(tail -n 1 "$T/out") $(ls "$T/clone/deploy/.env" "$T/tls" 2>/dev/null | wc -l)" "2 refused: WT_PORT is 443 or 4433 0" \
   "another WT_PORT: refused, nothing written"

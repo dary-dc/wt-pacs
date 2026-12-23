@@ -37,12 +37,19 @@ nat_rule() {
   if [ "$wt_port" = 443 ]; then grep -qxF -- "$nat" "$1" || save "$1" nat ':PREROUTING ACCEPT [0:0]' "$nat"
   elif grep -qxF -- "$nat" "$1"; then grep -vxF -- "$nat" "$1" > "$1.new"; mv "$1.new" "$1"; fi
 }
+# nat_live: the redirect live once when WT_PORT=443, else no copy of it; each ufw reload adds one: README §The transport on UDP 443.
+nat_live() {
+  # shellcheck disable=SC2086 # the rule is its words
+  if [ "$wt_port" = 443 ]; then iptables -t nat -C ${nat#-A } 2>/dev/null || iptables -t nat -I ${nat#-A }
+  else while iptables -t nat -C ${nat#-A } 2>/dev/null; do iptables -t nat -D ${nat#-A } || break; done; fi
+}
 if ufw status 2>/dev/null | grep -q '^Status: active'; then
   for rule in 80/tcp 443/tcp 4433/tcp 4433/udp; do ufw allow "$rule" >/dev/null; done
   rules=$etc/ufw/before.rules
   cp "$rules" "$rules.was" && nat_rule "$rules"
   cmp -s "$rules" "$rules.was" || ufw reload >/dev/null
   rm -f "$rules.was"
+  nat_live
   echo "firewall: ufw allows TCP 80, 443 and 4433, UDP 4433$said"
 elif [ -f "$saved" ]; then
   missing=""
@@ -53,9 +60,7 @@ elif [ -f "$saved" ]; then
 "
   done
   save "$saved" filter "" "${missing%?}"
-  # shellcheck disable=SC2086 # the rule is its words
-  if [ "$wt_port" = 443 ]; then iptables -t nat -C ${nat#-A } 2>/dev/null || iptables -t nat -I ${nat#-A }
-  else ! iptables -t nat -C ${nat#-A } 2>/dev/null || iptables -t nat -D ${nat#-A }; fi
+  nat_live
   nat_rule "$saved"
   echo "firewall: iptables accepts TCP 80, 443 and 4433, UDP 4433$said, saved in $saved"
 else
