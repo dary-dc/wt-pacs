@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 06:26 UTC
-heartbeat: 2026-12-23 06:26 UTC
+heartbeat: 2026-12-23 06:28 UTC
 by: pBQTw9ti
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" per PR, or blockers as appended fix rows a
 
 ## Resume
 
+2026-12-23 06:28 UTC: PR 717 read: loopback fix, libcore source and the ::1 mutant (run 51259735160 artifact) confirmed; next: title-bar mutant on CI (branch claude/probe-loopback-fix-review), smoke + its mutant here, PR 709 tests + mutants, PR 710 read
 2026-12-23 06:26 UTC: claimed. Next: the brief.
 
 ## Result
