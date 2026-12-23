@@ -38,7 +38,7 @@ the gathering row; the first two are also input to WIFI-LOSS-WEBSOCKET-FIX, whic
   switch and failed. The owner's paragraph and the design line should say that, and label the rest *derived*. The
   design line's *measured* label is wrong for the move itself.
 * **m3. The counted logs hold no module, WASM or `/series/metadata` request in any of the 66 units**, the runner's Chrome
-  on its first visit included, where the setup run's `compose-10-release-wifi-nearby.log` holds all of them (35
+  on its first visit included, where the setup run's `compose-10-release-wifi-nearby.log` holds all of them (32
   `/client/…` lines). The HTML and `dev-transport.json` are logged as `200` at each unit's first visit, so the cache
   clearing is not what the logs contradict. The absence isn't explained. It weakens no check, since every check reads
   the page itself, but these logs can't confirm the *cold* open or that each arm ran its own modules. The workflow's
