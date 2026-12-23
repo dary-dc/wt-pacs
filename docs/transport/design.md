@@ -131,8 +131,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
   is a cold re-dial: on one phone every switch did, the reader waiting 1.6–2.7 s off Wi-Fi and 0.25–0.65 s back
   (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
-  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, and the switch was under 0.2 s
-  (measured 2026-12-22). At their best a reconnect and a move differ by under about 0.25 s on every switch with numbers,
+  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, and the switch was within 0.23 s
+  (measured 2026-12-22). At their best a reconnect and a move differ by −0.12 to +0.11 s on every switch with numbers,
   and the move's one gain, a half-received frame, an ask by offset also buys (*theory*):
   [`evidence/switch-designs.md`](evidence/switch-designs.md). A move waits for
   the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed

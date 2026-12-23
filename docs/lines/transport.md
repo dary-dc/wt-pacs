@@ -75,7 +75,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
   off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
   ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
-  paper's PDF); each switch design at its best
+  paper's PDF); the switch designs at best (#712)
   ([`switch-designs.md`](../transport/evidence/switch-designs.md)); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
   ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
   run; network-change.md §6's five measurements, the owner's; the re-dial-over-move case at 3 800, not 4 000.
