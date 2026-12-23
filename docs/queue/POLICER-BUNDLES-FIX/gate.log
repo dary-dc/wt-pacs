@@ -1,0 +1,15 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+exit 2
+== the gate stops at its prerequisites in this container: client/transport/wasm/pkg needs the wasm32 target and binaryen, an install the worker's procedure forbids; gate.yml does not run on claude/policer-bundles. The steps that read this change, run instead:
+comment budget ok
+comment_budget exit 0
+
+OK
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 413 files, 4547 links, 5269 backticked paths (358 named beside their commit or removal); 3 unresolved
+check_links exit 1
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 410 files, 4586 links, 5227 backticked paths (353 named beside their commit or removal); 3 unresolved
+syntax ok
