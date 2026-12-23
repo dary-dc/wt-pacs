@@ -42,9 +42,9 @@ FILL_SESSIONS=${FILL_SESSIONS:-"1 16 64 256"} FILL_MIB=${FILL_MIB:-8} LINK_MBIT=
 FILL_ROUNDS=${FILL_ROUNDS:-3} WARM=${WARM:-64} MEM_MAX=${MEM_MAX:-}
 FILL_FRAMES=$(( (FILL_MIB << 20) / FRAME_BYTES ))
 GAP_US=$(( FRAME_BYTES * 8 / LINK_MBIT ))   # the client's pause after each frame: the link's rate, after quinn's buffers
-# The send window: quinn's 10 MB today, 2 MB, and today's copy.
-PACED_ARMS=(F10 F10aa F2)
-declare -A PACED_FLAGS=([F10]="" [F10aa]="" [F2]="--send-window-bytes 2000000")
+# The send window: quinn's 10 MB today, 2 MB, and today's copy; F1 today's window with no frame read ahead.
+PACED_ARMS=(F10 F10aa F2 F1)
+declare -A PACED_FLAGS=([F10]="" [F10aa]="" [F2]="--send-window-bytes 2000000" [F1]="--fill-one-buffer")
 
 # name, WTPACS_READ_PATH, lab flags past the regime's; A5 is today's reader, A1aa and A5aa the A/As of pool and ring.
 ARMS=(A1 A1aa A2 A3 A4 A5 A5aa)
