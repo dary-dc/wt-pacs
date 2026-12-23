@@ -1,0 +1,38 @@
+web-1  | 2026/12/23 14:24:02 [warn] 1#1: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:57
+web-1  | nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:57
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: using the "epoll" event method
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: nginx/1.29.8
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: OS: Linux 7.0.0-1020-azure
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 65536:65536
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: start worker processes
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: start worker process 14
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: start worker process 15
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: start worker process 16
+web-1  | 2026/12/23 14:24:02 [notice] 1#1: start worker process 17
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:07 +0000] "GET / HTTP/2.0" 200 3659 "-" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:07 +0000] "GET /wt/dev-transport.json HTTP/2.0" 200 168 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:13 +0000] "GET /visit-report HTTP/2.0" 404 548 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:24 +0000] "GET /id/?ask=fill:0-159 HTTP/1.1" 101 102485817 "-" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:29 +0000] "GET / HTTP/2.0" 304 0 "-" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:29 +0000] "GET /wt/dev-transport.json HTTP/2.0" 304 0 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:30 +0000] "GET /visit-report HTTP/2.0" 404 548 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:39 +0000] "GET /id/?ask=fill:51-159 HTTP/1.1" 101 70471742 "-" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:24:43 +0000] "GET / HTTP/2.0" 304 0 "-" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+server-1  | wt_url=https://127.0.0.1:4433/
+web-1     | 172.18.0.1 - - [23/Dec/2026:14:24:44 +0000] "GET /wt/dev-transport.json HTTP/2.0" 304 0 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+web-1     | 172.18.0.1 - - [23/Dec/2026:14:24:44 +0000] "GET /visit-report HTTP/2.0" 404 548 "https://10.0.2.2/" "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36" "-"
+server-1  | ws_url=wss://127.0.0.1:4433/
+server-1  | cert_sha256=56b0090811fb480a38c0596506e6841cc5ec450e8bd1e085b585cfa80377adcb
+server-1  | series=/studies/ramp.sbnd
+server-1  | frames=160
+server-1  | read_fast_path=preadv2
+server-1  | read_ring=available
+server-1  | bind=[::] dual-stack
+server-1  | transport=congestion=bbr
+server-1  | telemetry=absent
+server-1  | 2026-12-23T14:23:59.868859Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=/studies/ramp.sbnd
+server-1  | 2026-12-23T14:24:24.576193Z  INFO series_server::transport::pipeline: session reads hits=160 misses=0 miss_rate=0.0 fill_hits=160 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+server-1  | 2026-12-23T14:24:30.649113Z  INFO series_server::transport::server: session path mtu=1326 rtt_us=21628 cwnd=242690 sent=8 lost=0 congestion_events=0 datagrams_tx=8 sendmsg=8
+server-1  | 2026-12-23T14:24:30.649219Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+server-1  | 2026-12-23T14:24:39.169113Z  INFO series_server::transport::pipeline: session reads hits=110 misses=0 miss_rate=0.0 fill_hits=109 fill_misses=0 tile_hits=1 tile_misses=0 named=2 in_flight=0 ring=false fills=2
