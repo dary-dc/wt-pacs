@@ -1,0 +1,28 @@
+
+running 165 tests
+....................................................................................... 87/165
+.........................................ii.....ii........................... 164/165
+transport::server::tests::the_half_rtt_flight_fits_what_a_client_keeps_undecrypted --- FAILED
+
+failures:
+
+---- transport::server::tests::the_half_rtt_flight_fits_what_a_client_keeps_undecrypted stdout ----
+wt_url=https://127.0.0.1:36926/
+cert_sha256=def1affa299132b001d06167cf2e33db8449d5e8dd40af7bf3d2085daa4b22b6
+series=/tmp/wtpacs-test-29624-43/batch.sbnd
+frames=1
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::the_half_rtt_flight_fits_what_a_client_keeps_undecrypted' (29994) panicked at server/src/transport/server.rs:2578:9:
+a half-RTT flight of 3 datagrams carrying 1-RTT packets: [1, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 2, 1, 2, 1, 2, 1, 1, 1, 1, 2, 1, 2, 2, 2, 1, 1, 1, 2, 1, 1, 1, 3]
+
+
+failures:
+    transport::server::tests::the_half_rtt_flight_fits_what_a_client_keeps_undecrypted
+
+test result: FAILED. 160 passed; 1 failed; 4 ignored; 0 measured; 2 filtered out; finished in 11.68s
+
