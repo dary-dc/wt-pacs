@@ -1,0 +1,35 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 7041857e1..c6b18494e 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -2881,14 +2881,12 @@ mod tests {
+         });
+ 
+         // Raw QUIC, so no WebTransport client library stands between the arrival of a frame's stream and the test.
+-        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+-        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+-        let (mut control, _recv) = connection.open_bi().await.expect("control");
+-        let ask = |msg| fod::encode_fod_msg(&msg).unwrap();
++        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
++        let (mut control, _recv) = open_control(&connection).await;
+         light.send(0).expect("dark");
+-        control.write_all(&ask(FodMsg::StreamFrames { from: None, to: None })).await.expect("fill");
++        write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
+         until_written(frames - 1, false).await;
+-        control.write_all(&ask(FodMsg::RequestFrame { frame: asked })).await.expect("ask");
++        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
+         until_written(asked, true).await;
+         // About five times the asked frame's datagrams, a tenth of the fill's.
+         light.send(600).expect("light");
+@@ -2897,10 +2895,7 @@ mod tests {
+         let accepting = tokio::spawn(async move {
+             while let Ok(mut uni) = connection.accept_uni().await {
+                 let done = done.clone();
+-                tokio::spawn(async move {
+-                    let bytes = uni.read_to_end(usize::MAX).await.expect("a frame's stream");
+-                    done.send(unwrap(&bytes[4..]).expect("envelope").0).ok()
+-                });
++                tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
+             }
+         });
+         let mut whole = Vec::new();
