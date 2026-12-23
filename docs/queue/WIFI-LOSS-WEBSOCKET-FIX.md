@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 15:14 UTC
-heartbeat: 2026-12-23 16:07 UTC
+heartbeat: 2026-12-23 16:31 UTC
 by: nCoYaJXT
-outputs: claude/wifi-loss-websocket-fix
+outputs: claude/wifi-loss-websocket-fix 69ebb10fe, PR 759
 
 ## Resume
 
+2026-12-23 16:31 UTC: Draft PR 759 into claude/release-v0. Counted rerun 51376401967 at 2d58d522f: fix 0/6 on WebSocket, every check 3/3; release 1/6 moved; fallback-check 18/18 both arms (51376401843). claude/release-v0 merged in (69ebb10fe, downloader test summary conflict joined, a switch test made to wait for its own dial after a flaky run); line doc trimmed to 12208. Emulator rerun at the merge cancelled (results cite 2d58d522f); fallback-check 51382563098 at the merge running. Next: read it, then ledger done.
 2026-12-23 16:07 UTC: fallback-check run 51376401843 green both arms (18/18 ok), rows committed. Docs rule lines updated. Waiting emulator run 51376401967 at 2d58d522f; then rows to raw/.../rerun-51376401967, results section, transport design Open line, line doc, PR.
 2026-12-23 16:04 UTC: Tip 2d58d522f. Earlier fix-arm failures (local and CI) were the fix's own bug: viewer.js redeclared telemetry's shownAt, the page did not parse; renamed; earlier runs void. fallback-check green here at 2d58d522f (ledger log). Counted runs: wifi-loss-on-android and wifi-loss-fallback-check at 2d58d522f. Next: wait, read, results, design lines, line doc, PR.
 2026-12-23 16:01 UTC: Tip d86083297: (a) counts only a new connection type or offline (desktop Chromium's estimate changes made fallback-check hang at 432fd8106's fix arm, release arm green). Emulator run 51367516462 at 531578a65 = setup, not counted. Counted: the runs at d86083297 (wifi-loss-on-android, wifi-loss-fallback-check). Next: wait, read, results, design lines, line doc, PR.
