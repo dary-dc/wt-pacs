@@ -230,6 +230,13 @@ mod tests {
         assert!(t.to_transport_config().is_err());
     }
 
+    /// `ack_every: Some(10)` asks the peer for an acknowledgement every 10 packets: a threshold of 9 unacknowledged.
+    #[test]
+    fn ack_every_asks_for_one_less_unacknowledged() {
+        let tc = TransportTuning { ack_every: Some(10), ..stock() }.to_transport_config().expect("builds");
+        assert!(format!("{tc:?}").contains("ack_eliciting_threshold: 9,"), "{tc:?}");
+    }
+
     /// The default controller is BBR, not quinn's stock Cubic, and a run must say it carries it.
     #[test]
     fn the_default_controller_is_bbr() {
