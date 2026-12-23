@@ -8,7 +8,8 @@ LAB="$(cd "$HERE/../.." && pwd)"
 absolute() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
 CORE="$(absolute "$1")" DECODE="$(absolute "$2")" OUT="$(mkdir -p "$3" && cd "$3" && pwd)"
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-TARGET=arm64-apple-ios15.1-simulator
+MINOS=15.1
+TARGET=arm64-apple-ios$MINOS-simulator
 GEN="$OUT/uniffi"
 
 (cd "$LAB" && cargo run -q -p compose-app-bindgen -- generate --library "$CORE" --language swift --no-format --out-dir "$GEN")
@@ -26,6 +27,9 @@ swiftc -sdk "$SDK" -target "$TARGET" -O -parse-as-library -module-name ComposeAp
   -framework ComposeApp "$CORE" "$DECODE" -lc++ -lsqlite3 -lobjc \
   -framework UIKit -framework Foundation -framework QuartzCore -framework Metal -framework CoreGraphics -framework CoreText \
   -framework CoreFoundation -framework Security -framework SystemConfiguration
+# The SDK the binary records (platform 7, the iOS simulator) picks its screen: swiftc's link records 15.5, which the system runs at 390 x 844 points.
+vtool -set-build-version 7 "$MINOS" "$(xcrun --sdk iphonesimulator --show-sdk-version)" -replace \
+  -output "$APP/ComposeAppIos.sdk" "$APP/ComposeAppIos" && mv "$APP/ComposeAppIos.sdk" "$APP/ComposeAppIos"
 cp "$HERE/app/Info.plist" "$APP/"
 codesign --force --sign - "$APP"
 echo "$APP"
