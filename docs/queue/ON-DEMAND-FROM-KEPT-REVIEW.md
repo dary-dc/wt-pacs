@@ -4,6 +4,18 @@ heartbeat: 2026-12-23 04:31 UTC
 by: 4hSkjAjG
 outputs: (none yet)
 
+## Plan
+Decides: whether PR 702's page (claude/on-demand-from-kept, d37bb2803) holds, and which option, if any, it may recommend.
+1. Advocates first, blind to §3: one fresh session per option (a) nearer, (b) let go, (c) from kept, reading only the page's
+   design §§ and its patch, fixing its option's design or patch to its best on the release's code; findings in
+   docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/advocate-<x>.md. Then read the verdict.
+2. §Reviews on the measurement: protocol commit 0e3e8c958 before the first rows commit; rows match the page's protocol (arms,
+   seeded order, speeds, fixtures); every number of §3 recomputed from rows/ by an independent script; claims inside the
+   fixtures (headless Chromium, one host, synthetic HTJ2K, loopback); any arm below its best (from the advocates).
+3. Code: hooks.js change product-safe; the patches apply to the release's tip; run.mjs measures what the page says.
+4. Outputs: docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/review.md; "ready to merge: branch, commit" or fix rows appended to
+   docs/queue-measure-2026-12-22.md. Nothing merged (the row says not merged).
+
 ## Resume
 
 2026-12-23 04:31 UTC: claimed. Next: the brief.
