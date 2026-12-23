@@ -1,0 +1,16 @@
+reader-today tls 1.00 page 4.00 config 8.00 frame 18.29 fill 19.47
+reader-h3-record tls 1.01 page 3.01 config 6.99 frame 17.13 fill 18.21
+viewer-today tls 1.01 page 4.00 config 11.03 frame 21.57 fill 22.61
+viewer-h3-record tls 1.00 page 3.01 config 10.05 frame 18.45 fill 20.30
+reader page -41 7/7  | -81 7/7  | -159 7/7  slope diff -0.99
+reader config -38 7/7  | -78 7/7  | -158 7/7  slope diff -1.01
+reader frame -12 7/7  | -60 7/7  | -140 5/7 [-448, -430, -178, -140, -130, 24, 50] slope diff -1.16
+reader fill -18 7/7  | -75 6/7  | -164 6/7  slope diff -1.27
+viewer page -40 7/7  | -80 6/6  | -162 7/7  slope diff -0.99
+viewer config -36 7/7  | -70 6/6  | -159 7/7  slope diff -0.98
+viewer frame -30 6/7  | -40 4/6  | -386 5/7 [-566, -439, -415, -386, -362, 126, 327] slope diff -3.12
+viewer fill -25 6/7  | +45 3/6  | -290 6/7  slope diff -2.31
+reader-today 160 [(0, 3154, 1326), (1, 2921, 1335), (2, 3176, 1334), (3, 2966, 1327), (4, 2969, 1337), (5, 3178, 1332), (6, 3176, 1331)]
+reader-h3-record 160 [(0, 3024, 1185), (1, 2743, 1171), (2, 2728, 1179), (3, 2990, 1174), (4, 3019, 1172), (5, 3038, 1172), (6, 2746, 1173)]
+hook config gap today 3.03 h3 3.06
+protos {('reader-today', 'h2'), ('reader-h3-record', 'h3'), ('viewer-today', 'h2'), ('viewer-h3-record', 'h3')}
