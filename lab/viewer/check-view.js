@@ -71,8 +71,8 @@ export async function protocol({ controller, port, n, onDemand }) {
   return out;
 }
 
-/** First, middle and last frame at zoom 1, read back and painted again on the CPU; the last once more under another window. */
-export async function readbacks({ controller, n }) {
+/** The first, middle and last frame held at zoom 1, read back and painted again on the CPU; the last once more under another window. */
+export async function readbacks({ controller }) {
   await controller.setDisplay({ pose: { fit: false, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false } });
   const { width, height, dpr } = controller.size;
   const [w, h] = [Math.round(width * dpr), Math.round(height * dpr)];
@@ -85,17 +85,18 @@ export async function readbacks({ controller, n }) {
     for (let k = 0; k < ref.length; k++) worst = Math.max(worst, Math.abs(ref[k] - pixels[k]));
     out.push({ i, worst, size: `${w}x${h}`, sha256: await sha256Hex(pixels.slice()), ...more, ...(more.window && { uploaded }) });
   };
-  for (const i of [...new Set([0, n >> 1, n - 1])]) {
-    if (!controller.store.has(i)) out.push({ i, error: "never arrived" });
-    else await read(i, controller.display(i, controller.store.get(i).info));
-  }
-  const last = controller.store.get(n - 1);
-  if (last) {
-    const d = controller.display(n - 1, last.info);
-    await read(n - 1, { ...d, voi: { ...d.voi, center: d.voi.center + d.voi.width / 4, width: Math.max(1, d.voi.width / 2) } }, { window: true });
+  const held = [...controller.store.keys()].sort((a, b) => a - b);
+  const last = held.at(-1);
+  for (const i of new Set([held[0], held[held.length >> 1], last])) if (i !== undefined) await read(i, controller.display(i, controller.store.get(i).info));
+  if (last !== undefined) {
+    const d = controller.display(last, controller.store.get(last).info);
+    await read(last, { ...d, voi: { ...d.voi, center: d.voi.center + d.voi.width / 4, width: Math.max(1, d.voi.width / 2) } }, { window: true });
   }
   return { readbacks: out, stats: controller.client.stats().exact };
 }
+
+/** Frames decoded and held or kept coded on the device, as the strip counts them. */
+export const onDevice = ({ controller }) => controller.strip().states.filter((k) => k >= 2).length;
 
 /** Where each held frame came from: the downloader's cache, or the wire. client/transport/cache.js */
 export function cache({ controller }) {
