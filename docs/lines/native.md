@@ -21,7 +21,7 @@ only where it beats the browser on a measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **The server's load by transport, the WebSocket on BBR as the baseline** (2026-12-23, `claude/native-load-baseline`, draft PR 755):
   what we have, the costs and how each is read, the run pre-registered with its advocates
-  ([`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md)); the run (NATIVE-LOAD-RUN) and `native-fill`'s close (NATIVE-FILL-CLOSE-FIX) owed.
+  ([`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md)); owed: the run, and `native-fill`'s close awaited (§A1).
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
