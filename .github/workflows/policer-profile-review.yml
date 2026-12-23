@@ -29,7 +29,7 @@ jobs:
         run: |
           mutant() {
             local d; d=$(mktemp -d); cp lab/host/egress-profile_test.sh "$d/"; cp lab/host/egress-profile "$d/"
-            sed -i "$2" "$d/egress-profile"
+            sed -i "$2" "$d/egress-profile"; [[ -z ${4:-} ]] || sed -i "$4" "$d/egress-profile_test.sh"
             if sudo bash "$d/egress-profile_test.sh" >"$1.txt" 2>&1; then echo "$1 survived"; exit 1; fi
             echo "$1: $(grep FAIL "$1.txt")"
             grep -q "$3" "$1.txt" || { echo "$1 failed elsewhere"; tail -5 "$1.txt"; exit 1; }
@@ -40,7 +40,8 @@ jobs:
           mutant police-before-split \
             's/tc qdisc add dev "$dev" parent 7a71:1 handle 7a73: prio/{ tc qdisc del dev "$dev" clsact 2>\/dev\/null || true; tc qdisc add dev "$dev" clsact; }/; s/parent 7a73: matchall classid 7a73:1/egress matchall/; s/parent=7a73:1/parent=7a71:1/; s/filter show dev "$dev" parent 7a73:/filter show dev "$dev" egress/; /^clear_profile() {/a tc qdisc del dev "$dev" clsact 2>\/dev\/null || true' \
             "FAIL: the police judged 2[0-9] times"
-          mutant burst-64kb 's/burst 32kb mtu/burst 64kb mtu/' "FAIL: policer-10 passed a send of 32"
+          mutant burst-64kb 's/burst 32kb mtu/burst 64kb mtu/' "FAIL: policer-10's qdisc"
+          mutant burst-64kb-past-args 's/burst 32kb mtu/burst 64kb mtu/' "FAIL: policer-10 passed a send of 32" 's/burst 32Kb"/burst 64Kb"/; s/got <= 120))/got <= 200))/'
           mutant exceed-pass 's/conform-exceed drop/conform-exceed pipe/' "FAIL: policer-10: "
       - name: The bucket's mtu dropped (expected to pass)
         run: |
