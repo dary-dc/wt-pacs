@@ -170,8 +170,9 @@ curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$COMMIT/deploy/sec
 grep -c io_uring_setup /etc/wt-pacs/seccomp-uring.json
 ```
 
-Docker's default profile with the three `io_uring_*` calls allowed. Without it the server still serves and its banner
-says `read_ring=refused` (`README.md` §Container settings). **Worked if:** the count is not 0. **Undo:**
+Docker's default profile with the three `io_uring_*` calls allowed. Without it the server still serves, reading by
+plain calls (`README.md` §Container settings); serving every series, its banner names no series and so no `read_ring=`.
+**Worked if:** the count is not 0. **Undo:**
 
 ```sh undo
 rm -f /etc/wt-pacs/seccomp-uring.json
@@ -203,13 +204,14 @@ docker rmi "ghcr.io/dary-dc/wt-pacs-server:$COMMIT"
 
 ```sh install
 start "$COMMIT" && healthy
-docker logs wt-pacs-server 2>&1 | grep -o 'read_ring=[a-z]*'
+docker logs wt-pacs-server 2>&1 | grep -E '^(root|bind)='
+docker inspect -f '{{.HostConfig.SecurityOpt}}' wt-pacs-server
 docker inspect -f 'quota={{.HostConfig.NanoCpus}} pin={{.HostConfig.CpusetCpus}}' wt-pacs-server
 grep Cpus_allowed_list "/proc/$(docker inspect -f '{{.State.Pid}}' wt-pacs-server)/status"
 ```
 
-**Worked if:** `healthy` (a QUIC handshake to `ADDR:4433` trusting only the copied leaf, `README.md` §Health), and the
-cores are what `CORES` asked (§Cores). **Undo:**
+**Worked if:** `healthy` (a QUIC handshake to `ADDR:4433` trusting only the copied leaf, `README.md` §Health), the
+banner's `root=` and `bind=` lines, the profile in the security options, and the cores what `CORES` asked (§Cores). **Undo:**
 
 ```sh undo
 docker rm -f wt-pacs-server
