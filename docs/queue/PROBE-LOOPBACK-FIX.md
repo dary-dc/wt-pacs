@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 04:48 UTC
-heartbeat: 2026-12-23 06:08 UTC
+heartbeat: 2026-12-23 06:24 UTC
 by: guVX7b6R
-outputs: claude/probe-loopback-fix c369e52a9; claude/viewer-cells-messages f36508a87 PR 709; claude/probe-loopback-design 5d8a2d61b PR 710
+outputs: claude/probe-loopback-fix 9f616db92 PR 717; claude/viewer-cells-messages f36508a87 PR 709; claude/probe-loopback-design 5d8a2d61b PR 710
 
 ## Resume
 
@@ -20,3 +20,9 @@ outputs: claude/probe-loopback-fix c369e52a9; claude/viewer-cells-messages f3650
 2026-12-23 04:48 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The fix: draft PR 717 (`claude/probe-loopback-fix`, into `claude/app-shell-probe`). The echo binds `127.0.0.1` by number and gives the page its URL. A test dials that URL; CI mutates the bind to `::1` and the test fails. The start screen has no action bar, and its views sit inside the system bars. The timed links open the WebSocket once first; if it cannot open they say so in red and leave it out (tested in the smoke, mutated). Why the emulator missed it, from libcore source: Android's `getLoopbackAddress()` returns `::1`, while the JVM where the unit tests run returns 127.0.0.1. In fact the emulator's setup run did find it, but that fix (`eeb73a6e3`) stayed on `claude/local-link-emulator`, and the phone's APKs were built without it.
+CI run 51259735160 (Android 16 x86_64 emulator, WebView 133; behaviour only, no times): all 7 loads started by a tap at the button's place wrote rows. WebSocket echoes were byte-exact from 64 KiB to 4 MiB. Timed links: 25 of 25 visits; on the cleartext-default build the WebSocket was refused (1006) and the red line showed, 20 of 20 visits on the other links. Rows and the new APK checksums are on the ledger; the run sheet's steps 6 and 7 now name them for the next sitting. An earlier run, 51257331073, failed on a System UI "isn't responding" dialog; the emulator driver now waits it out.
+Also: PR 709 (`viewer_cells.py`, into `claude/release-v0`) adds plain messages for a report without `steps` and for silent DevTools; 47 tests pass, 4 mutants caught. PR 710 (into `claude/app-options`) adds one rule to `docs/native/design.md`. The iOS probe already binds IPv4 loopback.
+Not run: the local gate stops at its prerequisites (no WASM build; nothing installed). Note: `claude/release-v0` already has PR 618's one-line bind, so merging there gives a trivial conflict.
+In plain words: the phone test failed its WebSocket checks because the test app was listening on the IPv6 loopback address while the page dialled the IPv4 one. That is fixed, the buttons can be pressed by touch again, and the app now warns on screen at once if the link fails. New builds with checksums are ready for the next phone sitting.
