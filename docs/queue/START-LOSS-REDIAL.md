@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 10:03 UTC
-heartbeat: 2026-12-23 10:11 UTC
+heartbeat: 2026-12-23 10:12 UTC
 by: ixRYs3Yi
 outputs: claude/start-loss-redial, 3fbc435f5, PR 736
 
@@ -13,3 +13,13 @@ outputs: claude/start-loss-redial, 3fbc435f5, PR 736
 2026-12-23 10:03 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 736, `claude/start-loss-redial` `3fbc435f5` into `claude/release-v0`, at base `d38be878b`.
+Cause (read from the trial's rows and the code, not run on the emulator): the session was not lost after its open. The first picture came from the cache before the app's link dialled. The link then closed 1006 before its `open`. `firstDial` retried only a `DialTimeoutError`, so it rethrew, `command` sent `failed` −1, and `consumer.js`'s "failure before `started`" ended the start. The step that ends it is `firstDial`. In WS and WT nothing separates the open from `started` (derived).
+Reproduced in the dispatch rig, headless Chromium with the fake transport in the worker (`fake-session.ts` gains `?client=ws`). On the base it fails over TS ("dial refused") and over the WebSocket client ("the WebSocket dial failed (code 1006)").
+Fix: under `survival`, `firstDial` re-dials any failure up to `tries`. Tests: `aFirstDialLostOutrightIsDialledAgain` (ts and ws) and `aFirstDialLostAtEveryTryFailsByName`, replacing `aRefusedFirstDialFailsAtOnce`. Both fail on the base, and two mutants are killed.
+Measured here: dispatch/ts 740/740 and downloader/ts 52/52. Node tests, type-check, comment budget, the pinned bundle and the line-doc size pass. Not run: the full gate and the -wasm rigs, because no WASM pkg is built in this container. `contract/run.mjs` exits 2 for the same reason. `check_links` has 3 misses, in files this branch does not touch. CI's gate does not run on this branch or on PRs into release-v0, so the merge's push is the CI check. Log: `docs/queue/START-LOSS-REDIAL/gate.log`.
+Docs corrected in place: ARCHITECTURE §A dial that never settles, WIRE.md, admission.md, the client README; `docs/lines/client.md` updated.
+Limits: a fake transport on desktop Chromium. Nothing ran on a phone or emulator, and nothing against the app shell's link (not on release-v0).
+For the owner: if the network changes in the viewer's first second, the page now tries again instead of showing an error. The price: a server that is really unreachable or misconfigured is reported after about 5 attempts and 4 s of waiting (derived), not at once.
+Owner decision: whether that delay is acceptable. The alternative is to keep refusals immediate and accept the miss, since a browser cannot tell a refusal from a dropped network.
