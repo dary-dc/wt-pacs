@@ -34,8 +34,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
-| **BY-HAND-REPORTS** (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
-| **BY-HAND-REPORTS-REVIEW** | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
+| BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
+| BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
