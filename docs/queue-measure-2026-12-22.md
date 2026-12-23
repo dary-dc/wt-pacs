@@ -447,6 +447,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | PROBE-LOOPBACK-FIX-REVIEW | 12-23 03:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS | 12-23 03:15 | — | `claude/switch-best-designs` from `claude/release-v0`: one page; draft PR | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS-REVIEW | 12-23 03:15 | SWITCH-BEST-DESIGNS done | blind, an advocate for reconnecting and one for moving; not merged | 12-27 12:00 |
+| SWITCH-BEST-DESIGNS-FIX | 12-23 05:55 | — | `claude/switch-best-designs` (PR 712): B1, B2, M1–M5, m1–m4; draft PR updated | 12-27 12:00 |
+| SWITCH-BEST-DESIGNS-FIX-REVIEW | 12-23 05:55 | SWITCH-BEST-DESIGNS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SWITCH-WAIT-FIRST-ASK | 12-23 05:45 | — | `claude/switch-wait-first-ask` from `claude/release-v0`: the emulated waits from the first ask; draft PR | 12-27 12:00 |
 | SWITCH-WAIT-FIRST-ASK-REVIEW | 12-23 05:45 | SWITCH-WAIT-FIRST-ASK done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-DROPS | 12-23 04:00 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
@@ -3258,6 +3260,14 @@ sent none, and 78 of 80 fills on Wi-Fi lost never finished; the first PING shoul
 ### SWITCH-BEST-DESIGNS-REVIEW
 
 Blind, §Reviews, an advocate for each side.
+
+### SWITCH-BEST-DESIGNS-FIX
+
+*Appended by SWITCH-BEST-DESIGNS-REVIEW, 2026-12-23* (`docs/queue/SWITCH-BEST-DESIGNS-REVIEW/findings.md`). *Plan.* On `claude/switch-best-designs`, the page only, corrected in place (`docs/adr/disk-access.md` §2's form). B1: recompute `ΔX` with the second window's stall as `max(0, R − 240 000 B / rate)`; recompute §4's ranges keeping `R` the same term on both sides; M2 against a dial at the signal over *NM* §4's `[−ΔX, +R − ΔX]`; the tunnel row says which design it compares and gives 0 against a reconnect that keeps its old session; the browser's R1 with the opening ask in the URL (`2.1–2.5R + X(F)`); then the headline, §7's prediction and design.md's one line from the new numbers. B2: read whether quinn-proto at the release's pin answers a PATH_CHALLENGE from a new address on a connection that has not moved (quoted with file and line), or write "not read" and mark the headline and §7 item 4 provisional on it. M1–M5 and m1–m4 as the findings say. Checked by: each changed number recomputed in the page from its terms; `check_links.py` none new; the line-doc size step on a scratch merge onto `claude/release-v0`. Nothing runs.
+
+### SWITCH-BEST-DESIGNS-FIX-REVIEW
+
+Blind, §Reviews: B1's arithmetic redone, B2's quote read at its file and line, nothing else changed.
 
 ### SWITCH-WAIT-FIRST-ASK
 
