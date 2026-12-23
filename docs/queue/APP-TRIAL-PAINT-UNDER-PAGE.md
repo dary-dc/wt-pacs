@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:04 UTC
-heartbeat: 2026-12-23 18:38 UTC
+heartbeat: 2026-12-23 19:03 UTC
 by: 7toCYGo2
-outputs: claude/app-trial-paint-under-page cc218ed2a
+outputs: claude/app-trial-paint-under-page 68bdff05b
 
 ## Resume
 
+2026-12-23 19:03 UTC: Setup run 3: the app loaded, the page asked, the layer painted; it aborted on the off-screen reference (an RGBA target under the BGRA pipeline). 68bdff05b paints the reference with a second painter on RGBA; setup run next. Next: read its verdict and logs; then a counted run (no [setup]).
 2026-12-23 18:38 UTC: Setup run 2 (b2d4b3ec3) built the app; the app ended at launch on both runtimes (home screen in the shots). cc218ed2a keeps the app's stdout/stderr and crash reports; setup run 51408910793. Next: read out/logs in its artifact, fix the crash.
 2026-12-23 18:18 UTC: Setup run 51393912758 (b2d4b3ec3): its visits over an hour, something waits (timeout 150 min). Next: its ios log and artifact; bound each wait.
 2026-12-23 17:51 UTC: Setup run 51393912758 (b2d4b3ec3): built, in its visits for 25+ min. Next: its ios log and artifact paint-under-page-ios; fix or start the counted run.
