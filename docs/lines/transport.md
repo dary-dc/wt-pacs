@@ -93,7 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| (new) | the transport by the link: theory, no run, [`../transport/evidence/transport-by-link.md`](../transport/evidence/transport-by-link.md) (`claude/transport-by-link`, into `claude/fast-link-run`), 2026-12-23: no rule earns its code; reopened only if WS still leads a clean 40 ms cell after WT's start is fixed | draft, review owed |
+| #697 | the transport by the link: theory, no run, [`../transport/evidence/transport-by-link.md`](../transport/evidence/transport-by-link.md) (`claude/transport-by-link`, into `claude/fast-link-run`), 2026-12-23: no rule earns its code; reopened only if WS still leads a clean 40 ms cell after WT's start is fixed | draft, review owed |
 
 ## Owed runs
 
