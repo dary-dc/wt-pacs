@@ -15,6 +15,7 @@ Ends "ready to merge: claude/app-options, <commit>" or a fix row and its review 
 
 ## Resume
 
+2026-12-23 13:11 UTC: Plan pushed. Review tree /tmp/wt-review at fa81835a6. Next: advocates (subagents) per way on §5, own checks of the brief, numbers, sources; review.md under docs/queue/APP-TRIALS-COMPARED-REVIEW/.
 2026-12-23 13:11 UTC: claimed. Next: the brief.
 
 ## Result
