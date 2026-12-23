@@ -1,0 +1,29 @@
+{
+ "input": 493,
+ "read": 57984508,
+ "w5m": 22700,
+ "w1h": 344675,
+ "out": 150208,
+ "requests": 258,
+ "side_requests": 2,
+ "start_load": 44220,
+ "peak_context": 374086,
+ "idle_over_5m": 32,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 17.3294,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-haiku-5-5",
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T00:30:27.234Z",
+ "through": "2026-12-23T06:21:17.333Z",
+ "session_id": "5617efbd-4343-54dd-bcf7-6366855e2769",
+ "line": "usage: 258 requests (2 subagent), read 57985k, write 23k 5m + 345k 1h, input 493, output 150k, start load 44k, peak context 374k, 0 misses (0 rewritten), 32 waits over 5 min, 0 compactions, ~$17.33 at list price, claude-haiku-5-5+claude-opus-5-5, through 2026-12-23 06:21 UTC",
+ "branch": "claude/viewer-in-app-shell",
+ "remote_session": "cse_01BSzJmyvpLCspUXYiARDsAA",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
