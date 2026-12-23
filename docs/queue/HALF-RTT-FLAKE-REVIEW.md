@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or the fix rows; minors named as minors.
 
 ## Resume
 
+2026-12-23 09:15 UTC: Plan pushed; diff read. Next: build server tests at fd26e28a2 (cd server; cargo test --lib half_rtt), then port-reuse/no-filter/split-write mutants from docs/queue/HALF-RTT-FLAKE/experiments/.
 2026-12-23 09:15 UTC: claimed. Next: the brief.
 
 ## Result
