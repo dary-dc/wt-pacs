@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:57 UTC
-heartbeat: 2026-12-23 14:16 UTC
+heartbeat: 2026-12-23 14:26 UTC
 by: Uz72reWj
-outputs: claude/web-view-own-transport 458152b6c
+outputs: claude/web-view-own-transport 22c0f68b4
 
 ## Resume
 
+2026-12-23 14:26 UTC: Setup 2 complete (all passes; iOS 26.2 no WT -> fallback; 26.4/26.5 WT). Counted run at 22c0f68b4: run 51355742467, 3 rounds. Next: when done, rows to docs/native/evidence/viewer-over-its-own-webtransport/run-<id>-22c0f68b4/, Results + plain prose, design.md Open 1 line, line doc, draft PR into claude/app-trial-no-socket.
 2026-12-23 14:16 UTC: Setup 2 Android rows pushed; iOS job of run 51343643405 still running (3 runtimes). Next: iOS rows, then counted run.
 2026-12-23 13:57 UTC: Setup 2 (095b4b30b, run 51343643405): Android all passes both arms both WebViews; iOS (26.2, 26.4, 26.5) still running. Next: read iOS, save setup-095b4b30b rows, then counted run.
 2026-12-23 13:27 UTC: Setup 1 (57fe4e681): WT works in Android WebView 133/162 and WKWebView 26.5; check visits failed on the lab hook's SharedArrayBuffer test (patched in job). Setup 2 pushed 095b4b30b, run 51343643405. Next: read it, then counted run (commit without [setup]); append the release's hooks.js fix row + review.
