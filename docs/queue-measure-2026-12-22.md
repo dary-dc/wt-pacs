@@ -636,6 +636,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
 | HOST-BY-HAND-GUIDE-FIX (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23: B1) | 12-23 16:20 | HOST-BY-HAND-GUIDE-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-27 12:00 |
 | HOST-BY-HAND-GUIDE-FIX-REVIEW (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23) | 12-23 16:20 | HOST-BY-HAND-GUIDE-FIX done | blind, §Reviews; the mutants of `claude/host-by-hand-review` rerun on the fix; not merged | 12-28 12:00 |
+| HOST-BY-HAND-GUIDE-FIX-2 (appended by HOST-BY-HAND-GUIDE-FIX-REVIEW, 12-23: B1, B2; n1, n2) | 12-23 17:55 | HOST-BY-HAND-GUIDE-FIX-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-27 12:00 |
+| HOST-BY-HAND-GUIDE-FIX-2-REVIEW (appended by HOST-BY-HAND-GUIDE-FIX-REVIEW, 12-23) | 12-23 17:55 | HOST-BY-HAND-GUIDE-FIX-2 done | blind, §Reviews; the mutants of `claude/host-by-hand-fix-review-mutants` rerun on the fix; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-FIX | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | the same section on `claude/one-connection-trial`; PR 747 updated | 12-27 20:00 |
@@ -4498,6 +4500,23 @@ a branch of the row's own that carries that workflow with its trigger renamed, t
 ### HOST-BY-HAND-GUIDE-FIX-REVIEW
 
 Blind, §Reviews: B1's mutant and the other two rerun on the fix; ends "ready to merge: claude/host-by-hand, commit" or the fix rows.
+
+### HOST-BY-HAND-GUIDE-FIX-2
+
+*Plan.* Decides: whether the page's checks show what its *Worked if* lines claim. From `docs/queue/HOST-BY-HAND-GUIDE-FIX-REVIEW/findings.md`,
+on `claude/host-by-hand`. **B2**, simplest first: `check` asserts the container runs (`{{.State.Running}}` beside
+`{{.Config.Image}}`, or `healthy` as its first line), so every `start … && healthy` list is covered by what the check asserts,
+not by one more line; only if that cannot work, the way back's chain one command to a line. **B1**: step 6's
+`ls … && readlink … && grep …` one check to a line. Then one pass over the page's remaining `&&` lists (n2 among them): each
+either ends in a check, or a later check catches its failure; name in the result any that does neither, and fix it the same way.
+n1 as worded. Nothing else. Checked by: `by-hand.yml` green on all three runners at the pushed commit; `viewer-missing` and
+`back-start-fails` (as `.github/workflows/by-hand-mutants.yml` on `claude/host-by-hand-fix-review-mutants` applies them) red,
+and the other four as before, on a branch of the row's own carrying that workflow with its trigger renamed, the run cited.
+The line doc stays within 12 288 bytes on the scratch merge onto `claude/deploy-from-zero` (5 to spare now).
+
+### HOST-BY-HAND-GUIDE-FIX-2-REVIEW
+
+Blind, §Reviews: the six mutants rerun on the fix; ends "ready to merge: claude/host-by-hand, commit" or the fix rows.
 
 ### EXACT-ONE-DOWNLOADER-THEORY
 
