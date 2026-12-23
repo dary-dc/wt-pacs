@@ -44,6 +44,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * The WebSocket's writer yields once a frame, so a Close mid-fill is read before the next frame ([`evidence/websocket-close-mid-fill.md`](evidence/websocket-close-mid-fill.md)).
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
+* Behind nginx, keep-alive on its 443 listener ends a WebSocket tunnel whose reader vanished while idle ([`../../deploy/README.md`](../../deploy/README.md) §The WebSocket on 443).
 
 ## Decided
 
