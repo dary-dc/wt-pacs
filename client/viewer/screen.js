@@ -22,8 +22,7 @@ export function overlayText(about, quality, lossy) {
   return `${route} · ${kb} KB · decode ${ms} ms${series}`;
 }
 
-/** The error the status line ends with, of `errors` as the page collected them, while `shown` is painted: not a lossless check its frame has since passed,
- *  nor a lost ask whose frame was shown after it (`shownAt`: a frame's index → `errors.length` when last shown). */
+/** The status line's error while `shown` is painted: not a lossless check its frame passed, nor a lost ask its frame was shown after (`shownAt`: index → `errors.length`). */
 export const lastError = (errors, shown, shownAt = new Map()) =>
   errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i}: lossless: `)) && !(k < shownAt.get(askedAgain(e))));
 const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]);
