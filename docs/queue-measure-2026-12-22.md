@@ -486,8 +486,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | APP-TRIAL-REACT-NATIVE-FIX-REVIEW | 12-23 06:55 | APP-TRIAL-REACT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
-| START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23) | 12-23 12:00 | — | `claude/start-loss-redial` from `claude/release-v0`: the fix, a test that fails without it; draft PR | 12-27 12:00 |
-| START-LOSS-REDIAL-REVIEW | 12-23 12:00 | START-LOSS-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-28 12:00 |
+| START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23) | 12-23 10:00 | — | `claude/start-loss-redial` from `claude/release-v0`: the fix, a test that fails without it; draft PR | 12-27 12:00 |
+| START-LOSS-REDIAL-REVIEW | 12-23 10:00 | START-LOSS-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-28 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
 | POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00) | 12-23 07:00 | POLICER-BUNDLES-FIX-REVIEW done (moved by POLICER-BUNDLES-REVIEW, B1) | `claude/policer-profile-fix` from `claude/h2-arm-build`: `policer-10` a policer on arrival, its test on a runner; draft PR | 12-29 12:00 |
