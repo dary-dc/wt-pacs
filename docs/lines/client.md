@@ -22,8 +22,8 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-2026-12-23: #684 (`claude/page-messages-trim`) trims page messages found unread; fixes reviewed, the last fix's review
-next. Overlaps #637 on `paint-worker.js` and `web-files.sh`.
+2026-12-23: #684 (`claude/page-messages-trim`) trims unread page messages; every fix reviewed, no blocker: ready to merge.
+Overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 
