@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 17:35 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -36,6 +36,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
 | BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
+| BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
+| BY-HAND-ANY-HOST-REVIEW | 12-23 17:30 | BY-HAND-ANY-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
@@ -4801,5 +4803,25 @@ Ruled out: a script or a clone left on the host. Checked by: all three runners g
 seconds without the transport, for someone who follows the page this afternoon.
 
 ### BY-HAND-REPORTS-REVIEW
+
+Blind, §Reviews.
+Also check, found while the page's steps were rehearsed on a host (12-23): (1) the rendered site keeps `alias /studies/…` for
+`/series/metadata`, a folder the host does not have, so it answers 404: point it at `/srv/wt-pacs-studies/`; (2) nginx's workers
+can write the report log again after it is rotated and reopened; (3) another site of the host may already listen on
+`127.0.0.1:8765`, so the report's inner hop has its port as a setting. Each absent from the page is a finding.
+
+### BY-HAND-ANY-HOST (the coordinating session, 2026-12-23)
+
+*The owner, 2026-12-23:* why nginx on the host, and what a host without one does. *Decides:* whether one page serves both kinds of
+host with nothing of the product changed and nothing it does left out. *Plan, simplest first:* the page says in its first lines
+which host it is on. **443 already belongs to the host's nginx:** the steps as they are. **443 is free:** the web image runs as it
+is, a second container started by one `docker run` with the environment, mounts and ports `deploy/compose.yml` and
+`compose.host.yml` give it, so no nginx is installed, HTTP/2 comes with it, and `page`, `link` and `site` are not used. Then a table
+of what the usual deploy gives (reports, HTTP/2, the certificate's renewal, the WebSocket, several series, the health checks, the
+way back), one line each: kept, or what the page leaves out and why; anything left out without a reason is put back.
+Ruled out: compose or a clone on the host. Checked by: `by-hand.yml` with one more runner that has no nginx, the same checks, the
+series opened in Chromium over WebTransport and the WebSocket, every undo, the host as found.
+
+### BY-HAND-ANY-HOST-REVIEW
 
 Blind, §Reviews.
