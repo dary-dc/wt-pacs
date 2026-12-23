@@ -43,6 +43,8 @@ adb shell cmd wifi set-wifi-enabled enabled
 adb shell settings put global mobile_data_always_on 0
 echo "mobile_data_always_on: found $FOUND, set $(setting)" | tee "$OUT/always-on.txt"
 [[ "$(setting)" == 0 ]] || { log "mobile_data_always_on did not read back 0"; exit 1; }
+python3 $HERE/emulator_networks.py --adb "$(command -v adb)" watch > "$OUT/watch.jsonl" &
+PIDS+=("$!")
 
 adb shell "echo '$FLAGS' > /data/local/tmp/chrome-command-line"
 adb shell am set-debug-app --persistent "$BROWSER"
@@ -70,3 +72,5 @@ sys.exit(not (len(rows) == 2 and all(r["result"] and len(r["result"]["frames"]) 
 log "rounds: $ORDER"
 run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60
 clocks "after the rounds"
+echo "clocks: emulator $(adb shell date +%s%3N | tr -d '\r') host $(date +%s%3N)" > "$OUT/net-clocks.txt"
+python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" "$OUT/net-clocks.txt" > "$OUT/drops.jsonl"

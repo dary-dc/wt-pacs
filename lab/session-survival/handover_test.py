@@ -85,6 +85,13 @@ class Verdict(unittest.TestCase):
         v = handover.verdict(round_row(frames=frames), [])
         self.assertEqual((v["wait_before_ms"], v["switches"][0]["longest_wait_ms"]), (100, 8000))
 
+    def test_a_session_recycled_at_a_switch_is_recycled_not_kept(self):
+        """`change=recycle` dials a replacement and swaps without a re-dial: the switch did reach the session."""
+        row = round_row()
+        row["result"]["recycledAt"] = [3900]
+        v = handover.verdict(row, [path("s1", "10.0.0.1:5000", 1000)])
+        self.assertEqual(v["outcomes"], ["recycled", "kept"])
+
     def test_a_move_off_wifi_then_a_death_on_the_return_reads_moved_then_died(self):
         """Each switch has its own outcome: a session that moves at Wi-Fi to mobile data and dies on the way back must
         not print the theory's `died` for the round."""
@@ -486,10 +493,11 @@ class Trial(unittest.TestCase):
         self.assertEqual(handover.silence(res, 100, 200), 1000)
         self.assertIsNone(handover.silence(res, 9500, 10_000))
 
-    def test_the_usual_gap_is_the_median_between_arrivals_before_the_first_switch(self):
-        """The try's own pace, from frames alone: the first ask is not an arrival."""
+    def test_the_usual_gap_is_the_longest_between_arrivals_before_the_first_switch(self):
+        """A paced fill's parts land 0.5 s and 1 s apart: its usual longest is 1 s, as a silence is a longest; the first
+        ask is not an arrival."""
         res = {"issuedAt": 0, "frames": [{"at": 900}, {"at": 1400}, {"at": 2400}, {"at": 3500}, {"at": 9000}]}
-        self.assertEqual(handover.usual_gap(res, 3000), 750)
+        self.assertEqual(handover.usual_gap(res, 3000), 1000)
         self.assertIsNone(handover.usual_gap(res, 1000))
 
     def test_the_best_webtransport_arm_is_the_shortest_median_at_the_drop_and_the_fill_beats_it(self):
@@ -517,6 +525,16 @@ class Trial(unittest.TestCase):
         """Rounds that split both ways by large margins decide nothing at this n."""
         d = self.tries({"built": [1500, 1500, 1500, 1500], "fetch-fill": [500, 2600, 400, 2700]})
         self.assertEqual(handover.decide(d)["verdict"], "not decided at this n")
+
+    def test_a_drop_with_cellular_already_up_is_neither_paired_nor_counted(self):
+        """Such a drop has no switch to wait through; the try's return is still read."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "fetch-fill": [1000, 1100, 1050, 900]})
+        for t in d:
+            t["drop_void"] = t["round"] == 1
+        v = handover.decide(d)
+        self.assertEqual((v["fill_drops"], v["paired_rounds"]), (3, 3))
+        self.assertEqual(v["drop_median_ms"]["built"], 2600)
+        self.assertEqual(v["back_median_ms"]["fetch-fill"], 500)
 
     def test_a_void_try_is_neither_paired_nor_counted(self):
         """A void best-arm try drops its round from the pairing; a void fill is not one of its drops."""

@@ -7,7 +7,7 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md Â
   handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
   handover.py lab-get-summary rows.jsonl lab-get-rows.jsonl
-  handover.py trial rows.jsonl path-rows.jsonl lab-get-rows.jsonl
+  handover.py trial rows.jsonl path-rows.jsonl lab-get-rows.jsonl [--drops emulator_networks-rounds.jsonl]
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
 (WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
@@ -134,14 +134,16 @@ def verdict(row, path_rows):
     switches = []
     for s, start, end in zip(row["switches"], at, ends):
         redials = sum(start <= t < end for t in res["resumedAt"])
+        recycles = sum(start <= t < end for t in res.get("recycledAt") or [])
         moved = sorted({sid for t, sid in changes if start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS})
         waits = [f["at"] - f["askedAt"] for f in res["frames"]
                  if start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
         switches.append({
             "to": s["to"],
-            "outcome": "died" if redials else "moved" if moved else "kept",
+            "outcome": "died" if redials else "recycled" if recycles else "moved" if moved else "kept",
             "moved_sessions": moved,
             "redials": redials,
+            "recycles": recycles,
             "longest_wait_ms": round(max(waits)) if waits else None,
         })
     unclaimed = sorted([t, sid] for t, sid in changes if t < at[0] - CLOCK_SLACK_MS)
@@ -240,10 +242,10 @@ def silence(res, start, end):
 
 
 def usual_gap(res, before):
-    """The median gap between frames' arrivals before `before`: the try's own pace, which a switch's silence exceeds."""
+    """The longest gap between frames' arrivals before `before`: the longest the try's own pace makes, as a silence is."""
     arrivals = sorted(f["at"] for f in res["frames"] if f["at"] < before)
     gaps = [b - a for a, b in zip(arrivals, arrivals[1:])]
-    return round(statistics.median(gaps)) if gaps else None
+    return round(max(gaps)) if gaps else None
 
 
 def decide(tries, fill="fetch-fill"):
@@ -252,7 +254,7 @@ def decide(tries, fill="fetch-fill"):
     fell back at most of its drops, or if, paired by round with that arm, its wait added at the drop was not shorter in
     most rounds, unless the paired differences' median lies within two standard errors of nought (then not decided)."""
     counted = [t for t in tries if t["outcomes"] != ["void"]]
-    drop = {(t["round"], t["arm"]): t["extra"][0] for t in counted if t["extra"][0] is not None}
+    drop = {(t["round"], t["arm"]): t["extra"][0] for t in counted if t["extra"][0] is not None and not t.get("drop_void")}
     back = {}
     for t in counted:
         if len(t["extra"]) > 1 and t["extra"][1] is not None:
@@ -262,7 +264,7 @@ def decide(tries, fill="fetch-fill"):
         medians.setdefault(arm, []).append(s)
     medians = {arm: statistics.median(v) for arm, v in sorted(medians.items())}
     best = min((arm for arm in medians if arm != fill), key=medians.get, default=None)
-    fills = [t for t in counted if t["arm"] == fill]
+    fills = [t for t in counted if t["arm"] == fill and not t.get("drop_void")]
     lost = sum(t["outcomes"][0] in ("died", "fell back") for t in fills)
     diffs = [drop[(t["round"], fill)] - drop[(t["round"], best)] for t in fills
              if (t["round"], fill) in drop and (t["round"], best) in drop]
@@ -288,8 +290,9 @@ def trial(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
     addresses, moves = lab_get_logs(json.loads(l) for l in open(a.lab_get_rows) if l.strip())
+    drops = [json.loads(l) for l in open(a.drops) if l.strip()] if a.drops else [{}] * len(rows)
     tries = []
-    for row in rows:
+    for row, net in zip(rows, drops):
         v = verdict_fetch(row, addresses, moves) if row["arm"].startswith("fetch") else verdict(row, path_rows)
         at = [s["at"] for s in row["switches"]]
         spans = zip(at, at[1:] + [float("inf")])
@@ -297,7 +300,7 @@ def trial(a):
         base = usual_gap(row["result"], at[0]) if silences else None
         extra = [None if s is None or base is None else s - base for s in silences]
         tries.append({"round": row["round"], "arm": row["arm"], "outcomes": v["outcomes"], "silences": silences,
-                      "usual_gap": base, "extra": extra})
+                      "usual_gap": base, "extra": extra, "drop_void": bool(net.get("drop_void"))})
         print(json.dumps(tries[-1]))
     print(json.dumps(decide(tries)))
 
@@ -412,6 +415,7 @@ def main(argv=None):
     t.add_argument("rows")
     t.add_argument("path_rows")
     t.add_argument("lab_get_rows")
+    t.add_argument("--drops", help="emulator_networks.py rounds' lines, one a try in order: a drop with cellular up is void")
     a = ap.parse_args(argv)
     {"run": run, "trial": trial, "summary": summary, "fetch-summary": fetch_summary, "lab-get-summary": lab_get_summary}[a.cmd](a)
 
