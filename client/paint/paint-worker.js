@@ -193,7 +193,6 @@ function readback(width, height) {
 function prepare() {
   programs.clear();
   source = tableTex = picture = null;
-  cached.frame = cached.table = null;
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   fbo = gl.createFramebuffer();
 }

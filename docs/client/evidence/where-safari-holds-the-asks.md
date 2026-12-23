@@ -297,3 +297,23 @@ machines. That changes how the viewer's page shows its pictures, so it is writte
 decides it is your quick check on a real Mac or iPhone (`?preset=on-demand`, press the right arrow a few times): if
 every press shows a new frame, real hardware is fine and the recovery is enough; if it freezes, the hand-off is worth
 building.
+
+## 13. Steps on a restored context (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether the restore (built, §9) is enough on these runners. §9's rounds carried one paint on each restored
+context and sent no step after it, so they cannot show a hold after a restored context's next paint (§8: the hold
+follows a paint, the first or the second).
+
+* **Holds**: in `after-restore`, all 7 steps after the restore paint, and the view worker's longest silence from the
+  first of them is under 2 s, every round of both images. Then §9, §11's rule and §12 stand, scoped to these rounds.
+* **Refuted**: a second silence of about 15 s after a step on the restored context. Then the reader on these runners
+  waits about 15 s every one or two steps, the restore is not enough, and §11's bitmap hand-off is owed on these
+  runners whatever real hardware shows.
+* **Neither**: no loss within 45 s of the first step, or no draw after it; the round says so and decides nothing.
+
+**The run**: `held_asks.py` arm `after-restore`, the product's Safari page: one step; once the page shows the loss and
+the view worker's draw count passes its last count before the loss, seven steps 500 ms apart, then 30 s watched.
+Interleaved with `500ms` (§3), two rounds each, seed 1224, both runner images, beat.js loaded (§8); workflow
+`safari-paint-hold.yml`, read by `beat_summary.py` and `held_summary.py`. The first run in which every arm reads is
+counted. *Fixtures*: §3's (80 copies of one 16-bit grey frame on the runner's loopback); GitHub's macOS runners,
+virtual machines, not a real Apple GPU (§10).

@@ -133,9 +133,10 @@ globalThis.restore = async () => {
   const gl = canvas.getContext("webgl2");
   const context = gl.getExtension("WEBGL_lose_context");
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
-  const pixels = new SharedArrayBuffer(16);
+  // 5 bytes a row: an upload under the default 4-byte row alignment fails.
+  const pixels = new SharedArrayBuffer(15);
   new Uint8Array(pixels).fill(255);
-  const frame = { pixels, width: 4, height: 4, bits: 8, components: 1, signed: false };
+  const frame = { pixels, width: 5, height: 3, bits: 8, components: 1, signed: false };
   const outcome = async (same) => {
     try {
       await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
