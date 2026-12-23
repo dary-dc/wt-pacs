@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:04 UTC
-heartbeat: 2026-12-23 17:51 UTC
+heartbeat: 2026-12-23 18:18 UTC
 by: 7toCYGo2
 outputs: claude/app-trial-paint-under-page b2d4b3ec3
 
 ## Resume
 
+2026-12-23 18:18 UTC: Setup run 51393912758 (b2d4b3ec3): its visits over an hour, something waits (timeout 150 min). Next: its ios log and artifact; bound each wait.
 2026-12-23 17:51 UTC: Setup run 51393912758 (b2d4b3ec3): built, in its visits for 25+ min. Next: its ios log and artifact paint-under-page-ios; fix or start the counted run.
 2026-12-23 17:25 UTC: b2d4b3ec3 pushed (setup run 51393912758): the first setup run built the decoders for the simulator, failed at serve.sh for want of the transports' build, now added. Local gate stops at its prerequisites (no WASM pkg in this container); CI is the check. Next: read run 51393912758's ios log; fix; then a counted run (no [setup]).
 2026-12-23 17:14 UTC: 9f3996188: the protocol page docs/native/evidence/paint-under-page.md pushed (pre-registered). CI run 51391436782 (setup, 6968ccf5d) in progress, and a run of 9f3996188 queued. Next: read the ios job's log, fix, rerun until the visits run; then the counted run's rows into docs/native/evidence/paint-under-page/.
