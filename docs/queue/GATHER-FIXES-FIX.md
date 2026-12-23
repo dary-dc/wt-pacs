@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 23:48 UTC
-heartbeat: 2026-12-23 00:50 UTC
+heartbeat: 2026-12-23 01:05 UTC
 by: k97wsE8o
 outputs: claude/release-gather-fixes 4a4e1d1cd, draft PR 679
 
 ## Resume
 
+2026-12-23 01:05 UTC: 2026-12-23 01:05 UTC: waiting on the re-run gate job of CI 51209592223 (4a4e1d1cd); result drafted in scratch. Next: ledger.py done.
 2026-12-23 00:50 UTC: 2026-12-23 00:50 UTC: CI 51209592223 on 4a4e1d1cd: deploy success; gate failed on an_ask_finishes_ahead_of_the_fill_queued_before_it (the m2 flake, FLAKY-CHECKS-FIX); failed job re-run once. Next: its result, then ledger.py done.
 2026-12-23 00:46 UTC: 2026-12-23 00:46 UTC: waiting on CI run 51209592223 on 4a4e1d1cd (deploy success, gate running); result drafted. Next: ledger.py done.
 2026-12-23 00:34 UTC: 2026-12-23 00:34 UTC: all items done at 4a4e1d1cd (docs-only after 80f87b81d, whose gate+deploy passed, deploy on re-run). m2: 1/40 vs 11/40, from #629's merge; FLAKY-CHECKS-FIX appended. PR 679 body rewritten (the session's GitHub access re-appends a Generated-by footer). Next: CI on 4a4e1d1cd, then ledger.py done.
