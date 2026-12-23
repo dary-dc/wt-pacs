@@ -123,6 +123,13 @@ run 1 sh deploy/entrypoint_test.sh
 step "deploy: the web host keeps a report of schema 1 to 4, never an automated visit's"
 run 1 "$PYTHON" deploy/visit_kept_test.py
 
+step "deploy: both servers serve the WebSocket under compose.yml, alone and with compose.host.yml, the pair's profile on"
+if docker compose version >/dev/null 2>&1; then
+  run 1 "$PYTHON" deploy/compose_test.py
+else
+  skip "the compose files' resolved check (docker compose)"
+fi
+
 step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
 run 1 bash scripts/demo-pair_test.sh
 
