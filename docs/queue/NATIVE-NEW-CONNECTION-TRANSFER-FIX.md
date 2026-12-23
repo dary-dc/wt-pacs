@@ -4,6 +4,16 @@ heartbeat: 2026-12-23 18:57 UTC
 by: vqQEp8Gi
 outputs: (none yet)
 
+## Plan
+
+Decides: why the reconnect's new connection takes 0.40-0.66 s (bimodal) from the ask to the last byte of a 607 232-byte frame where the trial link gives R + X(F) = 0.32 s, and whether the product removes it with one server value or nothing (amended brief: option (b) dropped, (c) first).
+Options, simplest first: (a) nothing: say the measured ramp, the move or nearby's depth covers it; (c1) start-up pacing from quinn's 333 ms initial RTT (pacer rate = window / smoothed RTT before samples settle); (c2) a receive window (stream or connection) below the frame; (c3) the ack rate (the client's ack delay or ack-eliciting threshold holding BBR's bandwidth estimate).
+Read by source first (quinn-proto 0.11.19 as patched: pacing.rs, bbr, the client's TransportConfig, the server's), with each option's predicted shape per round trip.
+Then a trace: the server's cc trace (window, bytes in flight, pacing per send) on the reconnect's new connection in W-jump, the trial's driver, same seed, arms interleaved, on a CI runner; its page section (first-version-trial.md §6) pushed before the counted run.
+A fix only if one value explains it: built, mutated once, W-jump and W-read rerun 12 rounds interleaved against the default. Else (a) with the measured ramp.
+Also: correct §5's "a new connection's congestion window starts small" sentence in place; the split is 10/14, not 9/15.
+Output: claude/native-new-connection-transfer from claude/native-first-version-trial; draft PR into it.
+
 ## Resume
 
 2026-12-23 18:57 UTC: claimed. Next: the brief.
