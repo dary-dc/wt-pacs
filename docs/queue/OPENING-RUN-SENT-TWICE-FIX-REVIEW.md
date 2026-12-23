@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 19:58 UTC
-heartbeat: 2026-12-23 19:58 UTC
+heartbeat: 2026-12-23 20:02 UTC
 by: ie2KxxwH
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or the fix rows and their reviews.
 
 ## Resume
 
+2026-12-23 20:02 UTC: Code read; test passes at 51664e7c3; mutants: old trigger killed by the test, owed guard and owes' from bound survive it, both killed by two probes (in scratch, to go into findings). Next: protocol commit order, rows recomputed from lab/next-run/rows/count-1223.jsonl, CI
 2026-12-23 19:58 UTC: claimed. Next: the brief.
 
 ## Result
