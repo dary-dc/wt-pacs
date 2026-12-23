@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 14:01 UTC
-heartbeat: 2026-12-23 14:01 UTC
+heartbeat: 2026-12-23 14:08 UTC
 by: suAxQ3Lv
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review (§Reviews) of PR 746, `claude/apple-versions-floor-fix` at `908645
 
 ## Resume
 
+2026-12-23 14:08 UTC: 2026-12-23 14:08 UTC: crafted.mjs passes on 9086453cb (bundles built); mutants M1-M3 killed, M4-M6 running; ws path reads no WebTransport. Next: e2e check.mjs --without-webtransport on a ws server, findings, scratch-merge line-doc size.
 2026-12-23 14:01 UTC: claimed. Next: the brief.
 
 ## Result
