@@ -10,10 +10,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: android-probe-loopback-release-${{ github.ref }}-${{ matrix.arm }}
-  cancel-in-progress: false
-
 defaults:
   run:
     shell: bash
