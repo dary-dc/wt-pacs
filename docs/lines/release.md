@@ -106,7 +106,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
-| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | draft; its review's fixes pushed, their review next; a server timing test fails more often from #629 (11 of 40 runs, base 1 of 40), its fix owed |
+| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | draft; its review's fixes pushed, their review next; a server timing test fails more often from #629 (11 of 40 runs, base 1 of 40): fixed in #699 |
+| #699 | two server tests the WebTransport test client made flaky; the deploy check's list-page read (`claude/flaky-checks-fix`) | draft; its blind review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |

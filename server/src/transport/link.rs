@@ -95,7 +95,10 @@ impl Link {
                     connection.quic().closed().await;
                     return Err(anyhow!("the session stalled after its byte budget"));
                 }
-                media.send(connection, head, body, true, ask).await
+                let sent = media.send(connection, head, body, true, ask).await;
+                #[cfg(test)]
+                written::note(connection.quic().remote_address(), idx, ask);
+                sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
             #[cfg(test)]
@@ -221,6 +224,31 @@ async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> R
         Ok(_) => Ok(None),
         Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
         Err(err) => Err(err).context("write frame"),
+    }
+}
+
+/// Each frame a session has handed to QUIC, by the peer's address: what a test waits on before it lets the
+/// server's datagrams through.
+#[cfg(test)]
+pub(crate) mod written {
+    use std::collections::HashMap;
+    use std::net::SocketAddr;
+    use std::sync::{LazyLock, Mutex};
+    use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
+
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+
+    /// `(frame, ask)` for each frame written to a session with `peer`.
+    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
+        let (tx, rx) = unbounded_channel();
+        WATCHED.lock().unwrap().insert(peer, tx);
+        rx
+    }
+
+    pub(super) fn note(peer: SocketAddr, frame: u32, ask: bool) {
+        if let Some(tx) = WATCHED.lock().unwrap().get(&peer) {
+            tx.send((frame, ask)).ok();
+        }
     }
 }
 
