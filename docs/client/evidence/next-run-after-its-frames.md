@@ -73,7 +73,8 @@ alone predict; not explained here (the second copy also reset nothing, `reset_st
 ## Verdict and its scope
 
 The next run can wait for its run's frames without slowing the fill: on this link it ends the fill sooner and sends
-nothing twice. Scope: one series (`dbts_b1-q8-g8`), the LTE stand-in form, cell X, loopback through the relay in a
-4-core cloud container, headless Chromium; times only between the two arms. The servers' CPU was 0.01–0.06 s a visit,
+nothing twice. The client and server are the product's; the link is a stand-in (a relay with a fixed rate, delay and
+random loss), which lacks a radio's varying rate and its handovers, so the −152 ms is not a reader's wait on LTE. Scope: one series (`dbts_b1-q8-g8`), the LTE stand-in form, cell X, loopback through the relay in a
+4-core cloud container, headless Chromium; times only between the two arms. The servers' CPU was at most 0.06 s a visit,
 far from saturating the three cores they share. Nothing measured on LOSS, CLEAN or DEEP18, where the trial saw the
 re-send less often (LOSS X 8 of 45, CLEAN X 2 of 45), nor on a phone or a real cellular link.
