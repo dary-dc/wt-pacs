@@ -620,6 +620,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | NATIVE-LOAD-BASELINE-REVIEW | 12-23 15:10 | NATIVE-LOAD-BASELINE done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-FILL-CLOSE-FIX (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | — | `claude/native-fill-close` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | NATIVE-FILL-CLOSE-FIX-REVIEW (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-FILL-CLOSE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-FILL-CLOSE-FIX-2 (appended by NATIVE-FILL-CLOSE-FIX-REVIEW, 12-23) | 12-23 17:45 | — | `claude/native-fill-close`, on top of `bdaa7f1a0`; PR 765 updated | 12-26 12:00 |
+| NATIVE-FILL-CLOSE-FIX-2-REVIEW (appended by NATIVE-FILL-CLOSE-FIX-REVIEW, 12-23) | 12-23 17:45 | NATIVE-FILL-CLOSE-FIX-2 done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-LOAD-RUN (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-LOAD-BASELINE-REVIEW done, NATIVE-FILL-CLOSE-FIX-REVIEW done | `claude/native-load-run` from `claude/native-load-baseline`; driver, workflow, rows, §Results; draft PR into `claude/native-load-baseline` | 12-29 12:00 |
 | NATIVE-LOAD-RUN-REVIEW (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-LOAD-RUN done | blind, §Reviews; not merged | 12-29 23:00 |
 | DECISIONS-WITH-A-HOME | 12-23 15:10 | — | `docs/adr/two-programs.md`, `docs/adr/README.md`, a list in `docs/queue/DECISIONS-WITH-A-HOME/page.md`; `claude/decisions-with-a-home` from `claude/release-v0`; draft PR | 12-26 12:00 |
@@ -4429,6 +4431,15 @@ Blind, §Reviews.
 ### NATIVE-FILL-CLOSE-FIX-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-FILL-CLOSE-FIX-2
+
+*Appended 2026-12-23 by NATIVE-FILL-CLOSE-FIX-REVIEW* (B1 in `docs/queue/NATIVE-FILL-CLOSE-FIX-REVIEW/findings.md`). *Decides:* nothing; a regression the fix made.
+*Plan.* (1) `lab/window-harness/src/bin/cold_fill.rs:96`: `session.close();` becomes `session.close().await;` (`Session::close` is now async; unawaited it never runs). The simplest form; nothing else changes. (2) Checked by: `cd lab && cargo build --locked -p window-harness --bin cold_fill` with no `unused_must_use` warning, and no other unawaited `close()` of `native_client`'s `Session` in the repository (`grep -rn "\.close();" --include=*.rs`). (3) The gate's lab and native parts, the line doc's entry. No new test: the compiler's warning is the check.
+
+### NATIVE-FILL-CLOSE-FIX-2-REVIEW
+
+Blind, §Reviews: B1 closed, nothing else changed; it ends "ready to merge: branch, commit" (PR 765 with both fixes) or fix rows.
 
 ### NATIVE-LOAD-RUN
 
