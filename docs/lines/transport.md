@@ -101,16 +101,16 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * Above 100 Mbit/s (2026-12-22, FAST-LINK-DESIGN, draft PR 625): four kernel-shaped cells on a CI runner, proposed in
   [`../transport/evidence/fast-link.md`](../transport/evidence/fast-link.md) §4; a host of 1 Gbit/s only after them. Corrected after its review (2026-12-22): P2 and P3 predicted from
   each arm's measured receive cost, the model's 20 mutants listed and killed.
-  Run 2026-12-22 on `claude/fast-link-run`, draft PR 683 (from the design's branch with the exact-frames harness merged in): the four
+  Run 2026-12-22 on `claude/fast-link-run`, draft PR 683: the four
   cells, ten rounds, rows and §7 in the page; P1 failed, so its verdicts are provisional until the run's review rules on
   it. Owed: P4 (the viewer's V and E fills at 300 · 40), restated against the viewer's memory-window fill first; stage B.
 * Why a QUIC visit starts ~300 ms late (2026-12-23, WT-START-MODE, `claude/wt-start-mode` from `claude/fast-link-run`, draft PR 703):
-  [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Chrome's net log hid the
-  mode (run 1); stage 2 (no net log) showed it: quinn's BBR
-  enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
+  [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Without Chrome's net log
+  (stage 2), quinn's BBR enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
   draft PR 739 into that branch): no late start, but a ~0.3 MB window after Startup in 7 of 20 visits; not proposed.
   Why (12-23, `claude/wt-start-window-read`, PR 744): `min_rtt` left at zero; the line put back (§13), run (§16):
-  no late start, no held window. Owed: the reviews; the owner's word (build or quinn).
+  no late start, no held window. Owed: the reviews; the owner's word (build or quinn). The shaper's `dropped` counts
+  GSO sends, ~20 packets each (§18, `claude/shaper-drop-count`).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
