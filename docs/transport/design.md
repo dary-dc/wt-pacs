@@ -180,6 +180,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   from Safari's not migrating, and the share of Apple readers is unknown; the least a move saves, on one Android
   phone's numbers in Chrome, is 0.20–0.57 s of 1.7–3.0 s ([`evidence/apple-network-change.md`](evidence/apple-network-change.md)).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  A WebRTC data channel, its ICE restarted at each change, kept its association and every byte at 20 of 20 emulated
+  switches where WebTransport re-dialled at each, its frame across a drop waiting longer than the re-dial's (behaviour
+  only, 2026-12-23: [`evidence/data-channel-switch.md`](evidence/data-channel-switch.md)); a phone cell decides it.
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
   change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
   [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).
