@@ -16,7 +16,7 @@ serve "$SBND" "$METADATA" "$OUT/host" 10.0.2.2
 (cd "$HERE" && $GRADLE assembleRelease)
 adb install -r "$HERE/app/build/outputs/apk/release/app-release.apk" >/dev/null
 
-has() { adb exec-out run-as "$PKG" ls "files/$1" >/dev/null 2>&1; }
+has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
 wait_for() {
   for _ in $(seq "$2"); do has "$1" && return 0; sleep 1; done
   return 1
@@ -48,7 +48,7 @@ visit() {
   wait_for "done-$kind.json" 900 || echo "no done-$kind.json within 900 s" >>"$dir/timeout.txt"
   adb exec-out screencap -p >"$dir/screen.png"
   for f in "$kind.json" first.rgba first.samples jump.rgba jump.samples scroll.rgba scroll.samples; do
-    adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f" 2>/dev/null || rm -f "$dir/$f"
+    has "$f" && adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"
   done
   timeout 30 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E >"$dir/logcat.txt" 2>&1 || true
   echo "round $round $kind: $(head -c 300 "$dir/$kind.json" 2>/dev/null || echo none)"
