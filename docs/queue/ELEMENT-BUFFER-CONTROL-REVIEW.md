@@ -4,6 +4,18 @@ heartbeat: 2026-12-23 00:50 UTC
 by: 6yEUEHeL
 outputs: (none yet)
 
+## Plan
+
+Blind review of ELEMENT-BUFFER-CONTROL (PR 674, `claude/element-buffer-control` at `98ff8aa99`) by §Reviews of `docs/queue-measure-2026-12-22.md`.
+1. Protocol before rows: `92c9a357b` (page) precedes `e5a1a52b4` (rows) in the branch's history; the predictions are unchanged after the rows.
+2. Rows match the page: recompute every number in §3 and the Result from `lab/video-buffer/rows/2026-12-22.jsonl`.
+3. Sources: each verbatim quote found at its cited source (spec text, engine code); quotas checked.
+4. Claims stay inside the fixtures (headless Chromium, loopback, one clip, 3 rounds); the verdict's scope; Safari unread.
+5. Arms at their best: the plain-`src` and MSE arms each given a fair setup; the forced quota a real lever, not a stand-in mislabelled.
+6. Code: rerun the cell if the container can (aioquic, ffmpeg, Chromium); a mutant of the cell's accounting; nothing outside the brief changed (`git diff --stat` against the base).
+7. Docs rules (CLAUDE.md §Docs, §Names): one home, design.md line moved, no queue names in docs/, comment budget.
+Findings in `docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/findings.md` here; end "ready to merge: branch, commit" or fix rows appended to the queue file.
+
 ## Resume
 
 2026-12-23 00:50 UTC: claimed. Next: the brief.
