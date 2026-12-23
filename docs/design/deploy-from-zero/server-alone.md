@@ -95,18 +95,20 @@ frame's time steadier.
 
 **Decides:** whether the nine steps above work as written. **Protocol:** [`deploy/BY-HAND.md`](../../../deploy/BY-HAND.md),
 the steps rewritten so each has a command, a check that fails when wrong, and an undo, run from its own blocks by
-`.github/workflows/by-hand.yml` (run 51376581219 at `ae0595e2`; the raw rows are its artifacts): install at `2e57ee97a`,
+`.github/workflows/by-hand.yml` (run 51377141928 at `f46849111`; raw rows: `claude/work-ledger`,
+`docs/queue/HOST-BY-HAND-GUIDE/run-51377141928/`): install at `2e57ee97a`,
 update to `d38be878b`, the way back, the update again, the old one dropped, every undo, then the host compared with a
 snapshot taken before (files under `/etc/nginx`, `/srv`, `/etc/wt-pacs`; containers; images; listeners on 80, 443, 4433,
 8765; `nginx -T`'s hash). Throughout, a watcher asked the host's other site, and a request with no name, every ~0.4 s.
 
-| runner | nginx | cores | page and update cycle | other site, ~190 answers | host after undo |
+| runner | nginx | cores | page and update cycle | other site, 175 to 203 answers | host after undo |
 | --- | --- | --- | --- | --- | --- |
 | x86-64 | 1.24.0, Ubuntu's, HTTP/2 module | `--cpus 2` | passed, HTTP/1.1 | one answer throughout | as found |
 | ARM64 | 1.31.11, nginx.org mainline | `--cpuset-cpus 2,3` | passed, `http2 on;` | one answer throughout | as found |
 | x86-64 | 1.28.0 from source, no HTTP/2 module | `--cpus 2` | passed, HTTP/1.1 | one answer throughout | as found |
 
-All *measured*. What the nine steps got wrong, each found by this run:
+All *measured*; the same at `59c23623d`. Four earlier runs failed in the workflow itself (a phase file, a watcher's
+stray line, one nginx restart in setup), not in a step of the page but one: step 7's banner check, below. What the nine steps got wrong, each found by this run:
 
 * **Step 8's `TLS_LISTEN`.** The template's `http2 on;` is refused (`unknown directive "http2"`) by 1.24.0 and by a build
   without the module. The step's fallback, `listen 443 ssl http2;`, is worse: one site with it turned the host's other
