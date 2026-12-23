@@ -42,8 +42,8 @@ the view worker talks to them (read).
 * out: `started`, `pixel-port`, `frame`, `failed`, `kept`, `cached`, `uncached`, `telemetry`, `closed`
 
 Corrected in place: this list read 12 in and 12 out, the state before 2026-12-09, when P1 took `fill`, `cancel` and
-`cancelled` out; PR 684 (2026-12-22) took `resumed` and `recycled` out, now stamps in the `telemetry` reply. The rest of
-this section reads the state before P1.
+`cancelled` out; PR 684 (2026-12-22) took `resumed` and `recycled` out; their stamps now ride the `telemetry` reply. The
+prose and options below read the state before P1.
 
 The product sends the view's downloader `want`, `ack`, `check`, `telemetry`, `close` (and `undelivered` when a port fails), the
 exact one `ask`; the page sends both `link`, `start`, `dial`. **No product path sends `fill` or `cancel`**: `view.js` and

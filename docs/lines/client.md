@@ -17,20 +17,13 @@ its hardware paths, a radio link), one press from the owner, no hands after. The
 it runs) is kept: no cleanup, removal or IMPROVE row touches it but to maintain it. Roles and run rules: [`devices.md`](../devices.md) §3, §5.
 The native 10-bit hardware route is paused; the web's mobile options first (the owner, 2026-11-15, amendments 18, 19).
 
-## One view
-
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
-
 ## In flight
 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-2026-12-23: #684 (`claude/page-messages-trim`, draft into `claude/release-v0`) takes out the page messages and fields the
-surface census found unread. Its blind review found one blocker (the downloader-cost page lost its resume count) and
-two minors; all three are fixed on the branch, and the fixes' blind review found them closed with no blocker. `docs/design/api-v0.md` §3's
-kinds are read again at the tip (10 in, 9 out) and corrected in place; that docs fix's blind review comes next. It overlaps #637 on `paint-worker.js` and `web-files.sh`.
+2026-12-23: #684 (`claude/page-messages-trim`) trims page messages found unread; fixes reviewed, the last fix's review
+next. Overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 
