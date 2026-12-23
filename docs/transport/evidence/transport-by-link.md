@@ -4,7 +4,8 @@
 labelled **measured** (a row on file, cited), **derived** (arithmetic on those rows, shown), **source** (an official
 reference, quoted verbatim, read 2026-12-23) or **theory**. It starts from
 [`fast-link.md`](fast-link.md) §7 as its review leaves it (`claude/fast-link-run` `2d42a6871`: no blocker, provisional
-at 40 ms). Amended in place 2026-12-23 by its review's fix, still with no run.*
+at 40 ms). Amended in place 2026-12-23 by its review's fix, still with no run; §4's table of misleading cases written by
+the fix's review, theory only.*
 
 ## 1 · The decision
 
@@ -170,6 +171,21 @@ its bottleneck, and whether it passes UDP. So, *theory*: a wired computer behind
 Mb/s; Wi-Fi before a mobile router reads Wi-Fi at the radio's rate (Apple marks a Personal Hotspot `isExpensive`, the
 others' words read here do not say they detect one); behind a VPN, Android adds `TRANSPORT_VPN` and Apple `.other`,
 and the tunnel decides what QUIC meets, which no field above describes.
+
+**When the link's type misleads** (*added 2026-12-23 by the fix's review, at the owner's word; theory only, no run*).
+Rule B reads Ethernet as "WS" and anything else as "WT, WS on failure". *Real for our readers* is a **judgement**: no
+field data says who reads from where (§6, *Scope*). *What it costs* uses §2's rows and their fixtures only.
+
+| case | what the type reads | real for our readers? (**judgement**) | how one would know | what the wrong choice costs |
+| --- | --- | --- | --- | --- |
+| a wired computer behind a slow or lossy line (a small site's DSL, a WAN to a central server) | Ethernet, at the adapter's rate (§4) | likely: a reading room off the server's own site | the server's round-trip and loss per connection (quinn's, `tcp_info`); the visit report carries neither today (§3) | WS on a lossy path: ×1.01–1.14 of WT's F with both on `bbr`, a tie with both on Cubic (**measured**, relay, §2); and a port change then ends the session (*theory*), which WT survives (**measured**, §5) |
+| Wi-Fi before a mobile router (a 4G or 5G router, a phone's hotspot) | Wi-Fi; Apple alone marks a Personal Hotspot `isExpensive` (§4) | likely for a reader on call away from a site | the same server counters; nothing on the reader's side names the cellular hop | rule B picks WT, rule A's choice; on LTE's form WS is ×0.859 of WT's F, not conclusive (**measured**, relay): no cost shown, none ruled out |
+| a VPN | Android `TRANSPORT_VPN`, Apple `.other`; Windows and Linux report the tunnel's adapter (*not read* for its type value) | likely: remote access to a hospital network often runs through one | whether QUIC's dial completes (the field UDP-failure rate, §6) | a tunnel that drops UDP and does not read as Ethernet: WT first, a 4 s blank with a timeout fallback (4 004 ms, **measured**), no picture with it off; that is rule A's cost too, and the fallback, not the type, removes it |
+| a dock (a laptop wired at a desk, on Wi-Fi when moved) | flips Ethernet ↔ Wi-Fi mid-session (§5, rule B) | likely: a laptop that moves between desk and ward | the change event (§4) | usually one network behind both: two transports for one path. The address changes either way and both re-dial in a page (§5); no row says either choice loses |
+| a wired hospital network behind a proxy or a firewall that blocks UDP | Ethernet | likely: a managed network that allows HTTPS out and little else | the dial outcome, remembered per host (rule A's fallback); a TLS-inspecting proxy that breaks the WebSocket's upgrade is *not read* | WS by type is right here, for the firewall's reason, not the cable's; where the proxy breaks the upgrade too, neither transport reaches the server |
+
+What the table says (*theory*): in each case the cost is set by the path (its loss, its UDP filtering, a change of
+address), which the type does not carry; where rule B is right, it is right for a reason the fallback already handles.
 
 ## 5 · The rules, simplest first (theory on §2's rows)
 
