@@ -538,6 +538,8 @@ Starter woken: 2026-12-23 12:51 UTC (a push that changes this line starts the re
 | SAFARI-HOLD-SOURCE-REVIEW | 12-23 12:50 | SAFARI-HOLD-SOURCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | DEPLOY-FROM-ZERO | 12-23 12:50 | — | `docs/design/deploy-from-zero.md` on `claude/deploy-from-zero` from `claude/release-v0`; draft PR | 12-27 12:00 |
 | DEPLOY-FROM-ZERO-REVIEW | 12-23 12:50 | DEPLOY-FROM-ZERO done | blind, an advocate for today's deployment and one for each option; not merged | 12-28 12:00 |
+| DEPLOY-FROM-ZERO-FIX | 12-23 13:45 | DEPLOY-FROM-ZERO-REVIEW done | `claude/deploy-from-zero`; PR 740 updated | 12-27 20:00 |
+| DEPLOY-FROM-ZERO-FIX-REVIEW | 12-23 13:45 | DEPLOY-FROM-ZERO-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NEW-GOAL-RULE-TEST | 12-23 12:50 | — | `docs/queue/NEW-GOAL-RULE-TEST/page.md` | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR | 12-23 12:50 | — | `claude/apple-versions-floor` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR-REVIEW | 12-23 12:50 | APPLE-VERSIONS-FLOOR done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -4020,6 +4022,26 @@ the time and bytes of a deploy where a CI run or a status file has them, else *n
 ### DEPLOY-FROM-ZERO-REVIEW
 
 Blind, §Reviews; an advocate for today's deployment and one for each option.
+
+### DEPLOY-FROM-ZERO-FIX (appended by DEPLOY-FROM-ZERO-REVIEW, 2026-12-23: blockers B1, B2; M1-M3; m1-m7)
+
+*Plan.* Decides: whether PR 740 can put a sound choice to the owner. From `docs/queue/DEPLOY-FROM-ZERO-REVIEW/findings.md`,
+documents only, on `claude/deploy-from-zero` (pulled first), nothing built or run. In order:
+* **B1:** A's question answered with the findings' citations of `wtransport` 0.7.2, re-read by this row at those lines. The three
+  routes for the page's HTTP/3 (a second patch to the crate, replacing it with `h3` and `h3-webtransport`, the page on TCP only),
+  each with its cost and the first-visit gains it keeps. The recommendation restated: the reading is done, and the patch's spike is what remains.
+* **B2:** B with today's nginx as its own variant: pieces left, a row in the side-by-side table, weighed against D in the
+  recommendation. B's glibc and H13 statements corrected, and the musl build labelled as the advocate's report, not rerun.
+* **M1-M3:** D's lines and its added steps (UDP 443 rule, HTTPS record, no HTTP/3 check); C's set-aside reason; A's HTTP
+  work and the reload credited to every option.
+* **m1-m7** as worded, then `docs/lines/release.md`'s entry.
+Checked by: every changed number labelled, `scripts/check_links.py` clean, the line doc within its size on the merged tree,
+nothing outside the findings changed. A session that wrote neither the page (udmPAyYq) nor its review (2PN5hqDw).
+
+### DEPLOY-FROM-ZERO-FIX-REVIEW (appended by DEPLOY-FROM-ZERO-REVIEW, 2026-12-23)
+
+Blind, §Reviews: each finding closed as worded, the `wtransport` lines re-read, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### NEW-GOAL-RULE-TEST (the owner, 2026-12-23 12:45: "another check before approving")
 
