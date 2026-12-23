@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:45 UTC
-heartbeat: 2026-12-23 07:25 UTC
+heartbeat: 2026-12-23 07:46 UTC
 by: fMrAZnKr
 outputs: claude/tcp-controllers 1b10625d1
 
@@ -18,6 +18,7 @@ Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the 
 
 ## Resume
 
+2026-12-23 07:46 UTC: r1-40 counted rows committed; summary.py gains J p90 and re-dials (tested). r1-60-50 still running (due ~08:15). Next: its rows, summary.md, §10, design.md line, fix rows
 2026-12-23 07:25 UTC: waiting on r1-40 and r1-60-50 counted jobs (run 51258674562). Found so far: WS-cubic re-dials on b1-40 (17 of 40 visits' last socket carried <0.95 of the bytes owed: derived); product deploy sets no TCP controller. Next: rows, summary.md, §10, fix row
 2026-12-23 07:14 UTC: b1-40 counted rows committed; r1-40 and r1-60-50 running. Next: their artifacts, summary.md, §10
 2026-12-23 06:54 UTC: waiting on counted run 51258674562's lossy forms (r1-40, b1-40, r1-60-50). Next: their artifacts, summary.md, §10
