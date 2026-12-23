@@ -1,0 +1,28 @@
+
+running 167 tests
+....................................................................................... 87/167
+...........................................ii.. 134/167
+transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it --- FAILED
+..ii............................
+failures:
+
+---- transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it stdout ----
+wt_url=https://127.0.0.1:44408/
+cert_sha256=c228627a807d7c44148ffbfb9cad0745c6b89a8b4682f86a8b63535ba0bdfa61
+series=/tmp/wtpacs-test-13862-26/batch.sbnd
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=send_window=67108864,congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (14179) panicked at server/src/transport/server.rs:2914:9:
+frame 63 first finished 48th of 65: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 22, 26, 24, 25, 27, 28, 30, 34, 31, 32, 29, 35, 33, 36, 37, 38, 41, 39, 44, 40, 42, 46, 43, 48, 55, 63, 45, 47, 51, 49, 50, 61, 56, 53, 60, 52, 54, 57, 59, 62, 58, 63]
+
+
+failures:
+    transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.51s
+

@@ -1,0 +1,29 @@
+
+running 167 tests
+....................................................................................... 87/167
+....................... 110/167
+transport::server::tests::a_goodbye_right_after_the_asks_still_gets_every_frame --- FAILED
+...................ii.....ii............................
+failures:
+
+---- transport::server::tests::a_goodbye_right_after_the_asks_still_gets_every_frame stdout ----
+wt_url=https://127.0.0.1:37174/
+cert_sha256=2e55482577c28c6b354981d2da88a388a86a7c43c8e784c37e1237fab808d84c
+series=/tmp/wtpacs-test-20469-8/batch.sbnd
+frames=24
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::a_goodbye_right_after_the_asks_still_gets_every_frame' (20717) panicked at server/src/transport/server.rs:2677:53:
+accept a frame's uni: ApplicationClosed(ApplicationClose { code: 0, reason: [] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transport::server::tests::a_goodbye_right_after_the_asks_still_gets_every_frame
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.97s
+
