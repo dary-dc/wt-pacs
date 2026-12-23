@@ -4,6 +4,17 @@ heartbeat: 2026-12-23 13:35 UTC
 by: Cni7CvQK
 outputs: (none yet)
 
+## Plan
+
+Decided: nothing; this reads GATHER-READY-2's branch against its brief (§Reviews, code). Checks, simplest first:
+1. Base: `claude/release-gather-2` starts at `19b9465fa`; every commit on it since is a merge of a PR's reviewed commit or a named files-only take.
+2. Each PR in: its last review on the ledger says ready to merge at that commit, and the merge's second parent is that commit; none of 695/700/702/703 or other default-changing PRs in.
+3. Merge resolutions: diff each merge against its parents where conflicts were resolved by hand (731 over 645 above all); mutant redone for the hand-composed part.
+4. Nothing outside the brief: no default changed (server config, client defaults) by the diff `19b9465fa..9b067f95b` outside the PRs' own.
+5. Rerun: server tests, gate --quick (container limits named), CI run read; line-doc size.
+6. The list: every left-out PR named with its question, owner choices one plain line each.
+Ends "ready to merge: branch, commit" or fix rows; not merged.
+
 ## Resume
 
 2026-12-23 13:35 UTC: claimed. Next: the brief.
