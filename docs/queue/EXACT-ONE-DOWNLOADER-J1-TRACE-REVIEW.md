@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 20:26 UTC
-heartbeat: 2026-12-23 20:29 UTC
+heartbeat: 2026-12-23 20:34 UTC
 by: 5ZMXDH5x
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends with "ready to merge" wording withheld (not merged by the brief) or the fix
 
 ## Resume
 
+2026-12-23 20:34 UTC: findings pushed (docs/queue/EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW/findings.md): no blocker; M1, m1-m3. Next: done.
 2026-12-23 20:29 UTC: rows recomputed (J1 DEEP18 -133 [-189,-85], LTE -67 [-106,-29] match; trace: 48's head 1.1-1.4 ms BEFORE the exact's last byte, opened +24..+27); cause read in patched quinn-proto/wtransport: holds; tests pass at 914ea66f1. Next: mutants in a scratch copy, then findings.
 2026-12-23 20:26 UTC: claimed. Next: the brief.
 
