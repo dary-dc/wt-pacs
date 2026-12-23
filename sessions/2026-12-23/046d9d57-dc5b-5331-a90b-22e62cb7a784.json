@@ -1,0 +1,28 @@
+{
+ "input": 138,
+ "read": 6605290,
+ "w5m": 0,
+ "w1h": 96485,
+ "out": 29372,
+ "requests": 72,
+ "side_requests": 0,
+ "start_load": 44217,
+ "peak_context": 125896,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.6809,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T06:25:27.410Z",
+ "through": "2026-12-23T07:05:46.094Z",
+ "session_id": "046d9d57-dc5b-5331-a90b-22e62cb7a784",
+ "line": "usage: 72 requests (0 subagent), read 6605k, write 0 5m + 96k 1h, input 138, output 29k, start load 44k, peak context 126k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$2.68 at list price, claude-opus-5-5, through 2026-12-23 07:05 UTC",
+ "branch": "claude/probe-loopback-fix-review",
+ "remote_session": "cse_01BSzJmxCnCs813CpBQTw9ti",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
