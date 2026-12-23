@@ -45,6 +45,8 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
+            // So the runner reads the visit's files with `run-as`.
+            isDebuggable = true
             signingConfig = signingConfigs.getByName("debug")
         }
     }

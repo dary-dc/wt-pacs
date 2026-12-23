@@ -5,7 +5,8 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LAB="$(cd "$HERE/../.." && pwd)"
-CORE=$1 DECODE=$2 OUT="$(mkdir -p "$3" && cd "$3" && pwd)"
+absolute() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
+CORE="$(absolute "$1")" DECODE="$(absolute "$2")" OUT="$(mkdir -p "$3" && cd "$3" && pwd)"
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
 TARGET=arm64-apple-ios15.1-simulator
 GEN="$OUT/uniffi"
