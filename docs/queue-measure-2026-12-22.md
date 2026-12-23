@@ -575,6 +575,7 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 12-23) | 12-23 13:30 | APPLE-VERSIONS-FLOOR-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23 14:10: B1, M1) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-REVIEW done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| DEV-IMAGE-PAINT-SETTLE-REVIEW | 12-23 15:10 | — | blind, §Reviews, of PR ; the development images built on it | 12-24 12:00 |
 | RELEASE-LAB-HOST (**held** until the development image builds at the release's tip: it fails at `987a442d2`) | 12-23 15:10 | — | the lab host at `987a442d2`, checked from outside; its status file | 12-24 12:00 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
@@ -4347,3 +4348,7 @@ Blind, §Reviews.
 ### WT-START-FIRST-SAMPLE-REVIEW
 
 Blind, §Reviews.
+
+### DEV-IMAGE-PAINT-SETTLE-REVIEW
+
+*Found 2026-12-23:* the image run at `987a442d2`, `claude/release-v0`'s tip, fails on both platforms at the development build, so no image of that commit can be tried on the lab host. PR  (`claude/dev-image-paint-settle` at ``, by the coordinator) is the fix. Blind, §Reviews; and build what CI builds, `docker compose -f deploy/compose.yml build` with the development step's two variables from `.github/workflows/image.yml`, at the branch, since only the release branch's push runs that workflow (if the container has no Docker, say so and replay each stage's copies instead). Mutate the test's two new checks. End "ready to merge: branch, commit" or append the fix row.
