@@ -21,10 +21,15 @@ globalThis.self = globalThis;
 globalThis.onmessage = null;
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
+await import("../paint/paint-worker.js");
+/** The paint module, as the view worker imports it, installs no handler of its own for the view worker's to replace. */
+const paintModuleHandler = globalThis.onmessage;
 await import("./view-worker.js");
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
+
+test("the paint module installs no handler", () => assert.equal(paintModuleHandler, null));
 
 const send = (m) => onmessage({ data: m });
 const settle = (ms) => new Promise((r) => setTimeout(r, ms));

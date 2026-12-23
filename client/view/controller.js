@@ -535,6 +535,6 @@ export class Controller {
       if (flip) samples[samples.length >> 1] ^= 1;
       frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
-    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
+    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: { ...this.client.stats(), resumedAt: (await this.client.telemetry()).resumedAt }, boot };
   }
 }

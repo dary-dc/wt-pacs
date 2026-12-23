@@ -58,7 +58,8 @@ async function finish(client) {
       failures.push({ i, reason: String(e?.message ?? e) });
     }
   }
-  const { resumedAt, exact: checked } = client.stats();
+  const { exact: checked } = client.stats();
+  const { resumedAt } = await client.telemetry();
   // Decode pacing: the harness reads the decoders' threads while they still exist.
   if (q.get("post")) await fetch(`${q.get("post")}filled`, { method: "POST" });
   client.close();
