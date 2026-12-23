@@ -467,6 +467,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
 | POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
+| POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00) | 12-23 07:00 | POLICER-BUNDLES-REVIEW done | `claude/policer-profile-fix` from `claude/h2-arm-build`: `policer-10` a policer on arrival, its test on a runner; draft PR | 12-29 12:00 |
+| POLICER-PROFILE-FIX-REVIEW | 12-23 07:00 | POLICER-PROFILE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | HALF-RTT-FLAKE | 12-23 08:15 | — | `claude/half-rtt-flake` from `claude/release-v0`: the cause, the smallest fix; draft PR | 12-28 12:00 |
 | HALF-RTT-FLAKE-REVIEW | 12-23 08:15 | HALF-RTT-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-EMULATOR-CHECK | 12-23 08:15 | RELEASE-GATHERED done | `claude/release-emulator-check` from `claude/release-v0`: a CI cell, rows; draft PR | 12-28 12:00 |
@@ -3370,6 +3372,23 @@ Blind, §Reviews.
 our server with bundled sends on and off (`--segmentation-offload`), each under `bbr` and `cubic-restart`; HTTP/2 beside them; and the same rate limited packet by packet (bundles split before the limiter, as a wire would). The prediction and its rule before any row. Decides: a flaw of our test link, or a loss a reader on a strictly limited line would meet; if the second, name the fix and append its row. Limits stated: a model of a policer, no provider's.
 
 ### POLICER-BUNDLES-REVIEW
+
+Blind, §Reviews.
+
+### POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00)
+
+*Plan.* *Decides:* nothing new; it acts on POLICER-BUNDLES (`docs/transport/evidence/h3-fetch.md` §Bundles behind the host's
+policer on `claude/policer-bundles-doc`): the lab host's `policer-10` (`lab/host/egress-profile`, netem with no delay above a
+`tbf … limit 3kb`) drops all but two datagrams of every GSO send, because `netem_dequeue` moves every due packet into its child
+before dequeuing one; a policer on a wire does not, and our server's collapse there is the profile's. *Options, simplest first:*
+(1) the policer as `matchall action police rate 10mbit burst 32kb conform-exceed drop` on the profile's egress path (a `clsact`
+egress filter on the same ports), netem and the splitter unchanged for the other profiles; (2) keep the tbf but give netem
+nothing to hold (the policer above netem, not below it). Either is checked by `lab/policer-bundles/probe.py`'s table on a
+runner: under `policer-10` sends of 3, 7 and 24 datagrams arrive whole with the bucket full (WIRE's row), single sends as
+before; the profile's existing test kept green and the new claim mutated. Not on the lab host; reinstalling the helper there is
+the owner's.
+
+### POLICER-PROFILE-FIX-REVIEW
 
 Blind, §Reviews.
 
