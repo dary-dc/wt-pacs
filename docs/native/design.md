@@ -55,8 +55,8 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
   NAT rebinding is left to quinn's passive move.
 * *Nearby* covers the rest: one frame held ahead covers an app's predicted 0.3–0.7 s plus `D_os` at a 0.94 s reading
   pace (*derived*); a jump to a frame not held and a series' first second are not covered.
-* What brings the move back: in the pre-registered trial, the move faster than make-before-break by over 100 ms on a
-  frame half received at a Wi-Fi loss in 9 of 12 rounds (*derived* band: −0.12 to −0.04 s).
+* What the move would add: a frame half received at an abrupt loss, `ΔX`, 0.03–0.12 s (*derived*); the pre-registered
+  trial reads it, and over 100 ms in 9 of 12 rounds puts to the owner the move or an ask by offset, which takes the same.
 
 ## Decided
 
