@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 19:35 UTC
-heartbeat: 2026-12-23 21:15 UTC
+heartbeat: 2026-12-23 21:20 UTC
 by: GPVxar9L
-outputs: claude/pr-stop-on-leave f45d197c1
+outputs: claude/pr-stop-on-leave ca1304563, PR 780
 
 ## Resume
 
@@ -20,3 +20,12 @@ outputs: claude/pr-stop-on-leave f45d197c1
 2026-12-23 19:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/pr-stop-on-leave` ca1304563, draft PR 780 into `claude/one-downloader-trial`; the page is `docs/client/evidence/exact-stream-stopped-on-leaving.md`.
+Built under the lab key `stopOnLeave`: cancelFrame in frame-session.ts, the consumer's cancel, the downloader's release, and #fetchExact's third outcome. Each is tested and mutated. +30 −3 client lines, nothing in the server.
+Measured (one container, headless Chromium, the link relay, dbts_b1; 576 visits, REL/PR/PRS interleaved; page pushed before the count at 9894f4fbd): J1 is below PR's on DEEP18 (−113 ms [−186, −62]) and LTE (−87 [−108, −21]). No gain on CLEAN. LOSS is not decided: wholly below 0, but wide at 48 rounds. The press ties PR on every form. The stop sends 0.25 to 1.05 MB of the exact frame for nothing (0.12× to 0.49× of it). Link bytes in XJ are under PR's on every form.
+Verdict by the rule: PRS is proposed over PR. In the same commit, design.md's line and the transport line doc were updated, the line doc trimmed to 12 280 B.
+E's verdict was corrected meanwhile (E passes at its fix, 914ea66f1, merged in here). This run does not rank PRS against E.
+Nothing found needs a new fix row. PR's bytes sent twice are its pause's, already measured. The LTE frame 14 sent twice already has its fix queued. The double STOP_SENDING count is not traced and costs only a few bytes.
+Gate: client, TS, server (lab-levers), comment-budget and line-doc steps were run here and pass. scripts/gate.sh stops at its prerequisites because the WASM client is missing and wasm-pack is not in this container (log in docs/queue/PR-STOP-ON-LEAVE-TRIAL/gate.log). PR 780's CI is the check.
+For the owner: if two downloaders are kept, the cancel is worth adding to P with R. The choice between E and P with R plus the cancel is yours.
