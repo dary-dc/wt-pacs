@@ -455,6 +455,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | SWITCH-WAIT-FIRST-ASK-REVIEW | 12-23 05:45 | SWITCH-WAIT-FIRST-ASK done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-DROPS | 12-23 04:00 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
 | SHORT-DROPS-REVIEW | 12-23 04:00 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
+| VIEWER-ACROSS-DROPS | 12-23 06:30 | SHORT-DROPS-REVIEW done | `claude/viewer-across-drops` from `claude/short-drops`: a page pushed first, its CI cell, rows; draft PR | 12-28 12:00 |
+| VIEWER-ACROSS-DROPS-REVIEW | 12-23 06:30 | VIEWER-ACROSS-DROPS done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
@@ -3300,6 +3302,21 @@ Blind, §Reviews.
 beside Safari where they run on macOS: the address taken away for 3 s and 20 s, with the page asking and with it quiet; and a second cut, packets lost for 3 s with the address kept. WebTransport, WebSocket and HTTP/3 `fetch`. Reads: session alive or closed, when, and the next frame's wait. Predictions first, from each engine's source. Behaviour only. (3) If a session ends at a send into a short drop, whether the client should hold its asks until the network is back, and the smallest way to see it.
 
 ### SHORT-DROPS-REVIEW
+
+Blind, §Reviews.
+
+### VIEWER-ACROSS-DROPS (appended by SHORT-DROPS, 12-23 06:20)
+
+*Plan.* `short-drops.md` §3: Chrome and Safari end WebTransport at a send into a removed address (12 of 12 each), Chrome
+also at its 15 s keep-alive; what the reader then waits is the product's downloader's re-dial (`redialMs: 1000, tries: 5`),
+not measured. Decides whether the re-dial needs a change for short drops: (a) the owed frame painted within about
+`redialMs` of the path's return after a 3 s loss, nothing to do; (b) later, or `lost` after 3 s: the re-dial's schedule is
+the fix, its row appended. Run the product's viewer (the real thing), not the bare session, on one macOS runner, Chrome
+and Safari, `removed-3s` and `removed-20s`, asking (the reader stepping every 500 ms from the cut), three rounds a cell,
+interleaved by seed; reads: the owed frame's paint after the restore, the dials the server logs, any `lost`. Predictions
+first, from `client/transport/downloader.js`. Behaviour only. `lab/short-drops/` is the rig to extend.
+
+### VIEWER-ACROSS-DROPS-REVIEW (appended by SHORT-DROPS, 12-23 06:20)
 
 Blind, §Reviews.
 
