@@ -202,15 +202,15 @@ not conclusive; run 1 ÷ run 2 median ratios in `summary.md`):
 
 **Bytes and CPU** (plain visits, medians): B 1.04–1.09 for every arm but quinn's `bbr` at `b1-40` (WT′ 1.15),
 `r1-60-50` (2.11, 26 805 packets dropped toward the reader a fill) and `c40-police` (2.27, its resent bytes 41.0 MB, more
-than the 36.4 MB owed), and `bbr-delivered` there (1.69); the kernel's `bbr` 1.06 there with 0.8 MB resent. The server's CPU a fill: WS 70–180 ms, WT
-180–1 100 ms, so WS 0.11–0.43 of WT's under the same family (the kernel's TCP against quinn in user space).
+than the 34.3 MB a plain visit owes), and `bbr-delivered` there (1.69); the kernel's `bbr` 1.06 there with 0.8 MB resent. The server's CPU a fill: WS 70–180 ms, WT
+165–1 100 ms, so WS 0.11–0.43 of WT's under the same family (the kernel's TCP against quinn in user space).
 
 **The predictions.**
 
 * **P1 held on the lossy forms, not on the policer.** The fill follows the controller: CUBIC ×6.1–6.3 of BBR at `r1-40`
   (predicted ×3–9; Mathis' ×5.7), ×20.5–20.8 at `r1-60-50` (predicted ×10–20, just over), ×2.6–3.4 at `b1-40`
   (predicted ×1.5–5), ties at `c40` and `c40-q400`. The crossed pairs sit at ×0.81–1.07 there, every one nearer 1 than
-  its controller pair. At `c40-police` it is refuted by the letter: WS÷WT under `bbr` ×1.02 (`worse`) is further from 1
+  its controller pair. At `c40-police` it is refuted by the letter: WS÷WT under `bbr` ×1.021–1.025 (`worse`) is further from 1
   than the kernel's own CUBIC÷BBR ×1.01, and quinn's `cubic-restart` alone is slowed there (×1.11). All of it within 11 %.
 * **P2 held in what it predicted for the transport, not in its letter.** The crossed pairs' G verdicts are not all
   `tie` or `not conclusive`, but they split both ways (WS `worse` under BBR at `c40` and `c40-q400`, `better` under
@@ -226,16 +226,17 @@ than the 36.4 MB owed), and `bbr-delivered` there (1.69); the kernel's `bbr` 1.0
   20; over WebTransport the asked frame's stream outranks it. That is a frame's head-of-line wait, not a packet's: it
   grows with the frame and shrinks with the rate.
 * **P4 partly.** B 1.04–1.07 at `c40` as predicted; WT not above WT-delivered on `c40-q400` (both 1.04: no overflow at
-  40 ms); on the policer quinn's `bbr` resends 113 % of what is owed and the kernel's 2.2 %, against the 3–20 %
+  40 ms); on the policer quinn's `bbr` resends 120 % of what is owed (41.0 MB) and the kernel's 2.4 % (0.8 MB), against the 3–20 %
   predicted for both (refuted: the two BBRv1 programs differ by fifty times there); the CUBIC arms under 0.5 %. CPU as
   predicted.
 * **P5 held:** WT′ against WT `tie` or `not conclusive` on every metric of every form.
 
-**§1's outcome.** For the fill, **the controller**, though not by the letter: the crossed pairs are not all `tie` (WS
-fills 1–7 % behind WT under the same family, on the clean forms too, as measured before), but no crossed pair approaches
-its controller pair, and *the transport* outcome is not met anywhere. Head-of-line blocking **does not show** by §1's
-rule (WS `worse` under both families on two lossy forms): its benefit is unproven on these frames, and the small-frame
-cell is owed (§8). Under CUBIC alone the ask is where the byte stream costs, as P3 says.
+**§1's outcome.** For the fill, **the controller**, though not by the letter: the crossed pairs are not all `tie` (under BBR
+WS fills 1–7 % behind WT on every form, the clean ones too, as measured before; under CUBIC it is 7 % ahead on the policer,
+`better`, a `tie` at ×0.81–0.84 on bursty loss, and ×1.00–1.06 elsewhere), but no crossed pair approaches its
+controller pair, and *the transport* outcome is not met anywhere. Head-of-line blocking **does not show** by §1's rule
+(WS `worse` under both families on two lossy forms): its benefit is unproven on these frames, and the small-frame cell
+is owed (§8). Under CUBIC alone the ask is where the byte stream costs, as P3 says.
 
 **Found beside them, each with its action.**
 
@@ -256,10 +257,11 @@ connection or for the whole machine; we ran the WebSocket under the kernel's BBR
 from every connection. Today the product sets nothing, so a WebSocket gets whatever the host's default is, usually CUBIC;
 a fix is queued.
 
-**Is QUIC faster, or the same, depending on loss?** For filling a series, the same within a few per cent: WebTransport
-finished 1–7 % ahead of the WebSocket under the same kind of controller, with or without loss. What loss changes is the
-controller: at 1 % random loss CUBIC took six times as long as BBR at 20 Mbit/s and twenty times at 50 Mbit/s, over
-either transport. So for the fill the controller moved the time by ×2.6 to ×21, the transport by 1–7 %.
+**Is QUIC faster, or the same, depending on loss?** For filling a series, close, and not always in QUIC's
+favour. Under BBR, WebTransport finished 1–7 % ahead of the WebSocket on every link, with or without loss. Under CUBIC
+the WebSocket finished 7 % ahead on the policed link, 16–19 % ahead on bursty loss (within the noise, so a tie), and 0–6 %
+behind on the rest. What loss changes is the controller: at 1 % random loss CUBIC took six times as long as BBR at 20 Mbit/s and twenty times at 50 Mbit/s, over
+either transport. So for the fill the controller moved the time by ×2.6 to ×21, the transport by ×0.81 to ×1.07.
 
 **Did QUIC's freedom from head-of-line blocking show?** Not in how long a frame waits: our frames are about 2 MB, and the
 one round trip a lost packet costs is small beside a frame's own time, on either transport. It may show when you ask for
