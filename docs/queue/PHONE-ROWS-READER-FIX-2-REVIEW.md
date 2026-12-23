@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 15:10 UTC
-heartbeat: 2026-12-23 15:10 UTC
+heartbeat: 2026-12-23 15:13 UTC
 by: 7SjgBV9o
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: claude/phone-rows-reader, <commit>" or blockers' fix row a
 
 ## Resume
 
+2026-12-23 15:13 UTC: 2026-12-23 15:13 UTC: B1 closed (demo, code read); the fix's mutants were killed by an import crash (phone_net missing in the copy), rerun with it: all killed; 4 of my 9 live (test gaps, code right on demo/). Next: 320-run check, scratch merge + gate, findings, done.
 2026-12-23 15:10 UTC: claimed. Next: the brief.
 
 ## Result
