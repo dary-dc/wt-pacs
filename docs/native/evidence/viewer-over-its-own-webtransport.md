@@ -158,4 +158,68 @@ Setup runs fix the harness, never the passes or the rules; one round each, rows 
 
 ## Results
 
-*None yet: the counted run follows this page's push.*
+**Run 51355742467 at `22c0f68b4`**, 2026-12-23, 3 rounds, the protocol as pushed at `67340eb0b` and amended (the
+runtimes, the carrier's reading) before any counted run. Rows, the server's output, each connection and the tables:
+[`viewer-over-its-own-webtransport/run-51355742467-22c0f68b4/`](viewer-over-its-own-webtransport/run-51355742467-22c0f68b4/tables.md).
+*Measured*, behaviour only. Fixtures: the Android 16 emulator (`sdk_gphone64_x86_64`, API 36) with WebView 133.0.6943.137
+(stock) and 162.0.8232.0 (the snapshot); the iPhone 16 simulator on iOS 26.2, 26.4 (26.4.1) and 26.5 under Xcode 26.6 on
+`macos-26`, which held no iOS 27 runtime: **iOS 27 not run**.
+
+**`WebTransport` in each web view** (the shell's read, 6 check visits each):
+
+| web view | `typeof WebTransport` | `isSecureContext` | prediction |
+| --- | --- | --- | --- |
+| Android WebView 133, 162 | `function` | `true` | held |
+| WKWebView, iOS 26.2 | `undefined` | `true` | held: absent below 26.4 |
+| WKWebView, iOS 26.4, 26.5 | `function` | `true` | held |
+
+**The passes:** every pass held in every visit, both arms, every web view: first frame, fill painted = decoded, jump,
+scroll, second visit from the cache, back from the background with a frame asked, each 3 of 3; across a network
+change (Android) 3 of 3 per arm per WebView. No `origin not allowed` line on either server: the pages were admitted under
+`--allow-origin` (whether WebKit sent `viewer://app` or no `Origin` at all, the log does not say).
+
+**The carrier** (connections opened in each visit's window, and those the server sent 64 KiB or more; `tables.md`):
+
+* **Arm *wt*.** Android: every fill started on QUIC (3 of 3 per WebView). In **4 of 6** first visits (stock 1, snapshot
+  3) a WebSocket connection then carried the rest of the fill, 3.3 to 30 MB of it: the server's QUIC sessions for those
+  fills lost 30 % to 57 % of their packets (`lost=` against `sent=` in the `session path` lines), and, *derived* from the
+  counts, the page's stall watch moved it to the WebSocket, as its rule says ("A session proved silent … re-dials over the WebSocket for
+  the rest of the page", `websocket-fallback.md` §Built). The loss is the emulator's user-mode network, not the web view's:
+  the same server on the Mac lost 0 packets to WKWebView in every session. iOS 26.4 and 26.5: every fill on QUIC (6 of
+  6); each WebTransport dial also opened one TCP connection that carried 157 bytes, WebKit's WebTransport over HTTP/2
+  refused at TLS (`peer doesn't support any known protocol`, 49 lines), as setup run 1 found. iOS 26.2: every fill on
+  the WebSocket, direct (no `WebTransport`, the page's fallback). Back from the background: 4 of 6 iOS 26.4/26.5 returns
+  kept their session, one re-dialled QUIC (26.4), and **one moved to the WebSocket** (26.5, round 1: 1.0 MB over TCP after
+  the return); the asked frame painted in each.
+* **Arm *fallback*.** Every visit on every web view was carried by the WebSocket through the forwarder; the QUIC dials to
+  the unanswered port were 2 per first visit where `WebTransport` exists and none on iOS 26.2.
+* **Across a change** (Android, *wt*): two QUIC connections per visit, the first and one re-dial after Wi-Fi went, the
+  asked slices painted (3 of 3 per WebView); *fallback*: two WebSocket connections per visit, the same.
+
+**Verdict, with its scope.** The shipped viewer runs, with nothing added to the page, in Android's WebView (133, 162) and
+in WKWebView from iOS 26.4 over its own WebTransport, and on iOS 26.2 over its own WebSocket fallback, every pass
+holding on a simulator and an emulator; at an emulated switch the page re-dials and paints the asked frames. What it
+needs of the app: serving the page from a secure origin (the app's scheme on iOS, a loopback server on Android) and the
+server admitting that origin (`--allow-origin`). Not shown: a phone, a carrier's network, iOS 27, the time of anything,
+a real certificate in place of the test root.
+
+**Problems found, and their action.** (1) The lab check's `SharedArrayBuffer` test: already guarded in PR 716 (setup run 1).
+(2) The Android emulator's QUIC loss moving fills to the WebSocket: the emulator's network, nothing to do in the product;
+a phone run says whether a phone loses so. (3) A return from the background moving the page to the WebSocket for the
+rest of the page (iOS 26.5, 1 of 6): whether a session found silent after the page was hidden should re-dial
+WebTransport instead is a row of its own (§For the owner).
+
+## For the owner, in plain words
+
+We put the shipped viewer, unchanged, inside the smallest iPhone and Android apps, where the page talks to our server
+itself as it does in a browser: no extra part in the app. It worked everywhere we could test it. Android's built-in
+browser engine (two versions) and Apple's from iOS 26.4 use our fast connection (WebTransport); iOS 26.2 does not have it,
+and the viewer switched by itself to its slower backup connection (WebSocket) and still showed every picture correctly.
+On Android we also switched the emulated phone from Wi-Fi to mobile data: the viewer reconnected and showed what was
+asked. Two things to know: the app must serve the page from its own address and our server must be told to accept that
+address; and the viewer sometimes falls back to the backup connection when the fast one goes quiet (on the emulator
+because its network drops many packets; once on iPhone after the app came back from the background), and then stays on
+it for the rest of the session. These are simulators and emulators, not phones, and iOS 27 was not available to test.
+**Owner's choice:** whether this way (the app only a shell around the page) is the first one to build an app on, since it
+needs the least new code; and whether a page coming back from the background should try the fast connection again
+before settling on the backup.

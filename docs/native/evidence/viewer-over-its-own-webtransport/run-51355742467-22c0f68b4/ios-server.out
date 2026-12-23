@@ -1,0 +1,145 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=69d7689463a5adce4290c9077372ec2ecdbd00ba157b17d173b4fc0ccc031d8a
+series=demo/dbts_a1.sbnd
+frames=56
+2026-12-23T14:34:24.613540Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-23T14:34:24.613792Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-23T14:50:16.934108Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T14:54:27.412957Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T14:54:27.435313Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T14:55:31.933367Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T14:55:32.152357Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T14:55:49.660933Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T14:56:33.165460Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T14:57:29.765213Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T14:57:30.487857Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T14:58:49.876635Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T14:58:49.878705Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:02:30.604961Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:02:31.033605Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:02:49.157667Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:03:42.251168Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:04:53.326075Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:04:53.853902Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:06:13.415414Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:06:13.419987Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:06:38.942615Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:08:23.768613Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:08:23.994707Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:08:38.794612Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:08:56.574528Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:08:56.577230Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1707 cwnd=199214 sent=47547 lost=0 congestion_events=0 datagrams_tx=47547 sendmsg=47547
+2026-12-23T15:09:21.826638Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:09:30.397622Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=57624 cwnd=247524 sent=15 lost=0 congestion_events=0 datagrams_tx=17 sendmsg=17
+2026-12-23T15:09:30.408947Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-23T15:10:08.019359Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:10:50.568356Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:11:04.669162Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:11:04.675251Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3941 cwnd=63597 sent=6321 lost=0 congestion_events=0 datagrams_tx=6320 sendmsg=6320
+2026-12-23T15:11:04.677719Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:11:10.392772Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:11:10.423219Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=32795 cwnd=493214 sent=47552 lost=0 congestion_events=0 datagrams_tx=47552 sendmsg=47552
+2026-12-23T15:11:40.505733Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:11:51.014582Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=89827 cwnd=247514 sent=15 lost=0 congestion_events=0 datagrams_tx=15 sendmsg=15
+2026-12-23T15:11:51.045959Z  INFO series_server::transport::server: session closed by peer err=accept control bidi: connection closed by peer: 0
+2026-12-23T15:12:20.969883Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:12:56.954540Z  INFO series_server::transport::pipeline: session reads hits=0 misses=7 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:12:56.958225Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=723 cwnd=26136 sent=5443 lost=0 congestion_events=0 datagrams_tx=5442 sendmsg=5442
+2026-12-23T15:12:56.961258Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:13:02.431813Z  INFO series_server::transport::pipeline: session reads hits=0 misses=1 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=1 named=1 in_flight=1 ring=false fills=0
+2026-12-23T15:13:02.447976Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:13:28.652607Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:15:10.490959Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:15:10.566635Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:15:20.632938Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:15:20.795021Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:15:32.178437Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:16:02.446815Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:16:43.851070Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:16:44.132203Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:17:13.544579Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:17:13.552383Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:17:29.266392Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:17:29.557550Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:17:45.327695Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:18:16.499745Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:18:53.801210Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:18:54.043104Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:19:23.529109Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:19:23.675625Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:19:43.841872Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:21:31.225196Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:21:31.278951Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:22:03.684988Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:22:21.680114Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:22:21.681727Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3662 cwnd=644210 sent=47546 lost=0 congestion_events=0 datagrams_tx=47546 sendmsg=47546
+2026-12-23T15:22:54.222042Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:23:03.265730Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=54692 cwnd=248265 sent=16 lost=0 congestion_events=0 datagrams_tx=16 sendmsg=16
+2026-12-23T15:23:03.316414Z  INFO series_server::transport::server: session closed by peer err=accept control bidi: connection closed by peer: 0
+2026-12-23T15:23:39.651124Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:24:35.737833Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:24:52.836469Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:24:52.838859Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3766 cwnd=240000 sent=6315 lost=0 congestion_events=0 datagrams_tx=6314 sendmsg=6314
+2026-12-23T15:24:52.840617Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:25:28.707455Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:25:30.583898Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:25:30.584922Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1759 cwnd=660324 sent=47549 lost=0 congestion_events=0 datagrams_tx=47548 sendmsg=47548
+2026-12-23T15:26:17.719297Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:26:18.987440Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=89303 cwnd=247479 sent=12 lost=0 congestion_events=0 datagrams_tx=11 sendmsg=11
+2026-12-23T15:26:18.987613Z  WARN series_server::transport::server: session ended err=accept control bidi: connection timed out
+2026-12-23T15:27:22.784887Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:27:22.831275Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1297 cwnd=29040 sent=6329 lost=0 congestion_events=0 datagrams_tx=6328 sendmsg=6328
+2026-12-23T15:27:22.835145Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:27:47.338915Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:29:37.016010Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:29:37.174132Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:29:53.571589Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:29:53.889818Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:30:18.065940Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:30:45.705514Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:31:21.232842Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:31:21.380368Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:32:02.749917Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:32:02.756791Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+2026-12-23T15:32:13.609113Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:32:13.856334Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:32:25.514888Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:33:18.994455Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:34:02.805131Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:34:03.022512Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:34:42.007743Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:34:42.013171Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:35:12.966078Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:36:51.363197Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:36:51.400900Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T15:37:02.622500Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:37:41.225382Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:37:47.923081Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12037 cwnd=247517 sent=16 lost=0 congestion_events=0 datagrams_tx=17 sendmsg=17
+2026-12-23T15:37:47.940448Z  INFO series_server::transport::server: session closed by peer err=accept control bidi: connection closed by peer: 0
+2026-12-23T15:37:56.467882Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:37:56.468751Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1816 cwnd=886970 sent=47557 lost=0 congestion_events=0 datagrams_tx=47556 sendmsg=47556
+2026-12-23T15:38:16.123212Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:39:09.017801Z  INFO series_server::transport::pipeline: session reads hits=0 misses=7 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=6 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:39:09.022694Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2400 cwnd=52213 sent=5443 lost=0 congestion_events=0 datagrams_tx=5442 sendmsg=5442
+2026-12-23T15:39:09.025846Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:39:15.397924Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:39:41.965592Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:39:46.018843Z  INFO series_server::transport::pipeline: session reads hits=0 misses=1 miss_rate=1.0 fill_hits=0 fill_misses=0 tile_hits=0 tile_misses=1 named=1 in_flight=1 ring=false fills=0
+2026-12-23T15:39:46.042549Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2368 cwnd=458612 sent=889 lost=0 congestion_events=0 datagrams_tx=888 sendmsg=888
+2026-12-23T15:39:46.043294Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T15:39:58.449847Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T15:39:58.460583Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12688 cwnd=898481 sent=47552 lost=0 congestion_events=0 datagrams_tx=47552 sendmsg=47552
+2026-12-23T15:40:39.047819Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:40:45.486059Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2467 cwnd=247473 sent=14 lost=0 congestion_events=0 datagrams_tx=14 sendmsg=14
+2026-12-23T15:40:45.491310Z  WARN series_server::transport::server: session ended err=stream reset by peer: error 91141958510811
+2026-12-23T15:41:25.396718Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-23T15:41:54.283351Z  INFO series_server: shutdown signal received
+2026-12-23T15:41:54.286033Z  INFO series_server::transport::pipeline: session reads hits=0 misses=8 miss_rate=1.0 fill_hits=0 fill_misses=1 tile_hits=0 tile_misses=7 named=1 in_flight=1 ring=false fills=1
+2026-12-23T15:41:54.287234Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=3519 cwnd=240000 sent=6322 lost=0 congestion_events=0 datagrams_tx=6322 sendmsg=6322
+2026-12-23T15:41:54.287277Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
