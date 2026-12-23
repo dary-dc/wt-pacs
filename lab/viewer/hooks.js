@@ -4,6 +4,18 @@ import { run as runCheck } from "./check-page.js";
 
 const CHECK_VIEW = new URL("./check-view.js", import.meta.url).href;
 
+/** `steps` shown one every `everyMs` from now, each on time however the last went; their indices and times. */
+async function stepAt(steps, everyMs, show) {
+  const stepped = [];
+  const t0 = performance.now();
+  for (const [k, i] of steps.entries()) {
+    await new Promise((r) => setTimeout(r, t0 + (k + 1) * everyMs - performance.now()));
+    stepped.push({ i, at: now() });
+    show(i);
+  }
+  return stepped;
+}
+
 const carriesPixels = (v) => v instanceof SharedArrayBuffer || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof MessagePort ||
   (typeof v === "object" && v !== null && Object.values(v).some(carriesPixels));
 
@@ -12,6 +24,8 @@ export function pageHooks(q, lab) {
   const checking = Boolean(q.get("check"));
   /** The check counts what reaches the page, and any pixel or port among it. */
   const seen = checking ? { messages: 0, pixels: 0, fromDownloader: 0 } : null;
+  /** `?scroll=1`: the view's paint events, each with the page's time, for lab/on-demand-scroll/run.mjs. */
+  const painted = q.get("scroll") === "1" ? [] : null;
 
   function report(result) {
     globalThis.__viewerResult = result;
@@ -21,7 +35,12 @@ export function pageHooks(q, lab) {
 
   return {
     check: checking ? CHECK_VIEW : undefined,
-    watch: seen && ((data, from) => {
+    watch: (seen || painted) && ((data, from) => {
+      if (painted && data.kind === "event" && ["shown", "waiting", "withheld", "progress"].includes(data.type)) {
+        const decoded = data.seen && data.seen.exact + data.seen.inexact + data.seen.unchecked;
+        painted.push({ type: data.type, i: data.i, drawnMs: data.drawnMs, decoded, at: now() });
+      }
+      if (!seen) return;
       seen.messages += 1;
       if (carriesPixels(data)) seen.pixels += 1;
       if (from === "downloader") seen.fromDownloader += 1;
@@ -60,6 +79,7 @@ export function pageHooks(q, lab) {
         // On demand a frame the reader left may never be asked, so the trace ends on its last step's frame.
         await until(() => shown()?.i === stepped.at(-1)?.i || errors.length);
       })();
+      if (painted) globalThis.__scroll = { painted, issuedAt, view, steps: (steps, everyMs) => stepAt(steps, everyMs, show) };
       if (!checking && !lab.finished) return;
 
       const giveUp = checking ? performance.now() + 60000 : Infinity;

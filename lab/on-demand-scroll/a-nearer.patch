@@ -1,0 +1,63 @@
+diff --git a/client/view/controller.js b/client/view/controller.js
+index f2a9cb934..cdc62746e 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -125,6 +125,8 @@ export class Controller {
+   /** Set before the paint loop starts, cleared as it ends: the loop can end before its promise is stored. */
+   #looping = false;
+   #dirty = false;
++  /** The frame on the canvas, null before the first paint. */
++  #onScreen = null;
+   /** Under an optimal-quality series, the client of its exact series. */
+   exactClient = null;
+   /** The slices asked exact, each `{ failed?, waiting? }`: once its exact frame is checked, its only picture. client/README.md §Optimal quality, exact on request */
+@@ -188,7 +190,7 @@ export class Controller {
+     this.#delivered(i, info.exact === true);
+     const have = this.#have();
+     if (!this.#oneFrame && this.fillMs === null && have === this.#fillSize()) this.fillMs = now() - this.issuedAt;
+-    if (i === this.current) this.repaint();
++    if (i === this.current || this.#toPaint() === i) this.repaint();
+     this.#emit("progress", { have, total: this.#fillSize(), seen: this.seen, fillMs: this.fillMs, at: now() });
+   }
+ 
+@@ -243,7 +245,7 @@ export class Controller {
+     this.#painting = (async () => {
+       while (this.#dirty) {
+         this.#dirty = false;
+-        const i = this.current;
++        const i = this.#toPaint();
+         const f = this.#shownFrame(i);
+         const withheld = this.store.withheld.get(i);
+         if (!f && withheld === undefined) continue;
+@@ -257,6 +259,7 @@ export class Controller {
+           this.lastPaint = await this.paint(f, d);
+           const drawn = this.lastPaint?.drawn ?? now();
+           f.painted ??= drawn;
++          this.#onScreen = i;
+           this.paints += 1;
+           if (this.lastPaint?.ms !== undefined) this.#time("paint", this.lastPaint.ms);
+           const level = f.info.route === "htj2k-level" ? this.#level : undefined;
+@@ -287,6 +290,7 @@ export class Controller {
+     this.store.want(this.want(), this.decodeFirst);
+     if (this.#asked.size) this.#askExactAhead();
+     if (this.#paintable(this.current)) return this.repaint();
++    if (this.#toPaint() !== this.current) this.repaint();
+     if (this.#asked.get(this.current)?.waiting) this.#emit("waiting", { i: this.current });
+     const c = this.current;
+     return this.#level ? Promise.race([this.store.arrival(c), this.store.arrival(this.#whole(c))]) : this.store.arrival(c);
+@@ -369,6 +373,15 @@ export class Controller {
+     return this.store.has(i) || this.store.has(this.#whole(i)) || this.store.withheld.has(i);
+   }
+ 
++  /** The current frame; on demand while it is not here, the held frame nearest it, if nearer than the one on the canvas. */
++  #toPaint() {
++    const c = this.current;
++    if (!this.#oneFrame || this.#paintable(c)) return c;
++    const off = (k) => Math.abs((k % this.#n) - c);
++    const near = [...this.store.keys()].reduce((a, k) => (a === null || off(k) < off(a) ? k : a), null);
++    return near !== null && (this.#onScreen === null || off(near) < off(this.#onScreen)) ? near % this.#n : c;
++  }
++
+   #shownFrame(i) {
+     return this.store.get(this.#whole(i)) || this.store.get(i);
+   }
