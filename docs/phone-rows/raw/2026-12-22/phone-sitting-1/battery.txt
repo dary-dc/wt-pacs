@@ -1,0 +1,4 @@
+2026-12-23T00:25:55Z start  level: 93 temperature: 331 
+2026-12-23T00:27:44Z step2  level: 93 temperature: 344 
+2026-12-23T00:29:37Z step3  level: 93 temperature: 374 
+2026-12-23T00:33:24Z after-step3-try1  level: 95 temperature: 364 

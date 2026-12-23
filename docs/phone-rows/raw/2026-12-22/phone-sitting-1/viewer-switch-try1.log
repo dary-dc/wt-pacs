@@ -1,0 +1,5 @@
+warm-up 0 lab dbts_b1-q8-g8 view: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'length')
+warm-up 0 lab dbts_b1-q8-g8 websocket: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'length')
+S 0 lab dbts_b1-q8-g8 nearby: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'length')
+S 0 lab dbts_b1-q8-g8 on-demand: Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'length')
+stopped: 4 opens failed in a row

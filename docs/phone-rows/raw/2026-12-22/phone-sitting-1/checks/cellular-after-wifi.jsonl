@@ -1,0 +1,36 @@
+{"source": "clock", "phone_ms": 1797985650911.1565, "host_before_ms": 1797985650929.4348, "host_after_ms": 1797985650998.7915, "host_ms": 1797985650998.8, "s_after_wifi_off": -13.681}
+{"source": "ip", "host_ms": 1797985664976.899, "line": "Deleted wlan0 inet6 <address>", "s_after_wifi_off": 0.297}
+{"source": "ip", "host_ms": 1797985664976.9438, "line": "Deleted wlan0 inet6 <address>", "s_after_wifi_off": 0.297}
+{"source": "ip", "host_ms": 1797985664976.9834, "line": "Deleted wlan0 inet6 <address>", "s_after_wifi_off": 0.297}
+{"source": "logcat", "host_ms": 1797985665044.8083, "phone_ms": 1797985664961.0, "line": "EVENT_NETWORK_INFO_CHANGED [547 WIFI] going from CONNECTED to DISCONNECTED", "s_after_wifi_off": 0.365}
+{"source": "logcat", "host_ms": 1797985665070.876, "phone_ms": 1797985664987.0, "line": "notifyType CALLBACK_LOST [547 WIFI]", "s_after_wifi_off": 0.391}
+{"source": "ip", "host_ms": 1797985665075.6492, "line": "Deleted wlan0 inet <address>", "s_after_wifi_off": 0.396}
+{"source": "logcat", "host_ms": 1797985665114.0996, "phone_ms": 1797985665030.0, "line": "Switching to new default network for", "s_after_wifi_off": 0.434}
+{"source": "logcat", "host_ms": 1797985665120.9055, "phone_ms": 1797985665035.0, "line": "Switching to new default network for", "s_after_wifi_off": 0.441}
+{"source": "logcat", "host_ms": 1797985665166.9238, "phone_ms": 1797985665083.0, "line": "EVENT_NETWORK_INFO_CHANGED [549 CELLULAR] going from CONNECTING to CONNECTING", "s_after_wifi_off": 0.487}
+{"source": "ip", "host_ms": 1797985665233.8367, "line": "rmnet_data0 inet6 <address>", "s_after_wifi_off": 0.554}
+{"source": "ip", "host_ms": 1797985665236.5881, "line": "rmnet_data0 inet <address>", "s_after_wifi_off": 0.557}
+{"source": "ip", "host_ms": 1797985665239.8992, "line": "rmnet_data0 inet6 <address>", "s_after_wifi_off": 0.56}
+{"source": "ip", "host_ms": 1797985665241.6633, "line": "rmnet_data0 inet6 <address>", "s_after_wifi_off": 0.562}
+{"source": "logcat", "host_ms": 1797985665270.9634, "phone_ms": 1797985665187.0, "line": "EVENT_NETWORK_INFO_CHANGED [549 CELLULAR] going from CONNECTING to CONNECTED", "s_after_wifi_off": 0.591}
+{"source": "logcat", "host_ms": 1797985665284.7563, "phone_ms": 1797985665197.0, "line": "Switching to new default network for", "s_after_wifi_off": 0.605}
+{"source": "logcat", "host_ms": 1797985665301.6865, "phone_ms": 1797985665218.0, "line": "Switching to new default network for", "s_after_wifi_off": 0.622}
+{"source": "logcat", "host_ms": 1797985665303.7368, "phone_ms": 1797985665220.0, "line": "Switching to new default network for", "s_after_wifi_off": 0.624}
+{"source": "ip", "host_ms": 1797985689191.2383, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 24.511}
+{"source": "logcat", "host_ms": 1797985689222.7324, "phone_ms": 1797985688618.0, "line": "EVENT_NETWORK_INFO_CHANGED [550 WIFI] going from CONNECTING to CONNECTING", "s_after_wifi_off": 24.543}
+{"source": "ip", "host_ms": 1797985689446.3567, "line": "wlan0 inet <address>", "s_after_wifi_off": 24.766}
+{"source": "logcat", "host_ms": 1797985689659.0195, "phone_ms": 1797985689531.0, "line": "EVENT_NETWORK_INFO_CHANGED [550 WIFI] going from CONNECTING to CONNECTED", "s_after_wifi_off": 24.979}
+{"source": "ip", "host_ms": 1797985689970.8428, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 25.291}
+{"source": "ip", "host_ms": 1797985690399.9492, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 25.72}
+{"source": "ip", "host_ms": 1797985690400.022, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 25.72}
+{"source": "logcat", "host_ms": 1797985690677.5427, "phone_ms": 1797985690119.0, "line": "Switching to new default network for", "s_after_wifi_off": 25.998}
+{"source": "logcat", "host_ms": 1797985690722.591, "phone_ms": 1797985690214.0, "line": "Switching to new default network for", "s_after_wifi_off": 26.043}
+{"source": "logcat", "host_ms": 1797985690723.2253, "phone_ms": 1797985690219.0, "line": "Switching to new default network for", "s_after_wifi_off": 26.043}
+{"source": "ip", "host_ms": 1797985691171.0042, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 26.491}
+{"source": "ip", "host_ms": 1797985691171.0781, "line": "wlan0 inet6 <address>", "s_after_wifi_off": 26.491}
+{"source": "logcat", "host_ms": 1797985692299.6248, "phone_ms": 1797985692196.0, "line": "notifyType CALLBACK_LOST [549 CELLULAR]", "s_after_wifi_off": 27.62}
+{"source": "ip", "host_ms": 1797985692376.594, "line": "Deleted rmnet_data0 inet <address>", "s_after_wifi_off": 27.697}
+{"source": "ip", "host_ms": 1797985692376.7983, "line": "Deleted rmnet_data0 inet6 <address>", "s_after_wifi_off": 27.697}
+{"source": "ip", "host_ms": 1797985692377.0476, "line": "Deleted rmnet_data0 inet6 <address>", "s_after_wifi_off": 27.697}
+{"source": "clock", "phone_ms": 1797985710974.7139, "host_before_ms": 1797985711000.0544, "host_after_ms": 1797985711064.5073, "host_ms": 1797985711064.5142, "s_after_wifi_off": 46.385}
+{"source": "clock", "phone_ms": 1797985771020.075, "host_before_ms": 1797985771064.681, "host_after_ms": 1797985771112.115, "host_ms": 1797985771112.1257, "s_after_wifi_off": 106.432}
