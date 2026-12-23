@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:52 UTC
-heartbeat: 2026-12-23 04:52 UTC
+heartbeat: 2026-12-23 04:54 UTC
 by: FNixMMdc
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ are named as minors (§Rules of this file). Ends with the fix rows, or no blocke
 
 ## Resume
 
+2026-12-23 04:54 UTC: read PR 706 (3abe41d99) against each entry; check_links 3 unresolved as base; line docs within size; found B1 (C69's clause claims a WebSocket measurement not run) and missed lines (wire.md:157, client Open cache, transport/design.md:183, report-plan getStats); next: write findings, append fix row
 2026-12-23 04:52 UTC: claimed. Next: the brief.
 
 ## Result
