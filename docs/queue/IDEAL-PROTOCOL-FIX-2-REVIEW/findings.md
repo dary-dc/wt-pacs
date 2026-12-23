@@ -22,13 +22,13 @@ and the fix row's plan. Docs only; nothing built or run. No blocker, one minor.
 * **m2**: "the ADR's second argument (… "a **second, competing**" scheme)" quoted verbatim from
   `reject-server-ordering.md` line 38.
 * **m3**: §4 *Latency*: "Under A the wanted frame waits behind the old asks not yet written; under C and B it passes them".
-* **Nothing else changed**: the diff's hunks are lines 26, 175, 294 and 287 (m1), 37, 199–212 and 311–313 (B1),
-  213 (m3), 216 (m2), and the line doc's one entry.
+* **Nothing else changed**: the diff's hunks are lines 26, 175, 294 and 287 (m1), 37, 199–209 and 311–313 (B1),
+  210 (m3), 216 (m2), and the line doc's one entry.
 * Scratch merge onto `claude/release-v0` clean: `scripts/check_links.py` 3 unresolved, the base's 3; every line doc
   within 12 288 B (`transport.md` 12 283 B). Gate not run: docs only.
 
 ## Minor (gathered at the end per §Rules of this file, no fix row)
 
-* **m1** Three edited lines (213, 216, 311) run to 130–190 characters where the page wraps at about 120.
+* **m1** Three edited prose lines (210, 216, 311) run to 154–211 characters where the prose around them wraps at about 120 (tables aside).
 
 ready to merge: claude/ideal-protocol, e4cbc572e
