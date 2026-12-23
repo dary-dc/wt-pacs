@@ -30,12 +30,8 @@ function parseFodMessages(buf: Uint8Array): { messages: FodMessage[]; consumed: 
       };
       if (msg.op === "request_frame" && typeof msg.frame === "number") {
         messages.push({ op: "request_frame", frame: msg.frame });
-      } else if (msg.op === "stream_frames") {
-        messages.push({
-          op: "stream_frames",
-          from: typeof msg.from === "number" ? msg.from : undefined,
-          to: typeof msg.to === "number" ? msg.to : undefined,
-        });
+      } else if (msg.op === "stream_frames" && typeof msg.from === "number" && typeof msg.to === "number") {
+        messages.push({ op: "stream_frames", from: msg.from, to: msg.to });
       } else if (msg.op === "end_stream") {
         messages.push({ op: "end_stream" });
       } else if (msg.op === "frame_error" && typeof msg.frame_index === "number") {
@@ -56,11 +52,7 @@ export function parseFodAsks(chunk: Uint8Array): FodAsk[] {
   for (const m of parseFodMessages(chunk).messages) {
     if (m.op === "request_frame") asks.push({ kind: "ask", frames: [m.frame] });
     else if (m.op === "stream_frames") {
-      const from = m.from ?? 0;
-      asks.push({
-        kind: "fill",
-        frames: typeof m.to === "number" ? Array.from({ length: m.to - from + 1 }, (_, i) => from + i) : [],
-      });
+      asks.push({ kind: "fill", frames: Array.from({ length: m.to - m.from + 1 }, (_, i) => m.from + i) });
     }
   }
   return asks;

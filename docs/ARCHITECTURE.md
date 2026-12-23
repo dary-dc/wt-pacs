@@ -399,7 +399,7 @@ At `1fdb51eb`, checked again at `9be698166` and at `abc59e2c7` (2026-12-06, rows
 | 3 | *(closed by PR 458)* `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache* | `design.md` §Rules and the glossary's *cache* now describe the downloader's cache of coded bytes, view frames included |
 | 4 | *(closed 2026-12-06: `design.md` marks the rule decided and not built)* `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`), the slot freed at the decoder's `done`; the store's ack only ends the downloader's record |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
-| 6 | WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
+| 6 | *(closed 2026-12-22: `end_session` retired, refused by name)* WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
 | 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
 | 8 | *(corrected 2026-12-06)* §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
@@ -1483,7 +1483,7 @@ page's own name at UDP 443 takes a round trip off the dial, as the hint does.
 
 ### The opening ask
 
-**The ask in the session URL**, `?ask=frame:42` or `?ask=fill:0-486`. `SessionRequest::path()` is
+**The ask in the session URL**, `?ask=fill:0-486` (`?ask=frame:42` too, until 2026-12-22: `WIRE.md` §The opening ask). `SessionRequest::path()` is
 readable before `accept()`, so the server opens the media stream behind its own accept while the client
 is still opening its control stream; no crate patch. The control stream is unchanged and owns every
 later ask; a session with no URL ask behaves as before. The URL is untrusted: the series resolves against

@@ -641,10 +641,7 @@ impl TransportSession {
             return Err(format!("session unavailable: {reason}"));
         }
         let ask_ms = arm_fill(&self.state, from, to, on_frame, on_error);
-        let payload = encode_fod_msg(&FodMsg::StreamFrames {
-            from: Some(from),
-            to: Some(to),
-        })
+        let payload = encode_fod_msg(&FodMsg::StreamFrames { from, to })
         .map_err(|e| format!("encode FoD: {e}"))?;
         if self.req_tx.unbounded_send(payload).is_err() {
             self.state.borrow_mut().fill = None;
