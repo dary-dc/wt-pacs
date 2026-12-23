@@ -95,15 +95,13 @@ function schemeLink(target: string, sink: Sink): Link {
     ),
     (e) => end(1006, String(e)),
   );
-  const up = (path: string, m?: string) =>
-    void fetch(`${target.split("?")[0]}/${path}?session=${session}${m === undefined ? "" : `&m=${encodeURIComponent(m)}`}`, {
-      cache: "no-store",
-    }).catch(() => {});
+  const up = (m: string) =>
+    void fetch(`${target.split("?")[0]}/up?session=${session}&m=${encodeURIComponent(m)}`, { cache: "no-store" }).catch(() => {});
   return {
     opened: response.then(() => {}),
-    send: (text) => up("up", text),
+    send: up,
     close: () => {
-      up("close");
+      // The abort is the close: the app's handler is stopped and closes the relay (ios/Shell.swift, `stop`).
       abort.abort();
       end(1000, "closed by the page");
     },

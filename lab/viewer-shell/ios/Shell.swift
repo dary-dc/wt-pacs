@@ -104,13 +104,12 @@ final class Carrier: NSObject, URLSessionWebSocketDelegate {
     task.didFinish()
   }
 
-  /// `up` and `close` of a session, answered at once.
+  /// `up` of a session, answered at once; the page's close is its abort, `stop` below.
   static func control(_ task: WKURLSchemeTask, _ url: URL) {
     let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     let value = { (name: String) in items.first { $0.name == name }?.value }
     let carrier = value("session").flatMap { sessions[$0] }
     if url.path.hasSuffix("/up"), let m = value("m") { carrier?.socket.send(.string(m)) { _ in } }
-    if url.path.hasSuffix("/close") { carrier?.socket.cancel(with: .normalClosure, reason: nil) }
     task.didReceive(HTTPURLResponse(url: url, statusCode: 204, httpVersion: "HTTP/1.1", headerFields: headers)!)
     task.didFinish()
   }

@@ -73,6 +73,7 @@ function bridge(port: MessagePort, url: string, ring: Uint8Array | null) {
 /** The scheme `viewer:` answered as ios/Shell.swift answers it, by a `fetch` stand-in on the global scope. */
 export function installAppScheme() {
   const real = globalThis.fetch;
+  const cut = seeded(0x5eed);
   const sessions = new Map<string, WebSocket>();
   let next = 0;
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -80,18 +81,22 @@ export function installAppScheme() {
     if (url.protocol !== "viewer:") return real(input, init);
     const ws = sessions.get(url.searchParams.get("session") ?? "");
     if (url.pathname.endsWith("/up")) return ws?.send(url.searchParams.get("m")!), new Response(null, { status: 204 });
-    if (url.pathname.endsWith("/close")) return ws?.close(1000), new Response(null, { status: 204 });
     const id = String(++next);
     const relay = native.relay(String(input));
     sessions.set(id, relay);
     return new Promise<Response>((resolve) => {
       let body!: ReadableStreamDefaultController<Uint8Array>;
       const record = (kind: number, payload: Uint8Array) => {
-        const head = new Uint8Array(5);
-        head[0] = kind;
-        new DataView(head.buffer).setUint32(1, payload.length, true);
-        body.enqueue(head);
-        body.enqueue(payload);
+        const all = new Uint8Array(5 + payload.length);
+        all[0] = kind;
+        new DataView(all.buffer).setUint32(1, payload.length, true);
+        all.set(payload, 5);
+        // A media payload stays one piece after its header's cut: the clauses count a read per media chunk.
+        for (let i = 0; i < all.length; ) {
+          const n = kind !== 0 ? 1 + Math.floor(cut() * 8) : i === 0 ? 1 + Math.floor(cut() * 5) : all.length;
+          body.enqueue(all.subarray(i, i + n));
+          i += n;
+        }
       };
       const stream = new ReadableStream<Uint8Array>({ start: (c) => void (body = c) });
       relay.onopen = () => resolve(new Response(stream, { headers: { "Carrier-Session": id } }));
@@ -106,6 +111,16 @@ export function installAppScheme() {
       init?.signal?.addEventListener("abort", () => relay.close(1000));
     });
   }) as typeof fetch;
+}
+
+/** WebKit may hand the body on in pieces of any size: a record is cut at seeded boundaries, its header included. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+  };
 }
 
 export type AppLinkKind = "port" | "shared" | "scheme";
