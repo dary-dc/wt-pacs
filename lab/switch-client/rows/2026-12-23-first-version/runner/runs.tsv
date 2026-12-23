@@ -1,0 +1,217 @@
+cell	round	arm	phi_s	d_rt_s	ready_s	late_n	late_s	jump_wait_s	half_f	dx_s	lost_s	end
+B-dead	0	make-before-break	0.2742	0.0011	1.0835	0	0			0.1834		done
+B-dead	0	reconnect	0.2740	0.0010	1.0831	2	0.9819			0.1823		done
+B-dead	0	move	0.2739	0.0010	0.0012	0	0			0.1834		done
+B-dead	1	reconnect	0.2866	0.0010	1.0833	2	1.0113			0.1913		done
+B-dead	1	make-before-break	0.2866	0.0011	1.0832	0	0			0.1936		done
+B-dead	1	move	0.2865	0.0010	0.0012	1	0.0799			0.1947		done
+B-dead	2	make-before-break	0.1285	0.0010	1.0834	0	0			0.0460		done
+B-dead	2	reconnect	0.1286	0.0011	1.0835	2	1.1923			0.0454		done
+B-dead	2	move	0.1286	0.0010	0.0012	1	0.0646			0.0454		done
+B-dead	3	make-before-break	0.2792	0.0010	1.0834	0	0			0.1891		done
+B-dead	3	reconnect	0.2793	0.0010	1.0837	2	0.9534			0.1896		done
+B-dead	3	move	0.2793	0.0010	0.0012	0	0			0.1862		done
+B-dead	4	make-before-break	0.0175	0.0010	1.0828	0	0			0.0000		done
+B-dead	4	move	0.0175	0.0010	0.0013	1	0.0712			0.0000		done
+B-dead	4	reconnect	0.0176	0.0010	1.0837	1	0.5964			0.0000		done
+B-dead	5	reconnect	0.2463	0.0010	1.0834	2	0.9508			0.1578		done
+B-dead	5	move	0.2464	0.0010	0.0012	0	0			0.1550		done
+B-dead	5	make-before-break	0.2464	0.0010	1.0837	0	0			0.1567		done
+B-dead	6	reconnect	0.2012	0.0010	1.0835	2	0.8089			0.1136		done
+B-dead	6	move	0.2012	0.0011	0.0013	0	0			0.1136		done
+B-dead	6	make-before-break	0.2012	0.0010	1.0830	0	0			0.1102		done
+B-dead	7	reconnect	0.1582	0.0010	1.0836	2	1.2498			0.0738		done
+B-dead	7	make-before-break	0.1582	0.0010	1.0836	0	0			0.0716		done
+B-dead	7	move	0.1581	0.0010	0.0012	0	0			0.0721		done
+B-dead	8	make-before-break	0.3002	0.0010	1.0833	0	0			0.2061		done
+B-dead	8	reconnect	0.3002	0.0010	1.0827	2	1.4237			0.2084		done
+B-dead	8	move	0.3004	0.0010	0.0012	0	0			0.2084		done
+B-dead	9	move	0.0113	0.0010	0.0012	1	0.1167			0.0000		done
+B-dead	9	make-before-break	0.0114	0.0010	1.0832	0	0			0.0000		done
+B-dead	9	reconnect	0.0114	0.0010	1.0831	1	0.5546			0.0000		done
+B-dead	10	make-before-break	0.2260	0.0010	1.0827	0	0			0.1363		done
+B-dead	10	move	0.2262	0.0010	0.0013	0	0			0.1391		done
+B-dead	10	reconnect	0.2260	0.0010	1.0839	2	0.8751			0.1340		done
+B-dead	11	make-before-break	0.2932	0.0010	1.0833	0	0			0.2010		done
+B-dead	11	reconnect	0.2932	0.0011	1.0827	2	0.9977			0.1981		done
+B-dead	11	move	0.2934	0.0011	0.0013	0	0			0.2010		done
+B-jump	0	make-before-break		0.0011	0.0830	0	0	0.3373	0.5003	0.1244		done
+B-jump	0	move		0.0011	0.0013	0	0	0.4282	0.5003	0.1244	0.1226	done
+B-jump	0	reconnect		0.0011	0.0831	0	0	0.7818	0.5120	0.1272		done
+B-jump	1	make-before-break		0.0011	0.0831	0	0	0.3372	0.5026	0.1221		done
+B-jump	1	move		0.0012	0.0014	0	0	0.4250	0.5143	0.1278	0.1227	done
+B-jump	1	reconnect		0.0011	0.0831	0	0	0.7749	0.5050	0.1255		done
+B-jump	2	reconnect		0.0010	0.0830	0	0	0.9543	0.5050	0.1244		done
+B-jump	2	move		0.0011	0.0013	0	0	0.4217	0.5073	0.1232	0.1226	done
+B-jump	2	make-before-break		0.0011	0.0831	0	0	0.3372	0.5073	0.1261		done
+B-jump	3	make-before-break		0.0011	0.0831	0	0	0.3372	0.5190	0.1289		done
+B-jump	3	move		0.0011	0.0013	0	0	0.4259	0.5190	0.1289	0.1226	done
+B-jump	3	reconnect		0.0010	0.0830	0	0	0.9579	0.5190	0.1289		done
+B-jump	4	reconnect		0.0010	0.0830	0	0	0.7836	0.5167	0.1255		done
+B-jump	4	make-before-break		0.0012	0.0833	0	0	0.3372	0.5073	0.1261		done
+B-jump	4	move		0.0011	0.0013	0	0	0.4237	0.5050	0.1227	0.1226	done
+B-jump	5	move		0.0011	0.0013	0	0	0.4263	0.5003	0.1215	0.1226	done
+B-jump	5	reconnect		0.0010	0.0830	0	0	0.9549	0.5073	0.1261		done
+B-jump	5	make-before-break		0.0011	0.0831	0	0	0.3373	0.5143	0.1278		done
+B-jump	6	make-before-break		0.0011	0.0831	0	0	0.3373	0.5073	0.1261		done
+B-jump	6	move		0.0011	0.0013	0	0	0.4203	0.5097	0.1238	0.1226	done
+B-jump	6	reconnect		0.0011	0.0830	0	0	0.9545	0.5050	0.1227		done
+B-jump	7	make-before-break		0.0010	0.0831	0	0	0.3372	0.5003	0.1215		done
+B-jump	7	move		0.0011	0.0013	0	0	0.4266	0.5167	0.1283	0.1226	done
+B-jump	7	reconnect		0.0015	0.0834	0	0	0.9548	0.5097	0.1238		done
+B-jump	8	reconnect		0.0011	0.0830	0	0	0.7815	0.5073	0.1232		done
+B-jump	8	make-before-break		0.0011	0.0832	0	0	0.3373	0.5190	0.1289		done
+B-jump	8	move		0.0011	0.0013	0	0	0.4258	0.5026	0.1221	0.1226	done
+B-jump	9	make-before-break		0.0010	0.0831	0	0	0.3372	0.5073	0.1232		done
+B-jump	9	reconnect		0.0010	0.0831	0	0	0.9018	0.5073	0.1232		done
+B-jump	9	move		0.0010	0.0012	0	0	0.4244	0.5026	0.1221	0.1225	done
+B-jump	10	move		0.0011	0.0013	0	0	0.4225	0.5097	0.1238	0.1226	done
+B-jump	10	reconnect		0.0010	0.0831	0	0	0.9551	0.5073	0.1255		done
+B-jump	10	make-before-break		0.0011	0.0831	0	0	0.3373	0.5213	0.1266		done
+B-jump	11	move		0.0011	0.0013	0	0	0.4280	0.5073	0.1261	0.1227	done
+B-jump	11	make-before-break		0.0010	0.0831	0	0	0.3372	0.5003	0.1215		done
+B-jump	11	reconnect		0.0011	0.0830	0	0	0.9586	0.5213	0.1295		done
+B-read	0	make-before-break	0.5611	0.0011	0.0832	0	0			0.0000		done
+B-read	0	reconnect	0.5612	0.0011	0.0832	0	0			0.0000		done
+B-read	0	move	0.5612	0.0011	0.0013	0	0			0.0000		done
+B-read	1	reconnect	0.9153	0.0011	0.0831	0	0			0.0000		done
+B-read	1	make-before-break	0.9152	0.0011	0.0832	0	0			0.0000		done
+B-read	1	move	0.9153	0.0011	0.0013	0	0			0.0000		done
+B-read	2	make-before-break	0.8249	0.0011	0.0833	0	0			0.0000		done
+B-read	2	move	0.8250	0.0011	0.0013	0	0			0.0000		done
+B-read	2	reconnect	0.8249	0.0011	0.0831	0	0			0.0000		done
+B-read	3	make-before-break	0.6767	0.0011	0.0833	0	0			0.0000		done
+B-read	3	move	0.6795	0.0014	0.0016	0	0			0.0000		done
+B-read	3	reconnect	0.6767	0.0011	0.0831	0	0			0.0000		done
+B-read	4	move	0.0681	0.0010	0.0013	0	0			0.0000	0.1226	done
+B-read	4	reconnect	0.0681	0.0011	0.0830	0	0			0.0000		done
+B-read	4	make-before-break	0.0681	0.0011	0.0831	0	0			0.0000		done
+B-read	5	move	0.1680	0.0011	0.0013	0	0			0.0841	0.1227	done
+B-read	5	reconnect	0.1679	0.0011	0.0831	0	0			0.0801		done
+B-read	5	make-before-break	0.1680	0.0011	0.0831	0	0			0.0784		done
+B-read	6	move	0.3147	0.0011	0.0013	0	0			0.2231		done
+B-read	6	make-before-break	0.3148	0.0011	0.0831	0	0			0.2214		done
+B-read	6	reconnect	0.3148	0.0011	0.0831	1	0.1233			0.2220		done
+B-read	7	move	0.5362	0.0010	0.0013	0	0			0.0000		done
+B-read	7	make-before-break	0.5362	0.0011	0.0834	0	0			0.0000		done
+B-read	7	reconnect	0.5362	0.0011	0.0831	0	0			0.0000		done
+B-read	8	move	0.5899	0.0011	0.0013	0	0			0.0000		done
+B-read	8	make-before-break	0.5899	0.0011	0.0833	0	0			0.0000		done
+B-read	8	reconnect	0.5899	0.0011	0.0830	0	0			0.0000		done
+B-read	9	reconnect	0.0574	0.0011	0.0830	0	0			0.0000		done
+B-read	9	make-before-break	0.0574	0.0011	0.0832	0	0			0.0000		done
+B-read	9	move	0.0574	0.0011	0.0013	0	0			0.0000	0.1226	done
+B-read	10	make-before-break	0.6684	0.0011	0.0833	0	0			0.0000		done
+B-read	10	move	0.6684	0.0011	0.0013	0	0			0.0000		done
+B-read	10	reconnect	0.6683	0.0011	0.0832	0	0			0.0000		done
+B-read	11	reconnect	0.3976	0.0010	0.0830	0	0			0.0000		done
+B-read	11	move	0.3976	0.0011	0.0014	0	0			0.0000		done
+B-read	11	make-before-break	0.3976	0.0010	0.0833	0	0			0.0000		done
+W-early	0	reconnect		0.0016	0.2859	0	0			0.2357		done
+W-early	0	make-before-break		0.0016	0.2858	0	0			0.2332		done
+W-early	0	move		0.0016	0.2039	0	0			0.2368	0.3256	done
+W-early	1	move		0.0016	0.2040	0	0			0.2302	0.3257	done
+W-early	1	reconnect		0.0016	0.2857	0	0			0.2371		done
+W-early	1	make-before-break		0.0016	0.2858	0	0			0.2355		done
+W-early	2	make-before-break		0.0016	0.2857	0	0			0.2304		done
+W-early	2	reconnect		0.0016	0.2858	0	0			0.2316		done
+W-early	2	move		0.0016	0.2039	0	0			0.2319	0.3256	done
+W-early	3	move		0.0016	0.2040	0	0			0.2337	0.3256	done
+W-early	3	make-before-break		0.0016	0.2858	0	0			0.2373		done
+W-early	3	reconnect		0.0016	0.2856	0	0			0.2284		done
+W-early	4	move		0.0016	0.2040	0	0			0.2317	0.3256	done
+W-early	4	reconnect		0.0017	0.2858	0	0			0.2348		done
+W-early	4	make-before-break		0.0017	0.2858	0	0			0.2298		done
+W-early	5	make-before-break		0.0016	0.2858	0	0			0.2315		done
+W-early	5	reconnect		0.0016	0.2858	0	0			0.2370		done
+W-early	5	move		0.0016	0.2039	0	0			0.2372	0.3256	done
+W-early	6	make-before-break		0.0016	0.2859	0	0			0.2294		done
+W-early	6	move		0.0016	0.2039	0	0			0.2321	0.3255	done
+W-early	6	reconnect		0.0016	0.2857	0	0			0.2323		done
+W-early	7	reconnect		0.0016	0.2859	0	0			0.2294		done
+W-early	7	make-before-break		0.0016	0.2859	0	0			0.2306		done
+W-early	7	move		0.0016	0.2039	0	0			0.2328	0.3255	done
+W-early	8	move		0.0015	0.2039	0	0			0.2354	0.3256	done
+W-early	8	reconnect		0.0016	0.2858	0	0			0.2327		done
+W-early	8	make-before-break		0.0017	0.2859	0	0			0.2328		done
+W-early	9	reconnect		0.0016	0.2857	0	0			0.2346		done
+W-early	9	make-before-break		0.0017	0.2858	0	0			0.2298		done
+W-early	9	move		0.0016	0.2039	0	0			0.2294	0.3256	done
+W-early	10	reconnect		0.0016	0.2858	0	0			0.2313		done
+W-early	10	move		0.0016	0.2040	0	0			0.2276	0.3257	done
+W-early	10	make-before-break		0.0016	0.2857	0	0			0.2323		done
+W-early	11	make-before-break		0.0016	0.2857	0	0			0.2331		done
+W-early	11	reconnect		0.0016	0.2857	0	0			0.2338		done
+W-early	11	move		0.0017	0.2041	0	0			0.2245	0.3256	done
+W-jump	0	make-before-break		0.0016	0.2856	0	0	0.8977	0.5026	0.1232		done
+W-jump	0	move		0.0017	0.2038	0	0	0.8023	0.5003	0.1215	0.3254	done
+W-jump	0	reconnect		0.0016	0.2855	0	0	0.9830	0.5073	0.1232		done
+W-jump	1	make-before-break		0.0017	0.2855	0	0	1.1566	0.5003	0.1215		done
+W-jump	1	reconnect		0.0016	0.2856	0	0	1.1620	0.5190	0.1272		done
+W-jump	1	move		0.0016	0.2037	0	0	0.7927	0.5167	0.1255	0.3254	done
+W-jump	2	make-before-break		0.0016	0.2855	0	0	0.9818	0.5097	0.1238		done
+W-jump	2	move		0.0016	0.2036	0	0	0.8257	0.5120	0.1244	0.3253	done
+W-jump	2	reconnect		0.0016	0.2856	0	0	1.1607	0.5097	0.1238		done
+W-jump	3	make-before-break		0.0016	0.2855	0	0	1.1576	0.5073	0.1232		done
+W-jump	3	move		0.0016	0.2036	0	0	0.8174	0.5190	0.1261	0.3253	done
+W-jump	3	reconnect		0.0016	0.2854	0	0	1.1567	0.5097	0.1238		done
+W-jump	4	move		0.0016	0.2036	0	0	0.7922	0.5026	0.1221	0.3252	done
+W-jump	4	make-before-break		0.0016	0.2855	0	0	0.9852	0.5003	0.1215		done
+W-jump	4	reconnect		0.0016	0.2855	0	0	1.1570	0.5073	0.1232		done
+W-jump	5	make-before-break		0.0017	0.2855	0	0	1.1599	0.5143	0.1249		done
+W-jump	5	move		0.0015	0.2035	0	0	0.7901	0.5167	0.1255	0.3251	done
+W-jump	5	reconnect		0.0017	0.2855	0	0	0.9796	0.5003	0.1221		done
+W-jump	6	make-before-break		0.0017	0.2856	0	0	1.1595	0.5026	0.1221		done
+W-jump	6	reconnect		0.0016	0.2872	0	0	0.9851	0.5120	0.1272		done
+W-jump	6	move		0.0017	0.2037	0	0	0.8258	0.5097	0.1238	0.3253	done
+W-jump	7	move		0.0016	0.2037	0	0	0.7931	0.5096	0.1238	0.3255	done
+W-jump	7	make-before-break		0.0016	0.2854	0	0	0.9864	0.5213	0.1278		done
+W-jump	7	reconnect		0.0016	0.2855	0	0	1.1102	0.5003	0.1215		done
+W-jump	8	reconnect		0.0017	0.2855	0	0	1.1104	0.5190	0.1261		done
+W-jump	8	make-before-break		0.0016	0.2855	0	0	1.1575	0.5050	0.1227		done
+W-jump	8	move		0.0016	0.2036	0	0	0.7927	0.5073	0.1232	0.3252	done
+W-jump	9	reconnect		0.0016	0.2855	0	0	0.9799	0.5003	0.1215		done
+W-jump	9	move		0.0016	0.2037	0	0	0.7912	0.5143	0.1261	0.3253	done
+W-jump	9	make-before-break		0.0016	0.2855	0	0	0.9264	0.5120	0.1255		done
+W-jump	10	make-before-break		0.0016	0.2855	0	0	1.1576	0.5026	0.1232		done
+W-jump	10	reconnect		0.0016	0.2855	0	0	0.9831	0.5097	0.1238		done
+W-jump	10	move		0.0017	0.2038	0	0	0.8259	0.5097	0.1238	0.3254	done
+W-jump	11	make-before-break		0.0015	0.2854	0	0	1.1605	0.5213	0.1266		done
+W-jump	11	move		0.0016	0.2037	0	0	0.8264	0.5120	0.1244	0.3253	done
+W-jump	11	reconnect		0.0017	0.2854	0	0	1.1594	0.5050	0.1227		done
+W-read	0	move	0.6345	0.0016	0.2040	0	0			0.0000		done
+W-read	0	reconnect	0.6345	0.0016	0.2858	0	0			0.0000		done
+W-read	0	make-before-break	0.6345	0.0016	0.2858	0	0			0.0000		done
+W-read	1	make-before-break	0.6661	0.0016	0.2858	0	0			0.0000		done
+W-read	1	reconnect	0.6661	0.0016	0.2858	0	0			0.0000		done
+W-read	1	move	0.6661	0.0017	0.2041	0	0			0.0000		done
+W-read	2	reconnect	0.8620	0.0016	0.2858	0	0			0.0000		done
+W-read	2	make-before-break	0.8620	0.0016	0.2858	0	0			0.0000		done
+W-read	2	move	0.8620	0.0016	0.2040	0	0			0.0000		done
+W-read	3	make-before-break	0.9075	0.0015	0.2857	0	0			0.0000		done
+W-read	3	move	0.9075	0.0016	0.2040	0	0			0.0000		done
+W-read	3	reconnect	0.9075	0.0016	0.2857	0	0			0.0000		done
+W-read	4	reconnect	0.6662	0.0016	0.2858	0	0			0.0000		done
+W-read	4	make-before-break	0.6662	0.0016	0.2858	0	0			0.0000		done
+W-read	4	move	0.6662	0.0016	0.2039	0	0			0.0000		done
+W-read	5	move	0.2695	0.0017	0.2040	0	0			0.1806	0.3256	done
+W-read	5	make-before-break	0.2695	0.0016	0.2857	1	0.2799			0.1794		done
+W-read	5	reconnect	0.2694	0.0016	0.2859	1	0.2788			0.1806		done
+W-read	6	move	0.6004	0.0016	0.2040	0	0			0.0000		done
+W-read	6	make-before-break	0.6004	0.0016	0.2859	0	0			0.0000		done
+W-read	6	reconnect	0.6004	0.0016	0.2858	0	0			0.0000		done
+W-read	7	move	0.0029	0.0016	0.2038	0	0			0.0000	0.3254	done
+W-read	7	reconnect	0.0029	0.0015	0.2856	0	0			0.0000		done
+W-read	7	make-before-break	0.0029	0.0015	0.2855	1	0.0103			0.0000		done
+W-read	8	make-before-break	0.3804	0.0016	0.2858	0	0			0.0000		done
+W-read	8	move	0.3804	0.0016	0.2040	0	0			0.0000	0.3257	done
+W-read	8	reconnect	0.3804	0.0016	0.2857	0	0			0.0000		done
+W-read	9	reconnect	0.8092	0.0016	0.2856	0	0			0.0000		done
+W-read	9	make-before-break	0.8092	0.0016	0.2858	0	0			0.0000		done
+W-read	9	move	0.8093	0.0015	0.2039	0	0			0.0000		done
+W-read	10	move	0.4729	0.0016	0.2040	0	0			0.0000		done
+W-read	10	make-before-break	0.4728	0.0016	0.2858	0	0			0.0000		done
+W-read	10	reconnect	0.4729	0.0016	0.2858	0	0			0.0000		done
+W-read	11	reconnect	0.8017	0.0016	0.2858	0	0			0.0000		done
+W-read	11	move	0.8017	0.0017	0.2041	0	0			0.0000		done
+W-read	11	make-before-break	0.8017	0.0016	0.2858	0	0			0.0000		done

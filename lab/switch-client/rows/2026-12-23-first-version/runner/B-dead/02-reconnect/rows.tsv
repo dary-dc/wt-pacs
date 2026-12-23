@@ -1,0 +1,92 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=1505986859971
+562	dial	-	-	conn=0 socket=0 src=10.2.0.2 bound=10.2.0.2
+82733	handshake	-	-	conn=0 1rtt
+82397	answered	-	-	socket=0
+1019744	due	0	-	-
+83851	ask	0	-	conn=0
+172648	first_byte	0	-	-
+326201	half	0	306497	-
+515727	last_byte	0	607240	-
+1000693	cpu	-	-	us=10897
+1956744	due	1	-	-
+1021045	ask	1	-	conn=0
+1108255	first_byte	1	-	-
+1233693	half	1	313740	-
+1357319	last_byte	1	607240	-
+2893744	due	2	-	-
+1957649	ask	2	-	conn=0
+2000221	cpu	-	-	us=6847
+2044332	first_byte	2	-	-
+2169727	half	2	312322	-
+2293940	last_byte	2	607240	-
+3830744	due	3	-	-
+2894517	ask	3	-	conn=0
+2983678	first_byte	3	-	-
+3000630	cpu	-	-	us=7505
+3105686	half	3	309484	-
+3231090	last_byte	3	607240	-
+4767744	due	4	-	-
+3831529	ask	4	-	conn=0
+3918200	first_byte	4	-	-
+3961166	netlink	-	-	new_addr
+3961178	netlink	-	-	new_route
+3961178	change	-	-	os src=10.2.0.2->10.1.0.2
+3961178	in_flight	-	-	4:113607
+3961402	dial	-	-	conn=1 socket=1
+5043611	ask	4	-	conn=1
+5704744	due	5	-	-
+5043686	ask	5	-	conn=1
+3961180	netlink	-	-	new_route
+3961424	broken	4	113615	conn=0 connection lost
+3961427	closed	-	-	conn=0 closed
+3961181	netlink	-	-	new_route
+5043597	handshake	-	-	conn=1 1rtt
+5043349	answered	-	-	socket=1
+3961262	netlink	-	-	new_route
+3961276	netlink	-	-	new_route
+4000888	cpu	-	-	us=7731
+5000966	cpu	-	-	us=1521
+5133466	first_byte	4	-	-
+5578726	half	4	314787	-
+5704207	last_byte	4	607240	-
+5704217	first_byte	5	-	-
+6641744	due	6	-	-
+5705353	ask	6	-	conn=1
+5830889	half	5	306461	-
+5960595	last_byte	5	607240	-
+5960605	first_byte	6	-	-
+5973188	netlink	-	-	del_route
+6001080	cpu	-	-	us=10423
+6085473	half	6	303667	-
+6213325	last_byte	6	607240	-
+7578744	due	7	-	-
+6643074	ask	7	-	conn=1
+6734001	first_byte	7	-	-
+6853413	half	7	308075	-
+6979386	last_byte	7	607240	-
+7000654	cpu	-	-	us=8778
+8515744	due	8	-	-
+7579758	ask	8	-	conn=1
+7671316	first_byte	8	-	-
+7790737	half	8	309484	-
+7916154	last_byte	8	607240	-
+8000426	cpu	-	-	us=6973
+9452744	due	9	-	-
+8517236	ask	9	-	conn=1
+8606292	first_byte	9	-	-
+8725756	half	9	303808	-
+8853557	last_byte	9	607240	-
+9000999	cpu	-	-	us=7034
+10389744	due	10	-	-
+9453492	ask	10	-	conn=1
+9540861	first_byte	10	-	-
+9666245	half	10	313741	-
+9789863	last_byte	10	607240	-
+10000179	cpu	-	-	us=7001
+11326744	due	11	-	-
+10391248	ask	11	-	conn=1
+10477982	first_byte	11	-	-
+10602801	half	11	310903	-
+10727607	last_byte	11	607240	-
+10727653	end	-	-	done twice=113615 udp_rx=8011014 conns=2

@@ -1,0 +1,6 @@
+cert_sha256=935bb03414551796321d5f5784e749c0a2a4aa2b04d7da5d3730425cc2349932
+[2m2026-12-23T17:52:37.120889Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m330824 [3mcount[0m[2m=[0m0 [3mspace[0m[2m=[0mData
+[2m2026-12-23T17:52:37.473446Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m330884 [3mcount[0m[2m=[0m1 [3mspace[0m[2m=[0mData
+[2m2026-12-23T17:52:38.178142Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m330955 [3mcount[0m[2m=[0m2 [3mspace[0m[2m=[0mData
+[2m2026-12-23T17:52:39.586617Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m331026 [3mcount[0m[2m=[0m3 [3mspace[0m[2m=[0mData
+[2m2026-12-23T17:52:42.402535Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m331097 [3mcount[0m[2m=[0m4 [3mspace[0m[2m=[0mData
