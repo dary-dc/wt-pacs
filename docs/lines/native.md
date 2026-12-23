@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the first version's design and its protocol's fix), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the first version's design, its protocol's fix, the switch cases weighed), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -25,7 +25,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The first version across a network change** (2026-12-23, `claude/native-first-version`): reconnect, make-before-break
   where the old path lives, no move ([`../native/design.md`](../native/design.md) §First version); its trial,
   the emulated trial owed (`../native/evidence/first-version.md` §5); its protocol's fix (the dial off the event loop,
-  B-dead under the handshake's first timer) on PR 753, its review next.
+  B-dead under the handshake's first timer) on PR 753, its review next. **The order reopened** (2026-12-23,
+  `claude/switch-cases`, draft PR into `claude/native-first-version`): reconnect first or move first, weighed in
+  `../native/evidence/switch-cases.md`; its blind review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
