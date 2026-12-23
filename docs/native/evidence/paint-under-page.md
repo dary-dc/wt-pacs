@@ -73,7 +73,8 @@ view, paint and decode modules the page no longer loads) and the Swift and Rust 
 [`paint-under-page/run-51423143493-5faa88027/`](paint-under-page/run-51423143493-5faa88027/). Four setup runs before it
 (not counted): the first stopped before its visits (the page's transports not built), the second's and third's app
 ended at its first paint (the third's output kept: the off-screen reference, a painter on BGRA asked to paint into an
-RGBA texture, below), the fourth passed (`paint-under-page/setup-68bdff05b/`).
+RGBA texture, below; from `68bdff05b` the reference is a second painter on RGBA, not "the same painter" the protocol
+names: a change to the protocol's way, *noted 2026-12-23*), the fourth passed (`paint-under-page/setup-68bdff05b/`).
 
 **Fixtures and limits.** `dbts_a1`, 56 frames; iPhone 16 simulators, iOS 18.6 and 26.2 (Xcode on GitHub's `macos-15`),
 the painter on "Apple iOS simulator GPU" through Metal, its drawable `Bgra8Unorm`, 1179 × 2556 at scale 3; the server
@@ -89,23 +90,26 @@ telemetry. One series. No time or throughput is claimed, so no saturation point 
 | 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each |
 | 5. controls over: share differing > 16, slider / button / number | 0.139–0.141 / 0.088 / 0.063–0.072 | the same |
 | 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (25–28) |
-| 7. one repaint on return, exact; no show while away | yes each | yes each |
+| 7. one repaint on return, exact; no show answered "away" (none asked while away) | yes each | yes each |
 
 Mutants, round 1 on each runtime: `--opaque` **killed** (picture through 0.0, largest difference 255: the opaque page
 covers the picture); `--drop 3` **killed** (the painter's paints 17–19 against 25–28 expected).
 
 **Counted.** A finger scroll costs **one message a slice stepped** (24 for 24), a jump **one**; each is answered after
 its paint, so no frame was skipped. The page's paint left unused: `client/paint/paint-worker.js`, `settle.js` and
-`voi.js`, **422 lines** (the static imports of the paint worker, less the shared clock), with the view worker,
-controller and store behind it. Added: **166 lines of Swift** (`Under.swift`, its scheme handler and message handler
-included) and a 10-line C header; **248 lines of Rust** (`lab/app-painter`, the downloader, decode and painter behind
+`voi.js`, **352 lines** (the paint worker and its static imports, less the shared clock). *Corrected 2026-12-23*: this
+line said 422, which added `reference.js` (70), a module the worker does not import. The count the protocol asks, the
+viewer's view, paint and decode modules the page no longer loads, is in the rerun below. Added: **166 lines of Swift** (`Under.swift`, its scheme handler and message handler
+included) and a 12-line C header (*corrected 2026-12-23*: said 10; `wc -l`); **248 lines of Rust** (`lab/app-painter`, the downloader, decode and painter behind
 C calls) and 7 in `client/native/build.rs` (a static link on iOS); the page 137 lines (110 of them `under.js`, mostly
 the driver).
 
 **Verdict** (scope: two iOS simulators, one series, driven gestures): **outcome A**. The page keeps its controls with
 no frame in it: the app's picture shows through the transparent web view pixel for pixel, the controls are drawn over
 it, a scroll and a jump reach the native painter by a message handler with reply with every frame painted and equal
-to the painter's off-screen paint, and the painter stops while away and repaints on return. The second form (the
+to the painter's off-screen paint, and on return the painter repaints the shown frame exactly. *Corrected 2026-12-23*:
+this line said the painter stops while away; nothing was asked of it while away (the driver is idle between *before*
+and the return), so that was not exercised. The second form (the
 native view above the page) is not needed for gestures to arrive in order. Not shown: how a real finger feels on a
 phone, where a paint per message costs real time (*theory*: a slice a refresh needs each paint under 16 ms at 60 Hz), and the product
 viewer itself carrying this mode.
