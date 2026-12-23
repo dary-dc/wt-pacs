@@ -12,6 +12,7 @@ import os
 import random
 import signal
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -186,6 +187,8 @@ def main():
     emulated.topology(0, False)
     if not a.no_netem:
         shape()
+    stop = threading.Event()
+    threading.Thread(target=emulated.cpu_sampler, args=(a.out / "cpu.tsv", stop), daemon=True).start()
     failed = 0
     for cell in a.cells.split(","):
         n = list(CELLS).index(cell)
@@ -203,6 +206,7 @@ def main():
                     order.write(f"{r}\t{arm}\t{phi_s * 1000:.0f}\t{code}\n")
                     order.flush()
                     failed += code != 0
+    stop.set()
     raise SystemExit(1 if failed else 0)
 
 
