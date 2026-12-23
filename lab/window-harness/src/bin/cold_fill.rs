@@ -93,7 +93,7 @@ async fn raw(args: &Args, windows: &Windows, last: u32) -> Result<Arrivals> {
             Event::Refused { frame, reason } => bail!("frame {frame} refused: {reason}"),
         }
     }
-    session.close();
+    session.close().await;
     Ok(out)
 }
 
