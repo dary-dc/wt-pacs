@@ -56,6 +56,7 @@ All drafts; merging or closing each is the owner's.
 | #369 | a separate proposal, kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
+| #696 | the crafted-link check binds UDP and TCP on one port without the race (CI run 51211258498), into `claude/release-v0`; test only, its review next (2026-12-23) |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
