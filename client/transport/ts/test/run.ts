@@ -150,7 +150,38 @@ async function aStoppedFillStopsItsStreams() {
   assert(stub.stopped.join() === "0,1", `a stopped fill: the next fill's streams and a plain end's are read (${stub.stopped})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aStoppedFillStopsItsStreams]) {
+/**
+ * `cancelFrame` rejects its ask as cancelled and stops its stream: one being read at once, one whose head comes later when
+ * it comes; never the stream of an ask not cancelled or asked again, and nothing for a frame not asked.
+ */
+async function aCancelledAskStopsItsStream() {
+  StubTransport.link = { rttMs: 60_000, tfMs: 0, bytes: 16 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const stub = StubTransport.last!;
+  const tick = () => new Promise((r) => setTimeout(r, 20));
+  const why = (p: Promise<unknown>) => p.then(() => "delivered", (e) => String(e.name));
+  const asks = [3, 4, 5, 6].map((i) => why(session.requestFrame(i)));
+  stub.openStream(3, 10);
+  await tick();
+  session.cancelFrame(3);
+  session.cancelFrame(4);
+  session.cancelFrame(5);
+  session.cancelFrame(9);
+  await tick();
+  const atCancel = stub.stopped.join();
+  void why(session.requestFrame(5));
+  stub.openStream(4, 10);
+  stub.openStream(5, 10);
+  stub.openStream(6, 10);
+  await tick();
+  const settled = await Promise.all(asks.slice(0, 3));
+  assert(settled.join() === "FrameCancelledError,FrameCancelledError,FrameCancelledError", `a cancelled ask rejects as cancelled (${settled})`);
+  assert(atCancel === "3", `a cancelled ask: the stream being read is stopped at once (${atCancel})`);
+  assert(stub.stopped.join() === "3,4", `a cancelled ask: a later head is stopped, an ask asked again or not cancelled is read (${stub.stopped})`);
+  assert(session.stats().inFlight === 2, `a cancelled ask: only the asks still owed wait (${session.stats().inFlight})`);
+}
+
+for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aStoppedFillStopsItsStreams, aCancelledAskStopsItsStream]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

@@ -68,6 +68,27 @@ async function acksAndUnreadable() {
 }
 await acksAndUnreadable();
 
+/** A cancelled ask rejects at once as `cancelled` and tells the downloader; a frame not asked is not cancelled. */
+async function aCancelRejectsAndTellsTheDownloader() {
+  const sent = [];
+  globalThis.Worker = class {
+    postMessage(m) {
+      sent.push(m);
+      if (m.kind === "dial") queueMicrotask(() => this.onmessage({ data: { kind: "started" } }));
+    }
+    terminate() {}
+  };
+  const client = await DownloaderClient.connect("https://x.invalid/", "ab", { port: new Worker() });
+  const asked = client.requestFrame(5).then(() => "delivered", (e) => e.cancelled);
+  client.cancel(5);
+  client.cancel(6);
+  check((await asked) === true, "a cancelled ask rejects as cancelled");
+  const cancels = sent.filter((m) => m.kind === "cancel").map((m) => m.index);
+  check(cancels.join() === "5", `the downloader is told of the asked frame's cancel alone (${cancels})`);
+  client.close();
+}
+await aCancelRejectsAndTellsTheDownloader();
+
 /** A failure of a frame the page already has is dropped; once that frame is filled again, its failure is the page's. */
 async function aDeliveredFrameIsNotFailed() {
   let worker;
@@ -195,5 +216,5 @@ async function keptFollowsTheCache() {
 }
 await keptFollowsTheCache();
 
-console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok");
+console.log(failed ? `${failed} failed` : "consumer refusals, the configuration's keys, acks, unreadable deliveries, a cancel, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok");
 process.exit(failed ? 1 : 0);

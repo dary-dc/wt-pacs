@@ -505,6 +505,38 @@ test("the pause key holds the view's downloader while an exact frame is owed", a
 });
 
 /**
+ * Under the lab key `stopOnLeave` an exact ask is cancelled when the reader leaves its slice, the fill's pause lifts, and the
+ * slice is asked again once shown, never while only near; without the key a left ask is never cancelled.
+ */
+test("the stopOnLeave key cancels an exact ask when the reader leaves its slice", async () => {
+  const owed = new Map();
+  const cancels = [];
+  const pauses = [];
+  const r = optimalRig((i) => new Promise((resolve, reject) => owed.set(i, reject)));
+  r.c.exactClient.cancel = (i) => (cancels.push(i), owed.get(i)(Object.assign(new Error("cancelled"), { cancelled: true })));
+  r.c.client.pause = (on) => pauses.push(on);
+  r.c.pauseForExact = true;
+  r.c.stopOnLeave = true;
+  r.c.show(1);
+  const asked = r.c.showExact();
+  r.c.show(2);
+  await asked;
+  assert.deepEqual(cancels, [1]);
+  assert.deepEqual(pauses, [true, false]);
+  assert.deepEqual(r.exactAsks, [1]);
+  assert.ok(!r.events.some(([t]) => t === "failed"));
+  r.c.show(1);
+  assert.deepEqual(r.exactAsks, [1, 1]);
+
+  const off = optimalRig(() => new Promise(() => {}));
+  off.c.exactClient.cancel = (i) => cancels.push(i);
+  off.c.show(1);
+  void off.c.showExact();
+  off.c.show(2);
+  assert.deepEqual(cancels, [1]);
+});
+
+/**
  * A slice asked exact holds its exact frame in its view frame's place, in the same store: the view frame let go, the
  * downloader asked nothing, every other frame as it was, and its exact frame stays its picture after a step away and back.
  */

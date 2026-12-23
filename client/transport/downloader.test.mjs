@@ -69,6 +69,46 @@ async function aTimedOutAskIsResumed() {
 }
 await aTimedOutAskIsResumed();
 
+/**
+ * Under `stopOnLeave` a cancel reaches the session's ask, which is released, not failed: nothing is posted for it and asking
+ * it again goes to the wire again. Without the key a cancel does nothing.
+ */
+async function aCancelledAskIsReleased() {
+  const asked = [];
+  const cancels = [];
+  const owed = new Map();
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: (i) => (asked.push(i), new Promise((resolve, reject) => owed.set(i, reject))),
+      cancelFrame: (i) => (cancels.push(i), owed.get(i)?.(Object.assign(new Error(`frame ${i} cancelled`), { name: "FrameCancelledError" }))),
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      fillFrames() {},
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // cancel`;
+  for (const stopOnLeave of [true, false]) {
+    posted.length = 0;
+    asked.length = 0;
+    cancels.length = 0;
+    await import(`./downloader.js?cancel-${stopOnLeave}`);
+    await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: false, stopOnLeave } } });
+    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+    await onmessage({ data: { kind: "ask", index: 3 } });
+    await onmessage({ data: { kind: "cancel", index: 3 } });
+    await new Promise((r) => setTimeout(r, 20));
+    await onmessage({ data: { kind: "ask", index: 3 } });
+    await new Promise((r) => setTimeout(r, 20));
+    if (stopOnLeave) {
+      check(cancels.join() === "3", `the cancel reaches the session (${cancels})`);
+      check(!posted.some((m) => m.kind === "failed"), `a cancelled ask is not failed (${posted.find((m) => m.kind === "failed")?.reason})`);
+      check(asked.join() === "3,3", `asked again, it goes to the wire again (${asked})`);
+    } else check(cancels.length === 0 && asked.join() === "3", `without the key a cancel does nothing (cancels ${cancels}, asks ${asked})`);
+  }
+}
+await aCancelledAskIsReleased();
+
 /** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
 async function aRedialThatFailsIsLost() {
   let dials = 0;
@@ -2095,5 +2135,5 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, an exact entry asked beside the fill: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, an exact entry asked beside the fill, a cancelled ask released: ok");
 process.exit(failed ? 1 : 0);

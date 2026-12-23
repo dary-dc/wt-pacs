@@ -78,6 +78,7 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   downloader = port;
   controller.issuedAt = issuedAt;
   controller.pauseForExact = Boolean(opts?.pause);
+  controller.stopOnLeave = Boolean(opts?.stopOnLeave);
   const { store } = controller;
   const want = store.want(controller.want(), controller.decodeFirst);
   const connecting = DownloaderClient.connect(url, certHash, {
