@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-23 (the studies gathered, #624 over #623; the short sittings, #627; the data channel, #713); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -75,9 +75,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
   off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
   ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
-  paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
-  ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
-  run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  paper's PDF); their code claims re-read at the release (#600). Owed: the handover cell's phone run and the data
+  channel's ([`data-channel-switch.md`](../transport/evidence/data-channel-switch.md), #713); network-change.md §6's five
+  measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
