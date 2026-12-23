@@ -214,6 +214,83 @@ Nothing here is a phone's time, a carrier's network slower than 10 s, Google Chr
 controllers contending for one link (the ask on WebTransport, the fill on HTTP/3), or the viewer's paint. Building (b) is
 a second wire and the owner's call (`stacks.md` l. 295).
 
+## The phone cell (pre-registered 2026-12-23, before any phone run)
+
+*Written with its tools by the row that built them, which runs no phone; protocol only. The dry run at its end is the
+tools' check on the emulator, not a result.*
+
+**The decision.** Whether (b) is worth a second wire for the handover, against (a) at its best rather than as shipped.
+
+| outcome (`handover.py trial`'s `verdict`) | leads to |
+| --- | --- |
+| `holds`: the fill moved, and the wait it added at the drop was shorter than the best (a) arm's in most rounds | (b) may be built behind a flag, Chromium on Android only: a second wire, the owner's call (`stacks.md` l. 295) |
+| `refuted: the fill died or fell back at most drops` | no build: a phone's radio does not move the fill |
+| `refuted: not shorter than the best WebTransport arm in most rounds` | no build of (b) for the handover; the best (a) arm is the one to weigh ([`network-change.md`](network-change.md) §7) |
+| `not decided at this n` | no build on this evidence; the gain at the drop is below what 8 rounds resolve (below) |
+
+**Arms**, each one page query on the emulator cell's page and server: `built` (a) as shipped; `built&change=redial` and
+`built&change=recycle`, (a) at its best (`client/transport/consumer.js` l. 38, `lab/session-survival/README.md` §The
+worker's rows); each reads 60 frames, one asked a second. `fetch-fill`, (b): the fill as one ranged `GET` on the lab
+path, paced by the server at 500 ms a 64 KiB part (about 0.78 s a frame, 47 s the fill), asked again from the first byte
+not received after an error. The pace keeps a fill in flight at both switches on a radio faster than the series, and
+both wires near one frame a second.
+
+**Order and switches.** A Williams square for four arms (A `built`, B `redial`, C `recycle`, D `fetch-fill`), rounds
+1–4 `A B D C`, `B C A D`, `C D B A`, `D A C B`, and again for 5–8: each arm holds each place once a square and follows
+each other arm once (*derived*). Wi-Fi off at 8 s and on at 20 s from the tab's opening, 20 s settle (§5's instrument,
+`handover.py run`). A void try is reported, not run again (as the emulator cell): not done in its budget, started off
+Wi-Fi, or, for the fill, a `GET` before the drop not over `h3` or answered and missing from the server's rows.
+
+**Fixtures.** One S23, Google Chrome (its version written to `browser.txt`), its carrier at one place, home Wi-Fi. The
+server: `series-server --features telemetry,lab-get` at the commit the review passes, on the lab host, WebTransport on
+UDP 4434 and the `GET` path on a second UDP port, both with the host's own certificate; a synthetic series of 60 frames of
+100 KiB random bytes (no decode; the fill's frames checked by SHA-256). The page served from the laptop over `adb
+reverse`: its transport file is read once, at load, and no arm reads it at a re-dial. `mobile_data_always_on` 0
+([`network-change.md`](network-change.md) §7). **One flag**, `--origin-to-force-quic-on=<name>:<port>` for the `GET`
+path alone, through Chrome's command-line file with Chrome the debug app, removed after: the lab path has no TCP door to
+send `Alt-Svc`, the route [`h3-fetch.md`](h3-fetch.md) §The rule for the phone's cells with S took for S on the owner's
+word, "Chrome on the phone without flags" (12-08). Holding to that word needs such a door, lab code not built here.
+
+**Commands.** On the host: `CERT=<pem> KEY=<pem> BIND=<address> GET_PORT=<port> lab/session-survival/fetch_fill_server.sh
+<out> <name>`. On the laptop, its `transport.json` and `get-origin.txt` copied: `CLOCK_CMD=<prints the host's clock in
+ms> lab/session-survival/fetch_fill_phone.sh <out> transport.json "$(cat get-origin.txt)"`; it stops before any round
+unless one adb device is found, `mobile_data_always_on` reads back 0, and both wires deliver 10 frames with Wi-Fi off from
+the page's start (`reach.jsonl`), and puts the phone back as found. After: `handover.py trial handover.jsonl path.jsonl
+lab-get.jsonl`.
+
+**Read by `trial`** (its tests in `handover_test.py` `Trial`, each seen to fail on a broken reading): a try's outcome at
+each switch (`summary`'s for WebTransport, `lab-get-summary`'s for the fill); its *wait added*, the longest gap between
+frames' arrivals overlapping the switch's span less the try's median gap before the drop. The best (a) arm is the one
+with the shortest median wait added at the drop. Refuted if the fill died or fell back at more than half its counted
+drops; else not decided at this n if the median of the paired differences (the fill less that arm, by round) lies within
+two standard errors (`1.25 · sd / √n`, [`network-change.md`](network-change.md) §7's noise rule) of nought; else refuted
+if not shorter in more than half the paired rounds; else holds. The return is reported per arm, not scored. The page's
+third clause, the fill by `GET` slower than WebTransport's on a clean path, is not read here: the `GET` is paced.
+
+**Predictions** (*theory*). `built` `died` at every drop and return, one re-dial each (16 of 16 on the phone 2026-12-10,
+20 of 20 on the emulator above). `redial` and `recycle` `died` at the drop, dialled at the type-changing `change`; at
+the drop `recycle` acts as `redial`, its old path gone. At the return `recycle` adds no wait beyond its usual gap
+([`network-change.md`](network-change.md) l. 152). `fetch-fill` `moved` at every drop and return, and its wait added at
+the drop below the best (a) arm's by about `2.1R + X(F) − X(f)`, 0.1–0.5 s (*derived* from §4's terms there: R 49–111
+ms, `R + X(F)` 0.19–0.40 s, `S + D_os` taken equal to `S + D_change`); more if the OS tells Chromium before the page.
+
+**What 8 rounds resolve** (*derived*). The 2026-12-10 waits at the drop spread 1.6–2.7 s over 8, an sd of about 0.4 s
+(range over 2.85); paired, about 0.57 s; at 8 rounds the standard error is about 0.25 s, so a difference under about
+0.5 s reads "not decided", and 0.3 s would need about 23 rounds. The cell decides whether the fill moves on a radio and
+whether its gain at the drop exceeds about 0.5 s; the predicted 0.1–0.5 s may well read "not decided".
+
+**Mobile data and minutes** (*derived*). A try is on mobile from the drop until Wi-Fi is the default again and its
+connection leaves mobile: 12 s plus at most 6.5 s (the 2026-12-10 session's 5.4–5.5 s; the emulator's moves 4.1–4.7 s),
+at most 131 kB/s: at most 2.5 MB with a frame sent twice and QUIC's overhead; 32 tries and the reach check, at most
+85 MB. A try about 85 s with its settle: 32 in about 45 min, with setup and the reach check about 1 h.
+
+**Where the host saturates.** A try asks at most about 1.1 Mbit/s, far under the host's 53 Mbit/s
+([`host-ceiling.md`](host-ceiling.md)); everything read is a wait, no throughput.
+
+**Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
+arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
+difference of wire (the reach check shows only that both pass); nothing compared with the 2026-12-10 rows.
+
 For the owner, in plain words: we ran the phone test on an Android emulator with our own server this time, not a
 stand-in. When the emulated phone lost Wi-Fi and got it back, a download of the series as one ordinary HTTP/3 request
 kept going every time, 20 of 20, nothing lost or fetched twice, while our WebTransport session died and reconnected
