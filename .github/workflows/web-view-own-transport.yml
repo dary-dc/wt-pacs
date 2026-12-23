@@ -77,6 +77,10 @@ jobs:
           brew install coreutils gnu-sed
           echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The lab check's pixel watch on a page without SharedArrayBuffer (not isolated), its one line patched; nothing of the viewer
+        run: |
+          sed -i 's/v instanceof SharedArrayBuffer ||/(globalThis.SharedArrayBuffer \&\& v instanceof SharedArrayBuffer) ||/' product/lab/viewer/hooks.js
+          grep -q 'globalThis.SharedArrayBuffer && v instanceof SharedArrayBuffer' product/lab/viewer/hooks.js
       - name: The server and the page's transports, the release's, built for macOS
         working-directory: product
         run: |
@@ -84,15 +88,14 @@ jobs:
           python3 lab/safari-session/macos_build.py
           cargo build -q --release --no-default-features -p series-server
           bash client/transport/ts/build.sh --product
-      - name: The newest Xcode, and the newest iOS 26 and iOS 27 runtimes it holds
+      - name: The newest Xcode, and every iOS 26 and iOS 27 runtime it holds
         run: |
           ls -d /Applications/Xcode*.app | tee xcodes.txt
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version; xcrun simctl list runtimes
           RUNTIMES=$(xcrun simctl list runtimes -j | python3 -I -c 'import json, sys
           got = [r["identifier"].rsplit(".", 1)[1] for r in json.load(sys.stdin)["runtimes"] if r["isAvailable"] and r["platform"] == "iOS"]
-          key = lambda r: [int(x) for x in r.split("-")[1:]]
-          print(*[max(rs, key=key) for major in ("26", "27") if (rs := [r for r in got if r.split("-")[1] == major])])')
+          print(*sorted((r for r in got if r.split("-")[1] in ("26", "27")), key=lambda r: [int(x) for x in r.split("-")[1:]]))')
           echo "runtimes: $RUNTIMES"
           [[ -n $RUNTIMES ]] || { echo "no iOS 26 or 27 runtime on this runner"; exit 1; }
           echo "RUNTIMES=$RUNTIMES" >> "$GITHUB_ENV"
@@ -144,6 +147,10 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22.22.0
+      - name: The lab check's pixel watch on a page without SharedArrayBuffer (not isolated), its one line patched; nothing of the viewer
+        run: |
+          sed -i 's/v instanceof SharedArrayBuffer ||/(globalThis.SharedArrayBuffer \&\& v instanceof SharedArrayBuffer) ||/' product/lab/viewer/hooks.js
+          grep -q 'globalThis.SharedArrayBuffer && v instanceof SharedArrayBuffer' product/lab/viewer/hooks.js
       - name: KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules

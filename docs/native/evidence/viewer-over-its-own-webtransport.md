@@ -96,8 +96,10 @@ websocket-fallback.md` §Built: "a lab network-change re-dial and a closed sessi
 * **Order.** Each round runs both arms, each from a cleared app (`pm clear`; iOS a fresh install), in the order
   `random.Random(20261223)` shuffles per round (`fallback`, `wt` for rounds 1 to 3). 3 rounds.
 * **Systems.** One x86_64 Android 16 emulator (`android-36` `google_apis`) with its own WebView (stock) and the Chromium
-  snapshot's (162), as `viewer-without-socket.md`; the iPhone 16 simulator on the newest iOS 26 and the newest iOS 27
-  runtime the runner holds (named in the result; if one is missing, that is said).
+  snapshot's (162), as `viewer-without-socket.md`; the iPhone 16 simulator on every iOS 26 and iOS 27 runtime the
+  runner holds (named in the result; if one is missing, that is said). *Amended after the first setup run, before any
+  counted run:* the `macos-26` runner holds iOS 26.2, 26.4 and 26.5 under Xcode 26.6 and no iOS 27; all three are run, so
+  the prediction for below 26.4 is tested too.
 
 ## The visits and the passes
 
@@ -108,8 +110,10 @@ first frame Wi-Fi off (cellular the default within 30 s), slice 20 asked and pai
 the same.
 
 **Read beside each visit:** the shell's `typeof WebTransport`, `isSecureContext`, the user agent; **the carrier** of each
-visit from the server's log (a QUIC session's `session path` line, a WebSocket's own lines) within the visit's start and
-end; the server's `origin not allowed` lines.
+visit from the host's packets on the server's ports (`lab/viewer-shell/carriers.py`: each connection opened in the
+visit's window, QUIC or TCP, and whether the server sent it 64 KiB or more, *carried*); the server's `origin not
+allowed` lines. *Amended after the first setup run:* the server's log was to say the carrier, but it logs a session only
+at its end, often after the visit's window, so the packets say it instead.
 
 ## Limits, stated before the runs
 
@@ -132,6 +136,22 @@ for. The page is served by the shell, not a deployment's host.
 * S8 https://developer.apple.com/documentation/safari-release-notes/safari-26_4-release-notes (and 26_2, 27, 27_1, 27_2), read as their JSON
 * S9 https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/SecurityOrigin.cpp (`shouldTreatAsPotentiallyTrustworthy`)
 * S10 https://github.com/WebKit/WebKit/blob/main/Source/WebKit/NetworkProcess/webtransport/cocoa/NetworkTransportSessionCocoa.mm
+
+## Setup runs (before the counted run)
+
+Setup runs fix the harness, never the passes or the rules; one round each, rows under the folder named by the commit.
+
+* **`57fe4e681`** (run 51339700005; [rows](viewer-over-its-own-webtransport/setup-57fe4e681/)). Every check visit (first
+  and again) stopped before its first frame on every web view: `uncaught: ReferenceError: Can't find variable:
+  SharedArrayBuffer` (WKWebView), `SharedArrayBuffer is not defined` (both WebViews). The cause is the lab's check, not
+  the viewer: its pixel watch (`lab/viewer/hooks.js`, `carriesPixels`) tests `v instanceof SharedArrayBuffer`, and a page
+  that is not cross-origin isolated has no such global in these engines. The return and change visits, which do not
+  load the check, painted every asked frame. *Fixed for the counted run:* that one test guarded
+  (`globalThis.SharedArrayBuffer && …`) in the job's copy of `19b9465fa`, the viewer untouched; the release's own fix is
+  a row of its own. The same run showed WebKit's WebTransport opening a TCP connection beside its QUIC one, which the
+  server's WebSocket refuses at TLS (`peer doesn't support any known protocol`): its `configureTCP` is
+  `NW_PARAMETERS_DEFAULT_CONFIGURATION` unless `requireUnreliable` (S10), so it tries HTTP/2 too (*theory* from source).
+  Counting TCP dials alone would have named that a WebSocket; `carriers.py` now counts what each connection carried.
 
 ## Results
 
