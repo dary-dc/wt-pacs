@@ -1,0 +1,60 @@
+20 counted opens; builds: {4}
+== nearby
+pair 0 fillMs 12284.0 fillFrames 10 frame-at-off 9 before max 19 during max 16 n_during 40 over100 0 unp 0 bad [] sw [8.076, 20.062]
+pair 1 fillMs 1692.5 fillFrames 10 frame-at-off 9 before max 32 during max 21 n_during 40 over100 0 unp 0 bad [] sw [8.058, 20.06]
+pair 2 fillMs 2197.2 fillFrames 10 frame-at-off 9 before max 22 during max 17 n_during 40 over100 0 unp 0 bad [] sw [8.083, 20.065]
+pair 3 fillMs 2085.7 fillFrames 10 frame-at-off 9 before max 32 during max 17 n_during 40 over100 0 unp 0 bad [] sw [8.075, 20.057]
+pair 4 fillMs 1813.8 fillFrames 10 frame-at-off 9 before max 17 during max 16 n_during 40 over100 0 unp 0 bad [] sw [8.059, 20.05]
+pair 5 fillMs 1568.6 fillFrames 10 frame-at-off 9 before max 18 during max 19 n_during 40 over100 0 unp 0 bad [] sw [8.061, 20.064]
+pair 6 fillMs 2001.4 fillFrames 10 frame-at-off 9 before max 20 during max 16 n_during 40 over100 0 unp 0 bad [] sw [8.058, 20.053]
+pair 7 fillMs 1811.2 fillFrames 10 frame-at-off 9 before max 18 during max 16 n_during 40 over100 0 unp 0 bad [] sw [8.061, 20.069]
+pair 8 fillMs 1923.1 fillFrames 10 frame-at-off 9 before max 16 during max 20 n_during 40 over100 0 unp 0 bad [] sw [8.075, 20.062]
+pair 9 fillMs 1658.1 fillFrames 10 frame-at-off 9 before max 18 during max 17 n_during 40 over100 0 unp 0 bad [] sw [8.104, 20.068]
+== on-demand
+pair 0 fillMs None fillFrames None frame-at-off 9 before max 215 during max 752 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 752), (13.5, 24, 251), (21.0, 32, 514), (28.5, 40, 156), (36.0, 48, 235)] sw [8.051, 20.051]
+pair 1 fillMs None fillFrames None frame-at-off 9 before max 220 during max 625 n_during 40 over100 5 unp 2 bad [(6.0, 16, None), (6.9, 17, 625), (13.5, 24, 235), (21.0, 32, None), (21.9, 33, 140), (28.5, 40, 175)] sw [8.065, 20.058]
+pair 2 fillMs None fillFrames None frame-at-off 9 before max 217 during max 828 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 621), (13.5, 24, 189), (21.0, 32, 828), (28.5, 40, 188), (36.0, 48, 224)] sw [8.053, 20.061]
+pair 3 fillMs None fillFrames None frame-at-off 9 before max 235 during max 627 n_during 40 over100 5 unp 2 bad [(6.0, 16, None), (6.9, 17, 627), (13.5, 24, 234), (21.0, 32, None), (21.9, 33, 150), (28.5, 40, 193)] sw [8.09, 20.053]
+pair 4 fillMs None fillFrames None frame-at-off 9 before max 192 during max 665 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (6.9, 17, 426), (13.5, 24, 232), (21.0, 32, 665), (28.5, 40, 173), (36.0, 48, 223)] sw [8.062, 20.056]
+pair 5 fillMs None fillFrames None frame-at-off 9 before max 775 during max 704 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (6.9, 17, 704), (13.5, 24, 246), (21.0, 32, 540), (28.5, 40, 182), (36.0, 48, 270)] sw [8.069, 20.06]
+pair 6 fillMs None fillFrames None frame-at-off 9 before max 207 during max 766 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (6.9, 17, 766), (13.5, 24, 208), (21.0, 32, 749), (28.5, 40, 196), (36.0, 48, 241)] sw [8.062, 20.054]
+pair 7 fillMs None fillFrames None frame-at-off 9 before max 206 during max 853 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 725), (13.5, 24, 249), (21.0, 32, 853), (28.5, 40, 220), (36.0, 48, 251)] sw [8.047, 20.05]
+pair 8 fillMs None fillFrames None frame-at-off 9 before max 220 during max 854 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (6.9, 17, 854), (13.5, 24, 283), (21.0, 32, 622), (28.5, 40, 201), (36.0, 48, 244)] sw [8.062, 20.099]
+pair 9 fillMs None fillFrames None frame-at-off 9 before max 188 during max 920 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 559), (13.5, 24, 243), (21.0, 32, 920), (28.5, 40, 197), (36.0, 48, 270)] sw [8.058, 20.061]
+21 Wi-Fi IPv4 removals
+ 0 at 1797985665.1 rmnet_v4_up 0.16 wlan_v4_up 24.37 rmnet_v4_down 27.3 back->rmdown 2.93 lost [(-0.0, 'OST [547 WIFI]'), (27.22, '[549 CELLULAR]')] default-switches [0.04, 0.05, 0.21, 0.23, 0.23, 25.6, 25.65, 25.65]
+ 1 at 1797986249.7 rmnet_v4_up 0.12 wlan_v4_up 15.22 rmnet_v4_down 17.6 back->rmdown 2.38 lost [(-0.01, 'OST [550 WIFI]'), (17.58, '[551 CELLULAR]')] default-switches [0.02, 0.02, 0.18, 0.18, 0.18, 15.56, 15.58, 15.59]
+ 2 at 1797986301.4 rmnet_v4_up 0.07 wlan_v4_up 15.29 rmnet_v4_down 17.54 back->rmdown 2.25 lost [(0.0, 'OST [552 WIFI]'), (17.52, '[553 CELLULAR]')] default-switches [0.03, 0.06, 0.17, 0.17, 0.17, 15.5, 15.51, 15.55]
+ 3 at 1797986353.7 rmnet_v4_up 0.07 wlan_v4_up 15.27 rmnet_v4_down 17.5 back->rmdown 2.23 lost [(-0.04, 'OST [554 WIFI]'), (17.49, '[555 CELLULAR]')] default-switches [-0.02, -0.01, 0.1, 0.11, 0.12, 15.47, 15.49, 15.49]
+ 4 at 1797986406.3 rmnet_v4_up 0.09 wlan_v4_up 15.39 rmnet_v4_down 17.69 back->rmdown 2.3 lost [(0.01, 'OST [556 WIFI]'), (17.66, '[557 CELLULAR]')] default-switches [0.04, 0.04, 0.15, 0.15, 0.15, 15.66, 15.67, 15.67]
+ 5 at 1797986458.4 rmnet_v4_up 0.11 wlan_v4_up 15.36 rmnet_v4_down 17.6 back->rmdown 2.24 lost [(0.02, 'OST [558 WIFI]'), (17.6, '[559 CELLULAR]')] default-switches [0.04, 0.04, 0.16, 0.16, 0.17, 15.57, 15.59, 15.59]
+ 6 at 1797986511.6 rmnet_v4_up 0.03 wlan_v4_up 15.26 rmnet_v4_down 17.49 back->rmdown 2.23 lost [(-0.05, 'OST [560 WIFI]'), (17.5, '[561 CELLULAR]')] default-switches [-0.03, -0.01, 0.07, 0.08, 0.08, 15.47, 15.49, 15.49]
+ 7 at 1797986565.1 rmnet_v4_up 0.03 wlan_v4_up 15.21 rmnet_v4_down 17.53 back->rmdown 2.32 lost [(-0.05, 'OST [562 WIFI]'), (17.53, '[563 CELLULAR]')] default-switches [-0.02, 0.0, 0.06, 0.07, 0.08, 15.49, 15.49, 15.49]
+ 8 at 1797986617.3 rmnet_v4_up 0.09 wlan_v4_up 15.15 rmnet_v4_down 17.48 back->rmdown 2.33 lost [(0.01, 'OST [564 WIFI]'), (17.47, '[565 CELLULAR]')] default-switches [0.04, 0.05, 0.14, 0.14, 0.14, 15.46, 15.5, 15.5]
+ 9 at 1797986669.7 rmnet_v4_up 0.08 wlan_v4_up 15.27 rmnet_v4_down 17.63 back->rmdown 2.36 lost [(-0.02, 'OST [566 WIFI]'), (17.63, '[567 CELLULAR]')] default-switches [-0.01, -0.01, 0.13, 0.13, 0.13, 15.62, 15.64, 15.65]
+10 at 1797986722.6 rmnet_v4_up 0.07 wlan_v4_up 15.24 rmnet_v4_down 17.59 back->rmdown 2.35 lost [(-0.0, 'OST [568 WIFI]'), (17.57, '[569 CELLULAR]')] default-switches [0.01, 0.02, 0.11, 0.11, 0.11, 15.56, 15.57, 15.57]
+11 at 1797986775.4 rmnet_v4_up 0.09 wlan_v4_up 15.2 rmnet_v4_down 17.56 back->rmdown 2.36 lost [(-0.02, 'OST [570 WIFI]'), (17.54, '[571 CELLULAR]')] default-switches [0.01, 0.01, 0.17, 0.17, 0.17, 15.53, 15.54, 15.54]
+12 at 1797986828.4 rmnet_v4_up 0.11 wlan_v4_up 15.15 rmnet_v4_down 17.39 back->rmdown 2.24 lost [(0.02, 'OST [572 WIFI]'), (17.41, '[573 CELLULAR]')] default-switches [0.04, 0.04, 0.18, 0.18, 0.18, 15.35, 15.39, 15.39]
+13 at 1797986881.7 rmnet_v4_up 0.11 wlan_v4_up 15.22 rmnet_v4_down 17.49 back->rmdown 2.27 lost [(0.01, 'OST [574 WIFI]'), (17.47, '[575 CELLULAR]')] default-switches [0.03, 0.05, 0.16, 0.16, 0.17, 15.46, 15.46, 15.46]
+14 at 1797986933.4 rmnet_v4_up 0.11 wlan_v4_up 15.23 rmnet_v4_down 17.48 back->rmdown 2.25 lost [(0.02, 'OST [576 WIFI]'), (17.46, '[577 CELLULAR]')] default-switches [0.04, 0.05, 0.15, 0.15, 0.16, 15.45, 15.45, 15.46]
+15 at 1797986985.9 rmnet_v4_up 0.09 wlan_v4_up 15.2 rmnet_v4_down 17.49 back->rmdown 2.29 lost [(0.01, 'OST [578 WIFI]'), (17.48, '[579 CELLULAR]')] default-switches [0.03, 0.03, 0.16, 0.16, 0.16, 15.48, 15.52, 15.53]
+16 at 1797987038.7 rmnet_v4_up 0.17 wlan_v4_up 15.28 rmnet_v4_down 17.54 back->rmdown 2.26 lost [(0.0, 'OST [580 WIFI]'), (17.56, '[581 CELLULAR]')] default-switches [0.02, 0.02, 0.2, 0.2, 0.2, 15.53, 15.54, 15.54]
+17 at 1797987091.9 rmnet_v4_up 0.14 wlan_v4_up 15.28 rmnet_v4_down 17.6 back->rmdown 2.32 lost [(0.06, 'OST [582 WIFI]'), (17.57, '[583 CELLULAR]')] default-switches [0.1, 0.1, 0.19, 0.2, 0.2, 15.52, 15.53, 15.53]
+18 at 1797987143.9 rmnet_v4_up 0.08 wlan_v4_up 15.16 rmnet_v4_down 17.44 back->rmdown 2.28 lost [(-0.01, 'OST [584 WIFI]'), (17.42, '[585 CELLULAR]')] default-switches [0.01, 0.01, 0.12, 0.12, 0.12, 15.4, 15.42, 15.42]
+19 at 1797987196.2 rmnet_v4_up 0.08 wlan_v4_up 15.27 rmnet_v4_down 17.63 back->rmdown 2.36 lost [(0.01, 'OST [586 WIFI]'), (17.66, '[587 CELLULAR]')] default-switches [0.05, 0.05, 0.11, 0.12, 0.12, 15.63, 15.65, 15.66]
+20 at 1797987249.0 rmnet_v4_up 0.13 wlan_v4_up 15.28 rmnet_v4_down 17.71 back->rmdown 2.43 lost [(0.04, 'OST [588 WIFI]'), (17.65, '[589 CELLULAR]')] default-switches [0.08, 0.08, 0.2, 0.2, 0.2, 15.64, 15.67, 15.67]
+summary over cycles (s from Wi-Fi's IPv4 removed)
+rm_up all 0.03-0.17 cellS(1-20) 0.03-0.17 step2 0.16
+loss_default_last all 0.08-0.23 cellS(1-20) 0.08-0.20 step2 0.23
+wl_up all 15.15-24.37 cellS(1-20) 15.15-15.39 step2 24.37
+back_default_first all 15.35-25.60 cellS(1-20) 15.35-15.66 step2 25.60
+rm_dn all 17.39-27.30 cellS(1-20) 17.39-17.71 step2 27.30
+default_to_rmdn all 1.70-2.08 cellS(1-20) 2.01-2.08 step2 1.70
+wlup_to_rmdn all 2.23-2.93 cellS(1-20) 2.23-2.43 step2 2.93
+scheme: visits 5 frames 200 median 10.98 p90 11.93 b 0.00 frame over; fill median 299.5 (inside) per-frame-in-fill 2.30; first-of-visit [6.29, 9.54, 4.25, 3.71, 4.44] rest-median [11.18, 11.14, 10.97, 10.92, 10.94]
+replyProxy: visits 5 frames 200 median 3.33 p90 3.63 b 0.10 frame over; fill median 65.5 (inside) per-frame-in-fill 0.50; first-of-visit [1.8, 0.63, 3.12, 0.8, 0.84] rest-median [3.43, 3.24, 3.34, 3.39, 3.28]
+replyProxyBusy: visits 5 frames 200 median 13.83 p90 14.29 b 0.11 frame over; fill median 1340.7 () per-frame-in-fill 10.31; first-of-visit [10.73, 10.85, 10.82, 11.59, 10.63] rest-median [13.79, 13.86, 13.85, 13.91, 13.79]
+messagePort: visits 5 frames 200 median 3.52 p90 3.86 b 0.14 frame ; fill median 59.0 () per-frame-in-fill 0.45; first-of-visit [3.68, 0.97, 0.84, 0.7, 2.51] rest-median [3.55, 3.44, 3.53, 3.63, 3.52]
+sharedBuffer: visits 5 frames 200 median 1.30 p90 1.41 b 0.13 frame ; fill median 27.8 () per-frame-in-fill 0.21; first-of-visit [0.52, 0.33, 1.87, 0.3, 0.35] rest-median [1.3, 1.29, 1.33, 1.28, 1.32]
+held: [(6.7, 2010), (5.1, 2008), (3.9, 2008), (1.6, 2005), (2.4, 2006)]
+ws visits: 5 {'closed before open: code 1006'}
