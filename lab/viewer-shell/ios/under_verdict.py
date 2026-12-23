@@ -120,7 +120,8 @@ def main():
             state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
         failures += state in ("FAILED", "NOT RUN", "SURVIVED")
         verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
-        print(f"{row['runtime']} {row['round']} {row['visit']}: {state} {json.dumps({m: {k: v for k, v in x.items() if k != 'events'} for m, x in c.items()})[:600]}")
+        failed = [f"{m}.{k}" for m, x in c.items() for k, v in x.items() if v is False or (isinstance(v, dict) and v.get("ok") is False)]
+        print(f"{row['runtime']} {row['round']} {row['visit']}: {state}{' ' + ' '.join(failed) if failed else ''}")
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1))
     return 1 if failures else 0
 
