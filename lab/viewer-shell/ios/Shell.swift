@@ -6,14 +6,14 @@ import WebKit
 let site = Bundle.main.resourceURL!.appendingPathComponent("site")
 let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
-/// The headers the product's host sends the viewer (server/dev-server.py), its connect-src naming the loopback relay.
+/// The headers the product's host sends the viewer (server/dev-server.py), its connect-src naming the loopback relay and the server.
 let headers = [
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Content-Security-Policy":
     "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-    + "connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    + "connect-src 'self' ws://127.0.0.1:* https://127.0.0.1:* wss://127.0.0.1:*; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
 ]
 
 func launchArgument(_ name: String) -> String? {
@@ -179,7 +179,7 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.
   func poll() {
-    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable})"
+    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable, webTransport: typeof globalThis.WebTransport, secure: isSecureContext})"
     webView.evaluateJavaScript(read) { value, _ in
       let read = parsed(value) as? [String: Any] ?? [:]
       guard let result = read["result"], !(result is NSNull) else {
@@ -189,6 +189,8 @@ final class Shell: NSObject, WKNavigationDelegate {
       self.native["userAgent"] = read["userAgent"]
       self.native["crossOriginIsolated"] = read["isolated"]
       self.native["createWritable"] = read["createWritable"]
+      self.native["webTransport"] = read["webTransport"]
+      self.native["secureContext"] = read["secure"]
       write("check", ["page": result, "native": self.native])
     }
   }

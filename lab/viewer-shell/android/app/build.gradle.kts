@@ -15,6 +15,8 @@ android {
     }
     // SITE: the tree lab/viewer-shell/serve.sh writes; DRIVE: a folder holding drive.js alone (android/run.sh).
     sourceSets["main"].assets.srcDirs(System.getenv("SITE") ?: "site", System.getenv("DRIVE") ?: "drive")
+    // LAB_RES: the network security configuration, with serve.sh's test root under LINK=own.
+    sourceSets["main"].res.srcDirs("src/main/res", System.getenv("LAB_RES") ?: "lab-res")
     androidResources { noCompress += listOf("wasm") }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

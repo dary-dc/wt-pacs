@@ -26,7 +26,8 @@ import java.io.File
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
  * Started with extras `page` (a path and query), `visit` (check, return or change) and `link` (messages or shared, for
- * the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. A later start with
+ * the `app` client: docs/native/evidence/viewer-without-socket.md; own, nothing added: viewer-over-its-own-webtransport.md);
+ * writes files/<visit>.json. A later start with
  * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
 class MainActivity : Activity() {
@@ -39,13 +40,15 @@ class MainActivity : Activity() {
     private var before: Any? = null
     private var asking = false
     private lateinit var server: AssetServer
+    private var own = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
+        own = intent.getStringExtra("link") == "own"
         for (v in listOf("check", "before", "return", "progress")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
-        server = AssetServer(assets, PORT, HEADERS).also { it.start() }
+        server = AssetServer(assets, PORT, if (own) OWN_HEADERS else HEADERS).also { it.start() }
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
@@ -54,10 +57,11 @@ class MainActivity : Activity() {
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
-            .put("allowlist", allowlistOrigin())
+            .put("allowlist", if (own) "not asked" else allowlistOrigin())
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+        if (own) note("own link: no document-start script, no port")
+        else if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(webView, PORT_SCRIPT, setOf(ORIGIN))
         } else note("document-start script not offered: no port for the app client")
         webView.webViewClient = Client()
@@ -192,7 +196,10 @@ class MainActivity : Activity() {
             finished = true
             note("loaded")
             if (visit == "page") return
-            givePort()
+            webView.evaluateJavascript("JSON.stringify({webTransport: typeof WebTransport, secure: isSecureContext})") { v ->
+                runCatching { JSONObject(JSONArray("[$v]").getString(0)) }.onSuccess { native.put("webTransport", it.opt("webTransport")).put("secureContext", it.opt("secure")) }
+            }
+            if (!own) givePort()
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
@@ -241,6 +248,10 @@ class MainActivity : Activity() {
                 "img-src 'self' data:; connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; " +
                 "frame-ancestors 'none'; form-action 'none'",
         )
+
+        /** The product's host's headers alone (server/dev-server.py), connect-src naming the server as the emulator reaches it. */
+        val OWN_HEADERS = HEADERS - "Document-Isolation-Policy" + ("Content-Security-Policy" to
+            HEADERS.getValue("Content-Security-Policy").replace("connect-src 'self' ws://127.0.0.1:*", "connect-src 'self' https://10.0.2.2:* wss://10.0.2.2:*"))
 
         fun mimeType(path: String): String = when {
             path.startsWith("/series/") -> "application/json"
