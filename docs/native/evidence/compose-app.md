@@ -197,6 +197,34 @@ copy reads 393 × 852, and the visits on it show C6 equal, 0 bytes differ (refut
 resize has a second cause). Which copy fits names the cause; more than one fitting is reported as it falls. Fixtures as
 above; the Android job runs unchanged and its rows are not counted here.
 
+### The iOS screen's cause: results (2026-12-23)
+
+As declared above (at `2c5b4acd0`), CI run 51306140395 at `d70d3d68e`, three jobs green, iOS rows in
+[`compose-app/run-51306140395-d70d3d68e/ios/`](compose-app/run-51306140395-d70d3d68e/ios/) (`variants.txt`: each
+copy's recorded build version and `Info.plist`; `screen-<copy>/screen.json`; the visits' rows; `sums.txt` checked
+against the artifact, 12 of 12). Same runtime and Xcode; the installed simulator SDK is 18.5.
+
+| copy | the binary records | the screen the process is given (*measured*) |
+| --- | --- | --- |
+| base, as `ios/build.sh` built it | minos 15.1, **sdk 15.5** | 390 × 844 points, `nativeBounds` 1170 × 2532, scale 3, window 390 × 844 |
+| plist, Xcode's keys added (`DTSDKName` iphonesimulator18.5 and the rest) | minos 15.1, sdk 15.5 | 390 × 844, the same |
+| minos, deployment target 18.0 | minos 18.0, sdk 15.5 | 390 × 844, the same |
+| sdk, the recorded SDK set to 18.5 | minos 15.1, **sdk 18.5** | **393 × 852**, `nativeBounds` 1179 × 2556, window 393 × 852 |
+
+S1 holds and S2 holds: the two plain visits ran on the *sdk* copy, C1–C4 as before (56 of 56 exact, every kept paint
+equal to the reference, every kept `.samples` matching its frame's digest), and **C6 equal: 0 bytes differ, 2 of 2**,
+the view 960 × 960 at (0, 300) in a 1179 × 2556 screenshot. The review's `fit.py` on these screenshots: 0.000 for the
+geometry the view reports, 3.754 and 3.923 for the two scaled fits. **The cause** (*measured*, one change at a time):
+the SDK version the app's binary records. Linked against 15.5, the system gives the process the 390 × 844 screen of
+earlier iPhones and scales its whole window to the iPhone 16's; the `Info.plist` keys and the deployment target do not
+move it. Why `swiftc`'s link records 15.5 when the installed SDK is 18.5: **not found**. The resize was ours, in the
+build; the two candidates named under the rerun are retracted, and neither the plain UIKit view nor an iPhone is needed
+to explain it.
+
+**Taken into the build** (declared here before its run): `ios/build.sh` sets the recorded SDK to the installed one
+after the link, as the *sdk* copy did; the next run's *base* copy is then that build, and its screen and its two visits
+are the check.
+
 ## What the trial records
 
 **The binding** (*measured*, the generated files): UniFFI's Kotlin (1 345 lines, JNA) and Swift, both generated from
