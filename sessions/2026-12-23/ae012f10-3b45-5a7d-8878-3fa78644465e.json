@@ -1,0 +1,28 @@
+{
+ "input": 182,
+ "read": 11910055,
+ "w5m": 0,
+ "w1h": 156800,
+ "out": 65409,
+ "requests": 95,
+ "side_requests": 0,
+ "start_load": 44212,
+ "peak_context": 186211,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.9453,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T05:03:44.245Z",
+ "through": "2026-12-23T05:55:55.691Z",
+ "session_id": "ae012f10-3b45-5a7d-8878-3fa78644465e",
+ "line": "usage: 95 requests (0 subagent), read 11910k, write 0 5m + 157k 1h, input 182, output 65k, start load 44k, peak context 186k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$4.95 at list price, claude-opus-5-5, through 2026-12-23 05:55 UTC",
+ "branch": "claude/data-channel-switch",
+ "remote_session": "cse_01BSzJmzNuEK3wDb6SHMt19V",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
