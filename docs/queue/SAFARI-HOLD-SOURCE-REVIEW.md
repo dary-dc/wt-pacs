@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:38 UTC
-heartbeat: 2026-12-23 13:38 UTC
+heartbeat: 2026-12-23 13:42 UTC
 by: wpQPegLC
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Output: `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md` on the ledger; blocke
 
 ## Resume
 
+2026-12-23 13:42 UTC: read: pre-reg ok (run head = 54f0ec093), table recomputed from rows, WebKit lines re-read at d953bbedb, artifacts recounted. B1 (worker-side bitmaprenderer arm missing before the recommendation), M1 (brief (3) viewers not surveyed), m1-m9. Next: findings.md, fix rows
 2026-12-23 13:38 UTC: plan pushed; reading PR 742 (claude/safari-hold-source bdb6858bb): §15 rows and run timing, then WebKit lines at d953bbedb/2c302603f. Next: findings.md in /tmp/wt-ledger/docs/queue/SAFARI-HOLD-SOURCE-REVIEW/
 2026-12-23 13:38 UTC: claimed. Next: the brief.
 
