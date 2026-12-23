@@ -210,3 +210,58 @@ The move's wait is read, not predicted: a moved path builds a new BBR too, so it
 line on what the move adds are re-read without the stall. T2 or T3 refuted with T1 holding: ProbeRtt is part of the
 cost; the remainder is read from the trace before anything else is built. T1 refuted: the patch is withdrawn and
 option (a) is written with the measured ramp.
+
+### 6.1 Results (measured, 2026-12-23)
+
+Run 51415129292 at `129a5468b` (this section's protocol pushed before it at `ad291e2c1`), both steps on one
+`ubuntu-24.04` runner (4 cores, AMD EPYC 7763, kernel 7.0.0-1020-azure); no core above 31 % busy in any second, so the
+host did not saturate. **Misses: 0 of 216 runs** (144 counted, 72 traced). Rows:
+[`rows/2026-12-23-new-connection-transfer/`](../../../lab/switch-client/rows/2026-12-23-new-connection-transfer/)
+(`counted/` and `trace/`, each with `transfer.tsv`, `transfer.txt` and a `summary.txt` per build). Times are
+differences between builds on this runner, not a phone's.
+
+| | default (counted; traced) | fixed (counted; traced) | verdict |
+| --- | --- | --- | --- |
+| T1 | ProbeRtt within its first 2 s on 72 of 72 traced connections (both of each reconnect run's, the move's two controllers) | on 0 of 72 | holds |
+| T2 | frame asked again: 0.388–0.660 s; 0.384–0.665 s | 0.340–0.341 s in 24 of 24; 24 of 24 | holds |
+| T3 | first frame: 0.382–0.517 s | 0.339–0.341 s in 72 of 72 counted, 36 of 36 traced | holds |
+| T4 | jump wait, reconnect: 0.885–1.160 s | 0.837–0.847 s; fall by round 0.041–0.320 s, median 0.108 | holds for reconnect |
+| | jump wait, make-before-break: 0.885–1.163 s | 0.838–0.847 s; fall 0.042–0.319 s, median **0.072** | **refuted as worded** (below) |
+| T5 | W-read late: reconnect 4 of 12, make-before-break 4 of 12 (`φ` 0.269–0.305 s), move 0 | 0 of 12 in every arm | holds |
+| T6 | smoothed RTT at the first data batch 81.3–81.6 ms; no loss row; the old connection's bytes on the mobile link 0 kB in every traced run | 81.2–81.8 ms; no loss row; 0 kB | holds |
+
+**The mechanism, from the trace** (default, W-jump round 1, reconnect, the new connection): at its first batch of
+acknowledgements after the ask, 163 ms in, BBR enters ProbeRtt with 236 589 bytes in flight and its window cut to
+5 304 bytes; nothing more is sent until bytes in flight fall to 13 389 (256 ms), then its window is 142 000–147 000 bytes
+(0.75 × its estimated bandwidth-delay product) for 200 ms and a round trip, below the link's 200 000. When that first
+batch lands decides the cost, hence the two modes. The fixed build stays in Startup and its smoothed RTT rises to 217 ms
+mid-transfer (the default's to 197 ms): Startup fills the netem queue, as it does on a warm connection; it sends at the
+link's rate throughout.
+
+**T4 for make-before-break.** The band was set from §5's excess over `R + X(F)` = 0.32 s, but the fixed frame takes
+0.340 s, the warm frame's 0.336 s plus the first frame's 4 ms; this run's default sampled the fast mode more often for
+make-before-break (median frame asked again 0.422 s against reconnect's 0.479 s). The fix removes the whole excess in
+every run (T2); the fall is smaller than predicted because there was less to remove, not because some is left.
+
+**Bytes as sent for each byte needed** (*measured*, the server's controllers' acknowledged plus lost bytes over the eight
+frames read, 4 857 920 bytes): reconnect arms 1.075× in both builds, the move 1.009× in both; the half frame asked again
+is the reconnect arms' excess. The fix sends no more bytes.
+
+**§5 re-read with the fix** (same runner, the rounds above, not §5's protocol rerun): P2, the move less
+make-before-break on W-jump, **−0.132 to −0.142 s, inside §4's −0.16 to −0.04 s in 12 of 12**, below −0.10 s in 12 of
+12: the move's saving is §4's `ΔX`, as predicted, and no longer three times it. P1 in W-read: no late frame in any arm
+in 12 of 12 (default 4 of 12 for both reconnect arms, at the same `φ`). The move's own wait falls by 0.086–0.122 s
+(0.706–0.707 s against 0.792–0.830 s): a moved path's new controller had the same ProbeRtt.
+
+**Verdict, scoped to this emulation** (one runner, `R` 80 ms, 20 Mbit/s, no loss, 593 KiB frames): the slow first
+frame of every new connection was quinn's BBR entering ProbeRtt at its start; the patch removes it, and the new
+connection then delivers a frame in the warm connection's time. B-cells and W-early were not rerun with the fix.
+
+**For the owner, in plain words.** The server's congestion control, the part that decides how fast to send, had a
+start-up fault in the library we use: on every new connection it paused to re-measure the network's delay almost
+at once, before it had measured anything, and for about a quarter of a second sent at a fraction of the link's speed.
+That is why the first image on any new connection, and the image asked again after a network change, came 0.04–0.33 s
+late. A change of three lines to that library, the way the algorithm's own description starts its clock, removes it: in the
+test the first image now takes the same 0.34 s as every other, the reconnect after losing Wi-Fi no longer left an image
+late, and moving the connection instead of reconnecting saves 0.13 s on a jump, as predicted, not 0.3. It also speeds
+the browser's first image, since every connection uses the same server. Emulated times, not a phone's.

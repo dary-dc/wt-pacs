@@ -26,7 +26,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   make-before-break where the old path lives, no move ([`../native/design.md`](../native/design.md) §First version).
   Its trial, run in emulation (`claude/native-first-version-trial`, draft PR 768 into it;
   [`first-version-trial.md`](../native/evidence/first-version-trial.md)): P3–P5 hold, P1 and P2's formula refuted;
-  make-before-break stays; the move or an ask by offset, and *nearby*'s depth, go to the owner. Its blind review next.
+  make-before-break stays; the move or an ask by offset, and *nearby*'s depth, go to the owner. Reviewed: ready to merge.
+  Its slow new connection fixed (`claude/native-new-connection-transfer`, draft PR into the trial's branch; §6 of the
+  same page): quinn's BBR entered ProbeRtt at every connection's start; a quinn-proto patch removes it. Its blind review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
