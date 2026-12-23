@@ -6,7 +6,7 @@ Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FI
 
 ## Plan
 
-Not written: the owner's design session writes it (worker-usage.md N2) from the items below.
+Not written: the owner's design session writes it (worker-usage.md N2).
 
 ## Goal
 
@@ -19,14 +19,14 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view's last commit is
+The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view ended at
 `23367a270`, tag `view/page-last`.
 
 ## In flight
 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`. 12-22: the census,
-[`surface-census.md`](../surface-census.md), corrected in place after its review 12-23 (PR 677).
+[`surface-census.md`](../surface-census.md), corrected 12-23.
 
 **Known, not carried by a row:**
 
