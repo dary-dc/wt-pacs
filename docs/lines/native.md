@@ -74,7 +74,7 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
   the switch client on the phone, the probe, the split of the browser's wait, the phone's fetch arm; then a head-to-head
   on one phone, pre-registered, which waits for B's held request and D's three changes. Its fixes' review left one major
   (H7's polled fallback adds the poll period to a wait that already holds it), two minors and two nits, owed before any run.
-* **The local links on the phone**: run once 2026-12-22, read 2026-12-23 (draft PR into `claude/release-v0`,
+* **The local links on the phone**: run once 2026-12-22, read 2026-12-23, its labels corrected after review the same day (draft PR into `claude/release-v0`,
   `claude/phone-sitting-1-read`; `local-link-cost.md` §6, `app-shell-options.md` §9.4). Owed: W1, W2 and the timed
   WebSocket after the probe's loopback fix; `?pace=0` against the default (why paced frames run over their bands);
   W1r's read sizes need a WebView net log taken outside the probe.
