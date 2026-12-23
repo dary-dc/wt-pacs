@@ -59,8 +59,14 @@ PIDS+=("$!")
 adb reverse tcp:8792 tcp:8792
 sleep 2
 clocks "before the rounds"
+run() { python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --series cell \
+  --fetch-origin "$GET" --pace "$PACE" --fill-ms $((60 * 2 * ${PACE_MS:-500})) "$@" 2>&1 | tee -a "$OUT/driver.log"; }
+log "reached on mobile data: both wires, Wi-Fi off from the page's start"
+run --out "$OUT/reach.jsonl" --order 'built,fetch-fill' --fill 10 --to-mobile-at 0 --to-wifi-at 30 --settle 10
+python3 -c 'import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1])]
+sys.exit(not (len(rows) == 2 and all(r["result"] and len(r["result"]["frames"]) == 10 for r in rows)))' \
+  "$OUT/reach.jsonl" || { log "a wire not reached on mobile data: no rounds"; exit 1; }
 log "rounds: $ORDER"
-python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
-  --order "$ORDER" --fill 60 --pace "$PACE" --series cell --fetch-origin "$GET" --fill-ms $((60 * 2 * ${PACE_MS:-500})) \
-  2>&1 | tee -a "$OUT/driver.log"
+run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60
 clocks "after the rounds"
