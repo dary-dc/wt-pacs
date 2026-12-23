@@ -575,7 +575,7 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 12-23) | 12-23 13:30 | APPLE-VERSIONS-FLOOR-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23 14:10: B1, M1) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-REVIEW done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
-| RELEASE-LAB-HOST | 12-23 15:10 | — | the lab host at `987a442d2`, checked from outside; its status file | 12-24 12:00 |
+| RELEASE-LAB-HOST (**held** until the development image builds at the release's tip: it fails at `987a442d2`) | 12-23 15:10 | — | the lab host at `987a442d2`, checked from outside; its status file | 12-24 12:00 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | NATIVE-FIRST-VERSION-REVIEW | 12-23 15:10 | NATIVE-FIRST-VERSION done | blind, §Reviews; not merged | 12-27 12:00 |
