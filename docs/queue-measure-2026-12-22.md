@@ -588,7 +588,7 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | DECISIONS-WITH-A-HOME-REVIEW | 12-23 15:10 | DECISIONS-WITH-A-HOME done | blind, §Reviews; not merged | 12-27 12:00 |
 | HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
-| EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-REVIEW done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
+| EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
