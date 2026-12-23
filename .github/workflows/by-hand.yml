@@ -77,7 +77,8 @@ jobs:
           sudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html
           printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' \
             | sudo tee "$SITES/other.test.conf"
-          sudo nginx -t && { sudo systemctl restart nginx 2>/dev/null || sudo nginx; }
+          sudo nginx -t
+          if systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx; }; else sudo nginx; fi
           sudo install -d /opt/series && sudo cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/
           curl -fsS https://other.test/
 

@@ -1,6 +1,7 @@
 # The server's image alone, beside a host's own nginx and certificate
 
-Part of [`deploy-from-zero.md`](../deploy-from-zero.md) §8, 2026-12-23. **Written from the files, not run on a host**:
+Part of [`deploy-from-zero.md`](../deploy-from-zero.md) §8, 2026-12-23. **Written from the files, not run on a host**
+(run since, as [`deploy/BY-HAND.md`](../../../deploy/BY-HAND.md): §Run by hand, which corrects steps 2, 5 and 8 in place):
 every step below is *theory* read from `deploy/Containerfile`, `deploy/server-start.sh`, `deploy/compose.yml`,
 `deploy/compose.host.yml` and `deploy/nginx/entrypoint.sh` at this branch's tip, except where *measured* is written. The
 placeholders are `<commit>` (40 hex, a commit the image workflow built), `<name>` (the host's name the certificate
@@ -30,7 +31,8 @@ else of the repository: no clone, no compose.
    reads the pair once at start, so a renewal is these two lines again and `docker restart wt-pacs-server`, which is what
    `deploy/renew.sh` does.
 5. **The io_uring profile.** `deploy/seccomp-uring.json` at `<commit>`, to `/etc/wt-pacs/seccomp-uring.json`. Without it
-   the server still serves, and its banner says `read_ring=refused` (`deploy/README.md` §Container settings).
+   the server still serves. **Corrected 2026-12-23** (§Run by hand): its banner says `read_ring=` only when it serves one
+   series; with `EVERY_SERIES` it prints `root=` and no `read_ring=` line, so the profile is checked in `docker inspect`.
 6. **Run it:**
 
    ```sh
@@ -56,7 +58,9 @@ else of the repository: no clone, no compose.
    must not already be a `server_name` of the host's sites (these steps do not merge two sites). `TLS_LISTEN` is
    `listen 443 ssl; http2 on; …` as the entrypoint writes it, for nginx 1.25.1 or later (of `http2 on;`: "This
    directive appeared in version 1.25.1.", nginx.org, `ngx_http_v2_module`); before it, `listen 443 ssl http2;` and no
-   `http2 on;` (the `http2` parameter dates from 1.9.5, `ngx_http_core_module`, `listen`). The rendered file goes into the
+   `http2 on;` (the `http2` parameter dates from 1.9.5, `ngx_http_core_module`, `listen`). **Corrected 2026-12-23**
+   (§Run by hand): that parameter turned HTTP/2 on for the host's other site on the same port; before 1.25.1, or without
+   the HTTP/2 module, it is `listen 443 ssl;` alone. The rendered file goes into the
    host's `http {}`, so its `map`s (`$revalidate`, `$visit_kept`, `$visit_foreign`, `$hsts`), `log_format visit_report`
    and two `limit_req_zone`s must not reuse a name the host defines: `nginx -t` says so. Then reload. The template's
    paths: `/srv/wt-pacs` for the page and `/srv/wt-pacs/wt` for what the server writes (steps 2 and 3);
@@ -80,9 +84,42 @@ The server sizes nothing to the core count but tokio's worker threads, which tok
 | | `--cpus N` (a quota) | `--cpuset-cpus 2,3` (a pin) |
 | --- | --- | --- |
 | what the kernel does | N cores' worth of time in each period, on any of the host's cores; past it, the server waits for the next period (*theory*: CFS bandwidth control) | the server runs only on the cores named, never throttled; other processes still run there unless they are kept off (*theory*) |
-| tokio's worker threads | N rounded down: 4 with no limit, 2 at `--cpus 2`, 1 at `--cpus 1.5` (*measured* 2026-12-16, a probe on tokio 1.53.3, Docker 29.9.3, one 4-core cloud container) | the cores named: `available_parallelism` read 1, 2 and 3 under an affinity of 1, 2 and 3 cores (*measured* 2026-12-23, rustc 1.97.0, `taskset`, one 4-core cloud container; Docker's `--cpuset-cpus` itself not run) |
+| tokio's worker threads | N rounded down: 4 with no limit, 2 at `--cpus 2`, 1 at `--cpus 1.5` (*measured* 2026-12-16, a probe on tokio 1.53.3, Docker 29.9.3, one 4-core cloud container) | the cores named: `available_parallelism` read 1, 2 and 3 under an affinity of 1, 2 and 3 cores (*measured* 2026-12-23, rustc 1.97.0, `taskset`, one 4-core cloud container); Docker's `--cpuset-cpus 2,3` gave the server `Cpus_allowed_list: 2-3` and no quota, `--cpus 2` all four cores and a quota of 2 (*measured*, §Run by hand) |
 | suits | a host whose cores are shared with nginx and others, or a fraction of a core | a host whose cores are known, the server's kept apart from nginx's |
 | risk | a burst over N waits out the period: a frame later, not lost (*theory*) | a busy neighbour on a pinned core slows the server, and nothing caps it there |
 
 Both can be given; the threads are then the smaller (*theory*, not run together: std's page names both as limits on Linux, "when limited by a process-wide affinity mask or cgroup quotas"). **Not measured:** either under a reader's load, or which keeps a
 frame's time steadier.
+
+## Run by hand (2026-12-23)
+
+**Decides:** whether the nine steps above work as written. **Protocol:** [`deploy/BY-HAND.md`](../../../deploy/BY-HAND.md),
+the steps rewritten so each has a command, a check that fails when wrong, and an undo, run from its own blocks by
+`.github/workflows/by-hand.yml` (run 51376581219 at `ae0595e2`; the raw rows are its artifacts): install at `2e57ee97a`,
+update to `d38be878b`, the way back, the update again, the old one dropped, every undo, then the host compared with a
+snapshot taken before (files under `/etc/nginx`, `/srv`, `/etc/wt-pacs`; containers; images; listeners on 80, 443, 4433,
+8765; `nginx -T`'s hash). Throughout, a watcher asked the host's other site, and a request with no name, every ~0.4 s.
+
+| runner | nginx | cores | page and update cycle | other site, ~190 answers | host after undo |
+| --- | --- | --- | --- | --- | --- |
+| x86-64 | 1.24.0, Ubuntu's, HTTP/2 module | `--cpus 2` | passed, HTTP/1.1 | one answer throughout | as found |
+| ARM64 | 1.31.11, nginx.org mainline | `--cpuset-cpus 2,3` | passed, `http2 on;` | one answer throughout | as found |
+| x86-64 | 1.28.0 from source, no HTTP/2 module | `--cpus 2` | passed, HTTP/1.1 | one answer throughout | as found |
+
+All *measured*. What the nine steps got wrong, each found by this run:
+
+* **Step 8's `TLS_LISTEN`.** The template's `http2 on;` is refused (`unknown directive "http2"`) by 1.24.0 and by a build
+  without the module. The step's fallback, `listen 443 ssl http2;`, is worse: one site with it turned the host's other
+  site from HTTP/1.1 to HTTP/2 on 1.24.0 and on 1.31.11 (it is per address and port). The page uses `http2 on;` only on
+  1.25.1 or later with the module, else plain `listen 443 ssl;`.
+* **Step 8's rendering** named no tool; a host may have no `envsubst`. The page renders inside the web image.
+* **Step 5's banner check** (above).
+* **Step 2's copy over `/srv/wt-pacs`** leaves an older commit's files; the page keeps a folder per commit behind a link,
+  which the update, the way back and the drop ran.
+
+The rest ran as written: the server healthy on both platforms, the host's certificate copied to uid 10001, the transport
+file naming `https://<name>:4433/id/…` with an empty `cert_sha256`, the page cross-origin isolated. A request with no name
+reached the host's own default server throughout, the site's file sorting after the host's (a file sorting first is not
+run; *theory*: it would become the default). **Limits:** GitHub's 4-core runners, Docker 28.0.4; the 151-byte smoke
+series; loopback only, so no firewall, no other machine, no browser opened the page; a test CA's certificates; one other
+site; images of two commits of `claude/release-v0`.
