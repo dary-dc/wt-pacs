@@ -90,6 +90,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders, 669's C ABI decoder; 648 a plan;
   682. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
+* **The half-RTT flight test's 1-in-90 failure** (2026-12-23): the test counted datagrams the server sent for an earlier dial's
+  open session; it now counts only its own connection's. Draft PR 728 into this branch, its review owed.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 
