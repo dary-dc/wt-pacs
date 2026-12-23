@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-23 17:50 UTC
-heartbeat: 2026-12-23 17:53 UTC
+heartbeat: 2026-12-23 17:54 UTC
 by: 9avPfH9q
-outputs: (none yet)
+outputs: docs/queue/BY-HAND-REPORTS-REVIEW/findings.md on claude/work-ledger; nothing on claude/host-by-hand
 
 ## Plan
 
@@ -19,3 +19,12 @@ Decides: whether `claude/host-by-hand` at `07d98c371` (BY-HAND-REPORTS: `de2b231
 2026-12-23 17:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Three blockers, not merged: `claude/host-by-hand` at `07d98c371` (PR 758); findings in `docs/queue/BY-HAND-REPORTS-REVIEW/findings.md`.
+Holds (*measured*, read from the job logs): run 51397703449 four jobs green; eight 204s per REPORTS=1 job and eight 404s with REPORTS=0; 1 then 2 team lines, no automated one; Chromium 3/3 exact over WebTransport and the WebSocket on 1.24.0 and no-HTTP/2; 4.2 s stop-to-healthy on all eight updates. The mutant (`7b082f386`) differs from its parent only by `VISIT_REPORT=` emptied, red at the 204. certbot quotes verbatim.
+B1: the rendered site keeps `alias /studies/…` for `/series/metadata`, a folder the host lacks: 404 for a viewer opened with no `?series=` (the proof always passed one).
+B2 (*theory*, nginx's docs and 1.24.0 source quoted): nginx's workers reopen logs by path and keep the old file when that fails; the reports folder is root's 0700, so after any `nginx -s reopen` a rotated `visits.log` keeps receiving reports and the error log gets an `[emerg]`; the master also chowns the file to the worker user. The page says nothing about rotation.
+B3: the inner hop's 8765 is fixed in `page()` and the image's `proxy_pass`; step 1 stops a host that uses 8765 and gives no way on.
+m1: `REPORTS` renames the image's `VISIT_REPORTS`. m2: the proof never opens without `?series=`.
+Appended: BY-HAND-REPORTS-FIX (no needs) and its review; BY-HAND-ANY-HOST now needs the fix's review (same branch). Line doc not touched: the fix row pushes that branch next.
+For the owner: the telemetry part works as the page says, proven on four machines. Three gaps remain before you follow it on a real host. A viewer link without a series name shows nothing. Rotating the reports log would quietly send reports into the old file. And the page cannot be used where port 8765 is already taken. A fix row is queued for all three.
