@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 05:10 UTC
-heartbeat: 2026-12-23 05:31 UTC
+heartbeat: 2026-12-23 05:39 UTC
 by: 4nJQXWzB
-outputs: claude/short-drops 1d4d978cd
+outputs: claude/short-drops 91658dd4e
 
 ## Resume
 
+2026-12-23 05:39 UTC: 06:20 counted run 51258222926 91658dd4e on CI at 91658dd4e (every cell); next: when done, download artifacts into lab/short-drops/rows/<runner>-<browser>/, read, write §2 results/verdict, §3, line doc, PR
 2026-12-23 05:31 UTC: 06:08 setup run 2 on CI at 1d4d978cd (Firefox's cut via data attributes); next: read it, then set the counted run line (drop '--cuts none --rounds 1') in .github/workflows/short-drops.yml and push
 2026-12-23 05:30 UTC: 05:52 setup run 51255107350 on CI (cut none, 1 round); next: read it, fix the rig, set the counted run line in .github/workflows/short-drops.yml and push
 2026-12-23 05:19 UTC: 05:40 page pre-registered + rig pushed at claude/short-drops f91cccf2e; setup run (cut none, 1 round, 6 jobs) on CI; next: read it (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/short-drops), fix the rig, then set the workflow's run line to the counted run (drop '--cuts none --rounds 1') and push
