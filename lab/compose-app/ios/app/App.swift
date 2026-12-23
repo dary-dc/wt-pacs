@@ -56,11 +56,20 @@ final class SwiftSide: NSObject, AppleSide {
             let drawable = (v.layer as! CAMetalLayer).drawableSize
             return "{\"x\":\(Int((at.x * scale).rounded())),\"y\":\(Int((at.y * scale).rounded())),"
                 + "\"width\":\(v.bounds.width * scale),\"height\":\(v.bounds.height * scale),"
-                + "\"drawable\":[\(drawable.width),\(drawable.height)],\"at\":[\(at.x),\(at.y)],\"scale\":\(scale)}"
+                + "\"drawable\":[\(drawable.width),\(drawable.height)],\"at\":[\(at.x),\(at.y)],\"scale\":\(scale),"
+                + "\"screen\":\(screenRows(window))}"
         }
     }
     func read(name: String) -> String? { try? String(contentsOf: files.appendingPathComponent(name), encoding: .utf8) }
     func write(name: String, text: String) { try? text.write(to: files.appendingPathComponent(name), atomically: true, encoding: .utf8) }
+}
+
+/// The screen as UIKit gives it to this process, in points but `nativeBounds` (pixels); a compatibility size shows here.
+func screenRows(_ window: UIWindow) -> String {
+    let screen = window.screen
+    let (b, n, f) = (screen.bounds.size, screen.nativeBounds.size, window.frame)
+    return "{\"bounds\":[\(b.width),\(b.height)],\"nativeBounds\":[\(n.width),\(n.height)],\"scale\":\(screen.scale),"
+        + "\"nativeScale\":\(screen.nativeScale),\"window\":[\(f.origin.x),\(f.origin.y),\(f.width),\(f.height)]}"
 }
 
 @main
@@ -73,9 +82,19 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         let side = SwiftSide(files: files)
         self.side = side
         let kind = UserDefaults.standard.string(forKey: "visit") ?? "plain"
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = MainViewControllerKt.MainViewController(core: SwiftCore(), side: side, files: files.path, kind: kind)
-        window?.makeKeyAndVisible()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        self.window = window
+        if kind == "screen" {
+            window.rootViewController = UIViewController()
+            window.makeKeyAndVisible()
+            DispatchQueue.main.async {
+                side.write(name: "screen.json", text: screenRows(window))
+                side.write(name: "done-screen.json", text: "{}")
+            }
+            return true
+        }
+        window.rootViewController = MainViewControllerKt.MainViewController(core: SwiftCore(), side: side, files: files.path, kind: kind)
+        window.makeKeyAndVisible()
         return true
     }
 }

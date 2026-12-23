@@ -4,9 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { paintReference } from "../../client/paint/reference.js";
+import { hasher } from "../../client/decode/xxh3.js";
 
 const [out, system] = process.argv.slice(2);
 const meta = JSON.parse(fs.readFileSync(path.join(out, "visit.json"))).metadata;
+globalThis.fetch = async (file) => new Response(fs.readFileSync(file));
+const xxh3 = await hasher();
 
 /** An 8-bit RGBA or RGB PNG, as screencap and simctl write it, to RGBA rows. */
 function png(file) {
@@ -58,7 +61,7 @@ function differ(a, b) {
   return { worst, count };
 }
 
-/** The painted RGBA against client/paint/reference.js on the frame's own samples, which matched their digest. */
+/** The kept samples against the series' digest, then the painted RGBA against client/paint/reference.js on them. */
 function painted(dir, name, rows, i) {
   const rgbaFile = path.join(dir, `${name}.rgba`);
   const samplesFile = path.join(dir, `${name}.samples`);
@@ -66,6 +69,7 @@ function painted(dir, name, rows, i) {
   const display = rows.paints.find((p) => p.i === i && p.display)?.display;
   if (!display) return { error: "no display kept" };
   const bytes = fs.readFileSync(samplesFile);
+  if (xxh3.init().update(bytes).digest() !== meta.digests.frames[i]) return { error: "samples differ from the frame's digest" };
   const View = (meta.channels ?? 1) === 3 || meta.bitsStored <= 8 ? Uint8Array : meta.signed ? Int16Array : Uint16Array;
   const samples = new View(bytes.buffer, bytes.byteOffset, bytes.byteLength / View.BYTES_PER_ELEMENT);
   const frame = { width: meta.width, height: meta.height, bits: meta.bitsStored, components: meta.channels ?? 1, signed: !!meta.signed, samples };

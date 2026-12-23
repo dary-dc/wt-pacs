@@ -101,8 +101,15 @@ jobs:
           mkdir -p out
           lab/compose-app/ios/build.sh target/aarch64-apple-ios-sim/release/libcompose_app_core.a /tmp/decoders/payload/libdecode.a /tmp/app > out/build.log 2>&1 || { tail -80 out/build.log; exit 1; }
       - run: xcodebuild -version; xcrun simctl list runtimes
+      - name: The screen each build is given; the visits run on the first at the device's size, else on the built app
+        run: |
+          lab/compose-app/ios/variants.sh /tmp/app/ComposeApp.app /tmp/variants
+          cp /tmp/variants/variants.txt out/
+          fits=$(OUT=out lab/compose-app/ios/screen.sh iOS-18-6 $(for v in base plist minos sdk; do echo "$v=/tmp/variants/$v/ComposeApp.app"; done))
+          echo "${fits:-none}" > out/screen-fits.txt
+          echo "VISITED=/tmp/variants/${fits:-base}/ComposeApp.app" >> "$GITHUB_ENV"
       - name: The visits
-        run: OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out lab/compose-app/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-18-6 /tmp/app/ComposeApp.app
+        run: OPENSSL="$(brew --prefix openssl@3)/bin/openssl" OUT=out lab/compose-app/ios/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json iOS-18-6 "$VISITED"
       - if: always()
         run: |
           node lab/compose-app/verdict.mjs out ios | tee out/verdict.jsonl || true
@@ -114,6 +121,7 @@ jobs:
           path: |
             out/verdict.jsonl
             out/sums.txt
+            out/*.txt
             out/*.log
             out/host/*.log
             out/*-*/*.json
