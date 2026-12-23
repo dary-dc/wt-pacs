@@ -486,6 +486,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | APP-TRIAL-REACT-NATIVE-FIX-REVIEW | 12-23 06:55 | APP-TRIAL-REACT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
+| START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23) | 12-23 12:00 | — | `claude/start-loss-redial` from `claude/release-v0`: the fix, a test that fails without it; draft PR | 12-27 12:00 |
+| START-LOSS-REDIAL-REVIEW | 12-23 12:00 | START-LOSS-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" or fix rows | 12-28 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
 | POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00) | 12-23 07:00 | POLICER-BUNDLES-FIX-REVIEW done (moved by POLICER-BUNDLES-REVIEW, B1) | `claude/policer-profile-fix` from `claude/h2-arm-build`: `policer-10` a policer on arrival, its test on a runner; draft PR | 12-29 12:00 |
@@ -3545,6 +3547,23 @@ branch, commit" or fix rows.
 *The owner, 2026-12-23:* ways that need no socket inside the phone, wherever they exist. *Plan.* VIEWER-IN-APP-SHELL's shells and pass conditions, the WebSocket replaced: on iOS by the app's own scheme, on Android by its message channel and its shared memory, and, apart, by the web view's own HTTP/3 `fetch` with no native transport. What changes in the page (lines, one carrier behind `TransportSession`), what happens in the background and on return, across an emulated network change, and the copies of a frame; the phone's timings of 2026-12-23 for each link are quoted, not remeasured. Behaviour, not time.
 
 ### APP-TRIAL-NO-SOCKET-REVIEW
+
+Blind, §Reviews.
+
+### START-LOSS-REDIAL (appended by APP-TRIAL-NO-SOCKET, 12-23)
+
+*Why:* `docs/native/evidence/viewer-without-socket.md` §Results on `claude/app-trial-no-socket`: on the Android emulator a
+network change 0.6 s after the page's first dial, the first frame already painted, ended the viewer ("error: connect: the
+downloader failed to start: the app's link closed (1006 …)") and nothing dialled again (1 of 9 switches). *Plan.* (1)
+Reproduce in the downloader's rig (`client/contract/downloader-rig.ts`) on the WebSocket client and on WebTransport: a
+session closed by the server after its open and its first frame, before the downloader reports `started`; say which
+step of `downloader.js`'s `dial` command (`firstDial`, `serveWant`) or `consumer.js`'s `failed` before `started` ends it.
+Options, simplest first: the downloader reports `started` once the session is open, so a later loss is an ordinary
+closure that re-dials on the next ask; or the start re-dials a session lost after its open, as `firstDial` does a timeout.
+(2) The fix, a test that fails without it (mutated), the contract and gate green. Desktop browser and rig only;
+nothing on a phone. Checked by: §Reviews.
+
+### START-LOSS-REDIAL-REVIEW
 
 Blind, §Reviews.
 
