@@ -16,6 +16,8 @@ end
 
 target 'RnApp' do
   config = use_native_modules!
+  # The Rust module and its decoders, built by ios/run.sh into core/lib.
+  pod 'RnAppCore', :path => './core'
 
   use_react_native!(
     :path => config[:reactNativePath],
