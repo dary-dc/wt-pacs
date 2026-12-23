@@ -23,7 +23,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
   returned before its CONNECTION_CLOSE left about three exits in four, so the server held the place to its idle timeout;
-  `Session::close` now awaits the endpoint's idle, at most 1 s. Test `client/native/tests/exit.rs`; its review is owed.
+  `Session::close` now awaits the endpoint's idle, at most 1 s. Test `client/native/tests/exit.rs`. The lab's `cold_fill` awaits that close too (2026-12-23;
+  unawaited, the now-async close never ran); its review is owed.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
