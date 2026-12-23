@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 01:26 UTC
-heartbeat: 2026-12-23 01:46 UTC
+heartbeat: 2026-12-23 01:47 UTC
 by: 5x7BTtSS
-outputs: claude/crafted-port-race, 4097308b6, PR 696
+outputs: claude/crafted-port-race, d278782da, PR 696
 
 ## Resume
 
+2026-12-23 01:47 UTC: CI 51219336567 red only on line-doc size: client.md (my PR line) and release.md (base's). Trimmed client.md to 12288. Next: read CI on the new tip, then done
 2026-12-23 01:46 UTC: PR 696 at 4097308b6; waiting on CI gate run 51219336567 (claude/release-crafted-port-race), then ledger.py done
 2026-12-23 01:32 UTC: 4097308b6 (line doc), PR 696 draft into claude/release-v0. CI gate on claude/release-crafted-port-race at 4097308b6: wait, read whole, then ledger.py done
 2026-12-23 01:31 UTC: 28523d062: 4 mutants killed, old shape fails test; crafted.mjs green 4/4 here; local gate stops at missing WASM pkg (container). CI gate run 51219186042 on claude/release-crafted-port-race. Next: read it whole, draft PR into claude/release-v0, line doc, done
