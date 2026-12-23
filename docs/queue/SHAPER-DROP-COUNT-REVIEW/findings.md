@@ -37,7 +37,7 @@ review rules (`docs/queue-2026-11-24.md` §Standing rules, the review fix loop).
 
 * **m1. "No visit above 24" rests on an unrecorded read time.** §18 takes quinn's sent packets at its last 50 ms
   sample before the page's end and calls that the counters' read; the rows do not record when the counters were read.
-  In 11 plain visits (WTs 6 of 10, WTf 4 of 10, WT 1 of 10) quinn sent 1 517–1 519 packets (969 in WT's) between the
+  In 11 plain visits (WTs 5 of 10, WTf 5 of 10, WT 1 of 10) quinn sent 1 517–1 519 packets (969 in WT's) between the
   page's end and the next sample, 4–38 ms later; charged to that sample, those visits read 24.4–25.2 a drop. §18 says
   these were sent "after the counters were read", which is assumed, not shown. The verdict does not move: quinn's lost
   at close ÷ counted drops (17.8–21.6, all 59 visits) does not depend on the read time and is ≤ 24. Fix in wording:
@@ -45,8 +45,9 @@ review rules (`docs/queue-2026-11-24.md` §Standing rules, the review fix loop).
 * **m2. The bytes-a-byte-needed ratios include those post-end packets.** At the page's end they are WT 1.37, WTs 1.34,
   WTf 1.37 (medians) against 1.36/1.40/1.41 at close; the plain visits of WTs and WTf carry ~2.2 MB (about one
   frame) sent after the page had its frames. The ratio's definition is stated, so nothing is wrong; the reader-cost
-  claim should name which. Nothing to fix in the product from it: the extra bytes come almost only on the lab-only
-  start arms, and a visit that ends at frame 15 cuts a stream the viewer would read on.
+  claim should name which. No fix row from it: the extra bytes come on the lab-only start arms (WT, the product's
+  arm, in 1 plain visit of 10), after the visit's end; their cause is not read here (*theory*: the next frame in
+  flight when the plain visit stops at frame 15).
 * **m3. Line doc:** "§18" names no page and PR 767 is not named (`docs/lines/transport.md`).
 * **m4. Queue file:** "blind, §Reviews" points at a section that does not exist; the coordinator names it or drops it.
 
