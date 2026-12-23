@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:45 UTC
-heartbeat: 2026-12-23 05:42 UTC
+heartbeat: 2026-12-23 05:44 UTC
 by: fMrAZnKr
 outputs: claude/tcp-controllers 1b10625d1
 
@@ -18,6 +18,7 @@ Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the 
 
 ## Resume
 
+2026-12-23 05:44 UTC: counted run 51258674562 running (12 jobs); line doc trimmed to 11 983 B (pushed). Next: on completion, artifacts into lab/tcp-controllers/rows/counted, summary.md, page §10, design.md line, line doc entry, gate, draft PR into claude/fast-link-run
 2026-12-23 05:42 UTC: pilot rows and timeouts in at 13306dc75 (page amended before counted); counted run started at 1b10625d1, 12 jobs, ~2.5 h for the CUBIC-heavy forms. Next: artifacts into rows/counted, summary.py, §10 results, design.md line, line doc trimmed under 12 288, draft PR into claude/fast-link-run
 2026-12-23 05:32 UTC: pilot run 51253934236: four forms done, r1-40 and r1-60-50 running (CUBIC visits 90-170 s). Next: artifacts into rows/pilot, timeouts.json, page §7 amended, plan counted
 2026-12-23 05:12 UTC: smoke rows committed (0a1d13e03, 72 visits none VOID, sockets read cubic/bbr); pilot run 51253934236 running. Next: its timeouts into lab/tcp-controllers/timeouts.json and page §7, then plan.json counted
