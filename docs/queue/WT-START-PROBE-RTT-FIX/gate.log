@@ -1,0 +1,52 @@
+gate.sh stops at its prerequisites in this container: client/transport/wasm/build.sh needs wasm-pack, not installed and not installed here (the procedure's step 6); gate.yml does not run on this branch. The steps this row's change touches, run one by one at a8468b2c4:
+== scripts/comment_budget.sh
+      1 comment budget ok
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo over $f; done; echo line-docs-checked'
+      1 line-docs-checked
+exit 0
+== python3 scripts/check_links.py
+      1 checked 422 files, 4562 links, 5054 backticked paths (348 named beside their commit or removal); 3 unresolved
+exit 1
+== scripts/patch_crate.sh quinn --check
+      1 quinn 0.11.11: mtu-gso  applies
+exit 0
+== scripts/patch_crate.sh quinn-proto --check
+      1 quinn-proto 0.11.19: probe-every-space reply-repeated-initial probe-rtt-clock-at-start applies
+exit 0
+== cargo test -p series-server --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+      1 test result: ok. 168 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.26s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.85s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+      1 test result: ok. 173 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.44s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+      1 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features lab-probe-rtt-clock-at-start --quiet -- bbr_s_first
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+      1 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 167 filtered out; finished in 0.00s
+exit 0
+== cargo test -p cc-classify -p server-telemetry --quiet
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== python3 lab/wt-start-mode/reduce_test.py
+      1 OK
+exit 0
+== node --test lab/fast-link/checks.test.mjs
+      1 # fail 0
+      1 # pass 7
+exit 0
+== node --check lab/fast-link/run.mjs
+exit 0
+check_links' 3 unresolved are in docs/av1/queue.md and docs/cloud-queue.md, which this row does not touch (the base branch's).
