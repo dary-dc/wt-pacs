@@ -137,6 +137,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
+  A WebRTC data channel, its ICE restarted at each change, kept its association and every byte at 20 of 20 emulated
+  switches where WebTransport re-dialled at each, its frame across a drop waiting longer than the re-dial's (behaviour
+  only, 2026-12-23: [`evidence/data-channel-switch.md`](evidence/data-channel-switch.md)); a phone cell decides it.
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
   change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):
   [`evidence/migration-mechanics.md`](evidence/migration-mechanics.md) (§5 at `aa8e4958e`).

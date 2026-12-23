@@ -63,3 +63,59 @@ cross `adb reverse`, not the switched network: on a phone they would cross the n
 data channel by the restart's signalling (*derived*). The emulator's NAT gives the runner one address for both networks
 (`emulator-network-switch.md`). Safari, iOS and a peer that is not a browser (a server's ICE-lite agent) are not shown.
 No time from this rig is a phone's or a reader's wait.
+
+## Results, 2026-12-23 (*measured*, the counted run)
+
+The page was pushed at `a6ba864bc`; its last edits before the run (a file's name, the rig's provenance) are at
+`486fd6cf3`, the run's commit. Run 51254030398 of `android-emulator-data-channel`, the workflow's first: no setup run.
+Chromium `162.0.8232.0` (`org.chromium.chrome`) on `android-36`; the peer in Google Chrome `158.0.8127.88` on the runner;
+`mobile_data_always_on` 0, the search app's `REQUEST` for cellular disabled, cellular down before round 0 and at the last
+reading before every drop, a new cellular network inside each round (`rounds.jsonl`). 10 rounds, both arms in each in the
+seed's order, no round void, no page failure. Raw rows: [`data-channel-switch/2026-12-23/`](data-channel-switch/2026-12-23/)
+(`server.log` with its colour codes stripped, the runner's address masked in `peer-browser.log`; the rest as the run
+wrote it); `summary.txt` is `handover.py summary` at the run's commit.
+
+| switch | data channel | WebTransport (`built`) |
+| --- | --- | --- |
+| Wi-Fi lost, no cellular up | **`kept` 10 of 10**, no byte lost | `died` 10 of 10, one re-dial each, no frame failed |
+| Wi-Fi back | **`kept` 10 of 10**, no byte lost | `died` 10 of 10, one re-dial each, no frame failed |
+
+Every data channel round landed 60 of 60 frames whole (6 144 000 bytes), the channel open from its first frame to the
+page's own close; every offer answered (4 to 7 a round), no negotiation failed.
+
+**The order at a drop** (the page's clock from its stamp of the drop's command; round 0, the others alike):
+`navigator.connection` to `none` at 0.2 s and to `cellular` at 0.5 s, each change a restart (6 to 10 restarts a drop, 2 or
+3 a return); a new selected pair (local `prflx`, remote `host`) at 0.6 s; the next frame at 1.0 s. Across the rounds the first new
+pair came 0.4 to 1.0 s after the drop. ICE and the
+connection stayed `connected` throughout, in every round: Chromium reported no `disconnected`, so prediction 3's first
+half is **refuted**. Its second half is not read: Chromium's stats give the local candidate's network type as
+`unknown`. *Derived:* with Wi-Fi off and no other network up, the frames after a drop crossed the new cellular network.
+Whether Chromium would have changed the pair without the page's restarts is not read (each pair change came after a
+restart's answer).
+
+**The longest wait for a frame at each switch** (*measured*, the emulator's clock; arms interleaved on one runner, so
+compared only between them; no phone's or reader's time):
+
+| switch | data channel, least / middle / most | WebTransport |
+| --- | --- | --- |
+| Wi-Fi lost | 44 / 1 313 / 3 261 ms | 13 / 14 / 31 ms |
+| Wi-Fi back | 29 / 93 / 192 ms | 24 / 26 / 74 ms |
+
+*Derived:* at one ask a second, the re-dial landed between asks, while the channel's frame asked across the drop waited
+for SCTP to send it again on the new pair (*theory*: SCTP's retransmission timer; Chromium's values not read).
+
+### Verdict
+
+**Kept**, on this fixture: a WebRTC data channel with ICE restarted at each change kept its association, and every byte,
+across 10 of 10 drops with no cellular up and 10 of 10 returns, where the WebTransport session beside it in the same
+rounds died and was re-dialled at every switch. By the decision above, H earns a cell in the phone's one sitting and a
+line in `design.md`. The verdict does not say the reader waits less: on this rig the frame asked across a drop waited
+longer on the channel than on the re-dial. Its scope: one emulator image, Chromium 162 against a browser peer, the
+signalling outside the switched network (it favours the channel), a pace of one ask a second; Safari, iOS and a server's
+ICE agent are not shown.
+
+*For the owner, in plain words:* the browser's other real-time connection, the one video calls use, survived every
+Wi-Fi switch on the emulator without being rebuilt, while the product's connection had to be rebuilt each time. That
+makes it worth one test on the phone, where it matters most for iPhones, which have no other way to keep a connection
+alive across a switch without an app. It did not make the reader wait less here: a frame asked during the switch typically waited about a
+second longer on the data channel, which had to resend it, than on the rebuilt connection; no frame was lost on either. Nothing in the product changes from this.
