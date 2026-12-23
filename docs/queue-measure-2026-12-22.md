@@ -582,7 +582,9 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | NATIVE-FIRST-VERSION-REVIEW | 12-23 15:10 | NATIVE-FIRST-VERSION done | blind, §Reviews; not merged | 12-27 12:00 |
-| NATIVE-FIRST-VERSION-TRIAL | 12-23 16:30 | NATIVE-FIRST-VERSION-REVIEW done | `docs/native/evidence/first-version-trial.md` and rows on `claude/native-first-version-trial` from `claude/native-first-version`; draft PR into it | 12-29 12:00 |
+| NATIVE-FIRST-VERSION-FIX (appended by NATIVE-FIRST-VERSION-REVIEW, 12-23 16:00: B1, M1, M2) | 12-23 16:00 | — | `claude/native-first-version`, §5 and the minors; PR 753 updated | 12-26 20:00 |
+| NATIVE-FIRST-VERSION-FIX-REVIEW (appended by NATIVE-FIRST-VERSION-REVIEW, 12-23) | 12-23 16:00 | NATIVE-FIRST-VERSION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| NATIVE-FIRST-VERSION-TRIAL | 12-23 16:30 | NATIVE-FIRST-VERSION-FIX-REVIEW done | `docs/native/evidence/first-version-trial.md` and rows on `claude/native-first-version-trial` from `claude/native-first-version`; draft PR into it | 12-29 12:00 |
 | NATIVE-FIRST-VERSION-TRIAL-REVIEW | 12-23 16:30 | NATIVE-FIRST-VERSION-TRIAL done | blind, §Reviews; not merged | 12-29 23:00 |
 | APP-ENGINE-AND-MESSAGES | 12-23 15:10 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ENGINE-AND-MESSAGES-REVIEW | 12-23 15:10 | APP-ENGINE-AND-MESSAGES done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -4310,6 +4312,18 @@ Blind, §Reviews.
 ### NATIVE-FIRST-VERSION-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-FIRST-VERSION-FIX
+
+*Appended 2026-12-23 by NATIVE-FIRST-VERSION-REVIEW.* *Plan.* Decides: whether §5 of `docs/native/evidence/first-version.md` can read P4 (make-before-break against a plain reconnect) as pre-registered. The work follows `docs/queue/NATIVE-FIRST-VERSION-REVIEW/findings.md`, on `claude/native-first-version` (PR 753), and changes text only, before any run:
+* **B1**, simplest first. (i) Add to §5's build list that make-before-break's dial runs off the switch client's event loop (`run.rs` `make_before_break` awaits the handshake inside the `select!` loop that holds the pace tick). New asks go on the old connection until the new one is ready, as rule 2 says, and the reader's due times follow the pace's schedule. (ii) Redo B-dead so that it separates the arms against quinn's handshake PTO (about 1.0 s from a 333 ms initial RTT, quinn-proto 0.11.19, *theory*). Either shorten the dead window below the first PTO or keep 1.5 s and predict with the PTO, with the ready time and P4's B-dead prediction written out.
+* **M1**: P4's B-jump difference taken from §2's own table (about `D_rt` + 2R + ΔX, not one handshake). **M2**: the switch's phase in W-read and B-read is seeded and logged, and P1's margin is stated.
+* **m1 to m5** as the findings word them; nothing else.
+Checked by: the new predictions recomputed from §2; the diff touches only §3 rule 2, §5, §1's row, §Fixtures, and `design.md` if a line it holds moves; the line-doc size step passes on a scratch merge onto `claude/release-v0`.
+
+### NATIVE-FIRST-VERSION-FIX-REVIEW
+
+Blind, §Reviews: B1, M1, M2 closed; nothing else changed.
 
 ### NATIVE-FIRST-VERSION-TRIAL
 
