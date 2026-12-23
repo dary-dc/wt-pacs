@@ -1,0 +1,28 @@
+{
+ "input": 74,
+ "read": 2888851,
+ "w5m": 0,
+ "w1h": 68909,
+ "out": 16919,
+ "requests": 39,
+ "side_requests": 0,
+ "start_load": 44212,
+ "peak_context": 98319,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.4677,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T00:22:19.730Z",
+ "through": "2026-12-23T00:25:41.502Z",
+ "session_id": "27ca2c34-6398-52ca-83ed-cf02cbcdec2d",
+ "line": "usage: 39 requests (0 subagent), read 2889k, write 0 5m + 69k 1h, input 74, output 17k, start load 44k, peak context 98k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.47 at list price, claude-opus-5-5, through 2026-12-23 00:25 UTC",
+ "branch": "claude/surface-census",
+ "remote_session": "cse_01BSzJmwa37rgAFsrarp4Brf",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
