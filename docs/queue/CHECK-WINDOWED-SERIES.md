@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 19:04 UTC
-heartbeat: 2026-12-23 19:28 UTC
+heartbeat: 2026-12-23 19:40 UTC
 by: 2FFzavXP
-outputs: claude/check-windowed-series b60715f14
+outputs: claude/check-windowed-series b60715f14, PR 773
 
 ## Resume
 
@@ -15,3 +15,11 @@ outputs: claude/check-windowed-series b60715f14
 2026-12-23 19:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: draft PR 773, `claude/check-windowed-series` b60715f14, into `claude/release-v0`.
+(1) Measured on a stand-in (40 frames of the contract's 160×160 grey codestream, with metadata saying 2048×2048 so the window is 32; loopback; SwiftShader; behaviour only). `?preset=whole-series` in the address is honoured: the strip moves the 8 frames past the window from "not asked for" to "on this device". No product fault and no fix row. It looked unchanged because the check counted decoded frames, which are the window under both presets. Rows: `docs/queue/CHECK-WINDOWED-SERIES/reproduce.md`.
+(2) `check.mjs` now expects the view's fill, equal to the window the metadata gives where it serves the series. Under whole series it also expects every frame on the device. It reads back held frames, and judges the preset the page reads, so `--url …?preset=` counts. No flag lowers what counts as complete. `run_check.sh` gained the wide series (nearby and whole series, with `--strip`).
+Mutants, each red: a window frame dropped; whole series keeping nothing; half the window decoded.
+Gate: red only at `check_links.py` (3 links in docs/av1/queue.md and docs/cloud-queue.md), the same on `claude/release-v0` f893d7743. The client steps after it were run by hand and passed: `steps.log`, `gate.log`. The 3 links are docs, not a cost to the reader, server or network: no fix row here.
+Not run: the hosts' 50-slice DBT series (its data stays off the repository).
+For the owner: the viewer check failed big series because it wanted every slice decoded. The viewer only decodes as many slices as fit in its memory budget, and keeps the rest on the device under "whole series". The check now expects exactly that, so a deploy can be checked on the series it serves. The address's preset already worked.
