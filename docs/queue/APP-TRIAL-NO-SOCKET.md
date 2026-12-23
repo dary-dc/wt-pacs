@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 09:58 UTC
+heartbeat: 2026-12-23 10:00 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket 8c0871b3a
+outputs: claude/app-trial-no-socket ce32f9143, draft PR 735
 
 ## Resume
 
+2026-12-23 10:00 UTC: done with draft PR 735 (claude/app-trial-no-socket ce32f9143 into claude/viewer-in-app-shell), START-LOSS-REDIAL(+REVIEW) appended; next: ledger done
 2026-12-23 09:58 UTC: results pushed at 8c0871b3a (docs/native/evidence/viewer-without-socket.md); next: append START-LOSS-REDIAL(+REVIEW) to the queue file, scratch-merge line-doc size check onto claude/viewer-in-app-shell, draft PR, ledger done
 2026-12-23 09:30 UTC: counted run 51294237620 at 12065d4d1 in progress (h3, ios, android); next: rows to docs/native/evidence/viewer-without-socket/run-51294237620-12065d4d1/, results, verdict, line doc, draft PR into claude/viewer-in-app-shell
 2026-12-23 09:08 UTC: counted run started by 12065d4d1 (named in the page at that commit); setup h3: WebView GET moved 4/4 per WebView. Next: wait for the run (scratchpad waitrun.sh 12065d4d1), commit rows under viewer-without-socket/run-<id>-12065d4d1, results, verdict, line doc, PR
