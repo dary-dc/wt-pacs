@@ -1,5 +1,5 @@
 """The hand-off stand-in, by arm, Safari and Chrome interleaved: a first paint, then seven 500 ms apart, then 30 s
-watched. docs/client/evidence/where-safari-holds-the-asks.md §10"""
+watched; Safari's stacks during the hold and its WebKit log after, with --stacks. docs/client/evidence/where-safari-holds-the-asks.md §10, §15, §17"""
 import argparse
 import json
 import random
@@ -10,18 +10,23 @@ from pathlib import Path
 
 import drive
 
-ARMS = {"transferred": "safari", "bitmap": "safari", "chrome-transferred": "chrome", "chrome-bitmap": "chrome"}
+ARMS = {
+    "transferred": "safari", "bitmap": "safari", "copied": "safari", "worker-bitmap": "safari",
+    "chrome-transferred": "chrome", "chrome-bitmap": "chrome", "chrome-copied": "chrome", "chrome-worker-bitmap": "chrome",
+}
+STACKS = Path(__file__).with_name("held_stacks.sh")
 STEPS = 7
 STEP_MS = 500
 WATCH_S = 30
 
 
-def one_round(a, arm):
+def one_round(a, arm, tag):
     browser = ARMS[arm]
     v = drive.call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": drive.capabilities(browser, a.spki)}})
     sid = v["sessionId"]
     run = lambda js, *args: drive.call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
     row = {"browser": browser, "version": v["capabilities"].get("browserVersion")}
+    began = time.monotonic()
     try:
         page = f"{drive.PAGES[browser]}/lab/redial-after-drop/handoff.html?arm={arm.removeprefix('chrome-')}"
         drive.call(browser, "POST", f"/session/{sid}/url", {"url": page})
@@ -36,7 +41,12 @@ def one_round(a, arm):
         for i in range(1, STEPS + 1):
             run("globalThis.paint(arguments[0])", i)
             time.sleep(STEP_MS / 1000)
+        traced = a.stacks and browser == "safari"
+        stacks = subprocess.Popen([STACKS, "stacks", a.out / "stacks", tag]) if traced else None
         time.sleep(WATCH_S)
+        if traced:
+            stacks.wait()
+            subprocess.run([STACKS, "log", a.out / "stacks", tag, f"{int(time.monotonic() - began) + 1}s"])
         row["closedAt"] = int(time.time() * 1000)
         row["page"] = run("return globalThis.handoff")
         return row
@@ -63,8 +73,10 @@ def main():
     p.add_argument("--spki", default="")
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--seed", type=int, default=1224)
+    p.add_argument("--arms", default=",".join(ARMS))
+    p.add_argument("--stacks", action="store_true")
     a = p.parse_args()
-    order = [(arm, r) for r in range(a.rounds) for arm in ARMS]
+    order = [(arm, r) for r in range(a.rounds) for arm in a.arms.split(",")]
     random.Random(a.seed).shuffle(order)
     drivers = [subprocess.Popen(drive.driver_command(b)) for b in drive.DRIVERS]
     try:
@@ -72,7 +84,7 @@ def main():
         with (a.out / "handoff.jsonl").open("a") as rows, (a.out / "handoff.txt").open("a") as text:
             for k, (arm, r) in enumerate(order):
                 try:
-                    row = one_round(a, arm)
+                    row = one_round(a, arm, f"{arm}-{k}")
                 except Exception as e:  # a driver failure is a row too, never a lost round
                     row = {"error": f"driver: {e}"}
                 rows.write(json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "order": k, "round": r, "arm": arm, **row}) + "\n")
