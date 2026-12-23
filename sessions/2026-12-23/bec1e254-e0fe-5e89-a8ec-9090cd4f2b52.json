@@ -1,0 +1,28 @@
+{
+ "input": 101,
+ "read": 4020447,
+ "w5m": 0,
+ "w1h": 70487,
+ "out": 18355,
+ "requests": 53,
+ "side_requests": 0,
+ "start_load": 44222,
+ "peak_context": 99897,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.7355,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T00:15:29.998Z",
+ "through": "2026-12-23T00:44:46.025Z",
+ "session_id": "bec1e254-e0fe-5e89-a8ec-9090cd4f2b52",
+ "line": "usage: 53 requests (0 subagent), read 4020k, write 0 5m + 70k 1h, input 101, output 18k, start load 44k, peak context 100k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$1.74 at list price, claude-opus-5-5, through 2026-12-23 00:44 UTC",
+ "branch": "claude/wire-asks-trim",
+ "remote_session": "cse_01BSzJn1M5cmnr5uSb4ga4Uq",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
