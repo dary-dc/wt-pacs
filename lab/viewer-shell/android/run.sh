@@ -58,6 +58,14 @@ visit() {
 }
 
 CHECK="/client/viewer/index.html?check=1&deadline=300"
+# DIAGNOSE=1: one first visit per decoder count, then stop; a setup run's, not a pass's.
+if [[ ${DIAGNOSE:-0} == 1 ]]; then
+  for k in 1 2 3; do
+    adb shell pm clear "$PKG" >/dev/null
+    visit 0 "first-decoders-$k" check "$CHECK&opts=%7B%22decoders%22:$k%7D"
+  done
+  exit 0
+fi
 for round in $(seq "$ROUNDS"); do
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" first check "$CHECK"
