@@ -148,8 +148,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The late start under `bbr`:** at 1 Gbit/s and 40 ms, 11–16 of 20 WebTransport visits reach frame 0 ~300 ms late
   (*measured*, runners): quinn's BBR enters ProbeRtt at its first acknowledgement and, when its first bandwidth sample
   is low, holds ~117 KB a round trip for its 200 ms (15 of 16 slow visits, 0 of 4 fast). *Options:* start BBR's
-  ProbeRtt clock at the connection's start (a line in the carried quinn-proto patch; predicts every visit fast, theory),
-  or leave it. *Decides:* the owner; then the patch against today on the same rig. [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §8.
+  ProbeRtt clock at the connection's start, or leave it. Tried, lab only (*measured*, runners): no late start (0 of 20
+  against 13 of 20), but F0 ~280 ms against today's fast ~220, and in 7 of 20 visits BBR left Startup into a ~0.3 MB
+  window it never grew (fills 4–5× longer): not proposed. *Decides:* why that window stays small (BBR's own fields
+  traced), then the owner. [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §8, §11.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
