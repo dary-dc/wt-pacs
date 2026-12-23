@@ -44,7 +44,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 ## PRs
 
-All drafts; merging or closing each is the owner's.
+All drafts; each the owner's to merge or close.
 
 | PR | what |
 | --- | --- |
@@ -56,12 +56,12 @@ All drafts; merging or closing each is the owner's.
 | #369 | a separate proposal, kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
-| #696 | the crafted-link check binds UDP and TCP on one port without the race (CI run 51211258498), into `claude/release-v0`; test only, its review next (2026-12-23) |
+| #696 | crafted.mjs's port race |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each branch in `claude/release-v0` by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in `claude/release-v0` by another merge |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
