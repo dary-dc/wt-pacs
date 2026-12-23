@@ -308,8 +308,8 @@ unshare -n sh -c "ip link set lo up && HOST=dns TUN=1 VIEWER=1 NGINX_ROOTFS=<dir
 
 1. `tls` ties in both pairs.
 2. `page`: `h3-record` −1 in both pairs (the TCP handshake's round trip).
-3. `reader` `config`: −1. The viewer asks the config from `head.js`, a classic script after its 18 preloads, whose ~0.3 MB
-   (uncompressed) do not fill either window ahead of it.
+3. `reader` `config`: −1. The viewer asks the config from `head.js`, a classic script after its 18 preloads, whose 175 KB (55 KB gzipped, **measured** at `4e85ab1d3`)
+   do not fill either window ahead of it.
 4. `reader` `frame`: −0.5 to −1. The dial runs on its own connection whatever the page's protocol, so the config's gain
    carries unless the decoder's WASM, asked by `head.js` once the metadata lands, now queues behind the modules on HTTP/3.
 5. `viewer` `config` and `frame`: −1 each (the hook's fetches come after the preloads have landed).
