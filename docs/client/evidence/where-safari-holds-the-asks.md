@@ -347,6 +347,93 @@ rows [`lab/redial-after-drop/rows/restore-1/`](../../../lab/redial-after-drop/ro
   runners whatever real hardware shows. Not read: whether the context was lost a second time (the page's status keeps
   the first loss's text after a restore).
 
+## 14. What WebKit's source says about the hold (a reading, 2026-12-23)
+
+*Decides:* whether readers on real Apple devices are likely hit by the hold (§12, PR 731); no Apple device is at hand,
+so the source carries what it can. *Read at* WebKit's `safari-7626-branch`, commit `2c302603f` ("Versioning.
+WebKit-7626.1.17", 2026-11-06), the newest Safari branch on WebKit's public repository on 2026-12-23. It is the
+**nearest**, not shown to be Safari 27.2: Safari publishes no branch-to-version map there; Safari 27.0 reports
+"installed system WebKit 22625.1.29.11.27" (WebKit bug 325367, a reporter's words), so 27.x is the 7625–7626 line
+(*derived*). Every claim below is *theory*: read, not run, unless §15 says it was seen. Paths are under `Source/`.
+
+**(1) The path, from the paint's task to the screen.**
+
+* A draw on an `OffscreenCanvas` that has a placeholder posts its commit as a task of the worker's own:
+  `scriptContext->postTask(... commitToPlaceholderCanvas(); ...)` (`WebCore/html/OffscreenCanvas.cpp:403`). So the
+  commit runs after the paint's task returns, outside every call `beat.js` timed: §8's "between tasks".
+* The commit, on the worker's thread (`OffscreenCanvas.cpp:391–395`): `m_context->prepareForDisplay();`, then
+  `surfaceBufferToImageBuffer(... DisplayBuffer)`, then `setPlaceholderBuffer(*imageBuffer, ...)`.
+  * `prepareForDisplay` is a synchronous call to the GPU process: `sendSync(Messages::RemoteGraphicsContextGL::PrepareForDisplay(finishedSignaller))`,
+    and on failure `markContextLost();` (`WebKit/WebProcess/GPU/graphics/cocoa/RemoteGraphicsContextGLProxyCocoa.mm:163,165`).
+    In the GPU process it ends in `waitUntilWorkScheduled();` (`WebCore/platform/graphics/cocoa/GraphicsContextGLCocoa.mm:822`),
+    which ANGLE runs as `[get() waitUntilScheduled]` on the Metal command buffer of **every** context of the display
+    (`ThirdParty/ANGLE/src/libANGLE/renderer/metal/DisplayMtl.mm:349–355`, `mtl_command_buffer.mm:901`), on one work
+    queue for all WebGL in the process: "Currently we have one global WebGL processing instance."
+    (`WebKit/GPUProcess/graphics/RemoteGraphicsContextGL.cpp:70`).
+  * `surfaceBufferToImageBuffer` copies the display buffer into an image buffer of the worker's rendering backend
+    (`WebCore/html/canvas/WebGLRenderingContextBase.cpp:828–855`); that backend reads the copy from WebGL's queue,
+    waiting up to `defaultRemoteSharedResourceCacheTimeout = 15_s` (`WebKit/GPUProcess/RemoteSharedResourceCache.h:51`,
+    `WebKit/GPUProcess/graphics/RemoteRenderingBackend.cpp:457`).
+  * `setPlaceholderBuffer`, once the page's thread has given the placeholder a layer (`if ((m_delegate =
+    layer.createAsyncContentsDisplayDelegate(...)))`, `WebCore/html/canvas/PlaceholderRenderingContext.cpp:99`), first
+    copies the frame to that layer **from the worker's thread**: `m_delegate->tryCopyToLayer(imageBuffer, opaque);`
+    (`:59`), which clones the buffer and waits for it, `clone->flushDrawingContext();`
+    (`WebKit/WebProcess/WebPage/RemoteLayerTree/GraphicsLayerCARemote.mm:150,154`), a
+    `sendSync(Messages::RemoteImageBuffer::FlushContextSync());` (`WebKit/WebProcess/GPU/graphics/RemoteImageBufferProxy.cpp:441`),
+    then asks the buffer's handle, `sendSync(Messages::RemoteImageBuffer::GetBackendHandle());` (`:226`), and sends the
+    UI process `AsyncSetLayerContents` (`GraphicsLayerCARemote.mm:173`). Only then is a copy sent to the page's thread
+    (`callOnMainThread`, `PlaceholderRenderingContext.cpp:70`).
+* **The ~15 s.** Both channels the worker waits on, WebGL's and its rendering backend's, are made with
+  `WebProcess::singleton().gpuProcessTimeoutDuration()` (`RemoteGraphicsContextGLProxy.cpp:97`,
+  `RemoteRenderingBackendProxy.cpp:111`), which is `constexpr Seconds defaultTimeoutDuration = 15_s;` unless the
+  process is being debugged (`WebKit/WebProcess/WebProcess.cpp:1585–1586`); a flush fence waits
+  `static constexpr Seconds defaultTimeout = 15_s;` (`RemoteRenderingBackendProxy.h:199`). The holds measured,
+  15.03–15.78 s (§10, §13), are that constant and the time to unwind (*derived*).
+* **Why the context is then lost.** A failed synchronous send on the rendering backend calls `didBecomeUnresponsive();`
+  (`RemoteImageBufferProxy.cpp:178`, `RemoteRenderingBackendProxy.cpp:152`), which reaches the UI process, whose
+  handler logs "GPUProcess with PID %d became unresponsive, terminating it" and calls `terminate();`
+  (`WebKit/UIProcess/GPU/GPUProcessProxy.cpp:908–909`); every WebGL context of the page then sees its channel close,
+  `abandonGpuProcess(); markContextLost();` (`RemoteGraphicsContextGLProxy.cpp:642–643`), and WebGL treats it as a real
+  loss, which it restores. A failed `PrepareForDisplay` loses the context directly (above). Either way the loss follows
+  the 15 s within the time to tear down, as measured (0.00–0.52 s, §8), and the restore within a GPU process's relaunch
+  (0.1–0.67 s, §9, §10).
+* **Why the bitmap hand-off is not held** (§10): `transferToImageBitmap` does the same `prepareForDisplay` and copy
+  (`WebGLRenderingContextBase.cpp:917–924`) but never calls `tryCopyToLayer` on the worker; the page shows the bitmap
+  through its own layer. So what the transferred canvas adds is the worker's copy to the layer and its two synchronous
+  waits (*derived*).
+* **Why the first paint passes**, a reading the source does not settle: the worker's copy to the layer runs only once
+  the page's thread has given the placeholder its layer. If that happens after the first frame reached the page (when
+  the layer is made was not read), the first commit skips the copy and the second does not, which would explain §8's
+  "the hold follows the second paint". It does not explain
+  §13's restored context, whose first paint passed: the layer's delegate is the placeholder's, not the context's, and
+  outlives the loss; unless the GPU process's relaunch remakes the layer, which was not read. *Open*.
+
+**(2) What frees the wait on a real GPU, and what the virtual machine lacks.** The source names no wait without a
+deadline: every wait above ends at 15 s. What it waits **for** is the GPU process's queues answering: WebGL's queue
+past `waitUntilScheduled` for every context, and the rendering backend's past the copy from WebGL's queue and the flush
+of the clone. On a real Apple GPU a command buffer is scheduled in well under a frame; on the runners' virtual GPU
+nothing in the source bounds it. Which of these the GPU process sits in during the hold is not decided by the source;
+§15 samples its threads. *What would hold a real device too* (theory): a wait that does not depend on the GPU's speed,
+such as a queue waiting on work only the held worker would send (a cycle), or the layer's copy waiting on the UI
+process; a wait on scheduling alone would not. Until §15 reads it, the source makes neither likely.
+
+**(3) WebKit's own record.** No layout test in the tree read draws a transferred WebGL canvas from a worker more than
+once and checks it reached the screen: `LayoutTests/webgl/webgl-worker.html` reads results back,
+`fast/canvas/offscreen-nested-worker-serialization.html` paints a 2D canvas once in a nested worker. The mac
+expectations mark `offscreencanvas-transfer-image-bitmap.html` "[ Pass Timeout ]" on Sequoia debug arm64 (bug 296300)
+and "[ Slow ]" on Sonoma debug x86_64 (bug 295366). WebKit's bug search for "transferControlToOffscreen",
+"OffscreenCanvas placeholder", "OffscreenCanvas context lost" and "GPU process unresponsive WebGL" (2026-12-23) finds
+no report of this hold; the nearest, 274301 ("render not work in offscreencanvas in some case", Safari 17.4.1), is a
+canvas handed between workers. How other public viewers show a worker's WebGL in Safari was not surveyed in this
+reading: *not read*.
+
+**(4) Whether any fault is ours.** None that the source makes one. The commit is posted at any draw, with or without
+`requestAnimationFrame` (`OffscreenCanvas.cpp:352,403`), so drawing outside it does not skip or add a commit. Setting
+the size posts the same commit (`:172–177`), but the product sets it only when it changes (`client/paint/paint-worker.js:232`)
+and the stand-in never does (512 × 512 from the page, §10) and holds as the product. Our view worker is a page's
+worker, not nested (`client/view/view.js:25,53`), and the stand-in's is too. The order of our calls is upload, window,
+place, as any WebGL page's.
+
 ## 15. Where Safari waits, read on the runner; a copied hand-off (pre-registered 2026-12-23, by the session that runs it)
 
 *Decision*: whether §14's reading of WebKit's source holds on the runner, and whether a hand-off that keeps the frame off
