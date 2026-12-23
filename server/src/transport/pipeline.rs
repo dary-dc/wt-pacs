@@ -49,6 +49,8 @@ pub(crate) struct ProductPipeline {
     slots: usize,
     /// Row 259's lab arm T1: `--advise-tile-names`.
     advise_past_slots: bool,
+    /// `--fill-one-buffer`.
+    fill_one_buffer: bool,
     fills: u64,
     #[cfg(feature = "lab-frame-cache")]
     lab_session: u64,
@@ -64,10 +66,16 @@ impl ProductPipeline {
             mode,
             slots,
             advise_past_slots,
+            fill_one_buffer: false,
             fills: 0,
             #[cfg(feature = "lab-frame-cache")]
             lab_session: crate::media::lab_frame_cache::session(),
         }
+    }
+
+    pub(crate) fn fill_one_buffer(mut self, on: bool) -> Self {
+        self.fill_one_buffer = on;
+        self
     }
 }
 
@@ -122,14 +130,17 @@ impl FramePipeline for ProductPipeline {
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        let Self { store, fill, tile, mode: read_mode, slots, advise_past_slots, fills, .. } = self;
+        let Self { store, fill, tile, mode: read_mode, slots, advise_past_slots, fill_one_buffer, fills, .. } = self;
         let span = store.frame_span(frame);
         let ahead = ahead(store, next);
         match next {
             Next::Fill { first, .. } => {
                 *fills += u64::from(*first);
-                fill.get_or_insert_with(|| FillReader::new(Arc::clone(store)))
-                    .read(span, ahead.first().copied())
+                fill.get_or_insert_with(|| {
+                    let reader = FillReader::new(Arc::clone(store));
+                    if *fill_one_buffer { reader.reading_one_buffer() } else { reader }
+                })
+                .read(span, ahead.first().copied())
                     .await
             }
             Next::Tiles(_) => {
@@ -375,6 +386,27 @@ mod tests {
             let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, TILE_SLOTS, flag);
             rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
             assert_eq!(store.take_advice(), want, "advise_tile_names={flag}");
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// `--fill-one-buffer` reaches the reader of the planner's fill and no other: a fill names two
+    /// frames without it and one with it, and a tile read is the same either way.
+    #[test]
+    fn the_one_buffer_lever_reaches_the_fill_reader() {
+        let path = std::env::temp_dir().join(format!("wtpacs-fill-one-{}.sbnd", std::process::id()));
+        series(&path, 8);
+        let store = Arc::new(FrameStore::open(&path).expect("open store"));
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        for (on, named) in [(false, 2), (true, 1)] {
+            let mut pipeline =
+                ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, TILE_SLOTS, false).fill_one_buffer(on);
+            rt.block_on(pipeline.read(0, &Next::Fill { after: Some(1), first: true })).expect("fill read");
+            rt.block_on(pipeline.read(4, &Next::Tiles(vec![5, 6]))).expect("tile read");
+            let fill = pipeline.fill.as_ref().expect("a fill reader").stats();
+            let tile = pipeline.tile.as_ref().expect("a tile reader").stats();
+            assert_eq!(fill.peak_named, named, "fill_one_buffer={on}");
+            assert_eq!(tile.peak_named, 3, "fill_one_buffer={on} changed the tile reader");
         }
         let _ = std::fs::remove_file(&path);
     }

@@ -139,6 +139,8 @@ pub struct FillReader {
     advised_to: u64,
     /// Row 260's lab arm Wf: the window is `max(FILL_WINDOW, 2 × the named frame)`.
     two_frames: bool,
+    /// Lab only, `--fill-one-buffer`: `next` is advised, never read ahead.
+    one_buffer: bool,
     stats: ReadStats,
 }
 
@@ -150,8 +152,15 @@ impl FillReader {
             ahead: Ahead::Idle,
             advised_to: 0,
             two_frames: false,
+            one_buffer: false,
             stats: ReadStats::default(),
         }
+    }
+
+    /// `--fill-one-buffer`: one frame buffer. `docs/disk-access/evidence/what-binds-first.md` §3
+    pub fn reading_one_buffer(mut self) -> Self {
+        self.one_buffer = true;
+        self
     }
 
     /// Lab arm Wf (row 260): a window of two named frames where that is wider than `FILL_WINDOW`.
@@ -161,7 +170,7 @@ impl FillReader {
     }
 
     /// The whole of `span`, handed off to the wire. `next` is the frame the planner will ask
-    /// for after it, and its read is running by the time this returns.
+    /// for after it, and its read is running by the time this returns, unless `one_buffer`.
     pub async fn read(&mut self, span: FrameSpan, next: Option<FrameSpan>) -> Result<Bytes> {
         let (held, spare) = self.settle().await?;
         let spare = match held {
@@ -178,6 +187,11 @@ impl FillReader {
             }
         };
         self.ahead = match next {
+            Some(next) if self.one_buffer => {
+                frame_pool::put_back(spare);
+                self.advise(next);
+                Ahead::Idle
+            }
             Some(next) => {
                 let fetch = start_pooled(&self.store, next, spare)?;
                 self.advise(next);
@@ -188,7 +202,7 @@ impl FillReader {
                 Ahead::Idle
             }
         };
-        self.stats.peak_named = self.stats.peak_named.max(1 + u16::from(next.is_some()));
+        self.stats.peak_named = self.stats.peak_named.max(1 + u16::from(matches!(self.ahead, Ahead::Named(..))));
         self.stats.peak_in_flight = self
             .stats
             .peak_in_flight
@@ -1210,6 +1224,40 @@ mod tests {
             assert_eq!(seq.cur.capacity(), 0, "the served frame's buffer was refilled, pooled={pooled}");
             assert!(matches!(seq.ahead, Ahead::Idle), "a fill naming nothing kept a buffer, pooled={pooled}");
         }
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **`--fill-one-buffer` reads no frame ahead and advises as today**: after each `read` the
+    /// lever leaves nothing in flight and today's reader holds the named frame; both serve every
+    /// frame's bytes and ask the kernel for the same windows. `docs/disk-access/evidence/what-binds-first.md` §3
+    #[test]
+    fn one_buffer_fill_starts_no_read_ahead_and_advises_as_today() {
+        let dir = scratch("fillone");
+        let path = write_bundle(&dir, 4, LEN);
+        let rt = rt();
+        let mut advice = Vec::new();
+        for one_buffer in [false, true] {
+            let mut store = FrameStore::open(&path).expect("open store");
+            store.force_pool_reads();
+            let store = Arc::new(store);
+            let walk = spans(&store, &[0, 1, 2, 3]);
+            let mut fill = FillReader::new(Arc::clone(&store));
+            if one_buffer {
+                fill = fill.reading_one_buffer();
+            }
+            for (idx, span) in walk.iter().enumerate() {
+                let next = walk.get(idx + 1).copied();
+                let out = rt.block_on(fill.read(*span, next)).expect("read");
+                assert_eq!(&out[..], &frame_pattern(idx as u32, LEN)[..], "frame {idx}, one_buffer={one_buffer}");
+                let named = matches!(fill.ahead, Ahead::Named(s, _) if Some(s) == next);
+                assert_eq!(named, !one_buffer && next.is_some(), "frame {idx}: read ahead, one_buffer={one_buffer}");
+            }
+            assert_eq!(fill.stats().misses, 4, "every frame counted once, one_buffer={one_buffer}");
+            assert_eq!(fill.stats().peak_named, if one_buffer { 1 } else { 2 }, "one_buffer={one_buffer}");
+            advice.push(store.take_advice());
+        }
+        assert!(!advice[0].is_empty(), "today's fill advised nothing");
+        assert_eq!(advice[0], advice[1], "the lever changed the advice");
         std::fs::remove_dir_all(&dir).ok();
     }
 

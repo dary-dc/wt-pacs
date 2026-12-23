@@ -43,6 +43,9 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
+    /// Lab only: a fill reads the frame it writes and no next one. docs/disk-access/evidence/what-binds-first.md §3
+    #[arg(long, default_value_t = false)]
+    pub fill_one_buffer: bool,
 }
 
 impl Default for LabLevers {
@@ -58,6 +61,7 @@ impl Default for LabLevers {
             reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
+            fill_one_buffer: false,
         }
     }
 }
@@ -81,6 +85,7 @@ impl LabLevers {
         }
         sessions.stall = self.stall_after_bytes;
         sessions.fill_resumes = self.fill_resumes_after_asks;
+        sessions.fill_one_buffer = self.fill_one_buffer;
         sessions
     }
 
@@ -121,6 +126,9 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.fill_resumes_after_asks {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
+    }
+    if lab.fill_one_buffer {
+        warn!("--fill-one-buffer: a fill reads no frame ahead; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;
