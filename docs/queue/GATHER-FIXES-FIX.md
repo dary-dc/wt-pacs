@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-22 23:48 UTC
-heartbeat: 2026-12-23 00:09 UTC
+heartbeat: 2026-12-23 00:11 UTC
 by: k97wsE8o
 outputs: (none yet)
 
 ## Resume
 
+2026-12-23 00:11 UTC: 2026-12-23 00:11 UTC: m2 bisect running (scratch run2.sh, seed 20261223): base, 01d713a9f, b3308eb9f, 89b53000d, tip, 20 full-suite runs each interleaved, ~21 min. CI 51202852143 on 80f87b81d: deploy failed in telemetry-check.mjs (#status null after the list's link click: a navigation race, the series is HTJ2K); gate running. Next: rows to ledger, name the merge, fix row(s), n1 body, re-run deploy.
 2026-12-23 00:09 UTC: 2026-12-23 00:09 UTC: m2 measured: the test failed 1/20 on 524e57ed0, 5/20 on 80f87b81d (rows docs/queue/GATHER-FIXES-FIX/m2/). Next: name the merge: builds at 01d713a9f (629), b3308eb9f (637+fix), 89b53000d (pre-673), 20 runs each interleaved; then fix row, n1 body.
 2026-12-23 00:00 UTC: 2026-12-23 00:00 UTC: m2 running: scratch run.sh, 20+20 full-suite runs interleaved (seed 20261222) of series-server's unit binary at 524e57ed0 and 80f87b81d. Next: rows to ledger, n1 PR body, CI on 80f87b81d.
 2026-12-22 23:57 UTC: 2026-12-22 23:57 UTC: merges + composes + line docs at 80f87b81d pushed; list updated on ledger 9b32e3bde. Next: m2 (20+20 interleaved runs of an_ask_finishes_ahead_of_the_fill_queued_before_it, worktrees /tmp/m2-base 524e57ed0 and /tmp/m2-tip), n1 PR body, CI.
