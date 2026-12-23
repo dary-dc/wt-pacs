@@ -96,7 +96,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **First visit round trips** (2026-12-23, `claude/first-visit-round-trips`, draft PR 698 into `claude/release-v0`): the release's nginx
   and server on S40's rig ([`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)). Next: its blind
-  review; the HTTP/3 page re-run where TCP pays its own slow start, and with the decoder's WASM not ahead of the modules.
+  review. Its fair re-run (2026-12-23, `claude/first-visit-h3-fair`, draft PR into `claude/first-visit-round-trips`): TCP on
+  `link_impair.py --tun`, HTTP/3 with the record keeps its round trip; take the held diff. Owed: the viewer's own cold open on
+  both arms, and the downloader's unused config preload.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
