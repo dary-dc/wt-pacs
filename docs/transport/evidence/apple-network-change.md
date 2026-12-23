@@ -295,7 +295,9 @@ the driver's own calls adding to the 3 s) or 20.11–20.28 s (`lost`). Times mar
 | `ws` | lost | — | as blip | 3 of 3, R+1.05–1.06 s | 3 of 3, R+1.01–1.07 s |
 
 Every `wt` row's `closed` comes 0.50–0.51 s after its last frame, `closeCode` 0: the page's own `session.close()` after
-its pace, not Safari's. The server logged each of the 12 `wt` sessions `closed by peer`, none `timed out`. No `wt` round
+its pace, not Safari's. The server logged each `wt` session's end at the page's own close, none `timed out`: `macos-15`'s six
+`session closed by peer`, `macos-26`'s six `session ended err=stream reset by peer` (`grep -c` on each `server.log`). *(Corrected
+2026-12-23: this said all 12 were logged `closed by peer`.)* No `wt` round
 had frame 2 arrive within 25 ms of the cut (the nearest 0.026 s before it), so the owed-acknowledgement case Q1 names was
 not met. `online` stayed empty in every row.
 
@@ -413,10 +415,10 @@ an ask inside it ended it, 6 of 6), so on Safari a short outage that a moved or 
 re-dial; and Safari tells the page at that send, so the re-dial is not late while the page is asking. A short loss nobody sends
 into was ridden out (the `quiet` cell, 12 of 12), so that refuter stands for a reader between asks. *(Corrected
 2026-12-23: this said "a 3 s loss ended it" and "Safari tells the page at once", without the send the run made in every
-gap.)* **What would strengthen it**: the same early close on an iPhone for losses that keep the
-address (a short outage; a cell-to-cell change, which by network-change-ranking.md keeps it and should not touch the
+gap.)* **What would strengthen it**: on an iPhone, a close at the first send into a loss that keeps the
+address, or a close with nothing sent (a short outage; a cell-to-cell change, which by network-change-ranking.md keeps it and should not touch the
 local address at all, *theory*), a large Apple share in the visit reports, and a measured rate of Wi-Fi-lost changes
-during readings.
+during readings. *(Corrected 2026-12-23: this said "the same early close on an iPhone for losses that keep the address".)*
 
 **As it stands** (scope: WebKit `main` 2026-12-22, Safari 27.2 on two macOS runners, the product's numbers from one
 Android phone, Chrome): L2 holds and is beside the point; L3 fails (no browser migrates the product's session); L4 holds in
