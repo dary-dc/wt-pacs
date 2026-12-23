@@ -150,8 +150,12 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   is low, holds ~117 KB a round trip for its 200 ms (15 of 16 slow visits, 0 of 4 fast). *Options:* start BBR's
   ProbeRtt clock at the connection's start, or leave it. Tried, lab only (*measured*, runners): no late start (0 of 20
   against 13 of 20), but F0 ~280 ms against today's fast ~220, and in 7 of 20 visits BBR left Startup into a ~0.3 MB
-  window it never grew (fills 4–5× longer): not proposed. *Decides:* why that window stays small (BBR's own fields
-  traced), then the owner. [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §8, §11.
+  window it never grew (fills 4–5× longer): not proposed. Why (*derived* from the source, replayed offline): with the
+  clock set, BBR's `min_rtt` stays zero, so its window after Startup is the initial 240 KB; quiche's "take the sample
+  while zero" rule, missing in quinn, restores it offline. With that line (*measured*, runners, 1000 · 40 and 300 · 40):
+  no late start (0 of 40 against 32 of 40), no window held (0 against the clock-only patch's 11 of 40), F0 ~270–280 ms,
+  ~50 ms behind today's fast visits and ~210 ahead of its median. *Decides:* the owner: into the build or to quinn.
+  [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §8, §11, §13, §16.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).

@@ -393,7 +393,7 @@ step "lab: the server's lab features — the frame cache compiles, cubic-classif
 run 1 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
 run 1 cargo test -p series-server --features lab-classify --quiet -- classify
 run 1 cargo test -p series-server --features lab-levers --quiet
-run 1 cargo test -p series-server --features lab-probe-rtt-clock-at-start --quiet -- bbr_s_first
+run 1 cargo test -p series-server --features lab-probe-rtt-clock-at-start --quiet -- bbr_s_
 # The image workflow's lab tag, its features read from image.yml: lab/host/arms.sh's flags parse on that server.
 run 1 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
 

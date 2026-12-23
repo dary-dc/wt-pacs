@@ -1,6 +1,16 @@
 --- a/src/congestion/bbr/mod.rs
 +++ b/src/congestion/bbr/mod.rs
-@@ -537,8 +537,11 @@ impl Default for BbrConfig {
+@@ -408,7 +408,8 @@
+         self.max_bandwidth
+             .on_ack(now, sent, bytes, self.round_count, app_limited);
+         self.acked_bytes += bytes;
+-        if self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min() {
++        // Take the first sample whatever the clock says, as quiche does.
++        if self.min_rtt.is_zero() || self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min() {
+             self.min_rtt = rtt.min();
+         }
+     }
+@@ -537,8 +538,11 @@
  }
  
  impl ControllerFactory for BbrConfig {
