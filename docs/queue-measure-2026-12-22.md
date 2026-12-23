@@ -393,6 +393,8 @@ Closes 2026-12-29 23:59 UTC.
 | FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-22 22:20 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-22 22:20 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
+| NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 01:20 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
+| NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 01:20 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
 | FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-22 22:35 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
 | FILL-ONE-BUFFER-REVIEW | 12-22 22:35 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
@@ -2698,6 +2700,13 @@ viewer, not the stand-in: the order of events at a Wi-Fi drop and return (the GE
 failure and re-dial), behaviour only, no time quoted as a phone's; the smallest server change it needs is built on the row's branch
 only, behind a flag, and named as lab code. End: build or not, which option, the smallest trial, and what would refute it.
 
+*Added by NEXT-PATHS-REVIEW, 12-23 (`docs/queue/NEXT-PATHS-REVIEW/review.md` B1, m1, m2):* the emulator cell runs with
+`CELLULAR_HOLDERS_OFF=1` and the void rule of `http3-switch.md` §No cellular network up at the drop, or reads the drop only:
+with cellular always up the emulator's return never reaches the session (`emulator-network-switch.md`, "fails at check 3").
+The server change starts from the lab `GET` path already built (`claude/htj2k-transports`, `server/src/transport/lab_get.rs`,
+`--features lab-get`), not a second one. HTJ2K-TRANSPORTS-RUN's jump gap (HTTP arms reach frame 40 in ×0.30–0.55 of WT's
+time) is weighed against fixing WebTransport's planner (ONE-DOWNLOADER, EXACT-PAUSES-FILL) before it is credited to the wire.
+
 ### FRAMES-OVER-HTTP3-DESIGN-REVIEW
 
 Blind, §Reviews, with an advocate for WebTransport alone (option a) who argues its best case before reading the verdict: the
@@ -2717,6 +2726,9 @@ before its first counted visit: S40's rig re-pointed at the release's containers
 visits at 40, 80 and 160 ms, arms (today; HTTP/3 page; plus the record; plus the transport on the page's name or on 443) interleaved
 in a seeded order, the milestones as S40 reads them, misses reported. No deployment host is touched or named. End: which steps to
 take, their deploy change as a diff on the row's branch (not applied), and what the reader gains in round trips.
+
+*Added by NEXT-PATHS-REVIEW, 12-23 (review m3):* "they cannot bind the same port" is sourced in step (1) or labelled theory;
+the web image's `nginx -V` read for `ngx_http_v3_module`.
 
 ### FIRST-VISIT-ROUND-TRIPS-REVIEW
 
@@ -2739,6 +2751,21 @@ row and review.
 ### ON-DEMAND-FROM-KEPT-REVIEW
 
 Blind, §Reviews, with an advocate for each option before the verdict is read.
+
+### NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20)
+
+*Plan.* From `docs/queue/NEXT-PATHS-REVIEW/review.md`. Decided: the page's text only, corrected in place with a dated
+*Corrected 2026-12-23* note (CLAUDE.md §Docs); its list, order and rows stay. (1) B2: §5's "never slower than ours on the lab
+path" replaced by what the cited rows say (S ahead on single frames and small transfers; the 34 MB fill W +6 to +8 % on the
+release, SMALL-XFER-CAUSE; the fill during an ask S worse in one run, `h3-fetch.md` §C3 again); the handover gain stated as the
+noticing, unmeasured, plus a half-received frame, not the 1.6–2.7 s re-dial. (2) m1: §1's "queued" for rows already done when
+the page was written replaced by their one-line results (HTJ2K-TRANSPORTS-RUN, SHORT-TRANSFER-GAP-FIX, WEBSOCKET-FALLBACK,
+DAV1D-ON-NEED, DISK-READERS-PLAN, KEEP-AHEAD-DEPTH), path 1 gaining HTJ2K-TRANSPORTS-RUN's fill tie and jump gap with its
+overflow caveat. (3) m4: "for free" in path 1's gain. Checked by: each changed sentence quoted against its source. Nothing run.
+
+### NEXT-PATHS-FIX-REVIEW
+
+By §Reviews: each corrected sentence against its source; nothing else on the page changed.
 
 ### FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35)
 
