@@ -4,6 +4,13 @@ heartbeat: 2026-12-23 05:58 UTC
 by: 1dDV5mf9
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 713 (`claude/data-channel-switch` 92de2c1c5) stands as the evidence that a restarted data channel keeps its association across the emulator's switch, or what fix rows it needs.
+Checks, simplest first: (1) the page's commit precedes run 51254030398's start; (2) the committed rows are the run's artifact and what the page says it records; (3) every number in the result recomputed from the rows; (4) the claim kept inside the fixture (one emulator image, adb-reverse signalling, a peer on the runner); (5) the WebTransport re-dial advocate: is the `built` arm at its best, and does the emulator's switch change the path the peer sees at all; (6) nothing outside the brief changed (no product file); the line-doc size step on the merge with `claude/release-v0`.
+Rules out: rerunning the emulator cell (a review recomputes, it does not remeasure, unless a check needs it); any change to the work.
+Output: `docs/queue/DATA-CHANNEL-SWITCH-REVIEW/findings.md`; ends "ready to merge" or with fix rows appended.
+
 ## Resume
 
 2026-12-23 05:58 UTC: claimed. Next: the brief.
