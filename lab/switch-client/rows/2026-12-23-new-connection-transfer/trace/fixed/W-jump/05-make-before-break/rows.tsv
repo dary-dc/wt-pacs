@@ -1,0 +1,70 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=1838446904369
+733	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+83158	handshake	-	-	conn=0 1rtt
+1020169	due	0	-	-
+83231	ask	0	-	conn=0
+82675	answered	-	-	socket=0
+173184	first_byte	0	-	-
+295130	half	0	304785	-
+423121	last_byte	0	607240	-
+1000463	cpu	-	-	us=20308
+1957169	due	1	-	-
+1020959	ask	1	-	conn=0
+1108067	first_byte	1	-	-
+1234576	half	1	315160	-
+1357583	last_byte	1	607240	-
+2894169	due	2	-	-
+1957607	ask	2	-	conn=0
+2000263	cpu	-	-	us=13339
+2049718	first_byte	2	-	-
+2169768	half	2	310903	-
+2294546	last_byte	2	607240	-
+3831169	due	3	-	-
+2894735	ask	3	-	conn=0
+2985956	first_byte	3	-	-
+3001147	cpu	-	-	us=13919
+3106047	half	3	309484	-
+3231480	last_byte	3	607240	-
+3231480	jump	32	-	from=3
+3231480	due	32	-	-
+3232679	ask	32	-	conn=0
+3324189	first_byte	32	-	-
+3445416	half	32	313740	-
+3445462	switch	32	-	kill -USR1 14434
+3446647	switch_exit	-	-	exit status: 0
+3448240	netlink	-	-	del_addr
+3448249	netlink	-	-	del_route
+3448251	netlink	-	-	del_route
+3448252	netlink	-	-	del_route
+3650607	netlink	-	-	new_route
+3650607	change	-	-	os src=10.1.0.2->10.2.0.2
+3650607	in_flight	-	-	32:313732
+3650852	dial	-	-	conn=1 socket=1
+3732888	ask	32	-	conn=1
+3731378	answered	-	-	socket=1
+3650870	broken	32	313740	conn=0 connection lost
+3650877	closed	-	-	conn=0 closed
+3732875	handshake	-	-	conn=1 1rtt
+3822914	first_byte	32	-	-
+3948846	half	32	314089	-
+4000269	cpu	-	-	us=20571
+4072914	last_byte	32	607240	-
+5105480	due	33	-	-
+4169776	ask	33	-	conn=1
+4257654	first_byte	33	-	-
+4378347	half	33	303808	-
+4506125	last_byte	33	607240	-
+5000348	cpu	-	-	us=14655
+6042480	due	34	-	-
+5106739	ask	34	-	conn=1
+5197472	first_byte	34	-	-
+5317629	half	34	308065	-
+5443525	last_byte	34	607240	-
+6000734	cpu	-	-	us=13592
+6979480	due	35	-	-
+6043545	ask	35	-	conn=1
+6134289	first_byte	35	-	-
+6253719	half	35	306646	-
+6380329	last_byte	35	607240	-
+6380374	end	-	-	done twice=313740 udp_rx=5310065 conns=2

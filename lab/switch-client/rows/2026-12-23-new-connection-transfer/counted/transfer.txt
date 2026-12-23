@@ -1,0 +1,12 @@
+W-jump reconnect default: first frame 0.382-0.517 (median 0.402, n 12); frame asked again 0.388-0.660 (median 0.479, n 12); jump wait 0.885-1.160 (median 0.978, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-jump reconnect fixed: first frame 0.339-0.340 (median 0.339, n 12); frame asked again 0.340-0.341 (median 0.340, n 12); jump wait 0.837-0.847 (median 0.844, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-jump make-before-break default: first frame 0.385-0.419 (median 0.397, n 12); frame asked again 0.388-0.663 (median 0.422, n 12); jump wait 0.885-1.163 (median 0.921, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-jump make-before-break fixed: first frame 0.339-0.340 (median 0.339, n 12); frame asked again 0.340-0.341 (median 0.340, n 12); jump wait 0.838-0.847 (median 0.844, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-jump move default: first frame 0.382-0.431 (median 0.419, n 12); frame asked again -; jump wait 0.792-0.830 (median 0.818, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-jump move fixed: first frame 0.339-0.339 (median 0.339, n 12); frame asked again -; jump wait 0.706-0.707 (median 0.707, n 12); late in 0 of 12; ProbeRtt at start in 0 of 0
+W-read reconnect default: first frame 0.390-0.431 (median 0.409, n 12); frame asked again -; jump wait -; late in 4 of 12; ProbeRtt at start in 0 of 0
+W-read reconnect fixed: first frame 0.339-0.340 (median 0.339, n 12); frame asked again -; jump wait -; late in 0 of 12; ProbeRtt at start in 0 of 0
+W-read make-before-break default: first frame 0.383-0.435 (median 0.418, n 12); frame asked again -; jump wait -; late in 4 of 12; ProbeRtt at start in 0 of 0
+W-read make-before-break fixed: first frame 0.339-0.340 (median 0.339, n 12); frame asked again -; jump wait -; late in 0 of 12; ProbeRtt at start in 0 of 0
+W-read move default: first frame 0.382-0.484 (median 0.405, n 12); frame asked again -; jump wait -; late in 0 of 12; ProbeRtt at start in 0 of 0
+W-read move fixed: first frame 0.339-0.341 (median 0.339, n 12); frame asked again -; jump wait -; late in 0 of 12; ProbeRtt at start in 0 of 0
