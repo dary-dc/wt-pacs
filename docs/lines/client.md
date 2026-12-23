@@ -1,12 +1,12 @@
 # Client
 
-Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: each a line of
+Last verified 2026-12-16 at `2c19d4a57`, Apple floor 2026-12-23; removed entries: each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, `.../CLIENT-TRIM/map.md` or `.../CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
 
-Not written: the owner's design session writes it (worker-usage.md N2) from the open items below.
+Not written: the owner's design session writes it from the open items below.
 
 ## Goal
 
@@ -19,13 +19,14 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3's dial error, a fix queued (`claude/apple-versions-floor`).
 
 **Known, not carried by a row:**
 
@@ -36,7 +37,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
   gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).

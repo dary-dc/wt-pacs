@@ -436,6 +436,27 @@ The quinn cells are the controls: the count follows the flag, so the zero is Chr
 Chromium 141 does not advertise `min_ack_delay`**, so nothing this server sets shortens its ACK
 delay. Not checked on Chromium 148.
 
+## Apple versions the product assumes
+
+**On Apple devices the product assumes the two latest major versions: iOS and iPadOS 26 and 27 now** (the owner,
+2026-12-23). Nothing is built or measured for an older one.
+
+* **Settled.** No cache path for Safari before 26: `createWritable`, the cache's only writer, is Safari 26
+  (browser-compat-data, [`client/evidence/cache-plan.md`](client/evidence/cache-plan.md) §7.2 item 4), so iOS 18.6's
+  lack of it is moot.
+* **Not settled: 26.0 to 26.3 have no WebTransport.** "Safari 26.4 adds support for WebTransport" (WebKit, *WebKit
+  Features for Safari 26.4*, 24 March 2026, [`transport/evidence/safari-session.md`](transport/evidence/safari-session.md)).
+  *Read from the code, not run:* the default `ts` client's `new WebTransport` throws, `firstDial` passes it on (only a
+  `DialTimeoutError` is retried), and the page stops with `error: connect: …` on its status line and no picture. No
+  client is chosen by what the browser has (§Choosing the client); `?client=ws` reaches the same reader over the
+  WebSocket the deployment already serves (`deploy/README.md`, `--websocket`). A reader on 26.0 to 26.3 who opens a
+  plain link sees the error.
+* **macOS, for the owner.** Safari's version is not the system's: Safari 27.2 ran on macOS 15.8.3 and 26.7.3
+  ([`transport/evidence/safari-session.md`](transport/evidence/safari-session.md), *measured*). The rule read as
+  **Safari 26 and 27** keeps macOS 15, whose Safari stops granting streams after 7 a session there; read as **macOS 26
+  and 27**, that stall leaves the target and macOS 26's (once in three, after 23 frames) stays; that the system, not
+  Safari, decides is *theory* there. Which reading holds is the owner's.
+
 ## On WebKit: what the clients rely on, and what happens without it
 
 No WebKit browser runs here. The WebKit column is WebKit's published status as read on 2026-09-19,
