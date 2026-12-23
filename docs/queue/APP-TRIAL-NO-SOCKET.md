@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 08:51 UTC
+heartbeat: 2026-12-23 09:08 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket 34361095d
+outputs: claude/app-trial-no-socket 12065d4d1
 
 ## Resume
 
+2026-12-23 09:08 UTC: counted run started by 12065d4d1 (named in the page at that commit); setup h3: WebView GET moved 4/4 per WebView. Next: wait for the run (scratchpad waitrun.sh 12065d4d1), commit rows under viewer-without-socket/run-<id>-12065d4d1, results, verdict, line doc, PR
 2026-12-23 08:51 UTC: setup run 51286170886 (b0edbd933): every link holds its passes in 1 round (iOS scheme 18.6/26.2, Android messages 133/162, shared 162; shared not offered on 133); h3 arm: ERR_INTERNET_DISCONNECTED at WebView's QUIC socket, ACCESS_NETWORK_STATE added; setup run at 34361095d for h3; then counted run (named in the page first)
 2026-12-23 08:25 UTC: setup run 51280321799 read: iOS scheme and Android messages hold; 162 throws 'Posting SharedArrayBuffer over MessagePort is not supported' (logcat), so the ring now goes to the window and beside the port; h3 arm: WebView fetch never reaches the lab GET (net log now absolute). Setup run at b0edbd933
 2026-12-23 07:52 UTC: setup run 1 read: iOS scheme holds every pass on 18.6/26.2 but 18.6's cache (as before); fixed an iOS stale-file race; setup run at 797c4485c next; then counted run without [setup]
