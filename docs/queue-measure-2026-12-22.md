@@ -385,8 +385,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
 | WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown; the owner's yes 12-23 12:45, lab only) | 12-23 12:50 | — | `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
 | WT-START-PROBE-RTT-FIX-REVIEW | 12-23 03:00 | WT-START-PROBE-RTT-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
-| WT-START-WINDOW-READ (appended by WT-START-PROBE-RTT-FIX, 12-23: a 0.3 MB window after Startup, lab only) | 12-23 14:20 | — | `claude/wt-start-window-read` from `claude/wt-start-probe-rtt`; draft PR | 12-30 12:00 |
-| WT-START-WINDOW-READ-REVIEW | 12-23 14:20 | WT-START-WINDOW-READ done | blind, §Reviews; not merged | 12-31 12:00 |
+| WT-START-WINDOW-READ (appended by WT-START-PROBE-RTT-FIX, 12-23: a 0.3 MB window after Startup, lab only) | 12-23 13:25 | — | `claude/wt-start-window-read` from `claude/wt-start-probe-rtt`; draft PR | 12-30 12:00 |
+| WT-START-WINDOW-READ-REVIEW | 12-23 13:25 | WT-START-WINDOW-READ done | blind, §Reviews; not merged | 12-31 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | TRANSPORT-BY-LINK-FIX (added 12-23 01:48 by TRANSPORT-BY-LINK-REVIEW) | 12-23 01:48 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
