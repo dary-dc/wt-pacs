@@ -1,0 +1,12 @@
+{"round": 0, "arm": "fix", "scenario": "wifi:nearby"}
+{"round": 0, "arm": "release", "scenario": "wifi:on-demand"}
+{"round": 0, "arm": "release", "scenario": "wifi:nearby"}
+{"round": 0, "arm": "fix", "scenario": "wifi:on-demand"}
+{"round": 1, "arm": "fix", "scenario": "wifi:on-demand"}
+{"round": 1, "arm": "release", "scenario": "wifi:on-demand"}
+{"round": 1, "arm": "fix", "scenario": "wifi:nearby"}
+{"round": 1, "arm": "release", "scenario": "wifi:nearby"}
+{"round": 2, "arm": "release", "scenario": "wifi:nearby"}
+{"round": 2, "arm": "fix", "scenario": "wifi:on-demand"}
+{"round": 2, "arm": "release", "scenario": "wifi:on-demand"}
+{"round": 2, "arm": "fix", "scenario": "wifi:nearby"}

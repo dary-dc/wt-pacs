@@ -50,6 +50,7 @@ export class TransportSession extends FrameSession {
     };
     this.socket.onclose = (e) => {
       closed = closedReasonOf({ closeCode: seriesRefusalCode(e.code), reason: e.reason });
+      this.markClosed(closed);
       media.close();
     };
     // Bytes already here are read before the session is failed, so a frame the close cut short

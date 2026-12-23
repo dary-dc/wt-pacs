@@ -1,0 +1,66 @@
+# The viewer's fallback check (client/viewer/fallback-check.mjs) at the release and at the fix, in Playwright's
+# headless Chromium: Safari's silent session must still move the page to the WebSocket.
+# docs/client/evidence/release-on-an-android-emulator.md §Rerun
+name: wifi-loss-fallback-check
+
+on:
+  push:
+    branches: [claude/wifi-loss-websocket-fix, claude/wifi-switch-during-dial-fix]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wifi-loss-fallback-check-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+  RELEASE: 19b9465fa01c7c786f19c48852593747119bfcff
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [release, fix]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The arm's commit
+        run: |
+          [[ "${{ matrix.arm }}" == fix ]] || git -c advice.detachedHead=false checkout -q "$RELEASE"
+          git rev-parse HEAD | tee commit.txt
+      - name: Rust, Playwright's Chromium, the TS client and the fetched decoder and hasher
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+          (cd client/transport/ts && npm ci --no-audit --no-fund)
+          bash client/transport/ts/build.sh --product
+          bash client/decode/wasm/fetch_openjph.sh
+          bash client/decode/wasm/fetch_xxh3.sh
+          cargo build -q --release -p series-server -p pack-series
+      - name: The fallback check
+        run: NODE_PATH="$(npm root -g)" node client/viewer/fallback-check.mjs 2>&1 | tee fallback-check.log
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fallback-check-${{ matrix.arm }}
+          path: |
+            commit.txt
+            fallback-check.log

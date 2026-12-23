@@ -4,6 +4,7 @@
  */
 
 import { TransportSession } from "../session.ts";
+import { TransportSession as WebSocketSession } from "../ws-session.ts";
 import { codestreamByte, StubTransport, type StubLink } from "./stub.ts";
 
 (globalThis as { WebTransport?: unknown }).WebTransport = StubTransport;
@@ -109,7 +110,44 @@ async function aFailedAskWriteDisarmsItsWaiter() {
   assert(unobserved.length === 0, `failed ask write: no rejection goes unobserved (${unobserved.join("; ") || "none"})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter]) {
+/** A WebSocket that opens at once and takes its server's messages and close from the test. */
+class FakeWebSocket {
+  static last: FakeWebSocket;
+  binaryType = "blob";
+  onopen: (() => void) | null = null;
+  onclose: ((e: { code: number; reason: string }) => void) | null = null;
+  onmessage: ((e: { data: ArrayBuffer | string }) => void) | null = null;
+  constructor(readonly url: string) {
+    FakeWebSocket.last = this;
+    queueMicrotask(() => this.onopen?.());
+  }
+  send() {}
+  close() {}
+}
+
+/** A WebSocket reset inside a fill's frame: the session reads closed when that frame's cut is named, so the
+ *  downloader resumes rather than failing the run as refused; the whole frame before it is delivered. */
+async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
+  (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
+  const session = await WebSocketSession.connect("https://stub/", HASH);
+  const delivered: number[] = [];
+  const cut: string[] = [];
+  session.fillFrames(0, 1, (f) => delivered.push(f.frameIndex), (i, why) => cut.push(`${i} ${why} closed=${session.stats().closed !== null}`));
+  const socket = FakeWebSocket.last;
+  const head = (index: number, len: number) => {
+    const v = new DataView(new ArrayBuffer(8));
+    v.setUint32(0, 4 + len, false);
+    v.setUint32(4, index, false);
+    return new Uint8Array(v.buffer);
+  };
+  socket.onmessage!({ data: Uint8Array.from([...head(0, 8), ...new Uint8Array(8), ...head(1, 100), ...new Uint8Array(10)]).buffer });
+  socket.onclose!({ code: 1006, reason: "" });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(delivered.join() === "0", `reset WebSocket: the whole frame before the cut is delivered (${delivered})`);
+  assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
+}
+
+for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);
