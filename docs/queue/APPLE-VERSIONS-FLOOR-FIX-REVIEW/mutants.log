@@ -1,0 +1,8 @@
+    M1-choice-reverted: exit 1 4 failing: a plain link, a transport file naming ts, without WebTransport dials client|a plain link, a transport file naming wasm, without WebTransport dials clie|a plain link, a transport file naming undefined, without WebTransport dials|
+    M2-dialling-ignores-WT: exit 1 1 failing: a dialling link, a transport file naming ts, without WebTransport dials cli|
+    M3-WT-always: exit 1 4 failing: a plain link, a transport file naming ts, without WebTransport dials client|a plain link, a transport file naming wasm, without WebTransport dials clie|a plain link, a transport file naming undefined, without WebTransport dials|
+    M4-inverted: exit 1 9 failing: a plain link, a transport file naming ts, without WebTransport dials client|a plain link, a transport file naming wasm, without WebTransport dials clie|a plain link, a transport file naming undefined, without WebTransport dials|
+    M5-named-overridden: exit 1 1 failing: ?client=ts, a transport file naming ts, without WebTransport dials client t|
+    M6-wasm-kept: exit 1 1 failing: a plain link, a transport file naming wasm, without WebTransport dials clie|
+    
+    [exited with code 0]
