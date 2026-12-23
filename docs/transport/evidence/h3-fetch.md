@@ -557,7 +557,10 @@ reach the 3 kB fifo together: two 1 242 B datagrams fit, the rest are dropped wh
 Chromium), run `51265161571`: two network namespaces on a veth, MTU 1500, 120 ms of round trip on the client's side. Links:
 **HOST** the host's `egress-profile apply policer-10` unchanged; **BUNDLE** the policer alone at the root (the review's probe);
 **WIRE** the same rate and 32 kB bucket as a policer on arrival with no queue (`matchall action police … conform-exceed drop`
-on the client's ingress). Arms: our server (`claude/policer-cause` `5201fcfd1`, `lab-levers`) **Wb** `bbr`, **Wbo** `bbr` with
+on the client's ingress). *Corrected 2026-12-23 (the review's B1):* this WIRE judged each **bundle** whole, not each packet: a
+veth hands a UDP GSO send, and a TCP TSO send, to its peer as one skb, and the police passes or drops an skb as one unit
+(**measured**: the probe's `rule hit 562` for `Sent 1473684 bytes 1202 pkt`; `Wb`'s police dropped 8 a visit where the server
+lost 80 datagrams). It is named a **bundle policer** below; §A policer that judges each datagram runs the one meant here. Arms: our server (`claude/policer-cause` `5201fcfd1`, `lab-levers`) **Wb** `bbr`, **Wbo** `bbr` with
 `--segmentation-offload false`, **Wr** `cubic-restart`, **Wro** `cubic-restart` without offload; **H** nginx over HTTP/2
 (`nextHopProtocol` `h2` in every visit); **HH** H again on HOST. Williams order, 8 rounds, 16 arms. The reading: a fresh Chromium's
 product `TransportSession` dialling and asking frame 0, or one `fetch` on a fresh connection, from before the dial to the last
@@ -573,14 +576,15 @@ BUNDLE `bbr` 8 of 8 visits failed again; WIRE W 907-1 151 ms against HTTP/2's 2 
 | --- | --- | --- | --- | --- | --- |
 | BUNDLE | 40 | 0 | 0 | 0 | 480 |
 | HOST | 40 | 40 | 40 | 40 | 480 |
-| WIRE | 40 | 60 | 140 | 480 | 480 |
+| WIRE (a bundle policer) | 40 | 60 | 140 | 480 | 480 |
 
-On HOST two datagrams of every bundle arrive, so its policer drops n − 2 of a send of n; its counters count datagrams (560 drops
+With the bucket full before each trial, a 24-datagram send (29.8 kB) fits the 32 kB bucket whole or datagram by datagram, so
+WIRE's row cannot tell the two policers apart. On HOST two datagrams of every bundle arrive, so its policer drops n − 2 of a send of n; its counters count datagrams (560 drops
 for 560 lost), BUNDLE's whole sends (60 drops).
 
 **Results (measured;** first picture, ms, median (min-max) of 8 visits; the server's lost share and datagrams a `sendmsg`, medians).
 
-| arm | HOST | BUNDLE | WIRE |
+| arm | HOST | BUNDLE | WIRE (a bundle policer) |
 | --- | --- | --- | --- |
 | Wb `bbr` | 1 610 (1 445-2 861); 60 %, 4.5 | **no picture**: 8 of 8 visits ended by the client's 15 s no-byte deadline; 74 %, 3.3 | 895 (883-965); 18 %, 7.2 |
 | Wbo `bbr`, no offload | 1 021 (1 002-1 113); 50 % | 1 023 (998-1 124); 51 % | 1 021 (1 006-1 128); 52 % |
@@ -590,15 +594,52 @@ for 560 lost), BUNDLE's whole sends (60 drops).
 | HH (A/A) | 1 934 (1 852-2 054) | | |
 
 **By the rule.** V3 (collapse on the host's chain) **holds**: HOST Wr ×13.8 its offload-off arm and ×8.2 H. V1 (on whole sends)
-holds for Wr (×28.9); for Wb it is **not readable** by the rule, which counts no failed visit: every one failed. V2 (the reader's
-loss behind a wire policer) **does not hold**: on WIRE offload ties its absence (×0.88, ×0.99) and every W arm is faster than H
-(×0.38-0.49). H ties across the links (none ×2 of WIRE's); HH ties H. Predicted and missed: Wb on HOST does not collapse (×1.58
+holds for Wr (×28.9); for Wb it is **not readable** by the rule, which counts no failed visit: every one failed. On WIRE, a bundle policer,
+offload ties its absence (×0.88, ×0.99) and every W arm is faster than H (×0.38-0.49); V2 (the reader's loss behind a wire
+policer) is read below on a policer that judges each datagram, where it **does not hold** either. H ties across the links (none ×2 of WIRE's); HH ties H. Predicted and missed: Wb on HOST does not collapse (×1.58
 its offload-off arm, not decided; ×0.83 H), where the host measured `bbr`'s first transfer at 10-32 s (§The extension).
+
+**A policer that judges each datagram (measured, 2026-12-23).** The protocol's dated section, pushed before its rows:
+`lab/policer-bundles/rule.md` §2026-12-23, the fix, at `e7660f9b1`; the cell `16324da74`. WIRE as above, and the server's veth
+segments before it sends (`ethtool -K vs tx-udp-segmentation off tso off gso off` on setting WIRE, restored after), so the police
+sees each datagram and each TCP segment. Arms: WIRE's five and HOST's `cubic-restart` pair as an anchor, Williams order, 8 rounds,
+the same visit, fixture and rule. Two runs on the same harness: `51273073724` (rows `rows/2026-12-23-fix/`) and `51273201607`
+(`rows/2026-12-23-fix-run2/`, the harness unchanged), at `9ab03624e` on `claude/policer-bundles`.
+
+*Setup check*: the probe gained a send larger than the bucket, 32 datagrams (≈ 39.7 kB). Datagrams received, both runs alike:
+
+| link | 2 (40) | 3 (60) | 7 (140) | 24 (480) | 24 singly (480) | 32 (640) |
+| --- | --- | --- | --- | --- | --- | --- |
+| BUNDLE | 40 | 0 | 0 | 0 | 480 | **40** |
+| HOST | 40 | 40 | 40 | 40 | 480 | 40 |
+| WIRE, each datagram | 40 | 60 | 140 | 480 | 480 | **520** |
+
+WIRE passes 26 of each 32-datagram send (32 768 / 1 242 ≈ 26, the bucket's worth), where a bundle policer passes none; its
+police decided 1 841 times for 1 841 packets, and in the rounds 19 444 for 19 444 and 19 694 for 19 694. Every cell as
+pre-registered but one: BUNDLE's 32-datagram send was predicted 0 and is 40. *Theory for that miss*: the bare tbf's `max_size`
+is its 32 kB burst, so a 24-datagram send enters the 3 kB fifo whole and is dropped, but a 32-datagram send is longer and is
+segmented (`tbf_segment`, quoted above), and two of its datagrams fit. BUNDLE is not in these rounds.
+
+*Results*, ms, median (min-max) of 8 visits, run 1 then run 2; the server's lost share and datagrams a `sendmsg` (run 1):
+
+| arm | WIRE, each datagram | HOST (anchor) |
+| --- | --- | --- |
+| Wb `bbr` | 876 (799-940); 833 (796-1 168); 15 %, 6.5 | |
+| Wbo `bbr`, no offload | 1 040 (914-1 263); 1 027 (1 004-1 244); 55 %, 1.0 | |
+| Wr `cubic-restart` | 1 158 (1 143-1 202); 1 156 (1 142-1 206); 11 %, 5.8 | **14 565 (12 253-15 537); 15 440 (11 905-16 822)**; 15 %, 2.0 |
+| Wro `cubic-restart`, no offload | 1 151 (1 140-1 183); 1 151 (1 139-1 174); 11 %, 1.0 | 1 169 (1 141-1 177); 1 175 (1 141-1 194); 11 %, 1.0 |
+| H HTTP/2 | 2 173 (1 862-2 293); 2 212 (2 053-2 419) | |
+
+The police's drops equal the server's lost datagrams visit for visit (Wb 61.5 and 58.5 a visit, medians). *By the rule*: the
+anchor holds (HOST Wr ×12.5, ×13.1 its offload-off arm); on WIRE each offload arm ties its offload-off arm (×0.84, ×1.01; ×0.81,
+×1.00) and every W arm is faster than H (×0.38-0.53), so **V2 does not hold**, as predicted. H here is not compared with the
+bundle policer's H: its TCP segments are now judged one by one. Misses: none in 112 visits.
 
 **Verdict, with its scope.** A flaw of our test link, not a loss of the product: the lab host's `policer-10` throws away all but
 two datagrams of every bundle, which a policer on a wire does not, and that alone brings back a collapse of the host's size for
-`cubic-restart` (16 s here, 33-38 s there). Behind a policer that passes or drops each packet as it arrives, our WebTransport
-does not lose to HTTP/2 in this cell; it is about twice as fast, with bundling on or off. So §The extension's `policer-10` readings
+`cubic-restart` (16 s here, 33-38 s there). Behind a policer that passes or drops each datagram as it arrives (measured above; the first runs'
+WIRE judged bundles whole), our WebTransport does not lose to HTTP/2 in this cell; it is about twice as fast, with bundling on
+or off. So §The extension's `policer-10` readings
 of W measure the profile, not a strictly limited line; H's are not touched (its sends fit the fifo here), S's are not read here. **Scope**: a model of a policer on one runner's kernel,
 not any provider's; times are the runner's, between arms interleaved on it; frame 0 only, no viewer, no decode; the host's
 collapse of `bbr` is not reproduced here and its cause stays open. **Action**: POLICER-PROFILE-FIX (appended): `policer-10` made a
@@ -610,7 +651,11 @@ however much allowance the limit has left. A real line's limiter looks at each p
 it has allowance. We rebuilt the host's limit exactly on a test machine, next to a bare copy and a real-line style limiter, and
 fetched one 467 kB picture 8 times through each with our server (bundling on and off, both congestion methods) and with HTTP/2.
 With the host's limit, the older congestion method took 16 seconds instead of about one, which is the host's collapse; without
-bundling it took about one second. With the real-line limiter nothing collapsed, and our server delivered the picture in about one
-second against HTTP/2's two. So we do not lose to HTTP/2 on a strictly limited line in this test; the earlier loss came from how our
-lab limiter was built. The fix is to the lab's limiter, not to the product; the release's own method (BBR) did not collapse here
-behind the host's limit, which the host showed it doing, so that part is still unexplained.
+bundling it took about one second. Behind the bare copy, the release's method (BBR) with bundling gave the reader no picture at
+all: every one of the 8 fetches stopped after 15 seconds without a byte. Our first real-line limiter turned out to judge a whole
+bundle at once rather than each packet in it, so we fixed it to judge each packet, checked that it does (it counted one decision
+per packet, and a bundle bigger than its allowance got through in part), and ran the comparison again, twice. Behind it nothing
+collapsed, and our server delivered the picture in about one second against HTTP/2's two, with bundling on or off. So we do not
+lose to HTTP/2 on a strictly limited line in this test; the earlier loss came from how our lab limiter was built. The fix is to
+the lab's limiter, not to the product; the release's own method (BBR) did not collapse here behind the host's limit, which the
+host showed it doing, so that part is still unexplained.
