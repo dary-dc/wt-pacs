@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:57 UTC
-heartbeat: 2026-12-23 19:15 UTC
+heartbeat: 2026-12-23 19:37 UTC
 by: vqQEp8Gi
 outputs: claude/native-new-connection-transfer 129a5468b
 
@@ -16,6 +16,7 @@ Output: claude/native-new-connection-transfer from claude/native-first-version-t
 
 ## Resume
 
+2026-12-23 19:37 UTC: 2026-12-23 19:37 UTC: run 51415129292 counted step done, traced step running. Next: artifact into lab/switch-client/rows/2026-12-23-new-connection-transfer/, results in §6.
 2026-12-23 19:15 UTC: 2026-12-23 19:15 UTC: run 51415129292 (workflow at 129a5468b, page at ad291e2c1) built both servers, counted step running. Gate here stops at its prerequisites (no WASM client build in this container; gate.yml does not run on this branch); series-server tests, rows tests and comment budget pass. Next: artifact into lab/switch-client/rows/2026-12-23-new-connection-transfer/, results in §6.
 2026-12-23 19:09 UTC: 2026-12-23 19:09 UTC: page §6 + fix (quinn-proto patch bbr-min-rtt-from-start, test a_new_bbr_starts_in_startup_not_probe_rtt) pushed at ad291e2c1 before the run; workflow native-new-connection-transfer.yml pushed 129a5468b, run started. Next: wait on the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/native-new-connection-transfer), download artifact into lab/switch-client/rows/2026-12-23-new-connection-transfer/, results in §6, design.md line, PR.
 2026-12-23 19:03 UTC: 2026-12-23 19:20 UTC: by source (quinn-proto 0.11.19 bbr/mod.rs): probe_rtt_last_started_at starts None, so is_min_rtt_expired is true at the first non-app-limited ack batch and every new BBR (new connection, moved path) enters ProbeRtt at once (window 0.75 x estimated BDP, floor 4 MTU, >= 200 ms). Trial rows agree: frame 0 on the first connection also 0.38-0.48 s; warm frames 0.336 s. Next: page section 6 (protocol), patch + test, driver --servers/--trace, workflow; push page before the run.
