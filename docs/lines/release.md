@@ -96,6 +96,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 
+* **The transport on UDP 443** (2026-12-23, `claude/first-visit-443`, draft PR 727): `WT_PORT=443` in `host-setup.sh`, off by
+  default ([evidence](../transport/evidence/udp-443.md)). Reviewed 12-23 (two blockers: the 443 WebSocket's `ws_url`, ufw's live
+  copies), both fixed on the branch 12-23. Owed: the fixes' review; a browser through the rule on a real host.
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
