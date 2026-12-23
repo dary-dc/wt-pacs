@@ -89,7 +89,9 @@ module's call thread; the main thread only sets the bitmap.
 
 `dbts_a1` as `scripts/demo-series.sh` makes it; the server as built at the branch's commit, its defaults; Android
 emulator `system-images;android-36;google_apis;x86_64` with `-gpu swiftshader_indirect`; iOS simulator on GitHub's
-`macos-15`. Behaviour and order only. The emulator's Wi-Fi and cellular are both the emulator's own NAT to the runner,
+`macos-15`. Behaviour and order only. Not every version is pinned: the first runs took the runner's default Xcode
+(16.4, recorded, not chosen) and the rerun chooses 16.4; the Android `emulator` package is the latest, its version
+recorded in the rerun's `device.txt`; the CocoaPods resolution is kept from the rerun as `ios/Podfile.lock`. The emulator's Wi-Fi and cellular are both the emulator's own NAT to the runner,
 so the change moves the address and the route, never the path's delay.
 
 ## Results
@@ -102,9 +104,14 @@ visit (the Android module refused, the event pump started before the open: fixed
 
 **As written, and where not** (fixed before the counted run, not after it):
 
-* The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away (`go`), so the fill runs after
-  the first change; on the emulator the fill (56 frames) ends in 2–3 s, before Wi-Fi returns 20 s later. **No change
-  fell inside a fill**: what is shown is the session going on across each change, not a frame in flight across one.
+* The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away (`go`). The controller's fill
+  is timed from the open (`fillMs` 3 546 and 4 208 ms), so the first change falls inside it, but no frame but the
+  first was asked before the system's word, so none was on the wire when Wi-Fi went. Per visit (ms from the open, *measured*): **1-change**,
+  the system's word at 1 655, the 55 asks at 1 768, the new session at 2 661: the asks were owed across the re-dial and
+  served by the new session's want; **2-change**, the word at 1 631, the new session at 1 636, the asks at 1 795, after
+  it. Rust records nothing per session, so which session carried which frame is not in the rows. The fill ends before
+  Wi-Fi returns 20 s later: **after the second change no frame is asked** (the jump and scroll paint from the Rust
+  store), so for it only the re-dial is shown.
 * iOS ran the plain visits only (the simulator has no network of its own to change, as written).
 * The view sits 300 device pixels below the top, so the system's status bar is not over it; the screen is compared
   once, after the scroll.
@@ -115,7 +122,7 @@ visit (the Android module refused, the event pump started before the open: fixed
 | R2 the Rust | built for `x86_64-linux-android` with no source change | built for `aarch64-apple-ios-sim`, no source change |
 | R3 the painter | SwiftShader (Vulkan) | the simulator's GPU (Metal) |
 | R4 first, fill, jump, scroll | 4 of 4 visits: every frame's digest matched (56 of 56), each kept paint equal to the reference to the code (max \|Δ\| 0) | 2 of 2, the same |
-| R5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended, no frame lost, fill and steps after it exact | not run |
+| R5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended; after the first, the fill and steps exact, no frame lost; after the second, no frame asked, so only the dial | not run |
 | R6 the screen | equal to the painted RGBA, 0 bytes differ, 4 of 4 | equal, 2 of 2 |
 
 All *measured*, behaviour only; the fill times in the rows (3.5–7.7 s) are a CI runner's, not a phone's.
@@ -130,9 +137,13 @@ store's `want` to the module), the paint (8), the event pump that hands each fra
 `App.js` replaces. So of *WA* §3's ~2 500 lines, 752 ran untouched here (*measured*), against the ~1 600 its review's
 advocate derived for the bytes-in-JavaScript form.
 
-**Lines written** (*measured*, `wc -l`): shared: `App.js` 147, Metro 21, the Rust module 360 (`lib.rs` 237,
-`display.rs` 47 copied from `paint-check.rs`, `ffi.rs` 76), the decoders' cross-build 85. Android only: `android.rs` 68,
-Kotlin 153. iOS only: Objective-C 133, its header and podspec 26. The runner's scripts and verdict: 250.
+**Lines written** (*measured*, `wc -l` at `612e43a35`): shared: `App.js` 149, Metro 21 (its config 17, the stand-in 4),
+the Rust module 360 (`lib.rs` 237, `display.rs` 47 copied from `paint-check.rs`, `ffi.rs` 76), the decoders'
+cross-build 85. Android only: `android.rs` 80, Kotlin 153 (`Core`, `CoreModule`, `CorePackage`, `FrameViewManager`;
+the template's `MainActivity.kt` and `MainApplication.kt`, 48, not counted). iOS only: Objective-C 133, its header and
+podspec 26. The runner's scripts and verdict (`android/run.sh`, `ios/run.sh`, `serve.sh`, `verdict.mjs`): 253; the
+workflow, `rn-app.yml`, 212, not counted. Each job's verdict step ends `|| true`, so a run is green whatever its
+visits: the verdict is read from `verdict.jsonl`, never from the run's colour.
 
 **Copies of a frame**: as derived above, nine from the socket to the screen; none crosses into JavaScript, which
 holds an index and a shape. Two are this trial's own: the painter's read-back and the copy into the platform's bitmap
@@ -141,14 +152,17 @@ holds an index and a shape. Two are this trial's own: the painter's read-back an
 **Threads** (*measured* from the rows where Rust can name them, the rest from the code): the JavaScript thread holds the
 order and the store; the module's call thread (`core-calls`, named by Kotlin and by the dispatch queue, unnamed to Rust)
 paints; the tokio threads (`net`) dial, read and collect decoded frames; `client/native`'s `decoder` thread decodes;
-the main thread only sets the image.
+the main thread only sets the image. The rows' `net` is the thread of `collect` (`lib.rs`), which takes decoded frames,
+not the decoder's, which is unnamed to the rows: the first runs' rows call the field `decodeThread`, the rerun's
+`collectThread`.
 
 **Verdict, scoped** (one demo series, `dbts_a1`, 56 HTJ2K frames; one emulator image and one simulator runtime on CI
-runners; Wi-Fi lost and back on the emulator only, never during a fill): a React Native app holds the viewer with no
+runners; Wi-Fi lost and back on the emulator only, the first change before the fill's asks and across the re-dial,
+the second after the fill): a React Native app holds the viewer with no
 web view and no socket inside the phone. Our controller and store run on Hermes untouched with two one-line globals;
 `client/native`'s session, decoders, check and painter build and run on both systems unchanged; every frame is exact
-and every compared paint and screen equals the reference to the code. Not shown: a change during a fill, a change on
-iOS, a phone, time, memory, the screens a reader uses.
+and every compared paint and screen equals the reference to the code. Not shown: a frame on the wire when Wi-Fi goes, a
+frame asked after the second change, a change on iOS, a phone, time, memory, the screens a reader uses.
 
 ## For the owner, in plain words
 
@@ -158,7 +172,8 @@ Rust networking, decoding and drawing code underneath, which never hands the pic
 emulator and iPhone's simulator it opened the demo series, showed the first image, fetched all 56 images, jumped to the
 middle and scrolled ten images, and every image was exactly right, checked pixel by pixel against our reference and
 against a screenshot. On Android we also switched Wi-Fi off and on during the visit: each time the app reconnected by
-itself and nothing was lost. Two small gaps had to be filled for our code to run (a timing value and one promise
+itself. The images asked right after Wi-Fi went off all arrived exactly; by the time Wi-Fi came back every image had
+already arrived, so that second reconnection is shown working but carried nothing. Two small gaps had to be filled for our code to run (a timing value and one promise
 helper that React Native's engine lacks), and about 1 000 lines were written for the app, a third of them for one
-platform only. What this does not show: a switch while images are still arriving, a switch on iPhone, a real phone,
+platform only. What this does not show: a switch while an image is on its way, a switch on iPhone, a real phone,
 or any speed; and the app has none of the viewer's real screens yet.
