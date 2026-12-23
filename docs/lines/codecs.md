@@ -25,7 +25,7 @@ measured, and every result names its fixtures.
 * **What binds first as sessions grow** (PR 678, [page](../disk-access/evidence/what-binds-first.md), 2026-12-22, theory):
   the device wherever cold, a shared volume's card; the fill's second buffer predicted redundant; `run.sh --fills`
   adds paced fills, a warm asker, the send window's arms and device and page-cache counters for the 3 hosts' runs.
-  Its one-buffer arm `F1` (`--fill-one-buffer`, tested, mutated): `claude/fill-one-buffer`, 12-23, review next.
+  Its one-buffer arm `F1` (`--fill-one-buffer`, tested, mutated): `claude/fill-one-buffer`, 12-23; its link from a session to the fill tested 12-23, PR 705, fix review next.
 * **Element playback, shelved** (the owner, 2026-12-15): reverted from the release (PR 536 at `3dc0bc3c3`); no
   comparison with the other arms was fair by construction (why: [`../design/us-element-play.md`](../design/us-element-play.md)).
   PR 526 is still an open draft. Next: a theory analysis of the element and the next approaches, not queued.
