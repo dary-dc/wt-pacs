@@ -4,6 +4,17 @@ heartbeat: 2026-12-23 19:50 UTC
 by: aE1tq8aA
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 775 (claude/native-new-connection-transfer at ddf96f1a1) is ready to merge into claude/native-first-version-trial, or which fix rows it needs.
+Checks, by §Reviews (measurement and code):
+1. The trace against the rows: re-read the traced runs' cc rows; does the ProbeRtt entry (window 5 304 B, ~145 000 B for 200 ms) show in them, and does the source (quinn-proto 0.11.19 bbr/mod.rs) say what the page says.
+2. The page §6 pushed before the first counted run (ad291e2c1 before run 51415129292's start), the workflow the run used, its commit.
+3. The rows are what the page says; recompute T1-T6, the 0.339-0.341 s frames, W-read late 0/12 vs 4/12, bytes per byte needed, from the raw rows.
+4. The fix against the design rules: one value or the simplest form, what it removes; its test fails on the unpatched build (mutant redone), and a second mutant.
+5. Nothing outside the brief changed (diff against the base); claims stay inside the fixtures (one CI runner, emulated link).
+Ends "ready to merge: branch, commit" or blockers with FIX rows appended.
+
 ## Resume
 
 2026-12-23 19:50 UTC: claimed. Next: the brief.
