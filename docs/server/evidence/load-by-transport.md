@@ -243,6 +243,41 @@ return time either way.
 3–5 × WT's, refuted under 2 ×; NQ-ackfreq within 1.5 × WT's. P6 on *vanished*: WS's place not back by 120 s, WS-retries' by
 40 s, WT's and NQ's (with the close fixed) within 35 s.
 
+### A2 · 2026-12-23, the run's departures, before any counted row
+
+Written by the session that builds and runs §5, each a departure the runner or the page's own text forces; nothing in
+the predictions or the rule changes.
+
+* **WS′, the baseline's A/A copy, joins both orders.** The rule is `aa_rule.py` as `sent-bytes.md` §7, which judges an arm
+  against its reference by a second copy of the reference run in the same rounds; §5 and §A1 named none. The main order
+  is WS, WS′, WS-lowat, WT, WT-bound, NQ, NQ-bound: a Williams order over seven, each cell's rows offset by a seed.
+* **The second order** is WS, WS′, WT, NQ, WT-lean, NQ-lean, NQ-ackfreq on **clean** and **police** at N = 16 and 64,
+  six rounds, so each copy meets the baseline and its plain arm in its own rounds. NQ-ackfreq is
+  `--ack-every 10`, a new lab lever (`ack_frequency_config` with `ack_eliciting_threshold` 9): one acknowledgement every
+  ten packets, five times fewer than quinn's every second, the factor §A1 and the owner's paragraph give Chromium (*theory*; the run reads both).
+* **police** (review m3): the server's packets are policed as they enter the router (`tc` `matchall` with `action
+  police rate` N × 20 Mbit/s `burst` 25 000 × N B, drop), ahead of the same `netem` and `tbf` as **clean**.
+* **The pilot's flood**: `lab/host/ceiling.py` stops at 200 Mbit/s (its `MAX_MBPS`), under N × 20 at N = 16 and 64, so
+  `lab/load-by-transport/flood.py` (standard library) floods TCP (N connections) and UDP (N paced flows) for 30 s at
+  N × 20 Mbit/s; the pilot then runs one uncounted visit per arm at each N (review m4), which shows whether the clients saturate.
+* **The build**: `lab-get` is no longer a feature of `series-server`; the arms are built with `telemetry,lab-levers`.
+  PR 724's server commit is cherry-picked; its `host-setup` step is not (the runner's namespaces set `bbr` themselves).
+* **The link as `sent-bytes.md` §5 built it**: each endpoint's `gso_max_segs` is 1, so segmentation happens in each
+  sender's kernel in software, as on a NIC without offload, and the router counts wire packets. 40 ms each way as §5
+  writes (80 ms round trip); **bursts** takes `b1-40`'s chain (p 0.2525 %, r 25 %), not its delay.
+* **Readings as built** (`lab/load-by-transport/run.mjs`, `readings.mjs`): kernel memory is the sum over the server's
+  sockets in its namespace (`ss -tumn -a`, 10 Hz) of `r + w + f` for TCP and `r + t + f` for UDP; a QUIC session's place
+  returns at its `session path` log line, a WebSocket's when its socket leaves ESTAB and CLOSE-WAIT; saturation is read
+  in one-second bins, two running at 0.9 or more; the dying cells act 21.5 s after the clients start (half the 43 s a fill
+  takes at 20 Mbit/s), **vanished** being `netem loss 100%` both ways in the router, then the clients killed; **idle**
+  survives if frame 1, asked after 60 s, arrives within 10 s.
+* **NQ is in the killed and vanished cells**, which need no build, and **not in idle and reconnect** (`native-fill` has
+  no hold or second dial, §A1); WS-retries is in both dying cells.
+* **Clients**: one headless browser a visit, each session its own context, the runner's Google Chrome (as
+  `sent-bytes.md`); every frame's SHA-256 checked in the page, as `native-fill` checks every byte.
+* **strace** runs once per arm, link and N, in its own job (`trace`), not counted. A job is one link and one order of a
+  run; the visit's limit is 180 s until the pilot sets it.
+
 ## For the owner, in plain words
 
 A phone app that talks to our server over QUIC directly does not get a different server: it is served by exactly the code
