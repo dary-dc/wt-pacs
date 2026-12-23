@@ -55,8 +55,9 @@ def arrivals(total, bps, rtt, iw, marks):
     return out
 
 
-def floors(arm, link, rtt, receive, setup=None, packet=ETHERNET_PACKET):
-    transport, windows, _, iw, setups = ARMS[arm]
+def floors(arm, link, rtt, receive, setup=None, packet=ETHERNET_PACKET, iw=None):
+    transport, windows, _, arm_iw, setups = ARMS[arm]
+    iw = arm_iw if iw is None else iw
     setup = setups[0] if setup is None else setup
     bps, why = rate(transport, windows, receive, link, rtt, packet)
     marks = [FRAME * (k + 1) for k in range(FILL_FRAMES)]

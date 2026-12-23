@@ -303,8 +303,9 @@ step "lab: the lab host's runner takes only an allowed script of a wt-pacs branc
 run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
-step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against"
+step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against, and its summary reads each start"
 run 1 python3 lab/fast-link/floors_test.py
+run 1 python3 lab/fast-link/summary_test.py
 step "lab: the fast link's run, its qdiscs, seeded order, thread CPU and checks"
 run 1 node lab/fast-link/checks.test.mjs
 
