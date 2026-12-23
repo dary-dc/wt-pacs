@@ -1,2 +1,3 @@
 read_test.py against read.py, 2026-12-23, each mutant killed:
 ratio >= 4 -> ratio >= 3; the no-overlap clause dropped; H's h2 check dropped; a capped visit not counted; V2 reading Wr alone.
+2026-12-23, POLICER-BUNDLES-FIX, each killed: V1's held -> either (m1); ran() always true; police() over every link; the A/A's not-run check dropped.
