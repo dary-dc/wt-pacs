@@ -136,7 +136,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Pointers
 
-[`../transport/`](../transport/),
+[`../transport/`](../transport/) (design, conclusions, link conditions and profiles, network mode, upstream drafts),
 [`../design/wire.md`](../design/wire.md), [`../WIRE.md`](../WIRE.md), [`../adr/stream-shape.md`](../adr/stream-shape.md),
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,

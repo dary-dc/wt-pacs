@@ -10,15 +10,17 @@ the phone's rows), and repeats neither.*
 
 **The answer in short.** Safari does not migrate HTTP/3 (WebKit never opts in, *source*), but that is not why a reader
 on Safari loses the session: the product's session is WebTransport, which no browser migrates, Chromium on Android
-included. On two macOS runners Safari 27.2 failed its WebTransport session at the page's first send after the session's
+included. On two macOS runners (loopback) Safari 27.2 failed its WebTransport session at the page's first send after the session's
 address went, 12 of 12, 3 s gone or 20 s, while the WebSocket rode out 3 s (*measured*, loopback, 6 of 6). So where the
 page sends into a loss, the re-dial starts at that send, and a 3 s loss costs one too; with nothing sent, see §2's
 `quiet` cell. *(Corrected 2026-12-23: this said Safari ended the session 0.04–0.18 s after the address was removed and
 a 3 s loss ended it as surely as a 20 s one, "so the re-dial starts at once, and every loss costs one". Every cut round
 had an ask within 0.2 s of the cut, and the close came with it: the run cannot tell a lost path noticed from a send
 failed.)* On the product's numbers a move would
-save the re-dial's round trips and the transport file, 0.2–0.56 s of a 1.6–2.7 s wait, and a better re-dial takes back
-part of that on the web (*derived*). The share of readers on Apple devices is not known. "The product must be native"
+save at least the re-dial's round trips and the transport file, 0.20–0.57 s of the viewer's 1.7–3.0 s wait, plus an
+unmeasured share of the device's switch and noticing (one Android phone, Chrome; no Apple device), and a better re-dial
+takes back part of that on the web (*derived*). *(Corrected 2026-12-23: this said the move would save "0.2–0.56 s of a
+1.6–2.7 s wait", a floor written as the saving, against the lab page's wait without the transport file.)* The share of readers on Apple devices is not known. "The product must be native"
 does not follow; what would make it follow is in §5.
 
 ## The chain, link by link
@@ -50,7 +52,10 @@ and on `nw_connection_group_state_failed` it sends `DidFail` to the page. So (*d
 Network.framework to move the session nor ends it when the path goes away; the page hears only when the framework
 moves the group to `failed`, and when that happens on a lost path is the framework's, closed source (*not readable*).
 `WebPreferencesDefaultValues.cpp` (`1497c83aa99a`, unchanged): WebTransport on by default for macOS and iOS 27, on 26
-only with a late enough OS (connection-migration.md §6.2).
+only with a late enough OS (connection-migration.md §6.2). The gate is the build's minimum OS: `HAVE_WEBTRANSPORT` needs
+`__MAC_OS_X_VERSION_MIN_REQUIRED >= 260000` (`Source/WTF/wtf/PlatformHave.h` at `main` `3ed1d17d358e`, read 2026-12-23,
+*source*), so at `main` a Safari built for macOS 15 would have it off; the run contradicts that reading: Safari 27.2 on
+macOS 15.8.3 opened every session (§2). Which build or setting turns it on there is not read.
 
 **Safari's notes.** No post after *WebKit Features for Safari 27.3* (14 December 2026) names WebTransport, QUIC, HTTP/3
 or migration: Safari Technology Preview 258 and 259 searched (*source*, webkit.org, read 2026-12-22).
@@ -150,6 +155,8 @@ the host's wall clock (`Date.now()` and the driver's `time.time()`, one clock).
 Runs that fail before the first counted round (the build, the certificate, the server's checks) are setup, listed here,
 not counted. The first run on each runner that completes every round with dials that open is the counted run.
 
+*This rule was written after the setup run below, which served no frame (every dial refused), so no result could steer it.*
+
 * Setup, not counted: run `51183971548` at `b7322b869`, both runners through all 18 rounds, every dial refused: the server
   answered `session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"` (its origin
   check wants `--allow-origin` once the session's host is not the page's). Its `where.txt` is kept (below): the runner's
@@ -189,7 +196,7 @@ other two, each runner's last cut round, ended `closed by peer` 7–8 s after th
 run ended and the driver let Safari go (*theory*: Safari's close on quitting, sent once the address was back). The WebSocket sessions cut for 20 s ended on the server `Connection reset by peer` when the
 retry was made.
 
-`where.txt` on both: interfaces `lo0 gif0 stf0 anpi0 XHC12 en1 en0 utun0`–`utun3`; `en0` holds `192.168.64.2/24`, `en1`
+`where.txt` on both: interfaces `lo0 gif0 stf0 anpi0 XHC12 en1 en0 utun0`–`utun3`; `en0` holds `192.168.64.5/24` (`macos-15`) and `192.168.64.3/24` (`macos-26`), `en1`
 is an Ethernet port that is up with no IPv4 address; a `feth` pair can be created (`feth0` made and destroyed); the route
 to the session's address is `interface: lo0`, and `route get` on `en0`'s own address names `en0` (the theory said `lo0`:
 *not held* as `route` prints it; whether the packets still loop back inside the host is not read).
@@ -275,10 +282,13 @@ client that moves its connection (both *theory*, the bands of §4 there):
 * re-dial (every browser, Safari included): `S + D_wt − a + T + 2.1R + R + X(F)`
 * moved (native QUIC migrating, an upper bound): `S + D_os − a + R + X(F)`
 
-The difference is `(D_wt − D_os) + T + 2.1R` (*derived*). On the phone's mobile path (`R` 49–111 ms at the server,
-*measured*): the dial `2.1R` is 0.10–0.23 s and the transport file `T` (`2R`–`3R`) 0.10–0.33 s (*derived*), together 0.2–0.56 s
-of the 1.6–2.7 s the reader waited (*measured*). The rest is the phone's switch `S` and the noticing `D`, which a move pays
-too for `S` (*theory*), and for `D` only in the part where the OS tells a native app sooner than the page learns. On
+The difference is `(D_wt − D_os) + T + 2.1R` (*derived*); the moved wait being an upper bound, it is the least a move
+saves. On the phone's mobile path (`R` 49–111 ms at the server, *measured*): the dial `2.1R` is 0.10–0.23 s and the
+transport file `T` (`2R`–`3R`) 0.10–0.33 s (*derived*), together at least 0.20–0.57 s of the viewer's 1.7–3.0 s wait
+(*derived*: the lab page's 1.6–2.7 s, *measured*, plus `T`), with `T`'s tail of up to 5 s more when its fetch hangs on the
+dead path, which a move never pays (*theory*, network-change.md §2). *(Corrected 2026-12-23: this said "together
+0.2–0.56 s of the 1.6–2.7 s the reader waited".)* The rest is the phone's switch `S` and the noticing `D`, which the rows
+cannot split (network-change.md §5: no OS network event); a move pays `S` too (*theory*), and for `D` only in the part where the OS tells a native app sooner than the page learns. On
 Safari that part is small where §2's run reaches and the page is asking: Safari failed the session at the first send
 after its address went (*measured*, macOS, loopback), so the product's re-dial starts then, not after its 3 s timer; with
 nothing sent it is not measured, nor on an iPhone. *(Corrected 2026-12-23: this said "Safari closed the session
@@ -288,21 +298,50 @@ nothing sent it is not measured, nor on an iPhone. *(Corrected 2026-12-23: this 
 (0.10–0.33 s here); the dial's second round trip, with 0-RTT where Safari offers it (not read for Safari's WebTransport,
 reconnect-0rtt.md); and, where Safari does not close the session itself, the noticing, by a shorter silence timer, since Safari gives the page no network-type signal:
 MDN's browser-compat-data (`main` at `f1c5d4cde171`, read 2026-12-22) lists `api.NetworkInformation` for Safari as
-`"version_added": false` and Safari on iOS as its mirror (*source*). What it cannot remove is `S`, the device's own switch,
-and the dial's first round trip. So the most a move saves over the best re-dial on Safari is about one to two round trips,
-a resent partial frame, and whatever `D_wt − D_os` the run and a device leave (*derived* from the terms above).
+`"version_added": false` and Safari on iOS as its mirror (*source*). Safari does have `online` and `offline`: the same
+data lists `api.Window.online_event` for Safari `"version_added": "4"` and Safari on iOS `"3"` (*source*, read
+2026-12-23); a page can re-dial on them where Safari fires them (*theory*). The run's page recorded them and every row has
+`online: []`; this fixture cannot fire them (`en0` stays up), so whether Safari fires them on a lost Wi-Fi is not read.
+A WebSocket kept warm beside the session rides a short loss the session does not (§2: 6 of 6 at 3 s), so asks can go on
+over it while the session is re-dialled (*theory*, not built). And resuming a half-received frame from its received
+part, instead of sending it again whole, is the protocol's choice and open to a re-dial too (*theory*), not a move's
+alone. What it cannot remove is `S`, the device's own switch, and the dial's first round trip. So a move saves over the
+best re-dial on Safari at least about one to two round trips, and whatever `D_wt − D_os` and share of `S` the run and a
+device leave (*derived* from the terms above). *(Corrected 2026-12-23: this said "the most a move saves", and counted the
+resent partial frame as a move's alone.)*
+
+**A short loss** (*measured* where §2 reaches, scoped by its `quiet` cell): where a send meets a 3 s loss, Safari ends the
+WebTransport session and the reader pays a whole re-dial, `D_wt + T + 2.1R + R + X(F)` after the gap, for an outage the
+server would have kept to its 30 s idle timeout; a native connection that is not failed by its send, or the WebSocket,
+pays the gap and its retransmission's wait (§2: the WebSocket's ask served 0.06–2.11 s after the restore, 6 of 6). This
+cost is outside the sums above, which are for a switch.
 
 ## 4. What a native app gains on Apple, stack by stack (*source* where quoted, else *theory*)
 
 | stack | moves the connection? | carries the product's wire? | what is gained over Safari |
 | --- | --- | --- | --- |
-| URLSession, HTTP/3, `.handover` | yes, when the app opts in; "only use other interfaces when the primary interface is lost" (§1) | no WebTransport in URLSession (connection-migration.md §6.2, *not found*); a request a frame would ride it | a request in flight moves on Wi-Fi lost; nothing on Wi-Fi back, since `.handover` returns to Wi-Fi only by its own rule (*theory*, not documented); a wire change for the product |
-| Network.framework QUIC, `.handover` | yes, as above, for `NWParameters` | QUIC streams, not WebTransport: the product's framing would move onto raw QUIC streams; WebKit reaches the framework's WebTransport by soft link, `MAYBE_SOFT_LINK(nw_parameters_create_webtransport_http)` (*source*), not found in Apple's public reference | the move, told by the OS; the server already allows migration (`quic.migration(true)`, connection-migration.md §6.2) |
+| URLSession, HTTP/3, `.handover` | yes, when the app opts in; URLSession's own `.handover`: "A Multipath TCP service that provides seamless handover between Wi-Fi and cellular in order to preserve the connection." (for HTTP/3, WWDC22's opt-in, §1) | no WebTransport in URLSession (connection-migration.md §6.2, *not found*); a request a frame would ride it | a request in flight moves on Wi-Fi lost; on Wi-Fi back, the better-path event below (*theory*); a wire change for the product |
+| Network.framework QUIC, `.handover` | yes, as above, for `NWParameters`: "only use other interfaces when the primary interface is lost" | QUIC streams, not WebTransport, unless the app frames WebTransport itself (next row); WebKit reaches the framework's WebTransport by soft link, `MAYBE_SOFT_LINK(nw_parameters_create_webtransport_http)` (*source*), not found in Apple's public reference | the move, told by the OS; the server already allows migration (`quic.migration(true)`, connection-migration.md §6.2) |
+| Network.framework QUIC, an in-app WebTransport over HTTP/3 | as the row above | yes (*theory*): WebTransport over HTTP/3 is a framing on QUIC streams (and datagrams), so an app that writes the HTTP/3 and WebTransport layers on the framework's QUIC streams keeps the server's wire; no such client for Network.framework is known here ([`../../native/quic.md`](../../native/quic.md) §4 lists WebTransport clients on other stacks) | the move and the server unchanged, at the cost of an HTTP/3 and WebTransport layer in the app (*theory*, not built) |
 | the product's own QUIC in the app | only if the app rebinds its socket on the OS's path change (quinn's `Endpoint::rebind`, *theory*: not read for this page) | yes, the same wire | the move on the app's own rule, either direction; the most control, the most code |
 
-`.handover`'s rule bounds what the system stacks give: the connection leaves the primary interface only when it is lost,
+Apple's multipath modes, each API's own text (*source*, Apple's developer documentation, read 2026-12-23).
+`NWParameters.MultipathServiceType`: `.handover` "Enable multipath, but only use other interfaces when the primary
+interface is lost."; `.interactive` "Enable multipath to use other interfaces when the primary interface encounters loss
+or delay."; `.aggregate` "Enable multipath to maximize bandwidth across multiple interfaces.".
+`URLSessionConfiguration.MultipathServiceType`: `.handover` as in the table; `.interactive` "A service whereby Multipath
+TCP attempts to use the lowest-latency interface."; `.aggregate` "A service that aggregates the capacities of other
+Multipath options in an attempt to increase throughput and minimize latency." and "This option is available only for
+experimentation.". Whether QUIC honours `.interactive` or `.aggregate` is not documented (WWDC22 shows `.handover` only,
+§1). `NWConnection.betterPathUpdateHandler`: "A handler that receives updates when an alternative network path is
+preferred over the current path." and "If you can migrate your work to a new connection, try establishing a new
+connection. Once that new connection is ready, cancel the original connection."
+
+`.handover`'s rule bounds what the system's move gives: the connection leaves the primary interface only when it is lost,
 so the switch that a make-before-break dial helps most (mobile to Wi-Fi, network-change-ranking.md) is not the one it
-moves (*theory* from the quoted rule). A native app also notices sooner (`D_os`, the OS's path update) without moving
+moves (*theory* from the quoted rule); the better-path event is how a native app gets that one, by its own new
+connection made before the old is cancelled, a re-dial the OS prompts (*theory* from the quoted text). *(Corrected
+2026-12-23: the table said "nothing on Wi-Fi back".)* A native app also notices sooner (`D_os`, the OS's path update) without moving
 anything: a native re-dial gets that part of the gain with none of the migration (*derived*, §3's terms).
 
 ## 5. The conclusion's strength
@@ -317,11 +356,13 @@ is true but is not the reason:
    touch support too.
 2. **Network changes during a reading are common for them.** No frequency source (network-change-ranking.md): Wi-Fi
    lost and mobile to Wi-Fi rank first by wait, not by rate; a reader at a desk on one network meets none.
-3. **The saving is above the bar.** §3: on the product's numbers the move saves `T + ~2R` plus a partial frame plus an
-   unknown share of `D`, of a 1.6–2.7 s wait whose bulk is the device's own switch, and a better re-dial takes `T` and
-   part of `D` back on the web.
-4. **A native client on Apple would actually move.** Only with `.handover` on a system stack (not the product's wire) or
-   the product's own QUIC rebinding its socket (§4); the server must keep a moved connection (it does, by its config).
+3. **The saving is above the bar.** §3: on the product's numbers (one Android phone, Chrome) the move saves at least
+   `T + ~2R`, plus an unmeasured share of `S + D`, of a 1.7–3.0 s wait whose split between the device's switch and the
+   noticing the rows cannot give, and a better re-dial takes `T`, part of `D` and the partial frame back on the web.
+   Apart from a switch, a short loss that a send meets costs a re-dial on Safari (§3, *A short loss*). *(Corrected
+   2026-12-23: this said "a wait whose bulk is the device's own switch", not measured.)*
+4. **A native client on Apple would actually move.** Only with a multipath mode on a system stack (the product's wire
+   only with an in-app WebTransport framing) or the product's own QUIC rebinding its socket (§4); the server must keep a moved connection (it does, by its config).
 5. **The web cannot do as well some other way.** Every browser re-dials, Chromium on Android too (L3), so this is a
    reason for native on every platform or on none.
 
@@ -337,11 +378,11 @@ local address at all, *theory*), a large Apple share in the visit reports, and a
 during readings.
 
 **As it stands** (scope: WebKit `main` 2026-12-22, Safari 27.2 on two macOS runners, the product's numbers from one
-Android phone): L2 holds and is beside the point; L3 fails (no browser migrates the product's session); L4 holds in
+Android phone, Chrome): L2 holds and is beside the point; L3 fails (no browser migrates the product's session); L4 holds in
 the weak sense that every browser re-dials, and Safari re-dials at the first send into a loss, not late (*corrected
-2026-12-23*: this said "early"); L5 is unproven: the measured gap
-between a re-dial and a move on the product's numbers is a fraction of a second against a wait dominated by the device's
-own switch, and L1 is unknown. The claim "the product must be native" does not follow from it today.
+2026-12-23*: this said "early"); L5 is unproven: the least a move saves over a re-dial on the product's numbers is a fraction of a second of a 1.7–3.0 s
+wait, plus a share of the switch and the noticing the rows cannot split, and L1 is unknown. *(Corrected 2026-12-23: this
+said "against a wait dominated by the device's own switch".)* The claim "the product must be native" does not follow from it today.
 
 ## Fixtures and limits
 
@@ -363,10 +404,12 @@ next sent a request, and told the page then, so the viewer can reconnect straigh
 request runs into costs a reconnect (the slower WebSocket backup rode out the 3 seconds). Whether Safari also drops a
 connection that sends nothing during the drop was not tested by that run; a second run asks it (§2, `quiet`).
 *(Corrected 2026-12-23: this said Safari dropped the connection "within a fifth of a second" and that "every short drop
-costs a reconnect".)* On our own measured numbers, a reconnect costs about a fifth to half a second more than a moved
-connection would, out of the 1.6 to 2.7 seconds a reader waited when a phone left Wi-Fi; most of that wait is the phone
-switching networks, which a native app pays too. A native Apple app could move its connection only with Apple's
-"handover" setting on Apple's own networking, which does not speak our viewer's protocol, or with our own QUIC code in
-the app. Two things are not known and would decide it: how many readers use Apple devices (the visit reports' browser and
+costs a reconnect".)* On our own measured numbers (one Android phone in Chrome; no Apple device), a reconnect costs at least a fifth to
+half a second more than a moved connection would, out of the 1.7 to 3.0 seconds the viewer would wait when a phone leaves
+Wi-Fi; the rest is the phone switching networks and noticing it, which our numbers cannot split, and a native app might
+save part of that too. A native Apple app could move its connection with Apple's multipath settings on Apple's own
+networking, which speaks our viewer's protocol only if the app adds that layer itself, or with our own QUIC code in the
+app. *(Corrected 2026-12-23: this said "about a fifth to half a second", "out of the 1.6 to 2.7 seconds", "most of that
+wait is the phone switching networks", and that Apple's networking "does not speak our viewer's protocol".)* Two things are not known and would decide it: how many readers use Apple devices (the visit reports' browser and
 system fields can count it, minding that an iPad's Safari calls itself a Mac), and whether an iPhone behaves as these
 Macs did. Nothing here ran on an iPhone or an iPad.
