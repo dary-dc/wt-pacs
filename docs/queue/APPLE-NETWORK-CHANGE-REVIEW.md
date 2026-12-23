@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 00:33 UTC
+heartbeat: 2026-12-23 00:35 UTC
 by: xg8VzXPo
-outputs: (none yet)
+outputs: findings docs/queue/APPLE-NETWORK-CHANGE-REVIEW/findings.md on claude/work-ledger; PR 680 not merged; fix rows appended
 
 ## Plan
 
@@ -24,3 +24,11 @@ Ends: "ready to merge: branch, commit" or fix rows appended to the queue file.
 2026-12-23 00:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; one blocker, fix rows APPLE-NETWORK-CHANGE-FIX and its review appended. Findings: docs/queue/APPLE-NETWORK-CHANGE-REVIEW/findings.md (advocates for the web and for native, each a session that wrote none of it).
+Holds (checked): the page was pushed at fe9aa98e0 before both runs, its protocol unchanged after; the rows are what it says (18 a runner, every frame exact) and byte-identical to run 51186222014's artifacts; every close time, the WebSocket times, the server's 5 + 5 time-outs and the derived 0.2-0.56 s (0.20-0.57) recomputed from the rows; the WebKit, Apple EU and Japan, MDN and WWDC22 quotes verbatim; the CI cell meets the file's rules; budget, links (3 pre-existing) and paths green.
+B1: the run cannot tell "Safari closes when its path dies" from "Safari closes at its next send": the page asks at once after the cut, and in 11 of 12 closed rounds the close follows that ask by 2-8 ms (the twelfth fits Safari's own ACK). So "Safari tells the page at once", "D_wt about 0.1 s" and "every short loss costs a re-dial" (page and design.md line) are not shown; a `quiet` cell (nothing sent across the gap) is the fix's measurement.
+Majors: M1 the 0.2-0.56 s is a floor, not the most a move saves, and S and D are not split on any device; M2 §4 omits .interactive, .aggregate and the better-path event; M3 an in-app WebTransport framing on Network.framework QUIC keeps the wire; M4 the web's best re-dial omits online/offline, a warm WebSocket, partial-frame resume; M5 a blip's re-dial cost is outside §5's sums. Minors m1-m6.
+The top verdict ("must be native" does not follow, on L3 and the unknown Apple share) stands.
+Not done: the transport line doc, which is on the work's branch, not this row's.
+In plain words: the page's main conclusion holds, but its run showed only that Safari drops the connection the moment the page tries to send after the network address vanishes, not that Safari notices the loss by itself; one more small run on the same Macs settles that. Both advocates also found native's gain written as a ceiling where it is a floor, and the web's best reconnect written short.
