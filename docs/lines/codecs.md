@@ -23,7 +23,7 @@ measured, and every result names its fixtures.
 * **Asked-frame readers** (PR 648, [page](../disk-access/evidence/asked-frame-readers.md)): 2nd fix reviewed 12-22,
   ready: fill misses printed unjudged; 3 hosts' runs next.
 * **What binds first** (PR 678, [page](../disk-access/evidence/what-binds-first.md), theory): the device, where cold;
-  `run.sh --fills` adds paced fills and a read-twice measure for the hosts' runs; fixed 12-23, review next.
+  `run.sh --fills` adds paced fills, a read-twice measure for the hosts' runs; refixed 12-23, review next.
 * **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
   PR 536 merged at `3dc0bc3c3`); it dialled a WebTransport session it asked nothing of beside the MP4's fetch, so no
   comparison was fair by construction. As it was: [`../design/us-element-play.md`](../design/us-element-play.md).

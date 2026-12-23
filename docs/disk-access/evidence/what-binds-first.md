@@ -164,10 +164,15 @@ a fill (≤ 2 MB) and the `Ahead` state. No such arm exists: it needs a lab leve
 
 **Measured beside it (M**, [`link-conditions.md`](../../transport/link-conditions.md) §ASKAHEAD, row 171, one host,
 Chromium through the product's downloader, a 13.6 MB series**):** `series-server --send-window-follows-cwnd`, a lab
-lever setting the send window to the congestion window and two largest frames, cut **RSS a session 9.1 → 4.6 MB** at
-18 Mbit/s (9.4 → 6.0 and 9.5 → 7.9 behind deeper queues), with the fill worse beyond its spread in 8 of 16 cells, by
-+0.7 to +0.9 %: "a trade-off, not adopted". So the send window is the memory a filling session holds, and shrinking it
-has a measured cost on the fill.
+lever setting the send window to the congestion window and two largest frames, cut RSS a session where the window
+binds: **9.1 → 4.6 MB** at 18 Mbit/s (9.4 → 6.0 and 9.5 → 7.9 behind deeper queues), and at 103 Mbit/s 9.4 → 6.0,
+9.4 → 6.7, 9.5 → 7.2 and 9.7 → 7.9. The fill was worse beyond its spread in 8 of 16 cells, in the source's words: "It is
++0.7–1.4 % at 18 Mbit/s behind 360 and 800 ms FIFOs, and +5–11 % at 103 Mbit/s behind 20 ms and CoDel" (line 288), and
+its rule: "an ask 0.3–2.1 s sooner and 1.5–4.5 MB less server memory a session, against a fill 30–210 ms longer"
+(line 297), "a trade-off, not adopted". Its limits: one host, **174 of 320 runs `VOID`** (line 250), 309 Mbit/s past
+that host's ceiling (line 252). So the send window is the memory a filling session holds, and shrinking it has a
+measured cost on the fill, largest at the 103 Mbit/s this page is built on. (*Corrected 2026-12-23:* ~~by +0.7 to
++0.9 %~~, the two 18 Mbit/s, 46 ms cells only, which understated the cost at 103 Mbit/s about tenfold.)
 
 So the memory lever of a fill is the send window, ~10 MB a session, not its second frame buffer. This corrects the
 ADR's *What limits sessions per host* row, which counted ~2 frame buffers a fill (~10 MB at 4.8 MB frames) and so made
@@ -215,7 +220,7 @@ the change adds after them, on the same hosts:
 
 | adds | answers | in the script |
 | --- | --- | --- |
-| the device's sectors read, reads and busy time per cell (`/sys/block/<dev>/stat`), and the page cache's refaults and activations (`/proc/vmstat` `workingset_refault_file`, `workingset_activate_file`) | §1's device at each count; §4's double read as **read twice**, the device's bytes ÷ (the fills' bytes + *N* × a fill's unserved last window, that overhang measured at the open pass's fewest sessions), the warm asker's bytes out of it and its own misses the co-tenant's signal; refaults and activations raw only, readable as the limited pass less the open one, since a series the host wrote refaults on its first read (*corrected 2026-12-23*: ~~device bytes ÷ bytes served~~, which a first read and the overhang moved, the review's smoke) | new columns on every row |
+| the device's sectors read, reads and busy time per cell (`/sys/block/<dev>/stat`), and the page cache's refaults and activations (`/proc/vmstat` `workingset_refault_file`, `workingset_activate_file`) | §1's device at each count; §4's double read as **read twice**, the device's bytes ÷ (the fills' bytes + *N* × a fill's unserved last window, that overhang measured at the open pass's fewest sessions, so 1.0 there by construction: that cell is the baseline, not a result, and a reading under 1 means the kernel shrank its advice, §4 item 4), the warm asker's bytes out of it and its own misses the co-tenant's signal; refaults and activations raw only, readable as the limited pass less the open one, since a series the host wrote refaults on its first read (*corrected 2026-12-23*: ~~device bytes ÷ bytes served~~, which a first read and the overhang moved, the review's smoke) | new columns on every row |
 | paced fills past RAM, past their first window (8 MiB a session, at 103 Mbit/s by `server_ab --gap-us`), at 1, 16, 64 and 256 sessions, beside one asked session re-reading a region it has read twice | §1 under fills; §4: the co-tenant's miss share, rising past the point the fills' windows outgrow the cache | `run.sh --fills --past-ram`, after the cells above's frames; `fills.tsv` |
 | the send window at 2 MB (`--send-window-bytes`, a product flag) against today's 10 MB, and an A/A; a fixed 2 MB rather than `--send-window-follows-cwnd` because on loopback no link holds the congestion window down, so that lever would size the window by loopback, not by the targets' link, where row 171 already measured it | §3: memory a session against the fill's rate; on loopback's ~0 RTT the bandwidth-delay part is ~0, so 2 MB is above the least there; at the targets' 100 ms it is at §3's least for 103 Mbit/s (1.8 MB) and under it for 300 (5.2 MB), so a 300 Mbit/s cell is not the window's verdict | the fill stage's arms |
 | the same stage inside a memory limit where *N* × (10 MB + 4 MiB + *f*) passes it (`MEM_MAX`, a second pass in a user cgroup by `systemd-run --user --scope`; the run stops before its cells where the host cannot make one) | §4 on any host, without a thousand sessions | `MEM_MAX` |
