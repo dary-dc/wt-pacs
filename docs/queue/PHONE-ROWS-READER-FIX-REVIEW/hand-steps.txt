@@ -1,0 +1,10 @@
+# scratch merge of origin/claude/phone-rows-reader 840c6951b onto origin/claude/switch-wait-first-ask cfcae20f6, 2026-12-23 14:16 UTC
+comment budget ok
+line docs within 12 288 bytes
+emulated_rows_test exit 0
+phone_rows_test exit 0
+phone_test exit 0
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+gate log: /tmp/claude-0/-home-user-wt-pacs/6015a263-c29f-505e-99e0-fa2aeeec09ba/scratchpad/gate.log

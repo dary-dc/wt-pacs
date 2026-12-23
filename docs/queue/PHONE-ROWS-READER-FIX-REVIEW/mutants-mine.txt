@@ -1,0 +1,10 @@
+killed presence read from the setting  phone_rows_test=1 emulated_rows_test=0
+killed presence from E-os alone  phone_rows_test=1 emulated_rows_test=0
+LIVES  C0 paired too  phone_rows_test=0 emulated_rows_test=0
+killed done counted as any end  phone_rows_test=1 emulated_rows_test=0
+LIVES  land median from waits  phone_rows_test=0 emulated_rows_test=0
+LIVES  fill in flight strict at the switch  phone_rows_test=0 emulated_rows_test=0
+LIVES  fill: no frame in flight falls to none  phone_rows_test=0 emulated_rows_test=0
+killed fill wait from the first byte  phone_rows_test=1 emulated_rows_test=0
+killed settings column unsorted single  phone_rows_test=1 emulated_rows_test=0
+LIVES  pair across settings  phone_rows_test=0 emulated_rows_test=0
