@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 03:11 UTC
+heartbeat: 2026-12-23 03:30 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 187b1cbd7
 
 ## Resume
 
+2026-12-23 03:30 UTC: Setup run 2 (51235122803 at f452cea5c) running.
 2026-12-23 03:11 UTC: Setup run 1 (51213315427): iOS mostly passes (rows in docs/.../setup-7229143d3); Android every visit timed out (no console). f452cea5c: Android shell logs console+status, stops an arm whose first visit never reports; iOS drive race fixed. Run 51235122803 at f452cea5c is setup run 2.
 2026-12-23 02:56 UTC: Still waiting on run 51213315427's Android snapshot arm (since 02:08).
 2026-12-23 02:38 UTC: Still waiting on run 51213315427's Android snapshot arm.
