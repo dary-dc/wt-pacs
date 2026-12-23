@@ -296,6 +296,17 @@ test("check 1 reads a TCP arm's own controller", () => {
   assert.equal(onCubic.void, undefined);
 });
 
+/** tcp-controllers.md §12: on a host whose default is cubic, an arm whose server asks for bbr is judged by its sockets' bbr. */
+test("check 1 reads the server's own controller over the host's default", () => {
+  const arm = { tcp: true, tcpCc: "cubic", socketCc: "bbr" };
+  const onCubic = plain({ tcpCongestion: ["cubic"] });
+  judge(onCubic, arm);
+  assert.match(onCubic.void.join(), /check 1: .* ran cubic, not bbr/);
+  const onBbr = plain({ tcpCongestion: ["bbr"] });
+  judge(onBbr, arm);
+  assert.equal(onBbr.void, undefined);
+});
+
 /** tcp-controllers.md §4: the 50 Mbit/s form sets its own rate; the policed form is a 10 ms queue. */
 test("a form's rate and queue reach the relay", () => {
   assert.deepEqual(relayArgs("r1-60-50").slice(0, 9), ["--tun", "--rate-kbit", "50000", "--queue-ms", "100", "--delay-ms", "30", "--loss", "1"]);

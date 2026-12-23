@@ -52,6 +52,19 @@ install -d "$etc/letsencrypt/renewal-hooks/deploy"
 ln -sfn "$PWD/deploy/renew.sh" "$etc/letsencrypt/renewal-hooks/deploy/wt-pacs"
 echo "renewal: certbot's deploy hook runs deploy/renew.sh"
 
+# The servers' WebSocket asks for bbr, which a container without CAP_NET_ADMIN gets only if permitted: README §Why each step.
+if modprobe tcp_bbr 2>/dev/null; then
+  allowed=$(sysctl -n net.ipv4.tcp_allowed_congestion_control)
+  case " $allowed " in *" bbr "*) ;; *) allowed="$allowed bbr" ;; esac
+  sysctl -q -w net.ipv4.tcp_allowed_congestion_control="$allowed"
+  install -d "$etc/modules-load.d" "$etc/sysctl.d"
+  echo tcp_bbr > "$etc/modules-load.d/wt-pacs.conf"
+  echo "net.ipv4.tcp_allowed_congestion_control = $allowed" > "$etc/sysctl.d/60-wt-pacs.conf"
+  echo "tcp: bbr loaded and permitted ($allowed); no socket's default changed"
+else
+  echo "tcp: this kernel has no tcp_bbr: the WebSocket runs on the host's default, the banner's ws_congestion="
+fi
+
 keys='DOMAIN|PUBLISH_ADDR|WT_URL|TLS_DIR|STUDIES|SERIES|EVERY_SERIES'
 {
   [ ! -f deploy/.env ] || grep -vE "^($keys)=" deploy/.env || true

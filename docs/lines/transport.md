@@ -3,7 +3,7 @@
 Last verified 2026-12-16 against `claude/release-v0` `71550b59b` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
-71550b59b:docs/lines/transport.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The design is
+71550b59b:docs/lines/transport.md`; PR states by `gh api` 12-16). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
 T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
@@ -119,7 +119,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `d6959ad1c`; the WASM client's stop.
 * Each transport, each controller (12-23, PR 723): on runners, the fill follows the
   controller (×2.6–21 on loss), WS÷WT ×1.01–1.07 BBR, ×0.81–1.06 CUBIC: [`tcp-controllers.md`](../transport/evidence/tcp-controllers.md)
-  §10. Owed: its fix's review; its fix row (WebSocket sockets on `bbr`, dials logged).
+  §10. Owed: its fix's review. Its fix: PR 724 (WS on `bbr`), run in §12; owed: their reviews.
 
 ## Waits for the owner
 

@@ -268,3 +268,79 @@ one round trip a lost packet costs is small beside a frame's own time, on either
 a frame during a fill under CUBIC: the WebSocket must finish the frame it is sending first, so the asked frame came
 about 3 s later there (one of three lossy links decided it). Under BBR the WebSocket answered the ask faster, because
 quinn's BBR keeps more data queued ahead of it. Small frames, such as the view series' few tens of kB, are not measured.
+
+## 12 · The WebSocket's controller set by the server (protocol, 2026-12-23)
+
+**The decision.** Whether the server's own `TCP_CONGESTION` (`--ws-congestion`, `bbr` by default, set on the listener
+and inherited by each accepted socket) gives the WebSocket fallback `bbr`'s fill on a host whose default is `cubic`, as
+§10 found the deploy would be; and whether the downloader's 3 s silence rule is what re-dials a WebSocket under `cubic`
+on bursty loss. *Outcomes:* the product arm fills ahead of the asked-`cubic` arm on both forms, and its sockets read
+`bbr` → the change stands as the default. A tie → the setting does not reach the sockets or does not matter; the change
+is withdrawn. Re-dials that follow a live socket the downloader gave up on after ≥ 3 s of silence → the rule fires during
+TCP's backoff, its cost is reported and any change to it is **proposed to the owner, not made**; re-dials that follow a
+socket that had already ended → the rule is not the cause.
+
+**Arms** (the server's change cherry-picked onto this rig; the server's namespace default `cubic` for all three, a
+stock host): `WS-host-cubic`, the product's default (the server asks for `bbr`); `WS-host-cubic'`, its A/A;
+`WS-asked-cubic`, `--ws-congestion cubic`. Check 1 reads each visit's sockets (`ss -i`): `bbr` for the first two,
+`cubic` for the third, else VOID. All three through `lab/htj2k-transports/ws-dials.ts`, the product's WebSocket carrier
+with each dial and each close posted to the page (a close carries `live`, the socket still open when the downloader
+closed it, and `quietMs`, the silence since its last byte); the row's `wire` and `redials`.
+
+**Cells** `b1-40`, `r1-40` (§4). Readings F, G, J (§5), bytes, the server's CPU, re-dials. **Rule** §7's `aa_rule.py`,
+bar 5 %, two runs of ten rounds, Williams order, plain then jump visits; timeouts §10's (`lab/tcp-controllers/timeouts.json`).
+Smoke first (one round a form), not counted. **Fixtures** §10's: GitHub `ubuntu-24.04` runners; a core over 95 % voids.
+
+**Predictions (theory, from §10's measured WS-cubic ÷ WS), and what refutes each.**
+
+* **Q1.** Every `WS-host-cubic` visit's sockets read `bbr`, every `WS-asked-cubic` one's `cubic`. *Refuted* by one visit
+  otherwise.
+* **Q2.** F, `WS-asked-cubic` ÷ `WS-host-cubic`: ×4–9 at `r1-40`, ×1.5–5 at `b1-40`, `worse` in both runs. *Refuted* by a
+  `tie` or `better` on either form.
+* **Q3.** Re-dials: `WS-asked-cubic` at `b1-40` in 10 to 25 of its 40 visits (§10: 17 of 40, derived); `WS-host-cubic` in
+  at most 2 of 40 a form. Each re-dial follows a `live` close with `quietMs` ≥ 3 000 (the silence rule; the second
+  silence of a session is 6 000, the rule doubling). *Refuted:* re-dials following closes that are not `live` (the
+  socket ended first), or none under `cubic` at `b1-40`.
+* **Q4** (a reading, not a verdict). Within `WS-asked-cubic`, plain visits with a re-dial fill later than those without
+  (§10: 47.5 s against 37.3 s, medians).
+* **Q5.** `WS-host-cubic'` against `WS-host-cubic`: `tie` or `not conclusive` on every metric.
+
+### 12.1 · Results, 2026-12-23 (measured)
+
+**Run.** Run [51286339376](https://github.com/dary-dc/wt-pacs/actions/runs/51286339376) at `c3fd44dab`, every row naming
+this page at `299119a2c` (pushed before the smoke run, 51283781013, whose rows are in `rows/smoke/` and count for nothing).
+Four jobs (two forms × two runs), ten rounds, three arms × plain and jump: **240 visits, none VOID, none TIMEOUT, every
+frame exact.** Rows and tables: [`lab/ws-controller/rows/counted/`](../../../lab/ws-controller/rows/counted/) (`summary.md`
+from `lab/ws-controller/summary.py`). **Fixtures:** §10's: GitHub `ubuntu-24.04` runners, Chrome 158 headless, the relay's
+TUN plane, 20 Mbit/s and 40 ms; the server's namespace default `cubic` for every arm. **Saturation:** the busiest core over
+a visit at most 0.20; not reached. Nothing is claimed past 20 Mbit/s, one reader, or these two loss forms.
+
+| form | F s: host-cubic · A/A · asked-cubic | F: asked ÷ host, run 1 / 2 | G, J: asked ÷ host | A/A, every metric | visits re-dialled: host · A/A · asked |
+| --- | --- | --- | --- | --- | --- |
+| `r1-40` | 14.83 · 14.82 · 93.96 | 6.37 / 6.27 `worse` | ×6.8–6.9 · ×6.9–7.0 `worse` | `tie`, G `not conclusive` | 0 · 0 · 0 of 40 |
+| `b1-40` | 14.84 · 14.85 · 41.61 | 2.82 / 2.79 `worse` | ×3.8–5.2 · ×2.8–3.2 `worse` | `tie` | 1 · 1 · 18 of 40 |
+
+* **Q1 held.** Every `WS-host-cubic` visit's sockets read `bbr` on a namespace whose default was `cubic`, and the banner
+  `ws_congestion=bbr`; every `WS-asked-cubic` visit's read `cubic`, the banner `ws_congestion=cubic`.
+* **Q2 held.** F ×6.27–6.37 at `r1-40` (predicted ×4–9; §10's ×6.2–6.3), ×2.79–2.82 at `b1-40` (predicted ×1.5–5; §10's
+  ×2.6–2.7), `worse` in both runs. The server's own setting gives the product `bbr`'s fill on a `cubic` host.
+* **Q3 held.** Under `cubic` at `b1-40`, 19 re-dials in 18 of 40 visits (predicted 10–25; §10 derived 17 of 40); under the
+  product's `bbr`, one in 1 of 40 in each copy; none at `r1-40` in any arm. **Every one of the 21 followed a `live` close:
+  the downloader gave up on a socket still open after 3.0 s without a byte (once 6.0 s, the rule's doubled second
+  silence).** None followed a socket that had ended. So the 3 s silence rule is what re-dials; that the socket was in
+  TCP's retransmission backoff at the time is *derived* (an open connection, data owed, no byte for 3 s on a link whose
+  losses come in runs), not read from the server's socket.
+* **Q4, the cost of a re-dial** (readings, not verdicts). The new socket took a median 1.15 s from dial to open (max
+  4.3 s) against 0.13 s for every first dial: the bursty link's losses land on its handshake as well; that the old
+  connection's queued bytes compete with it is *theory*. Bytes: the re-dialled plain visits offered the link 1.05–1.20 ×
+  the bytes owed (median 1.09) against 1.05 for the arm (B counted at the relay; the row's `B` counts only the last
+  socket's and reads low on a re-dialled visit, so its `better` at `b1-40` run 1 is that artifact, not a saving). Their
+  fills: median 44.3 s against 38.2 s for the visits without one; the visits that met the worse loss both re-dial and fill
+  later, so the 6 s is not the re-dial's alone.
+* **Q5 held.** The A/A `tie` on every metric but `r1-40`'s G, `not conclusive`.
+
+**§12's outcome.** The change stands as the default: on a `cubic` host the product's WebSocket now fills at `bbr`'s pace
+and re-dials in 1 of 40 visits on bursty loss, where `cubic` re-dialled in 18. The silence rule fires during TCP's silences, mostly under `cubic`; with
+`bbr` set it fired in 2 of 160 product visits here. **For the owner (proposed, not made):** no change to the rule now; if a
+host refuses `bbr` (the banner's `ws_congestion=` says so), a longer first silence for the WebSocket alone is the option
+theory points at (TCP recovers on its own where a re-dial pays a new handshake), unmeasured.

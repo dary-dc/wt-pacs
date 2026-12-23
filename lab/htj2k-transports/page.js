@@ -11,7 +11,9 @@ const OWED = { plain: FILL, jump: [...FILL, JUMP_TO], move: [...FILL.slice(0, JU
 
 const at = () => performance.timeOrigin + performance.now();
 const protocols = [];
-new BroadcastChannel("htj2k-transports").onmessage = (e) => protocols.push(e.data.protocol);
+/** ws-dials.js's dials and closes, epoch ms. */
+const wire = [];
+new BroadcastChannel("htj2k-transports").onmessage = (e) => (e.data.protocol ? protocols.push(e.data.protocol) : wire.push(e.data));
 const coded = new Map();
 let client = null;
 
@@ -61,7 +63,7 @@ globalThis.visit = async ({ transport, downloader = "/client/transport/downloade
   const timedOut = await finished;
   clearTimeout(timer);
   clearInterval(scroll);
-  return { dial, askAt, backAt, end: at(), timedOut, lastByte, failures, error };
+  return { dial, askAt, backAt, end: at(), timedOut, lastByte, failures, error, wire };
 };
 
 /** Each frame decoded by the product's decoder and its samples' XXH3-64 checked: index → true, false or a reason; and each GET's protocol, by now reported. */

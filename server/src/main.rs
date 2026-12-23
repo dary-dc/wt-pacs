@@ -67,6 +67,13 @@ mod tests {
         assert_eq!(parse(&["--congestion", "bbr-delivered"]).tuning.congestion, Congestion::BbrDelivered);
     }
 
+    /// The WebSocket's sockets ask the kernel for `bbr` unless `--ws-congestion` names another.
+    #[test]
+    fn the_websockets_default_controller_is_bbr() {
+        assert_eq!(parse(&[]).ws_congestion, "bbr");
+        assert_eq!(parse(&["--ws-congestion", "cubic"]).ws_congestion, "cubic");
+    }
+
     /// `cubic-classify` is the lab's: a build without `lab-classify` refuses the flag.
     #[cfg(not(feature = "lab-classify"))]
     #[test]
