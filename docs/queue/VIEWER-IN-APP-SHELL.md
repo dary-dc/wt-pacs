@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 06:00 UTC
+heartbeat: 2026-12-23 06:20 UTC
 by: YiARDsAA
-outputs: claude/viewer-in-app-shell e2e6652ac
+outputs: claude/viewer-in-app-shell, 1451d22d2, PR 716
 
 ## Resume
 
@@ -32,3 +32,12 @@ outputs: claude/viewer-in-app-shell e2e6652ac
 2026-12-23 00:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+The shipped viewer page (start-up guard relaxed on the branch only) ran in WKWebView on the iOS simulator (18.6, 26.2) and in an Android WebView on one emulator (133, 162) over lab/loopback-relay: `docs/native/evidence/viewer-in-app-shell.md` on `claude/viewer-in-app-shell` at 1451d22d2, draft PR 716 into `claude/release-v0`. Protocol pushed at b2b0bf444 before any run.
+Counted: iOS run 51244816959 at 3426e7a67; Android run 51261537959 at e2e6652ac. Fixture: dbts_a1 exact HTJ2K, 56 frames; behaviour only, no time is a phone's.
+Hold on every system, 3 of 3: first frame, jump, scroll, back from the background then a frame asked. Fill exact (56/56 by digest) everywhere.
+Fail, cause named: iOS 18.6 keeps no cache across relaunch (createWritable undefined; MDN BCD: Safari 26); the emulator's paint is 1 level off the CPU reference (its GL translator, theory; iOS and desktop 0); on Android the page cannot be served via shouldInterceptRequest (a nested worker's imports bypass it), so the shell serves it over loopback.
+Found and fixed in lab: the relay dropped the opening ask (the viewer got no frame); the check's hooks named SharedArrayBuffer unguarded. Mutants of the relay test killed.
+No fix row appended: each remaining cost is a product choice for the owner or needs a phone (the off-by-one paint: a phone's viewer check decides).
+Gate: not run whole here (no wasm-pack or wasm target in the container); consumer.test.mjs fails on this branch by design (the guard).
+Owner: may the client's start-up check drop its isolation requirement for app shells (iOS needs it)? Should the cache gain a createSyncAccessHandle path for iOS below 26, or accept no cache there?
