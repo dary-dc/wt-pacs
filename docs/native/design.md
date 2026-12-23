@@ -34,6 +34,8 @@ built, paused (client/native)                            the open choice (eviden
   frame's bytes, nothing else (*NC* §1, source).
 * No browser moves a WebTransport session; the page's session is re-dialled on every platform (*CM* §6.4, source code).
 * A move keeps the server's address: across an address family every client reconnects (RFC 9000 §9).
+* A loopback relay listens on the address the page dials, by number: Android's `InetAddress.getLoopbackAddress()` is `::1`,
+  which `ws://127.0.0.1` never reaches (libcore source; the probe on a phone, 2026-12-23: [`../../lab/devices/app-shell-probe/README.md`](../../lab/devices/app-shell-probe/README.md) §Emulator, branch `claude/probe-loopback-fix`).
 * In an app shell on iOS the page is served on the app's own scheme: from an `https` page WKWebView blocks the loopback
   socket (*AS* §9.2, derived at WebKit `WebKit-7625.2.8.18.3`).
 
@@ -59,7 +61,7 @@ Options, each at its best and none eliminated on a phone ([`evidence/migrating-c
 stack (Android: the page's HTTP/3 `fetch` with a request held open, which Chromium then moves on every switch, and a
 frame door on HTTP/3; iOS: a
 Swift part on Network.framework raw QUIC with `.handover`, moving after the loss); **C** the native core under a shape of [`README.md`](README.md) §4
-(keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform or Flutter); **D** the browser re-dialling on `change`, before the transport file, and
+(keeps the core, not the page; every screen again, once in Slint, Compose Multiplatform, Flutter or React Native, each of which keeps our Rust and none the page, [`evidence/app-frameworks.md`](evidence/app-frameworks.md)); **D** the browser re-dialling on `change`, before the transport file, and
 make-before-break, with a liveness check where `change` does not fire (*theory*). *Theory* (§3 there): on Wi-Fi lost the browser waited 1.6–2.7 s (*measured*, one S23), almost all the
 phone's switch and the browser's noticing; A and C wait `S_b + D_os` + 0.24–0.51 s (*derived*), so they lead D only by
 how much sooner a native part hears the OS and sends on mobile, a term no row has; B on Android with a request held
