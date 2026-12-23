@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 12:52 UTC
-heartbeat: 2026-12-23 13:19 UTC
+heartbeat: 2026-12-23 13:30 UTC
 by: 6o1Lsceo
-outputs: claude/wt-start-probe-rtt, a8468b2c4, PR 739
+outputs: claude/wt-start-probe-rtt, d755e26f3, PR 739
 
 ## Resume
 
@@ -14,3 +14,11 @@ outputs: claude/wt-start-probe-rtt, a8468b2c4, PR 739
 2026-12-23 12:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, lab only. Patch `patches/quinn-proto-0.11.19-probe-rtt-clock-at-start.patch` (BbrConfig::build sets probe_rtt_last_started_at = Some(now)), applied only under the server feature `lab-probe-rtt-clock-at-start`; default build unchanged; test with and without the feature in the gate, four mutants fail it.
+Page §10 pre-registered at 45f48aaa1; counted run 51339877305 at a8468b2c4: cell 1000-40, WT (today's bbr) against WTs (patched), both traced, ten rounds, 40 visits, GitHub ubuntu-24.04, Chrome 158 headless, kernel shaper, clean link; times compared only within the run.
+Measured: late starts 13 of 20 (WT) against 0 of 20 (WTs); no ProbeRtt before frame 0 on WTs. But WTs's F0 median 278 ms against WT's fast 217 ms (+28 %, predicted within 10 %: refuted), and in 7 of 20 WTs visits BBR left Startup into a 0.25-0.36 MB window it never grew, no loss, pacing reading 2.4-3.0 Gbit/s: four plain fills 3.5-4.5 s (WT's slowest 970 ms), two jumps 321 and 398 ms (WT ≤ 109).
+Verdict, scoped: not shown; not proposed for the default build; the 300-40 cell not run (its condition failed). Rows lab/wt-start-mode/rows/1000-40-run-3.jsonl, split-run-3.md, page §11-§12, design.md's open item, line doc.
+Gate: gate.sh stops at its prerequisites here (wasm-pack not installed; not installed by this row); every touched step run one by one, green but 3 pre-existing unresolved links in files this row does not touch (gate.log). gate.yml does not run on this branch.
+Action appended: WT-START-WINDOW-READ and its review (why the window freezes; source, offline replay, then a traced run).
+For the owner: the fix removes the late start but exposes a second quinn BBR defect that leaves a fill 4-5 times slower in a third of visits; nothing in the product changed. Whether to make cubic-restart the default (design.md and the code disagree, §9) stays yours.
