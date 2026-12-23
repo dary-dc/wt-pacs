@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:57 UTC
-heartbeat: 2026-12-23 18:57 UTC
+heartbeat: 2026-12-23 19:03 UTC
 by: vqQEp8Gi
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output: claude/native-new-connection-transfer from claude/native-first-version-t
 
 ## Resume
 
+2026-12-23 19:03 UTC: 2026-12-23 19:20 UTC: by source (quinn-proto 0.11.19 bbr/mod.rs): probe_rtt_last_started_at starts None, so is_min_rtt_expired is true at the first non-app-limited ack batch and every new BBR (new connection, moved path) enters ProbeRtt at once (window 0.75 x estimated BDP, floor 4 MTU, >= 200 ms). Trial rows agree: frame 0 on the first connection also 0.38-0.48 s; warm frames 0.336 s. Next: page section 6 (protocol), patch + test, driver --servers/--trace, workflow; push page before the run.
 2026-12-23 18:57 UTC: claimed. Next: the brief.
 
 ## Result
