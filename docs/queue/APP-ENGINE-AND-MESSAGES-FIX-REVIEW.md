@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:19 UTC
-heartbeat: 2026-12-23 16:19 UTC
+heartbeat: 2026-12-23 16:21 UTC
 by: eJPSDq1h
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decides: whether APP-ENGINE-AND-MESSAGES-FIX (`claude/app-options` 052802888) cl
 
 ## Resume
 
+2026-12-23 16:21 UTC: B1 re-read at WebKit c6cb3010c (closed), M1 sources checked (closed), scratch merge onto claude/app-frameworks clean, sizes and links as base; next: findings.md and done
 2026-12-23 16:19 UTC: claimed. Next: the brief.
 
 ## Result
