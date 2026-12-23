@@ -239,7 +239,9 @@ both wires near one frame a second.
 1–4 `A B D C`, `B C A D`, `C D B A`, `D A C B`, and again for 5–8: each arm holds each place once a square and follows
 each other arm once (*derived*). Wi-Fi off at 8 s and on at 20 s from the tab's opening, 20 s settle (§5's instrument,
 `handover.py run`). A void try is reported, not run again (as the emulator cell): not done in its budget, started off
-Wi-Fi, or, for the fill, a `GET` before the drop not over `h3` or answered and missing from the server's rows.
+Wi-Fi, or, for the fill, a `GET` before the drop not over `h3` or answered and missing from the server's rows. A void
+drop: a cellular network already up at the last reading of the phone's networks before it (`watch.jsonl`, read by
+`emulator_networks.py rounds` into `drops.jsonl`, as the emulator cell voids its drops); its return is still read.
 
 **Fixtures.** One S23, Google Chrome (its version written to `browser.txt`), its carrier at one place, home Wi-Fi. The
 server: `series-server --features telemetry,lab-get` at the commit the review passes, on the lab host, WebTransport on
@@ -256,11 +258,12 @@ word, "Chrome on the phone without flags" (12-08). Holding to that word needs su
 ms> lab/session-survival/fetch_fill_phone.sh <out> transport.json "$(cat get-origin.txt)"`; it stops before any round
 unless one adb device is found, `mobile_data_always_on` reads back 0, and both wires deliver 10 frames with Wi-Fi off from
 the page's start (`reach.jsonl`), and puts the phone back as found. After: `handover.py trial handover.jsonl path.jsonl
-lab-get.jsonl`.
+lab-get.jsonl --drops drops.jsonl`.
 
 **Read by `trial`** (its tests in `handover_test.py` `Trial`, each seen to fail on a broken reading): a try's outcome at
-each switch (`summary`'s for WebTransport, `lab-get-summary`'s for the fill); its *wait added*, the longest gap between
-frames' arrivals overlapping the switch's span less the try's median gap before the drop. The best (a) arm is the one
+each switch (`summary`'s for WebTransport, a recycle's swap read `recycled`; `lab-get-summary`'s for the fill); its *wait
+added*, the longest gap between frames' arrivals overlapping the switch's span less the try's longest gap before the
+drop (the fill's parts land 0.5 s and 1 s apart, so a median would charge it 0.25 s at every switch). The best (a) arm is the one
 with the shortest median wait added at the drop. Refuted if the fill died or fell back at more than half its counted
 drops; else not decided at this n if the median of the paired differences (the fill less that arm, by round) lies within
 two standard errors (`1.25 · sd / √n`, [`network-change.md`](network-change.md) §7's noise rule) of nought; else refuted
@@ -287,9 +290,31 @@ at most 131 kB/s: at most 2.5 MB with a frame sent twice and QUIC's overhead; 32
 **Where the host saturates.** A try asks at most about 1.1 Mbit/s, far under the host's 53 Mbit/s
 ([`host-ceiling.md`](host-ceiling.md)); everything read is a wait, no throughput.
 
+**The dry run** (*measured*, the tools' check, behaviour only, 2026-12-23). Run 51293865938 at `947ec96af`
+(`.github/workflows/android-emulator-fetch-fill-phone.yml`): both scripts unchanged against the `android-36` emulator,
+Chromium 162.0.8232.0 (snapshot `1779747`), a certificate made by the server script and taken by its key, one
+`ubuntu-24.04` runner, the default order, 8 rounds. Rows [`frames-over-http3/2026-12-23-phone-dry/`](frames-over-http3/2026-12-23-phone-dry/):
+`trial.txt` is the run's own reading, `trial-read.txt` the corrected one below.
+
+* The reach check passed, 10 of 10 frames on each wire; 32 of 32 tries done, 60 frames each, no failure, the fills'
+  frames whole by SHA-256; the phone put back as found. The rounds took 41.4 min on the runner (the estimate's 45).
+* `fetch-fill` `moved` 16 of 16, a `GET` in flight at each. `built` re-dialled at 8 of 8 drops and 3 of 8 returns (in
+  the other 5 its session was still on cellular when the try ended). `redial` re-dialled 16 of 16, 0.25–0.39 s after
+  the drop's stamp and 4.1–4.7 s after the return's; `recycle` swapped 16 of 16 at the same instants.
+* Three faults of the reading, found by this run and fixed before any phone run (`a6fda72ac`, each with a test that
+  fails without it): the wait added took the median gap as the try's own, charging the fill 0.25 s at every switch; a
+  recycle's swap read `kept`; and 20 of 32 drops met a cellular network already up — the first 9 from the emulator's
+  `mobile_data_always_on` 1 at boot, set 0 by the phone script only after the harness's own switch cycles (the harness
+  now sets it first), the last 11 from one that came up at the 22nd try and stayed (cause not read). The phone script now
+  watches the networks and `trial` voids such drops.
+* On this fixture no arm's wait added at a drop exceeded 0.18 s: cellular was up about 0.3 s after Wi-Fi went, and every
+  re-dial ended between two asks. The corrected reading's verdict there, refuted over 3 paired rounds, is the
+  emulator's switch, not a phone's: it shows the reading end to end, nothing about the decision.
+
 **Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
 arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
-difference of wire (the reach check shows only that both pass); nothing compared with the 2026-12-10 rows.
+difference of wire (the reach check shows only that both pass); the networks read by `dumpsys connectivity`, seen only
+on the emulator; nothing compared with the 2026-12-10 rows.
 
 For the owner, in plain words: we ran the phone test on an Android emulator with our own server this time, not a
 stand-in. When the emulated phone lost Wi-Fi and got it back, a download of the series as one ordinary HTTP/3 request
