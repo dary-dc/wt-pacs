@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 21:25 UTC
-heartbeat: 2026-12-23 23:27 UTC
+heartbeat: 2026-12-23 23:28 UTC
 by: 8JFN5gFB
-outputs: claude/ws-tunnel-dead-reader 96e2659ba; claude/ws-tunnel-dead-reader-run e33aee614
+outputs: claude/ws-tunnel-dead-reader ec508b7ed; claude/ws-tunnel-dead-reader-run e33aee614
 
 ## Resume
 
+2026-12-23 23:28 UTC: fix branch ec508b7ed (keepalive only, docs moved); next: gate --quick --brief, scratch merge onto release-v0 line-doc size step, draft PR, done
 2026-12-23 23:27 UTC: run 51446986333 done; rows + §7.T at e33aee614 (keepalive alone is the fix, send_timeout withdrawn); next: fix branch drops send_timeout, deploy README + WIRE.md + line doc, gate, draft PR
 2026-12-23 23:04 UTC: 23:04 counted run 51446986333 still running (~66 min of visits so far); next as before
 2026-12-23 22:44 UTC: 22:44 counted run 51446986333 still running; next as before
