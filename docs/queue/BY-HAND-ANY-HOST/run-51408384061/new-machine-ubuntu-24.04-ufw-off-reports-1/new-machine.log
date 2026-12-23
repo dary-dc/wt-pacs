@@ -1,0 +1,556 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798051057.530165 COMMIT=d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051057.530171 NAME=viewer.test
++ 1798051057.530173 ADDR=127.0.0.1
++ 1798051057.530175 EMAIL=nobody@viewer.test
++ 1798051057.530178 FROM=/opt/series
++ 1798051057.530180 SERIES=us_cine_smoke
++ 1798051057.530182 NEW=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051057.530187 CORES='--cpus 2'
++ 1798051057.530189 VISIT_REPORTS=1
++ 1798051057.530194 set -o pipefail
++ 1798051057.530417 apt-get update -q
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+Hit:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease
+Hit:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease
+Hit:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease
+Hit:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease
+Reading package lists...
++ 1798051059.265956 apt-get install -y -q docker.io certbot
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  bridge-utils containerd dns-root-data dnsmasq-base python3-acme
+  python3-certbot python3-configargparse python3-icu python3-josepy
+  python3-parsedatetime python3-rfc3339 runc ubuntu-fan
+Suggested packages:
+  ifupdown python-certbot-doc python3-certbot-apache python3-certbot-nginx
+  aufs-tools cgroupfs-mount | cgroup-lite debootstrap docker-buildx
+  docker-compose-v2 docker-doc rinse zfs-fuse | zfsutils python-acme-doc
+The following NEW packages will be installed:
+  bridge-utils certbot containerd dns-root-data dnsmasq-base docker.io
+  python3-acme python3-certbot python3-configargparse python3-icu
+  python3-josepy python3-parsedatetime python3-rfc3339 runc ubuntu-fan
+0 upgraded, 15 newly installed, 0 to remove and 238 not upgraded.
+Need to get 74.8 MB of archives.
+After this operation, 284 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+Get:2 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 bridge-utils amd64 1.7.1-1ubuntu2 [33.9 kB]
+Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 runc amd64 1.3.4-0ubuntu1~24.04.1 [9574 kB]
+Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 containerd amd64 2.2.1-0ubuntu1~24.04.4 [28.2 MB]
+Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dns-root-data all 2024071801~ubuntu0.24.04.1 [5918 B]
+Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dnsmasq-base amd64 2.91-0ubuntu0.24.04.2 [381 kB]
+Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 docker.io amd64 29.1.3-0ubuntu3~24.04.2 [35.6 MB]
+Get:8 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-josepy all 1.14.0-1 [22.1 kB]
+Get:9 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-rfc3339 all 1.1-4 [6744 B]
+Get:10 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-acme all 2.9.0-1 [48.5 kB]
+Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-configargparse all 1.7-1 [31.7 kB]
+Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 python3-parsedatetime all 2.6-3 [32.8 kB]
+Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 python3-certbot all 2.9.0-1ubuntu0.1 [267 kB]
+Get:14 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 python3-icu amd64 2.12-1build2 [534 kB]
+Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 ubuntu-fan all 0.12.16+24.04.1 [34.2 kB]
+Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 certbot all 2.9.0-1ubuntu0.1 [89.2 kB]
+Preconfiguring packages ...
+Fetched 74.8 MB in 3s (25.0 MB/s)
+Selecting previously unselected package bridge-utils.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217177 files and directories currently installed.)
+Preparing to unpack .../00-bridge-utils_1.7.1-1ubuntu2_amd64.deb ...
+Unpacking bridge-utils (1.7.1-1ubuntu2) ...
+Selecting previously unselected package runc.
+Preparing to unpack .../01-runc_1.3.4-0ubuntu1~24.04.1_amd64.deb ...
+Unpacking runc (1.3.4-0ubuntu1~24.04.1) ...
+Selecting previously unselected package containerd.
+Preparing to unpack .../02-containerd_2.2.1-0ubuntu1~24.04.4_amd64.deb ...
+Unpacking containerd (2.2.1-0ubuntu1~24.04.4) ...
+Selecting previously unselected package dns-root-data.
+Preparing to unpack .../03-dns-root-data_2024071801~ubuntu0.24.04.1_all.deb ...
+Unpacking dns-root-data (2024071801~ubuntu0.24.04.1) ...
+Selecting previously unselected package dnsmasq-base.
+Preparing to unpack .../04-dnsmasq-base_2.91-0ubuntu0.24.04.2_amd64.deb ...
+Unpacking dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Selecting previously unselected package docker.io.
+Preparing to unpack .../05-docker.io_29.1.3-0ubuntu3~24.04.2_amd64.deb ...
+Unpacking docker.io (29.1.3-0ubuntu3~24.04.2) ...
+Selecting previously unselected package python3-josepy.
+Preparing to unpack .../06-python3-josepy_1.14.0-1_all.deb ...
+Unpacking python3-josepy (1.14.0-1) ...
+Selecting previously unselected package python3-rfc3339.
+Preparing to unpack .../07-python3-rfc3339_1.1-4_all.deb ...
+Unpacking python3-rfc3339 (1.1-4) ...
+Selecting previously unselected package python3-acme.
+Preparing to unpack .../08-python3-acme_2.9.0-1_all.deb ...
+Unpacking python3-acme (2.9.0-1) ...
+Selecting previously unselected package python3-configargparse.
+Preparing to unpack .../09-python3-configargparse_1.7-1_all.deb ...
+Unpacking python3-configargparse (1.7-1) ...
+Selecting previously unselected package python3-parsedatetime.
+Preparing to unpack .../10-python3-parsedatetime_2.6-3_all.deb ...
+Unpacking python3-parsedatetime (2.6-3) ...
+Selecting previously unselected package python3-certbot.
+Preparing to unpack .../11-python3-certbot_2.9.0-1ubuntu0.1_all.deb ...
+Unpacking python3-certbot (2.9.0-1ubuntu0.1) ...
+Selecting previously unselected package python3-icu.
+Preparing to unpack .../12-python3-icu_2.12-1build2_amd64.deb ...
+Unpacking python3-icu (2.12-1build2) ...
+Selecting previously unselected package ubuntu-fan.
+Preparing to unpack .../13-ubuntu-fan_0.12.16+24.04.1_all.deb ...
+Unpacking ubuntu-fan (0.12.16+24.04.1) ...
+Selecting previously unselected package certbot.
+Preparing to unpack .../14-certbot_2.9.0-1ubuntu0.1_all.deb ...
+Unpacking certbot (2.9.0-1ubuntu0.1) ...
+Setting up python3-configargparse (1.7-1) ...
+Setting up python3-parsedatetime (2.6-3) ...
+Setting up python3-icu (2.12-1build2) ...
+Setting up dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Setting up runc (1.3.4-0ubuntu1~24.04.1) ...
+Setting up dns-root-data (2024071801~ubuntu0.24.04.1) ...
+Setting up bridge-utils (1.7.1-1ubuntu2) ...
+Setting up python3-josepy (1.14.0-1) ...
+Setting up python3-rfc3339 (1.1-4) ...
+Setting up containerd (2.2.1-0ubuntu1~24.04.4) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/containerd.service → /usr/lib/systemd/system/containerd.service.
+Setting up ubuntu-fan (0.12.16+24.04.1) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/ubuntu-fan.service → /usr/lib/systemd/system/ubuntu-fan.service.
+Setting up docker.io (29.1.3-0ubuntu3~24.04.2) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/docker.service → /usr/lib/systemd/system/docker.service.
+Created symlink /etc/systemd/system/sockets.target.wants/docker.socket → /usr/lib/systemd/system/docker.socket.
+Setting up python3-acme (2.9.0-1) ...
+Setting up python3-certbot (2.9.0-1ubuntu0.1) ...
+Setting up certbot (2.9.0-1ubuntu0.1) ...
+Created symlink /etc/systemd/system/timers.target.wants/certbot.timer → /usr/lib/systemd/system/certbot.timer.
+Processing triggers for dbus (1.14.10-4ubuntu4.2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart networkd-dispatcher.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ 1798051069.323416 docker version -f 'docker {{.Server.Version}}'
+docker 29.1.3
++ 1798051069.338664 certbot --version
+certbot 2.9.0
++ 1798051071.236248 ufw status
++ 1798051071.236361 grep -q '^Status: active'
++ 1798051071.272682 leaf first
++ 1798051071.272976 cd /tmp/ca
++ 1798051071.273040 openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout first.key -out first.csr
++ 1798051071.276744 openssl x509 -req -in first.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext -out first.crt
++ 1798051071.292244 install -d /etc/letsencrypt/live/viewer.test
++ 1798051071.293325 cat /tmp/ca/first.crt /tmp/ca/ca.pem
++ 1798051071.294146 install -m 0600 /tmp/ca/first.key /etc/letsencrypt/live/viewer.test/privkey.pem
++ 1798051071.295163 install -d -m 0755 /etc/wt-pacs
++ 1798051071.296141 install -d -o 10001 -m 0700 /etc/wt-pacs/tls
++ 1798051071.297351 install -o 10001 -m 0644 /etc/letsencrypt/live/viewer.test/fullchain.pem /etc/wt-pacs/tls/cert.pem
++ 1798051071.298511 install -o 10001 -m 0600 /etc/letsencrypt/live/viewer.test/privkey.pem /etc/wt-pacs/tls/key.pem
++ 1798051071.299683 install -d /etc/letsencrypt/renewal-hooks/deploy
++ 1798051071.300636 cat
++ 1798051071.301433 chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798051071.302142 install -d -m 0755 /srv/wt-pacs-studies
++ 1798051071.303057 install -m 0644 /opt/series/grey.sbnd /opt/series/us_cine_smoke.sbnd /opt/series/grey.metadata.json /opt/series/us_cine_smoke.metadata.json /srv/wt-pacs-studies/
++ 1798051071.304138 ls /srv/wt-pacs-studies
+grey.metadata.json
+grey.sbnd
+us_cine_smoke.metadata.json
+us_cine_smoke.sbnd
++ 1798051071.305027 curl -fsSL https://raw.githubusercontent.com/dary-dc/wt-pacs/d38be878bec8abc4a3deb817327e7824cc1a50d5/deploy/seccomp-uring.json -o /etc/wt-pacs/seccomp-uring.json
++ 1798051071.346806 docker pull -q ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051073.033631 docker pull -q ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051074.435811 start d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051074.435905 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e EVERY_SERIES=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5 --bind 127.0.0.1 --websocket
+59b76ce9c766bae9c8a3a56da64a97b0bde1a8b589a51e86a5e178c4f2453f0d
++ 1798051076.282378 healthy server
+++ 1798051076.282799 seq 30
++ 1798051076.284406 for _ in $(seq 30)
+++ 1798051076.284780 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051076.298132 '[' starting = healthy ']'
++ 1798051076.298161 sleep 2
++ 1798051078.299718 for _ in $(seq 30)
+++ 1798051078.300801 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051078.313517 '[' starting = healthy ']'
++ 1798051078.313549 sleep 2
++ 1798051080.314909 for _ in $(seq 30)
+++ 1798051080.315353 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051080.327628 '[' healthy = healthy ']'
++ 1798051080.327662 echo 'server healthy'
+server healthy
++ 1798051080.327681 return
++ 1798051080.327721 docker run -d --name wt-pacs-web --restart unless-stopped -p 127.0.0.1:443:443 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/srv/wt-pacs/wt:ro -v /etc/wt-pacs/tls:/tls:ro -v wt-pacs-reports:/reports --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8765/' --health-interval 2s ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+59ca1a5a8ea161d9c9e639e761ac19c7d3711edd6a598594460d452e4f751139
++ 1798051080.478913 healthy web
+++ 1798051080.479274 seq 30
++ 1798051080.480152 for _ in $(seq 30)
+++ 1798051080.480425 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051080.491338 '[' starting = healthy ']'
++ 1798051080.491368 sleep 2
++ 1798051082.492271 for _ in $(seq 30)
+++ 1798051082.492775 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051082.507353 '[' starting = healthy ']'
++ 1798051082.507380 sleep 2
++ 1798051084.508846 for _ in $(seq 30)
+++ 1798051084.509271 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051084.522817 '[' healthy = healthy ']'
++ 1798051084.522856 echo 'web healthy'
+web healthy
++ 1798051084.522865 return
++ 1798051084.522918 check d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051084.523225 docker inspect -f '{{.Config.Image}}' wt-pacs-server wt-pacs-web
++ 1798051084.523580 diff - /dev/fd/63
+++ 1798051084.523672 printf 'ghcr.io/dary-dc/wt-pacs-%s:%s\n' server d38be878bec8abc4a3deb817327e7824cc1a50d5 web d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051084.536974 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798051084.537133 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798051084.537327 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ 1798051084.560123 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798051084.560217 grep -i '^cross-origin-embedder-policy: require-corp'
+cross-origin-embedder-policy: require-corp
++ 1798051084.580126 curl -fsS -o /dev/null -w 'HTTP/%{http_version}\n' https://viewer.test/
++ 1798051084.580212 grep -x HTTP/2
+HTTP/2
++ 1798051084.600178 curl -fsS https://viewer.test/series/metadata
++ 1798051084.600286 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
++ 1798051084.620692 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+++ 1798051084.621102 '[' 1 = 1 ']'
+++ 1798051084.621133 echo 204
++ 1798051084.621292 grep -x 204
+204
++ 1798051084.642936 renew
++ 1798051084.642953 leaf renewed
++ 1798051084.643199 cd /tmp/ca
++ 1798051084.643285 openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr
++ 1798051084.647328 openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext -out renewed.crt
++ 1798051084.664372 install -d /etc/letsencrypt/live/viewer.test
++ 1798051084.665320 cat /tmp/ca/renewed.crt /tmp/ca/ca.pem
++ 1798051084.666480 install -m 0600 /tmp/ca/renewed.key /etc/letsencrypt/live/viewer.test/privkey.pem
++ 1798051084.667970 RENEWED_LINEAGE=/etc/letsencrypt/live/other.test
++ 1798051084.667983 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798051084.668808 cmp -s /etc/letsencrypt/live/viewer.test/fullchain.pem /etc/wt-pacs/tls/cert.pem
+++ 1798051084.669931 openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256
++ 1798051084.683272 want='sha256 Fingerprint=F3:B1:9E:B3:C1:CC:5B:EA:49:C8:6A:7E:CA:7E:7F:F1:C3:E0:A3:5B:D6:B6:AF:C9:22:CA:EC:BA:87:B0:E7:F3'
++ 1798051084.683323 RENEWED_LINEAGE=/etc/letsencrypt/live/viewer.test
++ 1798051084.683330 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+wt-pacs-server
+2026/12/23 18:38:04 [warn] 28#28: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:58
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:58
+2026/12/23 18:38:04 [notice] 28#28: signal process started
++ 1798051084.865569 healthy server
+++ 1798051084.865991 seq 30
++ 1798051084.866786 for _ in $(seq 30)
+++ 1798051084.867228 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051084.878656 '[' starting = healthy ']'
++ 1798051084.878681 sleep 2
++ 1798051086.879559 for _ in $(seq 30)
+++ 1798051086.879996 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051086.892933 '[' starting = healthy ']'
++ 1798051086.892962 sleep 2
++ 1798051088.894366 for _ in $(seq 30)
+++ 1798051088.894921 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051088.908824 '[' healthy = healthy ']'
++ 1798051088.908862 echo 'server healthy'
+server healthy
++ 1798051088.908874 return
++ 1798051088.908913 check d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051088.909475 docker inspect -f '{{.Config.Image}}' wt-pacs-server wt-pacs-web
++ 1798051088.909900 diff - /dev/fd/63
+++ 1798051088.909988 printf 'ghcr.io/dary-dc/wt-pacs-%s:%s\n' server d38be878bec8abc4a3deb817327e7824cc1a50d5 web d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051088.922827 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798051088.923027 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798051088.923192 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ 1798051088.949531 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798051088.949737 grep -i '^cross-origin-embedder-policy: require-corp'
+cross-origin-embedder-policy: require-corp
++ 1798051088.971822 curl -fsS -o /dev/null -w 'HTTP/%{http_version}\n' https://viewer.test/
++ 1798051088.971965 grep -x HTTP/2
+HTTP/2
++ 1798051088.991279 curl -fsS https://viewer.test/series/metadata
++ 1798051088.991368 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
++ 1798051089.010695 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+++ 1798051089.011135 '[' 1 = 1 ']'
+++ 1798051089.011179 echo 204
++ 1798051089.011386 grep -x 204
+204
++ 1798051089.030662 served
++ 1798051089.030684 for port in 4433 443
+++ 1798051089.031135 openssl s_client -connect 127.0.0.1:4433 -servername viewer.test
+++ 1798051089.031208 openssl x509 -noout -fingerprint -sha256
++ 1798051089.055084 '[' 'sha256 Fingerprint=F3:B1:9E:B3:C1:CC:5B:EA:49:C8:6A:7E:CA:7E:7F:F1:C3:E0:A3:5B:D6:B6:AF:C9:22:CA:EC:BA:87:B0:E7:F3' = 'sha256 Fingerprint=F3:B1:9E:B3:C1:CC:5B:EA:49:C8:6A:7E:CA:7E:7F:F1:C3:E0:A3:5B:D6:B6:AF:C9:22:CA:EC:BA:87:B0:E7:F3' ']'
++ 1798051089.055110 for port in 4433 443
+++ 1798051089.055676 openssl s_client -connect 127.0.0.1:443 -servername viewer.test
+++ 1798051089.055780 openssl x509 -noout -fingerprint -sha256
++ 1798051089.079756 '[' 'sha256 Fingerprint=F3:B1:9E:B3:C1:CC:5B:EA:49:C8:6A:7E:CA:7E:7F:F1:C3:E0:A3:5B:D6:B6:AF:C9:22:CA:EC:BA:87:B0:E7:F3' = 'sha256 Fingerprint=F3:B1:9E:B3:C1:CC:5B:EA:49:C8:6A:7E:CA:7E:7F:F1:C3:E0:A3:5B:D6:B6:AF:C9:22:CA:EC:BA:87:B0:E7:F3' ']'
++ 1798051089.079815 docker pull -q ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051089.922385 docker pull -q ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051090.730861 for c in web server
++ 1798051090.730890 docker stop wt-pacs-web
+wt-pacs-web
++ 1798051090.956423 docker rename wt-pacs-web wt-pacs-web-previous
++ 1798051090.969900 for c in web server
++ 1798051090.969932 docker stop wt-pacs-server
+wt-pacs-server
++ 1798051091.015215 docker rename wt-pacs-server wt-pacs-server-previous
++ 1798051091.026890 start f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051091.026964 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e EVERY_SERIES=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a --bind 127.0.0.1 --websocket
+fbe480c53de4c00e1ccadf9b448bc339a8d5e5fa06ae6a7b57cdf12e797280a1
++ 1798051091.130177 healthy server
+++ 1798051091.130536 seq 30
++ 1798051091.131423 for _ in $(seq 30)
+++ 1798051091.131744 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051091.144025 '[' starting = healthy ']'
++ 1798051091.144062 sleep 2
++ 1798051093.145126 for _ in $(seq 30)
+++ 1798051093.145565 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051093.159330 '[' starting = healthy ']'
++ 1798051093.159363 sleep 2
++ 1798051095.160795 for _ in $(seq 30)
+++ 1798051095.161311 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051095.174815 '[' healthy = healthy ']'
++ 1798051095.174849 echo 'server healthy'
+server healthy
++ 1798051095.174860 return
++ 1798051095.174904 docker run -d --name wt-pacs-web --restart unless-stopped -p 127.0.0.1:443:443 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/srv/wt-pacs/wt:ro -v /etc/wt-pacs/tls:/tls:ro -v wt-pacs-reports:/reports --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8765/' --health-interval 2s ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+7ad07d996ead0f265280bcf3b68fbb02cb04501327161803fdb85a0360309ea0
++ 1798051095.324038 healthy web
+++ 1798051095.324428 seq 30
++ 1798051095.325128 for _ in $(seq 30)
+++ 1798051095.325463 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051095.337741 '[' starting = healthy ']'
++ 1798051095.337769 sleep 2
++ 1798051097.338672 for _ in $(seq 30)
+++ 1798051097.339137 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051097.350842 '[' starting = healthy ']'
++ 1798051097.350883 sleep 2
++ 1798051099.352307 for _ in $(seq 30)
+++ 1798051099.352741 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051099.366523 '[' healthy = healthy ']'
++ 1798051099.366556 echo 'web healthy'
+web healthy
++ 1798051099.366562 return
++ 1798051099.366644 check f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051099.366912 docker inspect -f '{{.Config.Image}}' wt-pacs-server wt-pacs-web
++ 1798051099.367300 diff - /dev/fd/63
+++ 1798051099.367397 printf 'ghcr.io/dary-dc/wt-pacs-%s:%s\n' server f893d77432e439190d79b935c7c9e20d022d752a web f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051099.382067 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798051099.382212 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798051099.382800 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ 1798051099.404879 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798051099.405021 grep -i '^cross-origin-embedder-policy: require-corp'
+cross-origin-embedder-policy: require-corp
++ 1798051099.424873 curl -fsS -o /dev/null -w 'HTTP/%{http_version}\n' https://viewer.test/
++ 1798051099.425019 grep -x HTTP/2
+HTTP/2
++ 1798051099.444621 curl -fsS https://viewer.test/series/metadata
++ 1798051099.444752 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
++ 1798051099.463208 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+++ 1798051099.463579 '[' 1 = 1 ']'
+++ 1798051099.463628 echo 204
++ 1798051099.463774 grep -x 204
+204
++ 1798051099.482994 reports 1
++ 1798051099.483021 local want=204
++ 1798051099.483038 '[' 1 = 1 ']'
++ 1798051099.483045 for from in team automated
++ 1798051099.483334 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051099.483482 grep -x 204
+204
++ 1798051099.505084 for from in team automated
++ 1798051099.505369 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051099.505494 grep -x 204
+204
+++ 1798051099.525377 docker exec wt-pacs-web cat /reports/visits.log
+++ 1798051099.525465 wc -l
++ 1798051099.561383 '[' 1 = 1 ']'
++ 1798051099.561649 docker exec wt-pacs-web cat /reports/visits.log
++ 1798051099.561807 grep -q automated
++ 1798051099.598494 docker rm -f wt-pacs-web wt-pacs-server
+wt-pacs-web
+wt-pacs-server
++ 1798051099.717566 for c in server web
++ 1798051099.717607 docker rename wt-pacs-server-previous wt-pacs-server
++ 1798051099.730225 docker start wt-pacs-server
+wt-pacs-server
++ 1798051099.804542 healthy server
+++ 1798051099.804933 seq 30
++ 1798051099.805679 for _ in $(seq 30)
+++ 1798051099.805975 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051099.818314 '[' starting = healthy ']'
++ 1798051099.818344 sleep 2
++ 1798051101.819332 for _ in $(seq 30)
+++ 1798051101.819843 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051101.834383 '[' starting = healthy ']'
++ 1798051101.834411 sleep 2
++ 1798051103.835615 for _ in $(seq 30)
+++ 1798051103.836071 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051103.848322 '[' healthy = healthy ']'
++ 1798051103.848352 echo 'server healthy'
+server healthy
++ 1798051103.848359 return
++ 1798051103.848379 for c in server web
++ 1798051103.848391 docker rename wt-pacs-web-previous wt-pacs-web
++ 1798051103.861268 docker start wt-pacs-web
+wt-pacs-web
++ 1798051103.962304 healthy web
+++ 1798051103.963036 seq 30
++ 1798051103.963890 for _ in $(seq 30)
+++ 1798051103.964250 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051103.976036 '[' starting = healthy ']'
++ 1798051103.976060 sleep 2
++ 1798051105.976975 for _ in $(seq 30)
+++ 1798051105.977389 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051105.990070 '[' starting = healthy ']'
++ 1798051105.990103 sleep 2
++ 1798051107.991496 for _ in $(seq 30)
+++ 1798051107.991979 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051108.006305 '[' healthy = healthy ']'
++ 1798051108.006339 echo 'web healthy'
+web healthy
++ 1798051108.006345 return
++ 1798051108.006379 check d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051108.006673 docker inspect -f '{{.Config.Image}}' wt-pacs-server wt-pacs-web
++ 1798051108.007998 diff - /dev/fd/63
+++ 1798051108.008097 printf 'ghcr.io/dary-dc/wt-pacs-%s:%s\n' server d38be878bec8abc4a3deb817327e7824cc1a50d5 web d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798051108.019137 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798051108.019332 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798051108.019507 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ 1798051108.041108 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798051108.041225 grep -i '^cross-origin-embedder-policy: require-corp'
+cross-origin-embedder-policy: require-corp
++ 1798051108.060701 curl -fsS -o /dev/null -w 'HTTP/%{http_version}\n' https://viewer.test/
++ 1798051108.060833 grep -x HTTP/2
+HTTP/2
++ 1798051108.080198 curl -fsS https://viewer.test/series/metadata
++ 1798051108.080318 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
++ 1798051108.099913 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+++ 1798051108.100280 '[' 1 = 1 ']'
+++ 1798051108.100309 echo 204
++ 1798051108.100476 grep -x 204
+204
++ 1798051108.119215 docker rmi ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Untagged: ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:af1b2cb5c0d7f25d5da7beff0568054c1cca7ab41d0dae975b02f2750d04803d
+Untagged: ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:297fe736216f71a5b27950e9534be18f11cc18d0cdc1f36261103b96ed450bbf
++ 1798051108.174493 reports 2
++ 1798051108.174540 local want=204
++ 1798051108.174561 '[' 1 = 1 ']'
++ 1798051108.174571 for from in team automated
++ 1798051108.174965 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051108.175136 grep -x 204
+204
++ 1798051108.196397 for from in team automated
++ 1798051108.196700 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051108.196871 grep -x 204
+204
+++ 1798051108.216655 docker exec wt-pacs-web cat /reports/visits.log
+++ 1798051108.216738 wc -l
++ 1798051108.256214 '[' 2 = 2 ']'
++ 1798051108.256518 docker exec wt-pacs-web cat /reports/visits.log
++ 1798051108.256724 grep -q automated
++ 1798051108.295982 docker pull -q ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051109.067298 docker pull -q ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051109.824271 for c in web server
++ 1798051109.824298 docker stop wt-pacs-web
+wt-pacs-web
++ 1798051110.026946 docker rename wt-pacs-web wt-pacs-web-previous
++ 1798051110.042436 for c in web server
++ 1798051110.042470 docker stop wt-pacs-server
+wt-pacs-server
++ 1798051110.098105 docker rename wt-pacs-server wt-pacs-server-previous
++ 1798051110.113296 start f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051110.113380 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e EVERY_SERIES=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a --bind 127.0.0.1 --websocket
+b253ddb50dce0c827dd65570ac513ed2748f14e5d8c1eb178d192b26840a1e8e
++ 1798051110.236675 healthy server
+++ 1798051110.237057 seq 30
++ 1798051110.237956 for _ in $(seq 30)
+++ 1798051110.238343 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051110.252245 '[' starting = healthy ']'
++ 1798051110.252273 sleep 2
++ 1798051112.253421 for _ in $(seq 30)
+++ 1798051112.253847 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051112.267404 '[' starting = healthy ']'
++ 1798051112.267438 sleep 2
++ 1798051114.268670 for _ in $(seq 30)
+++ 1798051114.269141 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798051114.281676 '[' healthy = healthy ']'
++ 1798051114.281711 echo 'server healthy'
+server healthy
++ 1798051114.281718 return
++ 1798051114.281756 docker run -d --name wt-pacs-web --restart unless-stopped -p 127.0.0.1:443:443 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/srv/wt-pacs/wt:ro -v /etc/wt-pacs/tls:/tls:ro -v wt-pacs-reports:/reports --health-cmd 'wget -q -O /dev/null http://127.0.0.1:8765/' --health-interval 2s ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+f4cb90cf93ff40fb1b9ee6172ee4f7f27a5f2b5535775b57206492617699e30b
++ 1798051114.419583 healthy web
+++ 1798051114.420018 seq 30
++ 1798051114.420889 for _ in $(seq 30)
+++ 1798051114.421238 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051114.435639 '[' starting = healthy ']'
++ 1798051114.435673 sleep 2
++ 1798051116.436653 for _ in $(seq 30)
+++ 1798051116.437059 docker inspect -f '{{.State.Health.Status}}' wt-pacs-web
++ 1798051116.450099 '[' healthy = healthy ']'
++ 1798051116.450137 echo 'web healthy'
+web healthy
++ 1798051116.450144 return
++ 1798051116.450196 check f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051116.450482 docker inspect -f '{{.Config.Image}}' wt-pacs-server wt-pacs-web
++ 1798051116.450849 diff - /dev/fd/63
+++ 1798051116.450924 printf 'ghcr.io/dary-dc/wt-pacs-%s:%s\n' server f893d77432e439190d79b935c7c9e20d022d752a web f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051116.462517 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798051116.462698 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798051116.462837 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ 1798051116.485883 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798051116.486034 grep -i '^cross-origin-embedder-policy: require-corp'
+cross-origin-embedder-policy: require-corp
++ 1798051116.506943 curl -fsS -o /dev/null -w 'HTTP/%{http_version}\n' https://viewer.test/
++ 1798051116.507061 grep -x HTTP/2
+HTTP/2
++ 1798051116.526478 curl -fsS https://viewer.test/series/metadata
++ 1798051116.526622 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
++ 1798051116.546303 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+++ 1798051116.546673 '[' 1 = 1 ']'
+++ 1798051116.546708 echo 204
++ 1798051116.546841 grep -x 204
+204
++ 1798051116.565896 docker rm wt-pacs-web-previous wt-pacs-server-previous
+wt-pacs-web-previous
+wt-pacs-server-previous
++ 1798051116.588571 docker rmi ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5 ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+Untagged: ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+Deleted: sha256:a3b097b981307ed006bafed1d2018dcf6b76c3af89b2d081b667172ad4f887e3
+Untagged: ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+Deleted: sha256:a015fa4bab585cc8b44c749e6e9082b7cfdedbe85a4f0aecda4193ac1c7bbb0d
++ 1798051116.777499 COMMIT=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051116.777541 reports 3
++ 1798051116.777574 local want=204
++ 1798051116.777611 '[' 1 = 1 ']'
++ 1798051116.777625 for from in team automated
++ 1798051116.778047 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051116.778153 grep -x 204
+204
++ 1798051116.800470 for from in team automated
++ 1798051116.800838 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"new-machine"}' https://viewer.test/visit-report
++ 1798051116.800981 grep -x 204
+204
+++ 1798051116.821997 docker exec wt-pacs-web cat /reports/visits.log
+++ 1798051116.822082 wc -l
++ 1798051116.859875 '[' 3 = 3 ']'
++ 1798051116.860165 docker exec wt-pacs-web cat /reports/visits.log
++ 1798051116.860343 grep -q automated

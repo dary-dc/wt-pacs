@@ -1,0 +1,2 @@
+update: 6.7 s from docker stop to web healthy
+update: 6.6 s from docker stop to web healthy

@@ -1,0 +1,78 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798051118.993922 COMMIT=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051118.993928 NAME=viewer.test
++ 1798051118.993931 ADDR=127.0.0.1
++ 1798051118.993932 EMAIL=nobody@viewer.test
++ 1798051118.993936 FROM=/opt/series
++ 1798051118.993939 SERIES=us_cine_smoke
++ 1798051118.993941 NEW=f893d77432e439190d79b935c7c9e20d022d752a
++ 1798051118.993946 CORES='--cpus 2'
++ 1798051118.993948 VISIT_REPORTS=1
++ 1798051118.993956 set -o pipefail
++ 1798051118.994181 docker rm -f wt-pacs-web wt-pacs-server
+wt-pacs-web
+wt-pacs-server
++ 1798051119.129179 docker volume rm wt-pacs-transport
+wt-pacs-transport
++ 1798051119.142719 docker volume rm wt-pacs-reports
+wt-pacs-reports
++ 1798051119.153968 docker rmi ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Untagged: ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:af1b2cb5c0d7f25d5da7beff0568054c1cca7ab41d0dae975b02f2750d04803d
+Untagged: ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+Deleted: sha256:297fe736216f71a5b27950e9534be18f11cc18d0cdc1f36261103b96ed450bbf
++ 1798051120.201563 rm -f /etc/wt-pacs/seccomp-uring.json
++ 1798051120.203073 rm -rf /srv/wt-pacs-studies
++ 1798051120.205138 rm -rf /etc/letsencrypt/live/viewer.test
++ 1798051120.206509 rm -rf /etc/wt-pacs /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798051120.208427 ufw status
++ 1798051120.208575 grep -q '^Status: active'
++ 1798051120.246231 apt-get purge -y -q --autoremove docker.io containerd runc certbot
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  bridge-utils* certbot* containerd* dns-root-data* dnsmasq-base* docker.io*
+  python3-acme* python3-certbot* python3-configargparse* python3-icu*
+  python3-josepy* python3-parsedatetime* python3-rfc3339* runc* ubuntu-fan*
+0 upgraded, 0 newly installed, 15 to remove and 238 not upgraded.
+After this operation, 284 MB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217854 files and directories currently installed.)
+Removing ubuntu-fan (0.12.16+24.04.1) ...
+ubuntu-fan: removing default /etc/network/fan configuration
+Removing bridge-utils (1.7.1-1ubuntu2) ...
+Removing certbot (2.9.0-1ubuntu0.1) ...
+Removing docker.io (29.1.3-0ubuntu3~24.04.2) ...
+'/usr/share/docker.io/contrib/nuke-graph-directory.sh' -> '/var/lib/docker/nuke-graph-directory.sh'
+[0;1;38;5;185mStopping 'docker.service', but its triggering units are still active:[0m
+[0;1;38;5;185mdocker.socket[0m
+Removing containerd (2.2.1-0ubuntu1~24.04.4) ...
+Removing dns-root-data (2024071801~ubuntu0.24.04.1) ...
+Removing dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Removing python3-certbot (2.9.0-1ubuntu0.1) ...
+Removing python3-acme (2.9.0-1) ...
+Removing python3-configargparse (1.7-1) ...
+Removing python3-icu (2.12-1build2) ...
+Removing python3-josepy (1.14.0-1) ...
+Removing python3-parsedatetime (2.6-3) ...
+Removing python3-rfc3339 (1.1-4) ...
+Removing runc (1.3.4-0ubuntu1~24.04.1) ...
+Processing triggers for dbus (1.14.10-4ubuntu4.2) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217194 files and directories currently installed.)
+Purging configuration files for ubuntu-fan (0.12.16+24.04.1) ...
+Purging configuration files for docker.io (29.1.3-0ubuntu3~24.04.2) ...
+
+Nuking /var/lib/docker ...
+  (if this is wrong, press Ctrl+C NOW!)
+
++ sleep 10
+
++ rm -rf /var/lib/docker/buildkit /var/lib/docker/containers /var/lib/docker/engine-id /var/lib/docker/network /var/lib/docker/nuke-graph-directory.sh /var/lib/docker/plugins /var/lib/docker/rootfs /var/lib/docker/runtimes /var/lib/docker/swarm /var/lib/docker/tmp /var/lib/docker/volumes
+dpkg: warning: while removing docker.io, directory '/usr/libexec/docker/cli-plugins' not empty so not removed
+Purging configuration files for dnsmasq-base (2.91-0ubuntu0.24.04.2) ...
+Purging configuration files for bridge-utils (1.7.1-1ubuntu2) ...
+Purging configuration files for certbot (2.9.0-1ubuntu0.1) ...
+Purging configuration files for containerd (2.2.1-0ubuntu1~24.04.4) ...
++ 1798051135.436400 rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt
