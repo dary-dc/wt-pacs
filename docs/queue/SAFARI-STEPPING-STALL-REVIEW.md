@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 08:30 UTC
-heartbeat: 2026-12-23 08:30 UTC
+heartbeat: 2026-12-23 08:33 UTC
 by: uyc6PagE
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge" wording per the row (not merged) or blockers as fix rows +
 
 ## Resume
 
+2026-12-23 08:33 UTC: rows recomputed (all page numbers match); B1 found: probe crosses view worker+downloader, view worker posted the loss 0.48-1.00 s before the release at paint+16.04-16.10 s, 16 of 16. Next: comment budget + line-doc size on scratch merge, findings.md, fix row + review appended
 2026-12-23 08:30 UTC: claimed. Next: the brief.
 
 ## Result
