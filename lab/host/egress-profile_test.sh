@@ -56,6 +56,8 @@ def udp(port):
         data, peer = s.recvfrom(2048)
         if data == b"gso":
             s.sendmsg([b"y" * 10000], [(socket.SOL_UDP, 103, struct.pack("H", 1000))], 0, peer)
+        elif data.startswith(b"gso "):
+            s.sendmsg([b"z" * 1200 * int(data[4:])], [(socket.SOL_UDP, 103, struct.pack("H", 1200))], 0, peer)
         else:
             s.sendto(data, peer)
 def tcp(port):
@@ -201,7 +203,7 @@ echo "each profile of interest is on the product's port with its own arguments"
 for case in "clean-40|netem .*limit 667 .*rate 40Mbit" "loss1-40|netem .*limit 667 .*loss 1% .*rate 40Mbit" \
   "loss3-40|netem .*limit 667 .*loss 3% .*rate 40Mbit" "burst1-40|netem .*limit 667 .*loss gemodel p 0.26% r 25.8% .*rate 40Mbit" \
   "deep-18|netem .*limit 1235 .*delay 23ms.*rate 18Mbit" "far-40|netem .*limit 1000 .*delay 100ms.*rate 40Mbit" \
-  "policer-10|tbf 7a73: .*rate 10Mbit burst 32Kb"; do
+  "policer-10|police .*rate 10Mbit burst 32Kb"; do
   in_srv "$helper" apply "${case%%|*}" 60
   shows "${case#*|}" "${case%%|*}"
 done
@@ -219,6 +221,30 @@ in_srv "$helper" apply policer-10 60
 read -r got _ <<<"$(probe 200 1200 0)"
 echo "  200 sent, $got back"
 ((got >= 20 && got <= 120)) || fail "policer-10: $got of 200"
+
+# 32 kB is 26 datagrams of 1 242 B on the wire: a bundle policer passes a send of 32 whole or not at all.
+echo "policer-10 judges each datagram on arrival: with the bucket full, sends of 3, 7 and 24 arrive whole, one of 32 in part"
+in_srv "$helper" apply policer-10 60
+sends=$(in_cli python3 -c '
+import socket
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(0.3)
+for _ in range(5):
+    for n in (3, 7, 24, 32):
+        s.sendto(b"gso %d" % n, ("10.77.0.1", 4433)); got = 0
+        try:
+            while True:
+                s.recvfrom(2048); got += 1
+        except socket.timeout:
+            print(f"{n}:{got}")')
+# matchall's rule hits count its decisions; the police's own packets count a bundle's datagrams.
+hits=$(in_srv "$helper" show | grep -oE "rule hit [0-9]+" | awk '{ print $3; exit }')
+echo "  sent:arrived $(echo $sends); police decisions: $hits for $((5 * 66)) datagrams"
+[[ $hits == $((5 * 66)) ]] || fail "the police judged $hits times, not once a datagram"
+for send in $sends; do
+  n=${send%%:*} got=${send#*:}
+  if ((n < 32)); then ((got == n)) || fail "policer-10 cut a send of $n that fits its bucket: $got"
+  else ((got >= 20 && got < 32)) || fail "policer-10 passed a send of 32 whole or not at all: $got"; fi
+done
 
 echo "far-40 adds its 100 ms one way, deep-18 its 23 ms"
 in_srv "$helper" apply far-40 60
