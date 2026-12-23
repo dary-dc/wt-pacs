@@ -1,0 +1,9 @@
+type-not-recorded: rc=1 KILLED FAIL change: the switch's silence re-dials WebTransport, a later silence the WebSocket (quic,tcp)
+offline-not-recorded: rc=1 KILLED FAIL offline: the switch's silence re-dials WebTransport, a later silence the WebSocket (quic,tcp)
+not-cleared: rc=1 KILLED FAIL change: the switch's silence re-dials WebTransport, a later silence the WebSocket (quic,quic,quic,quic)
+every-change: rc=1 KILLED FAIL type wifi: an estimate's change leaves the silence on the WebSocket (quic,quic,tcp)
+lost-ignores: rc=1 KILLED FAIL change: the switch's silence re-dials WebTransport, a later silence the WebSocket (quic,tcp)
+markClosed-dropped: rc=1 KILLED FAIL: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=false)
+lastError-clause: rc=1 KILLED AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+lt-to-le: rc=1 KILLED AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+lossless-lookahead: rc=1 KILLED AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
