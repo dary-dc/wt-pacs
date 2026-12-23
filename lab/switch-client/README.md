@@ -203,5 +203,7 @@ the setting and the cellular network's presence the cycle logged (`cellular`). O
 presence, not by the setting (`docs/native/evidence/native-migration.md` §5.3), with the settings each group ran under:
 per switch and arm the cycles, the waits counted and their medians; and D1 − E-os per round (a block's ask and setting,
 each arm's last attempt), its median and how many are positive; a round whose two arms logged different presence is
-`mixed`. Checked on a hand-made directory (`phone_rows_test.py`), on the fake adb's output and on 320 emulated runs put in
+`mixed`. A fill whose cycle logged `straddles` false (no frame begun before the switch, strictly, and landed after it:
+§5.3) gives a line with the note `no frame in flight at the switch` and no wait; both tables leave it out and count it
+as `reported`. Checked on a hand-made directory (`phone_rows_test.py`), on the fake adb's output and on 320 emulated runs put in
 `phone.py`'s layout; not on a phone's rows.
