@@ -58,7 +58,7 @@ does not:
 
 | event | what the system tells the app, and when | what the first version does | label |
 | --- | --- | --- | --- |
-| **Wi-Fi lost** (abrupt) | Android: `onAvailable(mobile)` on the default-network callback once mobile is the default, 0.08–0.23 s after Wi-Fi's address went (*SD* §1, *measured*, one phone); `onLost(Wi-Fi)` on a callback for Wi-Fi itself, which with mobile kept off can come before any `onAvailable` (*theory*); Apple: a path update | **dial at once** on mobile; its asks are asked again on the new one; the old connection is kept, silent, until the new one is ready (the tunnel row below), then closed as rule 4 says | *source*; the action *theory* |
+| **Wi-Fi lost** (abrupt) | Android: `onAvailable(mobile)` on the default-network callback once mobile is the default, `S + D_os` after Wi-Fi's address went: `S` 0.08–0.23 s, the OS's default moving (*SD* §1, *measured*, one phone), `D_os` no row (§2); `onLost(Wi-Fi)` on a callback for Wi-Fi itself, which with mobile kept off can come before any `onAvailable` (*theory*); Apple: a path update | **dial at once** on mobile; its asks are asked again on the new one; the old connection is kept, silent, until the new one is ready (the tunnel row below), then closed as rule 4 says | *source*; the action *theory* |
 | **Wi-Fi fading** | Android: `onLosing` "is not guaranteed to be called before NetworkCallback.onLost" (*NM* §1); Apple: `betterPathUpdateHandler` | on `onLosing` or a better path: **dial beside the living session**; with no warning, as Wi-Fi lost | *source*; *theory* |
 | **Wi-Fi back** (mobile to Wi-Fi) | `onAvailable(Wi-Fi)` as the new default; mobile lingers `L` = 1.70–2.08 s (*SD* §1, *measured*) | **dial beside the living session** on Wi-Fi; the old finishes what it owes, then closes; new asks go to the new connection once it is ready | *measured* `L`; *theory* |
 | **a new address on the same network** (a renewed lease, an IPv6 address rotated) | Android: `onLinkPropertiesChanged` with the new `LinkAddress` list (no `onAvailable`: the network is the same); Apple: a path update (*not read* whether one fires) | **nothing**: the socket is bound to the network, not an address, and quinn sets no source address, so the kernel sends from the new one and the server moves the connection passively (*NM* §2) | *source* for the callback and quinn; the passive move on a network-bound socket *theory* (*AE*'s sockets were bound to addresses) |
@@ -111,8 +111,9 @@ held; and a series whose memory window is smaller than `k` at cine pace (none of
 2. **An ask belongs to the connection it was written on.** At the switch: asks owed on a dead connection move to the new
    one at once; asks owed on a living one (make-before-break) stay there until it ends, then move. Its deadline is
    `onLosing`'s `maxMsToLive`, which only a callback registered for that network (mobile) receives, not the default
-   network's (*NM* §1); an ask whose frame needs longer than the time left is asked again on the new connection at once,
-   the first copy kept. New asks go to the new connection from the moment it is ready.
+   network's (*theory*: neither *NM* §1 nor the Android page says so); an ask whose frame needs longer than the time
+   left is asked again on the new connection at once, the first copy kept. While the new connection dials, new asks go
+   to the old one if it lives; from the moment the new one is ready, to the new. A dial never holds the reader's asks back.
 3. **Duplicates.** A frame may arrive on both. The first whole copy that passes its check is kept (`docs/native/design.md`
    §Rules: `exact` only after the digest), the second is dropped unread. The client keys frames by index, so no ask
    needs to be cancelled to be safe; an ask moved to the new connection is cancelled on the old one only to save bytes.
@@ -155,7 +156,7 @@ change open in [`../../transport/design.md`](../../transport/design.md) §Open (
 
 **What it needs** (*theory* except where marked): the server reachable at the **same address** from the new network
 (true for one server; behind several, a load balancer that routes by connection ID, not read here); the server
-allowing it (`quic.migration(true)`, `server/src/transport/server.rs:293`, *source*); and a failure path for every case
+allowing it (`quic.migration(true)`, `server/src/transport/server.rs:297`, *source*); and a failure path for every case
 a move cannot serve, an address family change without translation, a server restart, a long sleep, which is this
 version's reconnect. **In quinn the call is one line**, `Endpoint::rebind(socket)` (`quinn/src/endpoint.rs:243`, *NM*
 §2, *source*): its cost is not the code but the second path through every test (both ways tried at every event above)
@@ -180,7 +181,8 @@ half-received frame is what theory says.
 GitHub runner, as *AE* ran it: behaviour, and times only **between arms interleaved on the same machine**, never quoted
 as a phone's (queue rules). Each path shaped with `netem` to `R` = 80 ms and 20 Mbit/s (inside the phone's 49–111 ms
 and 20–40 Mbit/s, *SD* §1); the new path usable 0.2 s after the old goes (`S`, inside the phone's 0.08–0.23 s); the
-OS's word is the rtnetlink trigger (`--trigger os`), standing for `D_os`. Frames of 607 kB (synthetic, `FRAME_KIB=593`,
+OS's word is the rtnetlink trigger (`--trigger os`), whose delay `D_rt` (the switch to the app's signal, logged per
+round) stands for `D_os`. Frames of 607 kB (synthetic, `FRAME_KIB=593`,
 `dbts_a1`'s per-frame size, *SD* §1) in every cell.
 
 **Arms**, each run in every round, in an order drawn from a seeded shuffle (the seed in the row's page):
@@ -195,23 +197,36 @@ mode, which keeps the old while its address stays, *AE*), **move** (`migrate --t
 | W-jump | Wi-Fi lost when half of the jumped-to frame has arrived (a switch fired on a byte count) | a jump to a frame not held |
 | B-read | Wi-Fi back, the old path alive 2 s | as W-read |
 | B-jump | Wi-Fi back, half of the jumped-to frame arrived | a jump to a frame not held |
-| B-dead | Wi-Fi back, the new path carrying nothing for 1.5 s, the old alive 2 s | as W-read |
+| B-dead | Wi-Fi back, the new path carrying nothing for 0.5 s, the old alive 2 s; the switch while a frame is owed | as W-read |
 | W-early | Wi-Fi lost 0.5 s after the first frame | reading pace, `k` = 4 asked, not yet filled |
+
+**The switch's phase.** In W-read, B-read and B-dead the switch falls `φ` after the reader's last ask, drawn per round
+from the seeded shuffle's generator: uniform over 0 to `P` in W-read and B-read, over 0 to 0.30 s in B-dead (so a frame,
+`R + X(F)` ≈ 0.32 s long, is owed at the switch). `φ` is logged.
+
+**B-dead against the handshake's timer** (*source*: quinn-proto 0.11.19, `connection/paths.rs` `pto_base` = srtt +
+4·rttvar, `RttEstimator::new` rttvar = initial RTT / 2, `config/transport.rs` initial RTT 333 ms, `connection/mod.rs`
+`pto_time_and_space` doubling it per probe; crate `0e750cca55fe`; the arithmetic *derived*). The first probe timeout of
+a new connection is 333 + 4 × 166.5 ≈ 1.0 s, then 2.0 s more. The dead window is 0.5 s, under the first: the Initial
+sent at `D_rt` (under 0.5 s) is lost, resent at `D_rt` + 1.0 s, and the new connection is ready at `D_rt` + 1.0 s + `R`
+≈ `D_rt` + 1.08 s, inside the old path's 2 s. (A 1.5 s window would put the resend at `D_rt` + 3.0 s, after the old path
+ends, and the cell would read quinn's backoff in both arms.) A round whose logged `D_rt` is 0.5 s or more has no lost
+Initial; it is reported apart.
 
 **The reading.** A frame is *shown late* by `max(0, its last byte − its due time)`, its due time the moment the reader
 reaches it (`k · P` after its **first** ask; for a jump, the jump itself; a re-ask does not restart it, *AE*'s
 correction of 2026-12-23). Per run: the frames shown late and their sum in ms; for a jump, its wait. Logged per round
-besides: the part of the frame received at the switch (`f/F`), and the server's time of declaring the old path's data
-lost. Misses (a run that times out) are counted and reported, not dropped.
+besides: `φ` or the part of the frame received at the switch (`f/F`), `D_rt`, the new connection's ready time, and the
+server's time of declaring the old path's data lost. Misses (a run that times out) are counted and reported, not dropped.
 
 **Predictions and what refutes them** (*theory*, from §2 and §4):
 
 | | prediction | refuted when |
 | --- | --- | --- |
-| P1 | W-read, B-read: no frame late in any arm (the wait 0.2 s + `D_rt` + `2R + X(F)` ≈ 0.64 s, under `P`) | any arm shows a late frame in more than 1 of 12 rounds |
+| P1 | W-read, B-read: no frame late in any arm but at the margin below. W-read's wait, 0.2 s + `D_rt` + `2R + X(F)` = 0.60 s + `D_rt`, is under `P`; a frame owed at the switch (`φ` < 0.32 s) is due `P − φ` after it, so the reconnect arms show it late only for `φ` above `P` − 0.60 s − `D_rt` = 0.33 s − `D_rt`, by less than `D_rt` − 0.01 s: about 3 % of rounds at `D_rt` = 40 ms (*derived*) | any arm shows a late frame in more than 1 of 12 rounds, or one in a round whose `φ` is under 0.30 s − `D_rt` |
 | P2 | W-jump: the move's wait less make-before-break's about −`ΔX`, −0.12 s at half the frame (§4) | per round outside −0.16 to −0.04 s in ≥ 9 of 12: §4's formulas are wrong; below −0.10 s in ≥ 9 of 12: the owner's choice of §4 |
 | P3 | B-jump and B-read: make-before-break no slower than the move | the move faster by > 100 ms in ≥ 9 of 12 rounds |
-| P4 | B-jump: make-before-break faster than plain reconnect, by about one handshake; B-dead: make-before-break shows no late frame, plain reconnect shows one | neither difference over 100 ms in ≥ 9 of 12 rounds: make-before-break is dropped, plain reconnect is simpler |
+| P4 | B-jump: make-before-break faster than plain reconnect by `D_rt + 2R + ΔX` ≈ 0.28 s + `D_rt` (§2: the whole frame asked again on the new connection, `D_rt + 2R + X(F)`, against `X(f)` on the old path); B-dead: make-before-break shows no late frame (its asks ride the old path until the new is ready at ≈ `D_rt` + 1.08 s), plain reconnect shows the owed frame late in every round, by `D_rt` + 0.47 s + `φ` (it lands at `D_rt` + 1.08 s + `R + X(F)`, due at `P − φ`) | neither difference over 100 ms in ≥ 9 of 12 rounds: make-before-break is dropped, plain reconnect is simpler |
 | P5 | W-early: the reconnect arms' late sum within 100 ms of the move's, plus the move's `ΔX` saving on a frame in flight | the move better by more than that in ≥ 9 of 12 rounds |
 
 **What each outcome leads to.** P1–P5 hold: the first version is built as §1–§3 say, and the owner weighs §4's
@@ -221,9 +236,12 @@ refuted: make-before-break leaves the design. P1 refuted: *nearby*'s depth, not 
 best (the server acknowledging at once on the new path), and the logged loss-declaration times are read for a move
 waiting on quinn's backed-off probe timer (*NM* §2) rather than on its design.
 
-**What the trial must build first** (in `lab/switch-client`): a reader that holds `k` ahead at a pace and records each
+**What the trial must build first** (in `lab/switch-client`): make-before-break's dial off the run's event loop (today
+`run.rs` `make_before_break` awaits the handshake inside the `select!` loop that holds the pace tick, so the reader asks
+nothing while it dials): the pace keeps asking, on the old connection until the new one is ready (§3 rule 2), and each
+frame's due time follows the pace's schedule, not a delayed ask; a reader that holds `k` ahead at a pace and records each
 frame's due time from its first ask; a jump; a switch fired at a byte count of a frame; the plain-reconnect arm (the old
-dropped at the dial); the two logs above; `netem` on both paths and a dead new path in `emulate.sh`. A page of the
+dropped at the dial); the logs above; `netem` on both paths and a dead new path in `emulate.sh`. A page of the
 decision, these cells and the seed, pushed before the first counted run.
 
 ## 6. The same policy in the browser's client
@@ -247,8 +265,10 @@ same policy only where `change` fires, and waits its own noticing elsewhere: 1.6
 
 ## Fixtures and limits
 
-No run. The waits rest on one phone, one carrier, two evenings (*SD* §1) and on quinn 0.11.19 as the lab pins it
-(*NM* §2). `D_os` has no row on any device; Apple's behaviour after a path update is not read for QUIC (*NM* §1). The
+No run. The waits rest on one phone, one carrier, two evenings (*SD* §1) and on quinn 0.11.11 and quinn-proto 0.11.19
+as the lab pins them, both patched (*NM* §2). `D_os` has no row on any device; Apple's behaviour after a path update is
+not read for QUIC (*NM* §1). B-dead's timer assumes quinn-proto's default initial RTT: `lab/switch-client/src` sets none; wtransport's
+own client default is not read. The
 memory window's depth is the code's arithmetic on three frame geometries, not a measured fill. The trial is emulation:
 it shows behaviour and differences between arms on one runner, never a phone's times.
 
