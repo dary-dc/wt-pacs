@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:50 UTC
-heartbeat: 2026-12-23 17:50 UTC
+heartbeat: 2026-12-23 17:53 UTC
 by: 9avPfH9q
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether `claude/host-by-hand` at `07d98c371` (BY-HAND-REPORTS: `de2b231
 
 ## Resume
 
+2026-12-23 17:53 UTC: claims reread: run 51397703449 4/4 green at 07d98c371, counts and 4.2 s hold; mutant clean and red. Three brief checks all absent from the page (alias /studies/, workers' reopen blocked by the root 0700 folder, 8765 fixed). Next: findings.md, fix row + review appended, done blocked
 2026-12-23 17:50 UTC: claimed. Next: the brief.
 
 ## Result
