@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import reduce  # noqa: E402
+import shaper_drops  # noqa: E402
 import split  # noqa: E402
 
 TYPES = ["QUIC_SESSION_WEBTRANSPORT_CLIENT_ALIVE", "QUIC_SESSION_PACKET_SENT", "QUIC_SESSION_PACKET_RECEIVED",
@@ -166,8 +167,21 @@ class Split(unittest.TestCase):
                 {"arm": "WTs", "kind": "plain", "F": 470, "start": {"server": server(["Startup"])}},
                 {"arm": "WTs", "kind": "jump", "F": 9_000, "start": {"server": server(["Startup"])}}]
         lines = split.arm_modes(rows).splitlines()
-        self.assertIn("| WT | 2 | 2 | 1 | ProbeBw 1, ProbeRtt 1 | 800 |", lines)
-        self.assertIn("| WTs | 2 | 0 | 0 | Startup 2 | 470 |", lines)
+        self.assertIn("| WT | 2 | 2 | 1 | ProbeBw 1, ProbeRtt 1 | 800 | 0 | 0, None |", lines)
+        self.assertIn("| WTs | 2 | 0 | 0 | Startup 2 | 470 | 0 | 0, None |", lines)
+
+
+class ShaperDrops(unittest.TestCase):
+    def test_a_drop_reads_against_the_sends_before_the_counters_read(self):
+        """quinn's packets past the counters' read are not charged to the shaper: two sends of 24 dropped, 48 never
+        crossed, 24 a send, though 100 more left after the page's end."""
+        row = {"arm": "WT", "dial": 1_000, "end": 500,
+               "counters": {"server->client": [{"packets": 952, "dropped": 2}, {"packets": 952, "dropped": 2}]}}
+        samples = [{"unix_ms": 1_450, "sent_packets": 1_000, "lost_packets": 48},
+                   {"unix_ms": 1_550, "sent_packets": 1_100, "lost_packets": 48}]
+        v = shaper_drops.visit(row, samples)
+        self.assertEqual((v["sends_dropped"], v["never_crossed"], v["per_send"], v["lost"]), (2, 48, 24, 48))
+        self.assertIn("| 0 | 0 |", shaper_drops.table([v]))
 
 
 if __name__ == "__main__":

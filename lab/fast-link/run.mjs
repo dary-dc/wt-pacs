@@ -160,6 +160,7 @@ async function shaper() {
 
 /** Each direction's shaper drops and bytes (tc -s), the server's UDP and the client's UDP counters. */
 function counters(link) {
+  // `dropped` counts sends, not packets: a GSO send (≤ 24 QUIC packets, or a TCP burst) is one. docs/rig-limits.md §3
   const tcStats = (out) => [...out.matchAll(/qdisc (\w+) .*?\n\s*Sent (\d+) bytes (\d+) pkt \(dropped (\d+), overlimits (\d+)/g)]
     .map((m) => ({ qdisc: m[1], bytes: +m[2], packets: +m[3], dropped: +m[4], overlimits: +m[5] }));
   const udp = (out) => {

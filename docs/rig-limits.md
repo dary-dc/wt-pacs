@@ -220,6 +220,12 @@ Instrument notes, each of which would have produced a wrong number:
   count, bursty by construction). Every variant here runs with `--segmentation-offload false`, a lab
   flag added for this (since row 264, in a `lab-levers` build only). The server's own loss count then matches the configured rate: 1.41 %,
   2.87 %, 1.45 %.
+  *The same on the runners' veth shaper (2026-12-23, `lab/fast-link/run.mjs`, read in the kernel's source):* a
+  `tc -s` `dropped` there counts sends, not packets, in both netem and its `tbf` child (netem counts its child's drops
+  again), while `Sent … pkt` counts packets. quinn's sends hold up to 24 packets (its patched batch); TCP's GSO bursts
+  likewise. At 300 Mbit/s · 40 ms a dropped send held 17.8–22.9 packets
+  ([`transport/evidence/late-quic-start.md`](transport/evidence/late-quic-start.md) §18, measured). A count of zero
+  is still zero.
 * **Only UDP 4435 reaches the rig from outside**; 4436 and 4437 pass its host firewall, but no
   session arrives. The variants share one port, and the server restarts per run.
 * `netem_validation.sh` was not run: it compares the real path with a locally *simulated* RTT,

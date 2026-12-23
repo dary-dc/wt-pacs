@@ -106,7 +106,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
   [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
   its rows cannot tell the two apart. On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop
-  at the 100 ms queue (WT a median 364 packets a fill, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
+  at the 100 ms queue (WT a median 364 GSO sends a fill, H3 69: ~20 packets a send, so ~22 % of WT's packets, *derived*,
+corrected 2026-12-23 from "packets", [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §18) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the

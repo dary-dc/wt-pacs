@@ -240,8 +240,8 @@ UDP 1 000 (300) Mbit/s each way on the wire; TCP likewise but at 1000 · 150, wh
 built). The echo read 40.3, 5.5, 40.3 and 150.3 ms. Check 2: no other thread above 0.58 of a core in any visit, no
 core's softirq above 0.13. Check 3: Chromium 158's windows read at its tag as §2's ("`kQuicStreamMaxRecvWindowSize = 6
 * 1024 * 1024`", "`kSpdyStreamMaxRecvWindowSize = 6 * 1024 * 1024`", `rows/windows-158.0.8127.88.txt`). Check 4:
-wire bytes ÷ envelope bytes delivered 1.047–1.049 on every arm; the shaper's queue dropped packets only at 300 · 40, and
-only on the QUIC arms (below). No visit VOID, none timed out, every frame exact.
+wire bytes ÷ envelope bytes delivered 1.047–1.049 on every arm; the shaper's queue dropped only at 300 · 40, and
+only on the QUIC arms (below; its count is of sends, not packets: `late-quic-start.md` §18). No visit VOID, none timed out, every frame exact.
 
 **The browser's receive path** (measured, the network service's IO thread over plain visits, ms per 10⁶ B): QUIC
 3.4–5.2 (WT 3.4–4.5, H3 3.8–5.2), TCP 1.3–6.5 (WS 1.3–4.3, H2 2.0–6.5), so 1.5–2.4 Gbit/s for QUIC on this runner,
@@ -272,7 +272,10 @@ detectable loss was above the 5 % bar at 1000 · 5 and 1000 · 40, so "not concl
 **By §4's own rule, P1 refuted means "the rig, not the arms, is measured; nothing else from it counts."** The rows
 point elsewhere, and this section says so without overriding the rule: check 1 carried the rate each way, check 2 found
 no busy thread, the TCP arms met their link-bound floors (1 339 against 1 321 and 1 361 ms), and only the QUIC arms
-lost packets to the 100 ms queue, WT a median 364 a fill (of ~24 700) and H3 69, while no TCP visit lost one. That is
+lost packets to the 100 ms queue, WT a median 364 sends a fill and H3 69, while no TCP visit lost one (*corrected
+2026-12-23*: first read as packets "of ~24 700"; the shaper counts a GSO send of up to 24 packets as one drop, and at
+this cell a dropped send held 17.8–22.9 packets in `late-quic-start.md` §18's run, so WT's is about 6 500–8 300
+packets a fill, ~22 % of those sent: *derived*, not counted on this run). That is
 the overflow [`sent-bytes.md`](https://github.com/dary-dc/wt-pacs/blob/claude/sent-bytes/docs/transport/evidence/sent-bytes.md)
 found at 150 ms and 20 Mbit/s and laid on quinn's `bbr` (its outcome S), seen here at 40 ms and 300 Mbit/s on a kernel
 shaper. That it is what costs WT its 12 % at 300 · 40 is **theory**: the run did not vary the sender. So every verdict
