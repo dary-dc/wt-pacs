@@ -23,6 +23,8 @@ Closes 2026-12-29 23:59 UTC.
   `gate.yml` does. Raw rows leave as a workflow artifact and are committed by the session. If the push of a workflow file is
   refused, the row ends `blocked` with the refusal quoted: no other way round it.
 * Nothing here runs on a phone or on the lab host. Client data and addresses never enter the repository.
+* **A line doc over its size is not a round of its own (2026-12-23).** Before a row ends, its branch is merged in a scratch tree onto the branch it targets and the gate's line-doc size step is run there; over it, the row trims the line doc. A review that finds
+  only that, or only a doc's wording, says it as a minor; one row gathers such minors at the end. No fix row for them alone.
 
 ## Rows
 
@@ -322,7 +324,7 @@ Closes 2026-12-29 23:59 UTC.
 | GATHER-FIXES-FIX (appended by GATHER-FIXES-REVIEW, 12-22 23:45: B1, B2; m1, m2, n1) | 12-22 23:45 | — | `claude/release-gather-fixes`, pulled first; draft PR 679 updated, CI green | 12-25 12:00 |
 | GATHER-FIXES-FIX-REVIEW (appended by GATHER-FIXES-REVIEW, 12-22) | 12-22 23:45 | GATHER-FIXES-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | FLAKY-CHECKS-FIX (appended by GATHER-FIXES-FIX, 12-23: m2) | 12-23 00:30 | — | `claude/flaky-checks-fix` from `claude/release-gather-fixes`; draft PR into it | 12-27 12:00 |
-| FLAKY-CHECKS-FIX-REVIEW (appended by GATHER-FIXES-FIX, 12-23) | 12-23 00:30 | FLAKY-CHECKS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| FLAKY-CHECKS-FIX-REVIEW (appended by GATHER-FIXES-FIX, 12-23) | 12-23 03:15 | FLAKY-CHECKS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
 | GATE-LAB-ASIDE-REVIEW | 12-22 22:05 | GATE-LAB-ASIDE done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE-FIX (appended by GATE-LAB-ASIDE-REVIEW, 12-22 23:35) | 12-22 23:35 | GATE-LAB-ASIDE-REVIEW done | `claude/gate-lab-aside`, PR 676 updated; tests that fail first | 12-25 12:00 |
@@ -348,7 +350,7 @@ Closes 2026-12-29 23:59 UTC.
 | WIRE-ASKS-TRIM-FIX (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10: B1; m1, m2, n1, n2) | 12-23 00:10 | — | `claude/wire-asks-trim`, PR 687 updated; CI's gate green on a `claude/release-*` push of its tip | 12-28 12:00 |
 | WIRE-ASKS-TRIM-FIX-REVIEW | 12-23 00:10 | WIRE-ASKS-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | CRAFTED-PORT-RACE (appended by WIRE-ASKS-TRIM-FIX-REVIEW, 12-23 01:24: m1) | 12-23 01:24 | — | `claude/crafted-port-race` from `claude/release-v0`; draft PR | 12-28 12:00 |
-| CRAFTED-PORT-RACE-REVIEW | 12-23 01:24 | CRAFTED-PORT-RACE done | blind, §Reviews; not merged | 12-29 12:00 |
+| CRAFTED-PORT-RACE-REVIEW | 12-23 03:15 | CRAFTED-PORT-RACE done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1) | 12-22 23:52 | — | `claude/url-aliases-out`, PR 685 updated; CI's gate green | 12-28 12:00 |
@@ -376,17 +378,17 @@ Closes 2026-12-29 23:59 UTC.
 | FAST-LINK-RUN-FIX | 12-23 01:00 | — | `claude/fast-link-run`, PR 683 updated: the page, `floors.py` and design.md corrected in place; no new run | 12-25 20:00 |
 | FAST-LINK-RUN-FIX-REVIEW | 12-23 01:00 | FAST-LINK-RUN-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | WT-START-MODE | 12-23 01:00 | — | `claude/wt-start-mode` from `claude/fast-link-run`: a page pushed first, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
-| WT-START-MODE-REVIEW | 12-23 01:00 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
+| WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | TRANSPORT-BY-LINK-FIX (added 12-23 01:48 by TRANSPORT-BY-LINK-REVIEW) | 12-23 01:48 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
-| TRANSPORT-BY-LINK-FIX-REVIEW | 12-23 01:48 | TRANSPORT-BY-LINK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| TRANSPORT-BY-LINK-FIX-REVIEW | 12-23 03:15 | TRANSPORT-BY-LINK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
 | APPLE-NETWORK-CHANGE-FIX | 12-23 00:35 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
 | APPLE-NETWORK-CHANGE-FIX-REVIEW | 12-23 00:35 | APPLE-NETWORK-CHANGE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
-| APPLE-NETWORK-CHANGE-FIX-2 (appended by APPLE-NETWORK-CHANGE-FIX-REVIEW, 12-23 01:35) | 12-23 01:35 | — | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
-| APPLE-NETWORK-CHANGE-FIX-2-REVIEW | 12-23 01:35 | APPLE-NETWORK-CHANGE-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-2 (appended by APPLE-NETWORK-CHANGE-FIX-REVIEW, 12-23 01:35) | 12-23 03:15 | — | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-2-REVIEW | 12-23 03:15 | APPLE-NETWORK-CHANGE-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
 | ELEMENT-BUFFER-CONTROL | 12-22 22:05 | — | `claude/element-buffer-control`: a page and a small cell; draft PR | 12-25 12:00 |
 | ELEMENT-BUFFER-CONTROL-REVIEW | 12-22 22:05 | ELEMENT-BUFFER-CONTROL done | blind, §Reviews; not merged | 12-26 12:00 |
 | NEXT-PATHS | 12-22 22:05 | — | `docs/queue/NEXT-PATHS/page.md` | 12-24 20:00 |
@@ -394,37 +396,45 @@ Closes 2026-12-29 23:59 UTC.
 | DISK-FILLS-FIRST | 12-22 22:05 | — | `claude/disk-fills-first` from `claude/disk-readers`: a page; draft PR | 12-25 12:00 |
 | DISK-FILLS-FIRST-REVIEW | 12-22 22:05 | DISK-FILLS-FIRST done | blind, §Reviews; not merged | 12-26 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN (from here: appended by NEXT-PATHS, 12-22 22:20) | 12-22 22:20 | NEXT-PATHS-REVIEW done | `claude/frames-over-http3-design` from `claude/release-v0`: a page and its pre-registered emulator cell; nothing built in the product; draft PR | 12-26 20:00 |
-| FRAMES-OVER-HTTP3-DESIGN-REVIEW | 12-22 22:20 | FRAMES-OVER-HTTP3-DESIGN done | blind, an advocate for WebTransport alone; not merged | 12-27 20:00 |
+| FRAMES-OVER-HTTP3-DESIGN-REVIEW | 12-23 03:15 | FRAMES-OVER-HTTP3-DESIGN done | blind, an advocate for WebTransport alone; not merged | 12-27 20:00 |
 | FIRST-VISIT-ROUND-TRIPS | 12-22 22:20 | — | `claude/first-visit-round-trips` from `claude/release-v0`: a page, its pre-registered cell in a container or on a CI runner, rows; draft PR | 12-26 12:00 |
-| FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-22 22:20 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
+| FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-23 03:15 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
-| ON-DEMAND-FROM-KEPT-REVIEW | 12-22 22:20 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
-| NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 01:20 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
-| NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 01:20 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
-| FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-22 22:35 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
-| FILL-ONE-BUFFER-REVIEW | 12-22 22:35 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
+| ON-DEMAND-FROM-KEPT-REVIEW | 12-23 03:15 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
+| NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 08:15 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
+| NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 08:15 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
+| FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-23 08:15 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
+| FILL-ONE-BUFFER-REVIEW | 12-23 08:15 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
-| RULED-OUT-RECHECK-REVIEW | 12-23 00:30 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
-| RULED-OUT-CORRECTIONS | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
-| RULED-OUT-CORRECTIONS-REVIEW | 12-23 00:45 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
-| DATA-CHANNEL-SWITCH | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
-| DATA-CHANNEL-SWITCH-REVIEW | 12-23 00:45 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
-| QUIC-PART-LEVERS | 12-23 00:45 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
-| QUIC-PART-LEVERS-REVIEW | 12-23 00:45 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
-| PHONE-OWED-CELLS | 12-23 00:45 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
-| PHONE-OWED-CELLS-REVIEW | 12-23 00:45 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
-| APP-OPTIONS | 12-23 00:30 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: one page; draft PR | 12-26 12:00 |
-| APP-OPTIONS-REVIEW | 12-23 00:30 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
+| RULED-OUT-RECHECK-REVIEW | 12-23 03:15 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
+| RULED-OUT-CORRECTIONS | 12-23 08:15 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
+| RULED-OUT-CORRECTIONS-REVIEW | 12-23 08:15 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH | 12-23 13:15 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH-REVIEW | 12-23 13:15 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
+| QUIC-PART-LEVERS | 12-23 13:15 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
+| QUIC-PART-LEVERS-REVIEW | 12-23 13:15 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-OWED-CELLS | 12-23 08:15 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
+| PHONE-OWED-CELLS-REVIEW | 12-23 08:15 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
+| APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: one page; draft PR | 12-26 12:00 |
+| APP-OPTIONS-REVIEW | 12-23 03:15 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
-| VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
-| TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
-| TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
-| PHONE-SITTING-1-READ | 12-23 01:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
-| PHONE-SITTING-1-READ-REVIEW | 12-23 01:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
-| PROBE-LOOPBACK-FIX | 12-23 01:15 | — | `claude/probe-loopback-fix` from `claude/app-shell-probe`: the fix, its tests, a CI build of both apps; draft PR | 12-25 12:00 |
-| PROBE-LOOPBACK-FIX-REVIEW | 12-23 01:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
-| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 01:06 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
-| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 01:06 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| VIEWER-IN-APP-SHELL-REVIEW | 12-23 03:15 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
+| TCP-CONTROLLERS | 12-23 08:15 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
+| TCP-CONTROLLERS-REVIEW | 12-23 08:15 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
+| PHONE-SITTING-1-READ-REVIEW | 12-23 03:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
+| PROBE-LOOPBACK-FIX | 12-23 03:15 | — | `claude/probe-loopback-fix` from `claude/app-shell-probe`: the fix, its tests, a CI build of both apps; draft PR | 12-25 12:00 |
+| PROBE-LOOPBACK-FIX-REVIEW | 12-23 03:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
+| SWITCH-BEST-DESIGNS | 12-23 03:15 | — | `claude/switch-best-designs` from `claude/release-v0`: one page; draft PR | 12-26 12:00 |
+| SWITCH-BEST-DESIGNS-REVIEW | 12-23 03:15 | SWITCH-BEST-DESIGNS done | blind, an advocate for reconnecting and one for moving; not merged | 12-27 12:00 |
+| SHORT-DROPS | 12-23 08:15 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
+| SHORT-DROPS-REVIEW | 12-23 08:15 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
+| APP-TRIAL-REACT-NATIVE | 12-23 13:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 13:15 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-NO-SOCKET | 12-23 13:15 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-NO-SOCKET-REVIEW | 12-23 13:15 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
+| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 08:15 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
+| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 08:15 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -2666,6 +2676,8 @@ By §Reviews.
 * **m1 to m4, n1, n2** as the findings word them; nothing else.
 Checked by: `scripts/check_links.py` no new unresolved path; the diff touches only the page, T6 and the line's row.
 
+*Added 2026-12-23, the owner:* one table more: each case in which the link's type misleads (a wired computer behind a slow or lossy line, Wi-Fi before a mobile router, a VPN, a dock, a wired hospital network behind a proxy), whether it is real for our readers and how one would know, and what the wrong choice would cost in it. A judgement is labelled so.
+
 ### TRANSPORT-BY-LINK-FIX-REVIEW (appended by TRANSPORT-BY-LINK-REVIEW, 2026-12-23)
 
 Blind, §Reviews: B1, M1, m1 to m4, n1, n2 closed, ENT's numbers and limits as `stacks.md` gives them, nothing else changed;
@@ -3015,10 +3027,11 @@ Blind, §Reviews: each cell's decision and protocol read; a phone-owed entry the
 
 ### APP-OPTIONS
 
-*The owner, 2026-12-23:* the option called first is not thereby the best; the analysis decides. What a framework costs depends on what is taken from it, so options have sub-options; React Native may run code like ours and bind native code. *Start from* `app-frameworks.md`, `native-parts.md`, `app-shell-options.md`, `candidate-discovery.md`; do not redo them. *Plan.* (1) **Our client by module** (transport, planner and downloader, cache, decoders, painter, view and its worker, the
-interface, telemetry): lines, and which browser features each uses, read from the code: so, which run in a JavaScript engine without a browser as they are, with a small stand-in, or not at all. (2) **Sub-options by what is taken:** the web view only; screens around a web view; the framework's interface with our JavaScript logic and native transport, decoders and painter; the interface with Rust alone; for React Native also its C++ and Rust bindings (JSI, Turbo Modules, Nitro, `uniffi-bindgen-react-native`), its
-threads for JavaScript (worklets), WebAssembly and WebGPU or GL packages, each by its own page and its maturity in its own words. (3) **One frame for every option**, WebKit and WebView shells, Tauri, Capacitor, React Native, Flutter, Compose and full Rust included: how it works; what of ours is kept, in lines; what is new and per platform; what it does on a network change, on Android and on Apple; copies of a frame and threads; what a reader would see differ; stores and updates; the way back to the browser; what would rule it out; what is not known and the one trial that tells it.
-(4) Rank only where a sourced constraint or a measurement decides; otherwise say what the choice turns on. Official sources verbatim. End: one plain table and the choices that are the owner's.
+*The owner, 2026-12-23:* this is a new goal, not the October one of a fast native client, so it starts from zero as its own subproject, in documents only. React Native is to be studied and tried, the others too; what a framework costs depends on what is taken from it; ways that need no socket inside the phone are wanted wherever they exist. *Write* `docs/app/README.md`, the subproject's front page, and one evidence page. *Plan.* (1) **The goal, before any option:** the reader's viewer goes on across a
+network change on Android and on Apple devices; the frames exact as today; no slower than the browser's viewer; the least new code to keep; it fits the web platform that exists, and the browser stays a way back. State it, what would show it met, and what is not asked (a rewrite is among the last options). (2) **The options from zero**, from the platforms' own pages and not from our October table: then read `docs/native/`, `app-frameworks.md`, `native-parts.md`, `app-shell-options.md`, `candidate-discovery.md`, and mark each claim used *holds*,
+*re-open* or *moot* for this goal. The October plan is not edited; its page gets one line that points here. (3) **Our client by module** (transport, planner and downloader, cache, decoders, painter, the view's worker, interface, telemetry): lines, the browser features each uses, so which run in a JavaScript engine without a browser as they are, with a small stand-in, or not. (4) **Sub-options by what is taken**, in two families kept apart: **the page kept** (loopback WebSocket; no socket: a scheme the app answers, messages, Android's shared memory; HTTP/3 `fetch` in Android's web view, which Chromium
+moves by itself, with no native part at all) and **no web view, so nothing between page and app** (React Native with our JavaScript logic and Rust by JSI, Turbo Modules, Nitro or `uniffi-bindgen-react-native`, its worklets, WebAssembly, WebGPU and GL packages; Flutter by FFI; Compose; .NET MAUI; full Rust), each by its own page and its maturity in its own words. (5) **One frame for each:** how it works; what of ours is kept, in lines; what is new, per platform; what it does on a network change, Android and Apple; copies of a frame, threads; what a reader sees differ;
+stores and updates; the way back to the browser; judged for which goal; out because (only a sourced constraint eliminates); back if; the one trial that tells most. Rank only where a source or a measurement decides. It fixes what APP-TRIAL-REACT-NATIVE and APP-TRIAL-NO-SOCKET must show, and names any third trial worth its cost. End: one plain table and the owner's choices.
 
 ### APP-OPTIONS-REVIEW
 
@@ -3059,5 +3072,41 @@ Blind, §Reviews.
 before any timed visit the probe opens its WebSocket once and shows in plain words if it cannot. `viewer_cells.py` (its own branch, merged in the release) also gets two plain messages: a deploy whose report has no `steps`, and Chrome in the background. Any in-app relay has the same trap: one line where the app's design names the link. CI builds both apps; their checksums go in the run sheet's step 6 and 7 for the next sitting, which repeats W1, W2, W1t and the timed WebSocket beside one other link.
 
 ### PROBE-LOOPBACK-FIX-REVIEW
+
+Blind, §Reviews.
+
+### SWITCH-BEST-DESIGNS
+
+*The owner, 2026-12-23:* neither reconnecting nor moving has been weighed at its best, nor with all of moving's benefits; acting before the old network goes is a third thing that either can use. *Start from* `network-change.md`, `native-migration.md` §4, `migration-mechanics.md`, `migrating-client.md` §3, and the phone's rows of 2026-12-22 (mobile data stays 2.23 to 2.93 s after Wi-Fi returns). *Plan.* Theory, on the numbers on file. Two axes: **reconnect or move**; **after the loss, on the system's signal, or before it** (a second path opened early). For each of the six, its best
+design: every round trip, what is lost and sent again, what the server must do, what a browser, an Android app and an Apple app can each do of it. The benefits of moving in full, each with its worth in time or bytes and the case where it is largest: half-received frames (by frame size), asks in flight, the sender's speed, the server's place, a short drop ridden out, many switches in a row, a jump or a scroll during the switch. Then what separates the best reconnect from the best move, as a range and not one number, by switch: Wi-Fi lost, Wi-Fi back, fading Wi-Fi, between access points, a tunnel.
+Warning signs before a loss (signal strength, a slowing link, Android's `onLosing`, Apple's better path) with their false alarms. End: which cells of sitting 3 decide it, what to change in them, and the smallest emulator run first.
+
+### SWITCH-BEST-DESIGNS-REVIEW
+
+Blind, §Reviews, an advocate for each side.
+
+### SHORT-DROPS
+
+*The owner, 2026-12-23:* what is a drop, how does it happen, is it common, and what do other browsers do? *Plan.* (1) The kinds, from standards and measurement papers, quoted: packets lost with the address kept (a weak signal, a lift), the address lost and the same one back, a new address; how long and how often each is reported, on Wi-Fi and mobile; what is not known is said. Which our visit reports could count, without a new field if possible. (2) The Safari cell of `apple-network-change.md`, as built, for Chrome and Firefox on a CI runner
+beside Safari where they run on macOS: the address taken away for 3 s and 20 s, with the page asking and with it quiet; and a second cut, packets lost for 3 s with the address kept. WebTransport, WebSocket and HTTP/3 `fetch`. Reads: session alive or closed, when, and the next frame's wait. Predictions first, from each engine's source. Behaviour only. (3) If a session ends at a send into a short drop, whether the client should hold its asks until the network is back, and the smallest way to see it.
+
+### SHORT-DROPS-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIAL-REACT-NATIVE
+
+*The owner, 2026-12-23:* to be tried, not only read. Runs what APP-OPTIONS fixed for it, no more. *Plan.* The smallest app that tells whether this way can hold the viewer with **no web view and no socket inside the phone**: a React Native app on the Android emulator and the iOS simulator; our Rust session and decoder bound as a native module; our planner's JavaScript run as it is where it touches no browser feature; a native view that paints. Passes when one demo series' first frame and fill are painted exact, a jump and a scroll work, and the session goes on across an emulated network change.
+Recorded: what of our JavaScript ran untouched, what needed a stand-in, lines written per platform, copies of a frame, which thread each step holds. A part that cannot be done is the result: named, with its cause. Behaviour, not time. Versions pinned; no store, no account.
+
+### APP-TRIAL-REACT-NATIVE-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIAL-NO-SOCKET
+
+*The owner, 2026-12-23:* ways that need no socket inside the phone, wherever they exist. *Plan.* VIEWER-IN-APP-SHELL's shells and pass conditions, the WebSocket replaced: on iOS by the app's own scheme, on Android by its message channel and its shared memory, and, apart, by the web view's own HTTP/3 `fetch` with no native transport. What changes in the page (lines, one carrier behind `TransportSession`), what happens in the background and on return, across an emulated network change, and the copies of a frame; the phone's timings of 2026-12-23 for each link are quoted, not remeasured. Behaviour, not time.
+
+### APP-TRIAL-NO-SOCKET-REVIEW
 
 Blind, §Reviews.
