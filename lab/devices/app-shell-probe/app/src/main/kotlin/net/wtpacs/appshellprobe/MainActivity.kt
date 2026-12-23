@@ -73,9 +73,9 @@ class MainActivity : Activity() {
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
         val origin = Uri.parse(pageUrl).let { "${it.scheme}://${it.authority}" }
-        facts.put("source", source).put("pageUrl", pageUrl).put("echoPort", echo.port)
+        facts.put("source", source).put("pageUrl", pageUrl).put("echoUrl", echo.url).put("echoPort", echo.port)
             .put("build", packageName)
-            .put("cleartextToLoopbackPermitted", NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted("127.0.0.1"))
+            .put("cleartextToLoopbackPermitted", NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(EchoServer.HOST))
             .put("sdkInt", Build.VERSION.SDK_INT).put("targetSdk", applicationInfo.targetSdkVersion)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
