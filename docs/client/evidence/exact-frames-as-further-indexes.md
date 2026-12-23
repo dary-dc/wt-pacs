@@ -103,3 +103,20 @@ d9e6158a4`) would go. PR's pause kept is +68 −4 (read, same command).
 * A smoke run before this page (6 + 12 visits, not counted, CLEAN and DEEP18): every arm completes; the first two E visits
   after the servers started wrote view frame 14 twice, as the out-of-order end of the opening run (frame 15 landing first
   re-asks 14, `fillHandlers`), none of the next twelve.
+
+## The pilot (2026-12-23, before the count; not counted)
+
+Run at `cd7d1c2ac` with `lab/one-bundle/log.patch` (the code of `5362fd6c6`), servers built `--features lab-levers`. Rows:
+[`pilot-1223-premise.jsonl`](../../../lab/one-bundle/rows/pilot-1223-premise.jsonl) (E, each form, X and XJ, 3 visits: 24) and
+[`pilot-1223-lte.jsonl`](../../../lab/one-bundle/rows/pilot-1223-lte.jsonl) (REL, PR, E, LTE X and XJ, 12 visits each: 72).
+
+* **The premise holds on this rig** (measured): in E's 48 pilot visits no fill frame's write held the loop over 1 ms and quinn
+  sent no `DATA_BLOCKED`; over 250 asks, an ask's stream opened at most 6 ms after it was read (n2 of the review: the
+  stream limit did not bind). The prediction stands as U:§4 states it; nothing is restated.
+* **LTE's voids are gone with the relay's byte count** (measured): 0 of 72 visits void, against 20 of 36 in the earlier run's
+  top-up with the count on (U:§Results). The cause was the rig's, and it is removed (§5 already ran the relay without it).
+  The keep rate is 1 for every arm, so 12 rounds give 12 pairs: LTE's cap for shortness is the base 12 (derived; P(8 or more
+  pairs) = 1), and it takes rounds up to 48 when wide, as every form does.
+* **Seen in the pilot, not ruled** (LTE, 12 rounds, `rule.py`): E's press −133 ms [−200, −87] against PR; J1 **+204 ms [+130,
+  +314]**, over its 52 ms margin; the first picture −6 ms [−20, +13] against REL. View frame 14 was written twice in LTE
+  visits of every arm (the opening run's out-of-order end, as in the smoke run): the rig's or the release's, not E's.
