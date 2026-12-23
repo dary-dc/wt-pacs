@@ -130,6 +130,7 @@ class MainActivity : Activity() {
         override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
             if (request.url.host != HOST) return null
             val path = request.url.path ?: "/"
+            if (path.startsWith("/client/decode/")) ui.post { note("served $path") }
             return try {
                 WebResourceResponse(mimeType(path), null, 200, "OK", HEADERS, assets.open(path.removePrefix("/")))
             } catch (e: IOException) {
