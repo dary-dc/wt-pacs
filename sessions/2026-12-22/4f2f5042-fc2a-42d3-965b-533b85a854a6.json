@@ -1,13 +1,13 @@
 {
- "input": 192,
- "read": 15998500,
+ "input": 202,
+ "read": 16997087,
  "w5m": 0,
- "w1h": 700641,
- "out": 78851,
- "requests": 82,
+ "w1h": 702470,
+ "out": 80607,
+ "requests": 85,
  "side_requests": 0,
  "start_load": 29171,
- "peak_context": 332231,
+ "peak_context": 334062,
  "idle_over_5m": 5,
  "compactions": 0,
  "misses": [
@@ -24,39 +24,39 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 16.9779,
+ "usd_list": 17.5394,
  "unpriced_requests": 0,
  "models": [
   "claude-opus-5-6"
  ],
  "first": "2026-12-22T22:05:59.069Z",
- "through": "2026-12-23T17:03:23.467Z",
+ "through": "2026-12-23T17:05:37.622Z",
  "session_id": "4f2f5042-fc2a-42d3-965b-533b85a854a6",
- "line": "usage: 82 requests (0 subagent), read 15998k, write 0 5m + 701k 1h, input 192, output 79k, start load 29k, peak context 332k, 2 misses (398k rewritten), 5 waits over 5 min, 0 compactions, ~$16.98 at list price, claude-opus-5-6, through 2026-12-23 17:03 UTC",
+ "line": "usage: 85 requests (0 subagent), read 16997k, write 0 5m + 702k 1h, input 202, output 81k, start load 29k, peak context 334k, 2 misses (398k rewritten), 5 waits over 5 min, 0 compactions, ~$17.54 at list price, claude-opus-5-6, through 2026-12-23 17:05 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-23T17:03:29Z",
-  "seven_day_pct": 44,
+  "utc": "2026-12-23T17:05:51Z",
+  "seven_day_pct": 55,
   "seven_day_resets_at": 1798516800,
-  "five_hour_pct": null,
-  "five_hour_resets_at": null
+  "five_hour_pct": 71,
+  "five_hour_resets_at": 1798049400
  },
  "prompt_cache": {
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798049002,
-  "requests": 8,
+  "expires_at": 1798049135,
+  "requests": 11,
   "misses": 0,
   "expected_rebuilds": 0,
-  "hit_ratio": 0.8740005909232569,
-  "cache_write_tokens": 311292,
+  "hit_ratio": 0.9097854419993916,
+  "cache_write_tokens": 313121,
   "miss_recache_tokens": 0,
   "last_miss_at": null,
   "last_miss_cause": null,
   "miss_causes": {},
-  "recache_tokens_if_cold": 332231
+  "recache_tokens_if_cold": 334062
  }
 }
