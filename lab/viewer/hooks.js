@@ -69,7 +69,7 @@ export function pageHooks(q, lab) {
       await lab.filled?.();
       await view.repaint();
       if (checking) {
-        return runCheck({ q, n, check: (phase, args) => view.check(phase, args), errors, report, rendererName: rendererName(), toggleCine,
+        return runCheck({ q, n, fill: progress().total, check: (phase, args) => view.check(phase, args), errors, report, rendererName: rendererName(), toggleCine,
           current: () => view.current, seen, close: () => view.close() });
       }
       await traced;
