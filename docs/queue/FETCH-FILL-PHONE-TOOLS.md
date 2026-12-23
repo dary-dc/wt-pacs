@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 08:56 UTC
+heartbeat: 2026-12-23 09:01 UTC
 by: XB6Lb2Bz
-outputs: (none yet)
+outputs: claude/fetch-fill-phone-tools 06f1a886c
 
 ## Plan
 Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 09:01 UTC: 06f1a886c: handover.py --order and trial, tested. Next: fetch_fill_server.sh, fetch_fill_phone.sh, the emulator workflow, then the protocol section in frames-over-http3.md
 2026-12-23 08:56 UTC: claimed. Next: the brief.
 
 ## Result
