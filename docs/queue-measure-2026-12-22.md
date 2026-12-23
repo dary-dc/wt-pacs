@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 12:50 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 12:51 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -519,11 +519,11 @@ Starter woken: 2026-12-23 12:50 UTC (a push that changes this line starts the re
 | FETCH-FILL-PHONE-TOOLS-FIX (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23 12:20: B1, B2, m1, m2, n1) | 12-23 12:20 | — | `claude/fetch-fill-phone-tools`: B1, B2, m1, m2, n1 of `docs/queue/FETCH-FILL-PHONE-TOOLS-REVIEW/findings.md`, one clean emulator dry run; PR 730 updated | 12-28 12:00 |
 | FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23) | 12-23 12:20 | FETCH-FILL-PHONE-TOOLS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-READY-2 | 12-23 12:50 | — | `claude/release-gather-2` from `claude/release-v0` with `19b9465fa` merged in; the list on the ledger; draft PR | 12-28 12:00 |
-| GATHER-READY-2-REVIEW | 12-23 13:15 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| GATHER-READY-2-REVIEW | 12-23 12:50 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
-| APP-TRIALS-COMPARED-REVIEW | 12-23 16:00 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
+| APP-TRIALS-COMPARED-REVIEW | 12-23 12:50 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | WEB-VIEW-OWN-TRANSPORT | 12-23 12:50 | — | `claude/web-view-own-transport` from `claude/app-trial-no-socket`; page, rows; draft PR | 12-27 12:00 |
 | WEB-VIEW-OWN-TRANSPORT-REVIEW | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-HOLD-SOURCE | 12-23 12:50 | — | a section of `where-safari-holds-the-asks.md` on `claude/safari-hold-source` from `claude/safari-paint-hold`; draft PR | 12-27 12:00 |
