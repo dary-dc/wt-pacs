@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 17:28 UTC
-heartbeat: 2026-12-23 17:30 UTC
+heartbeat: 2026-12-23 17:31 UTC
 by: MfHrKMEn
-outputs: (none yet)
+outputs: claude/work-ledger e7476dcaf (findings; FIX-2 rows appended); reviewed claude/ideal-protocol 842fa01d4, PR 763, not merged
 
 ## Plan
 
@@ -19,3 +19,12 @@ Findings in `docs/queue/IDEAL-PROTOCOL-FIX-REVIEW/findings.md`; blockers append 
 2026-12-23 17:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of IDEAL-PROTOCOL-FIX: `docs/design/protocol.md` on `claude/ideal-protocol`, `23c194d09..842fa01d4` (PR 763), docs only, code read at `f893d7743`; not merged: `docs/queue/IDEAL-PROTOCOL-FIX-REVIEW/findings.md`.
+Closed: M1 (the 8 files the grep adds match only `SendStream`/`endStreams` or a telemetry count); m1-m5 and n1, each number recomputed; B1's direction (A keeps the cancel refusal, C and B supersede it for unwritten frames; the generation sentence answered; table row and owner's clause added). Nothing outside the brief changed.
+B1 (new): the bytes bullet gives "1.046 for A against 1.00 for C and B" as an upper bound, but under the page's own cap (≤ askDepth frames written ahead) C and B send up to askDepth written stale frames too: the bounds are equal (≈1.06, derived), and C's and B's saving is only what A's server holds unwritten at a jump, about the frame being read while the 6 MiB credit has room (theory, read from the loop). The owner's "saves bytes" rests on it.
+m1: B's 58-60 B without `have` is 48-49 B by §2's form (pre-existing). m2, m3: two wording clauses.
+Appended IDEAL-PROTOCOL-FIX-2 and IDEAL-PROTOCOL-FIX-2-REVIEW (e7476dcaf).
+Checked: links 3 unresolved = base; line docs within 12 288 B on a scratch merge onto release-v0 f893d7743 (b21f32c15). Gate not run (docs only; the wasm pkg prerequisite is missing here). No line doc edited: the reviewed branch is not this row's to push.
+Fixtures: none run; the page's 65-frame equal-frame window and `dbts_a1`'s size only.
+For the owner: the fix now tells the team, rightly, that the proposed message reverses the old no-cancel decision. But it overstates what that saves: once the server is held to sending no further ahead than the browser asks today, as the page itself requires, the three options waste the same few frames at most on a jump, and today's server already sends nearly everything it holds. One more short fix row corrects the number and the plain-words paragraph.
