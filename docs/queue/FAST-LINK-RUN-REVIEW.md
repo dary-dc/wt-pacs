@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 00:31 UTC
+heartbeat: 2026-12-23 00:41 UTC
 by: i8J3fezp
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Output: `docs/queue/FAST-LINK-RUN-REVIEW/findings.md` on this branch; nothing pu
 
 ## Resume
 
+2026-12-23 00:41 UTC: rows recomputed (summary, aa inputs byte-identical); found: QUIC arms bimodal at 40 ms (~300 ms start delay), GSO skbs at the qdisc; next: findings.md, fix rows
 2026-12-23 00:31 UTC: plan pushed; next: read fast-link.md at 5d04828ef and tip, recompute §7 from rows
 2026-12-23 00:31 UTC: plan pushed; next: read fast-link.md at 5d04828ef and tip, recompute §7 from rows
 2026-12-23 00:31 UTC: claimed. Next: the brief.
