@@ -69,9 +69,6 @@ final class Shell: NSObject, WKNavigationDelegate {
     for v in ["check", "before", "return"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
-    if visit == "return", let drive = try? String(contentsOf: Bundle.main.url(forResource: "drive", withExtension: "js")!, encoding: .utf8) {
-      config.userContentController.addUserScript(WKUserScript(source: drive, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
-    }
     webView = WKWebView(frame: window.bounds, configuration: config)
     webView.navigationDelegate = self
     if #available(iOS 16.4, *) { webView.isInspectable = true }
@@ -110,7 +107,8 @@ final class Shell: NSObject, WKNavigationDelegate {
   }
 
   func drive() {
-    webView.callAsyncJavaScript("return JSON.stringify(await shellDrive.before())", arguments: [:], in: nil, in: .page) { result in
+    let source = try! String(contentsOf: Bundle.main.url(forResource: "drive", withExtension: "js")!, encoding: .utf8)
+    webView.callAsyncJavaScript(source + "\nreturn JSON.stringify(await shellDrive.before())", arguments: [:], in: nil, in: .page) { result in
       self.before = (try? result.get()).map(parsed) ?? ["error": String(describing: result)]
       write("before", ["page": self.before!, "native": self.native])
     }
