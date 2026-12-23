@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """tcp-controllers.md §7: per form, metric and pair, the median ratio by run and aa_rule.py's verdict (the A/A's
-WT' ÷ WT as every pair's noise); then per form and arm the medians of the readings, the bytes, the drops and the CPU.
+WT' ÷ WT as every pair's noise); then per form and arm the medians of the readings, J's p90, the bytes, the drops, the CPU
+and the TCP visits re-dialled.
 
     python3 lab/tcp-controllers/summary.py OUTDIR ROWS.jsonl [ROWS.jsonl ...]
 """
@@ -48,9 +49,14 @@ def med(values, fmt="{:.2f}"):
     return fmt.format(statistics.median(v)) if v else "—"
 
 
-def p99(values):
+def quantile(values, q=99):
     s = sorted(values)
-    return s[min(len(s) - 1, -(-99 * len(s) // 100) - 1)] if s else None
+    return s[min(len(s) - 1, -(-q * len(s) // 100) - 1)] if s else None
+
+
+def redialled(r):
+    """A TCP visit whose last socket carried under 0.95 of the bytes owed: an earlier connection carried the rest (§10)."""
+    return r["arm"].startswith("WS") and (r.get("sent") or {}).get("ratio", 1) < 0.95
 
 
 def readings(rows, arm):
@@ -60,11 +66,13 @@ def readings(rows, arm):
     drops = lambda r: (lambda s: s and s["lost"] + s["overflowed"])((r.get("relay") or {}).get(TO_CLIENT))
     gaps = [g for r in plain for g in r.get("gaps", [])]
     return [med([r.get("F") and r["F"] / 1000 for r in plain]), med([r.get("G") and r["G"] / 1000 for r in plain]),
-            f"{p99(gaps) / 1000:.2f}" if gaps else "—", med([r.get("J") and r["J"] / 1000 for r in jump]),
+            f"{quantile(gaps) / 1000:.2f}" if gaps else "—", med([r.get("J") and r["J"] / 1000 for r in jump]),
+            (lambda j: f"{quantile(j, 90) / 1000:.2f}" if j else "—")([r["J"] for r in jump if r.get("J") is not None]),
             med([r.get("B") for r in plain]), med([sent(r, "resent") for r in plain], "{:.0f}"),
             med([drops(r) for r in plain], "{:.0f}"), med([(r.get("server") or {}).get("cpuMs") for r in plain], "{:.0f}"),
             str(len([r for r in rows if r["arm"] == arm and (r.get("void") or r.get("crash"))])),
-            str(len([r for r in rows if r["arm"] == arm and r.get("timedOut")]))]
+            str(len([r for r in rows if r["arm"] == arm and r.get("timedOut")])),
+            str(len([r for r in mine if redialled(r)])) if arm.startswith("WS") else "—"]
 
 
 def main(out_dir, files):
@@ -98,8 +106,8 @@ def main(out_dir, files):
             k = f"{a}:{b}"
             print(f"| {a} : {b} | " + " | ".join(f"{' / '.join(ratios[(k, m, s)])} {said.get((k, m, s), '?')}"
                                                 for m in METRICS for s in strictness) + " |")
-        print("\n| arm | F s | G s | G99 s | J s | B | resent B | drops to client | server CPU ms | VOID | TIMEOUT |\n"
-              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        print("\n| arm | F s | G s | G99 s | J s | J90 s | B | resent B | drops to client | server CPU ms | VOID | TIMEOUT | re-dialled |\n"
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
         for arm in ARMS:
             print(f"| {arm} | " + " | ".join(readings(fr, arm)) + " |")
         print()

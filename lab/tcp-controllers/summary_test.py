@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from summary import cell  # noqa: E402
+from summary import cell, redialled  # noqa: E402
 
 
 def row(arm, rnd, f):
@@ -27,6 +27,14 @@ class Cell(unittest.TestCase):
         rows = [row("WT", 0, 10), row("WT'", 0, 10), {**row("WS", 0, 20), "void": ["x"]}]
         self.assertEqual(cell(rows, "F", "WS", "WT", True)["arm"], [None])
         self.assertEqual(cell(rows, "F", "WS", "WT", False)["arm"], [20])
+
+
+    def test_a_tcp_visit_short_of_its_bytes_is_counted_redialled(self):
+        """Only a WS arm's visit whose last socket carried under 0.95 of the bytes owed counts; a QUIC arm's never does."""
+        self.assertTrue(redialled({"arm": "WS-cubic", "sent": {"ratio": 0.6}}))
+        self.assertFalse(redialled({"arm": "WS", "sent": {"ratio": 1.04}}))
+        self.assertFalse(redialled({"arm": "WT-cubic", "sent": {"ratio": 0.6}}))
+        self.assertFalse(redialled({"arm": "WS", "sent": {}}))
 
 
 if __name__ == "__main__":
