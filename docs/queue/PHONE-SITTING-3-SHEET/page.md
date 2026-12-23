@@ -10,14 +10,20 @@ and its placeholders `$LAB`, `$SECOND`, `$LAB_SSH`, `$ADB`, `$OUT`, set only in 
 `claude/release-gather-2` `9b067f95b` (in flight). Labels: *stated* (the cited page's words), *measured* (a row),
 *derived* (arithmetic here), *theory*, *not checked*.
 
+*Corrected in place 2026-12-23* by PHONE-SITTING-3-SHEET-FIX from `PHONE-SITTING-3-SHEET-REVIEW/findings.md`: B1, the
+lab page's 1.6–2.7 s was given as a reader's wait; now what the product's viewer showed on 12-22, and D placed before H
+(§Why this order). B2, D's step 3 on battery (the cable out, adb over Wi-Fi). M1, N's reader of `phone.py`'s rows is
+missing, not *not checked*: row PHONE-ROWS-READER and its review appended. m1, R's GB 0.4 → 0.5 and the sums with it;
+m2, H's minutes 75–90 → 75–100; m3, R's presets by `&preset=`; m4, the owed cells' waits under §Still owed.
+
 ## The sittings
 
 | order | sitting | what it decides | minutes (*derived*) | mobile GB (*derived*, upper) | lab host |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **R. The release over mobile data** | whether the gathered release has a fault a reader meets on a phone over mobile data | about 40 | 0.4 | no hold; the deploy up |
+| 1 | **R. The release over mobile data** | whether the gathered release has a fault a reader meets on a phone over mobile data | about 40 | 0.5 | no hold; the deploy up |
 | 2 | **C. The server's congestion controller** (the short-sitting page §Sitting C) | which controller the server ships by default: `bbr`, `cubic-restart` or `bbr-bound` | about 90 | 3.5 | held |
-| 3 | **H. The fill by HTTP/3 `GET` against WebTransport's best re-dial** (*FH* §The phone cell) | whether a `GET` path is worth a second wire for the handover | 75–90 | 0.09 | held |
-| 4 | **D. Decode on Wi-Fi** (PHONE-OWED-CELLS §3) | whether `min(3, cores)` stays the phone's decoder count; whether the hardware view is built as the DBT view's path | 60–100 | 0 | none |
+| 3 | **D. Decode on Wi-Fi** (PHONE-OWED-CELLS §3) | whether `min(3, cores)` stays the phone's decoder count; whether the hardware view is built as the DBT view's path | 60–100 | 0 | none |
+| 4 | **H. The fill by HTTP/3 `GET` against WebTransport's best re-dial** (*FH* §The phone cell) | whether a `GET` path is worth a second wire for the handover | 75–100 | 0.09 | held |
 | 5 | **P. The probe, repaired** (the run sheet's steps 6 and 7) | which local link carries frames in an app shell: the WebSocket, or the scheme or a message channel | about 55 | 0.05 | none |
 | 6 | **N. Native reconnect against migration** (the short-sitting page §Sitting 3, *SD* §7) | whether migration is worth building into a native client | about 95 | 2.4 | held |
 | | **these six** | | **about 7–8 h** | **6.5** | |
@@ -25,18 +31,26 @@ and its placeholders `$LAB`, `$SECOND`, `$LAB_SSH`, `$ADB`, `$OUT`, set only in 
 Each sitting's minutes include its start and end (15–25 min) and, where it holds the host, the hold's setup.
 
 **Why this order.** R first, as the brief says: it checks what readers will get. C next: the controller sits under every
-reader's every fill on every link (the short-sitting page placed it second for that reason). H then, because it can
-change today's browser product, and a reader now waits 1.6–2.7 s at a Wi-Fi loss (*measured* 2026-12-10). D decides a
-default every phone reader runs (the decoder count) and one build the owner asked to try (Q14). P and N decide for
-an app that does not exist yet: N last, since *SD* predicts a tie within about 0.1 s (*theory*) and its own
-changes (below) come first.
+reader's every fill on every link (the short-sitting page placed it second for that reason). D then: the decoder count
+is a default every phone reader runs on every open, and Q14 a build the owner asked to try; Wi-Fi only, no hold.
+H after D (*moved 2026-12-23*, B1). Its case was a wait of 1.6–2.7 s, but that is the lab page's against the server of
+2026-12-10 (`network-change.md` at `6572aa4cc`, l. 144), not a reader's. The product's viewer across Wi-Fi lost on
+2026-12-22 (*measured*, `PHONE-SITTING-1-READ/read.md` §1): *nearby*, the default, "10 of 10: longest wait 16–21 ms, none
+unpainted"; *on demand* "frame 16 unpainted in every open; no painted wait reached 1 000 ms", and a second wait of
+514–920 ms after Wi-Fi's return. Scope: one phone, reading pace, the release of 12-22, and in nine of ten *nearby* opens
+the whole series most likely held before the loss (the read's §2 a), so a default reader whose series does not fit is
+*unproven*, not shown to wait. H's gain is for a fill in flight at the loss (*on demand*, or a series past what is held):
+0.1–0.5 s (*theory*, *FH*), which 8 rounds likely do not decide. So H still can change the browser product, for fewer
+readers than the sheet said; it keeps its place ahead of P and N, which decide for an app that does not exist yet:
+N last, since *SD* predicts a tie within about 0.1 s (*theory*) and its own changes (below) come first.
 
 **Pairs that fit one evening** (*derived* from the minutes): R then P (about 1.5 h, no hold); D then P (2–2.5 h,
 no hold). C, H and N each hold the host alone.
 
 **Still owed after these, from the short-sitting page, unchanged:** sitting 2 (the browser's switch, measurements 1–3, 105 min,
 0.3 GB), sitting 4 (the fill, decode E and memory M, W3, 100 min, 1.8 GB), sitting 5 (the viewer cells T, D, J on both
-hosts, 105 min typical, 5.0 GB). Sitting 6 (HTTP/3 `fetch` across a switch): *proposed here, not checked against its
+hosts, 105 min typical, 5.0 GB). Beyond them, waiting (PHONE-OWED-CELLS-REVIEW M2): Q31 on the owner (cells built,
+shelved); N45 on an app's shape; C12 and C49 on a protocol, none written; R1, R2 and R13 on a row (netem, not a phone). Sitting 6 (HTTP/3 `fetch` across a switch): *proposed here, not checked against its
 page*, H answers its question ("whether HTTP/3's `fetch` survives a switch on a phone", the short-sitting page) on the
 product's own server, so sitting 6 is not run apart; the owner's to accept.
 
@@ -44,9 +58,9 @@ product's own server, so sitting 6 is not run apart; the owner's to accept.
 
 *Derived.* Sitting 1 used "at most 0.46 GB (20 opens of 23.2 MB, as if all crossed mobile); not metered"
 (`PHONE-SITTING-1-2026-12-22.md`), and its probe and links under 0.05 GB: **at most 0.5 GB used, 24.5 GB left**. The
-2026-12-21 arm A predates the owner's 25 GB (2026-12-22) and is not counted. These six sittings: 6.5 GB; the three still
-owed: 7.1 GB; **13.5 GB in all**. One rerun of each but C and sitting 5 (their drivers rerun only what has no passing
-row, inside their own `--most-mb`) adds 5.0 GB: **18.6 GB, 5.9 GB under what is left.** H at 23 rounds instead of 8 adds
+2026-12-21 arm A predates the owner's 25 GB (2026-12-22) and is not counted. These six sittings: 6.5 GB (6.54); the three still
+owed: 7.1 GB; **13.6 GB in all**. One rerun of each but C and sitting 5 (their drivers rerun only what has no passing
+row, inside their own `--most-mb`) adds 5.1 GB: **18.8 GB, 5.7 GB under what is left.** H at 23 rounds instead of 8 adds
 about 0.16 GB (87 MB × 23 ⁄ 8 − 87 MB).
 
 ## Every sitting
@@ -57,7 +71,7 @@ the hold taken and freed with `host.py hold|free PHONE-SITTING`). Rows are commi
 address or serial in them. A sitting cut short keeps its rows and is run again whole, unless its driver reruns only what
 has no passing row.
 
-## R. The release over mobile data (about 40 min, at most 0.4 GB)
+## R. The release over mobile data (about 40 min, at most 0.5 GB)
 
 *Decides:* whether the gathered release has a fault on a phone over mobile data that the emulator check did not show. A
 fault gets its fix row the same day (this file's rule); none, and the release's phone check passes for one phone and
@@ -68,7 +82,8 @@ and its review done with no fault open; that commit deployed on `$LAB` by the re
 
 1. The start; Wi-Fi off by hand; mobile data on.
 2. **By hand, the product's viewer** (about 10 min): Chrome, `https://$LAB/?series=dbts_b1-q8-g8`, a cold open. In each
-   of the four presets (`client/view/presets.js`: *on demand*, *nearby*, *wider*, *whole series*): read ten slices at
+   of the four presets (`client/view/presets.js`: *on demand*, *nearby*, *wider*, *whole series*), each a fresh open
+   with `&preset=on-demand`, `nearby`, `wider` or `whole-series` added to the address: read ten slices at
    about one a second, then jump to the last slice and back to the first. *Pass:* every picture appears and no error
    line shows. Anything else is written to `$OUT/release-notes.txt` with the clock time and the preset.
 3. **The driver** (about 10 min): one pair of cell D (*view*, *exact*, *level*), the reports kept:
@@ -81,7 +96,8 @@ and its review done with no fault open; that commit deployed on `$LAB` by the re
 4. The end.
 
 *Mobile data, derived:* the hand visit at most four fills of the 23.2 MB view and the jumps' exact frames, under 0.15
-GB; the driver's opens stop past `--most-mb 300`, and its counter misses page loads (the driver's README): 0.4 GB upper.
+GB; the driver's opens stop past `--most-mb 300` (0.45 GB with the hand visit), and its counter misses page loads (the
+driver's README): 0.5 GB upper.
 *Limits:* one phone, one carrier, one place, one series; behaviour, no time quoted.
 
 ## C. The server's congestion controller (about 90 min, at most 3.5 GB)
@@ -94,7 +110,7 @@ sheet's checksums); **the lab host's TCP and UDP 4435 and 4436 reachable from th
 owner's to open; the cell's checks read it and stop without it).
 *Steps:* §Sitting C's *On the host*, *Checks* and *Then*, in that order, then its read, one half at a time.
 
-## H. The fill by HTTP/3 `GET` against WebTransport's best re-dial (75–90 min, at most 0.09 GB)
+## H. The fill by HTTP/3 `GET` against WebTransport's best re-dial (75–100 min, at most 0.09 GB)
 
 *Decides* (*FH*, stated): `holds` → (b) may be built behind a flag, Chromium on Android only, a second wire, the owner's
 call; `refuted` (the fill died or fell back, or was not shorter than the best re-dial arm) → no build for the handover;
@@ -133,8 +149,11 @@ the viewer: their times are decode times, not a reader's wait.
    and COEP. *Proposed, theory, not tried:* the laptop serves the static tree with both headers on `localhost` through
    `$ADB reverse`, a secure context, so no host is needed; `crossOriginIsolated` is read true on the page before the first
    arm, else the cell stops and is moved to the lab host's page origin.
-3. **§23.2 with §23.4** (30–60 min, stated as theory), after five minutes idle: its commands as written, from the
-   laptop's `collector.py` through `adb reverse`.
+3. **§23.2 with §23.4** (30–60 min, stated as theory), "on battery, after five minutes idle" (§23.2): the cable out
+   and adb over Wi-Fi as §24.4's commands do it (paired once; `adb connect`, `ANDROID_SERIAL` set, then the cable out),
+   `adb shell dumpsys battery` reading `status: 3` (discharging) before and after; then §23.2's commands as written,
+   `collector.py` on the laptop through `adb reverse`. If the runner page does not open, `adb reverse` is not served
+   over Wi-Fi (§24.4's stop): step 3 is not run, and not run on the charger.
 4. **The screen lock** (R122), only once its driver is built and reviewed (a lock step in `viewer_cells.py`; no row holds
    it yet) and its page pushed with PHONE-OWED-CELLS-REVIEW's M1 in it: a hold clearly past the server's 60 s idle timeout
    (120–180 s) beside the 5 s one, re-dials read per try, the rule's "one re-dial" given in seconds; about 46–52 min with
@@ -167,11 +186,14 @@ suffices at `dbts_a1`'s frame size; `pace-1` against `pace-0`, binding early doe
 *Ready when:* the switch client B6 (`claude/native-switch-harness` `8cf66ed85`, run 51086969229, its SHA-256 on the
 short-sitting page); `phone.py` with `--conditions` and `--arms` (in `claude/release-v0` since `524e57ed0`); the server
 image B5 with `--raw-quic`.
-*Owed before it is read, not before it runs:* *SD* §7's change 1, every wait timed from the frame's first ask, is the
-rule (`migration-arms-emulated.md` on `claude/switch-wait-first-ask`, PR 714, reviewed with no blocker), but it is coded
-in `emulated_rows.py`, which reads `emulated.py`'s run directories; whether it reads `phone.py`'s rows is *not checked*.
-Change 3 (the part `f/F` of the frame in flight at the loss, per `fill-1` round): whether the client's rows carry it is
-*not checked*. Change 2 (the linger read) is in every start already.
+*Owed before it is read, not before it runs:* row PHONE-ROWS-READER and its review (*corrected 2026-12-23*, M1). *SD*
+§7's change 1, every wait timed from the frame's first ask, is the rule (`migration-arms-emulated.md` on
+`claude/switch-wait-first-ask`, PR 714, reviewed with no blocker), but it is coded in `emulated_rows.py`, which reads run
+directories holding `rows.tsv` and `switch.tsv`; `phone.py` writes `rounds.jsonl` and `rows/<cycle>-<ask>-<setting>-<arm>.tsv`
+(*read*, code at the branch's tip of 12-23), so nothing reads N's rows by change 1. Change 3 (the part `f/F` of the frame
+in flight at the loss, per `fill-1` round): the client's rows carry a frame's part only in a `broken` row, which a
+reconnect arm writes and a moved session does not (*read*); the row gives it where they can. Change 2 (the linger read)
+is in every start already.
 *The owner's, before it:* whether a standby arm on cellular (*SD* §7 change 4, the one design predicted to win, not built)
 is built and reviewed first; and whether *SD*'s smallest emulator run (one runner cell at `dbts_a1`'s full frame sizes,
 no row holds it) goes first.
@@ -183,11 +205,16 @@ the deploy back, the host freed, the end).
 Six short evenings are left on this sheet, about seven to eight hours and 6.5 GB of mobile data, and three more from the
 earlier plan, for about 14 GB in all and about 19 GB with one rerun each: inside the 24.5 GB left after the first
 sitting. First, forty minutes on mobile data with the new release, to check it works on your phone before anyone else's.
-Then whether the server's sending pace should change, which touches every download; then whether a plain HTTP/3 download
-keeps going when Wi-Fi drops, which could shorten the 1.6–2.7 s wait readers see today. The decode evening needs only
-Wi-Fi. The probe and the native-app evenings matter only for an app we have not built, so they come last.
+Then whether the server's sending pace should change, which touches every download; then the decode evening, Wi-Fi
+only, which sets how every phone decodes. Then whether a plain HTTP/3 download keeps going when Wi-Fi drops. An earlier
+version said readers wait 1.6–2.7 s at a drop; that came from a lab page, not the viewer. On your phone on 12-22 the
+viewer's default showed no wait at the drop (under 0.03 s), likely because the whole series was already on the phone,
+while *on demand* left one picture blank at the drop in every open and waited up to about a second after Wi-Fi came
+back; so the HTTP/3 evening helps fewer readers than it said, and moved behind decode.
+The probe and the native-app evenings matter only for an app we have not built, so they come last; the native one also
+needs a small tool to read its results, now its own row.
 
 Decisions for you, each before its sitting: open the lab host's ports 4435 and 4436 to the phone (C, and H if it shares
-4435); for H, one Chrome flag on the phone or no run, and 8 rounds or about 23; for N, whether a standby connection is
-built first; for D, whether the screen-lock driver is built (with a lock longer than one minute); and whether H stands in
-for the separate HTTP/3 sitting.
+4435); for D, whether the screen-lock driver is built (with a lock longer than one minute); for H, one Chrome flag on the phone
+or no run, and 8 rounds or about 23; for N, whether a standby connection is built first; and whether H stands in for
+the separate HTTP/3 sitting. For D's decode test the phone is off the cable, adb over Wi-Fi, so it runs on battery.
