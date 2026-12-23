@@ -1,0 +1,1 @@
+[{"kind":"tbf","handle":"7a73:","root":true,"refcnt":5,"options":{"rate":1250000,"burst":32768,"limit":3072},"bytes":695632,"packets":562,"drops":660,"overlimits":0,"requeues":0,"backlog":0,"qlen":0}]

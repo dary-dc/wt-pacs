@@ -1,0 +1,10 @@
+[{"kind":"noqueue","handle":"0:","root":true,"refcnt":2,"options":{},"bytes":0,"packets":0,"drops":0,"overlimits":0,"requeues":0,"backlog":0,"qlen":0}]
+filter protocol all pref 49152 matchall chain 0 
+filter protocol all pref 49152 matchall chain 0 handle 0x1 
+  not_in_hw (rule hit 562)
+	action order 1:  police 0x1 rate 10Mbit burst 32Kb mtu 64Kb action drop overhead 0b 
+	ref 1 bind 1  installed 25 sec used 4 sec firstused 24 sec
+	Action statistics:
+	Sent 1473684 bytes 1202 pkt (dropped 0, overlimits 0 requeues 0) 
+	backlog 0b 0p requeues 0
+

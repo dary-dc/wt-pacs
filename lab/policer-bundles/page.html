@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><link rel="icon" href="data:," /><title>policer-bundles</title></head>
+<body>
+<script type="module">
+  // W: the product's transport client dials the server and asks frame 0; H: one GET of the same bytes over HTTP/2.
+  // Both on a fresh connection, timed from before the dial to the last byte. lab/policer-bundles/rule.md §Cell
+  import { TransportSession } from "/client/transport/ts/dist/session.js";
+
+  const q = new URLSearchParams(location.search);
+  const out = (globalThis.__row = {});
+  try {
+    const t0 = performance.now();
+    if (q.get("arm") === "H") {
+      const url = `${q.get("url")}?v=${q.get("visit")}`;
+      const body = await (await fetch(url, { cache: "no-store" })).arrayBuffer();
+      out.totalMs = performance.now() - t0;
+      out.bytes = body.byteLength;
+      const e = performance.getEntriesByName(url)[0];
+      out.protocol = e?.nextHopProtocol;
+      out.connectMs = e && e.connectEnd - e.connectStart;
+      out.askMs = e && e.responseEnd - e.requestStart;
+    } else {
+      const s = await TransportSession.connect(q.get("url"), q.get("hash"));
+      out.readyMs = performance.now() - t0;
+      const f = await s.requestFrame(0);
+      out.totalMs = performance.now() - t0;
+      out.askMs = f.timing.lastChunkMs - f.timing.askMs;
+      out.bytes = f.bytes.byteLength;
+      out.stats = await s.link();
+      s.close();
+    }
+  } catch (e) {
+    out.error = String(e?.message || e);
+  }
+  out.done = true;
+</script>
+</body>
+</html>
