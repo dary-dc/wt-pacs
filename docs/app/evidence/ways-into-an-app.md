@@ -254,55 +254,98 @@ The screens written again; our Rust kept; frames go from the Rust session to the
 
 Kept and new in lines, derived from §3; copies of a frame and threads, theory; none run for this goal.
 
-| | 4.1 a loopback | 4.1 b scheme | 4.1 c messages | 4.1 d shared memory | 4.1 e WebView HTTP/3 | 4.2 a React Native | 4.2 b Flutter | 4.2 c Compose | 4.2 d MAUI | 4.2 e full Rust |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| how it works | page ↔ loopback ↔ native QUIC part | page ← app's streamed response ← native QUIC part | page ↔ app's `ArrayBuffer` messages ↔ native part | native decode into memory the page maps | the page's own HTTP/3 requests | React screens, our JS plan, Rust session, decoders, painter | Dart screens, Rust by FFI | Kotlin screens, Rust by bindings | C# screens, native wrappers | Rust everything |
-| ours kept | all: ~6 000 lines of JS and TS, telemetry apart | all, plus a carrier | all, plus a carrier | all, plus a carrier | all, plus a carrier | ~2 500 JS lines; the Rust | the Rust | the Rust | the Rust, if C# reaches it | the Rust |
-| new, a platform | relay, start-up, scheme page (iOS); ×2 | a scheme handler; Android stream **not found** | a message bridge; iOS: base64 | the bridge, native decoders; Android only | a frame door on HTTP/3 (server); no app code but the shell | stand-ins, bindings, a painter view ×2, every screen | every screen, the plan, a texture ×2 | the same, Kotlin | the same, C#, a painter ×2 | every screen in a toolkit in preview |
-| on a change, Android | the part moves or re-dials on `NetworkCallback` (O15) | the same | the same | the same | the stack may move it (O4 against O5) | the Rust session as in a | the same | the same | the same | the same |
-| on a change, Apple | the part re-dials on a better path (O25) or rebinds | the same | the same | — | none found | the same | the same | the same | the same | the same |
-| copies of a frame | 4–6 on Android, 4–5 on iOS (`local-link-cost.md` §3, theory) | relay → loader → page | one a message at least | none for the pixels | as the browser | none through JS | the texture's (*AF* §4) | one upload | one upload | one upload |
-| threads | the page's workers; the part's | the same | the same | the same | the page's | Hermes's one, Worklets (O29), the Rust's | Dart's, the Rust's | Kotlin's, the Rust's | .NET's, the Rust's | the Rust's |
-| a reader sees differ | nothing | nothing | nothing | nothing | nothing | every screen | every screen | every screen | every screen | every screen |
-| stores, updates | the page updates with the app (`app-shell-options.md` §6) | the same | the same | the same | the same | the same | the same | the same | the same | the same |
-| the way back | the page is the browser's | the same | the same | the same | the same | the browser keeps its page; the plan is shared | a second client | a second client | a second client | a second client |
-| out because | — | — | — | — | — | — | — | — | — | — |
-| back if | — | — | — | — | — | — | — | — | — | — |
-| judged for | the goal whole | iOS without a socket | Android without a socket | Android, the decoders native | Android, no native part | keeping our JS without a web view | — | — | — | — |
-| the trial | the viewer in the shell, already pre-registered | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 2 | as trial 2 | as trial 2 | none queued | none queued |
+| | 4.1 a loopback | 4.1 b scheme | 4.1 c messages | 4.1 d shared memory | 4.1 e WebView HTTP/3 | 4.1 f its own WebTransport | 4.2 a React Native | 4.2 b Flutter | 4.2 c Compose | 4.2 d MAUI | 4.2 e full Rust |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| how it works | page ↔ loopback ↔ native QUIC part | page ← app's streamed response ← native QUIC part | page ↔ app's `ArrayBuffer` messages ↔ native part | native decode into memory the page maps | the page's own HTTP/3 requests | the shipped page in the web view, or on Android a TWA, dialling the server itself | React screens, our planner and downloader, Rust session, decoders, painter | Dart screens, Rust by FFI | Kotlin screens, Rust by bindings | C# screens, native wrappers | Rust everything: `client/native` grown |
+| ours kept | all: ~6 000 lines of JS and TS, telemetry apart | all, plus a carrier | all, plus a carrier | all, plus a carrier | all, plus a carrier | all, nothing added | 661 JS lines as they are, 1 424 over stand-ins; the Rust | the Rust | the Rust | the Rust, if C# reaches it | the Rust and its plan: 2 348 lines of `client/native` |
+| new, a platform | relay, start-up, scheme page (iOS); ×2 | a scheme handler; Android's held tail | a message bridge; iOS: base64 | the bridge, native decoders; Android only | a frame door on HTTP/3 (server); no app code but the shell | the shell; isolation (O3) on Android; on iOS the guard's answer | stand-ins, a binding, a painter view ×2, every screen | every screen, the plan, a texture ×2 | the same, Kotlin | the same, C#, a painter ×2 | every screen in a Rust toolkit; winit's mobile start-up ×2 |
+| on a change, Android | the part moves or re-dials on `NetworkCallback` (O15) | the same | the same | the same | the stack may move it (O4 against O5, O61) | the page re-dials, as in the browser | the Rust session moves (`rebind_abstract`, O55) or re-dials on `NetworkCallback`: both seen on Linux namespaces, quinn 0.11.19 (*measured*, `migration-arms-emulated.md`), not on an emulator or a phone | the same | the same | the same | the same |
+| on a change, Apple | the part re-dials on a better path (O25) or, if it is quinn, moves (O55; theory: quinn untested on iOS, `migrating-client.md`); a TCP leg may ride Multipath TCP handover (O24) | the same | the same | — | none found | the page re-dials, as in Safari (theory) | as 4.1 a's part: theory, quinn untested on iOS | the same | the same | the same | the same |
+| copies of a frame's coded bytes, from the QUIC stack's buffer to the decoder's input | 4–6 on Android, 4–5 on iOS (`local-link-cost.md` §2) | 4–5 on Android, 3–4 on iOS (the same) | 3–4 on Android; iOS's base64, 2.3 copies and two passes (the same) | none past the native part | as the browser's, not counted | as the browser's, not counted | quinn's reassembly 0–1, a JSI `ArrayBuffer` over that memory 0 (O58) | quinn's reassembly 0–1 | the same | the same | the same |
+| threads | the page's workers; the part's | the same | the same | the same | the page's | the page's | Hermes's one, Worklets (O29), the Rust's | Dart's, the Rust's | Kotlin's, the Rust's | .NET's, the Rust's | the Rust's |
+| a reader sees differ | nothing | nothing | nothing | nothing | nothing | nothing | every screen | every screen | every screen | every screen | every screen |
+| stores, updates | the page updates with the app; on iOS App Review's 4.2, 2.5.2 and 4.7.2 bear on it, review judgements, so bundled page code is the safe reading (`app-shell-options.md` §6, O64) | the same | the same | the same | the same | the same; a TWA's page is the server's, as the browser's | native code that updates with the app; no page, so 2.5.2 and 4.7.2 bear on nothing loaded (theory) | the same | the same | the same | the same |
+| the way back | the page is the browser's | the same | the same | the same | the same | the same | the browser keeps its page; the planner and downloader are shared | a second client | a second client | a second client | a second client |
+| out because | — | — | — | — | — | — | — | — | — | — | — |
+| back if | — | — | — | — | — | — | — | — | — | — | — |
+| judged for | the goal whole | iOS without a socket | Android without a socket | Android, the decoders native | Android, no native part | the least new code: no link at all | keeping our JS without a web view | one Dart codebase, our painter on a texture | Kotlin on Android, shared to iOS | a C# codebase over our Rust | one language, the plan already in Rust |
+| the trial | the viewer in the shell, already pre-registered | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 2 | §6 trial 4, planned | §6 trial 5, planned | §6 trial 6, not planned | §6 trial 7, not planned |
 
-Nothing is out, so no "back if" is owed. Maturity in each one's own words: (d) alpha; Nitro none stated;
-`uniffi-bindgen-react-native` early development; Worklets 0.15; Hermes's WebAssembly a preview; Compose
-Multiplatform stable; Slint's iOS a tech-preview; Dioxus's WGPU experimental.
+After the decoder, every column uploads the pixels to the GPU once (theory); the copies row leaves out the QUIC
+stack's own receive, the same in every column. Nothing is out, so no "back if" is owed. Maturity in each one's own
+words: (d) alpha; Nitro none stated, its V1 a nightly; `uniffi-bindgen-react-native` early development; Worklets 0.15
+in its docs, 0.14.3 released; Hermes's WebAssembly a preview; Compose Multiplatform stable; Slint's iOS named without
+a preview; Dioxus's WGPU experimental.
 
 ## 6. What the trials must show
 
-All behaviour on the Android emulator and the iOS simulator, no time quoted as a phone's (the queue's rules).
+All behaviour on the Android emulator and the iOS simulator, no time quoted as a phone's (§1: behaviour on an emulator or
+simulator, times only on a phone).
 
-1. **The page kept, no socket.** On iOS the scheme carrier (4.1 b) streaming the frames into a `fetch` body; on Android
-   the `ArrayBuffer` messages (4.1 c) and, apart, shared memory (4.1 d, alpha); and Android's HTTP/3 `fetch` with no
-   native part (4.1 e). Passes as the viewer in the shell does (a series' first frame and fill painted exact, a jump,
-   a scroll, a second visit from the cache, the app away and back), plus an emulated network change. **What it must
-   show beyond those:** for 4.1 e, whether the server sees the same QUIC connection on the new path (a move) or a new
-   handshake (a re-dial), which settles O4 against O5; for 4.1 b on Android, whether the page reads the
-   `InputStream` piece by piece; the lines of each carrier.
-2. **React Native, no web view, no socket.** Our planner and downloader logic (`controller.js`, `store.js`,
-   `downloader.js`) run on Hermes as they are, the worker, the transport, the cache and the network signal replaced by
-   stand-ins; the Rust session and the HTJ2K decoder bound as one native module; frames never crossing into
-   JavaScript; our wgpu painter on a native view. **What it must show:** which lines ran untouched and which needed a
-   stand-in, by module of §3; which binding was used and why (O26, O28: the generated one states it is not for
-   production); the frame's copies and threads; a jump and a scroll; the session across the emulated change.
+1. **The page kept.** The shipped viewer unchanged in the web view over its own WebTransport (4.1 f), against the
+   browser's re-dial on the same change; on iOS the scheme carrier (4.1 b) streaming the frames into a `fetch` body; on
+   Android the `ArrayBuffer` messages (4.1 c) and, apart, shared memory (4.1 d, alpha); and Android's HTTP/3 `fetch`
+   with no native part (4.1 e). Passes as the viewer in the shell does (a series' first frame and fill painted exact, a
+   jump, a scroll, a second visit from the cache, the app away and back), plus an emulated network change. **What it
+   must show beyond those:** for 4.1 f, whether `WebTransport` exists and the page is isolated in each web view, and
+   whether the re-dial on a change matches the browser's; for 4.1 e, whether the server sees the same QUIC connection
+   on the new path (a move) or a new handshake (a re-dial), which settles O4 against O5; for 4.1 b on Android, the held
+   tail: whether a frame's last bytes wait for the next 64 KiB or the response's end; the lines of each carrier. The
+   TWA is not run: its page is Chrome's, so on a change it does what the browser does (theory), which trial 3 shows.
+2. **React Native, no web view, no socket. The bytes go through JavaScript, as the downloader carries them today.**
+   After Metro's transpile, `controller.js` and `store.js` run on Hermes as they are; `downloader.js`, `consumer.js`,
+   `view-worker.js` and `presets.js` run over stand-ins at the seams §3 names (the decoders' worker, the transport, the
+   cache, the network signal, the messages, the presets' store); `view.js` and `clock.js` are replaced by the native
+   view's thread. The Rust session and the HTJ2K decoder are bound as one native module; each frame reaches the
+   downloader as an `ArrayBuffer` over the Rust's own memory (JSI's `MutableBuffer`, O58, or Nitro's, O26) and goes
+   back to the Rust decoder and our wgpu painter on a native view, so JavaScript holds the frame and copies none of
+   it (theory). If that cannot be done, the trial says why and moves the byte path into Rust (`client/native`'s
+   `view.rs`), keeping only the planner in JavaScript. **What it must show:** which lines ran untouched, which over a
+   stand-in and which were replaced, by module of §3; which binding was used and why (O26, O28, O58); the frame's
+   copies and threads; a jump and a scroll; the session across the emulated change.
 3. **A third, worth its cost: the browser's viewer with frames held ahead**, across an emulated change, no app: the
    way back, and the only option that needs nothing new on any platform (`candidate-discovery.md` E). It shows
    whether the reader reading forward waits at all; the depth that hides a phone's switch is a phone's to give.
+4. **Flutter**, as trial 2's series, pass conditions and table: the Rust session and decoder by FFI (O36, O37), our
+   painter into a `Texture` (O39), the plan in Rust (`view.rs`) or in Dart, with what each costs in lines.
+5. **Compose Multiplatform**, the same: Android first, then the iOS simulator, the Rust bound by UniFFI, the picture
+   by our painter on the platform's surface (4.2 c).
+6. **.NET MAUI**, not planned: the one thing that tells most is whether C# reaches our Rust static library on the iOS
+   simulator (**not found** on Microsoft's pages, 4.2 d); a series painted follows only if it does.
+7. **Full Rust**, not planned: `client/native`'s window through winit on the Android emulator and the iOS simulator,
+   a series painted exact, across the emulated change; the interface toolkit is a later choice.
+
+## 7. Corrected after review (2026-12-23)
+
+Each change in place; the review's findings are in the work ledger.
+
+* §1 and the front page's choice 1: the 1.6–2.7 s *was* given as "the browser's" wait; it is a lab page's worst case,
+  a stand-in, and the shipped viewer's wait on a change is not measured.
+* §4.1 f added (the shipped client on its own WebTransport, its TWA host), with its §5 column and a place in trial 1;
+  §2.1's "whether it is on in WKWebView: **not found**" *was* wrong: WebKit's trunk turns it on (O52).
+* Slint's iOS *was* "tech-preview" (O47, 1.12); its current guide names no preview (O53), so `docs/native/README.md`
+  §4's Slint row holds. Full Rust counted from `client/native`; every §5 column given its goal and its trial.
+* §3 *was* "about 2 500 lines … run as they are"; recounted by module after Metro's transpile: 661 as they are, 1 424
+  over named stand-ins, 399 replaced. Trial 2 *was* "frames never crossing into JavaScript" while running the
+  downloader that carries them; it now says the bytes go through JavaScript as handles.
+* 4.1 b's Android stream *was* "**not found**"; Chromium streams it, with a held tail (O60, `local-link-cost.md`).
+  4.1 e's field trials *were* "not read"; read, no override (O61). Copies counted on one basis for every column.
+  The no-web-view columns' network change cites quinn's rebind and the repository's emulation; Expo's streaming
+  `fetch`, Worklets' networking and JSI's own `ArrayBuffer` added; App Review's rules carried into §5's stores row.
+* Minor: O10's quote completed; `native-parts.md`'s branch named; Multipath TCP for 4.1 a; `client/native`'s count
+  without tests; Makepad and egui through our own winit added; Nitro's, Worklets' and react-native-webgpu's versions
+  from npm; "queued" replaced by "planned".
 
 ## Fixtures and limits
 
-Read, not run: platform, framework and project pages fetched 2026-12-23 (O1–O50), Chromium's source at `HEAD` on
-2026-12-23 (O4–O7, no tag pinned: a later read may differ), this repository at `67bb35c3d`. Measured lines are other
+Read, not run: platform, framework and project pages fetched 2026-12-23 (O1–O64), Chromium's source at `HEAD` and
+WebKit's at `main` on 2026-12-23 (O4–O7, O51, O52, O60, O61; no tag pinned: a later read may differ, and trunk is not
+what a phone ships), this repository at `67bb35c3d`. Measured lines are other
 studies' (one phone's switch; one iOS simulator; one Android emulator). No framework built, no binary's size, start-up
 or frame time found or measured. Community and personal sources (O26, O28, O29, O30, O31, O32, O35) state no support
-beyond their pages. WebView's field trials, Cronet's options and Flutter's iOS C-interop page were not read.
+beyond their pages. WebView's field trials were read in code only; the variations a server may send them, Cronet's
+options and Flutter's iOS C-interop page were not read. O31, O34 and O35 were not re-read at the correction (GitHub's
+pages refused).
 
 ## Sources (fetched 2026-12-23 UTC)
 
@@ -328,7 +371,7 @@ beyond their pages. WebView's field trials, Cronet's options and Flutter's iOS C
 * O23 https://webkit.org/?p=17862
 * O24 https://developer.apple.com/documentation/foundation/urlsessionconfiguration/multipathservicetype-swift.enum/handover
 * O25 https://developer.apple.com/documentation/network/nwconnection/betterpathupdatehandler
-* O26 https://nitro.margelo.com/docs/types/array-buffers; O26b https://reactnative.dev/architecture/landing-page; O26c https://nitro.margelo.com/docs/minimum-requirements
+* O26 https://nitro.margelo.com/docs/types/array-buffers; O26b https://reactnative.dev/architecture/landing-page; O26c https://nitro.margelo.com/docs/minimum-requirements ("Nitro V1's React Native package requires React Native 0.88 or newer with the New Architecture")
 * O27 https://reactnative.dev/docs/appendix
 * O28 https://jhugman.github.io/uniffi-bindgen-react-native/; O28b https://jhugman.github.io/uniffi-bindgen-react-native/idioms/common-types.html
 * O29 https://docs.swmansion.com/react-native-worklets/docs/
@@ -352,18 +395,35 @@ beyond their pages. WebView's field trials, Cronet's options and Flutter's iOS C
 * O48 https://dioxuslabs.com/learn/0.7/guides/platforms/mobile/
 * O49 https://github.com/emilk/egui (README)
 * O50 https://github.com/gfx-rs/wgpu (README)
+* O51 https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/modules/webtransport/web_transport.idl (`Exposed=(Window,Worker), SecureContext`; `RuntimeEnabled` only on members)
+* O52 https://github.com/WebKit/WebKit/blob/main/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml (`WebTransportEnabled`); O52b https://github.com/WebKit/WebKit/blob/main/Source/WebKit/Shared/WebPreferencesDefaultValues.cpp (`defaultWebTransportEnabled`); O52c https://github.com/WebKit/WebKit/blob/main/Source/WTF/wtf/PlatformHave.h (`HAVE_WEBTRANSPORT`, `HAVE_WEBTRANSPORT_WITHOUT_SOFT_LINKING`); read through `raw.githubusercontent.com`
+* O53 https://docs.slint.dev/latest/docs/slint/guide/platforms/mobile/ios.md
+* O54 https://docs.rs/winit/latest/winit/platform/android/index.html, https://docs.rs/winit/latest/winit/platform/ios/index.html (winit 0.30.13)
+* O55 https://docs.rs/quinn/latest/quinn/struct.Endpoint.html (quinn 0.11.12, `rebind_abstract`: "Allows the endpoint's address to be updated live, affecting all active connections")
+* O56 https://docs.expo.dev/versions/latest/sdk/expo/ (expo/fetch)
+* O57 https://github.com/facebook/hermes/blob/main/doc/Features.md (through `raw.githubusercontent.com`)
+* O58 https://github.com/facebook/hermes/blob/main/API/jsi/jsi/jsi.h (`ArrayBuffer(IRuntime& runtime, std::shared_ptr<MutableBuffer> buffer)`; through `raw.githubusercontent.com`)
+* O59 https://docs.swmansion.com/react-native-worklets/docs/bundleModeFeatures/networking
+* O60 https://chromium.googlesource.com/chromium/src/+/HEAD/components/embedder_support/android/util/android_stream_reader_url_loader.cc (`SendBody`: "Send the response if possible now"; `DidRead`, `ReadMore`)
+* O61 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/browser/aw_field_trials.cc, `android_webview/lib/aw_main_delegate.cc`, `android_webview/browser/aw_browser_context.cc` (no `MigrateSessions`, no `migrate_sessions`)
+* O62 https://github.com/makepad/makepad (README: `cargo makepad apple ios install-toolchain`, `cargo makepad android --abi=all install-toolchain`)
+* O63 https://registry.npmjs.org/ (`react-native` latest 0.89.1; `react-native-nitro-modules` latest 0.37.2, peer `react-native: *`, `1.0.0` only as nightly; `react-native-worklets` latest 0.14.3, `next` 0.15.0; `react-native-webgpu` 0.30.0, peers `react-native >=0.81.0`, `react-native-worklets >=0.7.2`)
+* O64 https://developer.apple.com/app-store/review/guidelines/ ("Last Updated: October 16, 2026"; 2.5.2, 4.2, 4.7.2 as `app-shell-options.md` §6 quotes them)
 
 ## For the owner, in plain words
 
 There are two ways to put the viewer in a phone app. The first keeps the web page exactly as it is, inside the
-phone's own web view, and only changes how the frames reach it: through a small network part in the app that the
-page talks to over the phone's internal loopback, or, with no socket at all, through the app answering the page's
-requests itself (iPhone), through binary messages (Android), or through memory both share (Android, still alpha). On
-Android there may be a way with no native part at all, because the web view's own network code is built to carry an
-HTTP/3 connection across a Wi-Fi to mobile switch; but Chromium's own source says both that this is on by default
-and that it is meant to be off in the web view, so only a test can tell. On iPhone nothing like it was found. The
-second way drops the web view and writes the screens again: React Native is the one framework where about 2 500
-lines of our planning code could run as they are, with our Rust underneath doing the network, the decoding and the
-drawing; Flutter, Compose, .NET MAUI and an all-Rust interface keep only the Rust. Nothing is ruled out. The trials
-that tell most are the page with each socket-free link, React Native with our planner on top of our Rust, and,
-cheapest of all, today's browser viewer holding frames ahead so that a switch passes unseen.
+phone's own web view. The simplest form adds nothing at all: the page dials the server over its own WebTransport and,
+on a network change, dials again as it does in the browser today. The web views' source suggests both Android's and
+Apple's have WebTransport, but nobody has run it there yet. The other forms change only how the frames reach the page:
+a small network part in the app over the phone's internal loopback, or, with no socket, the app answering the page's
+requests itself, binary messages (Android), or memory both share (Android, still alpha). On Android the web view's
+own network code may carry an HTTP/3 connection across a Wi-Fi to mobile switch by itself; its source leans that way,
+and only a test can tell. On iPhone nothing like it was found. The second way drops the web view and writes the
+screens again. React Native is the one framework where much of our JavaScript runs on (about 660 lines untouched and
+1 400 more with small replacements under them), with our Rust doing the network, the decoding and the drawing.
+Flutter, Compose, .NET MAUI and an all-Rust app keep only the Rust; the all-Rust one already exists for the desktop
+and keeps the most. Nothing is ruled out. The 1.6–2.7 s wait we measured on one phone was a lab page at its worst,
+not today's viewer, whose wait on a switch has not been measured. The trials that tell most: today's page unchanged
+in the web view, the page with each socket-free link, React Native over our Rust, and, cheapest of all, today's
+browser viewer holding frames ahead so that a switch passes unseen.

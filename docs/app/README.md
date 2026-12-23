@@ -17,13 +17,15 @@ Not asked: a client faster than the browser's, a desktop app, a rewrite for its 
 
 ```
  the page kept (every line of today's client)          no web view (the Rust kept; screens again)
-   page ── link ── native QUIC part ── server            screens ── our plan (React Native only) ── Rust session,
+   page ── link ── native QUIC part ── server            screens ── our JS (React Native only) ── Rust session,
      a loopback WebSocket                                          decoders, wgpu painter ── server
-     b a scheme the app answers (iOS streams it)          a React Native   b Flutter   c Compose
+     b a scheme the app answers (both stream it)          a React Native   b Flutter   c Compose
      c binary messages (Android)                          d .NET MAUI      e full Rust
      d shared memory (Android, alpha)
    page ── its own HTTP/3 fetch ── server
      e Android's web view, no native part (whether it moves: re-opened)
+   page ── its own WebTransport ── server
+     f the shipped client unchanged; re-dials as in the browser (Android: or a TWA)
 ```
 
 | way | ours kept | new to keep | on a network change | maturity, its own word | the trial |
@@ -32,10 +34,12 @@ Not asked: a client faster than the browser's, a desktop app, a rewrite for its 
 | kept, b scheme | all | a carrier, a scheme handler | as a | platform APIs | no-socket trial |
 | kept, c messages | all | a carrier, a bridge; iOS has no binary messages | as a | platform APIs (WebView 116+) | no-socket trial |
 | kept, d shared memory | all | a carrier, native decoders | as a | alpha | no-socket trial |
-| kept, e WebView HTTP/3 | all | a frame door on HTTP/3 at the server, a carrier | the web view's stack may move it, Android only; Chromium's source says both on and off | platform | no-socket trial |
-| React Native | ~2 500 lines of planning JS; the Rust | stand-ins, a binding, a painter view, every screen | the Rust session | bindings: generated one "early development", Nitro unstated | React Native trial |
-| Flutter, Compose | the Rust | every screen, the plan, a paint surface | the Rust session | Flutter's binding a "Flutter Favorite"; Compose iOS "Stable" | trials queued |
-| .NET MAUI, full Rust | the Rust | every screen in C# or a Rust toolkit | the Rust session | MAUI supported; Rust toolkits' iOS preview or experimental | none |
+| kept, e WebView HTTP/3 | all | a frame door on HTTP/3 at the server, a carrier | the web view's stack may move it, Android only; Chromium's source leans to "moves" | platform | no-socket trial |
+| kept, f its own WebTransport | all | the shell; isolation on Android, the guard's answer on iOS | the page re-dials, as in the browser | platform (in the web views: theory) | no-socket trial |
+| React Native | 661 JS lines as they are, 1 424 over stand-ins; the Rust | stand-ins, a binding, a painter view, every screen | the Rust session | bindings: generated one "early development", Nitro unstated | React Native trial |
+| Flutter, Compose | the Rust | every screen, the plan, a paint surface | the Rust session | Flutter's binding a "Flutter Favorite"; Compose iOS "Stable" | one trial each, planned |
+| .NET MAUI | the Rust, if C# reaches it | every screen in C#, a painter | the Rust session | supported | C# to our Rust on iOS, not planned |
+| full Rust | the Rust and its plan (`client/native`) | every screen in a Rust toolkit, winit's mobile start-up | the Rust session | Slint's iOS named without a preview; Dioxus's WGPU experimental | its window on emulator and simulator, not planned |
 
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
 answer).
@@ -46,8 +50,9 @@ Nothing yet.
 
 ## Open: the owner's choices
 
-1. **The bar on a change.** The browser's own wait on the same phone (1.6–2.7 s on Wi-Fi lost, one phone, *measured*),
-   or no wait at all while reading forward, which frames held ahead may give with no app (*WA* §6 trial 3).
+1. **The bar on a change.** The shipped browser viewer's own wait on the same phone, **not measured**: the 1.6–2.7 s
+   on Wi-Fi lost (one phone, *measured*) is a lab page that asks one frame at a time, the worst case, a stand-in; or no
+   wait at all while reading forward, which frames held ahead may give with no app (*WA* §6 trial 3).
 2. **An alpha platform API** (Android's shared memory, *WA* §4.1 d): may a product way rest on it, or is it a trial only?
 3. **A binding that says it is not for production** (`uniffi-bindgen-react-native`, *WA* §4.2 a): for the trial only,
    or Nitro, or hand-written JSI.
@@ -55,3 +60,4 @@ Nothing yet.
    [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md): every kept way on iOS needs the answer.
 5. **Which family to carry on**, after the trials: the page kept keeps every line and one client; no web view keeps
    the Rust and adds every screen, a second client to keep beside the browser's.
+6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
