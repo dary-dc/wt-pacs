@@ -598,6 +598,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | NATIVE-LOAD-RUN-REVIEW (appended by NATIVE-LOAD-BASELINE, 12-23) | 12-23 16:30 | NATIVE-LOAD-RUN done | blind, §Reviews; not merged | 12-29 23:00 |
 | DECISIONS-WITH-A-HOME | 12-23 15:10 | — | `docs/adr/two-programs.md`, `docs/adr/README.md`, a list in `docs/queue/DECISIONS-WITH-A-HOME/page.md`; `claude/decisions-with-a-home` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | DECISIONS-WITH-A-HOME-REVIEW | 12-23 15:10 | DECISIONS-WITH-A-HOME done | blind, §Reviews; not merged | 12-27 12:00 |
+| DECISIONS-WITH-A-HOME-FIX (appended by DECISIONS-WITH-A-HOME, 12-23: the stale lines its table found) | 12-23 16:50 | DECISIONS-WITH-A-HOME-REVIEW done | `claude/decisions-with-a-home`, its PR updated; `docs/lines/coordination.md` on this branch | 12-28 12:00 |
+| DECISIONS-WITH-A-HOME-FIX-REVIEW (appended by DECISIONS-WITH-A-HOME, 12-23) | 12-23 16:50 | DECISIONS-WITH-A-HOME-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
@@ -4396,6 +4398,19 @@ Blind, §Reviews: the build against §5 and §A1, each new test mutated, the row
 *Plan.* (1) `docs/adr/two-programs.md`: nginx for the page, `series-server` for the frames; the owner's reasons of 12-23 (each its own responsibility and request pattern; nothing gained by writing nginx's work again; a balancer or another host can take the static side with several transport servers behind it); the options set aside from `docs/design/deploy-from-zero.md` (PR 740) in a line each, the goal they were judged for, and what brings them back. No figure not already in that study; both pages point at one another and neither repeats it. (2) Sweep `docs/`, the line docs and the coordination file for decisions the owner or a review settled that (a) stand in two or more places with no owner page, (b) were asked or studied again after being settled (say when), or (c) are contradicted by a later page. A table: the decision, its date, where it stands, its home or none. (3) Give a home only to those that (b) or (c) shows cost us something, at most five, short, in the ADR form; the rest stay in the table. Nothing is deleted; a repetition becomes a pointer only where the text is the same claim.
 
 ### DECISIONS-WITH-A-HOME-REVIEW
+
+Blind, §Reviews.
+
+### DECISIONS-WITH-A-HOME-FIX
+
+*Plan.* Documents only. The (c) lines of `docs/queue/DECISIONS-WITH-A-HOME/page.md` (rows 2–9, 14, 17, 18, 20, 22–24, 27), each re-read
+at its cited line on the branch's tip: a line that states the opposite of its home is corrected in place, dated, the old wording
+quoted (`docs/adr/disk-access.md` §2 the model), or becomes a pointer to the home where it is the same claim; an index status
+(`docs/adr/README.md`) set to what its ADR says; the coordination file's lines on this branch the same way. Nothing deleted; no
+decision made or changed: a line whose right reading is not settled in what is read is listed for the owner instead. Take
+the review's findings first. Row 24 (the frame clock) is checked against the tree before any line moves.
+
+### DECISIONS-WITH-A-HOME-FIX-REVIEW
 
 Blind, §Reviews.
 
