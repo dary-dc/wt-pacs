@@ -684,6 +684,8 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 | WS-DEAD-READER-FIX-REVIEW (appended by NATIVE-LOAD-RUN, 12-23) | 12-23 20:30 | WS-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WS-TUNNEL-DEAD-READER-FIX (appended by WS-DEAD-READER-FIX, 12-23: behind nginx, a vanished idle reader's WebSocket place held up to `proxy_read_timeout 1h`, *theory*) | 12-23 21:15 | — | `claude/ws-tunnel-dead-reader` from `claude/release-v0`; draft PR into `claude/release-v0` | 12-28 12:00 |
 | WS-TUNNEL-DEAD-READER-FIX-REVIEW (appended by WS-DEAD-READER-FIX, 12-23) | 12-23 21:15 | WS-TUNNEL-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-LOAD-RUN-FIX (appended by NATIVE-LOAD-RUN-REVIEW, 12-23: B1, M1) | 12-23 21:45 | — | `claude/native-load-run`, PR 777 updated | 12-27 12:00 |
+| NATIVE-LOAD-RUN-FIX-REVIEW (appended by NATIVE-LOAD-RUN-REVIEW, 12-23) | 12-23 21:45 | NATIVE-LOAD-RUN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -4491,6 +4493,25 @@ Blind, §Reviews: B1 closed, nothing else changed; it ends "ready to merge: bran
 ### NATIVE-LOAD-RUN-REVIEW
 
 Blind, §Reviews: the build against §5 and §A1, each new test mutated, the rows recomputed from the artifacts, the verdict against the pre-registered rule.
+
+### NATIVE-LOAD-RUN-FIX
+
+*Appended 2026-12-23 by NATIVE-LOAD-RUN-REVIEW* (`docs/queue/NATIVE-LOAD-RUN-REVIEW/findings.md`, B1, M1). *Decides:* what the
+load run says about the server's CPU; no rerun. *Plan.* (1) **B1**: in `load-by-transport.md` §7, CPU stated beside the
+softirq reading §A1 added: the process-only ratio as a ceiling, process + softirq (core 0, and all cores) as the other
+bound, each round-paired from the committed rows by `summary.py` (one more reading there, `cpu_softirq_ms_mb`, tested and
+mutated; the simplest form, no new script); the reason in one sentence (TCP's paced sends and ACK processing run in softirq,
+QUIC's in the process, *source*: the kernel file and function named). P3 judged on both, said which, never "refuted"
+from the ceiling alone; the verdict's CPU line by §5's rule on both readings. (2) **M1**: WT at N = 16 quoted only from
+per-run cells with 5 or more unsaturated rounds, else "not claimed"; P3's "at 16", §1's split at 16 and the plain prose
+follow. (3) The plain prose, `docs/native/design.md`'s and `docs/transport/design.md`'s lines moved in the same commit;
+m1 to m4 as the findings word them. Nothing else changes. Checked by: the bounds recomputed by `summary.py` from
+`rows/counted`, the line-doc size step and `check_links.py` on a scratch merge onto `claude/native-load-baseline`.
+
+### NATIVE-LOAD-RUN-FIX-REVIEW
+
+Blind, §Reviews: B1 and M1 closed (every CPU figure in §7, the plain prose and both design lines recomputed from the rows),
+the new reading's test mutated, nothing else changed; it ends "ready to merge: branch, commit" or fix rows.
 
 
 ### WS-DEAD-READER-FIX
