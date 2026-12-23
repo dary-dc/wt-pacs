@@ -38,6 +38,8 @@ Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the re
 | BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
 | BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 12-23: B1, B2, B3; m1, m2) | 12-23 17:50 | — | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
 | BY-HAND-REPORTS-FIX-REVIEW (appended by BY-HAND-REPORTS-REVIEW, 12-23) | 12-23 17:50 | BY-HAND-REPORTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
+| BY-HAND-REPORTS-FIX-2 (appended by BY-HAND-REPORTS-FIX-REVIEW, 12-23: M1) | 12-23 18:35 | — | `claude/host-by-hand`, PR 758 updated | 12-25 12:00 |
+| BY-HAND-REPORTS-FIX-2-REVIEW (appended by BY-HAND-REPORTS-FIX-REVIEW, 12-23) | 12-23 18:35 | BY-HAND-REPORTS-FIX-2 done | blind, §Reviews; not merged | 12-25 20:00 |
 | BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-FIX done | `claude/new-machine`, a draft PR into `claude/release-v0`, `claude/host-by-hand` merged in | 12-24 20:00 |
 | BY-HAND-ANY-HOST-REVIEW | 12-23 17:30 | BY-HAND-ANY-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
@@ -4830,6 +4832,20 @@ new file and the error log holds no `[emerg]` for it; `INNER` set to another por
 ### BY-HAND-REPORTS-FIX-REVIEW
 
 Blind, §Reviews: B1 to B3, m1 and m2 closed, the mutants rerun, nothing else changed.
+
+### BY-HAND-REPORTS-FIX-2 (appended by BY-HAND-REPORTS-FIX-REVIEW, 2026-12-23)
+
+*Plan.* Decides: whether the by-hand proof fails when a report misses the new log after a reopen. From
+`docs/queue/BY-HAND-REPORTS-FIX-REVIEW/findings.md` M1, on `claude/host-by-hand`: `reopen()` in `by-hand.yml` tests the new
+file's 1 line and the renamed file's 2 as two commands on two lines, not one `&&` list (under `set -e` the first test of
+an `&&` list does not stop the script). Removes the `&&`; adds nothing. `server-alone.md`'s folder-mutant sentence names the
+step that turned it red, corrected in place. Checked by: `by-hand.yml` green on all four runners at the pushed commit; the
+folder mutant (the reports' folder root's again) rebased onto the fix and red at the new file's count, before the
+`[emerg]` grep. Runners only.
+
+### BY-HAND-REPORTS-FIX-2-REVIEW
+
+Blind, §Reviews: M1 closed, the folder mutant red at the count, nothing else changed.
 
 ### BY-HAND-ANY-HOST (the coordinating session, 2026-12-23; widened the same day at the owner's word)
 
