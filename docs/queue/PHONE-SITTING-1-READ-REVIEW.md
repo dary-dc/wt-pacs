@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 05:00 UTC
-heartbeat: 2026-12-23 05:00 UTC
+heartbeat: 2026-12-23 05:04 UTC
 by: csQ8HCNP
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: claude/phone-sitting-1-read, <commit>" or fix rows appende
 
 ## Resume
 
+2026-12-23 05:04 UTC: 05:25 rows and tools recomputed independently (all reproduce); findings drafted: design lines overclaim S's split and §7 'explained', third-reading verdict bent. Next: gate on the branch, findings.md on the ledger, fix rows, done.
 2026-12-23 05:00 UTC: claimed. Next: the brief.
 
 ## Result
