@@ -532,6 +532,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | PHONE-SITTING-3-SHEET-FIX (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23 13:40: B1, B2, M1) | 12-23 13:40 | — | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger, corrected in place; the reader's build row and its review appended | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-FIX-REVIEW (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23) | 12-23 13:40 | PHONE-SITTING-3-SHEET-FIX done | blind, §Reviews | 12-29 12:00 |
+| PHONE-ROWS-READER (appended by PHONE-SITTING-3-SHEET-FIX, 12-23 13:45: the review's M1) | 12-23 13:45 | — | `claude/phone-rows-reader` from `claude/switch-wait-first-ask`: the reader of `phone.py`'s rows, tested and mutated; draft PR into `claude/switch-wait-first-ask` | 12-28 12:00 |
+| PHONE-ROWS-READER-REVIEW (appended by PHONE-SITTING-3-SHEET-FIX, 12-23) | 12-23 13:45 | PHONE-ROWS-READER done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 12:50 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | APP-TRIALS-COMPARED-FIX | 12-23 13:40 | APP-TRIALS-COMPARED-REVIEW done | `claude/app-options`, PR 707 updated | 12-29 12:00 |
@@ -3934,6 +3936,25 @@ Blind, §Reviews.
 
 Blind, §Reviews: B1, B2 and M1 closed as the findings ask, the appended rows' briefs read, nothing else changed.
 
+### PHONE-ROWS-READER (appended by PHONE-SITTING-3-SHEET-FIX, 2026-12-23: PHONE-SITTING-3-SHEET-REVIEW's M1)
+
+*Plan.* Sitting N (`docs/queue/PHONE-SITTING-3-SHEET/page.md` §N) is read only through this row. Decided: *SD* §7's change 1
+(every wait from the frame's first ask, or from the switch when the first ask came later) is the rule, coded in
+`lab/switch-client/emulated_rows.py` on `claude/switch-wait-first-ask` (PR 714); `phone.py` there writes `rounds.jsonl`
+and `rows/<cycle>-<ask>-<setting>-<arm>.tsv`, with its switches in `rounds.jsonl`, which that reader does not take. Options,
+simplest first: (a) `emulated_rows.py` takes a `phone.py` output directory too, its switch times from `rounds.jsonl`, the
+wait code shared, not copied; (b) a small `phone_rows.py` that maps each round's file and switch onto `one()`'s inputs;
+(c) `phone.py` writes `switch.tsv` beside each round. (a) or (b) by which needs fewer lines; (c) only if neither reads the
+switch time as the run took it. Change 3, `f/F` at the loss per `fill-1` round: given where the client's rows hold it (a
+`broken` row: the reconnect arms) and written as absent where they do not (a moved session), never estimated. Checked by:
+a test on a `phone.py` directory from the emulator's own rows (or one built by `phone_test.py`'s fixtures) giving the
+waits by hand-computed change 1; each new test mutated; `emulated_rows_test.py` unchanged and green; the gate on the
+branch; `lab/switch-client/README.md` names the reader. Nothing on a phone or the lab host.
+
+### PHONE-ROWS-READER-REVIEW (appended by PHONE-SITTING-3-SHEET-FIX, 2026-12-23)
+
+Blind, §Reviews: the waits recomputed by hand on one round of each arm; the mutations rerun; ends "ready to merge:
+branch, commit" into `claude/switch-wait-first-ask`, or its blockers' fix row and review.
 ### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 04:40)
 
 *Plan.* From `docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/review.md` B1, m1 to m3, n1; on `claude/on-demand-from-kept` (PR 702).
