@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 19:24 UTC
-heartbeat: 2026-12-23 19:24 UTC
+heartbeat: 2026-12-23 19:27 UTC
 by: cuLA6ko9
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends with findings in `docs/queue/EXACT-ONE-DOWNLOADER-TRIAL-REVIEW/findings.md`
 
 ## Resume
 
+2026-12-23 19:27 UTC: 19:27 UTC: plan pushed; checks 1-3 done (page and pilot precede the first counted row by commit time; rows as the page says; J1/press/first picture recomputed independently, match). Candidate blocker: J1's +772 ms not explained by E's own serial rows (J1 asks written in 1 ms, cwnd ~372 KB) and the loser not re-checked for losing to its build. Next: tests and mutants in /tmp/rev (worktree of 2f051f131), then findings.
 2026-12-23 19:24 UTC: claimed. Next: the brief.
 
 ## Result
