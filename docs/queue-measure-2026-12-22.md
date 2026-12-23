@@ -42,8 +42,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 | WIFI-FIX-CODE-REVIEW | 12-23 16:19 | — | blind, of the code of `claude/wifi-loss-websocket-fix` at its tip; its status file | 12-23 17:30 |
 | WIFI-SWITCH-DURING-DIAL-FIX | 12-23 16:40 | WIFI-LOSS-WEBSOCKET-FIX done | `claude/wifi-switch-during-dial-fix` from `claude/wifi-loss-websocket-fix`'s tip; draft PR into `claude/release-v0` | 12-27 12:00 |
 | WIFI-SWITCH-DURING-DIAL-FIX-REVIEW | 12-23 16:40 | WIFI-SWITCH-DURING-DIAL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| WIFI-SWITCH-DURING-DIAL-FIX-2 (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:30 | WIFI-SWITCH-DURING-DIAL-FIX-REVIEW done | `claude/wifi-switch-during-dial-fix`, PR 766 updated | 12-28 12:00 |
-| WIFI-SWITCH-DURING-DIAL-FIX-2-REVIEW (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:30 | WIFI-SWITCH-DURING-DIAL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| WIFI-SWITCH-DURING-DIAL-FIX-2 (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:24 | WIFI-SWITCH-DURING-DIAL-FIX-REVIEW done | `claude/wifi-switch-during-dial-fix`, PR 766 updated | 12-28 12:00 |
+| WIFI-SWITCH-DURING-DIAL-FIX-2-REVIEW (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:24 | WIFI-SWITCH-DURING-DIAL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | SWITCH-CASES-WEIGHED | 12-23 16:19 | — | `docs/native/evidence/switch-cases.md` on `claude/switch-cases` from `claude/native-first-version`; `docs/native/design.md` §First version updated; draft PR | 12-26 12:00 |
 | SWITCH-CASES-WEIGHED-REVIEW | 12-23 16:19 | SWITCH-CASES-WEIGHED done | blind, §Reviews; not merged | 12-27 12:00 |
 | IPHONE-WAYS-COMPLETE | 12-23 16:19 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated; an inventory table | 12-26 12:00 |
