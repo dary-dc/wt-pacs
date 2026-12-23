@@ -314,7 +314,7 @@ bilinear draw at ×2.4–3.1 reduction, no mipmaps, skips samples; *theory*, not
 
 *Limits.* One level a series (*L* = 1 by default): a canvas that would take level 2 is shown level 1, scaled down.
 The deploy image serves no level series yet (`dev-server.py --level-metadata --level-transport` does). In on-demand
-mode (`fill=0`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
+mode (`?preset=on-demand`) a step asks the frame's level picture, then its whole (corrected 2026-12-02, FIT-SWITCH-FIX: this
 said the level picture only, true of the page view's ask path, now removed). A level picture's coordinates under the cursor are the level's.
 The level is decided once, at boot, from the canvas's size: a phone turned after the page opened keeps that choice.
 
@@ -649,7 +649,9 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   frame kept coded). It is chosen before a series opens, so nothing reloads, and an open viewer's preset never changes
   (moved off the viewer's bar 2026-12-18). The choice is kept by the browser, and every series opened after it runs
   under it; a host of one series has no list, so there the setting is `?preset=` alone. `?preset=<name>` overrides
-  the kept choice, and `?fill=0` and `?window=v0` are the lab scripts' aliases of on demand and wider. A choice saved under the names before 2026-12-16,
+  the kept choice; a link with `?fill=` or `?window=` is refused by name (*corrected 2026-12-22*: until then `?fill=0` and
+  `?window=v0` were the lab scripts' aliases of on demand and wider, and a link without the alias's value opened the
+  default). A choice saved under the names before 2026-12-16,
   *window* and *read-ahead*, opens the default. The view worker sees only the preset's two
   numbers, frames decoded and ms of the link kept ahead (`view/presets.js`; [`docs/client/evidence/ask-model.md`](../docs/client/evidence/ask-model.md) §14;
   *built 2026-12-11*, VIEW-DK-BUILD; `view/presets.test.mjs` holds each preset's asks to the release's under its old switch).
@@ -689,11 +691,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   series' WebTransport URL, its identity the metadata's frame count, digests or `lossy`, and source fingerprint; a lab
   turns it off with `?opts={"cache":false}`. Past 256 MiB of decoded frames (counted in the
   series' frames, `view/controller.js`) the frame farthest from the current one leaves memory and is wanted again on
-  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?fill=0`
+  return, from the cache; the fill asks only that window, nearest first, and a step asks only the frames entering it (*built 2026-11-23*; [`docs/client/evidence/what-a-view-asks-for.md`](../docs/client/evidence/what-a-view-asks-for.md) *M, the budget*). *Corrected 2026-11-22*, before that build: this said "past 256 MiB the frames on disk farthest from the current one leave memory" while `view/store.js`'s `FrameStore` took a `budget` no caller gave, so no frame left memory then. A step to a frame not yet here wants it ahead of the fill. With `?preset=on-demand`
   there is no fill, and each step wants its frame alone; a frame a replaced want had asked is kept when it comes
   (*corrected 2026-12-02*: until the one view, the page view asked each step's frame, the newest ask alone kept).
 * **Where the frames are.** In the view worker (`view/view-worker.js`), the one view since 2026-12-02
-  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; `?view=page` is refused by name). There
+  ([`docs/lines/client.md`](../docs/lines/client.md) §One view; a `?view=` link opens it, *corrected 2026-12-22*: refused by name until then). There
   `view/controller.js` holds the current frame and paints over `view/store.js`'s frames with the paint worker's code as
   a module; it tells the store its want and the store sends the downloader the misses. The decoders post to it, and
   the page (`view/view.js`) sends intents and hears `shown`, `progress` and `failed`, never a frame
@@ -775,7 +777,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   *Send* sends it, kept, and shows no panel); the bar's *telemetry* box only once the host answers that it keeps reports, and
   where it keeps none the panel alone, nothing sent after its answer (`viewer/telemetry-check.mjs`). Polled once a second while on (`view.telemetry()`, to the controller
   in the view worker). The window: how many frames lie decoded in a row ahead of the reader, in the reading direction,
-  and how many behind (under `?window=v0` the frames kept coded ahead are not in it: they are the cache's); the mean
+  and how many behind (under *wider* the frames kept coded ahead are not in it: they are the cache's); the mean
   wire, decode (by kind: the view's frame, a level picture, an exact frame, each only once decoded) and paint times, a frame's wire time from its ask or from any frame's last byte,
   the later (stamped `wireMs` by the downloader); the network: the frames' coded bytes in over the last second (the
   downloader's `arrivals`, no envelope) as Mbit/s, *idle* when none came, and all of them so far as MB; and, where the
@@ -801,7 +803,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   each drop. The page asks once a displayed frame (`requestAnimationFrame`), the next ask after the last answer, and
   redraws only on a change. Not counted as kept: a frame whose write to disk failed after the memory store too was
   full (it never shows kept, but the strip cannot see it leave); a frame withheld after a failed decode shows *not asked for*. The exact series of a pair is not on it. Works with
-  `?window=v0` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
+  `?preset=wider` and every `?delivery=` (a level series' level picture and whole are their frame's). Timed:
   `lab/window-strip/time.mjs` ([`docs/lines/client.md`](../docs/lines/client.md), *The window strip*).
 * **Lab parameters.** `?opts=`, `?wt=`/`?hash=`, `?metadata=`, `?post=`, and `?origin=` let a lab harness drive the
   same page; `?opts=` may hand it other frame digests, never none (the frame check stays on). They load from `lab/viewer/levers.js`, which only the dev host serves: on the web image a link carrying
@@ -823,11 +825,11 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 **Its check**, `viewer/check.mjs`, takes a bundle (or `--url`, a host already running, whose `lab/` requests it answers
 from the checkout, in Chromium alone, since no image serves `lab/`). It serves the bundle, opens
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
-page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--fill 0` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--window v0` opens it with `?window=v0`; with
+page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--preset on-demand` it first steps the page itself: to the middle frame, the last and the middle again
+at once, then to the last twice. `--preset NAME` opens it with `?preset=NAME`; with
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
-With `--url … --fill 0 --restart CMD` it instead opens `?fill=0`, runs CMD (which
+With `--url … --restart CMD` it instead opens `?preset=on-demand`, runs CMD (which
 restarts the host's server and prints its `transport=` line) after frame 0 is exact, and fails unless the next step
 arrives exact with no error within 20 s (docs/ARCHITECTURE.md §An open page follows a server restart). It passes no lab parameter, so it runs the same against the web image: the result is
 read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout.content`). It fails:
@@ -863,5 +865,5 @@ Headless Firefox has no WebGL: on a host without a display, run the check under 
 (Mesa's llvmpipe), and it runs Firefox windowed. The run here used conda-forge's `firefox-157.0.1-hee9eb32_0` and
 `mesalib-26.2.3-he59ec28_0` (SHA-256 `e94b9a63c490809eb615d0c18d1ae4e7d60a6f7756c7ec7b2a6b6a2032a26b53`), with
 `LD_LIBRARY_PATH`, `__EGL_VENDOR_LIBRARY_DIRS` and `LIBGL_DRIVERS_PATH` pointing into that environment. The gate runs `viewer/run_check.sh`: a three-frame HTJ2K series of
-the contract's frame, in Chromium, on each client once filled with `--cine` and once with `--fill 0`, under each view. It names as skipped the cross-codec arm and Firefox, which need the DICOM ingest's
+the contract's frame, in Chromium, on each client once filled with `--cine` and once with `--preset on-demand`, under each view. It names as skipped the cross-codec arm and Firefox, which need the DICOM ingest's
 bundles and a GL display. What it measured: `docs/ARCHITECTURE.md` §The viewer.

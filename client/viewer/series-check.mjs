@@ -140,8 +140,8 @@ for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /er
 {
   const tab = await (await browser.newContext()).newPage();
   const reads = (text) => tab.waitForFunction((t) => document.getElementById("status").textContent.includes(t), text, { timeout: 20_000 }).then(() => true, () => false);
-  await tab.goto(`${base}?series=grey-5&fill=0`);
-  say(await reads("received 1, exact 1"), `?series=grey-5&fill=0 before the restart: ${await tab.textContent("#status")}`);
+  await tab.goto(`${base}?series=grey-5&preset=on-demand`);
+  say(await reads("received 1, exact 1"), `?series=grey-5&preset=on-demand before the restart: ${await tab.textContent("#status")}`);
   server.kill("SIGKILL");
   server = await serve();
   await tab.keyboard.press("End");

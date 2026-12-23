@@ -95,8 +95,8 @@ flowchart LR
 ```
 
 **One view.** The controller, the frame store, both downloaders' clients and the painter run in one view worker; the
-page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). `?view=page` is refused
-by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
+page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). A `?view=` link opens
+it (*corrected 2026-12-22*: refused by name until then). The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
 series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
 the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
@@ -744,8 +744,8 @@ alternate dials only → the 404 case connects a re-dial late; a session that ke
 the session clause fails on that client, and the rig clause 0/7. `no-store` and the read's deadline are out of the
 fake's reach and are said, not tested.
 
-**Shown on the image.** `client/viewer/check.mjs --url … --fill 0 --restart CMD`, Chromium: the page opened with
-`?fill=0` alone, `received 1, exact 1` awaited; then CMD (`compose restart server`, then the server's log followed
+**Shown on the image.** `client/viewer/check.mjs --url … --restart CMD`, Chromium: the page opened with
+`?preset=on-demand` alone (`--fill 0` and `?fill=0` when shown; renamed 2026-12-22), `received 1, exact 1` awaited; then CMD (`compose restart server`, then the server's log followed
 until its `transport=` line); then `ArrowRight`, requiring `received 2, exact 2` and no `error:` within 20 s. On the
 same server image, a three-frame 16-bit HTJ2K series (the contract's frame, as `run_check.sh` makes it), the
 certificate's hash changed across each restart:

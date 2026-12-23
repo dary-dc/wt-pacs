@@ -2,13 +2,13 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
 //   --telemetry-choice keep|send: the host offers reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
-//   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
+//   ... --url http://host/ --restart CMD   (on demand; CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -89,7 +89,7 @@ async function host(sbnd, name) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--preset") && { preset: arg("--preset") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -465,7 +465,7 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
     // On demand only frame 0 is asked: `?strip=1` shows it ready and the rest kept from the visits before.
     const strip = await context.newPage();
     const onDemand = new URL(url);
-    for (const [q, v] of [["fill", "0"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
+    for (const [q, v] of [["preset", "on-demand"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
     await strip.goto(onDemand.href);
     const expected = `1 ready to show · ${n - 1} on this device · 0 on the way · 0 not asked for · of ${n}`;
     const text = await strip.waitForFunction((t) => document.getElementById("strip").title === t, expected, { timeout: 30000 })
@@ -485,7 +485,7 @@ const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 function judge(name, r, requests, codec, decoder) {
   if (r.error) return fail(`${name}: ${r.error}`);
   const say = (ok, why) => ok || fail(`${name}: ${why}`);
-  const onDemand = arg("--fill") === "0";
+  const onDemand = arg("--preset") === "on-demand";
   // On demand the page holds what it asked, not the series.
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
@@ -539,7 +539,7 @@ async function acrossARestart(url, cmd) {
   const reads = (text, ms) => tab.waitForFunction((t) => document.getElementById("status").textContent.includes(t), text, { timeout: ms })
     .then(() => true, () => false);
   try {
-    await tab.goto(`${url}?fill=0`);
+    await tab.goto(`${url}?preset=on-demand`);
     if (!(await reads("received 1, exact 1", 60_000))) return fail(`before the restart: ${await line()}`);
     const restart = spawn("sh", ["-c", cmd], { stdio: ["ignore", "pipe", "inherit"], detached: true });
     const up = await started(restart, /transport=/).then(() => true, (e) => fail(`the restart: ${e.message}`));

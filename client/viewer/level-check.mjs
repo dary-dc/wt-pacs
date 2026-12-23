@@ -106,7 +106,7 @@ for (const visit of ["first", "second"]) {
   say1(r.marks.some((m) => m === "resolution preview · level 1"), `no level picture was marked: ${JSON.stringify(r.marks)}`);
   if (visit === "second") say1(new RegExp(`read from the cache ${2 * N}\\b`).test(r.telemetry), `not every part read from the cache: ${r.telemetry}`);
 }
-const v0 = await load(small, 0, "&window=v0");
+const v0 = await load(small, 0, "&preset=wider");
 say(/error: refused: wider under delivery level/.test(v0.status), `wider under a level series was not refused by name: ${v0.status}`);
 await small.close();
 /** 1024 × 768: the frame does not shrink by 2, so the page shows the exact series and says why. */
