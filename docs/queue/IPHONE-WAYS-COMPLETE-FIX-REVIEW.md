@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:07 UTC
-heartbeat: 2026-12-23 17:07 UTC
+heartbeat: 2026-12-23 17:08 UTC
 by: NA7Lui1p
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings in `docs/queue/IPHONE-WAYS-COMPLETE-FIX-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-23 17:08 UTC: 17:16: diff 8919bf6e0..9cecefb48 read: nothing outside §9, the answer, §2.2's m1 line, sources, plain words; B1 column filled every row; B2 five ways present (a35-a37, b15, A14, A7); counts 37/15/5 recompute. Next: re-fetch new quotes (O129-O134), B3 §9.5, scratch merge, findings.
 2026-12-23 17:07 UTC: claimed. Next: the brief.
 
 ## Result
