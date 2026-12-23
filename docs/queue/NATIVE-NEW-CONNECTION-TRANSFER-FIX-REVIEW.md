@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 19:50 UTC
-heartbeat: 2026-12-23 19:59 UTC
+heartbeat: 2026-12-23 20:03 UTC
 by: aE1tq8aA
-outputs: (none yet)
+outputs: docs/queue/NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW/findings.md (885fa898c); PR 775 ready to merge at ddf96f1a1, not merged
 
 ## Plan
 
@@ -22,3 +22,13 @@ Ends "ready to merge: branch, commit" or blockers with FIX rows appended.
 2026-12-23 19:50 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23, blind. No blocker. Ready to merge: claude/native-new-connection-transfer, ddf96f1a1 (PR 775, into claude/native-first-version-trial); not merged.
+Cause confirmed by source: quinn-proto 0.11.19 (still crates.io's newest) bbr/mod.rs reads an unset ProbeRtt stamp as expired, so every new BBR enters ProbeRtt at its first ack batch; the draft-02 BBROnInit and quiche's bbr_sender.cc quotes hold verbatim.
+Fix: one three-line patch, no flag; no simpler form (the clock alone leaves min RTT zero for 10 s).
+Tests rerun: series-server 164/170 (telemetry), server-telemetry 33, the patch applies. Mutant 1 (fix undone) fails both tests; mutant 2 (the min_rtt.is_zero() clause dropped) survives both (m1; the trace's start-up pacing 8 x 240 000 B / 81.59 ms shows the clause working).
+Page §6 at ad291e2c1 before run 51415129292 (head 129a5468b), protocol unchanged after. Rows recomputed independently: 216 runs, 0 misses; T1, T2, T3, T5, T6 hold; T4 refuted for make-before-break as written; P2 -0.142 to -0.132 s in band 12/12; bytes 1.073-1.079x and 1.007-1.011x.
+Fixtures: one ubuntu-24.04 runner, emulated R 80 ms, 20 Mbit/s, no loss, 593 KiB frames; no phone time; B-cells and W-early not rerun.
+Minors m1-m6 (a test for the is_zero clause; T2's 0.663 not 0.660; design.md Open 2's 0.10 vs 0.06; T4's traced median 0.068 unstated; the browser claim unlabelled theory; srtt 227.6 not 217 ms) for the gathering row: docs/queue/NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW/findings.md.
+Gate whole not runnable here (no WASM client build); its parts above, comment budget, links (3 pre-existing), line doc 11 202 bytes.
+Owner: the fix is right and small; it changes the product server's BBR for every client, browser included (by source, not measured for the browser).
