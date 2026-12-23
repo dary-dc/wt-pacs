@@ -443,6 +443,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | VIEWER-IN-APP-SHELL-FIX-REVIEW | 12-23 06:30 | VIEWER-IN-APP-SHELL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | TCP-CONTROLLERS | 12-23 04:00 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 04:00 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| TCP-CONTROLLERS-FIX | 12-23 08:00 | TCP-CONTROLLERS done | `claude/ws-controller` from `claude/release-v0`: the server's WebSocket sockets on `bbr`, dials in the rig's rows; draft PR into `claude/release-v0` | 12-28 12:00 |
+| TCP-CONTROLLERS-FIX-REVIEW | 12-23 08:00 | TCP-CONTROLLERS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
 | PHONE-SITTING-1-READ-REVIEW | 12-23 03:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
 | PHONE-SITTING-1-READ-FIX | 12-23 05:30 | PHONE-SITTING-1-READ-REVIEW done | `claude/phone-sitting-1-read` (PR 708) and the ledger's read and sitting page, corrected in place | 12-26 12:00 |
@@ -3253,6 +3255,24 @@ programs: a difference between them is said to be the controller's, and only the
 ### TCP-CONTROLLERS-REVIEW
 
 Blind, §Reviews.
+
+### TCP-CONTROLLERS-FIX
+
+*Appended by TCP-CONTROLLERS (2026-12-23), its rule "a problem found gets its action the same day".* *Why:*
+`docs/transport/evidence/tcp-controllers.md` §10 (PR 723): the deploy sets no TCP controller, so the WebSocket fallback runs on
+the host's default (`cubic` on a stock Linux), whose fill at 1 % loss was ×6–21 of the kernel's `bbr`; and WS-cubic re-dialled
+in 17 of 40 visits on bursty loss (derived from bytes: the rows log no dial). *Plan.* (1) The server sets `TCP_CONGESTION`
+`bbr` on each accepted WebSocket socket, reads it back, names it in the banner (`ws_congestion=`); refused (no `tcp_bbr` on the
+host), it logs one WARN and keeps the default, never refuses the session; an option to choose another, as `--congestion` does for
+QUIC; tests for set, read back and refused. Simplest first: the socket option, not a sysctl in the deploy (a sysctl reaches every
+TCP socket on the host, the web server's too). (2) The rig's page records each dial and re-dial with its time; a re-dial counted in
+the row. (3) Run on runners, interleaved, `b1-40` and `r1-40`: WS (product default after the change) against WS with the option
+set to `cubic`, ten rounds, two runs, the page's rule (`aa_rule.py`); read the re-dials directly, and say whether the downloader's
+3 s silence rule fires during TCP's backoff and what it costs; that rule's change, if any, is proposed to the owner, not made.
+
+### TCP-CONTROLLERS-FIX-REVIEW
+
+Blind, §Reviews: the server change and its tests (mutated), the dial log, the run against the plan.
 
 ### PHONE-SITTING-1-READ
 
