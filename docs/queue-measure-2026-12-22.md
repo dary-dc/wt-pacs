@@ -524,6 +524,8 @@ Starter woken: 2026-12-23 12:51 UTC (a push that changes this line starts the re
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 12:50 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
+| APP-TRIALS-COMPARED-FIX | 12-23 13:40 | APP-TRIALS-COMPARED-REVIEW done | `claude/app-options`, PR 707 updated | 12-29 12:00 |
+| APP-TRIALS-COMPARED-FIX-REVIEW | 12-23 13:40 | APP-TRIALS-COMPARED-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WEB-VIEW-OWN-TRANSPORT | 12-23 12:50 | — | `claude/web-view-own-transport` from `claude/app-trial-no-socket`; page, rows; draft PR | 12-27 12:00 |
 | WEB-VIEW-OWN-TRANSPORT-REVIEW | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-HOLD-SOURCE | 12-23 12:50 | — | a section of `where-safari-holds-the-asks.md` on `claude/safari-hold-source` from `claude/safari-paint-hold`; draft PR | 12-27 12:00 |
@@ -3794,6 +3796,22 @@ The trials enter as one line a way, "shown possible on", with the evidence linke
 ### APP-TRIALS-COMPARED-REVIEW
 
 Blind, an advocate for each option.
+
+### APP-TRIALS-COMPARED-FIX (appended by APP-TRIALS-COMPARED-REVIEW, 12-23 13:40)
+
+*Plan.* From `docs/queue/APP-TRIALS-COMPARED-REVIEW/review.md` B1–B5 and m1–m8, on `claude/app-options`, the pages
+`docs/app/evidence/ways-into-an-app.md` and `docs/app/README.md` (and `docs/lines/app.md`); nothing is rerun. B1: Network.framework's
+QUIC `.handover` from WWDC22 10078, quoted verbatim, in §5.12, §5.1–5.4 iOS, the no-web-view iOS cells and the README, labelled
+*source* with what is not known (whether it moves on a phone, untried) and its cheapest settlement; WebKit's re-dial stands. B2:
+§5.5 iOS versions and not known filled. B3: the emulator's paint time out of "what binds", kept as behaviour. B4: Flutter's paint
+thread a trial's choice, not the way's con, in §5.8 and the README; Compose and React Native read on the same basis. B5: the
+Xamarin.iOS `__Internal` page as a source with its scope, the conditional reworded. m1–m8 as the review words them; m9–m16 if
+cheap, else left for the gathering row. Checked by: each changed cell's source quoted or linked; the README in step with §5;
+line docs within 12 288 bytes on the merge onto `claude/app-frameworks`.
+
+### APP-TRIALS-COMPARED-FIX-REVIEW (appended by APP-TRIALS-COMPARED-REVIEW, 12-23 13:40)
+
+Blind, §Reviews: B1–B5 and m1–m8 closed against their sources, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00)
 
