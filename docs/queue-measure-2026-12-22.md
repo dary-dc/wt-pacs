@@ -465,6 +465,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | REDIAL-AFTER-DROP-FIX-REVIEW | 12-23 07:45 | REDIAL-AFTER-DROP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-STEPPING-STALL | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/safari-stepping-stall` from `claude/viewer-across-drops`: the cause, then its fix or why none; draft PR | 12-27 12:00 |
 | SAFARI-STEPPING-STALL-REVIEW | 12-23 07:45 | SAFARI-STEPPING-STALL done | blind, §Reviews; not merged | 12-28 12:00 |
+| VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
+| VIEWER-ACROSS-DROPS-FIX-REVIEW | 12-23 07:39 | VIEWER-ACROSS-DROPS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-REACT-NATIVE-FIX | 12-23 06:55 | — | `claude/app-trial-react-native`: B1, M1, m1–m4, n1–n3 of `docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md`, the run repeated; PR 720 updated | 12-27 12:00 |
@@ -3373,6 +3375,13 @@ ask's `ask written` and paint per round, Chrome `none`, `removed-3s`, `removed-2
 seeded order; Safari's cells only once SAFARI-STEPPING-STALL has read its control. Done when the 3 s cell is within
 1.5 s, 3 of 3, with the control unchanged, or the page says why not. Mutate the new test.
 
+*Addendum (VIEWER-ACROSS-DROPS-REVIEW, 12-23 07:39, its B1 in `docs/queue/VIEWER-ACROSS-DROPS-REVIEW/findings.md`).* The
+rows do not show a dial held for its `dialMs`: in 4 of 5 counted `removed-3s` rounds a handshake reached the server at
+R+0.16–0.95 s and the client refused it (`error 46`, or `aborted by peer`), and the serving asks came about 1.1 s later,
+which fits a failed dial plus `redialMs`. So before choosing among the options, read the client's own trace of each dial
+(start, end, error name) on one setup round; add as an option, if it shows that, a re-dial without the `redialMs` wait
+after a dial that failed once the path was back, and say why the client refuses the crossing handshake.
+
 ### REDIAL-AFTER-DROP-FIX-REVIEW (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
 
 Blind, §Reviews.
@@ -3392,6 +3401,21 @@ to separate the transport from the painter; (4) a `macos-15` runner for the GPU.
 ### SAFARI-STEPPING-STALL-REVIEW (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
 
 Blind, §Reviews.
+
+### VIEWER-ACROSS-DROPS-FIX (appended by VIEWER-ACROSS-DROPS-REVIEW, 12-23 07:39: blocker B1; m1–m3)
+
+*Plan.* `docs/queue/VIEWER-ACROSS-DROPS-REVIEW/findings.md` B1. Decided: the page's words only, on `claude/viewer-across-drops`
+(PR 721), no run. Simplest first: (1) §Results reports every handshake the server saw after the restore in the
+`removed-3s` rounds (`error 46` at R+0.16–0.17 s in orders 13 and 16; `aborted by peer` at R+0.89–0.95 s in 6, 7, 13);
+(2) §Verdict's mechanism sentence and the owner's paragraph corrected in place (CLAUDE.md §Docs, the retraction model):
+the rows fit a crossing handshake refused by the client plus `redialMs`, not a dial held for `dialMs`, labelled *derived*,
+with what decides it (the client's trace of each dial); (3) m3, the setup bullet's "new session" checked against setup
+run 2's rows; m1, m2 noted for the reruns. Rules it out: a row read that contradicts the table in B1. Checked by: each new
+number found in the committed rows; the decision (b) and the thresholds unchanged; the line doc within its size.
+
+### VIEWER-ACROSS-DROPS-FIX-REVIEW (appended by VIEWER-ACROSS-DROPS-REVIEW, 12-23 07:39)
+
+Blind, §Reviews: B1 and m3 closed against the rows, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
 
 ### APP-TRIAL-REACT-NATIVE
 
