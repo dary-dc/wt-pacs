@@ -501,8 +501,8 @@ into an `OffscreenCanvas` of its own (the WebGL canvas, as in `bitmap`), and aft
 `transferToImageBitmap()` on it and `transferFromImageBitmap` on a `bitmaprenderer` context of the transferred canvas, in
 the worker. Chrome's twin `chrome-worker-bitmap`. The run: `handoff.py --stacks`, arms `transferred`, `bitmap`,
 `worker-bitmap` and the same three in Chrome, two rounds each, seed 1224, interleaved, both runner images, workflow
-`safari-hold-source.yml`. `held_stacks.sh log` now keeps the log since the round began (§15's kept the last 75 s, §15's
-m2 below). The first run in which every arm reads is counted. *Fixtures and limits*: §10's and §15's; the runners'
+`safari-hold-source.yml`. `held_stacks.sh log` now keeps the log since the round began (§15's kept the last 75 s, so its
+attribution of lines to rounds is by their times). The first run in which every arm reads is counted. *Fixtures and limits*: §10's and §15's; the runners'
 virtual GPU; the stand-in, not the product's viewer, so no number here is a reader's wait.
 
 *Prediction* (theory, from the source at `d953bbedb`): not held. `transferToImageBitmap` reaches `transferToImageBuffer`,
