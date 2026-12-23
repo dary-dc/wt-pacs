@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 07:15 UTC
+heartbeat: 2026-12-23 07:37 UTC
 by: 2b1uu9gc
 outputs: claude/app-trial-no-socket 00ccbde2a
 
 ## Resume
 
+2026-12-23 07:37 UTC: setup run 51273984053 at 00ccbde2a: h3 job failed (WebView fetch to 10.0.2.2:4443 'Failed to fetch'; flags read), android/ios running; local fix to h3_switch.sh (cert off, net log) unpushed; next: read android/ios, push fixes
 2026-12-23 07:15 UTC: setup run 2 at 00ccbde2a (Kotlin fix); next: read it (scratchpad waitrun), fix, then counted run without [setup]
 2026-12-23 07:04 UTC: setup run at e8ade2cfa (ios scheme, android messages/shared + change, h3 WebView job); next: read that run, fix, then counted run without [setup]
 2026-12-23 07:02 UTC: carrier+shells+workflow pushed cbfafb4b7 (setup run, 1 round); next: read the run of .github/workflows/app-trial-no-socket.yml at cbfafb4b7, fix, then the counted run (no [setup])
