@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:17 UTC
-heartbeat: 2026-12-23 17:48 UTC
+heartbeat: 2026-12-23 18:00 UTC
 by: NkoXK3sF
 outputs: claude/one-downloader-trial b7e59c657 (no PR yet)
 
 ## Resume
 
+2026-12-23 18:00 UTC: count running (rows pushed as they land, lab/one-bundle/rows/count-1223.jsonl, 127 of 288). Next: rule.py, rounds added FIRST=12 per wide form ≤48; then results, gate, PR.
 2026-12-23 17:48 UTC: pilot done, findings pushed b7e59c657 before the count. Counting now: in /home/user/tree (cd7d1c2ac + log.patch) ARMS=REL,PR,E CELLS=nearby:X,nearby:XJ FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=12 FIRST=0 OUT=lab/one-bundle/rows/count-1223.jsonl; then python3 lab/one-bundle/rule.py; add rounds FIRST=12.. per form while wide, ≤48.
 2026-12-23 17:39 UTC: page pre-registered 9fa61714c/5362fd6c6 (docs/client/evidence/exact-frames-as-further-indexes.md); runner arm E at cd7d1c2ac. Running the pilot in /home/user/tree (cd7d1c2ac + lab/one-bundle/log.patch, built): premise ARMS=E RUNS=3 all forms, then LTE ARMS=REL,PR,E RUNS=12 → lab/one-bundle/rows/pilot-1223*.jsonl. Next: pilot findings into the page, LTE cap (90 %), then the count RUNS=12 FIRST=0.
 2026-12-23 17:33 UTC: 230633ff2 on claude/one-downloader-trial: E built under lab keys (server --exact-from: cap, keep-fill, band, ask write off the loop; client oneDownloader side path; lab/one-bundle fixture), 7 mutants killed. Store: one bundle (design page's), not pairing — said in the page. Next: runner arm E in lab/exact-pauses/run.mjs, relay byte count off, quinn bytes; page from §5 (b3c5bd4cd); pilot; count. Setup: lab/av1/fetch_data.sh dbts_b1; pip meson; ingest/tools.sh; scripts/demo-series.sh demo-series dbts_b1; node lab/one-bundle/one-bundle.mjs demo-series dbts_b1-q8-g8 dbts_b1-one
