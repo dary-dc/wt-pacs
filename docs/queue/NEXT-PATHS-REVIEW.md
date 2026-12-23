@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:52 UTC
-heartbeat: 2026-12-23 00:52 UTC
+heartbeat: 2026-12-23 00:55 UTC
 by: zVuTCQpL
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ moves a path's order or verdict, or a revival with no new fact. Output: `docs/qu
 
 ## Resume
 
+2026-12-23 00:55 UTC: 2026-12-23 01:10 UTC: quotes checked (all found at their sources); findings: B1 the FRAMES-OVER-HTTP3-DESIGN brief's emulator return half (check 3), B2 §5 'never slower' against the page's own SMALL-XFER-CAUSE and C3 rerun quotes, m: rows done before the page called queued (HTJ2K-TRANSPORTS-RUN etc.). Next: write docs/queue/NEXT-PATHS-REVIEW/review.md, append NEXT-PATHS-FIX(+REVIEW), note under the brief, then ledger.py done
 2026-12-23 00:52 UTC: claimed. Next: the brief.
 
 ## Result
