@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 18:04 UTC
+heartbeat: 2026-12-23 18:13 UTC
 by: fiEUu1wf
 outputs: claude/native-load-run adcfefbfa
 
 ## Resume
 
+2026-12-23 18:13 UTC: pilot run 51401874358 in progress (4 jobs, ~45 min). Next: read pilot rows, commit rows/pilot/, A3 amendment, mode counted.
 2026-12-23 18:04 UTC: adcfefbfa: pilot running (plan.json mode pilot, 4 jobs). Next: read pilot rows (gh api actions/runs?branch=claude/native-load-run), commit to rows/pilot/, amend A3 (timeouts, N carried, clients' saturation), set mode counted.
 2026-12-23 18:02 UTC: smoke 2 run 51399308074 in progress; gate step for readings/summary tests added locally (uncommitted). Next: read smoke 2, then plan pilot.
 2026-12-23 17:51 UTC: e300fcd22: smoke 2 (first smoke found browser kill and switch-count bugs, fixed). Next: read smoke 2 (gh api actions/runs?branch=claude/native-load-run), then plan.json mode pilot.
