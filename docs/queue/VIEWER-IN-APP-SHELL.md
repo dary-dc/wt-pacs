@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 00:59 UTC
+heartbeat: 2026-12-23 01:12 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 187b1cbd7
 
 ## Resume
 
+2026-12-23 01:12 UTC: Waiting on CI run 51213315427 (series done; ios, android running). Relay test's two mutants killed.
 2026-12-23 00:59 UTC: CI run 51213315427 at 7229143d3 in progress (setup run). Gate: this container lacks wasm-pack and the wasm target (gate stops at prerequisites, not installed); consumer.test.mjs fails by design (the guard relaxed on this branch). Next: read the run's jobs, fix setup failures, push, then counted run and §Results.
 2026-12-23 00:56 UTC: Protocol pushed at b2b0bf444 (before any counted run); workflow at 7229143d3. Next: read the CI run (gh api actions/runs?branch=claude/viewer-in-app-shell), fix setup failures, then the counted run, results into docs/native/evidence/viewer-in-app-shell.md §Results.
 2026-12-23 00:54 UTC: 187b1cbd7 pushed: lab/viewer-shell (iOS Shell.swift, Android app, serve.sh, drive.js), loopback-relay carries the opening ask (found: without it the viewer gets no frame over the relay), hooks.js SAB guard, consumer.js guard relaxed. Desktop Chromium over the relay, not isolated: all passes local. Next: android/run.sh, verdict.py, protocol page (push before CI), workflow .github/workflows/viewer-in-app-shell.yml.
