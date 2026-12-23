@@ -153,6 +153,9 @@ Setup runs fix the harness, never the passes or the rules; one round each, rows 
   `NW_PARAMETERS_DEFAULT_CONFIGURATION` unless `requireUnreliable` (S10), so it tries HTTP/2 too (*theory* from source).
   Counting TCP dials alone would have named that a WebSocket; `carriers.py` now counts what each connection carried.
 
+* **`095b4b30b`** (run 51343643405; [rows](viewer-over-its-own-webtransport/setup-095b4b30b/)). Every pass held on every
+  web view in both arms, one round; nothing changed after it but the shell's README.
+
 ## Results
 
 *None yet: the counted run follows this page's push.*
