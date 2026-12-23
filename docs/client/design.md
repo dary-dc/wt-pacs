@@ -298,6 +298,14 @@ kept copies, with no network use (the owner's idea, the first candidate), so a s
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
 
+**Safari holds the page's workers after their second paint.** On two macOS runner images (virtual GPUs), Safari
+27.2's viewer answers no telemetry probe for about 16 s after a page's second paint (16 of 16 probed rounds); the asks
+wait behind it (8 of 8 logged) and the painter never paints again (20 of 20) (*measured*;
+[`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)). Not the transport, not the server; the
+probe crosses the view worker and the downloader, so which is held is not read. *Open:* which worker and call, whether a
+real Apple GPU does it, and a repaint after a restored context. *Decides:* a probe of each worker, then a timing of
+each call, on the same rig; the owner's steps on a Mac or iPhone.
+
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
 [`frame-clock-in-a-worker.md`](evidence/frame-clock-in-a-worker.md); the downloader merged into it:

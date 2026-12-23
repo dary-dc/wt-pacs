@@ -1,7 +1,7 @@
 # Client
 
-Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, `.../CLIENT-TRIM/map.md` or `.../CLIENT-TRIM-FIX/map.md`. The product:
+Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: a line each in
+`claude/work-ledger:docs/queue/{LINE-DOCS-CLIENT,CLIENT-TRIM,CLIENT-TRIM-FIX}/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
@@ -24,23 +24,23 @@ its last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
+`claude/phone-run`. Safari's page workers held 16 s after their second paint (PR 726,
+[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): fix queued.
 
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
-* `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second lossless press, a button
-  gone since LOSSLESS-STAYS.
+* `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second press of a gone button.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving.
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).
-* The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
+* The docs round's next fold, round 1's leftovers: `600b96832:docs/lines/client.md` 531–537 (#384).
 
 ## PRs
 
@@ -102,8 +102,8 @@ All drafts; merging or closing each is the owner's.
 
 ## Waits for the owner
 
-* The product's modules revalidated on every open (`no-cache`, one line) or served under a build key: a browser can
-  run client code older than the server's for a tenth of the build's age (2026-11-23,
+* The product's modules revalidated each open (`no-cache`) or served under a build key: a browser can run client
+  code older than the server's for a tenth of the build's age (2026-11-23,
   [`stale-client-code.md`](../client/evidence/stale-client-code.md)).
 * Any merge, close or removal (the frame clock's: `git revert 24b80bcd`, [`release.md`](release.md) §Open 7); which
   view is the target; the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
