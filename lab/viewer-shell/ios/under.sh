@@ -113,7 +113,9 @@ for round in $(seq "$ROUNDS"); do
     fi
   done
 done
-python3 -I "$HERE/under_verdict.py" "$OUT"
+status=0
+python3 -I "$HERE/under_verdict.py" "$OUT" || status=$?
 # The read-back served the verdict; the screens are kept as PNG.
 rm -f "$OUT"/shots/*.rgba
 for f in "$OUT"/shots/*.bmp; do sips -s format png "$f" --out "${f%.bmp}.png" >/dev/null && rm "$f"; done
+exit "$status"

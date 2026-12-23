@@ -23,6 +23,8 @@ pub struct App {
     surface: wgpu::Surface<'static>,
     config: wgpu::SurfaceConfiguration,
     painter: Painter,
+    /// The same painter on RGBA textures, which paints the frame off screen to compare with the layer's.
+    reference: Painter,
     metadata: Value,
     loaded: Arc<Mutex<Loaded>>,
     scale: f64,
@@ -49,8 +51,9 @@ impl App {
         }
         config.usage |= wgpu::TextureUsages::COPY_SRC;
         let painter = Painter::on(&adapter, format)?;
+        let reference = Painter::on(&adapter, wgpu::TextureFormat::Rgba8Unorm)?;
         surface.configure(&painter.device, &config);
-        let app = Self { surface, config, painter, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
+        let app = Self { surface, config, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
         let (url, cert, metadata, loaded) = (url.to_owned(), cert_hash(cert)?, metadata.to_owned(), app.loaded.clone());
         std::thread::spawn(move || {
             let ended = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(Into::into)
@@ -78,7 +81,7 @@ impl App {
             seen.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
         }
         let (width, height) = (self.config.width, self.config.height);
-        let reference = self.painter.paint(&frame, &display, width, height, self.scale)?;
+        let reference = self.reference.paint(&frame, &display, width, height, self.scale)?;
         let differing = seen.iter().zip(&reference).filter(|(a, b)| a != b).count();
         self.painter.queue.present(texture);
         self.last = seen;

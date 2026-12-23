@@ -106,16 +106,24 @@ def passed(c):
 def main():
     out = Path(sys.argv[1])
     rows = [json.loads(l) for l in (out / "rows.jsonl").read_text().splitlines() if l.strip()]
-    verdict = []
+    verdict, failures = [], 0
     for row in rows:
         c = checks(row, out)
         ok = {m: passed(v) for m, v in c.items()}
         role = "trial" if row["visit"] == "under" else "mutant"
-        verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "passed": ok, "checks": c})
-        state = all(ok.values()) if role == "trial" else ("killed" if not all(ok.values()) else "SURVIVED")
+        if role == "trial":
+            state = "passed" if all(ok.values()) else "FAILED"
+        elif any("error" in x for x in c.values()):
+            state = "NOT RUN"
+        else:
+            caught = {"opaque": lambda x: not x["pictureThrough"], "drop": lambda x: not x["everyShowPainted"]["ok"]}[row["visit"]]
+            state = "killed" if any(caught(x) for x in c.values()) else "SURVIVED"
+        failures += state in ("FAILED", "NOT RUN", "SURVIVED")
+        verdict.append({"runtime": row["runtime"], "round": row["round"], "visit": row["visit"], "role": role, "state": state, "checks": c})
         print(f"{row['runtime']} {row['round']} {row['visit']}: {state} {json.dumps({m: {k: v for k, v in x.items() if k != 'events'} for m, x in c.items()})[:600]}")
     (out / "verdict.json").write_text(json.dumps(verdict, indent=1))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
