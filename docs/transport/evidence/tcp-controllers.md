@@ -302,3 +302,43 @@ Smoke first (one round a form), not counted. **Fixtures** §10's: GitHub `ubuntu
 * **Q4** (a reading, not a verdict). Within `WS-asked-cubic`, plain visits with a re-dial fill later than those without
   (§10: 47.5 s against 37.3 s, medians).
 * **Q5.** `WS-host-cubic'` against `WS-host-cubic`: `tie` or `not conclusive` on every metric.
+
+### 12.1 · Results, 2026-12-23 (measured)
+
+**Run.** Run [51286339376](https://github.com/dary-dc/wt-pacs/actions/runs/51286339376) at `c3fd44dab`, every row naming
+this page at `299119a2c` (pushed before the smoke run, 51283781013, whose rows are in `rows/smoke/` and count for nothing).
+Four jobs (two forms × two runs), ten rounds, three arms × plain and jump: **240 visits, none VOID, none TIMEOUT, every
+frame exact.** Rows and tables: [`lab/ws-controller/rows/counted/`](../../../lab/ws-controller/rows/counted/) (`summary.md`
+from `lab/ws-controller/summary.py`). **Fixtures:** §10's: GitHub `ubuntu-24.04` runners, Chrome 158 headless, the relay's
+TUN plane, 20 Mbit/s and 40 ms; the server's namespace default `cubic` for every arm. **Saturation:** the busiest core over
+a visit at most 0.20; not reached. Nothing is claimed past 20 Mbit/s, one reader, or these two loss forms.
+
+| form | F s: host-cubic · A/A · asked-cubic | F: asked ÷ host, run 1 / 2 | G, J: asked ÷ host | A/A, every metric | visits re-dialled: host · A/A · asked |
+| --- | --- | --- | --- | --- | --- |
+| `r1-40` | 14.83 · 14.82 · 93.96 | 6.37 / 6.27 `worse` | ×6.8–6.9 · ×6.9–7.0 `worse` | `tie`, G `not conclusive` | 0 · 0 · 0 of 40 |
+| `b1-40` | 14.84 · 14.85 · 41.61 | 2.82 / 2.79 `worse` | ×3.8–5.2 · ×2.8–3.2 `worse` | `tie` | 1 · 1 · 18 of 40 |
+
+* **Q1 held.** Every `WS-host-cubic` visit's sockets read `bbr` on a namespace whose default was `cubic`, and the banner
+  `ws_congestion=bbr`; every `WS-asked-cubic` visit's read `cubic`, the banner `ws_congestion=cubic`.
+* **Q2 held.** F ×6.27–6.37 at `r1-40` (predicted ×4–9; §10's ×6.2–6.3), ×2.79–2.82 at `b1-40` (predicted ×1.5–5; §10's
+  ×2.6–2.7), `worse` in both runs. The server's own setting gives the product `bbr`'s fill on a `cubic` host.
+* **Q3 held.** Under `cubic` at `b1-40`, 19 re-dials in 18 of 40 visits (predicted 10–25; §10 derived 17 of 40); under the
+  product's `bbr`, one in 1 of 40 in each copy; none at `r1-40` in any arm. **Every one of the 21 followed a `live` close:
+  the downloader gave up on a socket still open after 3.0 s without a byte (once 6.0 s, the rule's doubled second
+  silence).** None followed a socket that had ended. So the 3 s silence rule is what re-dials; that the socket was in
+  TCP's retransmission backoff at the time is *derived* (an open connection, data owed, no byte for 3 s on a link whose
+  losses come in runs), not read from the server's socket.
+* **Q4, the cost of a re-dial** (readings, not verdicts). The new socket took a median 1.15 s from dial to open (max
+  4.3 s) against 0.13 s for every first dial: the bursty link's losses land on its handshake as well; that the old
+  connection's queued bytes compete with it is *theory*. Bytes: the re-dialled plain visits offered the link 1.05–1.20 ×
+  the bytes owed (median 1.09) against 1.05 for the arm (B counted at the relay; the row's `B` counts only the last
+  socket's and reads low on a re-dialled visit, so its `better` at `b1-40` run 1 is that artifact, not a saving). Their
+  fills: median 44.3 s against 38.2 s for the visits without one; the visits that met the worse loss both re-dial and fill
+  later, so the 6 s is not the re-dial's alone.
+* **Q5 held.** The A/A `tie` on every metric but `r1-40`'s G, `not conclusive`.
+
+**§12's outcome.** The change stands as the default: on a `cubic` host the product's WebSocket now fills at `bbr`'s pace
+and re-dials in 1 of 40 visits on bursty loss, where `cubic` re-dialled in 18. The silence rule fires during TCP's silences, mostly under `cubic`; with
+`bbr` set it fired in 2 of 160 product visits here. **For the owner (proposed, not made):** no change to the rule now; if a
+host refuses `bbr` (the banner's `ws_congestion=` says so), a longer first silence for the WebSocket alone is the option
+theory points at (TCP recovers on its own where a re-dial pays a new handshake), unmeasured.
