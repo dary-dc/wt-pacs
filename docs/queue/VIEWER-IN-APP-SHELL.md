@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 04:13 UTC
+heartbeat: 2026-12-23 04:33 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 3426e7a67
 
 ## Resume
 
+2026-12-23 04:33 UTC: Run 5 (51244816959 at 3426e7a67) running; Android past its first visit this time. Source found: MDN BCD createWritable safari 26.
 2026-12-23 04:13 UTC: Run 3: Android 404 on index.html — relative SITE path, so no assets in APK; fixed at 3426e7a67 (OUT absolute). Runs 3,4 cancelled. Run 5 at 3426e7a67 running.
 2026-12-23 04:07 UTC: Waiting on run 3's Android job (51239479863).
 2026-12-23 03:48 UTC: Setup run 2: iOS all passes 3/3 on both runtimes but cache on iOS 18.6 (0/3; theory: no createWritable before WebKit 26, probe added at 6925ad8f5). Run 3 (702d8f565) Android diagnostics running; run 4 at 6925ad8f5 queued.
