@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 13:35 UTC
-heartbeat: 2026-12-23 13:44 UTC
+heartbeat: 2026-12-23 13:45 UTC
 by: Cni7CvQK
-outputs: (none yet)
+outputs: claude/work-ledger 8aa3b316f docs/queue/GATHER-READY-2-REVIEW/findings.md; reviewed claude/release-gather-2 9b067f95b, PR 741
 
 ## Plan
 
@@ -24,3 +24,17 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 2026-12-23 13:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23: a blind review of `claude/release-gather-2` at `9b067f95b` (draft PR 741 into `claude/release-v0`). No blocker. **Ready to merge: claude/release-gather-2, 9b067f95b.** Not merged. Findings: `docs/queue/GATHER-READY-2-REVIEW/findings.md` (ledger `8aa3b316f`).
+Holds:
+- The branch starts at `19b9465fa`. Every merge's second parent is the PR's head and its last reviewed-ready commit, and no left-out PR is an ancestor of the tip.
+- Redone with `git merge-tree`, each merge differs from the automatic merge only in its conflicted files, plus 731's named composition. That composition is correct: the paint check holds on headless Chromium, and its mutant fails it. Every run line of the base's gate is kept.
+- 689's lab flags reach only `lab-levers` builds, and its mutant fails its test. The file takes bring only `docs/` and `lab/`.
+- Server tests pass here: 163, and 182 with `lab-levers`. The local gate --quick stops at its WASM prerequisite. CI is green: product on the tip, lab on `14c1f04c3`, native on `420fa4104`.
+Minors, for the row that gathers them (no fix row):
+- m1: the list offers 736 as a choice, but the base already retries a failed first dial (PR 681), and with 725 it tries six times.
+- m2: 730 and 740 became ready after the 12:55 cut. 730's line is stale and 740 is not named.
+- m3: 676's line omits that the nightly schedule is removed, and 709 is a lab tool, not evidence.
+- n1: the PR body has a Generated-by line, and nine single-branch workflows come in while one was removed.
+Fixtures and limits: git objects, the ledger, the GitHub API and one cloud container. There was no WASM build and no lab host or phone.
+For the owner, in plain words: the gathered branch is put together correctly. Every change in it is the version that was reviewed, its one hand-made combination works and is tested, and CI is green. One line of the list asks you to decide whether a failed first connection is retried, but the release already does that (six tries), so there is nothing left to choose there.
