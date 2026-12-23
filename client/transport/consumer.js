@@ -15,6 +15,7 @@ export const PRODUCT_KEYS = {
   transport: "URL of the TransportSession module",
   transportFile: "absolute URL of the series' transport file, re-read before a re-dial",
   wsUrl: "URL of the WebSocket fallback",
+  fallback: "URL of the WebSocket's TransportSession module, dialled when WebTransport cannot reach the server",
   decoder: "the decoder's own options, handed to each decoder whole",
   decoders: "decoder workers",
   perDecoder: "frames outstanding on one decoder",
@@ -56,10 +57,11 @@ export class DownloaderClient {
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
   #recycledAt = [];
+  #overWebSocket = false;
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
   #ending = null;
-  /** Per route, frames delivered `exact` true, false and unchecked. docs/adr/exactness-in-production.md */
+  /** Per route, frames delivered `exact` true, false and unchecked; a frame its group decoded again counts again. docs/adr/exactness-in-production.md */
   #exact = {};
   /** Frames delivered since last filled: a failure of one is a decoder lost before the ack, dropped. docs/ARCHITECTURE.md §The downloader */
   #delivered = new Set();
@@ -114,6 +116,7 @@ export class DownloaderClient {
     if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
+    if (m.kind === "carrier") return void (this.#overWebSocket = m.overWebSocket);
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
       if (!this.#started) return void this.#rejectReady(new Error(`the downloader failed to start: ${m.reason}`));
@@ -196,7 +199,7 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], exact: structuredClone(this.#exact), cached: { ...this.#cached } };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], overWebSocket: this.#overWebSocket, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
   /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, and `cached`. */
@@ -241,9 +244,6 @@ export function configOf(opts) {
   const g = opts.groupLength ?? 1;
   if (!Number.isInteger(g) || g < 1 || (g > 1 && !Number.isInteger(opts.frameCount))) {
     throw new Error(`groupLength ${g} needs a whole number ≥ 1, and above 1 the series' frameCount`);
-  }
-  if (!globalThis.crossOriginIsolated && opts.decode !== false) {
-    throw new Error("the cine's clock waits on a SharedArrayBuffer: serve the page cross-origin isolated");
   }
   return opts;
 }

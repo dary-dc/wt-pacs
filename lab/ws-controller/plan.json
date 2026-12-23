@@ -1,0 +1,1 @@
+{"mode": "counted", "forms": ["b1-40", "r1-40"], "runs": ["1", "2"], "page": "299119a2c", "timeouts": "lab/tcp-controllers/timeouts.json", "minutes": {"smoke": 60, "counted": 200}, "args": ["--arms", "WS-host-cubic,WS-host-cubic',WS-asked-cubic"]}

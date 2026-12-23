@@ -126,7 +126,8 @@ the run commit `962226e8`, not the demo commit.
 1. A **lossless** press that fails is not retried: on a lossy link the reader is left on *Lossless check failed*
    (load 6).
 2. A fill whose page goes to the background loses its decoder and does not recover the groups it was decoding
-   (load 13).
+   (load 13). *Since:* a frozen page keeps its decoder ([`../reviews/hidden-page-decode.md`](../reviews/hidden-page-decode.md)),
+   and a decoder lost mid-group has its group decoded again from the keyframe (2026-12-22, `claude/replaced-decoder-group`, not run on a phone).
 3. The runner is not hands-off: it needs a start tap and three pauses' taps, and a sleeping screen stops it.
 
 ## Reproduce

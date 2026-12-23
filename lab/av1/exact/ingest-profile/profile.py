@@ -26,7 +26,9 @@ ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT / "ingest/coded-frames"))
 sys.path.insert(0, str(ROOT / "lab/av1"))
 sys.path.insert(0, str(ROOT / "lab/scripts"))
+sys.path.insert(0, str(ROOT / "lab/av1/tools"))
 import ingest  # noqa: E402
+import lossless  # noqa: E402
 import size  # noqa: E402
 from order import order  # noqa: E402
 
@@ -99,12 +101,15 @@ def wrap():
             px.flat[px.size // 2] += 1
             return px, shape
     ingest.decoded = charged("check", decoded)
-    ingest.merge = charged("check", ingest.merge)
-    ingest.write_y4m = charged("temp", ingest.write_y4m)
+    lossless.merge = charged("check", lossless.merge)
+    lossless.write_y4m = charged("temp", lossless.write_y4m)
     ingest.ivf_units = charged("temp", ingest.ivf_units)
-    for c in ingest.CODECS:
-        ingest.CODECS[c] = charged("temp", ingest.CODECS[c])
+    for c in CODERS:
+        CODERS[c] = charged("temp", CODERS[c])
     subprocess.run = run
+
+
+CODERS = {"av1": lossless.av1, "htj2k": ingest.htj2k}
 
 
 def start_cost(build, codec):
@@ -124,14 +129,14 @@ def profile(build, set_dir, codec, preset, out_dir):
     s = size.Set(set_dir)
     n = min(FRAMES, s.n)
     with tempfile.TemporaryDirectory() as tmp:
-        payloads = ingest.CODECS[codec](build, s, Path(tmp), 0, n, "optimized", None, preset, "400")
+        payloads = CODERS[codec](build, s, Path(tmp), 0, n, "optimized", None, preset)
     t0 = time.process_time()
     out_dir.mkdir(parents=True, exist_ok=True)
     for i, data in payloads:
         (out_dir / f"{i:03d}.{codec}").write_bytes(data)
     meta = json.loads((set_dir / "metadata.json").read_text())
     STACK.append(0.0)
-    meta.update(frameCount=n, digests=ingest.digests(s, n, codec))
+    meta.update(frameCount=n, digests=lossless.digests(s, n) if codec == "av1" else ingest.digests(s, n))
     inner = STACK.pop()
     (out_dir / "metadata.json").write_text(json.dumps(meta, indent=1) + "\n")
     ACC["write"] += time.process_time() - t0 - inner

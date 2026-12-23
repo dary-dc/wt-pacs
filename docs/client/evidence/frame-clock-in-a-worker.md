@@ -9,7 +9,7 @@ findings shape is [`../design.md`](../design.md).*
 
 ## A frame clock in the view worker (2026-10-28)
 
-*Theory and a pre-registered protocol; the harness built 2026-10-30 (`lab/frame-clock/`) and smoke-run, nothing timed as a result; its arms, page, driver and README removed 2026-11-19 (`git revert 24b80bcd`), its score, busy page, phase and rows kept.* The owner's next client shape: the page holds no
+*Theory and a pre-registered protocol; the harness built 2026-10-30 (`lab/frame-clock/`) and smoke-run, nothing timed as a result; its arms, page, driver and README removed 2026-11-19 (`git revert 24b80bcd`), its score, busy page, phase and rows kept; the `raf`, `channel` and `wait` sources, uncalled since, deleted 2026-12-22 (last at `b1c7a996f`, `lab/frame-clock/sources.js`).* The owner's next client shape: the page holds no
 frame; one dedicated **view worker**, started by the page, holds the frame store, a controller and the WebGL2 paint on a
 transferred `OffscreenCanvas`. How its frames reach the screen without the page is §2's last bullet; this section asks
 only **which clock** the worker can run cine on. Sources are pinned as in §9, plus MDN's compat data and page, all in

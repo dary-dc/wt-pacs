@@ -1,5 +1,21 @@
-// node client/view/view-worker.test.mjs — the view worker's intents, its paint module failing for want of a GPU.
+// node client/view/view-worker.test.mjs — the view worker's intents, its paint module a stub: failing for want of a GPU, or recording.
 import assert from "node:assert/strict";
+import { register } from "node:module";
+
+const PAINTER = `
+export function start(canvas, lost, restored) {
+  if (!canvas.stub) throw new Error("WebGL2 is not available");
+  globalThis.painter = { restored, paints: [] };
+  return "stub";
+}
+export async function paint(p) {
+  globalThis.painter.paints.push(p);
+  return { ms: 0, uploaded: !p.same, pixels: null, drawn: Date.now() };
+}`;
+const HOOKS = `export async function resolve(s, c, next) {
+  return s.endsWith("/paint/paint-worker.js") ? { url: "data:text/javascript," + ${JSON.stringify(encodeURIComponent(PAINTER))}, shortCircuit: true } : next(s, c);
+}`;
+register(`data:text/javascript,${encodeURIComponent(HOOKS)}`);
 
 globalThis.self = globalThis;
 globalThis.onmessage = null;
@@ -69,6 +85,32 @@ test("the view worker joins the page's dial and sends nothing it already rode", 
   const first = await join([]);
   assert.deepEqual(first.map((m) => m.kind), ["want"]);
   assert.deepEqual(await join(first[0].indices), []);
+});
+
+/**
+ * Once Safari gives the context back, the view worker paints the reader's current frame again on it, uploaded anew: the
+ * new context holds none of the old one's textures. docs/client/evidence/where-safari-holds-the-asks.md §9
+ */
+test("a restored context repaints the current frame, uploaded anew", async () => {
+  const check = `data:text/javascript,${encodeURIComponent("export const take = ({ controller, frame }) => controller.take(frame);")}`;
+  send({ kind: "start", canvas: { stub: true }, meta: { frameCount: 4, width: 3, height: 2 }, decode: Infinity, size: { width: 1, height: 1, dpr: 1 }, lab: { check } });
+  const { port1, port2 } = new MessageChannel();
+  onmessage({ data: { kind: "connect", id: ++id, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, issuedAt: now(), sent: [] } });
+  await settle(10);
+  port2.postMessage({ kind: "started" });
+  await settle(20);
+  port2.close();
+  const info = { pixels: new Uint16Array(6).buffer, width: 3, height: 2, bits: 16, components: 1, signed: false, min: 0, max: 5, exact: true, stamps: {} };
+  send({ kind: "check", id: ++id, phase: "take", args: { frame: { frameIndex: 0, info } } });
+  await settle(20);
+  const { paints, restored } = globalThis.painter;
+  assert.ok(paints.at(-1)?.frame, "the frame painted before the loss");
+  const before = paints.length;
+  restored();
+  await settle(20);
+  assert.equal(paints.length, before + 1);
+  assert.equal(paints.at(-1).frame.width, 3);
+  assert.equal(paints.at(-1).same, false);
 });
 
 let failed = 0;

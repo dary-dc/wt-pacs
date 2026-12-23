@@ -9,7 +9,7 @@ cd "$ROOT"
 source client/contract/browser_env.sh
 require_browser
 
-cargo build -q -p series-server -p pack-series
+cargo build -q -p series-server -p pack-series --features series-server/lab-levers
 BIN="${CARGO_TARGET_DIR:-target}/debug"
 T="$(mktemp -d)"
 SERVER=""
@@ -21,7 +21,7 @@ export WTPACS_TRUST_SPKI="$(openssl x509 -in "$T/cert.pem" -pubkey -noout | open
   openssl dgst -sha256 -binary | base64)"
 
 # 200 frames of 256 KB: enough that a fill is still running when an ask lands, and with the
-# 2 MB send window below, few enough in flight that the fill's end is observable.
+# 2 MB send window below (a `lab-levers` flag), few enough in flight that the fill's end is observable.
 mkdir -p "$T/frames"
 for i in $(seq 0 199); do head -c 262144 /dev/urandom > "$T/frames/$(printf '%03d' "$i").htj2k"; done
 echo '{"frameCount": 200}' > "$T/metadata.json"

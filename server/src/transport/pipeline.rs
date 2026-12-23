@@ -45,7 +45,7 @@ pub(crate) struct ProductPipeline {
     fill: Option<FillReader>,
     tile: Option<TileReader>,
     mode: ReadMode,
-    /// Row 259's lab arm T1: `--advise-tile-names`.
+    #[cfg(feature = "lab-levers")]
     advise_past_slots: bool,
     fills: u64,
     #[cfg(feature = "lab-frame-cache")]
@@ -53,18 +53,26 @@ pub(crate) struct ProductPipeline {
 }
 
 impl ProductPipeline {
-    pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode, advise_past_slots: bool) -> Self {
+    pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode) -> Self {
         Self {
             store,
             link,
             fill: None,
             tile: None,
             mode,
-            advise_past_slots,
+            #[cfg(feature = "lab-levers")]
+            advise_past_slots: false,
             fills: 0,
             #[cfg(feature = "lab-frame-cache")]
             lab_session: crate::media::lab_frame_cache::session(),
         }
+    }
+
+    /// Lab arm T1, `--advise-tile-names`. docs/adr/disk-access.md §9
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn advising_past_slots(mut self, on: bool) -> Self {
+        self.advise_past_slots = on;
+        self
     }
 }
 
@@ -119,7 +127,9 @@ impl FramePipeline for ProductPipeline {
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        let Self { store, fill, tile, mode: read_mode, advise_past_slots, fills, .. } = self;
+        #[cfg(feature = "lab-levers")]
+        let advise_past_slots = self.advise_past_slots;
+        let Self { store, fill, tile, mode: read_mode, fills, .. } = self;
         let span = store.frame_span(frame);
         let ahead = ahead(store, next);
         match next {
@@ -132,7 +142,9 @@ impl ProductPipeline {
             Next::Tiles(_) => {
                 tile.get_or_insert_with(|| {
                     let reader = TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS);
-                    if *advise_past_slots { reader.advising_past_slots() } else { reader }
+                    #[cfg(feature = "lab-levers")]
+                    let reader = if advise_past_slots { reader.advising_past_slots() } else { reader };
+                    reader
                 })
                 .read(span, &ahead)
                 .await
@@ -333,8 +345,9 @@ mod tests {
         asks_tx.try_send(Command::Fill { from: Some(6), to: Some(9) }).expect("queue fill");
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
         drop(asks_tx);
+        let plan = crate::transport::planner::Planner::new(recorded.store().frame_count());
         let rt = tokio::runtime::Builder::new_current_thread().build().expect("rt");
-        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, false)).expect("drive");
+        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, plan)).expect("drive");
         drop(recorded);
 
         let records: Vec<Record> = rows.try_iter().flatten().collect();
@@ -357,6 +370,7 @@ mod tests {
 
     /// `--advise-tile-names` reaches the tile reader: past its slots the planner's names are
     /// advised with the flag and not without it. Row 259.
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn the_tile_advice_flag_reaches_the_tile_reader() {
         let path = std::env::temp_dir().join(format!("wtpacs-advise-names-{}.sbnd", std::process::id()));
@@ -368,7 +382,7 @@ mod tests {
             .map(|s| (s.offset, u64::from(s.len)))
             .collect();
         for (flag, want) in [(false, vec![]), (true, past)] {
-            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, flag);
+            let mut pipeline = ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto).advising_past_slots(flag);
             rt.block_on(pipeline.read(0, &Next::Tiles((1..8).collect()))).expect("read");
             assert_eq!(store.take_advice(), want, "advise_tile_names={flag}");
         }
@@ -386,7 +400,7 @@ mod tests {
 
         let sessions = 8;
         let pipelines: Vec<ProductPipeline> = (0..sessions)
-            .map(|_| ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, false))
+            .map(|_| ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto))
             .collect();
 
         for (n, pipeline) in pipelines.iter().enumerate() {

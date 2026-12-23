@@ -25,7 +25,7 @@ thread_local! {
 /// Frames a tile session holds at once, and its ring depth. `docs/adr/disk-access.md`.
 pub const TILE_SLOTS: usize = 4;
 /// Bytes past the named frame a fill asks the kernel to have ready. `docs/adr/disk-access.md`.
-pub const FILL_WINDOW: u64 = 4 << 20;
+pub(crate) const FILL_WINDOW: u64 = 4 << 20;
 
 /// Which escalation a tile session takes, from `WTPACS_READ_PATH`, read once at server start.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -138,6 +138,7 @@ pub struct FillReader {
     /// End of what the kernel has been asked for; a walk extends it, a seek restarts it.
     advised_to: u64,
     /// Row 260's lab arm Wf: the window is `max(FILL_WINDOW, 2 × the named frame)`.
+    #[cfg(feature = "lab-levers")]
     two_frames: bool,
     stats: ReadStats,
 }
@@ -149,12 +150,14 @@ impl FillReader {
             cur: Vec::new(),
             ahead: Ahead::Idle,
             advised_to: 0,
+            #[cfg(feature = "lab-levers")]
             two_frames: false,
             stats: ReadStats::default(),
         }
     }
 
     /// Lab arm Wf (row 260): a window of two named frames where that is wider than `FILL_WINDOW`.
+    #[cfg(feature = "lab-levers")]
     pub fn windowing_two_frames(mut self) -> Self {
         self.two_frames = true;
         self
@@ -163,7 +166,7 @@ impl FillReader {
     /// The whole of `span`, handed off to the wire. `next` is the frame the planner will ask
     /// for after it, and its read is running by the time this returns.
     pub async fn read(&mut self, span: FrameSpan, next: Option<FrameSpan>) -> Result<Bytes> {
-        let (held, spare) = self.settle().await?;
+        let (held, spare) = self.settle(span).await?;
         let spare = match held {
             Some((s, missed)) if s == span => {
                 self.stats.count(missed);
@@ -197,24 +200,28 @@ impl FillReader {
     }
 
     /// Awaits whatever the last call started, so its buffer can be reused whether or not
-    /// this frame is the one it holds.
-    async fn settle(&mut self) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
+    /// this frame is the one it holds. A failed read of another frame was abandoned: it fails nothing.
+    async fn settle(&mut self, span: FrameSpan) -> Result<(Option<(FrameSpan, bool)>, Vec<u8>)> {
         match mem::replace(&mut self.ahead, Ahead::Idle) {
             Ahead::Idle => Ok((None, Vec::new())),
-            Ahead::Named(span, fetch) => {
-                let (buf, missed) = fetch.land().await?;
-                Ok((Some((span, missed)), buf))
-            }
+            Ahead::Named(named, fetch) => match fetch.land().await {
+                Ok((buf, missed)) => Ok((Some((named, missed)), buf)),
+                Err(_) if named != span => Ok((None, Vec::new())),
+                Err(err) => Err(err),
+            },
         }
     }
 
     /// Extended a quarter window at a time, so the syscall is per megabyte of walk and not
     /// per frame; a seek past the window restarts it.
     fn advise(&mut self, next: FrameSpan) {
+        #[cfg(feature = "lab-levers")]
         let window = match self.two_frames {
             true => FILL_WINDOW.max(2 * u64::from(next.len)),
             false => FILL_WINDOW,
         };
+        #[cfg(not(feature = "lab-levers"))]
+        let window = FILL_WINDOW;
         let end = next.offset + u64::from(next.len);
         let want = end + window;
         if (end..=want).contains(&self.advised_to) {
@@ -329,6 +336,7 @@ pub struct TileReader {
     last: usize,
     stats: ReadStats,
     /// Row 259's lab arm T1: the names past the slots already advised; `None` advises none.
+    #[cfg(feature = "lab-levers")]
     advised: Option<Vec<FrameSpan>>,
 }
 
@@ -349,11 +357,13 @@ impl TileReader {
             slots: iter::repeat_with(Slot::default).take(slots.max(1)).collect(),
             last: 0,
             stats: ReadStats::default(),
+            #[cfg(feature = "lab-levers")]
             advised: None,
         }
     }
 
     /// Lab arm T1 (row 259): one `WILLNEED` per name past the slots, once while it waits.
+    #[cfg(feature = "lab-levers")]
     pub fn advising_past_slots(mut self) -> Self {
         self.advised = Some(Vec::new());
         self
@@ -367,10 +377,17 @@ impl TileReader {
         for &want in iter::once(&span).chain(upcoming).take(named) {
             if self.holding(want).is_none() {
                 let w = self.free_slot(span, upcoming);
-                self.wait(w).await?;
+                if let Err(err) = self.wait(w).await {
+                    // Only a failure of w's own abandoned read is dropped: a ring read still in w is not.
+                    let abandoned = self.slots[w].read.is_none() && self.slots[w].key.is_none();
+                    if !abandoned {
+                        return Err(err);
+                    }
+                }
                 self.begin(w, want)?;
             }
         }
+        #[cfg(feature = "lab-levers")]
         self.advise_past_slots(&upcoming[named - 1..]);
         let started = self.slots.iter().filter(|s| s.read.is_some()).count() as u16;
         self.stats.peak_in_flight = self.stats.peak_in_flight.max(started);
@@ -384,6 +401,7 @@ impl TileReader {
         Ok(frame_pool::hand_off(mem::take(&mut slot.buf), span.len as usize))
     }
 
+    #[cfg(feature = "lab-levers")]
     fn advise_past_slots(&mut self, past: &[FrameSpan]) {
         let Some(advised) = &mut self.advised else { return };
         advised.retain(|a| past.contains(a));
@@ -766,6 +784,7 @@ mod tests {
     }
 
     /// What a fill advised at each frame of `walk`, each named the next, every frame checked.
+    #[cfg(feature = "lab-levers")]
     fn fill_advice(store: &Arc<FrameStore>, mut seq: FillReader, walk: &[u32], len: u32) -> Vec<Vec<(u64, u64)>> {
         let rt = rt();
         store.take_advice();
@@ -781,6 +800,7 @@ mod tests {
 
     /// **Row 260's control.** At 164 kB two frames are well inside `FILL_WINDOW`, so arm Wf
     /// advises exactly what W0 does, through a walk, its extensions and two seeks.
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn at_164_kb_the_two_frame_window_is_today_s_window() {
         const KB164: u32 = 164_000;
@@ -797,6 +817,7 @@ mod tests {
     /// **Row 260's arm Wf.** At 4.5 MiB a frame the window is two named frames: the first
     /// covers the two after the named one and each later frame extends it by one, where W0
     /// restarts a 4 MiB window at every frame, short of the frame after the named one.
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn past_2_mib_the_fill_window_is_two_named_frames() {
         const FRAME: u32 = 9 << 19;
@@ -986,6 +1007,60 @@ mod tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 
+    /// **A fill that seeks is not failed by the read it left behind**: the frame the fill named
+    /// next and then did not ask for fails on the device, and the frame asked for instead still
+    /// arrives whole.
+    #[test]
+    fn a_seek_is_not_failed_by_the_read_it_abandoned() {
+        let dir = scratch("fillseek");
+        let path = write_bundle(&dir, 4, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3] = spans(&store, &[0, 1, 2, 3])[..] else { unreachable!("four frames") };
+
+        let mut fill = FillReader::new(Arc::clone(&store));
+        rt.block_on(fill.read(f0, Some(f1))).expect("frame 0");
+        while matches!(&fill.ahead, Ahead::Named(_, Fetch::Pooled(read)) if !read.is_finished()) {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        store.fail_blocking_reads(1);
+        rt.block_on(fill.read(f1, Some(f2))).expect("frame 1, read ahead");
+        let out = rt.block_on(fill.read(f3, None)).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **A tile read is not failed by a read it abandoned**: a frame named ahead and then not
+    /// asked for fails on the device, and the next frames asked for, which recycle its slot,
+    /// still arrive whole.
+    #[test]
+    fn a_tile_read_is_not_failed_by_a_read_it_abandoned() {
+        let dir = scratch("tileabandon");
+        let path = write_bundle(&dir, 5, LEN);
+        let mut store = FrameStore::open(&path).expect("open store");
+        store.force_pool_reads();
+        let store = Arc::new(store);
+        let rt = rt();
+        let [f0, f1, f2, f3, f4] = spans(&store, &[0, 1, 2, 3, 4])[..] else { unreachable!("five frames") };
+        let landed = |tile: &TileReader| {
+            while tile.slots.iter().any(|s| matches!(&s.read, Some(InFlight::Pool(read)) if !read.is_finished())) {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+        };
+
+        let mut tile = TileReader::new(ReadMode::Pool, Arc::clone(&store), 2);
+        rt.block_on(tile.read(f0, &[f1])).expect("frame 0");
+        landed(&tile);
+        store.fail_blocking_reads(1);
+        rt.block_on(tile.read(f1, &[f2])).expect("frame 1, frame 2 named");
+        landed(&tile);
+        let out = rt.block_on(tile.read(f3, &[f4])).expect("frame 3 failed for frame 2's read");
+        assert_eq!(&out[..], &frame_pattern(3, LEN)[..], "frame 3 came back wrong");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
     /// A slot whose next probe fails no longer claims the frame it held, whose bytes the probe
     /// may already have overwritten. The probe fails on a write-only fd put in the store's place.
     #[test]
@@ -1078,6 +1153,7 @@ mod tests {
     }
 
     /// What one tile reader did over a plan: its stats, and what it advised at each ask.
+    #[cfg(feature = "lab-levers")]
     #[derive(Debug, PartialEq)]
     struct Served {
         stats: ReadStats,
@@ -1085,6 +1161,7 @@ mod tests {
     }
 
     /// `plan` served as a client keeping `depth` asks out names it, every frame checked.
+    #[cfg(feature = "lab-levers")]
     fn serve_at_depth(store: &Arc<FrameStore>, mut tile: TileReader, plan: &[u32], depth: usize) -> Served {
         let rt = rt();
         store.take_advice();
@@ -1098,6 +1175,7 @@ mod tests {
         Served { stats: tile.stats(), advice }
     }
 
+    #[cfg(feature = "lab-levers")]
     fn forced_misses(tag: &str, frames: u32) -> (std::path::PathBuf, Arc<FrameStore>) {
         let dir = scratch(tag);
         let mut store = FrameStore::open(&write_bundle(&dir, frames, LEN)).expect("open store");
@@ -1107,6 +1185,7 @@ mod tests {
 
     /// **Row 259's control.** A client at depth 4 names no frame past the slots, so arm T1
     /// advises nothing and serves every ask exactly as T0 does.
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn at_depth_four_the_tile_advice_arm_is_today_s_reader() {
         let (dir, store) = forced_misses("t1-control", 16);
@@ -1121,6 +1200,7 @@ mod tests {
 
     /// **Row 259's arm T1.** At depth 8 each name past the slots is advised once, whole, at the
     /// ask that first names it; a name inside the slots never is, and T0 advises nothing.
+    #[cfg(feature = "lab-levers")]
     #[test]
     fn at_depth_eight_each_tile_name_past_the_slots_is_advised_once() {
         const DEPTH: usize = 8;

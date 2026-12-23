@@ -72,7 +72,8 @@ check "$(service "$ROOT/deploy/compose.host.yml" exact | grep -c '"--port", "443
 # The WebSocket through nginx when published, the server's own TCP 4433 on the host's network: deploy/README.md §The WebSocket on 443.
 check "$(service "$ROOT/deploy/compose.yml" server | grep -c '4433/tcp')" "0" "compose: the server's TCP 4433 is not published"
 check "$(service "$ROOT/deploy/compose.yml" web | grep -c 'WS_UPSTREAM: "server:4433"')" "1" "compose: web tunnels /id/ to the server's listener"
-check "$(service "$ROOT/deploy/compose.host.yml" server | grep -c 'WS_URL: ""')" "1" "compose.host.yml: no ws_url, so the page dials the server's own TCP 4433"
+check "$(service "$ROOT/deploy/compose.host.yml" server | grep -c 'WS_URL: "${WS_URL:-}"')" "1" \
+  "compose.host.yml: only deploy/.env's WS_URL, set by WT_PORT=443 to the server's own TCP 4433, else no ws_url"
 check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_UPSTREAM: ""')" "1" "compose.host.yml: no tunnel to a server off web's network"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"

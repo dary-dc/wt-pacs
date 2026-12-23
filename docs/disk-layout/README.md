@@ -45,7 +45,7 @@ Ingest writes the same JSON in two places: inside the file, and as a sidecar bes
 | Copy | Written by | Read by |
 | --- | --- | --- |
 | embedded, after the index | `BundleWriter::create` (`writer.rs:58`) | **nobody**: the parser returns it (`format.rs:61`), `FrameStore::open` keeps only the index (`server/src/media/frame_store.rs:41–47`) |
-| sidecar `OUT.metadata.json` | `from_dicom.py`, once `pack-series` has written the bundle (`ingest/from-dicom/from_dicom.py:57–62`) | **the page**, as `/series/metadata`: nginx aliases it (`deploy/nginx/wt-pacs.conf.template:48–51`), `dev-server.py` serves it (`server/dev-server.py:39–40`) |
+| sidecar `OUT.metadata.json` | `from_dicom.py`, once `pack-series` has written the bundle (`ingest/from-dicom/from_dicom.py:44–48`) | **the page**, as `/series/metadata`: nginx aliases it (`deploy/nginx/wt-pacs.conf.template:48–51`), `dev-server.py` serves it (`server/dev-server.py:39–40`) |
 
 The server reads neither. The site's compiled ingest (`ingest/from-parser`) embeds the JSON and writes no sidecar
 (`ingest/from-parser/src/main.rs:114`), so its output needs one made before a page can open it.

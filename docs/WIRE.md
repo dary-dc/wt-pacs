@@ -265,7 +265,7 @@ named series rather than DICOM ones (fixtures) lays each under the study segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
 The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
-and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
+and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed" before the series is opened. Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
 ## Which pages may dial
@@ -330,7 +330,7 @@ answered with an HTTP status, which a page cannot read:
 | ---: | --- | --- | --- |
 | 1 | `bad series name` | a segment is not a coded UID, or the path is not two segments | not retry |
 | 2 | `series not found` | no file at the name, or no study folder; a `.partial` is never opened | not retry |
-| 3 | `series changed` | `?digest=` is not the bundle's, after one reopen; any digest against a v1 bundle | refetch the metadata, dial again |
+| 3 | `series changed` | any `?digest=`: every bundle is v1 and carries none, so it is refused before the series is opened | refetch the metadata, dial again |
 | 4 | `series unreadable` | the file is not a bundle this server reads, or open fails otherwise | not retry |
 | 5 | `server busy` | out of descriptors or memory at open | retry with a backoff |
 
@@ -427,6 +427,16 @@ once (`a_failing_websocket_accept_is_retried_at_a_pace`). *Shown 2026-10-16, row
 `WebSocket accept failed` WARNs (`Too many open files`) timestamped in one second: 10 with the
 pause, 462 816–475 514 without it (before this change), 457 474–533 246 with the pause removed;
 three interleaved rounds each, release builds, 4-core host.
+
+**A Close is read between two frames.** The session's reader and its writer share the socket through
+`futures_util`'s split lock, on two tasks, and a writer the kernel never makes wait does not leave the runtime's
+thread; so the writer yields once a frame (`send_frame`). *Measured 2026-12-22,* loopback: a reader's `close()` was on
+the client's socket within 1.6 ms in each of 7 traced sessions, and in the 3 where the fill ran on, the server's first
+read of it came 10–13 ms later, its writes running meanwhile. Why the woken reader waits that long is theory: behind
+the lock, then in the writer's thread's next-task slot, until the socket is full or tokio's budget of 128 socket
+writes is spent ([`transport/evidence/websocket-close-mid-fill.md`](transport/evidence/websocket-close-mid-fill.md),
+with the counts before and after). Test: `a_websocket_close_mid_fill_is_read_within_a_frame` (one thread: 41 of 120
+frames started after the Close without the yield, 5 of 5 runs; 1 with it, 13 of 13).
 
 One ordered byte stream gives up what QUIC's streams give: a slow or lost frame holds every frame
 behind it, and a retransmit stalls everything. The contract suite reports the independent-

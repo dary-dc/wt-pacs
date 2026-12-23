@@ -4388,6 +4388,8 @@ answer no. **Branch:** `claude/wip-236-NOWAITPROBE`.
 
 * *Resolved in part, 2026-10-11 (the owner): choice (4), the catalog's engine, is deferred — a far-away decision, no
   energy on it yet. The others stay open; their status is in `docs/ingest/README.md` §4 on `claude/av1-unified`.*
+  *Corrected 2026-12-23:* the catalog's engine is no longer deferred: the study index was named and specified on
+  2026-10-25, MySQL proposed, not accepted (`docs/adr/study-index.md`).
   **2026-10-11 UTC: row 153 INGESTDESIGN — nine choices for the pipeline** (`docs/ingest/design.md` §10 on
   `claude/av1-unified`): (1) when a series is complete — the association's end, a quiet period, or another signal — and
   whether a late instance makes a new generation; (2) the unit on the link: one archive a series (recommended), the

@@ -10,6 +10,7 @@ if (!existsSync(WASM)) {
 }
 globalThis.fetch = async (url) => new Response(readFileSync(String(url).replace(/^file:\/\//, "")));
 const { MEMORY_BYTES, openCache } = await import("./cache.js");
+const { hasher } = await import("../decode/xxh3.js");
 
 let failed = 0;
 const check = (ok, what) => {
@@ -50,6 +51,37 @@ async function twoSeriesOfOneHostKeepTheirOwnFrames() {
   check(same(await againB.read(1), bytesOf(2)), "series b reads its own frame 1");
 }
 await twoSeriesOfOneHostKeepTheirOwnFrames();
+
+/**
+ * A frame's file is its coded bytes then their XXH3-64 big-endian, written from the caller's own array with no copy of
+ * it. Mutant: the bytes and digest assembled in one new buffer, the parent's `store`.
+ */
+async function aWriteKeepsTheFormatWithoutACopy() {
+  const root = standInRoot();
+  const cache = await opened(root);
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  const get = dir.getFileHandle.bind(dir);
+  const written = [];
+  dir.getFileHandle = async (name, options) => {
+    const file = await get(name, options);
+    const create = file.createWritable.bind(file);
+    file.createWritable = async () => {
+      const out = await create();
+      const write = out.write;
+      return Object.assign(out, { write: (d) => (written.push(d), write(d)) });
+    };
+    return file;
+  };
+  const bytes = bytesOf(9, 300).subarray(20, 280);
+  await cache.write(9, bytes);
+  const sum = BigInt(`0x${(await hasher()).init().update(bytes).digest("hex")}`);
+  const expected = new Uint8Array(bytes.length + 8);
+  expected.set(bytes);
+  new DataView(expected.buffer).setBigUint64(bytes.length, sum);
+  check(same((await frameFile(root, series.key, 9)).bytes, expected), "the file is the bytes then their digest, big-endian");
+  check(written.some((d) => d.buffer === bytes.buffer), "the caller's bytes are written as they are, not copied");
+}
+await aWriteKeepsTheFormatWithoutACopy();
 
 /** Test 5: a kept frame with one byte flipped reads as a miss and its entry is gone. Mutant: `read` skips the hash. */
 async function aFlippedByteIsAMiss() {
@@ -158,5 +190,5 @@ async function aDropRacingAWriteWins() {
 }
 await aDropRacingAWriteWins();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
 process.exit(failed ? 1 : 0);

@@ -35,7 +35,7 @@ migrated connection … as well". That holds for `S` by theory; for `D` it was a
 | the server's per-session state: control stream, planner, pipeline | `Sessions::serve` (`server/src/transport/server.rs`) | rebuilt per session; the store is shared (`Series::One`, or `SeriesTree::find` keeping each opened store) |
 | the dead session at the server | quinn's connection | held until its idle timeout: 30 s by default ([`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md)), about 75 KB of memory each (*measured* there); the phone's rows show each dead session sampled 28.7–29.0 s after its switch (§5, *measured*) |
 | a login | none: `with_no_client_auth()` (`server.rs`, `websocket.rs`); the URL names a series and a digest only ([`../../WIRE.md`](../../WIRE.md) §Naming the series) | nothing to repeat today |
-| the series' identity | `?digest=` in the session URL | **checked again at each dial**: a series re-ingested in between refuses the re-dial "series changed" (`series_tree.rs` `find`, `SeriesRefusal::Changed`); a migrated session would go on serving the old store |
+| the series' identity | `?digest=` in the session URL | **checked again at each dial**: a series re-ingested in between refuses the re-dial "series changed" (`series_tree.rs` `find`, `SeriesRefusal::Changed`; *corrected 2026-12-22:* under v1 bundles every digest is refused at once, so the check is v2's); a migrated session would go on serving the old store |
 | the server's address and certificate | the viewer's transport file | **read again before every re-dial** (`followTransportFile`, `downloader.js`), so a re-dial follows a restarted server; a migrated connection cannot follow one |
 
 **Verdict (1), source:** a reconnect loses only time and the bytes of a half-received frame; it gains the digest check
@@ -215,7 +215,9 @@ The split (*derived* from those):
 * **The first frame**: the re-ask plus the transfer, 191–397 ms on mobile, 3.2–4.3 R: one round trip for the ask and
   2.2–3.3 slow-start rounds from a 12 000 B window, which fits a frame of 37's size (three rounds hold 12 000 + 24 000
   + 48 000 B) (*derived*, consistent; the waiting frames' own sizes not read).
-* **The phone's own switch and detection together** (`S + D`), Wi-Fi lost: 1.77–2.90 s less the dial, about 1.5–2.8 s.
+* **The phone's own switch and detection together** (`S + D`), Wi-Fi lost: 1.77–2.90 s less the dial, about 1.5–2.8 s
+  (*split 2026-12-22*, §8: the OS's default moves within about 0.2 s, *measured*; that `D` is most of it is *derived*
+  across two evenings and holds only if mobile carries packets at the OS's move, not in the rows).
   The rows cannot split them: they hold no OS network event, no `change` or `online` event, no `transport.closed` time,
   no failed dial (a dial that failed before reaching the server would add 1 s, `redialMs`, and leave no server row).
 * **Wi-Fi back**: the mobile session kept delivering for 5.38–5.52 s after Wi-Fi was switched on (its last frame), then died; the ask
@@ -299,7 +301,9 @@ row. The native arms flip it ([`native-migration.md`](../../native/evidence/nati
 leaves it unknown; its default on the phone is not sourced. Why 0 (*theory*): with 1, mobile is up when Wi-Fi drops, so `S`
 would time the OS's notice instead of mobile's attach, and at Wi-Fi back the mobile session need not die, so measurement 3's
 `O` would have no wait to cut; §5's rows, the model for §6's predictions, show the mobile session dying 5.4–5.5 s after
-Wi-Fi back, which 1 does not predict.
+Wi-Fi back, which 1 does not predict (*consistent with*, 2026-12-22, §8, *derived*: the OS removes the cellular network
+1.70–2.08 s after Wi-Fi is the default again, not AOSP's 30 s linger; with mobile's attach under 0.2 s at 0, the first reason weighs little
+on this phone).
 
 **The viewer is not an arm** (decided 2026-12-21, by this correction): PR 590's driver reads the lab page's frames, not the
 viewer's, and the viewer differs from the lab page by more than one query, so an arm of it would lose or win on things §4
@@ -457,6 +461,41 @@ The lab host's path is capped at about 53 Mbit/s each way over UDP, outside the 
 (`claude/host-ceiling:docs/transport/evidence/host-ceiling.md`, measured from runners, not from the phone); the reading cell's pace asks well under 1 Mbit/s, so
 nothing there is near it. The fill cell's rate before the switch is recorded; if it passes 45 Mbit/s the host, not the radio,
 sets every `X` term and nothing about rate is claimed. Everything is a wait (latency); no throughput is quoted.
+
+## 8. The phone's side of a switch, and the viewer across one (measured 2026-12-22)
+
+*Fixtures*: the S23 of §5, Android 16, Chrome 159.0.8154.112, home Wi-Fi, one carrier on LTE, one evening;
+`mobile_data_always_on` 0; switches by `svc wifi` on the 8 s / 20 s schedule, 21 of them (one alone, with battery saver
+on; 20 inside the viewer's opens). Rows: `claude/work-ledger:docs/phone-rows/raw/2026-12-22/phone-sitting-1/` (`phone-net-events.jsonl`: `ip monitor` and `ConnectivityService`
+lines, the laptop's clock; `viewer-switch-0318beb2d.jsonl`: the viewer's own report, build `0318beb2d`). *Measured*, from
+Wi-Fi's IPv4 address removed:
+
+| event | s, 21 switches |
+| --- | --- |
+| the cellular address added | 0.03–0.17 |
+| the OS's default moved to mobile (its last "Switching to new default network"; the line names no network, the target is read from order) | 0.08–0.23 |
+| Wi-Fi back: the default moved to Wi-Fi, to the cellular network removed | 1.70–2.08 |
+| Wi-Fi's address added, to the cellular network removed | 2.23–2.93 |
+
+So `S`, the OS's part of Wi-Fi lost, is at most about 0.2 s of §5's 1.6–2.7 s, and the rest is the browser's noticing
+and re-dial (*derived* across two evenings and Chrome 158 and 159, if mobile carries packets at the OS's move; that is not
+in the rows). At Wi-Fi back the old path's life `L` is 1.70–2.08 s from the default's move; measured from `svc wifi enable` the
+cellular network goes 7.6 s after it in the one switch alone (*measured*) and 5.7–6.1 s in the viewer's opens (*derived*,
+through a 0.31 s lag measured once), not §5's 5.4–5.5 s; that §5's mobile session ended at this event is *derived*,
+consistent with both evenings, shown by neither. AOSP reads the linger from a
+property before its 30 s default (*source*, `ConnectivityService.java`, `main`, fetched 2026-12-23: "`mLingerDelayMs =
+mSystemProperties.getInt(LINGER_DELAY_PROPERTY, DEFAULT_LINGER_DELAY_MS);`", the property `persist.netmon.linger`); that
+this phone sets it near 2 s is *theory*, a `getprop` would show it. A make-before-break dial, 3.03 round trips of 33–48 ms
+(*derived*: 0.10–0.15 s), fits in `L` 11–21 times if the client acts on the default's move; when Chrome's `change` fires
+against it is not in the rows.
+
+**The viewer across it** (10 opens a preset, `dbts_b1` as delivered, 50 frames in groups of 8, a step every 937 ms):
+*nearby*, no step from Wi-Fi off to the walk's end over 21 ms in 10 of 10; but in 9 of 10 the fill's own rate would have
+brought the whole 23.2 MB before Wi-Fi off (*derived*), so this shows a short series ridden out, not a window that
+outlasts a switch. *On demand*, the first ask after the loss came 6 s after it (frame 16, the next group): unpainted in
+10 of 10, its group 1.36–1.79 s from its ask against 0.19–0.28 s for a group asked on the established mobile session; and
+again at frame 32, 3 s after the cellular network went, 0.51–0.92 s or unpainted, 10 of 10. An ask in flight at the
+loss was not met, so its cost is not measured.
 
 ## Fixtures and limits
 

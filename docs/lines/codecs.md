@@ -3,13 +3,13 @@
 Last verified 2026-12-16 against `claude/release-v0` `71550b59b`, its element entry `e77ad7165` (LINE-DOCS-RELEASE: the file in
 `claude/worker-usage:docs/design/worker-usage.md` N4's order, finished entries left to git; each removed entry is a line
 of `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`, and the whole file as it was is `git show
-71550b59b:docs/lines/codecs.md`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The optimal-quality view, the study
+71550b59b:docs/lines/codecs.md`, then `7d564d6a4`; PR states by `gh api` 2026-12-16 about 03:05 UTC). The optimal-quality view, the study
 branches, the harvest and the owner's decisions: [`../av1/README.md`](../av1/README.md); HTJ2K at screen resolution:
 [`../htj2k-tiles.md`](../htj2k-tiles.md); the transport: [`transport.md`](transport.md).
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: it comes from the owner's design session (worker-usage.md N2).
 
 ## Goal
 
@@ -20,27 +20,30 @@ measured, and every result names its fixtures.
 
 ## In flight
 
-* **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
-  PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
-  it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
-  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
-  open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
-* **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
-  ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
-  (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
+* **Gathered** (12-22, draft #679): lossless AV1 to the lab (#675), the unused AV1 shapes out (#643; `dav1d_wrap.c`'s two unused exports owed), the
+  pin study (#657), the disk work a session costs, a far jump ×2 (#661: `bbr` overflows the relay's queue,
+  `cubic-restart` not, [page](../client/evidence/far-jump-two-modes.md)).
+* **The emscripten pin** stays 3.1.74: 6.0.11 not adopted ([`../decode/evidence/emscripten-6-pin.md`](../decode/evidence/emscripten-6-pin.md));
+  its 6.4 KB gz saved is the owner's call.
+* **Element playback, shelved** (the owner, 12-15): reverted (`fda592905`, `040f763a1`); its
+  comparison was unfair by construction. The design as it was: [`../design/us-element-play.md`](../design/us-element-play.md);
+  PR 526 an open draft. Next: a theory analysis of the element, not queued.
+* **HTJ2K A1** (D+T3's Lossless gain attributed, [`../htj2k-tiles.md`](../htj2k-tiles.md) §A1): its decision page
+  `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md` (PR 405; branch `claude/htj2k-a1`).
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
-  19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
-  hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
+  19 volumes): it meets the noise rule at Q 3–11 at 1.14–1.86 times the bytes; its hardware path (4:2:0 grey) left
+  the client 12-22. Open: its exactness and speed on a desktop GPU (§Owed
   runs), whether it is acceptable (§Waits).
 * **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
   recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.
-* The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
-  the raw rows copied into `lab/av1/`.
+* The noise review's nits: the glossary's *speckle* to quote its dependence on the scanner's settings; the raw rows
+  copied into `lab/av1/`.
 
 ## PRs
 
 | PR | what | state |
 | --- | --- | --- |
+| #637 | lab code out of the product | gathered into draft #679 |
 | #490 | hardware decode on one screen ([`../decode/hardware.md`](../decode/hardware.md) §On one screen, §19), reviewed, its fix reviewed, no blocker | draft into `main`; the owner's word |
 | #398 | stage A1: this line's 34 branches into `claude/unified-codecs` (five by `-s ours`, call M1: [`../av1/README.md`](../av1/README.md) §Paths kept in history only); blind review in its body, no blocker | draft; its branch in the release; `av1-paint-depth` (#309, open, outside the release) stays out (call M6) |
 | #408 | HTJ2K A1 | draft into `claude/unified`; branch outside the release |

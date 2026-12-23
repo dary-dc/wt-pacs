@@ -1,0 +1,36 @@
+500ms order 0 safari 27.2
+  decoder.js:fse9: longest silence 0.54 s from 33.08
+  decoder.js:t9wq: longest silence 0.54 s from 33.08
+  decoder.js:u6ze: longest silence 0.54 s from 33.08
+  downloader.js:0pdp: longest silence 0.54 s from 33.08
+  view-worker.js:rtoo: longest silence 15.70 s from 0.01; lost at 15.71, draws after it: yes, by 15.71
+500ms order 3 safari 27.2
+  decoder.js:4u4t: longest silence 0.15 s from 33.12
+  decoder.js:5f7x: longest silence 0.15 s from 33.12
+  decoder.js:ie22: longest silence 0.15 s from 33.12
+  downloader.js:qp02: longest silence 0.15 s from 33.12
+  view-worker.js:jko4: longest silence 15.06 s from 0.00; lost at 15.56, draws after it: yes, by 15.66
+after-restore order 1 safari 27.2
+  decoder.js:hqa5: longest silence 0.31 s from 49.20
+    after the restore: steps again from 15.79, longest silence 0.31 s from 49.20
+  decoder.js:l3f3: longest silence 0.31 s from 49.20
+    after the restore: steps again from 15.79, longest silence 0.31 s from 49.20
+  decoder.js:pg41: longest silence 0.31 s from 49.20
+    after the restore: steps again from 15.79, longest silence 0.31 s from 49.20
+  downloader.js:otto: longest silence 0.31 s from 49.20
+    after the restore: steps again from 15.79, longest silence 0.31 s from 49.20
+  view-worker.js:jzh4: longest silence 15.61 s from 15.71; lost at 15.09, draws after it: yes, by 15.62
+    after the restore: steps again from 15.79, longest silence 15.53 s from 15.79
+    after postMessage 471 ms from 15.08
+after-restore order 2 safari 27.2
+  decoder.js:0nfw: longest silence 0.16 s from 50.12
+    after the restore: steps again from 16.71, longest silence 0.16 s from 50.12
+  decoder.js:3eg0: longest silence 0.16 s from 50.12
+    after the restore: steps again from 16.71, longest silence 0.16 s from 50.12
+  decoder.js:8x2t: longest silence 0.16 s from 50.12
+    after the restore: steps again from 16.71, longest silence 0.16 s from 50.12
+  downloader.js:2c9p: longest silence 0.16 s from 50.12
+    after the restore: steps again from 16.71, longest silence 0.16 s from 50.12
+  view-worker.js:nufy: longest silence 15.11 s from 16.68; lost at 15.08, draws after it: yes, by 16.68
+    after the restore: steps again from 16.71, longest silence 15.08 s from 16.71
+    after port.postMessage 29 ms from 16.65

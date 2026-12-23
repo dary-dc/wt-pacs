@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "lab/scripts"))
 sys.path.insert(0, str(ROOT / "ingest/coded-frames"))
 sys.path.insert(0, str(ROOT / "lab/av1"))
+sys.path.insert(0, str(ROOT / "lab/av1/tools"))
 from order import order  # noqa: E402
 
 BENCH = ROOT / "target/release/container_bench"
@@ -118,6 +119,7 @@ def pack(work, sets):
 def payload_samples(build, data, s):
     """An AV1 payload (docs/av1/payload-format.md) decoded and merged as the client does, in stored values."""
     import ingest
+    import lossless
     _, bits, _, split, flags, offset, n = struct.unpack("<BBBBB3xII", data[:16])
     (length,) = struct.unpack("<I", data[16:20])
     frame = data[20:20 + length]
@@ -127,8 +129,8 @@ def payload_samples(build, data, s):
     else:
         units = [frame]
     pictures = [ingest.decoded(build, "av1", u, s.h * s.w * s.ch)[0] for u in units]
-    merged = ingest.merge(dict(split=split, flags=flags), pictures)[:s.h, :s.w]
-    return (merged.astype("int32") - offset).astype(s.dtype), ingest.wide(bits, flags & ingest.FLAG_SIGNED, offset)
+    merged = lossless.merge(dict(split=split, flags=flags), pictures)[:s.h, :s.w]
+    return (merged.astype("int32") - offset).astype(s.dtype), lossless.wide(bits, flags & ingest.FLAG_SIGNED, offset)
 
 
 def verify(work, sets):

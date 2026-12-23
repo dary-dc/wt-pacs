@@ -1,0 +1,19 @@
+[package]
+name = "rn-app-core"
+version = "0.1.0"
+edition = "2021"
+description = "The React Native app's one native module: the native client's session, decoders, check and painter. docs/native/evidence/react-native-app.md"
+
+# Built for the app as `cargo rustc --crate-type cdylib` (Android) or `staticlib` (iOS): run.sh and the workflow.
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+anyhow = { workspace = true }
+native-client = { path = "../../../client/native", features = ["decode", "paint"] }
+pollster = "0.4"
+serde_json = { workspace = true }
+tokio = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.22.4", default-features = false }

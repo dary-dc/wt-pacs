@@ -42,13 +42,13 @@ PIDS+=("$!")
 python3 lab/scripts/link_impair.py --udp "$IN:$SRV" --control-port "$CTRL" --rate-kbit 20000 --queue-pkts 200 \
   > "$OUT/relay.log" 2>&1 &
 PIDS+=("$!")
-python3 server/dev-server.py --port "$HTTP" > /dev/null 2>&1 &
+python3 server/dev-server.py --port "$HTTP" --transport "$CFG" > /dev/null 2>&1 &
 PIDS+=("$!")
 echo "{\"wt_url\": \"https://127.0.0.1:$IN/\", \"cert_sha256\": \"$HASH\"}" > "$CFG"
 sleep 2
 
 run() { NODE_PATH="${NODE_PATH:-$(npm root -g)}" node lab/session-survival/handover_dry.mjs --base "http://127.0.0.1:$HTTP" \
-  --control "$CTRL" --rounds "$ROUNDS" --out "$OUT/rows.jsonl" "$@"; }
+  --control "$CTRL" --rounds "$ROUNDS" --out "$OUT/rows.jsonl" ${DRY_ARGS:-} "$@"; }
 run --events rebind,rebind --at 3,6
 run --events cut --at 3
 run --events rebind,cut --at 3,6

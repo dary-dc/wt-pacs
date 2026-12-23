@@ -7,7 +7,9 @@ groups it was decoding, and why? Phones hide pages often: a notification, the se
 with its review by a session that wrote neither fix), the beacon change on `claude/hidden-page-decode-beacon`
 (`5137f449`), `claude/direction:docs/lines/client.md` §4 item 2 and `claude/reviews-2026-11-13:docs/reviews-2026-11-13.md`
 §5. The fix (PR 376, into the demo's branch) and the beacon change (PR 377, into the phone tools' branch) are **not on
-this branch** (`frozenMs` is absent from `client/` here).*
+this branch** (`frozenMs` is absent from `client/` here).* *Corrected 2026-12-22: the fix is in the release,
+`client/transport/downloader.js` `frozenMs`; a decoder replaced mid-group still fails the rest of its
+group, as [`../../reviews/hidden-page-decode.md`](../../reviews/hidden-page-decode.md) proposes to change.*
 
 ## What the phone showed (measured, one load)
 

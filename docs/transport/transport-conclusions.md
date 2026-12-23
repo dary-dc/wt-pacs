@@ -59,7 +59,8 @@ at `6e9c126`.
 | **Runtime shape** | **One endpoint on the multi-thread runtime.** One endpoint per core won every single-session cell and most saturation cells, and **12 of 16 NAT rebinds kill the session** on it. Parked at `d9ebe32` (§6) |
 
 `--congestion cubic | bbr`, `--initial-window-bytes`, `--initial-rtt-ms`
-and `--opening-ask false` are flags, each for the cell named where it is measured below.
+and `--opening-ask false` are flags, each for the cell named where it is measured below; `--initial-rtt-ms` and
+`--send-window-bytes` only in a `lab-levers` build since 2026-12-22 ([`../defaults.md`](../defaults.md)).
 `--packet-threshold`, `--persistent-congestion-threshold` and `--ack-frequency-max-delay-ms` were
 removed with their variants once closed (§3, [`../CLIENTS.md`](../CLIENTS.md) §ACK frequency, by browser);
 code: `git show archive/arms-2026-10-03:server/src/transport/tuning.rs`.
@@ -1937,9 +1938,18 @@ default. Two readings are for the owner: against H, R ties the browsers in A and
 B it is 220 ms ahead of H on the 0.8 % of Chromium opens that lose part of the first flight.
 
 *The owner's reading, 2026-10-14:* H over R — the same browser gain from a setting, not a carried quinn-proto patch.
-Proposed, not merged: draft #41 (`7b4519c5`) makes 100 ms the default and removes R's flag, patch and tests; its test
+Proposed, not merged: draft #41 (`7b4519c5`; *corrected 2026-12-22*: PR 41 was closed unmerged on 2026-11-18, so adopting it
+needs a new PR) makes 100 ms the default and removes R's flag, patch and tests; its test
 dials with the first flight swallowed and fails at quinn's 333 ms. Until the owner adopts it the server keeps quinn's
-333 ms and R stays a flag, off by default; `git cherry-pick 7b4519c5` restores the proposal. The A/A caveat stands: R's cells A and C ran every
+333 ms and R stays a flag, off by default; `git cherry-pick 7b4519c5` restores the proposal. *Corrected 2026-12-22:* R's flag, its
+quinn-proto patch and its two tests are removed at the owner's word, a carried patch fewer for a lever no deployment
+pulls; the server keeps quinn's 333 ms. The last tree that carries R is `524e57ed0`; its patch is
+`patches/quinn-proto-0.11.19-reply-repeated-initial.patch` there. The default build is unchanged by it: the patched quinn-proto
+source loses exactly the patch's 36 added lines, which with the flag off only compute and return (**derived**), and
+on loopback with the test relay above (25 ms each way, debug builds, one container, 30 dials an arm, the two trees
+interleaved six rounds) the handshake took a median 58.4 ms before and 58.7 after with nothing swallowed, and 1 059.2
+and 1 059.1 ms with the first flight swallowed, every repeated Initial answered by an ACK under 100 B in both
+(**measured**; a loopback relay, not a link or a browser). The A/A caveat stands: R's cells A and C ran every
 arm at a 38 400-byte initial window, against today's 12 000; IRTTMEASURE's H ran at 12 000.
 
 ### After a blink, 2026-09-19
@@ -2103,7 +2113,9 @@ whether Chromium keeps more undecryptable datagrams, and why Firefox cannot decr
 `driver/streams/mod.rs`), so the half-RTT flight is at most two datagrams. Same bytes, same order, one STREAM frame.
 `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted` dials 40 times through a relay that holds the client's
 second ClientHello datagram 3.4 ms, as Firefox's arrived here, and fails if any first flight carries 1-RTT packets in
-more than two datagrams. Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
+more than two datagrams. It counts only datagrams addressed to its own dial's connection ID (since 2026-12-23): an earlier
+dial's session stays open, and the server's datagrams for it reach a later relay whose socket was given that dial's port
+(1 failure in 90 whole-suite runs before). Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
 header and SETTINGS 3 of 3; with the fix it passed 15 of 15. Without the 3.4 ms gap the unfixed patch passed 10 of 10,
 so the gap is what lets the driver run beside the writer here.
 

@@ -337,8 +337,13 @@ var TransportSession = class _TransportSession extends FrameSession {
   static async connect(wtUrl, certSha256, options = {}) {
     const fill = options.fill;
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
-    const transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
-    await settleWithin(transport.ready, () => transport.close(), options.dialMs);
+    let transport;
+    try {
+      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      await settleWithin(transport.ready, () => transport.close(), options.dialMs);
+    } catch (e) {
+      throw Object.assign(e, { unreached: true });
+    }
     const bi = await transport.createBidirectionalStream().catch(async (err) => {
       throw new Error(await transport.closed.then(closedReasonOf, () => `session closed: ${err?.message ?? String(err)}`));
     });

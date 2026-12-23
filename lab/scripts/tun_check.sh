@@ -148,6 +148,14 @@ while True:
 print("%.0f %d" % (got * 8 / (t1 - t0) / 1000, total))
 PY
 
+cat > "$T/runs.py" <<'PY'
+"""The lines of a tun --drop-log in one direction, and the mean run of consecutive arrival indices."""
+import sys
+idx = sorted(int(f[2]) for f in (l.split() for l in open(sys.argv[1])) if f[1] == sys.argv[2])
+runs = sum(1 for i, k in enumerate(idx) if i == 0 or k != idx[i - 1] + 1)
+print(len(idx), "%.2f" % (len(idx) / max(1, runs)))
+PY
+
 relay() {  # extra args...
   python3 "$RELAY" "$@" > "$T/relay.log" 2>&1 &
   RELAY_PID=$!
@@ -214,6 +222,27 @@ arrived=$(cat "$T/sink.out")
 lost=$(tally client-\>server 5)
 want "ge 2 %: lost of 150 000, over the mean" "$(python3 -c "print('%.3f' % ($lost / 150000 / 0.02))")" 0.85 1.15
 want "ge 2 %: arrived + the relay's count" "$((arrived + lost))" 150000 150000
+
+# The drop log, both ways at once: Gilbert-Elliott at 1 % in bursts of 4, then with every burst one packet
+# long (--ge-r 100, which the run-length check must catch). Each way's lines are its tally's lost.
+for case in "25 3 5" "100 1 1.1"; do
+  read -r ge_r low high <<<"$case"
+  relay --tun --loss-model ge --ge-p 0.2525 --ge-r "$ge_r" --queue-pkts 0 --drop-log "$T/drops.log"
+  nsenter --net="$NS" python3 "$T/echo.py" 9400 sink > /dev/null & sinks=("$!")
+  python3 "$T/echo.py" 9401 sink > /dev/null & sinks+=("$!")
+  PIDS+=("${sinks[@]}")
+  sleep 0.3
+  python3 "$T/blast.py" "$SERVER" 9400 60000 200 10000 & up=$!
+  nsenter --net="$NS" python3 "$T/blast.py" 10.77.0.1 9401 60000 200 10000
+  wait "$up"
+  wait "${sinks[@]}"
+  stop_relay
+  for way in client-\>server server-\>client; do
+    read -r lines run < <(python3 "$T/runs.py" "$T/drops.log" "$way")
+    want "drop log, ge-r $ge_r, $way: mean run" "$run" "$low" "$high"
+    want "drop log, ge-r $ge_r, $way: lines - lost" "$((lines - $(tally "$way" 5)))" 0 0
+  done
+done
 
 # Nothing dropped, nothing retransmitted; then iid 1 %, and the kernel retransmits.
 relay --tun --delay-ms 10 --rate-kbit 20000 --queue-pkts 1000

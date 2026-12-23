@@ -68,7 +68,7 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
     c.style.height = `${css.h}px`;
     document.body.append(c);
     // The bench's figures were taken settling by the read: README §What it costs.
-    const p = new Painter(c, { settle: "read" });
+    const p = new Painter(c, { lab: { settle: new URL("../../lab/paint-settle/read.js", import.meta.url).href } });
     await p.renderer;
     timed.set(key, { p, current: null });
   }
@@ -80,6 +80,39 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
   const page = performance.now() - t0;
   const { ms, uploaded } = await p;
   return { page, worker: ms, roundTrip: performance.now() - t0, uploaded };
+};
+/**
+ * The claim: each paint in a run of 4 × 4 frames, one value each, shows that value through its own window table at
+ * the centre, so a table kept from the frame before (other bits, sign or samples) is seen.
+ */
+globalThis.tables = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const { tableShape, windowTable } = await import("./voi.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  start(canvas, () => {});
+  const gl = canvas.getContext("webgl2");
+  const display = { photometric: "MONOCHROME2", voi: { center: 0, width: 1000, function: "LINEAR" }, view: { fit: true } };
+  const frame = (bits, signed, value) => {
+    const View = bits > 8 ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
+    const pixels = new SharedArrayBuffer(16 * View.BYTES_PER_ELEMENT);
+    new View(pixels).fill(value);
+    return [{ pixels, width: 4, height: 4, bits, components: 1, signed }, value];
+  };
+  const run = [
+    ["8-bit unsigned", frame(8, false, 200)],
+    ["12-bit unsigned after 8-bit", frame(12, false, 400)],
+    ["another 12-bit frame", frame(12, false, 100)],
+    ["12-bit signed after unsigned", frame(12, true, -100)],
+    ["8-bit unsigned after signed", frame(8, false, 50)],
+  ];
+  const out = [];
+  for (const [name, [f, value]] of run) {
+    await paint({ frame: f, same: false, display, width: 4, height: 4, dpr: 1 });
+    const p = new Uint8Array(4);
+    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+    out.push({ name, got: p[0], want: windowTable(f, display)[value + tableShape(f).offset] });
+  }
+  return out;
 };
 /**
  * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
@@ -119,6 +152,43 @@ globalThis.limits = async () => {
     tall: await outcome(white(1, largest + 1)),
     edge: await outcome(white(largest, 1)),
   };
+};
+/**
+ * The claim: after a lost context is restored, the painter is told and paints again, the same frame uploaded anew; while
+ * lost, it refuses by name.
+ */
+globalThis.restore = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  const lost = Promise.withResolvers();
+  const restored = Promise.withResolvers();
+  start(canvas, () => lost.resolve(), () => restored.resolve(true));
+  const gl = canvas.getContext("webgl2");
+  const context = gl.getExtension("WEBGL_lose_context");
+  const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
+  // 5 bytes a row: an upload under the default 4-byte row alignment fails.
+  const pixels = new SharedArrayBuffer(15);
+  new Uint8Array(pixels).fill(255);
+  const frame = { pixels, width: 5, height: 3, bits: 8, components: 1, signed: false };
+  const outcome = async (same) => {
+    try {
+      await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
+      const p = new Uint8Array(4);
+      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      return { painted: true, centre: p[0] };
+    } catch (e) {
+      return { painted: false, reason: e.message };
+    }
+  };
+  const before = await outcome(false);
+  context.loseContext();
+  await lost.promise;
+  // A restore is allowed once the lost event's dispatch has ended, a task later.
+  await new Promise((r) => setTimeout(r));
+  const whileLost = await outcome(true);
+  context.restoreContext();
+  const told = await Promise.race([restored.promise, new Promise((r) => setTimeout(() => r(false), 2000))]);
+  return { before, whileLost, told, after: await outcome(true) };
 };
 globalThis.ready = true;
 </script>

@@ -289,17 +289,16 @@ pub async fn patch(
     request(setup.addr, who, "PATCH", location, &headers, bytes).await
 }
 
-pub async fn one_shot(setup: &Setup, who: &Identity, name: &str, bytes: &[u8]) -> Reply {
-    let headers = [DRAFT, ("upload-complete", "?1")];
-    request(
-        setup.addr,
-        who,
-        "POST",
-        &format!("/packages/{name}"),
-        &headers,
-        bytes,
-    )
-    .await
+/// The whole package: a careful creation, then one `PATCH`; the creation's answer when it is
+/// not `201`.
+pub async fn send(setup: &Setup, who: &Identity, name: &str, bytes: &[u8]) -> Reply {
+    let created = create(setup, who, name, bytes.len()).await;
+    match created.header("location") {
+        Some(location) if created.status == 201 => {
+            patch(setup, who, location, 0, bytes, true).await
+        }
+        _ => created,
+    }
 }
 
 pub async fn get(setup: &Setup, who: &Identity, path: &str) -> Reply {

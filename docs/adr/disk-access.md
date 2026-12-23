@@ -840,11 +840,14 @@ latent defects of the same class; all three were shown the same way and fixed, b
 * `FillReader`: a read-ahead abandoned with no next frame frees its buffer instead of returning it to the pool
   (`read_path.rs:189`). Efficiency only. *Shown and fixed:* no buffer came back. It goes to the new
   `frame_pool::put_back`; `an_abandoned_read_ahead_gives_its_buffer_back_to_the_pool`.
-* *Open, not changed:* an abandoned read's error is handled three ways. A ring batch drops it, but
+* *Fixed 2026-12-22, was open:* an abandoned read's error was handled three ways. A ring batch dropped it, but
   `FillReader::settle` and the tile reader's wait on a slot it recycles (a pooled read, or the slot's own ring read)
-  fail the frame asked for with it, and a resubmit that fails in a batch fails the wait whichever slot it was for.
-  The readers should agree that an abandoned read's error is nobody's: the slot is cleared, and the frame, if asked
-  for again, is read again and fails on its own. Not built; a session ends on the first error either way.
+  failed the frame asked for with it. This said "a session ends on the first error either way": wrong, the error
+  ended a session whose asked frame read fine. Now the fill drops the error of a read for another frame, and the tile
+  recycle goes on past its slot's own failed read once the slot is cleared (no read, no frame held); a frame asked
+  again is read again and fails on its own. `a_seek_is_not_failed_by_the_read_it_abandoned`,
+  `a_tile_read_is_not_failed_by_a_read_it_abandoned`, both on the pool path; the ring path by reading only.
+  *Still open:* a resubmit that fails in a batch fails the wait whichever slot it was for.
 
 ### #7, built: park on the ring's own fd (rows 244, 250)
 

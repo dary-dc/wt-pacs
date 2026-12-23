@@ -24,12 +24,13 @@ JSON
 "${CARGO_TARGET_DIR:-target}/release/pack-series" --metadata "$T/metadata.json" --frames "$T/frames" --output "$T/grey.sbnd" >/dev/null
 for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
-  node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --fill 0
+  node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --preset on-demand
 done
-# The window strip, `?strip=1`, under a fill, window v0 and on demand: client/README.md §The viewer.
-for arm in "" "--window v0" "--fill 0"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
+# The window strip, `?strip=1`, under nearby, wider and on demand: client/README.md §The viewer.
+for arm in "" "--preset wider" "--preset on-demand"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --phones
+node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --leave
 # The downloader's cache across tabs: docs/client/evidence/cache-plan.md §11.6, test 13.
 node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --cine --tabs
 # The resolution preview, a level series beside the exact one: client/README.md §Deliveries.
@@ -38,4 +39,5 @@ node client/viewer/level-check.mjs
 node client/viewer/finger-check.mjs
 # Several series of one host, ?series=<id>: client/README.md §The viewer, *Several series*.
 node client/viewer/series-check.mjs
+node client/viewer/fallback-check.mjs
 echo "SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)"

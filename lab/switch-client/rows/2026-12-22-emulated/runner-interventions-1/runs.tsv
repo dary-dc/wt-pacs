@@ -1,25 +1,25 @@
-cell	ask	run	arm	settle_ms	end	conns	S_ms	change_ms	action_ms	send_error_ms	first_new_ms	bound_early	server_migrations	migrated_to	frame	a_ms	wait_ms	pred_lo_ms	pred_hi_ms	inside	cpu_max	resumed	note
-lost-0	pace	I1-at-once-1	C0	0	done	1	2	1			1001	0	1	[::ffff:10.2.0.2]:51849	8	879	270	256	456	1	0.03		
-lost-0	pace	I1-at-once-2	C0	0	done	1	2	1			1001	0	1	[::ffff:10.2.0.2]:35199	8	880	270	256	456	1	0.15		
-lost-0	pace	I1-at-once-3	C0	0	done	1	2	1			998	0	1	[::ffff:10.2.0.2]:41018	8	877	269	256	456	1	0.11		
-lost-0	pace	I1-settled-1	C0	300	done	1	2	1			700	0	1	[::ffff:10.2.0.2]:48327	8	578	269	256	456	1	0.06		
-lost-0	pace	I1-settled-2	C0	300	done	1	2	2			699	0	1	[::ffff:10.2.0.2]:39809	8	577	271	256	456	1	0.06		
-lost-0	pace	I1-settled-3	C0	300	done	1	2	1			699	0	1	[::ffff:10.2.0.2]:52272	8	577	271	256	456	1	0.12		
-lost-0	pace	I2-new-ip-dual-1	E-os	300	done	1	2	1	2		123	0	1	[::ffff:10.2.0.2]:38693	8	577	107	94	214	1	0.15		
-lost-0	pace	I2-new-ip-dual-2	E-os	300	done	1	2	1	2		124	0	1	[::ffff:10.2.0.2]:57859	8	575	107	94	214	1	0.13		
-lost-0	pace	I2-new-ip-dual-3	E-os	300	done	1	2	2	2		124	0	1	[::ffff:10.2.0.2]:32893	8	577	108	94	214	1	0.14		
-lost-0	pace	I2-new-ip-v4-1	E-os	300	done	1	2	1	2		123	0	1	10.2.0.2:58938	8	580	107	94	214	1	0.03		
-lost-0	pace	I2-new-ip-v4-2	E-os	300	done	1	2	1	2		123	0	1	10.2.0.2:35866	8	576	108	94	214	1	0.05		
-lost-0	pace	I2-new-ip-v4-3	E-os	300	done	1	2	2	2		124	0	1	10.2.0.2:33960	8	579	107	94	214	1	0.14		
-port	pace	I2-port-dual-1	C0	300	done	1															0.06		
-port	pace	I2-port-dual-2	C0	300	done	1															0.03		
-port	pace	I2-port-dual-3	C0	300	done	1															0.03		
-port	pace	I2-port-v4-1	C0	300	done	1															0.03		
-port	pace	I2-port-v4-2	C0	300	done	1															0.02		
-port	pace	I2-port-v4-3	C0	300	done	1															0.03		
-lost-0	pace	I3-1	D1	300	done	2	2	1	2		123	0	1	[::ffff:10.2.0.2]:52188	8	578	107	94	214	1	0.03		
-lost-0	pace	I3-2	D1	300	done	2	2	2	2		124	0	1	[::ffff:10.2.0.2]:38784	8	576	107	94	214	1	0.02		
-lost-0	pace	I3-3	D1	300	done	2	2	2	2		124	0	1	[::ffff:10.2.0.2]:59783	8	575	107	94	214	1	0.03		
-lost-0	pace	I4-1	E-err	300	done	1	3	575	575	575	698	0	1	[::ffff:10.2.0.2]:46358	8	575	289	174	375	1	0.02		
-lost-0	pace	I4-2	E-err	300	done	1	2	579	579	579	701	0	1	[::ffff:10.2.0.2]:56464	8	579	288	174	375	1	0.02		
-lost-0	pace	I4-3	E-err	300	done	1	2	579	580	579	702	0	1	[::ffff:10.2.0.2]:60981	8	579	289	174	375	1	0.02		
+cell	ask	run	arm	settle_ms	end	conns	S_ms	change_ms	action_ms	send_error_ms	first_new_ms	bound_early	server_migrations	migrated_to	frame	a_ms	wait_ms	land_ms	pred_lo_ms	pred_hi_ms	inside	cpu_max	resumed	note
+lost-0	pace	I1-at-once-1	C0	0	done	1	2	1			1001	0	1	[::ffff:10.2.0.2]:51849	8	879	270	1150	256	456	1	0.03		
+lost-0	pace	I1-at-once-2	C0	0	done	1	2	1			1001	0	1	[::ffff:10.2.0.2]:35199	8	880	270	1150	256	456	1	0.15		
+lost-0	pace	I1-at-once-3	C0	0	done	1	2	1			998	0	1	[::ffff:10.2.0.2]:41018	8	877	269	1145	256	456	1	0.11		
+lost-0	pace	I1-settled-1	C0	300	done	1	2	1			700	0	1	[::ffff:10.2.0.2]:48327	8	578	269	847	256	456	1	0.06		
+lost-0	pace	I1-settled-2	C0	300	done	1	2	2			699	0	1	[::ffff:10.2.0.2]:39809	8	577	271	848	256	456	1	0.06		
+lost-0	pace	I1-settled-3	C0	300	done	1	2	1			699	0	1	[::ffff:10.2.0.2]:52272	8	577	271	848	256	456	1	0.12		
+lost-0	pace	I2-new-ip-dual-1	E-os	300	done	1	2	1	2		123	0	1	[::ffff:10.2.0.2]:38693	8	577	107	684	94	214	1	0.15		
+lost-0	pace	I2-new-ip-dual-2	E-os	300	done	1	2	1	2		124	0	1	[::ffff:10.2.0.2]:57859	8	575	107	682	94	214	1	0.13		
+lost-0	pace	I2-new-ip-dual-3	E-os	300	done	1	2	2	2		124	0	1	[::ffff:10.2.0.2]:32893	8	577	108	685	94	214	1	0.14		
+lost-0	pace	I2-new-ip-v4-1	E-os	300	done	1	2	1	2		123	0	1	10.2.0.2:58938	8	580	107	687	94	214	1	0.03		
+lost-0	pace	I2-new-ip-v4-2	E-os	300	done	1	2	1	2		123	0	1	10.2.0.2:35866	8	576	108	683	94	214	1	0.05		
+lost-0	pace	I2-new-ip-v4-3	E-os	300	done	1	2	2	2		124	0	1	10.2.0.2:33960	8	579	107	686	94	214	1	0.14		
+port	pace	I2-port-dual-1	C0	300	done	1																0.06		
+port	pace	I2-port-dual-2	C0	300	done	1																0.03		
+port	pace	I2-port-dual-3	C0	300	done	1																0.03		
+port	pace	I2-port-v4-1	C0	300	done	1																0.03		
+port	pace	I2-port-v4-2	C0	300	done	1																0.02		
+port	pace	I2-port-v4-3	C0	300	done	1																0.03		
+lost-0	pace	I3-1	D1	300	done	2	2	1	2		123	0	1	[::ffff:10.2.0.2]:52188	8	578	107	685	94	214	1	0.03		
+lost-0	pace	I3-2	D1	300	done	2	2	2	2		124	0	1	[::ffff:10.2.0.2]:38784	8	576	107	683	94	214	1	0.02		
+lost-0	pace	I3-3	D1	300	done	2	2	2	2		124	0	1	[::ffff:10.2.0.2]:59783	8	575	107	682	94	214	1	0.03		
+lost-0	pace	I4-1	E-err	300	done	1	3	575	575	575	698	0	1	[::ffff:10.2.0.2]:46358	8	575	289	864	174	375	1	0.02		
+lost-0	pace	I4-2	E-err	300	done	1	2	579	579	579	701	0	1	[::ffff:10.2.0.2]:56464	8	579	288	867	174	375	1	0.02		
+lost-0	pace	I4-3	E-err	300	done	1	2	579	580	579	702	0	1	[::ffff:10.2.0.2]:60981	8	579	289	868	174	375	1	0.02		

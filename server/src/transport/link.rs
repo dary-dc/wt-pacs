@@ -3,10 +3,14 @@
 
 use crate::transport::websocket::WsWriter;
 use crate::transport::wire::{write_fod_msg, QuicStream};
-use anyhow::{anyhow, Context, Result};
+#[cfg(feature = "lab-levers")]
+use crate::transport::lab_levers::LinkLevers;
+#[cfg(feature = "lab-levers")]
+use anyhow::anyhow;
+use anyhow::{Context, Result};
 use bytes::Bytes;
 use fod::FodMsg;
-use frame_envelope::{frame_head, FRAME_HEAD_LEN};
+use frame_envelope::frame_head;
 use std::time::Duration;
 use tokio::sync::oneshot;
 use tokio::task::JoinSet;
@@ -20,10 +24,8 @@ pub(crate) enum Link {
         media: Media,
         control: ControlStream,
         connection: QuicSession,
-        /// Lab only: envelope bytes left before the session stalls. `--stall-after-bytes`, under `lab-levers`.
-        stall_left: Option<u64>,
-        /// Lab only: the send window is set to cwnd + this before each frame. `--send-window-follows-cwnd`.
-        cwnd_ahead: Option<u64>,
+        #[cfg(feature = "lab-levers")]
+        lab: LinkLevers,
     },
     /// One ordered TCP stream carries frames and refusals alike.
     WebSocket(WsWriter),
@@ -59,8 +61,22 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) fn quic(connection: QuicSession, control: ControlStream, stall_left: Option<u64>, cwnd_ahead: Option<u64>) -> Self {
-        Self::Quic { media: Media::default(), control, connection, stall_left, cwnd_ahead }
+    pub(crate) fn quic(connection: QuicSession, control: ControlStream) -> Self {
+        Self::Quic {
+            media: Media::default(),
+            control,
+            connection,
+            #[cfg(feature = "lab-levers")]
+            lab: LinkLevers::default(),
+        }
+    }
+
+    #[cfg(feature = "lab-levers")]
+    pub(crate) fn with_levers(mut self, levers: LinkLevers) -> Self {
+        if let Self::Quic { lab, .. } = &mut self {
+            *lab = levers;
+        }
+        self
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -68,30 +84,21 @@ impl Link {
     pub(crate) async fn send_frame(&mut self, idx: u32, body: Bytes, ask: bool) -> Result<()> {
         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
         match self {
-            Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
+            Self::Quic { media, connection, #[cfg(feature = "lab-levers")] lab, .. } => {
                 if ask && tracing::enabled!(Level::DEBUG) {
                     let path = connection.quic().stats().path;
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
-                if let Some(ahead) = cwnd_ahead {
-                    let quic = connection.quic();
-                    quic.set_send_window(quic.stats().path.cwnd + *ahead);
+                #[cfg(feature = "lab-levers")]
+                if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
+                    media.send(connection, head, body, whole, ask).await?;
+                    connection.quic().closed().await;
+                    return Err(anyhow!("the session stalled after its byte budget"));
                 }
-                let whole = (FRAME_HEAD_LEN + body.len()) as u64;
-                match stall_left {
-                    Some(left) if whole > *left => {
-                        let (head, body, whole) = within(head, body, *left as usize);
-                        media.send(connection, head, body, whole, ask).await?;
-                        connection.quic().closed().await;
-                        Err(anyhow!("the session stalled after its byte budget"))
-                    }
-                    _ => {
-                        if let Some(left) = stall_left {
-                            *left -= whole;
-                        }
-                        media.send(connection, head, body, true, ask).await
-                    }
-                }
+                let sent = media.send(connection, head, body, true, ask).await;
+                #[cfg(test)]
+                written::note(connection.quic().remote_address(), idx, ask);
+                sent
             }
             Self::WebSocket(ws) => ws.send_frame(head, body).await,
             #[cfg(test)]
@@ -191,13 +198,6 @@ impl ControlStream {
     }
 }
 
-/// The envelope's first `budget` bytes as head and body, and whether that is all of it.
-fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
-    let whole = budget >= head.len() + body.len();
-    let body = body.slice(..budget.saturating_sub(head.len()).min(body.len()));
-    (head.slice(..budget.min(head.len())), body, whole)
-}
-
 /// Earlier fill frames outrank later ones, so quinn sends a lost frame's retransmit before newer
 /// frames' data instead of behind every stream already queued. `docs/adr/stream-shape.md`.
 fn fill_priority(seq: u32) -> i32 {
@@ -224,6 +224,31 @@ async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> R
         Ok(_) => Ok(None),
         Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
         Err(err) => Err(err).context("write frame"),
+    }
+}
+
+/// Each frame a session has handed to QUIC, by the peer's address: what a test waits on before it lets the
+/// server's datagrams through.
+#[cfg(test)]
+pub(crate) mod written {
+    use std::collections::HashMap;
+    use std::net::SocketAddr;
+    use std::sync::{LazyLock, Mutex};
+    use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
+
+    static WATCHED: LazyLock<Mutex<HashMap<SocketAddr, UnboundedSender<(u32, bool)>>>> = LazyLock::new(Default::default);
+
+    /// `(frame, ask)` for each frame written to a session with `peer`.
+    pub(crate) fn watch(peer: SocketAddr) -> UnboundedReceiver<(u32, bool)> {
+        let (tx, rx) = unbounded_channel();
+        WATCHED.lock().unwrap().insert(peer, tx);
+        rx
+    }
+
+    pub(super) fn note(peer: SocketAddr, frame: u32, ask: bool) {
+        if let Some(tx) = WATCHED.lock().unwrap().get(&peer) {
+            tx.send((frame, ask)).ok();
+        }
     }
 }
 
@@ -280,20 +305,5 @@ mod tests {
         assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
         let (mut seq, mut asks) = (0, u32::MAX);
         assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
-    }
-
-    /// A budget cuts the envelope where it ends, head first, and only a budget that covers the
-    /// head and the body leaves the frame whole.
-    #[test]
-    fn a_budget_cuts_the_envelope_head_first() {
-        let (head, body) = (Bytes::from_static(b"HEADHEAD"), Bytes::from_static(b"body"));
-        let cut = |budget| {
-            let (h, b, whole) = within(head.clone(), body.clone(), budget);
-            (h.len(), b.len(), whole)
-        };
-        assert_eq!(cut(usize::MAX), (8, 4, true));
-        assert_eq!(cut(12), (8, 4, true));
-        assert_eq!(cut(11), (8, 3, false));
-        assert_eq!(cut(5), (5, 0, false));
     }
 }

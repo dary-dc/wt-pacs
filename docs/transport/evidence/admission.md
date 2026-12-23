@@ -210,6 +210,53 @@ one browser opening pages faster than any reader, not a reader. The product's 16
 under Chromium 141 with the flag at 16, green at 64 (two runs).
 
 **What it leaves a reader** (*derived*, not run): on a browser that behaves as Chromium 141 does, sixteen pages
-opened from one address within about 30 s, closed or not, refuse the seventeenth until one times out. A reader
+opened from one address within about 30 s, closed or not, refuse the seventeenth until one times out. *Changed 2026-12-22*: a
+page closed or left now gives its place back (§2026-12-22); pages kept open still count. A reader
 paging through series one tab at a time stays well under it; several readers behind one NAT share it, as
 §2026-12-08 says.
+
+## 2026-12-22: the page closes its sessions when the reader leaves
+
+The question: §2026-12-16 left a reader on a browser that behaves as Chromium 141 holding a place for each page it
+left until the idle timeout. Does closing the sessions on `pagehide` give the place back, and does it cost the
+back-forward cache a reader has?
+
+**The check** (`client/viewer/check.mjs --leave`, in `client/viewer/run_check.sh`): the server with
+`--max-sessions-per-address 1`; a reader's page (no `?check=1`, whose end closes the view itself) filled, then left,
+by going to another page or by closing its tab; 1 s later a page in a fresh profile, so its frames come off the wire,
+must fill within 15 s. Each way on a server of its own.
+
+**Measured** (a 4-core cloud container, loopback, the gate's 3-frame `grey-16` series, the TS client; playwright 1.63.0
+driving each browser by `CHROME_PATH`):
+
+| page | Chromium 141.0.7390.37 (playwright 1.56.1's, the CI's) | Chrome for Testing 159.0.8154.112 |
+| --- | --- | --- |
+| `claude/release-v0` `524e57ed0` | red, both ways: the next page's dial `Opening handshake failed`, no fill in 15 s (1 run; 1 more with one server for both ways) | green (1 run) |
+| `pagehide` → `View.close()` alone, through the view worker | red, both ways (2 runs) | green (2 runs) |
+| `pagehide` → `View.close()`, which also posts `close` to each downloader itself | green, 3 of 3, interleaved | green, 3 of 3, interleaved |
+
+The close that goes page → view worker → consumer → downloader does not reach the session before the page's workers
+end; one message straight from the page to each downloader does. The server's log shows each closed page's session
+`closed by peer` (read, one run, under `RUST_LOG=info`). Not timed: how long the place takes to come back under the
+1 s, and a reader's wait on reopening (the close runs on the page left, not on the new page's dial).
+
+**The back-forward cache** (*source*, not measured: headless playwright restored no page from the cache here, a plain
+JSON page included, so neither browser's behaviour could be read). Chromium's own test,
+`content/browser/back_forward_cache_features_browsertest.cc` (main, read 2026-12-22), quoted:
+
+> `// Pages with inactive WebTransport should be cached.` … `window.onpagehide = event => { transport.close(); };` …
+> `EXPECT_TRUE(rfh_a->IsInBackForwardCache());` … `ExpectRestored(FROM_HERE);`
+
+and, of a dedicated worker's: `// Confirms that a page using a dedicated worker with a closed WebTransport is cached
+as WebTransport is not a sticky feature.` So an open session keeps a page out of the cache (*derived*: it is a
+non-sticky blocking feature, `kWebTransport`), and the page at `524e57ed0` never had the cache: the change costs a
+reader none. Closing on `pagehide` makes the page eligible, and a page restored from it would have no session, so
+the page reloads on a `pageshow` that is `persisted`; what a reader sees then is a reload, as before.
+
+**Verdict**, scope Chromium 141 and 159 on loopback, one page at a time: a page left gives its place back within 1 s.
+The phone check's `--max-sessions-per-address 64` stays (it opens pages faster than a reader). Other engines not run.
+
+**For the owner, in plain words.** When a reader left a page, an older Chrome kept its connection to our server open
+for about half a minute, and the server counted it against the reader's address, so a reader flicking through many
+series could be turned away. The page now hangs up itself as the reader leaves, and the server frees the place at
+once. Going back to the page reloads it, which is what already happened.

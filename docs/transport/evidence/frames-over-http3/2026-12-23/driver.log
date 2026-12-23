@@ -1,0 +1,68 @@
+01:49:07 networks
+01:49:07 cellular's holders disabled
+01:49:07 default following svc wifi
+01:49:22 browser
+01:49:26 DevTools refuses a new tab (Could not create new page): tabs open by intent
+01:49:26 diagnosis load, not counted: the page's console for 20 s
+01:49:53 before round 0: cellular down
+01:49:53 handover run
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 8 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 8 fetch: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 8 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 9 fetch-fill: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 9 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 9 fetch: network wifi, done
