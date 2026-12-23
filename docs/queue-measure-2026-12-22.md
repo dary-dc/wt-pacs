@@ -339,6 +339,8 @@ Closes 2026-12-29 23:59 UTC.
 | PAGE-MESSAGES-TRIM-FIX-REVIEW | 12-22 23:40 | PAGE-MESSAGES-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | PAGE-MESSAGES-TRIM-FIX-2 (appended by PAGE-MESSAGES-TRIM-FIX-REVIEW, 12-23 00:05: m1) | 12-23 00:05 | — | `claude/page-messages-trim`, PR 684 updated; docs only | 12-28 12:00 |
 | PAGE-MESSAGES-TRIM-FIX-2-REVIEW | 12-23 00:05 | PAGE-MESSAGES-TRIM-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| PAGE-MESSAGES-TRIM-FIX-3 (appended by PAGE-MESSAGES-TRIM-FIX-2-REVIEW, 12-23 00:25: B1; n1, n2) | 12-23 00:25 | — | `claude/page-messages-trim`, PR 684 updated; docs only | 12-28 12:00 |
+| PAGE-MESSAGES-TRIM-FIX-3-REVIEW | 12-23 00:25 | PAGE-MESSAGES-TRIM-FIX-3 done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/wire-asks-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM-FIX (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10: B1; m1, m2, n1, n2) | 12-23 00:10 | — | `claude/wire-asks-trim`, PR 687 updated; CI's gate green on a `claude/release-*` push of its tip | 12-28 12:00 |
@@ -2385,6 +2387,19 @@ the gate's node tests rerun.
 ### PAGE-MESSAGES-TRIM-FIX-2-REVIEW (appended by PAGE-MESSAGES-TRIM-FIX-REVIEW, 12-23 00:05)
 
 By §Reviews; the lists recounted from `downloader.js` at the tip, nothing else changed; end "ready to merge: branch, commit".
+
+### PAGE-MESSAGES-TRIM-FIX-3 (appended by PAGE-MESSAGES-TRIM-FIX-2-REVIEW, 12-23 00:25: B1; n1, n2)
+
+*Plan.* From `docs/queue/PAGE-MESSAGES-TRIM-FIX-2-REVIEW/findings.md`, on `claude/page-messages-trim` 5fc6cc60d (PR 684),
+nothing else. (B1) `docs/lines/client.md` is 12 832 bytes, over the gate's 12 288 cap: simplest, fold the #684 paragraph to
+two lines (state, next row) and, only if still over, fold one older finished entry to its pointer; no fact dropped that is
+not elsewhere in git. (n1, n2) the two wording fixes in `api-v0.md` §3, as the findings give them. Checked by: the gate's
+line-doc step (`scripts/gate.sh` line 88) passes on the tip, `wc -c` quoted; the comment budget; CI's gate read if a run exists.
+
+### PAGE-MESSAGES-TRIM-FIX-3-REVIEW (appended by PAGE-MESSAGES-TRIM-FIX-2-REVIEW, 12-23 00:25)
+
+By §Reviews; the line-doc step rerun on the tip, nothing dropped that a reader of the line needs, nothing else changed; end
+"ready to merge: branch, commit".
 
 ### WIRE-ASKS-TRIM
 
