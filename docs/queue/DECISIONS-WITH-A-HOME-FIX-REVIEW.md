@@ -15,6 +15,7 @@ read in the diff: corrected in place, dated, old wording or marker, pointer to i
 
 ## Resume
 
+2026-12-23 17:09 UTC: plan pushed; next: read diff a1b8c294f..df7d1c632 and ledger e965d2109
 2026-12-23 17:09 UTC: claimed. Next: the brief.
 
 ## Result
