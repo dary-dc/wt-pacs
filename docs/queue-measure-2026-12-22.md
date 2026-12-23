@@ -30,6 +30,8 @@ Closes 2026-12-29 23:59 UTC.
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| RELEASE-GATHERED | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
+| RELEASE-GATHERED-REVIEW | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
 | LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
 | LAB-TOOLS-GATHER-REVIEW | 12-22 00:00 | LAB-TOOLS-GATHER done | blind, §Reviews; not merged | 12-25 12:00 |
 | SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
@@ -441,6 +443,24 @@ Closes 2026-12-29 23:59 UTC.
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
 | POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
+| HALF-RTT-FLAKE | 12-23 08:15 | — | `claude/half-rtt-flake` from `claude/release-v0`: the cause, the smallest fix; draft PR | 12-28 12:00 |
+| HALF-RTT-FLAKE-REVIEW | 12-23 08:15 | HALF-RTT-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
+| RELEASE-EMULATOR-CHECK | 12-23 08:15 | RELEASE-GATHERED done | `claude/release-emulator-check` from `claude/release-v0`: a CI cell, rows; draft PR | 12-28 12:00 |
+| RELEASE-EMULATOR-CHECK-REVIEW | 12-23 08:15 | RELEASE-EMULATOR-CHECK done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-VISIT-443-BUILD | 12-23 08:15 | FIRST-VISIT-ROUND-TRIPS-REVIEW done, FIRST-VISIT-H3-VIEWER-REVIEW done | `claude/first-visit-443` from `claude/release-v0`: the deploy's change, its checks; draft PR | 12-28 12:00 |
+| FIRST-VISIT-443-BUILD-REVIEW | 12-23 08:15 | FIRST-VISIT-443-BUILD done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-FLUTTER | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-flutter` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-FLUTTER-REVIEW | 12-23 08:15 | APP-TRIAL-FLUTTER done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-COMPOSE | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-compose` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-COMPOSE-REVIEW | 12-23 08:15 | APP-TRIAL-COMPOSE done | blind, §Reviews; not merged | 12-29 12:00 |
+| FETCH-FILL-PHONE-TOOLS | 12-23 08:15 | FRAMES-OVER-HTTP3-DESIGN-REVIEW done | `claude/fetch-fill-phone-tools` from `claude/frames-over-http3-design`: the phone cell's protocol and driver, dry-run on the emulator; draft PR | 12-28 12:00 |
+| FETCH-FILL-PHONE-TOOLS-REVIEW | 12-23 08:15 | FETCH-FILL-PHONE-TOOLS done | blind, §Reviews; not merged | 12-29 12:00 |
+| GATHER-READY-2 | 12-23 13:15 | RELEASE-GATHERED-REVIEW done | `claude/release-gather-2` from `claude/release-v0`; the list on the ledger; draft PR | 12-28 12:00 |
+| GATHER-READY-2-REVIEW | 12-23 13:15 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
+| PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
+| APP-TRIALS-COMPARED | 12-23 16:00 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
+| APP-TRIALS-COMPARED-REVIEW | 12-23 16:00 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
@@ -3020,6 +3040,8 @@ is called absent, and one *Open* line in `docs/client/design.md`: whether the st
 `scripts/check_links.py` clean; each change named against its entry in the PR body. An entry the worker finds still holds
 is left and said so.
 
+*Added 2026-12-23 (WT-START-MODE):* `design.md` §Decided names `cubic-restart` as the default controller; the build's default is `bbr` (since 12-11). Correct the document in place.
+
 ### RULED-OUT-CORRECTIONS-REVIEW
 
 Blind, §Reviews: each change read against its later decision; nothing else changed; any entry missed named.
@@ -3179,5 +3201,88 @@ later (FIRST-VISIT-H3-FAIR's rows); fix the lab page and its anchors in `run.mjs
 config request. End: the reader's gain in round trips on the viewer, the verdict on the held diff confirmed or narrowed.
 
 ### FIRST-VISIT-H3-VIEWER-REVIEW
+
+Blind, §Reviews.
+
+### RELEASE-GATHERED
+
+*The owner, 2026-12-23:* reviewed work may enter `claude/release-v0`, and this commit is to be tried on the lab host. For this row alone that lifts "no row pushes to `claude/release-v0`". *Decides:* whether the release is fit for a deploy elsewhere, which this row never does. *The commit:* `19b9465fa01c7c786f19c48852593747119bfcff`, on `claude/release-next`: PR 679 with PR 699 (`47e0cb773`) merged with `d38be878b`; it differs from `47e0cb773` in two documents (`docs/lines/release.md`, one line of `docs/ingest/metadata-draft.md`).
+*Plan.* (1) Go on only if FLAKY-CHECKS-FIX-REVIEW ends "ready to merge" at `47e0cb773`, the gate and deploy checks of `19b9465fa` are green (wait for them, about 25 minutes from 02:28 UTC), and `claude/release-v0` is still `d38be878b`. Otherwise stop, blocked, and say which. (2) `git push origin 19b9465fa01c7c786f19c48852593747119bfcff:refs/heads/claude/release-v0`, a fast-forward, never forced; never `main`. (3) Wait for the image run at that commit; a push refused by the registry may be re-run once.
+(4) Take HOST-LOCK. As LAB-HOST-V0-CHECK did (its status file, items 1 to 4): the deploy job in `published` mode, `health.sh`, then the net-check from a GitHub runner on the product's page brought to this commit, `usb_cine` over WebTransport and over the WebSocket, four rounds interleaved, every frame exact and drawn. (5) If a check fails, tell the product's fault from the check's; for the product's, deploy `0318beb2dfc7fd956d12252a5c969c60b0860dde` again and append the fix row. Free the lock either way. (6) In the Result, for the session that deploys: the full commit; each CI run and its state;
+the lab host's readings; and what changed since `d38be878b` and since `0318beb2d` in `server/`, `client/`, `deploy/`, `ingest/` and `patched/`, `patches/`, by effect on a reader first. No host name or address anywhere. Not checked here: a phone.
+
+### RELEASE-GATHERED-REVIEW
+
+Blind, §Reviews: both parents' product trees against the merge, the CI runs at the commit, the lab host's rows, the list of changes against the diff.
+
+### HALF-RTT-FLAKE
+
+FLAKY-CHECKS-FIX's Result names this row as appended; it was not in any queue file. *Plan.* `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted` failed 1 of 90 whole-suite runs (`docs/queue/FLAKY-CHECKS-FIX/load/`, `tip.73.log`). First the cause, the test's or the server's, from that log and the code; then the smallest fix. If the server can send more than a client keeps, that is the defect and it is fixed there. Never a skip or a retry. Interleaved whole-suite runs before and after; the fix mutated.
+
+### HALF-RTT-FLAKE-REVIEW
+
+Blind, §Reviews.
+
+### RELEASE-EMULATOR-CHECK
+
+*Decides:* whether the gathered release has a fault on Android that desktop Chromium does not show, before anyone's phone is used. *Plan.* The product's viewer and images at `claude/release-v0`'s tip, in Chrome on the Android emulator, on CI: a cold open; a jump and a scroll in each preset; the fallback with UDP dropped from the start, then UDP back and a second visit (the remembered network must be forgotten); Wi-Fi lost for mobile and back, twice. Beside it the same at `0318beb2d`. Every frame's digest. Behaviour, never time. A fault gets its fix row the same day.
+
+### RELEASE-EMULATOR-CHECK-REVIEW
+
+Blind, §Reviews.
+
+### FIRST-VISIT-443-BUILD
+
+*Decides:* whether the picture connection on UDP 443 of the page's own name, one round trip less on a first visit (FIRST-VISIT-ROUND-TRIPS, measured on a rig), can ship. *Plan.* Its `deploy-udp-443.diff` made a deploy setting, off by default, with the deploy's checks and `deploy/README.md`; what else listens on UDP 443 (the page's own HTTP/3, held) and how the two would share the port, from the sources; what a network that blocks UDP 443 or 4433 sees. If FIRST-VISIT-H3-VIEWER says HTTP/3 for the page earns its place, say which of the two takes the port and why. The default is the owner's.
+
+### FIRST-VISIT-443-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIAL-FLUTTER
+
+*The owner, 2026-12-23:* the other options are to be tried too. As APP-TRIAL-REACT-NATIVE, same series, same pass conditions, same table of results, with Flutter: our Rust session and decoder by FFI, a texture the native side paints (its shaders list no unsigned samplers), the planner's logic either in Rust or in Dart, with what each costs in lines. If APP-OPTIONS' review shows a sourced constraint that eliminates it, that is the result and nothing is built.
+
+### APP-TRIAL-FLUTTER-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIAL-COMPOSE
+
+As APP-TRIAL-FLUTTER, with Compose Multiplatform: Android first, then the iOS simulator; the Rust part bound by UniFFI; the picture by the platform's own GL or Metal view. Same series, pass conditions and table.
+
+### APP-TRIAL-COMPOSE-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIALS-COMPARED
+
+*Plan.* The trials' results in one table under APP-OPTIONS' frame: what each kept of our code, wrote anew, copied per frame and did across a network change, Android and Apple; what no trial could show (a phone's time, a store, a real iPhone). Which facts separate them, and the owner's choices; no ranking where nothing measured decides.
+
+### APP-TRIALS-COMPARED-REVIEW
+
+Blind, an advocate for each option.
+
+### FETCH-FILL-PHONE-TOOLS
+
+*Decides:* nothing by itself; it makes the smallest trial ready, so that the owner can say yes or no to frames over HTTP/3 on a phone. *Plan.* From `frames-over-http3.md`: the migration cell with `fetch-fill` against `built`, its refutation as written there, as a protocol and a driver for one short sitting, on the lab's build only; its mobile data estimated; dry-run on the emulator, both ways. No product code.
+
+### FETCH-FILL-PHONE-TOOLS-REVIEW
+
+Blind, §Reviews.
+
+### GATHER-READY-2
+
+*Plan.* As GATHER-FIXES: every PR whose last review says ready to merge and which is not in `claude/release-v0`, each at its reviewed commit, on `claude/release-gather-2`: evidence, tests and lab tools, and fixes that change no default. Left out and listed with their question: anything that changes what a reader gets or a default (among them 695, 700, 702, 703). The gate on the branch; line docs within their size.
+
+### GATHER-READY-2-REVIEW
+
+Blind, §Reviews.
+
+### PHONE-SITTING-3-SHEET
+
+*Plan.* One page the owner can run from: short sittings in order of importance, from SWITCH-BEST-DESIGNS, PHONE-OWED-CELLS, FETCH-FILL-PHONE-TOOLS, the repaired probe and sitting C (the controllers), each with the decision it serves, its minutes, its mobile data (25 GB in all, what sitting 1 used subtracted), its build and its steps. First: the release's own check, a visit over mobile data on the gathered release. The product's viewer wherever the question is the product's. Nothing runs.
+
+### PHONE-SITTING-3-SHEET-REVIEW
 
 Blind, §Reviews.
