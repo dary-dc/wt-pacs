@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 19:35 UTC
-heartbeat: 2026-12-23 20:07 UTC
+heartbeat: 2026-12-23 20:16 UTC
 by: GPVxar9L
 outputs: claude/pr-stop-on-leave b16e8beb5
 
 ## Resume
 
+2026-12-23 20:16 UTC: count running (rounds 0-11, 153 of 288 visits pushed); next: rule.py, rounds by form, results
 2026-12-23 20:07 UTC: count running (rounds 0-11, 79 visits pushed); next: rule.py, rounds by form, results
 2026-12-23 19:57 UTC: pilot pushed 9322a92ca; count running from 19:57: /tmp/claude-0/-home-user-wt-pacs/c2dbeb75-2e00-5549-89e5-69702b746b75/scratchpad/count.sh 0 12 LOSS,DEEP18,LTE,CLEAN (rows to lab/stop-on-leave/rows/count-1223.jsonl); next: rule.py, add rounds by form to 48, results
 2026-12-23 19:43 UTC: page pre-registered 9894f4fbd; next: demo-series dbts_b1 (ingest/tools.sh with meson from a scratch venv), the pilot, then the count: TREE=/tmp/claude-0/tree (b16e8beb5 + lab/one-bundle/log.patch, built lab-levers) REFILL_XJ=1 ARMS=REL,PR,PRS CELLS=nearby:X,nearby:XJ RUNS=12 node lab/exact-pauses/run.mjs
