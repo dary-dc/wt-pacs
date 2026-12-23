@@ -86,6 +86,9 @@ load. *Never run*: Firefox, WebKit.
 * **The images' pushes**: each tried again on the registry's `unknown blob` (`deploy/README.md` §Dev and prod
   images), PR 644, merged 2026-12-22. Owed: its first run on this branch.
 
+* **The half-RTT flight test's 1-in-90 failure** (2026-12-23): the test counted datagrams the server sent for an earlier dial's
+  open session; it now counts only its own connection's. Draft PR 728 into this branch, its review owed.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 
