@@ -1,0 +1,11 @@
+line docs within 12 288 bytes
+comment budget ok
+phone_rows_test exit 0
+emulated_rows_test exit 0
+phone_test exit 1
+merge tree 321f3345d: origin/claude/switch-wait-first-ask + claude/phone-rows-reader dbc208b45
+phone_test.py on the merge tree: the first run above failed, then 5 of 5 passed, then 2 of 15 failed, each in
+a_sigterm_with_wifi_off at state(tmp) (json read of state.json while the fake adb rewrites it). phone.py, phone_net.py and
+phone_test.py are identical on claude/switch-wait-first-ask: the flake predates this row and does not touch the reader.
+320 emulated runs (runner-cells lost-0, through PHONE-ROWS-READER-FIX/to_phone.py, compare.py): 320 of 320 runs equal; 320 read.
+phone.straddled() on those runs' fills: C0 False 38, C0 True 2, D1/E-err/E-os True 40 each (a C0 that dies has no last byte).

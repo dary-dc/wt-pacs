@@ -1,0 +1,11 @@
+killed straddles not read  phone_rows_test=1 emulated_rows_test=0
+killed pace taken as unstraddled  phone_rows_test=1 emulated_rows_test=0
+killed reported lines counted  phone_rows_test=1 emulated_rows_test=0
+killed reported rounds not counted apart  phone_rows_test=1 emulated_rows_test=0
+killed reported column zero  phone_rows_test=1 emulated_rows_test=0
+killed D1's note ignored in pairing  phone_rows_test=1 emulated_rows_test=0
+killed fill in flight at the switch's microsecond  phone_rows_test=1 emulated_rows_test=0
+killed fill: switch ignored for in-flight  phone_rows_test=1 emulated_rows_test=0
+killed C0 paired too (m1)  phone_rows_test=1 emulated_rows_test=0
+killed done counted as any end  phone_rows_test=1 emulated_rows_test=0
+killed land median from waits (m2)  phone_rows_test=1 emulated_rows_test=0
