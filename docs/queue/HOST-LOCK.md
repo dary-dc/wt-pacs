@@ -1,6 +1,6 @@
 # The lab host's hold (docs/queue-2026-12-09.md §The host is one at a time)
 
-held by: PHONE-SITTING
-since: 2026-12-23 00:34 UTC
-heartbeat: 2026-12-23 00:38 UTC
-last: H3-PHONE-CELL-BUILD-FIX, 2026-12-21 17:49 UTC to 2026-12-21 17:52 UTC: H3-PHONE-CELL-BUILD-FIX, 2026-12-21 17:49 to 17:52 UTC: h3.sh phone 60 1 usb_cine at b62b183e0 (job 20261221-1749-h3-phone-check): S started, three own checks 200 over TCP, logs labelled, stopped and removed; W untouched
+held by: (free)
+since: 2026-12-23 00:55 UTC
+heartbeat: 2026-12-23 00:55 UTC
+last: PHONE-SITTING, 2026-12-23 00:34 UTC to 2026-12-23 00:55 UTC: the lab host deployed at 0318beb2d and left there; cell S of phone sitting 1, 20 opens of 20 (docs/queue/PHONE-SITTING-1-2026-12-22.md)
