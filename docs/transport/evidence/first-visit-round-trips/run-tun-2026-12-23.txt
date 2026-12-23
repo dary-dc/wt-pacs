@@ -1,0 +1,67 @@
+
+host dns, cpu 1x
+variant                   profile  milestone  round trips  fixed ms     40 ms    80 ms   160 ms
+today                     cold     tls               1.00        10        49       90      169
+today                     cold     dns               1.00        -2        38       78      158
+today                     cold     page              4.01        14       173      335      654
+today                     cold     script            8.04        47       369      688     1333
+today                     cold     config            9.04        51       413      773     1498
+today                     cold     session          15.08        91       696     1295     2505
+today                     cold     frame            17.45       259       961     1648     3053
+h3-record                 cold     tls               0.99        11        51       90      170
+h3-record                 cold     dns               1.01        -2        38       79      159
+h3-record                 cold     page              3.00        15       135      255      495
+h3-record                 cold     script            6.96        59       336      617     1172
+h3-record                 cold     config            7.98        62       380      702     1338
+h3-record                 cold     session          14.00       103       663     1224     2343
+h3-record                 cold     frame            16.29       281       934     1582     2888
+today-no-wasm-preload     cold     tls               1.01         9        49       89      170
+today-no-wasm-preload     cold     dns               1.02        -3        38       78      160
+today-no-wasm-preload     cold     page              4.03        12       173      334      657
+today-no-wasm-preload     cold     script            6.00        53       292      534     1012
+today-no-wasm-preload     cold     config            7.00        57       336      619     1177
+today-no-wasm-preload     cold     session          13.04        98       618     1142     2183
+today-no-wasm-preload     cold     frame            15.59       284       905     1536     2777
+h3-record-no-wasm-preload cold     tls               1.00        10        50       90      170
+h3-record-no-wasm-preload cold     dns               1.00        -1        39       79      159
+h3-record-no-wasm-preload cold     page              3.00        15       135      255      495
+h3-record-no-wasm-preload cold     script            5.48        73       284      524      946
+h3-record-no-wasm-preload cold     config            6.49        77       328      608     1111
+h3-record-no-wasm-preload cold     session          12.50       119       612     1129     2115
+h3-record-no-wasm-preload cold     frame            14.50       344       913     1521     2658
+
+ms at each round trip: median [min-max], and rounds each variant beat today in
+today                     tls      49 [48-50] 0/7   90 [88-90] 0/7   169 [167-171] 0/7
+h3-record                 tls      51 [49-51] 1/6   90 [89-92] 3/7   170 [169-171] 2/7
+today-no-wasm-preload     tls      49 [48-49] 3/7   89 [89-91] 1/7   170 [169-172] 1/7
+h3-record-no-wasm-preload tls      50 [49-51] 0/7   90 [89-91] 0/7   170 [168-171] 0/7
+today                     dial     282 [279-292] 0/7   522 [520-526] 0/7   1004 [1000-1008] 0/7
+h3-record                 dial     282 [279-284] 4/6   523 [521-528] 3/7   1006 [1002-1012] 3/7
+today-no-wasm-preload     dial     282 [279-284] 4/7   523 [522-528] 1/7   1006 [1001-1012] 3/7
+h3-record-no-wasm-preload dial     282 [279-288] 4/7   521 [518-526] 4/7   1005 [1001-1011] 3/7
+today                     session  696 [692-707] 0/7   1295 [1291-1298] 0/7   2505 [2493-2508] 0/7
+h3-record                 session  663 [659-664] 6/6   1224 [1219-1234] 7/7   2343 [2333-2351] 7/7
+today-no-wasm-preload     session  618 [615-621] 7/7   1142 [1134-1150] 7/7   2183 [2178-2194] 7/7
+h3-record-no-wasm-preload session  612 [604-622] 7/7   1129 [1123-1141] 7/7   2115 [2112-2125] 7/7
+
+the config's and the metadata's last byte, ms: median; visits the config was asked first in, and landed first in
+
+the document's protocol, visits per variant
+today                     {"h2":21}
+h3-record                 {"h3":20}
+today-no-wasm-preload     {"h2":21}
+h3-record-no-wasm-preload {"h3":21}
+
+session, ms, each lead by the predecessor it ran after, rounds in brackets
+40 ms, cold
+  h3-record − today by h3-record's predecessor: today -32 (2) · h3-record-no-wasm-preload -33 (2) · today-no-wasm-preload -45 (1) · first -37 (1)
+  today-no-wasm-preload − today by today-no-wasm-preload's predecessor: h3-record-no-wasm-preload -75 (2) · h3-record -79 (2) · first -78 (2) · today -88 (1)
+  h3-record-no-wasm-preload − today by h3-record-no-wasm-preload's predecessor: h3-record -79 (2) · today -81 (2) · today-no-wasm-preload -87 (2) · first -97 (1)
+80 ms, cold
+  h3-record − today by h3-record's predecessor: today -65 (2) · first -73 (2) · h3-record-no-wasm-preload -73 (2) · today-no-wasm-preload -62 (1)
+  today-no-wasm-preload − today by today-no-wasm-preload's predecessor: h3-record-no-wasm-preload -152 (2) · h3-record -153 (2) · first -156 (2) · today -146 (1)
+  h3-record-no-wasm-preload − today by h3-record-no-wasm-preload's predecessor: h3-record -163 (2) · today -165 (2) · today-no-wasm-preload -168 (2) · first -160 (1)
+160 ms, cold
+  h3-record − today by h3-record's predecessor: today -169 (2) · first -153 (2) · h3-record-no-wasm-preload -159 (2) · today-no-wasm-preload -154 (1)
+  today-no-wasm-preload − today by today-no-wasm-preload's predecessor: h3-record-no-wasm-preload -317 (2) · h3-record -319 (2) · first -319 (2) · today -311 (1)
+  h3-record-no-wasm-preload − today by h3-record-no-wasm-preload's predecessor: h3-record -391 (2) · today -385 (2) · today-no-wasm-preload -388 (2) · first -374 (1)
