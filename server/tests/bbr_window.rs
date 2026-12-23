@@ -1,5 +1,5 @@
 //! quinn's BBR after Startup, replayed offline on a 1 Gbit/s, 40 ms link:
-//! docs/transport/evidence/late-quic-start.md §13.
+//! docs/transport/evidence/late-quic-start.md §13, §15.
 
 use std::any::Any;
 use std::net::Ipv4Addr;
@@ -112,20 +112,15 @@ fn replay(rtt: &RttEstimator, span: Duration) -> After {
     After { min_rtt: field("min_rtt"), at_full_bandwidth: field("is_at_full_bandwidth") == "true", window }
 }
 
-/// With its ProbeRtt clock started at the connection, BBR never takes a minimum RTT in its first 10 s, so once it
-/// declares full bandwidth its window falls to the initial 240 000 B plus its ack aggregation and stays there, where
-/// the link's bandwidth × round trip is 5 MB; today's build takes the 40 ms and grows its window past 4 MB.
+/// BBR takes the link's 40 ms as its first minimum RTT whether or not its ProbeRtt clock starts with the connection, so
+/// once it declares full bandwidth its window follows the link's 5 MB bandwidth × round trip past 4 MB; without the
+/// first sample, the clock at the start would leave it at 0 ns and the window at the initial 240 000 B (§13).
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn bbr_s_window_after_startup_is_its_initial_one_when_the_probe_rtt_clock_starts_with_the_connection() {
+async fn bbr_s_window_after_startup_follows_the_link_when_the_probe_rtt_clock_starts_with_the_connection() {
     let rtt = estimator_with_min(RTT).await;
     assert_eq!(rtt.min(), RTT);
     let after = replay(&rtt, Duration::from_secs(2));
     assert!(after.at_full_bandwidth);
-    if cfg!(feature = "lab-probe-rtt-clock-at-start") {
-        assert_eq!(after.min_rtt, "0ns");
-        assert!((240_000..400_000).contains(&after.window), "window {}", after.window);
-    } else {
-        assert_eq!(after.min_rtt, "40ms");
-        assert!(after.window > 4_000_000, "window {}", after.window);
-    }
+    assert_eq!(after.min_rtt, "40ms");
+    assert!(after.window > 4_000_000, "window {}", after.window);
 }
