@@ -79,6 +79,52 @@ step's paint before the restore, and the owed ask's `ask written` on the server'
   frames 3–8 with none painted; the server wrote their asks 13 s later, on a new session, and the page reported the
   WebGL2 context lost at 15 s (2 of 2 setup runs). The counted control cell reads it three times.
 
+### Counted
+
+Run 51273372010 at `d4ad37cc7` (this page's predictions unchanged since `b4296c847`; §3 as of `ddaf7fde0`), 2026-12-23
+07:11–07:23 UTC, one `macos-26` runner (macOS 26.7.3, arm64), Chrome 159.0.8154.59 and Safari 27.2, 18 rounds; one void
+(order 0, Safari `removed-3s`: its WebDriver session was gone at the round's end). Rows:
+[`lab/redial-after-drop/rows/counted/`](../../../lab/redial-after-drop/rows/counted/) (`rows.jsonl`, `server.log`,
+`where.txt`), read by [`summary.py`](../../../lab/redial-after-drop/summary.py) into `summary.txt`.
+
+### Results (*measured*, behaviour; times from the restore, R, on the host's one clock)
+
+| cut | Chrome: owed frame painted | Safari: owed frame painted |
+| --- | --- | --- |
+| `none` (control) | R−0.05 to R+0.03 s, 3 of 3; 6–7 of 7 steps painted | **not painted in 60 s**, 3 of 3: only the first step painted; the server wrote the next asks at R+12.9–13.0 s on the same session, and the page showed "the WebGL2 context was lost" at 15.4–15.5 s from the first step |
+| `removed-3s` | **R+2.06 s**, 3 of 3 (ask written R+2.04–2.05) | **R+2.93 s**, 2 of 2 (ask written R+2.92) |
+| `removed-20s` | R+0.35–0.76 s, 3 of 3 | **R+17.98–19.07 s**, 3 of 3 (ask written R+17.96–18.09) |
+
+No frame was shown failed in any cut round (0 `error:`), so no five-try give-up happened in 20 s, either browser. In
+every cut round, 11 of 11, the server wrote frames 1–4 (the first four steps after the cut, which the reader had left)
+before the owed one, on the session after the restore. In Chrome's `removed-3s` rounds a handshake reached the server at
+about R+0.9 s and was ended by the client ("handshake: aborted by peer"), and the serving session's asks came at R+2.0 s.
+
+### Verdict, with its scope
+
+* **P1 held for Chrome, refuted for Safari**: Safari's viewer, stepped every 500 ms on demand with no cut, painted one
+  step and then nothing for 60 s, 3 of 3 (and 2 of 2 in setup). Safari's cut cells are therefore not read as the re-dial's
+  alone. *Theory*, not tested: the asks sat in Safari's session about 13 s, and the lost WebGL2 context is either the
+  runner's paravirtual GPU or the page's; which one is the next row's to say.
+* **P2 held** (painted after the restore, every round), and **P3 held** (never left failed).
+* **The decision: (b).** Against §1's 1.5 s, Chrome's `removed-3s` (2.06 s, 3 of 3) and both Safari cut cells are later;
+  Chrome's `removed-20s` is within it. Chrome's 2 s fits the "dials hang" column (a dial in flight at the restore, its
+  handshake through about 2 s later), not "fail at once" (*derived* from the rows and §2). The re-dial's schedule is the
+  fix; so is the re-ask, which puts four left frames on the wire ahead of the one on screen, 11 of 11.
+* **Scope**: one GitHub-hosted macOS runner, loopback, an address removed from an interface that stays up; two
+  releases; three rounds a cell; one small codestream, 38 KiB a frame, so the four stale frames cost little here and more
+  on a phone's link (*derived*, not measured). Behaviour only: no time here is a phone's.
+
+## For the owner, in plain words
+
+We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
+network came back the picture the reader was on appeared. Chrome took 2 s after a 3 s cut and under 1 s after a 20 s
+one; we had said anything over 1.5 s means the reconnect needs work, so it does. Two things to fix: the reconnect seems to wait
+on a connection attempt made while the network was gone instead of starting a fresh one when it returns, and when it
+reconnects it first re-fetches the four pictures the reader stepped past before the one on screen. Safari took 3 s and
+18–19 s, but Safari's viewer also stalled with no cut at all — one step painted, then nothing for a minute — so Safari
+first needs its own look: either a real Safari bug in our viewer or the test machine's graphics. Both fixes are queued.
+
 ## Fixtures and limits
 
 One GitHub-hosted macOS runner, loopback, both ends on one host; the address removed from an interface that stays up, as

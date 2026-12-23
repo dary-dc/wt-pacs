@@ -140,7 +140,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   12; with nothing sent it carries on through 20 s and serves the next ask, 12 of 12: Safari notices at a send
   (**measured**; corrected 2026-12-23 from "the noticing is about 0.1 s"). Chrome 159 does the same and also ends a quiet
   session at its 15 s keep-alive; Firefox 162 rides a lost address, sends and all; no browser ends a session on 3 s of lost
-  packets with the address kept ([`evidence/short-drops.md`](evidence/short-drops.md), **measured**, macOS runners, the address a loopback alias). "Apple readers need native" does not follow
+  packets with the address kept ([`evidence/short-drops.md`](evidence/short-drops.md), **measured**, macOS runners, the address a loopback alias). On the product's viewer, Chrome paints the step a reader is on 2.06 s after a 3 s address loss and within 0.8 s after 20 s, later than the 1.5 s that leaves the re-dial alone; Safari's viewer stalls stepping on demand with no loss at all ([`evidence/redial-after-a-drop.md`](evidence/redial-after-a-drop.md), **measured**, one macOS runner). "Apple readers need native" does not follow
   from Safari's not migrating, and the share of Apple readers is unknown; the least a move saves, on one Android
   phone's numbers in Chrome, is 0.20–0.57 s of 1.7–3.0 s ([`evidence/apple-network-change.md`](evidence/apple-network-change.md)).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.

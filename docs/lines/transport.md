@@ -102,6 +102,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
 * [Short drops](../transport/evidence/short-drops.md): over #680; #715, in review.
+* [The viewer after a short drop](../transport/evidence/redial-after-a-drop.md) (2026-12-23): over #715, `claude/viewer-across-drops`;
+  (b): Chrome 2.06 s after a 3 s loss, the re-dial and its re-ask to fix; Safari's on-demand stepping stalls with no loss. In review.
 
 ## PRs
 
