@@ -2103,7 +2103,9 @@ whether Chromium keeps more undecryptable datagrams, and why Firefox cannot decr
 `driver/streams/mod.rs`), so the half-RTT flight is at most two datagrams. Same bytes, same order, one STREAM frame.
 `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted` dials 40 times through a relay that holds the client's
 second ClientHello datagram 3.4 ms, as Firefox's arrived here, and fails if any first flight carries 1-RTT packets in
-more than two datagrams. Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
+more than two datagrams. It counts only datagrams addressed to its own dial's connection ID (since 2026-12-23): an earlier
+dial's session stays open, and the server's datagrams for it reach a later relay whose socket was given that dial's port
+(1 failure in 90 whole-suite runs before). Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
 header and SETTINGS 3 of 3; with the fix it passed 15 of 15. Without the 3.4 ms gap the unfixed patch passed 10 of 10,
 so the gap is what lets the driver run beside the writer here.
 

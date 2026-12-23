@@ -2627,7 +2627,9 @@ mod tests {
 
     /// One dial through a relay that holds the server's datagrams 50 ms, so nothing the server
     /// sends in that span answers the client: the datagrams of its first flight that carry a
-    /// 1-RTT packet.
+    /// 1-RTT packet. Only those addressed to this dial's connection count: an earlier dial's
+    /// session is still open, and the server's datagrams for it reach this relay whenever its
+    /// socket is given the port that dial's relay had.
     async fn half_rtt_datagrams(port: u16, cert_hash: [u8; 32]) -> usize {
         const HOLD: Duration = Duration::from_millis(50);
         // Firefox's ClientHello spans two datagrams, the second 3.4 ms behind the first here.
@@ -2640,19 +2642,24 @@ mod tests {
         let log = seen.clone();
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
-            let (mut client, mut sent) = (None, 0);
+            let (mut client, mut sent, mut own) = (None, 0, None);
             loop {
                 tokio::select! {
                     Ok((n, from)) = front.recv_from(&mut up) => {
                         client = Some(from);
                         sent += 1;
+                        if sent == 1 {
+                            own = Some(source_cid(&up[..n]).to_vec());
+                        }
                         if sent == 2 {
                             tokio::time::sleep(HELLO_GAP).await;
                         }
                         back.send(&up[..n]).await.ok();
                     }
                     Ok(n) = back.recv(&mut down) => {
-                        log.lock().unwrap().push((tokio::time::Instant::now(), carries_one_rtt(&down[..n])));
+                        if own.as_deref().is_some_and(|cid| addressed_to(&down[..n], cid)) {
+                            log.lock().unwrap().push((tokio::time::Instant::now(), carries_one_rtt(&down[..n])));
+                        }
                         let (front, d, to) = (front.clone(), down[..n].to_vec(), client);
                         tokio::spawn(async move {
                             tokio::time::sleep(HOLD).await;
@@ -2679,6 +2686,22 @@ mod tests {
 
     /// RFC 9000 §17: a datagram's packets in turn, long headers skipped by their Length, until a
     /// short header — always the last.
+    /// RFC 9000 §17.2: a long header's Source Connection ID, after the version and the Destination's.
+    fn source_cid(datagram: &[u8]) -> &[u8] {
+        let length = 6 + usize::from(datagram[5]);
+        &datagram[length + 1..length + 1 + usize::from(datagram[length])]
+    }
+
+    /// RFC 9000 §17: whether a datagram's first packet is addressed to `cid`.
+    fn addressed_to(datagram: &[u8], cid: &[u8]) -> bool {
+        let destination = if datagram[0] & 0x80 == 0 {
+            datagram.get(1..1 + cid.len())
+        } else {
+            datagram.get(6..6 + usize::from(datagram[5]))
+        };
+        destination == Some(cid)
+    }
+
     fn carries_one_rtt(mut datagram: &[u8]) -> bool {
         fn varint(b: &[u8]) -> (usize, usize) {
             let len = 1 << (b[0] >> 6);
