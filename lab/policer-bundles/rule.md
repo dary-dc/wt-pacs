@@ -2,8 +2,8 @@
 
 Pre-registered by the session that builds and runs it, pushed before the first counted row; the commit that pushed it
 is cited in the result. Brief: the owner, 2026-12-23, asked whether we really lose to HTTP/2 on a link with a strict
-rate limit. Start: [`docs/transport/evidence/h3-fetch.md`](../../docs/transport/evidence/h3-fetch.md) §The policer's
-cause on the lab relay (on `claude/policer-cause-doc`), whose leading cause C7 is **theory for the host**: tbf's
+rate limit. Start: `docs/transport/evidence/h3-fetch.md` at `92df41c07` (on `claude/policer-cause-doc`) §The policer's
+cause on the lab relay, whose leading cause C7 is **theory for the host**: tbf's
 `limit 3kb` drops whole every bundled (GSO) send of three datagrams or more.
 
 ## The decision
