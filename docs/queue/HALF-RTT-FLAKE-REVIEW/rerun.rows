@@ -1,0 +1,18 @@
+# fd26e28a2 + docs/queue/HALF-RTT-FLAKE/experiments/port-reuse.patch (fix-reuse), + no-filter.patch (nofilter-reuse); seeded order 20261224; one 4-core container, debug build, loopback; run, arm, result, first failing count
+1 nofilter-reuse FAILED a half-RTT flight of 7 datagrams
+2 nofilter-reuse FAILED a half-RTT flight of 8 datagrams
+3 nofilter-reuse FAILED a half-RTT flight of 7 datagrams
+4 fix-reuse ok 
+5 nofilter-reuse FAILED a half-RTT flight of 9 datagrams
+6 fix-reuse ok 
+7 fix-reuse ok 
+8 fix-reuse ok 
+9 fix-reuse ok 
+10 nofilter-reuse FAILED a half-RTT flight of 10 datagrams
+11 nofilter-reuse FAILED a half-RTT flight of 8 datagrams
+12 fix-reuse ok 
+13 nofilter-reuse FAILED a half-RTT flight of 9 datagrams
+14 nofilter-reuse FAILED a half-RTT flight of 8 datagrams
+15 fix-reuse ok 
+16 fix-reuse ok 
+# split-write.patch on the generated wtransport source, 3 solo runs: FAILED x3, counts 3 (most dials 3); restored: ok x2. Whole lib suite at fd26e28a2 once: 170 passed, 0 failed.
