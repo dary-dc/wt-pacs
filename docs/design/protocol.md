@@ -38,6 +38,25 @@ ask ([`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a
 1, measured 2026-10-16) gave the ask a tie or worse alone, its gain the send window's. What would refute each is in §6.
 This recommendation changed after the advocates read the first draft, which put B first (§Advocates).
 
+## The table the team will see
+
+Under *nearby*, a series larger than the memory window (a dial's `?ask=` aside). The methods are `View`'s
+(`client/view/view.js`); what they do is read from `controller.js`.
+
+| gesture | `View` method, and what it does | today (A) | proposed (C) |
+| --- | --- | --- | --- |
+| open | `View.dial`, `connect`: dials, sends the opening want (frame 0's order) | `stream_frames` for the opening run, or up to 4 `request_frame` | `want {order, have}`: `have` the frames the device's cache holds |
+| rest | — | nothing; asks topped up to 4 as frames land | nothing |
+| step | `show(i ± 1)`: moves the frame shown, sets the direction once two steps agree, re-wants | a `request_frame` for each frame the new window misses | one `want`, if the window misses a frame |
+| scroll steadily | `show` each step | as a step, each step | one `want` a step, coalesced to one an animation frame |
+| turn back | `show` against the direction: the frames behind come first, held groups kept | `request_frame`s in the new order | one `want` |
+| jump | `show(j)`: a new order around `j` | a `request_frame` a missing frame, 4 at a time; a run in progress ends | one `want`; the server re-orders what it has not written |
+| cine | `play(fps)`, `pause()`: `show` at a pace | as scrolling | as scrolling |
+| ask for exact | `exact()`: the frame shown, from the exact session | `request_frame` on the exact session | `request_frame` on the exact session |
+| leave | the page closes | the session's close | the session's close |
+| network change | none: the downloader re-dials | `request_frame`s for every frame it is owed | one `want` with `have` |
+| a frame fails | none: the downloader | `request_frame` | `request_frame` |
+
 ## 1 · What a reader does, and the least the server must be told
 
 Under *nearby*, today's default (`client/view/presets.js`): the frames of the want order around the reader that fit in
