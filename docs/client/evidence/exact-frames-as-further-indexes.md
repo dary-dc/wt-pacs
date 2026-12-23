@@ -161,7 +161,8 @@ CLEAN and LTE (+0.77 s and +0.32 s against REL) and ties or beats the release's 
 `DATA_BLOCKED`, and an ask's stream opened at most 135 ms after the server read it (once over 10 ms in 1 595 asks; the median 1 ms): §4's premise held,
 and J1's wait is not in the server's loop. Its stream opened, J1's bytes still arrived after nearly the whole exact frame:
 on DEEP18, +772 ms against PR is 0.82 of the exact frame's 939 ms over the rate (derived). Where it waits (quinn's send order
-across the band, the path's queue, the page) is **not traced**.
+across the band, the path's queue, the page) is **not traced**. *Traced since* (§J1 traced): the server's send order, from
+the trial's build: each view ask's stream header was queued under the exact band.
 
 ### The predictions against the run
 
@@ -170,6 +171,12 @@ across the band, the path's queue, the page) is **not traced**.
 * The first picture ties REL: **held** on every form. Bytes sent twice near 0: **held**. CPU at or under REL's: **held**.
 
 ### The verdict, by U:§5's rule (scope: this container, the link relay, `dbts_b1`, the product's client and server under lab keys)
+
+**Corrected 2026-12-23 (§J1 traced):** J1's loss below was the trial build's, not one connection's: each view ask's stream
+header waited under the exact band. With that fixed, E's J1 **passes** against PR on DEEP18 and LTE, so **E passes every ruled
+reading on the two forms decided** (J1 at `e13999f2f`; the press, first picture and bytes at the trial's build, which the fix
+leaves unchanged in theory, not measured). By the outcome table, E goes to the owner as the product's design. LOSS and CLEAN
+stay not decided, their J1 measured only at the trial's build. The verdict as first given, now retracted:
 
 **E fails** on the two forms the rule decides (DEEP18, LTE): its J1 is slower than PR's beyond the margin, +0.77 s and
 +0.26 s. LOSS and CLEAN are not decided (an interval over twice its margin at 48 rounds), with J1 over the margin on both.
@@ -185,15 +192,72 @@ own round count, set by the rule. The release's opening run writes a view frame 
 earlier one (REL, LTE X: frame 14 in most visits; read: `fillHandlers` issues the next run when `to` lands, from the
 smallest frame still wanted, still in flight): a waste of the release, not of E; its fix row is appended.
 
+## J1 traced (2026-12-23, row EXACT-ONE-DOWNLOADER-J1-TRACE)
+
+*Why:* the blind review found J1's +0.77 s on DEEP18 unexplained by E's own rows (at most 0.38 MB of the exact frame could be
+ahead of J1's asks on the path, ≈ 0.17 s at 18 Mbit/s, derived there), and CLAUDE.md §Measurement asks the loser re-checked
+once for losing to its build. *Decides:* whether E lost J1 to its build or to one connection.
+
+**The trace** (measured, not counted; `lab/one-bundle/rows/trace-1223.jsonl`, the trial's tree `2f051f131` with `log.patch` and
+`trace.patch`: each frame's first byte, last byte and decode on the page, each stream's acknowledgement on the server; PR and E,
+DEEP18 XJ, 6 visits each, interleaved). Times from the jump. In all 6 of E's visits J1's asks are read and their streams opened
+at +24 to +26 ms, yet frame 48's first byte reaches the page **within 2 ms after the exact frame's last** (+988 to +1 126 ms),
+then 48 and 49 follow at the rate (≈ 0.2 s each) and decode in about 0.1 s: J1 1 522-1 660 ms. Under PR frame 48's first byte
+arrives at +126 to +178 ms: J1 718-817 ms. The wait is the server's send order, not the path, the page's queue or decode.
+
+**The cause** (read: `patched/wtransport`'s `OpeningUniStream`, quinn-proto 0.11.19 `streams/state.rs`
+`write_stream_frames`). wtransport writes a stream's WebTransport header when it opens it, before `Media::send` can call
+`set_priority`, so the header is queued at quinn's default priority, 0. quinn sends from the highest priority with data queued,
+and reads a stream's new priority only when it requeues it after sending from it. E's exact band (`i32::MAX / 2` down) is
+above 0: a view ask's stream opened while the exact frame is queued keeps its header, and so all its bytes, behind the exact
+frame's last byte. The release has no band between 0 and the view asks', so it is not affected; PR's exact frame is on another
+connection. **E lost J1 to its build.**
+
+**The fix** (`e13999f2f`, under `--exact-from` only): the exact band moves under 0 (`-1` down) and the fill under it
+(`- 2^30`), the rank chosen in `Media::rank`. Tests, each failing when the code is broken on purpose:
+`under_exact_from_a_view_ask_is_not_held_behind_exact_frames_queued` (server's datagrams held while eight exact asks and then
+a view ask are made; the view frame must not end last) fails on the old band and on the exact ask ranked as a view ask;
+`exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames` (through `Media::rank`, the review's m1) fails on the
+old band, on the fill not moved under it, and on the exact ask ranked as a view ask.
+
+**The rerun** (pre-registered here, pushed before the first counted visit). E (at `e13999f2f`) against PR, nearby **XJ** on
+**DEEP18** and **LTE**, Williams order, 12 rounds a form, then 12 more while J1's interval against PR is wider than twice its
+margin, up to 48 (DEEP18's and LTE's keep rate was 1 in the trial, so LTE's cap for shortness is not reached); the rule's J1
+line as written (`rule.py`: E passes if the upper end of its 95 % round-paired interval is under 10 % of PR's median). The
+press, the first picture and the bytes are not rerun (the brief's scope); the fix moves only E's exact band relative to the
+fill's stream headers, a few bytes each (theory, not measured). *Predictions* (theory): J1's wait loses the exact frame
+behind it; what is left is the path's queue at the ask and E's one connection against PR's two, so J1 **ties or beats PR**
+on both forms. *Refuted by:* the interval's upper end at or over the margin on either form. *Leads to:* a pass on both makes
+E pass every reading decided on DEEP18 and LTE, and the verdict below is restated; a fail keeps it, now traced.
+
+**The rerun's result** (measured; `lab/one-bundle/rows/j1-1223.jsonl`, the rule's lines in `j1-1223-rule.txt`; the tree
+`7a31593f0` with `log.patch`, PR and E interleaved). DEEP18: 12 rounds, decided at once; LTE: 24 (at 12 its interval, 110,
+was over twice its margin). One void (E, DEEP18), no error.
+
+| form | J1, E against PR (ms, round-paired median Δ, 95 %) | PR's median | E's median | the rule |
+| --- | --- | --- | --- | --- |
+| DEEP18 | **−133 [−189, −85]**, n 11; margin 86, width 104 | 859 | 698 | **pass** |
+| LTE | **−67 [−106, −29]**, n 24; margin 49, width 77 | 488 | 429 | **pass** |
+
+The prediction held: E's J1 now beats PR's on both forms, where at the trial's build it lost by +772 and +255 ms. PR's J1
+is where the trial had it (859 against 834 ms on DEEP18, 488 against 524 on LTE), so the change is E's. A view frame
+sent twice on LTE (461 454 B, both arms) is the release's opening run, whose fix row is already queued.
+*Scope:* one container, headless Chromium, software decode, the link relay, `dbts_b1`; this container's times between
+interleaved arms, a mechanism's, never a reader's wait. Not rerun at the fix: the press, the first picture, bytes, LOSS and
+CLEAN.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
 the product's own client and server under lab switches: the lossless frames served as extra frame numbers of the view's own
 series, on one connection, ranked below the reader's own requests and above the background fill. It did well on most counts:
 the lossless frame came as fast as with today's pause, or faster; the first picture was the same; nothing was sent twice; the
-server did no more work. But a jump made just after pressing *Lossless* came later than with the pause, by about a quarter of
-a second on the LTE-like link and three quarters on the slow, deep-buffered one, because on one connection the jump still
-waited for most of the lossless frame. By the rule set before the run, that fails it, so two downloaders with the pause stay
-your choice. Two links stayed undecided after the most rounds allowed, though the jump was slower there too. The next step,
-set out in advance, is to try the pause with the lossless transfer cancelled when the reader moves away. Separately, the run
-found that today's release sometimes sends one image twice at the start on the LTE-like link; a fix is queued.
+server did no more work. A jump made just after pressing *Lossless* first came later than with the pause, and the trial gave
+that as the reason two downloaders stay. Traced, it was a flaw in how the trial was built, not in having one connection: the
+server announces each new image with a few bytes that it queued below the lossless image, so the jump's images could not start
+until the lossless one had gone. Fixed, the jump came faster than with the pause on both links the rule decides (by about a
+tenth of a second on the slow, deep-buffered link and a fifteenth on the LTE-like one). By the rule set before the run, one
+downloader now passes on those two links and goes to you as the product's design; the other readings were measured before the
+fix, which in theory does not touch them, and two other links stay undecided. Your decision: adopt one downloader, or first
+have those readings and the two links measured again on the fixed build. Separately, the run found that today's release
+sometimes sends one image twice at the start on the LTE-like link; a fix is queued.

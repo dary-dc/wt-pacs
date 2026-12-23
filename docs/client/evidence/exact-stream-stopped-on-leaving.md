@@ -138,8 +138,11 @@ servers' ties PR's in X and is at or under it in XJ.
 
 **PRS takes J1 below PR's on DEEP18 (−0.11 s) and LTE (−0.09 s)**, ties it on CLEAN, and is slower on no form; the press and
 the link bytes pass on every decided form. LOSS is not decided (J1 wholly below, its interval over twice its margin). By the
-outcome table, **PRS is proposed to the owner over PR**, at +30 −3 client lines and none in the server. It does not change
-E's verdict: two downloaders stay.
+outcome table, **PRS is proposed to the owner over PR**, at +30 −3 client lines and none in the server.
+**E's verdict moved meanwhile**: corrected in place the same day, E's J1 at its fix beats PR's on DEEP18 and LTE and E goes to
+the owner as the design ([`exact-frames-as-further-indexes.md`](exact-frames-as-further-indexes.md) §J1 traced), so this arm,
+owed by E's first verdict, is now the choice if two downloaders are kept. PRS and E were never interleaved: this run does not
+rank them (their medians, from two runs, are not compared).
 
 ## Fixtures and limits (the run)
 
@@ -154,7 +157,7 @@ quoted above.
 
 ## For the owner
 
-You have two downloaders with the pause (P with R) as the current choice, and one weak spot was left: if the reader presses
+This was the follow-up to keeping two downloaders with the pause (P with R), whose one weak spot was this: if the reader presses
 *Lossless* and then quickly jumps away, the lossless frame keeps coming down the link and the jump's picture waits for it.
 This trial built the obvious cure in the product's own client under a lab switch: when the reader leaves the slice, its
 lossless transfer is cancelled, and the background fill starts again at once. It needed about thirty lines in the client and
@@ -162,4 +165,6 @@ nothing in the server or on the wire. Measured here, the jump's picture came 0.1
 0.09 s sooner on the LTE-like one; on the clean fast link the lossless frame is nearly done by the time of the jump, so it made
 no difference; on the lossy link it looked faster still but stayed too noisy to call. Pressing *Lossless* itself is unchanged.
 The price is a quarter to one megabyte of a lossless frame thrown away each time the reader leaves early, and paying it again
-if they come back. By the rule set before the run, the cancel is worth adding to P with R. One container, never a phone.
+if they come back. By the rule set before the run, the cancel is worth adding to P with R. Meanwhile the one-downloader design was found to pass
+after a fix in its build, so your choice is now between one downloader and P with R with this cancel; this run does not rank
+those two against each other. One container, never a phone.
