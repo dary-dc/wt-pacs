@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 15:14 UTC
-heartbeat: 2026-12-23 15:20 UTC
+heartbeat: 2026-12-23 15:21 UTC
 by: nCoYaJXT
 outputs: claude/wifi-loss-websocket-fix
 
 ## Resume
 
+2026-12-23 15:21 UTC: Pushed 531578a65: fix (3d86e7747, ws markClosed, viewer lastError), lab scenario filter, rerun pre-registered at 5acc09a35, workflow wifi-loss-on-android run 51367516462 in progress. Next: gate (scripts/gate.sh --brief --no-browser? see container), wait run, gh api .../actions/runs/51367516462/artifacts, commit rows to docs/client/evidence/raw/release-on-an-android-emulator/rerun-51367516462, results section, design fallback line, line doc, PR into claude/release-v0.
 2026-12-23 15:20 UTC: Pushed: (a) 3d86e7747 network event since the session opened keeps silence on WebTransport; truncation fix (ws markClosed) and (c) lastError's spent lost asks, each tested and mutated. Next: gate, then the CI Wi-Fi rerun (lab/release-on-android/run.sh, fix vs 19b9465fa, 3 rounds), then the page's rerun section and transport design's fallback line.
 2026-12-23 15:17 UTC: 15:40 branch claude/wifi-loss-websocket-fix at cf31bcd8d (release-emulator-check). Causes read (derived): (1) silence after Wi-Fi loss sets overWebSocket in lost(); (2) setup stall: ws-session's onclose closes the media stream cleanly, the cut frame is reported truncated before closedReason is set, so downloader fails the run by name (not lost) and with nothing left wanted never re-dials. Next: (a) networkMoved flag in downloader.js; markClosed in ws onclose; (c) lastError spends asked-again errors once their frame is shown; tests+mutants; then CI Wi-Fi rerun.
 2026-12-23 15:14 UTC: claimed. Next: the brief.
