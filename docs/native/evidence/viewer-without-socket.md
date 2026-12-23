@@ -99,3 +99,36 @@ The native part is a stand-in reached over a socket; a phone's app would hold it
 switch is the emulator's two networks on one host's NAT, not a carrier's. One series, one codec, one window; the
 background is a few seconds; no low memory, no locked screen. The HTTP/3 arm runs a lab page and a lab server path, not
 the viewer.
+
+## Setup runs (before the counted run)
+
+Setup runs fix the carrier, the shells and the harness, never the passes or the rules above; one round each, rows under
+[`viewer-without-socket/`](viewer-without-socket/), one folder per run's commit.
+
+1. `cbfafb4b7`, `e8ade2cfa`: the Android shell did not compile (a listener's return type); cancelled.
+2. `00ccbde2a` (run 51273984053). **Messages**, both WebViews: every pass, the change included: at Wi-Fi's loss the
+   shell's socket to the relay ended ("Software caused connection abort"), the carrier closed, the downloader dialled
+   again through the same port and the asked slice painted. **Shared memory**, stock 133: the feature absent
+   (`WEB_MESSAGE_SHARED_ARRAY_BUFFER` false); the shell then failed on a null ring, which hid that cause (fixed); snapshot
+   162 not run (the last arm's server still held its port: run.sh now waits for it). **Scheme**, iOS: every pass;
+   on iOS 18.6 the *again* row was the *first* visit's file, read before the relaunched app removed it (`ios/run.sh`
+   now removes the files before each launch; the previous page's counted rows were checked: each *again* row is its own
+   visit). **HTTP/3 `fetch`**: the lab page never started in the WebView: its first ranged `GET` failed ("Failed to
+   fetch") and no request reached the server.
+3. `797c4485c` (run 51280321799). **Shared memory**, snapshot 162: the app crashed at its first write, *measured*:
+   `java.lang.UnsupportedOperationException: Posting SharedArrayBuffer over MessagePort is not supported`
+   (`AppWebMessagePort`, logcat). The release notes name only two ways, *source*: "this can be used in
+   `WebMessageCompat` for `WebViewCompat#postWebMessage` and `JavaScriptReplyProxy#postMessage`" (androidx.webkit
+   1.19.0-alpha03, fetched 2026-12-23). So the shell posts the shared memory to the page's window
+   (`postWebMessage`), and the page hands it to the downloader's worker beside the port. **HTTP/3**: unchanged.
+4. `b0edbd933` (run 51286170886). Every link held every pass it was run for, one round: scheme on both iOS runtimes
+   (iOS 18.6's cache aside), messages on both WebViews, shared memory on the snapshot; shared memory on stock 133 not
+   offered. **HTTP/3**: the WebView's net log shows the `GET` bound to a QUIC job whose UDP socket opened and never
+   connected, ending `net_error -106` (`ERR_INTERNET_DISCONNECTED`). The shell held only `INTERNET`; it now also asks
+   for `ACCESS_NETWORK_STATE`. *Theory, not traced*: Chromium on Android binds a QUIC socket to the network the system
+   names, which an app without that permission cannot read.
+5. `34361095d` (run 51291032385), HTTP/3 alone, 2 rounds per WebView: with the permission, every `GET` reached the
+   lab path and each switch's outcome was `moved` (4 of 4 per WebView), no frame lost.
+
+**The counted run** is the first run of `.github/workflows/app-trial-no-socket.yml` started by the push of the commit
+that adds this paragraph: 3 rounds per link and system, 10 per WebView for HTTP/3, counted whatever it shows.
