@@ -62,3 +62,4 @@ cat "$RUN/where.txt"
 
 sudo safaridriver --enable
 python3 "$HERE/drive.py" --out "$RUN" --addr "$ADDR" --spki "$SPKI" "$@"
+python3 "$HERE/netlog.py" --trim "$RUN"
