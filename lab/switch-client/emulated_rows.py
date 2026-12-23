@@ -201,23 +201,11 @@ def one(run, server_log):
     mig = [line for _, line in server_lines(server_log, start[1], end[1]) if "migration initiated" in line]
     out["server_migrations"] = len(mig)
     out["migrated_to"] = ",".join(sorted({line.split("remote=")[1] for line in mig}))
-    asks = {f: t for t, e, f, b, n in reversed(r) if e == "ask" and f is not None}  # the first: NM §5.3's statistic
-    first = {f: t for t, e, f, b, n in reversed(r) if e == "first_byte"}
-    last = {f: (t, b) for t, e, f, b, n in r if e == "last_byte"}
-    if asks:
-        frame = min((f for f in asks if f in last and (asks[f] >= t_sw or last[f][0] > t_sw)), default=None)
-        if frame is None:
-            return out
-        t_ask = asks[frame]
-    else:
-        flying = [f for f in last if first.get(f, 1e9) <= t_sw < last[f][0]]
-        frame = max(flying, key=lambda f: last[f][0]) if flying else min((f for f in last if last[f][0] > t_sw),
-                                                                         default=None)
-        if frame is None:
-            return out
-        t_ask = t_sw
-    t_last, size = last[frame]
-    out.update(frame=frame, a_ms=_ms(t_ask, t_sw), wait_ms=_ms(t_last, max(t_ask, t_sw)), land_ms=_ms(t_last, t_sw))
+    timed = waited(r, t_sw)
+    if timed is None:
+        return out
+    frame, t_ask, t_last, size = timed
+    out.update(wait_columns(frame, t_ask, t_last, t_sw))
     sent_new = None if first_new is None else first_new - R_S[net] / 2  # the router's capture is one way downstream
     kept = [n for t, e, f, b, n in r if e == "keep" and t >= t_sw]
     if kept and frame in {int(f) for f in re.findall(r"\d+", kept[0].split("frames=")[1])}:
@@ -227,6 +215,28 @@ def one(run, server_log):
     out.update(pred_lo_ms=lo, pred_hi_ms=hi,
                inside=int(lo is not None and lo - 5 <= out["wait_ms"] <= hi + 5) if lo is not None else "")
     return out
+
+
+def waited(r, t_sw):
+    """The frame a switch at `t_sw` holds up, with its first ask, last byte and size; None when no frame lands after it.
+    docs/transport/evidence/switch-designs.md §7 change 1"""
+    asks = {f: t for t, e, f, b, n in reversed(r) if e == "ask" and f is not None}  # the first: NM §5.3's statistic
+    first = {f: t for t, e, f, b, n in reversed(r) if e == "first_byte"}
+    last = {f: (t, b) for t, e, f, b, n in r if e == "last_byte"}
+    if asks:
+        frame = min((f for f in asks if f in last and (asks[f] >= t_sw or last[f][0] > t_sw)), default=None)
+        t_ask = asks.get(frame)
+    else:
+        flying = [f for f in last if first.get(f, 1e9) <= t_sw < last[f][0]]
+        frame = max(flying, key=lambda f: last[f][0]) if flying else min((f for f in last if last[f][0] > t_sw),
+                                                                         default=None)
+        t_ask = t_sw
+    return None if frame is None else (frame, t_ask, *last[frame])
+
+
+def wait_columns(frame, t_ask, t_last, t_sw):
+    return {"frame": frame, "a_ms": _ms(t_ask, t_sw), "wait_ms": _ms(t_last, max(t_ask, t_sw)),
+            "land_ms": _ms(t_last, t_sw)}
 
 
 def predicted(arm, kind, net, size, ask, t_ask, t_from, t_act):

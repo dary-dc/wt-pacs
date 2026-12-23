@@ -192,3 +192,12 @@ buffer's connectivity tags). The CLI's CPU time per second is in its rows (`cpu`
 of one core. Cellular presence is read before each cycle, up to 8 s before a pace's
 switch and a fill's first frames before its switch, not at the switch itself. Checked here only against a fake adb
 (`phone_test.py`) and by the aarch64 build; not run on an emulator or a phone.
+
+**Reading the rows** (`phone_rows.py OUT_DIR...`): one line per switch of each cycle, `lost` at `svc wifi disable` and
+`back` at `svc wifi enable`, timed from the client's own `switch` row; the frame each switch holds up and its wait by
+`emulated_rows.py`'s rule (from the frame's first ask, or from the switch when that ask came before it;
+`docs/transport/evidence/switch-designs.md` §7 change 1), its landing from the switch, the OS's first `netlink` row after
+it, and at a loss the part of that frame received before it (`part_bytes`/`frame_bytes`) where a `broken` row holds it:
+a reconnect writes one, a moved session does not, so its part is empty, never estimated. On stderr, per condition,
+switch and arm the medians, and D1 − E-os by block (each block's last attempt), its median and how many are positive.
+Checked on a hand-made directory (`phone_rows_test.py`) and on the fake adb's output; not on a phone's rows.
