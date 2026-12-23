@@ -92,6 +92,52 @@ not the product viewer (the reader's own wait is not claimed); no loss, no rate 
 Content-Security-Policy, which forbids the downloader's inline script (it does not change round trips); the container's times
 are compared only between interleaved arms.
 
-## Results
+## Results (2026-12-23, branch at `c787b01ad`, the page pushed before the first counted visit)
 
-(Counted run below this line, after the commit that pushed this page.)
+**Fixtures and limits:** as in the protocol; one 4-core cloud container; 126 visits, **13 VOID** (a relay late, listed
+in [`run-2026-12-23.err.txt`](first-visit-round-trips/run-2026-12-23.err.txt)), no failure. Raw rows:
+`lab/page-open/rows/first-visit-2026-12-23.json`; the report: [`run-2026-12-23.txt`](first-visit-round-trips/run-2026-12-23.txt).
+Round trips are slopes over 40 / 80 / 160 ms (**measured**); "won" counts the rounds an arm beat `today` in the same round.
+
+| arm | tls | page | config | dial | session | frame | document |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `today` | 1.98 | 3.98 | 6.97 | 6.01 | 12.98 | 16.04 | h2 20/20 |
+| `h3-alt-svc` | 1.96 | 3.97 | 6.94 | 6.07 | 13.01 | 16.22 | h2 20/20 |
+| `h3-record` | **0.97** | **2.95** | **7.92** | 6.02 | **13.94** | 17.24 | h3 18/18 |
+| `h3-record+wt-443` | 0.97 | 2.98 | 7.94 | 6.02 | 13.96 | 17.16 | h3 19/19 |
+| `h3-record+wt-443+hint` | 0.96 | 2.98 | 7.99 | **5.02** | 13.01 | 17.58 | h3 19/19 |
+| `today+wt-443` | 1.97 | 3.96 | 6.98 | **4.98** | **11.96** | **15.59** | h2 17/17 |
+
+`dial` is `session` − `config`. Against the predictions:
+
+1. **Held.** `h3-alt-svc` ties `today` everywhere; every document was HTTP/2: Alt-Svc does nothing for a first visit.
+2. **Refuted.** The record takes one round trip off the handshake and the page (won 6/6, 5/5, 6/7 by delay), and then
+   **loses two by the config**: +0.95 on `config` and `session`, +1.2 on `frame` (lost every round at every delay on
+   `session`). The rows show where: at 160 ms the page's preloads are asked together at 510 ms; on HTTP/3 the WASM decoder
+   (300 KB) lands at 1 156 and `clock.js`, asked at 677, lands with it at 1 156; on HTTP/2 everything lands one round trip
+   after it is asked. **Exploratory, not pre-registered** (4 rounds at 40 and 160 ms, 3 VOID,
+   `lab/page-open/rows/first-visit-2026-12-23-h3-host.json`): S40's quic-go host on the same rig keeps the round trip,
+   `config` 5.92 → 4.92 and `session` 13.98 → 12.99, `clock.js` landing one round trip after it is asked (675 → 847).
+   **Derived:** nginx 1.29.8's HTTP/3 sends a later small response behind an earlier large one within its congestion
+   window where quic-go does not; whether by its scheduling or its window is not isolated. Its directives
+   (ngx_http_v3_module, above) offer no control of either. **Rig bias:** the relay's TCP plane is relayed above TCP and pays
+   no slow start (`docs/rig-limits.md` §3, the `--tcp-rate` row), so every HTTP/2 arm here is flattered past the page; the
+   loss is not the reader's number, and the sign on a real network is not known.
+3. **Held.** `h3-record+wt-443` ties `h3-record` on the dial (6.02 both): a second name pays a lookup at 443 as at a port.
+4. **Held.** The hint removes it: −1.00 on the dial against `h3-record+wt-443`, won 6/6, 7/7, 6/6 against `today`.
+5. **Held at 40 and 80 ms; short of the criterion at 160 ms.** `today+wt-443`: −1.03 on the dial, −1.02 on `session`, −0.45
+   on `frame`; won the dial 7/7 and 6/6. At 160 ms three of its visits were VOID and only 3 rounds pair with `today`: it won
+   all 3, its four dials 839–844 ms against `today`'s 998–1011, but "6 of 7 rounds" as written cannot be met there.
+
+## Verdict (scope: this rig, the downloader page, loopback, no loss)
+
+* **The transport on the page's own name at UDP 443 saves one round trip on the dial**, with no nginx change: the server's
+  publish port moves ([`deploy-udp-443.diff`](first-visit-round-trips/deploy-udp-443.diff), not applied). It is the trade
+  `docs/queue/UDP-PORT-REACH-FIX.md` already weighed for reach; S40's `dns-prefetch` hint saves the same round trip with the
+  transport where it is.
+* **HTTP/3 for the page with its record is not taken on this nginx yet.** It saves the round trip S40 found up to the page and
+  gives back two by the config here; the rig flatters HTTP/2, so the real sign waits on a fair TCP plane. The change is ready
+  ([`deploy-h3-held.diff`](first-visit-round-trips/deploy-h3-held.diff), `nginx -t`: "syntax is ok"), held.
+* **Alt-Svc alone buys nothing on a first visit.**
+* (a) and (c) on one address exclude each other (socket(7), derived); with HTTP/3 the transport at 443 needs a second address
+  and the hint, which ties the transport on its own port with the hint.
