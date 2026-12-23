@@ -307,6 +307,7 @@ class Pipe:
         self.pending = []
         self.seq = 0
         self.sent = self.lost = self.overflowed = self.managed = 0
+        self.sent_bytes = 0
         self.drop_log = None
 
     def _dropped(self, now, cause, size):
@@ -372,6 +373,7 @@ class Pipe:
             due, _, payload, to = heapq.heappop(self.pending)
             out.append((due, payload, to))
         self.sent += len(out)
+        self.sent_bytes += sum(len(payload) for _, payload, _ in out)
         return out
 
 
@@ -490,9 +492,9 @@ class UdpPlane:
     def tally(self):
         a, b = self.to_server, self.to_client
         return ("udp :%d client->server sent %d lost %d overflowed %d codel %d | server->client "
-                "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d last_full %.3f"
+                "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d last_full %.3f bytes %d"
                 % (self.down.getsockname()[1], a.sent, a.lost, a.overflowed, a.managed, b.sent,
-                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted, self.last_full))
+                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted, self.last_full, b.sent_bytes))
 
 
 class TcpConn:

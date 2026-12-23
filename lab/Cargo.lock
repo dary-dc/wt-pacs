@@ -472,6 +472,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "exact-race"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "series-server",
+ "tokio",
+ "wtransport",
+]
+
+[[package]]
 name = "fallible-iterator"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
