@@ -92,13 +92,14 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
+* **Four decisions given an ADR** (12-23, `claude/decisions-with-a-home`, draft); the sweep: the ledger's `DECISIONS-WITH-A-HOME/page.md`.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 
-* **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
-  absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
-* **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+* **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the rest, unjudged: PR 433's body.
+* **The pair's contract T3**: the Rust ingest is the pair's writer, so T3 against `ingest.py` may never run; whether
+  T3 moves to it is open (RELEASE-FIX-CI, 2026-12-01).
 
 ## PRs
 
