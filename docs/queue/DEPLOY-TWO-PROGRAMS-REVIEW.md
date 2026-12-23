@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 14:03 UTC
-heartbeat: 2026-12-23 14:03 UTC
+heartbeat: 2026-12-23 14:06 UTC
 by: zrwaeq55
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ or fix rows appended to the queue file. Output: `docs/queue/DEPLOY-TWO-PROGRAMS-
 
 ## Resume
 
+2026-12-23 14:06 UTC: read 14ca74815 against c2f1663b8 and deploy/; counted claims rerun (6 files 27669 B; taskset 1/2/3/4 -> 1/2/3/4); scratch merge onto release-v0: line docs pass, links 3 unresolved = base's; found B1 (server_name _), M1 (http2 on needs nginx 1.25.1); next: findings.md, fix rows
 2026-12-23 14:03 UTC: claimed. Next: the brief.
 
 ## Result
