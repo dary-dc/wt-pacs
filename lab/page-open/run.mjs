@@ -16,7 +16,8 @@
  * HOST=dns runs as root: it binds 443 and 53 and gives the browser its own resolv.conf.
  * NGINX_ROOTFS=DIR (with HOST=dns) serves the page from the release image's nginx, unpacked at DIR, in place of h3-host.
  * TUN=1 (with NGINX_ROOTFS, inside `unshare -n`) carries every packet through link_impair.py --tun, servers started per visit.
- * VIEWER=1 (with TUN) opens the product viewer in place of the downloader, `today` against `h3-record`.
+ * VIEWER=1 (with TUN) opens the product viewer in place of the downloader, `today` against `h3-record`, with its lab hook
+ * and without it (`reader-*`), frame 0 and the fill then read from the page's status line.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -69,11 +70,25 @@ const FAIR_PLANES = {
   "today-no-wasm-preload": { ...RELEASE_PLANES.today, doc: "no-wasm-preload.html" },
   "h3-record-no-wasm-preload": { ...RELEASE_PLANES["h3-record"], doc: "no-wasm-preload.html" },
 };
-// The product viewer reports through its lab hook, lab/viewer/levers.js, which nginx serves from /lab/.
+// The product viewer reports through its lab hook, lab/viewer/levers.js, which nginx serves from /lab/;
+// a `reader-*` arm asks no lab parameter, so the page loads as a reader's does.
 const VIEWER_PLANES = {
   "viewer-today": { ...RELEASE_PLANES.today, viewer: true },
   "viewer-h3-record": { ...RELEASE_PLANES["h3-record"], viewer: true },
+  "reader-today": { ...RELEASE_PLANES.today, reader: true },
+  "reader-h3-record": { ...RELEASE_PLANES["h3-record"], reader: true },
 };
+// When the viewer first shows frame 1 as painted ("1 / n", no " · …") and its status line the fill: ms from navigation.
+const STATUS_MARKS = () => addEventListener("DOMContentLoaded", () => {
+  const [number, status] = ["number", "status"].map((id) => document.getElementById(id));
+  const open = (globalThis.__wtpacsOpen = {});
+  new MutationObserver(() => {
+    const t = Math.round(performance.now());
+    if (status.textContent.startsWith("error:")) globalThis.__wtpacsError ??= status.textContent;
+    if (/^1 \/ \d+$/.test(number.textContent)) open.frameMark ??= t;
+    if (/ · fill \d/.test(status.textContent)) (open.fillMark ??= t), (globalThis.__wtpacsDone = true);
+  }).observe(document.body, { childList: true, characterData: true, subtree: true });
+});
 if (process.env.VIEWER && !TUN) throw new Error("VIEWER needs TUN");
 // HOST=dns names each variant's page host and transport host; only h3.test has an HTTPS record.
 const PLANES = process.env.VIEWER ? VIEWER_PLANES : TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
@@ -104,6 +119,7 @@ const VARIANTS = STAGES
   : HOST === "dns"
   ? Object.fromEntries(Object.entries(PLANES).map(([variant, p]) => [variant, (_, s) => {
       if (p.viewer) return viewerAt(`https://${p.page}`, {});
+      if (p.reader) return `https://${p.page}/`;
       const q = new URLSearchParams();
       if (p.hint) q.set("dns", `https://${p.wt}:${wtPort(p, s)}`);
       if (p.meta) q.set("meta", `/${META}`);
@@ -361,6 +377,7 @@ function holdPixels(variant, pixels) {
 
 async function visit(ctx, variant, server) {
   const page = await ctx.newPage();
+  if (HOST === "dns" && (PLANES[variant]?.viewer || PLANES[variant]?.reader)) await page.addInitScript(STATUS_MARKS);
   const asked = [];
   ctx.on("request", (r) => asked.push(new URL(r.url()).pathname));
   let err = null;
@@ -394,6 +411,7 @@ async function visit(ctx, variant, server) {
   const readFile = asked.includes("/wt/dev-transport.json");
   if (OWN_HOST && readFile !== (variant === "viewer-file")) throw new Error(`${variant} ${readFile ? "read" : "never read"} the transport file`);
   if (viewer) return { ...out.open, ...viewerOpen(variant, viewer, out.landed), landed: out.landed };
+  if (PLANES[variant]?.reader) return { ...out.open, ...readerOpen(variant, asked, out), landed: out.landed };
   holdPixels(variant, out.pixels);
   const wrong = (BOOT_SKIPS[variant] ?? []).filter((f) => asked.includes(f));
   if (wrong.length) throw new Error(`${variant} fetched ${wrong.join(", ")}, which it carries`);
@@ -406,6 +424,13 @@ function viewerOpen(variant, r, landed) {
   holdPixels(variant, Array.from({ length: FRAMES }, (_, i) => r.sha[i]));
   const at = new Map(r.frames.map((f) => [f.i, f.page - r.issuedAt]));
   return { config: landed.find(([p]) => p === "/wt/dev-transport.json")?.[2], frame: at.get(0), fill: Math.max(...at.values()) };
+}
+
+/** A reader's open: the config's last byte from Resource Timing, frame 0 and the fill from the status line. */
+function readerOpen(variant, asked, { landed, open }) {
+  const lab = asked.filter((p) => p.startsWith("/lab/"));
+  if (lab.length) throw new Error(`${variant} fetched ${lab[0]}: not a reader's page`);
+  return { config: landed.find(([p]) => p === "/wt/dev-transport.json")?.[2], frame: open.frameMark, fill: open.fillMark };
 }
 
 // A relay per visit: its self-timing tally is the visit's, and a visit it was late for is VOID.
