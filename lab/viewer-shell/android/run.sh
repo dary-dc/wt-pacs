@@ -58,17 +58,6 @@ visit() {
 }
 
 CHECK="/client/viewer/index.html?check=1&deadline=300"
-# DIAGNOSE=1: the first visit under DevTools, reloaded once attached, then stop; a setup run's, not a pass's.
-if [[ ${DIAGNOSE:-0} == 1 ]]; then
-  adb shell pm clear "$PKG" >/dev/null
-  start -S "$CHECK" check
-  sleep 3
-  adb forward tcp:9333 "localabstract:webview_devtools_remote_$(adb shell pidof "$PKG" | tr -d '\r')"
-  node "$HERE/devtools.mjs" 9333 60 "$OUT/devtools-$LABEL.jsonl" || true
-  adb forward --remove tcp:9333 || true
-  adb shell am force-stop "$PKG"
-  exit 0
-fi
 for round in $(seq "$ROUNDS"); do
   adb shell pm clear "$PKG" >/dev/null
   visit "$round" first check "$CHECK"

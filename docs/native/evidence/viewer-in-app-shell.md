@@ -25,10 +25,12 @@ The shipped viewer, `client/viewer/index.html` and every module it loads, byte f
 (one `if`, removed). Why: an app-scheme page in WKWebView is never isolated (*measured*, `ios-shell.md` i1), and the
 product's cine runs on a timer (`app-shell-options.md` §9.1). The page, its series' metadata and its transport file are
 served by the app from its own bundle, with the headers `server/dev-server.py` sends the viewer and `connect-src` naming
-`ws://127.0.0.1:*`: on iOS on the scheme `viewer://app/` (`WKURLSchemeHandler`), on Android at
-`https://appassets.androidplatform.net/` (`shouldInterceptRequest`), where the app also sends
+`ws://127.0.0.1:*`: on iOS on the scheme `viewer://app/` (`WKURLSchemeHandler`); on Android from a server in the
+app on `http://127.0.0.1:47200/` (`AssetServer.kt`), where the app also sends
 `Document-Isolation-Policy: isolate-and-require-corp` and allowlists its origin where the WebView offers it, as
-`app-shell-emulator.md`'s I1. The transport file names the WebSocket client (`client: ws`) and the relay's
+`app-shell-emulator.md`'s I1. *Corrected 2026-12-23, before the counted Android run:* this said Android served the page
+at `https://appassets.androidplatform.net/` through `shouldInterceptRequest`; on that origin the page cannot start
+(setup run 5 below), so the shell serves it over loopback instead. The transport file names the WebSocket client (`client: ws`) and the relay's
 `ws://127.0.0.1:47100/`.
 
 **The frames** come from the release's `series-server --raw-quic` on the host through `lab/loopback-relay` on the host's
@@ -107,6 +109,24 @@ Setup runs fix the shells and the host's side, never the passes or the rules abo
    names it only behind a lab setting or the cine's `wait` source.
 3. Then, not isolated, the guard relaxed: first visit 56 of 56 exact, read-backs worst 0; again, 56 of 56 from the
    cache with the page kept 15 s (31 of 56 when closed at once); return: jump, five scrolls and the ask each painted.
+
+*2026-12-23, the CI runs before the counted ones* (rows under [`viewer-in-app-shell/`](viewer-in-app-shell/), one
+folder per run's commit, `setup-<commit>`):
+
+4. `7229143d3` (run 51213315427). iOS: the drive script, injected as a user script, was not yet defined when the shell
+   called it on 4 of 6 return visits (jump and scroll not run); the shell now evaluates it itself. Android: every visit
+   timed out with nothing kept, so the shell gained the page's console and status line (`f452cea5c`); then the page's
+   files were missing from the app (a relative path at build), fixed at `3426e7a67`.
+5. `3426e7a67`, `79e5286c3`, `25b077967` (runs 51244816959, 51250998006, 51256772601). **Android, both WebViews: the
+   page loads from `https://appassets.androidplatform.net/` but the downloader never starts**, "decoder k crashed:
+   undefined", where k is always the last of the decoders asked for (1, 2 or 3). Every file the decoder worker asks for
+   reached `shouldInterceptRequest` but `client/decode/frame-buffer.js`, which only `decoder.js` imports and which
+   was neither served nor refused: *derived*, the decoder is a worker started inside the downloader's worker, and its
+   module imports bypass the app's interception, so they go to a host that does not exist and the module graph fails
+   (a plain `error` event, no message). Not traced in Chromium's source; DevTools did not attach to the nested workers
+   (`8966591b1`). The shell then serves the page over loopback (above). What it costs the route: an Android shell
+   cannot serve this client from `shouldInterceptRequest` (or `WebViewAssetLoader`, which rides on it) while the client
+   starts its decoders from its downloader.
 
 ## Results
 

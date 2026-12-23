@@ -10,7 +10,6 @@ import android.webkit.ConsoleMessage
 import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import androidx.webkit.WebViewClientCompat
 import androidx.webkit.WebViewCompat
@@ -18,10 +17,9 @@ import androidx.webkit.WebViewFeature
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.IOException
 
 /**
- * The product's viewer page in a plain WebView, served from the app's assets: docs/native/evidence/viewer-in-app-shell.md.
+ * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
  * Started with extras `page` (a path and query) and `visit` (check or return); writes files/<visit>.json.
  */
 class MainActivity : Activity() {
@@ -33,12 +31,14 @@ class MainActivity : Activity() {
     private val console = JSONArray()
     private var before: Any? = null
     private var asking = false
+    private lateinit var server: AssetServer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
         for (v in listOf("check", "before", "return", "progress")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
+        server = AssetServer(assets, PORT, HEADERS).also { it.start() }
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
@@ -87,6 +87,11 @@ class MainActivity : Activity() {
         events.put("${System.currentTimeMillis()} $event")
     }
 
+    override fun onDestroy() {
+        server.close()
+        super.onDestroy()
+    }
+
     override fun onStop() {
         note("background")
         super.onStop()
@@ -127,18 +132,6 @@ class MainActivity : Activity() {
     private inner class Client : WebViewClientCompat() {
         private var finished = false
 
-        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-            if (request.url.host != HOST) return null
-            val path = request.url.path ?: "/"
-            if (path.startsWith("/client/decode/")) ui.post { note("served $path") }
-            return try {
-                WebResourceResponse(mimeType(path), null, 200, "OK", HEADERS, assets.open(path.removePrefix("/")))
-            } catch (e: IOException) {
-                ui.post { note("404 $path") }
-                WebResourceResponse("text/plain", null, 404, "Not Found", HEADERS, null)
-            }
-        }
-
         override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) = note("started $url")
 
         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: androidx.webkit.WebResourceErrorCompat) {
@@ -172,8 +165,8 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val HOST = "appassets.androidplatform.net"
-        const val ORIGIN = "https://$HOST"
+        const val PORT = 47200
+        const val ORIGIN = "http://127.0.0.1:$PORT"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay. */
         val HEADERS = mapOf(
