@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 21:25 UTC
-heartbeat: 2026-12-23 22:44 UTC
+heartbeat: 2026-12-23 23:04 UTC
 by: 8JFN5gFB
 outputs: claude/ws-tunnel-dead-reader 96e2659ba; claude/ws-tunnel-dead-reader-run 9993ed4a3
 
 ## Resume
 
+2026-12-23 23:04 UTC: 23:04 counted run 51446986333 still running (~66 min of visits so far); next as before
 2026-12-23 22:44 UTC: 22:44 counted run 51446986333 still running; next as before
 2026-12-23 22:16 UTC: 22:16 counted run 51446986333 still running (visits started ~21:58); next as before
 2026-12-23 21:56 UTC: counted run 51446986333 (0148c6274) running; run 51447327151 (a summary push) cancelled; any later push to the run branch sets plan.json mode off in the same commit; next: rows -> rows/tunnel/, §7 section, fix branch docs
