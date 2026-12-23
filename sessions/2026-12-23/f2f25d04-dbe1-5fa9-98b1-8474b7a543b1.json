@@ -1,0 +1,28 @@
+{
+ "input": 67,
+ "read": 2113777,
+ "w5m": 0,
+ "w1h": 46247,
+ "out": 9969,
+ "requests": 34,
+ "side_requests": 0,
+ "start_load": 44228,
+ "peak_context": 75658,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 0.9924,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T00:09:55.011Z",
+ "through": "2026-12-23T00:13:54.912Z",
+ "session_id": "f2f25d04-dbe1-5fa9-98b1-8474b7a543b1",
+ "line": "usage: 34 requests (0 subagent), read 2114k, write 0 5m + 46k 1h, input 67, output 10k, start load 44k, peak context 76k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$0.99 at list price, claude-opus-5-5, through 2026-12-23 00:13 UTC",
+ "branch": "claude/deploy-exact-websocket",
+ "remote_session": "cse_01BSzJmw7Rj7EAKcbvZjfpfb",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
