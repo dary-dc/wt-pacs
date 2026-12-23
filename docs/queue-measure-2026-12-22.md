@@ -668,6 +668,10 @@ Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the re
 | NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEW-CONNECTION-TRANSFER-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-NEARBY-DEPTH (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW done | `claude/native-nearby-depth` from `claude/native-first-version-trial`; page, rows; draft PR into it | 12-29 12:00 |
 | NATIVE-NEARBY-DEPTH-REVIEW (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEARBY-DEPTH done | blind, §Reviews; not merged | 12-29 23:00 |
+| PR-STOP-ON-LEAVE-TRIAL (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: E fails J1 against PR, U:§5's owed arm) | 12-23 19:30 | — | `claude/pr-stop-on-leave` from `claude/one-downloader-trial`; a page beside `exact-frames-as-further-indexes.md`, rows; draft PR into it | 12-29 12:00 |
+| PR-STOP-ON-LEAVE-TRIAL-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | PR-STOP-ON-LEAVE-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: the release writes a view frame twice in most LTE visits) | 12-23 19:30 | — | `claude/opening-run-sent-twice` from `claude/release-v0`; the fix, its test; draft PR into `claude/release-v0` | 12-28 12:00 |
+| OPENING-RUN-SENT-TWICE-FIX-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | OPENING-RUN-SENT-TWICE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -4997,3 +5001,36 @@ the body left unread red. No host, no phone.
 ### REPORTS-WITHOUT-LOOPBACK-REVIEW
 
 Blind, §Reviews.
+
+### PR-STOP-ON-LEAVE-TRIAL (appended by EXACT-ONE-DOWNLOADER-TRIAL, 2026-12-23)
+
+*Found:* E fails J1 against PR on every decided form (`docs/client/evidence/exact-frames-as-further-indexes.md` on
+`claude/one-downloader-trial`), so U:§5's owed arm is due: PR with the exact frame's stream stopped when the reader leaves
+its slice (the two-downloader advocate's). *Decides:* whether that stop takes J1 below PR's without costing the press, and at
+what bytes sent for each byte needed. *Plan, simplest first.* (1) The per-ask cancel `one-connection-for-both-series.md` §3
+counts, under a lab key on PR's tree: a cancel on `requestFrame`, its release in the downloader, a third outcome in
+`#fetchExact`; each with a test mutated; counted in lines against PR. (2) A page pre-registered before the first counted
+visit: arms PR and PR-stop interleaved (REL as reference), X and XJ, the four forms, the rig and rule of U:§5 (margin 10 % of
+PR's median; rounds to 48 while wide), J1 and the bytes sent for nothing the ruled readings. (3) The verdict with its scope;
+a stand-in for nothing; one container, never a phone.
+
+### PR-STOP-ON-LEAVE-TRIAL-REVIEW
+
+Blind, §Reviews.
+
+### OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 2026-12-23)
+
+*Found (measured, `claude/one-downloader-trial:lab/one-bundle/rows/count-1223.jsonl`, the release arm REL):* on LTE X the
+server wrote view frame 14 (461 454 B) twice in most visits, and frames 12-14 now and then on LOSS and CLEAN: the opening
+run's last frame (15) lands before 14, `fillHandlers`' `onFrame` issues the next run when `to` lands
+(`client/transport/downloader.js`), `nextRun` starts at the smallest frame still wanted, 14, which is still in flight, and a
+second `stream_frames` sends it again. *Decides:* whether the next run can wait for its run's frames without slowing the fill.
+*Plan, simplest first.* (a) Issue the next run once no frame of the run's `from..to` is still wanted, the same one line moved
+from "`to` landed" to "the run's last owed frame landed"; it removes the re-send and nothing else. (b) Exclude the running
+run's frames from `nextRun`, only if (a) delays a run behind a lost frame. Checked by: a downloader test where the run's last
+frame lands before an earlier one, mutated by putting the trigger back; on the rig, REL against the fix interleaved, LTE X,
+12 rounds: frames written twice, bytes on the link as x sent for each byte needed, the refill end. Nothing else changes.
+
+### OPENING-RUN-SENT-TWICE-FIX-REVIEW
+
+Blind, §Reviews: the test mutated, the rig's rows recomputed; ends "ready to merge: branch, commit" or the fix rows.
