@@ -159,16 +159,100 @@ the rig now passes the cut through the root element's data attributes, every bro
 `where.txt`: a request during it timed out with the address present, one after it served. A second setup run
 (51256934065, `1d4d978cd`): every browser served every control ask on both runners, Firefox's `h3` over `h3`.
 
-**Counted**: the workflow's run line set to the full protocol at the commit after `1d4d978cd`; this page and its
-predictions unchanged since `f91cccf2e` but for this section.
+**Counted**: run 51258222926 at `91658dd4e` (the workflow's run line set to the full protocol; this page and its
+predictions unchanged since `f91cccf2e` but for this section), 2026-12-23 05:39–06:25 UTC, six jobs, 63 rounds each, 378
+rows, none void. Rows: [`lab/short-drops/rows/`](../../../lab/short-drops/rows/) (`<runner>-<browser>/rows.jsonl`,
+`server.log`, `where.txt`), read by [`summary.py`](../../../lab/short-drops/summary.py) into
+[`rows/summary.txt`](../../../lab/short-drops/rows/summary.txt). Browsers: Safari 27.2, Chrome 159.0.8154.59, Firefox 162.0,
+on macOS 15.8.3 and 26.7.3 (`where.txt`).
+
+### Results (*measured*, behaviour only)
+
+Both runners alike in every cell; each cell 3 rounds a runner, so "6 of 6" is both. Times from the cut, or R from the
+restore; "wait" is the first ask served after the cut, from its own asking.
+
+| arm | cut, mode | Safari | Chrome | Firefox |
+| --- | --- | --- | --- | --- |
+| `wt` | none | 6 of 6 served | 6 of 6 | 6 of 6 |
+| `wt` | removed-3s, asking | **closed** at 0.05–0.11 s (the page's send), never served | **closed** at 0.11–0.32 s | **rode it**: the pending ask served R+0.43–1.06 (wait 3.6–4.1 s) |
+| `wt` | removed-20s, asking | **closed** at 0.05–0.23 s | **closed** at 0.03–0.26 s | rode it: the ask ended by the client's 15 s timeout, the retry R+4.7–5.0 served on the same session |
+| `wt` | removed-3s, quiet | served, same session | served | served |
+| `wt` | removed-20s, quiet | served, same session | **closed at 14.8–15.1 s**, no ask sent | served |
+| `wt` | dropped-3s, asking | rode it: served R+0.36–2.27 (wait 3.5–5.3 s) | R+0.47–2.42 (3.5–5.4 s) | R+0.95–2.88 (4.1–6.0 s) |
+| `wt` | dropped-3s, quiet | served | served | served |
+| `ws` | removed-3s / dropped-3s, asking | rode both: served R+0.01–2.13 | the same | the same |
+| `ws` | removed-20s, asking | the ask timed out at 15.1–15.3 s; the retry at 25 s failed "session closed" | the same | the same |
+| `ws` | any cut, quiet | served | served | served |
+| `h3` | removed-3s, asking | **HTTP/2** (Safari kept to it): rode it, same connection, R+0.02–1.77 | the ask served R+0.98–1.14 on a **new** connection, no error to the page | served R+0.51–3.10; in 2 of 6 the ask went over HTTP/2 (TCP), its connect 4.06–4.09 s |
+| `h3` | removed-20s, asking | the ask aborted by the page's 15 s timeout; the retry after the restore served on a new connection | `TypeError: Failed to fetch` at 8.1–8.4 s; the retry served, new connection | the page's 15 s timeout; the retry served |
+| `h3` | dropped-3s | rode it, both modes | rode it, same connection | rode it; 1 of 6 asking over HTTP/2, connect 4.06 s |
+
+The server logged each closed `wt` session's end `timed out` (Chrome 9 a runner: its 6 asking and 3 quiet cut sessions;
+Safari 6: its asking ones) and none for Firefox (`grep -c` on each `server.log`): a browser that closed told the server
+nothing. `online` and `offline` never fired, 0 of 378 rows. Firefox's connect times are above 0 on asks of the control too
+(the second ask after the cut in 2 of 6 control rounds, 3–6 ms), so "new connection" is read for Chrome and Safari only. Safari's `h3` asks went over HTTP/2 in all but the 20 s retries on `macos-26`, which went over HTTP/3.
+
+### Verdict, with its scope
+
+* **P1 held**: every control round served, every browser and arm (54 of 54).
+* **P2 held for Chrome and Safari, refuted for Firefox**: Chrome's and Safari's WebTransport ended at the page's first
+  send into a removed address (12 of 12 each); Firefox's did not end at all, in 3 s or 20 s, and served on the same session
+  once the address was back (12 of 12). *Theory* for the split, not tested: Chrome connects its UDP socket
+  (`socket_->ConnectAsync(server_address, …)`) and Safari's framework binds its path, so a send from the vanished address
+  fails; Firefox sends unconnected (`mSocket->SendWithAddress(&addr, …)`), so the kernel routes the packet another way
+  and reports nothing. On a phone whose Wi-Fi address goes, which of these a send meets is not shown here.
+* **P3 held**: with nothing sent, 3 s was ridden by all three (18 of 18).
+* **P4 held for Chrome, refuted for Firefox**: Chrome closed its quiet session 14.8–15.1 s after the cut, 6 of 6, no ask
+  sent (its 15 s keep-alive); Firefox's keep-alive did not end it (if it sent one, the send did not fail, as above); Safari
+  kept it as before.
+* **P5 held**: a 3 s drop with the address kept closed nothing, in any browser, arm or mode (108 of 108); an ask pending
+  across it was served 0.04–2.9 s after the restore.
+* **P6 held**: the WebSocket behaved the same in all three, as the kernel's TCP: it rode 3 s either way and 20 s quiet,
+  and 20 s asked into ended in the client's timeout and a closed socket.
+* **P7 held for Chrome in part**: its asked-into removed-3s `fetch` was served on a new connection, but without the
+  predicted failure: Chrome retried it inside the network stack until the path was back (6 of 6), and failed only a 20 s
+  one, at 8.1–8.4 s. Refuted for Firefox (no failure at 3 s; the 20 s one ran to the page's timeout) for the same reason as
+  P2. Safari used HTTP/2, so P6 is its prediction, and held.
+* **Scope**: two GitHub-hosted macOS runners, loopback, one address removed from an interface that stays up or a `pf`
+  filter dropping the session's ports; three releases; three rounds a cell. Behaviour only: no time here is a phone's.
 
 ## 3. Should the client hold its asks while the network is away?
 
-*(Answered from §2's rows.)*
+**What the rows say (*measured*).** A session lost to a short drop is lost at a send on Chrome and Safari, and on Chrome
+also by its own keep-alive after 15 s with nothing sent; a drop that keeps the address (the commonest on mobile, §1)
+ended nothing anywhere. Holding asks would save a Chrome or Safari session through a short address loss (quiet,
+3 s: 12 of 12) — but only if the page knew the network was away, and nothing told it: `online`/`offline` never fired, and the
+first sign was the send that ended the session.
+
+**So (*derived*), no hold.** There is no signal to hold on in these browsers for this kind of drop, and a timer-based
+hold would delay every ask on a slow link to save a session on a drop it cannot see. What matters instead is what
+follows the close: the product's downloader re-dials (`client/transport/downloader.js`: `redialMs: 1000, tries: 5`), so
+on a 3 s drop its dials fail fast into the gone address and one after the restore should serve the owed ask about
+`redialMs` after the path is back; on a 20 s drop the five tries run out first and the frame goes `lost`, asked again
+while the view wants it (*theory*, from the code: not measured here).
+
+**The smallest way to see it**: the product's viewer (not the bare session this page drove) on Chrome and Safari across
+`removed-3s` and `removed-20s`, asking, three rounds a cell on one macOS runner, reading the owed frame's wait and the
+dials the server logs. It is appended to the queue as its own row (the queue's rule: a problem found gets its action).
 
 ## Fixtures and limits
 
 GitHub-hosted macOS runners (loopback, both ends on one host, one address removed from an interface that stays up, or a
 `pf` filter); the browsers each image ships; frames of 128 KiB, 40 a series; three rounds a cell. Not a real radio, not
 an interface going down, not a new address, not iOS or Android, not a drop the browser is told of by the system. The
-HTTP/3 arm is a stock server, not the product.
+HTTP/3 arm is a stock server (Caddy 2.11.9), not the product; Safari took HTTP/2 from it. The page drove the product's
+transport sessions alone, not its downloader or viewer: no wait here is the reader's.
+
+## For the owner, in plain words
+
+A "drop" is the phone's network going away for a moment. Either the phone keeps its address and packets just stop (a
+weak signal, a lift, a busy cell; on mobile the commonest kind by time lost), or it loses its address and gets the same
+one back, or it gets a new one. On Android phones in one large study, 23% of phones had at least one mobile failure in
+eight months, 70.8% of failures were under 30 s; nobody counts the few-second Wi-Fi drops well. We tried the first two
+kinds, for 3 s and 20 s, on Safari, Chrome and Firefox. When packets just stop for 3 s, every browser kept every
+connection and the next picture came within about 3 s of the network returning. When the address goes, Chrome and
+Safari end our WebTransport session the moment the page asks for anything (Chrome also after 15 s even if nothing is
+asked); Firefox carries on and serves once the network is back. The WebSocket fallback behaves the same in all three. Holding
+the asks would help only if the browser said the network was gone, and none did, so we don't recommend it. What we
+should check next is how quickly the viewer itself gets the picture back after such a cut, since its re-dial, not this
+test page, is what a reader waits on.

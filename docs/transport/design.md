@@ -138,7 +138,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1). On Safari 27.2 (two macOS runners,
   loopback, no Apple phone) the session fails at the page's first send after its address goes, 3 s gone or 20 s, 12 of
   12; with nothing sent it carries on through 20 s and serves the next ask, 12 of 12: Safari notices at a send
-  (**measured**; corrected 2026-12-23 from "the noticing is about 0.1 s"). "Apple readers need native" does not follow
+  (**measured**; corrected 2026-12-23 from "the noticing is about 0.1 s"). Chrome 159 does the same and also ends a quiet
+  session at its 15 s keep-alive; Firefox 162 rides a lost address, sends and all; no browser ends a session on 3 s of lost
+  packets with the address kept ([`evidence/short-drops.md`](evidence/short-drops.md), **measured**, macOS runners). "Apple readers need native" does not follow
   from Safari's not migrating, and the share of Apple readers is unknown; the least a move saves, on one Android
   phone's numbers in Chrome, is 0.20–0.57 s of 1.7–3.0 s ([`evidence/apple-network-change.md`](evidence/apple-network-change.md)).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
