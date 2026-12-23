@@ -650,8 +650,8 @@ function watch() {
 function lost(proved, { idle = false } = {}) {
   if (!cfg.survival || !dial || !session) return false;
   if (!proved && !session.stats().closed) return false;
-  // A silent session is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
-  if (proved && !idle && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
+  if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
 }
@@ -684,11 +684,15 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
+/** A network event since the live session opened: its silence is the switch's, not a stalled WebTransport's. */
+let networkMoved = false;
+
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
 let linkType = navigator.connection?.type;
 
 /** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
+  networkMoved = true;
   const type = navigator.connection?.type;
   // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
   const moved = type === undefined || (type !== linkType && type !== "none");
@@ -990,6 +994,7 @@ function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
   sessionBytes = 0;
+  networkMoved = false;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();
@@ -1046,7 +1051,10 @@ class DialError extends Error {
 
 // The page's own triggers — visibility, pageshow, freeze/resume — are forwarded by consumer.js.
 addEventListener("online", networkChanged);
-addEventListener("offline", watch);
+addEventListener("offline", () => {
+  networkMoved = true;
+  watch();
+});
 navigator.connection?.addEventListener?.("change", networkChanged);
 
 onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
