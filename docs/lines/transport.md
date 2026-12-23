@@ -1,11 +1,9 @@
 # Transport
 
-Last verified 2026-12-23 (first visit round trips); 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
-[`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
-T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
-**measured**, **derived**, **theory**.
+Last verified 2026-12-23 (first visit round trips); 2026-12-22 (#624, #627); the rest 2026-12-16 against `claude/release-v0`
+`71550b59b`. Finished entries leave this file; git keeps them (`git show 71550b59b:docs/lines/transport.md`, then
+`f09556301`'s). The design is [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number)
+and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels: **measured**, **derived**, **theory**.
 
 ## Plan
 
@@ -88,17 +86,14 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
-* **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
-  during a fill faster than WebTransport's TS client (**measured**, one container;
-  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
-  behind, all of it pacing; W's frame 0 behind every frame's first packet
+* **The transport stacks compared** (PR 403): fills tie on clean links; H3 and H2 `fetch` answer an ask during a fill
+  faster than the TS client (**measured**, one container; `claude/transport-design:docs/transport/evidence/stacks.md` §6).
+  Next: a decision page, not written.
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 % behind, pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **First visit round trips** (2026-12-23, `claude/first-visit-round-trips`, draft PR 698 into `claude/release-v0`): the release's nginx
-  and server on S40's rig ([`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)). Next: its blind
-  review. Its fair re-run (2026-12-23, `claude/first-visit-h3-fair`, draft PR into `claude/first-visit-round-trips`): TCP on
-  `link_impair.py --tun`, HTTP/3 with the record keeps its round trip; take the held diff. Owed: the viewer's own cold open on
-  both arms, and the downloader's unused config preload.
+* **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698
+  into `claude/release-v0`, review next; its fair re-run, `claude/first-visit-h3-fair` (`--tun`): take the held
+  HTTP/3 diff. Owed: the viewer's cold open; the downloader's unused config preload.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
@@ -144,6 +139,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (the owner's phone on
-its SIM against the lab host; its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
-`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting (2026-12-10), on
+`claude/work-ledger`: card `docs/phone-rows/run-card-2026-12.md` §The cellular sitting, rows
+`docs/phone-rows/raw/2026-12-10/sitting-cellular/`, record `docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
