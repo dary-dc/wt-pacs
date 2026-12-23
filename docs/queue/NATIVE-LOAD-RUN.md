@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 18:32 UTC
+heartbeat: 2026-12-23 18:53 UTC
 by: fiEUu1wf
-outputs: claude/native-load-run adcfefbfa
+outputs: claude/native-load-run 062401aa7
 
 ## Resume
 
+2026-12-23 18:53 UTC: A3 at cf5c911b1 (pilot: N=64 not carried; count N=1,16). Counted run started at 062401aa7 (18 jobs, ~1.5-2 h). Next: wait (gh api actions/runs?branch=claude/native-load-run), download rows to lab/load-by-transport/rows/counted/, summary.py, §Results.
 2026-12-23 18:32 UTC: pilot run 51401874358 still running (started 18:07). Next: read pilot rows, commit rows/pilot/, A3 amendment, mode counted.
 2026-12-23 18:13 UTC: pilot run 51401874358 in progress (4 jobs, ~45 min). Next: read pilot rows, commit rows/pilot/, A3 amendment, mode counted.
 2026-12-23 18:04 UTC: adcfefbfa: pilot running (plan.json mode pilot, 4 jobs). Next: read pilot rows (gh api actions/runs?branch=claude/native-load-run), commit to rows/pilot/, amend A3 (timeouts, N carried, clients' saturation), set mode counted.
