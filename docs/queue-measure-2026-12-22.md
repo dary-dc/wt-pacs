@@ -379,8 +379,8 @@ Closes 2026-12-29 23:59 UTC.
 | WT-START-MODE-REVIEW | 12-23 01:00 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
-| TRANSPORT-BY-LINK-FIX (added 12-23 02:00 by TRANSPORT-BY-LINK-REVIEW) | 12-23 02:00 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
-| TRANSPORT-BY-LINK-FIX-REVIEW | 12-23 02:00 | TRANSPORT-BY-LINK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| TRANSPORT-BY-LINK-FIX (added 12-23 01:48 by TRANSPORT-BY-LINK-REVIEW) | 12-23 01:48 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
+| TRANSPORT-BY-LINK-FIX-REVIEW | 12-23 01:48 | TRANSPORT-BY-LINK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
 | APPLE-NETWORK-CHANGE-FIX | 12-23 00:35 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
