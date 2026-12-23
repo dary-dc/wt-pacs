@@ -89,7 +89,7 @@ const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--
   TREE, path.join(RUN, "host.log"));
 const ONE = 4436;
 const one = ARMS_ASKED?.includes("C") &&
-  run("taskset", ["-c", "0-2", path.join(TREE, "target/release/one-session-relay"), "--port", String(ONE), "--congestion", "bbr", ...certArgs], TREE, path.join(RUN, "one.log"));
+  run("taskset", ["-c", "0-2", path.join(TREE, "target/release/one-session-relay"), "--port", String(ONE), "--congestion", "bbr", "--send-window-bytes", "67108864", ...certArgs], TREE, path.join(RUN, "one.log"));
 await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/), ...(one ? [ready(one, /relay port=/)] : [])]);
 const ONE_SESSION = path.join(TREE, "lab/exact-race/dist/session.js");
 const oneTransport = (query) => JSON.stringify({ wt_url: `https://127.0.0.1:5433/${query}`, cert_sha256: cert });
