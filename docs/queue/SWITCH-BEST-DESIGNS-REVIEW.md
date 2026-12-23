@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 05:31 UTC
-heartbeat: 2026-12-23 05:34 UTC
+heartbeat: 2026-12-23 05:35 UTC
 by: kbtcuixr
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Checked by: each finding cites a line of the page and the source or row that con
 
 ## Resume
 
+2026-12-23 05:35 UTC: reconnect advocate back: 8 findings (M: §4 ranges, opening ask in URL, tunnel row, ΔX window; m), checked 2 against WIRE/NM; waiting on the move advocate; next: findings.md
 2026-12-23 05:34 UTC: links: no new unresolved (3 before, 3 after); scratch merge onto release-v0 d38be878b clean, line docs ≤ 12 288; no CI on 5c03cf15b; next: the advocates' reports, then docs/queue/SWITCH-BEST-DESIGNS-REVIEW/findings.md
 2026-12-23 05:33 UTC: §6 item 6 recomputed from runs.tsv: reproduces (690-693 ms); AE medians 58/58, 17/18, 194/184 reproduce; own findings so far: §4 lower bound double-counts R, S1 0.08-0.20 over 20 not 21, §7 rule misquoted; next: advocates' reports, findings.md
 2026-12-23 05:31 UTC: plan pushed; reading the page at 5c03cf15b; next: two advocate subagents (reconnect, move) and recompute §6 item 6 from runs.tsv
