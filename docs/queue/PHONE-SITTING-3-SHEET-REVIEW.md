@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 13:36 UTC
-heartbeat: 2026-12-23 13:40 UTC
+heartbeat: 2026-12-23 13:41 UTC
 by: MFdvGDoN
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/PHONE-SITTING-3-SHEET-REVIEW/findings.md at 93f57edfe; fix rows 49d574b21
 
 ## Plan
 
@@ -20,3 +20,13 @@ Output: `docs/queue/PHONE-SITTING-3-SHEET-REVIEW/findings.md` on the ledger.
 2026-12-23 13:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23: blind review of `docs/queue/PHONE-SITTING-3-SHEET/page.md` (ledger 0795528b1); nothing run. Findings: `docs/queue/PHONE-SITTING-3-SHEET-REVIEW/findings.md` (93f57edfe).
+Holds: every sum recomputed (6.44 GB, 7.1, 13.5, 18.6, 5.9 left); C, N and sittings 2–6 as the short-sitting page states; P's APKs (run 51259735160 at c369e52a9) differ from the reviewed 9f616db92 only in a line doc; R's driver flags, cell D and the presets at 9b067f95b; H as FH §The phone cell states it.
+B1: H's place and the owner's paragraph give the lab page's 1.6–2.7 s (2026-12-10, cubic-restart) as the reader's wait; sitting 1 on the product's viewer saw nearby's longest wait 16–21 ms, on demand under 1 s (one phone, reading pace).
+B2: D runs `decode/hardware.md` §23.2 on the charger; the protocol says on battery.
+M1 (read, code): no tool reads `phone.py`'s rows by first ask (`emulated_rows.py` takes emulated run directories); f/F only in `broken` rows. A reader's build row is owed before N is read.
+m1–m4 minors (R's 0.4 GB sum, H's minutes 75–100, how a preset is chosen, PHONE-OWED-CELLS-REVIEW M2's other entries).
+Appended: PHONE-SITTING-3-SHEET-FIX and its review (ledger 49d574b21).
+Fixtures and limits: the pages' own; a reading of pinned commits, nothing executed.
+For the owner, in plain words: the sheet's sums and steps hold, but it ranks the HTTP/3 evening on a 1.6–2.7 s wait measured on a lab page; your 12-22 evening on the real viewer showed the default setting not waiting at the drop. And the decode test must run on battery. The fix row corrects both and adds the missing results reader for the native evening.
