@@ -1,0 +1,18 @@
+{"system": "android", "runtime": "stock", "round": 1, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 1, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 1, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}
+{"system": "android", "runtime": "stock", "round": 2, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 2, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 2, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}
+{"system": "android", "runtime": "stock", "round": 3, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 3, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "stock", "round": 3, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}
+{"system": "android", "runtime": "snapshot", "round": 1, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 1, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 1, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}
+{"system": "android", "runtime": "snapshot", "round": 2, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 2, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 2, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}
+{"system": "android", "runtime": "snapshot", "round": 3, "visit": "first", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 3, "visit": "again", "result": "timeout"}
+{"system": "android", "runtime": "snapshot", "round": 3, "visit": "return", "result": {"before": "timeout", "return": "timeout"}}

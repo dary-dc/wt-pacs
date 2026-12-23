@@ -5,6 +5,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -27,13 +30,14 @@ class MainActivity : Activity() {
     private lateinit var visit: String
     private val native = JSONObject()
     private val events = JSONArray()
+    private val console = JSONArray()
     private var before: Any? = null
     private var asking = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
-        for (v in listOf("check", "before", "return")) File(filesDir, "$v.json").delete()
+        for (v in listOf("check", "before", "return", "progress")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
@@ -45,9 +49,27 @@ class MainActivity : Activity() {
             .put("allowlist", allowlistOrigin())
             .put("events", events)
         webView.webViewClient = Client()
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                val line = "${m.messageLevel()} ${m.sourceId()}:${m.lineNumber()} ${m.message()}"
+                Log.i("viewer-shell", line)
+                if (console.length() < 50) console.put(line)
+                return true
+            }
+        }
+        native.put("console", console)
         setContentView(webView)
         note("load")
         webView.loadUrl(page)
+        progress()
+    }
+
+    /** What the page shows every 5 s, to files/progress.json: a visit that times out still says how far it got. */
+    private fun progress() {
+        webView.evaluateJavascript("document.getElementById('status')?.textContent ?? null") { status ->
+            File(filesDir, "progress.json").writeText(JSONObject().put("status", status).put("native", native).toString())
+        }
+        ui.postDelayed(::progress, 5000)
     }
 
     /** The page's origin made cross-origin isolated where the WebView offers it, as app-shell-emulator.md's I1 did. */

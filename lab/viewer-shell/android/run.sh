@@ -30,7 +30,9 @@ wait_for() {
     if [[ $got == '{'* ]]; then echo "$got"; return; fi
     sleep 1
   done
-  echo '"timeout"'
+  got=$(adb exec-out run-as "$PKG" cat files/progress.json 2>/dev/null || true)
+  [[ $got == '{'* ]] || got=null
+  echo "{\"timeout\": $got}"
 }
 
 start() { adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es visit $3" >/dev/null; }
