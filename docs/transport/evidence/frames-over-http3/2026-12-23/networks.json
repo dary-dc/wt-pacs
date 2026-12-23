@@ -1,0 +1,1 @@
+{"default": 100, "distinct_ipv4": 2, "networks": [{"net": 100, "transports": ["WIFI"], "interface": "wlan0", "ipv4": ["10.0.2.x"]}, {"net": 101, "transports": ["CELLULAR"], "interface": "eth0", "ipv4": ["10.0.2.x"]}]}

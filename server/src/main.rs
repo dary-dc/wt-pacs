@@ -130,6 +130,31 @@ mod tests {
         assert_eq!(parse(&flags).tuning, tuning);
     }
 
+    /// A build without `lab-get` refuses its flags.
+    #[cfg(not(feature = "lab-get"))]
+    #[test]
+    fn the_default_build_has_no_get_path() {
+        assert!(Args::try_parse_from(["series-server", "--series", "s.sbnd", "--lab-get-port", "1", "--lab-get-file", "f"]).is_err());
+    }
+
+    /// Under `lab-get` the port parses with a file or a root, and the port, a file, a root, the pace or the rows alone do not.
+    #[cfg(feature = "lab-get")]
+    #[test]
+    fn the_get_path_takes_its_port_with_a_file_or_a_root() {
+        let args = |flags: &[&str]| Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flags].concat());
+        let get = args(&["--lab-get-port", "7", "--lab-get-file", "f"]).expect("parses").serve.lab_get;
+        assert_eq!((get.port, get.file.as_deref()), (Some(7), Some(std::path::Path::new("f"))));
+        let get = args(&["--lab-get-port", "7", "--lab-get-root", "d", "--lab-get-pace-ms", "500", "--lab-get-rows", "r"])
+            .expect("parses")
+            .serve
+            .lab_get;
+        assert_eq!((get.root.as_deref(), get.pace_ms), (Some(std::path::Path::new("d")), Some(500)));
+        assert!(args(&["--lab-get-port", "7"]).is_err(), "a port without a file or a root parsed");
+        for alone in [&["--lab-get-file", "f"], &["--lab-get-root", "d"], &["--lab-get-pace-ms", "5"], &["--lab-get-rows", "r"]] {
+            assert!(args(alone).is_err(), "{alone:?} without a port parsed");
+        }
+    }
+
     /// A build without `lab-levers` refuses each of its flags.
     #[cfg(not(feature = "lab-levers"))]
     #[test]

@@ -1,5 +1,9 @@
+import contextlib
+import io
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -334,6 +338,137 @@ class FetchVerdict(unittest.TestCase):
         self.assertEqual((v["outcomes"][0], [w["longest_silence_ms"] for w in v["switches"]]), ("moved", [2900, 10_000]))
 
 
+def lab_row(conn, unix_ms, remote=None, g=None, frm=None):
+    """A lab GET row: a connection's address (`remote`) or a request of this round's tag (`g`, from `frm`)."""
+    row = {"conn": conn, "unix_ms": unix_ms}
+    if remote:
+        row["remote"] = remote
+    if g is not None:
+        row.update({"request": f"/h3/data/cell/f/{g:03d}?tag={TAG}&g={g}", "from": frm})
+    return row
+
+
+class LabGetVerdict(unittest.TestCase):
+    def verdict(self, gets, lab_rows):
+        return handover.verdict_fetch(fetch_row(gets), *handover.lab_get_logs(lab_rows))
+
+    def test_a_connections_new_address_with_the_gets_following_it_is_moved(self):
+        """The connection's address changes in the switch's span and the later GETs come from the new one: moved, then kept."""
+        rows = [lab_row(1, -900, remote="10.0.2.16:5000")]
+        rows += [lab_row(1, 1000 * g + 10, g=g, frm="10.0.2.16:5000" if g < 11 else "10.0.2.16:6000") for g in range(30)]
+        v = self.verdict(paced(), rows + [lab_row(1, 10_400, remote="10.0.2.16:6000")])
+        self.assertEqual((v["outcomes"], v["switches"][0]["moved_to"]), (["moved", "kept"], ["10.0.2.16:6000"]))
+
+    def test_a_get_from_a_new_connection_with_no_move_is_died(self):
+        """A GET after the switch from an address no move explains is a new connection: died."""
+        rows = [lab_row(1, -900, remote="10.0.2.16:5000"), lab_row(2, 10_900, remote="10.0.2.16:7000")]
+        rows += [lab_row(1 if g < 11 else 2, 1000 * g + 10, g=g, frm="10.0.2.16:5000" if g < 11 else "10.0.2.16:7000")
+                 for g in range(30)]
+        v = self.verdict(paced(), rows)
+        self.assertEqual((v["outcomes"][0], v["switches"][0]["new_addresses"]), ("died", ["10.0.2.16:7000"]))
+
+    def test_a_connections_first_address_is_not_a_move(self):
+        """Each connection's first row is where it began; only a later different row is a move."""
+        _, moves = handover.lab_get_logs([lab_row(1, 0, remote="a"), lab_row(2, 5, remote="b"), lab_row(1, 9, remote="c")])
+        self.assertEqual(moves, [(9, "c")])
+
+    def test_in_flight_is_a_get_asked_and_not_settled_alt_svc_aside(self):
+        """A GET open across the instant is in flight; one settled before it, or Alt-Svc's, is not."""
+        gets = [dict(get(-1, -500, kind="alt-svc"), endedAt=50_000), dict(get(0, 100), endedAt=900)]
+        self.assertFalse(handover.in_flight(gets, 1000))
+        self.assertTrue(handover.in_flight(gets + [dict(get(1, 950), endedAt=1200)], 1000))
+        self.assertTrue(handover.in_flight(gets + [get(2, 990)], 1000))
+        self.assertTrue(handover.in_flight([get(3, 1000)], 1000))
+
+
+class LabGetSummary(unittest.TestCase):
+    def test_each_fetch_rounds_switch_says_whether_a_get_was_in_flight(self):
+        """The summary prints a fetch round's outcomes with `in_flight` a switch, and skips the WebTransport arm's rounds."""
+        gets = [dict(g, endedAt=g["startedAt"] + 500) for g in paced()]
+        gets[11]["startedAt"], gets[11]["endedAt"] = 9800, 10_300
+        gets[23]["startedAt"], gets[23]["endedAt"] = 22_100, 22_600
+        rows = [dict(fetch_row(gets), round=0, arm="fetch"), dict(fetch_row([]), round=0, arm="built")]
+        lab = [lab_row(1, -900, remote="r:1")] + [lab_row(1, 1000 * g + 10, g=g, frm="r:1") for g in range(30)]
+        with tempfile.TemporaryDirectory() as d:
+            for name, lines in (("rows", rows), ("lab", lab)):
+                with open(os.path.join(d, name), "w") as f:
+                    f.writelines(json.dumps(x) + "\n" for x in lines)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                handover.main(["lab-get-summary", os.path.join(d, "rows"), os.path.join(d, "lab")])
+        printed = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([(p["arm"], [s["in_flight"] for s in p["switches"]]) for p in printed], [("fetch", [True, False])])
+
+
+class Summary(unittest.TestCase):
+    def test_the_fetch_arms_rounds_are_left_to_their_own_summary(self):
+        """`summary` reads the WebTransport arms only: a fetch fill's frames have no ask time, and it is not a session."""
+        rows = [dict(fetch_row([], frames=[{"i": 0, "at": 5}]), round=0, arm="fetch-fill"),
+                dict(round_row(), round=0, arm="built")]
+        with tempfile.TemporaryDirectory() as d:
+            for name, lines in (("rows", rows), ("path", [])):
+                with open(os.path.join(d, name), "w") as f:
+                    f.writelines(json.dumps(x) + "\n" for x in lines)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                handover.main(["summary", os.path.join(d, "rows"), os.path.join(d, "path")])
+        self.assertEqual([json.loads(l)["arm"] for l in out.getvalue().splitlines()], ["built"])
+
+
+def with_h3(row, error=None, ended_at=8000, parts=((1000, 1), (5000, 2), (7000, 3))):
+    row["result"]["h3"] = {"bytes": 3, "error": error, "endedAt": ended_at, "parts": [list(p) for p in parts]}
+    return row
+
+
+def peer(conn, remote, unix_ms):
+    return {"conn": conn, "remote": remote, "unix_ms": unix_ms}
+
+
+def asked(conn, unix_ms):
+    return {"conn": conn, "request": "https://host/body", "unix_ms": unix_ms}
+
+
+class H3Verdict(unittest.TestCase):
+    def test_a_fetch_whole_past_both_switches_carried_each_with_the_servers_moves(self):
+        """A body that ended whole after both switches carried each; the server's peer changes count at the switch whose
+        span holds them."""
+        got = handover.h3_verdict(with_h3(round_row()),
+                                  [peer(1, "a", 500), asked(1, 510), peer(1, "b", 3000), peer(1, "c", 6500)])
+        self.assertEqual([(s["h3"], s["parts_after"], s["moves"]) for s in got["h3_switches"]],
+                         [("carried", 2, 1), ("carried", 1, 1)])
+        self.assertEqual(got["h3_connections"], 1)
+
+    def test_an_error_between_the_switches_fails_the_first_and_ends_before_the_second(self):
+        """An error after Wi-Fi is lost and before it returns is the first switch's failure; the return finds it ended."""
+        got = handover.h3_verdict(with_h3(round_row(), error="Failed to fetch", ended_at=5000, parts=((1000, 1),)), [])
+        self.assertEqual([s["h3"] for s in got["h3_switches"]], ["failed", "ended"])
+
+    def test_an_error_after_the_return_carried_the_first_switch_and_failed_the_second(self):
+        """A fetch that lived through Wi-Fi lost and died after its return carried the first switch, not failed it."""
+        got = handover.h3_verdict(with_h3(round_row(), error="Failed to fetch", ended_at=9000), [])
+        self.assertEqual([s["h3"] for s in got["h3_switches"]], ["carried", "failed"])
+
+    def test_a_connection_reused_from_an_earlier_round_is_this_rounds_when_it_took_its_request(self):
+        """Chromium keeps one connection across rounds: one opened before the round that took the round's request is the
+        round's, its moves before the round are not counted, and a connection that took no request in it is not."""
+        got = handover.h3_verdict(with_h3(round_row()), [
+            peer(9, "a", -900), peer(9, "b", -500), asked(9, 300), peer(9, "c", 3000),
+            peer(8, "x", 100), peer(8, "y", 3000), asked(8, -400)])
+        self.assertEqual(got["h3_connections"], 1)
+        self.assertEqual([s["moves"] for s in got["h3_switches"]], [1, 0])
+
+    def test_a_reused_connections_moves_after_the_round_are_not_the_returns(self):
+        """The last switch's span ends with the round: the same connection's moves in a later round are that round's."""
+        got = handover.h3_verdict(with_h3(round_row()), [
+            peer(9, "a", 100), asked(9, 300), peer(9, "b", 7000), peer(9, "c", 30_000)])
+        self.assertEqual([s["moves"] for s in got["h3_switches"]], [0, 1])
+
+    def test_a_round_without_the_fetch_or_started_off_wifi_is_void(self):
+        """No fetch beside the fill, or a round not started on Wi-Fi, reads void."""
+        self.assertEqual(handover.h3_verdict(round_row(), []), {"h3": "void"})
+        self.assertEqual(handover.h3_verdict(with_h3(round_row(network="cellular")), []), {"h3": "void"})
+
+
 class Ready(unittest.TestCase):
     def evaluate_raising(self, message):
         def evaluate(page, expression):
@@ -353,6 +488,21 @@ class Ready(unittest.TestCase):
                 handover.ready(None)
         finally:
             handover.devtools.evaluate = real
+
+
+class ArmOrders(unittest.TestCase):
+    def test_a_seed_shuffles_each_round_the_same_way_every_run(self):
+        """With a seed every round holds each arm once, the order is the seed's every run, and not one fixed order."""
+        arms = ["built", "built&change=recycle"]
+        got = handover.arm_orders(arms, 20, 7)
+        self.assertEqual(got, handover.arm_orders(arms, 20, 7))
+        self.assertTrue(all(sorted(o) == sorted(arms) for o in got))
+        self.assertGreater(len({tuple(o) for o in got}), 1)
+
+    def test_no_seed_rotates_by_one_a_round(self):
+        """Without a seed the arms rotate, as the runs before the seed did."""
+        self.assertEqual(handover.arm_orders(["a", "b", "c"], 4, None),
+                         [["a", "b", "c"], ["b", "c", "a"], ["c", "a", "b"], ["a", "b", "c"]])
 
 
 if __name__ == "__main__":
