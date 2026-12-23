@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 
 const { BASE, WT_URL, CERT_SHA256, CHROME_PATH } = process.env;
 const N = 12;
-const cell = (query) => `/harness/cell.html?autorun=1&frames=${N}&${query}`;
+const cell = (query) => `/lab/harness/cell.html?autorun=1&frames=${N}&${query}`;
 const cases = [
   ["ts on-demand d=1", cell(`n=${N}`)],
   ["ts on-demand d=4", cell(`d=4&n=${N}`)],
@@ -60,12 +60,12 @@ for (const [name, path] of cases) {
 }
 
 {
-  const { page, errors, close } = await open("/harness/");
+  const { page, errors, close } = await open("/lab/harness/");
   await page.waitForFunction(() => globalThis.__wtpacsDone, null, { timeout: 90_000 });
   const pageFailed = await page.evaluate(() => globalThis.__wtpacsFailed);
   const ok = pageFailed === 0 && errors.length === 0;
   if (!ok) failed += 1;
-  console.log(`${ok ? "ok  " : "FAIL"} self-check /harness/: ${pageFailed} failed ${errors.join(" | ")}`.trimEnd());
+  console.log(`${ok ? "ok  " : "FAIL"} self-check /lab/harness/: ${pageFailed} failed ${errors.join(" | ")}`.trimEnd());
   if (!ok) console.log(await page.locator("#log").innerText());
   await close();
 }
