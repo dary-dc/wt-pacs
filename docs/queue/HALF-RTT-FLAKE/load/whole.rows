@@ -1,3 +1,4 @@
 1 before rc=0 half_rtt_failed=0 failed=[] test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.18s
 2 after rc=0 half_rtt_failed=0 failed=[] test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.22s
 3 before rc=0 half_rtt_failed=0 failed=[] test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.56s
+4 after rc=0 half_rtt_failed=0 failed=[] test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 13.00s
