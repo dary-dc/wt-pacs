@@ -130,8 +130,8 @@ site; images of two commits of `claude/release-v0`.
 
 **Decides:** whether the page as written gives a host that keeps its users' visit reports and shows a series in a real
 browser at the release's commit. **Protocol:** the same workflow, with the page's `page()` rendering the image's own
-receiver of visit reports (`deploy/nginx/visit-report.conf`) with its log in `/var/lib/wt-pacs-reports` (root, `0700`)
-unless `REPORTS=0`, and certbot's deploy hook from step 4. Install at `d38be878b`, then: a new leaf for `CHAIN` and `KEY`,
+receiver of visit reports (`deploy/nginx/visit-report.conf`) with its log in `/var/lib/wt-pacs-reports` (root, `0700`;
+**corrected below**: a log reopen needs the folder to be nginx's worker user's) unless `REPORTS=0` (now `VISIT_REPORTS`), and certbot's deploy hook from step 4. Install at `d38be878b`, then: a new leaf for `CHAIN` and `KEY`,
 the hook run for another lineage (nothing copied) and for `CHAIN`'s (the transport's TCP 4433 then served the new leaf,
 by SHA-256 fingerprint); update to `f893d7743` (`claude/release-v0`); after the update and after the way back, a POST
 of `{"schema":4,"from":"team",…}` and one of `"from":"automated"`; the update again, the old one dropped; then
@@ -156,3 +156,40 @@ every 2 s, so this is when the check first passed, not when the server first ans
 **Limits:** GitHub's runners, loopback only, a test CA; the gate's three-frame grey series (one 16-bit `.j2c` three
 times), not a clinical one; SwiftShader, not a GPU; Chromium alone; certbot itself not run, its hook run as
 its documentation says it is.
+
+## The series' metadata, a log reopen and the inner port (2026-12-23)
+
+**Decides:** whether the page serves `/series/metadata`, keeps reports through a log reopen, and runs beside another
+listener on 8765. **Found** by the review of the section above, each absent from the page: the image's site reads the
+metadata from `alias /studies/…`, a folder the host does not have (404 for a viewer opened with no `?series=`); at a log
+reopen nginx's workers open `visits.log` again by its path, which a root-only `0700` folder refuses them (*theory*, from
+nginx.org's *Controlling nginx*, quoted in `deploy/BY-HAND.md` step 2); the inner hop was fixed at `127.0.0.1:8765`.
+**Changed:** `page()` rewrites `alias /studies/` to `/srv/wt-pacs-studies/` and `check()` compares `/series/metadata`
+with the series' file; the reports' folder is owned by nginx's worker user (`user` in `nginx -T`, else the built one in
+`nginx -V`, else `nobody`), `0700`, and the page says it rotates nothing and what one rotation is; a setting `INNER`
+(8765) goes into the site's plain listen and the report's `proxy_pass`, checked free at step 1; the setting is
+`VISIT_REPORTS`, as the image names it, refused if neither 0 nor 1. **Protocol:** the section above's, plus, after the
+old one is dropped: `visits.log` renamed, `nginx -s reopen`, one team's report; then the new file must hold 1 line, the
+renamed 2, and the error log no `[emerg]` naming `visits.log`. On the ARM64 runner `INNER=8766` and the host's own nginx
+answers on `127.0.0.1:8765`. Run 51401377975 at `f1f2f3084`; raw rows: `claude/work-ledger`,
+`docs/queue/BY-HAND-REPORTS-FIX/run-51401377975/`.
+
+| runner | nginx | `VISIT_REPORTS` | `INNER` | worker user | after the reopen: new, renamed | `/series/metadata` | Chromium, WT and WS | host after undo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| x86-64 | 1.24.0, Ubuntu's | 1 | 8765 | `www-data` (`user`) | 1, 2; no `[emerg]` | the file's, 4 checks | 3/3 exact, each | as found |
+| ARM64 | nginx.org mainline | 1 | 8766 | `nginx` (`user`) | 1, 2; no `[emerg]` | the file's, 4 checks | not run | as found |
+| x86-64 | 1.28.0, no HTTP/2 | 1 | 8765 | `www-data` (built, no `user`) | 1, 2; no `[emerg]` | the file's, 4 checks | 3/3 exact, each | as found |
+| x86-64 | 1.24.0, Ubuntu's | 0 | 8765 | `www-data` (`user`) | not run; `/visit-report` 404 | the file's, 4 checks | not run | as found |
+
+All *measured*; the other site gave one answer throughout on each. Without the transport during an update: 4.1–4.3 s
+from `docker stop` to `healthy` (polled every 2 s, as above). **The mutants**, each one runner on its own branch, each
+the fix undone in the page alone: the `/studies/` rewrite removed (`claude/host-by-hand-fix-mutant-studies`, run
+51401421576) red at step 9's first `check`, `/series/metadata` empty; the folder root's again
+(`claude/host-by-hand-fix-mutant-folder`, run 51401431649, attempt 2; attempt 1 failed in the workflow's own setup, 443
+in use at nginx's restart, as once before) red at the reopen: the new file 0 lines, the master had made it `www-data`'s
+in a `root 700` folder, and each of the four workers logged `[emerg] … open() "/var/lib/wt-pacs-reports/visits.log"
+failed (13: Permission denied)`, so the review's *theory* is now *measured* on x86-64 1.24.0; `INNER` not written into `proxy_pass`
+(`claude/host-by-hand-fix-mutant-inner`, run 51401434054, ARM64 with the host's 8765) red at the first team's report,
+not 204. **Limits:** as above; one rotation, by hand, not logrotate's; the reopen's failure without the fix is measured on
+one runner, not a host.
+
