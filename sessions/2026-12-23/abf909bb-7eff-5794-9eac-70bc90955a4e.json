@@ -1,0 +1,28 @@
+{
+ "input": 301,
+ "read": 23561660,
+ "w5m": 0,
+ "w1h": 195750,
+ "out": 77921,
+ "requests": 157,
+ "side_requests": 0,
+ "start_load": 44221,
+ "peak_context": 225161,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 7.838,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T15:13:11.829Z",
+ "through": "2026-12-23T16:36:18.122Z",
+ "session_id": "abf909bb-7eff-5794-9eac-70bc90955a4e",
+ "line": "usage: 157 requests (0 subagent), read 23562k, write 0 5m + 196k 1h, input 301, output 78k, start load 44k, peak context 225k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$7.84 at list price, claude-opus-5-5, through 2026-12-23 16:36 UTC",
+ "branch": "claude/wifi-loss-websocket-fix",
+ "remote_session": "cse_01BSzJmyeWK4B6q2nCoYaJXT",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
