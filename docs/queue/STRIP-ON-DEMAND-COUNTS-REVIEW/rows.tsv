@@ -1,0 +1,61 @@
+arm	k	utc	exit	first_fail
+after+lag	0	16:56:30	0	
+after+lag	1	16:56:32	0	
+before+lag	2	16:56:34	0	
+before+lag	3	16:56:36	0	
+before+lag	4	16:56:38	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+nowait+lag	5	16:56:40	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+lag	6	16:56:42	0	
+after+real	7	16:56:44	0	
+before+lag	8	16:56:46	0	
+nowait+lag	9	16:56:48	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+lag	10	16:56:50	0	
+nowait+lag	11	16:56:52	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+lag	12	16:56:54	0	
+before+lag	13	16:56:56	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	14	16:56:58	0	
+nowait+lag	15	16:57:00	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+nowait+lag	16	16:57:02	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+lag	17	16:57:04	0	
+before+lag	18	16:57:06	0	
+after+lag	19	16:57:08	0	
+nowait+lag	20	16:57:10	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	21	16:57:12	0	
+after+lag	22	16:57:14	0	
+before+lag	23	16:57:16	0	
+after+real	24	16:57:18	0	
+before+lag	25	16:57:20	0	
+nowait+lag	26	16:57:22	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	27	16:57:25	0	
+nowait+lag	28	16:57:27	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	29	16:57:29	0	
+after+lag	30	16:57:31	0	
+before+lag	31	16:57:33	0	
+after+lag	32	16:57:35	0	
+after+real	33	16:57:37	0	
+nowait+lag	34	16:57:39	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+lag	35	16:57:41	0	
+after+real	36	16:57:43	0	
+nowait+lag	37	16:57:45	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	38	16:57:47	0	
+after+real	39	16:57:49	0	
+after+real	40	16:57:51	0	
+before+lag	41	16:57:53	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	42	16:57:55	0	
+nowait+lag	43	16:57:57	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+before+lag	44	16:57:59	0	
+before+lag	45	16:58:01	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+nowait+lag	46	16:58:03	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+after+real	47	16:58:05	0	
+nowait+lag	48	16:58:07	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+nowait+lag	49	16:58:09	1	FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+before+lag	50	16:58:11	0	
+after+lag	51	16:58:13	0	
+after+lag	52	16:58:15	0	
+after+real	53	16:58:17	0	
+after+lag	54	16:58:19	0	
+nowait+lag	55	16:58:21	1	FAIL: series (htj2k): the strip: {"text":"0 ready to show · 0 on this device · 1 on the way · 2 not asked for · of 3","counts":"0 memory 0 cache 1 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+before+lag	56	16:58:23	0	
+before+lag	57	16:58:25	0	
+after+lag	58	16:58:27	0	
+after+real	59	16:58:29	0	
