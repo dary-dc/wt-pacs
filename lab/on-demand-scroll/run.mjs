@@ -1,5 +1,5 @@
 // A timed scroll over frames kept on the device, on the product's viewer under on demand, one arm a patched copy of the
-// client; `?opts={}` loads the lab hooks, `?scroll=1` (lab/viewer/hooks.js) records the paints: docs/client/evidence/on-demand-past-the-decoder.md §Protocol.
+// client; `?opts={}` loads the lab hooks, `?scroll=1` (lab/viewer/hooks.js) records the paints: docs/client/evidence/on-demand-past-the-decoder.md §2.
 //
 //   NODE_PATH=$(npm root -g) node lab/on-demand-scroll/run.mjs --series X.sbnd --out rows.jsonl
 //     [--arms today,aa,a,b,c] [--rest-arms today,c] [--speeds 10,20,30,40] [--rounds 5] [--first-round 0] [--seed 20261223]

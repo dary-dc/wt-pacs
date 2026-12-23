@@ -1,5 +1,5 @@
 // The scroll's measures per arm and speed, medians over rounds: node lab/on-demand-scroll/summary.mjs rows.jsonl.
-// What each measures: docs/client/evidence/on-demand-past-the-decoder.md §Protocol.
+// What each measures: docs/client/evidence/on-demand-past-the-decoder.md §2.
 import { readFileSync } from "node:fs";
 
 const quantile = (xs, q) => {
