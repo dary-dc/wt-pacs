@@ -114,3 +114,66 @@ showed every step at 25/s; speeds 10–40, since 50/s was past the paint path's 
   arms interleaved on it, never as a phone's: a phone's decoder and painter have other rates, so the speeds where each
   option matters move.
 * One series length (64, every frame inside the memory window); a series longer than the window is not run.
+
+## 3. Results (2026-12-23, *measured*)
+
+Protocol pushed at `0e3e8c958`, before the first counted run. Raw rows:
+[`lab/on-demand-scroll/rows/`](../../../lab/on-demand-scroll/rows/) (`g1024.jsonl`, `ct512.jsonl`, the series'
+metadata beside them); every cell `node lab/on-demand-scroll/summary.mjs <rows>`. No run failed, none had a frame
+short of kept, no page error. ct512's round 2 was cut twice by the session's limits (24 and 2 rows): both partial
+rounds discarded and the round run again whole.
+
+**g1024, rest 0**, medians of 5 rounds (`downShown` / `downWait` ms / `downPaints` / `backShown` / `settleMs` / `held` /
+`decodedPerStep`):
+
+| steps/s | today | aa (A/A) | (a) nearer | (b) let go | (c) from kept |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 1.00 / 28 / 1.00 / 1.00 / 2 / 64 / 0.50 | 1.00 / 24 / 1.00 / 1.00 / 2 / 64 / 0.50 | 1.00 / 27 / 1.00 / 1.00 / 2 / 64 / 0.50 | 1.00 / 24 / 1.00 / 1.00 / 21 / 1 / 1.00 | 1.00 / **2** / 1.00 / 1.00 / 2 / 64 / 0.44 |
+| 20 | 0.94 / 29 / 0.94 / 1.00 / 2 / 64 / 0.50 | 0.87 / 37 / 0.90 / 1.00 / 2 / 64 / 0.50 | 0.94 / 34 / 1.00 / 1.00 / 1 / 64 / 0.50 | 0.90 / 38 / 0.95 / 0.87 / 31 / 1 / 1.00 | **1.00** / **2** / 1.00 / 1.00 / 2 / 64 / 0.44 |
+| 30 | 0.52 / 27 / 0.67 / 1.00 / 1 / 64 / 0.50 | 0.51 / 28 / 0.52 / 1.00 / 1 / 64 / 0.50 | 0.22 / 32 / 0.97 / 1.00 / 2 / 64 / 0.50 | 0.49 / 26 / 0.56 / 0.52 / 33 / 1 / 0.98 | **0.95** / **2** / 1.00 / 1.00 / 2 / 64 / 0.44 |
+| 40 (past saturation) | 0.19 / 24 / 0.30 / 0.75 / 26 / 62 / 0.48 | 0.24 / 23 / 0.43 / 0.79 / 18 / 63 / 0.49 | 0.00 / 24 / 0.86 / 0.86 / 19 / 62 / 0.48 | 0.30 / 22 / 0.41 / 0.22 / 30 / 1 / 0.90 | 0.52 / 16 / 1.00 / 0.83 / 6 / 64 / 0.44 |
+
+`downShown` per round at rest 0 (rounds 0–4): 20/s today 0.86 0.84 0.94 1.00 1.00, aa 0.87 0.81 0.86 1.00 1.00, (c)
+1.00 in all five; 30/s today 0.49 0.46 0.52 0.75 0.71, aa 0.49 0.48 0.51 0.86 0.65, (c) 0.95 0.95 0.92 0.98 1.00. Rounds
+3 and 4 ran faster in every arm (a drift of the host, which the interleaving shares out). The A/A spread of
+`downShown`: 0.00 at 10/s, 0.07 at 20/s, 0.01 at 30/s. With a 1 s rest, (c) shows 1.00 down at 10–30/s and decodes
+nothing during the scroll (`decodedPerStep` 0.00: the whole series was decoded in the rest); today is as at rest 0.
+Mean decode on this host 15–18 ms a frame in today's arm, 21–24 ms in (c)'s (three decoders at work at once);
+`cpuBusy` at most 0.44 of the 4 cores, so the bound at 40/s is the step-to-paint path, not the cores.
+
+**ct512** (512², 12-bit, decode about 6 ms): see §3.1.
+
+### Verdict, by the bar as pre-registered: none clears it
+
+The bar asked a gain of 0.10 at **both** 20 and 30/s. At 20/s today already shows 0.94 of the steps down, so no option
+could gain 0.10 there: (c) shows 1.00 (+0.06), (a) 0.94, (b) 0.90. The bar was set before the counted runs and is
+kept as set; its error (a cell with less headroom than the gain it asked) is the protocol's, named here, not mended
+after the fact.
+
+**Outside the bar** (*measured*, not what the protocol gated on): only (c) improves the fast scroll. At 30/s it shows
+0.95 of the steps' own frames down the series against today's 0.52 (A/A 0.01), every frame of the path painted
+(`downPaints` 1.00 against 0.67), and it cuts each step's wait for its own frame from 24–29 ms to 2 ms at every speed
+from 10/s, at the cost of the whole 64-frame series decoded and held (128 MiB on g1024; today ends holding as many,
+scattered) and about 1.4 s of decoder time at the open (64 × about 22 ms, over three decoders) whether or not the reader scrolls. (a) paints more frames of
+the path past 20/s (0.97 a step at 30/s) but fewer of the reader's own (0.22 against 0.52): the paint loop spends
+itself on late frames, as predicted. (b) shows the path as today going down and halves it coming back (0.52 against
+1.00 at 30/s), holding one frame, as predicted. Every prediction of §2 held, but today's at 20/s (0.94, not falling).
+
+**Scope.** One host (4 cores, no GPU, software GL), headless Chromium 159, two synthetic HTJ2K series of 64 frames
+that fit the memory window, unchecked frames, loopback; speeds up to 30/s, 40/s past the host's paint path. Not run: a
+series longer than the window, a series kept in part, AV1 groups, a phone. The designs were written and fixed by the
+session that ran them; no advocate per option fixed them before the run (`CLAUDE.md` §Measurement), so each loser is
+owed its re-check by the review: (a) with the reader's own frame painted first, (b) as a memory change, not a scroll
+one.
+
+**For the owner, in plain words.** On demand decodes only the frame you are on. When you scroll faster than the
+decoder, each frame comes back a little after you have left it, and today the viewer throws that work away: on our
+test series at 30 slices a second only about half the slices you pass are ever drawn. Option (c), your idea, decodes
+the slices around you from the copies already on the device, the way *nearby* does, without using the network; on
+the same scroll it drew 95 % of the slices, and each slice appeared in about 2 ms instead of about 28 ms. It costs
+memory (the decoded frames around you, here 128 MiB) and some decoder work when the series opens. Painting late frames
+(a) draws more of the path but fewer of the slices you are actually on; letting frames go (b) saves memory and makes
+scrolling back slower. By the test I wrote before running, nothing passed, because at 20 slices a second today was
+already nearly perfect and the test asked for a 10-point gain there too; that was my test's mistake, not a result
+against (c). Whether to build (c) is yours, after the review's advocates have checked (a) and (b) were given a fair
+shape.

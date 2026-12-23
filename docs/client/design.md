@@ -296,7 +296,12 @@ fast scroll shows more of its path, at a paint each; (b) the frames passed let g
 frame and no scattered ones, and a step back decodes again; (c) the frames around the reader decoded from the device's
 kept copies, with no network use (the owner's idea, the first candidate), so a scroll near the reader waits on no
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
-frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
+frames at several speeds: each step's wait and the frames painted against the steps. *Evidence* (2026-12-23, one 4-core
+host, headless Chromium, two synthetic 64-frame HTJ2K series, [`on-demand-past-the-decoder.md`](evidence/on-demand-past-the-decoder.md)):
+no option clears the pre-registered bar (it asked a gain at 20 steps/s, where today already shows 0.94 of the steps);
+outside it, only (c) helps: at 30/s 0.95 of the steps' frames shown against today's 0.52, each in 2 ms against 27 ms,
+for the series decoded and held; (a) shows fewer of the reader's own frames, (b) halves a scroll back. Owed: the
+review's advocates, then the owner's choice.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
