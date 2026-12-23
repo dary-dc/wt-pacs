@@ -5,9 +5,9 @@
  *
  *   node lab/fast-link/run.mjs --cell 1000-40 --seed SEED [--run 1] [--rounds 10] [--smoke] [--arms A,B]
  *     [--kinds plain,jump] [--limit-ms 30000] [--idle-ms 5000] [--series DIR] [--server PATH] [--chrome PATH]
- *     [--page COMMIT] [--out FILE] [--trace DIR]
- *   --trace: each visit's server controller and path traces and Chrome's net log, reduced into the row's `start`
- *   (lab/wt-start-mode/README.md); the server must be built with `telemetry`.
+ *     [--page COMMIT] [--out FILE] [--trace DIR [--net-log] [--server-untraced PATH]]
+ *   --trace: each visit's server controller and path traces (and with --net-log Chrome's net log), reduced into the row's
+ *   `start` (lab/wt-start-mode/README.md); the server must be built with `telemetry`. Arm WTu: WT on the untraced server.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -38,6 +38,8 @@ const IDLE_MS = Number(arg("--idle-ms", 5_000));
 const LIMIT_MS = Number(arg("--limit-ms", 30_000));
 const PAGE_COMMIT = arg("--page");
 const TRACE = argv.includes("--trace") ? path.resolve(arg("--trace")) : null;
+const NET_LOG = argv.includes("--net-log");
+const SERVER_UNTRACED = arg("--server-untraced");
 const OUT = path.resolve(arg("--out", path.join(ROOT, `lab/fast-link/rows/${CELL}-${RUN}.jsonl`)));
 if (!CELLS[CELL]) throw new Error(`--cell ${CELL}: one of ${Object.keys(CELLS).join(" ")}`);
 if (!SEED || !PAGE_COMMIT) throw new Error("--seed and --page: the page's seed and the commit that fixed it (§4 Order)");
@@ -51,6 +53,7 @@ const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${
 const ARMS = {
   WT,
   "WT'": WT,
+  WTu: { ...WT, untraced: true },
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
@@ -194,7 +197,7 @@ await sleep(500);
 const { chromium } = createRequire(import.meta.url)("playwright");
 const CHROME = arg("--chrome");
 
-const traceEnv = () => (TRACE ? { WTPACS_CC_TRACE: `${T}/cc.jsonl`, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50",
+const traceEnv = (arm) => (TRACE && !arm.untraced ? { WTPACS_CC_TRACE: `${T}/cc.jsonl`, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50",
   WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl` } : {});
 
 async function startServer(arm, netns) {
@@ -207,10 +210,11 @@ async function startServer(arm, netns) {
     }
     return { k, banner: nginxVersion };
   }
-  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
+  if (arm.untraced && !SERVER_UNTRACED) throw new Error("STOP: arm WTu needs --server-untraced");
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", arm.untraced ? SERVER_UNTRACED : SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
     "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
-  `${T}/server.log`, traceEnv());
+  `${T}/server.log`, traceEnv(arm));
   await until(`${T}/server.log`, "telemetry=");
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
@@ -225,7 +229,7 @@ async function visit(link, round, name, kind, prev) {
     server = await startServer(arm, link.netns);
     row.banner = server.banner;
     const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
-    const netLog = TRACE ? [`--log-net-log=${T}/netlog.json`, "--net-log-capture-mode=Default"] : [];
+    const netLog = TRACE && NET_LOG && !arm.untraced ? [`--log-net-log=${T}/netlog.json`, "--net-log-capture-mode=Default"] : [];
     browser = await chromium.launch({ headless: true, executablePath: CHROME, args: [...switches, ...netLog] });
     browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
     Object.assign(row, { browser: browser.version(), switches });
@@ -235,6 +239,7 @@ async function visit(link, round, name, kind, prev) {
     await page.goto(`http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/page.html`);
     await page.waitForFunction(() => globalThis.__ready);
     const [c0, t0, n0, w0] = [counters(link), threads(), cores(), performance.now()];
+    row.visitMonoMs = Number(process.hrtime.bigint()) / 1e6;
     let guard;
     const r = await Promise.race([
       page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs: LIMIT_MS }),
@@ -275,7 +280,7 @@ async function visit(link, round, name, kind, prev) {
     await browser?.close().catch(() => {});
     if (server) await stop(server.k);
   }
-  if (TRACE) keepTrace(row);
+  if (TRACE && !arm.untraced) keepTrace(row);
   return row;
 }
 
@@ -284,7 +289,7 @@ function keepTrace(row) {
   const name = `${CELL}-${RUN}-r${row.round}-${row.arm.replace("'", "p")}-${row.kind}`;
   fs.mkdirSync(path.join(TRACE, "netlog"), { recursive: true });
   try {
-    row.start = JSON.parse(sh(`python3 lab/wt-start-mode/reduce.py ${T}/netlog.json ${T}/cc.jsonl ${T}/path.jsonl ${envelope(0)}`));
+    row.start = JSON.parse(sh(`python3 lab/wt-start-mode/reduce.py ${T}/netlog.json ${T}/cc.jsonl ${T}/path.jsonl ${envelope(0)} ${row.visitMonoMs}`));
   } catch (e) {
     row.start = { error: String(e?.message ?? e).slice(0, 400) };
   }

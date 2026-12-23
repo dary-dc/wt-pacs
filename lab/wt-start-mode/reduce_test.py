@@ -53,6 +53,10 @@ def visit(dir, resent_at=None, truncated=False):
     cc = [
         {"start_ns": start_ns, "t_us": 40_000, "window": 241_000, "in_flight": 0, "delivered": 1_000, "lost": 0,
          "srtt_us": 333_000, "latest_us": 40_000, "mode": "Startup"},
+        {"start_ns": start_ns, "t_us": 60_000, "window": 5_304, "in_flight": 9, "delivered": 30_000, "lost": 0,
+         "srtt_us": 41_000, "latest_us": 41_000, "mode": "ProbeRtt"},
+        {"start_ns": start_ns, "t_us": 100_000, "window": 999_999, "in_flight": 9, "delivered": 300_000, "lost": 0,
+         "srtt_us": 41_000, "latest_us": 41_000, "mode": "ProbeRtt"},
         {"start_ns": start_ns, "t_us": 200_000, "window": 300_000, "in_flight": 9, "delivered": 900_000, "lost": 1_200,
          "srtt_us": 41_000, "latest_us": 160_000, "mode": "Startup"},
         {"start_ns": start_ns, "t_us": 900_000, "window": 900_000, "in_flight": 0, "delivered": 9_000_000, "lost": 1_200,
@@ -101,6 +105,17 @@ class Reduce(unittest.TestCase):
         self.assertEqual(s["largestSampleMsBeforeFrame0"], 160)
         self.assertEqual(s["path"]["lost_packets"], 1)
 
+    def test_the_time_at_a_small_window_counts_from_the_data_s_start_to_frame_0(self):
+        """Below 1 MB from 60 to 200 ms, frame 0's row; the row before the data started is not counted."""
+        self.assertEqual(visit(self.dir)["server"]["smallWindowMsBeforeFrame0"], 140)
+
+    def test_without_a_net_log_the_server_lands_on_the_driver_s_clock(self):
+        """No net log: the connection's start is read from the visit's own CLOCK_MONOTONIC time."""
+        visit(self.dir)
+        (self.dir / "netlog.json").unlink()
+        r = reduce.reduce(self.dir / "netlog.json", self.dir / "cc.jsonl", self.dir / "path.jsonl", 800_000, T0 + 15)
+        self.assertEqual((r["client"], r["server"]["connectionStart"]), ({}, 6))
+
     def test_a_net_log_cut_at_the_browser_s_end_still_reads(self):
         """A net log without its closing brackets reads the same."""
         self.assertEqual(visit(self.dir, truncated=True)["client"]["ready"], 83)
@@ -109,27 +124,34 @@ class Reduce(unittest.TestCase):
 class Split(unittest.TestCase):
     def test_each_signature_marks_its_own_visit(self):
         """(a) a sample ≥ 150 ms, (b) an early resend or a connection ≥ 100 ms late, (c) a BLOCKED frame before frame 0
-        or media ≥ 150 ms after ready, (d) a drop or lost bytes."""
+        or media ≥ 150 ms after ready, (d) a drop or lost bytes,
+        (e) ≥ 150 ms at a window under 1 MB before frame 0."""
         start = visit(Path(tempfile.mkdtemp()), resent_at=60)
         row = {"counters": {"server->client": [{"dropped": 0}]}, "F0": 500}
-        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": True, "d": True})
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": True, "d": True, "e": False})
         row["F0"] = 160
         start["server"]["atFrame0"]["lost"] = 0
         start["server"]["largestSampleMsBeforeFrame0"] = 150
         start["client"]["resent"] = []
         start["server"]["connectionStart"] = start["client"]["firstSent"] + 100
-        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": False, "d": False})
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": False, "d": False, "e": False})
         row["counters"]["server->client"][0]["dropped"] = 1
         self.assertTrue(split.signature({"start": start, "row": row})["d"])
         row["counters"]["server->client"][0]["dropped"] = 0
         start["server"]["connectionStart"] = start["client"]["firstSent"] + 99
         start["server"]["largestSampleMsBeforeFrame0"] = 149
         start["client"]["resent"] = []
+        start["server"]["firstAck"]["t"] = start["server"]["connectionStart"] + 150
+        self.assertTrue(split.signature({"start": start, "row": row})["b"])
+        start["server"]["firstAck"]["t"] = start["server"]["connectionStart"] + 149
+        start["server"]["smallWindowMsBeforeFrame0"] = 150
+        self.assertTrue(split.signature({"start": start, "row": row})["e"])
+        start["server"]["smallWindowMsBeforeFrame0"] = 149
         start["client"]["firstMedia"] = start["client"]["ready"] + 150
         self.assertTrue(split.signature({"start": start, "row": row})["c"])
         start["client"]["firstMedia"] = start["client"]["ready"] + 149
         start["server"]["atFrame0"]["lost"] = 0
-        self.assertEqual(split.signature({"start": start, "row": row}), {"a": False, "b": False, "c": False, "d": False})
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": False, "b": False, "c": False, "d": False, "e": False})
 
 
 if __name__ == "__main__":

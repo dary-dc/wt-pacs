@@ -27,12 +27,14 @@ def signature(r):
     c, s, row = r["start"]["client"], r["start"]["server"], r["row"]
     resent_early = any(p["t"] < (c.get("ready") or float("inf")) for p in c.get("resent", []))
     late_connection = (s.get("connectionStart") or 0) - (c.get("firstSent") or 0) >= 100
+    late_first_ack = (s.get("firstAck") or {}).get("t", 0) - (s.get("connectionStart") or 0) >= 150
     shaper_drops = sum(q["dropped"] for q in row["counters"]["server->client"])
     return {
         "a": (s.get("largestSampleMsBeforeFrame0") or 0) >= 150,
-        "b": resent_early or late_connection,
+        "b": resent_early or late_connection or late_first_ack,
         "c": (c.get("firstBlocked") is not None and c["firstBlocked"] < row["F0"]) or (c.get("firstMedia") or 0) - (c.get("ready") or 0) >= 150,
         "d": shaper_drops > 0 or (s.get("atFrame0") or {}).get("lost", 0) > 0,
+        "e": (s.get("smallWindowMsBeforeFrame0") or 0) >= 150,
     }
 
 
@@ -46,7 +48,12 @@ def main(paths):
     visits = [{"row": r, "start": r["start"], "client": r["start"]["client"], "server": r["start"]["server"],
                "mode": "slow" if r["F0"] >= SLOW_F0_MS else "fast"} for r in rows if r.get("start") and r.get("F0") is not None]
     by = {m: [v for v in visits if v["mode"] == m] for m in ("fast", "slow")}
-    print(f"visits {len(visits)}: fast {len(by['fast'])}, slow {len(by['slow'])} (slow: F0 >= {SLOW_F0_MS} ms)\n")
+    print("| arm | visits | slow (F0 >= %d ms) | F0 median fast | F0 median slow |\n| --- | --- | --- | --- | --- |" % SLOW_F0_MS)
+    for arm in sorted({r["arm"] for r in rows}):
+        f0 = [r["F0"] for r in rows if r["arm"] == arm and r.get("F0") is not None]
+        slow = [x for x in f0 if x >= SLOW_F0_MS]
+        print(f"| {arm} | {len(f0)} | {len(slow)} | {med(x for x in f0 if x < SLOW_F0_MS)} | {med(slow)} |")
+    print(f"\ntraced visits {len(visits)}: fast {len(by['fast'])}, slow {len(by['slow'])}\n")
     if min(len(by["fast"]), len(by["slow"])) < MIN_A_MODE:
         print(f"fewer than {MIN_A_MODE} visits in a mode: the modes cannot be split (§3)")
     print("| step, ms from the client's creation | fast median | slow median | slow − fast |\n| --- | --- | --- | --- |")
@@ -55,17 +62,19 @@ def main(paths):
         a, b = med(f(v) for v in by["fast"]), med(f(v) for v in by["slow"])
         print(f"| {name} | {a} | {b} | {None if a is None or b is None else round(b - a, 1)} |")
     print("\n| theory | fast with its mark | slow with its mark | shown (§3) |\n| --- | --- | --- | --- |")
-    for k in "abcd":
+    for k in "abcde":
         nf, ns = (sum(signature(v)[k] for v in by[m]) for m in ("fast", "slow"))
-        shown = by["slow"] and by["fast"] and ns >= SHOWN_IN_SLOW * len(by["slow"]) and nf <= SHOWN_IN_FAST * len(by["fast"])
+        shown = min(len(by["slow"]), len(by["fast"])) >= MIN_A_MODE and ns >= SHOWN_IN_SLOW * len(by["slow"]) and nf <= SHOWN_IN_FAST * len(by["fast"])
         print(f"| ({k}) | {nf} of {len(by['fast'])} | {ns} of {len(by['slow'])} | {'yes' if shown else 'no'} |")
-    print("\n| round | arm | kind | mode | F0 | first in | server conn | first ack sample | ready | ask | first media | resent | gap-acks | largest sample to F0 |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    print("\n| round | arm | kind | mode | F0 | first in | server conn | first ack sample | ready | ask | first media | resent "
+          "| largest sample to F0 | small window ms | client socket drops |")
+    print("| --- " * 15 + "|")
     for v in visits:
         r, c, s = v["row"], v["client"], v["server"]
         print(f"| {r['round']} | {r['arm']} | {r['kind']} | {v['mode']} | {r['F0']:.0f} | {c.get('firstReceived')} | {s.get('connectionStart')} | "
               f"{(s.get('firstAck') or {}).get('latestMs')} | {c.get('ready')} | {c.get('askSent')} | {c.get('firstMedia')} | "
-              f"{len(c.get('resent', []))} | {c.get('acksWithGaps')} | {s.get('largestSampleMsBeforeFrame0')} |")
+              f"{len(c.get('resent', []))} | {s.get('largestSampleMsBeforeFrame0')} | {s.get('smallWindowMsBeforeFrame0')} | "
+              f"{r['counters']['clientUdp']['RcvbufErrors']} |")
 
 
 if __name__ == "__main__":

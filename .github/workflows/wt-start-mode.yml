@@ -1,4 +1,4 @@
-# Why a QUIC visit starts late: fast-link's 1000-40 cell, WT and WT' only, traced. docs/transport/evidence/late-quic-start.md §3.
+# Why a QUIC visit starts late: fast-link's 1000-40 cell, WT traced and WTu untraced. docs/transport/evidence/late-quic-start.md §7.
 # What runs is lab/wt-start-mode/plan.json's mode: off, smoke or counted (lab/wt-start-mode/README.md).
 name: wt-start-mode
 
@@ -117,8 +117,10 @@ jobs:
           path: lab/htj2k-transports/.nginx
           key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
       - run: lab/htj2k-transports/runner-setup.sh "$SERIES"
-      - name: The server with the GET path and its traces, the clients' bundles
+      - name: The server with the GET path, untraced and traced; the clients' bundles
         run: |
+          cargo build -q --release -p series-server --features lab-get
+          cp target/release/series-server target/release/series-server-untraced
           cargo build -q --release -p series-server --features lab-get,telemetry
           bash lab/htj2k-transports/build.sh
       - name: The shaper's qdiscs and the TCP buffers' ceiling
@@ -133,8 +135,8 @@ jobs:
           NAME: ${{ matrix.name }}
         run: |
           # shellcheck disable=SC2086
-          NODE_PATH="$(npm root -g)" node lab/fast-link/run.mjs $ARGS --arms "WT,WT'" --chrome /opt/google/chrome/chrome \
-            --trace lab/wt-start-mode/rows/trace --out "lab/wt-start-mode/rows/${NAME// /-}.jsonl"
+          NODE_PATH="$(npm root -g)" node lab/fast-link/run.mjs $ARGS --arms "WT,WTu" --chrome /opt/google/chrome/chrome \
+            --trace lab/wt-start-mode/rows/trace --server-untraced target/release/series-server-untraced --out "lab/wt-start-mode/rows/${NAME// /-}.jsonl"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,7 +1,8 @@
 # Why a QUIC visit sometimes starts ~300 ms late
 
 *Theory and a pre-registered run, 2026-12-23, by the session that builds and runs it. §1–§3 are fixed before any counted
-row; §4 is the run as built; §5 the results. Every number is labelled measured, source or theory.*
+row; §4 is the run as built; §6 run 1's results; §7 a second stage fixed after run 1 and before its own rows. Every number is
+labelled measured, source or theory.*
 
 ## 1 · The decision
 
@@ -116,4 +117,68 @@ GitHub's `ubuntu-24.04` runners (4 cores), the runner's Chrome 158 headless, a k
 random loss), one cell. Times from a runner are compared only between visits of this run. A cause shown here is shown
 for Chrome on Linux against this server on this shaper; a phone's stack or a real path may add or remove it.
 
-*§6 results and §7 for the owner follow the run.*
+*§6 is run 1; §7 the second stage, fixed before its rows; §8 its results and §9, for the owner, follow it.*
+
+## 6 · Run 1, 2026-12-23 (measured)
+
+Run 51221572506 at `110b26336` (page `17abb6bce`), GitHub `ubuntu-24.04`, Chrome 158 headless, 40 visits, none failed;
+rows `lab/wt-start-mode/rows/1000-40-run-1.jsonl`, the server's traces `rows/trace/`, the net logs in the run's artifact;
+the reading `rows/split-run-1.md` (`split.py` on `1000-40-run-1.rereduced.jsonl`, the rows with `start` recomputed from
+the kept traces by this commit's `reduce.py`: identical but for the window time of (e) below).
+
+**By §1's rule: the modes did not appear.** F0 was ≥ 350 ms in 1 visit of 40 (WT, round 1, jump: 463 ms); the other 39
+were 182–262 ms. So §3's split cannot be made, and no theory is shown or refuted on these rows.
+
+**But the run is not the rig of §2, and it measured why** (measured, these rows against FAST-LINK-RUN's at 1000 · 40):
+
+| | FAST-LINK-RUN, WT and WT′ | this run, WT and WT′ |
+| --- | --- | --- |
+| Chrome's IO thread, ms a MB received (median) | 4.6 | 16.1 |
+| datagrams Chrome's socket dropped (`RcvbufErrors`), a visit | 0 in all 60 QUIC visits | 3 843–11 763 in all 40 |
+| plain fill F | 445–903 ms, two modes | 698–897 ms, one |
+| F0 ≥ 350 ms | 10 of 20 | 1 of 40 |
+
+The shaper dropped nothing in either run; the server's lost packets match Chrome's socket drops visit by visit. So the
+net log at `Default` capture, an event per packet and frame on Chrome's IO thread, tripled the IO thread's cost a MB and
+overflowed Chrome's socket buffer: the observer changed Chrome's receive path and, with it, the bimodal start. §4's
+claim that the observers "cannot make the split" was wrong: they removed it.
+
+**The one slow visit, read from the server's controller trace** (measured, one visit; the source below): its handshake
+and first media were the fast visits' (ready 82 ms, first media 85 ms, against medians 84 and 85); the ~250 ms was spent
+after the media started. At its first acknowledgement batch quinn's `bbr` entered ProbeRtt in this visit and in every
+fast one (mode `ProbeRtt`, window 5 304 B at ~82 ms). In fast visits the window rose to 2–4 MB within ~20 ms; in the slow
+one it stayed at 156 574 B from 103 to 285 ms, then BBR left ProbeRtt and the window grew. Time at a window under 1 MB
+between the data's start and frame 0: 321 ms in the slow visit, 0–103 ms in the 39 fast ones.
+
+Source, quinn-proto 0.11.19 `src/congestion/bbr/mod.rs`: the min-RTT filter counts as expired before ProbeRtt has ever
+run, "`.probe_rtt_last_started_at.map(|last| now.saturating_duration_since(last) > Duration::from_secs(10)).unwrap_or(true)`",
+so the first batch not application-limited enters ProbeRtt; there the window is "`self.get_target_cwnd(K_MODERATE_PROBE_RTT_MULTIPLIER)`"
+(0.75 of the bandwidth estimate × min RTT, `PROBE_RTT_BASED_ON_BDP: bool = true`), and it leaves only "`K_PROBE_RTT_TIME:
+Duration = Duration::from_millis(200)`" after in flight first fell under that window, at a round's start. *Theory, from
+the source and this one visit:* the start's ProbeRtt window is 0.75 × the first bandwidth samples × 40 ms; when those
+samples are high (acknowledgements arriving bunched) the window is megabytes and the ProbeRtt costs nothing; when they
+are low it holds ~150 KB a round trip for 200 ms, about the ~300 ms of §2. A busier Chrome IO thread bunches its
+acknowledgements, which would make the fast case the usual one, as here. This is a fifth theory, **(e)**, not one of
+§3's; it is tested in §7, not taken from this run.
+
+## 7 · Stage 2: the run without Chrome's net log (pre-registered before its rows)
+
+* **Rig:** run 1's, cell `1000-40`, ten rounds, seed `wt-start-mode-2026-12-23`, run `2`; **no net log**. Arms
+  **WT** (the `telemetry` build, the server's controller and path traces on) and **WTu** (the `lab-get` build FAST-LINK-RUN
+  ran, no trace), both kinds, interleaved in the seeded order: 40 visits. Without a net log, the server's times are read
+  from the driver's CLOCK_MONOTONIC as it asks the page for the visit (`visitMonoMs`), not from the client's creation.
+* **(e) The start's ProbeRtt at a small window.** *Predicts:* in WT's slow visits only, ≥ 150 ms at a window under
+  1 000 000 B between the data's start (20 000 B delivered) and frame 0; handshake and first acknowledgement as in fast
+  visits. *Signature:* that time ≥ 150 ms (the fast visits of run 1 reached at most 103 ms; ProbeRtt's floor is 200 ms).
+* **The other signatures, server side only:** (a) as §3; (b) the server's connection ≥ 100 ms after the visit's start,
+  or its first acknowledgement ≥ 150 ms after its connection began (a client's timer resend delays it); (d) as §3.
+  (c) needs the net log and is not read.
+* **Predictions (theory, from §6):** both arms bimodal again, about half their visits slow (§2's 10 of 20); WT's and
+  WTu's slow counts within what two draws of 20 at one rate allow; (e) shown, (a), (b), (d) refuted.
+* **Reading and rule:** §3's, on WT's traced visits (shown: ≥ 90 % of slow, ≤ 10 % of fast; at least 3 visits a mode),
+  with each arm's slow count beside it. *If WTu is bimodal and WT is not,* the server's trace changes the start too and
+  its rows cannot split it: say so. *If neither is bimodal,* the mode is not reproduced on this harness without the
+  other arms of FAST-LINK-RUN between visits: say so; next, FAST-LINK-RUN's five arms again with the server traced.
+* **If (e) is shown:** the product change proposed is one line in the carried quinn-proto patch: start the min-RTT
+  filter as fresh, `probe_rtt_last_started_at: Some(now)` at the controller's construction, so the first ProbeRtt comes
+  10 s in, not at the first acknowledgement. Not built here; its row and review are appended for the owner's word.

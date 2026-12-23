@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """One visit's start, read from Chrome's net log and the server's controller and path traces. lab/wt-start-mode/README.md
 
-    python3 lab/wt-start-mode/reduce.py NETLOG CC_TRACE PATH_TRACE FRAME0_BYTES   # one JSON object on stdout
+    python3 lab/wt-start-mode/reduce.py NETLOG CC_TRACE PATH_TRACE FRAME0_BYTES [VISIT_MONO_MS]   # JSON on stdout
 
-Times are milliseconds from the WebTransport client's creation in the net log, on CLOCK_MONOTONIC as the server's are.
+Times are milliseconds on CLOCK_MONOTONIC, the server's clock and the net log's, from the WebTransport client's creation
+in the net log, or without one from VISIT_MONO_MS, the driver's clock as it asked the page for the visit.
 """
 import json
 import sys
@@ -12,6 +13,8 @@ from pathlib import Path
 BIN_MS = 25
 BINS_TO_MS = 1000
 H3_CONTROL = 3
+DATA_STARTED_BYTES = 20_000
+SMALL_WINDOW = 1_000_000
 
 
 def load_netlog(path):
@@ -83,20 +86,23 @@ def server_side(cc, path, frame0_bytes, t0):
                            "window": r["window"], "inFlight": r["in_flight"], "delivered": r["delivered"], "lost": r["lost"], "mode": r["mode"]}
     frame0 = next((r for r in cc if r["delivered"] >= frame0_bytes), None)
     closed = next((p for p in path if p.get("closed")), path[-1] if path else None)
+    to_frame0 = [r for r in cc if r["delivered"] >= DATA_STARTED_BYTES and (frame0 is None or r["t_us"] <= frame0["t_us"])]
+    small = sum(b["t_us"] - a["t_us"] for a, b in zip(to_frame0, to_frame0[1:]) if a["window"] < SMALL_WINDOW)
     return {
         "connectionStart": on_client(0),
         "firstAck": row(cc[0]),
         "largestSampleMsBeforeFrame0": max((r["latest_us"] / 1e3 for r in cc if frame0 is None or r["t_us"] <= frame0["t_us"]), default=None),
         "atFrame0": row(frame0),
+        "smallWindowMsBeforeFrame0": small / 1e3,
         "end": row(cc[-1]),
         "path": closed and {k: closed[k] for k in ("rtt_us", "min_rtt_us", "cwnd", "congestion_events", "lost_packets", "sent_packets", "current_mtu")},
     }
 
 
-def reduce(netlog_path, cc_path, path_path, frame0_bytes):
-    t0, client = client_side(netlog_events(load_netlog(netlog_path))) if Path(netlog_path).exists() else (None, {})
+def reduce(netlog_path, cc_path, path_path, frame0_bytes, visit_mono_ms=None):
+    t0, client = client_side(netlog_events(load_netlog(netlog_path))) if Path(netlog_path).exists() else (visit_mono_ms, {})
     return {"client": client, "server": server_side(jsonl(cc_path), jsonl(path_path), frame0_bytes, t0)}
 
 
 if __name__ == "__main__":
-    print(json.dumps(reduce(sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]))))
+    print(json.dumps(reduce(*sys.argv[1:4], int(sys.argv[4]), float(sys.argv[5]) if len(sys.argv) > 5 else None)))
