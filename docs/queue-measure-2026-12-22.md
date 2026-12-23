@@ -606,7 +606,9 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
-| EXACT-ONE-DOWNLOADER-TRIAL | 12-23 16:40 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `claude/one-downloader-trial` from `claude/one-connection-trial`; `docs/client/evidence/exact-frames-as-further-indexes.md`, rows; draft PR | 12-29 12:00 |
+| EXACT-ONE-DOWNLOADER-THEORY-FIX | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | the same section on `claude/one-connection-trial`; PR 747 updated | 12-27 20:00 |
+| EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| EXACT-ONE-DOWNLOADER-TRIAL | 12-23 16:40 | EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW done | `claude/one-downloader-trial` from `claude/one-connection-trial`; `docs/client/evidence/exact-frames-as-further-indexes.md`, rows; draft PR | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW | 12-23 16:40 | EXACT-ONE-DOWNLOADER-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -4449,6 +4451,25 @@ Blind, §Reviews.
 ### EXACT-ONE-DOWNLOADER-THEORY-REVIEW
 
 Blind, §Reviews.
+
+### EXACT-ONE-DOWNLOADER-THEORY-FIX (appended by EXACT-ONE-DOWNLOADER-THEORY-REVIEW, 2026-12-23)
+
+*Decides:* whether E, as the theory counts it, can tie PR on J1, and so whether its trial is worth running as pre-registered.
+*Plan.* From `docs/queue/EXACT-ONE-DOWNLOADER-THEORY-REVIEW/findings.md` on `claude/work-ledger`, in place in
+`docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, theory only, nothing built. **B1**: the serial
+send (`Media::send` awaits the whole frame, `link.rs:130-135`) holds J1's stream from opening until the exact frame's write
+returns, so the band alone does not cure J1 (derived +0.09 to +0.84 s over PR). Simplest first: (a) E gains a part that
+lets an ask's stream open while a frame waits for window room, counted in §1 with a test the build row names; or (b) the
+page predicts E fails J1 and says what then decides. §3's J1 row, §4's prediction, §2's press term (bounded: one fill
+frame's bytes over the rate) and §5's readings corrected; the window-full premise read from rows or named as the pilot's
+first reading. **M1**: §5 made able to read LTE (the void's cause found in the pilot, or the cap set from the keep rate
+so 8 pairs are expected), before any counted visit. **m1, m2** as worded. Checked by: each derived figure recomputed in the
+page; the design.md line moved if E's description changes; the line doc's size step run on the merged tree.
+
+### EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW
+
+Blind, §Reviews: B1 and M1 closed as the findings ask, the minors as worded, every changed figure recomputed, nothing else
+changed. Ends "ready to run" for EXACT-ONE-DOWNLOADER-TRIAL, or fix rows.
 
 ### EXACT-ONE-DOWNLOADER-TRIAL (appended by EXACT-ONE-DOWNLOADER-THEORY, 2026-12-23)
 
