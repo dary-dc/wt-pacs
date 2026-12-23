@@ -16,7 +16,8 @@ LINGER=15
 mkdir -p "$OUT"
 
 source "$HERE/../serve.sh"
-trap 'kill "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
+# Waited on, so the next arm's server finds its ports free.
+trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
 LINK=$([[ $LINK == ws ]] && echo ws || echo port) serve "$SBND" "$METADATA" "$OUT/host-$LABEL-$LINK"
 adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
 

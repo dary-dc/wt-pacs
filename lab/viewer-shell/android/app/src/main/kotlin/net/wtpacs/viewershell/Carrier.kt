@@ -82,6 +82,7 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
                 post(WebMessageCompat(bytes.toByteArray()))
                 return
             }
+            if (view == null) return
             var i = 0
             while (i < bytes.size && !ended) {
                 val n = minOf(RING_BYTES / 4, bytes.size - i)
