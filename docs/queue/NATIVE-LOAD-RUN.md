@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 19:08 UTC
+heartbeat: 2026-12-23 19:19 UTC
 by: fiEUu1wf
-outputs: claude/native-load-run 062401aa7
+outputs: claude/native-load-run 58e405e8d
 
 ## Resume
 
+2026-12-23 19:19 UTC: counted run 51411941859 in progress; hold run 2 stopped on a /proc race, fixed at 58e405e8d and rerun as run 51417121178 (only that job). Next: collect rows of both runs into lab/load-by-transport/rows/counted/ (drop the stopped hold run 2 partial to rows/stopped/), summary.py, §Results.
 2026-12-23 19:08 UTC: counted run 51411941859 (18 jobs) in progress since ~19:00; local server tests (default, lab-levers, telemetry) pass; the full gate needs the WASM pkg (wasm-pack absent here) — named, not run. Next: rows to lab/load-by-transport/rows/counted/, summary.py, §Results, design.md lines, line doc, PR.
 2026-12-23 18:53 UTC: A3 at cf5c911b1 (pilot: N=64 not carried; count N=1,16). Counted run started at 062401aa7 (18 jobs, ~1.5-2 h). Next: wait (gh api actions/runs?branch=claude/native-load-run), download rows to lab/load-by-transport/rows/counted/, summary.py, §Results.
 2026-12-23 18:32 UTC: pilot run 51401874358 still running (started 18:07). Next: read pilot rows, commit rows/pilot/, A3 amendment, mode counted.
