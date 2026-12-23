@@ -670,7 +670,8 @@ Done 2026-10-17 (row 264), as proposed: all three files moved.*
 `index.html`, `cell.html` and `shell.js` (428 lines) are the lab's, and the image never served them; a reader of
 `client/` met them among the product. They are now [`lab/harness/`](../lab/harness/), with `cellcheck.sh` and
 `cellcheck.mjs`, which drive them, beside them (from `scripts/`). The dev host's `/harness/` route points there, so
-every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. `deploy/check_equivalence.sh` dropped
+every URL the pages, `cellcheck.mjs` and the lab's drivers open is unchanged. *Corrected 2026-12-23: the `/harness/` route was
+removed 2026-12-22 (PR 687); the pages, `cellcheck.mjs` and the lab's drivers now open `/lab/harness/`.* `deploy/check_equivalence.sh` dropped
 `/client/harness/cell.html` from its hidden paths (18 → 17; `/harness/` and `/lab/` stay hidden). The self-check
 checks the product rather than measuring it; `lab/README.md` says so. Not taken: serving the pages at
 `/lab/harness/` with no route, which would have rewritten their links and every driver's URL; and keeping the
