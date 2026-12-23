@@ -122,9 +122,9 @@ alert 46 is `certificate_unknown` (RFC 8446 §6.2), sent by the client.
 * **P1 held for Chrome, refuted for Safari**: Safari's viewer, stepped every 500 ms on demand with no cut, painted one
   step and then nothing for 60 s, 3 of 3 (and 2 of 2 in setup). Safari's cut cells are therefore not read as the re-dial's
   alone. (*Corrected 2026-12-23*: this said, as theory, that the asks sat in Safari's session. *Measured*
-  ([`where-safari-holds-the-asks.md`](../../client/evidence/where-safari-holds-the-asks.md) §6): they sat in the view
-  worker, whose thread is held about 16 s after its second paint until Safari gives up the WebGL2 context, on two runner
-  images; a real Apple GPU not tried.)
+  ([`where-safari-holds-the-asks.md`](../../client/evidence/where-safari-holds-the-asks.md) §6): they sat in the page's
+  workers, held about 16 s after the second paint, on two runner images; whether the view worker or the downloader is
+  held is not read; a real Apple GPU not tried.)
 * **P2 held** (painted after the restore, every round), and **P3 held** (never left failed).
 * **The decision: (b).** Against §1's 1.5 s, Chrome's `removed-3s` (2.06 s, 3 of 3) and both Safari cut cells are later;
   Chrome's `removed-20s` is within it. *Corrected 2026-12-23* (this said Chrome's 2 s was a dial in flight at the

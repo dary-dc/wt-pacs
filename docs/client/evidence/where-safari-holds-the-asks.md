@@ -38,12 +38,15 @@ worker's thread. The burst coming 0.6 s after the context was lost, in 5 of 5 ro
 **Fixtures.** The rig of `redial-after-a-drop.md` §3 (`lab/redial-after-drop/run.sh`): the same 80-frame series (each the
 contract's 16-bit grey frame), the product's server built for macOS with `--websocket` added (a TCP listener beside QUIC,
 nothing else changed), the product's viewer from `server/dev-server.py`, Safari and Chrome by their WebDriver, one fresh
-browser session a round. No cut in any arm. A third page, on `http://10.77.0.1:8767`, serves the WebSocket arm (its
+browser session a round (*Corrected 2026-12-23*: Safari's WebTransport sessions outlive their rounds, every one
+closed by the peer only at the job's end in `server.log`, so later rounds share a Safari with earlier pages live; each
+job's first round, `500ms`, has no earlier page and holds the same). No cut in any arm. A third page, on `http://10.77.0.1:8767`, serves the WebSocket arm (its
 policy admits `wss://10.77.0.1`). Limits: a CI runner's GPU is a virtual one; one runner a job; no phone, no real Mac.
 
 **The probe.** `?telemetry=1` (the product's own panel) asks the view worker for its telemetry once a second, the next
 ask after the answer; the rig times every change of that panel. While the view worker's thread is held, the panel does
-not change.
+not change. (*Corrected 2026-12-23*: nor while the downloader's is, nor their port: the view worker's answer first
+awaits the downloader's, so the probe does not single out the view worker; §6.)
 
 **Arms**, Safari unless named, all `?preset=on-demand`, each step one `ArrowRight`:
 
@@ -81,7 +84,7 @@ Pre-registration at `0efc53bbc`, pushed before both runs. Times are seconds from
 **Setup run 1** (51280453176, rig `1f6658049`, not counted): every arm read but `ws-500ms`, whose page on
 `http://10.77.0.1:8767` stayed at "loading…" (not a secure context); that page moved to `127.0.0.1:8767` with its socket on
 `wss://127.0.0.1:4433` (a loopback address too; the WebTransport arms keep `10.77.0.1`). The arms that read show the counted
-run's pattern (the view worker silent 16.06–17.07 s from the first step's paint, every Safari round). Rows: [`lab/redial-after-drop/rows/held-setup-1/`](../../../lab/redial-after-drop/rows/held-setup-1/).
+run's pattern (the probe silent 16.06–17.07 s from the first step's paint, every Safari round). Rows: [`lab/redial-after-drop/rows/held-setup-1/`](../../../lab/redial-after-drop/rows/held-setup-1/).
 
 **Counted run** (51283299912, rig `ab1b92d5b`, 2026-12-23 08:12–08:26 UTC): two jobs, each 12 rounds, no void.
 `macos-26` is macOS 26.7.3, `macos-15` is macOS 15.8.3; both arm64 virtual machines, Safari 27.2 and Chrome 159.0.8154.59
@@ -98,38 +101,62 @@ on each. *Measured*; rows and per-round summaries:
 | `ws-500ms` (Safari) | the first only, 4 of 4 | 16.06–16.09 s, from the first step's paint | 15.06–15.54 s | (WebSocket: not logged as `ask written`; 7 frames received by the end) |
 | `chrome-500ms` | 7 of 7, 4 of 4 | 1.15 s (its 1 s poll) | never | one per step, each before its paint |
 
-The ranges are over the four rounds of an arm, two a job; each row's cells hold in both jobs alike.
+The ranges are over the four rounds of an arm, two a job; each row's cells hold in both jobs alike. Unread:
+`macos-26`'s `server.log` has a WebSocket `TLS handshake: peer doesn't support any known protocol` at 08:13:53, inside
+round 0 (a WebTransport arm); no row reads it.
+
+**Per round** (added 2026-12-23 from the same rows, by the review's own script): seconds from the first step, the
+probe's last answer before the silence / "the WebGL2 context was lost" shown / the probe's first answer after / that
+answer's lag after the loss. `macos-26`: `500ms` 0.13/15.65/16.24/0.59, `2s` 0/15.61/16.09/0.48, `ws-500ms`
+0/15.06/16.06/1.00 and 0/15.36/16.07/0.71, `one` 0/15.04/16.04/1.00 and 0/15.37/16.04/0.67, `2s` 0/15.56/16.07/0.51,
+`500ms` 0/15.40/16.06/0.65. `macos-15`: `500ms` 0/15.06/16.06/0.99, `2s` 0/15.48/16.09/0.61, `ws-500ms`
+0/15.43/16.07/0.64 and 0/15.54/16.09/0.55, `one` 0/15.36/16.04/0.68 and 0/15.55/16.10/0.55, `2s` 0/15.38/16.07/0.69,
+`500ms` 0/15.29/16.04/0.75. In the first round the second paint came at 0.19 s, so its answer came 16.05 s after it.
+Recomputed in `claude/work-ledger:docs/queue/SAFARI-STEPPING-STALL-REVIEW/recompute.txt`.
 
 ## 6. Verdict, with its scope
 
-* **(a), measured.** In every Safari round, 20 of 20, the view worker answered nothing for 16.04–16.11 s from the first
-  step's paint, and the asks the steps made were written within 0.1 s of its first answer after that. The silence ends
-  just after Safari gives up the WebGL2 context (15.04–15.65 s). It does not depend on the pace (`2s` as `500ms`), on a
-  step pending (`one`, no ask due, the same silence), or on the transport (`ws-500ms` the same): the thread that holds
-  the asks is the view worker's, and what holds it follows the second paint of a page. Not (b), not (c): the asks leave
-  as soon as the thread runs. Chrome on the same runners: no silence past its 1 s poll, every step painted.
+* **In the page's workers, measured; which worker, not read.** (*Corrected 2026-12-23*: this said the view worker's
+  thread is held until Safari gives up the WebGL2 context, the asks leaving as soon as it runs. The probe does not
+  isolate it, and the rows show it ran before the release.) In every Safari round, 20 of 20, the steps after the first
+  painted nothing and the context was lost at 15.04–15.65 s. In every probed round, 16 of 16, the probe got no answer
+  for 16.04–16.11 s from the first step's paint; where asks were logged, 8 of 8 (`500ms`, `2s`), they were written
+  within 0.1 s of its first answer after that. It does not depend on the pace (`2s` as `500ms`), on a step pending
+  (`one`, no ask due, the same silence), or on the transport (`ws-500ms` the same). Not (b), not (c): the asks go out
+  as soon as the probe answers again. The page's main thread is not the one held: the steps, timed by its own timers,
+  fire on schedule through the silence (`2s` to 12.02 s).
+  * *Derived* from the code: the probe's answer crosses both workers (`controller.telemetry()` first awaits the
+    downloader's `telemetry` over the port, `client/transport/consumer.js`) and the asks are written by the downloader,
+    so a held view worker, a held downloader, or messages held between them all predict the same silence.
+  * *Measured*, per round: "the WebGL2 context was lost" is posted from the view worker's thread (its painter's
+    `webglcontextlost` handler) and reached the page 0.48–1.00 s before the probe's first answer, 16 of 16. The release
+    falls 16.04–16.10 s from the first step (16.05 s from the paint in the round whose paint came at 0.19 s), a spread
+    of 0.06 s, while the loss spreads 0.61 s, so the hold ends on
+    a fixed ~16 s from the second paint, not at the loss, and the view worker was not held continuously through it.
 * **Not (d) on this evidence, and not cleared of it.** Both runner images show it, the same Safari on two macOS
-  majors; but both are virtual machines with a virtual GPU. Whether Safari on a real Apple GPU holds the thread is not
-  measured. *Theory*, not tested: the hold is a WebGL call, or the frame's hand-off at the end of the worker's task, waiting
-  on Safari's GPU process until a timeout makes it give the context up; which of them is not read by this run. *Read in §8 and §10: the hand-off, not a call.*
+  majors; but both are virtual machines with a virtual GPU. Whether Safari on a real Apple GPU holds the asks is not
+  measured. *Theory*, not tested: something that follows the second paint, in Safari's GPU process or between the page's
+  workers, waits on a fixed ~16 s timeout; which worker or call is not read by this run. *Read in §8 and §10: the view worker, at the transferred canvas's hand-off, not a call.*
 * **A second defect, derived from the same rows**: once the context is lost the painter never paints again
   (`client/paint/paint-worker.js` prevents the default on `webglcontextlost` and has no `webglcontextrestored` handler),
   so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20. *Fixed: §9, the painter repaints after the restore.*
-* **The fix row** is appended to the queue: find the call that holds the thread (a lab-only timing of each WebGL call
-  and of the task's end, on this rig), then remove the hold, and repaint after a restored context; the real-GPU check
-  is the owner's (§7).
+* **The fix row** is appended to the queue: first separate the view worker from the downloader (a probe of each),
+  then find the call that holds it (a lab-only timing on this rig), remove the hold, and repaint after a restored
+  context; the real-GPU check is the owner's (§7).
 
 ## 7. For the owner
 
 On Safari, our viewer showed the first step and then froze for about 16 seconds, after which its picture was gone for
-good. This run found where it waits: not the network and not the server, but the viewer's own background thread that
-both asks for frames and draws them. Right after it draws the second picture of a page, that thread stops answering —
-we know because the page's telemetry panel, which asks it a question once a second, got no answer for 16 seconds, every
-time, on two different macOS versions. The frames the reader asked for in the meantime sit queued behind it and go out
-the moment Safari gives up its graphics context. Slower steps, a single step, and the WebSocket instead of WebTransport
-all freeze the same way; Chrome on the same machines never does. What we do not know yet is which drawing call waits,
-and whether this happens on a real Mac or iPhone or only on these test machines' virtual graphics chip. The fix row
-finds the call and removes the wait, and makes the viewer draw again after Safari restores the context. One quick check
+good. This run found where it waits: not the network and not the server, but inside the viewer's own background
+workers — the one that draws and the one that downloads. Right after the second picture of a page is drawn, the page's
+telemetry panel, which asks those workers a question once a second, got no answer for 16 seconds, every time, on two
+different macOS versions. The frames the reader asked for in the meantime went out the moment the panel was answered
+again. Slower steps, a single step, and the WebSocket instead of WebTransport all freeze the same way; Chrome on the
+same machines never does. (An earlier wording blamed the drawing worker alone; the rows do not single it out: it was
+still able to report the lost graphics context about half a second before the freeze ended.) What we do not know yet
+is which of the two workers waits, on what, and whether this happens on a real Mac or iPhone or only on these test
+machines' virtual graphics chip. The fix row first tells the two workers apart, then removes the wait, and makes the
+viewer draw again after Safari restores its graphics. One quick check
 only you can do: on a Mac or iPhone, open the demo with `?preset=on-demand` and press the right arrow a few times — if
 every press shows a new frame, real hardware is not affected.
 
@@ -172,7 +199,7 @@ per image). The stall held with beat.js loaded (Safari's first step only, 8 of 8
   beat).
 * In one round (`macos-15`, `one`, order 1) the step's own ask was written at 14.97 s and its frame never painted: the
   hold there began before the step, after frame 1's paint. The hold follows a paint, the first or the second.
-* So §6's reading stands, sharpened: B1's alternative (the downloader) is ruled out by its beats.
+* So §6's open question is read: the view worker, not the downloader, by their own beats.
 
 ## 9. A kept drawing buffer, and a repaint after a restored context (pre-registered 2026-12-23, by the session that runs it)
 
