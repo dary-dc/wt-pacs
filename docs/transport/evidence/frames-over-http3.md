@@ -242,6 +242,7 @@ each other arm once (*derived*). Wi-Fi off at 8 s and on at 20 s from the tab's 
 Wi-Fi, or, for the fill, a `GET` before the drop not over `h3` or answered and missing from the server's rows. A void
 drop: a cellular network already up at the last reading of the phone's networks before it (`watch.jsonl`, read by
 `emulator_networks.py rounds` into `drops.jsonl`, as the emulator cell voids its drops); its return is still read.
+Before each try the driver waits up to 90 s for no cellular network and writes what held one (`--cellular-down-s`).
 
 **Fixtures.** One S23, Google Chrome (its version written to `browser.txt`), its carrier at one place, home Wi-Fi. The
 server: `series-server --features telemetry,lab-get` at the commit the review passes, on the lab host, WebTransport on
