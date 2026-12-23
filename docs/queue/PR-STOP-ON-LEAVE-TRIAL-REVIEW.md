@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 21:24 UTC
-heartbeat: 2026-12-23 21:24 UTC
+heartbeat: 2026-12-23 21:29 UTC
 by: DGJDARx7
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ diff outside the brief, simpler form. Ends "ready to merge: claude/pr-stop-on-le
 
 ## Resume
 
+2026-12-23 21:29 UTC: 2026-12-23 21:50 UTC: rows recomputed (all hold), page pre-registered before the count, 18 mutants redone (3 survive), B1 shown by a probe test (a pressed slice not re-asked on return while the other's re-ask is in flight); next: CI of PR 780, findings, fix rows
 2026-12-23 21:24 UTC: claimed. Next: the brief.
 
 ## Result
