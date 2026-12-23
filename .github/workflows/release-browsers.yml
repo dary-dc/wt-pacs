@@ -105,7 +105,7 @@ jobs:
         run: |
           FIREFOX_PATH="$(ls -d ~/.cache/ms-playwright/firefox-*/firefox/firefox | head -1)" NODE_PATH="$(npm root -g)" \
             xvfb-run -a node client/viewer/check.mjs --series "$RUNNER_TEMP/studies/grey.sbnd" --decoder htj2k --engine firefox 2>&1 | tee firefox.log
-      # check.mjs drives Chromium alone: a playwright found first on NODE_PATH launches WebKit in its place, the self-signed certificate taken.
+      # Chromium first, as the control; check.mjs drives Chromium alone: a playwright found first on NODE_PATH launches WebKit in its place, the self-signed certificate taken.
       - name: WebKit without WebTransport, through nginx on 443
         run: |
           T="$RUNNER_TEMP/tls" && mkdir -p "$T"
@@ -119,11 +119,22 @@ jobs:
           const launch = async () => {
             const browser = await pw.webkit.launch();
             const newContext = browser.newContext.bind(browser);
-            browser.newContext = (o) => newContext({ ...o, ignoreHTTPSErrors: true });
+            browser.newContext = async (o) => {
+              const context = await newContext({ ...o, ignoreHTTPSErrors: true });
+              context.on("page", (page) => {
+                page.on("console", (m) => console.log(`webkit console ${m.type()}: ${m.text()}`));
+                page.on("requestfailed", (r) => console.log(`webkit request failed: ${r.url()} ${r.failure()?.errorText}`));
+                page.on("websocket", (ws) => console.log(`webkit websocket: ${ws.url()}`));
+                const status = setInterval(() => page.evaluate(() => document.body.innerText.slice(0, 300)).then((t) => console.log(`webkit page: ${t.replace(/\s+/g, " ")}`), () => clearInterval(status)), 20000);
+              });
+              return context;
+            };
             return browser;
           };
           module.exports = { ...pw, chromium: { launch } };
           JS
+          CHROME_ARGS="--ignore-certificate-errors" NODE_PATH="$(npm root -g)" \
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --without-webtransport 2>&1 | tee chromium-without-webtransport.log
           PLAYWRIGHT_REAL="$(npm root -g)/playwright" NODE_PATH="$RUNNER_TEMP/webkit:$(npm root -g)" \
             node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --without-webtransport 2>&1 | tee webkit.log
           grep -q "client ws" webkit.log
@@ -135,4 +146,5 @@ jobs:
             commit.txt
             chromium.log
             firefox.log
+            chromium-without-webtransport.log
             webkit.log
