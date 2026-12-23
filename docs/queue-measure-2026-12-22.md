@@ -638,6 +638,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW | 12-23 16:40 | EXACT-ONE-DOWNLOADER-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
+| SHAPER-DROP-COUNT (appended by WT-START-FIRST-SAMPLE, 12-23: the shaper's drop count at 300 · 40 reads ~1/20 of the packets lost) | 12-23 17:20 | — | `claude/shaper-drop-count` from `claude/wt-start-window-read`: the reading, the rig's count corrected if wrong, the pages that quoted it corrected in place; draft PR | 12-27 12:00 |
+| SHAPER-DROP-COUNT-REVIEW | 12-23 17:20 | SHAPER-DROP-COUNT done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -4682,5 +4684,26 @@ Blind, §Reviews: B1 and M1 closed as the fix row says, m1-m5 and n1 each answer
 Appended by WIFI-FIX-CODE-REVIEW (2026-12-23), its M1: `docs/queue/WIFI-FIX-CODE-REVIEW/findings.md`. *Decides:* whether a network switch that comes while the next session is being dialled keeps the page on WebTransport, as one during the session does. *Plan.* The switch's record is cleared in `adopt`, after the dial, so a `change` or `offline` during the page's first dial or a re-dial is erased and that session's silence moves the page to the WebSocket (*measured* on `downloader.test.mjs`'s fakes). Simplest first: (a) clear it in `resume()` where the old session is dropped, the same line moved (`docs/queue/WIFI-FIX-CODE-REVIEW/dial-window.diff`: the whole suite passes with it); (b) a count of switches read at each dial's start, only if (a) fails a case. What rules (a) out: a recycle (off by default) carrying a stale record into the session it swaps in, if that is shown to move a Safari stall later than one extra wait. Checked by: a test of a switch during the dial (the two probes in that directory's `probes.mjs`), mutated by putting the line back in `adopt`; `fallback-check.mjs` green on CI; no emulator rerun unless the review asks. Nothing else changes.
 
 ### WIFI-SWITCH-DURING-DIAL-FIX-REVIEW
+
+Blind, §Reviews.
+
+### SHAPER-DROP-COUNT (appended by WT-START-FIRST-SAMPLE, 2026-12-23)
+
+*Found:* `docs/transport/evidence/late-quic-start.md` §16 on `claude/wt-start-window-read` (PR 744): at 300 · 40, in every
+visit of every arm (today's `bbr` included), quinn sent 18–25 packets that never crossed the shaper for each drop its
+netem/tbf counters report (one visit: 33 123 sent, 24 210 crossed, 360 drops), ~10–11.5 MB of ~35 MB declared lost.
+*Decides:* whether the rig's drop counters count GSO sends rather than packets, so that every page quoting "drops"
+from `lab/fast-link/run.mjs`'s counters (fast-link.md §7's "a median 364 a fill", sent-bytes' kernel-qdisc cell, the
+"no drop at the shaper" lines) reads them right. *Plan, simplest first.* (1) Read the kernel source verbatim (netem's
+and tbf's enqueue and drop accounting for a GSO skb, `tbf_segment`), against run 6's rows already on file
+(`lab/wt-start-mode/rows/300-40-run-6.jsonl`: per visit quinn's `sent_packets`/`lost_packets`, the qdiscs' packets and
+drops, the client's datagrams). (2) Only if (1) leaves it open: a rig change that counts packets on the server's veth
+(`ip -s link`) beside the qdiscs, a page section pushed first, `300-40`, WT only, five rounds. End: what the counter
+counts, at its line; if it is sends, the rig reports packets and each page that quoted a drop count is corrected in
+place with the corrected number (§Rules: a retracted claim is corrected, not dropped); and whether a third of the bytes
+sent twice at 300 · 40 is a cost the reader pays on a real link (theory) or only this rig's, with its fix row if the
+former. Nothing on a phone or the lab host.
+
+### SHAPER-DROP-COUNT-REVIEW
 
 Blind, §Reviews.
