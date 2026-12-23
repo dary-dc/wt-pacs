@@ -96,13 +96,12 @@ What decides between them (*theory* where not marked):
   config, every paired round; the first picture's gain is not established (5 of 7 at 160 ms). The transport on UDP 443
   under the page's name saves **−1.01** on the dial, because a dial to 4433 asks the resolver one more name,
   `_4433._https.<name>` (RFC 9460 §2.3, §9.1); a `dns-prefetch` hint ties it (**−0.98**, 7 of 7)
-  ([`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md) and
-  [`udp-443.md`](../transport/evidence/udp-443.md), on their branches, PRs 704, 733, 727; fixtures: one 4-core container,
+  (the transport's evidence pages first-visit-round-trips and udp-443, open in PRs 704, 733 and 727, not on this branch; fixtures: one 4-core container,
   a stand-in resolver adding one round trip a query, headless Chromium, cold profile, 7 interleaved rounds, a fair link of
   20 Mbit; no real resolver, network, phone or other browser).
 * **The port conflict.** nginx's HTTP/3 and the transport cannot share UDP 443 on one address: the kernel spreads
-  datagrams by hash, not by connection (*derived* from socket(7) `SO_REUSEPORT`, `udp-443.md`, provisional). So with two
-  processes the page's HTTP/3 and the transport on 443 exclude each other; `udp-443.md` gives 443 to the page.
+  datagrams by hash, not by connection (*derived* from socket(7) `SO_REUSEPORT`, udp-443, provisional). So with two
+  processes the page's HTTP/3 and the transport on 443 exclude each other; udp-443 gives 443 to the page.
 * **nginx cannot carry WebTransport.** Its HTTP/3 module is "experimental, caveat emptor applies"; its proxy speaks
   HTTP 1.0, 1.1 and 2 to a backend; on WebTransport its team wrote "We currently do not have near term plan to support it
   but plans change" (*sourced*, survey §5, a forum reply, not its docs). Whatever the option, UDP reaches the Rust server
@@ -165,7 +164,7 @@ so the count of pieces does not fall. What brings it back: a host that can run o
 
 *How:* keep nginx and the server; remove what the product deploy does not use (§4); add HTTP/3 to nginx for the page
 (the image's nginx 1.29.8 is built `--with-http_v3_module`, *measured* with `nginx -V`) with the HTTPS DNS record, and
-keep the transport on 4433 with the `dns-prefetch` hint (PR 737) — the design `first-visit-round-trips.md` names as
+keep the transport on 4433 with the `dns-prefetch` hint (PR 737) — the design the first-visit page names as
 likely, **not yet measured together**. *Pieces left:* 2 containers, 2 images, ports TCP 80/443/4433 and UDP 443/4433.
 *Loses:* nothing it has today. *First visit:* page −1 and dial −1 (each *measured*, not together). *Renewal, updates,
 several hosts:* as today. *Pros:* smallest change; each piece already reviewed. *Cons:* the most pieces of any option
@@ -209,7 +208,7 @@ asks these be put to the owner, not assumed.
 80 426 bytes, 19 sections (*counted*). About **19 kB** (range 15–22) is an operator's: the three commands, what
 `host-setup.sh` and `deploy.sh` do, the checks-from-outside table, the failure bullets, the variables, what to do on a
 limit, a health failure and the visit log. About 45 kB is rationale and measurement that `CLAUDE.md` §Docs puts in a
-`docs/deploy/` home (design and evidence); about 11 kB is lab or developer material (the prebuilt server, the
+deploy home under docs/ (design and evidence); about 11 kB is lab or developer material (the prebuilt server, the
 equivalence check, most of the dev images); about 5 kB is out of date or repeats `docs/adr/disk-access.md` §6,
 `docs/defaults.md`, `docs/adr/telemetry-in-production.md` §8 and `docs/transport/network-mode.md`. The file also names
 work-ledger rows and branches about 26 times, which `CLAUDE.md` §Names forbids in a checked-in document. A README
