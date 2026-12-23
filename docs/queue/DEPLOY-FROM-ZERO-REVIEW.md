@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:13 UTC
-heartbeat: 2026-12-23 13:13 UTC
+heartbeat: 2026-12-23 13:14 UTC
 by: 2PN5hqDw
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output: `docs/queue/DEPLOY-FROM-ZERO-REVIEW/findings.md` on `claude/work-ledger`
 
 ## Resume
 
+2026-12-23 13:14 UTC: plan pushed dd97bb7c7; reading PR 740 at fcdca3a34 (worktree /tmp/dfz); advocates for today, A, B, C, D being run; next: findings.md in docs/queue/DEPLOY-FROM-ZERO-REVIEW/
 2026-12-23 13:13 UTC: claimed. Next: the brief.
 
 ## Result
