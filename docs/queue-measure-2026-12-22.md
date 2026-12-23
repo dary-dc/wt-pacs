@@ -470,6 +470,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | REDIAL-CROSSING-DIAL | 12-23 08:30 | REDIAL-AFTER-DROP-FIX-REVIEW done | `claude/redial-crossing-dial` from `claude/redial-after-drop-fix`: the dial crossing the restore, over loss lengths; its fix or why none | 12-28 12:00 |
 | SAFARI-STEPPING-STALL | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/safari-stepping-stall` from `claude/viewer-across-drops`: the cause, then its fix or why none; draft PR | 12-27 12:00 |
 | SAFARI-STEPPING-STALL-REVIEW | 12-23 07:45 | SAFARI-STEPPING-STALL done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-PAINT-HOLD-FIX | 12-23 08:30 | SAFARI-STEPPING-STALL done | `claude/safari-paint-hold` from `claude/safari-stepping-stall`: the call that holds the view worker, then its fix and a repaint after a restored context; draft PR | 12-28 12:00 |
+| SAFARI-PAINT-HOLD-FIX-REVIEW | 12-23 08:30 | SAFARI-PAINT-HOLD-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
 | VIEWER-ACROSS-DROPS-FIX-REVIEW | 12-23 07:39 | VIEWER-ACROSS-DROPS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3438,6 +3440,27 @@ to separate the transport from the painter; (4) a `macos-15` runner for the GPU.
 (`lab/redial-after-drop/`). Ends with the cause and its fix row, or a page that says it is the runner's and why.
 
 ### SAFARI-STEPPING-STALL-REVIEW (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
+
+Blind, §Reviews.
+
+### SAFARI-PAINT-HOLD-FIX (appended by SAFARI-STEPPING-STALL, 12-23 08:30)
+
+*Plan.* `docs/client/evidence/where-safari-holds-the-asks.md` (on `claude/safari-stepping-stall`) §6, verdict (a): on two
+macOS runner images Safari 27.2's view worker answers nothing 16.04–16.11 s from a page's second paint, until Safari loses
+the WebGL2 context; asks wait behind it, 20 of 20 rounds; and the painter never paints after the loss. Decided first:
+which call holds the thread. Read it on the same rig (`lab/redial-after-drop/`, `held_asks.py` arm `one`), Safari and
+Chrome, by a lab-only timing of each WebGL call in `client/paint/paint-worker.js` and of the gap to the view worker's next
+task (no product change for the reading). Then options, simplest first: (1) if it is a texture's delete or re-create in
+`upload()`, keep the textures and re-upload into them when the size is unchanged — rules it out: the hold persists with
+no delete; (2) if it is the frame's hand-off at the task's end, a `preserveDrawingBuffer` or an explicit
+`transferToImageBitmap` hand-off — rules it out: the hold persists, or Chrome's paint slows (interleaved, Chrome's
+`chrome-500ms` cell); (3) whichever holds, a `webglcontextrestored` handler that remakes the painter's state and
+repaints the current frame — checked by the arm `one` painting again after the loss. Done when Safari's `500ms` arm
+paints 7 of 7 steps on both runner images with the probe silent under 2 s, Chrome unchanged, the new test mutated; or the
+page says why not. If the hold is in Safari alone with nothing the page can change, the page says so and the owner's
+check on a real Mac or iPhone (`?preset=on-demand`, a few steps) decides whether it ships as a known limit.
+
+### SAFARI-PAINT-HOLD-FIX-REVIEW (appended by SAFARI-STEPPING-STALL, 12-23 08:30)
 
 Blind, §Reviews.
 
