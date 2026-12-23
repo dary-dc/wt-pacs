@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 23:53 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -34,6 +34,12 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
+| ONE-DOWNLOADER-RECOUNT (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/one-downloader-trial`, PR 771 updated | 12-27 12:00 |
+| ONE-DOWNLOADER-RECOUNT-REVIEW | 12-23 23:48 | ONE-DOWNLOADER-RECOUNT done | blind, §Reviews | 12-28 12:00 |
+| BBR-START-FOR-RELEASE (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/bbr-start-for-release`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| BBR-START-FOR-RELEASE-REVIEW | 12-23 23:48 | BBR-START-FOR-RELEASE done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
 | RELEASE-GATHER-3-REVIEW | 12-23 18:56 | RELEASE-GATHER-3 done | blind, §Reviews; not merged: the owner's word | 12-24 16:00 |
 | REPORTS-WITHOUT-LOOPBACK (the coordinating session, 12-23: a host is waiting for it) | 12-23 19:04 | — | `claude/reports-without-loopback`, a draft PR into `claude/release-v0` | 12-24 12:00 |
@@ -5210,3 +5216,52 @@ kept, the owner's paragraph naming the traced cause. One container, never a phon
 ### EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW
 
 Blind, §Reviews: the trace read from its rows, any rerun recomputed, any fix's test mutated; not merged.
+
+### RELEASE-GATHER-4 (the coordinating session, 2026-12-23)
+
+*Decides:* the commit after the next deploy's, so that fixes already reviewed do not wait one by one. *Plan, simplest first.* From
+`claude/release-gather-3` at `30c3a4c3f` (PR 770, waiting for the owner), merge in, and nothing else: `claude/reports-without-loopback`
+`0017a976d` (PR 772), `claude/opening-run-sent-twice` `a67b04bda` (PR 774), `claude/ws-dead-reader` `8f83250c5` (PR 779), then
+`claude/ws-tunnel-dead-reader` `a17b37ca1` (PR 781), then `claude/check-windowed-series` `b60715f14` (PR 773). Known conflicts, from a scratch
+merge each alone: line docs for 772 and 773; `client/transport/downloader.test.mjs` and `docs/client/design.md` for 774; `docs/WIRE.md` between
+779 and 781. One that will not merge without a choice of behaviour is left out and named. The new code of 772 and 774 is judged
+together with the network-switch fix: a switch during the opening run sends no frame twice. Then the gate in CI, both images built, the
+viewer check on the wide series, a report kept through the compose deploy, a vanished reader's place freed on both paths.
+Checked by: every check green at the pushed commit, each branch's own mutant still caught. The PR's body: what a reader sees change, in
+five lines. Not merged. If PR 770 is refused, say what of this stands without it.
+
+### RELEASE-GATHER-4-REVIEW
+
+Blind, §Reviews. Each parent's diff against the merge: nothing lost, nothing added beside the conflicts' answers.
+
+### ONE-DOWNLOADER-RECOUNT (the coordinating session, 2026-12-23)
+
+*Decides:* one downloader (E) or two with the pause (PR, and PRS, the pause with the exact transfer cancelled on leaving), the
+owner's choice. EXACT-ONE-DOWNLOADER-J1-TRACE found E's late jump in how the trial was built and fixed it (`e13999f2f`): E passes J1 on
+DEEP18 and LTE, but its other readings are of the build before the fix, LOSS and CLEAN are undecided, and PRS was never compared with E.
+*Plan.* The trial page's protocol and margins as they are, no new rule; first, by the rows' spread, the rounds LOSS and CLEAN need to be
+decided, written and pushed before the count; if that is over a day of runner time, say so and leave them named as undecided. Then REL, PR,
+PRS and E interleaved on the fixed build, all of the page's readings. Bytes as sent per byte needed for each. In the Result, a table a
+reader decides from: the press, the jump after it, the first picture, bytes, server CPU, and the lines of code each option adds and
+removes once the pause is gone, client and server apart. Not in the release: the owner, 12-23.
+
+### ONE-DOWNLOADER-RECOUNT-REVIEW
+
+Blind, §Reviews.
+
+### BBR-START-FOR-RELEASE (the coordinating session, 2026-12-23)
+
+*Found twice the same day:* quinn-proto 0.11.19's BBR takes its unset ProbeRtt stamp for an expired one, so each new connection drops to
+its smallest window at its first acknowledgements. PR 744 fixes it as `probe-rtt-clock-at-start`, for the browser (first image near 275 ms
+at every open against 485 typical, on the rig, two speeds); PR 775 as `bbr-min-rtt-from-start`, for the native client. *Decides:* whether
+one patch goes into the release's server, for the owner to say yes or no to. *Plan, simplest first.* (1) Read the two patches side by
+side: one text that keeps what each proved, both tests on it. (2) It alone on `claude/release-v0`'s tip, nothing of either study's lab
+code. (3) What it could harm, from the draft and the code: a link whose queue is already full at the start, the first min RTT sample too
+high, a moved path; each with its reading. Then REL against the patch, interleaved, page and margins pushed first: the first image, the
+fill, bytes as sent per byte needed, drops at the shaper, on two speeds, one of them with a shallow queue and one with loss. (4) The text for
+quinn's maintainers, ready and not sent: sending it is the owner's word.
+Checked by: the unpatched build fails the test. In the Result: the gain and the worst cell, one line each.
+
+### BBR-START-FOR-RELEASE-REVIEW
+
+Blind, §Reviews.
