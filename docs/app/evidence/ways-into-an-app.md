@@ -14,6 +14,7 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
 `67bb35c3d`; **theory**: follows, not checked; **not found**: looked for in the sources named and absent;
 **measured**: a row of another study, cited at its place. *A1*–*A30* are the sources of
 [`../../native/evidence/app-frameworks.md`](../../native/evidence/app-frameworks.md) (*AF*), cited there.
+`native-parts.md` is on `claude/native-parts-survey` at `0e2e88df9`, as *AF* cites it.
 
 ## The answer
 
@@ -139,24 +140,35 @@ What each platform offers an app for this goal, before any of our studies (sourc
 ## 3. Our client by module
 
 Counted at `67bb35c3d` (derived): lines of the product's files, tests, checks, rigs and built glue left out. **As it
-is**: the code runs unchanged in a JavaScript engine that is not a browser (Hermes, A2, A3); **a stand-in**: its
-logic runs and a browser feature under it is replaced by a module of the same shape; **no**: what it does is a browser
-feature, so it is replaced, not ported. Inside a web view every module runs as it is: the page is the web view's.
+is**: the code runs unchanged in a JavaScript engine that is not a browser (Hermes, A2, A3) **after Metro's
+transpile**: Hermes excludes "Other features added to ECMAScript after ES6 not listed under "Supported"" and lists ES
+modules "In Progress" (O57), so lowering the syntax is the bundler's (theory that Metro lowers all of ours);
+`setTimeout`, `performance.now` and `structuredClone` are taken as React Native's globals (theory, not checked). **A
+stand-in**: its logic runs and a browser feature under it, at the seam named, is replaced by a module of the same
+shape; **no**: what it does is a browser feature, so it is replaced, not ported. Inside a web view every module runs as
+it is: the page is the web view's.
 
 | module | files | lines | browser features it uses | outside a browser |
 | --- | --- | --- | --- | --- |
-| transport | `client/transport/ts/` (5 files); the Rust session `client/transport/wasm/src/` | 715 TS; 872 Rust | `WebTransport`, `WebSocket`, `ReadableStream`, `TextDecoder` | **no** for WebTransport (none in Hermes or React Native, A2, A3, O34); React Native's WebSocket takes `'arraybuffer'` (O33) but its `fetch` does not stream (O35); the Rust session targets WASM and has a native twin, `client/native` (3 201 lines, `wt-pacs/1` on quinn) |
-| planner and downloader | `client/view/controller.js`, `store.js`; `client/transport/downloader.js`, `consumer.js` | 661; 1 230 | a `Worker`, `postMessage`, `fetch` (the transport file), `navigator.connection`, `online`/`offline`, `SharedArrayBuffer` in the consumer | **a stand-in**: the order, the queue, the re-dials and the per-frame records are plain logic; the worker, the network signal and the transport under them are replaced |
-| cache | `client/transport/cache.js` | 119 | the origin's private file system (`navigator.storage.getDirectory`) | **a stand-in**: a file store of the same shape |
+| transport | `client/transport/ts/` (5 files); the Rust session `client/transport/wasm/src/` | 715 TS; 872 Rust | `WebTransport`, `WebSocket`, `ReadableStream`, `TextDecoder` | **no** for WebTransport (none in Hermes or React Native, A2, A3, O34); React Native's WebSocket takes `'arraybuffer'` (O33) and its own `fetch` does not stream (O35), but Expo's does: "expo/fetch provides a WinterCG-compliant Fetch API that works consistently across web and mobile environments", with a `resp.body.getReader()` example (O56); the Rust session targets WASM and has a native twin, `client/native` (2 348 lines without tests, `build.rs` and its example, 3 201 with them; `wt-pacs/1` on quinn) |
+| planner | `client/view/controller.js`, `store.js` | 661 | `setTimeout`; two dynamic `import()` in `valueAt` (`controller.js:505`) | **as it is**, after Metro's transpile (the two imports bundled: theory) |
+| downloader | `client/transport/downloader.js` | 963 | the decoders' `Worker` by `new URL(…, import.meta.url)` (`:762`), the transport by dynamic `import()` (`:834`), the transport file by `fetch` (`:822`), `cache.read` and `cache.write` (`:329`, `:389`), `navigator.connection` (`:643`), `online`/`offline` (`:915`–`916`), `navigator.hardwareConcurrency` (`:26`) | **a stand-in** at each of those seams; its order, queue, re-dials and per-frame records run. It carries every frame's bytes, to the cache and to the decoders |
+| consumer | `client/transport/consumer.js` | 267 | `postMessage` to the downloader, the `crossOriginIsolated` check; its page hooks return when there is no `document` | **a stand-in** for the message seam and the isolation check |
+| cache | `client/transport/cache.js` | 119 | the origin's private file system (`navigator.storage.getDirectory`) | **no**: replaced by a file store of the same shape |
 | decoders | `client/decode/` (12 modules); three WASM builds (OpenJPH 260 kB, dav1d 623 kB, XXH3 12 kB) | 950 JS | `WebAssembly`, `VideoDecoder`, `fetch`, a worker | **no** for the glue (no production WebAssembly, O30, O31); the decoders are C and C++ and build natively, as `client/native` does; the AV1 payload's reader and the HTJ2K range pass are plain logic |
 | painter | `client/paint/paint-worker.js`, `painter.js`, `voi.js` | 400 | WebGL2 on an `OffscreenCanvas` in a worker, `R16UI` textures by a `usampler2D` | **no**: our wgpu painter (`client/native`) or a framework's GPU path; the window table `voi.js` is plain logic |
-| the view's worker | `client/view/view-worker.js`, `view.js`, `clock.js`, `presets.js` | 474 | a `Worker`, `transferControlToOffscreen`, `SharedArrayBuffer` and `Atomics` (the cine clock), `requestAnimationFrame`, `localStorage` | **a stand-in**: one thread holding the frames and the clock, its messages the seam |
+| the view's worker | `client/view/view-worker.js`, `presets.js` | 194 | its messages, a lab check by dynamic `import()` (`view-worker.js:55`); `localStorage` (`presets.js`) | **a stand-in** for the messages and the presets' store |
+| the view and its clock | `client/view/view.js`, `clock.js` | 280 | a `Worker` by `import.meta` (`view.js:5`, `:25`), `transferControlToOffscreen`; `SharedArrayBuffer`, `Atomics.wait` and `requestAnimationFrame` (`clock.js`) | **no**: one native thread holding the frames and the clock |
 | interface | `client/viewer/` (12 files) | 1 303 | the DOM, `fetch`, `history`, `location`, `localStorage`, `visibilitychange`, a 2D canvas | **no**: every screen again |
 | telemetry | `client/telemetry/`; `client/viewer/telemetry.js` | 1 595; 150 | `performance`, `crossOriginIsolated`, `WebTransport` wrapped, `ReadableStream` | **a stand-in** for its records; its taps wrap the browser's transport and move with it |
 
-So (derived), in a JavaScript engine without a browser about 2 500 lines of planning, downloading and view logic run
-with stand-ins under them; the transport, the decoders' glue, the painter and the screens, about 3 400 lines, are
-replaced; the Rust that replaces the transport and hosts the decoders natively exists, paused.
+So (derived), in a JavaScript engine without a browser and after Metro's transpile, of the 2 484 lines of planning,
+downloading and view logic, 661 run as they are, 1 424 run over stand-ins at the seams named, and 399 are replaced.
+The transport, the decoders' glue, the painter and the screens, about 3 400 lines, are replaced too. The Rust that
+replaces the transport and hosts the decoders natively exists, paused: `client/native` holds the session
+(`transport.rs`), the view's downloader and decoders on native threads (`view.rs`), the cache of checked frames
+(`cache.rs`), the painter, exact, |Δ| = 0 in 54 cells on lavapipe only (`paint.rs`, `docs/native/README.md` M1), its
+paint thread (`screen.rs`) and a desktop winit window (`window.rs`, built with winit's X11 and Wayland features only).
 
 ## 4. Sub-options by what is taken
 
@@ -165,11 +177,15 @@ replaced; the Rust that replaces the transport and hosts the decoders natively e
 Every line of §3 is kept; what changes is the link between the page and what fetches its frames.
 
 * **(a) Loopback WebSocket** to a native QUIC part in the app: the client unchanged on its `"ws"` transport
-  (`app-shell-options.md` §3); the native part moves or re-dials on the OS's signal (O15, O16; on iOS O25). Android
-  and iOS (from the app's scheme, `ios-shell.md` i3).
+  (`app-shell-options.md` §3); the native part moves or re-dials on the OS's signal (O15, O16; on iOS O25), and on iOS
+  a TCP leg to the server could ride Multipath TCP handover instead (O24, `candidate-discovery.md` G). Android and iOS
+  (from the app's scheme, `ios-shell.md` i3).
 * **(b) A scheme the app answers**, a streamed body as the frames' carrier: iOS streams it (O20); Android's
-  `shouldInterceptRequest` hands back an `InputStream` (O9), whether the page then reads it piece by piece: **not
-  found** (O8, O9). One new carrier behind `TransportSession` (`docs/CLIENTS.md` §The seam), asks as requests.
+  `shouldInterceptRequest` hands back an `InputStream` (O9), and Chromium streams it: the loader sends the response
+  "if possible now", then reads block by block (O60), as
+  [`local-link-cost.md`](../../native/evidence/local-link-cost.md) §2.1 read it, with **a held tail**: `Read` loops
+  `while (remaining_length > 0)` until 64 KiB or the stream's end, so a frame's last bytes wait (derived there). One
+  new carrier behind `TransportSession` (`docs/CLIENTS.md` §The seam), asks as requests.
 * **(c) Messages**: Android, `ArrayBuffer` both ways (O10, O11, O12), WebView 116 and up; iOS, no binary in a body
   (O21), so base64 or (b). One new carrier.
 * **(d) Android's shared memory**: "Adds `SharedArrayBuffer` which supplies a `ByteBuffer` for the shared memory, this
@@ -182,25 +198,41 @@ Every line of §3 is kept; what changes is the link between the page and what fe
   which are currently only supported on Android" and `kMigrateSessionsOnNetworkChangeV2Default =
   base::FEATURE_ENABLED_BY_DEFAULT` under `IS_ANDROID` (O4); but "This is needed as a workaround to set this value to
   true on Android but not on WebView (until crbug.com/1430082 has been fixed)" (O5); and WebView will "Propagate
-  Android's network change notification signals to the networking stack", on by default (O6). Whether WebView's own
-  field trials override the default: **not read** by this session. So moving is **theory either way**, and the
-  emulator's server-side view of the connection decides it (§6). It needs a frame door on HTTP/3 at the server
+  Android's network change notification signals to the networking stack", on by default (O6). WebView's own field
+  trials and start-up code were read: no `kMigrateSessionsOnNetworkChangeV2` or `migrate_sessions` in
+  `aw_field_trials.cc`, `aw_main_delegate.cc` or `aw_browser_context.cc` (O61); the variations a server may send are
+  not readable, and crbug 1430082 is not public. So moving is **theory leaning to "moves"**, and the emulator's
+  server-side view of the connection decides it (§6). It needs a frame door on HTTP/3 at the server
   (`docs/native/design.md` §Open 1, B) and a new carrier in the page. **Apple:** no counterpart found.
+* **(f) The shipped client unchanged in the web view, over its own WebTransport**, re-dialling on a change as it does in
+  the browser: no carrier, no frame door, no native part; the app is the shell. It needs WebTransport in the web view
+  (Android: O51; iOS: on by default at WebKit's trunk, O52; both theory for the shipped web views) and, for the cine
+  clock's `SharedArrayBuffer`, the page isolated: on Android by the allowlist and `Document-Isolation-Policy` (O3); on
+  iOS the app's scheme is not isolated (`ios-shell.md` i1), so the owner's decision on the start-up guard bears here
+  too. On Android a **Trusted Web Activity** hosts the same page in Chrome itself, isolation and WebTransport as in the
+  browser (`candidate-discovery.md` §2.1, theory there). Its bar is §1's own: the browser's re-dial, no worse.
 
 ### 4.2 No web view, so nothing between page and app
 
-The screens written again; our Rust kept; frames go from the Rust session to the Rust decoder to a native surface and
-never enter the framework's language (derived: nothing but the plan needs them there).
+The screens written again; our Rust kept; frames go from the Rust session to the Rust decoder to a native surface
+(derived). They never enter the framework's language except in React Native, where our downloader carries them
+(§3, §6 trial 2).
 
-* **(a) React Native**, our JavaScript planning logic on Hermes, the Rust under it. Bindings: hand-written JSI ("to
-  hold a reference to a C++ object", O26b), Turbo Modules, whose codegen types list no `ArrayBuffer` (O27, **not
+* **(a) React Native**, our JavaScript planning and downloading logic on Hermes, the Rust under it. Bindings:
+  hand-written JSI ("to hold a reference to a C++ object", O26b), whose own `ArrayBuffer(IRuntime& runtime,
+  std::shared_ptr<MutableBuffer> buffer)` wraps native memory with no copy and no further library (O58, theory), Turbo
+  Modules, whose codegen types list no `ArrayBuffer` (O27, **not
   found**), Nitro, "Passing an ArrayBuffer between JS and native is zero-copy" with non-owning buffers "not
-  thread-safe" (O26), needing React Native 0.88 (O26c), or `uniffi-bindgen-react-native`, generated from Rust, `Vec<u8>`
+  thread-safe" (O26), whose V1 "requires React Native 0.88 or newer" (O26c), a nightly on npm while the released 0.37.2
+  takes any version and React Native's latest is 0.89.1 (O63), or `uniffi-bindgen-react-native`, generated from Rust, `Vec<u8>`
   as `ArrayBuffer` (O28b), "still in early development, and should not yet be used in production" (O28). Threads:
-  Worklets, "runs JavaScript code on more than one thread" (O29). WebAssembly: Hermes's is "an early preview" and "not
+  Worklets, "runs JavaScript code on more than one thread" (O29), whose worker runtimes carry `WebSocket` and
+  `AbortSignal` but mark "Response streaming ❌" (O59): a ready stand-in for the downloader's worker, its bytes through
+  a binding, not `fetch`. WebAssembly: Hermes's is "an early preview" and "not
   yet ready for production use" (O30, a Hermes developer's own blog, not the project's docs); react-native-webassembly
   runs Wasm3, an interpreter (O31). Paint: our wgpu painter on a native view; or react-native-webgpu, "WebGPU for
-  React Native, powered by Dawn" (O32), `r16uint` in it **not found**; expo-gl's WebGL2 partial (A7).
+  React Native, powered by Dawn" (O32), `r16uint` in it **not found**, its 0.30.0 needing `react-native >= 0.81` and
+  Worklets (O63); expo-gl's WebGL2 partial (A7).
   Expo's DOM components are the page kept (§4.1), not this.
 * **(b) Flutter** by `dart:ffi` (O36) and flutter_rust_bridge (O37); shaders: "Unsigned integers and booleans aren't
   supported" (O38), so our painter renders into a `Texture` (O39, *AF* §4). The planning logic is rewritten in Dart or
@@ -211,9 +243,12 @@ never enter the framework's language (derived: nothing but the plan needs them t
 * **(d) .NET MAUI**: "iOS 15.0 or higher", Android 7.0 (O43); a major version supported "a minimum of 6 months after a
   successor" (O44); its canvas "on which 2D graphics can be drawn" (O45); native code through "a pattern for accessing
   native SDKs" (O46); C# interop with a Rust library on iOS: **not found** on Microsoft's pages read. C#.
-* **(e) Full Rust**: `client/native` with a Rust interface: Slint, iOS a "tech-preview" (O47); Dioxus, "rendered with
-  either the platform's WebView or experimentally with WGPU" (O48); egui naming Android and no iOS (O49); wgpu's Metal
-  and Vulkan "First Class Support" (O50).
+* **(e) Full Rust**: `client/native` as §3 counts it, the plan included (`view.rs`), so no binding and no second
+  language; its window through winit, which has `android` and `ios` modules (O54), its winit build today desktop only
+  (§3). A Rust interface on it: Slint, cross-compiled to iOS through its winit backend (O53); Dioxus, "rendered with
+  either the platform's WebView or experimentally with WGPU" (O48); egui through our own wgpu and winit, which O49's
+  eframe, naming no iOS, does not rule out (theory); Makepad, iOS and Android targets (O62); wgpu's Metal and Vulkan
+  "First Class Support" (O50).
 
 ## 5. One frame for each
 
