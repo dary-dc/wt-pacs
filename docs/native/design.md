@@ -31,7 +31,7 @@ built, paused (client/native)                            the open choice (eviden
 * Both clients get the same bytes from the same server code: from the first FoD message on, a `wt-pacs/1` session is
   served by the WebTransport path's code ([`../WIRE.md`](../WIRE.md) §The raw QUIC mapping).
 * So a native reader costs the server what a browser's WebTransport does, not what the WebSocket does: against the WebSocket on BBR,
-  6–13 × the server's CPU a MB, 15.7–16.5 MB a session against 8.4–9.5, 1.2–2.8 bytes sent a byte needed against 1.04–1.10;
+  5.8–14.6 × the server's process CPU a MB, a ceiling, and 1.1–5.9 × with the kernel's softirq counted, 15.7–16.5 MB a session against 8.4–9.5, 1.2–2.8 bytes sent a byte needed against 1.04–1.10;
   the costs are the server's sender's (*measured*, runners, N = 1 and 16, [`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md) §7).
 * Nothing in either client needs its connection to survive a network change: a re-dial loses time and a half-received
   frame's bytes, nothing else (*NC* §1, source).

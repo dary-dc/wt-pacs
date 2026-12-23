@@ -21,7 +21,8 @@ only where it beats the browser on a measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **The server's load by transport, run** (2026-12-23, `claude/native-load-run`, draft PR 777 into `claude/native-load-baseline`):
   [`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md) §7, N = 1 and 16 on runners; the
-  native client costs the server what WT does (CPU, memory, bytes), the WebSocket's dead reader gets a fix row. Owed: its review.
+  native client costs the server what WT does (CPU, memory, bytes), the WebSocket's dead reader gets a fix row. Reviewed: CPU
+  now a process-only ceiling beside process + softirq (TCP's kernel work), WT at 16 only from unsaturated cells. Owed: the fix's review.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 * **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
