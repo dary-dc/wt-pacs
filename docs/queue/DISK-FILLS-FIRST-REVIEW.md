@@ -4,6 +4,17 @@ heartbeat: 2026-12-23 00:59 UTC
 by: 999n4Sgi
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews of `docs/queue-measure-2026-12-22.md`) of PR 678, `claude/disk-fills-first` at `1062edaf6` against
+`claude/disk-readers`. The work is a theory page plus a script change, nothing timed. Decided: blocker or "ready to merge".
+Checked, simplest first: (a) the brief's four questions and its End each answered on the page; (b) every number on
+`what-binds-first.md` recomputed from its cited inputs, theory/derived/measured labels right, quotes verbatim against
+their sources (quinn's send window, mm/workingset.c, the ADR); (c) the ADR's corrected row against the code
+(`read_path.rs`); (d) `run.sh --fills` and `summary.py` read and rerun in a smoke (`bash -n`, a small run if the
+release builds here), each new counter mutated; the two pre-existing fixes rerun; (e) nothing outside the brief changed,
+the simpler form looked for. Output: `docs/queue/DISK-FILLS-FIRST-REVIEW/findings.md`; blockers append a fix row and its review.
+
 ## Resume
 
 2026-12-23 00:59 UTC: claimed. Next: the brief.
