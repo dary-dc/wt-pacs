@@ -1,6 +1,6 @@
 # The viewer in a phone app
 
-A subproject started 2026-12-23 at the owner's word, in documents only so far: the reader's viewer in an app on
+A subproject started 2026-12-23 at the owner's word; documents and lab trials only so far: the reader's viewer in an app on
 Android and Apple devices, so that it goes on across a network change. It starts from zero and is not the October
 native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
 evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*). The work in flight:
@@ -28,18 +28,26 @@ Not asked: a client faster than the browser's, a desktop app, a rewrite for its 
      f the shipped client unchanged; re-dials as in the browser (Android: or a TWA)
 ```
 
-| way | ours kept | new to keep | on a network change | maturity, its own word | the trial |
+Each way's whole frame, Android and iOS apart, with its sources: *WA* §5. The trials show only that a way is possible
+(emulator and simulator, behaviour only, no phone); no change was run on iOS.
+
+| way | Android at a change | iOS at a change | ours kept; added | shown possible on | not known, the cheapest settlement |
 | --- | --- | --- | --- | --- | --- |
-| kept, a loopback | all | a relay, the app's scheme page on iOS, two shells | the native part moves or re-dials | platform APIs | the viewer in the shell |
-| kept, b scheme | all | a carrier, a scheme handler | as a | platform APIs | no-socket trial |
-| kept, c messages | all | a carrier, a bridge; iOS has no binary messages | as a | platform APIs (WebView 116+) | no-socket trial |
-| kept, d shared memory | all | a carrier, native decoders | as a | alpha | no-socket trial |
-| kept, e WebView HTTP/3 | all | a frame door on HTTP/3 at the server, a carrier | the web view's stack may move it, Android only; Chromium's source leans to "moves" | platform | no-socket trial |
-| kept, f its own WebTransport | all | the shell; isolation on Android, the guard's answer on iOS | the page re-dials, as in the browser | platform (in the web views: theory) | no-socket trial |
-| React Native | 661 JS lines as they are, 1 424 over stand-ins; the Rust | stand-ins, a binding, a painter view, every screen | the Rust session | bindings: generated one "early development", Nitro unstated | React Native trial |
-| Flutter, Compose | the Rust | every screen, the plan, a paint surface | the Rust session | Flutter's binding a "Flutter Favorite"; Compose iOS "Stable" | one trial each, planned |
-| .NET MAUI | the Rust, if C# reaches it | every screen in C#, a painter | the Rust session | supported | C# to our Rust on iOS, not planned |
-| full Rust | the Rust and its plan (`client/native`) | every screen in a Rust toolkit, winit's mobile start-up | the Rust session | Slint's iOS named without a preview; Dioxus's WGPU experimental | its window on emulator and simulator, not planned |
+| kept, a loopback | the part re-dials or moves; the page's socket stays up | the part re-dials (Network.framework names no QUIC move) or quinn moves on a rebind; the socket must reopen at every return | all; a part, a relay, a scheme page on iOS | Android 16 emulator, iOS 18.6 and 26.2 simulators (a relay as the part; no change) | the loopback on a phone, timed |
+| kept, b scheme | as a, no socket | as a, nothing to reopen | all and a carrier (~210 lines); 87 lines of Swift | iOS 18.6 and 26.2 simulators | the scheme on an iPhone, timed |
+| kept, c messages | as a, no socket; re-dialled through the port, 8 of 9 with d (*measured*) | no binary messages: not possible | all and the carrier; 135 lines of Kotlin | Android 16 emulator, WebView 133 and 162, a change | a change with a frame on the wire |
+| kept, d shared memory | as c | none found | all and the carrier; a ring | Android 16 emulator, WebView 162 only; an alpha library | when it leaves alpha |
+| kept, e WebView HTTP/3 | **moves**, 20 of 20 switches per WebView (*measured*), against its source's reading | re-dials: WebKit opts nothing in | all and a carrier; an HTTP/3 door at the server | Android 16 emulator, WebView 133 and 162 (the lab's door) | whether a phone's WebView moves |
+| kept, f its own WebTransport | re-dials as the browser (*theory*); **owed** | re-dials: WebKit handles no path event (*source*); **owed** | all; nothing added | **owed** | the trial itself |
+| React Native | the Rust session re-dials make-before-break (*measured*) or moves by a rebind | as Android (*theory*) | 661 JS lines and the Rust; ~1 000 lines written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | a change with a frame on the wire; iOS's change |
+| Flutter | as React Native (*measured*) | as React Native (*theory*) | the Rust; ~1 100 written; every screen; the paint on the screen's thread | Android 16 emulator, a change; iOS 18.6 simulator | the paint off the main thread |
+| Compose | as React Native (*measured*) | as React Native (*theory*) | the Rust and its simpler plan; ~1 200 written, bindings generated; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the plan's parity with the browser's |
+| .NET MAUI | as React Native (*theory*) | as React Native (*theory*) | the Rust, if C# reaches it on iOS; every screen in C# | not run | C# to our Rust on the iOS simulator |
+| full Rust | as React Native (*theory*) | as React Native (*theory*) | the Rust and its plan; every screen in a Rust toolkit | not run (its core ran in the Compose trial) | its window on emulator and simulator |
+
+On iOS every way re-dials after a long absence: a suspended app's sockets may be taken (*WA* §5.12). The loopback has
+no head start over the scheme and the port: none binds against the network on one phone, and on iOS only it breaks at
+every return (*WA* §5.13).
 
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
 answer).
