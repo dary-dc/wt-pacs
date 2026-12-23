@@ -38,7 +38,7 @@ None.
   the reader's first picture does not move on this plane". The config's −1.01 (7/7) is a held prediction, not the decision's
   outcome: name the outcome as registered, the config's gain beside it.
 * m2. The Result says the drops are "the plane's link"; they are the fill's sender overrunning the 300-packet queue (at 160 ms
-  2 650 overflowed against 3 941 forwarded in `reader-h3-record` round 0), the overflow `docs/transport/transport-conclusions.md` already
+  2 650 overflowed, 3 941 sent in `reader-h3-record` round 0), the overflow `docs/transport/transport-conclusions.md` already
   prices for BBR: a pointer there would say why frame 0 spreads.
 * m3. "The 42 hooked visits' frames are bit-exact": the hooked arms have 41 counted visits (one VOID); neither the digests nor the
   crossorigin net logs are in the committed rows, so those two checks cannot be recomputed from them.
