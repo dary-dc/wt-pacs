@@ -23,7 +23,7 @@ still checked before it is marked *Lossless*.
 
 A verdict reviewed on 2026-12-06 recommended discarding the decoder for the first release, in part because its view
 could not be checked; the owner withdrew it the same day, and the arm and its phone cells were pre-registered on
-`claude/hardware-table` (`dcc98c8b2`). A page that still asks whether an unchecked hardware view is acceptable is
+`claude/hardware-table` (`a110a99a6`, `docs/decode/hardware.md` §23; the arm `2c7e27482`, `9aff2b1bd`). A page that still asks whether an unchecked hardware view is acceptable is
 answered here.
 
 ## What brings it back

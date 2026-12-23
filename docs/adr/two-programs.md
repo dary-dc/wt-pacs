@@ -35,8 +35,8 @@ programs as plain services (B with nginx).
 
 ## Consequences
 
-* nginx's HTTP/3 and the transport cannot share UDP 443 on one address, so the transport keeps its own port
-  ([`../transport/evidence/udp-443.md`](../transport/evidence/udp-443.md)).
+* nginx's HTTP/3 and the transport cannot share UDP 443 on one address (*derived* from socket(7) `SO_REUSEPORT`, provisional),
+  so the transport keeps its own port ([`../transport/evidence/udp-443.md`](../transport/evidence/udp-443.md)).
 * What nginx does stays in [`../../deploy/nginx/`](../../deploy/nginx/); the gate's equivalence check compares it with
   `server/dev-server.py`.
 * A question that reopens one binary first names the reader cost above that the two programs cannot remove.

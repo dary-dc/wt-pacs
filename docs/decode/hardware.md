@@ -861,7 +861,7 @@ GREY420 `NV12` read-back is exact and faster than software; the precision of Web
 than 8 bits on one WebGL2 path, none exact) (M, §19). The desktop questions remain.
 
 **The owner's:** whether an 8-bit view (GREY420 on desktop, checked) or an unchecked hardware view is ever acceptable
-beside the 10-bit software one; and the line beside `prefer-software` that records its reason.
+beside the 10-bit software one; and the line beside `prefer-software` that records its reason. (*Answered 2026-12-06* for the unchecked hardware view: tried, not dropped, [`../adr/hardware-view-unchecked.md`](../adr/hardware-view-unchecked.md); the 8-bit view stays the owner's.)
 
 ## 19. The phone's probe, 2026-11-22
 
