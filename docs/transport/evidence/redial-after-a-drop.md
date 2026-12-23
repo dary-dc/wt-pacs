@@ -156,7 +156,9 @@ In all four cut rounds, the same sequence:
    cycle repeats every 5.2 to 5.4 s, five dials in all, the fifth (the last the budget allows) serving at R+1.0 and R+1.3 s.
 
 No `error 46` was seen (0 of 2 `removed-3s` rounds against 1 of 3 Chrome rounds in §3's counted run): why the client
-refused that crossing handshake stays undetermined, and the counted run below keeps the net-log to catch it.
+refused that crossing handshake stays undetermined, and the counted run below keeps the net-log to catch it. A second setup
+run, 51282136975 at `ec39a0f00` (the same rig and page, the net-log trimmed on the runner), shows the same sequence in its
+four cut rounds: [`rows/setup-trace-2/dials.txt`](../../../lab/redial-after-drop/rows/setup-trace-2/dials.txt).
 
 ### The options, simplest first
 
@@ -192,6 +194,41 @@ branch) and **current** (the same tree with `client/transport/downloader.js` fro
 browser a round, the net-log kept. Read as §3: the owed frame's paint from the restore, failures shown, the owed ask's
 `ask written`; and each dial from the net-log. One `macos-26` runner.
 
+### Counted results (*measured*, behaviour; times from the restore, R)
+
+Run 51282772359 at `cb9df960c`, created 08:06:29 UTC, after this section's protocol and predictions were pushed at
+`92a670547` (08:06:17 UTC); 2026-12-23 08:12–08:15 UTC, macOS 26.7.3 arm64, Chrome 159.0.8154.59, 18 rounds, none void.
+Rows: [`rows/counted-fix/`](../../../lab/redial-after-drop/rows/counted-fix/) (`rows.jsonl`, `server.log`, the
+trimmed net-logs, `summary.txt`, `dials.txt`).
+
+| cut | fix: owed frame painted | current: owed frame painted |
+| --- | --- | --- |
+| `none` | R+0.01 to R+0.02 s, 3 of 3 | R+0.01 s, 3 of 3 |
+| `removed-3s` | **R+1.04, 1.10, 1.14 s** | R+1.96, 2.14, 2.15 s |
+| `removed-20s` | R+0.94, 1.14, 1.18 s | R+0.58, 0.68, 1.00 s |
+
+No frame shown failed in any round, either page. From the net-log: after a dial Chrome ended for silence, the fix's next
+dial started 0.02–0.11 s later in `removed-3s` and 0.07–0.33 s later in `removed-20s` (the gap grows with each failure:
+the transport file's read and the browser's throttle), the current page's 1.05–1.30 s later. In `removed-20s` the fix
+made six re-dials, the sixth serving, 3 of 3; the current page five, the fifth serving, 3 of 3. No `error 46` in any
+round (0 of 6 `removed-3s` rounds here, 0 of 10 across this section's runs). The owed ask was written 0.01–0.02 s after
+the first ask on the new session in every cut round.
+
+### Verdict, with its scope
+
+* **Q1 held**: with the fix, Chrome paints the reader's frame R+1.04–1.14 s after a 3 s loss, 3 of 3, within §1's 1.5 s;
+  the page before it R+1.96–2.15 s, interleaved on the same runner. **Q2 held**: nothing shown failed; three rounds do not
+  separate the pages on 20 s. **Q3 held**: the control is the same.
+* **`tries` 6 is needed with the fix**: every fix round on `removed-20s` was served by its sixth re-dial, so with 5 it
+  would have shown the frame failed, 3 of 3 (*derived* from the dial count).
+* **What stays**: the dial in flight at the restore is dead until Chrome's own 4 s handshake timer ends it (step 3). The
+  reader's wait is the rest of that dial: after the fix it is 0 to about 4.2 s by where the loss ends in a dial's cycle,
+  before it 1 to about 5.3 s (*derived* from step 2's timings, not measured past these two loss lengths). The 3 s cell
+  lands near 1 s by its length.
+* **Not determined**: why the client refused a crossing handshake with `error 46` in §3 (not seen again in 10 rounds).
+* **Scope**: one GitHub-hosted macOS runner, loopback, an address removed from an interface that stays up; Chrome 159
+  alone; three rounds a cell; behaviour, and times only between the two pages on the same runner. Safari is not read.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
@@ -202,6 +239,14 @@ then waits 1 s and tries again (corrected 2026-12-23: we first wrote that this a
 reconnects it first re-fetches the four pictures the reader stepped past before the one on screen. Safari took 3 s and
 18–19 s, but Safari's viewer also stalled with no cut at all — one step painted, then nothing for a minute — so Safari
 first needs its own look: either a real Safari bug in our viewer or the test machine's graphics. Both fixes are queued.
+
+*The fix (2026-12-23, §4).* We recorded Chrome's own log of every connection attempt. The attempt made while the network
+is gone keeps quiet for its last second or two and Chrome only gives up on it 4 s after it started, so it never notices
+the network came back; our code then waited a further second. Now the next attempt starts at once when the previous one
+took more than that second. After a 3 s cut the picture now comes back in about 1.1 s instead of 2.1 s, with nothing
+else changed. It still depends on luck: an attempt started just before the network returns can still keep the reader
+waiting up to about 4 s, which is Chrome's timer, not ours; the next row measures it over many cut lengths. Re-fetching
+the skipped pictures first cost 0.02 s here and is left as it is.
 
 ## Fixtures and limits
 

@@ -67,7 +67,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
-  at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
+  at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md)).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol. Its studies: which stacks migrate ([`connection-migration.md`](../transport/evidence/connection-migration.md)
   §6), what a move keeps ([`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), §5 redone against the
@@ -80,8 +80,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -90,7 +89,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered (a `lab-get` path
@@ -102,7 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
 * [Short drops](../transport/evidence/short-drops.md): over #680; #715, in review.
-* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715; corrected, in review.
+* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715; corrected, in review; its re-dial fix (§4), `claude/redial-after-drop-fix`, draft.
 
 ## PRs
 
