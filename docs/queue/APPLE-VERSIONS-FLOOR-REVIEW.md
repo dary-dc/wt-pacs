@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:39 UTC
-heartbeat: 2026-12-23 13:39 UTC
+heartbeat: 2026-12-23 13:41 UTC
 by: 9QAXWbFS
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Checks, simplest first: (1) the diff against `claude/release-v0` touches documen
 
 ## Resume
 
+2026-12-23 13:41 UTC: 13:58 UTC: B1 found (fix brief's step 1 never holds on the deployment: transport file names ts); fix brief corrected at 049d0a38b. Sources verified (BCD createWritable 26, WebTransport 26.4; WebKit quote in safari-session.md). Next: grep for iOS<26 as target, line-doc size on scratch merge, result.
 2026-12-23 13:39 UTC: claimed. Next: the brief.
 
 ## Result
