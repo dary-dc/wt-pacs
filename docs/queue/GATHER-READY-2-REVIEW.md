@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:35 UTC
-heartbeat: 2026-12-23 13:39 UTC
+heartbeat: 2026-12-23 13:44 UTC
 by: Cni7CvQK
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows; not merged.
 
 ## Resume
 
+2026-12-23 13:44 UTC: 14:35: server tests 163 + 182 (lab-levers) pass; 689 lever mutant caught; 731 mutant caught; local gate --quick stops at WASM prerequisite; next: client node tests, findings, result
 2026-12-23 13:39 UTC: 14:15: gate.sh keeps every base run; CI tip green (product), lab green 14c1f04c3, native green 420fa4104 (no native path since); gate --quick running locally in /tmp/claude-0/g2; next 689/685/690 defaults, list accuracy (736 already in base; 730, 740 ready after cut)
 2026-12-23 13:38 UTC: 14:05: merges = auto-merge except named conflict files; 731 composition read, paint check held, mutant (drop cached reset) caught; next: gate.sh steps vs base and 676, 689 flags, defaults, server tests, gate --quick
 2026-12-23 13:37 UTC: 13:50: plan pushed; read: 31 merges + 4 file takes match list and reviewed commits, PR heads equal; next: per-merge diff vs PR's own diff (git diff PR-base..PR vs merge^1..merge), 731 composition mutant, defaults, gate --quick
