@@ -43,7 +43,7 @@ only where it beats the browser on a measurement.
   study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
   study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
   Owed: the review of those fixes, then the run on the phone.
-  Fixed 2026-12-23 (`claude/probe-loopback-fix`, draft #717 into `claude/app-shell-probe`, its review owed): the phone's first sitting
+  Fixed 2026-12-23 (`claude/probe-loopback-fix`, draft #717 into `claude/app-shell-probe`, reviewed 2026-12-23, no blocker: ready to merge at `9f616db92`; the title-bar mutant fails on the emulator, `docs/queue/PROBE-LOOPBACK-FIX-REVIEW/findings.md` on the ledger): the phone's first sitting
   answered no WebSocket check because the echo listened on `::1` (Android's loopback address) and the page dials `127.0.0.1`;
   the echo now binds `127.0.0.1` and hands the page its URL; the start screen has no action bar over its buttons; the timed
   links say in plain words when the WebSocket does not open. A CI workflow builds both APKs and taps every load on an emulator.
