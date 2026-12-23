@@ -215,7 +215,7 @@ paced_cell() { # arm sessions start pass
     "$(reads_sum "$log" "$n" fill_hits)" "$(reads_sum "$log" "$n" fill_misses)" \
     "$(reads_sum "$log" "$n" tile_hits)" "$(reads_sum "$log" "$n" tile_misses)" "$asked" \
     "$(cut -f7 "$log.warm" | sort -n | awk '{v[NR] = $1} END {print NR ? v[int((NR + 1) / 2)] : "-"}')" \
-    "$(cut -f9 "$log.warm" | sort -n | tail -1)" "$(( (sessions * FILL_FRAMES + asked * WARM) * FRAME_BYTES ))" "$io"
+    "$(cut -f9 "$log.warm" | sort -n | tail -1)" "$(( sessions * FILL_FRAMES * FRAME_BYTES ))" "$io"
 }
 
 mkdir -p "$OUT/logs"
@@ -245,7 +245,7 @@ for r in $(seq 1 "$ROUNDS"); do
 done
 if ((FILLS)); then
   FTSV="$OUT/fills.tsv"
-  printf "label\tarm\tround\tmode\tdepth\tasks\tp50_ns\tp90_ns\tp99_ns\twall_ns\tasks_per_s\tcpu_ns_per_ask\trss_kib\tmiss_pct\tpass\tfill_hits\tfill_misses\twarm_hits\twarm_misses\twarm_asks\twarm_p50_ns\twarm_p99_ns\tserved_bytes\t$IO_COLS\n" >"$FTSV"
+  printf "label\tarm\tround\tmode\tdepth\tasks\tp50_ns\tp90_ns\tp99_ns\twall_ns\tasks_per_s\tcpu_ns_per_ask\trss_kib\tmiss_pct\tpass\tfill_hits\tfill_misses\twarm_hits\twarm_misses\twarm_asks\twarm_p50_ns\twarm_max_p99_ns\tfill_bytes\t$IO_COLS\n" >"$FTSV"
   for pass in open $([[ -n $MEM_MAX ]] && echo limited); do
     for r in $(seq 1 "$FILL_ROUNDS"); do
       for s in $FILL_SESSIONS; do
