@@ -10,12 +10,13 @@ appears, so the verdict sent the phone run ahead with an arm below its best. D1 
 four Wi-Fi-appears cells are rerun (§The rounds, rerun); C0's fill is scoped and its consequence applied; two counts and
 one cause are corrected and one count added. Each correction is marked where it stands; what it replaced follows *Was*.*
 
-*Corrected in place 2026-12-23, after a reading of these rows (`docs/transport/evidence/switch-designs.md` §6 item 6, on
-`claude/switch-best-designs`): `emulated_rows.py` timed a pace wait from a frame's **last** ask, and D1's re-ask on the
-new connection is logged as an ask, so D1's wait started after its dial and hid it. A wait now runs from the frame's
-first ask, or from the switch when that came later (*NM* §5.3's statistic), with the frame's landing time from the
-switch beside it (`land_ms`); every `runs.tsv` and `summary.tsv` linked here is recomputed from the same rows. No run
-moves in or out of its band; D1's pace medians at `S_emul` 500 ms move (§The rounds, *The waits from the first ask*).*
+*Corrected in place 2026-12-23, after a reading of these rows (`docs/transport/evidence/switch-designs.md` at
+`5b6df4623` §6 item 6, on `claude/switch-best-designs`): `emulated_rows.py` timed a pace wait from a frame's **last**
+ask, and D1's re-ask on the new connection is logged as an ask, so D1's wait started after its dial and hid it. A wait
+now runs from the frame's first ask, or from the switch when that came later (*NM* §5.3's statistic), with the frame's
+landing time from the switch beside it (`land_ms`); every `runs.tsv` and `summary.tsv` linked here is recomputed from
+the same rows. No run moves in or out of its band; D1's pace medians at `S_emul` 500 ms move (§The rounds, *The waits
+from the first ask*).*
 
 ## The decision
 
