@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 05:10 UTC
-heartbeat: 2026-12-23 06:15 UTC
+heartbeat: 2026-12-23 06:16 UTC
 by: 4nJQXWzB
-outputs: claude/short-drops fb80fabed
+outputs: claude/short-drops b9f2cc826, PR 715
 
 ## Resume
 
@@ -18,3 +18,11 @@ outputs: claude/short-drops fb80fabed
 2026-12-23 05:10 UTC: claimed. Next: the brief.
 
 ## Result
+
+Page `docs/transport/evidence/short-drops.md` pre-registered at `f91cccf2e`. Counted run 51258222926 at `91658dd4e`: 6 jobs (Safari 27.2, Chrome 159, Firefox 162 on macos-15 and macos-26), 378 rows, none void. Rows are in `lab/short-drops/rows/`.
+§1 (sources, quoted): on mobile, 23% of phones had a failure in 8 months and 70.8% of failures lasted under 30 s. Packets lost with the address kept is the bulk of the time lost. Nothing reported splits Wi-Fi drops by kind.
+Measured, behaviour only: Chrome and Safari end WebTransport at the first send into a removed address, 12 of 12 each. Chrome also ends a quiet session at its 15 s keep-alive, 6 of 6. Firefox rides a removed address, sends and all, 12 of 12.
+No browser ended anything on 3 s of dropped packets with the address kept, 108 of 108. The WebSocket behaved the same in all three browsers. Chrome's fetch retried inside its stack over 3 s. Safari's fetch stayed on HTTP/2.
+§3: no hold of asks, since no browser signalled the loss (online/offline fired in 0 of 378 rows). What the reader waits on is the downloader's re-dial, not yet measured: row VIEWER-ACROSS-DROPS and its review appended (aaf3d3e07).
+Transport design's Safari line extended; line doc updated. Draft PR #715 into claude/apple-network-change.
+Gate not run: this container lacks the WASM client build that its prerequisites step requires. No product code changed; comment budget and line-doc size checked by hand.
