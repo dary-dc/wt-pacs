@@ -165,7 +165,7 @@ browser in the relay's namespace (10.77.0.1), and per visit a fresh relay with t
 trip each way, `--rate-kbit 20000` both ways (the TUN plane needs a rate, rig-limits §3; under its 100 Mbit ceiling),
 a 300-packet tail-drop queue (180 ms at 20 Mbit, above the 160 ms round trip's 400 KB). nginx's TCP is **CUBIC**, Linux's
 default, set on its listening sockets by `lab/stream-shape/tcp_cc.c` built for musl (the namespace's sysctl refuses a
-change: "Operation not permitted"; checked with `ss -tin` in the server namespace: `cubic`). nginx's QUIC runs its own
+change: "Operation not permitted"; checked on a busybox listener under the same musl loader and shim: `ss -tin` in the server namespace reads `cubic`). nginx's QUIC runs its own
 controller. Every name resolves to 10.77.0.2 through `stub_dns.py` beside the browser, one round trip per query, as before;
 only `h3.test` has the HTTPS record. Each visit's tally (`overflowed` is the queue's drop, `unread` the rig's) goes to the
 run's stderr.
