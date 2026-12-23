@@ -1,0 +1,38 @@
+| link | arm | n | median ms | min | max |
+| --- | --- | --- | --- | --- | --- |
+| HOST | Wr | 8 | 14565 | 12253 | 15537 |
+| HOST | Wro | 8 | 1169 | 1141 | 1177 |
+| WIRE | H | 8 | 2173 | 1862 | 2293 |
+| WIRE | Wb | 8 | 876 | 799 | 940 |
+| WIRE | Wbo | 8 | 1040 | 914 | 1263 |
+| WIRE | Wr | 8 | 1158 | 1143 | 1202 |
+| WIRE | Wro | 8 | 1151 | 1140 | 1183 |
+
+* BUNDLE Wb / Wbo: missing
+* BUNDLE Wr / Wro: missing
+* BUNDLE Wb / H: missing
+* BUNDLE Wr / H: missing
+* BUNDLE Wbo / H: missing
+* BUNDLE Wro / H: missing
+* HOST Wb / Wbo: missing
+* HOST Wr / Wro: collapse (x12.46)
+* HOST Wb / H: missing
+* HOST Wr / H: missing
+* HOST Wbo / H: missing
+* HOST Wro / H: missing
+* WIRE Wb / Wbo: tie (x0.84)
+* WIRE Wr / Wro: tie (x1.01)
+* WIRE Wb / H: not decided (x0.40)
+* WIRE Wr / H: not decided (x0.53)
+* WIRE Wbo / H: not decided (x0.48)
+* WIRE Wro / H: not decided (x0.53)
+
+* **V1 BUNDLE offload collapses**: not run
+* **V3 HOST offload collapses**: True
+* **V2 WIRE W collapses against H**: False
+* **H refuted (BUNDLE or HOST >= x2 WIRE)**: not run
+* **A/A HH ties H**: not run
+
+* WIRE police decisions / packets: 19444 / 19444
+
+misses: 0

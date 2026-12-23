@@ -1,0 +1,3 @@
+tcp-segmentation-offload: on
+generic-segmentation-offload: on
+tx-udp-segmentation: on
