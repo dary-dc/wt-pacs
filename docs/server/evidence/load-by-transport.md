@@ -380,14 +380,14 @@ about five times as often as Chrome: measured, that holds only once the server s
 
 A phone app that talks to our server over QUIC directly is served by the same code as the browser's WebTransport, and
 the run shows it costs the server what the browser does, not what the WebSocket does. Against the WebSocket on BBR, per
-megabyte, the server spends about 10 to 12 times the processor time for one app reader and 6 to 8 times with sixteen
+megabyte, the server spends about 10 to 13 times the processor time for one app reader and 6 to 8 times with sixteen
 (the browser's WebTransport 19 to 24 times and 5 to 9 times); it holds about 16 MB of memory per reader against the
-WebSocket's 8.5 to 9.5 MB, counting the kernel's buffers, which are almost all of the WebSocket's share; and it sends
+WebSocket's 8.4 to 9.5 MB, counting the kernel's buffers, which are almost all of the WebSocket's share; and it sends
 1.2 to 2.8 times the bytes the reader needed, where the WebSocket sends 1.04 to 1.10. Those costs are the server's: they
 come from its QUIC sender, and the server option that bounds its sending (`bbr-bound`) brings the bytes down to 1.06 to
 1.14 and the processor time to 2 to 11 times the WebSocket's. Asking the app's library to acknowledge less often cut the
 processor time by about a third in the one setting tried. One thing found against the WebSocket: when a reader's network
-vanishes, the WebSocket keeps that reader's place for minutes (still held after two minutes, every time), where QUIC
+vanishes, the WebSocket keeps that reader's place for two minutes or more (still held when the test stopped looking, every time), where QUIC
 frees it in 30 s; a fix is queued. These are cloud test machines with sixteen readers at most; the test machine itself
 ran out at sixty-four, so nothing is said past sixteen. Whether to make the bounded sender the default is your
 decision, already open; this run adds that it also cuts the server's processor time and the bytes for both the browser
