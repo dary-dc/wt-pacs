@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 07:35 UTC
-heartbeat: 2026-12-23 07:35 UTC
+heartbeat: 2026-12-23 07:38 UTC
 by: 2ni8BbQ2
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" (not merged) or fix rows appended with the
 
 ## Resume
 
+2026-12-23 07:38 UTC: 2026-12-23 07:38 UTC: read page, rows, rig, workflow, downloader; numbers recomputed (match); one blocker forming: the verdict's mechanism vs the server's handshake rows. Next: findings.md in docs/queue/VIEWER-ACROSS-DROPS-REVIEW/, fix row appended, done.
 2026-12-23 07:35 UTC: claimed. Next: the brief.
 
 ## Result
