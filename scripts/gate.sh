@@ -307,6 +307,8 @@ step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked again
 run 1 python3 lab/fast-link/floors_test.py
 step "lab: the fast link's run, its qdiscs, seeded order, thread CPU and checks"
 run 1 node lab/fast-link/checks.test.mjs
+step "lab: a late QUIC start's reading, its net log and controller trace reduced and each theory's signature"
+run 1 python3 lab/wt-start-mode/reduce_test.py
 
 step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
 as=()

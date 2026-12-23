@@ -15,6 +15,8 @@ use wtransport::quinn::congestion::{Bbr, Controller, ControllerFactory, Controll
 #[derive(Serialize)]
 struct Row<'a> {
     conn: u64,
+    /// The connection's start on CLOCK_MONOTONIC, the clock Chrome's net log counts in.
+    start_ns: i128,
     t_us: u128,
     window: u64,
     /// Bits per second, as quinn reports it.
@@ -24,6 +26,8 @@ struct Row<'a> {
     lost: u64,
     srtt_us: u128,
     min_rtt_us: u128,
+    /// `now − sent` of the batch's last packet acknowledged, ack delay included: the round trip sample.
+    latest_us: u128,
     /// BBR's state machine; absent under any other controller.
     mode: Option<&'a str>,
 }
@@ -91,6 +95,7 @@ impl Traced {
         let m = self.inner.metrics();
         let row = Row {
             conn: self.conn,
+            start_ns: self.clock.ns(self.started),
             t_us: now.saturating_duration_since(self.started).as_micros(),
             window: m.congestion_window,
             pacing: m.pacing_rate,
@@ -99,6 +104,7 @@ impl Traced {
             lost: self.lost,
             srtt_us: self.srtt.as_micros(),
             min_rtt_us: self.min_rtt.as_micros(),
+            latest_us: self.rtt_latest.as_micros(),
             mode,
         };
         append(out, &row);
@@ -267,6 +273,35 @@ mod tests {
         assert_eq!(row["window"], plain.window());
         assert_eq!(row["mode"], "ProbeRtt");
         assert_eq!(row["t_us"], 5000);
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    /// A batch row carries the connection's start on CLOCK_MONOTONIC and the batch's round-trip sample, so a
+    /// row joins a net log's timeline and a slow first sample shows as itself.
+    #[test]
+    fn a_batch_row_carries_its_start_and_round_trip_sample() {
+        let path = std::env::temp_dir().join(format!("cc-trace-start-{}.jsonl", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let file = OpenOptions::new().create(true).append(true).open(&path).unwrap();
+        let clock = Clock::now();
+        let config = Arc::new(TracedConfig {
+            inner: Arc::new(BbrConfig::default()),
+            out: Some(Arc::new(Mutex::new(LineWriter::new(file)))),
+            losses: None,
+            clock,
+            conns: AtomicU64::new(0),
+        });
+        let ms = Duration::from_millis;
+        let t0 = clock.at + ms(7);
+        let mut traced = config.build(t0, 1200).into_any().downcast::<Traced>().unwrap();
+        traced.on_sent(t0 + ms(1), 1200, 0);
+        traced.note_ack(t0 + ms(331), t0 + ms(1), 1200, ms(330), ms(330));
+        traced.on_end_acks(t0 + ms(331), 0, false, Some(0));
+        let rows = std::fs::read_to_string(&path).unwrap();
+        let row: serde_json::Value = serde_json::from_str(rows.lines().next().unwrap()).unwrap();
+        assert_eq!(row["start_ns"].as_i64().unwrap() as i128, clock.ns + 7_000_000);
+        assert_eq!(row["latest_us"], 330_000);
+        assert_eq!(row["t_us"], 331_000);
         std::fs::remove_file(&path).unwrap();
     }
 

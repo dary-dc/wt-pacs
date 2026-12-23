@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""The run's reading: each visit's mode by its first frame, where the modes part, and each theory's signature per mode.
+docs/transport/evidence/late-quic-start.md §3
+
+    python3 lab/wt-start-mode/split.py ROWS.jsonl...   # markdown on stdout
+"""
+import json
+import statistics
+import sys
+
+SLOW_F0_MS = 350
+SHOWN_IN_SLOW = 0.9
+SHOWN_IN_FAST = 0.1
+MIN_A_MODE = 3
+
+STEPS = [
+    ("first packet in", lambda r: r["client"].get("firstReceived")),
+    ("server's connection", lambda r: r["server"].get("connectionStart")),
+    ("ready", lambda r: r["client"].get("ready")),
+    ("ask sent", lambda r: r["client"].get("askSent")),
+    ("first media in", lambda r: r["client"].get("firstMedia")),
+]
+
+
+def signature(r):
+    """Each theory's mark in one visit, as §3 defines it."""
+    c, s, row = r["start"]["client"], r["start"]["server"], r["row"]
+    resent_early = any(p["t"] < (c.get("ready") or float("inf")) for p in c.get("resent", []))
+    late_connection = (s.get("connectionStart") or 0) - (c.get("firstSent") or 0) >= 100
+    shaper_drops = sum(q["dropped"] for q in row["counters"]["server->client"])
+    return {
+        "a": (s.get("largestSampleMsBeforeFrame0") or 0) >= 150,
+        "b": resent_early or late_connection,
+        "c": bool(c.get("blockedReceived")) or (c.get("firstMedia") or 0) - (c.get("askSent") or 0) >= 150,
+        "d": shaper_drops > 0 or (s.get("atFrame0") or {}).get("lost", 0) > 0,
+    }
+
+
+def med(xs):
+    xs = [x for x in xs if x is not None]
+    return round(statistics.median(xs), 1) if xs else None
+
+
+def main(paths):
+    rows = [json.loads(l) for p in paths for l in open(p) if l.strip()]
+    visits = [{"row": r, "start": r["start"], "client": r["start"]["client"], "server": r["start"]["server"],
+               "mode": "slow" if r["F0"] >= SLOW_F0_MS else "fast"} for r in rows if r.get("start") and r.get("F0") is not None]
+    by = {m: [v for v in visits if v["mode"] == m] for m in ("fast", "slow")}
+    print(f"visits {len(visits)}: fast {len(by['fast'])}, slow {len(by['slow'])} (slow: F0 >= {SLOW_F0_MS} ms)\n")
+    if min(len(by["fast"]), len(by["slow"])) < MIN_A_MODE:
+        print(f"fewer than {MIN_A_MODE} visits in a mode: the modes cannot be split (§3)")
+    print("| step, ms from the client's creation | fast median | slow median | slow − fast |\n| --- | --- | --- | --- |")
+    steps = STEPS + [("frame 0 (F0, from the dial)", lambda r: r["row"]["F0"])]
+    for name, f in steps:
+        a, b = med(f(v) for v in by["fast"]), med(f(v) for v in by["slow"])
+        print(f"| {name} | {a} | {b} | {None if a is None or b is None else round(b - a, 1)} |")
+    print("\n| theory | fast with its mark | slow with its mark | shown (§3) |\n| --- | --- | --- | --- |")
+    for k in "abcd":
+        nf, ns = (sum(signature(v)[k] for v in by[m]) for m in ("fast", "slow"))
+        shown = by["slow"] and by["fast"] and ns >= SHOWN_IN_SLOW * len(by["slow"]) and nf <= SHOWN_IN_FAST * len(by["fast"])
+        print(f"| ({k}) | {nf} of {len(by['fast'])} | {ns} of {len(by['slow'])} | {'yes' if shown else 'no'} |")
+    print("\n| round | arm | kind | mode | F0 | first in | server conn | first ack sample | ready | ask | first media | resent | gap-acks | largest sample to F0 |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+    for v in visits:
+        r, c, s = v["row"], v["client"], v["server"]
+        print(f"| {r['round']} | {r['arm']} | {r['kind']} | {v['mode']} | {r['F0']:.0f} | {c.get('firstReceived')} | {s.get('connectionStart')} | "
+              f"{(s.get('firstAck') or {}).get('latestMs')} | {c.get('ready')} | {c.get('askSent')} | {c.get('firstMedia')} | "
+              f"{len(c.get('resent', []))} | {c.get('acksWithGaps')} | {s.get('largestSampleMsBeforeFrame0')} |")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

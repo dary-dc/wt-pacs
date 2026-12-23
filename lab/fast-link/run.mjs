@@ -5,7 +5,9 @@
  *
  *   node lab/fast-link/run.mjs --cell 1000-40 --seed SEED [--run 1] [--rounds 10] [--smoke] [--arms A,B]
  *     [--kinds plain,jump] [--limit-ms 30000] [--idle-ms 5000] [--series DIR] [--server PATH] [--chrome PATH]
- *     [--page COMMIT] [--out FILE]
+ *     [--page COMMIT] [--out FILE] [--trace DIR]
+ *   --trace: each visit's server controller and path traces and Chrome's net log, reduced into the row's `start`
+ *   (lab/wt-start-mode/README.md); the server must be built with `telemetry`.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -35,6 +37,7 @@ const SERVER = arg("--server", path.join(ROOT, "target/release/series-server"));
 const IDLE_MS = Number(arg("--idle-ms", 5_000));
 const LIMIT_MS = Number(arg("--limit-ms", 30_000));
 const PAGE_COMMIT = arg("--page");
+const TRACE = argv.includes("--trace") ? path.resolve(arg("--trace")) : null;
 const OUT = path.resolve(arg("--out", path.join(ROOT, `lab/fast-link/rows/${CELL}-${RUN}.jsonl`)));
 if (!CELLS[CELL]) throw new Error(`--cell ${CELL}: one of ${Object.keys(CELLS).join(" ")}`);
 if (!SEED || !PAGE_COMMIT) throw new Error("--seed and --page: the page's seed and the commit that fixed it (§4 Order)");
@@ -148,7 +151,7 @@ async function shaper() {
 /** Each direction's shaper drops and bytes (tc -s), the server's UDP and the client's UDP counters. */
 function counters(link) {
   const tcStats = (out) => [...out.matchAll(/qdisc (\w+) .*?\n\s*Sent (\d+) bytes (\d+) pkt \(dropped (\d+), overlimits (\d+)/g)]
-    .map((m) => ({ qdisc: m[1], bytes: +m[2], packets: +m[3], dropped: +m[4] }));
+    .map((m) => ({ qdisc: m[1], bytes: +m[2], packets: +m[3], dropped: +m[4], overlimits: +m[5] }));
   const udp = (out) => {
     const [h, v] = out.split("\n").filter((l) => l.startsWith("Udp:")).map((l) => l.split(/\s+/));
     return Object.fromEntries(h.slice(1).map((k, i) => [k, +v[i + 1]]));
@@ -191,6 +194,9 @@ await sleep(500);
 const { chromium } = createRequire(import.meta.url)("playwright");
 const CHROME = arg("--chrome");
 
+const traceEnv = () => (TRACE ? { WTPACS_CC_TRACE: `${T}/cc.jsonl`, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50",
+  WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl` } : {});
+
 async function startServer(arm, netns) {
   if (arm.nginx) {
     const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", "bash", `${LAB}/nginx.sh`, "run"], `${T}/server.log`,
@@ -204,7 +210,7 @@ async function startServer(arm, netns) {
   const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
     "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
-  `${T}/server.log`);
+  `${T}/server.log`, traceEnv());
   await until(`${T}/server.log`, "telemetry=");
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
@@ -214,11 +220,13 @@ async function visit(link, round, name, kind, prev) {
   const row = { cell: CELL, run: RUN, round, arm: name, kind, prev, seed: SEED, smoke: SMOKE || undefined, page: PAGE_COMMIT, at: new Date().toISOString() };
   let server, browser;
   let closing = false;
+  if (TRACE) for (const f of ["cc.jsonl", "path.jsonl", "netlog.json"]) fs.rmSync(`${T}/${f}`, { force: true });
   try {
     server = await startServer(arm, link.netns);
     row.banner = server.banner;
     const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
-    browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
+    const netLog = TRACE ? [`--log-net-log=${T}/netlog.json`, "--net-log-capture-mode=Default"] : [];
+    browser = await chromium.launch({ headless: true, executablePath: CHROME, args: [...switches, ...netLog] });
     browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
     Object.assign(row, { browser: browser.version(), switches });
     const page = await browser.newPage();
@@ -267,7 +275,22 @@ async function visit(link, round, name, kind, prev) {
     await browser?.close().catch(() => {});
     if (server) await stop(server.k);
   }
+  if (TRACE) keepTrace(row);
   return row;
+}
+
+/** The visit's traces reduced into `row.start`, and kept whole, gzipped, under TRACE. */
+function keepTrace(row) {
+  const name = `${CELL}-${RUN}-r${row.round}-${row.arm.replace("'", "p")}-${row.kind}`;
+  fs.mkdirSync(path.join(TRACE, "netlog"), { recursive: true });
+  try {
+    row.start = JSON.parse(sh(`python3 lab/wt-start-mode/reduce.py ${T}/netlog.json ${T}/cc.jsonl ${T}/path.jsonl ${envelope(0)}`));
+  } catch (e) {
+    row.start = { error: String(e?.message ?? e).slice(0, 400) };
+  }
+  for (const [f, to] of [["cc.jsonl", `${name}.cc.jsonl.gz`], ["path.jsonl", `${name}.path.jsonl.gz`], ["netlog.json", `netlog/${name}.json.gz`]]) {
+    if (fs.existsSync(`${T}/${f}`)) sh(`gzip -c ${T}/${f} > ${path.join(TRACE, to)}`);
+  }
 }
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

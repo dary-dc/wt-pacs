@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""reduce.py and split.py on a made-up visit whose every step is known."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+import reduce  # noqa: E402
+import split  # noqa: E402
+
+TYPES = ["QUIC_SESSION_WEBTRANSPORT_CLIENT_ALIVE", "QUIC_SESSION_PACKET_SENT", "QUIC_SESSION_PACKET_RECEIVED",
+         "QUIC_SESSION_HANDSHAKE_DONE_FRAME_RECEIVED", "QUIC_SESSION_WEBTRANSPORT_SESSION_READY",
+         "QUIC_SESSION_STREAM_FRAME_SENT", "QUIC_SESSION_STREAM_FRAME_RECEIVED", "QUIC_SESSION_ACK_FRAME_SENT",
+         "QUIC_SESSION_STREAMS_BLOCKED_FRAME_RECEIVED", "QUIC_SESSION_WINDOW_UPDATE_FRAME_SENT"]
+T0 = 10_000
+
+
+def ev(t, name, phase=0, **params):
+    return {"time": str(T0 + t), "type": TYPES.index(name), "phase": phase, "params": params}
+
+
+def visit(dir, resent_at=None, truncated=False):
+    events = [
+        ev(-10, TYPES[0], phase=2),
+        ev(0, TYPES[0], phase=1),
+        ev(1, TYPES[1], transmission_type="NOT_RETRANSMISSION", encryption_level="ENCRYPTION_INITIAL", size=1250),
+        ev(41, TYPES[2], size=1200),
+        ev(74, TYPES[2], size=100),
+        ev(82, TYPES[3]),
+        ev(83, TYPES[4]),
+        ev(80, TYPES[5], stream_id=2, offset=0, length=9, fin=False),
+        ev(83, TYPES[5], stream_id=0, offset=0, length=40, fin=False),
+        ev(125, TYPES[6], stream_id=11, offset=0, length=3, fin=False),
+        ev(130, TYPES[2], size=1400),
+        ev(131, TYPES[6], stream_id=15, offset=0, length=1300, fin=False),
+        ev(140, TYPES[7], missing_packets=[]),
+        ev(150, TYPES[7], missing_packets=[7]),
+        ev(160, TYPES[8]),
+        ev(170, TYPES[9]),
+        ev(470, TYPES[2], size=1400),
+    ]
+    if resent_at is not None:
+        events.insert(2, ev(resent_at, TYPES[1], transmission_type="PTO_RETRANSMISSION", encryption_level="ENCRYPTION_INITIAL"))
+    netlog = json.dumps({"constants": {"logEventTypes": {n: i for i, n in enumerate(TYPES)}}, "events": events})
+    if truncated:
+        netlog = netlog[: netlog.rindex("]")] + ","
+    (dir / "netlog.json").write_text(netlog)
+    start_ns = (T0 + 21) * 1_000_000
+    cc = [
+        {"start_ns": start_ns, "t_us": 40_000, "window": 241_000, "in_flight": 0, "delivered": 1_000, "lost": 0,
+         "srtt_us": 333_000, "latest_us": 40_000, "mode": "Startup"},
+        {"start_ns": start_ns, "t_us": 200_000, "window": 300_000, "in_flight": 9, "delivered": 900_000, "lost": 1_200,
+         "srtt_us": 41_000, "latest_us": 160_000, "mode": "Startup"},
+        {"start_ns": start_ns, "t_us": 900_000, "window": 900_000, "in_flight": 0, "delivered": 9_000_000, "lost": 1_200,
+         "srtt_us": 42_000, "latest_us": 500_000, "mode": "ProbeBw"},
+    ]
+    (dir / "cc.jsonl").write_text("".join(json.dumps(r) + "\n" for r in cc))
+    path = [{"closed": False, "lost_packets": 0}, {"closed": True, "rtt_us": 41_000, "min_rtt_us": 40_000, "cwnd": 9,
+             "congestion_events": 1, "lost_packets": 1, "sent_packets": 99, "current_mtu": 1452}]
+    (dir / "path.jsonl").write_text("".join(json.dumps(r) + "\n" for r in path))
+    return reduce.reduce(dir / "netlog.json", dir / "cc.jsonl", dir / "path.jsonl", 800_000)
+
+
+class Reduce(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+
+    def test_the_client_steps_are_read_from_the_webtransport_client_s_creation(self):
+        """Each step is its first event's time less the client's creation; media is the first server uni past QPACK's."""
+        c = visit(self.dir)["client"]
+        self.assertEqual((c["firstSent"], c["firstReceived"], c["handshakeDone"], c["ready"]), (1, 41, 82, 83))
+        self.assertEqual(c["askSent"], 83)
+        self.assertEqual(c["firstMedia"], 131)
+
+    def test_resent_packets_gap_acks_blocked_frames_and_window_updates_are_counted(self):
+        """A timer's resend is listed with its time; an ACK naming a missing packet, a BLOCKED frame and an update count."""
+        c = visit(self.dir, resent_at=301)["client"]
+        self.assertEqual(c["resent"], [{"t": 301, "level": "ENCRYPTION_INITIAL", "type": "PTO_RETRANSMISSION"}])
+        self.assertEqual((c["acksWithGaps"], c["firstAckWithGap"]), (1, 150))
+        self.assertEqual(c["blockedReceived"], ["QUIC_SESSION_STREAMS_BLOCKED_FRAME_RECEIVED"])
+        self.assertEqual((c["windowUpdatesSent"], c["firstWindowUpdate"]), (1, 170))
+
+    def test_received_bytes_fall_in_25_ms_bins_and_the_largest_silence_is_found(self):
+        """1 200 B at 41 ms is bin 1, 100 B at 74 ms bin 2, 1 400 B at 130 ms bin 5; the silence is 130 → 470 ms."""
+        c = visit(self.dir)["client"]
+        bins = c["receivedBytesPer25ms"]
+        self.assertEqual((bins[1], bins[2], bins[3], bins[5], bins[18]), (1200, 100, 0, 1400, 1400))
+        self.assertEqual(c["largestReceiveGap"], {"ms": 340, "from": 130})
+
+    def test_the_server_s_trace_lands_on_the_client_s_clock(self):
+        """The connection starts 21 ms after the client's creation; frame 0 is the first row past its bytes."""
+        s = visit(self.dir)["server"]
+        self.assertEqual(s["connectionStart"], 21)
+        self.assertEqual(s["firstAck"]["t"], 61)
+        self.assertEqual(s["atFrame0"]["t"], 221)
+        self.assertEqual(s["atFrame0"]["lost"], 1_200)
+        self.assertEqual(s["largestSampleMsBeforeFrame0"], 160)
+        self.assertEqual(s["path"]["lost_packets"], 1)
+
+    def test_a_net_log_cut_at_the_browser_s_end_still_reads(self):
+        """A net log without its closing brackets reads the same."""
+        self.assertEqual(visit(self.dir, truncated=True)["client"]["ready"], 83)
+
+
+class Split(unittest.TestCase):
+    def test_each_signature_marks_its_own_visit(self):
+        """(a) a sample ≥ 150 ms, (b) an early resend or a connection ≥ 100 ms late, (c) a BLOCKED frame, (d) a drop or lost bytes."""
+        start = visit(Path(tempfile.mkdtemp()), resent_at=60)
+        row = {"counters": {"server->client": [{"dropped": 0}]}, "F0": 500}
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": True, "d": True})
+        start["client"]["blockedReceived"] = []
+        start["server"]["atFrame0"]["lost"] = 0
+        start["server"]["largestSampleMsBeforeFrame0"] = 150
+        start["client"]["resent"] = []
+        start["server"]["connectionStart"] = start["client"]["firstSent"] + 100
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": True, "b": True, "c": False, "d": False})
+        row["counters"]["server->client"][0]["dropped"] = 1
+        self.assertTrue(split.signature({"start": start, "row": row})["d"])
+        row["counters"]["server->client"][0]["dropped"] = 0
+        start["server"]["connectionStart"] = start["client"]["firstSent"] + 99
+        start["server"]["largestSampleMsBeforeFrame0"] = 149
+        start["client"]["resent"] = []
+        start["client"]["blockedReceived"] = []
+        start["server"]["atFrame0"]["lost"] = 0
+        self.assertEqual(split.signature({"start": start, "row": row}), {"a": False, "b": False, "c": False, "d": False})
+
+
+if __name__ == "__main__":
+    unittest.main()
