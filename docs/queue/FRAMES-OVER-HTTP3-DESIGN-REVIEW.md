@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 04:28 UTC
-heartbeat: 2026-12-23 04:31 UTC
+heartbeat: 2026-12-23 04:34 UTC
 by: Ysf9jaPb
-outputs: (none yet)
+outputs: claude/work-ledger da326e45b, docs/queue/FRAMES-OVER-HTTP3-DESIGN-REVIEW/review.md; not ready to merge (B1)
 
 ## Plan
 
@@ -21,3 +21,10 @@ Decides: whether PR 701's page (`docs/transport/evidence/frames-over-http3.md` a
 2026-12-23 04:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of `claude/frames-over-http3-design` `90f7cf3ba` (PR 701), `docs/queue/FRAMES-OVER-HTTP3-DESIGN-REVIEW/review.md`; advocate for (a), written before the verdict, `advocate.md` beside it (`7e1ebcd9b`).
+Holds: page `e8aec4745` registered before run 51221367734 (head `dbdc319c5`), only additions after; the counts recomputed from the raw rows by an independent script (fill 20/20 moved, frame-by-frame 10/10 drops and 5/10 returns, WebTransport 20/20 died with one re-dial; the 9 "moved with none open" recomputed); the handover's parts traced to `network-change.md`, `fill-cut-cost.md`, `design.md`; no emulator time quoted as a phone's.
+Code: lab-get tests and the handover/emulator tests rerun green; two mutants redone (root escape, in-flight), both killed; product lines all behind `lab-get`.
+B1: the recommended phone trial sets the HTTP/3 fill against WebTransport as shipped, not at its best: the client's network-change re-dial (`change=redial|recycle`, off by default) is not an arm. m1 parts of the wrong whole (1.77–2.90 s switch→ready, not 1.6–2.7 s); m2 `docs/lines/transport.md` 12 945 B, over 12 288; m3 "50–100 client lines" underived; m4 `lab_get.rs` copied, not merged, from `claude/htj2k-transports`.
+Appended FRAMES-OVER-HTTP3-DESIGN-FIX and its review; FETCH-FILL-PHONE-TOOLS's brief told to carry the two (a) arms. Not ready to merge. No line doc updated: a review has no output branch.
+Owner, in plain words: the emulator result is sound. The proposed phone test should also race the reconnect-on-network-change setting the client already has. If HTTP/3 still wins, the second wire earns its place; if not, a setting suffices.
