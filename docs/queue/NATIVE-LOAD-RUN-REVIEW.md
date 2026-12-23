@@ -4,6 +4,15 @@ heartbeat: 2026-12-23 20:42 UTC
 by: dMZ81i67
 outputs: (none yet)
 
+## Plan
+Decides: whether PR 777 (claude/native-load-run 54e5a2383) is ready to merge into claude/native-load-baseline, or which fix rows it needs.
+Checks, in order: (1) the pre-registration: §5 at 16bb20e46, A2/A3 pushed before the counted run's commit (git order and the run's head_sha);
+(2) the build against §5 and §A1/A2/A3 (driver, link forms, readings, --ack-every lever), nothing outside the brief;
+(3) each new test rerun and mutated (summary_test.py, readings.test.mjs, the lever's server test);
+(4) the rows recomputed: summary.py on the committed rows against §7's table, and the rows against the workflow artifacts where they can be read;
+(5) the verdict against §5's pre-registered rule, the claim inside the fixtures (runners, N=1/16), no arm below its best.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-23 20:42 UTC: claimed. Next: the brief.
