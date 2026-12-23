@@ -189,7 +189,7 @@ queue number.
 | WebCodecs: ≤ 10 bits, `optimizeForLatency`, the mixed decoder | 3, 13, 20, 30, 47: exact in Chromium, 2–3× faster than dav1d-WASM; 12 bits refused (141, 154, 155) | evidence; `mixed` owner | [`decode`](../decode/README.md) §WebCodecs, what it decodes exactly |
 | WebCodecs outside Chromium | 37, 74: Firefox exact at 8-bit GBR only, WebKitGTK not | evidence, until an engine changes | [`decode`](../decode/README.md) §Why, and what would make it exact |
 | hardware AV1 | 161: no browser path serves the payload; native Main 4:2:0 only | owner (a device) | [`../decode/hardware.md`](../decode/hardware.md) |
-| a lossy preview, scalable layers, a residual | 12, 17, 18, 24–26, 31, 40: bases 10–101× sooner, exact fill +0–8 % over single-layer AV1 (1.07–7.4× HTJ2K's time) | owner (a lossy first picture) — a trade-off | [`../av1/README.md`](../av1/README.md) §Preview |
+| a lossy preview, scalable layers, a residual | 12, 17, 18, 24–26, 31, 40: bases 10–101× sooner, exact fill +0–8 % over single-layer AV1 (1.07–7.4× HTJ2K's time) | owner (a lossy first picture) — a trade-off. **Corrected 2026-12-23:** ruled 2026-11-09, the lossy optimal-quality view first, the exact frame on request; scalable layers and the residual stay out | [`../av1/README.md`](../av1/README.md) §Preview, §The owner's decisions |
 
 ### Other codecs
 

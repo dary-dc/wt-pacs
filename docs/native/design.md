@@ -89,3 +89,7 @@ decoders move only at the downloader's messages ([`evidence/native-parts.md`](ev
 **5. The server for a moving client.** On the default dual-stack bind quinn resets the window and RTT on every move, a
 port-only one included (*MM* §3, *NM* §2, derived). Options: bind an IPv4 address, or map the peer to its canonical form
 before quinn sees it (*theory*, not read further). *Decides it*: *NM* I2 (the window's value across a port-only move on each bind).
+*Corrected 2026-12-23:* decided 2026-12-21 for the second option, a build-time quinn-proto patch: an IPv4 client's
+port-only move keeps the window and RTT on the dual-stack socket, measured on loopback and on a real `[::]` socket
+2026-12-22 ([`port-only-change.md`](../transport/evidence/port-only-change.md); [`../transport/design.md`](../transport/design.md)
+§Decided); an IPv6 client's port-only move still resets them.

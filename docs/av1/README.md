@@ -46,9 +46,13 @@ Here it is lossless only, one frame a payload, in this project's own format. The
 * **Frame groups: G = 1.** Inter coding does not pay on DBT (15 volumes, best +1.51 % on one, every other
   larger at every G > 1); cine and ABUS have no sound data — §Frame groups, [`frame-groups.md`](frame-groups.md) §1.
 * **Preview: measured, not adopted.** Whether a lossy picture may come first is the owner's ruling — §Preview.
+  **Corrected 2026-12-23:** the owner ruled on 2026-11-09 — the view is the lossy optimal-quality picture, the exact
+  HTJ2K frame on request (§The owner's decisions); only the scalable (SVC) carrier stays out.
 
 **Focus (owner, 2026-10-03): AV1 alone**, not combined with HTJ2K — that is what the coming real-time stack is expected to
 use, and where the learning is.
+**Corrected 2026-12-23:** superseded by the owner's 2026-11-09 decision, which combines them: the AV1 optimal-quality
+view plus the exact HTJ2K frame on request (§The owner's decisions).
 
 ### Content
 
@@ -2441,6 +2445,9 @@ HTJ2K frame on a slow device": a phone is owed.
 * 2026-11-04: no per-browser-version defaults; every decision states its fixtures' limits.
 * 2026-11-05: full depth on the client; one noise point per candidate; lossless AV1 and SVC kept outside the top.
 * 2026-11-06: a preview, if any, is the small full-size stream only; reduced-resolution previews not considered now.
+  *Corrected 2026-12-23:* moved for HTJ2K on 2026-12-01, when a resolution level no smaller than the screen became one
+  of three deliveries ([`../client/design.md`](../client/design.md) §Decided); an AV1 reduced-resolution base has not
+  been judged again, on phones or elsewhere.
 * 2026-11-09: optimal quality plus the exact HTJ2K frame on request; the residual dropped. G fixed per modality by
   measurement (no adaptive detector); Q per series by the noise rule; the PCS chooses both, and our side handles any
   Q, G and depth. Splitting the optimal-quality picture's decoded samples into top and low streams: discarded (it needs a second

@@ -96,8 +96,8 @@ they start with `../`.
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
 | AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
 | The integrity and coding-error check is a proposal (#368), the owner's to decide | 2026-11-11 | `claude/oq-integrity-build:docs/reviews/oq-integrity.md` |
-| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
-| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
+| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide (*superseded 2026-12-11*: `bbr` is the build's default, `cubic-restart` an option, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
+| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked (*superseded 2026-12-20*: keeping the session across a network change is an open question since 2026-12-20, theory from sources and code only, nothing run, [`network-change.md`](../transport/evidence/network-change.md)) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | Telemetry off by default (rate 0); the frame clock kept | 2026-11-11 | the same |
 | Telemetry is essential and built now, sampled; one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The core design reaches `main`; then two weeks with no merges but those the owner names, one question a branch and a draft PR | 2026-11-11 | [`../lines/release.md`](../lines/release.md) |
@@ -203,13 +203,22 @@ phone where an arm's regime changes; one table per profile, in the repository. *
 The profiles and each arm's regime on them, from sources: [`../transport/link-profiles.md`](../transport/link-profiles.md)
 (2026-11-14).
 
+**Whether a stall reads the stack's round trip.** A stall is called by waiting out silence, `getStats()` having been taken as
+absent from Chrome ([`../adr/client-window-depth.md`](../adr/client-window-depth.md)); [`engines.md`](../decode/engines.md) §Measured, row 3, records it present on Chromium 160.0.8173.0, a
+pre-release build (`smoothedRtt`, `minRtt`, `rttVariation`, `estimatedSendRate`), and on Firefox. *Options:* silence
+alone; the stack's RTT where `getStats()` resolves, silence elsewhere. *Theory:* the RTT shortens the wait before a
+stall is called on a link whose round trip is known. *Decides:* a stable Chromium's `getStats()`, then a stall timed
+both ways. *So far:* nothing run.
+
 **The copy out of the browser's decoder, on a phone.** The native pack is decided on a cloud host (row in *Decided*); whether it
 gains as much on a phone's memory bandwidth and collector is open. *Decides:* the phone's cell,
 [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §4, one command.
 
 **Where the cache keeps frames.** OPFS, IndexedDB, Cache Storage, Storage Buckets or memory only; decoded samples (no
 decode on reopen) or coded bytes (a decode on every reopen, which the 2026-10-10 rule excludes). *Leaning*, theory
-only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Decides:* a phone's cold read
+only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Corrected 2026-12-23:* the
+2026-10-10 rule was lifted 2026-11-30 and coded bytes in OPFS decided and built 2026-12-01 (§Decided, this page); what
+stays open is decoded frames per device. *Decides:* a phone's cold read
 and check of one decoded frame, measured against its decode. *So far:* no cache writer arm passed on either engine
 ([`cache-io-thread.md`](evidence/cache-io-thread.md)); the ring of slots qualifies on both under the amended bar, its
 build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)); per-engine limits in
