@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-23 (T8), 2026-12-22 (#624, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -63,7 +63,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `dbts_b1`: C about half A's first press during a download on every link the host carries; not decided by the
   protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
 * **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
-  (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths (a reading, not a rate).
+  (the cellular sitting's cell T). Off the host its fill was no slower on clean datacenter paths.
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
@@ -75,9 +75,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   release, #599), what a change costs ([`network-change.md`](../transport/evidence/network-change.md)), what 0-RTT takes
   off a reconnect ([`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md)), which changes matter
   ([`network-change-ranking.md`](../transport/evidence/network-change-ranking.md); the owner is asked for the Wi-Fi-switch
-  paper's PDF); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
+  paper's PDF); each switch design at its best
+  ([`switch-designs.md`](../transport/evidence/switch-designs.md)); their code claims re-read at the release (#600). The emulator pilot failed at Wi-Fi's return, twice
   ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), #617). Owed: the handover cell's phone
-  run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
+  run; network-change.md §6's five measurements, the owner's; the re-dial-over-move case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
@@ -90,13 +91,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
-  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack, not written.
+  `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page on the stack.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
+* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run).
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
