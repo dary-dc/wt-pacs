@@ -247,18 +247,23 @@ own); `dbts_b1` HTJ2K lossless, frames 0–15 and 40; netem + tbf on a veth pair
 UDP 1 000 (300) Mbit/s each way on the wire; TCP likewise but at 1000 · 150, where the server's `bbr` reached 894 (§4 as
 built). The echo read 40.3, 5.5, 40.3 and 150.3 ms. Check 2: no other thread above 0.58 of a core in any visit, no
 core's softirq above 0.13. Check 3: Chromium 158's windows read at its tag as §2's ("`kQuicStreamMaxRecvWindowSize = 6
-* 1024 * 1024`", "`kSpdyStreamMaxRecvWindowSize = 6 * 1024 * 1024`", `rows/windows-158.0.8127.88.txt`). Check 4:
-wire bytes ÷ envelope bytes delivered 1.047–1.049 on every arm; the shaper's queue dropped packets only at 300 · 40, and
-only on the QUIC arms (below). No visit VOID, none timed out, every frame exact.
+* 1024 * 1024`", "`kSpdyStreamMaxRecvWindowSize = 6 * 1024 * 1024`", `rows/windows-158.0.8127.88.txt`). Check 4 as
+built reads the shaper's dequeued bytes, which leave out what it dropped, not the sender's that §4 named (`udp_tx`,
+`tcpi_bytes_sent`): over plain visits they are 1.0473–1.0508 of the envelope bytes delivered (WT at both ends; TCP
+1.0474–1.0486), so check 4 cannot show an overflow's cost. The shaper's queue dropped send batches (skbs, §4 as built)
+only at 300 · 40, and only on the QUIC arms (below). No visit VOID, none timed out, every frame exact.
 
 **The browser's receive path** (measured, the network service's IO thread over plain visits, ms per 10⁶ B): QUIC
-3.4–5.2 (WT 3.4–4.5, H3 3.8–5.2), TCP 1.3–6.5 (WS 1.3–4.3, H2 2.0–6.5), so 1.5–2.4 Gbit/s for QUIC on this runner,
+3.4–5.2 (WT 3.4–4.5, H3 3.8–5.2), TCP 1.3–6.5 (WS 1.3–4.3, H2 2.0–6.5), so 1.5–2.4 Gbit/s for QUIC on this runner
+(**derived**, 8 ÷ ms per MB, from a thread at most 0.48 of a core; its cost per MB at saturation is not measured),
 against §2's 478–816 Mbit/s inputs (a published desktop; 9.8 ms/MB on loopback with Chromium 141). At 1 Gbit/s the
-thread was at most 0.43 of a core (WT at 5 ms). **On this runner the receive path binds no arm at 1 Gbit/s; the link
-does**, and `floors.py` with these costs puts every arm at 1000 · 5 and 1000 · 40 on the link.
+thread was at most 0.48 of a core over every visit (WT, a 1000 · 5 jump; 0.47 over plain visits, WT′ at 5 ms). **On
+this runner the receive path binds no arm at 1 Gbit/s; the link does**, and `floors.py` with these costs puts every arm
+at 1000 · 5 and 1000 · 40 on the link.
 
 **F, medians in ms, ratio to WT's** (`aa_rule.py` against WT′, one run, not confirmed by a second; its minimum
-detectable loss was above the 5 % bar at 1000 · 5 and 1000 · 40, so "not conclusive" there means no claim):
+detectable loss was above the 5 % bar at 1000 · 5 and 1000 · 40, so "not conclusive" there means no claim). At 40 ms
+the QUIC arms' medians sit between two starts and describe neither (the next table):
 
 | cell | WT | WT′ | H3 | H2 | WS | aa_rule, H3 / H2 / WS |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -267,43 +272,80 @@ detectable loss was above the 5 % bar at 1000 · 5 and 1000 · 40, so "not concl
 | 1000 · 40 | 664 | 660 (0.99) | 751 (1.13) | 858 (**1.29**) | 843 (1.27) | not conclusive / worse / not conclusive |
 | 1000 · 150 | 2 184 | 2 133 (0.98) | 2 841 (**1.30**) | 3 039 (**1.39**) | 2 194 (1.00) | worse ×3 (WS by 2.6 % against the A/A) |
 
-**The predictions.**
+**The two starts at 40 ms** (measured, these rows, found by the run's review). Every QUIC arm at both 40 ms cells
+starts in one of two ways; the TCP arms in one. Split at F0 (the first frame's arrival) 300 ms, where the rows leave a
+gap (the QUIC arms' fast starts reach F0 in 170–237 ms, their slow ones in 351–652; the TCP arms in 438–468). Plain
+visits, ms; F ÷ WS is against the WebSocket's median; drops are the shaper's, in send batches:
+
+| cell | arm | start | n | F median (range) | F ÷ WS | F0 | F − F0 | drops |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1000 · 40 | WT | fast / slow | 5 / 5 | 468 (445–539) / 849 (790–902) | 0.55 / 1.01 | 182 / 514 | 280 / 332 | 0 |
+| 1000 · 40 | WT′ | fast / slow | 5 / 5 | 486 (453–498) / 844 (821–903) | 0.58 / 1.00 | 211 / 509 | 280 / 332 | 0 |
+| 1000 · 40 | H3 | fast / slow | 5 / 5 | 631 (623–684) / 959 (819–998) | 0.75 / 1.14 | 207 / 515 | 425 / 447 | 0 |
+| 1000 · 40 | H2, WS | one | 10, 10 | 858 (856–878), 843 (827–908) | 1.02, 1.00 | 449, 447 | 408, 396 | 0 |
+| 300 · 40 | WT | fast / slow | 1 / 9 | 1 101 / 1 532 (1 445–1 634) | 0.82 / 1.14 | 204 / 534 | 898 / 991 | 284 / 364 |
+| 300 · 40 | WT′ | fast / slow | 1 / 9 | 1 132 / 1 484 (1 440–1 564) | 0.85 / 1.11 | 234 / 487 | 898 / 993 | 284 / 361 |
+| 300 · 40 | H3 | slow | 10 | 1 521 (1 441–1 553) | 1.14 | 517 | 1 003 | 69 |
+| 300 · 40 | H2, WS | one | 10, 10 | 1 339 (1 335–1 350), 1 339 (1 336–1 363) | 1.00, 1.00 | 442, 442 | 897, 897 | 0 |
+
+After frame 0 the two starts take about the same time; the difference is a start ~300 ms later. The modes are not
+grouped by round (at 1000 · 40 round 2 is fast in all three QUIC arms, round 5 slow in WT and fast in H3), so the
+medians are not biased by time, only uninformative: one visit more or less in a mode moves WT's 1000 · 40 median from
+664 to ~520 or ~810. The fast start is what a 240 000 B first flight predicts (theory, §2 corrected); what makes the
+slow one is not isolated and is owed a run of its own. At 1000 · 5 and 1000 · 150 no arm shows two starts.
+
+**The predictions.** P2 and P3 as registered, from §2's floors with QUIC's 12 000 B, and, **post hoc**, against the
+corrected floors (240 000 B; `summary.md` prints both):
 
 | # | verdict | read |
 | --- | --- | --- |
-| P1 | **refuted** | at 300 · 40, H2 and WS at ×0.88 of WT's F, outside ×0.95–1.10; the IO thread at most 0.17 of a core |
-| P2 | holds at 1000 · 5, **refuted** at 1000 · 40 | at 5 ms every arm within ×0.99–1.07 of its link-bound floor; at 40 ms H2 at ×1.21 of its floor (858 against 709 ms), WS ×1.13, H3 ×1.10, WT ×0.94–0.97. No arm is held by its receive path, so the IO-thread clause tests nothing |
-| P3 | **refuted** | at 1000 · 150 WT at ×0.99–1.02 of its 10 MB send window's floor, but H3 and H2 at ×1.22 and ×1.24 of the 6 MiB stream window's; H3 ÷ WT 1.30, theory 1.04–1.09 |
+| P1 | **refuted** | at 300 · 40, H2 and WS at ×0.88 of WT's F, outside ×0.95–1.10; the IO thread at most 0.18 of a core (H2) |
+| P2 | holds at 1000 · 5, **refuted** at 1000 · 40; post hoc the same | as registered: at 5 ms every arm within ×0.99–1.07 of its link-bound floor; at 40 ms H2 at ×1.21 of its floor (858 against 709 ms), WS ×1.13, H3 ×1.10, WT's median ×0.94–0.97 (fast ×0.66–0.68, slow ×1.20–1.24). Post hoc (QUIC floors 312–314 ms at 5 ms, 513–533 at 40): at 5 ms WT ×1.12–1.13, H3 ×1.11; at 40 ms WT fast ×0.88–0.91, below the floor (not a strict one: BBR's start-up is not modelled, §2), WT slow ×1.59–1.65, H3 fast ×1.23 and slow ×1.87. No arm is held by its receive path, so the IO-thread clause tests nothing |
+| P3 | **refuted**; post hoc the same, wider | as registered: WT at ×0.99–1.02 of its 10 MB send window's floor, H3 and H2 at ×1.22 and ×1.24 of the 6 MiB stream window's; H3 ÷ WT 1.30, theory 1.04–1.09. Post hoc: WT ×1.40–1.47 (floor 1 489–1 564 ms), H3 ×1.68 (1 692), H3 ÷ WT theory 1.08–1.14 |
 | P4 | not run | §4 as built |
 | P5 | holds at 1000 · 5 and 1000 · 40, **refuted** at 300 · 40 and 1000 · 150 | G, WT's 169 ms against H2's and WS's 63–64 at 300 · 40; 225 against 146–150 at 1000 · 150 |
 
-**By §4's own rule, P1 refuted means "the rig, not the arms, is measured; nothing else from it counts."** The rows
-point elsewhere, and this section says so without overriding the rule: check 1 carried the rate each way, check 2 found
-no busy thread, the TCP arms met their link-bound floors (1 339 against 1 321 and 1 361 ms), and only the QUIC arms
-lost packets to the 100 ms queue, WT a median 364 a fill (of ~24 700) and H3 69, while no TCP visit lost one. That is
-the overflow [`sent-bytes.md`](https://github.com/dary-dc/wt-pacs/blob/claude/sent-bytes/docs/transport/evidence/sent-bytes.md)
-found at 150 ms and 20 Mbit/s and laid on quinn's `bbr` (its outcome S), seen here at 40 ms and 300 Mbit/s on a kernel
-shaper. That it is what costs WT its 12 % at 300 · 40 is **theory**: the run did not vary the sender. So every verdict
-below is **provisional**, pending the review's ruling on P1.
+**P1 and the review's ruling.** By §4's rule, P1 refuted means "the rig, not the arms, is measured; nothing else from
+it counts." The run's review ruled (its findings, 2026-12-23): the rule's premise, that a broken rig is what would part
+the arms at 300 · 40, is tested directly by the pre-registered checks, and they pass (check 1 carried the rate each way,
+check 2 found no busy thread, both TCP arms met their link-bound floors, 1 339 against 1 321 and 1 361 ms); what parts
+the arms is the QUIC arms' own start. **So the run counts as a measurement of the arms on this rig, at its fixtures and
+once, with P1 a refuted prediction (the theory left out the QUIC arms' start-up), not a void run.** The owner may
+overrule it and read the rule as written: then the run is void and stage A runs again once the slow start is
+explained.
 
-**What it says, provisionally, on the brief's question** (a WebSocket against WebTransport on a fast, clean, short
-link): at 1 Gbit/s and 5 ms they tie; at 1 Gbit/s and 40 ms WebTransport fills first (the WebSocket ×1.27, not
-conclusive by `aa_rule.py`; HTTP/2 ×1.29, worse); at 300 Mbit/s and 40 ms the WebSocket fills first, ×0.88, because the
-QUIC arms overflow the queue there; at 150 ms WebTransport and the WebSocket tie and both `fetch` arms lag. No rate was
-found above which a WebSocket fills faster: §3's "may reverse at 1 Gbit/s" rested on a QUIC receive path near 478
-Mbit/s, and this runner's is 1.5–2.4 Gbit/s.
+**The overflow at 300 · 40** (measured; its cost, theory). Only the QUIC arms lost to the 100 ms queue: WT a median 364
+send batches a fill in its slow start, H3 69; no TCP visit lost any. A batch is one skb of up to 40 datagrams (§4 as
+built), so WT lost between 364 and ~14 600 datagrams a fill; the count is not in the rows, and is owed from the sender
+(quinn's path stats), not the shaper. A whole batch lost at once is this rig's, not a path's: a real bottleneck past a
+NIC sees single packets (theory). This is the overflow
+[`sent-bytes.md`](https://github.com/dary-dc/wt-pacs/blob/claude/sent-bytes/docs/transport/evidence/sent-bytes.md)
+found at 150 ms and 20 Mbit/s and laid on quinn's `bbr` (its outcome S), seen here on a kernel shaper. The two fast
+visits weigh against reading it as what costs WT its time here: each overflowed by 284 batches and still filled in
+×0.82–0.85 of the WebSocket's median. In the slow start WT is ~90 ms behind TCP at frame 0 and ~95 ms after it.
 
-**What it does not say.** One runner model, one Chrome, headless; a reader's desktop or phone may read QUIC slower
-(§2's 478 is a desktop's), and a phone decodes the exact series slower than it arrives above ~470–660 Mbit/s (derived,
-§2). One run, not confirmed by a second; no loss; one series. Why the TCP arms trail their floors at 40 ms and the
-`fetch` arms theirs at 150 ms is not isolated (theory: the model's doubling start-up against `bbr`'s, and the
-browser's receive-buffer growth). P4 and stage B are not run.
+**What it says on the brief's question** (a WebSocket against WebTransport on a fast, clean, short link; one run, these
+fixtures). At 1 Gbit/s and 5 ms they tie. At 40 ms it depends on the start: in a fast start WebTransport fills in ×0.55
+(1 Gbit/s) and ×0.82 (300 Mbit/s, one visit) of the WebSocket's time; in a slow start ×1.01 and ×1.14, a tie and a loss.
+The slow start was half this run's loads at 1 Gbit/s and nine in ten at 300 Mbit/s, so any single verdict at 40 ms rests on one run's medians and is **provisional**. At 1 Gbit/s and 150 ms `aa_rule.py` puts the
+WebSocket 2.6 % behind WebTransport against the A/A (the medians ×1.00), and both `fetch` arms lag. No rate was found
+above which a WebSocket fills faster: §3's "may reverse at 1 Gbit/s" rested on a QUIC receive path near 478 Mbit/s, and
+this runner's is 1.5–2.4 Gbit/s (derived).
+
+**What it does not say.** One runner model and kernel (its version not recorded), one Chrome, headless; a reader's
+desktop or phone may read QUIC slower (§2's 478 is a desktop's), and a phone decodes the exact series slower than it
+arrives above ~470–660 Mbit/s (derived, §2). One run, not confirmed by a second; no loss; one series. What makes the
+QUIC arms' slow start is not isolated, nor why the TCP arms trail their floors at 40 ms and the `fetch` arms theirs at
+150 ms (theory: the model's doubling start-up against `bbr`'s, and the browser's receive-buffer growth). P4 and stage B
+are not run.
 
 **For the owner, in plain words.** We ran the four test links on a GitHub machine. The worry was that at 1 Gbit/s
 Chrome reads our kind of connection (QUIC) so slowly that a plain WebSocket would beat us; on this machine Chrome read
-QUIC at about twice the link's speed, so the link, not the browser, set the pace, and at 1 Gbit/s our server tied the
-WebSocket on a 5 ms path and filled in about four-fifths of its time on a 40 ms one. At 300 Mbit/s and 40 ms the WebSocket was 12 % faster,
-and the rows say why: our sender pushes too much at the start and the link's queue throws some of it away, the same
-fault already found on slower links and already being fixed in its own work. The test's own rule says a result like
-that one makes the whole run suspect, so these numbers wait for a reviewer's ruling before they are used. Nothing here
-argues for switching transports by link speed.
+QUIC faster than the link, so the link, not the browser, set the pace, and on a 5 ms path our server tied the
+WebSocket. On the 40 ms links our server's connections start in one of two ways: in one the first picture arrives in
+about 0.2 s and the whole load beats the WebSocket by nearly half at 1 Gbit/s; in the other everything starts about 0.3 s
+later and our server ties or trails the WebSocket by up to 14 %. The first write-up averaged the two and reported a lead
+at 1 Gbit/s and a 12 % loss at 300 Mbit/s that no single load showed; it also modelled our server starting with 12 KB
+when it starts with 240 KB. The reviewer ruled that the test machine was fine, so the run counts, and you may overrule
+that. What makes the slow start is the next thing to find: on a fast 40 ms link it costs a reader about 0.3 s in half or
+more of the loads. Nothing here argues for switching transports by link speed.
