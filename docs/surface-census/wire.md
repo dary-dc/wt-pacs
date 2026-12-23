@@ -142,7 +142,7 @@ fields, ask-over-fill ranking, `wt-pacs-probe`, codes 1-5, `STOPPING`, origin/ad
 * `?digest=` and refusal code 3's only trigger — removing unused code, PR 639 ("server `?digest=` refused").
 * Planner `served` set / `fill_resumes` (`planner.rs:44,57,70-73`), link `stall_left` and `cwnd_ahead` (`link.rs:22-25`),
   tile-name advice (`server.rs:175`) — moving the lab's code out of the product, PR 637; also the complexity summary item 3.
-* The QUIC-or-WebSocket race `client/transport/ts/race-session.ts:1-40` — the complexity summary item 8.
+* The QUIC-or-WebSocket race `client/transport/ts/race-session.ts:1-40` — the complexity summary item 8 (removed since, `baf90804f`).
 * Tile slots / `Next::Tiles` named upcoming frames — the complexity summary item 9.
 * `cubic-restart` (`restart.rs`), `bbr-bound` (`loss_bound.rs`) — the complexity summary item 6.
 * `readMin` (BYOB) — the complexity summary "smaller open questions".

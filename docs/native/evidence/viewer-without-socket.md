@@ -30,7 +30,7 @@ copied between the app and the page.
 | **HTTP/3 `fetch`** | Android | the web view's own HTTP/3 request to the server, no native part | its body |
 
 The first three keep the WebSocket mapping's bytes as they are (`docs/WIRE.md` §The WebSocket mapping): binary is the
-shared media stream, text is one FoD message. One new carrier, `client/transport/ts/app-session.ts`, sits behind
+shared media stream, text is one FoD message. One new carrier, `client/transport/ts/app-session.ts` (on `claude/app-trial-no-socket` at `63d2333c8`, not in the release), sits behind
 `TransportSession` (`docs/CLIENTS.md` §The seam) and is chosen as the client `app`; the transport file's `ws_url` names
 the link (`viewer://app/carrier` or `port:`). On the app's side the native part is still the relay
 (`lab/loopback-relay`): the shell's own WebSocket client dials it, so the phone's app talks to the page with no socket and
@@ -202,7 +202,7 @@ the `fetch`'s abort, which stops the handler's task and closes the relay (`Shell
 task on an abort is *theory*, not run since the `/close` request was dropped, 2026-12-23). Each page→app message is a
 `fetch` of its own (`/up`): nothing binds WebKit to start the handler's tasks in the page's order (*theory*, not seen in
 these rows); a product form would carry an order in the query. The contract's clauses run on each
-link over a JavaScript model of the shells' side (`client/contract/fake-app.ts`): 73 of 73 checks per link, one clause
+link over a JavaScript model of the shells' side (`client/contract/fake-app.ts`, at `63d2333c8`): 73 of 73 checks per link, one clause
 given a tick for the close to cross to the app (a dial the page abandons is closed one message later). The fake's
 scheme body is cut at seeded boundaries, each record's header included, as WebKit may cut it; a media payload stays one
 piece after its header, since the clauses count a read per media chunk, so a payload split across pieces is not driven.

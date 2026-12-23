@@ -20,7 +20,7 @@ no time from a simulator or an emulator is a phone's.
 
 **With no socket between page and app** ([`docs/native/evidence/viewer-without-socket.md`](../../docs/native/evidence/viewer-without-socket.md)):
 `LINK=scheme` (iOS) or `LINK=messages|shared` (Android) runs the same visits with the page's client `app`
-(`client/transport/ts/app-session.ts`), the shell's native side bridging it to the relay (`ios/Shell.swift`'s `Carrier`,
+(`client/transport/ts/app-session.ts`, at `63d2333c8`, not in the release), the shell's native side bridging it to the relay (`ios/Shell.swift`'s `Carrier`,
 `android/.../Carrier.kt`); Android adds the change visit. `android/h3_switch.sh` runs frames-over-http3's fetch-fill rounds
 with the page in this shell's WebView. The workflow `.github/workflows/app-trial-no-socket.yml` runs them all on a push to
 `claude/app-trial-no-socket`.

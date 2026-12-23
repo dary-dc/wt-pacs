@@ -133,7 +133,7 @@ Round trips are slopes over 40 / 80 / 160 ms (**measured**); "won" counts the ro
 
 * **The transport on the page's own name at UDP 443 saves one round trip on the dial**, with no nginx change: the server's
   publish port moves ([`deploy-udp-443.diff`](first-visit-round-trips/deploy-udp-443.diff), not applied). It is the trade
-  `docs/queue/UDP-PORT-REACH-FIX.md` already weighed for reach; S40's `dns-prefetch` hint saves the same round trip with the
+  `docs/queue/UDP-PORT-REACH-FIX.md` (the ledger's, `0164c9118`) already weighed for reach; S40's `dns-prefetch` hint saves the same round trip with the
   transport where it is.
 * **HTTP/3 for the page with its record is not taken on this nginx yet.** It saves the round trip S40 found up to the page and
   gives back two by the config here; the rig flatters HTTP/2, so the real sign waits on a fair TCP plane. The change is ready
