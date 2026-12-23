@@ -2,14 +2,15 @@
 # deploy/host-setup.sh on a copy of the clone's deploy/, /etc in a temporary folder (ETC_DIR) and id, docker, ufw,
 # iptables and chown stubbed: refused without root or compose; ufw's rules when ufw is active, else iptables' live and
 # saved before the filter table's first rule, else nothing; certbot's pair copied with the README's modes, the renewal
-# hook linked, deploy/.env written with its other lines kept; a second run changes nothing.
+# hook linked, deploy/.env written with its other lines kept; bbr loaded and added to the permitted controllers, kept
+# across a reboot, once; a kernel without it: nothing changed, said; a second run changes nothing.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/clone/deploy" "$T/bin" "$T/etc/letsencrypt/live/pacs.example"
 cp "$ROOT/deploy/host-setup.sh" "$ROOT/deploy/renew.sh" "$T/clone/deploy/"
-for tool in id docker ufw iptables chown; do
+for tool in id docker ufw iptables chown modprobe sysctl; do
   printf '#!/bin/sh\necho "%s $*" >> %s/calls\n' "$tool" "$T" > "$T/bin/$tool"
 done
 cat >> "$T/bin/id" <<STUB
@@ -25,13 +26,21 @@ STUB
 cat >> "$T/bin/iptables" <<STUB
 case "\$1" in -C) shift; grep -qxF -- "\$*" "$T/live" 2>/dev/null ;; -I) shift; echo "\$*" >> "$T/live" ;; esac
 STUB
+cat >> "$T/bin/modprobe" <<STUB
+[ ! -e "$T/no-bbr" ]
+STUB
+# The permitted list lives in $T/allowed; -w writes it.
+cat >> "$T/bin/sysctl" <<STUB
+case "\$1" in -n) cat "$T/allowed" ;; -q) echo "\${3#*=}" > "$T/allowed" ;; esac
+STUB
 chmod +x "$T/bin/"*
 failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
 setup() { if ETC_DIR="$T/etc" PATH="$T/bin:$PATH" sh "$T/clone/deploy/host-setup.sh" pacs.example 192.0.2.7 s1 "$T/tls" "$T/studies" \
   < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }
 fresh() { rm -rf "$T/calls" "$T/live" "$T/ufw" "$T/user" "$T/no-compose" "$T/tls" "$T/studies" "$T/etc/iptables" \
-  "$T/clone/deploy/.env" "$T/etc/letsencrypt/renewal-hooks"; touch "$T/calls"; }
+  "$T/clone/deploy/.env" "$T/etc/letsencrypt/renewal-hooks" "$T/no-bbr" "$T/etc/modules-load.d" "$T/etc/sysctl.d"; touch "$T/calls"
+  echo "reno cubic" > "$T/allowed"; }
 
 fresh && touch "$T/user"
 check "$(setup) $(ls "$T/clone/deploy/.env" "$T/tls" 2>/dev/null | wc -l)" "2 0" "not root: refused, nothing written"
@@ -75,5 +84,14 @@ check "$(setup) $(cat "$T/tls/cert.pem") $(cat "$T/tls/key.pem") $(stat -c %a "$
 check "$(tr '\n' ' ' < "$T/clone/deploy/.env")" \
   "SERVER_CPUS=4 DOMAIN=pacs.example PUBLISH_ADDR=192.0.2.7 WT_URL=https://pacs.example:4433/ TLS_DIR=$T/tls STUDIES=$T/studies SERIES=s1 EVERY_SERIES=1 " \
   "deploy/.env: its keys from the arguments, every other line kept"
+fresh
+check "$(setup) $(cat "$T/allowed") $(grep -c 'tcp_congestion_control' "$T/calls") $(cat "$T/etc/modules-load.d/wt-pacs.conf") $(cat "$T/etc/sysctl.d/60-wt-pacs.conf")" \
+  "0 reno cubic bbr 0 tcp_bbr net.ipv4.tcp_allowed_congestion_control = reno cubic bbr" \
+  "bbr loaded and appended to the permitted controllers, live and across a reboot; the default untouched"
+check "$(setup) $(cat "$T/allowed") $(cat "$T/etc/sysctl.d/60-wt-pacs.conf")" \
+  "0 reno cubic bbr net.ipv4.tcp_allowed_congestion_control = reno cubic bbr" "a second run: bbr not added twice"
+fresh && touch "$T/no-bbr"
+check "$(setup) $(cat "$T/allowed") $(ls "$T/etc/sysctl.d" "$T/etc/modules-load.d" 2>/dev/null | wc -l) $(grep -c '^tcp: this kernel has no tcp_bbr' "$T/out")" \
+  "0 reno cubic 0 1" "a kernel without tcp_bbr: nothing changed, said"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"
