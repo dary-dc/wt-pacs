@@ -413,6 +413,8 @@ Closes 2026-12-29 23:59 UTC.
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
 | TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:50: B1-B3, M1, m1-m4) | 12-23 01:50 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place | 12-26 12:00 |
+| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 01:50 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -2680,6 +2682,24 @@ By §Reviews; check that no refuted path was revived without a new fact.
 ### DISK-FILLS-FIRST-REVIEW
 
 By §Reviews.
+
+### DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:50)
+
+*Plan.* From `docs/queue/DISK-FILLS-FIRST-REVIEW/findings.md`. Decided: what `what-binds-first.md` may claim, theory only,
+nothing timed. On `claude/disk-fills-first`, each figure corrected in place with a dated note (`docs/adr/disk-access.md` §2 the
+model): B1, the card full duplex (a shared volume's card binds at *NIC* ÷ *L* like the rest; card or filer first is unknown);
+B2, the volume's 1.3 / 4.9 ms are whole 256 KiB reads, so its latency/transfer split is not derivable from the rows held and
+after its burst the read is bandwidth-bound (four at once gains nothing there, **D**, if the cap holds at depth 4), the NVMe's
+*t*<sub>lat</sub> less its 16 KiB transfer, §1's 98 Mbit/s sentence; B3, the crossing stated from the page's own formula with
+the bar named, so 164 kB reads as the table does; M1, row 171 (`link-conditions.md` §ASKAHEAD) cited in §3 and the fixed 2 MB
+arm's reason given beside `--send-window-follows-cwnd`; m1-m4 as worded. The ADR's *What binds first* paragraph, the line doc's
+bullet and the row's Result follow the page. The script changes only if M1's answer adds an arm. Checked by: each changed figure
+recomputed in the status file; nothing else on the branch changed.
+
+### DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23)
+
+Blind, §Reviews: B1-B3, M1 and m1-m4 closed as the findings ask, every changed figure recomputed, nothing else changed; ends
+"ready to merge: branch, commit" or fix rows.
 
 ### FRAMES-OVER-HTTP3-DESIGN (appended by NEXT-PATHS, 12-22 22:20)
 
