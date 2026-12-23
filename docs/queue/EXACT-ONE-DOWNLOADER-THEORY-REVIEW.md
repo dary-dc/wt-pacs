@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:17 UTC
-heartbeat: 2026-12-23 16:17 UTC
+heartbeat: 2026-12-23 16:18 UTC
 by: 4uTGjuLf
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output: docs/queue/EXACT-ONE-DOWNLOADER-THEORY-REVIEW/findings.md; blockers appe
 
 ## Resume
 
+2026-12-23 16:18 UTC: 2026-12-23 16:25 UTC: plan pushed; reading §Under the new goal at d9e6158a4 against code and rows; next: findings.md in docs/queue/EXACT-ONE-DOWNLOADER-THEORY-REVIEW/
 2026-12-23 16:17 UTC: claimed. Next: the brief.
 
 ## Result
