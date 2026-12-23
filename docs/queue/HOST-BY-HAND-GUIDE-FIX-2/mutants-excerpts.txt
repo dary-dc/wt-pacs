@@ -1,0 +1,31 @@
+== MUTANT: link-not-flipped
++ 1798047407.617537 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a'
+true ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+++ 1798047407.633361 readlink /srv/wt-pacs
++ 1798047407.634416 '[' /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 = /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a ']'
+##[error]Process completed with exit code 1.
+== MUTANT: viewer-missing
++ 1798047415.183921 mv -T /srv/wt-pacs.next /srv/wt-pacs
++ 1798047415.184918 rm /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5/client/viewer/index.html
++ 1798047415.185690 ls /srv/wt-pacs/client/viewer/index.html
+ls: cannot access '/srv/wt-pacs/client/viewer/index.html': No such file or directory
+##[error]Process completed with exit code 2.
+== MUTANT: step-2-undo-dropped
+> /srv/wt-pacs-wt/root/id/75735f63696e655f736d6f6b65.sbnd l 777 10001 27 /studies/us_cine_smoke.sbnd
+> /srv/wt-pacs-wt/us_cine_smoke d 755 10001 4096 
+> /srv/wt-pacs-wt/us_cine_smoke/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/us_cine_smoke/metadata.json f 644 10001 42 
+##[error]Process completed with exit code 1.
+== MUTANT: back-start-fails
++ 1798047407.987182 sleep 2
++ 1798047409.988076 check d38be878bec8abc4a3deb817327e7824cc1a50d5
++ 1798047409.988318 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798047409.988385 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5'
+##[error]Process completed with exit code 1.
+== MUTANT: listen-http2
+2c2
+< < HTTP/1.1 200 OK
+---
+> < HTTP/2 200 
+##[error]Process completed with exit code 1.
+== MUTANT: none
