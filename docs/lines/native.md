@@ -40,6 +40,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   (2026-12-23: no runner path, the switch gaps recomputed, the move read in the net log, the scheme's close its abort,
   a split header tested, seven mutants killed); the fixes' review next.
   Owed: START-LOSS-REDIAL (a session lost before `started` ends the page); the owner's choice of link.
+* **The viewer on iOS 27's named buffers** (2026-12-23): `claude/app-trial-named-buffer` (draft PR into
+  `claude/app-trial-no-socket`), not run: GitHub's macOS runners stop at Xcode 26.6 and iOS 26.5
+  ([`viewer-named-buffer.md`](../native/evidence/viewer-named-buffer.md), the way it would run written). Owed: the
+  probe's rerun once an Xcode 27 image ships.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
