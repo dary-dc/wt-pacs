@@ -49,6 +49,31 @@ CLEAN X 2 of 45, DEEP18 none. The trial's page: `docs/client/evidence/exact-fram
 * **Limits.** A cloud container of 4 cores (the servers and the page on 0-2, the relay on 3); its times are quoted only
   between these two arms. One series, one form, one cell; nothing on a phone or a real cellular link.
 
-## Results
+## Results (measured, 2026-12-23, this session)
 
-Not yet run.
+Run as pre-registered (protocol at `faba648f8`), 12 rounds, 24 visits, none void or failed; a smoke round before it, not
+counted, in [`smoke-1223.jsonl`](../../../lab/next-run/rows/smoke-1223.jsonl). Rows:
+[`count-1223.jsonl`](../../../lab/next-run/rows/count-1223.jsonl); the summary's output:
+[`count-1223-summary.txt`](../../../lab/next-run/rows/count-1223-summary.txt).
+
+| | REL | FIX |
+|---|---|---|
+| visits writing a frame twice | **10 of 12**, frame 14 each time, 461 454 B | **0 of 12** |
+| bytes on the link, sent for each byte needed (median) | 1.050× | **1.002×** |
+| the view server's writes (median) | 17 frames, 7 839 478 B | 16 frames, 7 378 024 B |
+| the refill end, from the press (median) | 175.5 ms | 17.5 ms |
+
+The refill end, FIX − REL paired by round: **−152 ms [−178, −129]**, n 12, against the +40 ms margin. Both pre-registered
+tests pass: the first outcome. Not pre-registered, so only noted: the exact frame's wait after the press, median 537 ms
+against 587 ms; the first picture ties (1 338.5 ms against 1 335 ms).
+
+**Against the theory.** Twice: 0, as predicted. The refill end gained about twice the 74 ms the re-sent frame's bytes
+alone predict; not explained here (the second copy also reset nothing, `reset_stream_tx` 0 in every visit).
+
+## Verdict and its scope
+
+The next run can wait for its run's frames without slowing the fill: on this link it ends the fill sooner and sends
+nothing twice. Scope: one series (`dbts_b1-q8-g8`), the LTE stand-in form, cell X, loopback through the relay in a
+4-core cloud container, headless Chromium; times only between the two arms. The servers' CPU was 0.01–0.06 s a visit,
+far from saturating the three cores they share. Nothing measured on LOSS, CLEAN or DEEP18, where the trial saw the
+re-send less often (LOSS X 8 of 45, CLEAN X 2 of 45), nor on a phone or a real cellular link.
