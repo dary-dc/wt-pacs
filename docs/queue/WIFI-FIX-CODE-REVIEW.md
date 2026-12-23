@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:24 UTC
-heartbeat: 2026-12-23 16:24 UTC
+heartbeat: 2026-12-23 16:28 UTC
 by: ht36Tupq
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings in docs/queue/WIFI-FIX-CODE-REVIEW/findings.md; end "code ready: branch
 
 ## Resume
 
+2026-12-23 16:28 UTC: All client tests green at d94edcd9b; the fix's 9 mutants killed; probes: two changes ok, a change during the dial not counted (moves to WS), offline-no-online re-dials WT and WS until spent. Next: trial of the reset moved to resume(), findings file, done.
 2026-12-23 16:24 UTC: claimed. Next: the brief.
 
 ## Result
