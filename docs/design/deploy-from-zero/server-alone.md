@@ -197,3 +197,23 @@ x86-64 1.24.0. With the counts on two lines (`b7ce8da66`, run 51411305241, the f
 not 204. **Limits:** as above; one rotation, by hand, not logrotate's; the reopen's failure without the fix is measured on
 one runner, not a host.
 
+
+## The update's io_uring profile (2026-12-23)
+
+**Decides:** whether an update by the page runs the new commit under the new commit's seccomp profile, as the usual
+deploy does with its checkout. **Found** by the review of the new machine's page: step 5 fetched the profile at
+`COMMIT` and the update started `NEW` with that file. **Changed:** one line in the update, `NEW`'s profile fetched
+before the old server stops; the way back unchanged; compose's health `timeout` and `retries` given to `start`.
+**Protocol:** the section above's, plus, before the first update, the profile on disk marked (`defaultErrnoRet` 38; the
+two commits' profiles are the same file, so this stands for a `NEW` whose profile differs) and the server recreated
+under it; after the update the server must hold a profile with `io_uring_setup` and without the mark (`docker
+inspect`'s `HostConfig.SecurityOpt`), after the way back the marked one. Run 51418451056 at `6cd68d1ae`, attempt 2
+(attempt 1: two Ubuntu-nginx runners failed in the workflow's own setup, 443 in use at nginx's restart, as before);
+raw rows `claude/work-ledger`, `docs/queue/BY-HAND-ANY-HOST-FIX/run-51418451056/`. On all four runners: the marked
+profile, `NEW`'s, the marked again, each as expected; 4.2 s from `docker stop` to `healthy` at both updates; Chromium
+3/3 exact over WebTransport and the WebSocket on the two browser runners; the host as found after the undo (*measured*).
+The old container keeps the profile it was created with (Docker's client sends the file's contents, stored in the
+container), so the way back needs none. **The mutant**, the update's new line removed
+(`claude/host-by-hand-fix-mutant-profile`, run 51418477802, one Ubuntu-nginx runner): red at the first `profile new`,
+the updated server holding the marked profile. **Limits:** as above; the profiles differ by the mark, not by a call the
+server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
