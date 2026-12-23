@@ -1,0 +1,416 @@
+[
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "under",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054012163 painter open",
+     "1798054012163 load",
+     "1798054012210 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054012163 painter open",
+     "1798054012163 load",
+     "1798054012210 active",
+     "1798054123086 resign",
+     "1798054139059 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054152940 painter open",
+     "1798054152940 load",
+     "1798054152995 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054152940 painter open",
+     "1798054152940 load",
+     "1798054152995 active",
+     "1798054175049 resign",
+     "1798054190478 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-18-6",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 18,
+     "expected": 26,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054201757 painter open",
+     "1798054201757 load",
+     "1798054201801 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 19,
+     "expected": 28,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054201757 painter open",
+     "1798054201757 load",
+     "1798054201801 active",
+     "1798054215564 resign",
+     "1798054230016 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "under",
+  "role": "trial",
+  "state": "FAILED",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 26,
+     "expected": 26,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054246280 painter open",
+     "1798054246281 load",
+     "1798054246471 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 28,
+     "expected": 28,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054246280 painter open",
+     "1798054246281 load",
+     "1798054246471 active",
+     "1798054303922 resign",
+     "1798054324289 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "opaque",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 25,
+     "expected": 25,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054342129 painter open",
+     "1798054342130 load",
+     "1798054342246 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 27,
+     "expected": 27,
+     "ok": true
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054342129 painter open",
+     "1798054342130 load",
+     "1798054342246 active",
+     "1798054359642 resign",
+     "1798054374747 active"
+    ]
+   }
+  }
+ },
+ {
+  "runtime": "iOS-26-2",
+  "round": 1,
+  "visit": "drop",
+  "role": "mutant",
+  "state": "killed",
+  "checks": {
+   "before": {
+    "screen": {
+     "error": "no shot"
+    },
+    "loaded": true,
+    "scroll": {
+     "messages": 24,
+     "slices": 24,
+     "painted": 24,
+     "differing": 0,
+     "ok": true
+    },
+    "jump": {
+     "messages": 1,
+     "to": 37,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 17,
+     "expected": 25,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "events": [
+     "1798054393452 painter open",
+     "1798054393452 load",
+     "1798054393604 active"
+    ]
+   },
+   "return": {
+    "screen": {
+     "error": "no shot"
+    },
+    "jump": {
+     "messages": 1,
+     "to": 1,
+     "painted": 1,
+     "differing": 0,
+     "ok": true
+    },
+    "everyShowPainted": {
+     "painter": 18,
+     "expected": 27,
+     "ok": false
+    },
+    "pictureThrough": false,
+    "controlsOver": false,
+    "repainted": true,
+    "neverAway": true,
+    "events": [
+     "1798054393452 painter open",
+     "1798054393452 load",
+     "1798054393604 active",
+     "1798054410672 resign",
+     "1798054425095 active"
+    ]
+   }
+  }
+ }
+]
