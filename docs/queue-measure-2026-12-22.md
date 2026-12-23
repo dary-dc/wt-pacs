@@ -379,7 +379,7 @@ Closes 2026-12-29 23:59 UTC.
 | FAST-LINK-RUN-FIX-REVIEW | 12-23 01:00 | FAST-LINK-RUN-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | WT-START-MODE | 12-23 01:00 | — | `claude/wt-start-mode` from `claude/fast-link-run`: a page pushed first, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | WT-START-MODE-REVIEW | 12-23 03:15 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
-| WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown) | 12-23 03:00 | — | **held** for the owner's word (WT-START-MODE's brief: the change is proposed, not built); `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
+| WT-START-PROBE-RTT-FIX (appended by WT-START-MODE, 12-23: theory (e) shown; **held** for the owner's word, the brief's rule: proposed, not built) | 12-23 03:00 | — | `claude/wt-start-probe-rtt` from `claude/wt-start-mode`; draft PR | 12-30 12:00 |
 | WT-START-PROBE-RTT-FIX-REVIEW | 12-23 03:00 | WT-START-PROBE-RTT-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
