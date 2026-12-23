@@ -17,15 +17,13 @@ its hardware paths, a radio link), one press from the owner, no hands after. The
 it runs) is kept: no cleanup, removal or IMPROVE row touches it but to maintain it. Roles and run rules: [`devices.md`](../devices.md) §3, §5.
 The native 10-bit hardware route is paused; the web's mobile options first (the owner, 2026-11-15, amendments 18, 19).
 
-## One view
-
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
-
 ## In flight
 
 12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+2026-12-23: #684 (unread page messages trimmed) on the 12-23 gather, #751: reviewed, no blocker, ready to merge.
+Overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 
