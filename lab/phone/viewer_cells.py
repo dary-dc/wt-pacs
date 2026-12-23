@@ -123,6 +123,7 @@ const n = Number(slider.max) + 1;
 const step = %s;
 const value = Number(step.slice(1));
 const atStart = await report();
+if (!atStart.steps) return { schema: atStart.schema ?? null };
 const from = atStart.steps.length;
 const presses = [];
 if (step[0] === "f" || step[0] === "j") {
@@ -174,12 +175,20 @@ WIPE_JS = r"""(async () => {
 FILL_VIEW_JS = "__cells.fillReport.then((r) => r.view && { bytes: r.view.bytes, at: r.view.at })"
 LOADED_JS = "`${JSON.stringify(document.title)} at ${location.pathname}${location.search}`"
 NOT_THE_VIEWER = "not the viewer"
+NO_STEPS = "the viewer's report has no steps"
 
 PAGE_BYTES_JS = "[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].reduce((a, e) => a + e.transferSize, 0)"
 
 
 def page_fn(body):
     return f"(async () => {{ {body} }})()"
+
+
+def run_step(page, step):
+    phase = evaluate(page, page_fn(STEP_JS % json.dumps(step)))
+    if "step" not in phase:
+        raise RuntimeError(f"{NO_STEPS} (its schema {phase['schema']}): the deploy's client is older than schema 4, which this driver reads")
+    return phase
 
 
 def parse_origin(text):
@@ -424,7 +433,7 @@ def run_open(browser, base, arm, series):
         phases = []
         if arm["during"]:
             wait_for(page, "__cells.firstPictureMs !== null || __cells.status !== undefined", 120, "the first picture")
-            phases.append({**evaluate(page, page_fn(STEP_JS % json.dumps(arm["during"]))), "during": True})
+            phases.append({**run_step(page, arm["during"]), "during": True})
         fills = arm.get("preset") != "on-demand"
         wait_for(page, f"(({'__cells.fillMs !== null' if fills else 'true'}) && __cells.firstPictureMs !== null) || __cells.status !== undefined || __cells.errors.length > 0",
                  120, "the fill and the first picture" if fills else "the first picture")
@@ -438,7 +447,7 @@ def run_open(browser, base, arm, series):
         for step in filter(None, arm["steps"].split(",")):
             joined = switching(browser, arm["switch"]) if arm.get("switch") else None
             try:
-                phases.append(evaluate(page, page_fn(STEP_JS % json.dumps(step))))
+                phases.append(run_step(page, step))
             finally:
                 if joined:
                     row["switches"] = joined()
@@ -491,6 +500,11 @@ def wire_mb(rows):
     return sum((r.get("report") or {}).get("view", {}).get("bytes") or 0 for r in rows if r.get("kind") == "open") / 1e6
 
 
+def no_devtools(port, error):
+    return (f"refused: Chrome's DevTools did not answer on port {port} ({error}); they sleep while Chrome is in the background: "
+            "bring Chrome to the front, then run again (the rows so far are kept)")
+
+
 def drive(a):
     origins = dict(parse_origin(o) for o in a.origin)
     browser = Desktop(a.port) if a.desktop else Phone(a.adb, a.port)
@@ -500,6 +514,10 @@ def drive(a):
         raise SystemExit("refused: cell C's origins are controllers, not hosts: --cells C, alone")
     if browser.state().get("wifi") and not a.wifi:
         raise SystemExit("refused: the phone's Wi-Fi is on and the cells are cellular; --wifi runs them on it")
+    try:
+        devtools.tabs(browser.port)
+    except OSError as e:
+        raise SystemExit(no_devtools(a.port, e))
     try:
         with open(a.out) as f:
             rows = [json.loads(line) for line in f if line.strip()]
@@ -527,12 +545,19 @@ def drive(a):
         if wire_mb(rows) > a.most_mb:
             print(f"stopped: {wire_mb(rows):.0f} MB on the wire, over --most-mb {a.most_mb}", flush=True)
             break
-        r = {"kind": "open", "at": time.time(), **o, **run_open(browser, origins[o["origin"]], o, o["series"])}
+        try:
+            r = {"kind": "open", "at": time.time(), **o, **run_open(browser, origins[o["origin"]], o, o["series"])}
+        except OSError as e:
+            out.close()
+            raise SystemExit(no_devtools(a.port, e))
         write(r)
         print(f"{o['cell']} {o['pair']} {o['origin']} {o['series'] or ''} {o['arm']}: {'ok' if r['ok'] else r['failure']}", flush=True)
         if not r["ok"] and r["failure"].startswith(NOT_THE_VIEWER):
             out.close()
             raise SystemExit(f"refused: {o['origin']}'s / is {r['failure'][len(NOT_THE_VIEWER) + 2:]}; a host of several series wants --series")
+        if not r["ok"] and r["failure"].startswith(NO_STEPS):
+            out.close()
+            raise SystemExit(f"refused: on {o['origin']}, {r['failure']}; deploy a newer client there")
         failed = 0 if r["ok"] else failed + 1
         if failed == FAILED_IN_A_ROW:
             print(f"stopped: {failed} opens failed in a row", flush=True)

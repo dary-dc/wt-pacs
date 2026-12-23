@@ -31,7 +31,7 @@ export function levers(q) {
     opts,
     transport: q.get("wt") ? { wt_url: q.get("wt"), cert_sha256: q.get("hash") } : undefined,
     metadata: q.get("metadata") ?? undefined,
-    ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("fill") === "0" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
+    ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("preset") === "on-demand" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
   };

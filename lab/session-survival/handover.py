@@ -2,8 +2,8 @@
 """A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
 how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
 
-  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch] [--seed N] [--fill 60] [--pace 500]
-                  [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
+  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch|datachannel] [--seed N] [--fill 60]
+                  [--pace 500] [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
   handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
 
@@ -29,6 +29,7 @@ import devtools  # noqa: E402
 
 NOW = "performance.timeOrigin + performance.now()"
 IN_FLIGHT_MS = 2000  # an ask this long before the switch may still have bytes on the wire when it comes
+FRAME_BYTES = 102400  # lab/data-channel/wire.js
 CLOCK_SLACK_MS = 2000  # the phone's clock (switches) may lead the host's (moves) by this much; docs §5
 
 
@@ -77,13 +78,17 @@ def arm_orders(arms, rounds, seed):
             for r in range(rounds)]
 
 
+PAGES = {"datachannel": "lab/data-channel/index.html"}
+
+
 def run(a):
     devtools.forward(a.adb, a.port)
     with open(a.out, "a") as out:
         for r, order in enumerate(arm_orders(a.arms.split(","), a.rounds, a.seed)):
             for arm in order:
                 began = time.time() * 1000
-                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={a.pace}"
+                page = PAGES.get(arm, "lab/session-survival/index.html")
+                url = f"{a.base}/{page}?variant={arm}&fill={a.fill}&pace={a.pace}"
                 if arm == "fetch":
                     url += f"&arm=fetch&series={a.series}&tag=r{r}-{int(began)}"
                 row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
@@ -258,12 +263,50 @@ def h3_verdict(row, h3_rows):
                          "moves": sum(start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS for t in changes)})
     return {"h3_bytes": h3["bytes"], "h3_error": h3["error"], "h3_connections": len(peers), "h3_switches": switches}
 
+def channel_verdict(row):
+    """The data channel's round at each switch (docs/transport/evidence/data-channel-switch.md): `closed` when the channel
+    left `open` in the switch's span before the page was done, else `kept`; the bytes of the frames that failed in the
+    span; its restarts by cause; its events in order up to the first frame landed after the switch. `void` as `verdict`."""
+    res = row["result"]
+    if res is None or row["network"] not in (None, "wifi"):
+        return {"outcomes": ["void"], "why": "not done" if res is None else f"started on {row['network']}"}
+    done = min([e["at"] for e in res["events"] if e["what"] == "done"] or [float("inf")])
+    events = [e for e in res["events"] if e["at"] < done]
+    closes = [e["at"] for e in events if e["what"] == "channel" and e["state"] in ("closing", "close")]
+    at = [s["at"] for s in row["switches"]]
+    switches = []
+    for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
+        landed = sorted(f["at"] for f in res["frames"] if start <= f["at"] < end)
+        until = landed[0] if landed else end
+        waits = [f["at"] - f["askedAt"] for f in res["frames"] if start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
+        causes = [r["why"] for r in res["restarts"] if start <= r["at"] < end]
+        switches.append({
+            "to": s["to"],
+            "outcome": "closed" if any(start <= t < end for t in closes) else "kept",
+            "bytes_lost": FRAME_BYTES * sum(start <= f["at"] < end for f in res["failures"]),
+            "frames_after": len(landed),
+            "restarts": {c: causes.count(c) for c in sorted(set(causes))},
+            "order": [" ".join(str(e[k]) for k in ("what", "state", "type", "network") if k in e)
+                      for e in events if start <= e["at"] <= until] + (["frame"] if landed else []),
+            "longest_wait_ms": round(max(waits)) if waits else None,
+        })
+    return {
+        "outcomes": [s["outcome"] for s in switches],
+        "frames": len(res["frames"]),
+        "failed": len(res["failures"]),
+        "closed_before": sum(t < at[0] for t in closes),
+        "switches": switches,
+    }
+
 
 def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
     h3_rows = [json.loads(l) for l in open(a.h3_rows) if l.strip()] if a.h3_rows else None
     for row in rows:
+        if row["arm"] == "datachannel":
+            print(json.dumps({"round": row["round"], "arm": row["arm"], **channel_verdict(row)}))
+            continue
         h3 = h3_verdict(row, h3_rows) if h3_rows is not None else {}
         print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows), **h3}))
 

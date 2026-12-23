@@ -48,6 +48,7 @@ services:
       WT_URL: "${EXACT_WT_URL:-https://127.0.0.1:4434/}"
       RESTART_AFTER: "${RESTART_AFTER:-9d}"
       CLIENT: "${CLIENT:-ts}"
+    command: ["--websocket"]
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "exact-transport:/run/wt-pacs:z"

@@ -33,6 +33,12 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
+    /// Lab only: the QUIC send window per connection, unacknowledged data held; quinn's own is 10 MB. docs/defaults.md
+    #[arg(long, value_name = "BYTES")]
+    pub send_window_bytes: Option<u64>,
+    /// Lab only: the RTT assumed before the first sample, which sets the first probe timeout; quinn's own is 333 ms.
+    #[arg(long, value_name = "MS")]
+    pub initial_rtt_ms: Option<u64>,
 }
 
 impl Default for LabLevers {
@@ -45,6 +51,8 @@ impl Default for LabLevers {
             send_window_follows_cwnd: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
+            send_window_bytes: None,
+            initial_rtt_ms: None,
         }
     }
 }
@@ -146,6 +154,14 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     if lab.fill_resumes_after_asks {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
+    if let Some(bytes) = lab.send_window_bytes {
+        warn!(bytes, "--send-window-bytes: a lab flag, not a deployment one");
+    }
+    if let Some(ms) = lab.initial_rtt_ms {
+        warn!(ms, "--initial-rtt-ms: a lab flag, not a deployment one");
+    }
+    config.tuning.send_window = config.tuning.send_window.or(lab.send_window_bytes);
+    config.tuning.initial_rtt_ms = config.tuning.initial_rtt_ms.or(lab.initial_rtt_ms);
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config
 }

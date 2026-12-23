@@ -198,21 +198,34 @@ function readback(width, height) {
   return rows;
 }
 
-/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later. */
-export function start(offscreen, onLost) {
+/** Every object the context held is gone after a loss: the next paint makes them again. */
+function prepare() {
+  programs.clear();
+  source = tableTex = picture = null;
+  cached.frame = cached.table = null;
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  fbo = gl.createFramebuffer();
+}
+
+/** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
+export function start(offscreen, onLost, onRestored = () => {}) {
   canvas = offscreen;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
     onLost(lost);
   });
+  canvas.addEventListener("webglcontextrestored", () => {
+    lost = null;
+    prepare();
+    onRestored();
+  });
   gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false });
   if (!gl) {
     lost = "WebGL2 is not available";
     throw new Error(lost);
   }
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  fbo = gl.createFramebuffer();
+  prepare();
   // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
   largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");

@@ -29,7 +29,7 @@ let session = null;
 let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
 /** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
-const deadlines = { stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
+const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
 /** A frame lost with its decoder this many times fails by name. docs/ARCHITECTURE.md §The downloader */
 const ATTEMPTS = 2;
 /** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
@@ -712,13 +712,15 @@ async function resume(idle) {
   while (redials < deadlines.tries) {
     if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
     redials += 1;
+    const dialledAt = performance.now();
     try {
       await connect();
       if (idle) redials = 0;
       reaskOwed();
       return void toConsumer({ kind: "resumed" });
     } catch {
-      await sleep(deadlines.redialMs);
+      // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
+      await sleep(deadlines.redialMs - (performance.now() - dialledAt));
     }
   }
   redials = 0;
@@ -1028,6 +1030,7 @@ async function firstDial() {
     } catch (e) {
       if (!cfg.survival || closed || n >= deadlines.tries) throw e;
       await sleep(deadlines.redialMs);
+      if (closed) throw e;
     }
   }
 }

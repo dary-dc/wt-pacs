@@ -84,15 +84,12 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **The images' pushes**: each tried again on the registry's `unknown blob` (`deploy/README.md` §Dev and prod
-  images), PR 644, merged 2026-12-22.
-* **The reviewed fixes gathered** (#679, 2026-12-22), each PR at its reviewed commit, with #699's test fix. Out, the
-  owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders, 669's C ABI decoder; 648 a plan;
-  682. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
+* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
+  (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
+  choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
-* **The release on an Android emulator** (`claude/release-emulator-check`, 2026-12-23): `19b9465fa` against `0318beb2d`
-  and the runner's Chrome; every frame exact everywhere; one fault, new: Wi-Fi's loss moves the page to the
-  WebSocket ([evidence](../client/evidence/release-on-an-android-emulator.md)); fixed: PR 759.
+* **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
+  one fault, Wi-Fi's loss moving the page to the WebSocket; fix PR 759, its review next.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
@@ -109,6 +106,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | reviewed; in this branch with #699 (2026-12-23) |
+| — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
 | #699 | two server tests the WebTransport test client made flaky; the deploy check's list-page read (`claude/flaky-checks-fix`) | in this branch (2026-12-23) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |

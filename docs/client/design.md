@@ -58,6 +58,7 @@ on threads ([`../native/README.md`](../native/README.md) §Built). The page's co
 * A slice asked exact has one picture, the exact one: once checked, its exact frame takes the slice's place in the store, its view frame let go and never painted again (*changed 2026-12-03*, Amendment 13; it was held beside the store, never in it, until the reader left the slice); its exact series' downloader keeps its coded bytes like any other (Amendment 1, 2026-11-30: "I don't see a reason why not to cache the lossless frame too").
 * Every option still under investigation is a setting whose default is the tip's behaviour, until its rule decides it.
 * Lab settings never load in a product module, and the web image refuses them by name.
+* A page left (`pagehide`) closes its sessions, the page to each downloader directly; one restored from the back-forward cache reloads ([`../transport/evidence/admission.md`](../transport/evidence/admission.md) §2026-12-22).
 
 ## Decided
 
@@ -95,8 +96,8 @@ they start with `../`.
 | The application loads while the series loads, as when a reader opens a study's URL directly; no listing view | 2026-11-11 | `e5b20cba:docs/lines/optimal-quality.md` §Decisions, afternoon |
 | AV1 tiles wait; HTJ2K with tiles and resolution levels matched to the screen, for DBT and other large matrices, is investigated and compared with this approach (*decided 2026-12-01*: the resolution preview, rows below; tiles still wait) | 2026-11-11 | the same; [`exact-frame-by-htj2k-layout.md`](evidence/exact-frame-by-htj2k-layout.md) |
 | The integrity and coding-error check is a proposal (#368), the owner's to decide | 2026-11-11 | `claude/oq-integrity-build:docs/reviews/oq-integrity.md` |
-| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
-| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
+| `cubic-restart` the default congestion controller; `bbr` and `bbr-bound` stay options; real-world runs decide (*superseded 2026-12-11*: `bbr` is the build's default, `cubic-restart` an option, [`../transport/design.md`](../transport/design.md) §Decided) | 2026-11-11 | [`../transport/transport-conclusions.md`](../transport/transport-conclusions.md) §1 |
+| Mobile on lossy wireless; no TCP for the fill unless proven; fill and on-demand latency optimized separately; resilience parked (*superseded 2026-12-20*: keeping the session across a network change is an open question since 2026-12-20, theory from sources and code only, nothing run, [`network-change.md`](../transport/evidence/network-change.md)) | 2026-11-11 | `claude/work-ledger:docs/queue-2026-11-10.md` |
 | Telemetry off by default (rate 0); the frame clock kept | 2026-11-11 | the same |
 | Telemetry is essential and built now, sampled; one implementation per job, so the phone's beacon becomes a switch over the load report | 2026-11-11 | [`what-a-load-report-sends.md`](evidence/what-a-load-report-sends.md) |
 | The core design reaches `main`; then two weeks with no merges but those the owner names, one question a branch and a draft PR | 2026-11-11 | [`../lines/release.md`](../lines/release.md) |
@@ -202,13 +203,22 @@ phone where an arm's regime changes; one table per profile, in the repository. *
 The profiles and each arm's regime on them, from sources: [`../transport/link-profiles.md`](../transport/link-profiles.md)
 (2026-11-14).
 
+**Whether a stall reads the stack's round trip.** A stall is called by waiting out silence, `getStats()` having been taken as
+absent from Chrome ([`../adr/client-window-depth.md`](../adr/client-window-depth.md)); [`engines.md`](../decode/engines.md) §Measured, row 3, records it present on Chromium 160.0.8173.0, a
+pre-release build (`smoothedRtt`, `minRtt`, `rttVariation`, `estimatedSendRate`), and on Firefox. *Options:* silence
+alone; the stack's RTT where `getStats()` resolves, silence elsewhere. *Theory:* the RTT shortens the wait before a
+stall is called on a link whose round trip is known. *Decides:* a stable Chromium's `getStats()`, then a stall timed
+both ways. *So far:* nothing run.
+
 **The copy out of the browser's decoder, on a phone.** The native pack is decided on a cloud host (row in *Decided*); whether it
 gains as much on a phone's memory bandwidth and collector is open. *Decides:* the phone's cell,
 [`copying-a-frame-out-of-the-decoder.md`](evidence/copying-a-frame-out-of-the-decoder.md) §4, one command.
 
 **Where the cache keeps frames.** OPFS, IndexedDB, Cache Storage, Storage Buckets or memory only; decoded samples (no
 decode on reopen) or coded bytes (a decode on every reopen, which the 2026-10-10 rule excludes). *Leaning*, theory
-only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Decides:* a phone's cold read
+only ([`cache-options.md`](evidence/cache-options.md)): OPFS as built, decoded samples. *Corrected 2026-12-23:* the
+2026-10-10 rule was lifted 2026-11-30 and coded bytes in OPFS decided and built 2026-12-01 (§Decided, this page); what
+stays open is decoded frames per device. *Decides:* a phone's cold read
 and check of one decoded frame, measured against its decode. *So far:* no cache writer arm passed on either engine
 ([`cache-io-thread.md`](evidence/cache-io-thread.md)); the ring of slots qualifies on both under the amended bar, its
 build waiting for review ([`frame-memory-ownership.md`](evidence/frame-memory-ownership.md)); per-engine limits in
@@ -317,6 +327,15 @@ kept copies, with no network use (the owner's idea, the first candidate), so a s
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
 
+**Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
+runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2
+context 0–0.6 s after it runs again; the asks wait behind it. At the transferred canvas's hand-off (*derived*; shown on
+a stand-in). The painter repaints once the context is restored, and the restored context holds again at its next
+paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
+canvas did, on the stand-in (6 of 6; [`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)
+§8–§13). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
+*Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
+
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
 [`frame-clock-in-a-worker.md`](evidence/frame-clock-in-a-worker.md); the downloader merged into it:
@@ -384,3 +403,9 @@ is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothi
 read, not run: [`isolation-need.md`](evidence/isolation-need.md)); the lab's `wait` clock and `pixels: "shared"` do.
 Keeping them costs a viewer framed by, or opened from, another origin's page (derived from the browsers' rules) and buys
 the product nothing. *Decides:* the owner.
+
+**One name per concept in the page's start messages.** *transport* names the transport file's URL, its contents and
+the client's module; `levels` reaches the decoder apart from `groupLength`; *decode* is D in the view's start and
+"deliver coded" in the downloader's. Options per item: rename, leave. *Proposed 2026-12-22, read, nothing built:* the
+URL one name and `levels` once, about 17 lines, nothing a deployment sees; the rest optional or left
+([`transport-and-decode-names.md`](evidence/transport-and-decode-names.md)). *Decides:* the owner's review.

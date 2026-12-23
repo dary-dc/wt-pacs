@@ -1,0 +1,24 @@
+chrome none
+  order 1 159.0.8154.59: owed 8 / 80 painted R+0.03s; steps 7, paints before the restore 6; first error none; errors shown 0; the owed ask written by the server R+0.02s
+  order 3 159.0.8154.59: owed 8 / 80 painted R-0.05s; steps 7, paints before the restore 7; first error none; errors shown 0; the owed ask written by the server R-0.06s
+  order 5 159.0.8154.59: owed 8 / 80 painted R+0.02s; steps 7, paints before the restore 6; first error none; errors shown 0; the owed ask written by the server R+0.01s
+chrome removed-20s
+  order 2 159.0.8154.59: owed 42 / 80 painted R+0.60s; steps 41, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+0.58s
+  order 4 159.0.8154.59: owed 42 / 80 painted R+0.76s; steps 41, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+0.74s
+  order 17 159.0.8154.59: owed 42 / 80 painted R+0.35s; steps 41, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+0.34s
+chrome removed-3s
+  order 6 159.0.8154.59: owed 8 / 80 painted R+2.06s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.05s
+  order 7 159.0.8154.59: owed 8 / 80 painted R+2.06s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.05s
+  order 13 159.0.8154.59: owed 8 / 80 painted R+2.06s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.04s
+safari none
+  order 10 27.2: owed 8 / 80 painted NOT painted in 60 s; steps 7, paints before the restore 1; first error 15.49s worker: painter: the WebGL2 context was lost; errors shown 2; the owed ask written by the server R+12.95s
+  order 14 27.2: owed 8 / 80 painted NOT painted in 60 s; steps 7, paints before the restore 1; first error 15.43s worker: painter: the WebGL2 context was lost; errors shown 2; the owed ask written by the server R+13.00s
+  order 15 27.2: owed 8 / 80 painted NOT painted in 60 s; steps 7, paints before the restore 1; first error 15.41s worker: painter: the WebGL2 context was lost; errors shown 2; the owed ask written by the server R+12.93s
+safari removed-20s
+  order 9 27.2: owed 41 / 80 painted R+19.07s; steps 40, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+18.09s
+  order 11 27.2: owed 41 / 80 painted R+18.97s; steps 40, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+17.97s
+  order 12 27.2: owed 41 / 80 painted R+17.98s; steps 40, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+17.96s
+safari removed-3s
+  order 0: VOID driver: DELETE /session/39697497-99C9-4F6B-A4C4-51787336180C: 404 {"value":{"error":"invalid session id","message":"","stacktrace":""}}
+  order 8 27.2: owed 8 / 80 painted R+2.93s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.92s
+  order 16 27.2: owed 8 / 80 painted R+2.93s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.92s

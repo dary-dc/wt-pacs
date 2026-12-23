@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -300,8 +301,9 @@ END_REPORT = {"fillMs": 1400, "steps": [[0, 0, 5]], "view": {"bytes": 9e6, "at":
 class FakePage:
     """The page an open drives, answering each of the driver's expressions as the viewer would."""
 
-    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT):
+    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT, step=None):
         self.calls, self.wiped_left, self.viewer, self.report = [], wiped_left, viewer, report
+        self.step = step or {"step": "j20", "from": 0, "to": 1, "presses": []}
         self.seen = seen or {"firstPictureMs": 900.0, "fillMs": 1500.0, "errors": [], "hidden": False}
 
     def call(self, method, **params):
@@ -314,7 +316,7 @@ class FakePage:
         if e in answers:
             return {"result": {"value": answers[e]}}
         if e.startswith("(async () =>"):
-            return {"result": {"value": self.report if e.endswith("return await report(); })()") else {"step": "j20", "from": 0, "to": 1, "presses": []}}}
+            return {"result": {"value": self.report if e.endswith("return await report(); })()") else self.step}}
         return {"result": {"value": True}}
 
 
@@ -386,6 +388,12 @@ class Open(unittest.TestCase):
         self.assertEqual(row["fillView"], {"bytes": 2.5e6, "at": 1420})
         self.assertEqual(row["report"]["view"]["bytes"], 9e6)
         self.assertAlmostEqual(v.goodput(row), 2.5e6 * 8 / 1400e3)
+
+    def test_a_report_without_steps_is_named_with_its_schema(self):
+        """A viewer whose report has no steps fails the open by that cause and its schema, before any step is timed."""
+        row = opened(FakePage(step={"schema": 3}))
+        self.assertTrue(row["failure"].startswith(v.NO_STEPS))
+        self.assertIn("schema 3", row["failure"])
 
     def test_a_page_that_is_not_the_viewer_is_named(self):
         """On a host whose / is its list, the open fails saying which page loaded."""
@@ -473,7 +481,7 @@ class Drive(unittest.TestCase):
         self.out = os.path.join(self.dir, "rows.jsonl")
         self.addCleanup(shutil.rmtree, self.dir)
 
-    def drive(self, run_open, phone_wifi=False, **flags):
+    def drive(self, run_open, phone_wifi=False, tabs=lambda port: [], **flags):
         a = argparse.Namespace(origin=["lab=https://h"], out=self.out, cells="J", pairs=1, seed="s", series=None, most_mb=2000,
                                desktop=True, port=1, adb="adb", wifi=False, read=None)
         a.__dict__.update(flags)
@@ -484,7 +492,7 @@ class Drive(unittest.TestCase):
             return run_open(len(opens))
 
         with mock.patch.object(v, "Desktop", lambda port: FakeBrowser(phone_wifi)), mock.patch.object(v, "run_open", counted), \
-             mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
+             mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
             v.drive(a)
         return opens
 
@@ -506,6 +514,30 @@ class Drive(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.drive(lambda k: {"ok": False, "failure": f"{v.NOT_THE_VIEWER}: \"wt-pacs series\" at /"})
         self.assertIn("--series", str(e.exception))
+
+    def test_a_client_without_steps_refuses_the_run_in_plain_words(self):
+        """An open on a client older than telemetry schema 4 stops the run, naming the cause and the remedy, not a TypeError."""
+        with self.assertRaises(SystemExit) as e:
+            self.drive(lambda k: {"ok": False, "failure": f"{v.NO_STEPS} (its schema 3): the deploy's client is older"})
+        self.assertIn("deploy a newer client", str(e.exception))
+
+    def test_devtools_that_do_not_answer_refuse_the_run_in_plain_words(self):
+        """Chrome's DevTools silent at the start, or at an open after one row, stop the run with the remedy; the row written is kept."""
+        def silent(port):
+            raise urllib.error.URLError("timed out")
+        with self.assertRaises(SystemExit) as e:
+            self.drive(lambda k: {"ok": True, "failure": None}, tabs=silent)
+        self.assertIn("bring Chrome to the front", str(e.exception))
+
+        def second_silent(k):
+            if k == 2:
+                raise urllib.error.URLError("timed out")
+            return {"ok": True, "failure": None}
+        with self.assertRaises(SystemExit) as e:
+            self.drive(second_silent)
+        self.assertIn("bring Chrome to the front", str(e.exception))
+        with open(self.out) as f:
+            self.assertEqual(sum('"kind": "open"' in line for line in f), 1)
 
     def test_a_hot_battery_pauses_the_pair_until_cool_and_says_so(self):
         """Over 40 °C at a pair's start: no open until under 38 °C, and the pause is a row; at 40 °C or none read, no pause."""

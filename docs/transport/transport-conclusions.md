@@ -59,7 +59,8 @@ at `6e9c126`.
 | **Runtime shape** | **One endpoint on the multi-thread runtime.** One endpoint per core won every single-session cell and most saturation cells, and **12 of 16 NAT rebinds kill the session** on it. Parked at `d9ebe32` (§6) |
 
 `--congestion cubic | bbr`, `--initial-window-bytes`, `--initial-rtt-ms`
-and `--opening-ask false` are flags, each for the cell named where it is measured below.
+and `--opening-ask false` are flags, each for the cell named where it is measured below; `--initial-rtt-ms` and
+`--send-window-bytes` only in a `lab-levers` build since 2026-12-22 ([`../defaults.md`](../defaults.md)).
 `--packet-threshold`, `--persistent-congestion-threshold` and `--ack-frequency-max-delay-ms` were
 removed with their variants once closed (§3, [`../CLIENTS.md`](../CLIENTS.md) §ACK frequency, by browser);
 code: `git show archive/arms-2026-10-03:server/src/transport/tuning.rs`.
@@ -2112,7 +2113,9 @@ whether Chromium keeps more undecryptable datagrams, and why Firefox cannot decr
 `driver/streams/mod.rs`), so the half-RTT flight is at most two datagrams. Same bytes, same order, one STREAM frame.
 `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted` dials 40 times through a relay that holds the client's
 second ClientHello datagram 3.4 ms, as Firefox's arrived here, and fails if any first flight carries 1-RTT packets in
-more than two datagrams. Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
+more than two datagrams. It counts only datagrams addressed to its own dial's connection ID (since 2026-12-23): an earlier
+dial's session stays open, and the server's datagrams for it reach a later relay whose socket was given that dial's port
+(1 failure in 90 whole-suite runs before). Mutated: the unfixed patch fails it 5 of 5 runs (flights of 3 to 5), and a yield between the
 header and SETTINGS 3 of 3; with the fix it passed 15 of 15. Without the 3.4 ms gap the unfixed patch passed 10 of 10,
 so the gap is what lets the driver run beside the writer here.
 

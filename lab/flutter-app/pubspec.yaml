@@ -1,0 +1,16 @@
+name: flutter_app
+description: "The viewer in a Flutter app with no web view: docs/native/evidence/flutter-app.md"
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  ffi: 2.2.0
+
+flutter:
+  assets:
+    - visit.json

@@ -1,0 +1,35 @@
+12-23 07:56:50.828  1248  1271 E NexusCSStateManager: Failed to fetch from AppSearch
+12-23 07:57:24.262  2331  2491 W ProximityAuth: [GetMyPublicKey] Failed to fetch public key.
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:26.611  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.763  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.763  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.777  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.777  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.777  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.777  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:27.777  1778  1968 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:32.308  1518  1726 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:45.179  1778  2030 W abjj    : (REDACTED) Failed to fetch versionCode for package[%s].
+12-23 07:57:45.298  1778  2030 W abjj    : (REDACTED) Failed to fetch versionCode for package[%s].
+12-23 07:57:46.429  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:46.872  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:46.916  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:47.000  1630  2010 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:47.510  1630  2193 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:48.937  2842  2938 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:57:48.937  2842  2938 E MendelPackageState: Failed to fetch after encountering old config
+12-23 07:58:08.131  1248  1291 E ZeroStateWebSuggestDataLoader: Failed to fetch suggestions from AppSearch
+12-23 07:58:17.541  3354  3465 W eqfk    : Failed to fetch online suggestions.
+12-23 07:58:40.836  3278  3797 W ProximityAuth: [GetMyPublicKey] Failed to fetch public key.
+12-23 08:00:14.222  4901  4936 W abjj    : (REDACTED) Failed to fetch versionCode for package[%s].
+12-23 08:00:14.222  4901  4936 W abjj    : (REDACTED) Failed to fetch versionCode for package[%s].
+12-23 08:00:14.576  5779  5779 I cr_CommandLine: COMMAND-LINE FLAGS: [_, --origin-to-force-quic-on=10.0.2.2:4443, --ignore-certificate-errors-spki-list=…, --ignore-certificate-errors, --log-net-log=netlog.json] (from /data/local/tmp/webview-command-line)
+12-23 08:00:17.145  5779  5779 I viewer-shell: ERROR http://localhost:8792/lab/session-survival/fetch.js:31 Uncaught TypeError: Failed to fetch
+12-23 08:01:34.484  6944  6944 I cr_CommandLine: COMMAND-LINE FLAGS: [_, --origin-to-force-quic-on=10.0.2.2:4443, --ignore-certificate-errors-spki-list=…, --ignore-certificate-errors, --log-net-log=netlog.json] (from /data/local/tmp/webview-command-line)
+12-23 08:01:35.389  6944  6944 I viewer-shell: ERROR http://localhost:8792/lab/session-survival/fetch.js:31 Uncaught TypeError: Failed to fetch

@@ -368,6 +368,11 @@ dial −41 to −160 ms, 7/7). Chromium's host cache is keyed by port and a dial
 gzipped scripts but not HTML; these ~3.5 KB pages fit the first flight either way. **Not measured:**
 the record with the hint together; the transport on UDP 443; a real resolver; nginx's own HTTP/3.
 
+**On the release's nginx** (2026-12-23): `NGINX_ROOTFS=DIR` serves the page from the web image's base
+(`deploy/Containerfile`'s `nginx:1.29-alpine` digest, its amd64 layers unpacked into DIR) on the deploy template, with six
+arms in place of S40's five, the transport on UDP 443 among them; protocol, results and the commands:
+[`../../docs/transport/evidence/first-visit-round-trips.md`](../../docs/transport/evidence/first-visit-round-trips.md).
+
 ### The order the page's files leave in
 
 **PORD, 2026-10-01, `37d2af7`.** Does a config asked after a large file land with its last byte? The

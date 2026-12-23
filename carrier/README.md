@@ -25,7 +25,7 @@ echo "site-a $(openssl x509 -in pcs.pem -outform DER | sha256sum | cut -d' ' -f1
 # At the PACS: the allow list (`<site> <sha256-hex>` per line), then the carrier.
 cargo build --release -p carrier
 target/release/carrier --root /srv/pacs --tcp '[::]:443' \
-  --cert carrier.pem --key carrier.key --allow allow.txt
+  --cert-pem carrier.pem --key-pem carrier.key --allow allow.txt
 #   --max-size BYTES    Upload-Limit max-size, default 8 GiB
 #   --stall-secs N      a request's content silent this long is ended, default 60
 #   RUST_LOG=info       one line per received package

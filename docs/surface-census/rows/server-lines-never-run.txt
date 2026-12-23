@@ -1,0 +1,791 @@
+common/fod/src/lib.rs:38:        bail!("FoD message length 0");
+common/fod/src/lib.rs:41:        bail!("FoD message length {len} exceeds {MAX_FOD_LEN}");
+common/fod/src/lib.rs:46:pub fn encode_fod_msg(msg: &FodMsg) -> Result<Vec<u8>> {
+common/fod/src/lib.rs:47:    let body = serde_json::to_vec(msg).context("serialize FodMsg")?;
+common/fod/src/lib.rs:48:    let mut out = Vec::with_capacity(4 + body.len());
+common/fod/src/lib.rs:49:    out.extend_from_slice(&(body.len() as u32).to_le_bytes());
+common/fod/src/lib.rs:50:    out.extend_from_slice(&body);
+common/fod/src/lib.rs:51:    Ok(out)
+common/fod/src/lib.rs:52:}
+common/fod/src/lib.rs:55:pub fn decode_fod_msg(bytes: &[u8]) -> Result<FodMsg> {
+common/fod/src/lib.rs:56:    if bytes.len() < 4 {
+common/fod/src/lib.rs:57:        bail!("FodMsg too short");
+common/fod/src/lib.rs:58:    }
+common/fod/src/lib.rs:59:    let len = u32::from_le_bytes(bytes[0..4].try_into()?) as usize;
+common/fod/src/lib.rs:60:    let body = bytes.get(4..4 + len).context("FodMsg truncated")?;
+common/fod/src/lib.rs:61:    decode_fod_body(body)
+common/fod/src/lib.rs:62:}
+common/frame-envelope/src/lib.rs:12:pub fn envelope_len(prefix: [u8; 4]) -> Result<usize, String> {
+common/frame-envelope/src/lib.rs:13:    let len = u32::from_be_bytes(prefix) as usize;
+common/frame-envelope/src/lib.rs:14:    if len < INDEX_LEN 
+common/frame-envelope/src/lib.rs:15:        return Err(format!("invalid frame length {len}"));
+common/frame-envelope/src/lib.rs:16:    }
+common/frame-envelope/src/lib.rs:17:    Ok(len)
+common/frame-envelope/src/lib.rs:18:}
+common/frame-envelope/src/lib.rs:29:pub fn unwrap(payload: &[u8]) -> Result<(u32, &[u8]), String> {
+common/frame-envelope/src/lib.rs:30:    if payload.len() < INDEX_LEN {
+common/frame-envelope/src/lib.rs:31:        return Err(format!(
+common/frame-envelope/src/lib.rs:32:            "frame envelope too short ({} bytes, need {})",
+common/frame-envelope/src/lib.rs:33:            payload.len(),
+common/frame-envelope/src/lib.rs:34:            INDEX_LEN
+common/frame-envelope/src/lib.rs:35:        ));
+common/frame-envelope/src/lib.rs:36:    }
+common/frame-envelope/src/lib.rs:37:    let index = u32::from_be_bytes(
+common/frame-envelope/src/lib.rs:38:        payload[0..INDEX_LEN]
+common/frame-envelope/src/lib.rs:39:            .try_into()
+common/frame-envelope/src/lib.rs:40:            .map_err(
+common/frame-envelope/src/lib.rs:42:    Ok((index, &payload[INDEX_LEN..]))
+common/frame-envelope/src/lib.rs:43:}
+common/series-bundle/src/format.rs:25:        bail!("bundle too small");
+common/series-bundle/src/format.rs:28:        bail!("invalid magic (expected SBND)");
+common/series-bundle/src/format.rs:32:        bail!("unsupported bundle version {version}");
+common/series-bundle/src/format.rs:40:        bail!("bundle header/metadata extends past file end");
+common/series-bundle/src/format.rs:52:            bail!(
+common/series-bundle/src/format.rs:104:        bail!("bundle too small");
+common/series-bundle/src/writer.rs:21:    pub fn create(path: &Path, metadata: &[u8], frame_lengths: &[u32]) -> Result<Self> {
+common/series-bundle/src/writer.rs:22:        let frame_count = frame_lengths.len() as u32;
+common/series-bundle/src/writer.rs:23:        let metadata_len = metadata.len() as u32;
+common/series-bundle/src/writer.rs:24:        let index_bytes = frame_lengths.len() * INDEX_ENTRY_SIZE;
+common/series-bundle/src/writer.rs:25:        let data_base = HEADER_SIZE + index_bytes + metadata.len();
+common/series-bundle/src/writer.rs:26:        for (i, &length) in frame_lengths.iter().enumerate() {
+common/series-bundle/src/writer.rs:27:            check_frame_len(i, length)?;
+common/series-bundle/src/writer.rs:30:        if let Some(parent) = path.parent() {
+common/series-bundle/src/writer.rs:31:            std::fs::create_dir_all(parent).context("create bundle parent dir")?;
+common/series-bundle/src/writer.rs:32:        }
+common/series-bundle/src/writer.rs:33:        let mut partial = path.as_os_str().to_owned();
+common/series-bundle/src/writer.rs:34:        partial.push(".partial");
+common/series-bundle/src/writer.rs:35:        let partial = PathBuf::from(partial);
+common/series-bundle/src/writer.rs:36:        let file = File::create(&partial).with_context(
+common/series-bundle/src/writer.rs:37:        let mut writer = Self {
+common/series-bundle/src/writer.rs:38:            out: BufWriter::new(file),
+common/series-bundle/src/writer.rs:39:            lengths: frame_lengths.to_vec(),
+common/series-bundle/src/writer.rs:40:            written: 0,
+common/series-bundle/src/writer.rs:41:            partial,
+common/series-bundle/src/writer.rs:42:            path: path.to_path_buf(),
+common/series-bundle/src/writer.rs:43:            finished: false,
+common/series-bundle/src/writer.rs:44:        };
+common/series-bundle/src/writer.rs:45:        let out = &mut writer.out;
+common/series-bundle/src/writer.rs:47:        out.write_all(MAGIC)?;
+common/series-bundle/src/writer.rs:48:        out.write_all(&VERSION.to_le_bytes())?;
+common/series-bundle/src/writer.rs:49:        out.write_all(&metadata_len.to_le_bytes())?;
+common/series-bundle/src/writer.rs:50:        out.write_all(&frame_count.to_le_bytes())?;
+common/series-bundle/src/writer.rs:52:        let mut offset = data_base as u64;
+common/series-bundle/src/writer.rs:53:        for &length in frame_lengths {
+common/series-bundle/src/writer.rs:54:            out.write_all(&offset.to_le_bytes())?;
+common/series-bundle/src/writer.rs:55:            out.write_all(&length.to_le_bytes())?;
+common/series-bundle/src/writer.rs:56:            offset += u64::from(length);
+common/series-bundle/src/writer.rs:59:        out.write_all(metadata)?;
+common/series-bundle/src/writer.rs:60:        Ok(writer)
+common/series-bundle/src/writer.rs:61:    }
+common/series-bundle/src/writer.rs:63:    pub fn write_frame(&mut self, bytes: &[u8]) -> Result<()> {
+common/series-bundle/src/writer.rs:64:        let expected = *self
+common/series-bundle/src/writer.rs:65:            .lengths
+common/series-bundle/src/writer.rs:66:            .get(self.written)
+common/series-bundle/src/writer.rs:67:            .with_context(
+common/series-bundle/src/writer.rs:68:        if bytes.len() as u32 != expected {
+common/series-bundle/src/writer.rs:69:            bail!(
+common/series-bundle/src/writer.rs:72:                bytes.len()
+common/series-bundle/src/writer.rs:74:        }
+common/series-bundle/src/writer.rs:75:        self.out.write_all(bytes)?;
+common/series-bundle/src/writer.rs:76:        self.written += 1;
+common/series-bundle/src/writer.rs:77:        Ok(())
+common/series-bundle/src/writer.rs:78:    }
+common/series-bundle/src/writer.rs:80:    pub fn finish(mut self) -> Result<()> {
+common/series-bundle/src/writer.rs:81:        if self.written != self.lengths.len() {
+common/series-bundle/src/writer.rs:82:            bail!(
+common/series-bundle/src/writer.rs:85:                self.lengths.len()
+common/series-bundle/src/writer.rs:87:        }
+common/series-bundle/src/writer.rs:88:        self.out.flush().context("flush bundle")?;
+common/series-bundle/src/writer.rs:89:        self.out.get_ref().sync_all().with_context(
+common/series-bundle/src/writer.rs:90:        std::fs::rename(&self.partial, &self.path)
+common/series-bundle/src/writer.rs:91:            .with_context(
+common/series-bundle/src/writer.rs:92:        self.finished = true;
+common/series-bundle/src/writer.rs:93:        let dir = match self.path.parent() {
+common/series-bundle/src/writer.rs:94:            Some(dir) if !dir.as_os_str().is_empty() => dir,
+common/series-bundle/src/writer.rs:95:            _ => Path::new("."),
+common/series-bundle/src/writer.rs:97:        File::open(dir)
+common/series-bundle/src/writer.rs:98:            .and_then(
+common/series-bundle/src/writer.rs:99:            .with_context(
+common/series-bundle/src/writer.rs:100:    }
+common/series-bundle/src/writer.rs:104:    fn drop(&mut self) {
+common/series-bundle/src/writer.rs:105:        if !self.finished {
+common/series-bundle/src/writer.rs:106:            let _ = std::fs::remove_file(&self.partial);
+common/series-bundle/src/writer.rs:107:        }
+common/series-bundle/src/writer.rs:108:    }
+common/series-bundle/src/writer.rs:111:pub fn write_bundle(path: &Path, metadata: &[u8], frames: &[&[u8]]) -> Result<()> {
+common/series-bundle/src/writer.rs:112:    let lengths: Vec<u32> = frames.iter().map(
+common/series-bundle/src/writer.rs:113:    let mut writer = BundleWriter::create(path, metadata, &lengths)?;
+common/series-bundle/src/writer.rs:114:    for frame in frames {
+common/series-bundle/src/writer.rs:115:        writer.write_frame(frame)?;
+common/series-bundle/src/writer.rs:117:    writer.finish()
+common/series-bundle/src/writer.rs:118:}
+server/src/main.rs:39:        Err(err) => {
+server/src/main.rs:40:            tracing::warn!(%err, "SIGTERM handler unavailable; SIGINT only");
+server/src/main.rs:41:            let _ = tokio::signal::ctrl_c().await;
+server/src/main.rs:42:            return;
+server/src/media/frame_pool.rs:39:    const fn new() -> Self {
+server/src/media/frame_pool.rs:40:        Self(Mutex::new(Vec::new()))
+server/src/media/frame_pool.rs:41:    }
+server/src/media/frame_store.rs:94:            return Ok(0);
+server/src/media/frame_store.rs:104:                Ok(0) => return Ok(done), // end of file, or nothing more available without waiting
+server/src/media/frame_store.rs:106:                Err(err) => {
+server/src/media/frame_store.rs:107:                    return match err.raw_os_error() {
+server/src/media/frame_store.rs:108:                        Some(libc::EAGAIN) => Ok(done),
+server/src/media/frame_store.rs:110:                            if done == 0 =>
+server/src/media/frame_store.rs:112:                            Ok(0)
+server/src/media/frame_store.rs:114:                        _ => Err(err).context("preadv2 RWF_NOWAIT"),
+server/src/media/frame_store.rs:139:    pub fn read_at_blocking(&self, buf: &mut [u8], offset: u64) -> Result<()> {
+server/src/media/frame_store.rs:147:        self.file
+server/src/media/frame_store.rs:148:            .read_exact_at(buf, offset)
+server/src/media/frame_store.rs:149:            .with_context(
+server/src/media/frame_store.rs:150:    }
+server/src/media/frame_store.rs:166:    pub fn force_pool_reads(&mut self) {
+server/src/media/frame_store.rs:167:        self.nowait = false;
+server/src/media/frame_store.rs:168:    }
+server/src/media/frame_store.rs:196:        Err(err) => err.raw_os_error() == Some(libc::EAGAIN),
+server/src/media/frame_store.rs:210:        return Err(std::io::Error::last_os_error());
+server/src/media/frame_store.rs:218:pub fn nowait_supported_at(path: &Path) -> Result<bool> {
+server/src/media/frame_store.rs:219:    let meta = std::fs::metadata(path).with_context(
+server/src/media/frame_store.rs:220:    if !meta.is_dir() {
+server/src/media/frame_store.rs:221:        let file = File::open(path).with_context(
+server/src/media/frame_store.rs:222:        return Ok(probe_nowait(&file, 0));
+server/src/media/frame_store.rs:223:    }
+server/src/media/frame_store.rs:224:    let probe = path.join(format!(".wtpacs-fastpath-probe.{}", std::process::id()));
+server/src/media/frame_store.rs:225:    let file = File::options()
+server/src/media/frame_store.rs:226:        .read(true)
+server/src/media/frame_store.rs:227:        .write(true)
+server/src/media/frame_store.rs:228:        .create_new(true)
+server/src/media/frame_store.rs:229:        .open(&probe)
+server/src/media/frame_store.rs:230:        .with_context(
+server/src/media/frame_store.rs:231:    let wrote = file.write_at(&[0u8; 4096], 0);
+server/src/media/frame_store.rs:232:    let answer = wrote.map(
+server/src/media/frame_store.rs:233:    drop(file);
+server/src/media/frame_store.rs:234:    let _ = std::fs::remove_file(&probe);
+server/src/media/frame_store.rs:235:    answer.with_context(
+server/src/media/frame_store.rs:236:}
+server/src/media/read_path.rs:43:            Some("pool") => Ok(Self::Pool),
+server/src/media/read_path.rs:44:            Some(other) => Err(format!("WTPACS_READ_PATH is not auto
+server/src/media/read_path.rs:67:            self.misses += 1;
+server/src/media/read_path.rs:91:    }
+server/src/media/read_path.rs:92:    Ok(Fetch::Pooled(read_rest_on_pool(store, span, buf, hit)))
+server/src/media/read_path.rs:95:fn read_rest_on_pool(
+server/src/media/read_path.rs:96:    store: &Arc<FrameStore>,
+server/src/media/read_path.rs:97:    span: FrameSpan,
+server/src/media/read_path.rs:98:    mut buf: Vec<u8>,
+server/src/media/read_path.rs:99:    from: usize,
+server/src/media/read_path.rs:100:) -> JoinHandle<Result<Vec<u8>>> {
+server/src/media/read_path.rs:103:    let store = Arc::clone(store);
+server/src/media/read_path.rs:104:    tokio::task::spawn_blocking(move 
+server/src/media/read_path.rs:105:        store.read_at_blocking(&mut buf[from..span.len as usize], span.offset + from as u64)?;
+server/src/media/read_path.rs:106:        Ok(buf)
+server/src/media/read_path.rs:107:    })
+server/src/media/read_path.rs:108:}
+server/src/media/read_path.rs:121:            Self::Pooled(join) => Ok((join.await.context("join frame read")??, true)),
+server/src/media/read_path.rs:158:    pub fn windowing_two_frames(mut self) -> Self {
+server/src/media/read_path.rs:159:        self.two_frames = true;
+server/src/media/read_path.rs:160:        self
+server/src/media/read_path.rs:161:    }
+server/src/media/read_path.rs:215:            true => FILL_WINDOW.max(2 * u64::from(next.len)),
+server/src/media/read_path.rs:241:        Err(err) => format!("refused ({err:#})"),
+server/src/media/read_path.rs:262:    fn build_on_first_miss(
+server/src/media/read_path.rs:263:        &mut self,
+server/src/media/read_path.rs:264:        store: &FrameStore,
+server/src/media/read_path.rs:265:        slots: usize,
+server/src/media/read_path.rs:266:    ) -> Option<&mut UringReader> {
+server/src/media/read_path.rs:267:        if matches!(self, Self::Wanted) {
+server/src/media/read_path.rs:268:            *self = match UringReader::new(store.file(), slots as u32) {
+server/src/media/read_path.rs:269:                Ok(reader) => Self::Built(Box::new(reader)),
+server/src/media/read_path.rs:270:                Err(err) => {
+server/src/media/read_path.rs:272:                    WARNED.call_once(
+server/src/media/read_path.rs:273:                        warn!(%err, "io_uring refused; tile misses go to the pool (warned once)")
+server/src/media/read_path.rs:274:                    });
+server/src/media/read_path.rs:275:                    Self::Off
+server/src/media/read_path.rs:278:        }
+server/src/media/read_path.rs:279:        match self {
+server/src/media/read_path.rs:280:            Self::Built(reader) => Some(reader),
+server/src/media/read_path.rs:281:            _ => None,
+server/src/media/read_path.rs:283:    }
+server/src/media/read_path.rs:306:    fn submit_tail(&mut self, ring: &mut UringReader, w: usize) -> Result<()> {
+server/src/media/read_path.rs:307:        let span = self.key.expect("a slot reads only the frame it holds");
+server/src/media/read_path.rs:308:        let len = span.len as usize;
+server/src/media/read_path.rs:309:        if self.filled == len {
+server/src/media/read_path.rs:310:            self.read = None;
+server/src/media/read_path.rs:311:            return Ok(());
+server/src/media/read_path.rs:312:        }
+server/src/media/read_path.rs:313:        let at = span.offset + self.filled as u64;
+server/src/media/read_path.rs:317:        self.read = Some(InFlight::Ring);
+server/src/media/read_path.rs:318:        unsafe { ring.submit(w, &mut self.buf[self.filled..len], at) }
+server/src/media/read_path.rs:319:    }
+server/src/media/read_path.rs:343:            ReadMode::Pool => false,
+server/src/media/read_path.rs:357:    pub fn advising_past_slots(mut self) -> Self {
+server/src/media/read_path.rs:358:        self.advised = Some(Vec::new());
+server/src/media/read_path.rs:359:        self
+server/src/media/read_path.rs:360:    }
+server/src/media/read_path.rs:389:        advised.retain(
+server/src/media/read_path.rs:390:        for &name in past {
+server/src/media/read_path.rs:391:            if !advised.contains(&name) {
+server/src/media/read_path.rs:392:                self.store.advise_ahead(name.offset, u64::from(name.len));
+server/src/media/read_path.rs:393:                advised.push(name);
+server/src/media/read_path.rs:394:            }
+server/src/media/read_path.rs:427:            self.escalate(w, span)?;
+server/src/media/read_path.rs:433:    fn escalate(&mut self, w: usize, span: FrameSpan) -> Result<()> {
+server/src/media/read_path.rs:435:        if let Some(ring) = self.ring.build_on_first_miss(&self.store, self.slots.len()) {
+server/src/media/read_path.rs:436:            return self.slots[w].submit_tail(ring, w);
+server/src/media/read_path.rs:437:        }
+server/src/media/read_path.rs:438:        let slot = &mut self.slots[w];
+server/src/media/read_path.rs:439:        let buf = mem::take(&mut slot.buf);
+server/src/media/read_path.rs:440:        slot.read = Some(InFlight::Pool(read_rest_on_pool(&self.store, span, buf, slot.filled)));
+server/src/media/read_path.rs:441:        Ok(())
+server/src/media/read_path.rs:442:    }
+server/src/media/read_path.rs:447:            Some(InFlight::Pool(join)) => {
+server/src/media/read_path.rs:448:                let landed = join.await.context("join frame read").and_then(
+server/src/media/read_path.rs:449:                let slot = &mut self.slots[w];
+server/src/media/read_path.rs:450:                slot.read = None;
+server/src/media/read_path.rs:451:                match landed {
+server/src/media/read_path.rs:452:                    Ok(buf) => {
+server/src/media/read_path.rs:453:                        slot.buf = buf;
+server/src/media/read_path.rs:454:                        Ok(())
+server/src/media/read_path.rs:456:                    Err(err) => {
+server/src/media/read_path.rs:457:                        slot.key = None;
+server/src/media/read_path.rs:458:                        Err(err)
+server/src/media/read_path.rs:465:                    ring: Ring::Built(ring),
+server/src/media/read_path.rs:466:                    slots,
+server/src/media/read_path.rs:468:                } = self
+server/src/media/read_path.rs:470:                    unreachable!("a ring read outlived its ring")
+server/src/media/read_path.rs:472:                while slots[w].read.is_some() {
+server/src/media/read_path.rs:474:                    let mut failed = Ok(());
+server/src/media/read_path.rs:475:                    for (s, landed) in ring.reap() {
+server/src/media/read_path.rs:476:                        match landed {
+server/src/media/read_path.rs:477:                            Ok(n) => {
+server/src/media/read_path.rs:478:                                slots[s].filled += n;
+server/src/media/read_path.rs:479:                                failed = failed.and(slots[s].submit_tail(ring, s));
+server/src/media/read_path.rs:480:                            }
+server/src/media/read_path.rs:481:                            Err(err) => {
+server/src/media/read_path.rs:482:                                slots[s].key = None;
+server/src/media/read_path.rs:483:                                slots[s].read = None;
+server/src/media/read_path.rs:484:                                if s == w {
+server/src/media/read_path.rs:485:                                    failed = failed.and(Err(err));
+server/src/media/read_path.rs:486:                                }
+server/src/media/read_path.rs:490:                    failed?;
+server/src/media/read_path.rs:491:                    if slots[w].read.is_some() {
+server/src/media/read_path.rs:492:                        ring.park().await?;
+server/src/media/read_path.rs:493:                    }
+server/src/media/read_path.rs:495:                Ok(())
+server/src/media/read_path.rs:534:            if !ring.drain_in_flight() {
+server/src/media/read_path.rs:535:                warn!("io_uring failed with reads in flight; their buffers are leaked, not freed");
+server/src/media/read_path.rs:539:                for slot in &mut self.slots {
+server/src/media/read_path.rs:540:                    mem::forget(mem::take(&mut slot.buf));
+server/src/media/read_path.rs:541:                }
+server/src/media/read_path.rs:542:            }
+server/src/media/series_tree.rs:54:    pub fn code(self) -> u32 {
+server/src/media/series_tree.rs:55:        self as u32
+server/src/media/series_tree.rs:56:    }
+server/src/media/series_tree.rs:58:    pub fn reason(self) -> &'static str {
+server/src/media/series_tree.rs:59:        match self {
+server/src/media/series_tree.rs:60:            SeriesRefusal::BadName => "bad series name",
+server/src/media/series_tree.rs:61:            SeriesRefusal::NotFound => "series not found",
+server/src/media/series_tree.rs:62:            SeriesRefusal::Changed => "series changed",
+server/src/media/series_tree.rs:63:            SeriesRefusal::Unreadable => "series unreadable",
+server/src/media/series_tree.rs:64:            SeriesRefusal::Busy => "server busy",
+server/src/media/series_tree.rs:66:    }
+server/src/media/series_tree.rs:69:    pub fn is_the_servers(self) -> bool {
+server/src/media/series_tree.rs:70:        matches!(self, SeriesRefusal::Unreadable 
+server/src/media/series_tree.rs:71:    }
+server/src/media/series_tree.rs:73:    fn of_io(err: &io::Error) -> Self {
+server/src/media/series_tree.rs:74:        match err.raw_os_error() {
+server/src/media/series_tree.rs:75:            Some(libc::ENOENT 
+server/src/media/series_tree.rs:76:            Some(libc::EMFILE 
+server/src/media/series_tree.rs:77:            _ => SeriesRefusal::Unreadable,
+server/src/media/series_tree.rs:79:    }
+server/src/media/series_tree.rs:82:    fn of_open(err: &anyhow::Error) -> Self {
+server/src/media/series_tree.rs:83:        err.chain().find_map(
+server/src/media/series_tree.rs:84:    }
+server/src/media/series_tree.rs:130:        }
+server/src/media/series_tree.rs:131:        let (store, file) = self.open(&path)?;
+server/src/media/series_tree.rs:132:        if !pairs(&store, digest) {
+server/src/media/series_tree.rs:133:            return Err(SeriesRefusal::Changed);
+server/src/media/series_tree.rs:134:        }
+server/src/media/series_tree.rs:135:        Ok(self.keep(name, store, file))
+server/src/media/series_tree.rs:141:            return Ok(store);
+server/src/media/series_tree.rs:165:            return held;
+server/src/media/uring_reader.rs:51:    pub(crate) unsafe fn submit(&mut self, slot: usize, buf: &mut [u8], offset: u64) -> Result<()> {
+server/src/media/uring_reader.rs:52:        let entry = opcode::Read::new(types::Fixed(0), buf.as_mut_ptr(), buf.len() as u32)
+server/src/media/uring_reader.rs:53:            .offset(offset)
+server/src/media/uring_reader.rs:54:            .build()
+server/src/media/uring_reader.rs:55:            .user_data(slot as u64);
+server/src/media/uring_reader.rs:56:        unsafe { self.ring.submission().push(&entry) }
+server/src/media/uring_reader.rs:57:            .map_err(
+server/src/media/uring_reader.rs:59:        self.in_flight += 1;
+server/src/media/uring_reader.rs:60:        self.submit_and_wait(0).context("io_uring submit")?;
+server/src/media/uring_reader.rs:61:        Ok(())
+server/src/media/uring_reader.rs:62:    }
+server/src/media/uring_reader.rs:66:    pub(crate) fn reap(&mut self) -> Vec<(usize, Result<usize>)> {
+server/src/media/uring_reader.rs:67:        self.ring.completion().sync();
+server/src/media/uring_reader.rs:68:        let mut landed = Vec::new();
+server/src/media/uring_reader.rs:69:        for cqe in self.ring.completion() {
+server/src/media/uring_reader.rs:70:            self.in_flight = self.in_flight.saturating_sub(1);
+server/src/media/uring_reader.rs:71:            let read = match cqe.result() {
+server/src/media/uring_reader.rs:72:                n if n > 0 => Ok(n as usize),
+server/src/media/uring_reader.rs:73:                0 => Err(anyhow!("io_uring read hit EOF")),
+server/src/media/uring_reader.rs:74:                e => Err(std::io::Error::from_raw_os_error(-e)).context("io_uring read"),
+server/src/media/uring_reader.rs:76:            landed.push((cqe.user_data() as usize, read));
+server/src/media/uring_reader.rs:78:        landed
+server/src/media/uring_reader.rs:79:    }
+server/src/media/uring_reader.rs:82:    pub(crate) async fn park(&mut self) -> Result<()> {
+server/src/media/uring_reader.rs:84:        if !self.ring.submission().is_empty() {
+server/src/media/uring_reader.rs:85:            self.submit_and_wait(0).context("io_uring resubmit")?;
+server/src/media/uring_reader.rs:86:        }
+server/src/media/uring_reader.rs:87:        let mut guard = self.ring_fd.readable().await.context("ring fd readable")?;
+server/src/media/uring_reader.rs:88:        guard.clear_ready();
+server/src/media/uring_reader.rs:89:        Ok(())
+server/src/media/uring_reader.rs:90:    }
+server/src/media/uring_reader.rs:98:        }
+server/src/media/uring_reader.rs:101:        while self.in_flight > 0 {
+server/src/media/uring_reader.rs:102:            match self.submit_and_wait(self.in_flight) {
+server/src/media/uring_reader.rs:103:                Ok(_) => {}
+server/src/media/uring_reader.rs:105:                Err(e) if matches!(e.raw_os_error(), Some(libc::EINTR 
+server/src/media/uring_reader.rs:106:                Err(_) => return false,
+server/src/media/uring_reader.rs:108:            let landed = self.ring.completion().count();
+server/src/media/uring_reader.rs:109:            self.in_flight = self.in_flight.saturating_sub(landed);
+server/src/media/uring_reader.rs:111:        true
+server/src/media/uring_reader.rs:114:    fn submit_and_wait(&mut self, want: usize) -> std::io::Result<usize> {
+server/src/media/uring_reader.rs:119:        self.ring.submitter().submit_and_wait(want)
+server/src/media/uring_reader.rs:120:    }
+server/src/transport/admission.rs:22:    fn default() -> Self {
+server/src/transport/admission.rs:23:        Self { max_sessions: MAX_SESSIONS, max_sessions_per_address: MAX_SESSIONS_PER_ADDRESS }
+server/src/transport/admission.rs:24:    }
+server/src/transport/admission.rs:66:            return None;
+server/src/transport/admission.rs:90:        IpAddr::V6(v6) => IpAddr::V6(Ipv6Addr::from(v6.to_bits() & !((1u128 << 64) - 1))),
+server/src/transport/banner.rs:56:    }
+server/src/transport/banner.rs:57:    warn!(
+server/src/transport/banner.rs:61:    "pooled_pread"
+server/src/transport/link.rs:73:                    let path = connection.quic().stats().path;
+server/src/transport/link.rs:74:                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask
+server/src/transport/link.rs:77:                    let quic = connection.quic();
+server/src/transport/link.rs:78:                    quic.set_send_window(quic.stats().path.cwnd + *ahead);
+server/src/transport/link.rs:81:                match stall_left {
+server/src/transport/link.rs:82:                    Some(left) if whole > *left => {
+server/src/transport/link.rs:83:                        let (head, body, whole) = within(head, body, *left as usize);
+server/src/transport/link.rs:84:                        media.send(connection, head, body, whole, ask).await?;
+server/src/transport/link.rs:85:                        connection.quic().closed().await;
+server/src/transport/link.rs:86:                        Err(anyhow!("the session stalled after its byte budget"))
+server/src/transport/link.rs:90:                            *left -= whole;
+server/src/transport/link.rs:102:    pub(crate) async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
+server/src/transport/link.rs:103:        warn!(frame, %reason, "frame refused");
+server/src/transport/link.rs:104:        let msg = FodMsg::FrameError { frame_index: frame, reason };
+server/src/transport/link.rs:105:        match self {
+server/src/transport/link.rs:106:            Self::Quic { control, .. } => control.write(&msg).await,
+server/src/transport/link.rs:107:            Self::WebSocket(ws) => ws.send_fod(&msg).await,
+server/src/transport/link.rs:111:    }
+server/src/transport/link.rs:137:            debug!(%code, "frame's stream stopped by the peer");
+server/src/transport/link.rs:138:            return Ok(());
+server/src/transport/link.rs:146:                std::future::pending::<()>().await;
+server/src/transport/link.rs:155:    pub(crate) fn quic(&self) -> &quinn::Connection {
+server/src/transport/link.rs:156:        match self {
+server/src/transport/link.rs:157:            Self::WebTransport(connection) => connection.quic_connection(),
+server/src/transport/link.rs:158:            Self::Raw(connection) => connection,
+server/src/transport/link.rs:160:    }
+server/src/transport/link.rs:167:            Self::Raw(connection) => QuicSend::Raw(connection.open_uni().await.context("open uni")?)
+server/src/transport/link.rs:176:            Self::Raw(send) => send,
+server/src/transport/link.rs:183:    pub(crate) async fn write(&mut self, msg: &FodMsg) -> Result<()> {
+server/src/transport/link.rs:184:        if let Self::Coming(coming) = self {
+server/src/transport/link.rs:185:            *self = coming.await.map_or(Self::Gone, Self::Open);
+server/src/transport/link.rs:186:        }
+server/src/transport/link.rs:187:        match self {
+server/src/transport/link.rs:188:            Self::Open(send) => write_fod_msg(send, msg).await,
+server/src/transport/link.rs:189:            _ => Ok(()),
+server/src/transport/link.rs:191:    }
+server/src/transport/link.rs:195:fn within(head: Bytes, body: Bytes, budget: usize) -> (Bytes, Bytes, bool) {
+server/src/transport/link.rs:196:    let whole = budget >= head.len() + body.len();
+server/src/transport/link.rs:197:    let body = body.slice(..budget.saturating_sub(head.len()).min(body.len()));
+server/src/transport/link.rs:198:    (head.slice(..budget.min(head.len())), body, whole)
+server/src/transport/link.rs:199:}
+server/src/transport/link.rs:225:        Err(quinn::WriteError::Stopped(code)) => Ok(Some(code)),
+server/src/transport/link.rs:226:        Err(err) => Err(err).context("write frame"),
+server/src/transport/loss_bound.rs:39:    fn new(bbr: Arc<BbrConfig>, now: Instant, mtu: u16) -> Self {
+server/src/transport/loss_bound.rs:40:        Self {
+server/src/transport/loss_bound.rs:41:            inner: bbr.build(now, mtu),
+server/src/transport/loss_bound.rs:42:            mtu,
+server/src/transport/loss_bound.rs:43:            min_rtt: Duration::ZERO,
+server/src/transport/loss_bound.rs:44:            in_flight: 0,
+server/src/transport/loss_bound.rs:45:            round_start: None,
+server/src/transport/loss_bound.rs:46:            round_delivered: 0,
+server/src/transport/loss_bound.rs:47:            round_lost: 0,
+server/src/transport/loss_bound.rs:48:            round_app_limited: false,
+server/src/transport/loss_bound.rs:49:            rates: VecDeque::with_capacity(ROUNDS),
+server/src/transport/loss_bound.rs:50:            inflight_hi: None,
+server/src/transport/loss_bound.rs:51:            growth: 1,
+server/src/transport/loss_bound.rs:52:        }
+server/src/transport/loss_bound.rs:53:    }
+server/src/transport/loss_bound.rs:56:    fn note_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, min_rtt: Dura
+server/src/transport/loss_bound.rs:57:        self.min_rtt = min_rtt;
+server/src/transport/loss_bound.rs:58:        self.round_delivered += bytes;
+server/src/transport/loss_bound.rs:59:        self.round_app_limited 
+server/src/transport/loss_bound.rs:60:        match self.round_start {
+server/src/transport/loss_bound.rs:61:            None => self.round_start = Some(now),
+server/src/transport/loss_bound.rs:62:            Some(start) if sent >= start => self.end_round(now, start),
+server/src/transport/loss_bound.rs:63:            Some(_) => {}
+server/src/transport/loss_bound.rs:65:    }
+server/src/transport/loss_bound.rs:67:    fn end_round(&mut self, now: Instant, start: Instant) {
+server/src/transport/loss_bound.rs:68:        let elapsed = now.duration_since(start).as_secs_f64();
+server/src/transport/loss_bound.rs:69:        if !self.round_app_limited && elapsed > 0.0 {
+server/src/transport/loss_bound.rs:70:            if self.rates.len() == ROUNDS {
+server/src/transport/loss_bound.rs:71:                self.rates.pop_front();
+server/src/transport/loss_bound.rs:72:            }
+server/src/transport/loss_bound.rs:73:            self.rates.push_back(self.round_delivered as f64 / elapsed);
+server/src/transport/loss_bound.rs:74:        }
+server/src/transport/loss_bound.rs:75:        let total = self.round_delivered + self.round_lost;
+server/src/transport/loss_bound.rs:76:        if total > 0 && self.round_lost as f64 > LOSS_THRESH * total as f64 {
+server/src/transport/loss_bound.rs:77:            let floor = (BETA * self.bdp()) as u64;
+server/src/transport/loss_bound.rs:78:            self.inflight_hi = Some(self.in_flight.max(floor));
+server/src/transport/loss_bound.rs:79:            self.growth = 1;
+server/src/transport/loss_bound.rs:80:        } else if let Some(hi) = self.inflight_hi {
+server/src/transport/loss_bound.rs:81:            self.inflight_hi = Some(hi.saturating_add(self.growth * u64::from(self.mtu)));
+server/src/transport/loss_bound.rs:82:            self.growth = self.growth.saturating_mul(2);
+server/src/transport/loss_bound.rs:83:        }
+server/src/transport/loss_bound.rs:84:        self.round_start = Some(now);
+server/src/transport/loss_bound.rs:85:        self.round_delivered = 0;
+server/src/transport/loss_bound.rs:86:        self.round_lost = 0;
+server/src/transport/loss_bound.rs:87:        self.round_app_limited = false;
+server/src/transport/loss_bound.rs:88:    }
+server/src/transport/loss_bound.rs:91:    fn bdp(&self) -> f64 {
+server/src/transport/loss_bound.rs:92:        self.rates.iter().copied().fold(0.0, f64::max) * self.min_rtt.as_secs_f64()
+server/src/transport/loss_bound.rs:93:    }
+server/src/transport/loss_bound.rs:95:    fn cap(&self) -> Option<u64> {
+server/src/transport/loss_bound.rs:96:        let hi = self.inflight_hi?;
+server/src/transport/loss_bound.rs:97:        Some(((HEADROOM * hi as f64) as u64).max(MIN_PACKETS * u64::from(self.mtu)))
+server/src/transport/loss_bound.rs:98:    }
+server/src/transport/loss_bound.rs:102:    fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+server/src/transport/loss_bound.rs:103:        self.inner.on_sent(now, bytes, last_packet_number);
+server/src/transport/loss_bound.rs:104:    }
+server/src/transport/loss_bound.rs:106:    fn on_ack(&mut self, now: Instant, sent: Instant, bytes: u64, app_limited: bool, rtt: &RttEstima
+server/src/transport/loss_bound.rs:107:        self.note_ack(now, sent, bytes, app_limited, rtt.min());
+server/src/transport/loss_bound.rs:108:        self.inner.on_ack(now, sent, bytes, app_limited, rtt);
+server/src/transport/loss_bound.rs:109:    }
+server/src/transport/loss_bound.rs:111:    fn on_end_acks(&mut self, now: Instant, in_flight: u64, app_limited: bool, largest: Option<u64>)
+server/src/transport/loss_bound.rs:112:        self.in_flight = in_flight;
+server/src/transport/loss_bound.rs:113:        self.inner.on_end_acks(now, in_flight, app_limited, largest);
+server/src/transport/loss_bound.rs:114:    }
+server/src/transport/loss_bound.rs:116:    fn on_congestion_event(&mut self, now: Instant, sent: Instant, persistent: bool, lost_bytes: u64
+server/src/transport/loss_bound.rs:117:        self.round_lost += lost_bytes;
+server/src/transport/loss_bound.rs:118:        self.inner.on_congestion_event(now, sent, persistent, lost_bytes);
+server/src/transport/loss_bound.rs:119:    }
+server/src/transport/loss_bound.rs:121:    fn on_mtu_update(&mut self, new_mtu: u16) {
+server/src/transport/loss_bound.rs:122:        self.mtu = new_mtu;
+server/src/transport/loss_bound.rs:123:        self.inner.on_mtu_update(new_mtu);
+server/src/transport/loss_bound.rs:124:    }
+server/src/transport/loss_bound.rs:126:    fn window(&self) -> u64 {
+server/src/transport/loss_bound.rs:127:        let window = self.inner.window();
+server/src/transport/loss_bound.rs:128:        self.cap().map_or(window, 
+server/src/transport/loss_bound.rs:129:    }
+server/src/transport/loss_bound.rs:131:    fn metrics(&self) -> ControllerMetrics {
+server/src/transport/loss_bound.rs:132:        let mut m = self.inner.metrics();
+server/src/transport/loss_bound.rs:133:        m.congestion_window = self.window();
+server/src/transport/loss_bound.rs:134:        m
+server/src/transport/loss_bound.rs:135:    }
+server/src/transport/loss_bound.rs:137:    fn clone_box(&self) -> Box<dyn Controller> {
+server/src/transport/loss_bound.rs:138:        Box::new(Self {
+server/src/transport/loss_bound.rs:139:            inner: self.inner.clone_box(),
+server/src/transport/loss_bound.rs:140:            mtu: self.mtu,
+server/src/transport/loss_bound.rs:141:            min_rtt: self.min_rtt,
+server/src/transport/loss_bound.rs:142:            in_flight: self.in_flight,
+server/src/transport/loss_bound.rs:143:            round_start: self.round_start,
+server/src/transport/loss_bound.rs:144:            round_delivered: self.round_delivered,
+server/src/transport/loss_bound.rs:145:            round_lost: self.round_lost,
+server/src/transport/loss_bound.rs:146:            round_app_limited: self.round_app_limited,
+server/src/transport/loss_bound.rs:147:            rates: self.rates.clone(),
+server/src/transport/loss_bound.rs:148:            inflight_hi: self.inflight_hi,
+server/src/transport/loss_bound.rs:149:            growth: self.growth,
+server/src/transport/loss_bound.rs:150:        })
+server/src/transport/loss_bound.rs:151:    }
+server/src/transport/loss_bound.rs:153:    fn initial_window(&self) -> u64 {
+server/src/transport/loss_bound.rs:154:        self.inner.initial_window()
+server/src/transport/loss_bound.rs:155:    }
+server/src/transport/loss_bound.rs:157:    fn into_any(self: Box<Self>) -> Box<dyn Any> {
+server/src/transport/loss_bound.rs:158:        self
+server/src/transport/loss_bound.rs:159:    }
+server/src/transport/loss_bound.rs:167:    pub fn new(bbr: Arc<BbrConfig>) -> Self {
+server/src/transport/loss_bound.rs:168:        Self { bbr }
+server/src/transport/loss_bound.rs:169:    }
+server/src/transport/loss_bound.rs:173:    fn build(self: Arc<Self>, now: Instant, current_mtu: u16) -> Box<dyn Controller> {
+server/src/transport/loss_bound.rs:174:        Box::new(LossBound::new(Arc::clone(&self.bbr), now, current_mtu))
+server/src/transport/loss_bound.rs:175:    }
+server/src/transport/origin.rs:19:            Origins::Listed(listed.iter().cloned().collect())
+server/src/transport/origin.rs:30:            Origins::Listed(listed) => listed.iter().any(
+server/src/transport/origin.rs:38:        Some(v6) => v6.split(']').next().unwrap_or_default(),
+server/src/transport/origin.rs:44:pub(crate) fn parse_origin(value: &str) -> Result<String, String> {
+server/src/transport/origin.rs:45:    let (scheme, host_port) = value.split_once("://").ok_or("want scheme://host[:port]")?;
+server/src/transport/origin.rs:46:    if scheme.is_empty() 
+server/src/transport/origin.rs:47:        return Err("want scheme://host[:port], with no path".into());
+server/src/transport/origin.rs:48:    }
+server/src/transport/origin.rs:49:    let port = match host_port.strip_prefix('[') {
+server/src/transport/origin.rs:50:        Some(v6) => v6.split_once(']').and_then(
+server/src/transport/origin.rs:51:        None => host_port.split_once(':').map(
+server/src/transport/origin.rs:53:    let default_port = match scheme.to_ascii_lowercase().as_str() {
+server/src/transport/origin.rs:54:        "https" => Some("443"),
+server/src/transport/origin.rs:55:        "http" => Some("80"),
+server/src/transport/origin.rs:56:        _ => None,
+server/src/transport/origin.rs:58:    if port.is_some() && port == default_port {
+server/src/transport/origin.rs:59:        return Err("leave out the scheme's default port: a browser never sends it".into());
+server/src/transport/origin.rs:60:    }
+server/src/transport/origin.rs:61:    Ok(value.to_owned())
+server/src/transport/origin.rs:62:}
+server/src/transport/pipeline.rs:111:    async fn refuse(&mut self, frame: u32, reason: String) -> Result<()> {
+server/src/transport/pipeline.rs:112:        self.link.refuse(frame, reason).await
+server/src/transport/pipeline.rs:113:    }
+server/src/transport/planner.rs:101:                Command::EndSession => return Ok(Step::End),
+server/src/transport/planner.rs:103:                Command::EndStream => continue,
+server/src/transport/planner.rs:106:                    Err(reason) => return Ok(Step::Refuse { frame: from.unwrap_or(0), reason }),
+server/src/transport/planner.rs:110:                        return Ok(Step::Refuse { frame, reason });
+server/src/transport/planner.rs:113:                        fill.served.insert(frame);
+server/src/transport/planner.rs:121:                            _ => None,
+server/src/transport/planner.rs:134:            self.fill = None;
+server/src/transport/planner.rs:135:            return None;
+server/src/transport/planner.rs:151:        Err(format!("frame index {frame} out of range ({frames})"))
+server/src/transport/planner.rs:160:        Err("series is empty".into())
+server/src/transport/planner.rs:162:        Err(format!("StreamFrames {from}..={to} outside 0..={last}"))
+server/src/transport/restart.rs:34:    fn new(cubic: Arc<CubicConfig>, now: Instant, mtu: u16) -> Self {
+server/src/transport/restart.rs:35:        Self {
+server/src/transport/restart.rs:36:            inner: Arc::clone(&cubic).build(now, mtu),
+server/src/transport/restart.rs:37:            cubic,
+server/src/transport/restart.rs:38:            mtu,
+server/src/transport/restart.rs:39:            rtt: Duration::ZERO,
+server/src/transport/restart.rs:40:            last_ack: None,
+server/src/transport/restart.rs:41:            silence_end: None,
+server/src/transport/restart.rs:42:            empty_since: None,
+server/src/transport/restart.rs:43:        }
+server/src/transport/restart.rs:44:    }
+server/src/transport/restart.rs:46:    fn rebuild(&mut self, now: Instant) {
+server/src/transport/restart.rs:47:        self.inner = Arc::clone(&self.cubic).build(now, self.mtu);
+server/src/transport/restart.rs:48:    }
+server/src/transport/restart.rs:54:    fn note_ack(&mut self, now: Instant, rtt: Duration) {
+server/src/transport/restart.rs:55:        if self.last_ack.is_some_and(
+server/src/transport/restart.rs:56:            self.silence_end = Some(now);
+server/src/transport/restart.rs:57:        }
+server/src/transport/restart.rs:58:        self.last_ack = Some(now);
+server/src/transport/restart.rs:59:        self.rtt = rtt;
+server/src/transport/restart.rs:60:    }
+server/src/transport/restart.rs:64:    fn on_sent(&mut self, now: Instant, bytes: u64, last_packet_number: u64) {
+server/src/transport/restart.rs:65:        if self.empty_since.take().is_some() {
+server/src/transport/restart.rs:66:            // Nothing was owed before this send: an idle spell is no outage.
+server/src/transport/restart.rs:67:            self.last_ack = Some(now);
+server/src/transport/restart.rs:68:        }
+server/src/transport/restart.rs:69:        self.inner.on_sent(now, bytes, last_packet_number);
+server/src/transport/restart.rs:70:    }
+server/src/transport/restart.rs:72:    fn on_ack(
+server/src/transport/restart.rs:73:        &mut self,
+server/src/transport/restart.rs:74:        now: Instant,
+server/src/transport/restart.rs:75:        sent: Instant,
+server/src/transport/restart.rs:76:        bytes: u64,
+server/src/transport/restart.rs:77:        app_limited: bool,
+server/src/transport/restart.rs:78:        rtt: &RttEstimator,
+server/src/transport/restart.rs:79:    ) {
+server/src/transport/restart.rs:80:        self.note_ack(now, rtt.get());
+server/src/transport/restart.rs:81:        self.inner.on_ack(now, sent, bytes, app_limited, rtt);
+server/src/transport/restart.rs:82:    }
+server/src/transport/restart.rs:84:    fn on_end_acks(
+server/src/transport/restart.rs:85:        &mut self,
+server/src/transport/restart.rs:86:        now: Instant,
+server/src/transport/restart.rs:87:        in_flight: u64,
+server/src/transport/restart.rs:88:        app_limited: bool,
+server/src/transport/restart.rs:89:        largest_packet_num_acked: Option<u64>,
+server/src/transport/restart.rs:90:    ) {
+server/src/transport/restart.rs:91:        self.empty_since = (in_flight == 0).then_some(now);
+server/src/transport/restart.rs:92:        self.inner
+server/src/transport/restart.rs:93:            .on_end_acks(now, in_flight, app_limited, largest_packet_num_acked);
+server/src/transport/restart.rs:94:    }
+server/src/transport/restart.rs:96:    fn on_congestion_event(
+server/src/transport/restart.rs:97:        &mut self,
+server/src/transport/restart.rs:98:        now: Instant,
+server/src/transport/restart.rs:99:        sent: Instant,
+server/src/transport/restart.rs:100:        is_persistent_congestion: bool,
+server/src/transport/restart.rs:101:        lost_bytes: u64,
+server/src/transport/restart.rs:102:    ) {
+server/src/transport/restart.rs:103:        if self.silence_end.is_some_and(
+server/src/transport/restart.rs:104:            self.rebuild(now);
+server/src/transport/restart.rs:105:            self.silence_end = None;
+server/src/transport/restart.rs:106:            return;
+server/src/transport/restart.rs:107:        }
+server/src/transport/restart.rs:108:        self.inner
+server/src/transport/restart.rs:109:            .on_congestion_event(now, sent, is_persistent_congestion, lost_bytes);
+server/src/transport/restart.rs:110:    }
+server/src/transport/restart.rs:112:    fn on_mtu_update(&mut self, new_mtu: u16) {
+server/src/transport/restart.rs:113:        self.mtu = new_mtu;
+server/src/transport/restart.rs:114:        self.inner.on_mtu_update(new_mtu);
+server/src/transport/restart.rs:115:    }
+server/src/transport/restart.rs:117:    fn window(&self) -> u64 {
+server/src/transport/restart.rs:118:        self.inner.window()
+server/src/transport/restart.rs:119:    }
+server/src/transport/restart.rs:121:    fn metrics(&self) -> ControllerMetrics {
+server/src/transport/restart.rs:122:        self.inner.metrics()
+server/src/transport/restart.rs:123:    }
+server/src/transport/restart.rs:125:    fn clone_box(&self) -> Box<dyn Controller> {
+server/src/transport/restart.rs:126:        Box::new(Self {
+server/src/transport/restart.rs:127:            cubic: Arc::clone(&self.cubic),
+server/src/transport/restart.rs:128:            inner: self.inner.clone_box(),
+server/src/transport/restart.rs:129:            mtu: self.mtu,
+server/src/transport/restart.rs:130:            rtt: self.rtt,
+server/src/transport/restart.rs:131:            last_ack: self.last_ack,
+server/src/transport/restart.rs:132:            silence_end: self.silence_end,
+server/src/transport/restart.rs:133:            empty_since: self.empty_since,
+server/src/transport/restart.rs:134:        })
+server/src/transport/restart.rs:135:    }
+server/src/transport/restart.rs:137:    fn initial_window(&self) -> u64 {
+server/src/transport/restart.rs:138:        self.inner.initial_window()
+server/src/transport/restart.rs:139:    }
+server/src/transport/restart.rs:141:    fn into_any(self: Box<Self>) -> Box<dyn Any> {
+server/src/transport/restart.rs:142:        self
+server/src/transport/restart.rs:143:    }
+server/src/transport/restart.rs:151:    pub fn new(cubic: Arc<CubicConfig>) -> Self {
+server/src/transport/restart.rs:152:        Self { cubic }
+server/src/transport/restart.rs:153:    }
+server/src/transport/restart.rs:157:    fn build(self: Arc<Self>, now: Instant, current_mtu: u16) -> Box<dyn Controller> {
+server/src/transport/restart.rs:158:        Box::new(SlowStartRestart::new(Arc::clone(&self.cubic), now, current_mtu))
+server/src/transport/restart.rs:159:    }
+server/src/transport/server.rs:112:        (None, None) => anyhow::bail!("--series or --root"),
+server/src/transport/server.rs:130:            incoming.retry().expect("an Incoming whose address is not validated may retry");
+server/src/transport/server.rs:131:            continue;
+server/src/transport/server.rs:134:            info!(%peer, "session refused: the admission bound is reached");
+server/src/transport/server.rs:135:            incoming.refuse();
+server/src/transport/server.rs:136:            continue;
+server/src/transport/server.rs:146:                warn!(err = %format_args!("{err:#}"), "session ended");
+server/src/transport/server.rs:155:pub(super) fn largest_frame(store: &FrameStore) -> u64 {
+server/src/transport/server.rs:156:    (0..store.frame_count()).map(
+server/src/transport/server.rs:157:}
+server/src/transport/server.rs:187:                warn!("{err}; using auto");
+server/src/transport/server.rs:188:                ReadMode::Auto
+server/src/transport/server.rs:189:            });
+server/src/transport/server.rs:281:        None => vec![
+server/src/transport/server.rs:282:            (SocketAddr::new(Ipv6Addr::UNSPECIFIED.into(), port), true, "[::] dual-stack".to_string(
+server/src/transport/server.rs:283:            (SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), port), false, "0.0.0.0 (IPv4 fallback: no
+server/src/transport/server.rs:289:        tls.alpn_protocols.push(NATIVE_ALPN.to_vec());
+server/src/transport/server.rs:299:        match endpoint {
+server/src/transport/server.rs:301:            Err(err) if binds.peek().is_some() => warn!(%err, "{label} bind failed; trying the next"
+server/src/transport/server.rs:302:            Err(err) => return Err(err).with_context(
+server/src/transport/server.rs:305:    unreachable!("the last bind returns its own error")
+server/src/transport/server.rs:312:        socket.set_only_v6(false)?;
+server/src/transport/server.rs:329:        connecting.await.context("probe")?.close(quinn::VarInt::from_u32(0), b"");
+server/src/transport/server.rs:330:        return Ok(());
+server/src/transport/server.rs:333:        let connection = connecting.await.context("raw QUIC session")?;
+server/src/transport/server.rs:336:        let result = serve_raw(&connection, &sessions).await;
+server/src/transport/server.rs:337:        return ended(&connection, result);
+server/src/transport/server.rs:341:        log_origin_refusal(session_request.origin(), session_request.authority());
+server/src/transport/server.rs:342:        session_request.forbidden().await;
+server/src/transport/server.rs:343:        return Ok(());
+server/src/transport/server.rs:350:        Err(refusal) => {
+server/src/transport/server.rs:351:            log_series_refusal(refusal, &url);
+server/src/transport/server.rs:352:            connection.close(VarInt::from_u32(refusal.code()), refusal.reason().as_bytes());
+server/src/transport/server.rs:353:            return Ok(());
+server/src/transport/server.rs:393:async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Result<()> {
+server/src/transport/server.rs:394:    let store = match sessions.store_for("").await {
+server/src/transport/server.rs:395:        Ok(store) => store,
+server/src/transport/server.rs:396:        Err(refusal) => {
+server/src/transport/server.rs:397:            log_series_refusal(refusal, "");
+server/src/transport/server.rs:398:            connection.close(quinn::VarInt::from_u32(refusal.code()), refusal.reason().as_bytes());
+server/src/transport/server.rs:399:            return Ok(());
+server/src/transport/server.rs:402:    let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
+server/src/transport/server.rs:403:    let session = QuicSession::Raw(connection.clone());
+server/src/transport/server.rs:404:    let control = ControlStream::Open(QuicSend::Raw(send));
+server/src/transport/server.rs:405:    let ahead = sessions.cwnd_ahead(&store);
+server/src/transport/server.rs:406:    let link = Link::quic(session, control, sessions.stall, ahead);
+server/src/transport/server.rs:407:    let read = 
+server/src/transport/server.rs:408:    sessions.serve(sessions.pipeline(store, link), None, read).await
+server/src/transport/server.rs:409:}
+server/src/transport/server.rs:419:        result => result,
+server/src/transport/server.rs:424:pub(super) fn log_series_refusal(refusal: SeriesRefusal, url: &str) {
+server/src/transport/server.rs:425:    let (code, reason) = (refusal.code(), refusal.reason());
+server/src/transport/server.rs:426:    if refusal.is_the_servers() {
+server/src/transport/server.rs:427:        warn!(code, url, "session refused: {reason}");
+server/src/transport/server.rs:429:        info!(code, url, "session refused: {reason}");
+server/src/transport/server.rs:431:}
+server/src/transport/server.rs:434:pub(super) fn log_origin_refusal(origin: Option<&str>, authority: &str) {
+server/src/transport/server.rs:435:    warn!(origin, authority, "session refused: origin not allowed");
+server/src/transport/server.rs:436:}
+server/src/transport/server.rs:459:            let frame = n.parse().ok()?;
+server/src/transport/server.rs:460:            frame_in_range(frame, frames).ok()?;
+server/src/transport/server.rs:461:            Some(Command::Frame(frame))
+server/src/transport/server.rs:469:        _ => None,
+server/src/transport/server.rs:511:            Step::Refuse { frame, reason } => pipeline.refuse(frame, reason).await?,
+server/src/transport/server.rs:516:            Step::End => return Ok(()),
+server/src/transport/server.rs:531:        Ok(Some(FodMsg::EndStream)) => Command::EndStream,
+server/src/transport/server.rs:532:        Ok(Some(FodMsg::EndSession)) => Command::EndSession,
+server/src/transport/server.rs:533:        Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
+server/src/transport/tuning.rs:31:            cubic.initial_window(v);
+server/src/transport/tuning.rs:32:            bbr.initial_window(v);
+server/src/transport/tuning.rs:36:            Self::Cubic => cubic,
+server/src/transport/tuning.rs:38:            Self::CubicRestart => Arc::new(SlowStartRestartConfig::new(cubic)),
+server/src/transport/tuning.rs:39:            Self::BbrBound => Arc::new(LossBoundConfig::new(bbr)),
+server/src/transport/tuning.rs:47:            Self::Cubic => "cubic",
+server/src/transport/tuning.rs:49:            Self::CubicRestart => "cubic-restart",
+server/src/transport/tuning.rs:50:            Self::BbrBound => "bbr-bound",
+server/src/transport/tuning.rs:89:    fn default() -> Self {
+server/src/transport/tuning.rs:90:        Self {
+server/src/transport/tuning.rs:91:            send_window: None,
+server/src/transport/tuning.rs:92:            max_idle_timeout_ms: None,
+server/src/transport/tuning.rs:93:            keep_alive_interval_ms: None,
+server/src/transport/tuning.rs:94:            congestion: Congestion::default(),
+server/src/transport/tuning.rs:95:            initial_window: None,
+server/src/transport/tuning.rs:96:            initial_rtt_ms: None,
+server/src/transport/tuning.rs:97:            reply_repeated_initial: false,
+server/src/transport/tuning.rs:98:            segmentation_offload: true,
+server/src/transport/tuning.rs:99:        }
+server/src/transport/tuning.rs:100:    }
+server/src/transport/tuning.rs:108:            tc.send_window(v);
+server/src/transport/tuning.rs:111:            let idle = IdleTimeout::try_from(Duration::from_millis(ms))
+server/src/transport/tuning.rs:112:                .map_err(
+server/src/transport/tuning.rs:113:            tc.max_idle_timeout(Some(idle));
+server/src/transport/tuning.rs:116:            tc.keep_alive_interval(Some(Duration::from_millis(ms)));
+server/src/transport/tuning.rs:119:            tc.initial_rtt(Duration::from_millis(ms));
+server/src/transport/tuning.rs:134:            parts.push(format!("send_window={v}"));
+server/src/transport/tuning.rs:137:            parts.push(format!("max_idle_timeout_ms={v}"));
+server/src/transport/tuning.rs:140:            parts.push(format!("keep_alive_interval_ms={v}"));
+server/src/transport/tuning.rs:143:            parts.push(format!("initial_window={v}"));
+server/src/transport/tuning.rs:146:            parts.push(format!("initial_rtt_ms={v}"));
+server/src/transport/tuning.rs:149:            parts.push("reply_repeated_initial".to_string());
+server/src/transport/tuning.rs:155:            parts.push("segmentation_offload=false".to_string());
+server/src/transport/tuning.rs:158:            return "default".to_string();
+server/src/transport/websocket.rs:63:    pub(crate) async fn send_fod(&mut self, msg: &FodMsg) -> Result<()> {
+server/src/transport/websocket.rs:64:        let json = serde_json::to_string(msg).context("serialize FodMsg")?;
+server/src/transport/websocket.rs:65:        self.0.send(Message::text(json)).await.context("write FoD")
+server/src/transport/websocket.rs:66:    }
+server/src/transport/websocket.rs:82:        Err(_) if ip.is_none() => TcpListener::bind(("0.0.0.0", port)).await,
+server/src/transport/websocket.rs:107:            Err(err) => {
+server/src/transport/websocket.rs:108:                warn!(%err, "WebSocket accept failed");
+server/src/transport/websocket.rs:109:                tokio::time::sleep(ACCEPT_RETRY).await;
+server/src/transport/websocket.rs:110:                continue;
+server/src/transport/websocket.rs:114:            info!(%peer, "WebSocket session refused: the admission bound is reached");
+server/src/transport/websocket.rs:115:            continue;
+server/src/transport/websocket.rs:121:                warn!(err = %format_args!("{err:#}"), "WebSocket session ended");
+server/src/transport/websocket.rs:143:            log_origin_refusal(origin, host);
+server/src/transport/websocket.rs:144:            let mut forbidden = ErrorResponse::new(None);
+server/src/transport/websocket.rs:145:            *forbidden.status_mut() = StatusCode::FORBIDDEN;
+server/src/transport/websocket.rs:146:            return Err(forbidden);
+server/src/transport/websocket.rs:164:        Err(refusal) => {
+server/src/transport/websocket.rs:165:            log_series_refusal(refusal, &url);
+server/src/transport/websocket.rs:166:            let close = CloseFrame { code: (SERIES_REFUSAL_BASE + refusal.code() as u16).into(), rea
+server/src/transport/websocket.rs:167:            let _ = sink.send(Message::Close(Some(close))).await;
+server/src/transport/websocket.rs:168:            return Ok(());
+server/src/transport/websocket.rs:186:        Err(err) if closed.load(Ordering::Relaxed) && on_the_socket(&err) => {
+server/src/transport/websocket.rs:187:            info!(err = %format_args!("{err:#}"), "WebSocket session closed by peer");
+server/src/transport/websocket.rs:188:            Ok(())
+server/src/transport/websocket.rs:195:fn on_the_socket(err: &anyhow::Error) -> bool {
+server/src/transport/websocket.rs:196:    err.chain().any(
+server/src/transport/websocket.rs:197:}
+server/src/transport/websocket.rs:205:            Some(Ok(Message::Ping(_) 
+server/src/transport/websocket.rs:207:            Some(Ok(_)) => bail!("a binary message from the client: FoD travels as text"),
+server/src/transport/websocket.rs:208:            Some(Err(err)) => return Err(err).context("read the WebSocket"),
+server/src/transport/wire.rs:14:    fn quic(&mut self) -> &mut quinn::RecvStream {
+server/src/transport/wire.rs:15:        self
+server/src/transport/wire.rs:16:    }
+server/src/transport/wire.rs:26:    fn quic(&mut self) -> &mut quinn::SendStream {
+server/src/transport/wire.rs:27:        self.quic_stream_mut()
+server/src/transport/wire.rs:28:    }
+server/src/transport/wire.rs:36:        return Ok(None);
+server/src/transport/wire.rs:42:        anyhow::bail!("stream ended before {len} bytes");
+server/src/transport/wire.rs:47:pub async fn write_fod_msg(send: &mut impl QuicStream<quinn::SendStream>, msg: &FodMsg) -> Result<()
+server/src/transport/wire.rs:48:    let bytes = encode_fod_msg(msg)?;
+server/src/transport/wire.rs:49:    send.quic().write_all(&bytes).await.context("write FoD")?;
+server/src/transport/wire.rs:50:    Ok(())
+server/src/transport/wire.rs:51:}
+server/src/transport/wire.rs:59:            None if filled == 0 => return Ok(false),
+server/src/transport/wire.rs:60:            None => anyhow::bail!("stream ended before {} bytes", out.len()),

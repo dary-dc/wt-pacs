@@ -84,6 +84,8 @@ the report sent at once"), and [`../../adr/exactness-in-production.md`](../../ad
   `packetsLost`, `bytesReceived`, `smoothedRtt`, `rttVariation`, `minRtt`, `estimatedSendRate`, `atSendCapacity`.
   BCD `api.WebTransport.getStats`: chrome false, firefox "114", safari "26.4". Measured here: "Chromium has no
   `getStats` on WebTransport (headless 141 and Chrome alike)" ([`../../adr/client-window-depth.md`](../../adr/client-window-depth.md), R).
+  *Corrected 2026-12-23:* present from Chromium 160.0.8173.0, a pre-release build, with `smoothedRtt` and `minRtt`
+  ([`../../decode/engines.md`](../../decode/engines.md) row 12); stable 160 is not measured.
   **The phone (Chrome 157) has no client-side link statistics**: on Chromium the server's record is the only source.
 * **Joining the two** needs a key both ends hold. `exportKeyingMaterial()` would derive one from TLS ("Exports keying
   material from a TLS Keying Material Exporter that is derived from the TLS connection and uniquely associated with
@@ -169,7 +171,7 @@ patient data** (PS3.15 above).
 | `fetchLater()` | **out: engines refuse** | firefox false, safari false (BCD). Named for later as a Chromium-only replacement of the hide handler |
 | the Reporting API | **out: a page cannot queue a report** | the page interface is `observe`, `disconnect`, `takeRecords` only (Reporting §Interface ReportingObserver) |
 | the server's QUIC record as a carrier of the reports | **out as a carrier**: it does not see the page clock or the check | it holds `PathStats` only (quinn-proto, above). **Survives as the link's source**, the only one on Chromium |
-| the client's `getStats()` as the link's only source | **out on Chromium** | BCD chrome false; measured absent here (R). Kept where present (Gecko, WebKit), beside the server's record |
+| the client's `getStats()` as the link's only source | **out on Chromium** | BCD chrome false; measured absent here (R); *corrected 2026-12-23*: present from Chromium 160.0.8173.0, a pre-release build ([`../../decode/engines.md`](../../decode/engines.md) row 12), stable not measured. Kept where present (Gecko, WebKit), beside the server's record |
 | **NGINX**, a log line | **survives** | the body is logged under `proxy_pass` and a memory buffer (nginx core, above): a design condition |
 | **RECEIVER**, a process behind nginx (own, or an OpenTelemetry Collector) | **survives** | no refusal; its cost is a cell |
 | an outside collector off the origin | **not screened, folded into RECEIVER** | the CSP is this repository's setting, not a hard constraint; off-site delivery of hospital records is the operator's call (I) |

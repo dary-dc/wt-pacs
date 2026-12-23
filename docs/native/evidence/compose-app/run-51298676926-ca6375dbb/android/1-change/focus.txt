@@ -1,0 +1,2 @@
+  mCurrentFocus=Window{48ac61d u0 net.wtpacs.composeapp/net.wtpacs.composeapp.MainActivity}
+  mFocusedApp=ActivityRecord{136752845 u0 net.wtpacs.composeapp/.MainActivity t9}

@@ -3,7 +3,7 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [CELLULAR_HOLDERS_OFF=1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] \
+#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [CELLULAR_HOLDERS_OFF=1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] [DATA_CHANNEL=1] \
 #     lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -52,6 +52,17 @@ echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"$H3_URL
 python3 server/dev-server.py --port 8792 --transport "$T/transport.json" > /dev/null 2>&1 &
 PIDS+=("$!")
 adb reverse tcp:8792 tcp:8792
+if [[ -n "${DATA_CHANNEL:-}" ]]; then  # the data channel's peer in this host's Chrome: data-channel-switch.md
+  python3 lab/data-channel/signalling.py --port 8793 --log "$OUT/peer.jsonl" &
+  PIDS+=("$!")
+  adb reverse tcp:8793 tcp:8793
+  CHROME="${PEER_CHROME:-google-chrome}"
+  "$CHROME" --version | tee "$OUT/peer-browser.txt"
+  # Its host candidates unhidden, else the emulator's page has no address to reach it by.
+  "$CHROME" --headless=new --no-sandbox --disable-features=WebRtcHideLocalIpsWithMdns --user-data-dir="$T/peer" \
+    http://localhost:8792/lab/data-channel/peer.html > "$OUT/peer-browser.log" 2>&1 &
+  PIDS+=("$!")
+fi
 
 log "networks"
 python3 $HERE/emulator_networks.py networks | tee "$OUT/networks.json"

@@ -229,6 +229,37 @@ async function onlyATimedOutDialLengthensTheNextUpToItsCap() {
 }
 await onlyATimedOutDialLengthensTheNextUpToItsCap();
 
+/** Re-dials start `redialMs` apart: one the browser held past that (Chrome ends a silent handshake itself, after 4 s) is
+ *  followed at once, and one refused at once waits out the rest. Mutants: the full wait after every failed dial; no wait. */
+async function aRedialHeldPastTheWaitIsFollowedAtOnce() {
+  const starts = [], ends = [];
+  globalThis.fakeTransport = {
+    connect: async () => {
+      const n = starts.push(performance.now());
+      if (n === 1) {
+        const s = { closed: null };
+        return { requestFrame: () => ((s.closed = "the path went"), Promise.reject(new Error("session closed"))), stats: () => ({ closed: s.closed, lastByteAt: 0 }), fillFrames() {}, endStream: async () => {}, close() {} };
+      }
+      if (n === 2) await new Promise((r) => setTimeout(r, 300));
+      ends.push(performance.now());
+      if (n < 4) throw new Error("no recent network activity");
+      return { requestFrame: (i) => Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }), stats: () => ({ closed: null, lastByteAt: performance.now() }), fillFrames() {}, endStream: async () => {}, close() {} };
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // held-past-wait`;
+  posted.length = 0;
+  await import("./downloader.js?held-past-wait");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 150, tries: 5 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "ask", index: 0 } });
+  for (let n = 0; n < 200 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 5));
+  const held = starts[2] - ends[0], refused = starts[3] - starts[2];
+  check(starts.length === 4 && posted.some((m) => m.kind === "frame" && m.index === 0), `the ask is served on the fourth dial (${starts.length} dials)`);
+  check(held < 50, `a dial held 300 ms, past the 150 ms wait, is followed at once (${held.toFixed(0)} ms later)`);
+  check(refused >= 140, `a dial refused at once is followed 150 ms after its start (${refused.toFixed(0)} ms)`);
+}
+await aRedialHeldPastTheWaitIsFollowedAtOnce();
+
 /** A transport whose fill and asks the test feeds by hand. */
 function handFed() {
   const fed = { fill: null, asks: new Map() };
@@ -1508,7 +1539,7 @@ async function theConsumerHearsWhatIsKept() {
 }
 if (built) await theConsumerHearsWhatIsKept();
 
-// Keep-ahead, `?window=v0`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
+// Keep-ahead, `?preset=wider`: docs/client/evidence/ask-model.md §12.1. The clock is the test's, so a run's goodput is known.
 const realNow = performance.now.bind(performance);
 let clock = 0;
 const ranges = (fills) => fills.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join();
@@ -2248,7 +2279,7 @@ async function aRunOfFailedIdleDialsEnds() {
   const tried = w.dials.length;
   w.change();
   await waitMs(100);
-  check(tried === 6 && w.dials.length === 6, `one session and five refused re-dials, then nothing (${tried}, then ${w.dials.length} dials)`);
+  check(tried === 7 && w.dials.length === 7, `one session and six refused re-dials, then nothing (${tried}, then ${w.dials.length} dials)`);
 }
 await aRunOfFailedIdleDialsEnds();
 
@@ -2259,7 +2290,7 @@ async function sessionsDyingBeforeAFrameStillSpendTheBudget() {
   await onmessage({ data: { kind: "ask", index: 0 } });
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "failed"); n++) await waitMs(10);
   const failure = posted.find((m) => m.kind === "failed" && m.index === 0);
-  check(failure?.lost === true && w.dials.length === 6, `the ask fails as lost after five re-dials (${w.dials.length} dials, ${failure?.reason})`);
+  check(failure?.lost === true && w.dials.length === 7, `the ask fails as lost after six re-dials (${w.dials.length} dials, ${failure?.reason})`);
 }
 await sessionsDyingBeforeAFrameStillSpendTheBudget();
 
@@ -2510,7 +2541,12 @@ async function aSilentSessionRedialsOverTheWebSocket() {
 }
 await aSilentSessionRedialsOverTheWebSocket();
 
-/** Silence under a network event since the session opened — a connection `change`, or `offline` where the browser has no connection API — re-dials over WebTransport; the next session's silence with no event still moves the page to the WebSocket. Mutants: the event not recorded; the record not cleared by the next session. */
+/** Until this world dials the WebSocket, so no later world's carrier takes its dial: a carrier module is read at its first dial. */
+const dialledTcp = async (w) => {
+  for (let n = 0; n < 100 && !w.dials.includes("tcp"); n++) await new Promise((r) => setTimeout(r, 10));
+};
+
+/** Silence under a network switch since the session opened — a new connection type, or `offline` where the browser has no connection API — re-dials over WebTransport; the next session's silence with no event still moves the page to the WebSocket. Mutants: the event not recorded; the record not cleared by the next session. */
 async function aSwitchsSilenceKeepsWebTransport() {
   for (const event of ["change", "offline"]) {
     idb.clear();
@@ -2524,6 +2560,7 @@ async function aSwitchsSilenceKeepsWebTransport() {
       (network ?? scope).dispatchEvent(new Event(event));
     }, 5);
     const w = await carriersWorld(`switch-${event}`, async (n) => (n === 1 && switched(), false), async () => true, { stallMs: 20, redialMs: 1, tries: 3 });
+    await dialledTcp(w);
     globalThis.addEventListener = quietScope;
     check(w.dials.join() === "quic,quic,tcp" && posted.some((m) => m.kind === "frame"), `${event}: the switch's silence re-dials WebTransport, a later silence the WebSocket (${w.dials})`);
   }
@@ -2538,10 +2575,11 @@ async function anEstimateLeavesTheSilenceRule() {
     Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
     const estimate = () => setTimeout(() => network.dispatchEvent(new Event("change")), 5);
     const w = await carriersWorld(`estimate-${type}`, async (n) => (n === 1 && estimate(), false), async () => true, { stallMs: 20, redialMs: 1, tries: 3 });
+    await dialledTcp(w);
     check(w.dials.join() === "quic,tcp" && posted.some((m) => m.kind === "frame"), `type ${type}: an estimate's change leaves the silence on the WebSocket (${w.dials})`);
   }
 }
 await anEstimateLeavesTheSilenceRule();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, an estimate's not, a write woken by a failed run: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, an estimate's not, a write woken by a failed run: ok");
 process.exit(failed ? 1 : 0);

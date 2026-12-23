@@ -101,6 +101,10 @@ const on = viewEvents();
 
 boot.viewWorker = now();
 view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+// A browser may end a left page's sessions only at the idle timeout, and a page restored from the back-forward cache has
+// none: docs/transport/evidence/admission.md §2026-12-22.
+addEventListener("pagehide", () => view.close());
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 await connectView();
 // A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
@@ -270,8 +274,6 @@ function refuse(why, hooks) {
 }
 /** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
-  // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
-  if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
   return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */

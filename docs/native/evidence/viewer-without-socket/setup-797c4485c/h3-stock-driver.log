@@ -1,0 +1,5 @@
+07:59:30 cellular's holders disabled, as the Chromium arm
+08:00:12 rounds
+RuntimeError: the page never dialled (handover.py one_round; traceback cut from this copy)
+08:00:46 rounds failed
+08:00:46 no round reached: a setup run

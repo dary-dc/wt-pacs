@@ -1,0 +1,38 @@
+/client/decode/decoder.js: 0 functions never run
+/client/decode/depth-cut.js: 0 functions never run
+/client/decode/frame-buffer.js: 0 functions never run
+/client/decode/htj2k.js: 1 functions never run: finish@11
+/client/decode/wasm-glue.js: 0 functions never run
+/client/decode/xxh3.js: 0 functions never run
+/client/paint/paint-worker.js: 1 functions never run: self.onmessage@251
+/client/paint/reference.js: 0 functions never run
+/client/paint/settle.js: 2 functions never run: turn@5, settled@8
+/client/paint/voi.js: 0 functions never run
+/client/transport/cache.js: 6 functions never run: full@9, quiet@16, remember@31, drop@92, room@101, onDisk@103
+/client/transport/consumer.js: 4 functions never run: m.port.onmessageerror@107, #failOne@159, #ended@210, check@228
+/client/transport/downloader.js: 25 functions never run: sleep@99, fail@102, promote@112, takenOn@129, failQueued@221, lose@228, askable@355, keepAhead@372, unkeep@381, waitedOn@471, onError@572, lost@607, reaskOwed@617, retire@619, recycle@627, startRecycle@638, networkChanged@646, resume@657, replace@705, again@717, uncached@747, worker.onerror@769, worker.onmessageerror@773, followTransportFile@820, DialError@909
+/client/transport/ts/dist/session.js: 13 functions never run: decodeFodBody@11, expire@89, failWaiter@110, onControl@124, cancel@144, next@148, cancel@149, onError@194, endStream@210, le32@231, byobReader@250, readEnvelopeInto@257, readInto@269
+/client/transport/ts/dist/ws-session.js: 12 functions never run: expire@71, failWaiter@92, onControl@106, newAccumulator@109, cancel@126, next@130, cancel@131, fillFrames@176, endStream@192, byobReader@231, readEnvelopeInto@238, readInto@250
+/client/view/clock.js: 3 functions never run: raf@44, channel@62, wait@73
+/client/view/controller.js: 9 functions never run: showExact@390, #askExactAhead@400, #fetchExact@414, #wait@444, #hold@452, refused@459, #failedCheck@474, valueAt@501, ledger@518
+/client/view/presets.js: 1 functions never run: choosePreset@37
+/client/view/store.js: 4 functions never run: ack@53, lost@107, withhold@111, #farthest@124
+/client/view/view-worker.js: 8 functions never run: onError@90, connectExact@99, tick@118, exact@121, trigger@124, valueAt@131, ledger@132, cine@136
+/client/view/view.js: 12 functions never run: worker.onerror@26, View.#worker.onerror@38, View.#worker.onmessageerror@39, downloader.onerror@68, connectExact@83, downloader.onmessage@95, #end@101, exact@126, valueAt@142, ledger@146, tick@167, cine@181
+/client/viewer/dial-link.js: 2 functions never run: dialFields@4, why@23
+/client/viewer/fullscreen.js: 0 functions never run
+/client/viewer/head.js: 0 functions never run
+/client/viewer/list.js: 0 functions never run
+/client/viewer/pair.js: 0 functions never run
+/client/viewer/screen.js: 3 functions never run: overlayText@16, losslessAskable@41, unfoldOnTap@44
+/client/viewer/slider.js: 0 functions never run
+/client/viewer/strip.js: 0 functions never run
+/client/viewer/telemetry.js: 2 functions never run: choose@27, errorCode@78
+/client/viewer/touch.js: 1 functions never run: tapped@30
+/client/viewer/viewer.js: 26 functions never run: statusEl.onclick.qualityEl.onclick@30, losslessEl.onclick@116, reset@144, ArrowDown@152, ArrowRight@152, PageDown@152, ArrowLeft@153, ArrowUp@153, PageUp@153, -@154, =@154, r@155, h@156, v@157, i@158, l@159, canvas.addEventListener.passive@171, document.getElementById.onclick@248, document.getElementById.onclick@249, sendEl.onchange@250, shown@259, connectExact@360, withheld@414, waiting@415, failed@416, unshown@425
+/lab/frame-clock/busy.js: 1 functions never run: busyPage@9
+/lab/viewer/check-page.js: 0 functions never run
+/lab/viewer/check-view.js: 0 functions never run
+/lab/viewer/hooks.js: 0 functions never run
+/lab/viewer/levers.js: 3 functions never run: totalTime@44, cineOf@73, cine@78
+/lab/viewer/trace.js: 2 functions never run: sawtooth@7, waits@18

@@ -154,7 +154,8 @@ session gets, plus its round trip; the loss a radio leaves surfaces mostly as de
 delivery page's matter ([`delivery.md`](delivery.md) §1). An exact frame asked after a silence is round trips more
 than bytes: slow start from quinn's 12 000 B initial window, 0.04–0.53 s across the profiles (**derived**).
 
-**Alternatives.** The congestion controller is `cubic-restart` by default, `bbr` an option: BBR filled in 0.11–0.12
+**Alternatives.** The congestion controller is `cubic-restart` by default, `bbr` an option (*superseded 2026-12-11*: `bbr` is the
+default, `cubic-restart` an option, [`transport/design.md`](../transport/design.md) §Decided): BBR filled in 0.11–0.12
 of Cubic's time under 1 % random loss on the lab's relay, but on the phone's Wi-Fi the loss was congestive and
 `cubic-restart` faster in 9 of 10 pairs (**measured**, [`transport/design.md`](../transport/design.md) §Open). A
 32-packet initial window: −28 to −33 % on a fresh session's first ask (**measured**), kept an opt-in. Both are next

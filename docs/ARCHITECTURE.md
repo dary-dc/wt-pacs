@@ -95,8 +95,8 @@ flowchart LR
 ```
 
 **One view.** The controller, the frame store, both downloaders' clients and the painter run in one view worker; the
-page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). `?view=page` is refused
-by name. The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
+page sends intents and hears events, never a frame (`client/view/view.js`, `view-worker.js`). A `?view=` link opens
+it (*corrected 2026-12-22*: refused by name until then). The page starts each downloader worker and links it to the view worker by a `MessageChannel`; for the view's
 series it also posts `start` and `dial` itself, the first want riding the start, so the dial does not wait for the view
 worker (`view.js` `#link`; [`adr/frame-path.md`](adr/frame-path.md) §3, *Proposed: the page dials*). The cine runs on
 the view worker's own timer (`clock.js` `Cine`, source `timeout`); the other tick sources (`raf`, `channel`,
@@ -744,8 +744,8 @@ alternate dials only → the 404 case connects a re-dial late; a session that ke
 the session clause fails on that client, and the rig clause 0/7. `no-store` and the read's deadline are out of the
 fake's reach and are said, not tested.
 
-**Shown on the image.** `client/viewer/check.mjs --url … --fill 0 --restart CMD`, Chromium: the page opened with
-`?fill=0` alone, `received 1, exact 1` awaited; then CMD (`compose restart server`, then the server's log followed
+**Shown on the image.** `client/viewer/check.mjs --url … --restart CMD`, Chromium: the page opened with
+`?preset=on-demand` alone (`--fill 0` and `?fill=0` when shown; renamed 2026-12-22), `received 1, exact 1` awaited; then CMD (`compose restart server`, then the server's log followed
 until its `transport=` line); then `ArrowRight`, requiring `received 2, exact 2` and no `error:` within 20 s. On the
 same server image, a three-frame 16-bit HTJ2K series (the contract's frame, as `run_check.sh` makes it), the
 certificate's hash changed across each restart:
@@ -757,7 +757,7 @@ certificate's hash changed across each restart:
 
 One run each. The build needed this host's limits and proxy: `MEMLOCK` 8 MiB and `NOFILE` 20 000 (the sandbox's hard
 limits), the ports moved off 8765/4433, and apt pointed at HTTPS through the build CA in a scratch copy of the
-`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 5 s
+`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 6 s
 if each stale dial is refused at once, up to about 30 s if each waits out `dialMs`; whether that outlasts a `compose
 restart` is not measured.
 
@@ -1476,7 +1476,10 @@ dial asks for `_port._https.host`. *Corrected in place:* S40 as identified said 
 only a second hostname pays; a second hostname costs the same as a port, a tie. **A `dns-prefetch`
 hint naming the transport's origin, port included, removes that lookup** — the dial ties the IP
 literal's, 7/7 against today's. Neither is adopted; the hint is one line in the page, the record is
-a static host and a DNS change.
+a static host and a DNS change. **Re-run on the release's nginx 1.29.8** (2026-12-23,
+[`transport/evidence/first-visit-round-trips.md`](transport/evidence/first-visit-round-trips.md)): the record's round trip holds
+to the page, and the config lands 0.95 round trips after today's, the page's later modules waiting behind the decoder's WASM; the transport on the
+page's own name at UDP 443 takes a round trip off the dial, as the hint does.
 
 ### The opening ask
 
@@ -1699,7 +1702,7 @@ throughput; only the radio cell's re-dials are read, its fill time varying 20–
 
 ### Re-dial and re-issue
 
-A dial that fails is retried `tries` times `redialMs` apart while anything is owed; then every owed
+A dial that fails is retried `tries` times, the tries starting `redialMs` apart, while anything is owed; then every owed
 frame is failed, once. On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
@@ -1707,13 +1710,16 @@ sits behind the records rather than behind a session-level retry. **A resume is 
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
 resume happened, as `stats().resumedAt`.
 
-Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`; `survival: false` turns it off,
+Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
 an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame
 last arrived**, across resumptions: a session that is accepted and then dies or stays silent before
 delivering spends one, as a refused dial does, and once they are spent what was owed is named.
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
+*Changed 2026-12-23:* the wait after a failed dial was a full `redialMs`, so a dial Chrome held to its own 4 s
+handshake timeout across a short drop was followed a second late; the tries now start `redialMs` apart, and `tries` went
+from 5 to 6 to cover as long a loss ([`transport/evidence/redial-after-a-drop.md`](transport/evidence/redial-after-a-drop.md) §4).
 
 **`dialMs` doubles with each dial it ends, up to 120 s, and is 5 s again once a session opens.** Chromium
 throttles WebTransport dials per page (frames and dedicated workers share one bucket, so the exact series'
@@ -1997,5 +2003,6 @@ Read, not measured, unless it says so: a `SharedWorker` holding the session (no 
 transferable streams (add a hop, chunks cross a port); posting one compiled module to the workers (the
 engine already shares a compile per process); cheaper `postMessage` shapes and `scheduler.postTask`
 for ingest (the crossing is not what binds, §Under a throttled CPU, and WebKit has no `postTask`);
-`sendOrder`, `getStats`, `congestionControl` (absent in Chrome); textures as the frame cache (0.34 ms a
+`sendOrder`, `getStats`, `congestionControl` (absent in Chrome; *corrected 2026-12-23:* `getStats()` is present from
+Chromium 160.0.8173.0, a pre-release build, [`decode/engines.md`](decode/engines.md) row 12); textures as the frame cache (0.34 ms a
 paint for GPU memory lost on backgrounding); WebGPU for paint (nothing WebGL2 lacks here).

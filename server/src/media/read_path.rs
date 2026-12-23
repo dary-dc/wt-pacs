@@ -25,7 +25,7 @@ thread_local! {
 /// Frames a tile session holds at once, and its ring depth. `docs/adr/disk-access.md`.
 pub const TILE_SLOTS: usize = 4;
 /// Bytes past the named frame a fill asks the kernel to have ready. `docs/adr/disk-access.md`.
-pub const FILL_WINDOW: u64 = 4 << 20;
+pub(crate) const FILL_WINDOW: u64 = 4 << 20;
 
 /// Which escalation a tile session takes, from `WTPACS_READ_PATH`, read once at server start.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]

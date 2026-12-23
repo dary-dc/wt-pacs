@@ -68,7 +68,7 @@ const zoom1 = argv.includes("--zoom1");
 function overLimit(l) {
   const n = l.largest;
   const wrong = [];
-  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 4 × 4 white frame did not paint white (${JSON.stringify(l.before)})`);
+  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 5 × 3 white frame did not paint white (${JSON.stringify(l.before)})`);
   if (l.wide.painted || !l.wide.reason.includes(`${n + 1} × 1`) || !l.wide.reason.includes(String(n))) wrong.push(`${n + 1} × 1 not refused by name: ${JSON.stringify(l.wide)}`);
   if (l.wide.centre !== 0) wrong.push(`the frame before the refused one still shown (centre ${l.wide.centre})`);
   if (l.wideAgain.painted) wrong.push(`${n + 1} × 1 painted when sent again as the same frame`);
@@ -79,6 +79,16 @@ function overLimit(l) {
 
 /** The paints of `tables()` in check.html whose centre is not their own table's entry, one line each. */
 const staleTables = (out) => out.filter((r) => r.got !== r.want).map((r) => `${r.name}: ${r.got}, its table gives ${r.want}`);
+
+/** What `restore()` in check.html got wrong, one line each; none when a restored context paints the frame again. */
+function overRestore(r) {
+  const wrong = [];
+  if (!r.before.painted || r.before.centre !== 255) wrong.push(`a 5 × 3 white frame did not paint white (${JSON.stringify(r.before)})`);
+  if (r.whileLost.painted || !r.whileLost.reason.includes("lost")) wrong.push(`painted while lost: ${JSON.stringify(r.whileLost)}`);
+  if (!r.told) wrong.push("the restore not told");
+  if (!r.after.painted || r.after.centre !== 255) wrong.push(`the same frame not painted white after the restore: ${JSON.stringify(r.after)}`);
+  return wrong;
+}
 
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
@@ -101,7 +111,10 @@ if (mode === "check") {
   const stale = staleTables(await run(1, [], {}, "tables"));
   for (const w of stale) console.log(`  FAIL ${w}`);
   console.log(stale.length ? "the window table: NOT HELD" : "a frame of other bits, sign or samples paints through its own window table");
-  process.exit(bad || wrong.length || stale.length ? 1 : 0);
+  const unrestored = overRestore(await run(1, [], {}, "restore"));
+  for (const w of unrestored) console.log(`  FAIL ${w}`);
+  console.log(unrestored.length ? "the painter after a restored context: NOT HELD" : "a restored context paints the same frame again");
+  process.exit(bad || wrong.length || stale.length || unrestored.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
@@ -176,6 +189,18 @@ let placeOffset = 0;
   for (const [name, edits] of Object.entries(TABLE_MUTANTS)) {
     const stale = staleTables(await run(1, [], { "paint-worker.js": edits }, "tables"));
     console.log(`${name}: ${stale.length ? `caught, ${stale[0]}` : "not caught"}`);
+  }
+  const RESTORE_MUTANTS = {
+    "the lost flag kept": [["    lost = null;\n    prepare();", "    prepare();"]],
+    "the lost context's textures kept": [["  source = tableTex = picture = null;\n", ""]],
+    "the lost context's programs kept": [["  programs.clear();\n", ""]],
+    "the kept frame's size and table kept across a loss": [["  cached.frame = cached.table = null;\n", ""]],
+    "the restore not told": [["    prepare();\n    onRestored();", "    prepare();"]],
+    "the row alignment set on the first start only": [["  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);", "  if (!fbo) gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);"]],
+  };
+  for (const [name, edits] of Object.entries(RESTORE_MUTANTS)) {
+    const wrong = overRestore(await run(1, [], { "paint-worker.js": edits }, "restore"));
+    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
   }
   process.exit(0);
 }

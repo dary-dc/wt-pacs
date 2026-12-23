@@ -22,12 +22,15 @@ and on iOS, against the network's own time — could it ever be the bottleneck?
 
 ## The answer
 
+* *Measured once on Android, 2026-12-22 (§6)*: no link binds; the scheme and the reply proxy ran paced frames over
+  their bands (1.3–13.8 ms) while their fills sat inside them; the loopback WebSocket was not measured.
 * **None of the three binds on the 2026-12-10 network, on either platform (theory).** Moving one 262 144-byte frame
   costs 0.1–7 ms of work on the phone against 53–65 ms on the wire; a 34 MB fill 6–724 ms against 6.9–8.4 s. The link
   would bind only above about **1.1 Gbit/s** for every link but one, and above **about 380 Mbit/s** for iOS's message
   channel, which carries no binary and must go through base64 (§3).
 * **What separates them is not speed but shape** (derived from source, §2): Android's scheme holds a frame's last
-  bytes until 64 KiB more arrive or the response ends, so it needs one response a frame; iOS's scheme and Android's
+  bytes until 64 KiB more arrive or the response ends, so it needs one response a frame (*refuted on one phone,
+  2026-12-22, §6*: all 100 KiB reached the page within 7 ms of the write, 2 s before the end); iOS's scheme and Android's
   message channel run every chunk through the app's main thread, so a busy UI adds the longest task in front of each hop
   (about a display frame when the UI keeps its budget); the
   loopback WebSocket keeps the client unchanged and owns a port that iOS takes away in the background.
@@ -171,9 +174,33 @@ own loopback relay fed from memory (no network):
 
 Each runs with the phone on charge and nothing else in front; the CPU's clocks and the WebView version recorded.
 
+## 6. Measured on one Android phone, 2026-12-22
+
+*Fixtures*: one S23, Android 16, WebView 159.0.8154.107, on USB and charged, the probe's *Local links, timed* (5 rounds,
+links rotated, per link 200 frames of 262 144 B one every 940 ms and 5 fills of 130 frames, 34 078 720 B), the page
+isolated; the bands are §3's, restated for 130-frame fills before the run (`links(130*262144, 130, end)`: scheme 38.5–360.8
+ms, message channel idle 10.3–113.7 ms). Rows: `claude/work-ledger:docs/phone-rows/raw/2026-12-22/phone-sitting-1/``app-shell-probe/`. *Measured* (median, p90; `b` the clock bracket):
+
+| link | frame, ms | band | frame inside a fill, ms | fill, ms | band |
+| --- | --- | --- | --- | --- | --- |
+| loopback WebSocket | not measured: the probe listened on `::1`, the page dialled `127.0.0.1` | 1.17–6.54 | | | 27.3–224.1 |
+| app scheme | 10.98 (11.94), `b` 0 | 0.30–2.78: **over** | 2.30 | 299.5 (305.6) | inside |
+| message channel, UI idle | 3.33 (3.63), `b` 0.10 | 0.08–0.87: **over** | 0.50 | 65.5 (74.3) | inside |
+| message channel, UI busy 10 ms | 13.83 (14.29), `b` 0.11 | up to 10.87: **over** | 10.31 | 1 340.7 (1 342.0) | none |
+| message port | 3.52 (3.91) | none | 0.45 | 59.0 (61.2) | none |
+| shared buffer | 1.30 (1.41) | none | 0.21 | 27.8 (31.8) | none |
+
+Against the network's 53–65 ms a frame and 6.9–8.4 s a fill (§1, another evening): **no link binds**. A paced frame adds at
+most 13.8 ms (21–26 %, the busy channel), the scheme 11.0 ms (17–21 %); inside a fill at most 10.3 ms a frame, 4.3 % but
+for the busy channel's 19 %. The scheme's 64 KiB hold (§2.1) is refuted: a 100 KiB response then a 2 s pause reached
+the page whole at 1.6–6.7 ms, 5 of 5. Why paced frames run over while fills sit inside is open: the first paced frame of a
+visit, asked with no 940 ms idle before it, was faster than its visit's median in 23 of 25 visits (scheme 3.7–9.5 ms,
+the idle channel 0.63–3.12 ms), which fits an idle phone's clocks slowing down (*theory*, not shown); the probe's own
+`?pace=0` against its default, interleaved, would decide it.
+
 ## Fixtures and limits
 
-Theory throughout, but §1. The network's times are one S23 on LTE at one place, one host, one evening (2026-12-10),
+Theory throughout, but §1 and §6. The network's times are one S23 on LTE at one place, one host, one evening (2026-12-10),
 `dbts_b1` exact and `usb_cine` (lossy-sourced, a function check). The copy rate, call, IPC, hop and base64 costs are
 unsourced bands (§3); a phone slower than their slow end moves every verdict in proportion. Source read at one
 Chromium and one WebKit tag; which iOS release carries the WebKit tag is not found (*AS* §9). Not read: how WebKit

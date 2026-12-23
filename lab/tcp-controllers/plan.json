@@ -1,0 +1,1 @@
+{"mode": "counted", "forms": ["c40", "r1-40", "b1-40", "r1-60-50", "c40-q400", "c40-police"], "runs": ["1", "2"], "page": "13306dc75", "timeouts": "lab/tcp-controllers/timeouts.json", "minutes": {"pilot": 120, "counted": 330}, "args": ["--arms", "WT,WT',WT-cubic,WT-delivered,WS,WS-cubic"]}
