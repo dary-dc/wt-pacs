@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 06:51 UTC
-heartbeat: 2026-12-23 06:55 UTC
+heartbeat: 2026-12-23 06:57 UTC
 by: ZeNrDAGE
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Blockers append a fix row and its review; else "ready to merge" is not this row'
 
 ## Resume
 
+2026-12-23 06:57 UTC: 07:30: B1 found (lab/Cargo.lock drift: 26 crates at versions Cargo.lock lacks, scripts/dep_audit.py fails on the merged tree); rows byte-identical to the artifacts; 5 verdict mutants killed. Next: findings.md, fix rows, result
 2026-12-23 06:55 UTC: 07:10: recomputed from the bundle with the product's WASM decoder: digests of frames 0/28/38 match; frame 38's screenshot crop = paintReference, 0 bytes differ, Android and iOS (scratch tool). Next: verdict.mjs mutants, Rust read (asks across re-dial), findings
 2026-12-23 06:53 UTC: 06:58: plan pushed; artifacts of run 51266081279 downloaded to scratch (rgba/samples not in them); reading rows, App.js, verdict.mjs; next: screen crops cross-checked, workflow and Rust read, findings
 2026-12-23 06:51 UTC: claimed. Next: the brief.
