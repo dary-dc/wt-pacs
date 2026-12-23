@@ -32,7 +32,8 @@ def visit(dir, resent_at=None, truncated=False):
         ev(83, TYPES[4]),
         ev(80, TYPES[5], stream_id=2, offset=0, length=9, fin=False),
         ev(83, TYPES[5], stream_id=0, offset=0, length=40, fin=False),
-        ev(125, TYPES[6], stream_id=11, offset=0, length=3, fin=False),
+        ev(60, TYPES[6], stream_id=3, offset=0, length=25, fin=False),
+        ev(125, TYPES[6], stream_id=4, offset=0, length=9, fin=False),
         ev(130, TYPES[2], size=1400),
         ev(131, TYPES[6], stream_id=15, offset=0, length=1300, fin=False),
         ev(140, TYPES[7], missing_packets=[]),
@@ -68,7 +69,7 @@ class Reduce(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp())
 
     def test_the_client_steps_are_read_from_the_webtransport_client_s_creation(self):
-        """Each step is its first event's time less the client's creation; media is the first server uni past QPACK's."""
+        """Each step is its first event's time less the client's creation; media, the first server uni after the ask."""
         c = visit(self.dir)["client"]
         self.assertEqual((c["firstSent"], c["firstReceived"], c["handshakeDone"], c["ready"]), (1, 41, 82, 83))
         self.assertEqual(c["askSent"], 83)

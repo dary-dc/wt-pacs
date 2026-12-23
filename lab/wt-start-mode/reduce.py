@@ -11,7 +11,6 @@ from pathlib import Path
 
 BIN_MS = 25
 BINS_TO_MS = 1000
-WT_FIRST_SERVER_UNI = 15
 
 
 def load_netlog(path):
@@ -41,8 +40,9 @@ def client_side(events):
     at = lambda name, pred=lambda p: True: next((t - t0 for t, n, _, p in quic if n == name and pred(p)), None)
     ready = at("QUIC_SESSION_WEBTRANSPORT_SESSION_READY")
     received = [(t - t0, p.get("size", 0)) for t, n, _, p in quic if n == "QUIC_SESSION_PACKET_RECEIVED"]
-    first_media = at("QUIC_SESSION_STREAM_FRAME_RECEIVED", lambda p: p["stream_id"] % 4 == 3 and p["stream_id"] >= WT_FIRST_SERVER_UNI)
     ask = next((t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_STREAM_FRAME_SENT" and ready is not None and t - t0 >= ready), None)
+    first_media = next((t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_STREAM_FRAME_RECEIVED" and p["stream_id"] % 4 == 3
+                        and ask is not None and t - t0 >= ask), None)
     resent = [{"t": t - t0, "level": p.get("encryption_level"), "type": p.get("transmission_type")}
               for t, n, _, p in quic if n == "QUIC_SESSION_PACKET_SENT" and p.get("transmission_type") != "NOT_RETRANSMISSION"]
     gaps_seen = [t - t0 for t, n, _, p in quic if n == "QUIC_SESSION_ACK_FRAME_SENT" and p.get("missing_packets")]
