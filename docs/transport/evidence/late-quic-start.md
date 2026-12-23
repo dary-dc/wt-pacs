@@ -498,13 +498,16 @@ cancelled and none of their rows is used.
   is WTs's, not today's lucky one. It is 210–220 ms ahead of today's median, because today is late in 13–19 of 20.
 * **Jumps at 300-40:** WTf's median 385 ms against WT's 344 (ranges 309–514 and 134–469); equal at 1000-40 (107).
 * **Bytes sent twice (quinn's lost count).** At 1000-40 one or two visits an arm, ≤ 32 KB. At 300-40 every visit of
-  every arm: medians 10.3 MB (WT), 10.8 (WTs), 11.5 (WTf) a visit of ~35 MB, while the shaper dropped a median 718–779
-  packets a visit. quinn counted ~7 100–8 000 packets lost a visit, and in one visit read (WTs, round 0) it sent 33 123
-  packets while 24 210 crossed the shaper, the client's received datagrams. Across the 59 visits with a drop, the
-  packets quinn sent that never crossed number 18–25 for each drop the shaper counted (*measured*): *theory*, the
-  shaper drops a whole GSO send (up to 24 packets, the server's batch) and counts it as one, so its drop count reads
-  sends, not packets, and this rig's "no drop at the shaper" holds only as "none". The same in all three arms, so not
-  this patch's.
+  every arm: medians 10.3 MB (WT), 10.8 (WTs), 11.5 (WTf) a visit of ~35 MB, while the shaper dropped a median 359–389.5
+  sends a visit (*corrected 2026-12-23*: first given as 718–779 packets, netem's and `tbf`'s counts added, which count
+  the same drop twice, and read as packets; §18). quinn counted ~7 100–8 000 packets lost a visit, and in one visit read
+  (WTs, round 0) it sent 33 123 packets while 24 210 crossed the shaper, the client's received datagrams. Across the 59
+  visits with a drop, the packets quinn had sent by the counters' read that never crossed number 17.8–22.9 for each drop
+  the shaper counted, median 20.6 (*measured*, §18; *corrected 2026-12-23*: first given as 18–25 from quinn's totals
+  at the connection's close, which add the packets sent after the counters were read, 17.8–30.4). The shaper drops a
+  whole GSO send (up to 24 packets, the server's batch) and counts it as one, read in the kernel's source (§18), so its
+  drop count reads sends, not packets, and this rig's "no drop at the shaper" holds only as "none". The same in all
+  three arms, so not this patch's.
 * **Against §15's predictions:** all held (no ProbeRtt before frame 0 in WTf, every visit fast, F0 ~270–280 ms, none
   held, fills as WTs's unheld ones) but one: 17 and 19 of 20 WTf visits never left Startup, and the 4 that did ended at
   22.7–39.5 MB, above the predicted 13–29.
@@ -513,7 +516,7 @@ cancelled and none of their rows is used.
 sample passes all three tests in both cells. It removes the late start (0 of 40 against today's 32 of 40) and the held
 window (0 of 40 against the clock-only patch's 11 of 40); its first image is ~50 ms behind today's fast visits and ~210
 ms ahead of today's median. **Proposed to the owner** for the product's build or for quinn. Not read: 10 s in, other
-round trips, loss, a phone, another browser; the shaper's drop count at 300-40 has its own reading.
+round trips, loss, a phone, another browser; the shaper's drop count at 300-40 is read in §18.
 
 ## 17 · For the owner, in plain words (the patch with its first sample)
 
@@ -524,5 +527,90 @@ in about 270–280 ms every time: about 50 ms slower than today's lucky visits, 
 typical one, which is late. Nothing else got worse that we judged; jumps at the slower speed were ~40 ms slower in the
 middle, not judged. So it is worth proposing. Whether it goes into our build (a patch we carry) or to quinn's
 maintainers (it fixes their copy of Google's code) is your call. Separately, at 300 Mbit/s every server, today's
-included, resends about a third of the bytes, and the test link's drop counter seems to count each lost batch of
-~24 packets as one; that has its own reading queued, and it is not caused by this patch.
+included, resends about a third of the bytes, and the test link's drop counter counts each lost batch of up to 24
+packets as one (§18 read it; *corrected 2026-12-23* from "seems to"); it is not caused by this patch.
+
+## 18 · What the shaper's drop count counts: read, 2026-12-23
+
+*Question:* §16 found 17.8–30.4 packets quinn sent that never crossed the shaper for each drop the shaper counted, at
+300 · 40 in every arm. Does `tc -s`'s `dropped` count packets or the server's GSO sends? Every page that quotes a drop
+count from `lab/fast-link/run.mjs`'s counters reads on the answer. *Protocol:* the kernel's source first, then run 6's
+rows already on file; a rig run only if the source left it open. It did not; nothing was run.
+
+**Sources** (Linux v6.8, fetched 2026-12-23; the lines quoted are the same on `master` that day; the runners' kernel
+is not recorded in the rows, `ubuntu-24.04`'s 6.x):
+
+* The qdisc sees a GSO send whole: segmenting happens after the dequeue. `net/sched/sch_generic.c`, `sch_direct_xmit`:
+  "`/* Note that we validate skb (GSO, checksum, ...) outside of locks */ if (validate) skb =
+  validate_xmit_skb_list(skb, dev, &again);`". `net/ipv4/udp.c`, `udp_send_skb`, builds one skb a send:
+  "`skb_shinfo(skb)->gso_segs = DIV_ROUND_UP(datalen, cork->gso_size);`". TCP's sockets always build GSO skbs,
+  whatever the device's `gso off`: `net/core/sock.c`, `sk_setup_caps`: "`if (sk_is_tcp(sk)) sk->sk_route_caps |=
+  NETIF_F_GSO;`".
+* `tbf` splits a send only above its `max_size`, which is the `burst` given: `net/sched/sch_tbf.c`, `tbf_change`:
+  "`if (tb[TCA_TBF_BURST]) { max_size = nla_get_u32(tb[TCA_TBF_BURST]);`"; `tbf_enqueue`: "`if (qdisc_pkt_len(skb) >
+  q->max_size) { if (skb_is_gso(skb) && skb_gso_validate_mac_len(skb, q->max_size)) return tbf_segment(skb, sch,
+  to_free);`" and otherwise "`ret = qdisc_enqueue(skb, q->qdisc, to_free); if (ret != NET_XMIT_SUCCESS) { if
+  (net_xmit_drop_count(ret)) qdisc_qstats_drop(sch);`". The rig's `burst` is 65 536 B at 300 and 1 000 Mbit/s
+  (`lab/fast-link/checks.mjs`); quinn's send is at most 24 packets (`patches/quinn-0.11.11-mtu-gso.patch`:
+  "`const MAX_TRANSMIT_SEGMENTS: usize = 24;`"), ~35.9 KB at its 1 452-byte packets: never split.
+* `tbf`'s queue is a byte FIFO that drops the whole skb: `net/sched/sch_fifo.c`, `bfifo_enqueue`: "`if
+  (likely(sch->qstats.backlog + qdisc_pkt_len(skb) <= sch->limit)) return qdisc_enqueue_tail(skb, sch); return
+  qdisc_drop(skb, sch, to_free);`"; one drop is one increment: `include/net/sch_generic.h`: "`qstats->drops++;`".
+* netem, the root, counts its child's drop again: `net/sched/sch_netem.c`: "`err = qdisc_enqueue(skb, q->qdisc,
+  &to_free); ... if (err != NET_XMIT_SUCCESS && net_xmit_drop_count(err)) { qdisc_qstats_drop(sch);`".
+* `Sent … pkt` counts packets: `include/net/sch_generic.h`, `bstats_update`: "`skb_is_gso(skb) ?
+  skb_shinfo(skb)->gso_segs : 1`".
+
+**Theory, from those lines:** on this rig `dropped` counts GSO sends (or TCP GSO skbs), each up to 24 QUIC packets,
+and netem's equals `tbf`'s; `Sent … pkt` and the client's received datagrams count packets. So a drop count is not
+comparable with a packet count, and adding the two qdiscs' counts doubles it. *Predicts:* per visit, the packets quinn
+had sent by the counters' read that never crossed are at most 24 for each counted drop; quinn's own lost count equals
+those packets.
+
+**Measured** (run 6, `300-40`, 60 visits, GitHub `ubuntu-24.04`, §5's fixtures; quinn's sent packets at its last
+50 ms sample before the counters' read, the page's end; `lab/wt-start-mode/shaper_drops.py`, output
+`rows/shaper-drops-run-6.md`):
+
+| arm | visits with a drop | sends dropped, median | packets never crossed, median (range) | of those sent | packets a dropped send: median (range) | over 24 | quinn's lost − never crossed, median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| WT | 20 | 367 | 7 104.5 (4 309–9 631) | 22.3 % | 20.0 (17.8–22.9) | 0 | 1 |
+| WTf | 20 | 389.5 | 7 937 (6 972–9 754) | 23.6 % | 20.7 (19.3–21.4) | 0 | 0 |
+| WTs | 19 | 360 | 7 419 (1 801–9 782) | 23.4 % | 20.7 (18.4–21.3) | 0 | 1 |
+
+Both predictions hold: no visit above 24 a drop, and quinn's lost count matches the packets that never crossed to a
+median of 0–1 (the 50 ms sampling leaves up to ±551 in one visit). §16's ratios above 24 came from quinn's totals at
+the connection's close: the server sent up to 3 716 more packets after the page had its frames and the counters were
+read. Packets dropped are ~20 times the counted drops.
+
+**Verdict, scoped (this rig's shaper, `burst` 65 536 B, quinn's 24-packet send; read in source, checked on one cell's
+60 visits):** `dropped` counts sends, not packets. The pages are corrected in place: §16 here;
+[`fast-link.md`](fast-link.md) §7; [`../design.md`](../design.md)'s overflow line; `docs/rig-limits.md` §3. A count
+of zero stays zero, so §2, §11 and the other "no drop at the shaper" lines stand. The rig keeps the count and names
+its unit at its line (`lab/fast-link/run.mjs`); the packets come from quinn's own lost count in the traces. No kernel
+counter on this shaper gives dropped packets without changing how it queues (a `tbf` that splits every send, or a
+shaper past the server's own interface, where packets arrive one by one).
+
+**Sent per byte needed** (quinn's sent bytes ÷ the frame bytes delivered, run 6, *measured*): WT 1.36 (1.24–1.61),
+WTs 1.40 (1.12–1.47), WTf 1.41 (1.32–1.47), against the 1.047–1.049 that crossed the shaper for each byte needed in
+`fast-link.md` §7 (headers alone).
+**A cost on a real link or only this rig's** (*theory*): the excess is the sender's overshoot into a 100 ms queue. A
+shaper that drops whole sends changes how losses cluster, not how many bytes overflow: a byte queue of 3.75 MB admits
+the same bytes whether they come as packets or as 36 KB sends, within one send. A real bottleneck of that depth would
+drop about the same bytes one packet at a time. The same sender's excess was measured at 20 Mbit/s · 150 ms through a
+relay and through a kernel qdisc in a router's namespace, whose `tbf` meets packets one by one (its `burst`, 3 028 B,
+is below any send, so it splits whatever arrives whole; *theory*)
+([`sent-bytes.md`](https://github.com/dary-dc/wt-pacs/blob/claude/sent-bytes/docs/transport/evidence/sent-bytes.md),
+2.11 and 2.05 against the kernel's `bbr` 1.07), and its fix is in flight there. *Would refute it:* the same arms
+through a shaper that queues packets showing a ratio near 1.05; not run. Whether quinn's `bbr` reacts differently to
+24 packets lost at once than to the same packets lost one by one is not read.
+
+## 19 · For the owner, in plain words (the drop count)
+
+The test link's counter said a visit lost about 360 packets; quinn said it lost about 7 400. Both were right about
+different things. The server hands the kernel up to 24 packets at a time as one bundle, and the test link drops a
+bundle whole and counts it once, so its count was of bundles. We read this in the kernel's code and checked it on the
+60 visits already run: every dropped bundle held 18 to 23 packets, and quinn's loss count matches the packets that
+never arrived. The pages that read the count as packets are corrected: at 300 Mbit/s about a quarter of the packets
+sent never arrive, not about 1.5 %. That loss is real: the server sends 1.36 to 1.41 bytes for every byte the viewer
+needs, and a real link with the same queue would lose about the same, so it is a cost to readers, not just a quirk of
+the test link. The fix for that over-sending is already being worked on separately; nothing new is needed for it here.
