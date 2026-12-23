@@ -463,6 +463,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | VIEWER-ACROSS-DROPS-REVIEW | 12-23 06:30 | VIEWER-ACROSS-DROPS done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-REACT-NATIVE-FIX | 12-23 07:30 | — | `claude/app-trial-react-native`: B1, M1, m1–m4, n1–n3 of `docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md`, the run repeated; PR 720 updated | 12-27 12:00 |
+| APP-TRIAL-REACT-NATIVE-FIX-REVIEW | 12-23 07:30 | APP-TRIAL-REACT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
@@ -3357,6 +3359,25 @@ Recorded: what of our JavaScript ran untouched, what needed a stand-in, lines wr
 ### APP-TRIAL-REACT-NATIVE-REVIEW
 
 Blind, §Reviews.
+
+### APP-TRIAL-REACT-NATIVE-FIX (appended by APP-TRIAL-REACT-NATIVE-REVIEW, 12-23 07:30)
+
+*Plan.* `docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md`. Decided: the gate green on the branch merged onto
+`claude/release-v0`, and the page's claims within what the rows show. B1, simplest first: in `lab/`, `cargo update -p <crate>
+--precise <root's version>` for each crate `scripts/dep_audit.py`'s `lab_lock_follows_root()` names (wgpu, naga, indexmap, …)
+and `jni` 0.22.4 in `lab/rn-app/core` with `android.rs` adapted; ruled out only if a crate cannot resolve at the root's
+version, then name it and its cause. Then rn-app.yml repeated at the fixed commit, uploading the visits' `.rgba` and
+`.samples` (m3); if M1 is answered by a step rather than wording, a frame asked on the second session (the store emptied)
+before the jump, declared in the page before the run. Its rows a dated section of the page (the first run's stay);
+M1, m1, m2, m4, n1–n3 changed in place. Checked by: `lab_lock_follows_root()` empty and the comment budget, line-doc size,
+personal paths and links on the merged tree in a scratch tree; `scripts/gate.sh --quick` where the container runs it, each
+skipped step named.
+
+### APP-TRIAL-REACT-NATIVE-FIX-REVIEW (appended by APP-TRIAL-REACT-NATIVE-REVIEW, 12-23 07:30)
+
+Blind, §Reviews: B1 closed (the drift check's output on the merged tree quoted), the repeated run's rows read and the
+paints recomputed from its `.rgba`, M1 and the minors as the findings say, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### APP-TRIAL-NO-SOCKET
 
