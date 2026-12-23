@@ -29,7 +29,7 @@ type RealDecoder = { glue: string; wasm: string; dir: string; codec?: string; de
 let world = 0;
 /** The client the downloader dials through, `ts` or `wasm`: `run`'s. */
 let client = "ts";
-const fakeSession = (query: string) => `/client/contract/dist/fake-session.js?${query}&client=${client}`;
+const fakeSession = (query: string, over = client) => `/client/contract/dist/fake-session.js?${query}&client=${over}`;
 
 /** Unset: one decoder, two outstanding on it, no decode delay, frames dropped. */
 type OpenOpts = {
@@ -56,6 +56,8 @@ type OpenOpts = {
   hangDials?: number;
   /** The first `n` dials are refused. */
   refuseDials?: number;
+  /** The carrier this test dials through, in place of the rig's: `ws` for the WebSocket client. */
+  client?: string;
   recycleAtBytes?: number;
   transportFile?: string;
   /** One stand-in decoder fails its init when `hold.release()` is called. */
@@ -91,7 +93,7 @@ function begin(DownloaderClient: DownloaderCtor, opts: OpenOpts) {
     perDecoder: opts.perDecoder ?? 2,
     want: opts.want,
     askDepth: opts.askDepth ?? 1,
-    transport: fakeSession(`ch=${ch}&hang=${opts.hangDials ?? 0}&refuse=${opts.refuseDials ?? 0}`),
+    transport: fakeSession(`ch=${ch}&hang=${opts.hangDials ?? 0}&refuse=${opts.refuseDials ?? 0}`, opts.client),
     decoderWorker: opts.decoderWorker ?? (opts.realDecoder ? undefined : `/client/contract/fake-decoder.js?ch=${ch}`),
     decoder: opts.realDecoder ?? {
       delayMs: opts.delayMs ?? 0,
@@ -1941,14 +1943,38 @@ async function anUndefinedOptionKeepsItsDefault(DownloaderClient: DownloaderCtor
   c.close();
 }
 
-/** A first dial refused outright fails `connect` at once and names why; only a dial that never settles is tried again. */
-async function aRefusedFirstDialFailsAtOnce(DownloaderClient: DownloaderCtor, check: Check) {
-  const { connect } = begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: 1 });
+/**
+ * A first dial lost before its open — refused, or closed 1006 as a network change closes it — is dialled again, as a
+ * re-dial is, so a start does not end on one lost dial: over the rig's carrier and, beside the TypeScript one, the
+ * WebSocket's. docs/ARCHITECTURE.md §A dial that never settles
+ */
+async function aFirstDialLostOutrightIsDialledAgain(DownloaderClient: DownloaderCtor, check: Check) {
+  for (const over of client === "ts" ? ["ts", "ws"] : [client]) {
+    const { connect, fake } = begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: 1, client: over });
+    const outcome = await Promise.race([
+      connect.then(async (c) => {
+        const dials = await fake.dials();
+        c.close();
+        return `started after ${dials} dials`;
+      }, (e) => String((e as Error)?.message ?? e)),
+      settle(3000).then(() => "still pending at 3 s"),
+    ]);
+    check(outcome === "started after 2 dials", `dial over ${over}: a first dial lost outright is dialled again and the start goes on (${outcome})`);
+  }
+}
+
+/** A first dial lost at every try fails `connect` once the tries are spent, naming why. */
+async function aFirstDialLostAtEveryTryFailsByName(DownloaderClient: DownloaderCtor, check: Check) {
+  const { connect } = begin(DownloaderClient, { decode: false, survival: QUICK, refuseDials: QUICK.tries });
+  const t0 = performance.now();
   const outcome = await Promise.race([
     connect.then((c) => (c.close(), "started"), (e) => String((e as Error)?.message ?? e)),
     settle(3000).then(() => "still pending at 3 s"),
   ]);
-  check(/dial refused/.test(outcome), `dial: a refused first dial fails connect and names why (${outcome})`);
+  const ms = Math.round(performance.now() - t0);
+  check(/dial refused/.test(outcome), `dial: a first dial lost at every try fails connect and names why (${outcome})`);
+  const waits = (QUICK.tries - 1) * QUICK.redialMs;
+  check(ms >= waits, `dial: it fails after its ${QUICK.tries} tries, ${waits} ms of waits between them (${ms} ms)`);
 }
 
 /** A command during a resumption waits for it rather than dialling beside it: one session, and the ask on it. */
@@ -2074,7 +2100,8 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     whenTheRedialsRunOutAnOwedAskIsNamed,
     theRedialsAreGivenBackOnceSpent,
     anUndefinedOptionKeepsItsDefault,
-    aRefusedFirstDialFailsAtOnce,
+    aFirstDialLostOutrightIsDialledAgain,
+    aFirstDialLostAtEveryTryFailsByName,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
