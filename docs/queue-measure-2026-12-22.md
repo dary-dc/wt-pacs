@@ -437,6 +437,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | TCP-CONTROLLERS-REVIEW | 12-23 04:00 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
 | PHONE-SITTING-1-READ-REVIEW | 12-23 03:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
+| PHONE-SITTING-1-READ-FIX | 12-23 05:30 | PHONE-SITTING-1-READ-REVIEW done | `claude/phone-sitting-1-read` (PR 708) and the ledger's read and sitting page, corrected in place | 12-26 12:00 |
+| PHONE-SITTING-1-READ-FIX-REVIEW | 12-23 05:30 | PHONE-SITTING-1-READ-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | PROBE-LOOPBACK-FIX | 12-23 03:15 | — | `claude/probe-loopback-fix` from `claude/app-shell-probe`: the fix, its tests, a CI build of both apps; draft PR | 12-25 12:00 |
 | PROBE-LOOPBACK-FIX-REVIEW | 12-23 03:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS | 12-23 03:15 | — | `claude/switch-best-designs` from `claude/release-v0`: one page; draft PR | 12-26 12:00 |
@@ -3174,6 +3176,26 @@ frame, does any link bind? WebSocket not measured: no word on it. Fixtures and l
 ### PHONE-SITTING-1-READ-REVIEW
 
 Blind, §Reviews.
+
+### PHONE-SITTING-1-READ-FIX
+
+*Plan.* Decides: the labels on the read's design lines; no number and no rule verdict on cell S, the 30 s or the links moves.
+From `docs/queue/PHONE-SITTING-1-READ-REVIEW/findings.md`, corrected in place on `claude/phone-sitting-1-read` (PR 708) and in
+`docs/queue/PHONE-SITTING-1-READ/read.md` and `docs/queue/PHONE-SHORT-SITTING/page.md` on the ledger:
+* **B1**: `docs/transport/design.md` and `network-change.md` §5: the OS's default moves within 0.2 s (*measured*); "the rest is
+  the browser's noticing" is *derived* across two evenings and holds only if mobile carries packets at the OS's move, not in
+  the rows. One clause each, as §8 already has it.
+* **B2**: the third reading is **not seen** as written (5.4–5.5 s fixed; 7.6 s measured, 5.7–6.1 s derived); that 12-10's
+  5.4–5.5 s was the OS removing the cellular network is *derived*, "consistent with", in the read's table, the sitting page,
+  §7 (not "explained") and §8 (5.7–6.1 s marked derived).
+* m1–m6 as the findings give them: the lag 0.31 s and the derived times recomputed with it; step 2's `CALLBACK_LOST` 0.08 s;
+  the "Switching" lines' target read from order, said so; the fill-rate line printed by `tools/cell_s.py`; the owner's
+  paragraph's "maker sets it shorter" as theory; the on-demand steps' medians 11.5–14.5 ms.
+Checked by: the read's tools rerun to the same output plus the new line; the link check no worse than `claude/release-v0`.
+
+### PHONE-SITTING-1-READ-FIX-REVIEW
+
+Blind, §Reviews: B1, B2 and m1–m6 closed, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PROBE-LOOPBACK-FIX
 
