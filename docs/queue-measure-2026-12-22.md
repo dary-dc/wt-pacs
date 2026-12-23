@@ -536,6 +536,8 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 | PHONE-ROWS-READER-REVIEW (appended by PHONE-SITTING-3-SHEET-FIX, 12-23) | 12-23 13:45 | PHONE-ROWS-READER done | blind, §Reviews; not merged | 12-29 12:00 |
 | PHONE-ROWS-READER-FIX (appended by PHONE-ROWS-READER-REVIEW, 12-23 14:05: B1, M1) | 12-23 14:05 | — | `claude/phone-rows-reader`, PR 745 updated | 12-29 12:00 |
 | PHONE-ROWS-READER-FIX-REVIEW (appended by PHONE-ROWS-READER-REVIEW, 12-23) | 12-23 14:05 | PHONE-ROWS-READER-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| PHONE-ROWS-READER-FIX-2 (appended by PHONE-ROWS-READER-FIX-REVIEW, 12-23 14:35: B1) | 12-23 14:35 | — | `claude/phone-rows-reader`, PR 745 updated | 12-29 12:00 |
+| PHONE-ROWS-READER-FIX-2-REVIEW (appended by PHONE-ROWS-READER-FIX-REVIEW, 12-23) | 12-23 14:35 | PHONE-ROWS-READER-FIX-2 done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 12:50 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | APP-TRIALS-COMPARED-FIX | 12-23 13:40 | APP-TRIALS-COMPARED-REVIEW done | `claude/app-options`, PR 707 updated | 12-29 12:00 |
@@ -3980,6 +3982,23 @@ a phone or the lab host.
 ### PHONE-ROWS-READER-FIX-REVIEW (appended by PHONE-ROWS-READER-REVIEW, 2026-12-23)
 
 Blind, §Reviews: B1 and M1 closed, the mutants rerun, nothing else changed; ends "ready to merge: branch, commit" into
+`claude/switch-wait-first-ask`, or its blockers' fix row and review.
+
+### PHONE-ROWS-READER-FIX-2 (appended by PHONE-ROWS-READER-FIX-REVIEW, 2026-12-23: its B1)
+
+*Plan.* From `docs/queue/PHONE-ROWS-READER-FIX-REVIEW/findings.md`, on `claude/phone-rows-reader` (PR 745). Decided: B1, as
+`native-migration.md` §5.3 says ("A fill round counts only when its rows show at least one frame with its first byte before
+the switch and its last after; one that does not is reported and run again once"): a fill line whose cycle logged
+`straddles` false carries a note and no wait, and stays out of both stderr tables, which count it apart. Simplest first:
+read the cycle's `straddles` in `lines()`; no new file, `emulated_rows.py` unchanged. The minors m1 to m5 if each costs a
+fixture line; m3 by making the reader's in-flight test and `phone.py`'s `straddled()` agree on "before". Checked by: the
+review's `demo/` giving the note and no count; a new test of a non-straddling attempt 2, mutated; the fix's and the
+review's `mutate.py` (`mutate-mine.py`) rerun; `emulated_rows_test.py` unchanged and green; the 320 emulated runs still
+equal `runs.tsv`. Nothing on a phone or the lab host.
+
+### PHONE-ROWS-READER-FIX-2-REVIEW (appended by PHONE-ROWS-READER-FIX-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1 closed, the mutants rerun, nothing else changed; ends "ready to merge: branch, commit" into
 `claude/switch-wait-first-ask`, or its blockers' fix row and review.
 
 ### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 04:40)
