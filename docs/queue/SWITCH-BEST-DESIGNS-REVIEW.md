@@ -16,6 +16,7 @@ Checked by: each finding cites a line of the page and the source or row that con
 
 ## Resume
 
+2026-12-23 05:31 UTC: plan pushed; reading the page at 5c03cf15b; next: two advocate subagents (reconnect, move) and recompute §6 item 6 from runs.tsv
 2026-12-23 05:31 UTC: claimed. Next: the brief.
 
 ## Result
