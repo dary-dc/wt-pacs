@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:39 UTC
-heartbeat: 2026-12-23 02:03 UTC
+heartbeat: 2026-12-23 02:10 UTC
 by: 6xmhqkew
 outputs: claude/flaky-checks-fix e793d9e5e, PR 699
 
 ## Resume
 
+2026-12-23 02:10 UTC: container restarted at row 38 of final/; resumed with SKIP=38 ./run.sh /tmp/fcf/tip-4a4e1d1cd /tmp/fcf/fix5 rows 40 20261227 (same order). Next: final table in README, gate --brief log, done
 2026-12-23 02:03 UTC: PR 699 (draft into claude/release-gather-fixes); line doc e793d9e5e. final/ run in progress; next: final table, gate --brief log, HALF-RTT-FLAKE row, done
 2026-12-23 02:02 UTC: 574c88dc9 pushed (goodbye test raw QUIC; mutation finish-without-acks fails 3/3). raw/: ask 0/40 vs 9/40 (p 0.001). Running final/run.sh /tmp/fcf/tip-4a4e1d1cd /tmp/fcf/fix5 rows 40 20261227. Next: README table, line doc, half-RTT row appended, PR, done
 2026-12-23 01:43 UTC: af1bced46 pushed: raw-QUIC observer + written watch (screen 12/12 clean under full suite; M1 fails 3/3; no note → never wrote it). arrival/ rows: 47d81f9bb 12/40 vs 12/40 (not fixed). Next: raw/run.sh before vs /tmp/fcf/fix4, 40 interleaved, seed 20261226; README; GOODBYE-CLOSE-FIX row; line doc; PR
