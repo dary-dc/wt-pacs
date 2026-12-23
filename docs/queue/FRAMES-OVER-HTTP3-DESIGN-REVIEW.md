@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:28 UTC
-heartbeat: 2026-12-23 04:28 UTC
+heartbeat: 2026-12-23 04:31 UTC
 by: Ysf9jaPb
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Decides: whether PR 701's page (`docs/transport/evidence/frames-over-http3.md` a
 
 ## Resume
 
+2026-12-23 04:31 UTC: 04:50 UTC: pre-registration checked (e8aec4745 before run 51221367734, page additions only after); outcomes recounted from raw rows by an own script, match; parts traced. Advocate subagent running. Next: rerun lab-get tests + one mutant in a worktree at 90f7cf3ba, then review.md
 2026-12-23 04:28 UTC: claimed. Next: the brief.
 
 ## Result
