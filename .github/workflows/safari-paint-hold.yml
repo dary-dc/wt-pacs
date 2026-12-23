@@ -1,11 +1,11 @@
-# Which call holds Safari's view worker, and whether a kept drawing buffer frees it, on two runner images: docs/client/evidence/where-safari-holds-the-asks.md §8, §9.
+# What holds Safari's view worker, by hand-off, on two runner images (§8, §9 ran this file's earlier versions): docs/client/evidence/where-safari-holds-the-asks.md §10.
 # A push to this row's branch alone; no secret; rows leave as an artifact.
 name: safari-paint-hold
 
 on:
   push:
     branches: [claude/safari-paint-hold]
-    paths: [lab/redial-after-drop/beat.js, lab/redial-after-drop/beats.sh, lab/redial-after-drop/variant.sh, lab/redial-after-drop/run.sh, lab/redial-after-drop/held_asks.py, client/paint/paint-worker.js, client/view/view-worker.js, .github/workflows/safari-paint-hold.yml]
+    paths: [lab/redial-after-drop/beat.js, lab/redial-after-drop/beats.sh, lab/redial-after-drop/variant.sh, lab/redial-after-drop/handoff.py, lab/redial-after-drop/handoff.html, lab/redial-after-drop/handoff-worker.js, lab/redial-after-drop/run.sh, lab/redial-after-drop/held_asks.py, client/paint/paint-worker.js, client/view/view-worker.js, .github/workflows/safari-paint-hold.yml]
 
 permissions:
   contents: read
@@ -47,14 +47,8 @@ jobs:
           cargo build --release --no-default-features -p series-server
       - name: The page's transport
         run: bash client/transport/ts/build.sh --product
-      - name: Each worker's beats, on this checkout only; then the copy that keeps its drawing buffer
-        run: |
-          lab/redial-after-drop/beats.sh
-          lab/redial-after-drop/variant.sh "$RUNNER_TEMP/variant-preserve"
-      - name: The rounds
-        run: >-
-          VARIANT="$RUNNER_TEMP/variant-preserve" DRIVER=held_asks.py lab/redial-after-drop/run.sh --rounds 2
-          --arms 500ms,500ms-preserve,one,one-preserve,chrome-500ms,chrome-500ms-preserve
+      - name: The hand-off stand-in's rounds
+        run: DRIVER=handoff.py lab/redial-after-drop/run.sh --rounds 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

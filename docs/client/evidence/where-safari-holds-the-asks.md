@@ -208,3 +208,21 @@ rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/r
   current frame on it (8 of 8 `500ms` rounds, against none of 8 before the handler, §8's run). The restored context does
   not hold the thread again in any round. So the reader's wait on these runners is now about 15 s once per context, not
   the rest of the session.
+
+## 10. The hand-off, on a stand-in (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether an explicit hand-off (`transferToImageBitmap` in the worker, `transferFromImageBitmap` on a
+`bitmaprenderer` canvas in the page) frees Safari's thread. It is a change to the page's canvas, so it is **proposed, not
+built**, and only if this stand-in shows it frees the thread; if the stand-in's product-shaped arm does not hold, the
+stand-in decides nothing and the page says so.
+
+**The stand-in** (`lab/redial-after-drop/handoff.html`, `handoff-worker.js`, driven by `handoff.py`): the product's paint
+module, unchanged, in a worker with beat.js, painting a new 512 × 512 16-bit frame each paint: one, then seven 500 ms
+apart, then 30 s watched. Arm `transferred` gives it the page's canvas by `transferControlToOffscreen`, as the product
+does; arm `bitmap` gives it an `OffscreenCanvas` of its own and posts each frame's `ImageBitmap` to the page. Safari and
+Chrome each; three rounds an arm, seed 1224, both images. *What it lacks*: the controller, the store, the downloader, the
+decoders and the session; a frame made in the worker, not received.
+
+*Predictions* (theory): `transferred` holds as the product does (a silence of about 15 s after a paint, then the loss);
+`bitmap` holds no more than 2 s, every paint done. **Refuted** if `bitmap` holds as well (then no hand-off the page can
+choose frees it on these runners, and the real-GPU check decides). Chrome: no silence over 1 s in either arm.
