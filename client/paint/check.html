@@ -120,6 +120,43 @@ globalThis.limits = async () => {
     edge: await outcome(white(largest, 1)),
   };
 };
+/**
+ * The claim: after a lost context is restored, the painter is told and paints again, the same frame uploaded anew; while
+ * lost, it refuses by name.
+ */
+globalThis.restore = async () => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(4, 4);
+  const lost = Promise.withResolvers();
+  const restored = Promise.withResolvers();
+  start(canvas, () => lost.resolve(), () => restored.resolve(true));
+  const gl = canvas.getContext("webgl2");
+  const context = gl.getExtension("WEBGL_lose_context");
+  const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
+  // 5 bytes a row: an upload under the default 4-byte row alignment fails.
+  const pixels = new SharedArrayBuffer(15);
+  new Uint8Array(pixels).fill(255);
+  const frame = { pixels, width: 5, height: 3, bits: 8, components: 1, signed: false };
+  const outcome = async (same) => {
+    try {
+      await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
+      const p = new Uint8Array(4);
+      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+      return { painted: true, centre: p[0] };
+    } catch (e) {
+      return { painted: false, reason: e.message };
+    }
+  };
+  const before = await outcome(false);
+  context.loseContext();
+  await lost.promise;
+  // A restore is allowed once the lost event's dispatch has ended, a task later.
+  await new Promise((r) => setTimeout(r));
+  const whileLost = await outcome(true);
+  context.restoreContext();
+  const told = await Promise.race([restored.promise, new Promise((r) => setTimeout(() => r(false), 2000))]);
+  return { before, whileLost, told, after: await outcome(true) };
+};
 globalThis.ready = true;
 </script>
 </body>

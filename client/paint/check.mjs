@@ -55,7 +55,9 @@ async function run(dpr, all, patches = {}, probe = "check") {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = probe === "limits" ? await page.evaluate(() => globalThis.limits()) : await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
+  const r = probe === "limits" ? await page.evaluate(() => globalThis.limits())
+    : probe === "restore" ? await page.evaluate(() => globalThis.restore())
+    : await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]);
   await context.close();
   return r;
 }
@@ -68,12 +70,22 @@ const zoom1 = argv.includes("--zoom1");
 function overLimit(l) {
   const n = l.largest;
   const wrong = [];
-  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 4 × 4 white frame did not paint white (${JSON.stringify(l.before)})`);
+  if (!l.before.painted || l.before.centre !== 255) wrong.push(`a 5 × 3 white frame did not paint white (${JSON.stringify(l.before)})`);
   if (l.wide.painted || !l.wide.reason.includes(`${n + 1} × 1`) || !l.wide.reason.includes(String(n))) wrong.push(`${n + 1} × 1 not refused by name: ${JSON.stringify(l.wide)}`);
   if (l.wide.centre !== 0) wrong.push(`the frame before the refused one still shown (centre ${l.wide.centre})`);
   if (l.wideAgain.painted) wrong.push(`${n + 1} × 1 painted when sent again as the same frame`);
   if (l.tall.painted) wrong.push(`1 × ${n + 1} not refused`);
   if (!l.edge.painted) wrong.push(`${n} × 1, at the limit, refused: ${l.edge.reason}`);
+  return wrong;
+}
+
+/** What `restore()` in check.html got wrong, one line each; none when a restored context paints the frame again. */
+function overRestore(r) {
+  const wrong = [];
+  if (!r.before.painted || r.before.centre !== 255) wrong.push(`a 5 × 3 white frame did not paint white (${JSON.stringify(r.before)})`);
+  if (r.whileLost.painted || !r.whileLost.reason.includes("lost")) wrong.push(`painted while lost: ${JSON.stringify(r.whileLost)}`);
+  if (!r.told) wrong.push("the restore not told");
+  if (!r.after.painted || r.after.centre !== 255) wrong.push(`the same frame not painted white after the restore: ${JSON.stringify(r.after)}`);
   return wrong;
 }
 
@@ -95,7 +107,10 @@ if (mode === "check") {
   const wrong = overLimit(limit);
   for (const w of wrong) console.log(`  FAIL ${w}`);
   console.log(wrong.length ? "the painter's limit: NOT HELD" : `a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
-  process.exit(bad || wrong.length ? 1 : 0);
+  const unrestored = overRestore(await run(1, [], {}, "restore"));
+  for (const w of unrestored) console.log(`  FAIL ${w}`);
+  console.log(unrestored.length ? "the painter after a restored context: NOT HELD" : "a restored context paints the same frame again");
+  process.exit(bad || wrong.length || unrestored.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
@@ -160,6 +175,17 @@ let placeOffset = 0;
   };
   for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
     const wrong = overLimit(await run(1, [], { "paint-worker.js": edits }, "limits"));
+    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
+  }
+  const RESTORE_MUTANTS = {
+    "the lost flag kept": [["    lost = null;\n    prepare();", "    prepare();"]],
+    "the lost context's textures kept": [["  source = tableTex = picture = null;\n", ""]],
+    "the lost context's programs kept": [["  programs.clear();\n", ""]],
+    "the restore not told": [["    prepare();\n    onRestored();", "    prepare();"]],
+    "the row alignment set on the first start only": [["  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);", "  if (!fbo) gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);"]],
+  };
+  for (const [name, edits] of Object.entries(RESTORE_MUTANTS)) {
+    const wrong = overRestore(await run(1, [], { "paint-worker.js": edits }, "restore"));
     console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
   }
   process.exit(0);

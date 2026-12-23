@@ -11,8 +11,8 @@ from pathlib import Path
 
 import drive
 
-PAGES = {**drive.PAGES, "ws": "http://127.0.0.1:8767"}
-# arm: browser, page, query, ms between steps, steps; `as-counted` is drive.py's control round, unchanged.
+PAGES = {**drive.PAGES, "ws": "http://127.0.0.1:8767", "chrome-preserve": "http://127.0.0.1:8768", "safari-preserve": "http://127.0.0.1:8769"}
+# arm: browser, page, query, ms between steps, steps; `as-counted` is drive.py's control round, unchanged; `-preserve`, variant.sh's copy.
 ARMS = {
     "as-counted": None,
     "500ms": ("safari", "safari", "&telemetry=1", 500, 7),
@@ -20,11 +20,18 @@ ARMS = {
     "one": ("safari", "safari", "&telemetry=1", 500, 1),
     "ws-500ms": ("safari", "ws", "&telemetry=1", 500, 7),
     "chrome-500ms": ("chrome", "chrome", "&telemetry=1", 500, 7),
+    "500ms-preserve": ("safari", "safari-preserve", "&telemetry=1", 500, 7),
+    "one-preserve": ("safari", "safari-preserve", "&telemetry=1", 500, 1),
+    "chrome-500ms-preserve": ("chrome", "chrome-preserve", "&telemetry=1", 500, 7),
+    "after-restore": ("safari", "safari", "&telemetry=1", 500, 1),
 }
+# `after-restore`: once the loss is shown and the view worker draws after it, this many more steps, as `500ms` paces them.
+AFTER_RESTORE_STEPS = 7
+RESTORE_WAIT_S = 45
 HOLD_S = 30
 PAINT_WAIT_S = 60
 
-# Every change of the frame number, the status line and the telemetry panel, on the host's clock.
+# Every change of the frame number, the status line and the telemetry panel, on the host's clock; beat.js's posts, if loaded.
 WATCH = """
 if (window.heldWatch) return true;
 const w = window.heldWatch = { log: [], probe: [], steps: [], done: false };
@@ -37,19 +44,31 @@ const note = () => {
 for (const el of [num, st]) new MutationObserver(note).observe(el, { childList: true, characterData: true, subtree: true });
 new MutationObserver(() => w.probe.length < 4000 && w.probe.push(Date.now())).observe(tel, { childList: true, characterData: true, subtree: true });
 note();
+const beats = w.beats = [];
+new BroadcastChannel("lab-beat").onmessage = (e) => beats.length < 40000 && beats.push({ ...e.data, got: Date.now() });
 return true;
 """
 STEPS = """
-const [everyMs, count] = arguments, w = window.heldWatch, num = document.getElementById("number");
+const [everyMs, count] = arguments, w = window.heldWatch, num = document.getElementById("number"), from = w.steps.length;
+w.done = false;
 const step = () => {
   dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
   w.steps.push({ at: Date.now(), number: num.textContent });
-  if (w.steps.length < count) setTimeout(step, w.steps[0].at + w.steps.length * everyMs - Date.now());
+  const k = w.steps.length - from;
+  if (k < count) setTimeout(step, w.steps[from].at + k * everyMs - Date.now());
   else w.done = true;
 };
 step();
 """
 PAINTED = "return window.heldWatch.log.find((r) => r.at >= arguments[1] && r.number === arguments[0])?.at ?? null;"
+# The loss as the page shows it, and the view worker's first beat whose draws pass its last count before the loss: [lost, drawn].
+REDRAWN = """
+const w = window.heldWatch, lost = w.log.find((r) => r.at >= arguments[0] && r.status.includes("context was lost"))?.at;
+if (!lost) return null;
+const view = w.beats.filter((b) => b.who.startsWith("view-worker") && "draws" in b);
+const before = view.filter((b) => b.got <= lost).at(-1)?.draws ?? 0;
+return [lost, view.find((b) => b.got > lost && b.draws > before)?.got ?? null];
+"""
 
 
 def one_round(a, arm):
@@ -71,12 +90,23 @@ def one_round(a, arm):
         run(STEPS, every_ms, count)
         while not run("return window.heldWatch.done"):
             time.sleep(0.1)
+        if arm == "after-restore":
+            deadline = time.monotonic() + RESTORE_WAIT_S
+            while not (seen := run(REDRAWN, row["firstStepAt"])) or seen[1] is None:
+                if time.monotonic() > deadline:
+                    break
+                time.sleep(0.2)
+            row["lostAt"], row["redrawnAt"] = seen or (None, None)
+            row["restepAt"] = int(time.time() * 1000)
+            run(STEPS, every_ms, AFTER_RESTORE_STEPS)
+            while not run("return window.heldWatch.done"):
+                time.sleep(0.1)
         row["lastStepAt"] = int(time.time() * 1000)
         row["owed"] = run("return document.getElementById('number').textContent").split(" · ")[0]
         hold = time.monotonic() + HOLD_S
         deadline = time.monotonic() + PAINT_WAIT_S
         while time.monotonic() < deadline:
-            row["paintedAt"] = run(PAINTED, row["owed"], row["firstStepAt"])
+            row["paintedAt"] = run(PAINTED, row["owed"], row.get("restepAt", row["firstStepAt"]))
             if row["paintedAt"] is not None and time.monotonic() > hold:
                 break
             time.sleep(0.2)

@@ -136,10 +136,10 @@ Recomputed in `claude/work-ledger:docs/queue/SAFARI-STEPPING-STALL-REVIEW/recomp
 * **Not (d) on this evidence, and not cleared of it.** Both runner images show it, the same Safari on two macOS
   majors; but both are virtual machines with a virtual GPU. Whether Safari on a real Apple GPU holds the asks is not
   measured. *Theory*, not tested: something that follows the second paint, in Safari's GPU process or between the page's
-  workers, waits on a fixed ~16 s timeout; which worker or call is not read by this run.
+  workers, waits on a fixed ~16 s timeout; which worker or call is not read by this run. *Read in §8 and §10: the view worker, at the transferred canvas's hand-off, not a call.*
 * **A second defect, derived from the same rows**: once the context is lost the painter never paints again
   (`client/paint/paint-worker.js` prevents the default on `webglcontextlost` and has no `webglcontextrestored` handler),
-  so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20.
+  so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20. *Fixed: §9, the painter repaints after the restore.*
 * **The fix row** is appended to the queue: first separate the view worker from the downloader (a probe of each),
   then find the call that holds it (a lab-only timing on this rig), remove the hold, and repaint after a restored
   context; the real-GPU check is the owner's (§7).
@@ -159,3 +159,190 @@ machines' virtual graphics chip. The fix row first tells the two workers apart, 
 viewer draw again after Safari restores its graphics. One quick check
 only you can do: on a Mac or iPhone, open the demo with `?preset=on-demand` and press the right arrow a few times — if
 every press shows a new frame, real hardware is not affected.
+
+## 8. Which worker is silent, and which call holds it (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: the fix. Each outcome and where it leads:
+
+* **The view worker silent, inside one WebGL call** (that call posted ≥ 10 s): if it is in `upload()` (a texture's
+  delete, re-create or upload), keep the textures and upload into them when the size holds; otherwise the call named.
+* **The view worker silent, after its last call** (no call slow, an `after …` gap ≥ 10 s): the frame's hand-off at the
+  task's end; try `preserveDrawingBuffer` or an explicit `transferToImageBitmap` hand-off.
+* **The downloader or a decoder silent, the view worker beating**: the probe's silence and the asks' wait are that
+  worker's (the review's reading, B1); this page's §6 reading of the thread is corrected in place, and the calls of
+  that worker are timed next.
+* **None silent while the probe is**: the hold is in a message's delivery, not a thread; the page says so.
+
+Whichever holds, a `webglcontextrestored` handler that remakes the painter's state and repaints is built and checked by
+`one` painting again after the loss.
+
+**The reading** (lab only, no product change): `lab/redial-after-drop/beats.sh` makes, on the CI checkout alone, the
+view worker, the downloader and each decoder import `lab/redial-after-drop/beat.js` first. Each posts a beat every 100 ms
+on a `BroadcastChannel` the page stamps on receipt, and the view worker posts each WebGL, canvas-setter or
+`postMessage` call of 20 ms or more and each gap of 20 ms or more from its last such call to its next task. Arms
+`500ms`, `one`, `chrome-500ms` (§3), two rounds each, seed 1224, both runner images, workflow
+`safari-paint-hold.yml`; read by `beat_summary.py`. The first run in which every arm reads is counted.
+
+*Predictions* (theory): the stall still shows (Safari's first step only, the probe silent about 16 s); Chrome's
+workers no silence over 1 s. Refuted if beat.js removes the stall: then the page says so and reads without it.
+
+**Result, run 51288884642** (rig `6ba0d23ad`, 2026-12-23 08:40–08:49 UTC, both images, 6 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/beats-1/`](../../../lab/redial-after-drop/rows/beats-1/), `beats.txt` and `summary.txt`
+per image). The stall held with beat.js loaded (Safari's first step only, 8 of 8 rounds; Chrome 7 of 7, 4 of 4).
+
+* **The view worker is the silent one.** In 8 of 8 Safari rounds its first beat the page got came 15.04–16.45 s after the
+  first step, and the page showed the loss 0.00–0.52 s after that beat (one at −0.01 s; corrected 2026-12-23, was "at
+  the loss, its status shown within 0.4 s": the worker beats first, and §6's fixed ~16 s end stands); the downloader and the three decoders beat throughout, their
+  longest silence 0.12–0.46 s. Chrome's view worker: 0.24–0.62 s at most.
+* **No call holds it.** Not one WebGL call, canvas setter or `postMessage` in the view worker took 20 ms or more; the one
+  gap posted was 0.44 s after the loss. So the thread is held **between tasks**, after a paint's last call returned:
+  the frame's hand-off to Safari's compositor (*derived*: nothing else the worker runs is outside a timed call or a
+  beat).
+* In one round (`macos-15`, `one`, order 1) the step's own ask was written at 14.97 s and its frame never painted: the
+  hold there began before the step, after frame 1's paint. The hold follows a paint, the first or the second.
+* So §6's open question is read: the view worker, not the downloader, by their own beats.
+
+## 9. A kept drawing buffer, and a repaint after a restored context (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether `preserveDrawingBuffer: true` ships as the fix (§8's second outcome, its simplest option), and whether
+the painter paints again once Safari restores the context.
+
+* **The fix** (theory): with the buffer kept, the hand-off copies it rather than swapping, so the worker does not wait for
+  a buffer the compositor holds. **Holds** if `500ms-preserve` paints 7 of 7 steps in every round of both images with the
+  view worker's longest silence under 2 s, and `chrome-500ms-preserve` paints 7 of 7 with each step painted no later than
+  `chrome-500ms`'s by more than 0.1 s at the median. **Refuted** by any Safari round stalled; then the explicit
+  `transferToImageBitmap` hand-off is next (a change to the page's canvas, proposed before it is built).
+* **The restore** (product, both copies): `webglcontextrestored` remakes the painter's state and repaints the current
+  frame. **Holds** if, in `one`, the view worker draws again after the loss; if Safari never restores the context, the
+  page says so and the loss stays final on these runners.
+
+**The run**: `variant.sh` copies the viewer and flips only that flag; `run.sh` serves the copy on ports 8768 (Chrome) and
+8769 (Safari) beside the product's pages. Arms `500ms`, `500ms-preserve`, `one`, `one-preserve`, `chrome-500ms`,
+`chrome-500ms-preserve`, two rounds each, seed 1224, both images, beat.js loaded in both copies. The first run in which
+every arm reads is counted.
+
+**Result, run 51291379017** (rig `3b839fea0`, 2026-12-23 08:53–09:04 UTC, both images, 12 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/rows/preserve-1/)).
+
+| arm | steps painted | view worker's longest silence | after the loss |
+|---|---|---|---|
+| `500ms` | the first, then the last at 15.41–15.69 s; 4 of 4 | 15.06–15.10 s from the first step | the last step's frame painted; no silence over 0.12 s to the round's end (18 s) |
+| `500ms-preserve` | the same, the last at 15.47–15.74 s; 4 of 4 | 15.06–15.46 s | the same |
+| `one`, `one-preserve` | the one step; 8 of 8 | 15.06–16.52 s | draws after the loss in 8 of 8 (the frame was painted before the hold) |
+| `chrome-500ms`, `-preserve` | 7 of 7; 8 of 8 | 0.23–0.66 s | never lost; each step painted within 0.01–0.10 s of the other copy's |
+
+* **A kept drawing buffer does not free the thread: refuted**, 4 of 4 rounds, both images.
+* **The restore holds**: Safari restores the context about 0.1 s after the loss, and the painter paints the reader's
+  current frame on it: in `one` and `one-preserve` 8 of 8 rounds, as pre-registered, and in all 16 Safari rounds of the
+  run; in §8's run, before the handler, none of its 8 Safari rounds (4 `500ms`, 4 `one`). (*Corrected 2026-12-23*: this
+  read "5 of 8" in the table and "8 of 8 `500ms` rounds" here; `beat_summary.py` compared the first and last beats after
+  the loss, so a repaint before the first missed it. It now counts from the last beat before the loss, and both runs'
+  `beats.txt` are regenerated from the same rows.) (*Corrected 2026-12-23*: this said the restored context does not hold
+  the thread again, so the wait was about 15 s once per context. These rounds carried one paint on each restored
+  context and watched 13.8–18.4 s after the loss, so they could not show it; §13 measured it: it holds again.)
+
+## 10. The hand-off, on a stand-in (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether an explicit hand-off (`transferToImageBitmap` in the worker, `transferFromImageBitmap` on a
+`bitmaprenderer` canvas in the page) frees Safari's thread. It is a change to the page's canvas, so it is **proposed, not
+built**, and only if this stand-in shows it frees the thread; if the stand-in's product-shaped arm does not hold, the
+stand-in decides nothing and the page says so.
+
+**The stand-in** (`lab/redial-after-drop/handoff.html`, `handoff-worker.js`, driven by `handoff.py`): the product's paint
+module, unchanged, in a worker with beat.js, painting a new 512 × 512 16-bit frame each paint: one, then seven 500 ms
+apart, then 30 s watched. Arm `transferred` gives it the page's canvas by `transferControlToOffscreen`, as the product
+does; arm `bitmap` gives it an `OffscreenCanvas` of its own and posts each frame's `ImageBitmap` to the page. Safari and
+Chrome each; three rounds an arm, seed 1224, both images. *What it lacks*: the controller, the store, the downloader, the
+decoders and the session; a frame made in the worker, not received.
+
+*Predictions* (theory): `transferred` holds as the product does (a silence of about 15 s after a paint, then the loss);
+`bitmap` holds no more than 2 s, every paint done. **Refuted** if `bitmap` holds as well (then no hand-off the page can
+choose frees it on these runners, and the real-GPU check decides). Chrome: no silence over 1 s in either arm.
+
+**Result, run 51293963914** (rig `fb4fb5493`, 2026-12-23 09:07–09:19 UTC, both images, 12 rounds each, no void;
+*measured*, rows [`lab/redial-after-drop/rows/handoff-1/`](../../../lab/redial-after-drop/rows/handoff-1/), `handoff.txt`
+per image; times from the second paint).
+
+| arm | paints done (of 8) | worker's longest silence | context |
+|---|---|---|---|
+| `transferred` (Safari) | 2, then the other six at 15.04–15.10 s; 6 of 6 rounds | 15.34–15.78 s, from the second paint | lost at 15.06–15.61 s, restored within 0.67 s |
+| `bitmap` (Safari) | 8, 0.6–0.7 s apart; 6 of 6 | 0.11–0.12 s | never lost |
+| `chrome-transferred`, `chrome-bitmap` | 8; 12 of 12 | 0.24–0.34 s | never lost |
+
+* **The stand-in holds as the product does**, so it can decide: the product's painter on a transferred canvas, with no
+  controller, store, downloader or session, is held about 15 s from its second paint, 6 of 6.
+* **The explicit hand-off frees it, on these runners: the prediction holds.** The same painter on its own
+  `OffscreenCanvas`, its frame posted as an `ImageBitmap` and shown by the page's `bitmaprenderer`, is never held and
+  never lost, 6 of 6, both images. So the hold is the transferred canvas's own hand-off in Safari (*derived*), not the
+  painter's calls.
+* Not measured: whether Safari on a real Apple GPU holds at all; what the bitmap hand-off costs a reader (one more
+  message a paint, and the frame shown by the page's thread, which a busy page then delays). Chrome's times here are
+  the worker's, not when the frame reached the screen.
+
+## 11. Proposed, not built: the bitmap hand-off (2026-12-23)
+
+The view worker paints into an `OffscreenCanvas` it makes, and after each paint posts `transferToImageBitmap()` to the page,
+which shows it with `transferFromImageBitmap` on a `bitmaprenderer` canvas; the page's canvas is no longer transferred.
+It changes the view's page half and its worker's paint call (`client/view/view.js`, `view-worker.js`), so it is a
+structural change, proposed here for review. *Theory, to be measured on the product:* Safari's steps all paint on these
+runners; the cost is the page's thread on every frame shown. *Decides it:* the owner's steps on a real Mac or iPhone
+first: if real hardware does not hold, the restore (built) bounds the runners' wait and nothing more is owed; if it
+holds, the hand-off is built and measured on the product, Safari's arms and Chrome's step-to-screen time interleaved.
+(*Corrected 2026-12-23* by §13: the restore does not bound the runners' wait, a restored context holds again, so the
+hand-off is owed on these runners whatever real hardware shows; the owner's check decides only whether readers on
+real hardware are hit as well.)
+
+## 12. For the owner (2026-12-23)
+
+The freeze has a precise cause now. On these Mac test machines, Safari stalls our viewer's drawing thread for about
+15 seconds right after it shows a picture: not while drawing, and most likely at the moment the finished picture is
+handed to the screen (inferred, and shown on a test page, not on the viewer itself). Everything queued behind that
+thread waits, including the asks for the next frames. Within a second after the stall ends, Safari gives up its
+graphics context. The viewer now redraws as soon as Safari gives the context back, so it no longer freezes for good.
+But it is not enough: a later check stepped through frames after that recovery, and the stall came back at the next
+picture, every time (*corrected 2026-12-23*: this said it does not freeze again in that session; the earlier rounds
+had shown only one picture after the recovery). So on these machines a reader would wait about 15 seconds every
+picture or two. We also found a way around the stall: when the drawing thread hands the picture over as an image that
+the page puts on screen, instead of drawing straight onto the page's canvas, Safari never stalled on the same
+machines. That changes how the viewer's page shows its pictures, so it is a proposal, not built; on these machines it
+is now the only fix found. Your quick check on a real Mac or iPhone (`?preset=on-demand`, press the right arrow a few
+times) tells whether real readers are hit too: if it freezes, the hand-off is urgent; if not, it is still owed for
+Safari on machines like these test ones.
+
+## 13. Steps on a restored context (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether the restore (built, §9) is enough on these runners. §9's rounds carried one paint on each restored
+context and sent no step after it, so they cannot show a hold after a restored context's next paint (§8: the hold
+follows a paint, the first or the second).
+
+* **Holds**: in `after-restore`, all 7 steps after the restore paint, and the view worker's longest silence from the
+  first of them is under 2 s, every round of both images. Then §9, §11's rule and §12 stand, scoped to these rounds.
+* **Refuted**: a second silence of about 15 s after a step on the restored context. Then the reader on these runners
+  waits about 15 s every one or two steps, the restore is not enough, and §11's bitmap hand-off is owed on these
+  runners whatever real hardware shows.
+* **Neither**: no loss within 45 s of the first step, or no draw after it; the round says so and decides nothing.
+
+**The run**: `held_asks.py` arm `after-restore`, the product's Safari page: one step; once the page shows the loss and
+the view worker's draw count passes its last count before the loss, seven steps 500 ms apart, then 30 s watched.
+Interleaved with `500ms` (§3), two rounds each, seed 1224, both runner images, beat.js loaded (§8); workflow
+`safari-paint-hold.yml`, read by `beat_summary.py` and `held_summary.py`. The first run in which every arm reads is
+counted. *Fixtures*: §3's (80 copies of one 16-bit grey frame on the runner's loopback); GitHub's macOS runners,
+virtual machines, not a real Apple GPU (§10).
+
+**Result, run 51299294269** (rig `8cb166661`, 2026-12-23 09:35–09:42 UTC, both images, 4 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/restore-1/`](../../../lab/redial-after-drop/rows/restore-1/), `summary.txt` and
+`beats.txt` per image; times from the first step).
+
+| arm | the restore | steps after it | view worker's longest silence from them | the last step's frame |
+|---|---|---|---|---|
+| `after-restore` | lost at 15.07–15.74 s, drawn again at 15.62–16.68 s | from 15.79–16.71 s: the first painted 0.02–0.05 s later, the other six never | 15.03–15.53 s, starting at the first; 4 of 4 | painted at 31.38–34.35 s, 12.6–15.3 s after the last step |
+| `500ms` | lost at 15.56–15.71 s | none sent | — (15.06–15.70 s from the first step) | painted at 15.62–15.77 s; 4 of 4 |
+
+* **A restored context holds again: refuted, 4 of 4 rounds, both images.** The restore's repaint and the next step's
+  paint went through, and then the view worker ran nothing for about 15 s, as on the first context; the steps' asks
+  were written 15.12–15.14 s after the first of them. The other workers beat throughout (longest silence 0.11–0.31 s).
+  The hold follows the context's second paint, the restore's being its first (*derived*, as §6's "second paint").
+* So on these runners the reader waits about 15 s every second paint, the restore included, not once per session:
+  the restore turns a permanent freeze into repeated ones. By this section's rule, §11's hand-off is owed on these
+  runners whatever real hardware shows. Not read: whether the context was lost a second time (the page's status keeps
+  the first loss's text after a restore).
