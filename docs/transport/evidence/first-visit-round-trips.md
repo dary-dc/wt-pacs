@@ -142,6 +142,74 @@ Round trips are slopes over 40 / 80 / 160 ms (**measured**); "won" counts the ro
 * (a) and (c) on one address exclude each other (socket(7), derived); with HTTP/3 the transport at 443 needs a second address
   and the hint, which ties the transport on its own port with the hint.
 
+## Re-run where TCP pays its own slow start (pre-registered 2026-12-23, before the first counted visit)
+
+**Why.** The run above relayed TCP above TCP, which pays no slow start (`docs/rig-limits.md` §3), so every HTTP/2 arm was
+flattered past the page while HTTP/3 paid nginx's real window. This re-run puts the browser, the release's nginx and its
+server on one packet path, `link_impair.py --tun`, where both protocols' packets share one queue and one clock.
+
+**Decision** (the held [`deploy-h3-held.diff`](first-visit-round-trips/deploy-h3-held.diff)):
+
+| outcome on `config` and `session`, `h3-record` against `today` | leads to |
+| --- | --- |
+| (1) wins by ≥ 0.75 round trips with the page as it is | apply the held diff; the reader's gain is the `session` difference |
+| (1) ties or loses, (2) wins by ≥ 0.75 without the decoder WASM preload | apply it only with a page that does not preload the decoder WASM; the product viewer already preloads none (`client/viewer/index.html`, read at this branch), so its own cold open (option 3) is checked first |
+| ties or loses on both | drop the held diff: nginx 1.29.8's HTTP/3 does not pay for itself on a first visit |
+
+"Wins" is the slope difference past −0.75 **and** beating `today` (or `today-no-wasm-preload`) in at least 6 of the
+rounds paired at every delay.
+
+**Rig.** As the protocol above, with `TUN=1` (`lab/page-open/run.mjs` at `ea9e2faf7`): the whole run inside `unshare -n`; the
+browser in the relay's namespace (10.77.0.1), and per visit a fresh relay with the release image's nginx and the release's
+`series-server` started in its server namespace (10.77.0.2), every IPv4 packet crossing the relay. Link: half the round
+trip each way, `--rate-kbit 20000` both ways (the TUN plane needs a rate, rig-limits §3; under its 100 Mbit ceiling),
+a 300-packet tail-drop queue (180 ms at 20 Mbit, above the 160 ms round trip's 400 KB). nginx's TCP is **CUBIC**, Linux's
+default, set on its listening sockets by `lab/stream-shape/tcp_cc.c` built for musl (the namespace's sysctl refuses a
+change: "Operation not permitted"; checked with `ss -tin` in the server namespace: `cubic`). nginx's QUIC runs its own
+controller. Every name resolves to 10.77.0.2 through `stub_dns.py` beside the browser, one round trip per query, as before;
+only `h3.test` has the HTTPS record. Each visit's tally (`overflowed` is the queue's drop, `unread` the rig's) goes to the
+run's stderr.
+
+| arm | page | its protocol | the page's preloads |
+| --- | --- | --- | --- |
+| `today` | `static.test` | HTTP/2, no record | `downloader.html` as is, the decoder's 300 KB WASM among them |
+| `h3-record` | `h3.test` | Alt-Svc + HTTPS record `alpn=h3` | as is |
+| `today-no-wasm-preload` | `static.test` | HTTP/2 | `downloader.html` without the decoder WASM's preload line, written per run |
+| `h3-record-no-wasm-preload` | `h3.test` | HTTP/3 | as the line above |
+
+The transport on its own port and the page's name in every arm. Delays 40, 80, 160 ms; 7 rounds; arms in `lab/order.mjs`'s
+Williams order per round. A VOID visit is reported, not rerun.
+
+```bash
+unshare -n sh -c "ip link set lo up && HOST=dns TUN=1 NGINX_ROOTFS=<dir> RELAY_ARGS='--rate-kbit 20000 --queue-pkts 300' \
+  RTTS=40,80,160 ROWS=lab/page-open/rows/first-visit-tun-2026-12-23.json NODE_PATH=$(npm root -g) node lab/page-open/run.mjs 7"
+```
+
+Needs `iproute2` and `musl-tools`; `<dir>` is the web image's amd64 manifest (`sha256:3bcf852a…`) unpacked from the
+registry by digest, each layer's sha256 checked against its digest, `nginx -V`: `nginx/1.29.8`.
+
+**Predictions** (**theory**: the loss above was the rig's flattery of HTTP/2; ±0.25 round trips a tie):
+
+1. `tls` ties across arms: on a real TCP the handshake's round trip falls before `secureConnectionStart`, so the
+   measure no longer holds it.
+2. `page`: `h3-record` −1 against `today` (the TCP handshake's round trip), as is `h3-record-no-wasm-preload` against
+   `today-no-wasm-preload`.
+3. `config` and `session`: `h3-record` −1 against `today`; `h3-record-no-wasm-preload` −1 against `today-no-wasm-preload`.
+4. `today`'s `config` slope rises above the flattered rig's 6.97: HTTP/2 now pays its window.
+5. Dropping the preload does not delay `session` in either protocol (the decoder WASM is not on the dial's path).
+
+Each is refuted by a slope outside its band, or for 2 and 3 by fewer than 6 paired wins at any delay.
+
+**Disclosed before counting:** two uncounted bring-up runs (one round at 40 and 160 ms, all four arms; one round at 40 ms,
+two arms) were seen before these predictions were written. In the first, `today` against `h3-record` was `page` 3.91 /
+2.99, `config` 8.75 / 7.94, `session` 14.54 / 13.89, and without the preload `config` 7.01 / 6.52: in direction with 2, 3
+and 4, and not inside 3's band. No queue drop and no unread packet in the second's two tallies.
+
+**Limits.** One 4-core container; a userspace relay at 20 Mbit with no loss but its queue's; a stand-in resolver; the
+downloader page, not the product viewer (the reader's own wait is not claimed); fresh server processes every visit (their
+start is in the fixed ms, not the slope); nginx without the image's Content-Security-Policy, as above; the browser's own TCP
+on the container's BBR (it sends only requests); times compared only between interleaved arms.
+
 ## For the owner, in plain words
 
 Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
