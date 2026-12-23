@@ -3,6 +3,7 @@ package net.wtpacs.appshellprobe
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.net.Socket
+import java.net.URI
 import kotlin.random.Random
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -14,6 +15,22 @@ class EchoServerTest {
     @Test
     fun acceptMatchesTheRfcExample() {
         assertEquals("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=", EchoServer.accept("dGhlIHNhbXBsZSBub25jZQ=="))
+    }
+
+    /** The echo answers at the URL the page is given: a listener on another address than the one dialled (Android's `getLoopbackAddress()`, `::1`, against `ws://127.0.0.1`) fails here. */
+    @Test
+    fun listensWhereThePageDials() {
+        EchoServer().use { server ->
+            val dialled = URI(server.url)
+            assertEquals("ws", dialled.scheme)
+            Socket(dialled.host, dialled.port).apply { soTimeout = 5_000 }.use { socket ->
+                val input = DataInputStream(socket.getInputStream().buffered())
+                val output = DataOutputStream(socket.getOutputStream().buffered())
+                handshake(input, output)
+                sendMasked(output, byteArrayOf(7))
+                assertFrame(0x82, byteArrayOf(7), readFrame(input))
+            }
+        }
     }
 
     /** Every length form (7-bit, 16-bit, 64-bit), each the shortest RFC 6455 §5.2 allows, and every size the page sends, to 4 MiB, comes back byte for byte. */
