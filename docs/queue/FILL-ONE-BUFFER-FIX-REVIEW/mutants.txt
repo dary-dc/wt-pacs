@@ -1,0 +1,4 @@
+M4-sessions-pipeline-drops: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::server::tests::lab_lever_fill_one_buffer_reaches_a_sessions_fill 
+M4b-sessions-pipeline-false: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::server::tests::lab_lever_fill_one_buffer_reaches_a_sessions_fill 
+M5-onto-drops: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::server::tests::lab_lever_fill_one_buffer_reaches_a_sessions_fill 
+M3-pipeline-drops: test result: FAILED. 182 passed; 2 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::pipeline::tests::the_one_buffer_lever_reaches_the_fill_reader     transport::server::tests::lab_lever_fill_one_buffer_reaches_a_sessions_fill 
