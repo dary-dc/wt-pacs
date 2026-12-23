@@ -1,0 +1,43 @@
+ok   scripts/comment_budget.sh
+ok   bash -c for f in docs/lines/*.md; do (( $(wc -c <"$f") <= 12288 )) || exit 1; done
+FAIL python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 447 files, 4892 links, 5592 backticked paths (381 named beside their commit or removal); 3 unresolved
+ok   scripts/check_personal_paths.sh
+ok   bash -c for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done
+FAIL timeout 600 node client/transport/ts/test/run.mjs
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+ok   timeout 600 node client/decode/decoder.test.mjs
+ok   timeout 600 node client/transport/downloader.test.mjs
+FAIL timeout 600 node client/transport/consumer.test.mjs
+FAIL every key listed is read (never read: decoder,digests,oneDownloader)
+1 failed
+ok   timeout 600 node client/transport/cache.test.mjs
+ok   timeout 600 node client/view/controller.test.mjs
+ok   timeout 600 node client/view/window.test.mjs
+ok   timeout 600 node client/viewer/pair.test.mjs
+ok   timeout 600 node client/view/view.test.mjs
+ok   timeout 600 node client/view/view-worker.test.mjs
+ok   timeout 600 node client/view/presets.test.mjs
+ok   timeout 600 node lab/viewer/start-summary.test.mjs
+ok   python3 server/dev-server.test.py
+FAIL bash client/scripts/check_worker_safe.sh
+missing client/transport/ts/dist/ws-session.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+FAIL timeout 600 node client/contract/run.mjs
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+FAIL timeout 1200 bash client/viewer/run_check.sh
+the decoder vendor is missing: bash client/decode/wasm/fetch_openjph.sh (or skip every browser step: scripts/gate.sh --no-browser)
+ok   timeout 1500 cargo test -q -p series-server
+ok   timeout 1500 cargo test -q -p series-server --features lab-levers
+subgate: 17 ok, 6 failed
+after 2f051f131: ok   node client/transport/consumer.test.mjs; ok   node client/transport/downloader.test.mjs. The other failures need the WASM/TS client builds, the decoder vendor or are the 3 links unresolved before this branch.
