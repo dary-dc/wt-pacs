@@ -30,9 +30,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The viewer in an app shell** (2026-12-23): `claude/viewer-in-app-shell`, `lab/viewer-shell/`, the shipped page in
   WKWebView (iOS simulator) and an Android WebView (emulator) over `lab/loopback-relay`, which now carries the opening
   ask; the start-up guard relaxed on that branch only. Results:
-  [`../native/evidence/viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md); its blind review next. Owed:
-  the owner's word on the start-up guard and on the cache below iOS 26; a phone's viewer check for the emulator's
-  off-by-one paint.
+  [`../native/evidence/viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md); reviewed and fixed (an iOS rerun:
+  the stall of 1 fill in 24 on iOS 18.6 did not recur, cause not found); its fix review next. Owed: the owner's word on the start-up guard and on the cache below iOS 26; the
+  painter's fractional cells on a GPU (`client/paint/README.md`), which the emulator's Δ 1 at DPR 2.63 falls under.
 * **The viewer with no socket to the app** (2026-12-23): `claude/app-trial-no-socket` (draft PR into
   `claude/viewer-in-app-shell`), the client `app` over the app's scheme (iOS) and a message port or shared memory
   (Android), and the WebView's own HTTP/3 across emulated switches. Results:

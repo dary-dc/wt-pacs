@@ -124,9 +124,14 @@ folder per run's commit, `setup-<commit>`):
    was neither served nor refused: *derived*, the decoder is a worker started inside the downloader's worker, and its
    module imports bypass the app's interception, so they go to a host that does not exist and the module graph fails
    (a plain `error` event, no message). Not traced in Chromium's source; DevTools did not attach to the nested workers
-   (`8966591b1`). The shell then serves the page over loopback (above). What it costs the route: an Android shell
-   cannot serve this client from `shouldInterceptRequest` (or `WebViewAssetLoader`, which rides on it) while the client
-   starts its decoders from its downloader.
+   (`8966591b1`). The shell then serves the page over loopback (above). What it costs the route, *scope: this shell
+   at WebViews 133 and 162*: served through `shouldInterceptRequest`, the client did not start its decoders. *Corrected
+   2026-12-23 (this said an Android shell cannot serve this client from `shouldInterceptRequest` or
+   `WebViewAssetLoader`):* the rows do not show which context fetched which file (`decoder.js` is logged served once
+   with 1, 2 or 3 decoders asked, and `client/viewer/list.js` `VIEWER_CODE` names `decoder.js` and `frame-buffer.js`
+   among the files the list preloads), so the nested worker's bypass is derived, not shown, and no source was found.
+   The smallest check that would show it, not run: a page on `appassets.androidplatform.net` starting a module worker
+   inside a worker, with one static import, each intercepted path logged.
 
 ## Results, 2026-12-23 (measured, behaviour only)
 
@@ -134,8 +139,11 @@ The protocol above was pushed at `b2b0bf444`, before any run; its one correction
 before the counted Android run. **Counted runs**: iOS, run 51244816959 at `3426e7a67` (no iOS file changed after it),
 rows [`viewer-in-app-shell/run-51244816959-3426e7a67/`](viewer-in-app-shell/run-51244816959-3426e7a67/); Android, run
 51261537959 at `e2e6652ac`, rows [`viewer-in-app-shell/run-51261537959-e2e6652ac/`](viewer-in-app-shell/run-51261537959-e2e6652ac/).
-`python3 lab/viewer-shell/verdict.py` on both gives the table. Every visit wrote its row; no miss, no content or render
-process lost, no visit timed out. Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
+`python3 lab/viewer-shell/verdict.py` on both gives the table. *Added 2026-12-23:* the iOS run was started as a setup
+run (`3426e7a67`'s message) and named counted after its rows were read (`4c497dac0`); no selection is seen, as the
+iOS setup run at `f452cea5c` gives the same table cell for cell. Every visit wrote its row; no miss, no content or render
+process lost. *Corrected 2026-12-23 (this said "no visit timed out"):* one fill stalled, iOS 18.6 round 3 *again*
+(below). Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
 `BE2A.250530.026.F3`, WebViews 133.0.6943.137 (*stock*) and 162.0.8232.0 (*snapshot*).
 
 | pass | iOS 18.6 | iOS 26.2 | Android, stock 133 | Android, snapshot 162 |
@@ -148,7 +156,14 @@ process lost, no visit timed out. Fixtures as §The fixture: Xcode 16.4, the iOS
 | back from the background, a frame asked | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 
 Beside the passes (*measured*): no page was cross-origin isolated on iOS (as `ios-shell.md` i1) or on stock 133; the
-snapshot's was, through the allowlist. Every frame of every visit passed its digest. After each return the asked frame
+snapshot's was, through the allowlist. Every frame that arrived passed its digest. *Corrected 2026-12-23 (this said
+every frame of every visit, and iOS 18.6 "still fills exact"):* **one counted fill stopped short**, iOS 18.6 round 3
+*again*: `received 51`, `exact 51` of `n 56`, `fillMs null`, status "received 52, exact 52 … filling", the third
+read-back `{"error": "never arrived", "i": 55}`, so the check waited out its `deadline=300`. The pass's cell does not
+move (that pass is 0 of 3 on iOS 18.6 for its cache), but a fill that stops is a failing part with a cause of its own.
+Beside it, the same runtime's round-1 *first* fill took 48 410 ms where every other iOS fill of this run took 2 to 9 s.
+The run's `relay.log` holds three `session ended: connection lost: timed out` and five WebSocket resets, unstamped, so
+none can be tied to a visit; the server's log went to a file the job did not keep. Cause not found: §Rerun. After each return the asked frame
 came over the wire (the status line's count rose by one), so the loopback socket or its redial carried it.
 
 **The two failures and their causes.**
@@ -159,21 +174,70 @@ came over the wire (the status line's count rose by one), so the loopback socket
   relaunch loses (*derived*, from the code). *Source*: MDN's compatibility data,
   `api/FileSystemFileHandle.json` (fetched 2026-12-23): `createWritable`, `"safari": {"version_added": "26"}`,
   `safari_ios` mirroring it; `createSyncAccessHandle` (a worker's synchronous handle) `"version_added": "15.2"`. So
-  on an iPhone below iOS 26 the page in a shell, like Safari, caches nothing between visits; the page still fills
-  exact.
+  on an iPhone below iOS 26 the page in a shell, like Safari, caches nothing between visits; the page fills from the
+  wire instead (8 of 9 fills exact and whole; the ninth stalled, above).
 * **On the emulator every read-back differs by one level from the CPU reference** (frames 0, 28, 55 and 55 windowed,
   both WebViews, every visit), while iOS's Apple GPU and desktop Chromium's SwiftShader (setup above) gave 0. The
-  renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Theory, not
-  traced*: a rounding difference in that translator's shader arithmetic; nothing here tells whether a phone's GPU
-  paints exact. The digests say the decoded pixels are exact; only the paint differs.
+  renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Corrected
+  2026-12-23 (this offered a rounding difference in that translator as the theory):* the read-backs are at zoom 1 but
+  at the emulator's DPR, `1082x2273` device pixels, about 2.63 per CSS pixel, so the painter filters at fractional
+  positions; there [`client/paint/README.md`](../../../client/paint/README.md) already measures "at most 1 code on fit
+  and zooms 2 and 0.5" on SwiftShader, and its exact cells are 1:1 at DPR 1 and 2 only. So Δ 1 is inside the
+  painter's own measured bound at a non-integer DPR, not a cost of the route; the protocol's rule (worst 0) still
+  fails it, as written. A phone's GPU at such a DPR may differ by 1 as well (the README: "the fractional zooms are
+  unproved"). The digests say the decoded pixels are exact.
 
 **Verdict, scope: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI,
 one HTJ2K series.** The product's viewer page, unchanged but for its start-up guard, runs in both systems' web views
 over the loopback relay: it opens, fills exact, jumps, scrolls, comes back from the background and asks a frame. What
 the route costs, as found: on iOS, the start-up guard (the app-scheme page is never isolated) and, below iOS 26, the
-cache between visits; on Android, the page cannot be served through `shouldInterceptRequest` (setup run 5), so the
-shell serves it over loopback; the emulator's paint is off by one level, which only a phone can confirm or clear. The
-relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+cache between visits; on Android, this shell could not serve the page through `shouldInterceptRequest` at WebViews 133
+and 162 (setup run 5, cause derived), so it serves it over loopback. The emulator's paint differs by one level, inside
+the painter's measured bound at a fractional DPR, not a route cost (*corrected 2026-12-23*). One fill of 24 on iOS
+18.6 stalled, not again in the rerun; cause not found (§Rerun). The relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+
+## Rerun, iOS, 2026-12-23: the stalled fill
+
+*Named before it ran.* The iOS visits of §The visits and the passes, as written: 3 rounds, iOS 18.6 and 26.2, the same
+fixture. **Counted: the `ios` job's run on the commit that adds this section** (its message opens `[ios]`; the Android
+job does not run on it). What changed is lab logging only, to place a stall: the relay writes one line per event,
+stamped in Unix seconds and numbered by WebSocket session (opened with its opening ask, each frame from the server,
+each item to the page, each message from the page, the end and its error); the server's own log, stamped, is kept
+(`host/server.out`); each row carries its visit's `start` and `end`. A stall is then placed by frame: not from the
+server, from the server but not to the page, or to the page but not counted by it.
+
+**Results** (*measured*, behaviour only; Xcode 16.4, `macos-15`, the fixture above). Run 51267646542 at `8c013addc`,
+rows, the relay's log and the server's under
+[`viewer-in-app-shell/run-51267646542-8c013addc/`](viewer-in-app-shell/run-51267646542-8c013addc/);
+`lab/viewer-shell/verdict.py` gives the table, `lab/viewer-shell/sessions.py` each relay session against its visit.
+
+| pass | iOS 18.6 | iOS 26.2 |
+| --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 |
+| fill, painted = decoded | 3 of 3 | 3 of 3 |
+| jump | 3 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 |
+| second visit from the cache | 0 of 3: none read from the cache | 2 of 3 read, **1 missed** (below) |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 |
+
+* **The stall did not recur.** Every fill's relay session carried the 56 frames from the server and all 56 to the
+  page (12 sessions; no frame from the server left unforwarded), and every observed fill counted 56 of 56 exact with
+  read-backs worst 0. Across the four iOS runs on this page (two counted, two setup), **1 of 24 fills on iOS 18.6
+  stalled, and none of 23 on iOS 26.2; cause not found.** The slow round-1 first fill on 18.6 came again, shorter
+  (14 865 ms against 3 to 11 s for the other fills here; between visits on one runner only, no phone's time). What
+  would find it: a run that repeats it with this logging, which places the stop by frame; more rounds on iOS 18.6
+  raise the chance of one.
+* **One visit missed, the harness's.** iOS 26.2 round 1 *again*'s row is byte-equal to the *first* visit's: the
+  harness read the previous visit's `check.json` before the relaunched app had removed it, and the app was stopped
+  before it reported. Its relay session opened with no opening ask and carried no frame (*derived*: the page was
+  reading from the cache, as in rounds 2 and 3, whose sessions carried none either); not counted as a pass. Fixed in
+  the lab: both `run.sh` remove the last visit's files before each launch. No earlier row is a copy (checked over
+  every run's rows).
+* **The relay's "timed out" lines are the return visits'.** In round 1 on both runtimes, the return's QUIC session
+  ended `connection lost: timed out` (the server's log says the same) after the page sat in the background, and the
+  page dialled a new socket for the frame asked after the return (1 frame, painted); in rounds 2 and 3 one socket
+  carried the whole visit. That is §Predictions' "a socket the system closed in the background is dialled again",
+  holding; no fill session timed out.
 
 ## In plain words, for the owner
 
@@ -187,7 +251,11 @@ Safari version lacks the file-writing call our cache uses; the page still works,
 the app must serve the page from a little local web server rather than the usual "intercept" hook, because our
 decoder threads' files slip past that hook. And on the Android emulator the drawn picture was one brightness step off
 from the reference, probably the emulator's graphics, not the phone's; a real phone should be checked. To get this far
-we also fixed the relay, which ignored the page's first request. **Owner's decisions:** whether the client's start-up
+we also fixed the relay, which ignored the page's first request. One more thing, after review: once in 24 loads on the older
+iPhone system the download stopped five pictures short; we ran the iPhone half again with the relay logging every
+picture it passed on, and it did not happen again, so its cause is still unknown and the logging is in place for the
+next time. The Android brightness step turned out to be the drawing code's own known rounding when the screen's pixel
+density is not a whole number, already recorded for it, not something the app adds. **Owner's decisions:** whether the client's start-up
 check may drop its isolation requirement for app shells (the iOS shell needs it), and whether the cache should gain a
 path for iOS below 26 (`createSyncAccessHandle` in the downloader's worker, available since 15.2), or accept no cache
 there.

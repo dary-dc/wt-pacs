@@ -14,7 +14,7 @@ serve() {
     -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
     -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
-  "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" \
+  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" \
     >"$out/server.out" 2>"$out/server.log" &
   SERVED=($!)
   until grep -q '^cert_sha256=' "$out/server.out"; do kill -0 "${SERVED[0]}" || { cat "$out/server.log"; return 1; }; sleep 0.2; done

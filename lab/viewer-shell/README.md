@@ -9,11 +9,13 @@ results: [`docs/native/evidence/viewer-in-app-shell.md`](../../docs/native/evide
 lab/viewer-shell/ios/run.sh SERIES.sbnd METADATA.json iOS-18-6 iOS-26-2   # macOS with Xcode
 lab/viewer-shell/android/run.sh SERIES.sbnd METADATA.json LABEL           # a booted emulator; GRADLE= the gradle command
 python3 lab/viewer-shell/verdict.py OUT/rows.jsonl
+python3 lab/viewer-shell/sessions.py OUT/rows.jsonl OUT/host/relay.log          # each relay session against its visit (iOS rows)
 ```
 
 Both need `series-server`, `loopback-relay` and `client/transport/ts/dist/ws-session.js` built; `serve.sh` starts the
 host's side and writes the tree each app serves; `drive.js` is the return visit's steps. The workflow
-`.github/workflows/viewer-in-app-shell.yml` does all of it on a push to `claude/viewer-in-app-shell`. Behaviour only:
+`.github/workflows/viewer-in-app-shell.yml` does all of it on a push to `claude/viewer-in-app-shell` (`[ios]` or `[android]` in the commit
+message runs one system). Behaviour only:
 no time from a simulator or an emulator is a phone's.
 
 **With no socket between page and app** ([`docs/native/evidence/viewer-without-socket.md`](../../docs/native/evidence/viewer-without-socket.md)):
