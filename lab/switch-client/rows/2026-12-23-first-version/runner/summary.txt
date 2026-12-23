@@ -1,0 +1,14 @@
+runs 216, misses 0: 
+P1 W-read reconnect: late in 1 of 12 rounds (phi [0.269]), under 0.30 s - D_rt: 1
+P1 W-read make-before-break: late in 2 of 12 rounds (phi [0.269, 0.003]), under 0.30 s - D_rt: 2
+P1 W-read move: late in 0 of 12 rounds (phi []), under 0.30 s - D_rt: 0
+P1 B-read reconnect: late in 1 of 12 rounds (phi [0.315]), under 0.30 s - D_rt: 0
+P1 B-read make-before-break: late in 0 of 12 rounds (phi []), under 0.30 s - D_rt: 0
+P1 B-read move: late in 0 of 12 rounds (phi []), under 0.30 s - D_rt: 0
+P2 W-jump move - make-before-break (s): [-0.095, -0.364, -0.156, -0.34, -0.193, -0.37, -0.334, -0.193, -0.365, -0.135, -0.332, -0.334]; outside -0.16..-0.04: 9 of 12; below -0.10: 11; half_f [0.5, 0.52, 0.51, 0.52, 0.5, 0.52, 0.51, 0.51, 0.51, 0.51, 0.51, 0.51]
+P3 B-jump make-before-break - move jump_wait_s: [-0.091, -0.088, -0.085, -0.089, -0.086, -0.089, -0.083, -0.089, -0.089, -0.087, -0.085, -0.091]; move faster by > 0.1 s: 0 of 12
+P3 B-read make-before-break - move late_s: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; move faster by > 0.1 s: 0 of 12
+P4 B-jump reconnect - make-before-break (s): [0.444, 0.438, 0.617, 0.621, 0.446, 0.618, 0.617, 0.618, 0.444, 0.565, 0.618, 0.621], predicted [0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281, 0.281]; over 0.1 s: 12 of 12
+P4 B-dead reconnect - make-before-break late sum (s): [0.982, 1.011, 1.192, 0.953, 0.596, 0.951, 0.809, 1.25, 1.424, 0.555, 0.875, 0.998], predicted [0.745, 0.758, 0.6, 0.75, 0.489, 0.717, 0.672, 0.629, 0.771, 0.482, 0.697, 0.764]; over 0.1 s: 12 of 12; make-before-break late in 0; rounds apart (D_rt >= 0.5 s): 0; ready (s) mbb [1.083, 1.083, 1.083, 1.083, 1.083, 1.084, 1.083, 1.084, 1.083, 1.083, 1.083, 1.083]
+P5 W-early reconnect - move late sum (s): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], allowed [0.336, 0.337, 0.332, 0.328, 0.335, 0.337, 0.332, 0.329, 0.333, 0.335, 0.331, 0.334]; move better by more: 0 of 12
+P5 W-early make-before-break - move late sum (s): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], allowed [0.333, 0.336, 0.33, 0.337, 0.33, 0.332, 0.329, 0.331, 0.333, 0.33, 0.332, 0.333]; move better by more: 0 of 12

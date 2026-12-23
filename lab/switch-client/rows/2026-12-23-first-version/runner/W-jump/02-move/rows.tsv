@@ -1,0 +1,66 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=600757540860
+527	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+82756	handshake	-	-	conn=0 1rtt
+82421	answered	-	-	socket=0
+1019765	due	0	-	-
+83869	ask	0	-	conn=0
+172723	first_byte	0	-	-
+312486	half	0	307748	-
+472726	last_byte	0	607240	-
+1000274	cpu	-	-	us=10844
+1956765	due	1	-	-
+1020574	ask	1	-	conn=0
+1110298	first_byte	1	-	-
+1235090	half	1	317998	-
+1356906	last_byte	1	607240	-
+2893765	due	2	-	-
+1957714	ask	2	-	conn=0
+2000314	cpu	-	-	us=7189
+2044349	first_byte	2	-	-
+2166804	half	2	305226	-
+2293978	last_byte	2	607240	-
+3830765	due	3	-	-
+2894707	ask	3	-	conn=0
+2985040	first_byte	3	-	-
+3000967	cpu	-	-	us=7244
+3106259	half	3	310903	-
+3231049	last_byte	3	607240	-
+3231049	jump	32	-	from=3
+3231049	due	32	-	-
+3232188	ask	32	-	conn=0
+3319842	first_byte	32	-	-
+3443518	half	32	310902	-
+3443554	switch	32	-	kill -USR1 4821
+3444495	switch_exit	-	-	exit status: 0
+3445730	netlink	-	-	del_addr
+3445742	netlink	-	-	del_route
+3445743	netlink	-	-	del_route
+3445744	netlink	-	-	del_route
+3568003	send_error	-	-	socket=0 Network is unreachable (os error 101)
+3568008	send_error	-	-	socket=0 Network is unreachable (os error 101)
+3647797	netlink	-	-	new_route
+3647797	change	-	-	os src=10.1.0.2->10.2.0.2
+3647797	in_flight	-	-	32:310894
+3648023	move	-	-	socket=1
+3728911	answered	-	-	socket=1
+4001013	cpu	-	-	us=9103
+4056746	last_byte	32	607240	-
+5105049	due	33	-	-
+4169136	ask	33	-	conn=0
+4258751	first_byte	33	-	-
+4441881	half	33	305280	-
+4569059	last_byte	33	607240	-
+5000451	cpu	-	-	us=7399
+6042049	due	34	-	-
+5105995	ask	34	-	conn=0
+5195097	first_byte	34	-	-
+5314553	half	34	303808	-
+5442339	last_byte	34	607240	-
+6000980	cpu	-	-	us=6924
+6979049	due	35	-	-
+6042642	ask	35	-	conn=0
+6133608	first_byte	35	-	-
+6252399	half	35	306646	-
+6379010	last_byte	35	607240	-
+6379050	end	-	-	done twice=0 udp_rx=4986310 conns=1

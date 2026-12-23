@@ -3,6 +3,7 @@
 
 mod netlink;
 mod path;
+mod reader;
 mod rows;
 mod run;
 mod wire;
@@ -15,6 +16,8 @@ use std::time::Instant;
 pub enum Mode {
     /// A new connection from a new socket; while the old address stays, the old one first finishes what it owes.
     Reconnect,
+    /// A new connection from a new socket, the old one dropped at the dial whether or not its address stays.
+    PlainReconnect,
     /// The same connection moved to a new socket (`Endpoint::rebind_abstract`).
     Migrate,
     /// Nothing done on a change: one connection on an unbound socket, which the OS routes per datagram.
@@ -32,7 +35,7 @@ pub enum Trigger {
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Ask {
-    /// One `request_frame` every `--pace-ms`, each frame of `--frames` once, in order.
+    /// One `request_frame` every `--pace-ms`, `--ahead` frames before the reader reaches them, each frame once.
     Pace,
     /// One `stream_frames` of `--frames`.
     Fill,
@@ -60,6 +63,11 @@ pub struct Args {
     pub ask: Ask,
     #[arg(long, default_value_t = 100)]
     pub pace_ms: u64,
+    #[arg(long, default_value_t = 1)]
+    pub ahead: u32,
+    /// `F:J`: once frame F is whole, the reader jumps to frame J (pace only).
+    #[arg(long, value_parser = jump)]
+    pub jump: Option<(u32, u32)>,
     /// `A-B`, both included.
     #[arg(long, value_parser = frames)]
     pub frames: (u32, u32),
@@ -74,7 +82,8 @@ pub struct Args {
     /// Android: a network up beside the default (mobile kept up), moved to while the default has no route.
     #[arg(long)]
     pub standby: Option<path::NetId>,
-    /// `MS=CMD` or `first_byte:F=CMD`: `sh -c CMD` at MS ms on the rows' clock, or at frame F's first byte; repeatable.
+    /// `MS=CMD`, `first_byte:F=CMD` or `half:F=CMD`: `sh -c CMD` at MS ms on the rows' clock, at frame F's first byte,
+    /// or once half of frame F has arrived; repeatable.
     #[arg(long, value_parser = switch)]
     pub switch: Vec<Switch>,
 }
@@ -83,6 +92,7 @@ pub struct Args {
 pub enum When {
     At(std::time::Duration),
     FirstByte(u32),
+    Half(u32),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -93,11 +103,17 @@ pub struct Switch {
 
 fn switch(s: &str) -> Result<Switch> {
     let (when, command) = s.split_once('=').context("WHEN=CMD")?;
-    let when = match when.strip_prefix("first_byte:") {
-        Some(frame) => When::FirstByte(frame.parse()?),
-        None => When::At(std::time::Duration::from_millis(when.parse()?)),
+    let when = match (when.strip_prefix("first_byte:"), when.strip_prefix("half:")) {
+        (Some(frame), _) => When::FirstByte(frame.parse()?),
+        (_, Some(frame)) => When::Half(frame.parse()?),
+        _ => When::At(std::time::Duration::from_millis(when.parse()?)),
     };
     Ok(Switch { when, command: command.to_string() })
+}
+
+fn jump(s: &str) -> Result<(u32, u32)> {
+    let (from, to) = s.split_once(':').context("F:J")?;
+    Ok((from.parse()?, to.parse()?))
 }
 
 fn frames(s: &str) -> Result<(u32, u32)> {
@@ -111,15 +127,17 @@ fn frames(s: &str) -> Result<(u32, u32)> {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    if args.zero_rtt && args.mode != Mode::Reconnect {
-        bail!("--zero-rtt is for --mode reconnect");
+    if args.zero_rtt && !matches!(args.mode, Mode::Reconnect | Mode::PlainReconnect) {
+        bail!("--zero-rtt is for a reconnect");
     }
     let start = Instant::now();
+    let mono_ns = rows::monotonic_ns();
     let out: Box<dyn std::io::Write + Send> = match &args.rows {
         Some(p) => Box::new(std::fs::File::create(p).with_context(|| p.display().to_string())?),
         None => Box::new(std::io::stdout()),
     };
-    let rows = rows::Rows::new(start, out);
+    let mut rows = rows::Rows::new(start, out);
+    rows.row(start, "clock", None, None, &format!("monotonic_ns={mono_ns}"));
     let (signals, watch) = tokio::sync::mpsc::unbounded_channel();
     let runtime = tokio::runtime::Runtime::new()?;
     runtime.block_on(async {
@@ -149,6 +167,17 @@ mod tests {
         assert_eq!(at, Switch { when: When::At(std::time::Duration::from_secs(8)), command: "svc wifi disable".into() });
         let on = switch("first_byte:16=settings put global k=1").unwrap();
         assert_eq!(on, Switch { when: When::FirstByte(16), command: "settings put global k=1".into() });
+        assert_eq!(
+            switch("half:40=kill -USR1 7").unwrap(),
+            Switch { when: When::Half(40), command: "kill -USR1 7".into() }
+        );
         assert!(switch("soon=x").is_err() && switch("8000").is_err());
+    }
+
+    /// A jump names the frame whose arrival starts it, then the frame jumped to.
+    #[test]
+    fn a_jump_names_its_moment_then_its_frame() {
+        assert_eq!(jump("3:40").unwrap(), (3, 40));
+        assert!(jump("3").is_err() && jump("3:x").is_err());
     }
 }

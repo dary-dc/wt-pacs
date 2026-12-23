@@ -14,10 +14,12 @@ use wtransport::tls::{rustls::RootCertStore, Sha256Digest};
 pub const ALPN: &[u8] = b"wt-pacs/1";
 
 pub enum Net {
-    /// Any media bytes read: what ends the silence.
-    Read { at: Instant },
+    /// Any media bytes read: what ends the silence; `frame` once its head is read.
+    Read { at: Instant, frame: Option<u32>, bytes: u64 },
     Handshake { conn: u32, at: Instant, note: &'static str },
     FirstByte { frame: u32, at: Instant },
+    /// Half of the frame's envelope read, once a stream; `bytes` read by then.
+    Half { frame: u32, bytes: u64, at: Instant },
     Whole { frame: u32, bytes: u64, at: Instant },
     Broken { conn: u32, frame: Option<u32>, bytes: u64, at: Instant, why: String },
     Refused { frame: u32, reason: String, at: Instant },
@@ -94,7 +96,7 @@ async fn envelopes(mut uni: quinn::RecvStream, conn: u32, net: UnboundedSender<N
         while got < head.len() {
             match uni.read(&mut head[got..]).await {
                 Ok(Some(n)) => {
-                    let _ = net.send(Net::Read { at: Instant::now() });
+                    let _ = net.send(Net::Read { at: Instant::now(), frame: None, bytes: n as u64 });
                     got += n;
                     if got == head.len() {
                         let frame = u32::from_be_bytes(head[4..].try_into().expect("4 bytes"));
@@ -118,12 +120,17 @@ async fn envelopes(mut uni: quinn::RecvStream, conn: u32, net: UnboundedSender<N
             }
         };
         let mut read = FRAME_HEAD_LEN as u64;
+        let mut half = false;
         while read < total {
             let room = scratch.len().min((total - read) as usize);
             match uni.read(&mut scratch[..room]).await {
                 Ok(Some(n)) => {
-                    let _ = net.send(Net::Read { at: Instant::now() });
+                    let _ = net.send(Net::Read { at: Instant::now(), frame: Some(frame), bytes: n as u64 });
                     read += n as u64;
+                    if !half && 2 * read >= total {
+                        half = true;
+                        let _ = net.send(Net::Half { frame, bytes: read, at: Instant::now() });
+                    }
                 }
                 end => {
                     let why = end.map_or_else(|e| e.to_string(), |_| "ended inside a frame".into());
