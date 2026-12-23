@@ -1,0 +1,2 @@
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer llvmpipe, or similar, fill 6143 ms, first exact on screen 665 ms, readbacks 0:0 1:0 2:0 2:0, page heard 17 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (firefox, ts)
