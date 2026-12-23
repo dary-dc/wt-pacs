@@ -105,7 +105,7 @@ jobs:
         run: |
           FIREFOX_PATH="$(ls -d ~/.cache/ms-playwright/firefox-*/firefox/firefox | head -1)" NODE_PATH="$(npm root -g)" \
             xvfb-run -a node client/viewer/check.mjs --series "$RUNNER_TEMP/studies/grey.sbnd" --decoder htj2k --engine firefox 2>&1 | tee firefox.log
-      # Chromium first, as the control; check.mjs drives Chromium alone: a playwright found first on NODE_PATH launches WebKit in its place, the self-signed certificate taken.
+      # Chromium first, as the control; check.mjs drives Chromium alone: a playwright found first on NODE_PATH launches WebKit in its place, windowed under Xvfb (headless it has no WebGL2), the self-signed certificate taken.
       - name: WebKit without WebTransport, through nginx on 443
         run: |
           T="$RUNNER_TEMP/tls" && mkdir -p "$T"
@@ -117,7 +117,7 @@ jobs:
           cat >"$W/index.js" <<'JS'
           const pw = require(process.env.PLAYWRIGHT_REAL);
           const launch = async () => {
-            const browser = await pw.webkit.launch();
+            const browser = await pw.webkit.launch({ headless: false });
             const newContext = browser.newContext.bind(browser);
             browser.newContext = async (o) => {
               const context = await newContext({ ...o, ignoreHTTPSErrors: true });
@@ -136,7 +136,7 @@ jobs:
           CHROME_ARGS="--ignore-certificate-errors" NODE_PATH="$(npm root -g)" \
             node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee chromium-without-webtransport.log
           PLAYWRIGHT_REAL="$(npm root -g)/playwright" NODE_PATH="$RUNNER_TEMP/webkit:$(npm root -g)" \
-            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee webkit.log
+            xvfb-run -a node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee webkit.log
           grep -q "client ws" webkit.log
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
