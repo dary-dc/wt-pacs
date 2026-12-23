@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 07:47 UTC
-heartbeat: 2026-12-23 08:26 UTC
+heartbeat: 2026-12-23 08:28 UTC
 by: DYK6jYLd
-outputs: claude/safari-stepping-stall, 11977c9e0
+outputs: claude/safari-stepping-stall, 0405a5b9a, PR 726
 
 ## Resume
 
+2026-12-23 08:28 UTC: 0405a5b9a: verdict, line doc, draft PR 726 pushed; fix row appended (128cfad2a on ledger). Next: scripts/gate.sh --quick --brief --log /tmp/wt-ledger/docs/queue/SAFARI-STEPPING-STALL/gate.log, commit log, ledger.py done
 2026-12-23 08:26 UTC: 11977c9e0: counted rows + §5–§7 verdict (a) pushed. Next: append PAINT-HOLD fix row + review to docs/queue-measure-2026-12-22.md on claude/work-ledger, line doc client.md, gate, draft PR into claude/viewer-across-drops
 2026-12-23 08:19 UTC: counted run 51283299912 at ab1b92d5b in its rounds; next as before
 2026-12-23 08:09 UTC: ab1b92d5b: setup run 1 rows committed (view worker's probe silent ~16 s after the first step's paint, every Safari arm, both images; ws arm void). Counted run 51283299912 in progress. Next: download artifacts to lab/redial-after-drop/rows/held-counted/<image>/, summarise, write §5 + verdict, append fix row + review to the queue file, line doc, PR
