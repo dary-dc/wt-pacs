@@ -2693,6 +2693,10 @@ more, 300 · 40, if the first holds. Simplest first: the patch, not a controller
 a separate decision for the owner (design.md and the code disagree on today's default, §9). Fixtures and limits as
 WT-START-MODE's.
 
+*Added 2026-12-23 (WT-START-MODE-REVIEW, m2):* today every slow visit leaves ProbeRtt into ProbeBw (the pipe declared full during the
+capped rounds) and every fast one into Startup; the run reads, per visit, the mode BBR is in at frame 0 and whether it reached
+ProbeBw before it, as a second check of the prediction. `docs/queue/WT-START-MODE-REVIEW/findings.md`.
+
 ### WT-START-PROBE-RTT-FIX-REVIEW
 
 Blind, §Reviews.
