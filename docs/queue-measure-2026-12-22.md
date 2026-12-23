@@ -383,6 +383,8 @@ Closes 2026-12-29 23:59 UTC.
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
 | APPLE-NETWORK-CHANGE-FIX | 12-23 00:35 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
 | APPLE-NETWORK-CHANGE-FIX-REVIEW | 12-23 00:35 | APPLE-NETWORK-CHANGE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-2 (appended by APPLE-NETWORK-CHANGE-FIX-REVIEW, 12-23 01:35) | 12-23 01:35 | — | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-2-REVIEW | 12-23 01:35 | APPLE-NETWORK-CHANGE-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
 | ELEMENT-BUFFER-CONTROL | 12-22 22:05 | — | `claude/element-buffer-control`: a page and a small cell; draft PR | 12-25 12:00 |
 | ELEMENT-BUFFER-CONTROL-REVIEW | 12-22 22:05 | ELEMENT-BUFFER-CONTROL done | blind, §Reviews; not merged | 12-26 12:00 |
 | NEXT-PATHS | 12-22 22:05 | — | `docs/queue/NEXT-PATHS/page.md` | 12-24 20:00 |
@@ -2676,6 +2678,20 @@ comment budget as before.
 
 Blind, §Reviews: B1 closed (the correction and the `quiet` cell's pre-registration before its run, its rows what it says),
 M1 to M5 and the minors as worded, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### APPLE-NETWORK-CHANGE-FIX-2 (appended by APPLE-NETWORK-CHANGE-FIX-REVIEW, 12-23)
+
+*Plan.* `docs/queue/APPLE-NETWORK-CHANGE-FIX-REVIEW/findings.md` n1 and n2, on `claude/apple-network-change` from
+`6cc8d62a2`, in `docs/transport/evidence/apple-network-change.md` only, each corrected in place with a dated note (disk-access
+§2's way): n1, §5 *What would strengthen it*'s "the same early close on an iPhone" as the findings word it; n2, the `quiet`
+results' server-log line gives `macos-15`'s `closed by peer` and `macos-26`'s `stream reset by peer`, each at the page's own
+close, none `timed out`. No run, no other file. Checked: n2's counts from the committed `server.log`s (`grep -c`); links and
+comment budget as before. Second round: a blocker found by its review ends `blocked` for the owner.
+
+### APPLE-NETWORK-CHANGE-FIX-2-REVIEW
+
+Blind, §Reviews: n1 and n2 closed as the findings word them, nothing else changed. Ends "ready to merge: branch, commit" or,
+a second round past, `blocked` for the owner.
 
 ### ELEMENT-BUFFER-CONTROL
 
