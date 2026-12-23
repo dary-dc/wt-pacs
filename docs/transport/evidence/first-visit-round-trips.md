@@ -333,6 +333,64 @@ with a 12-frame synthetic HTJ2K series (`lab/fixtures/decode_c512`, no digests),
 canvas; nginx without the image's Content-Security-Policy (as both runs above); fresh server processes every visit; times
 compared only between interleaved arms.
 
+### Results (2026-12-23, `run.mjs` at `4e85ab1d3`, the protocol pushed at `d83294345` before the first counted visit)
+
+**Fixtures and limits:** as the protocol above; one 4-core cloud container; 84 visits, **1 VOID** (`viewer-h3-record`, 80 ms,
+round 6: a relay late), no failure; `unread 0 0` in every tally, so the rig lost nothing, but **the link's queue dropped packets
+in every visit at 80 and 160 ms** (all four arms, median 1 290 to 2 578 server-to-client packets a visit) and in 1 of 28 at
+40 ms: the fill of ~3 900 packets overruns the 300-packet queue past its 40 ms. The 42 hooked visits' frames are bit-exact to
+the first's; the `reader` arms' pixels are not read (no hook). Raw rows:
+`lab/page-open/rows/first-visit-viewer-2026-12-23.json`; the report and the tallies:
+[`run-viewer-2026-12-23.txt`](first-visit-round-trips/run-viewer-2026-12-23.txt),
+[`run-viewer-2026-12-23.err.txt`](first-visit-round-trips/run-viewer-2026-12-23.err.txt). Slopes in round trips over
+40 / 80 / 160 ms (**measured**).
+
+| arm | tls | page | config | frame | fill | document |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `reader-today` | 1.00 | 4.00 | 8.00 | 18.29 | 19.47 | h2 21/21 |
+| `reader-h3-record` | 1.01 | **3.01** | **6.99** | **17.13** | 18.21 | h3 21/21 |
+| `viewer-today` | 1.01 | 4.00 | 11.03 | 21.57 | 22.61 | h2 21/21 |
+| `viewer-h3-record` | 1.00 | **3.01** | **10.05** | 18.45 | 20.30 | h3 20/20 |
+
+| pair (HTTP/3 − HTTP/2, same round), median ms and won at 40 / 80 / 160 ms | page | config | frame | fill |
+| --- | --- | --- | --- | --- |
+| `reader` | −41 7/7, −81 7/7, −159 7/7 | −38 7/7, −78 7/7, −158 7/7 | −12 7/7, −60 7/7, **−140 5/7** | −18 7/7, −75 6/7, −164 6/7 |
+| `viewer` (the hook) | −40 7/7, −80 6/6, −162 7/7 | −36 7/7, −70 6/6, −159 7/7 | −30 6/7, −40 4/6, −386 5/7 | −25 6/7, +45 3/6, −290 6/7 |
+
+Against the predictions:
+
+1. **Held.** `tls` 1.00 ± 0.01 in every arm.
+2. **Held.** `page` −0.99 in both pairs, won in every paired round.
+3. **Held.** The reader's `config` −1.01, won 7/7 at every delay: on the viewer the config is not queued behind the preloads.
+4. **Refuted by its win count, not its slope.** The reader's `frame` −1.16, inside the band, but won 5 of 7 at 160 ms. There
+   each arm's frame 0 falls in two clusters about 230 ms apart (`today` 2 921–2 969 and 3 154–3 178 ms, `h3-record` 2 728–2 746
+   and 2 990–3 038) while its config spreads 11 to 14 ms; the two losses (+24, +50) pair a low `today` with a high `h3-record`,
+   the two largest wins (−448, −430) the reverse. The spread comes after the config, in the dial and the first frame, and every
+   visit at 160 ms lost packets at the queue; which of the two makes the clusters is not isolated.
+5. **Held on `config` (−0.98, 7/7, 6/6, 7/7), refuted on `frame`** (−3.12, won 6/7, 4/6, 5/7): the hooked pair's frame 0 spreads
+   by up to 474 ms at 160 ms, above the gap it would measure.
+6. **Held.** The hook's `config` is 3.03 round trips after the reader's on HTTP/2 and 3.06 on HTTP/3.
+7. `fill`: the reader's −1.26, won 7/7, 6/7, 6/7; with the queue's drops in every visit at 80 and 160 ms.
+
+**The downloader's config preload** (the fair re-run's finding): with `crossorigin` Chrome's net log at 160 ms shows one
+`/wt/dev-transport.json` request in a `today` visit; the line put back as it was (the mutant) shows two, 346 ms apart (net log
+`URL_REQUEST_START_JOB` events, one uncounted visit each). Neither visit reached frame 0: this container has no
+`client/decode/wasm/vendor/openjph/` (a build product the fair re-run's container had), so the downloader's decoder failed
+after the config; the count does not depend on it.
+
+### Verdict (scope: this TUN plane at 20 Mbit with its 300-packet queue, the viewer with a 12-frame synthetic series, one container)
+
+* **By the pre-registered rule, the third row: narrowed to the page and the config.** HTTP/3 with the record takes one round
+  trip off the viewer's page and its config, won in every paired round at every delay. The reader's first picture is
+  **1.16 round trips sooner by slope** (12, 60, 140 ms at 40, 80, 160), but it won 5 of 7 rounds at 160 ms, below the 6 the
+  rule asks: the gain on frame 0 is not established past the queue's drops, which every visit at 80 and 160 ms met.
+* **The held diff stands as the fair re-run took it** (one round trip to the page, kept through the config on the product
+  viewer as well); what this plane cannot say is whether a reader sees all of it at frame 0 when the link drops.
+* **The viewer's half round trip** that the downloader without its WASM preload lost is not the viewer's: its config, asked
+  from `head.js`, keeps the full round trip.
+* **The lab hook costs three round trips before the config** on either protocol: a cold open measured through it is late by
+  that much, and its frame 0 spreads too far here to decide a one-round-trip question.
+
 ## For the owner, in plain words
 
 Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
@@ -340,8 +398,11 @@ connection one network round trip faster. It needs only a different published po
 for the page with a DNS record gets the page itself one round trip sooner. The first test said the scripts after the page then
 arrived later and ate that gain, but that test bench gave ordinary HTTPS an unfair head start. On a fair bench, where both
 kinds of connection ramp up their speed the same way, HTTP/3 with the record keeps its round trip on the test page: the
-picture connection starts about one round trip sooner, at every delay tried. So the recommendation is now to turn it on. On a
-page shaped like the real viewer, the gain is closer to half a round trip, so one more check on the viewer itself is queued to
-say how much a reader gains. The fair bench also showed that preloading the large decoder file early costs about two round
+picture connection starts about one round trip sooner, at every delay tried. So the recommendation is now to turn it on. The
+test page without its early decoder file suggested the real viewer would gain only half of that; on the real viewer, run the
+way a reader opens it, the page and its connection settings both arrive one round trip sooner in every paired visit, so that
+half was the test page's, not the viewer's. The first picture arrives about one round trip sooner on average too (12, 60 and
+140 ms at round trips of 40, 80 and 160 ms), but at 160 ms it lost 2 of 7 paired visits, where the simulated link was
+dropping packets during the series' transfer; by the rule set before the run, that falls short of proving the picture gain. The fair bench also showed that preloading the large decoder file early costs about two round
 trips on either protocol; the real viewer already does not do that. The two changes still compete for the same port on one
 address. Nothing is applied: both changes are on the branch as diffs.
