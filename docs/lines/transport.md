@@ -101,7 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
-* [Short drops](../transport/evidence/short-drops.md): over #680; #715, review fixes in (B1 the runners' Caddy logs, m1–m4), fix review next.
+* [Short drops](../transport/evidence/short-drops.md): over #680; #715, fixed, its review next.
 
 ## PRs
 
