@@ -1,0 +1,27 @@
+# check.mjs --leave at 979ffb86f's check, view.js/viewer.js per variant; c141 = playwright 1.56.1's Chromium 141.0.7390.37 (full binary by CHROME_PATH), c159 = Chrome for Testing 159.0.8154.112; driver playwright 1.63.0; order seeded 20261223; 4-core cloud container, loopback, grey-16 x3, TS client; 2026-12-23
+variant browser rep exit seconds why
+base c159 0 0 4.2 
+noDirect c141 0 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noPagehide c141 2 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noDirect c159 2 0 3.8 
+base c159 1 0 3.9 
+tip c159 1 0 3.9 
+noDirect c159 0 0 3.8 
+noPagehide c141 1 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noPagehide c159 1 0 3.9 
+noDirect c159 1 0 3.8 
+base c141 0 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noDirect c141 1 1 33.5 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noPagehide c141 0 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+tip c141 1 0 3.7 
+base c141 1 1 33.6 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+noPagehide c159 0 0 3.8 
+tip c159 2 0 3.7 
+tip c141 2 0 3.9 
+tip c159 0 0 4.0 
+noDirect c141 2 1 33.7 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+tip c141 0 0 4.0 
+base c141 2 1 33.7 1 s after a page left for another page: no fill in 15 s, the status line reads "frame 1 of 3 · client ts · delivery view · received  
+base c159 2 0 3.9 
+noPagehide c159 2 0 3.9 
+finished
