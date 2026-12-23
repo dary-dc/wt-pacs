@@ -186,7 +186,8 @@ jobs:
             [ "$VISIT_REPORTS" = 1 ] || return 0
             mv /var/lib/wt-pacs-reports/visits.log /var/lib/wt-pacs-reports/visits.log.1 && nginx -s reopen && sleep 2
             curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"team","visit":"reopen"}' "https://$NAME/visit-report" | grep -x 204
-            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log)" = 1 ] && [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log.1)" = 2 ]
+            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log)" = 1 ]
+            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log.1)" = 2 ]
             stat -c '%U %a' /var/lib/wt-pacs-reports /var/lib/wt-pacs-reports/visits.log
             if grep -F '[emerg]' /var/log/nginx/error.log | grep -F visits.log; then return 1; fi
           }
