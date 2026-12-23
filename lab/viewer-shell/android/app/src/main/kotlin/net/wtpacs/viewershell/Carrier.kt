@@ -5,7 +5,6 @@ import android.os.Looper
 import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
-import androidx.webkit.WebViewFeature
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -19,13 +18,14 @@ import java.util.concurrent.TimeUnit
 /**
  * One page session on the port a dial brought, bridged to the relay (the native part's stand-in), as
  * client/transport/ts/app-session.ts reads it: docs/native/evidence/viewer-without-socket.md §The links.
- * `shared`: the relay's bytes go through one shared ring instead of ArrayBuffer messages.
+ * `ring`: the page's shared memory, which the relay's bytes go through instead of ArrayBuffer messages; one session
+ * writes it at a time (the shell ends the last before the next).
  */
-class Carrier(private val port: WebMessagePortCompat, url: String, private val shared: Boolean, private val note: (String) -> Unit) {
+class Carrier(private val port: WebMessagePortCompat, url: String, ring: SharedArrayBuffer?, private val note: (String) -> Unit) {
     private val ui = Handler(Looper.getMainLooper())
     private val lock = Object()
-    private var ring: SharedArrayBuffer? = null
-    private var view: ByteBuffer? = null
+    private val shared = ring != null
+    private val view: ByteBuffer? = ring?.mapAndCreateByteBuffer()
     private var written = 0L
     private var read = 0L
     @Volatile private var ended = false
@@ -60,16 +60,6 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
 
     private inner class Listener : WebSocketListener() {
         override fun onOpen(webSocket: WebSocket, response: Response) {
-            if (shared) {
-                if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER)) {
-                    note("shared memory not offered: WEB_MESSAGE_SHARED_ARRAY_BUFFER unsupported")
-                    webSocket.close(1011, "shared memory not offered by this WebView")
-                    return
-                }
-                ring = SharedArrayBuffer.allocate("carrier", RING_BYTES).also { view = it.mapAndCreateByteBuffer() }
-                link(JSONObject().put("link", "ring"))
-                post(WebMessageCompat(ring!!))
-            }
             link(JSONObject().put("link", "open"))
         }
 
@@ -82,7 +72,6 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
                 post(WebMessageCompat(bytes.toByteArray()))
                 return
             }
-            if (view == null) return
             var i = 0
             while (i < bytes.size && !ended) {
                 val n = minOf(RING_BYTES / 4, bytes.size - i)
@@ -123,6 +112,10 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
             written += n
             link(JSONObject().put("link", "at").put("at", at).put("n", n))
         }
+    }
+
+    fun close() {
+        socket.close(1000, "a new dial")
     }
 
     private fun end(code: Int, reason: String) {

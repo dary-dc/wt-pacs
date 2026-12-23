@@ -18,19 +18,19 @@ const native: Native = {
   },
 };
 
-/** The page's port to the app; each dial brings its own channel's end (`ports[0]`), one session each. */
-export function appPort(shared: boolean): MessagePort {
+/** What the app gives the page: its port, each dial bringing its own channel's end (`ports[0]`), and the shared memory. */
+export function appGift(shared: boolean): { port: MessagePort; ring: SharedArrayBuffer | null } {
   const { port1, port2 } = new MessageChannel();
+  const ring = shared ? new SharedArrayBuffer(RING_BYTES) : null;
   port2.onmessage = ({ data, ports }) => {
     const m = JSON.parse(data as string);
-    if (m.link === "dial") bridge(ports[0], m.url, shared);
+    if (m.link === "dial") bridge(ports[0], m.url, ring && new Uint8Array(ring));
   };
-  return port1;
+  return { port: port1, ring };
 }
 
-function bridge(port: MessagePort, url: string, shared: boolean) {
+function bridge(port: MessagePort, url: string, ring: Uint8Array | null) {
   const ws = native.relay(url);
-  const ring = shared ? new Uint8Array(new SharedArrayBuffer(RING_BYTES)) : null;
   let written = 0, read = 0;
   const waiting: Uint8Array[] = [];
   const post = (o: object) => port.postMessage(JSON.stringify(o));
@@ -50,10 +50,7 @@ function bridge(port: MessagePort, url: string, shared: boolean) {
       post({ link: "at", at, n: part.length });
     }
   };
-  ws.onopen = () => {
-    if (ring) post({ link: "ring" }), port.postMessage(ring.buffer);
-    post({ link: "open" });
-  };
+  ws.onopen = () => post({ link: "open" });
   ws.onmessage = ({ data }) => {
     if (typeof data === "string") return void port.postMessage(data);
     if (!ring) return void port.postMessage(data, [data as ArrayBuffer]);
@@ -114,9 +111,9 @@ export function installAppScheme() {
 export type AppLinkKind = "port" | "shared" | "scheme";
 
 /** The options a shell's page gives the `app` client for each link. */
-export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { appPort?: MessagePort } {
+export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { app?: ReturnType<typeof appGift> } {
   if (kind === "scheme") return { ...options, wsUrl: "viewer://app/carrier" };
-  return { ...options, wsUrl: "port:", appPort: appPort(kind === "shared") };
+  return { ...options, wsUrl: "port:", app: appGift(kind === "shared") };
 }
 
 /** The links' own claims, beyond the clauses every client meets. */

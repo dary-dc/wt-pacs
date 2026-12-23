@@ -14,6 +14,9 @@ type Link = {
   close(): void;
 };
 
+/** Android's shared memory reaches only the page's window (androidx.webkit's postWebMessage), so it comes beside the port. */
+export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
+
 type Sink = {
   text(message: string): void;
   bytes(chunk: Uint8Array): void;
@@ -27,11 +30,11 @@ export class TransportSession extends FrameSession {
     super({ ...options, readMin: undefined });
   }
 
-  /** `options.wsUrl` names the link; `options.appPort` is the app's port for `port:`. */
+  /** `options.wsUrl` names the link; `options.app` is what the app gave the page for `port:`. */
   static async connect(
     _url: string,
     _certSha256: string,
-    options: ConnectOptions & { appPort?: MessagePort } = {},
+    options: ConnectOptions & { app?: AppGift } = {},
   ): Promise<TransportSession> {
     const at = options.wsUrl ?? "";
     const target = options.fill ? openingAskUrl(at, options.fill) : at;
@@ -48,8 +51,8 @@ export class TransportSession extends FrameSession {
     };
     const stream = new ReadableStream<Uint8Array>({ start: (c) => void (media = c) });
     if (at.startsWith("port:")) {
-      if (!options.appPort) throw new Error("the app gave the page no port");
-      session.link = portLink(options.appPort, target, sink);
+      if (!options.app) throw new Error("the app gave the page no port");
+      session.link = portLink(options.app, target, sink);
     } else session.link = schemeLink(target, sink);
     await settleWithin(session.link.opened, () => session.link.close(), options.dialMs);
     void session.pumpFramedStream(stream).then(() => {
@@ -152,16 +155,15 @@ function join(parts: Uint8Array[]): Uint8Array {
 }
 
 /**
- * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close`, `ring` (the next message
- * is the shared memory) and `at` (a write of `n` bytes at `at` in it). docs/native/evidence/viewer-without-socket.md
+ * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close` and `at` (a write of
+ * `n` bytes at `at` in the shared memory). docs/native/evidence/viewer-without-socket.md
  */
-function portLink(app: MessagePort, target: string, sink: Sink): Link {
+function portLink(app: AppGift, target: string, sink: Sink): Link {
   // Each dial gets its own channel, so a re-dial's session never reads the last one's messages.
   const { port1: port, port2 } = new MessageChannel();
   let resolve!: () => void, reject!: (e: Error) => void;
   const opened = { promise: new Promise<void>((y, n) => ((resolve = y), (reject = n))), resolve: () => resolve(), reject: (e: Error) => reject(e) };
-  let ring: Uint8Array | null = null;
-  let awaitingRing = false;
+  const ring = app.ring && new Uint8Array(app.ring);
   let ended = false;
   const end = (code: number, reason: string) => {
     if (ended) return;
@@ -171,14 +173,10 @@ function portLink(app: MessagePort, target: string, sink: Sink): Link {
     sink.closed(code, reason);
   };
   port.onmessage = ({ data }) => {
-    if (typeof data !== "string") {
-      if (awaitingRing) return void ((awaitingRing = false), (ring = new Uint8Array(data as ArrayBufferLike)));
-      return void sink.bytes(new Uint8Array(data as ArrayBuffer));
-    }
+    if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
-    else if (m.link === "ring") awaitingRing = true;
     else if (m.link === "at" && ring) {
       // Copied out before the credit goes back, after which the app may write over it.
       sink.bytes(ring.slice(m.at!, m.at! + m.n!));
@@ -186,7 +184,7 @@ function portLink(app: MessagePort, target: string, sink: Sink): Link {
     } else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
-  app.postMessage(JSON.stringify({ link: "dial", url: target }), [port2]);
+  app.port.postMessage(JSON.stringify({ link: "dial", url: target }), [port2]);
   opened.promise.catch(() => {});
   return {
     opened: opened.promise,

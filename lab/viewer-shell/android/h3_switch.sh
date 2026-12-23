@@ -44,7 +44,7 @@ adb reverse tcp:8792 tcp:8792
 # A WebView reads its flags from this file on a debuggable device: the two the Chromium arm was given, the whole
 # certificate check off in case the list alone is not honoured, and its net log, which says why a GET failed.
 echo "debuggable: $(adb shell getprop ro.debuggable | tr -d '\r')" | tee "$OUT/webview.txt"
-adb shell "echo '_ --origin-to-force-quic-on=10.0.2.2:4443 --ignore-certificate-errors-spki-list=$SPKI --ignore-certificate-errors --log-net-log=netlog.json' > /data/local/tmp/webview-command-line"
+adb shell "echo '_ --origin-to-force-quic-on=10.0.2.2:4443 --ignore-certificate-errors-spki-list=$SPKI --ignore-certificate-errors --log-net-log=/data/user/0/net.wtpacs.viewershell/app_webview/netlog.json' > /data/local/tmp/webview-command-line"
 adb shell dumpsys webviewupdate | grep -i "current webview package" | tee -a "$OUT/webview.txt"
 adb install -r "$APK" > /dev/null
 
@@ -66,7 +66,7 @@ python3 "$HERE/webview_handover.py" --adb "$(command -v adb)" run --base http://
   --rounds "$ROUNDS" --arms fetch-fill --fill 60 --pace 0 --series cell --fetch-origin https://10.0.2.2:4443 \
   --fill-ms $((60 * 2 * PACE_MS)) 2>&1 | tee -a "$OUT/driver.log" || log "rounds failed"
 adb shell am force-stop net.wtpacs.viewershell
-adb exec-out run-as net.wtpacs.viewershell sh -c 'cat app_webview/netlog.json 2>/dev/null || find . -name "netlog*" -exec cat {} +' \
+adb exec-out cat /data/user/0/net.wtpacs.viewershell/app_webview/netlog.json \
   | gzip > "$OUT/netlog.json.gz" || true
 [[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
 python3 $S/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" "$OUT/clocks.txt" | tee "$OUT/rounds.jsonl"

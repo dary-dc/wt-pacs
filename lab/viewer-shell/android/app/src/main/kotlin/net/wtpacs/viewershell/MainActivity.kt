@@ -13,6 +13,7 @@ import android.webkit.WebChromeClient
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
 import androidx.webkit.WebViewClientCompat
@@ -102,6 +103,14 @@ class MainActivity : Activity() {
     private fun givePort() {
         val shared = intent.getStringExtra("link") == "shared"
         native.put("link", if (shared) "shared" else "messages")
+        // Posted to the window: a SharedArrayBuffer over a port is refused (measured, viewer-without-socket.md).
+        val ring = if (!shared) null else if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER)) {
+            note("shared memory not offered: WEB_MESSAGE_SHARED_ARRAY_BUFFER unsupported")
+            null
+        } else SharedArrayBuffer.allocate("carrier", Carrier.RING_BYTES).also {
+            WebViewCompat.postWebMessage(webView, WebMessageCompat(it), Uri.parse(ORIGIN))
+        }
+        var current: Carrier? = null
         val (mine, theirs) = WebViewCompat.createWebMessageChannel(webView)
         mine.setWebMessageCallback(object : WebMessagePortCompat.WebMessageCallbackCompat() {
             override fun onMessage(port: WebMessagePortCompat, message: WebMessageCompat?) {
@@ -109,7 +118,12 @@ class MainActivity : Activity() {
                 val session = message?.ports?.firstOrNull() ?: return note("a dial brought no port")
                 if (m.optString("link") == "dial") {
                     note("dial")
-                    Carrier(session, m.getString("url"), shared, ::note)
+                    if (shared && ring == null) {
+                        val m = JSONObject().put("link", "close").put("code", 1011).put("reason", "shared memory not offered by this WebView")
+                        return session.postMessage(WebMessageCompat(m.toString()))
+                    }
+                    current?.close()
+                    current = Carrier(session, m.getString("url"), ring, ::note)
                 }
             }
         })
@@ -213,9 +227,9 @@ class MainActivity : Activity() {
         const val PORT = 47200
         const val ORIGIN = "http://127.0.0.1:$PORT"
 
-        /** Before the page's own scripts: the port the app posts once the page has loaded. */
-        const val PORT_SCRIPT = "globalThis.viewerAppPort = new Promise((r) => addEventListener('message', " +
-            "(e) => { if (e.data === 'app-port') r(e.ports[0]); }));"
+        /** Before the page's own scripts: the shared memory and the port the app posts once the page has loaded. */
+        const val PORT_SCRIPT = "{ let ring = null; globalThis.viewerApp = new Promise((r) => addEventListener('message', (e) => {" +
+            " if (globalThis.SharedArrayBuffer && e.data instanceof SharedArrayBuffer) ring = e.data; if (e.data === 'app-port') r({ port: e.ports[0], ring }); })); }"
 
         /** The product's host's headers (server/dev-server.py), Document-Isolation-Policy added, connect-src naming the loopback relay. */
         val HEADERS = mapOf(
