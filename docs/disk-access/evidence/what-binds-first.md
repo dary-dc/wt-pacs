@@ -222,3 +222,7 @@ stage runs to its summary with every column filled: device bytes and busy time, 
 asker's rows beside the fills, the three arms in order. Untimed, one round, one host's virtual disk in use by nothing
 else known: no number is taken from it.
 
+The same smoke with the fourth arm, 2026-12-23 (the same command and container, its own 20 GiB series): all four arms ran
+to the summary, in order.py's order; only `F1`'s server logs carry the lever's warning, and its rows fill every column.
+Untimed, one round: no number is taken from it.
+
