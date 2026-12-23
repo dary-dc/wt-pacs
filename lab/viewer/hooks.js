@@ -4,7 +4,8 @@ import { run as runCheck } from "./check-page.js";
 
 const CHECK_VIEW = new URL("./check-view.js", import.meta.url).href;
 
-const carriesPixels = (v) => v instanceof SharedArrayBuffer || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof MessagePort ||
+// Undefined on a page that is not cross-origin isolated, as in an app shell: docs/native/evidence/viewer-in-app-shell.md.
+const carriesPixels = (v) => (typeof SharedArrayBuffer === "function" && v instanceof SharedArrayBuffer) || v instanceof ArrayBuffer || ArrayBuffer.isView(v) || v instanceof MessagePort ||
   (typeof v === "object" && v !== null && Object.values(v).some(carriesPixels));
 
 /** `lab`, the levers' settings; `?check=` makes these the viewer check's (client/viewer/check.mjs). */

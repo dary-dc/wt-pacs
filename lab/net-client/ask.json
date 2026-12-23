@@ -1,1 +1,1 @@
-{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "ws"], "rounds": 2, "run": "LAB-HOST-EARLIER", "deploy": "20261223-1624-deploy"}
+{"series": "usb_cine", "decoder": "htj2k", "arms": ["ts", "ws"], "rounds": 2, "run": "RELEASE-LAB-HOST", "deploy": "20261223-1632-deploy"}
