@@ -191,7 +191,8 @@ rows [`lab/redial-after-drop/rows/beats-1/`](../../../lab/redial-after-drop/rows
 per image). The stall held with beat.js loaded (Safari's first step only, 8 of 8 rounds; Chrome 7 of 7, 4 of 4).
 
 * **The view worker is the silent one.** In 8 of 8 Safari rounds its first beat the page got came 15.04–16.45 s after the
-  first step, at the loss (its status shown within 0.4 s); the downloader and the three decoders beat throughout, their
+  first step, and the page showed the loss 0.00–0.52 s after that beat (one at −0.01 s; corrected 2026-12-23, was "at
+  the loss, its status shown within 0.4 s": the worker beats first, and §6's fixed ~16 s end stands); the downloader and the three decoders beat throughout, their
   longest silence 0.12–0.46 s. Chrome's view worker: 0.24–0.62 s at most.
 * **No call holds it.** Not one WebGL call, canvas setter or `postMessage` in the view worker took 20 ms or more; the one
   gap posted was 0.44 s after the loss. So the thread is held **between tasks**, after a paint's last call returned:
@@ -227,12 +228,16 @@ rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/r
 |---|---|---|---|
 | `500ms` | the first, then the last at 15.41–15.69 s; 4 of 4 | 15.06–15.10 s from the first step | the last step's frame painted; no silence over 0.12 s to the round's end (18 s) |
 | `500ms-preserve` | the same, the last at 15.47–15.74 s; 4 of 4 | 15.06–15.46 s | the same |
-| `one`, `one-preserve` | the one step; 8 of 8 | 15.06–16.52 s | draws after the loss in 5 of 8 (the frame was painted before the hold) |
+| `one`, `one-preserve` | the one step; 8 of 8 | 15.06–16.52 s | draws after the loss in 8 of 8 (the frame was painted before the hold) |
 | `chrome-500ms`, `-preserve` | 7 of 7; 8 of 8 | 0.23–0.66 s | never lost; each step painted within 0.01–0.10 s of the other copy's |
 
 * **A kept drawing buffer does not free the thread: refuted**, 4 of 4 rounds, both images.
 * **The restore holds**: Safari restores the context about 0.1 s after the loss, and the painter paints the reader's
-  current frame on it (8 of 8 `500ms` rounds, against none of 8 before the handler, §8's run). The restored context does
+  current frame on it: in `one` and `one-preserve` 8 of 8 rounds, as pre-registered, and in all 16 Safari rounds of the
+  run; in §8's run, before the handler, none of its 8 Safari rounds (4 `500ms`, 4 `one`). (*Corrected 2026-12-23*: this
+  read "5 of 8" in the table and "8 of 8 `500ms` rounds" here; `beat_summary.py` compared the first and last beats after
+  the loss, so a repaint before the first missed it. It now counts from the last beat before the loss, and both runs'
+  `beats.txt` are regenerated from the same rows.) The restored context does
   not hold the thread again in any round. So the reader's wait on these runners is now about 15 s once per context, not
   the rest of the session.
 

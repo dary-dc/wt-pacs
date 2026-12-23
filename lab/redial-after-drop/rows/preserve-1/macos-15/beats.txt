@@ -3,7 +3,7 @@
   decoder.js:lhgq: longest silence 0.12 s from 22.27
   decoder.js:n6j1: longest silence 0.12 s from 25.21
   downloader.js:unys: longest silence 0.12 s from 22.27
-  view-worker.js:2kvr: longest silence 15.06 s from 0.00; lost at 15.07, draws after it: none
+  view-worker.js:2kvr: longest silence 15.06 s from 0.00; lost at 15.07, draws after it: yes, by 15.42
     after postMessage 319 ms from 15.07
 500ms order 9 safari 27.2
   decoder.js:ddab: longest silence 0.12 s from 26.14
@@ -16,13 +16,13 @@
   decoder.js:q40n: longest silence 0.35 s from 33.20
   decoder.js:uw2k: longest silence 0.35 s from 33.20
   downloader.js:1p3n: longest silence 0.35 s from 33.20
-  view-worker.js:fjcn: longest silence 15.46 s from 0.22; lost at 15.69, draws after it: none
+  view-worker.js:fjcn: longest silence 15.46 s from 0.22; lost at 15.69, draws after it: yes, by 15.79
 500ms-preserve order 11 safari 27.2
   decoder.js:ackr: longest silence 0.12 s from 30.98
   decoder.js:bdu5: longest silence 0.12 s from 30.98
   decoder.js:caaz: longest silence 0.12 s from 30.98
   downloader.js:54hr: longest silence 0.12 s from 30.98
-  view-worker.js:foqu: longest silence 15.06 s from 0.00; lost at 15.44, draws after it: none
+  view-worker.js:foqu: longest silence 15.06 s from 0.00; lost at 15.44, draws after it: yes, by 15.54
 chrome-500ms order 4 chrome 159.0.8154.59
   decoder.js:00df: longest silence 0.27 s from 33.28
   decoder.js:spet: longest silence 0.27 s from 33.28
@@ -58,7 +58,7 @@ one order 10 safari 27.2
   decoder.js:km93: longest silence 0.12 s from 6.35
   decoder.js:z7cg: longest silence 0.12 s from 11.66
   downloader.js:g8zx: longest silence 0.12 s from 6.35
-  view-worker.js:w8j2: longest silence 15.06 s from 0.00; lost at 15.42, draws after it: none
+  view-worker.js:w8j2: longest silence 15.06 s from 0.00; lost at 15.42, draws after it: yes, by 15.53
 one-preserve order 6 safari 27.2
   decoder.js:lcmt: longest silence 0.15 s from 30.30
   decoder.js:oxbf: longest silence 0.15 s from 30.30
