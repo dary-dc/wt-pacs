@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-22 (the reviewed fixes gathered, draft #679; the longer text `git show 7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-23 (the reviewed fixes gathered, draft #679; the windowed check, 12-23; the longer text `git show 7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -26,6 +26,10 @@ its last commit `23367a270`, tag `view/page-last`.
 
 12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+12-23: the viewer check expects what the preset asks (the window at the open; under whole series, every frame on the
+device) on `claude/check-windowed-series`, a draft into `claude/release-v0`; the address's `?preset=` was honoured, no
+product fault (`claude/work-ledger:docs/queue/CHECK-WINDOWED-SERIES/reproduce.md`).
 
 **Known, not carried by a row:**
 

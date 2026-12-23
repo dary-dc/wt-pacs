@@ -830,7 +830,8 @@ at once, then to the last twice. `--preset NAME` opens it with `?preset=NAME`; t
 `?preset=` in `--url`'s address counts as the flag does. It expects what that preset asks for: the frames the view
 decodes at the open, the memory window where the series is wider than it (where it serves the series, that count must
 match the window its metadata gives), and under *whole series* every frame on the device as well; with
-`--strip`, nearby and on demand keep nothing coded past the check's own asks. With
+`--strip`, nearby and on demand keep nothing coded past the check's own asks. The gate's `run_check.sh` runs it, nearby and
+whole series, on 40 frames of 160×160 whose metadata says 2048×2048 at 16 bits: a memory window of 32. With
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
 With `--url … --restart CMD` it instead opens `?preset=on-demand`, runs CMD (which

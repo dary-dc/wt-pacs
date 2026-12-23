@@ -26,7 +26,6 @@ for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --preset on-demand
 done
-# A series wider than the memory window: its metadata says 2048×2048 over 160×160 frames, a window of 32 of 40. client/README.md §The viewer
 mkdir "$T/wide"
 cat >"$T/wide.json" <<JSON
 {"frameCount": 40, "width": 2048, "height": 2048, "bitsStored": 16, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT",
