@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 15:42 UTC
-heartbeat: 2026-12-23 15:42 UTC
+heartbeat: 2026-12-23 15:43 UTC
 by: g4wdFBMN
 outputs: (none yet)
 
 ## Resume
 
+2026-12-23 15:43 UTC: 15:55: conflicts re-made in a scratch merge of 9b067f95b+3138fc48a (8, as named); paint-worker, painter-worker, downloader, web-files read: hold. Next: consumer.js/.test, view.js, README, gate.sh; then cf1fb0b1c, bd835cfaf, CI run
 2026-12-23 15:42 UTC: claimed. Next: the brief.
 
 ## Result
