@@ -1,0 +1,95 @@
+
+host dns, cpu 1x
+variant               profile  milestone  round trips  fixed ms     40 ms    80 ms   160 ms
+today                 cold     tls               1.98         7        87      164      324
+today                 cold     dns               1.00        -2        39       77      159
+today                 cold     page              3.98        11       171      328      648
+today                 cold     script            5.97        48       286      525     1002
+today                 cold     config            6.97        52       331      610     1167
+today                 cold     session          12.98        92       611     1133     2169
+today                 cold     frame            16.04       400      1040     1686     2966
+h3-alt-svc            cold     tls               1.96        10        88      168      324
+h3-alt-svc            cold     dns               0.99        -1        39       77      158
+h3-alt-svc            cold     page              3.97        13       172      331      649
+h3-alt-svc            cold     script            5.93        54       293      526     1004
+h3-alt-svc            cold     config            6.94        58       337      611     1170
+h3-alt-svc            cold     session          13.01        96       618     1135     2178
+h3-alt-svc            cold     frame            16.22       385      1038     1678     2982
+h3-record             cold     tls               0.97        10        48       89      165
+h3-record             cold     dns               0.97         0        39       78      156
+h3-record             cold     page              2.95        15       133      251      487
+h3-record             cold     script            6.92        51       328      604     1159
+h3-record             cold     config            7.92        56       373      690     1323
+h3-record             cold     session          13.94        97       655     1211     2327
+h3-record             cold     frame            17.24       366      1064     1733     3129
+h3-record+wt-443      cold     tls               0.97        10        48       89      165
+h3-record+wt-443      cold     dns               1.00        -2        38       78      158
+h3-record+wt-443      cold     page              2.98        13       131      252      489
+h3-record+wt-443      cold     script            6.94        48       324      606     1158
+h3-record+wt-443      cold     config            7.94        53       368      690     1322
+h3-record+wt-443      cold     session          13.96        94       651     1212     2326
+h3-record+wt-443      cold     frame            17.16       383      1071     1755     3130
+h3-record+wt-443+hint cold     tls               0.96        12        50       88      165
+h3-record+wt-443+hint cold     dns               1.03        -3        38       78      161
+h3-record+wt-443+hint cold     page              2.98        14       134      251      491
+h3-record+wt-443+hint cold     script            7.00        45       325      605     1165
+h3-record+wt-443+hint cold     config            7.99        51       371      690     1329
+h3-record+wt-443+hint cold     session          13.01        91       614     1129     2174
+h3-record+wt-443+hint cold     frame            17.58       205       865     1677     2996
+today+wt-443          cold     tls               1.97        10        88      168      325
+today+wt-443          cold     dns               1.01        -3        37       79      158
+today+wt-443          cold     page              3.96        14       172      331      647
+today+wt-443          cold     script            5.98        50       288      530     1006
+today+wt-443          cold     config            6.98        54       333      614     1171
+today+wt-443          cold     session          11.96        98       573     1059     2010
+today+wt-443          cold     frame            15.59       357       984     1599     2854
+
+ms at each round trip: median [min-max], and rounds each variant beat today in
+today                 tls      87 [85-88] 0/7   164 [164-169] 0/7   324 [324-324] 0/6
+h3-alt-svc            tls      88 [87-89] 1/6   168 [167-169] 2/7   324 [323-324] 1/7
+h3-record             tls      48 [44-51] 6/6   89 [85-90] 5/5   165 [165-166] 6/7
+h3-record+wt-443      tls      48 [47-50] 7/7   89 [89-91] 6/6   165 [165-166] 5/6
+h3-record+wt-443+hint tls      50 [47-52] 6/6   88 [85-89] 7/7   165 [164-166] 6/6
+today+wt-443          tls      88 [87-89] 1/7   168 [164-168] 2/6   325 [324-325] 0/4
+today                 dial     282 [277-285] 0/7   524 [520-533] 0/7   1004 [998-1011] 0/6
+h3-alt-svc            dial     284 [277-287] 3/6   524 [519-530] 2/7   1006 [1002-1009] 1/7
+h3-record             dial     282 [279-294] 2/6   521 [518-524] 4/5   1002 [1000-1008] 3/7
+h3-record+wt-443      dial     281 [278-285] 3/7   522 [520-525] 5/6   1004 [1000-1005] 3/6
+h3-record+wt-443+hint dial     242 [239-247] 6/6   440 [438-442] 7/7   845 [839-847] 6/6
+today+wt-443          dial     240 [236-242] 7/7   445 [437-447] 6/6   842 [839-844] 3/4
+today                 session  611 [597-627] 0/7   1133 [1128-1142] 0/7   2169 [2162-2182] 0/6
+h3-alt-svc            session  618 [612-626] 2/6   1135 [1125-1146] 2/7   2178 [2169-2182] 1/7
+h3-record             session  655 [649-667] 0/6   1211 [1204-1217] 0/5   2327 [2322-2333] 0/7
+h3-record+wt-443      session  651 [646-654] 0/7   1212 [1205-1217] 0/6   2326 [2320-2343] 0/6
+h3-record+wt-443+hint session  614 [598-622] 3/6   1129 [1120-1137] 4/7   2174 [2157-2182] 3/6
+today+wt-443          session  573 [567-584] 7/7   1059 [1047-1063] 6/6   2010 [2005-2015] 3/4
+
+the config's and the metadata's last byte, ms: median; visits the config was asked first in, and landed first in
+
+the document's protocol, visits per variant
+today                 {"h2":20}
+h3-alt-svc            {"h2":20}
+h3-record             {"h3":18}
+h3-record+wt-443      {"h3":19}
+h3-record+wt-443+hint {"h3":19}
+today+wt-443          {"h2":17}
+
+session, ms, each lead by the predecessor it ran after, rounds in brackets
+40 ms, cold
+  h3-alt-svc − today by h3-alt-svc's predecessor: today -0 (2) · first -3 (1) · today+wt-443 +17 (1) · h3-record +10 (1) · h3-record+wt-443+hint +5 (1)  UNBALANCED predecessors
+  h3-record − today by h3-record's predecessor: today+wt-443 +47 (2) · h3-alt-svc +31 (1) · first +25 (1) · h3-record+wt-443+hint +51 (1) · today +43 (1)  UNBALANCED predecessors
+  h3-record+wt-443 − today by h3-record+wt-443's predecessor: h3-record+wt-443+hint +40 (2) · today +27 (1) · h3-record +26 (1) · first +43 (1) · today+wt-443 +38 (1) · h3-alt-svc +35 (1)
+  h3-record+wt-443+hint − today by h3-record+wt-443+hint's predecessor: h3-record -6 (2) · today+wt-443 -3 (1) · h3-alt-svc -24 (1) · first +2 (1) · today +11 (1)  UNBALANCED predecessors
+  today+wt-443 − today by today+wt-443's predecessor: h3-alt-svc -39 (2) · h3-record+wt-443 -51 (1) · today -40 (1) · h3-record -40 (1) · h3-record+wt-443+hint -41 (1) · first -30 (1)
+80 ms, cold
+  h3-alt-svc − today by h3-alt-svc's predecessor: today -4 (2) · first +4 (1) · h3-record+wt-443 +5 (1) · today+wt-443 +4 (1) · h3-record -3 (1) · h3-record+wt-443+hint +6 (1)
+  h3-record − today by h3-record's predecessor: h3-alt-svc +84 (1) · first +79 (1) · h3-record+wt-443+hint +62 (1) · today +79 (1) · today+wt-443 +74 (1)
+  h3-record+wt-443 − today by h3-record+wt-443's predecessor: h3-record+wt-443+hint +75 (2) · today +72 (1) · first +63 (1) · today+wt-443 +80 (1) · h3-alt-svc +88 (1)  UNBALANCED predecessors
+  h3-record+wt-443+hint − today by h3-record+wt-443+hint's predecessor: h3-record -6 (2) · today+wt-443 +1 (1) · h3-alt-svc +2 (1) · h3-record+wt-443 -13 (1) · first -3 (1) · today -8 (1)
+  today+wt-443 − today by today+wt-443's predecessor: h3-alt-svc -91 (1) · h3-record+wt-443 -71 (1) · today -83 (1) · h3-record -83 (1) · h3-record+wt-443+hint -69 (1) · first -79 (1)
+160 ms, cold
+  h3-alt-svc − today by h3-alt-svc's predecessor: today +10 (1) · first +8 (1) · h3-record+wt-443 +7 (1) · today+wt-443 +12 (1) · h3-record +3 (1) · h3-record+wt-443+hint -0 (1)
+  h3-record − today by h3-record's predecessor: today+wt-443 +160 (1) · h3-alt-svc +163 (1) · first +161 (1) · h3-record+wt-443+hint +164 (1) · today +143 (1) · h3-record+wt-443 +149 (1)
+  h3-record+wt-443 − today by h3-record+wt-443's predecessor: h3-record+wt-443+hint +161 (1) · h3-record +161 (1) · first +150 (1) · today+wt-443 +149 (1) · h3-alt-svc +142 (1)  UNBALANCED predecessors
+  h3-record+wt-443+hint − today by h3-record+wt-443+hint's predecessor: h3-record +17 (1) · today+wt-443 +6 (1) · h3-alt-svc +16 (1) · h3-record+wt-443 -12 (1) · first -8 (1) · today -9 (1)
+  today+wt-443 − today by today+wt-443's predecessor: h3-alt-svc -160 (1) · today -152 (1) · h3-record -154 (1)  UNBALANCED predecessors
