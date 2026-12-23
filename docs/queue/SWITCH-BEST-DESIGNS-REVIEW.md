@@ -4,6 +4,16 @@ heartbeat: 2026-12-23 05:31 UTC
 by: kbtcuixr
 outputs: (none yet)
 
+## Plan
+
+Decided: a blind review (§Reviews) of `docs/transport/evidence/switch-designs.md` on `claude/switch-best-designs` (5c03cf15b, PR 712), theory only; nothing runs.
+1. Read the page against its brief (six designs, moving's benefits in full, range by switch, warning signs, sitting 3 cells, the smallest emulator run) and against the sources it cites.
+2. Recompute every derived number from the numbers on file it quotes; check each citation is verbatim and labelled theory/derived/measured.
+3. Two advocates, each from a session that wrote none of it: one for reconnecting, one for moving; each says where its side is below its best on the page.
+4. Check the artefact claim (690-693 ms from the committed rows) by recomputing from the rows.
+5. Findings as B (blocker), M, m; blockers append a fix row and its review; else "ready to merge: branch, commit". Not merged.
+Checked by: each finding cites a line of the page and the source or row that contradicts it.
+
 ## Resume
 
 2026-12-23 05:31 UTC: claimed. Next: the brief.
