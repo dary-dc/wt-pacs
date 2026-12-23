@@ -516,9 +516,11 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | APP-TRIAL-COMPOSE-FIX-REVIEW | 12-23 10:06 | APP-TRIAL-COMPOSE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | FETCH-FILL-PHONE-TOOLS | 12-23 08:15 | FRAMES-OVER-HTTP3-DESIGN-REVIEW done | `claude/fetch-fill-phone-tools` from `claude/frames-over-http3-design`: the phone cell's protocol and driver, dry-run on the emulator; draft PR | 12-28 12:00 |
 | FETCH-FILL-PHONE-TOOLS-REVIEW | 12-23 08:15 | FETCH-FILL-PHONE-TOOLS done | blind, §Reviews; not merged | 12-29 12:00 |
+| FETCH-FILL-PHONE-TOOLS-FIX (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23 12:50: B1, B2, m1, m2, n1) | 12-23 12:50 | — | `claude/fetch-fill-phone-tools`: B1, B2, m1, m2, n1 of `docs/queue/FETCH-FILL-PHONE-TOOLS-REVIEW/findings.md`, one clean emulator dry run; PR 730 updated | 12-28 12:00 |
+| FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23) | 12-23 12:50 | FETCH-FILL-PHONE-TOOLS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-READY-2 | 12-23 13:15 | RELEASE-GATHERED-REVIEW done | `claude/release-gather-2` from `claude/release-v0`; the list on the ledger; draft PR | 12-28 12:00 |
 | GATHER-READY-2-REVIEW | 12-23 13:15 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
-| PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
+| PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 16:00 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 16:00 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
@@ -3904,3 +3906,11 @@ within its size; Chrome's arm unchanged by construction (no product change outsi
 
 Blind, §Reviews: a session that wrote none of SAFARI-PAINT-HOLD-FIX, its review or FIX-2. B1 to m3 closed as the findings
 ask, the run's page pushed before it, nothing else changed.
+
+### FETCH-FILL-PHONE-TOOLS-FIX (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23 12:50: blockers B1, B2; m1, m2, n1)
+
+*Plan.* On `claude/fetch-fill-phone-tools`, from `docs/queue/FETCH-FILL-PHONE-TOOLS-REVIEW/findings.md`. B1: after the reach check, `fetch_fill_phone.sh` reads the holders of cellular and stops before any round naming them; a try that starts with cellular up prints its holder to the console; the page says what the sitting does then and adds the waits to its minutes. B2: a test of `trial` end to end on small files (wait added, a void drop), the noise rule's edge, both counts at exactly half (the page says what a 4-4 split reads, m2), `--order`; each of the review's surviving mutants seen to fail. m1: restore the flags file and debug app as found, or word the page so. n1: the per-try data bound. Then one emulator dry run with the holder disabled first, its rows and one paragraph; behaviour only. No product code. Checked by: the mutants killed, the clean dry run read by `trial`, the gate.
+
+### FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23)
+
+Blind, §Reviews: B1 and B2 closed, the mutants redone, nothing else changed.
