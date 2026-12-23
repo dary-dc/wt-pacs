@@ -674,6 +674,8 @@ Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the re
 | PR-STOP-ON-LEAVE-TRIAL-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | PR-STOP-ON-LEAVE-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: the release writes a view frame twice in most LTE visits) | 12-23 19:30 | — | `claude/opening-run-sent-twice` from `claude/release-v0`; the fix, its test; draft PR into `claude/release-v0` | 12-28 12:00 |
 | OPENING-RUN-SENT-TWICE-FIX-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | OPENING-RUN-SENT-TWICE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
+| EXACT-ONE-DOWNLOADER-J1-TRACE (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23: B1, E's J1 loss unexplained by its rows) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW done | `claude/one-downloader-trial`; `exact-frames-as-further-indexes.md` §J1 traced, rows; PR 771 updated | 12-29 12:00 |
+| EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-J1-TRACE done | blind, §Reviews; not merged | 12-29 20:00 |
 
 ## The phone: one sitting
 
@@ -5056,3 +5058,21 @@ frame lands before an earlier one, mutated by putting the trigger back; on the r
 ### OPENING-RUN-SENT-TWICE-FIX-REVIEW
 
 Blind, §Reviews: the test mutated, the rig's rows recomputed; ends "ready to merge: branch, commit" or the fix rows.
+
+### EXACT-ONE-DOWNLOADER-J1-TRACE (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 2026-12-23: B1; m1)
+
+*Found (derived from the trial's rows, `docs/queue/EXACT-ONE-DOWNLOADER-TRIAL-REVIEW/findings.md` B1):* under E on DEEP18
+XJ the server's window at the exact ask is 0.38 MB (≈ 0.17 s at 18 Mbit/s) and J1's asks are written within 3 ms in the
+band above the exact one, yet J1 is +0.77 s over PR; the page calls the wait not traced, and CLAUDE.md §Measurement asks
+the loser re-checked once for losing to its build. *Decides:* whether E lost J1 to its build or to one connection.
+*Plan, simplest first.* (1) Trace, not counted: E and PR, DEEP18 XJ, 6 visits each interleaved, with the client's
+last-byte and decode-start stamps for the jump's frames and the exact entry, and the server's bytes sent per stream over
+time (quinn's stats or a debug line per stream finished); the wait named: path, server send order, client queue or decode.
+(2) If the build's: the simplest fix under the lab key with a test mutated (and m1, a test that the exact ask takes its
+band through `Media::send`, if `link.rs` is touched); then E against PR, DEEP18 and LTE XJ, by U:§5's rule as written, the
+page's addition pushed before the first counted visit. (3) If the connection's: the trace into the page, the verdict
+kept, the owner's paragraph naming the traced cause. One container, never a phone; a stand-in for nothing.
+
+### EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW
+
+Blind, §Reviews: the trace read from its rows, any rerun recomputed, any fix's test mutated; not merged.
