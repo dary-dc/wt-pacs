@@ -186,7 +186,7 @@ on a `BroadcastChannel` the page stamps on receipt, and the view worker posts ea
 *Predictions* (theory): the stall still shows (Safari's first step only, the probe silent about 16 s); Chrome's
 workers no silence over 1 s. Refuted if beat.js removes the stall: then the page says so and reads without it.
 
-**Result, run 51288884642** (rig `6ba0d23ad`, 2026-12-23 08:39–08:47 UTC, both images, 6 rounds each, no void; *measured*,
+**Result, run 51288884642** (rig `6ba0d23ad`, 2026-12-23 08:40–08:49 UTC, both images, 6 rounds each, no void; *measured*,
 rows [`lab/redial-after-drop/rows/beats-1/`](../../../lab/redial-after-drop/rows/beats-1/), `beats.txt` and `summary.txt`
 per image). The stall held with beat.js loaded (Safari's first step only, 8 of 8 rounds; Chrome 7 of 7, 4 of 4).
 
@@ -220,7 +220,7 @@ the painter paints again once Safari restores the context.
 `chrome-500ms-preserve`, two rounds each, seed 1224, both images, beat.js loaded in both copies. The first run in which
 every arm reads is counted.
 
-**Result, run 51291379017** (rig `3b839fea0`, 2026-12-23 09:20–09:33 UTC, both images, 12 rounds each, no void; *measured*,
+**Result, run 51291379017** (rig `3b839fea0`, 2026-12-23 08:53–09:04 UTC, both images, 12 rounds each, no void; *measured*,
 rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/rows/preserve-1/)).
 
 | arm | steps painted | view worker's longest silence | after the loss |
@@ -254,7 +254,7 @@ decoders and the session; a frame made in the worker, not received.
 `bitmap` holds no more than 2 s, every paint done. **Refuted** if `bitmap` holds as well (then no hand-off the page can
 choose frees it on these runners, and the real-GPU check decides). Chrome: no silence over 1 s in either arm.
 
-**Result, run 51293963914** (rig `fb4fb5493`, 2026-12-23 09:50–10:05 UTC, both images, 12 rounds each, no void;
+**Result, run 51293963914** (rig `fb4fb5493`, 2026-12-23 09:07–09:19 UTC, both images, 12 rounds each, no void;
 *measured*, rows [`lab/redial-after-drop/rows/handoff-1/`](../../../lab/redial-after-drop/rows/handoff-1/), `handoff.txt`
 per image; times from the second paint).
 
