@@ -52,3 +52,14 @@ Fixture of every rerun here: one cloud container, Linux 6.18, root, `tcp_allowed
   the same change by two paths; merging 723's line into the release brings it twice (same lines, so no conflict expected).
 * **n3.** `docs/lines/transport.md` is 12 287 of 12 288 bytes on a scratch merge onto `claude/release-v0` (12 260 onto
   `claude/tcp-controllers`): the step passes; the next line added there will not.
+
+## CI
+
+The reviewed commit pushed unchanged as `claude/release-ws-controller` (`7cbe995d0`), so CI's gate runs on it (§Merges): run
+[51298864799](https://github.com/dary-dc/wt-pacs/actions/runs/51298864799), `gate` and `deploy` both green (10:04Z).
+
+## Verdict
+
+No blocker. Ready to merge: `claude/ws-controller`, `7cbe995d0` (PR 724, into `claude/release-v0`, at the owner's word);
+`claude/ws-controller-run`, `bd137bdb5` (PR 732, into `claude/tcp-controllers`). m2, m3 and n3 are doc wording or size, for the
+row that gathers such minors; m1 and n1 are test gaps, not defects a reader pays for: no fix row.
