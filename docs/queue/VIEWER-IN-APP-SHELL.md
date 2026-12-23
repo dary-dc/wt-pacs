@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 05:43 UTC
+heartbeat: 2026-12-23 06:00 UTC
 by: YiARDsAA
-outputs: claude/viewer-in-app-shell 25b077967
+outputs: claude/viewer-in-app-shell e2e6652ac
 
 ## Resume
 
+2026-12-23 06:00 UTC: Cause found (derived): on appassets the decoder (nested worker) imports bypass shouldInterceptRequest. e2e6652ac: Android shell serves the page from an in-app loopback HTTP server; protocol corrected in place; candidate counted Android run now (Android only, iOS counted at 3426e7a67).
 2026-12-23 05:43 UTC: Run 7: with k decoders, the k-th always crashes (both WebViews). Next run: DevTools capture of every worker's errors (devtools.mjs).
 2026-12-23 05:30 UTC: Run 6 (79e5286c3): Android serves every decoder file yet decoder workers crash (plain error event) on both WebViews. 25b077967: diagnostic Android-only run, decoders 1/2/3.
 2026-12-23 05:10 UTC: iOS counted: run 51244816959 at 3426e7a67, rows in docs/native/evidence/viewer-in-app-shell/run-51244816959-3426e7a67 (all hold but the cache on iOS 18.6: createWritable undefined). Android diagnosis run 51250998006 at 79e5286c3 running.
