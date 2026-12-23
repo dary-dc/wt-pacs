@@ -1,0 +1,18 @@
+== Wed Dec 23 23:28:28 UTC 2026 claude/ws-tunnel-dead-reader ec508b7ed: the gate's steps this container runs (the full gate stops at its prerequisites: client/transport/wasm/pkg not built here, no wasm-pack; not installed by rule)
+-- scripts/comment_budget.sh
+comment budget ok
+exit 0
+-- python3 scripts/check_links.py
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 500 files, 5228 links, 6257 backticked paths (414 named beside their commit or removal); 5 unresolved
+exit 1
+-- sh deploy/entrypoint_test.sh
+ok: VISIT_REPORTS=0: no receiver
+ok: VISIT_REPORTS=false: the container refuses to start
+ok: and says why
+exit 0
+-- sh deploy/web-files_test.sh
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+exit 0
+-- line docs on a scratch merge onto claude/release-v0: docs/lines/transport.md 12227 B (12 565 before the trim)
