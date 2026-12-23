@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 20:07 UTC
-heartbeat: 2026-12-23 20:07 UTC
+heartbeat: 2026-12-23 20:09 UTC
 by: HzA7eaka
 outputs: (none yet)
 
 ## Resume
 
+2026-12-23 20:09 UTC: m1 done (two tests, mutated: owed&& dropped, i>from) at 6c3b8341a; building the rig in /home/user/rig (rel, fix trees at 2f051f131; fix = log.patch + the fix's hunk); next: data, tools, demo-series, 12 rounds REL,FIX
 2026-12-23 20:07 UTC: Claimed 20:07; next: build the FIX tree as 2f051f131 + log.patch + the fix's hunk only, rerun REL vs FIX LTE X 12 rounds per lab/next-run/README.md
 2026-12-23 20:07 UTC: claimed. Next: the brief.
 
