@@ -1,0 +1,65 @@
+# 2026-12-23T19:29:04Z at b60715f14: the gate stops at check_links (3 links unresolved, the same on claude/release-v0 f893d7743); the client steps it would reach, run by hand
+== bash scripts/comment_budget.sh
+comment budget ok
+exit 0
+== bash client/viewer/run_check.sh
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 203 ms, 40/40 frames exact, 0 re-dials)
+no WebTransport in the browser
+  FAIL fills over the WebSocket at once (WebTransport, first picture null ms, 0/40 frames exact, 0 re-dials, error the downloader failed to start: Failed to fetch dynamically imported module: http://127.0.0.1:34471/client/transport/ts/dist/ws-session.js)
+fallback check: 5 failed
+exit 1
+== node lab/viewer/levers.test.mjs
+ok: no rig, no settle
+ok: {"settle":"read"} without the rig: refused: ?settle without ?post — the rig's
+ok: {"preset":"on-demand","after":"3"} without the rig: refused: ?after without ?post — the rig's
+levers: a fill's time and reads, steps on demand, the refusals, the settle: ok
+exit 0
+== node client/viewer/crafted.mjs
+ok   ?wt on a host serving lab/, honoured: {"status":"frame 1 of 2 · client ts · delivery view · received 0, exact 0, not exact 0, no digest 0 · routes: none yet · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · filling","fetched":[],"honest":false,"crafted":true,"wasm":[],"tcp":false,"wsBundle":false}
+ok   ?metadata on a host serving lab/, honoured: {"status":"loading…","fetched":["/crafted/metadata.json"],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+FAIL: ?client=ws did not reach the WebSocket client
+crafted links: 1 failing
+exit 1
+== node lab/page-open/stale-port.mjs
+ok: link port 4999, served 4433: error: refused: the link dials https://127.0.0.1:4999/id/73312d7138, the transport file names "https://127.0.0.1:4433/id/73312d7138": open the series from the list again; downloaders left 0
+ok: link port 4433, served 4433: error: connect: the downloader failed to start: Failed to fetch dynamically imported module: https://127.0.0.1:46847/client/transport/ts/dist/ws-session.js; downloaders left 0
+ok: from the list, served 4433: error: connect: the downloader failed to start: Failed to fetch dynamically imported module: https://127.0.0.1:46847/client/transport/ts/dist/ws-session.js; downloaders left 0
+exit 0
+== node client/transport/ts/test/run.mjs
+  requireStack: []
+}
+
+Node.js v22.24.0
+exit 1
+# 2026-12-23T19:36:05Z at b60715f14, after client/transport/ts/build.sh (the gate's step that check_links's stop skipped)
+== node client/transport/ts/test/run.mjs
+ok: failed ask write: no rejection goes unobserved (none)
+all tests passed
+exit 0
+== bash client/viewer/run_check.sh
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+viewer check: every frame complete, exact and drawn (chromium, ts)
+fallback check: ok
+SKIPPED: the viewer's cross-codec arm and Firefox — they need the DICOM ingest's bundles and a GL display (client/README.md §The viewer)
+exit 0
+== node client/viewer/crafted.mjs
+ok   ?metadata on a host serving lab/, honoured: {"status":"loading…","fetched":["/crafted/metadata.json"],"honest":false,"crafted":false,"wasm":[],"tcp":false,"wsBundle":false}
+crafted links: 10 refused on the product's host, honoured where lab/ is served; 3 unknown clients refused; 5 page refusals in their order; ?client=ws over a WebSocket
+exit 0
+== node client/viewer/telemetry-check.mjs
+
+Node.js v22.24.0
+exit 1
+typed
+exit 0
+# telemetry-check.mjs above: not a gate step; exit 1 is its usage error (it needs --url --series --kept --lines), not a result
