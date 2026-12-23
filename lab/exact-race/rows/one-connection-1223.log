@@ -1,0 +1,110 @@
+0 LOSS nearby X REL: x 2569 j - refill 1791 twice 0 
+0 LOSS nearby X PR: x 1255 j - refill 2985 twice 4175405 
+0 LOSS nearby X C: x 1911 j - refill 2738 twice 926188 
+0 LOSS nearby XJ REL: x undefined j 2019 refill - twice 0 
+0 LOSS nearby XJ PR: x undefined j 1049 refill - twice 0 VOID 
+0 LOSS nearby XJ C: x undefined j 2294 refill - twice 0 
+0 DEEP18 nearby X REL: x 2085 j - refill 2799 twice 0 
+0 DEEP18 nearby X PR: x 1405 j - refill 3315 twice 4175405 
+0 DEEP18 nearby X C: x 1514 j - refill 2828 twice 0 
+0 DEEP18 nearby XJ REL: x undefined j 1028 refill - twice 0 
+0 DEEP18 nearby XJ PR: x undefined j 796 refill - twice 0 
+0 DEEP18 nearby XJ C: x undefined j 1617 refill - twice 0 
+0 LTE nearby X REL: x 626 j - refill 48 twice 461454 
+0 LTE nearby X PR: x 578 j - refill 84 twice 461454 VOID 
+0 LTE nearby X C: x 522 j - refill 391 twice 0 VOID 
+0 LTE nearby XJ REL: x undefined j 511 refill - twice 461454 VOID 
+0 LTE nearby XJ PR: x undefined j 654 refill - twice 461454 
+0 LTE nearby XJ C: x undefined j 788 refill - twice 465630 
+0 CLEAN nearby X REL: x 333 j - refill -424 twice 0 VOID 
+0 CLEAN nearby X PR: x 318 j - refill -594 twice 0 
+0 CLEAN nearby X C: x 348 j - refill 229 twice 0 
+0 CLEAN nearby XJ REL: x undefined j 358 refill - twice 0 
+0 CLEAN nearby XJ PR: x undefined j 386 refill - twice 0 
+0 CLEAN nearby XJ C: x undefined j 531 refill - twice 927084 
+1 LOSS nearby X C: x 2026 j - refill 2450 twice 0 
+1 LOSS nearby X PR: x 1212 j - refill 3316 twice 5098149 VOID 
+1 LOSS nearby X REL: x 2599 j - refill 2514 twice 0 
+1 LOSS nearby XJ C: x undefined j 2579 refill - twice 0 
+1 LOSS nearby XJ PR: x undefined j 1115 refill - twice 0 
+1 LOSS nearby XJ REL: x undefined j 1374 refill - twice 0 
+1 DEEP18 nearby X C: x 1279 j - refill 2842 twice 0 
+1 DEEP18 nearby X PR: x 1947 j - refill 3910 twice 4175405 
+1 DEEP18 nearby X REL: x 3012 j - refill 2660 twice 0 
+1 DEEP18 nearby XJ C: x undefined j 1559 refill - twice 0 
+1 DEEP18 nearby XJ PR: x undefined j 910 refill - twice 0 
+1 DEEP18 nearby XJ REL: x undefined j 1038 refill - twice 0 
+1 LTE nearby X C: x 507 j - refill 394 twice 0 
+1 LTE nearby X PR: x 653 j - refill 40 twice 461454 VOID 
+1 LTE nearby X REL: x 628 j - refill 8 twice 461454 VOID 
+1 LTE nearby XJ C: x undefined j 844 refill - twice 0 
+1 LTE nearby XJ PR: x undefined j 749 refill - twice 461454 
+1 LTE nearby XJ REL: x undefined j 402 refill - twice 925126 
+1 CLEAN nearby X C: x 340 j - refill 207 twice 927084 
+1 CLEAN nearby X PR: x 354 j - refill -597 twice 0 
+1 CLEAN nearby X REL: x 484 j - refill -600 twice 0 
+1 CLEAN nearby XJ C: x undefined j 524 refill - twice 461454 
+1 CLEAN nearby XJ PR: x undefined j 333 refill - twice 0 
+1 CLEAN nearby XJ REL: x undefined j 306 refill - twice 0 VOID 
+2 LOSS nearby X PR: x 1454 j - refill 3548 twice 5098149 
+2 LOSS nearby X C: x 1829 j - refill 2267 twice 0 
+2 LOSS nearby X REL: x 2654 j - refill 2501 twice 0 
+2 LOSS nearby XJ PR: x undefined j 1009 refill - twice 0 
+2 LOSS nearby XJ C: x undefined j 2364 refill - twice 0 
+2 LOSS nearby XJ REL: x undefined j 1512 refill - twice 0 
+2 DEEP18 nearby X PR: x 1535 j - refill 3668 twice 4638132 
+2 DEEP18 nearby X C: x 1489 j - refill 3072 twice 461454 
+2 DEEP18 nearby X REL: x 2091 j - refill 2883 twice 0 
+2 DEEP18 nearby XJ PR: x undefined j 819 refill - twice 0 
+2 DEEP18 nearby XJ C: x undefined j 1579 refill - twice 0 
+2 DEEP18 nearby XJ REL: x undefined j 984 refill - twice 0 
+2 LTE nearby X PR: x 608 j - refill 81 twice 461454 
+2 LTE nearby X C: x 532 j - refill 394 twice 0 VOID 
+2 LTE nearby X REL: x 711 j - refill 26 twice 461454 VOID 
+2 LTE nearby XJ PR: x undefined j 553 refill - twice 461454 VOID 
+2 LTE nearby XJ C: x undefined j 806 refill - twice 0 
+2 LTE nearby XJ REL: x undefined j 414 refill - twice 461454 
+2 CLEAN nearby X PR: x 347 j - refill -594 twice 0 
+2 CLEAN nearby X C: x 323 j - refill 202 twice 461454 
+2 CLEAN nearby X REL: x 356 j - refill -631 twice 0 
+2 CLEAN nearby XJ PR: x undefined j 431 refill - twice 0 
+2 CLEAN nearby XJ C: x undefined j 437 refill - twice 461454 
+2 CLEAN nearby XJ REL: x undefined j 471 refill - twice 0 
+3 LOSS nearby X REL: x 2597 j - refill 1686 twice 0 
+3 LOSS nearby X C: x 1121 j - refill 2433 twice 461454 
+3 LOSS nearby X PR: x 1236 j - refill 3614 twice 5559603 
+3 LOSS nearby XJ REL: x undefined j 1486 refill - twice 0 
+3 LOSS nearby XJ C: x undefined j 2119 refill - twice 0 
+3 LOSS nearby XJ PR: x undefined j 1306 refill - twice 0 
+3 DEEP18 nearby X REL: x 2283 j - refill 2878 twice 0 
+3 DEEP18 nearby X C: x 1428 j - refill 3044 twice 927084 
+3 DEEP18 nearby X PR: x 1714 j - refill 3645 twice 4175405 
+3 DEEP18 nearby XJ REL: x undefined j 989 refill - twice 0 
+3 DEEP18 nearby XJ C: x undefined j 1628 refill - twice 0 
+3 DEEP18 nearby XJ PR: x undefined j 854 refill - twice 0 
+3 LTE nearby X REL: x 595 j - refill -4 twice 0 
+3 LTE nearby X C: x 530 j - refill 398 twice 465630 VOID 
+3 LTE nearby X PR: x 620 j - refill -36 twice 0 VOID 
+3 LTE nearby XJ REL: x undefined j 604 refill - twice 0 VOID 
+3 LTE nearby XJ C: x undefined j 756 refill - twice 0 
+3 LTE nearby XJ PR: x undefined j 429 refill - twice 0 
+3 CLEAN nearby X REL: x 354 j - refill -562 twice 0 
+3 CLEAN nearby X C: x 355 j - refill 212 twice 0 
+3 CLEAN nearby X PR: x 488 j - refill -591 twice 0 
+3 CLEAN nearby XJ REL: x undefined j 320 refill - twice 0 VOID 
+3 CLEAN nearby XJ C: x undefined j 589 refill - twice 0 
+3 CLEAN nearby XJ PR: x undefined j 480 refill - twice 0 
+4 LOSS nearby X C: x 1401 j - refill 2436 twice 0 
+4 LOSS nearby X REL: x 2573 j - refill 1912 twice 0 
+4 LOSS nearby X PR: x 1329 j - refill 3052 twice 4175405 
+4 LOSS nearby XJ C: x undefined j 2429 refill - twice 0 
+4 LOSS nearby XJ REL: x undefined j 1538 refill - twice 0 
+4 LOSS nearby XJ PR: x undefined j 1216 refill - twice 0 
+4 DEEP18 nearby X C: x 1219 j - refill 2876 twice 461454 
+4 DEEP18 nearby X REL: x 2059 j - refill 2885 twice 0 
+4 DEEP18 nearby X PR: x 1623 j - refill 3754 twice 4638132 
+4 DEEP18 nearby XJ C: x undefined j 2077 refill - twice 0 
+4 DEEP18 nearby XJ REL: x undefined j 959 refill - twice 0 
+4 DEEP18 nearby XJ PR: x undefined j 749 refill - twice 0 
+4 LTE nearby X C: x 501 j - refill 390 twice 0 
+4 LTE nearby X REL: x 577 j - refill 16 twice 461454 
