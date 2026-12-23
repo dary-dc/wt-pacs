@@ -140,7 +140,7 @@ install -d -o 10001 -m 0700 /etc/wt-pacs/tls
 WORKER=$(nginx -T 2>/dev/null | awk '$1 == "user" && !u { sub(";", "", $2); u = $2 } END { print u }')
 : "${WORKER:=$(nginx -V 2>&1 | grep -o -- '--user=[^ ]*' | cut -d= -f2)}"
 id "${WORKER:=nobody}"
-install -d -o "$WORKER" -m 0700 /var/lib/wt-pacs-reports
+install -d -m 0700 /var/lib/wt-pacs-reports
 ```
 
 The server runs as uid 10001; the series stay outside the page's root, so no `location` added there later serves them.
