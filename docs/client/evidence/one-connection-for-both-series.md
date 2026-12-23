@@ -256,3 +256,154 @@ stand-in relay, not on a phone.
 
 As §Fixtures and limits above, and: Playwright's Chromium 159.0.8154.112 (the pause run's); 73 of 288 visits void, LTE X not read;
 the top-up is outside the rule and changes no term of the verdict; C's relay on CPUs 0-2 beside the browser and the servers.
+
+## Under the new goal: one downloader for its simplicity (theory, 2026-12-23)
+
+Row EXACT-ONE-DOWNLOADER-THEORY (`claude/work-ledger:docs/queue-measure-2026-12-22.md`), 2026-12-23, nothing built or run.
+*The owner, 2026-12-23:* "One downloader is wanted for its simplicity: the exact frame usually sooner, the frames behind it
+later, and that delay is accepted; shortening the exact frame's wait once it is asked for may be worth more still." The
+verdict above was given by a rule about speed alone, under which a tie loses; under this goal **a tie with less to run
+wins**. The rows above stand; only the verdict is judged again here. *Decides:* the design to trial next. Labels as at the
+top; **read** is code at `d3d7d3a6d`.
+
+### 1 · What is simpler, counted honestly
+
+Five shapes. (E) is the one not studied before: the exact frames served as **further indexes of the view's own series**,
+`N..2N−1` beside the view's `0..N−1` (N the frame count), on the view's URL and session.
+
+| at run time (read; E and C theory) | today (REL) | two connections, the fill's streams stopped (PR) | one connection naming both series (C as a product) | one worker, two connections | **E: exact frames as further indexes** |
+| --- | --- | --- | --- | --- | --- |
+| downloader workers | 2 | 2 | 1 | 1 | 1 |
+| sessions = QUIC connections = congestion controllers | 2 | 2 | 1 | 2 | 1 |
+| admission places a page (16 an address, `admission.rs:9`) | 2: 8 pages | 2: 8 pages | 1: 16 pages | 2: 8 pages | 1: 16 pages |
+| decoders | the AV1 pool + 1 OpenJPH | the same | the same | the same | the same: the exact frame is HTJ2K, the view AV1 |
+| server sessions, stores open | 2, 2 | 2, 2 | 1, 2 | 2, 2 | 1 session; the view's bundle and its exact bundle under one name |
+| caches of coded frames | 2 keys | 2 | 2 in one worker | 2 in one worker | 1 key, indexes `0..2N−1` |
+| a series on the wire | no (the URL) | no | yes: every message and media stream | no | **no**: `request_frame` names `N+i` |
+| what keeps the exact frame first | nothing: two flows fight | the pause, and the fill's streams stopped | the server's ranks, one controller | nothing: two flows fight | the server's ranks, one controller, as they are today |
+
+**Code** (read where a count is given, else theory). Today's second downloader is 30 lines (`viewer.js` `connectExact`,
+`View.connectExact`, `view-worker.js` `connectExact`: §1 above); the pause is 37 lines naming it (`grep -c` of
+`paus|stepped|keepStopped` in `downloader.js` 17, `controller.js` 12, `view-worker.js` 5, `viewer.js` 3) beside
+`frame-session.ts`'s `endStream({ stop })`. **PR** keeps both and moves the lab key `pause: stop` into the product. **C** removes
+the 30 and adds a series to the FoD messages, the envelope, `wire.ts`, the WASM and native clients, a server session over two
+stores and `downloader.js`'s state made one a series: a net addition (§1 above). **One worker, two connections** removes a
+worker and nothing on the wire: the press still needs PR's pause, so it is PR plus a refactor, dominated. **E** removes the 30
+and the pause and changes no wire, no planner and no ranking: an ask already ranks above every fill frame
+(`link.rs` `take_ask_priority`, `i32::MAX − n`; `docs/WIRE.md` §Media streams) and already ends the fill, which the
+downloader asks again by itself (WIRE §An ask during a fill). What it needs, read against what each part holds today:
+
+| part | today (read) | under E (theory, estimated) |
+| --- | --- | --- |
+| **ingest** | writes the exact bundle and, beside it, `<stem>-q<Q>-g<G>[-cut].sbnd` with `exactSeries` its stem (`docs/av1/payload-format.md` §Optimal quality) | **nothing**: the server pairs the two bundles it already finds |
+| **the store** | `FrameStore` is one file and one index `(offset, len)` (`frame_store.rs:27`); a bundle carries its metadata (`series-bundle` `ParsedLayout.metadata`) | opened on the view's bundle, reads `exactSeries` from that metadata, opens the exact bundle beside it once, and indexes `N..2N−1` into it (about 30 lines and their tests, theory); a series without `exactSeries` is `0..N−1` as today |
+| **the metadata** | the page fetches both documents and `checkPair` refuses a pair not of one source (`pair.js`) | unchanged; the server also refuses to pair a bundle whose `sourceFingerprint`, frame count or size differ (the same check, read once at open) |
+| **digests** | the exact series' `digests.frames[i]`, the view none | frame `N+i` checked against the exact series' `digests.frames[i]`: unchanged values, an offset |
+| **the cache** | `cacheOf(url, meta)`: one directory a URL, an identity a series, frames by index | one directory; the identity covers both bundles (a re-ingest of either drops what is kept); 256 MiB in memory where OPFS refuses, now shared by both |
+| **the series' identity** | two URLs, two `?digest=` (WIRE §Naming the series); the view's own id under the serving grammar is open (`docs/lines/metadata.md` item 7) | one URL, one digest covering both bundles; the view and its exact frames are one series to the wire |
+| **the downloader** | one decoder kind (`decoders`, `decoder`), a fill `0..` the last frame | the decoder chosen by index (`≥ N`: the one OpenJPH decoder), the fill bounded to `0..N−1` (the opening ask `fill:0-(N−1)`, never `{}`) |
+| **the controller** | `exactClient.requestFrame(i)` (`controller.js:423`), `#pauseFill` | `client.requestFrame(N + i)`; no pause |
+| **the WebSocket** | a socket a series | one socket: the ask ends the fill between frames, so the exact frame waits behind the rest of one view frame and the socket's buffers, not the whole fill; or the same URL dialled twice. Not trialled (§5) |
+
+So E is the only one-downloader shape that removes more than it adds: one worker, one session, one admission place, no
+pause, and no notion of a second series below the controller. Its cost is the store's pairing and the downloader's choice
+of decoder by index (theory: neither is measured, both are counted by the build row).
+
+### 2 · The exact frame's wait once asked, part by part
+
+Fixtures: `dbts_b1`'s frame 0, 2 113 277 B exact, on the four forms (§2 above); this container's rows. The PR and REL press
+medians, nearby X: the pause run (`lab/exact-pauses/rows-1222.jsonl`) / this trial (`one-connection-1223.jsonl`), measured.
+
+| part | CLEAN 90 Mbit/s, 2 ms | LTE 50, 38 ms | LOSS 20, 40 ms, 1 % | DEEP18 18, 46 ms | label |
+| --- | --- | --- | --- | --- | --- |
+| the request's trip and the first byte's (one base round trip) | 2 ms | 38 | 40 | 46 | derived (the link relay's delay, each way) |
+| its own bytes over the rate | **188** | **338** | **845** | **939** | derived (2 113 277 B × 8 ÷ rate) |
+| decode, one OpenJPH decoder | 42 (phone 70-144) | 42 | 42 | 42 | measured, cloud, `dbts_b1` ([`exact-unasked.md`](exact-unasked.md) §3.1); the phone's derived ([`a-slice-asked-exact.md`](a-slice-asked-exact.md) §1) |
+| the floor: the three above | 232 | 418 | 927 | 1 027 | derived |
+| the standing queue (the view session's smoothed round trip at the visit's end less the base) | about 20 | 15-25 | 70-80 | 100-125 | measured (`rtt_us`, median), derived |
+| what is left over the floor under **PR** (bytes ahead, repair of a loss, slow start, the check, the paint) | 93 / 122 | 188 / 150 | 344 / 332 | 365 / 459 | derived: PR 325 / 354, 606 / 568, 1 271 / 1 259, 1 392 / 1 486 |
+| the same under **REL** | 171 / 144 | 181 / 181 | 1 681 / 1 670 | 1 265 / 1 071 | derived: REL 403 / 376, 599 / 599, 2 608 / 2 597, 2 292 / 2 098 |
+
+* **The largest part on every link, once the fill is out of the way, is the frame's own bytes over the rate**: 55-67 % of
+  PR's press (derived). Under REL the bytes ahead and the second flow's fight are larger still on LOSS (1.7 s) and DEEP18
+  (1.1-1.3 s); on CLEAN and LTE REL is within 0.03-0.05 s of PR (measured, ties). On a phone the decode is 70-144 ms, under
+  a fifth of the floor on every form but CLEAN.
+* **Not separated by any row**: the check (XXH3 of 17 MB of samples), the paint and slow start sit in CLEAN's 93-122 ms;
+  repair of a loss in LOSS's ~260 ms above its queue (theory: about 1 % of ~1 700 packets, ~17 losses, each at least a round
+  trip when it falls at the tail). Neither is quoted as a part.
+
+**Every lever, by the part it moves** (the image stays bit-exact; its encoding is not a lever):
+
+| lever | part it moves | what it can take (derived from the table) | cost | under E |
+| --- | --- | --- | --- | --- |
+| the fill's owed streams stopped on the same connection | bytes ahead in the server | the gap REL−PR: 1.3 s LOSS, 0.6-0.8 s DEEP18, none on CLEAN, LTE (measured) | 4.2-4.6 MB sent twice a press (measured) | **not needed**: the ask ranks above the fill's buffered streams on one connection, which is what C measured (ties PR, 0 MB twice) |
+| less queued ahead (a smaller standing queue) | the queue | at most the queue: 20 ms CLEAN to 100-125 ms DEEP18 | B (the send window following cwnd) tied on the press and slowed jumps (measured, the pause page) | the same as today: BBR on every leg |
+| a decoder ready | decode, its start | the decoder's start, not its 42 ms; not measured | 4.3 MB a decoder idle (`claude/idle-decoders` `823a5b45f`, `dbts_a1`) | as today: the OpenJPH decoder started with the downloader |
+| **asking before the press**, when the reader rests on a slice | **all of it**: trip, bytes, repair, decode | the whole floor and the gap, if the dwell outlasts them (0.2-1.3 s after the trigger on short round trips, [`exact-unasked.md`](exact-unasked.md) §1) | one exact frame a dwell with no press: 2.11 MB, 4.6 view frames on `dbts_b1`; 0.05-0.50 of the exact series' bytes for dwells on 5-50 % of slices (exact-unasked §3.4) | one `request_frame(N+i)`; the fill behind it waits, which the owner accepts; a dwell the reader leaves is stopped (§3) |
+| first bytes first | the server's buffered bytes | already so on one connection: quinn sends "data from streams with higher priority … before data from streams with lower priority" (§1 above) | none | as today's ranks |
+| a higher rate | own bytes | not ours | — | — |
+
+So once the fill is out of the way **the press is at its floor plus 0.1-0.46 s** (derived, this container), and the floor is
+mostly the frame's own bytes, which no ranking moves. The one lever left on the largest part is asking before the press.
+
+### 3 · What the others pay
+
+**Behind the exact frame** every later frame waits its bytes over the rate: 0.19 s CLEAN, 0.34 LTE, 0.85 LOSS, 0.94 DEEP18
+(derived): the delay the owner accepts. The refill end under C, PR's and earlier on LOSS and DEEP18 (measured, above).
+
+**The one real fault**: a jump after the press waits behind an exact frame the reader has left, J1 +0.12 to +1.35 s against
+PR (measured, above). Two cures:
+
+| | rank by the slice shown now | stop that stream |
+| --- | --- | --- |
+| what changes | the server ranks the newest ask first, or a new message re-ranks a stream | the downloader stops the exact frame's media stream (`STOP_SENDING`) when the reader leaves its slice before it is in |
+| the wire, the server | a change to both; newest-first breaks a group ask (G pipelined `request_frame`s, the key frame first: WIRE §FoD messages) and the rule "the server does not reorder" (`design.md` §Rules) | **none**: "a stop on a media stream ends that stream only … The server drops the rest of that frame, counts it served" (WIRE §FoD messages, quoted); the client already stops the fill's streams for R (`frame-session.ts:100`) |
+| sent for nothing | nothing now; the rest of the exact frame is sent after the jump and kept, worth it only if the reader comes back | what left before the stop: about the press-to-jump time × the rate plus what is in flight, at most the frame (100 ms: 1.1 MB CLEAN, 0.63 LTE, 0.25 LOSS, 0.23 DEEP18, derived) |
+| J1 waits for | nothing of the exact frame's | the exact frame's bytes already in flight and in the queue (≤ the standing queue, 20-125 ms, derived) |
+
+**Stopping the stream is the simpler**: no wire or server change, the mechanism built. The slice stays asked exact; the
+controller asks it again when the reader is near it again (`#askExactAhead`), and the cache keeps nothing of a stopped frame.
+
+### 4 · The best design, and what would refute it
+
+**E, with the exact frame's stream stopped when the reader leaves its slice.** One downloader, one session a page, the exact
+frames as indexes `N..2N−1` of the view's series, paired by the server from `exactSeries` at open; the press an ordinary
+`request_frame(N+i)`, first by the ranks that exist; no pause; no second series on the wire. Asking before the press is the
+next lever on the largest part, a separate decision (its trigger needs a reader's scroll log, exact-unasked §2).
+
+Predictions (theory, from C's rows, this page): the press **ties PR** on every form (C did; E is C without the relay's hop,
+plus the ask ending the fill, which moves nothing ahead of the exact frame); **J1 ties PR** (it waits at most for the exact
+bytes in flight); the first picture **ties REL or is sooner** (one dial at load, not two); bytes sent twice **near 0** but a
+stopped exact frame's sent part on XJ visits; the servers' CPU at or under REL's (one session, no relay). **Refuted by**: E's
+press or J1 slower than PR beyond the margin (§5) on any form; or the first picture slower than REL beyond it; or link bytes
+on X above PR's beyond their interval. Any of these and the verdict above stands: two downloaders, PR the owner's choice.
+
+### 5 · Its trial, pre-registered here
+
+Appended as row EXACT-ONE-DOWNLOADER-TRIAL and its review. Built first under lab keys, the release's defaults unchanged:
+the store's pairing (a lab flag of `series-server`), the downloader's decoder by index, the controller's ask `N+i`, the
+stop on leaving. Its page cites this section and is pushed before the first counted visit.
+
+* **Arms**, Williams order (`lab/order.mjs`): **REL**, **PR** (`pause: stop`), **E**. The rig of §2 above, the same forms,
+  BBR on every leg, no relay.
+* **Cells**: nearby **X** (the press 1 s after frame 0 shown) and **XJ** (the press, then J1 100 ms later).
+* **Readings**: the press to *✓ Lossless*; J1; the first picture; the refill end (reported, not ruled); bytes sent twice;
+  bytes on the link (X, fill done); the servers' CPU.
+* **Rounds**: 12 of each cell, form and arm; then LTE alone, rounds added in the same order until each arm has **10 kept
+  rounds paired** on each LTE cell or 48 rounds have run, whichever first (this trial kept 3-6 of 12 on LTE X); voids
+  counted by arm and form. LTE short of 10 paired is reported not read.
+* **The rule** (the new goal: a tie with less to run wins): E is proposed to the owner as the product's design if, against
+  PR, the upper end of its 95 % interval is under **+10 % of PR's median** in the same cell on the press (X) and on J1 (XJ),
+  on each of LOSS, DEEP18, LTE and CLEAN; the first picture under +10 % of REL's the same way; and link bytes on X not
+  above PR's beyond their interval. A form not read fails the rule for that form, and the verdict says so.
+* **Against the release** the same readings, reported: E is predicted faster on LOSS and DEEP18 as C was.
+* **Fixtures and limits** as §Fixtures and limits above, less the relay: one container, headless Chromium, software decode,
+  the link relay, `dbts_b1`; a mechanism's numbers, never a reader's wait; the WebSocket not trialled.
+
+### The advocates, before the trial row (2026-12-23)
+
+(filled below)
+
+### For the owner (under the new goal)
+
+(filled below)
