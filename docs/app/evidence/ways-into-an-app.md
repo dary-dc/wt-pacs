@@ -70,7 +70,7 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
   Android's HTTP/3 `fetch`; React Native with our downloader on Hermes and the Rust under it; a third worth its cost:
   the shipped browser viewer with frames held ahead across an emulated change, the way back that needs no app; and
   one trial each for Flutter, Compose, .NET MAUI and full Rust, named in §5 even where none is planned.
-* **Every way, from zero (§9): on the iPhone, 31 ways between app and page, 12 with no page, 4 that keep the page to
+* **Every way, from zero (§9): on the iPhone, 34 ways between app and page, 14 with no page, 5 that keep the page to
   the controls.** With no socket at all and exact frames, four kinds stand: the scheme handler (from iOS 11, run), whose
   request also carries the page's ask as a body (O105, *derived*, new); the named buffer, iOS 27 only, one way; the
   app's own paint under a transparent page that keeps only the controls (not run); JavaScriptCore with no page (not
@@ -797,8 +797,11 @@ only, §Rules).
 | a26 | **WebSocket, WebTransport or HTTP to an app part on loopback** (§5.1) | ↓↑ | the link's own types | 11 | **L** | all; the part | **in**, marked L (§9 head) | §5.1; the privacy prompt above |
 | a27 | **WebRTC** data channel to a peer inside the app (a native WebRTC stack) | ↓↑ | `ArrayBuffer` | 11 (*not read*) | **L** (a host candidate) | all; a WebRTC stack | **out on cost** (*theory*): a whole native WebRTC stack and ICE for a link inside one process; marked L | none |
 | a28 | **WebRTC** from the page to the server | — | the page's own link | 11 | N | all but the transport | **out on cost** (*derived*): our server speaks no WebRTC; a server transport added (`docs/WIRE.md`) | none |
-| a29 | **a proxy the app names** for the page's loads (`WKWebsiteDataStore.proxyConfigurations`, an `nw_proxy_config_t`) | — | the page's own requests, through the proxy | 17 (O103) | L (a proxy in the app) or N (a relay) | all | **in as a variant** of a25/a26: the app's proxy in-process is L; a relay's behaviour across a change is **not known**; the kinds of proxy an `nw_proxy_config_t` names were **not read** | a proxy config to a local proxy on a simulator: the page's loads seen there |
+| a29 | **a proxy the app names** for the page's loads (`WKWebsiteDataStore.proxyConfigurations`, an `nw_proxy_config_t`) | — | the page's own requests, through the proxy | 17 (O103) | L (a proxy in the app) or N (a relay) | all | **in as a variant** of a25/a26: the app's proxy in-process is L; "A proxy configuration for Relays, Oblivious HTTP, HTTP CONNECT, or SOCKSv5" (O121); a relay's behaviour across a change is **not known** | a proxy config to a local proxy on a simulator: the page's loads seen there |
 | a30 | **WebKit for SwiftUI**: `WebPage` with a Swift `URLSchemeHandler` answered as an `AsyncSequence` of `.response`/`.data` (O104) | ↓↑ | as a1–a3, Swift values | 26 (O104) | none | as a1 | **in**, a1 with Swift concurrency; the same task underneath (*theory*) | none beyond a1's |
+| a32 | **`prompt()` answered by the app** (`runJavaScriptTextInputPanelWithPrompt`; `confirm()`, `alert()`) | ↑ then ↓ | an `NSString`, the answer an `NSString?`: "Pass the entered text if the user chose OK" (O103, `WKUIDelegate.h` 154–164); `WebPage`'s `case ok(Swift.String)` from 26 | 8 | none | as a8 | **in** for asks: the one call but a4's synchronous XHR where the page waits for the app (*theory*); strings only | the page's thread blocked or not while the app answers, on a simulator |
+| a33 | **session storage fetched and restored** (`fetchDataOfTypes:`, `restoreData:`, `WKWebViewDataTypeSessionStorage`) | ↓↑ | `NSData`: "The serialized blob containing the data that the client wants to restore" (O103, `WKWebView.h` 758–774) | 26 (*not read*: the mark) | none | all | **out for frames**: the whole store moves each time (*theory*) | none |
+| a34 | **a packet tunnel in the app** (`NEPacketTunnelProvider`) carrying the page's own packets | — | the page's packets | 9 (O122) | none to loopback; the tunnel's own link N | all | **in as a variant** of a29: "The principal class for a packet tunnel provider app extension" (O122); the page's link ends at the tunnel's interface, and the tunnel's outer link could move across a change (*theory*); the reader consents to a VPN (*theory*) | a tunnel extension on a simulator carrying the page's WebTransport across a change |
 | a31 | **pictures of the page to the app** (`takeSnapshot`, `createPDF`) | ↑ | an image, a PDF | 11; 14 (O103) | none | all | **no use** (the wrong way for frames, *derived*) | none |
 
 **(b) Native code and our JavaScript with no page**
@@ -815,6 +818,8 @@ only, §Rules).
 | b8 | **Swift alone** (no shared code but the Rust) | Swift values; Rust by C | any | N | the Rust | **in**, the native client's iOS form (§4.2); every screen written again | none here |
 | b9 | **Kotlin Multiplatform**, Compose on iOS (§5.9) | Kotlin/Native's C interop | 14+ (*not read*) | N | the Rust | **in**, run on Android and iOS (§5.9) | §5.9's |
 | b10 | **Rust alone** (§5.11), Flutter (§5.8), .NET MAUI (§5.10) | — | as there | N | as there | as there | as there |
+| b13 | **Node.js in the app** (nodejs-mobile) | "nodejs-mobile runs in a background thread and the UI (in this case a WebView) must use a communication mechanism to send/receive data from Node.js" (O123) | *not read* | *not read* (its bridge) | the planner and downloader with Node's timers and `fetch` (*theory*) | **in**, not built: "a toolkit for integrating Node.js into mobile applications" (O123) | whether its bridge opens a socket, from its source |
+| b14 | **a web extension's background script** running our JavaScript with no page shown (a22's host) | JSON messages (O103) | 18.4 | none | the planner | **in as theory** (the gap reader's): not read whether a background page runs with no web view shown | one extension loaded with no view, on a simulator |
 | b11 | **BrowserEngineKit**, another engine in the app | the engine's own | 17.4 (*not read*) | N | all, on another engine | **out, sourced**: "for dedicated browser apps and apps providing in-app browsing experiences in the EU"; in-app browsing "doesn't include content embedded within or only obtainable via the app"; a browser app must "Be distributed solely on iOS and/or iPadOS in the European Union" (O107); 2.5.6, "Apps that browse the web must use the appropriate WebKit framework and WebKit JavaScript" (O108). Japan's terms (O108 names them) **not read** | none |
 | b12 | **`SFSafariViewController`** or `ASWebAuthenticationSession`: Safari's own view | — | 9 | N | all, in Safari's view | **out for a link to the app** (*not read here*: no API passes data between it and the app was found in §2's sources); the browser way back (§1) | none |
 
@@ -823,8 +828,9 @@ only, §Rules).
 | # | way | what the page keeps | iOS | sock | kept | standing | cheapest check |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | c1 | **the app's Metal view under a transparent page**: the web view not opaque, its backgrounds clear (`underPageBackgroundColor`, O103), the frames painted by the app's wgpu painter (`client/native`) beneath | the controls, its layout, the reader's gestures, told to the app by a9 | 15 for `underPageBackgroundColor` (O103) | none in the page; N in the app | the page's controls and planner; the downloader, decode and paint the native client's | **in**, not run: frames never enter the page (*derived*); every touch lands on the web view, which covers the screen, so a gesture reaches the paint only as a message (*theory*); the page's 12-bit paint is not used | §9.4 T2 |
-| c2 | **the app's Metal view above the page**, placed at the rectangle the page reports | the controls around the picture | 8 | as c1 | as c1 | **in**, as c1 with the gestures on the native view (*theory*); scrolling the page moves the hole and the view out of step unless the page is fixed (*theory*) | as T2, the view on top |
+| c2 | **the app's Metal view above the page**, placed at the rectangle the page reports | the controls around the picture | 8 | as c1 | as c1 | **in**, as c1 with the gestures on the native view (*theory*); the app reads the page's scrolling itself, `@property (nonatomic, readonly, strong) UIScrollView *scrollView;` (O103, `WKWebView.h` 541), with no message; scrolling inside the page's own elements still needs a9 (*theory*) | as T2, the view on top |
 | c3 | **a native player** (`AVPlayerLayer`) under or over the page | as c1 | 8 | as c1 | as c1 | **out for exact frames** as a7 (*theory*) | none |
+| c5 | **`AVSampleBufferDisplayLayer`** as c1's or c2's painter: "An object that displays compressed or uncompressed video frames" (O124) | as c1 | 8 (O124) | as c1 | as c1, the painter the system's | **in as theory**: uncompressed frames could be exact, unlike c3's; whether it takes a 16-bit one-channel pixel format is **not read** | one 12-bit frame shown and read back, on a simulator |
 | c4 | **the page paints, the app decodes** (a1–a13 carry decoded pixels) | everything | as the carrier | none | all but the decoders | **in**; 12-bit pixels are twice the bytes of the frame's HTJ2K (*theory*), so the carrier's cost grows | none before T1 |
 
 ### 9.2 Android, the same pass, shorter
@@ -843,7 +849,8 @@ Its message port passes bytes, so fewer ways are needed; each is §2.1's or §5'
 | A8 | loopback WebSocket, WebTransport, HTTP (§5.1) | ↓↑ | its link | any | **L** | in, marked L |
 | A9 | JavaScriptEngine, no page (§5.14) | ↓↑ | strings, `ArrayBuffer` on ports (O95) | API 26 | none | in |
 | A10 | `SurfaceView` under a transparent WebView (c1's Android form) | — | — | any (*not read*) | none in the page | in, not run, as c1 |
-| A11 | Trusted Web Activity, Custom Tabs | — | Chrome's own page | Chrome | N | the browser in an app frame; data between it and the app **not read** here |
+| A11 | Trusted Web Activity, Custom Tabs | ↓↑ | strings: "Sends a request to create a two way postMessage channel between the client and the browser", `postMessage(@NonNull String message, …)` (O125) | Chrome | N | in, strings only (*source*) |
+| A13 | `onJsPrompt` (a32's form) | ↑ then ↓ | strings | API 1 (*not read*) | none | in for asks, as a32 |
 | A12 | React Native, Flutter, Compose, Rust alone (§5.7–§5.11) | — | — | as there | N | as there |
 
 ### 9.3 Between Kotlin or Swift and Rust, and what a call costs
@@ -878,7 +885,12 @@ its best case from the sources above and to correct any cell; their changes are 
 
 ### 9.5 Changed by the advocates and the gap reader
 
-(written after their reports)
+**The gap reader** (a helper that wrote none of §9; its quotes checked by this session against the files and pages
+named): added a32 (`prompt()`, the page waiting on the app), a33 (session storage as a blob), a34 (a packet tunnel), b13
+(Node.js in the app), b14 (a web extension's background script), c5 (`AVSampleBufferDisplayLayer`), A13; corrected
+a29 (the proxy kinds, O121), c2 (the app reads the page's scroll view, no message) and A11 (Custom Tabs' string
+channel, O125). It confirmed a9–a11's "no bytes" at trunk (`JavaScriptEvaluationResult.h` 62–72) and named
+`loadFileRequest:allowingReadAccessToURL:` (iOS 15) as a15's sub-option.
 
 ## Fixtures and limits
 
@@ -900,8 +912,7 @@ Objective-C module loader and Cronet's experimental engine were not read. O31, O
 pages refused).
 
 §9: WebKit's headers at `d34fe31ff` (trunk, 2026-12-23; not what a phone ships, but each API's availability mark
-names the iOS that has it), Apple's and the engines' pages (O103–O120); read, not run. Not read: the kinds of proxy an
-`nw_proxy_config_t` names, Japan's browser-engine terms, NativeScript's and Lynx's byte types, UniFFI's lowering,
+names the iOS that has it), Apple's and the engines' pages (O103–O120); read, not run. Not read: Japan's browser-engine terms, NativeScript's and Lynx's byte types, UniFFI's lowering,
 JNA's per-call cost, WebKit's media loader on a custom scheme, `file://` fetches in a `WKWebView`.
 
 ## Sources (fetched 2026-12-23 UTC)
@@ -1020,6 +1031,11 @@ JNA's per-call cost, WebKit's media loader on a custom scheme, `file://` fetches
 * O118 https://github.com/wasm3/wasm3 README (raw)
 * O119 https://developer.apple.com/documentation/browserenginekit (through its documentation JSON: "Create a browser that renders content using an alternative browser engine.")
 * O120 https://developer.android.com/reference/android/webkit/WebView (`addJavascriptInterface`)
+* O121 https://developer.apple.com/documentation/network/proxyconfiguration (through its documentation JSON; iOS 17)
+* O122 https://developer.apple.com/documentation/networkextension/nepackettunnelprovider (through its documentation JSON; iOS 9)
+* O123 https://github.com/nodejs-mobile/nodejs-mobile README and `doc_mobile/FAQ.md` 48 (raw)
+* O124 https://developer.apple.com/documentation/avfoundation/avsamplebufferdisplaylayer (through its documentation JSON; iOS 8)
+* O125 https://developer.android.com/reference/androidx/browser/customtabs/CustomTabsSession
 
 ## For the owner, in plain words
 
