@@ -69,6 +69,9 @@ pub struct ServeConfig {
     #[cfg(feature = "lab-levers")]
     #[command(flatten)]
     pub lab: LabLevers,
+    #[cfg(feature = "lab-get")]
+    #[command(flatten)]
+    pub lab_get: crate::transport::lab_get::LabGet,
 }
 
 /// `H3_NO_ERROR`, HTTP/3's code for a graceful close.
@@ -112,6 +115,8 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         (None, None) => anyhow::bail!("--series or --root"),
     };
 
+    #[cfg(feature = "lab-get")]
+    crate::transport::lab_get::spawn(&config.lab_get, config.bind, &config.tuning, &identity)?;
     banner::print(&config, &series, &bound, &cert_sha256);
     let sessions = Sessions::new(&config, series);
     if let Some((listener, tls)) = websocket {
@@ -605,6 +610,8 @@ mod tests {
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
                 lab: LabLevers::default(),
+                #[cfg(feature = "lab-get")]
+                lab_get: Default::default(),
             }
         }
     }

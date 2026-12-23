@@ -13,9 +13,10 @@ import threading
 import time
 
 MAX_SECS = 30
-MAX_MBPS = 200
+MAX_MBPS = 1000
 PAYLOAD = 1200  # bytes of a UDP datagram, a QUIC packet's usual size
 HEAD = struct.Struct("!8sIQ")  # token, sequence, sender's monotonic ns
+UDP_SEGMENT = 103  # linux/udp.h: one send of many PAYLOAD-byte datagrams, as quinn sends (GSO)
 BIN_S = 0.5
 
 
@@ -67,21 +68,27 @@ class Bins:
                 "mbps_steady_max": round(steady[-1], 2) if steady else None}
 
 
-def paced_send(send, token, mbps, secs):
-    """Sends PAYLOAD-byte datagrams at `mbps` for `secs`."""
+def paced_send(send, token, mbps, secs, gso=1):
+    """Sends PAYLOAD-byte datagrams at `mbps` for `secs`, `gso` of them a send."""
     pad = bytes(PAYLOAD - HEAD.size)
     per_s = mbps * 1e6 / 8 / PAYLOAD
     start = time.monotonic()
     sent = failed = 0
     while (now := time.monotonic()) - start < secs:
         while sent < (now - start) * per_s:
+            ns = time.monotonic_ns()
             try:
-                send(HEAD.pack(token, sent, time.monotonic_ns()) + pad)
+                send(b"".join(HEAD.pack(token, sent + i, ns) + pad for i in range(gso)))
             except OSError:
-                failed += 1
-            sent += 1
+                failed += gso
+            sent += gso
         time.sleep(0.0005)
     return {"sent": sent - failed, "send_failed": failed}
+
+
+def udp_sender(sock, gso, addr=None):
+    cmsg = [(socket.SOL_UDP, UDP_SEGMENT, struct.pack("=H", PAYLOAD))] if gso > 1 else []
+    return lambda b: sock.sendmsg([b], cmsg, 0, *([addr] if addr else []))
 
 
 def count_datagrams(sock, token, until, on_first=None):
@@ -160,11 +167,12 @@ class Server:
             return
         ask = json.loads(line)
         test, secs, mbps = ask["test"], min(float(ask.get("secs", 10)), MAX_SECS), min(float(ask.get("mbps", 0)), MAX_MBPS)
+        self.gso = max(1, min(int(ask.get("gso", 1)), 50))
         token = secrets.token_bytes(8)
         cpu0, err0, t0 = cpu_ticks(), udp_errors(), time.time()
         send_json(conn, {"ready": True, "token": token.hex()})
         result = getattr(self, test)(conn, peer_ip, token, secs, mbps)
-        result |= {"test": test, "secs": secs, "mbps_offered": mbps or None, "host_cpu_busy_pct": busy_percent(cpu0, cpu_ticks()),
+        result |= {"test": test, "secs": secs, "mbps_offered": mbps or None, "gso": self.gso, "host_cpu_busy_pct": busy_percent(cpu0, cpu_ticks()),
                    "host_udp_errors": delta(err0, udp_errors()), "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t0))}
         print(json.dumps(result), file=self.log, flush=True)
         send_json(conn, result)
@@ -210,7 +218,7 @@ class Server:
 
     def udp_down(self, conn, peer_ip, token, secs, mbps):
         addr = self.punched(token, peer_ip)
-        sent = paced_send(lambda b: self.udp.sendto(b, addr), token, mbps, secs)
+        sent = paced_send(udp_sender(self.udp, self.gso, addr), token, mbps, secs, self.gso)
         return {"host_sent_datagrams": sent["sent"], "host_send_failed": sent["send_failed"]}
 
     def echo(self, conn, peer_ip, token, secs, mbps):
@@ -227,14 +235,14 @@ class Server:
         return {"host_echoed": echoed}
 
 
-def ask(host, port, test, secs, mbps=0):
+def ask(host, port, test, secs, mbps=0, gso=1):
     """Runs one test against the server; the client's own reading merged with the host's report."""
     with socket.create_connection((host, port), timeout=10) as conn:
         conn.settimeout(MAX_SECS + 20)
-        send_json(conn, {"test": test, "secs": secs, "mbps": mbps})
+        send_json(conn, {"test": test, "secs": secs, "mbps": mbps, "gso": gso})
         token = bytes.fromhex(json.loads(read_line(conn))["token"])
         cpu0, err0 = cpu_ticks(), udp_errors()
-        mine = CLIENT[test](host, port, token, secs, mbps)
+        mine = CLIENT[test](host, port, token, secs, mbps, *([gso] if test == "udp_up" else []))
         mine |= {"client_cpu_busy_pct": busy_percent(cpu0, cpu_ticks()), "client_udp_errors": delta(err0, udp_errors())}
         return json.loads(read_line(conn)) | mine
 
@@ -261,10 +269,10 @@ def client_tcp_down(host, port, token, secs, mbps):
     return {"client_received": bins.summary()}
 
 
-def client_udp_up(host, port, token, secs, mbps):
+def client_udp_up(host, port, token, secs, mbps, gso=1):
     with udp_socket() as s:
         s.connect((host, port))
-        sent = paced_send(s.send, token, mbps, secs)
+        sent = paced_send(udp_sender(s, gso), token, mbps, secs, gso)
     return {"client_sent_datagrams": sent["sent"], "client_send_failed": sent["send_failed"]}
 
 
@@ -352,6 +360,7 @@ def main():
     c.add_argument("--secs", type=float, default=8)
     c.add_argument("--rates", default="12.5,25,50,100,150", help="UDP offered rates, Mbit/s")
     c.add_argument("--wait", type=float, default=600, help="seconds to wait for the server")
+    c.add_argument("--gso", type=int, default=1, help="UDP datagrams a send, up to 50")
     a = p.parse_args()
     if a.mode == "serve":
         Server(a.port, sys.stdout).serve(a.secs)
@@ -362,7 +371,7 @@ def main():
     for i, tests in enumerate(plan(a.rounds, [float(r) for r in a.rates.split(",")], a.secs)):
         for test, secs, mbps in tests:
             try:
-                row = ask(a.host, a.port, test, secs, mbps)
+                row = ask(a.host, a.port, test, secs, mbps, a.gso)
             except (OSError, ValueError, KeyError) as e:
                 row = {"test": test, "mbps_offered": mbps or None, "error": type(e).__name__}
             print(json.dumps({"round": i} | row), flush=True)

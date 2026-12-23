@@ -13,6 +13,8 @@ QUINN_SEND_WINDOW = 10_000_000
 CHROME_STREAM_WINDOW = 6 * MiB
 CHROME_SESSION_WINDOW = 15 * MiB
 LINUX_DEFAULT_SNDBUF = 4 * MiB
+QUINN_BBR_INITIAL_WINDOW = 200 * 1_200
+TCP_INITIAL_WINDOW = 10 * 1_448
 WT_AHEAD = {0.005: (2.0e6, 2.9e6), 0.040: (2.0e6, 2.9e6), 0.150: (4.6e6, 6.3e6)}
 QUIC_RECEIVE = (478e6, 816e6)
 TCP_RECEIVE = (900e6, 900e6)
@@ -20,12 +22,12 @@ TCP_RECEIVE = (900e6, 900e6)
 # name: (transport, in-flight windows in bytes, browser receive range in bit/s, initial window in bytes,
 #        round trips to the first byte as a range)
 ARMS = {
-    "WT": ("QUIC", (QUINN_SEND_WINDOW, CHROME_SESSION_WINDOW), QUIC_RECEIVE, 12_000, (2, 2.5)),
-    "H3": ("QUIC", (QUINN_SEND_WINDOW, CHROME_STREAM_WINDOW), QUIC_RECEIVE, 12_000, (2, 2)),
-    "H2": ("TCP", (CHROME_STREAM_WINDOW,), TCP_RECEIVE, 14_480, (3, 3)),
-    "WS": ("TCP", (), TCP_RECEIVE, 14_480, (4, 4)),
-    "H2 at Linux's default buffers": ("TCP", (CHROME_STREAM_WINDOW, LINUX_DEFAULT_SNDBUF), TCP_RECEIVE, 14_480, (3, 3)),
-    "WS at Linux's default buffers": ("TCP", (LINUX_DEFAULT_SNDBUF,), TCP_RECEIVE, 14_480, (4, 4)),
+    "WT": ("QUIC", (QUINN_SEND_WINDOW, CHROME_SESSION_WINDOW), QUIC_RECEIVE, QUINN_BBR_INITIAL_WINDOW, (2, 2.5)),
+    "H3": ("QUIC", (QUINN_SEND_WINDOW, CHROME_STREAM_WINDOW), QUIC_RECEIVE, QUINN_BBR_INITIAL_WINDOW, (2, 2)),
+    "H2": ("TCP", (CHROME_STREAM_WINDOW,), TCP_RECEIVE, TCP_INITIAL_WINDOW, (3, 3)),
+    "WS": ("TCP", (), TCP_RECEIVE, TCP_INITIAL_WINDOW, (4, 4)),
+    "H2 at Linux's default buffers": ("TCP", (CHROME_STREAM_WINDOW, LINUX_DEFAULT_SNDBUF), TCP_RECEIVE, TCP_INITIAL_WINDOW, (3, 3)),
+    "WS at Linux's default buffers": ("TCP", (LINUX_DEFAULT_SNDBUF,), TCP_RECEIVE, TCP_INITIAL_WINDOW, (4, 4)),
 }
 LINKS = (100e6, 300e6, 1000e6)
 RTTS = (0.005, 0.040, 0.150)
@@ -53,8 +55,9 @@ def arrivals(total, bps, rtt, iw, marks):
     return out
 
 
-def floors(arm, link, rtt, receive, setup=None, packet=ETHERNET_PACKET):
-    transport, windows, _, iw, setups = ARMS[arm]
+def floors(arm, link, rtt, receive, setup=None, packet=ETHERNET_PACKET, iw=None):
+    transport, windows, _, arm_iw, setups = ARMS[arm]
+    iw = arm_iw if iw is None else iw
     setup = setups[0] if setup is None else setup
     bps, why = rate(transport, windows, receive, link, rtt, packet)
     marks = [FRAME * (k + 1) for k in range(FILL_FRAMES)]

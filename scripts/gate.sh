@@ -281,6 +281,10 @@ fi
 step "lab: the variant order and its predecessor split"
 run 1 node lab/order.test.mjs
 
+step "lab: the exact frames under loss — its metrics and checks; the fill shape resumes from the first byte not received"
+run 1 node lab/htj2k-transports/checks.test.mjs
+run 1 bash -c "bash lab/htj2k-transports/build.sh && node lab/htj2k-transports/dist/fetch-session.test.mjs"
+
 step "perf: each arm of the nightly's campaign, and the value a round it judges"
 run 1 node scripts/perf_campaign.test.mjs
 
@@ -299,8 +303,11 @@ step "lab: the lab host's runner takes only an allowed script of a wt-pacs branc
 run 1 python3 lab/host/runner_test.py
 run 1 python3 lab/host/arms_test.py
 run 1 python3 lab/host/ceiling_test.py
-step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against"
+step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against, and its summary reads each start"
 run 1 python3 lab/fast-link/floors_test.py
+run 1 python3 lab/fast-link/summary_test.py
+step "lab: the fast link's run, its qdiscs, seeded order, thread CPU and checks"
+run 1 node lab/fast-link/checks.test.mjs
 
 step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
 as=()

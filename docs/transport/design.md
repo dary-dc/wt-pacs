@@ -92,6 +92,21 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   assumed. The comparison's brief: `claude/work-ledger:docs/transport-session-2026-11-14.md` question 2.
   *Theory and a prediction per profile, 2026-11-17:* [`evidence/stacks.md`](evidence/stacks.md) (the fill ties where the wire
   binds; setup, the ask during a fill and CPU part the arms; the protocol is TRANSPORT-PROTOCOL's).
+  *Measured 2026-12-22* (1 and 3 % loss, random and in bursts, at 40 and 150 ms, every arm on BBRv1 in two
+  implementations, runners and the relay's model only): undecided on every form; WT and H3 fill fastest (HTTP/2
+  ×1.01–1.23), every HTTP `fetch` arm jumps in ×0.30–0.55 of WT's time, clean included; at 150 ms the QUIC arms have
+  about half their packets dropped at the relay's queue and the TCP arms about 3 %, so a TCP arm's difference there may
+  be the senders', not the transport's (next item): [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11.
+* **quinn's `bbr` or the relay: why the QUIC arms overflow the queue.** Through the relay's 100 ms tail-drop queue at
+  20 Mbit/s, quinn's `bbr` (WT, H3) offers about twice what the link delivers at 150 ms, on clean forms too; the
+  kernel's `bbr` does not; at 40 ms 15–60 % of QUIC visits overflow, no TCP visit does. *Options (theory):* quinn's
+  `bbr`, a port of quiche's BBRv1, overshoots the path's capacity: a real queue drops the same, and the product's
+  sender loses about half its packets at long round trips; or the relay meets QUIC's packets unlike TCP's (their bursts
+  on the TUN): an artefact of the rig, absent on a real link. *Decides:* the same arms through a second link model (a
+  kernel qdisc) with quinn's own loss, window and pacing counters beside the relay's per visit. *Evidence so far:*
+  [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md) §11 (measured, runners, the relay only);
+  its rows cannot tell the two apart. On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop
+  at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).
 * **The loss mix, and whether `bbr` is withdrawn.** BBR fills in 0.11–0.12 of Cubic's time under 1 % random loss on
   the lab's links; on the phone's Wi-Fi the loss was congestive and `cubic-restart` faster in 9 of 10 pairs, both
   failures under `bbr`. *Decides:* the server's round-trip samples before each loss on real links; the owner, on the
@@ -125,11 +140,13 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   is a cold re-dial. *Decides:* a device reading. [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
 * **The admission bound's numbers:** 256 in all and 16 an address (since 2026-12-16; 1024 and 64 before) are guesses; the bound costs an admitted session
   nothing measurable on loopback, and a crowded server's retry 0.2 ms there (one round trip more on a real link, *theory*). *Decides:* the thousand-stalled-sessions run. [`evidence/admission.md`](evidence/admission.md).
-* **A link above 100 Mbit/s:** every number on file is at or below it. Up to 300 Mbit/s the link holds every arm
-  (*theory*); at 1 Gbit/s and ≤ 40 ms Chromium's receive path holds QUIC below TCP (478–816 against ~900 Mbit/s, not from one machine), so
-  the fill's lead over HTTP/2 and the WebSocket may reverse, and at 150 ms the 6 MiB stream window holds HTTP/3 `fetch`
-  at 336 Mbit/s. *Decides:* four kernel-shaped cells on a CI runner, predicted from each arm's measured receive cost, then a real path only for what moved.
-  [`evidence/fast-link.md`](evidence/fast-link.md) (theory, a proposed run).
+* **A link above 100 Mbit/s:** up to 300 Mbit/s the link holds every arm (*theory*). On a CI runner (*measured*, one run,
+  counted by its review's ruling, which the owner may overrule) Chrome 158 read QUIC at 1.5–2.4 Gbit/s (*derived*), so at
+  1 Gbit/s the link held every arm: WT tied the WebSocket at 5 ms and, by `aa_rule.py`, led it by 2.6 % at 150 ms. At
+  40 ms the QUIC arms start in one of two ways: fast, WT fills in ×0.55 (1 Gbit/s) and ×0.82 (300 Mbit/s, one visit) of
+  the WebSocket's time; ~0.3 s later, in ×1.01 and ×1.14. *Decides:* what makes the slow start, then a real path only
+  for what moved.
+  [`evidence/fast-link.md`](evidence/fast-link.md) §7.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
