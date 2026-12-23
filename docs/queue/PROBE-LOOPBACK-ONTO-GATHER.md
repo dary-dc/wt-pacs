@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 15:08 UTC
-heartbeat: 2026-12-23 16:13 UTC
+heartbeat: 2026-12-23 16:22 UTC
 by: Bqh1rKbC
 outputs: claude/release-probe-loopback, e51f8915c, PR 752
 
@@ -17,3 +17,11 @@ outputs: claude/release-probe-loopback, e51f8915c, PR 752
 2026-12-23 15:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23: `claude/release-probe-loopback` at `e51f8915c` (from `claude/release-gather-2` `9b067f95b`), draft PR 752 into `claude/release-gather-2`; lab only.
+Decided (by reading both, then measured): 717's code over the release's. Both bound `127.0.0.1`, but only 717's hands the page the URL with a unit test that dials it; the release's driver pressed buttons by focus, which hides the title-bar fault, and left the app unfixed; 717's has no action bar and taps each button at its place.
+Merge `03bbdaa1e`: `EchoServer.kt`, `emulator_run.py` 717's; `smoke.mjs` 717's echo-less load with the release's `LINKS.pace`; README §Run composed; `docs/lines/native.md` the release's with the probe's entry moved; the evidence page's "not fixed in the app" corrected in place, dated.
+Measured, behaviour only (run 51365349956, CI `ubuntu-24.04`, Android 16 x86_64 emulator, its own WebView; predictions pushed first in `e1a5651de`): fixed build 7 of 7 loads wrote a row, timed links in both builds, `::1` mutant fails the listener test; title-bar mutant: first two buttons no tap, third a row. Both as predicted. Rows: `docs/native/evidence/app-shell-emulator/2026-12-23-release/`, dated section in `app-shell-emulator.md`; the one-run workflow removed.
+Checked: desktop smoke green; `gate.sh --quick --parts lab` green (log in `docs/queue/PROBE-LOOPBACK-ONTO-GATHER/gate.log`); CI gate product, lab, native green on the merge (run 51365087495), product green on the tip (run 51374700578). Not run: a phone, the full local gate (no WASM build here).
+PR 717 is now carried by 752; closing it is the owner's.
+In plain words: the test app's two faults had been fixed twice, differently; the branch keeps the fix whose tests catch both faults, and a deliberate break of each was caught on an emulator. Next: its blind review.
