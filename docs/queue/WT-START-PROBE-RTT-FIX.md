@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:52 UTC
-heartbeat: 2026-12-23 12:58 UTC
+heartbeat: 2026-12-23 12:59 UTC
 by: 6o1Lsceo
-outputs: claude/wt-start-probe-rtt, 977fd190c, PR pending
+outputs: claude/wt-start-probe-rtt, 977fd190c, PR 739
 
 ## Resume
 
+2026-12-23 12:59 UTC: draft PR 739 into claude/wt-start-mode; smoke run 51338054957 running; next: read it, then counted
 2026-12-23 12:58 UTC: page §10 pushed at 45f48aaa1 (pre-registered); smoke pushed 977fd190c (workflow wt-start-probe-rtt.yml); next: read the smoke run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/wt-start-probe-rtt), then plan-clock-at-start.json mode counted (page 45f48aaa1), wait, commit rows, split.py, §11 result
 2026-12-23 12:56 UTC: step 1 done at ebdafed22 on claude/wt-start-probe-rtt (patch + feature lab-probe-rtt-clock-at-start, test mutated 4 ways, gate line); next: arm WTs in lab/fast-link/run.mjs (--server-clock-at-start PATH, traced), workflow on this branch, page §10 pushed before any counted run, then smoke, then counted run 3
 2026-12-23 12:52 UTC: claimed. Next: the brief.
