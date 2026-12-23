@@ -1,0 +1,28 @@
+{
+ "input": 120,
+ "read": 5426133,
+ "w5m": 0,
+ "w1h": 82472,
+ "out": 21933,
+ "requests": 63,
+ "side_requests": 0,
+ "start_load": 44224,
+ "peak_context": 111882,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.1841,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-22T23:51:29.026Z",
+ "through": "2026-12-23T00:35:33.255Z",
+ "session_id": "3ce8273c-5e51-5e30-977c-30f5e60a332d",
+ "line": "usage: 63 requests (0 subagent), read 5426k, write 0 5m + 82k 1h, input 120, output 22k, start load 44k, peak context 112k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$2.18 at list price, claude-opus-5-5, through 2026-12-23 00:35 UTC",
+ "branch": "claude/av1-lossless-to-lab-fix",
+ "remote_session": "cse_01BSzJmyYwCDGvCHEJ7HiUN4",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
