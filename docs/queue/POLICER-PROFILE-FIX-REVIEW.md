@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 07:51 UTC
-heartbeat: 2026-12-23 07:53 UTC
+heartbeat: 2026-12-23 07:56 UTC
 by: 31RLSDPn
-outputs: claude/policer-profile-fix-review 6d07b5df4
+outputs: claude/policer-profile-fix-review f937feb13
 
 ## Plan
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 07:56 UTC: 2026-12-23 07:56 UTC: run 51280473315 on 6d07b5df4: test PASS, the fix's 2 mutants killed at their lines, burst-64kb killed by the arguments' check; f937feb13 pushed (burst mutant past the args check, exceed-pass); next: read its run, then findings.md
 2026-12-23 07:53 UTC: 2026-12-23 07:53 UTC: claude/policer-profile-fix-review 6d07b5df4 pushed (workflow policer-profile-review.yml: test, the fix's 2 mutants, burst-64kb, exceed-pass, no-mtu); next: read its run: gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/policer-profile-fix-review'; then findings.md in the ledger
 2026-12-23 07:51 UTC: claimed. Next: the brief.
 
