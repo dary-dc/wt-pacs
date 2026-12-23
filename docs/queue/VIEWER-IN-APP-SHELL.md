@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 02:19 UTC
+heartbeat: 2026-12-23 02:38 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 187b1cbd7
 
 ## Resume
 
+2026-12-23 02:38 UTC: Still waiting on run 51213315427's Android snapshot arm.
 2026-12-23 02:19 UTC: Run 51213315427: Android stock arm done (62 min), snapshot arm running since 02:08; run 51222103952 at b3168c6d8 pending behind it.
 2026-12-23 02:09 UTC: Waiting on run 51213315427's Android stock arm (in progress ~50 min); then its rows, then the queued run at b3168c6d8.
 2026-12-23 01:49 UTC: b3168c6d8 pushed (iOS shell race fixed; setup rows in docs/native/evidence/viewer-in-app-shell/setup-7229143d3). Run 51213315427's Android arm still running; a new run at b3168c6d8 queues behind it. Next: Android rows, fixes, counted run.
