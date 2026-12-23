@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 08:25 UTC
-heartbeat: 2026-12-23 09:14 UTC
+heartbeat: 2026-12-23 09:46 UTC
 by: 6mZyD8Dt
 outputs: claude/app-trial-flutter d59428f29
 
@@ -13,6 +13,7 @@ Checked: the protocol page pushed before the counted run (its commit cited); the
 
 ## Resume
 
+2026-12-23 09:46 UTC: 2026-12-23 09:46 UTC: run 51295381714 (d59428f29): iOS 2/2 pass again (screen 0 bytes differ); Android built and installed, its visits running long (likely a visit timing out); next: read its log and artifact, fix, rerun
 2026-12-23 09:14 UTC: 2026-12-23 09:14 UTC: run 51291852108 (5b842a199): iOS 2/2 plain visits pass 1-4, screen equal (0 bytes); Android's Gradle failed (the Maven mirror init script hid the plugin portal: removed, d59428f29); next run in flight; next: read it, then artifacts into docs/native/evidence/flutter-app/, Results
 2026-12-23 08:56 UTC: 2026-12-23 08:56 UTC: run 51288579991 (8ff4dd694): both Rust cross-builds green; flutter create overwrote pubspec.lock (fixed: restored after it, 5b842a199); run 51291852108 in flight; next: read it, fix build errors, then rows into docs/native/evidence/flutter-app/
 2026-12-23 08:38 UTC: 2026-12-23 08:38 UTC: branch claude/app-trial-flutter from release-v0 d38be878b; protocol docs/native/evidence/flutter-app.md at 844e3ce8c; app, Rust library, flutter-app.yml at 8ff4dd694 pushed, its first CI run in flight; next: read it (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-trial-flutter), fix, rerun, rows into docs/native/evidence/flutter-app/
