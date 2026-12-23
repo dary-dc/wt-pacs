@@ -218,9 +218,9 @@ NEW=<commit>
 
 ```sh update
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$NEW"
-curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
 for c in web server; do docker stop "wt-pacs-$c" && docker rename "wt-pacs-$c" "wt-pacs-$c-previous"; done
 start "$NEW"
+curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
 check "$NEW"
 ```
 
