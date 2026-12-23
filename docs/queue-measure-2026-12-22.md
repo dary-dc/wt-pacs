@@ -538,8 +538,8 @@ Starter woken: 2026-12-23 12:51 UTC (a push that changes this line starts the re
 | SAFARI-HOLD-SOURCE-REVIEW | 12-23 12:50 | SAFARI-HOLD-SOURCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | DEPLOY-FROM-ZERO | 12-23 12:50 | — | `docs/design/deploy-from-zero.md` on `claude/deploy-from-zero` from `claude/release-v0`; draft PR | 12-27 12:00 |
 | DEPLOY-FROM-ZERO-REVIEW | 12-23 12:50 | DEPLOY-FROM-ZERO done | blind, an advocate for today's deployment and one for each option; not merged | 12-28 12:00 |
-| DEPLOY-FROM-ZERO-FIX | 12-23 13:45 | DEPLOY-FROM-ZERO-REVIEW done | `claude/deploy-from-zero`; PR 740 updated | 12-27 20:00 |
-| DEPLOY-FROM-ZERO-FIX-REVIEW | 12-23 13:45 | DEPLOY-FROM-ZERO-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| DEPLOY-FROM-ZERO-FIX | 12-23 13:20 | DEPLOY-FROM-ZERO-REVIEW done | `claude/deploy-from-zero`; PR 740 updated | 12-27 20:00 |
+| DEPLOY-FROM-ZERO-FIX-REVIEW | 12-23 13:20 | DEPLOY-FROM-ZERO-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NEW-GOAL-RULE-TEST | 12-23 12:50 | — | `docs/queue/NEW-GOAL-RULE-TEST/page.md` | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR | 12-23 12:50 | — | `claude/apple-versions-floor` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR-REVIEW | 12-23 12:50 | APPLE-VERSIONS-FLOOR done | blind, §Reviews; not merged | 12-27 12:00 |
