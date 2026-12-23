@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 06:31 UTC
-heartbeat: 2026-12-23 07:38 UTC
+heartbeat: 2026-12-23 07:40 UTC
 by: Tdd1aRtr
 outputs: claude/on-demand-from-kept, 938c4f807, PR 702
 
@@ -19,3 +19,12 @@ outputs: claude/on-demand-from-kept, 938c4f807, PR 702
 2026-12-23 06:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/on-demand-from-kept` at `938c4f807`, draft PR 702 updated (into `claude/release-v0`, not merged).
+(1) §3 corrected in place, dated (`b06c721ac`): on a 64-frame series inside the 128-frame window the submitted (c) is *nearby*; m1 (a) scoped to software GL's paint and a bar it cannot clear; m2 (b) a memory option, three tests a build rewrites; m3 the rest cell a decoded *nearby*; n1 0.45. `design.md`'s Open line moved.
+(2) §4 pushed at `ead779925` (06:46:33) before the first counted row (06:48:35): today, A/A, nearby, c, c8 (the advocate's patch byte for byte); g1024 at 64 and 192 frames; 5 rounds x 27 cells each, seed 20261224; orders and medians recomputed (`docs/queue/ON-DEMAND-FROM-KEPT-FIX/recompute.py`, the review's logic). No miss, no error.
+Measured (one 4-core cloud host, software GL, headless Chromium 159, synthetic unchecked g1024, loopback, full sweeps): at 30/s c8 1.00 of the steps' own frames on both series against today's 0.67/0.70 (A/A 0.06/0.03): clears the bar; ties c (1.00/0.98) and nearby (0.97/0.95). An open that stops: c8 decodes 8, nearby and c 64/128. Refuted: every decode-ahead arm paints frame 0 25-54 ms later than today.
+Verdict by §4: c8 proposed for a build; (c) as submitted is nearby under another name.
+Gate: not run whole (the WASM client prerequisite needs wasm-pack, not installed); comment budget and link check pass; line-doc size checked on a scratch merge onto release-v0 (client.md 12283: one no-run pointer dropped). No CI gate for this base.
+Plain words: the small form of your idea (8 slices decoded around you from the copies on the device) shows every slice of a fast scroll, as the default nearby preset does, but an open that stops costs 8 decodes, not 128; the first picture comes about 30 ms later than today's on demand.
+Owner: whether on demand stays a choice beside nearby; if yes, c8 is the form to build.
