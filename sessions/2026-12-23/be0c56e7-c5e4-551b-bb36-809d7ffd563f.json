@@ -1,0 +1,28 @@
+{
+ "input": 307,
+ "read": 28804300,
+ "w5m": 0,
+ "w1h": 242396,
+ "out": 101212,
+ "requests": 159,
+ "side_requests": 0,
+ "start_load": 44217,
+ "peak_context": 271807,
+ "idle_over_5m": 18,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 9.7255,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T08:24:39.913Z",
+ "through": "2026-12-23T11:28:32.252Z",
+ "session_id": "be0c56e7-c5e4-551b-bb36-809d7ffd563f",
+ "line": "usage: 159 requests (0 subagent), read 28804k, write 0 5m + 242k 1h, input 307, output 101k, start load 44k, peak context 272k, 0 misses (0 rewritten), 18 waits over 5 min, 0 compactions, ~$9.73 at list price, claude-opus-5-5, through 2026-12-23 11:28 UTC",
+ "branch": "claude/app-trial-flutter",
+ "remote_session": "cse_01BSzJmxnAtZBuHo6mZyD8Dt",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
