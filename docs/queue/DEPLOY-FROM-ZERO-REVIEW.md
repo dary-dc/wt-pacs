@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 13:13 UTC
-heartbeat: 2026-12-23 13:15 UTC
+heartbeat: 2026-12-23 13:20 UTC
 by: 2PN5hqDw
-outputs: (none yet)
+outputs: findings docs/queue/DEPLOY-FROM-ZERO-REVIEW/findings.md (ace08f6d8) on claude/work-ledger; PR 740 not merged; DEPLOY-FROM-ZERO-FIX and its review appended
 
 ## Plan
 
@@ -21,3 +21,10 @@ Output: `docs/queue/DEPLOY-FROM-ZERO-REVIEW/findings.md` on `claude/work-ledger`
 2026-12-23 13:13 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 740 (`claude/deploy-from-zero` `fcdca3a34`), with advocates for today, A, B, C and D. Not ready to merge; nothing merged. Findings: `docs/queue/DEPLOY-FROM-ZERO-REVIEW/findings.md`. DEPLOY-FROM-ZERO-FIX and its review appended.
+B1: A's one unknown is settled from source. Stock `wtransport` 0.7.2 resets any non-CONNECT request in its driver with H3_REQUEST_REJECTED (`driver/mod.rs:608-614`), so it cannot serve the page. A second HTTP/3 stack cannot sit beside it on one connection, and would mean replacing it. The cheap route the page misses is a second patch to the crate the repository already patches.
+B2: B with today's nginx (two systemd units, no Docker, no product code, D's first-visit gains) gets one clause and is never weighed against D. The page also under-sells B: a static musl build worked (as the advocate reported, not rerun), and a systemd restarter could close H13.
+M1: D's lines are about 770-790, not 700. Its added steps go uncounted: a UDP 443 rule, the HTTPS record, and no HTTP/3 check. M2: C needs no supervisor, so the set-aside reason is wrong although the verdict stands. M3: A's HTTP work is overstated (the client sends no Range, and the TCP listener exists), and the no-restart reload is credited to A alone when any option could have it.
+The page's counts of today hold: the 840-line sum, the isolation guard and the proofs of non-use. There are seven minors on file and step counts.
+For the owner, in plain words: the reading is careful about today. It leans toward a single server program without knowing whether the library underneath can serve ordinary web pages. It cannot as it stands, though a small change to it likely can. It also skips the simplest middle way: today's two programs run as plain services, without containers. The fix row adds both before you choose.
