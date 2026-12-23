@@ -129,7 +129,12 @@ every gap.
 tally), the count check, the relay's self-timing p99 over 1 ms, or **a core over 95 % busy over a visit**: the runner
 saturated, and that visit claims nothing. A form over 25 % VOID is read twice, strict and round-paired, and a verdict
 that differs between the two is not read. A TIMEOUT visit takes the time at its limit (the pilot's slowest arm's median
-× 3, amended into `timeouts.json` and here before the counted run).
+× 3, amended into `timeouts.json` and here before the counted run). *Amended 2026-12-23 from the pilot (run 51253934236, two rounds a form, 144 visits, none VOID or TIMEOUT, the busiest
+core over a visit at most 0.39; rows in `lab/tcp-controllers/rows/pilot/`), plain / jump in s:* `c40` 44.1 / 59.6 ·
+`r1-40` 282.5 / 350.7 · `b1-40` 133.1 / 166.0 · `r1-60-50` 397.7 / 507.2 · `c40-q400` 44.1 / 59.2 · `c40-police` 48.2 / 66.1.
+The CI mutant run is not repeated: check 1's per-arm controller is the new code, its test fails under both mutants
+(`checks.test.mjs`, the arm's controller read as `bbr`; the form's rate fixed), and the smoke's 72 visits read `cubic`
+on every WS-cubic socket and `bbr` on every WS one.
 
 **Order and seed:** a Williams order over the six arms a round, plain visits then jump visits, 10 s idle between visits;
 each visit's loss seed from form, run, round, arm and kind. Ten rounds a run, two runs a form: 240 visits a form.
