@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 06:44 UTC
+heartbeat: 2026-12-23 07:02 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket 80ffabd29
+outputs: claude/app-trial-no-socket cbfafb4b7
 
 ## Resume
 
+2026-12-23 07:02 UTC: carrier+shells+workflow pushed cbfafb4b7 (setup run, 1 round); next: read the run of .github/workflows/app-trial-no-socket.yml at cbfafb4b7, fix, then the counted run (no [setup])
 2026-12-23 06:44 UTC: protocol pushed 80ffabd29 on claude/app-trial-no-socket (docs/native/evidence/viewer-without-socket.md); next: carrier client/transport/ts/app-session.ts, shells' scheme/port links, workflow app-trial-no-socket.yml
 2026-12-23 06:38 UTC: claimed. Next: the brief.
 
