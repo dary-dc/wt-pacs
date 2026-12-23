@@ -459,4 +459,6 @@ goes to quinn is the owner's.
   20, within chance). **Refuted by** any WTf visit late, any held, or test (3) failing.
 * **Not read here:** 10 s in (the first ProbeRtt, as today's every later one), other cells, a phone, another browser,
   `cubic-restart`, the second line of §13.
+* **The second check, run `6`** (fixed with run 5's rows in hand, before its own): the same arms, seed, tests and
+  predictions at `300-40`, where §2's WT was late in 28 of 30; plan `lab/wt-start-mode/plan-first-sample.json` with that cell.
 * **Fixtures and limits:** §5's.
