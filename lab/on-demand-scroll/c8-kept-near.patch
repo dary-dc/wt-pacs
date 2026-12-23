@@ -1,0 +1,54 @@
+diff -ru a/client/view/controller.js b/client/view/controller.js
+--- a/client/view/controller.js	2026-12-23 04:35:34.692020959 +0000
++++ b/client/view/controller.js	2026-12-23 04:35:34.706381297 +0000
+@@ -25,6 +25,8 @@
+ 
+ /** Groups ahead of the reader for each one behind, once the reader has a direction. docs/adr/asking-policy.md §4 */
+ const AHEAD_PER_BEHIND = 3;
++/** Frames on demand decodes from the device's kept copies, the reader's counted: the lead the decoders keep ahead of a scroll. */
++const KEPT_NEAR = 8;
+ 
+ /**
+  * The one order every preset cuts: frame `c` of `n` first, then its group of `g`, then the groups nearest first on each
+@@ -114,6 +116,8 @@
+   #oneFrame;
+   /** Frames of the order decoded and held: the preset's, at most the memory window. */
+   #decode;
++  /** Under on demand, the frames around the reader decoded from the kept copies: KEPT_NEAR, at most the memory window. */
++  #keptNear;
+   /** A keep part, where the memory window holds less than the series: the want is the whole order, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
+   #keepAhead;
+   decodeFirst = Infinity;
+@@ -156,6 +160,7 @@
+     this.#cutShift = cutShift(meta);
+     this.#oneFrame = decode === 1;
+     this.#decode = Math.min(decode, budget);
++    this.#keptNear = Math.min(KEPT_NEAR, budget);
+     this.#keepAhead = keepMs > 0 && budget < this.#n;
+     this.paint = paint;
+     this.#emit = emit;
+@@ -312,8 +317,10 @@
+ 
+   /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
+   #parts() {
+-    const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
+-    const decode = decodedCount(order, this.#decode, this.#group);
++    const all = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
++    const kept = this.#oneFrame && this.client?.kept.size ? this.client.kept : null;
++    const order = kept ? all.filter((i) => i === this.current || kept.has(i)) : all;
++    const decode = decodedCount(order, kept ? this.#keptNear : this.#decode, this.#group);
+     return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
+   }
+ 
+diff -ru a/client/view/view-worker.js b/client/view/view-worker.js
+--- a/client/view/view-worker.js	2026-12-23 04:35:34.692049102 +0000
++++ b/client/view/view-worker.js	2026-12-23 04:35:34.706504044 +0000
+@@ -92,6 +92,8 @@
+   // A task later, so the dial has been posted: connect posts it after a microtask.
+   setTimeout(() => startPainter(gl.canvas));
+   controller.client = await connecting;
++  // The kept frames are known by now: the want is taken again before the link compares it with the one sent.
++  store.want(controller.want(), controller.decodeFirst);
+   store.link(controller.client, sent);
+ }
+ 

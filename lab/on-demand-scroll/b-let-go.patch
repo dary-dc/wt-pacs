@@ -1,0 +1,15 @@
+diff --git a/client/view/controller.js b/client/view/controller.js
+index f2a9cb934..3c438eb59 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -149,7 +149,9 @@ export class Controller {
+   constructor({ meta, decode, keepMs = 0, paint, emit, size, budget = memoryWindow(meta), retryMs = RETRY_MS }) {
+     this.#retryMs = retryMs;
+     this.#group = meta.lossy?.g > 1 ? meta.lossy.g : 1;
+-    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(budget, 2 * this.#group) : budget, frames: meta.frameCount });
++    // On demand holds the reader's frame alone: one passed is let go as the next lands.
++    const held = decode === 1 ? 1 : budget;
++    this.store = new FrameStore({ arrived: (i, frame) => this.#arrived(i, frame), budget: this.#group > 1 ? Math.max(held, 2 * this.#group) : held, frames: meta.frameCount });
+     this.#meta = meta;
+     this.#n = meta.frameCount;
+     this.#level = meta.resolutionPreview?.level ?? 0;

@@ -1,0 +1,48 @@
+diff --git a/client/view/controller.js b/client/view/controller.js
+index f2a9cb934..46cdf2f4b 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -114,6 +114,8 @@ export class Controller {
+   #oneFrame;
+   /** Frames of the order decoded and held: the preset's, at most the memory window. */
+   #decode;
++  /** The memory window, in frames: on demand decodes this many of the frames kept on the device. */
++  #window;
+   /** A keep part, where the memory window holds less than the series: the want is the whole order, its first `decodeFirst` frames decoded. ask-model.md §14.2 */
+   #keepAhead;
+   decodeFirst = Infinity;
+@@ -156,6 +158,7 @@ export class Controller {
+     this.#cutShift = cutShift(meta);
+     this.#oneFrame = decode === 1;
+     this.#decode = Math.min(decode, budget);
++    this.#window = budget;
+     this.#keepAhead = keepMs > 0 && budget < this.#n;
+     this.paint = paint;
+     this.#emit = emit;
+@@ -312,8 +315,11 @@ export class Controller {
+ 
+   /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
+   #parts() {
+-    const order = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
+-    const decode = decodedCount(order, this.#decode, this.#group);
++    const all = wantOrder(this.current, this.#n, this.#group, this.#toward, this.#turned ? this.#heldGroups : new Set());
++    // On demand, the frames around the reader that the device keeps are decoded as nearby's are, and no other is asked.
++    const kept = this.#oneFrame && this.client?.kept.size ? this.client.kept : null;
++    const order = kept ? all.filter((i) => i === this.current || kept.has(i)) : all;
++    const decode = decodedCount(order, kept ? this.#window : this.#decode, this.#group);
+     return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
+   }
+ 
+diff --git a/client/view/view-worker.js b/client/view/view-worker.js
+index cb86d5a86..45cfc5615 100644
+--- a/client/view/view-worker.js
++++ b/client/view/view-worker.js
+@@ -93,6 +93,8 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
+   setTimeout(() => startPainter(gl.canvas));
+   controller.client = await connecting;
+   store.link(controller.client, sent);
++  // The frames kept on the device are known by now: on demand decodes around the reader at once.
++  controller.show(controller.current);
+ }
+ 
+ /** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */

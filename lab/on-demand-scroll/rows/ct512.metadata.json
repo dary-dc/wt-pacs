@@ -1,0 +1,2 @@
+{"frameCount": 64, "width": 512, "height": 512, "channels": 1, "bitsStored": 12, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "CT",
+ "window": {"center": [0], "width": [4096], "function": "LINEAR"}}
