@@ -15,6 +15,7 @@ Output: `docs/queue/SAFARI-HOLD-SOURCE-REVIEW/findings.md` on the ledger; blocke
 
 ## Resume
 
+2026-12-23 13:38 UTC: plan pushed; reading PR 742 (claude/safari-hold-source bdb6858bb): §15 rows and run timing, then WebKit lines at d953bbedb/2c302603f. Next: findings.md in /tmp/wt-ledger/docs/queue/SAFARI-HOLD-SOURCE-REVIEW/
 2026-12-23 13:38 UTC: claimed. Next: the brief.
 
 ## Result
