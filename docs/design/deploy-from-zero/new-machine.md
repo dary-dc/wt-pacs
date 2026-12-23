@@ -7,12 +7,12 @@ a check and an undo, run from its own blocks by `.github/workflows/new-machine.y
 
 ## What the page is
 
-A fresh Ubuntu, nothing on it: Docker and certbot from Ubuntu's packages, the ports in ufw when it is on, certbot's
+A fresh Ubuntu 24.04, nothing on it: Docker and certbot from Ubuntu's packages, the ports in ufw when it is on, certbot's
 certificate copied for uid 10001 with a deploy hook, the series copied, the io_uring profile, then the two images as they
 are, two `docker run` with the environment, mounts, ports and health checks `deploy/compose.yml` and `compose.host.yml`
 give them: the server on the host's network, the web image's own nginx publishing TCP 443. No nginx, clone, compose or
 compiler on the host. **15 commands** from step 1 to step 7, after the 8 settings and the session block (three functions,
-one paste); the update 4 lines, the way back 4, dropping the old 3. The page's table holds what the usual deploy gives
+one paste); the update 5 lines (4 until `NEW`'s io_uring profile was fetched, 12-23), the way back 4, dropping the old 3. The page's table holds what the usual deploy gives
 against this page and [`BY-HAND.md`](../../../deploy/BY-HAND.md); two things are left out, each with its reason (the
 transport on UDP 443, the optimal-quality pair), and deploys from a session.
 
@@ -49,3 +49,30 @@ provider firewall, ufw's rules applied but not crossed. **A test authority's cer
 `certbot renew --dry-run`; that certbot asks on TCP 80 and renews by its timer is *theory* from its documentation. The
 151-byte smoke series and a 3-frame grey series; images of two commits of `claude/release-v0`. Docker's iptables chains
 left after the undo are not in the snapshot (the page says they stay until a reboot, *theory*).
+
+## The update's io_uring profile (2026-12-23)
+
+**Decides:** whether an update by the page runs the new commit under the new commit's seccomp profile, as the usual
+deploy does with its checkout. **Found** by the page's review: step 5 fetched the profile at `COMMIT` and the update
+started `NEW` with that file. **Changed:** one line in the update, `NEW`'s profile fetched before the old containers stop;
+the way back unchanged. Also from that review: compose's health `timeout` and `retries` given to both containers;
+Ubuntu 24.04 named; the undo's claim narrowed to what the snapshot compares. And from a run by hand in a real shell: a
+pasted `apt-get install` takes the lines pasted after it as its input, so step 1's install is a block alone with that
+said, `NEEDRESTART_SUSPEND=1` on it, and the undo's purge is one command (*observed by hand*, not by the proof: it runs
+the blocks as one script). **Protocol:** as above, plus, before the first update, the profile on disk marked
+(`defaultErrnoRet` 38; the two commits' profiles are the same file, so this stands for a `NEW` whose profile differs)
+and both containers recreated under it; after the update the server must hold a profile with `io_uring_setup` and
+without the mark (`docker inspect`'s `HostConfig.SecurityOpt`), after the way back the marked one. Run 51418781234 at
+`6c239ded5`; raw rows `claude/work-ledger`, `docs/queue/BY-HAND-ANY-HOST-FIX/run-51418781234/`.
+
+| runner | ufw | reports | marked, then `NEW`'s, then the marked again | from `docker stop` to `web healthy` | machine after undo |
+| --- | --- | --- | --- | --- | --- |
+| x86-64 | off | 1 | held as expected; Chromium 3/3 exact over WebTransport and the WebSocket | 8.5 s, 8.4 s | as found |
+| ARM64 | on | 1 | held as expected | 8.6 s, 6.6 s | as found |
+| x86-64 | on | 0 | held as expected | 8.7 s, 8.6 s | as found |
+
+All *measured*: the old container keeps the profile it was created with (Docker's client sends the file's contents,
+stored compacted in the container), so the way back needs none. **The mutant**, the update's new line removed
+(`claude/new-machine-fix-mutant-profile`, run 51418819884, x86-64 alone): red at the first `profile new`, the updated
+server holding the marked profile; log in `docs/queue/BY-HAND-ANY-HOST-FIX/mutants/`. **Limits:** as above; the profiles
+differ by the mark, not by a call a server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
