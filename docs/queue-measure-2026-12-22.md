@@ -497,6 +497,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23) | 12-23 05:00 | FRAMES-OVER-HTTP3-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | ON-DEMAND-FROM-KEPT-FIX | 12-23 04:30 | — | `claude/on-demand-from-kept` (PR 702): the page corrected in place, then the run with *nearby* and (c) bounded on a series past the window, pre-registered; draft PR updated | 12-28 20:00 |
 | ON-DEMAND-FROM-KEPT-FIX-REVIEW | 12-23 04:30 | ON-DEMAND-FROM-KEPT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| DISK-FILLS-FIRST-FIX-2 (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23 07:20: B1) | 12-23 07:20 | — | `claude/disk-fills-first`, PR 678 updated: §3's row-171 paragraph and one clause in §What the runs add, nothing rerun | 12-27 12:00 |
+| DISK-FILLS-FIRST-FIX-2-REVIEW (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23) | 12-23 07:20 | DISK-FILLS-FIRST-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -3570,3 +3572,17 @@ preset's name. Same host rules: interleaved, seeded, A/A first, times only betwe
 
 Blind, §Reviews: each corrected sentence against the rows and the advocates' notes; §4 pushed before its first counted row;
 the rows recomputed; `c8` the advocate's patch unchanged.
+
+### DISK-FILLS-FIRST-FIX-2 (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23 07:20)
+
+*Plan.* From `docs/queue/DISK-FILLS-FIRST-FIX-REVIEW/findings.md` B1 and m1. Decided: the quoted fill cost of a smaller
+send window, nothing else. On `claude/disk-fills-first`, `what-binds-first.md` §3 *Measured beside it* corrected in place
+with a dated note: the source's own line quoted (`link-conditions.md` §ASKAHEAD, "+0.7–1.4 % at 18 Mbit/s … and +5–11 %
+at 103 Mbit/s", "a fill 30–210 ms longer"), 103 Mbit/s's RSS beside 18's, the run's limits (one host, 174 of 320 runs
+`VOID`); m1's clause in §What the runs add. This row's Result gives the corrected figure, which
+supersedes the M1 line of `docs/queue/DISK-FILLS-FIRST-FIX.md`'s Result. Nothing rerun, no code. Checked by: each quoted figure found at its line in the source.
+
+### DISK-FILLS-FIRST-FIX-2-REVIEW (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23)
+
+Blind, §Reviews: B1 and m1 closed as the findings ask, the quotes found verbatim, nothing else changed; ends "ready to
+merge: branch, commit" or fix rows.
