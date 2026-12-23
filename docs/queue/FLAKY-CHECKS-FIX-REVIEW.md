@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 02:22 UTC
-heartbeat: 2026-12-23 02:46 UTC
+heartbeat: 2026-12-23 02:59 UTC
 by: bKPEXHMW
-outputs: (none yet)
+outputs: docs/queue/FLAKY-CHECKS-FIX-REVIEW/findings.md; ready to merge: claude/flaky-checks-fix 47e0cb773 (PR 699)
 
 ## Plan
 Blind review of PR 699 (`claude/flaky-checks-fix` 47e0cb773 against `claude/release-gather-fixes` 4a4e1d1cd), by §Reviews.
@@ -22,3 +22,14 @@ Blind review of PR 699 (`claude/flaky-checks-fix` 47e0cb773 against `claude/rele
 2026-12-23 02:22 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: `claude/flaky-checks-fix`, `47e0cb773` (PR 699, into `claude/release-gather-fixes`, a fast-forward); CI's gate and deploy on it owed.
+Fixtures: one 4-core cloud container, the lib unit-test binary of each tree built here, debug, whole-suite runs, failure counts only.
+Counts redone, 40 interleaved each, seed 20261228: ask test 10/40 before (4a4e1d1cd), 0/40 after (p 0.0005); goodbye 0/40 both.
+Cause shown: the fix's ask test with only its client put back to WebTransport fails 7/30 against 0/30 for raw QUIC, interleaved (p 0.005); wtransport 0.7.2's four-place uni queue and `result?;` read in the crate built.
+No test weakened: the ask test's precondition is now the whole fill and the ask handed to QUIC; the goodbye test now also checks each frame's bytes and runs the same `Link::finish`.
+Mutants redone: ask at fill priority 3/3 fail; `finish` without its ack wait 3/3; the watch's note removed 1/1; the old navigation wait fails a stand-in 6/6, the new passes 9/9.
+Nothing outside the brief; comment budget and line-doc sizes ok. Minors m1 (a new clippy type_complexity), m2 (the watch's map never cleared).
+Not done: this session's push of 47e0cb773 to a new `claude/release-*` branch to run CI was refused by its permission check; CI runs at the merge. Local gate stops at its WASM prerequisite.
+Findings: `docs/queue/FLAKY-CHECKS-FIX-REVIEW/findings.md`.
+For the owner: the two flaky server tests now read the server through raw QUIC; the old client in the fixed test still fails, the fixed test does not, so the flakes were the test's client, not the server. Ready to merge once CI runs on it.
