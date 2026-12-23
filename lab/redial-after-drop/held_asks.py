@@ -11,7 +11,7 @@ from pathlib import Path
 
 import drive
 
-PAGES = {**drive.PAGES, "ws": "http://10.77.0.1:8767"}
+PAGES = {**drive.PAGES, "ws": "http://127.0.0.1:8767"}
 # arm: browser, page, query, ms between steps, steps; `as-counted` is drive.py's control round, unchanged.
 ARMS = {
     "as-counted": None,
