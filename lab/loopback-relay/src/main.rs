@@ -10,6 +10,7 @@ use native_client::transport::{cert_hash, ALPN};
 use std::sync::Arc;
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::mpsc;
+use tokio_tungstenite::tungstenite::handshake::server::{Request, Response};
 use tokio_tungstenite::tungstenite::Message;
 use wtransport::quinn;
 use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
@@ -80,14 +81,21 @@ async fn relay(
     addr: std::net::SocketAddr,
 ) -> Result<()> {
     tcp.set_nodelay(true)?;
-    let ws = tokio_tungstenite::accept_async(tcp)
-        .await
-        .context("WebSocket upgrade")?;
+    let mut opening = None;
+    let ws = tokio_tungstenite::accept_hdr_async(tcp, |request: &Request, response: Response| {
+        opening = request.uri().query().and_then(opening_ask);
+        Ok(response)
+    })
+    .await
+    .context("WebSocket upgrade")?;
     let connection = endpoint
         .connect_with(config, addr, "localhost")?
         .await
         .context("QUIC handshake")?;
     let (mut control_tx, control_rx) = connection.open_bi().await?;
+    if let Some(json) = opening {
+        control_tx.write_all(&fod_framed(&json)).await?;
+    }
     let (mut ws_tx, mut ws_rx) = ws.split();
     let (to_page, mut outbox) = mpsc::channel::<Vec<Message>>(64);
 
@@ -108,11 +116,7 @@ async fn relay(
 
     while let Some(message) = ws_rx.next().await {
         match message? {
-            Message::Text(json) => {
-                let mut framed = (json.len() as u32).to_le_bytes().to_vec();
-                framed.extend_from_slice(json.as_bytes());
-                control_tx.write_all(&framed).await?;
-            }
+            Message::Text(json) => control_tx.write_all(&fod_framed(&json)).await?,
             Message::Close(_) => break,
             _ => {}
         }
@@ -120,6 +124,26 @@ async fn relay(
     connection.close(0u32.into(), b"done");
     writer.abort();
     Ok(())
+}
+
+fn fod_framed(json: &str) -> Vec<u8> {
+    let mut framed = (json.len() as u32).to_le_bytes().to_vec();
+    framed.extend_from_slice(json.as_bytes());
+    framed
+}
+
+/// The upgrade URL's `ask=` as the FoD message raw QUIC sends in its place: `docs/WIRE.md` §The raw QUIC mapping.
+fn opening_ask(query: &str) -> Option<String> {
+    let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
+    match ask.split_once(':')? {
+        ("frame", n) => Some(format!(r#"{{"op":"request_frame","frame":{}}}"#, n.parse::<u32>().ok()?)),
+        ("fill", range) => {
+            let (from, to) = range.split_once('-')?;
+            let (from, to) = (from.parse::<u32>().ok()?, to.parse::<u32>().ok()?);
+            Some(format!(r#"{{"op":"stream_frames","from":{from},"to":{to}}}"#))
+        }
+        _ => None,
+    }
 }
 
 /// `[4B LE len][JSON]` on the control stream, one text message each.
@@ -164,4 +188,19 @@ async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
     envelope.resize(FRAME_HEAD_LEN + len - INDEX_LEN, 0);
     uni.read_exact(&mut envelope[FRAME_HEAD_LEN..]).await?;
     Ok(envelope)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::opening_ask;
+
+    /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
+    #[test]
+    fn an_opening_ask_becomes_its_fod_message() {
+        assert_eq!(opening_ask("ask=fill:0-55").as_deref(), Some(r#"{"op":"stream_frames","from":0,"to":55}"#));
+        assert_eq!(opening_ask("x=1&ask=frame:7").as_deref(), Some(r#"{"op":"request_frame","frame":7}"#));
+        assert_eq!(opening_ask("ask=fill:a-3"), None);
+        assert_eq!(opening_ask("ask=whole"), None);
+        assert_eq!(opening_ask("other=1"), None);
+    }
 }
