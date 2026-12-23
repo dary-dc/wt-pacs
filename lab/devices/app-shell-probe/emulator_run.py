@@ -90,7 +90,7 @@ def run_load(name, package, button, typed_url, out):
         tap(lambda n: n.get("class") == "android.widget.EditText")
         adb("shell", "input", "text", typed_url)
     (out / f"{name}-tap.txt").write_text(f"{button} at {tap(lambda n: n.get('text') == button)}\n")
-    deadline = time.monotonic() + (LINKS_WAIT_S if name == "links" else INDEX_WAIT_S)
+    deadline = time.monotonic() + (LINKS_WAIT_S if name.startswith("links") else INDEX_WAIT_S)
     while time.monotonic() < deadline:
         new = sorted(rows(package) - before)
         if new:
