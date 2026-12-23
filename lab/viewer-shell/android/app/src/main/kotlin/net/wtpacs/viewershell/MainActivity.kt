@@ -48,7 +48,8 @@ class MainActivity : Activity() {
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
-        val page = ORIGIN + (intent.getStringExtra("page") ?: "/client/viewer/index.html")
+        // `url`, with the visit `page`: a lab page from the host, only loaded (android/webview_handover.py drives it).
+        val page = intent.getStringExtra("url") ?: (ORIGIN + (intent.getStringExtra("page") ?: "/client/viewer/index.html"))
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
@@ -176,6 +177,7 @@ class MainActivity : Activity() {
             if (finished) return
             finished = true
             note("loaded")
+            if (visit == "page") return
             givePort()
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
@@ -193,6 +195,11 @@ class MainActivity : Activity() {
                     write("before", JSONObject().put("page", b))
                 }
             }
+        }
+
+        override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+            note("certificate refused by the WebView: ${error.primaryError}, accepted (the lab's own)")
+            handler.proceed()
         }
 
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {

@@ -191,3 +191,88 @@ jobs:
             out/*.txt
             out/host-*/*.log
             out/emulator.log
+
+  # The HTTP/3 fetch link apart: frames-over-http3.md's fetch-fill rounds with the page in the shell's WebView.
+  h3:
+    if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE_DIST: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+      ANDROID_USER_HOME: /home/runner/.android
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: 8c7d66454f47753f6b98e52a09ba1814a71f3c4a
+          path: h3
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd switch -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+            -camera-back none > emulator.log 2>&1 &
+      - name: Rust
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - name: Gradle, and the shell built with no page of its own
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          mkdir -p /tmp/empty-site /tmp/empty-drive
+          (cd lab/viewer-shell/android && SITE=/tmp/empty-site DRIVE=/tmp/empty-drive \
+            env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle assembleDebug)
+      - name: The Chromium snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee webview-apk.sha256
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+          adb shell getprop ro.build.fingerprint | tee device.txt
+      - name: The image's own WebView
+        run: lab/viewer-shell/android/h3_switch.sh h3 "$PWD/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" out/stock "$([[ $ROUNDS == 1 ]] && echo 2 || echo 10)"
+      - name: The Chromium snapshot's WebView, made the provider
+        if: always()
+        run: |
+          adb install -r /tmp/SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | grep -q "(com.android.webview" || { echo "the snapshot is not the provider: arm not run"; exit 1; }
+          lab/viewer-shell/android/h3_switch.sh h3 "$PWD/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" out/snapshot "$([[ $ROUNDS == 1 ]] && echo 2 || echo 10)"
+      - if: always()
+        run: |
+          mkdir -p out && cp emulator.log webview-apk.sha256 device.txt out/ 2> /dev/null || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: no-socket-h3
+          path: out/
