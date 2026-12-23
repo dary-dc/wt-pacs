@@ -1,6 +1,7 @@
 # Which ways keep the reader's viewer going across a network change in a phone app, and what does each take of ours?
 
-*2026-12-23, by one session that wrote none of the studies it reads. **A survey: nothing was built or run.** The
+*2026-12-23, by one session that wrote none of the studies it reads. **A survey: this page built and ran nothing.** The trials it asked for (§6) ran the same day on emulators and
+simulators, on their own pages; §5, rewritten after them, gives every way one frame, Android and iOS apart. The
 question (the owner, 2026-12-23): a new goal, not the October one of a faster native client
 ([`../../native/README.md`](../../native/README.md)), started from zero: the options read first from the platforms' own
 pages, then the earlier studies read against this goal (§2.2), our client counted by module (§3), the options in two
@@ -8,7 +9,7 @@ families kept apart (§4), one frame for each (§5). Eliminated only on a source
 §Measurement). The subproject's front page: [`../README.md`](../README.md). Corrected in place the same day after a
 blind review (§7 lists each change).*
 
-**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O64), each quote matched against
+**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O80; O65–O80 fetched by a helper of the session that rewrote §5, WebKit's commit not recorded), each quote matched against
 the fetched text by this session (Apple's pages through their documentation JSON, Chromium's through gitiles' text
 form; a `//` comment's lines joined); **derived**: a step written out from sources or from this repository at
 `67bb35c3d`; **theory**: follows, not checked; **not found**: looked for in the sources named and absent;
@@ -46,9 +47,18 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
   over stand-ins (§3). The downloader carries every frame's bytes, so in it frames pass through JavaScript, as handles
   over the Rust's memory (§6 trial 2, theory). Full Rust keeps the most of ours that is Rust: `client/native` already
   holds the session, the view's downloader, the cache, the paint thread and a desktop winit window (§4.2 e).
+* **After the trials (§5, behaviour only, no phone):** every way built so far ran the viewer exact on an Android 16
+  emulator and an iOS 18.6 simulator (iOS 26.2 too for the page kept); on Android each came through Wi-Fi lost and back,
+  the page kept by re-dialling through its link, the no-web-view apps by their Rust session's re-dial, and the web
+  view's own HTTP/3 by **moving**, 20 of 20 switches per WebView, against its source's reading (O5). No change was run
+  on iOS. On iOS no stack read moves a QUIC connection by itself: WebKit handles no path event (O65, O66), Apple's QUIC
+  pages name no migration (O68), the documented model is the app's own new connection (O25); only Multipath TCP moves
+  (O70, O76), and only with the server's support; quinn moves on the app's rebind (O55). Every iOS socket may be taken
+  from a suspended app (O78), so every way re-dials on a long absence. The page's own WebTransport (4.1 f) is **owed**.
 * **Ranked only where a source decides:** on iOS, of the no-socket links, the scheme handler before messages (O20,
   O21); of the bindings to Rust in React Native, the generated one says of itself "should not yet be used in
-  production" (O28), Nitro states no maturity (O26). Nothing else is ranked: no option has been run for this goal.
+  production" (O28), Nitro states no maturity (O26). On Android, of the page's links, the message port before the channel through the UI thread (*measured*, §5.3). Nothing else is ranked: no option has been timed
+  on a phone for this goal, and a trial shows only that a way is possible.
 * **The trials** (§6): the page kept with the shipped client on its own WebTransport, each no-socket link and
   Android's HTTP/3 `fetch`; React Native with our downloader on Hermes and the Rust under it; a third worth its cost:
   the shipped browser viewer with frames held ahead across an emulated change, the way back that needs no app; and
@@ -250,37 +260,291 @@ The screens written again; our Rust kept; frames go from the Rust session to the
   eframe, naming no iOS, does not rule out (theory); Makepad, iOS and Android targets (O62); wgpu's Metal and Vulkan
   "First Class Support" (O50).
 
-## 5. One frame for each
+## 5. One frame a way, Android and iOS apart
 
-Kept and new in lines, derived from §3; copies of a frame and threads, theory; none run for this goal.
+*Rewritten 2026-12-23 after the trials, at the owner's word that theory is the base of this phase and a trial shows
+only that a way is possible.* Every way of §4 in the same rows, Android and iOS in their own columns, since what each
+platform allows differs. No way is ranked where no source or measurement decides (§The answer says where one does). Labels as
+the head of this page; a cell with no label is derived from §3 and §4.
 
-| | 4.1 a loopback | 4.1 b scheme | 4.1 c messages | 4.1 d shared memory | 4.1 e WebView HTTP/3 | 4.1 f its own WebTransport | 4.2 a React Native | 4.2 b Flutter | 4.2 c Compose | 4.2 d MAUI | 4.2 e full Rust |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| how it works | page ↔ loopback ↔ native QUIC part | page ← app's streamed response ← native QUIC part | page ↔ app's `ArrayBuffer` messages ↔ native part | native decode into memory the page maps | the page's own HTTP/3 requests | the shipped page in the web view, or on Android a TWA, dialling the server itself | React screens, our planner and downloader, Rust session, decoders, painter | Dart screens, Rust by FFI | Kotlin screens, Rust by bindings | C# screens, native wrappers | Rust everything: `client/native` grown |
-| ours kept | all: ~6 000 lines of JS and TS, telemetry apart | all, plus a carrier | all, plus a carrier | all, plus a carrier | all, plus a carrier | all, nothing added | 661 JS lines as they are, 1 424 over stand-ins; the Rust | the Rust | the Rust | the Rust, if C# reaches it | the Rust and its plan: 2 348 lines of `client/native` |
-| new, a platform | relay, start-up, scheme page (iOS); ×2 | a scheme handler; Android's held tail | a message bridge; iOS: base64 | the bridge, native decoders; Android only | a frame door on HTTP/3 (server); no app code but the shell | the shell; isolation (O3) on Android; on iOS the guard's answer | stand-ins, a binding, a painter view ×2, every screen | every screen, the plan, a texture ×2 | the same, Kotlin | the same, C#, a painter ×2 | every screen in a Rust toolkit; winit's mobile start-up ×2 |
-| on a change, Android | the part moves or re-dials on `NetworkCallback` (O15) | the same | the same | the same | the stack may move it (O4 against O5, O61) | the page re-dials, as in the browser | the Rust session moves (`rebind_abstract`, O55) or re-dials on `NetworkCallback`: both seen on Linux namespaces, quinn 0.11.19 (*measured*, `migration-arms-emulated.md`), not on an emulator or a phone | the same | the same | the same | the same |
-| on a change, Apple | the part re-dials on a better path (O25) or, if it is quinn, moves (O55; theory: quinn untested on iOS, `migrating-client.md`); a TCP leg may ride Multipath TCP handover (O24) | the same | the same | — | none found | the page re-dials, as in Safari (theory) | as 4.1 a's part: theory, quinn untested on iOS | the same | the same | the same | the same |
-| copies of a frame's coded bytes, from the QUIC stack's buffer to the decoder's input | 4–6 on Android, 4–5 on iOS (`local-link-cost.md` §2) | 4–5 on Android, 3–4 on iOS (the same) | 3–4 on Android; iOS's base64, 2.3 copies and two passes (the same) | none past the native part | as the browser's, not counted | as the browser's, not counted | quinn's reassembly 0–1, a JSI `ArrayBuffer` over that memory 0 (O58) | quinn's reassembly 0–1 | the same | the same | the same |
-| threads | the page's workers; the part's | the same | the same | the same | the page's | the page's | Hermes's one, Worklets (O29), the Rust's | Dart's, the Rust's | Kotlin's, the Rust's | .NET's, the Rust's | the Rust's |
-| a reader sees differ | nothing | nothing | nothing | nothing | nothing | nothing | every screen | every screen | every screen | every screen | every screen |
-| stores, updates | the page updates with the app; on iOS App Review's 4.2, 2.5.2 and 4.7.2 bear on it, review judgements, so bundled page code is the safe reading (`app-shell-options.md` §6, O64) | the same | the same | the same | the same | the same; a TWA's page is the server's, as the browser's | native code that updates with the app; no page, so 2.5.2 and 4.7.2 bear on nothing loaded (theory) | the same | the same | the same | the same |
-| the way back | the page is the browser's | the same | the same | the same | the same | the same | the browser keeps its page; the planner and downloader are shared | a second client | a second client | a second client | a second client |
-| out because | — | — | — | — | — | — | — | — | — | — | — |
-| back if | — | — | — | — | — | — | — | — | — | — | — |
-| judged for | the goal whole | iOS without a socket | Android without a socket | Android, the decoders native | Android, no native part | the least new code: no link at all | keeping our JS without a web view | one Dart codebase, our painter on a texture | Kotlin on Android, shared to iOS | a C# codebase over our Rust | one language, the plan already in Rust |
-| the trial | the viewer in the shell, already pre-registered | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 1 | §6 trial 2 | §6 trial 4, planned | §6 trial 5, planned | §6 trial 6, not planned | §6 trial 7, not planned |
+### 5.0 What every frame shares
 
-After the decoder, every column uploads the pixels to the GPU once (theory); the copies row leaves out the QUIC
-stack's own receive, the same in every column. Nothing is out, so no "back if" is owed. Maturity in each one's own
-words: (d) alpha; Nitro none stated, its V1 a nightly; `uniffi-bindgen-react-native` early development; Worklets 0.15
-in its docs, 0.14.3 released; Hermes's WebAssembly a preview; Compose Multiplatform stable; Slint's iOS named without
-a preview; Dioxus's WGPU experimental.
+**A change, in round trips** (*theory*, the terms of
+[`apple-network-change.md`](https://github.com/dary-dc/wt-pacs/blob/claude/apple-network-change/docs/transport/evidence/apple-network-change.md)
+§3, on `claude/apple-network-change` at `6529c618a`): `S` the device's own switch; `D` the time until the client
+knows; `T` the transport file fetched before a dial (2–3 `R`); the dial `2.1R` (QUIC's handshake and WebTransport's
+`CONNECT`); `R` one ask's round trip; `X(F)` a frame half received when the path went, sent again whole. A **re-dial**
+costs `S + D + T + 2.1R + R + X(F)`; a **move** (the same QUIC connection on the new path) `S + D + R + X(f)`, `f` the
+part still owed. On one Android phone's mobile path `R` was 49–111 ms at the server (*measured*, there), so `T + 2.1R`
+is 0.20–0.57 s (*derived*, there). Where the frames reach the page through the app (4.1 a–d), `T` is served by the app
+itself, with no network round trip (*derived*: the shell answers the transport file).
+
+**The three events.**
+
+* **Wi-Fi lost.** The path under every connection goes; the OS names a new default network. Android tells an app with
+  `NetworkCallback.onLost` and `onAvailable` (O15); iOS with a path monitor's update and a connection's
+  `betterPathUpdateHandler` (O25). A page learns only by its own sends failing, or by `online`/`offline`.
+* **Wi-Fi back.** The old path (mobile) still works; the OS prefers the new one. Nothing breaks: a client that does
+  nothing stays on mobile until the OS takes that path away (*theory*). A client that follows the OS dials on Wi-Fi
+  first and drops the old session after (make-before-break), or moves.
+* **The app away and back.** Android leaves a backgrounded app's process and sockets running until the platform's power
+  rules restrict it (§5.12); iOS suspends the app, and a suspended app's sockets may be taken from it:
+  "your app should close the listening socket when it goes into the background and reopen it when it comes back into
+  the foreground" (TN2277, quoted in `local-link-cost.md` L8). On return the client re-dials if the server's 30 s idle
+  timeout or the OS ended the session (`D` is the first send's failure), else carries on.
+
+**Where the drawing runs** is *theory* for every way, from the code, a trial's rows cited where they name a thread.
+
+**Our code, counted at `67bb35c3d`** (§3): about 6 000 lines of JavaScript and TypeScript in the page, telemetry
+apart; `client/native`'s Rust, 2 348 lines without tests, holding a session, the plan, the decoders, the cache and the
+painter.
+
+### 5.1 The page kept (4.1 a), over a loopback WebSocket
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | The page is today's, in the system web view. A native part in the app holds the QUIC session to the server and listens on `127.0.0.1`; the page's client, on its WebSocket carrier, dials it as it would a server. | The same; the page is served on the app's own scheme, since a page on `https` may not reach the loopback (`ios-shell.md` i3, i4). |
+| needs from the platform | a listening socket; cleartext to the loopback allowed for the page (*theory*) | a listening socket while in the foreground; a scheme handler for the page (O20) |
+| Wi-Fi lost | The loopback stays up. The part's QUIC session fails or is told: on `onLost` it re-dials on the new network (`Network.bindSocket`, O16) or, if it is quinn, moves (`rebind_abstract`, O55). If the part closes the page's socket, the page re-dials through it as in the no-socket trial (`T` local); if it keeps it, the part re-asks what was owed itself (*theory*: neither form is built; the trial's part was a relay). A re-dial `S + D + 2.1R + R + X(F)`, a move `S + D + R + X(f)`. | As Android, told by the path monitor (§5.12). The part, if quinn, moves by a rebind (*theory*: quinn untested on iOS, `migrating-client.md`); if `Network.framework`, see §5.12. A TCP leg could ride Multipath TCP handover (O24). |
+| Wi-Fi back | The part dials on Wi-Fi before closing the mobile session (`onAvailable`) or moves; the page sees nothing (*theory*). | As Android, on `betterPathUpdateHandler` (O25). |
+| app away and back | The part and the page keep running while the platform allows (§5.12); on return, a frame asked (*measured*, the shell trial). | The listening socket must be closed on leaving and reopened on return (TN2277, L8), so the page's link breaks at every return and the page re-dials (`T` local) (*theory*); on return a frame asked (*measured*, simulator). |
+| what binds its speed | The network: a frame 53–65 ms on LTE against at most 6.5 ms through a loopback by §3's bands (`local-link-cost.md` §3, *theory*; the phone's loopback row **not measured**: the probe listened on `::1`, the page dialled `127.0.0.1`, §6 there). | The network (*theory*; no iPhone timed). |
+| ours kept, ours added | all of the page; added the part (its QUIC session, a relay), the shell, two of them | all of the page; the part, the scheme page, the shell |
+| copies and threads | 4–6 copies of a frame's coded bytes from the QUIC stack to the decoder (`local-link-cost.md` §2); the page's workers, the part's threads. Drawing: the page's paint worker on an `OffscreenCanvas`, off the page's main thread, composed by the web view (*theory*). | 4–5 copies; as Android. |
+| versions | any system web view the page runs in; seen on Android 16, WebView 133 and 162 (emulator) | seen on iOS 18.6 and 26.2 (simulator); the cache only from iOS 26 (`createWritable`, the shell trial) |
+| pros | no line of the page changed; one client for browser and app; the part may move or re-dial on the OS's word | the same; TCP to the server could ride Multipath TCP |
+| cons | a socket inside the phone; the part's session is new code on two systems | the socket breaks at every return from the background; the page on the app's scheme is not cross-origin isolated, so the client's start-up guard needs the owner's answer (§Open 4) |
+| not known, and the cheapest thing that settles it | the loopback's time on a phone: the probe's page dialling `::1` (one sitting); a QUIC part in place of the relay across a change: the shell trial with quinn in the part, on the emulator | the same; the break at return, timed: one iPhone, the shell, a return after 30 s |
+| shown possible on | [`viewer-in-app-shell.md`](https://github.com/dary-dc/wt-pacs/blob/claude/viewer-in-app-shell/docs/native/evidence/viewer-in-app-shell.md) (`claude/viewer-in-app-shell`): Android 16 emulator, a relay as the part; no change emulated | the same page: iOS 18.6 and 26.2 simulators |
+
+### 5.2 The page kept (4.1 b), over a scheme the app answers
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | The page asks the app by `fetch` on an address the app intercepts (`shouldInterceptRequest`, O8); the app answers with a body it writes as frames arrive from its native part, one long response or one per frame. | The same through `WKURLSchemeHandler`, whose task "may call that method multiple times to deliver data incrementally" (O20). |
+| needs from the platform | `shouldInterceptRequest` returning an `InputStream` (O9); called "on a thread other than the UI thread" (L2) | a scheme handler (O20) |
+| Wi-Fi lost | As 5.1 a for the part; the page's link has no socket and does not break. In the trial the carrier closed with the part's relay and the page dialled again through it (Android: messages, not the scheme; §5.3). | As Android; in the trial no change was emulated on the simulator. |
+| Wi-Fi back | As 5.1 a. | As 5.1 a. |
+| app away and back | As 5.1 a, with no socket to reopen (*theory*). | No listening socket, so nothing to reopen (*theory*); a frame asked on return, 3 of 3 on 18.6 and 26.2 (*measured*, simulator, the no-socket trial). |
+| what binds its speed | The network: on one S23 the scheme took 10.98 ms a paced frame (p90 11.94) and 299.5 ms a 34 MB fill, against 53–65 ms and 6.9–8.4 s on the network (*measured*, `local-link-cost.md` §6: "**no link binds**"). | The network (*theory*; no iPhone timed). |
+| ours kept, ours added | the page and a carrier (the no-socket trial's `app-session.ts`, 195 lines, plus 16 in five files); the part | the same carrier; 87 lines of Swift in the trial |
+| copies and threads | 4–5 copies; the interceptor's thread, the part's. Drawing as 5.1 a. | ≥ 3 between the app and the session's buffer (the no-socket trial's table); WebKit's IPC to the content process (*theory*). Drawing as 5.1 a. |
+| versions | `shouldInterceptRequest` with a request object from API 21 (*not read* here; the cheapest: its reference page) | `WKURLSchemeHandler` from iOS 11 (*not read* here; its reference page) |
+| pros | no socket; the page unchanged but for its carrier | iOS's one binary way without a socket (O20, O21); nothing to reopen at return |
+| cons | the shell's page files still came from its loopback server: the decoders' worker files slipped past the hook (`viewer-in-app-shell.md` setup run 5) | each page→app message is a `fetch` of its own, in no bound order (*theory*); the page is not isolated |
+| not known, and the cheapest thing that settles it | the 64 KiB held tail read in Chromium's source is **refuted** on one phone (`local-link-cost.md` §6); nothing open but the page's files without a socket | the scheme on an iPhone, timed: the probe's scheme row on one iPhone; WebKit stopping the task on the page's abort (*theory*): one simulator run with the `/close` back |
+| shown possible on | not run on Android (Android ran messages, §5.3) | [`viewer-without-socket.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-no-socket/docs/native/evidence/viewer-without-socket.md) (`claude/app-trial-no-socket`): iOS 18.6 and 26.2 simulators, every pass but the cache on 18.6 |
+
+### 5.3 The page kept (4.1 c), over binary messages
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | The app hands the page a message port; frames cross as `ArrayBuffer` messages both ways (O10, O11). | **Not available as binary**: a message's body allows "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21); frames would cross as base64 text, or the way is 5.2 b. |
+| needs from the platform | androidx.webkit's `WEB_MESSAGE_ARRAY_BUFFER` (O12), WebView 116 and up (O10) | — |
+| Wi-Fi lost | As 5.1 a for the part; the port does not break. In the trial the part's relay socket ended, the carrier closed and the page dialled again through the same port: 8 of 9 changes with shared memory counted, the miss a page lost 0.6 s after its first dial, which ends the page (a fault of ours, fix row queued) (*measured*, emulator). | — |
+| Wi-Fi back | As 5.1 a; in the trial the same re-dial through the port (*measured*, emulator). | — |
+| app away and back | A frame asked on return, 3 of 3 on WebView 133 and 162 (*measured*, emulator, 15 s away). | — |
+| what binds its speed | The network: the message port 3.52 ms a paced frame (p90 3.91), 59.0 ms a 34 MB fill; the message channel through the UI thread 3.33 ms idle and 13.83 ms with the UI busy 10 ms, 1 340.7 ms a fill (*measured*, `local-link-cost.md` §6, one S23). The channel's replies are `@UiThread` (L1), so a busy screen delays frames by its longest task; a port avoids it. | iOS's base64: 2.3 copies and two passes a frame (`local-link-cost.md` §2, *theory*). |
+| ours kept, ours added | the page and the carrier (as 5.2); 135 lines of Kotlin in the trial | — |
+| copies and threads | ≥ 3 (the trial's table); the port's thread or the UI thread, the part's. Drawing as 5.1 a. | — |
+| versions | WebView 116 and up (O10); seen on 133 and 162 | — |
+| pros | no socket; the fastest link timed but shared memory (one phone) | — |
+| cons | a channel through the UI thread is held by a busy screen (measured above): the port is the form to keep | no binary type |
+| not known, and the cheapest thing that settles it | a frame on the wire when Wi-Fi goes (the trial's first change came across the dial or before the asks): a change at a seeded point inside a fill, on the emulator | — |
+| shown possible on | `viewer-without-socket.md`: Android 16 emulator, WebViews 133 and 162, with an emulated change | not possible as binary |
+
+### 5.4 The page kept (4.1 d), over memory shared with the app
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | The app writes frames into a ring both see (`SharedArrayBuffer` over a `ByteBuffer`, O13); a short notice per write crosses as a message; the page copies out and returns the credit. | No counterpart found. |
+| needs from the platform | androidx.webkit **1.19.0-alpha04** (O14), a WebView that offers it, and the page cross-origin isolated (O3, L1) | — |
+| Wi-Fi lost, Wi-Fi back, app away and back | As 5.3 c: in the same trial, 3 of 3 passes each on WebView 162 (*measured*, emulator) | — |
+| what binds its speed | The network: 1.30 ms a paced frame, 27.8 ms a 34 MB fill (*measured*, `local-link-cost.md` §6) | — |
+| ours kept, ours added | the page and the carrier; the shared ring in the app | — |
+| copies and threads | 3 (the trial's table); a native decoder writing pixels the page reads would make it 0 past the part (`native-parts.md` (b), *theory*). Drawing as 5.1 a. | — |
+| versions | offered on WebView 162, **not** on 133 (`WEB_MESSAGE_SHARED_ARRAY_BUFFER` false there, *measured*) | — |
+| pros | the fewest copies; the one way native pixels could reach the page uncopied | — |
+| cons | an alpha library; offered only to the window, not a `MessagePort` (the trial's setup run 3); only on newer WebViews | — |
+| not known, and the cheapest thing that settles it | which WebView release first offers it, and when the library leaves alpha: androidx.webkit's release notes, read | — |
+| shown possible on | `viewer-without-socket.md`: Android 16 emulator, WebView 162 | — |
+
+### 5.5 The page kept (4.1 e), over the web view's own HTTP/3
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | No native part: the page fetches its frames over HTTP/3 from the server, through a frame door on HTTP/3 the server would add (`docs/native/design.md` §Open 1, B), and Chromium's stack in the web view carries the connection. | The same requests through WKWebView's networking. |
+| needs from the platform | HTTP/3 in WebView (O1); `ACCESS_NETWORK_STATE` held by the app, "for the socket to open at all" (the no-socket trial) | HTTP/3 in WKWebView (*not read* for WKWebView) |
+| Wi-Fi lost | **Moves**: the fill's ranged `GET` moved at 10 of 10 drops on WebViews 133 and 162, by Chromium's own migration in the round whose net log was kept (*measured*, emulator), though the source reads it off for WebView (O5): the run, not the source, decides here. `S + D + R + X(f)`, `D` the OS's signal (O6). | **Re-dials**: WebKit does not opt its URL session into multipath, `multipathServiceType` is never set (*source*, `apple-network-change.md` §1); the request fails and the page asks again: `S + D + 2.1R + R + X(F)` (*theory*). §5.12 for what the framework could do if asked. |
+| Wi-Fi back | Moves, 10 of 10 returns on each WebView (*measured*, emulator). | Stays on mobile until that path goes (*theory*, nothing opted in). |
+| app away and back | As any page: the web view's timers and connection while the app runs (§5.12) (*theory*). | The content process suspended with the app (*theory*); the next request dials again. |
+| what binds its speed | The network; the server's pace on the trial's door was ~1 s a frame, so its gaps (1.0–2.1 s at a switch) are the door's, not a reader's (*measured*, emulator) | The network (*theory*) |
+| ours kept, ours added | the page and a carrier on `fetch`; a frame door on HTTP/3 at the server; no app code but the shell | the same |
+| copies and threads | as the browser's, not counted; the page's workers and the web view's network thread. Drawing as 5.1 a. | as Android |
+| versions | seen on WebView 133 and 162, Android 16 | — |
+| pros | no native part on Android, and it moved, both directions | the server's door would serve both, and the browser |
+| cons | a second door on the server; the WebView exclusion in Chromium's source (O5) may land in a later release (crbug 1430082 is not public) | no move on iOS: it is a re-dial, as today's browser |
+| not known, and the cheapest thing that settles it | whether a phone's WebView moves as the emulator's: one Android phone, one ranged `GET`, Wi-Fi off, the server's log of the connection | — |
+| shown possible on | `viewer-without-socket.md` §HTTP/3 `fetch`, apart: Android 16 emulator, WebViews 133 and 162, the lab's door, not the viewer | not run |
+
+### 5.6 The page kept (4.1 f), over its own WebTransport
+
+**Owed: the cells marked *owed* wait for the web-view-own-transport trial (queued, not started at this writing).**
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | Today's client unchanged in the web view, dialling the server over its own WebTransport; on a change it re-dials as it does in the browser. Or a Trusted Web Activity: the same page in Chrome itself. | The same in WKWebView. |
+| needs from the platform | `WebTransport` in WebView: Blink exposes it to a secure context with no flag on the interface (O51, *theory* for WebView); the page isolated for the cine clock (O3), or the TWA | `WebTransport` in WKWebView: on by default at WebKit's trunk (O52), Safari from 26.4 (O22); the app's scheme is not isolated, so the start-up guard's answer (§Open 4) |
+| Wi-Fi lost | Re-dials: no browser moves a WebTransport session, WebView's dedicated client has no migration code (O7); `S + D + T + 2.1R + R + X(F)` with `T` over the network (*theory*). *Owed*: whether it matches the browser's. | Re-dials: WebKit ignores the group's `waiting` and tells the page only at `failed` (*source*, `apple-network-change.md` §1); Safari failed the session at the first send after its address went, 12 of 12 (*measured*, macOS runners, there). *Owed* in WKWebView. |
+| Wi-Fi back | Stays on mobile until that path goes, then re-dials (*theory*). *Owed*. | As Android (*theory*). *Owed*. |
+| app away and back | As the browser's tab (*theory*). *Owed*. | Content process suspended; the session likely past the server's 30 s idle on a long absence, then re-dials (*theory*). *Owed*. |
+| what binds its speed | The network, as the browser's | As Android |
+| ours kept, ours added | all of it; nothing added but the shell | the same |
+| copies and threads | as the browser's. Drawing as 5.1 a. | as Android |
+| versions | *Owed* (which WebView releases expose it) | iOS 26.4 and up at best (O22); *owed* for WKWebView |
+| pros | the least new code: no link at all; the browser's behaviour exactly | the same |
+| cons | a change costs what the browser's does: the re-dial's `T + 2.1R`, 0.20–0.57 s on one phone's mobile path (§5.0) | the same; isolation needs the owner's answer |
+| not known, and the cheapest thing that settles it | the trial itself: `WebTransport` present, the page isolated, a re-dial across the emulated change | the same on the simulator, without the change |
+| shown possible on | *owed* | *owed* |
+
+### 5.7 React Native (4.2 a), no web view
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | React screens; our planner (`controller.js`, `store.js`) on Hermes; the Rust session, decoders and painter under it as one native module; the Rust never hands the pixels to JavaScript. | The same. |
+| needs from the platform | React Native's New Architecture (O26b); a native module binding (JSI, Nitro, Turbo Modules or `uniffi-bindgen-react-native`, §4.2 a); a native view for the painter | the same |
+| Wi-Fi lost | The Rust session, on the system's word, re-dials make-before-break: each change one re-dial, the frames asked after it arrived exact (*measured*, emulator; no frame was on the wire at the change). quinn could move instead (`rebind_abstract`, O55; seen on Linux namespaces, `migration-arms-emulated.md`). `S + D + 2.1R + R + X(F)`, no `T`. | As Android, on the path monitor (§5.12) (*theory*: no change on the simulator). |
+| Wi-Fi back | A re-dial as above; in the trial every frame had already arrived, so it carried nothing (*measured*, emulator). | As Android (*theory*). |
+| app away and back | The process runs while the platform allows; the session re-dials when found dead (*theory*: not in the trial's passes). | Suspended; the session re-dials at return (*theory*). |
+| what binds its speed | The network; the module's call thread, which also paints (below) (*theory*) | As Android |
+| ours kept, ours added | 661 lines of planning as they are; the Rust; written about 1 000 lines, a third for one platform (the trial); the screens all to write | the same |
+| copies and threads | 0–1 copies from quinn's reassembly to the decoder; JavaScript thread holds the order and the store; tokio threads read the network; the decoder thread decodes. Drawing: on the module's call thread, not the screen's (*measured* where Rust names it, the trial). | the same |
+| versions | seen on Android 16 (API 36), emulator; React Native's own floor not read here | seen on iOS 18.6, simulator |
+| pros | the most of our JavaScript kept outside a web view; Rust native, no WASM | the same |
+| cons | two languages over a binding; `uniffi-bindgen-react-native` "should not yet be used in production" (O28); the trial's branch built on other wgpu patch versions than the product's (its review, fixed) | the same |
+| not known, and the cheapest thing that settles it | a frame on the wire at a change: a seeded change inside a fill, on the emulator; a switch on iOS: a run on a Mac with a real interface removed (`apple-network-change.md`'s fixture) | the same |
+| shown possible on | [`react-native-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-react-native/docs/native/evidence/react-native-app.md) (`claude/app-trial-react-native`): Android 16 emulator, a change | iOS 18.6 simulator, no change |
+
+### 5.8 Flutter (4.2 b), no web view
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | Dart screens that say which frame to show; the Rust does the rest (plan, session, decode, check, paint) and paints into a `Texture` Flutter composes (O39). | The same. |
+| needs from the platform | `dart:ffi` (O36) or flutter_rust_bridge (O37); an external texture | the same |
+| Wi-Fi lost | The Rust session re-dials on the system's word; the frames still owed arrived exact (*measured*, emulator). As 5.7 otherwise. | As 5.7 (*theory*). |
+| Wi-Fi back | As 5.7 (*measured*, emulator). | As 5.7 (*theory*). |
+| app away and back | As 5.7 (*theory*). | As 5.7 (*theory*). |
+| what binds its speed | The network; **and the screen's thread**: Dart's isolate and the paint run on the platform's main thread (*source*, `FlutterDartProject.mm` at 3.50.4: "FLTEnableMergedPlatformUIThread=false is no longer allowed."; *measured*, `main` true in every paint), the painter's start 1.0–1.6 s there on the emulator | the same |
+| ours kept, ours added | the Rust and its plan; none of the JavaScript; written about 1 100 lines, a sixth for one platform | the same |
+| copies and threads | 0–1 copies to the decoder; tokio threads, the decoder thread; Drawing: on the screen's main thread (*measured*, the trial), so a slow paint freezes the screen; moving it off is not tried | the same |
+| versions | seen on Android 16, emulator, Flutter 3.50.4, NDK 28.2 | seen on iOS 18.6, simulator |
+| pros | one Dart codebase; our Rust whole; the binding a "Flutter Favorite" (O37) | the same |
+| cons | the paint on the screen's thread; every screen in Dart; a second client beside the browser's | the same |
+| not known, and the cheapest thing that settles it | the paint off the main thread: the trial with the paint on a Rust thread and the texture marked from it | the same |
+| shown possible on | [`flutter-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-flutter/docs/native/evidence/flutter-app.md) (`claude/app-trial-flutter`): Android 16 emulator, a change | iOS 18.6 simulator, no change |
+
+### 5.9 Compose (4.2 c; Multiplatform on iOS), no web view
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | Compose screens; the Rust core (session, plan, decoders, check, painter) behind UniFFI's generated Kotlin; the Rust draws straight into the platform's surface. | Compose Multiplatform's screens ("Stable", O40); the same core behind UniFFI's generated Swift; the surface a `UIKitView`'s layer. |
+| needs from the platform | an `ANativeWindow` from a surface (one hand-written JNI call, 4 lines of Rust) | a Metal layer |
+| Wi-Fi lost | One re-dial per change, make-before-break, no session ended, every frame exact (*measured*, emulator). As 5.7 otherwise. | As 5.7 (*theory*). |
+| Wi-Fi back | As Wi-Fi lost (*measured*, emulator). | As 5.7 (*theory*). |
+| app away and back | As 5.7 (*theory*). | As 5.7 (*theory*). |
+| what binds its speed | The network (*theory*) | The network (*theory*) |
+| ours kept, ours added | the Rust and `client/native`'s plan (simpler than the browser's: parity not shown); written about 1 200 lines, the bindings generated (1 345 lines of Kotlin); the browser's plan in Kotlin would be a ~660-line port (*theory*) | the same |
+| copies and threads | six or seven copies from the socket to the screen, none into Kotlin or Swift (the trial, *derived*); tokio threads, the decoder thread. Drawing: on the calling Kotlin thread, not the main thread (*measured* where named, the trial) | the same, on the visit's thread (*theory*) |
+| versions | seen on Android 16, emulator | seen on iOS 18.6, simulator, Xcode 16.4 |
+| pros | the binding generated by a standard tool; no frame crosses into Kotlin or Swift | the same |
+| cons | the browser's plan not run; every screen in Kotlin; a second client | the build must record the installed SDK, or iOS draws the app for an older screen and scales it (the trial's fix) |
+| not known, and the cheapest thing that settles it | the browser's plan's parity: the plan's rig run against `client/native`'s plan on one series | the same |
+| shown possible on | [`compose-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-trial-compose/docs/native/evidence/compose-app.md) (`claude/app-trial-compose`): Android 16 emulator, a change | iOS 18.6 simulator, no change |
+
+### 5.10 .NET MAUI (4.2 d), no web view
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | C# screens; our Rust as a native library through "a pattern for accessing native SDKs" (O46); our painter on a native view. | The same, if C# reaches a Rust static library on iOS (**not found**, §4.2 d). |
+| needs from the platform | Android 7.0 and up (O43) | iOS 15.0 and up (O43) |
+| Wi-Fi lost, Wi-Fi back, app away and back | As 5.7, the Rust session's (*theory*) | As 5.7 (*theory*) |
+| what binds its speed | The network (*theory*) | The network (*theory*) |
+| ours kept, ours added | the Rust; every screen in C#, a binding, a painter view each | the same |
+| copies and threads | 0–1 to the decoder (*theory*); .NET's threads and the Rust's. Drawing: on a thread of our choosing behind a native view (*theory*) | the same |
+| versions | Android 7.0 and up (O43) | iOS 15.0 and up (O43) |
+| pros | supported for "a minimum of 6 months after a successor" (O44) | the same |
+| cons | a third language; MAUI's canvas is 2D (O45), so our painter on a native view | C# to Rust on iOS not found |
+| not known, and the cheapest thing that settles it | — | C# calling our Rust static library on the iOS simulator: one hello-world build on a CI runner |
+| shown possible on | not run (not planned) | not run (not planned) |
+
+### 5.11 Full Rust (4.2 e), no web view
+
+| | Android | iOS |
+| --- | --- | --- |
+| how it works | `client/native` grown: its session, plan, cache, decoders and paint thread, in a window through winit's `android` module (O54), the screens in a Rust toolkit. | The same through winit's `ios` module (O54). |
+| needs from the platform | winit's Android start-up; Vulkan for wgpu (O50) | winit's iOS start-up; Metal for wgpu (O50) |
+| Wi-Fi lost, Wi-Fi back, app away and back | As 5.7, the Rust session's, with no binding between (*theory*) | As 5.7 (*theory*) |
+| what binds its speed | The network (*theory*) | The network (*theory*) |
+| ours kept, ours added | the Rust and its plan, 2 348 lines; winit's mobile start-up and every screen in a Rust toolkit (Slint, Dioxus's WGPU, egui, Makepad: §4.2 e) | the same |
+| copies and threads | 0–1 to the decoder; the Rust's threads only. Drawing: `screen.rs`'s own paint thread (*theory* on a phone) | the same |
+| versions | not read (winit's and the toolkit's floors) | not read |
+| pros | one language; the plan already in Rust; no binding | the same |
+| cons | every screen in a young toolkit (Dioxus's WGPU "experimentally", O48); `client/native`'s window desktop only today | Slint's iOS named without a preview (O53) |
+| not known, and the cheapest thing that settles it | `client/native`'s window on the emulator, a series painted exact | the same on the simulator |
+| shown possible on | not run (not planned); the Rust core it would run is the one 5.9 ran on Android 16 | not run; the same core ran on iOS 18.6 in 5.9 |
+
+### 5.12 At a switch, each stack on its own
+
+**iOS** (*source* where quoted: Apple's pages and WebKit's `main`, fetched 2026-12-23, O65–O80; WebKit's commit not
+recorded, GitHub's API refused the listing):
+
+| stack | at Wi-Fi lost | at Wi-Fi back | in the background | floor |
+| --- | --- | --- | --- | --- |
+| **WKWebView's own networking** (4.1 e, f) | WebTransport is a Network.framework group (`nw_connection_group_create`, O65); WebKit sets one QUIC option, `nw_quic_set_max_datagram_frame_size`, and handles only the group's state: "case nw_connection_group_state_waiting: return; // We will get another callback with another state change.", and at `failed` sends `DidFail` to the page (O65). No path, viability, better-path or multipath handling in the session or stream files (**not found**, O65). `fetch` runs over WebKit's URL session, which only reads `multipath` from metrics and never sets `multipathServiceType` (O66). So the page re-dials when the framework fails the group (*derived*); whether the framework keeps a group alive across a lost path is closed source (*not readable*); Safari failed the session at the first send (*measured*, macOS, `apple-network-change.md` §2). | Nothing moves it to Wi-Fi: no better-path handling (O65); it stays on mobile until that path goes (*theory*). | WebKit's network process, suspending, flushes cookies and storage only (O67); what happens to a page's connections at suspension: **not found** (O65–O67, the WKWebView pages). | WebTransport compiled for an iOS deployment target of 26 or later (`HAVE_WEBTRANSPORT`, O52c); Safari 26.4 "Added support for WebTransport" (O22); a WKWebView-specific statement **not found** |
+| **`Network.framework`'s QUIC** (a native part, 4.1 a–c, or a no-web-view app's session on iOS) | Apple's QUIC pages name no migration: "migrat" appears in none of NWProtocolQUIC, its Options and Metadata, NWConnection, NWConnectionGroup, NWMultiplexGroup (**not found**, O68); the options list holds no migration setting (O68). WWDC21 says of the protocol, not of Apple's stack: "The protocol also supports connection migration which allows connections to move seamlessly across different network interfaces without reestablishing a session" (O69). The documented model is the app's own new connection: "If you can migrate your work to a new connection, try establishing a new connection. Once that new connection is ready, cancel the original connection." (O25). On a lost path, viability: "don't necessarily tear down your connection" (O70). `.handover` on `NWParameters` "only use[s] other interfaces when the primary interface is lost" (O75), but Apple's multipath pages are for TCP; a multipath mode for QUIC is **not found** (O74, O75), though WWDC22's opt-in names `NWParameters` for HTTP/3 (`apple-network-change.md` §1). So: a re-dial the app makes, `S + D_os + 2.1R + R + X(F)`, unless the framework moves it (*not readable*). | The better-path event (O25): the app dials on Wi-Fi and cancels the old connection once the new one is ready, make-before-break. | As every socket of a suspended app (below). | NWProtocolQUIC iOS 15; NWConnection's handlers and NWPathMonitor iOS 12 (O68, O72) |
+| **quinn in the app** (the Rust session, 4.2 a–e, or a native part) | The app watches the path ("An observer that you use to monitor and react to network changes.", NWPathMonitor, O72) and rebinds: "Allows the endpoint's address to be updated live, affecting all active connections. Incoming connections and connections to servers unreachable from the new address will be lost." (O55); the server allows it, "Enabled by default" (O73). A move, `S + D_os + R + X(f)`, or the trials' re-dial (*theory* on iOS: quinn untested there, `migrating-client.md`). | The same rebind, or a make-before-break re-dial, on the path update (*theory*). | As every socket of a suspended app (below). | NWPathMonitor iOS 12 (O72); quinn's own floor not read |
+| **Multipath TCP** (a TCP leg: the WebSocket carrier to the server, or `URLSession`) | "your connection will automatically migrate between networks as they come and go" (WWDC18, O70), with `.handover`: "seamless handover between Wi-Fi and cellular in order to preserve the connection" (O24), the entitlement (O74), and "Multipath TCP requires the destination server to have Multipath TCP enabled." (O76). TCP only: "Multipath TCP allows a single TCP connection to continue as the device switches from one network to another." (O69b). No `D`, no dial: `S` and the retransmission (*theory*). | `.handover` stays on cellular until Wi-Fi is primary again and uses "other interfaces when the primary interface is lost" only (O75); `.interactive` "attempts to use the lowest-latency interface" (O74). | "Wi-Fi Assist prevents flows from using cellular data when your app is in the background." (O76) | `URLSessionConfiguration` iOS 11, `NWParameters` iOS 12 (O74, O75); our server speaks no TCP but the WebSocket's, and its host's MPTCP is **not read** |
+
+**Every iOS socket in the background** (*source*): the app has "five seconds to perform any tasks and return. Shortly
+after that method returns, the system puts your app into the suspended state." (O77); "while the app is suspended the
+system may choose to reclaim resources out from underneath a network socket used by the app, thereby closing the
+network connection represented by that socket." and "The only thing you can do with the socket at this point is to
+close it." (O78). Only background `URLSession` transfers "continue to run even when your app is suspended" (O78b). So
+every way on iOS re-dials on a return after the socket was reclaimed (*derived*), and none keeps a session through a
+long absence.
+
+**Android** (*source*): Chromium's stack in the web view moved HTTP/3 (5.5, *measured*); its WebTransport has no
+migration code (O7); the platform's own HTTP stack moves QUIC on the default network's change (O17, O18); a native
+part is told by `NetworkCallback` (O15) and binds a socket to a network (O16). In the background: Doze "Suspends
+network access" and App Standby "defers background network activity for apps with no recent user activity" (O80);
+`WebView.onPause` "does not pause JavaScript"; `pauseTimers()` "Pauses all layout, parsing, and JavaScript timers for
+all WebViews" (O2). So a backgrounded app's sessions run until Doze or Standby restricts it, then re-dial on return
+(*derived*).
+
+### 5.13 What a loopback buys over the scheme and the message port, and what it costs
+
+The phone's figures (*measured*, `local-link-cost.md` §6, one S23, Android 16, WebView 159.0.8154.107, 2026-12-22):
+the scheme 10.98 ms a paced frame and 299.5 ms a 34 MB fill; the message port 3.52 ms and 59.0 ms; the network 53–65
+ms a frame and 6.9–8.4 s a fill on another evening. The loopback's row is **not measured** (the probe listened on
+`::1`, the page dialled `127.0.0.1`); its band by §3 there is 1.17–6.54 ms a frame and 27.3–224.1 ms a fill (*theory*).
+
+* **It buys:** no change to the page at all (its WebSocket carrier exists); one carrier for both systems.
+  Speed buys nothing measurable: by the same §6, "**no link binds**" against the network.
+* **It costs:** a listening socket inside the phone, which on iOS must be closed at background and reopened at return
+  (TN2277, L8), so the page's link breaks at every return, where the scheme's and the port's do not (*theory*); the
+  page on iOS served on the app's scheme anyway (`ios-shell.md` i3), so the scheme handler is written in either case;
+  a port open to every app on the phone (*theory*: any local process can dial the loopback).
+* **So**, on these sources: the loopback has no advantage of speed and one of code (the page's carrier, about 195 lines
+  in the no-socket trial plus 16), against a break at every iOS return and an open port. No source or measurement
+  ranks them further: no iPhone was timed.
 
 ## 6. What the trials must show
 
 All behaviour on the Android emulator and the iOS simulator, no time quoted as a phone's (§1: behaviour on an emulator or
 simulator, times only on a phone).
+
+*Run by 2026-12-23* (§5 links each page): trial 1 but 4.1 f (owed) and the scheme on Android; trials 2, 4 and 5.
+Not run: trial 3, and 6 and 7 (not planned).
 
 1. **The page kept.** The shipped viewer unchanged in the web view over its own WebTransport (4.1 f), against the
    browser's re-dial on the same change; on iOS the scheme carrier (4.1 b) streaming the frames into a `fetch` body; on
@@ -319,6 +583,11 @@ simulator, times only on a phone).
 
 Each change in place; the review's findings are in the work ledger.
 
+* §5 *was* one table, every way a column and Android and Apple in one row each, written before any trial; rewritten
+  after the trials as one frame a way, Android and iOS apart, the trials entered as "shown possible on", each stack at
+  a switch on iOS read from Apple's and WebKit's own pages and source (§5.12), the loopback set against the scheme and
+  the port on the phone's figures (§5.13).
+
 * §1 and the front page's choice 1: the 1.6–2.7 s *was* given as "the browser's" wait; it is a lab page's worst case,
   a stand-in, and the shipped viewer's wait on a change is not measured.
 * §4.1 f added (the shipped client on its own WebTransport, its TWA host), with its §5 column and a place in trial 1;
@@ -337,6 +606,12 @@ Each change in place; the review's findings are in the work ledger.
   from npm; "queued" replaced by "planned".
 
 ## Fixtures and limits
+
+§5's trials (each on its own page, linked there): one Android 16 x86_64 emulator image (WebViews 133 and 162 for the
+page kept), iOS 18.6 (and 26.2) simulators on GitHub's `macos-15` runners, one demo series (`dbts_a1`, 56 HTJ2K
+frames), the emulator's Wi-Fi and mobile both its own NAT, so a change moves the address and route, never the delay;
+behaviour only, no time quoted as a phone's. The phone's link times are one S23's (`local-link-cost.md` §6). No change
+was emulated on iOS. Not re-read for §5: the floors of React Native, Flutter, winit and the toolkits.
 
 Read, not run: platform, framework and project pages fetched 2026-12-23 (O1–O64), Chromium's source at `HEAD` and
 WebKit's at `main` on 2026-12-23 (O4–O7, O51, O52, O60, O61; no tag pinned: a later read may differ, and trunk is not
@@ -409,6 +684,20 @@ pages refused).
 * O62 https://github.com/makepad/makepad (README: `cargo makepad apple ios install-toolchain`, `cargo makepad android --abi=all install-toolchain`)
 * O63 https://registry.npmjs.org/ (`react-native` latest 0.89.1; `react-native-nitro-modules` latest 0.37.2, peer `react-native: *`, `1.0.0` only as nightly; `react-native-worklets` latest 0.14.3, `next` 0.15.0; `react-native-webgpu` 0.30.0, peers `react-native >=0.81.0`, `react-native-worklets >=0.7.2`)
 * O64 https://developer.apple.com/app-store/review/guidelines/ ("Last Updated: October 16, 2026"; 2.5.2, 4.2, 4.7.2 as `app-shell-options.md` §6 quotes them)
+* O65 https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebKit/NetworkProcess/webtransport/cocoa/NetworkTransportSessionCocoa.mm (`nw_group_descriptor_create_multiplex`, `nw_connection_group_create`, `nw_quic_set_max_datagram_frame_size`, the `waiting` and `failed` cases), with `NetworkTransportStreamCocoa.mm` beside it (no `path`, `viab`, `better`, `migrat`, `multipath` handling)
+* O66 https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm ("networkLoadMetrics.multipath = m.get().multipath;"; `NetworkDataTaskCocoa.mm` holds no `multipath`)
+* O67 https://raw.githubusercontent.com/WebKit/WebKit/main/Source/WebKit/NetworkProcess/NetworkProcess.cpp (`prepareToSuspend`: `platformFlushCookies`, `storageManager().suspend`)
+* O68 https://developer.apple.com/documentation/network/nwprotocolquic and its `options` page (iOS 15.0; no migration option); NWConnection, NWConnectionGroup (iOS 14.0; no viability or better-path handler, those pages 404), NWMultiplexGroup (iOS 15.0)
+* O69 https://developer.apple.com/videos/play/wwdc2021/10094/ (transcript); O69b https://developer.apple.com/videos/play/wwdc2021/10239/ ("Multipath TCP allows a single TCP connection to continue as the device switches from one network to another.")
+* O70 https://developer.apple.com/videos/play/wwdc2018/715/ (transcript: viability, "don't necessarily tear down your connection"; Multipath TCP "will automatically migrate between networks as they come and go")
+* O72 https://developer.apple.com/documentation/network/nwpathmonitor (iOS 12.0)
+* O73 https://docs.rs/quinn/latest/quinn/struct.ServerConfig.html (`migration`: "Enabled by default.")
+* O74 https://developer.apple.com/documentation/foundation/urlsessionconfiguration/multipathservicetype-swift.property (iOS 11.0, "Multipath TCP requires server support.") and its `interactive` case; https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.multipath
+* O75 https://developer.apple.com/documentation/network/nwparameters/multipathservicetype-swift.property (iOS 12.0) and its `handover` and `interactive` cases
+* O76 https://developer.apple.com/documentation/foundation/improving-network-reliability-using-multipath-tcp
+* O77 https://developer.apple.com/documentation/uikit/extending-your-app-s-background-execution-time
+* O78 https://developer.apple.com/library/archive/technotes/tn2277/_index.html ("This document is no longer being updated."); O78b https://developer.apple.com/documentation/foundation/downloading-files-in-the-background
+* O80 https://developer.android.com/training/monitoring-device-state/doze-standby
 
 ## For the owner, in plain words
 
@@ -427,3 +716,14 @@ and keeps the most. Nothing is ruled out. The 1.6–2.7 s wait we measured on on
 not today's viewer, whose wait on a switch has not been measured. The trials that tell most: today's page unchanged
 in the web view, the page with each socket-free link, React Native over our Rust, and, cheapest of all, today's
 browser viewer holding frames ahead so that a switch passes unseen.
+
+**After the trials (2026-12-23).** Every way we built ran the viewer correctly on Android's emulator and the iPhone
+simulator; none of that says how fast it would be on a phone, and nothing was tried on a phone. On Android every way
+came through a Wi-Fi switch, and the web view's own HTTP/3 even kept its connection by itself. On iPhone, Apple's and
+WebKit's own pages and code show that nothing keeps a QUIC connection across a switch on its own: the web view and
+Apple's QUIC leave it to the app to dial again, and only Multipath TCP, which our server would have to support, moves
+a connection for you; our own Rust QUIC can move if the app tells it the network changed. And an iPhone app sent to
+the background may lose every connection, so every way dials again after a long absence. The local socket inside the
+phone is no faster than the app answering the page itself or a message port, and on iPhone it breaks at every return
+from the background, so it has no head start. Today's page on its own WebTransport inside the app is still being
+tried. Nothing is ranked beyond that; which ways go on is the team's and the owner's choice.
