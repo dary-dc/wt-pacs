@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 09:22 UTC
-heartbeat: 2026-12-23 09:22 UTC
+heartbeat: 2026-12-23 09:28 UTC
 by: LuJzvCfa
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings to docs/queue/SAFARI-PAINT-HOLD-FIX-REVIEW/findings.md; blockers append
 
 ## Resume
 
+2026-12-23 09:28 UTC: c0fedafa7: findings pushed (B1 restored-context claim past its rows; M1, M2; m1-m4); next: append SAFARI-PAINT-HOLD-FIX-2 and its review to queue-measure-2026-12-22.md, then done
 2026-12-23 09:22 UTC: claimed. Next: the brief.
 
 ## Result
