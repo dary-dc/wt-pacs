@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 17:22 UTC
-heartbeat: 2026-12-23 17:22 UTC
+heartbeat: 2026-12-23 17:23 UTC
 by: T7kQj9oJ
-outputs: (none yet)
+outputs: claude/host-by-hand-fix-review-mutants bb628b2d0 (mutants, no PR)
 
 ## Plan
 
@@ -15,6 +15,7 @@ Ends "ready to merge: claude/host-by-hand, 9b10dfb64" or the fix rows.
 
 ## Resume
 
+2026-12-23 17:23 UTC: mutants pushed on claude/host-by-hand-fix-review-mutants bb628b2d0 (by-hand-mutants.yml: none, step-2-undo-dropped, listen-http2, link-not-flipped, viewer-missing = step 6's ls mid-&&, predicted green). Next: read its run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/host-by-hand-fix-review-mutants), read by-hand run 51391786179, scratch merge onto claude/deploy-from-zero.
 2026-12-23 17:22 UTC: claimed. Next: the brief.
 
 ## Result
