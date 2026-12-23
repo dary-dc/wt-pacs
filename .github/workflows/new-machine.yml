@@ -154,6 +154,19 @@ jobs:
               [ "$(openssl s_client -connect "$ADDR:$port" -servername "$NAME" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)" = "$want" ]
             done
           }
+          # The profile on disk marked (defaultErrnoRet 38, which no commit serves) and both containers recreated under it,
+          # so the update is seen to start under NEW's and the way back to keep the profile its container was created with.
+          stale_profile() {
+            python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); d["defaultErrnoRet"] = 38; print(json.dumps(d))' \
+              /etc/wt-pacs/seccomp-uring.json > /tmp/stale.json && install -m 0644 /tmp/stale.json /etc/wt-pacs/seccomp-uring.json
+            docker rm -f wt-pacs-web wt-pacs-server && start "$COMMIT" && profile stale
+          }
+          # $1 stale: the running server holds the marked profile; new: it holds one with io_uring and without the mark.
+          profile() {
+            local held; held=$(docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server)
+            if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
+            else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
+          }
           # A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.
           reports() {
             local want=204; [ "$VISIT_REPORTS" = 1 ] || want=404
@@ -168,8 +181,8 @@ jobs:
             settings "$OLD"
             blocks install certificate=/tmp/certificate.sh
             echo renew; blocks renewal; echo served
-            blocks update; echo 'reports 1'
-            blocks back; echo 'reports 2'
+            echo stale_profile; blocks update; echo 'profile new'; echo 'reports 1'
+            blocks back; echo 'profile stale'; echo 'reports 2'
             blocks update
             blocks keep
             echo 'reports 3'

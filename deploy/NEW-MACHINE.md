@@ -1,6 +1,6 @@
 # A new machine: the viewer on a host that has nothing yet
 
-For a fresh Ubuntu machine with a public address and a name pointing at it, and nothing else: no Docker, no nginx, no
+For a fresh Ubuntu 24.04 machine (the release the proof ran; another release's `docker.io` differs) with a public address and a name pointing at it, and nothing else: no Docker, no nginx, no
 certificate. The product's two images run as they are, the web image's own nginx in front, so no nginx is installed on
 the host. A host that already runs its own nginx takes [`BY-HAND.md`](BY-HAND.md) instead; the unattended deploy from a
 clone is [`README.md`](README.md) §From an empty host to the internet. Each step gives the command, why, how to see it
@@ -50,12 +50,12 @@ start() {
     -e SERIES="$SERIES" -e WT_URL="https://$NAME:4433/" -e EVERY_SERIES=1 \
     -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro \
     --health-cmd "series-probe --addr $ADDR:4433 --cert-pem /certs/serving.pem" --health-interval 2s \
-    "ghcr.io/dary-dc/wt-pacs-server:$1" --bind "$ADDR" --websocket && healthy server &&
+    --health-timeout 2s --health-retries 15 "ghcr.io/dary-dc/wt-pacs-server:$1" --bind "$ADDR" --websocket && healthy server &&
   docker run -d --name wt-pacs-web --restart unless-stopped -p "$ADDR:443:443" \
     -e SERIES="$SERIES" -e WT_URL="https://$NAME:4433/" -e VISIT_REPORTS="$VISIT_REPORTS" \
     -v /srv/wt-pacs-studies:/studies:ro -v wt-pacs-transport:/srv/wt-pacs/wt:ro -v /etc/wt-pacs/tls:/tls:ro \
     -v wt-pacs-reports:/reports --health-cmd "wget -q -O /dev/null http://127.0.0.1:8765/" --health-interval 2s \
-    "ghcr.io/dary-dc/wt-pacs-web:$1" && healthy web
+    --health-timeout 2s --health-retries 15 "ghcr.io/dary-dc/wt-pacs-web:$1" && healthy web
 }
 
 check() {
@@ -75,7 +75,13 @@ host's network so the transport has no userspace hop, the web container after th
 ## 1. Docker and certbot
 
 ```sh install
-apt-get update -q && apt-get install -y -q docker.io certbot
+apt-get update -q && NEEDRESTART_SUSPEND=1 apt-get install -y -q docker.io certbot
+```
+
+Paste nothing after this command until the prompt is back: the install reads what is pasted after it as its own input
+and drops it. `NEEDRESTART_SUSPEND=1` keeps Ubuntu's `needrestart` from stopping it to ask which services to restart.
+
+```sh install
 docker version -f 'docker {{.Server.Version}}' && certbot --version
 ```
 
@@ -84,11 +90,10 @@ command and come with the machine's updates; Docker's own packages serve as well
 **Undo** (also removes every image, container and volume, the reports among them):
 
 ```sh undo
-apt-get purge -y -q --autoremove docker.io containerd runc certbot
-rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt
+NEEDRESTART_SUSPEND=1 apt-get purge -y -q --autoremove docker.io containerd runc certbot && rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt
 ```
 
-The chains Docker added to iptables stay until the next reboot (*theory*: nothing in the purge removes them).
+One command, so nothing is pasted after the purge. The chains Docker added to iptables stay until the next reboot (*theory*: nothing in the purge removes them).
 
 ## 2. The ports
 
@@ -213,14 +218,16 @@ NEW=<commit>
 
 ```sh update
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && docker pull -q "ghcr.io/dary-dc/wt-pacs-web:$NEW"
+curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
 for c in web server; do docker stop "wt-pacs-$c" && docker rename "wt-pacs-$c" "wt-pacs-$c-previous"; done
 start "$NEW"
 check "$NEW"
 ```
 
 From the first `docker stop` to `web healthy` the page and the transport are down: 6.6 to 8.9 s on the proof's
-runners (*measured*). **If the
-check fails**, the way back:
+runners (*measured*). The new server starts under `NEW`'s io_uring profile, as the usual deploy's checkout gives it.
+Docker copies a profile into the container when it is created, so the old server keeps its own and the way back needs
+no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
 
 ```sh back
 docker rm -f wt-pacs-web wt-pacs-server || true
@@ -241,9 +248,11 @@ COMMIT=$NEW
 
 ## Undo everything
 
-Each step's **Undo**, from step 6 back to step 1; during an update, the way back first. The machine is then as it came
-but for Ubuntu's package lists, the iptables chains until a reboot (step 1), and the account certbot registered with the
-authority, which `certbot delete` does not close.
+Each step's **Undo**, from step 6 back to step 1; during an update, the way back first. The installed packages, the
+folders the page writes, the listening ports and ufw are then as the machine came, which is what the proof compares;
+Ubuntu's package lists, the iptables chains until a reboot (step 1) and the account certbot registered with the
+authority (`certbot delete` does not close it) are not. The proof does not compare `/etc/group` (`docker.io` adds a
+`docker` group) nor systemd's units and timers.
 
 ## What the usual deploy gives, on each page
 
@@ -271,5 +280,8 @@ blocks by their tag (`settings` it supplies itself; `session`, `install`, `renew
 name, so the `certificate` and `certificate-undo` blocks are not run; the workflow writes a test authority's certificate
 where certbot keeps its own, `/etc/letsencrypt/live/<name>/`, and removes it. Between the blocks it renews that
 certificate and runs the hook, sends a team's and an automated visit report after the update and after the way back, and
-opens a series in Chromium over WebTransport and over the WebSocket. Then it compares the host with how it was found.
+opens a series in Chromium over WebTransport and over the WebSocket. Before the first update it marks the profile on disk
+(`defaultErrnoRet` 38, which no commit serves) and recreates the running server under it, then sees the updated server
+hold `NEW`'s and the way back's hold the marked one. **It runs the blocks as one script**, so it cannot see what a
+pasted install swallows (step 1): that was seen by hand, in a real shell. Then it compares the host with how it was found.
 Results: [`docs/design/deploy-from-zero/new-machine.md`](../docs/design/deploy-from-zero/new-machine.md).
