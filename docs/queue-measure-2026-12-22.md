@@ -682,6 +682,8 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 | EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-J1-TRACE done | blind, §Reviews; not merged | 12-29 20:00 |
 | WS-DEAD-READER-FIX (appended by NATIVE-LOAD-RUN, 12-23: P6, a vanished reader's WebSocket place held past 120 s) | 12-23 20:30 | — | `claude/ws-dead-reader` from `claude/release-v0`; draft PR into `claude/release-v0` | 12-27 12:00 |
 | WS-DEAD-READER-FIX-REVIEW (appended by NATIVE-LOAD-RUN, 12-23) | 12-23 20:30 | WS-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| WS-TUNNEL-DEAD-READER-FIX (appended by WS-DEAD-READER-FIX, 12-23: behind nginx, a vanished idle reader's WebSocket place held up to `proxy_read_timeout 1h`, *theory*) | 12-23 21:15 | — | `claude/ws-tunnel-dead-reader` from `claude/release-v0`; draft PR into `claude/release-v0` | 12-28 12:00 |
+| WS-TUNNEL-DEAD-READER-FIX-REVIEW (appended by WS-DEAD-READER-FIX, 12-23) | 12-23 21:15 | WS-TUNNEL-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -4512,6 +4514,30 @@ evidence page's §7 moved by the result in the same commit; the line doc's entry
 
 Blind, §Reviews: the timeout set once and inherited (source), the test mutated, the cell's rows recomputed from the
 artifacts; it ends "ready to merge: branch, commit" or fix rows.
+
+### WS-TUNNEL-DEAD-READER-FIX
+
+*Appended 2026-12-23 by WS-DEAD-READER-FIX* (PR 779: `TCP_USER_TIMEOUT` 30 s on the server's WebSocket listener). Behind
+nginx (`deploy/README.md` §The WebSocket on 443) the server's TCP peer is nginx, which stays, so that timeout never fires
+for a reader there. *Theory, from nginx 1.28.0's `src/http/ngx_http_upstream.c`, `ngx_http_upstream_process_upgraded`*: the
+tunnel arms `ngx_add_timer(upstream->read, u->conf->read_timeout)` (the server's side; `deploy/nginx/websocket.conf`
+sets `proxy_read_timeout 1h`) and `ngx_add_timer(downstream->write, clcf->send_timeout)` (the reader's side, default 60 s,
+only while nginx has bytes the reader will not take); no timer is armed on the reader's side for reading. So a reader that
+vanishes while idle holds its place, a task and nginx's tunnel up to 1 h; one that vanishes mid-fill, until the buffers
+fill plus 60 s. Not measured. *Decides:* nothing; a defect the server pays for in published mode.
+*Plan.* (1) First measure that the theory holds: the vanished cell of `lab/load-by-transport` (as WS-DEAD-READER-FIX's
+rerun, `claude/ws-dead-reader-run`) with nginx between router and server, once idle and once mid-fill; if a place comes
+back within 35 s either way, end with that and no code. (2) Else the simplest form: keep-alive on nginx's 443 listener
+(`listen ... so_keepalive=20s:5s:2`, theory: the reader's side then fails on a dead peer, nginx closes the tunnel, the
+server's read sees it) and `send_timeout 30s` in the `/id/` location; no change to the server. Named what it removes
+(nothing) and what it reaches (every connection on that listener: the page's too, so say what a keep-alive costs them).
+(3) Checked by the same cell, the WebSocket's places back within 35 s, the idle cell's sessions all surviving; the
+deploy README's section and `docs/WIRE.md` §The WebSocket mapping's last sentence moved by the result.
+
+### WS-TUNNEL-DEAD-READER-FIX-REVIEW
+
+Blind, §Reviews: the nginx source quoted at its tag, the theory checked against the measured cell, the rows recomputed from
+the artifacts, nothing reaching the page's own connections unsaid; it ends "ready to merge: branch, commit" or fix rows.
 ### DECISIONS-WITH-A-HOME
 
 *The owner, 2026-12-23:* nginx kept beside the transport server should be an ADR, so that it is not argued again; look for the same fault elsewhere in the docs. *Decides:* which settled decisions have no single home.
