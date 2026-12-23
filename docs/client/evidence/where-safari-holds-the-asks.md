@@ -83,7 +83,7 @@ Pre-registration at `0efc53bbc`, pushed before both runs. Times are seconds from
 `wss://127.0.0.1:4433` (a loopback address too; the WebTransport arms keep `10.77.0.1`). The arms that read show the counted
 run's pattern (the view worker silent 16.06–17.07 s from the first step's paint, every Safari round). Rows: [`lab/redial-after-drop/rows/held-setup-1/`](../../../lab/redial-after-drop/rows/held-setup-1/).
 
-**Counted run** (51283299912, rig `ab1b92d5b`, 2026-12-23 08:40–09:00 UTC): two jobs, each 12 rounds, no void.
+**Counted run** (51283299912, rig `ab1b92d5b`, 2026-12-23 08:12–08:26 UTC): two jobs, each 12 rounds, no void.
 `macos-26` is macOS 26.7.3, `macos-15` is macOS 15.8.3; both arm64 virtual machines, Safari 27.2 and Chrome 159.0.8154.59
 on each. *Measured*; rows and per-round summaries:
 [`lab/redial-after-drop/rows/held-counted/`](../../../lab/redial-after-drop/rows/held-counted/) (`held.jsonl`,
