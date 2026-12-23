@@ -96,7 +96,7 @@ so the change moves the address and the route, never the path's delay.
 
 ## Results
 
-Protocol at `2792a1fab`, pushed before any run. Counted run: CI run 51266081279 at `c005a4c5b`, rows in
+Protocol at `2792a1fab`, pushed before any run; rerun after the review at `612e43a35` (§Rerun, below). Counted run: CI run 51266081279 at `c005a4c5b`, rows in
 [`react-native-app/run-51266081279-c005a4c5b/`](react-native-app/run-51266081279-c005a4c5b/) (`verdict.jsonl` per system,
 each visit's rows); the run before it (51261685419 at `041ea5df5`, same results, the screen compared under the status
 bar) in [`run-51261685419-041ea5df5/`](react-native-app/run-51261685419-041ea5df5/). Two earlier runs did not reach a
@@ -163,6 +163,27 @@ web view and no socket inside the phone. Our controller and store run on Hermes 
 `client/native`'s session, decoders, check and painter build and run on both systems unchanged; every frame is exact
 and every compared paint and screen equals the reference to the code. Not shown: a frame on the wire when Wi-Fi goes, a
 frame asked after the second change, a change on iOS, a phone, time, memory, the screens a reader uses.
+
+### Rerun at the fixed commit (2026-12-23, after the blind review)
+
+Run as written (the protocol above unchanged), after the review's fixes: `lab/Cargo.lock` at the root lock's versions
+(`scripts/dep_audit.py`'s `lab_lock_follows_root()` empty; the painter now built against wgpu and naga 30.0.1, the
+product's), `jni` 0.22.4 under `android.rs`, Xcode 16.4 chosen, each visit's `.rgba` and `.samples` uploaded. CI run
+51272740727 at `612e43a35`, three jobs green; rows in
+[`react-native-app/run-51272740727-612e43a35/`](react-native-app/run-51272740727-612e43a35/), with `sums.txt` per system:
+the SHA-256 of every kept `.rgba` and `.samples`, checked against the artifacts `rn-app-android` and `rn-app-ios`
+(which hold the files themselves, kept by GitHub for its retention period, not in the repository). Emulator 37.3.10.0
+(build 16970787), image `BE2A.250530.026.F3`; `ios/Podfile.lock` committed from this run.
+
+| | Android (4 visits) | iOS (2 visits) |
+| --- | --- | --- |
+| R1–R4 | as the first run: both stand-ins, SwiftShader (Vulkan), 56 of 56 exact, every kept paint equal to the reference (max \|Δ\| 0) | as the first run: Metal, 56 of 56, max \|Δ\| 0 |
+| R5 | 1-change: the system's word at 1 971 ms, the 55 asks at 2 161, the new session at 2 973 (asks owed across the re-dial); 2-change: word 1 620, session 1 622, asks 1 966 (after it); second change at ~26 s, one re-dial each, no frame asked after it | not run |
+| R6 | 0 bytes differ, 4 of 4 | 0 bytes differ, 2 of 2 |
+
+All *measured*, behaviour only; ms are from the open, the asks on the app's clock and the network's events on Rust's,
+whose origins differ by under 0.25 s (Rust's open dial at 32–230 ms). `collectThread` is `net` in every visit. The
+first run's rows stay as they were; this run moves none of its findings.
 
 ## For the owner, in plain words
 
