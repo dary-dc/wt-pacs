@@ -1,0 +1,16 @@
+ client/view/controller.js | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+M1 series nearby | rc=1 | FAIL: series (htj2k): the fill did not complete: 32 of 31 frames, errors [] FAIL: series (htj2k): not every frame exact: 32 exact, 0 not, 0 unchecked of 31 FAIL: series (htj2k): the view decodes 31 frames at the open, not the window's 32 
+M1 url nearby | rc=1 | FAIL: hosted: the fill did not complete: 32 of 31 frames, errors [] FAIL: hosted: not every frame exact: 32 exact, 0 not, 0 unchecked of 31 viewer check: 2 failing (chromium, ts) 
+ client/viewer/viewer.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M2 url ?preset=whole-series | rc=1 | FAIL: hosted: whole series: 32 of 40 frames on the device FAIL: hosted: the strip: {"text":"32 ready to show · 0 on this device · 0 on the way · 8 not asked for · of 40","counts":"32 memory 0 cache 0 coming 8 not asked","hidden":false,"drawn":true,"height":8,"clear":true} viewer check: 2 failing (chromium, ts) 
+M2 series --preset whole-series | rc=1 | FAIL: series (htj2k): whole series: 32 of 40 frames on the device viewer check: 1 failing (chromium, ts) 
+ client/view/presets.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M3 series whole-series | rc=1 | FAIL: series (htj2k): whole series: 32 of 40 frames on the device viewer check: 1 failing (chromium, ts) 
+ client/view/controller.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M4 memoryWindow halved, series nearby | rc=0 | series (htj2k), client ts, nearby: 16/16 of 40 received, 16 exact, routes {"htj2k":16}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 257 ms, first exact on screen 163 ms, readbacks 0:0 8:0 15:0 15:0, page heard 17 messages, 0 with pixels, cache: 0 of 16 read viewer check: every frame co
+M4 memoryWindow halved, url nearby | rc=0 | viewer check: every frame complete, exact and drawn (chromium, ts) 
+parent wide nearby | FAIL: series (htj2k): the fill did not complete: 32 of 40 frames, errors [] FAIL: series (htj2k): not every frame exact: 32 exact, 0 not, 0 unchecked of 40 FAIL: series (htj2k): the last frame under another window: undefined, not painted without an upload 
