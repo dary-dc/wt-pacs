@@ -12,3 +12,5 @@ outputs: (none yet)
 2026-12-23 16:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+**Fit: `f893d77432e439190d79b935c7c9e20d022d752a`.** Image run 51381151676 green; deploy `published` exit 0 (job 20261223-1632-deploy), health exit 0 (20261223-1633-health); net-check run 51383427518 0 of 4 failed (ts and ws, 2 rounds interleaved, 64/64 exact and drawn each). Verdict pushed 16:38 UTC; two more rounds next.

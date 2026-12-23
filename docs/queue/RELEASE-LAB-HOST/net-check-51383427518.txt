@@ -1,0 +1,13 @@
+round=0 arm=ts stamp t0=1798043784780 t1=1798043790108 rcvbuf_errors=0 0 exit=0
+round=0 arm=ts hosted, client ts: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 2892 ms, first exact on screen 2242 ms, readbacks 0:0 32:0 63:0 63:0, page heard 21 messages, 0 with pixels, cache: 0 of 64 read
+round=0 arm=ts viewer check: every frame complete, exact and drawn (chromium, ts)
+round=0 arm=ws stamp t0=1798043790110 t1=1798043795445 rcvbuf_errors=0 0 exit=0
+round=0 arm=ws hosted, client ws: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3148 ms, first exact on screen 2198 ms, readbacks 0:0 32:0 63:0 63:0, page heard 22 messages, 0 with pixels, cache: 0 of 64 read
+round=0 arm=ws viewer check: every frame complete, exact and drawn (chromium, ws)
+round=1 arm=ws stamp t0=1798043795445 t1=1798043800812 rcvbuf_errors=0 0 exit=0
+round=1 arm=ws hosted, client ws: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3187 ms, first exact on screen 2404 ms, readbacks 0:0 32:0 63:0 63:0, page heard 20 messages, 0 with pixels, cache: 0 of 64 read
+round=1 arm=ws viewer check: every frame complete, exact and drawn (chromium, ws)
+round=1 arm=ts stamp t0=1798043800813 t1=1798043806202 rcvbuf_errors=0 0 exit=0
+round=1 arm=ts hosted, client ts: 64/64 received, 64 exact, routes {"htj2k":64}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 3191 ms, first exact on screen 2287 ms, readbacks 0:0 32:0 63:0 63:0, page heard 23 messages, 0 with pixels, cache: 0 of 64 read
+round=1 arm=ts viewer check: every frame complete, exact and drawn (chromium, ts)
+net-check: 0 of 4 checks failed
