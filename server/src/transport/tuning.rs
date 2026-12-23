@@ -6,7 +6,7 @@ use anyhow::{anyhow, Result};
 use std::sync::Arc;
 use std::time::Duration;
 use wtransport::quinn::congestion::{BbrConfig, ControllerFactory, CubicConfig};
-use wtransport::quinn::{IdleTimeout, TransportConfig};
+use wtransport::quinn::{AckFrequencyConfig, IdleTimeout, TransportConfig, VarInt};
 
 /// Congestion controller. quinn's BBR is a port of quiche's BBRv1, not BBRv3.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, clap::ValueEnum)]
@@ -78,6 +78,9 @@ pub struct TransportTuning {
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
     pub segmentation_offload: bool,
+    /// Lab only: set by `--ack-every`, a flag of the `lab-levers` build.
+    #[arg(skip)]
+    pub ack_every: Option<u64>,
 }
 
 impl Default for TransportTuning {
@@ -90,6 +93,7 @@ impl Default for TransportTuning {
             initial_window: None,
             initial_rtt_ms: None,
             segmentation_offload: true,
+            ack_every: None,
         }
     }
 }
@@ -113,6 +117,11 @@ impl TransportTuning {
             tc.initial_rtt(Duration::from_millis(ms));
         }
         tc.enable_segmentation_offload(self.segmentation_offload);
+        if let Some(packets) = self.ack_every {
+            let mut asked = AckFrequencyConfig::default();
+            asked.ack_eliciting_threshold(VarInt::from_u64(packets - 1).map_err(|_| anyhow!("ack_every {packets} out of range"))?);
+            tc.ack_frequency_config(Some(asked));
+        }
 
         let factory = self.congestion.factory(self.initial_window);
         #[cfg(feature = "telemetry")]
@@ -137,6 +146,9 @@ impl TransportTuning {
         }
         if let Some(v) = self.initial_rtt_ms {
             parts.push(format!("initial_rtt_ms={v}"));
+        }
+        if let Some(v) = self.ack_every {
+            parts.push(format!("ack_every={v}"));
         }
         if !matches!(self.congestion, Congestion::Cubic) {
             parts.push(format!("congestion={}", self.congestion.as_str()));
@@ -187,6 +199,7 @@ mod tests {
             initial_window: Some(32 * 1200),
             initial_rtt_ms: Some(100),
             segmentation_offload: false,
+            ack_every: Some(10),
         };
         t.to_transport_config().expect("builds");
     }
@@ -201,6 +214,7 @@ mod tests {
             (TransportTuning { max_idle_timeout_ms: Some(60_000), ..stock() }, "max_idle_timeout_ms=60000"),
             (TransportTuning { keep_alive_interval_ms: Some(20_000), ..stock() }, "keep_alive_interval_ms=20000"),
             (TransportTuning { initial_window: Some(38_400), ..stock() }, "initial_window=38400"),
+            (TransportTuning { ack_every: Some(10), ..stock() }, "ack_every=10"),
             (TransportTuning { initial_rtt_ms: Some(100), ..stock() }, "initial_rtt_ms=100"),
             (TransportTuning { segmentation_offload: false, ..stock() }, "segmentation_offload=false"),
         ] {
@@ -214,6 +228,13 @@ mod tests {
     fn an_idle_timeout_out_of_range_is_refused() {
         let t = TransportTuning { max_idle_timeout_ms: Some(u64::MAX), ..stock() };
         assert!(t.to_transport_config().is_err());
+    }
+
+    /// `ack_every: Some(10)` asks the peer for an acknowledgement every 10 packets: a threshold of 9 unacknowledged.
+    #[test]
+    fn ack_every_asks_for_one_less_unacknowledged() {
+        let tc = TransportTuning { ack_every: Some(10), ..stock() }.to_transport_config().expect("builds");
+        assert!(format!("{tc:?}").contains("ack_eliciting_threshold: 9,"), "{tc:?}");
     }
 
     /// The default controller is BBR, not quinn's stock Cubic, and a run must say it carries it.

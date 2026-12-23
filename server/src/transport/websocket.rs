@@ -127,6 +127,21 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
     }
 }
 
+/// Sets the kernel's TCP controller on the listener, which each accepted socket inherits; refused, the
+/// host's default stays and the session goes on. Returns the one in force. docs/transport/design.md §Rules
+pub(crate) fn set_congestion(listener: &TcpListener, name: &str) -> String {
+    let socket = SockRef::from(listener);
+    if let Err(err) = socket.set_tcp_congestion(name.as_bytes()) {
+        warn!(%err, controller = name, "TCP_CONGESTION refused: WebSocket sessions run on the host's default");
+    }
+    congestion(socket)
+}
+
+fn congestion(socket: SockRef) -> String {
+    let name = socket.tcp_congestion().unwrap_or_default();
+    String::from_utf8_lossy(name.split(|&b| b == 0).next().unwrap_or_default()).into_owned()
+}
+
 async fn accept(listener: &TcpListener) -> std::io::Result<(TcpStream, SocketAddr)> {
     let (tcp, peer) = listener.accept().await?;
     tcp.set_nodelay(true)?;
@@ -239,5 +254,29 @@ mod tests {
         assert_eq!(socket.tcp_keepalive_interval().expect("TCP_KEEPINTVL"), Duration::from_secs(5));
         assert_eq!(socket.tcp_keepalive_retries().expect("TCP_KEEPCNT"), 4);
         assert!(tcp.nodelay().expect("TCP_NODELAY"), "Nagle is on");
+    }
+
+    /// A controller set on the listener is the one an accepted socket runs, read back from that socket.
+    /// `reno` is never a stock host's default, so the default cannot pass for it.
+    #[tokio::test]
+    async fn an_accepted_socket_runs_the_controller_set_on_the_listener() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        assert_eq!(set_congestion(&listener, "reno"), "reno");
+        let _client = TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
+        let (tcp, _) = accept(&listener).await.expect("accept");
+        assert_eq!(congestion(SockRef::from(&tcp)), "reno");
+    }
+
+    /// A controller the kernel refuses leaves the host's default on the listener and on what it
+    /// accepts, and the name returned is that default, not the one asked for.
+    #[tokio::test]
+    async fn a_refused_controller_leaves_the_hosts_default() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let default = congestion(SockRef::from(&listener));
+        assert!(!default.is_empty(), "no controller read back");
+        assert_eq!(set_congestion(&listener, "no-such-controller"), default);
+        let _client = TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
+        let (tcp, _) = accept(&listener).await.expect("accept");
+        assert_eq!(congestion(SockRef::from(&tcp)), default);
     }
 }

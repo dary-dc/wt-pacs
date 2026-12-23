@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the load baseline), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the load baseline and its run), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -19,11 +19,15 @@ only where it beats the browser on a measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **The server's load by transport, the WebSocket on BBR as the baseline** (2026-12-23, `claude/native-load-baseline`, draft PR 755):
-  what we have, the costs and how each is read, the run pre-registered with its advocates
-  ([`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md)); owed: the run, and `native-fill`'s close awaited (§A1).
+* **The server's load by transport, run** (2026-12-23, `claude/native-load-run`, draft PR 777 into `claude/native-load-baseline`):
+  [`../server/evidence/load-by-transport.md`](../server/evidence/load-by-transport.md) §7, N = 1 and 16 on runners; the
+  native client costs the server what WT does (CPU, memory, bytes), the WebSocket's dead reader gets a fix row. Reviewed: CPU
+  now a process-only ceiling beside process + softirq (TCP's kernel work), WT at 16 only from unsaturated cells. Owed: the fix's review.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
+* **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
+  returned before its CONNECTION_CLOSE left about three exits in four, so the server held the place to its idle timeout;
+  `Session::close` now awaits the endpoint's idle, at most 1 s. Test `client/native/tests/exit.rs`; its review is owed.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator

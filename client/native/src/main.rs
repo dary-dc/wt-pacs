@@ -5,7 +5,7 @@ use anyhow::{bail, ensure, Context, Result};
 use bytes::Bytes;
 use clap::Parser;
 use native_client::cache::Cache;
-use native_client::transport::{cert_hash, dial, Event, Windows, ALPN};
+use native_client::transport::{cert_hash, dial, Event, Session, Windows, ALPN};
 use native_client::verify::{digests, Exact};
 use std::os::unix::fs::FileExt;
 use std::path::PathBuf;
@@ -56,6 +56,15 @@ struct Args {
 #[tokio::main]
 async fn main() -> Result<()> {
     let args = Args::parse();
+    let mut session = None;
+    let filled = fill(&args, &mut session).await;
+    if let Some(session) = session {
+        session.close().await;
+    }
+    filled
+}
+
+async fn fill(args: &Args, session: &mut Option<Session>) -> Result<()> {
     let hash = cert_hash(&args.cert_sha256)?;
     let bundle = std::fs::File::open(&args.bundle).with_context(|| format!("open {}", args.bundle.display()))?;
     let layout = series_bundle::read_layout(&bundle)?;
@@ -121,7 +130,6 @@ async fn main() -> Result<()> {
     }
     let missing: Vec<u32> = owed.iter().copied().filter(|f| !frames.iter().any(|hit| hit.0 == *f)).collect();
     let mut turns = missing.clone().into_iter();
-    let mut session = None;
     let mut start = dialed;
     if !missing.is_empty() {
         let session = session.insert(dial(&args.url, hash, &windows).await?);
@@ -197,7 +205,6 @@ async fn main() -> Result<()> {
         (start - dialed).as_secs_f64() * 1e3,
         (last - dialed).as_secs_f64() * 1e3
     );
-    session.iter().for_each(|s| s.close());
     if failed > 0 {
         bail!("{failed} frames failed");
     }

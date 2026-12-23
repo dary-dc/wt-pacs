@@ -66,6 +66,13 @@ mod tests {
         assert_eq!(parse(&["--congestion", "bbr-bound"]).tuning.congestion, Congestion::BbrBound);
     }
 
+    /// The WebSocket's sockets ask the kernel for `bbr` unless `--ws-congestion` names another.
+    #[test]
+    fn the_websockets_default_controller_is_bbr() {
+        assert_eq!(parse(&[]).ws_congestion, "bbr");
+        assert_eq!(parse(&["--ws-congestion", "cubic"]).ws_congestion, "cubic");
+    }
+
     /// `cubic-classify` is the lab's: a build without `lab-classify` refuses the flag.
     #[cfg(not(feature = "lab-classify"))]
     #[test]
@@ -123,6 +130,7 @@ mod tests {
             initial_window: Some(4),
             initial_rtt_ms: None,
             segmentation_offload: true,
+            ack_every: None,
         };
         assert_eq!(parse(&flags).tuning, tuning);
     }
@@ -135,7 +143,7 @@ mod tests {
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
             &["--advise-tile-names"], &["--fill-resumes-after-asks"],
-            &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
+            &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"], &["--ack-every", "10"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -162,7 +170,7 @@ mod tests {
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
             "--advise-tile-names", "--fill-resumes-after-asks",
-            "--send-window-bytes", "1", "--initial-rtt-ms", "5",
+            "--send-window-bytes", "1", "--initial-rtt-ms", "5", "--ack-every", "10",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -174,6 +182,7 @@ mod tests {
             fill_resumes_after_asks: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
+            ack_every: Some(10),
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

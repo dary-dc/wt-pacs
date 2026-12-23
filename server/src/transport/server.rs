@@ -60,6 +60,9 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// The kernel's TCP controller on the WebSocket's sockets; refused, the host's default. docs/transport/design.md §Rules
+    #[arg(long, value_name = "NAME", default_value = "bbr")]
+    pub ws_congestion: String,
     /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
     #[arg(long, default_value_t = false)]
     pub raw_quic: bool,
@@ -91,7 +94,9 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
 
     let (endpoint, bound) = build_endpoint(&config, &identity)?;
     let websocket = if config.websocket {
-        Some(websocket::bind(config.bind, config.wt_port, &config.cert_pem, &config.key_pem).await?)
+        let (listener, tls) = websocket::bind(config.bind, config.wt_port, &config.cert_pem, &config.key_pem).await?;
+        let congestion = websocket::set_congestion(&listener, &config.ws_congestion);
+        Some((listener, tls, congestion))
     } else {
         None
     };
@@ -112,9 +117,10 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         (None, None) => anyhow::bail!("--series or --root"),
     };
 
-    banner::print(&config, &series, &bound, &cert_sha256);
+    let ws_congestion = websocket.as_ref().map(|(_, _, congestion)| congestion.as_str());
+    banner::print(&config, &series, &bound, &cert_sha256, ws_congestion);
     let sessions = Sessions::new(&config, series);
-    if let Some((listener, tls)) = websocket {
+    if let Some((listener, tls, _)) = websocket {
         tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
     }
     #[cfg(feature = "lab-levers")]
@@ -602,6 +608,7 @@ mod tests {
                 admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
+                ws_congestion: "bbr".into(),
                 raw_quic: false,
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
@@ -2242,6 +2249,34 @@ mod tests {
         assert!(banner.contains("send_window=2000000") && banner.contains("initial_rtt_ms=100"), "{banner}");
         let unset = lab_levers::apply(fx.config());
         assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
+    }
+
+    /// `--ack-every` reaches the endpoint's transport: a quinn client is sent ACK_FREQUENCY, which it is not without it.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test]
+    async fn lab_lever_ack_every_asks_the_client_for_its_acknowledgement_rate() {
+        for (ack_every, asked) in [(Some(10), true), (None, false)] {
+            let fx = Fixture::new(1);
+            let lab = LabLevers { ack_every, ..LabLevers::default() };
+            let config = lab_levers::apply(ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), lab, ..fx.config() });
+            let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+            let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+            let port = endpoint.local_addr().expect("bound").port();
+            let accepted = tokio::spawn(async move {
+                let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+                let mut send = server.open_uni().await.expect("open uni");
+                send.write_all(&vec![0u8; 1 << 20]).await.expect("write");
+                send.finish().expect("finish");
+                send.stopped().await.expect("acknowledged");
+                (endpoint, server)
+            });
+            let client = quinn::Endpoint::client(SocketAddr::new(LOOPBACK_V4, 0)).expect("client");
+            let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+            connection.accept_uni().await.expect("accept uni").read_to_end(2 << 20).await.expect("read");
+            let _server = accepted.await.expect("accept task");
+            assert_eq!(connection.stats().frame_rx.ack_frequency > 0, asked, "{ack_every:?}: {:?}", connection.stats().frame_rx);
+            connection.close(0u32.into(), b"done");
+        }
     }
 
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
