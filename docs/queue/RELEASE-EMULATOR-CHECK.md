@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:53 UTC
-heartbeat: 2026-12-23 14:46 UTC
+heartbeat: 2026-12-23 15:07 UTC
 by: EQ7m4U4X
-outputs: claude/release-emulator-check e2c9d6f07
+outputs: claude/release-emulator-check 30dfb0ba6
 
 ## Resume
 
+2026-12-23 15:07 UTC: counted run's rows committed. One fault at release: wifi:on-demand round 1 no_error (stale 'Failed to fetch dynamically imported module ws-session.js; asked again'); cause derived: downloader.js lost() flips to the WebSocket on a silent session at Wi-Fi loss. Next: verdict on the page, fix row + review on the queue, line doc, draft PR
 2026-12-23 14:46 UTC: counted run 51349515684 still in its visits. Next: as before
 2026-12-23 14:16 UTC: counted run 51349515684 in its visits (66 units). Next: as before: download artifact, commit rows, verdict, fix row
 2026-12-23 13:56 UTC: counted run 51349515684 (ROUNDS 3) on e2c9d6f07, page at c96b0b9e6 corrected 5b49720cf; setup run 2 saw release wifi:nearby stall (WebSocket session reset, no re-dial). Next: wait for 51349515684, download its artifact (gh api runs/51349515684/artifacts), commit rows under docs/client/evidence/raw/release-on-an-android-emulator/, verdict, fix row if a fault
