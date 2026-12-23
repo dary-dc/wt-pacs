@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 05:10 UTC
-heartbeat: 2026-12-23 05:59 UTC
+heartbeat: 2026-12-23 06:09 UTC
 by: 4nJQXWzB
 outputs: claude/short-drops fb80fabed
 
 ## Resume
 
+2026-12-23 06:09 UTC: 4 of 6 jobs' rows pushed; macos-15 chrome/firefox running in run 51258222926; next: their rows, then §2 results/verdict, §3, line doc, PR
 2026-12-23 05:59 UTC: rows of 4 jobs of run 51258222926 pushed in lab/short-drops/rows/; macos-15 chrome+firefox still running; next: add them, write results
 2026-12-23 05:45 UTC: counted run 51258222926 on CI at 91658dd4e (4 jobs running, 2 queued); rows' reader lab/short-drops/summary.py pushed fb80fabed; next: download artifacts to lab/short-drops/rows/<runner>-<browser>/, summary.py, write results/verdict/§3, line doc, PR
 2026-12-23 05:39 UTC: 06:20 counted run 51258222926 91658dd4e on CI at 91658dd4e (every cell); next: when done, download artifacts into lab/short-drops/rows/<runner>-<browser>/, read, write §2 results/verdict, §3, line doc, PR
