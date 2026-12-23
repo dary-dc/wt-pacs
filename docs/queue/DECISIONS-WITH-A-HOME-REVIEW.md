@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 15:56 UTC
-heartbeat: 2026-12-23 15:56 UTC
+heartbeat: 2026-12-23 15:59 UTC
 by: t6cLXQDL
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ minors listed, no fix row for minors alone.
 
 ## Resume
 
+2026-12-23 15:59 UTC: 2026-12-23 15:59 UTC: findings pushed (docs/queue/DECISIONS-WITH-A-HOME-REVIEW/findings.md): B1, B2 to DECISIONS-WITH-A-HOME-FIX; m1-m6. Next: ledger.py done.
 2026-12-23 15:56 UTC: claimed. Next: the brief.
 
 ## Result
