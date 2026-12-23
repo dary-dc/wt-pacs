@@ -22,6 +22,7 @@ def read(row):
     return {
         "closed_s": (closed["at"] - cut) / 1000 if closed and cut and closed["at"] >= cut else None,
         "first_s": (served[0]["at"] - back) / 1000 if served else None,
+        "wait_s": (served[0]["at"] - served[0]["asked"]) / 1000 if served else None,
         "served": len(served),
         "failed": [f["error"][:40] for f in failed],
         "reused": [f.get("connectMs") == 0 for f in served if "connectMs" in f],
@@ -39,12 +40,13 @@ def main():
     for (job, arm, cut, mode), rs in sorted(cells.items()):
         closed = [r["closed_s"] for r in rs if r["closed_s"] is not None]
         first = [r["first_s"] for r in rs if r["first_s"] is not None]
+        wait = [r["wait_s"] for r in rs if r["wait_s"] is not None]
         fails = sorted({e for r in rs for e in r["failed"]})
         errs = [r["error"] for r in rs if r["error"]]
         reused = sum(all(r["reused"]) and bool(r["reused"]) for r in rs)
         protos = sorted({p for r in rs for p in r["proto"]})
         print(f"{job:22} {arm} {cut:11} {mode:6} n={len(rs)} closed={len(closed)}@{span(closed)} "
-              f"served>=1={len(first)} first={span(first)} served3={sum(r['served'] >= 3 for r in rs)}"
+              f"served>=1={len(first)} first={span(first)} wait={span(wait)} served3={sum(r['served'] >= 3 for r in rs)}"
               f"{f' reused={reused}' if protos else ''}{f' proto={protos}' if protos else ''}"
               f"{f' fails={fails}' if fails else ''}{f' ERR={errs}' if errs else ''}")
 

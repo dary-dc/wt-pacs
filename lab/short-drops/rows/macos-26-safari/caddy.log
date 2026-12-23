@@ -1,0 +1,19 @@
+{"level":"info","ts":1798004513.932605,"msg":"maxprocs: Leaving GOMAXPROCS=3: CPU quota undefined"}
+{"level":"info","ts":1798004513.932674,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":6764573491,"previous":9223372036854775807}
+{"level":"info","ts":1798004513.9326851,"msg":"using config from file","file":"lab/short-drops/run/Caddyfile"}
+{"level":"info","ts":1798004513.93269,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798004513.932696,"logger":"admin","msg":"admin endpoint disabled"}
+{"level":"info","ts":1798004513.934892,"logger":"http.auto_https","msg":"automatic HTTPS is completely disabled for server","server_name":"srv0"}
+{"level":"info","ts":1798004513.9353201,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x4e7dd2e56400"}
+{"level":"info","ts":1798004513.936737,"logger":"http","msg":"enabling HTTP/3 listener","addr":":4434"}
+{"level":"info","ts":1798004513.9377532,"msg":"failed to sufficiently increase receive buffer size (was: 768 kiB, wanted: 7168 kiB, got: 6144 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details."}
+{"level":"info","ts":1798004513.939322,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1798004513.940395,"msg":"autosaved config (load with --resume flag)","file":"/Users/runner/Library/Application Support/Caddy/autosave.json"}
+{"level":"info","ts":1798004513.940405,"msg":"serving initial configuration"}
+{"level":"info","ts":1798004513.94516,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/Users/runner/Library/Application Support/Caddy"}
+{"level":"info","ts":1798004513.954048,"logger":"tls","msg":"finished cleaning storage units"}
+{"level":"info","ts":1798005288.6896691,"msg":"shutting down apps, then terminating","signal":"SIGTERM"}
+{"level":"warn","ts":1798005288.6934578,"msg":"exiting; byeee!! 👋","signal":"SIGTERM"}
+{"level":"info","ts":1798005288.694036,"logger":"http","msg":"servers shutting down with eternal grace period"}
+{"level":"info","ts":1798005288.695977,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x4e7dd2e56400"}
+{"level":"info","ts":1798005288.6963031,"msg":"shutdown complete","signal":"SIGTERM","exit_code":0}

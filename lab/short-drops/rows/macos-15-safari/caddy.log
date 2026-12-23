@@ -1,0 +1,19 @@
+{"level":"info","ts":1798004565.452469,"msg":"maxprocs: Leaving GOMAXPROCS=3: CPU quota undefined"}
+{"level":"info","ts":1798004565.452567,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":6764573491,"previous":9223372036854775807}
+{"level":"info","ts":1798004565.452576,"msg":"using config from file","file":"lab/short-drops/run/Caddyfile"}
+{"level":"info","ts":1798004565.4525802,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1798004565.452585,"logger":"admin","msg":"admin endpoint disabled"}
+{"level":"info","ts":1798004565.455584,"logger":"http.auto_https","msg":"automatic HTTPS is completely disabled for server","server_name":"srv0"}
+{"level":"info","ts":1798004565.455632,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x1f7023f7b000"}
+{"level":"info","ts":1798004565.457619,"logger":"http","msg":"enabling HTTP/3 listener","addr":":4434"}
+{"level":"info","ts":1798004565.458742,"msg":"failed to sufficiently increase receive buffer size (was: 768 kiB, wanted: 7168 kiB, got: 6144 kiB). See https://github.com/quic-go/quic-go/wiki/UDP-Buffer-Sizes for details."}
+{"level":"info","ts":1798004565.4598231,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1798004565.460683,"msg":"autosaved config (load with --resume flag)","file":"/Users/runner/Library/Application Support/Caddy/autosave.json"}
+{"level":"info","ts":1798004565.4606972,"msg":"serving initial configuration"}
+{"level":"info","ts":1798004565.466364,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/Users/runner/Library/Application Support/Caddy"}
+{"level":"info","ts":1798004565.474984,"logger":"tls","msg":"finished cleaning storage units"}
+{"level":"info","ts":1798005332.415894,"msg":"shutting down apps, then terminating","signal":"SIGTERM"}
+{"level":"warn","ts":1798005332.417505,"msg":"exiting; byeee!! 👋","signal":"SIGTERM"}
+{"level":"info","ts":1798005332.4177122,"logger":"http","msg":"servers shutting down with eternal grace period"}
+{"level":"info","ts":1798005332.4190981,"logger":"tls.cache.maintenance","msg":"stopped background certificate maintenance","cache":"0x1f7023f7b000"}
+{"level":"info","ts":1798005332.41936,"msg":"shutdown complete","signal":"SIGTERM","exit_code":0}
