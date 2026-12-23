@@ -90,4 +90,5 @@ jobs:
             out/verdict.json
             out/shots/
             out/build/rustc.txt
+            out/logs/
             out/host/*.log

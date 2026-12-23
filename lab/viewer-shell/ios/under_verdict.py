@@ -67,7 +67,7 @@ def checks(row, out):
     stem = str(out / "shots" / f"{row['runtime']}-{row['round']}-{row['visit']}")
     result = {}
     for mark in ("before", "return"):
-        rec = row[mark]
+        rec = row.get(mark)
         if not isinstance(rec, dict):
             result[mark] = {"error": rec}
             continue

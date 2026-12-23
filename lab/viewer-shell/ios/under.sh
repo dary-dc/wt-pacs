@@ -12,7 +12,7 @@ RUNTIMES=("$@")
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-2}"
 BUNDLE=net.wtpacs.under
-mkdir -p "$OUT/shots" "$OUT/build"
+mkdir -p "$OUT/shots" "$OUT/build" "$OUT/logs"
 : >"$OUT/rows.jsonl"
 
 source "$HERE/../serve.sh"
@@ -54,12 +54,13 @@ done
 
 documents() { echo "$(xcrun simctl get_app_container "$1" "$BUNDLE" data)/Documents"; }
 
-# Waits up to $3 seconds for the app's Documents/$2.json and prints it, or "timeout".
+# Waits up to $3 seconds for the app's Documents/$2.json and prints it, or "timeout" (or "ended" once the app is gone).
 wait_for() {
-  local file="$(documents "$1")/$2.json"
-  for _ in $(seq "$3"); do
+  local file="$(documents "$1")/$2.json" end=$(( $(date +%s) + $3 ))
+  while (( $(date +%s) < end )); do
     if [[ -s $file ]]; then cat "$file"; return; fi
-    sleep 1
+    if ! pgrep -qf 'Under\.app/Under'; then echo '"ended"'; return; fi
+    sleep 2
   done
   echo '"timeout"'
 }
@@ -78,10 +79,18 @@ visit() {
   local stem="$runtime-$round-$name"
   # The last visit's files go before the launch: the app's own removal can come after wait_for's first read.
   rm -f "$(documents "$d")"/*.json "$(documents "$d")"/*.rgba
-  xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --visit "$name" "$@" >/dev/null
+  xcrun simctl launch --terminate-running-process --stdout="$OUT/logs/$stem.out" --stderr="$OUT/logs/$stem.err" \
+    "$d" "$BUNDLE" --visit "$name" "$@" >/dev/null
   before=$(wait_for "$d" before 420)
   sleep 1
   shoot "$d" "$stem" before
+  if [[ $before == '"ended"' || $before == '"timeout"' ]]; then
+    cp ~/Library/Logs/DiagnosticReports/Under-*.ips "$OUT/logs/" 2>/dev/null || true
+    printf '{"system": "ios", "runtime": "%s", "round": %s, "visit": "%s", "args": "%s", "start": %s, "end": %s, "before": %s, "return": null}\n' \
+      "$runtime" "$round" "$name" "$*" "$start" "$(date +%s)" "$before" >>"$OUT/rows.jsonl"
+    echo "$stem: $before"
+    return
+  fi
   xcrun simctl launch "$d" com.apple.Preferences >/dev/null
   sleep 10
   xcrun simctl launch "$d" "$BUNDLE" >/dev/null 2>&1 || true
