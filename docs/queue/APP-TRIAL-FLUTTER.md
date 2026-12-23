@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 08:25 UTC
-heartbeat: 2026-12-23 11:06 UTC
+heartbeat: 2026-12-23 11:28 UTC
 by: 6mZyD8Dt
-outputs: claude/app-trial-flutter c7d9e17a8
+outputs: claude/app-trial-flutter 52a8e62e1, draft PR 738
 
 ## Plan
 
@@ -23,3 +23,14 @@ Checked: the protocol page pushed before the counted run (its commit cited); the
 2026-12-23 08:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+claude/app-trial-flutter at 52a8e62e1 (from claude/release-v0 d38be878b), draft PR 738: lab/flutter-app/ (Flutter 3.50.4, template filled by flutter create in CI), lab/flutter-app/core (one Rust library over client/native, six C calls for dart:ffi), .github/workflows/flutter-app.yml, docs/native/evidence/flutter-app.md with rows; native line doc.
+Protocol at 844e3ce8c, pushed before any run. Counted run: CI 51316723093 at c7d9e17a8 (Android emulator API 36 x86_64, SwiftShader Vulkan, Impeller GLES; iOS 18.6 simulator, Xcode 16.4, Metal). Measured, behaviour only.
+Passes: Android 4 of 4 visits, iOS 2 of 2: 56 of 56 frames exact by digest; first frame, jump and 10 scroll steps painted equal to client/paint/reference.js (max delta 0); the screenshot's view equal to the paint (0 bytes).
+Change (Android): Wi-Fi lost and back, one re-dial per change, the asks owed across the first re-dial served by the new session, no frame lost, 2 of 2; the second change after the fill carries no frame. iOS not emulable, as in the React Native trial.
+The plan in Rust: client/native's Store unchanged, no planner written; glue 38 lines, controller.js's display rule ported (33). In Dart, not written: of the order of the Store's 44 lines, or 661 for the browser's planner (derived).
+Lines written ~1 080: shared 899 (Dart 226, Rust 572, decoders' build 85, pubspec 16), Android only 89, iOS only 91. Copies: ten (Android) and nine (iOS) socket to screen, none of the samples into Dart; three are this trial's (read-back, method channel, bitmap or pixel buffer).
+Threads: the paint runs on the main thread (measured, both systems), first paint 1.0-1.6 s there on a runner; tokio net reads and collects, the decoder thread decodes.
+No defect of ours found: no fix row. Not run here: scripts/gate.sh (the WASM client's build is missing in the container; log in docs/queue/APP-TRIAL-FLUTTER/gate.log); line-doc size, links, comment budget, lab lock drift checked on the merged tree.
+In plain words: a Flutter app with no web page inside showed the demo series exactly right on Android's emulator and iPhone's simulator, our Rust code deciding, fetching, checking and drawing, Flutter only putting the drawing on screen; on Android it reconnected by itself when Wi-Fi went off and on. The drawing runs on the screen's own thread, which would freeze a slow phone's screen while it draws.
+Owner: whether a paint off the main thread (or a surface Rust paints in place) is worth a further trial before the comparison of the app trials.
