@@ -2831,8 +2831,9 @@ mod tests {
     }
 
     /// **An ask is not queued behind the fill.** With the whole fill written and the server's
-    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame finishes before
-    /// most of the fill, that frame's own copy among them. `docs/adr/stream-shape.md` §Asks first.
+    /// datagrams lost while the ask comes, a fresh ask for the fill's last frame arrives whole in the
+    /// server's first datagrams after the loss, which carry under half the fill and not that frame's
+    /// own copy. `docs/adr/stream-shape.md` §Asks first.
     #[test]
     fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
         let (logged, written) = tokio::sync::mpsc::unbounded_channel();
@@ -2864,13 +2865,13 @@ mod tests {
         let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
         until_bound(fx.port, Duration::from_secs(5)).await;
 
-        // The server's datagrams are dropped while `dark`; the client's always pass.
+        // The server's datagrams pass while `passing` counts down from above zero; the client's always pass.
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
         let relay = front.local_addr().expect("relay addr");
         let back = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay");
         back.connect(("127.0.0.1", fx.port)).await.expect("relay upstream");
-        let dark = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let darkened = dark.clone();
+        let passing = Arc::new(std::sync::atomic::AtomicI64::new(i64::MAX));
+        let pass = passing.clone();
         let relaying = tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 65536], vec![0u8; 65536]);
             let mut client = None;
@@ -2881,7 +2882,7 @@ mod tests {
                         back.send(&up[..n]).await.ok();
                     }
                     Ok(n) = back.recv(&mut down) => {
-                        if let (false, Some(to)) = (darkened.load(std::sync::atomic::Ordering::Relaxed), client) {
+                        if let (true, Some(to)) = (pass.fetch_sub(1, std::sync::atomic::Ordering::Relaxed) > 0, client) {
                             front.send_to(&down[..n], to).await.ok();
                         }
                     }
@@ -2891,12 +2892,13 @@ mod tests {
 
         let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
         let (mut control, _recv) = open_control(&connection).await;
-        dark.store(true, std::sync::atomic::Ordering::Relaxed);
+        passing.store(0, std::sync::atomic::Ordering::Relaxed);
         write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
         until_logged("fill written").await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
         until_logged("ask written").await;
-        dark.store(false, std::sync::atomic::Ordering::Relaxed);
+        // About five times the asked frame's datagrams, a tenth of the fill's.
+        passing.store(600, std::sync::atomic::Ordering::Relaxed);
 
         let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();
         let accepting = tokio::spawn(async move {
@@ -2905,13 +2907,12 @@ mod tests {
                 tokio::spawn(async move { done.send(read_envelope(&mut uni).await.0).ok() });
             }
         });
-        let mut order = Vec::new();
+        let mut whole = Vec::new();
         while let Ok(Some(idx)) = tokio::time::timeout(Duration::from_secs(3), finished.recv()).await {
-            order.push(idx);
+            whole.push(idx);
         }
-        let at = order.iter().position(|&f| f == asked).expect("the ask was never served");
-        assert!(order.len() > frames as usize / 2, "the fill was not queued when the ask came: {order:?}");
-        assert!(at < order.len() / 2, "frame {asked} first finished {at}th of {}: {order:?}", order.len());
+        assert!(whole.contains(&asked), "frame {asked} was not among the frames the first datagrams carried: {whole:?}");
+        assert!(whole.len() <= frames as usize / 2, "the first datagrams carried most of the fill: {whole:?}");
         accepting.abort();
         relaying.abort();
         server.abort();
