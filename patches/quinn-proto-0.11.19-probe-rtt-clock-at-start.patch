@@ -1,0 +1,16 @@
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -537,8 +537,11 @@ impl Default for BbrConfig {
+ }
+ 
+ impl ControllerFactory for BbrConfig {
+-    fn build(self: Arc<Self>, _now: Instant, current_mtu: u16) -> Box<dyn Controller> {
+-        Box::new(Bbr::new(self, current_mtu))
++    fn build(self: Arc<Self>, now: Instant, current_mtu: u16) -> Box<dyn Controller> {
++        let mut bbr = Bbr::new(self, current_mtu);
++        // The min-RTT filter starts fresh, so the first ProbeRtt comes 10 s in, not at the first ack.
++        bbr.probe_rtt_last_started_at = Some(now);
++        Box::new(bbr)
+     }
+ }
+ 

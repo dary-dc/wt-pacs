@@ -154,6 +154,9 @@ impl TransportTuning {
         if !self.segmentation_offload {
             parts.push("segmentation_offload=false".to_string());
         }
+        if cfg!(feature = "lab-probe-rtt-clock-at-start") {
+            parts.push("probe_rtt_clock_at_start".to_string());
+        }
         if parts.is_empty() {
             return "default".to_string();
         }
@@ -244,6 +247,26 @@ mod tests {
         t.to_transport_config().expect("builds");
         let built = Congestion::BbrBound.factory(None).build(std::time::Instant::now(), 1200);
         assert!(built.into_any().downcast::<crate::transport::loss_bound::LossBound>().is_ok());
+    }
+
+    /// quinn's BBR enters ProbeRtt at its first batch of acknowledgements; built with `lab-probe-rtt-clock-at-start`
+    /// it stays in Startup there and enters ProbeRtt only once 10 s have passed since the connection's start, and
+    /// the banner names which build ran. docs/transport/evidence/late-quic-start.md §10.
+    #[test]
+    fn bbr_s_first_probe_rtt_is_at_the_first_batch_unless_its_clock_starts_with_the_connection() {
+        use wtransport::quinn::congestion::Bbr;
+        let mode = |at_ms: u64| {
+            let now = std::time::Instant::now();
+            let mut bbr = Arc::new(BbrConfig::default()).build(now, 1200);
+            bbr.on_sent(now, 1200, 0);
+            bbr.on_end_acks(now + Duration::from_millis(at_ms), 1200, false, None);
+            let debug = format!("{:?}", bbr.into_any().downcast::<Bbr>().unwrap());
+            debug.split("mode: ").nth(1).unwrap().split(',').next().unwrap().to_string()
+        };
+        let at_start = cfg!(feature = "lab-probe-rtt-clock-at-start");
+        assert_eq!(mode(5), if at_start { "Startup" } else { "ProbeRtt" });
+        assert_eq!(mode(10_005), "ProbeRtt");
+        assert_eq!(TransportTuning::default().describe().contains("probe_rtt_clock_at_start"), at_start);
     }
 
     /// `cubic-classify` wraps `cubic-restart`, so the two arms differ in the classifier alone, and the
