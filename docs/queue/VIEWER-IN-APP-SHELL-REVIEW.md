@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 06:24 UTC
-heartbeat: 2026-12-23 06:24 UTC
+heartbeat: 2026-12-23 06:26 UTC
 by: DLWWwxLV
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends with "ready to merge: branch, commit" or fix rows (+ reviews) appended to t
 
 ## Resume
 
+2026-12-23 06:26 UTC: 2026-12-23 06:26 UTC: protocol order and table checked; B1 (iOS 18.6 r3 again fill stalled 51/56, unreported) in findings.md. Next: code (relay test + mutants, product diff, workflow), Android paint Δ1 cause, then verdict + fix rows.
 2026-12-23 06:24 UTC: claimed. Next: the brief.
 
 ## Result
