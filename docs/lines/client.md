@@ -26,7 +26,7 @@ its last commit `23367a270`, tag `view/page-last`.
 
 Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
 `claude/phone-run`. Safari holds 15 s per 2 paints (PRs 726, 731, 742,
-[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): a lost flush: hand-off owed.
+[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): a flush the GPU process never answers: hand-off owed.
 
 **Known, not carried by a row:**
 
