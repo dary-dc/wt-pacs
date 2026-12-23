@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:58 UTC
-heartbeat: 2026-12-23 12:58 UTC
+heartbeat: 2026-12-23 13:06 UTC
 by: HNZNEYdc
-outputs: claude/safari-hold-source
+outputs: claude/safari-hold-source 54f0ec093
 
 ## Resume
 
+2026-12-23 13:06 UTC: pushed 54f0ec093 (§15 pre-registered, copied arm, held_stacks.sh, safari-hold-source.yml); run 51339378722 in progress. Next: write §14 (source reading, WebKit safari-7626-branch 2c302603f, sparse clone /tmp/claude-0/wk/src), then read the run's artifacts (gh api artifacts), commit rows to lab/redial-after-drop/rows/stacks-1/
 2026-12-23 12:58 UTC: branch claude/safari-hold-source made from claude/safari-paint-hold 33a0ae081; next: read WebKit source (OffscreenCanvas placeholder path, GPU process timeouts), write §14 of where-safari-holds-the-asks.md
 2026-12-23 12:58 UTC: claimed. Next: the brief.
 
