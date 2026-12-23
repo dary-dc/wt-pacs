@@ -494,6 +494,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | RELEASE-EMULATOR-CHECK-REVIEW | 12-23 08:15 | RELEASE-EMULATOR-CHECK done | blind, §Reviews; not merged | 12-29 12:00 |
 | FIRST-VISIT-443-BUILD | 12-23 08:15 | FIRST-VISIT-ROUND-TRIPS-REVIEW done, FIRST-VISIT-H3-VIEWER-REVIEW done | `claude/first-visit-443` from `claude/release-v0`: the deploy's change, its checks; draft PR | 12-28 12:00 |
 | FIRST-VISIT-443-BUILD-REVIEW | 12-23 08:15 | FIRST-VISIT-443-BUILD done | blind, §Reviews; not merged | 12-29 12:00 |
+| FIRST-VISIT-443-FIX | 12-23 09:25 | FIRST-VISIT-443-BUILD-REVIEW done | `claude/first-visit-443`: B1, B2 of `docs/queue/FIRST-VISIT-443-BUILD-REVIEW/findings.md`; PR 727 updated | 12-29 12:00 |
+| FIRST-VISIT-443-FIX-REVIEW | 12-23 09:25 | FIRST-VISIT-443-FIX done | blind, §Reviews; not merged | 12-29 18:00 |
 | FIRST-VISIT-PORT-HINT | 12-23 09:30 | — | `claude/first-visit-port-hint` from `claude/first-visit-h3-viewer`: a page, its pre-registered cell on the product viewer in a container, rows; draft PR | 12-29 12:00 |
 | FIRST-VISIT-PORT-HINT-REVIEW | 12-23 09:30 | FIRST-VISIT-PORT-HINT done | blind, §Reviews; not merged | 12-29 18:00 |
 | APP-TRIAL-FLUTTER | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-flutter` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3638,6 +3640,21 @@ Blind, §Reviews.
 ### FIRST-VISIT-443-BUILD-REVIEW
 
 Blind, §Reviews.
+
+### FIRST-VISIT-443-FIX (appended by FIRST-VISIT-443-BUILD-REVIEW, 12-23 09:25)
+
+*Plan.* On `claude/first-visit-443` (PR 727), close B1 and B2 of `docs/queue/FIRST-VISIT-443-BUILD-REVIEW/findings.md`, nothing
+else. B1, simplest first: with `WT_PORT=443`, a WebSocket base `wss://$DOMAIN:4433/` that `compose.host.yml` passes to the
+server as `WS_URL` (empty, as today, on 4433), so the transport file names `ws_url` (read what `/id/` means with
+`EVERY_SERIES=1` first); and `deploy.sh`'s WebSocket check dials what the page would (`ws_url`, else `wt_url` as `wss:`). The
+README's and `udp-443.md`'s `?client=ws` sentences corrected in place. B2: on the ufw path, `WT_PORT=4433` deletes the live
+rule while `iptables -t nat -C` finds it; with 443 no copy piles up per reload, or the README says why it is harmless. Checked by:
+a deploy_test and a host-setup_test case each, each failing on `b53baacb0` and on a mutant; `run.sh` rerun.
+
+### FIRST-VISIT-443-FIX-REVIEW
+
+Blind, §Reviews: B1 and B2 closed as the findings ask, the new tests fail on `b53baacb0`, nothing else changed; ends "ready to
+merge: branch, commit" or fix rows.
 
 ### FIRST-VISIT-PORT-HINT (appended by FIRST-VISIT-443-BUILD, 12-23 09:30)
 

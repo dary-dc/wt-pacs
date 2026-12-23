@@ -1,0 +1,3 @@
+after first start: 1 redirect rule(s)
+after a reload with the rule: 2
+after a reload with it taken out of the file: 2
