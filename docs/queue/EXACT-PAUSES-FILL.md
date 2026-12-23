@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 22:04 UTC
-heartbeat: 2026-12-23 01:18 UTC
+heartbeat: 2026-12-23 01:21 UTC
 by: BiA9UnZo
-outputs: claude/exact-pauses-fill c79063c68
+outputs: claude/exact-pauses-fill c79063c68, PR 694
 
 ## Resume
 
@@ -21,3 +21,14 @@ outputs: claude/exact-pauses-fill c79063c68
 2026-12-22 22:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ran exact-behind-fill §5 as written: page `docs/client/evidence/exact-frame-behind-the-fill.md` pushed at `4217b6dac` before the run; predictions `ecc286040`.
+Built (lab key `pause`: fill = P, keep = P′, stop = P with R; B is the view server's `--send-window-follows-cwnd`), tests mutated; `claude/exact-pauses-fill` `c79063c68`, draft PR 694 into `claude/release-v0`.
+Measured: 1 120 visits, 10 rounds, Williams order, 0 miss, 0 void; `dbts_b1-q8-g8`, one 4-vCPU container, headless Chromium, software decode, the relay (LOSS, DEEP18, LTE, CLEAN); no phone, no host cell.
+P not adopted: press tie on LOSS, DEEP18, LTE (nearby). B and R not adopted by the rule (additions to an adopted P only).
+P with R: press −1 321 ms [−1 442, −1 241] LOSS, −827 [−1 364, −474] DEEP18, LTE tie; J1 faster; first picture flagged +8 and +19 ms in two cells it cannot touch (6 of 92 flags, ~4.6 by chance); refill +0.65-0.72 s; 4.2-4.6 MB sent twice.
+P with B gains −1.13 s LOSS, −0.56 s DEEP18 but slows J1 (+0.41 s DEEP18); B alone slows jumps +0.21 to +0.64 s. P′ ties P.
+Predictions refuted: J1 tie, first picture tie, P's bytes twice 0 (1.6-2.3 MB on DEEP18, from the resume as built), P tie under wider once the keep part runs.
+Gate --quick green with check_links skipped (3 links, red on claude/release-v0 too).
+No fix row: §5's rule leaves P with R to the owner, and B is a lab flag that stays out.
+Owner: adopt P with R (the lossless picture 0.8-1.3 s sooner on lossy and deep-buffered links, jumps faster, +0.7 s refill, ~4.5 MB twice a press), or keep the release.
