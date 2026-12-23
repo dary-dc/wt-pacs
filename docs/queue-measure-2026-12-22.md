@@ -439,6 +439,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | APP-OPTIONS-FIX-REVIEW | 12-23 05:30 | APP-OPTIONS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 03:15 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
+| VIEWER-IN-APP-SHELL-FIX | 12-23 06:30 | VIEWER-IN-APP-SHELL-REVIEW done | on `claude/viewer-in-app-shell` (PR 716): B1, M1, M2 of `docs/queue/VIEWER-IN-APP-SHELL-REVIEW/findings.md`; an iOS rerun as a dated section | 12-28 12:00 |
+| VIEWER-IN-APP-SHELL-FIX-REVIEW | 12-23 06:30 | VIEWER-IN-APP-SHELL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | TCP-CONTROLLERS | 12-23 04:00 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 04:00 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
@@ -3219,6 +3221,14 @@ painted, painted pixels equal to the decoded ones; a jump, a scroll and a second
 ### VIEWER-IN-APP-SHELL-REVIEW
 
 Blind, §Reviews.
+
+### VIEWER-IN-APP-SHELL-FIX
+
+*Plan.* From `docs/queue/VIEWER-IN-APP-SHELL-REVIEW/findings.md`, on `claude/viewer-in-app-shell` (from `1451d22d2`), the page corrected in place, simplest first. **B1:** §Results and the Result say what the row iOS 18.6 round 3 *again* shows (51 of 56, `fillMs null`, frame 55 never arrived) and the 48 s first fill beside it; then its cause: the relay's and the server's logs timestamped and kept per visit (lab only), and the iOS arm rerun under the protocol as written, as a dated section (3 rounds, both runtimes; a run named counted before it starts). If the stall recurs, say where the frames stopped (the server sent, the relay forwarded, the page received); a cause in the relay is fixed in the lab, one in the product appends its own fix row and review; if it does not recur, say "1 of 9 fills on iOS 18.6, cause not found" and what would find it. **M1:** the Android read-backs' Δ 1 said to be inside `client/paint/README.md`'s measured fractional bound at a non-integer DPR, not a route cost; the line doc's owed item corrected. **M2:** the interception claim scoped to this shell at WebView 133 and 162, or the smallest check run (a page on `appassets.androidplatform.net` starting a module worker inside a worker, one static import, each intercepted path logged) on the Android job, or a source quoted verbatim. Minors m1 to m4 may be closed in passing. Behaviour only; no time is a phone's. Checked by: §Reviews' fix review.
+
+### VIEWER-IN-APP-SHELL-FIX-REVIEW
+
+Blind, §Reviews: B1, M1, M2 closed as the findings ask; the rerun named counted before it started and its rows recomputed; nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### TCP-CONTROLLERS
 
