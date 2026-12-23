@@ -26,6 +26,16 @@ for client in ts wasm; do
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --cine
   node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --client $client --preset on-demand
 done
+# A series wider than the memory window: its metadata says 2048×2048 over 160×160 frames, a window of 32 of 40. client/README.md §The viewer
+mkdir "$T/wide"
+cat >"$T/wide.json" <<JSON
+{"frameCount": 40, "width": 2048, "height": 2048, "bitsStored": 16, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT",
+ "window": {"center": [30000], "width": [60000], "function": "LINEAR"},
+ "digests": {"algorithm": "xxh3-64", "frames": [$(printf '"%s",' $(for i in $(seq 40); do echo "$d"; done) | sed 's/,$//')]}}
+JSON
+for i in $(seq -w 0 39); do cp client/contract/frames/grey-16.j2c "$T/wide/0$i.htj2k"; done
+"${CARGO_TARGET_DIR:-target}/release/pack-series" --metadata "$T/wide.json" --frames "$T/wide" --output "$T/wide.sbnd" >/dev/null
+for arm in "" "--preset whole-series"; do node client/viewer/check.mjs --series "$T/wide.sbnd" --decoder htj2k --strip $arm; done
 # The window strip, `?strip=1`, under nearby, wider and on demand: client/README.md §The viewer.
 for arm in "" "--preset wider" "--preset on-demand"; do node client/viewer/check.mjs --series "$T/grey.sbnd" --decoder htj2k --strip $arm; done
 # The folded bar at a phone's width, 320 and 412 px, strip off and on: client/README.md §The viewer.
