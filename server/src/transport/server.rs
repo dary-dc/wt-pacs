@@ -1967,6 +1967,20 @@ mod tests {
         assert!((1..=6).contains(&warned), "{warned} failed accepts in 500 ms");
     }
 
+    /// Hands each write of a log subscriber, a line, to a channel.
+    struct LogLines(tokio::sync::mpsc::UnboundedSender<String>);
+
+    impl std::io::Write for LogLines {
+        fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+            self.0.send(String::from_utf8_lossy(buf).into_owned()).ok();
+            Ok(buf.len())
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
     /// Counts the lines a log subscriber writes.
     struct LineCount(Arc<std::sync::atomic::AtomicUsize>);
 
@@ -2819,9 +2833,32 @@ mod tests {
     /// **An ask is not queued behind the fill.** With the whole fill written and the server's
     /// datagrams lost while the ask comes, a fresh ask for the fill's last frame finishes before
     /// most of the fill, that frame's own copy among them. `docs/adr/stream-shape.md` §Asks first.
-    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
+    #[test]
+    fn an_ask_finishes_ahead_of_the_fill_queued_before_it() {
+        let (logged, written) = tokio::sync::mpsc::unbounded_channel();
+        let log = tracing::Dispatch::new(
+            tracing_subscriber::fmt()
+                .with_max_level(tracing::Level::DEBUG)
+                .with_ansi(false)
+                .with_writer(move || LogLines(logged.clone()))
+                .finish(),
+        );
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            // Each of this runtime's threads keeps the log for its life, so the server's tasks write to `written`.
+            .on_thread_start(move || std::mem::forget(tracing::dispatcher::set_default(&log)))
+            .build()
+            .expect("runtime");
+        runtime.block_on(an_ask_against_the_fill(written));
+    }
+
+    async fn an_ask_against_the_fill(mut written: tokio::sync::mpsc::UnboundedReceiver<String>) {
         let (frames, asked) = (64u32, 63u32);
+        let mut until_logged = async |what: &str| {
+            let seen = async { while !written.recv().await.expect("log").contains(what) {} };
+            tokio::time::timeout(Duration::from_secs(10), seen).await.unwrap_or_else(|_| panic!("the server never logged {what:?}"));
+        };
         let fx = Fixture::new(frames);
         let tuning = TransportTuning { send_window: Some(64 << 20), ..TransportTuning::default() };
         let server = tokio::spawn(run_server(ServeConfig { tuning, ..fx.config() }));
@@ -2856,9 +2893,9 @@ mod tests {
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
         write_fod_msg(&mut control, &FodMsg::StreamFrames { from: None, to: None }).await.expect("fill");
-        tokio::time::sleep(Duration::from_millis(300)).await;
+        until_logged("fill written").await;
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: asked }).await.expect("ask");
-        tokio::time::sleep(Duration::from_millis(300)).await;
+        until_logged("ask written").await;
         dark.store(false, std::sync::atomic::Ordering::Relaxed);
 
         let (done, mut finished) = tokio::sync::mpsc::unbounded_channel();

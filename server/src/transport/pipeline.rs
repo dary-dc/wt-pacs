@@ -8,7 +8,7 @@ use crate::transport::planner::Next;
 use anyhow::Result;
 use bytes::Bytes;
 use std::sync::Arc;
-use tracing::info;
+use tracing::{debug, info};
 
 #[cfg(feature = "telemetry")]
 use crate::record::tap::Tap;
@@ -22,7 +22,11 @@ pub(crate) trait FramePipeline: Send {
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
         let body = self.read(frame, next).await?;
-        self.write(frame, body, matches!(next, Next::Tiles(_))).await
+        self.write(frame, body, matches!(next, Next::Tiles(_))).await?;
+        if matches!(next, Next::Fill { after: None, .. }) {
+            debug!(frame, "fill written");
+        }
+        Ok(())
     }
 
     /// The frame's bytes, by the reader `next` names, with `next`'s reads started underneath.
