@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 08:56 UTC
 heartbeat: 2026-12-23 12:13 UTC
 by: XB6Lb2Bz
-outputs: claude/fetch-fill-phone-tools a7156ab00, PR 730 (draft)
+outputs: claude/fetch-fill-phone-tools 8d972e6dd, PR 730 (draft)
 
 ## Plan
 Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
@@ -35,3 +35,12 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 2026-12-23 08:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 730 (draft, claude/fetch-fill-phone-tools 8d972e6dd into claude/frames-over-http3-design). Protocol pre-registered in frames-over-http3.md §The phone cell before any phone run: built, built&change=redial, built&change=recycle, fetch-fill, 8 rounds (Williams), Wi-Fi off 8 s / on 20 s; read by handover.py trial (the wait a switch added, paired with the best (a) arm, §7's noise rule).
+Driver: fetch_fill_server.sh (lab build, synthetic 60 x 100 KiB series on both wires), fetch_fill_phone.sh (mobile_data_always_on 0 read back, one QUIC flag, both wires reached on mobile data first, networks watched, phone put back); handover.py --order, --cellular-down-s, trial; tests each mutated.
+Derived: at most 85 MB of mobile data, about 1 h; 8 rounds resolve a gain of about 0.5 s or more at the drop, the theory's 0.1-0.5 s may read "not decided".
+Dry runs, emulator, behaviour only (rows 2026-12-23-phone-dry*/): every try done 96 of 96, the fill moved 48 of 48; they found three reading faults and drops with cellular up, each fixed before any phone run; the last run named the holder (the emulator's search app), 19 of 32 drops void there.
+Fixtures: one ubuntu-24.04 runner, android-36 emulator, Chromium 162 snapshot, self-signed key; no time a phone's.
+Not run here: scripts/gate.sh (no wasm-pack in the container); tests, comment budget and line-doc size on a scratch merge onto release-v0 pass.
+Owner decisions: (1) the one Chrome flag on the phone for the GET path's origin, or hold to "without flags" (12-08), which needs a TCP door with Alt-Svc on the lab build, not built; (2) 8 rounds as the page says, or about 23 to resolve a 0.3 s gain.
+For the owner, in plain words: the phone test that decides whether the new HTTP/3 download path beats our WebTransport reconnect at its best is written and its tools work; it takes about an hour and under 85 MB of mobile data. On the emulator the switch costs almost nothing, so only the phone can answer, and 8 rounds only answer if the gain is about half a second or more.
