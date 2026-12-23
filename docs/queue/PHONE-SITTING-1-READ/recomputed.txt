@@ -21,6 +21,7 @@ pair 6 fillMs None fillFrames None frame-at-off 9 before max 207 during max 766 
 pair 7 fillMs None fillFrames None frame-at-off 9 before max 206 during max 853 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 725), (13.5, 24, 249), (21.0, 32, 853), (28.5, 40, 220), (36.0, 48, 251)] sw [8.047, 20.05]
 pair 8 fillMs None fillFrames None frame-at-off 9 before max 220 during max 854 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (6.9, 17, 854), (13.5, 24, 283), (21.0, 32, 622), (28.5, 40, 201), (36.0, 48, 244)] sw [8.062, 20.099]
 pair 9 fillMs None fillFrames None frame-at-off 9 before max 188 during max 920 n_during 40 over100 5 unp 1 bad [(6.0, 16, None), (7.0, 17, 559), (13.5, 24, 243), (21.0, 32, 920), (28.5, 40, 197), (36.0, 48, 270)] sw [8.058, 20.061]
+nearby fill Mbit/s by pair, driver's fillMs: [4.8, 34.9, 26.9, 28.3, 32.5, 37.6, 29.5, 32.6, 30.7, 35.6] report's fillMs: [4.9, 42.3, 31.0, 35.2, 37.1, 44.2, 33.0, 36.9, 34.7, 41.2] rest at the driver's rate s: [26.4, 3.6, 4.7, 4.5, 3.9, 3.4, 4.3, 3.9, 4.1, 3.6]
 21 Wi-Fi IPv4 removals
  0 at 1797985665.1 rmnet_v4_up 0.16 wlan_v4_up 24.37 rmnet_v4_down 27.3 back->rmdown 2.93 lost [(-0.0, 'OST [547 WIFI]'), (27.22, '[549 CELLULAR]')] default-switches [0.04, 0.05, 0.21, 0.23, 0.23, 25.6, 25.65, 25.65]
  1 at 1797986249.7 rmnet_v4_up 0.12 wlan_v4_up 15.22 rmnet_v4_down 17.6 back->rmdown 2.38 lost [(-0.01, 'OST [550 WIFI]'), (17.58, '[551 CELLULAR]')] default-switches [0.02, 0.02, 0.18, 0.18, 0.18, 15.56, 15.58, 15.59]

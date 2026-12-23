@@ -144,7 +144,9 @@ No lab-host hold; the deploys as they run.
    `conn-1.txt` or not. *Predicted* (source above): with the setting at 0, cellular goes about 30 s after Wi-Fi is the
    default again; at 1 (AOSP's default), it stays. A third reading (5.4–5.5 s as in §7's rows, or none) is reported as found.
    *Read 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3): **refuted**, the cellular network went 1.70–2.08 s after the default moved back to Wi-Fi,
-   2.23–2.93 s after Wi-Fi's address, 21 of 21; measured from `svc wifi enable` that is 5.7–7.6 s, the third reading.
+   2.23–2.93 s after Wi-Fi's address, 21 of 21; measured from `svc wifi enable` that is 7.6 s in this step (*measured*)
+   and 5.7–6.1 s in cell S (*derived*): the third reading is **not seen** as written; that 2026-12-10's 5.4–5.5 s was this
+   event is *derived*, consistent with both evenings (*corrected in place 2026-12-23*, the read's review B2).
 3. **The viewer across Wi-Fi lost and back** (25 min), cell S, on the lab host's deploy:
 
    ```bash

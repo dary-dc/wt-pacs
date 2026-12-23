@@ -7,12 +7,18 @@ ran from (ledger `d63efa482`): `docs/queue/PHONE-SHORT-SITTING/page.md` §Sittin
 22:40 UTC) and the probe's checks (`docs/native/evidence/app-shell-options.md` §9.4). Every number below is recomputed by
 `tools/cell_s.py`, `tools/net.py` and `tools/links.py` (output: `recomputed.txt`) and agrees with the status file unless marked.
 
+*Corrected in place 2026-12-23* from the review (`PHONE-SITTING-1-READ-REVIEW/findings.md`): the third reading was "seen", now
+**not seen** as written (B2); that `S` is at most 0.2 s of the browser's wait, the rest its noticing, is labelled *derived* with its assumption (B1); the
+lag 0.33 s is 0.31 s (no derived time moves past rounding); m2 to m6 as the findings give them. No verdict on cell S, the
+30 s or the links moved.
+
 **Fixtures and limits.** One Galaxy S23, Android 16, Chrome 159.0.8154.112, WebView 159.0.8154.107, on USB, home Wi-Fi, one
 carrier on LTE, one evening; `mobile_data_always_on` 0 throughout; the lab host's deploy at `0318beb2d`, one series
 (`dbts_b1-q8-g8`, 50 frames in groups of 8, 23.2 MB as delivered); switches by `svc wifi`, not by walking out of range. Step 2's
 switch ran with battery saver on and 19 background tabs; cell S's 20 without. Times are on the laptop's clock for the
 network events and on the steps' clock for the reader; the two are joined below only through the one measured lag in
-step 2 (0.33 s from `svc wifi disable` returning to Wi-Fi's IPv4 address removed), marked *derived* where used.
+step 2 (0.31 s from `svc wifi disable` returning to Wi-Fi's IPv4 address removed; the driver's switch time `s` is the
+command's return), marked *derived* where used.
 
 ## 1. The rules, as written
 
@@ -22,9 +28,9 @@ step 2 (0.33 s from `svc wifi disable` returning to Wi-Fi's IPv4 address removed
 | *On demand pays the switch*: in ≥ 9 of 10 *on-demand* opens a step across it over 1 000 ms or unpainted | 10 of 10: frame 16 unpainted in every open; no painted wait reached 1 000 ms | **pays the switch** (scope: §2) |
 | *nearby* refuted if a wait at Wi-Fi off comes with frames held under 13 | no wait at Wi-Fi off, so not reached | cannot be applied: "frames held" is not measured (§2 a) |
 | *on-demand* second wait after Wi-Fi's return if the session dies inside the walk | frame 32, 21.0 s after Wi-Fi off: 514–920 ms in 8 opens, unpainted in 2; the other group heads after the return 156–301 ms | **seen in 10 of 10** |
-| before the switch: *nearby* under 100 ms; *on-demand* each step waiting on the link | *nearby* 16–32 ms; *on-demand* group heads 188–235 ms (one open 775 ms), the other steps 11–12 ms | holds; the waits fall on the first frame of each group of 8, not on every step |
+| before the switch: *nearby* under 100 ms; *on-demand* each step waiting on the link | *nearby* 16–32 ms; *on-demand* group heads 188–235 ms (one open 775 ms), the other steps' per-open medians 11.5–14.5 ms (range 5–36) | holds; the waits fall on the first frame of each group of 8, not on every step |
 | step 2: cellular gone about 30 s after Wi-Fi is the default again (setting 0) | 1.70–2.08 s after the default moved back to Wi-Fi, 2.23–2.93 s after Wi-Fi's address, 21 of 21 | **refuted** (§3) |
-| step 2's "third reading, 5.4–5.5 s as in §7's rows" | the status said neither was seen; measured from `svc wifi enable`, cellular went 7.6 s after in step 2 and about 5.7–6.1 s after in cell S (*derived* with the lag above) | **seen**, once both are measured from the same instant (§3) |
+| step 2's "third reading, 5.4–5.5 s as in §7's rows" | the status said neither was seen; measured from `svc wifi enable`, cellular went 7.6 s after in step 2 (*measured*) and 5.7–6.1 s after in cell S (*derived* with the lag above); none is 5.4–5.5 s | **not seen** as written; that 2026-12-10's 5.4–5.5 s was this event is *derived*, consistent with both evenings, shown by neither (§3) |
 | probe I4, I1, I3 | `crossOriginIsolated` false, true (`SharedArrayBuffer`, shared WebAssembly memory, `Atomics.wait` timed out in a worker), false | each as expected |
 | probe S1 | chunks of 2 048 + 63 488 B at about 8, 120, 220 ms … before the end at 1 528–1 575 ms | as expected |
 | probe M1 | byte-exact 64 KiB to 4 MiB | as expected |
@@ -38,8 +44,10 @@ step 2 (0.33 s from `svc wifi disable` returning to Wi-Fi's IPv4 address removed
 **(a) *Nearby*'s 40 is steps painted, not frames on the phone.** The driver's "frames held" counts the steps after Wi-Fi
 off until the first bad one (`across_switch`, `lab/phone/viewer_cells.py`): with none bad it is every remaining step, 40.
 The report has no frame count at Wi-Fi off: `report.view.decodedAhead` is read at the walk's end (0), and `cached` there
-is 50. *Derived*: the fill brought 10 frames (7.4 MB) at 26.9–37.6 Mbit/s in 9 of 10 opens; at that rate the other 15.8 MB
-take 3.4–4.7 s, inside the 8 s before Wi-Fi off. So in those nine the whole series was most likely on the phone before
+is 50. *Derived*: the fill brought 10 frames (7.4 MB) at 26.9–37.6 Mbit/s in 9 of 10 opens (the driver's `fillMs`; the report's own gives 31.0–44.2, so this is the
+cautious one; `tools/cell_s.py`'s last line); at that rate the other 15.8 MB take 3.4–4.7 s, inside the 8 s before Wi-Fi
+off, if *nearby* keeps fetching at the fill's rate after it. The rows hold no arrival time (`allViewableMs` tracks decodes
+near the cursor, `client/view/controller.js` `#delivered`). So in those nine the whole series was most likely on the phone before
 the switch, and the cell tested a reader who needed nothing from the network. The tenth (pair 0) filled at 4.8 Mbit/s:
 at that rate it held about 20 frames at Wi-Fi off and reached frame 21 about 11 s after it, on mobile, without a wait
 over 21 ms, so there the new network did deliver in time (*derived*, assuming a steady rate). **Unproven**: that the
@@ -50,7 +58,7 @@ fetched in 8 s (`dbts_c1`, or Wi-Fi off at 2 s on `dbts_b1`).
 
 **(b) *On demand* met the switch 6 s late.** Its waits fall on the first frame of each group of 8. The group 8–15 was asked
 about 1.5 s before Wi-Fi off; the next ask, frame 16, came 6.0 s after the `disable` command returned (about 5.7 s after
-Wi-Fi's address went, 5.5 s after the OS moved its default to mobile, *derived*). Frame 16 went unpainted in 10 of 10 and
+Wi-Fi's address went, 5.5–5.6 s after the OS moved its default to mobile, *derived* with the 0.31 s lag). Frame 16 went unpainted in 10 of 10 and
 frame 17 then waited 426–854 ms, so that group took at least 1.36–1.79 s from its ask, against 188–235 ms before the
 switch and 189–283 ms for frame 24's group, asked 13.5 s after Wi-Fi off and still on mobile. **What is shown**: the first
 ask after a change of network pays about 1.1–1.6 s more than an ask on a working session on the same mobile link.
@@ -71,12 +79,15 @@ cell S's 20), seconds from Wi-Fi's IPv4 address removed:
 | event | cell S, 20 switches | step 2 |
 | --- | --- | --- |
 | the cellular IPv4 address added | 0.03–0.17 | 0.16 |
-| the OS's last "Switching to new default network" after the loss | 0.08–0.20 | 0.23 |
+| the OS's last "Switching to new default network" after the loss (to mobile, read from order) | 0.08–0.20 | 0.23 |
 | Wi-Fi's IPv4 address added | 15.15–15.39 | 24.37 |
 | the default moved back to Wi-Fi (first "Switching" after it) | 15.35–15.66 | 25.60 |
-| the cellular IPv4 address removed (`CALLBACK_LOST` for the cellular network within 0.05 s) | 17.39–17.71 | 27.30 |
+| the cellular IPv4 address removed (`CALLBACK_LOST` for the cellular network within 0.06 s of it; in step 2 0.08 s before it) | 17.39–17.71 | 27.30 |
 | **the default on Wi-Fi to the cellular network gone** | **2.01–2.08** | **1.70** |
 | Wi-Fi's address to the cellular network gone | 2.23–2.43 | 2.93 |
+
+The capture's "Switching to new default network for" lines are cut at "for" and name no network: that the default moved to
+mobile and back to Wi-Fi is read from their order against `CONNECTED` and the addresses, not from the line.
 
 **Why not 30 s.** The prediction quoted `DEFAULT_LINGER_DELAY_MS = 30_000`. The same file reads the delay from a property first
 (*source*, `packages/modules/Connectivity` `service/src/com/android/server/ConnectivityService.java`, `main`, fetched
@@ -85,15 +96,17 @@ mSystemProperties.getInt(LINGER_DELAY_PROPERTY, DEFAULT_LINGER_DELAY_MS);`". Tha
 2 s is *theory*; *smallest check*: `adb shell getprop persist.netmon.linger`, one command at the next sitting's start. The
 emulator's "about 30 s" (EMULATOR-DATA-OFF) is AOSP's default and says nothing of this phone.
 
-**The 5.4–5.5 s of 2026-12-10 is this event.** Those rows timed the mobile session's last frame from `svc wifi enable`;
-measured from the same instant the cellular network went 5.7–6.1 s after it in cell S (*derived*, the 0.33 s lag) and
-7.6 s in step 2, where Wi-Fi took 4.7 s to get its address against 3.5–3.7 s. So `network-change.md` §7's reason for the
-setting at 0 ("the mobile session dying 5.4–5.5 s after Wi-Fi back") is the OS tearing the cellular network down about
-2 s after Wi-Fi is the default, not the browser's route failing. **Also new**: at setting 0 the cellular address comes
-0.03–0.17 s after Wi-Fi's goes and the OS's default follows within 0.23 s, so the phone's own switch `S` is at most about
-0.2 s of the browser's 1.6–2.7 s wait off Wi-Fi (*derived* across two evenings and two Chrome versions); most of that wait
-is the browser's noticing and its re-dial. Whether mobile carries packets that soon is not in these rows (no validation
-line kept). Setting 0's purpose in §7 ("`S` would time the OS's notice instead of mobile's attach") is weakened: on this
+**The 5.4–5.5 s of 2026-12-10: consistent with this event, not shown.** Those rows timed the mobile session's last frame
+from `svc wifi enable`; measured from the same instant the cellular network went 7.6 s after it in step 2 (*measured*),
+where Wi-Fi took 4.7 s to get its address against 3.5–3.7 s, and 5.7–6.1 s in cell S (*derived*, the 0.31 s lag). None is
+5.4–5.5 s, so the third reading is not seen as written. That `network-change.md` §7's reason for the setting at 0 ("the
+mobile session dying 5.4–5.5 s after Wi-Fi back") was the OS tearing the cellular network down about 2 s after Wi-Fi is
+the default, not the browser's route failing, is *derived*: consistent with both evenings, shown by neither (another
+evening, another Chrome, Wi-Fi's own attach varying 3.5–4.7 s). **Also new**: at setting 0 the cellular address comes
+0.03–0.17 s after Wi-Fi's goes and the OS's default follows within 0.23 s (*measured*). That the phone's own switch `S` is
+so at most about 0.2 s of the browser's 1.6–2.7 s wait off Wi-Fi, and most of that wait the browser's noticing and its
+re-dial, is *derived* across two evenings and two Chrome versions, and holds only if mobile carries packets at the OS's
+move, which is not in these rows (no validation line kept). Setting 0's purpose in §7 ("`S` would time the OS's notice instead of mobile's attach") is weakened: on this
 phone mobile's attach is under 0.2 s anyway.
 
 **Is 2 s enough to open a second connection and move?** The window is the default moving to Wi-Fi until the cellular
@@ -146,9 +159,10 @@ figures are from another evening's rows; the network was not timed in this sitti
 ## For the owner, in plain words
 
 On your phone, when Wi-Fi went away the phone itself had mobile data ready in under a fifth of a second, so most of the
-1.6 to 2.7 seconds a reader waited at a switch in December's earlier run is the browser noticing and reconnecting, not the
-phone. When Wi-Fi came back, the phone dropped mobile data about two seconds later, not the thirty seconds the Android
-source suggested: your phone's maker sets it shorter. Two seconds is enough for an app to open a new connection on Wi-Fi
+1.6 to 2.7 seconds a reader waited at a switch in December's earlier run is probably the browser noticing and
+reconnecting, not the phone; probably, because that run was another evening and these rows do not show mobile carrying
+data that early. When Wi-Fi came back, the phone dropped mobile data about two seconds later, not the thirty seconds the Android
+source suggested; most likely your phone's maker sets it shorter, a guess until one command at the next sitting checks it. Two seconds is enough for an app to open a new connection on Wi-Fi
 before mobile goes, about ten times over, if the app acts as soon as the phone moves. The default viewer showed no wait
 across the switch in all ten tries, but in nine of them the whole 50-picture series had most likely already arrived
 before Wi-Fi went, so this shows it rides a switch on a short series, not on a long one; the on-demand viewer paid about

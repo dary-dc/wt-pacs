@@ -16,3 +16,9 @@ for arm in ("nearby", "on-demand"):
         print(f"pair {r['pair']} fillMs {r.get('fillMs')} fillFrames {rep['series'].get('fillFrames')} frame-at-off {atoff} "
               f"before max {max(before) if before else None} during max {max(painted)} n_during {len(during)} "
               f"over100 {sum(w>100 for w in painted)} unp {sum(w is None for _,_,w in during)} bad {bad[:6]} sw {[s['s'] for s in r['switches']]}")
+near = [o for o in opens if o["arm"] == "nearby"]
+mbit = lambda o, ms: o["fillView"]["bytes"] * 8 / ms / 1000
+rest_s = lambda o: (o["report"]["view"]["bytes"] - o["fillView"]["bytes"]) * 8 / mbit(o, o["fillMs"]) / 1e6
+print("nearby fill Mbit/s by pair, driver's fillMs:", [round(mbit(o, o["fillMs"]), 1) for o in near],
+      "report's fillMs:", [round(mbit(o, o["report"]["fillMs"]), 1) for o in near],
+      "rest at the driver's rate s:", [round(rest_s(o), 1) for o in near])
