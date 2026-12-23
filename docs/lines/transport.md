@@ -104,6 +104,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   Run 2026-12-22 on `claude/fast-link-run`, draft PR 683 (from the design's branch with the exact-frames harness merged in): the four
   cells, ten rounds, rows and §7 in the page; P1 failed, so its verdicts are provisional until the run's review rules on
   it. Owed: P4 (the viewer's V and E fills at 300 · 40), restated against the viewer's memory-window fill first; stage B.
+* Why a QUIC visit starts ~300 ms late (2026-12-23, WT-START-MODE, `claude/wt-start-mode` from `claude/fast-link-run`):
+  [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Run 1 (Chrome's net log on)
+  changed Chrome's receive path and hid the mode; stage 2 (no net log, traced against untraced) showed it: quinn's BBR
+  enters ProbeRtt at the first acknowledgement. Owed: the owner's word on the quinn-proto patch, then
+  WT-START-PROBE-RTT-FIX (held) and its review; the review of this row.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its

@@ -117,7 +117,7 @@ GitHub's `ubuntu-24.04` runners (4 cores), the runner's Chrome 158 headless, a k
 random loss), one cell. Times from a runner are compared only between visits of this run. A cause shown here is shown
 for Chrome on Linux against this server on this shaper; a phone's stack or a real path may add or remove it.
 
-*§6 is run 1; §7 the second stage, fixed before its rows; §8 its results and §9, for the owner, follow it.*
+*§6 is run 1; §7 the second stage, fixed before its rows; §8 its results; §9 for the owner.*
 
 ## 6 · Run 1, 2026-12-23 (measured)
 
@@ -182,3 +182,62 @@ acknowledgements, which would make the fast case the usual one, as here. This is
 * **If (e) is shown:** the product change proposed is one line in the carried quinn-proto patch: start the min-RTT
   filter as fresh, `probe_rtt_last_started_at: Some(now)` at the controller's construction, so the first ProbeRtt comes
   10 s in, not at the first acknowledgement. Not built here; its row and review are appended for the owner's word.
+
+## 8 · Stage 2, 2026-12-23 (measured)
+
+Run 51225691930 at `7fef49c07` (page `70f7bb7b5`), 40 visits, none failed; rows `rows/1000-40-run-2.jsonl`, WT's traces
+`rows/trace/1000-40-2-*`, the reading `rows/split-run-2.md`. No socket drop at Chrome in any visit; Chrome's IO thread
+4.6–5.7 ms a MB, FAST-LINK-RUN's again.
+
+| arm | visits | slow (F0 ≥ 350 ms) | F0 median fast · slow | plain F, fast · slow |
+| --- | --- | --- | --- | --- |
+| WT (traced) | 20 | 16 | 197 · 500 ms | 467–472 · 822–896 ms (one slow visit 1 237) |
+| WTu (untraced, FAST-LINK-RUN's build) | 20 | 11 | 196 · 515 ms | 446–503 · 808–871 ms |
+
+**The slow start is back without the net log, traced and untraced alike** (16 of 20 against 11 of 20, Fisher's exact
+p = 0.18, derived: one rate is not ruled out). Slow minus fast at frame 0: 303 ms on WT; a slow plain fill takes
+~1.75 times a fast one.
+
+| theory, WT's 20 traced visits | fast with its mark | slow with its mark | verdict (§3, §7) |
+| --- | --- | --- | --- |
+| (a) a slow first round-trip sample | 0 of 4 | 0 of 16 | refuted |
+| (b) a handshake timer | 0 of 4 | 1 of 16 | refuted |
+| (c) flow control or stream start | — | — | not read (no net log) |
+| (d) the GSO batch at the shaper | 0 of 4 | 0 of 16 | refuted |
+| **(e) the start's ProbeRtt at a small window** | **0 of 4** | **15 of 16** | **shown** |
+
+Time at a window under 1 MB between the data's start and frame 0: 3–4 ms in each fast visit, 334–423 ms in the 15 slow
+ones. The trace shows the same path in every visit: the first acknowledgement at ~41 ms, then BBR in ProbeRtt at ~81 ms
+with a 5 304 B window; in a fast visit the next batch's bandwidth sample sets the ProbeRtt window to ~2 MB (88 ms) and
+then ~11 MB, so ProbeRtt holds nothing back; in a slow one it sets ~117 KB, which holds the rate near 117 KB a round
+trip until ProbeRtt ends (~290–330 ms) and BBR's window grows. The 16th slow visit (round 0, plain, the run's first
+visit) is (b)'s: its server connection began 572 ms after the visit's start and its first sample was 138 ms, a cold
+first visit on the runner, not the 300 ms mode.
+
+**Verdict, scoped:** on Chrome 158 against quinn-proto 0.11.19's `bbr` (the server's default controller), at 1 Gbit/s
+and 40 ms on a kernel shaper on GitHub's runners, a visit starts late when quinn's BBR, which enters ProbeRtt at its
+first acknowledgement batch (§6's source lines), takes its ProbeRtt window from a low first bandwidth sample: about 300
+ms at frame 0 and ~350–400 ms a fill. What makes the first sample low or high is not split here (theory: how bunched
+the first acknowledgements arrive, §6); the proposed change removes the dependence instead of reading it. Not measured:
+other round trips and rates, a phone, `cubic-restart`, another browser.
+
+**The change proposed for the owner, not built:** in the carried quinn-proto 0.11.19 patch set, `BbrConfig::build` sets
+the new controller's `probe_rtt_last_started_at` to `Some(now)` (the `now` it is already passed), so BBR's first
+ProbeRtt comes 10 s into a connection, as every later one does, and never at the start. *Predicts (theory):* every
+visit at this cell is fast (F0 ~200 ms, F ~450–500 ms), nothing else changes in the first 10 s, and a fill longer than
+10 s meets its first ProbeRtt where it meets every later one today. Queued as WT-START-PROBE-RTT-FIX, held for the
+owner's word, with its review: §7's rig, today's `bbr` against the patch, interleaved.
+
+## 9 · For the owner, in plain words
+
+Half our WebTransport visits on a fast, 40 ms link were starting about a third of a second late, and we now know why.
+Our server's congestion controller (quinn's BBR, the default in the code) has a "measure the bare round trip" phase
+that it is meant to run every 10 seconds. Because of how quinn starts it, it runs it at the very first acknowledgement
+instead. During that phase it sends only as much as its first, very rough speed sample allows. When that sample comes
+out high, nothing is lost; when it comes out low, which happened in 15 of the 16 slow visits we traced and none of the
+fast ones, the server crawls for about 200 ms before speeding up. Our first try at watching this from inside Chrome
+made Chrome so busy that it changed the timing and hid the problem, so the second run watched from the server only,
+and an untraced server showed the same split. The fix is a few lines in the quinn patch we already carry: start that
+10-second clock at the connection's start. It is not built; it is queued, held for your word, with a run to prove it.
+Separately: `docs/transport/design.md` §Decided says `cubic-restart` is the default controller, while the code's
+default is `bbr`; one of the two is out of date.

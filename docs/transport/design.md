@@ -145,6 +145,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   the WebSocket at 5 ms and 150 ms and led it ×1.27 at 40 ms; at 300 Mbit/s and 40 ms the WebSocket led ×0.88 while the
   QUIC arms overflowed the queue. *Decides:* the review's ruling on P1, then a real path only for what moved.
   [`evidence/fast-link.md`](evidence/fast-link.md) §7.
+* **The late start under `bbr`:** at 1 Gbit/s and 40 ms, 11–16 of 20 WebTransport visits reach frame 0 ~300 ms late
+  (*measured*, runners): quinn's BBR enters ProbeRtt at its first acknowledgement and, when its first bandwidth sample
+  is low, holds ~117 KB a round trip for its 200 ms (15 of 16 slow visits, 0 of 4 fast). *Options:* start BBR's
+  ProbeRtt clock at the connection's start (a line in the carried quinn-proto patch; predicts every visit fast, theory),
+  or leave it. *Decides:* the owner; then the patch against today on the same rig. [`evidence/late-quic-start.md`](evidence/late-quic-start.md) §8.
 * **Named only:** the stream shape under BBR; a thousand stalled sessions; a PING after a
   frame's tail; multipath and the native stack ([`transport-conclusions.md`](transport-conclusions.md) §9 items 7, 9,
   11; [`../native/quic.md`](../native/quic.md) §5).
