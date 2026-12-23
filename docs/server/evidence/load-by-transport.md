@@ -300,15 +300,95 @@ softirq share 0.35–0.41 at N = 16 on **clean**, 0.52–0.75 at 64); the server
 own context. Every arm pays it for the same bytes; the per-arm CPU is the server's process with that included, a limit
 stated with every CPU figure. The visit's limit stays 180 s (the slowest pilot fill at N = 16, 58.7 s, × 3).
 
+## 7 · Results, 2026-12-23
+
+**Run.** Workflow run 51411941859 at `062401aa7`, the protocol as amended at `cf5c911b1` (§A2, §A3) pushed before it;
+the held cells' run 2 again as run 51417121178 after the driver stopped on a `/proc` race (its partial rows in
+`rows/stopped/`, not counted). 912 counted visits (main 672, second 168, held 72), every frame of every fill visit exact,
+none timed out; rows in `lab/load-by-transport/rows/counted/`, `strace` visits in `rows/trace/`, the tables by
+`python3 lab/load-by-transport/summary.py lab/load-by-transport/rows/counted`. **Fixtures and limits**: one synthetic
+series (`dbts_b1`'s 50 frame sizes, random bytes, 107 407 602 B); GitHub `ubuntu-24.04` runners, 4 cores, the server on
+core 0 with the router's softirq (§A3), the clients on 1–3; a kernel link, not a radio, 40 ms each way, 20 Mbit/s a
+session; Chrome 158 headless; `native-fill` one process a session; **N = 1 and 16 only** (§A3); no phone, no lab host,
+no real NIC offload. Times are quoted only between arms of one run.
+
+**Saturation** (*measured*, §5's rule): at N = 1 no visit; at N = 16 the server's core reached 0.9 for over 1 s in WT's
+visits only on the main grid (clean 5, r1 6, police 4, bursts 1 of 12), so WT at 16 is claimed only on bursts. In the
+second order's police run 2 every WS, WS′, WT and NQ visit saturated core 0 (a slower runner): that run claims nothing,
+so no copy is decided on police. **The place the server runs out first is WT's at N = 16** (WS and NQ did not, in the
+same rounds), stated as the place, not a ratio. No miss: no visit failed or timed out.
+
+**Medians a visit, main grid, both runs** (*measured*; × is the round-paired ratio to WS; CPU is the server process's
+user + system a MB needed, the router's softirq done in its context included, §A3; memory is `VmHWM` rise plus the
+kernel's socket bytes at peak, a session):
+
+| link, N | WS: CPU ms/MB · memory MB · sent/needed · packets in /MB | WT | NQ | WT-bound | NQ-bound | WS-lowat |
+| --- | --- | --- | --- | --- | --- | --- |
+| clean 1 | 1.02 · 9.47 (kernel 4.19) · 1.040 · 355 | ×22.4 · 16.7 · 2.13 · 765 | ×9.8 · 16.5 · 1.54 · 382 | ×4.8 · 16.5 · 1.07 · 97 | ×8.8 · 16.4 · 1.06 · 354 | ×2.6 · 6.68 · 1.04 · 403 |
+| clean 16 | 2.21 · 8.45 (3.64) · 1.054 · 324 | ×7.3 · 15.4 · 2.50 · 451 (sat.) | ×7.6 · 15.7 · 2.59 · 424 | ×2.6 · 15.0 · 1.08 · 85 | ×4.6 · 15.5 · 1.10 · 353 | ×2.4 · 7.19 · 1.14 · 319 |
+| r1 1 | 0.93 · 9.50 (4.20) · 1.050 · 364 | ×20.7 · 16.7 · 2.14 · 710 | ×12.4 · 16.4 · 1.31 · 373 | ×6.3 · 16.5 · 1.08 · 122 | ×11.1 · 16.4 · 1.07 · 356 | ×2.6 · 6.83 · 1.05 · 374 |
+| r1 16 | 2.48 · 8.50 (3.70) · 1.074 · 300 | ×8.6 · 15.3 · 2.41 · 499 (sat.) | ×7.2 · 15.7 · 2.52 · 433 | ×2.5 · 14.2 · 1.13 · 116 | ×4.3 · 14.7 · 1.14 · 355 | ×2.8 · 7.31 · 1.34 · 255 |
+| bursts 1 | 0.84 · 9.51 (4.20) · 1.052 · 362 | ×23.8 · 16.8 · 2.26 · 784 | ×12.6 · 16.4 · 1.23 · 361 | ×6.8 · 16.5 · 1.06 · 88 | ×11.2 · 16.4 · 1.06 · 353 | ×2.9 · 6.89 · 1.05 · 393 |
+| bursts 16 | 2.04 · 8.54 (3.73) · 1.074 · 306 | ×8.2 · 15.3 · 2.38 · 481 | ×8.0 · 15.8 · 2.53 · 433 | ×2.6 · 14.6 · 1.10 · 95 | ×4.8 · 14.7 · 1.12 · 353 | ×2.5 · 7.31 · 1.26 · 267 |
+| police 1 | 1.07 · 9.48 (4.20) · 1.067 · 371 | ×19.2 · 16.6 · 2.07 · 689 | ×10.7 · 16.5 · 1.93 · 387 | ×5.9 · 16.5 · 1.10 · 127 | ×8.8 · 16.4 · 1.10 · 352 | ×2.8 · 6.54 · 1.07 · 408 |
+| police 16 | 2.75 · 8.44 (3.65) · 1.098 · 325 | ×5.5 · 15.5 · 2.63 · 456 (sat.) | ×6.0 · 15.8 · 2.76 · 427 | ×2.1 · 14.9 · 1.09 · 88 | ×3.6 · 15.3 · 1.10 · 351 | ×2.1 · 7.16 · 1.55 · 280 |
+
+WS′ against WS, the A/A check: `tie` in both runs in 34 of the 56 cell-readings, the rest `not conclusive` in a run;
+never `worse` or `better`. The QUIC arms' kernel socket memory is 0.002–0.07 MB a session against WS's 3.6–4.2.
+
+**Second order, clean, N = 16** (*measured*, both runs, no visit saturated): NQ-ackfreq cuts NQ's packets toward the server
+from 1.31 × WS's a MB to 0.52 × and its CPU from 8.1 × to 5.6 ×, its bytes unchanged (2.43); WT-lean 2.65 × WS's CPU and
+1.08 bytes a byte, NQ-lean 4.65 × and 1.10.
+
+**The held cells** (clean, N = 16, run 1; run 2 below when it lands): **idle**, all 16 WS and WT sessions survived 60 s
+in every round (Chrome keeps the WebTransport session alive with keep-alive off at the server); **reconnect**, every place
+back 0.27–0.31 s after the fill, WT sending 3.14 bytes a byte needed and WS 1.25; **killed**, WS's and WS-retries' places back in
+0.08–0.28 s, WT's and NQ's in 30.1–30.2 s (the idle timeout); **vanished**, WS's 16 places still held at 120 s in all six
+rounds, WS-retries' back in 41.4–49.4 s, WT's and NQ's in 30.0–30.2 s.
+
+**Predictions** (each against its rows; N = 64 was not run, so the N = 64 ones are judged at 16 and say so):
+* **P1 holds at N = 16**: WS's kernel memory on police and bursts 3.6–3.8 MB a session in both runs, over 1 MB. Its
+  amendment's companion **misses**: WS-lowat is 2.3–2.6 MB, not under 0.25.
+* **P2 holds at N = 16**: WS's memory 8.3–8.6 MB a session against WT's 15.2–15.6 on every link and run.
+* **P3 refuted**: WT 21–23 × and NQ 9.5–12 × WS's CPU a MB at N = 1 on clean, over 8 × in both runs; at 16, 7.1–7.7 ×.
+* **P4 refuted**: NQ's bytes 22–47 % under WT's at N = 1 on clean and r1 (within 10 % at 16); NQ's packets toward the
+  server a MB are 0.5 × (N = 1) to 0.9 × (16) WT's, not 3–5 ×. Per packet sent, quinn's receiver and Chrome's acknowledge
+  alike on `bbr` (0.23–0.49), where the sender overflows the queue and every gap is acknowledged at once; on `bbr-bound`
+  Chrome's is 0.12–0.17 and quinn's 0.46–0.49, the 3–4 × §A1 read in source. NQ-ackfreq is within 1.5 × WT's (0.35 ×).
+* **P5 holds**: on police WT 2.07 / 2.63 and NQ 1.93 / 2.76 bytes a byte (N = 1 / 16), WS 1.07 / 1.10.
+* **P6 holds**: WS's vanished place not back by 120 s; WT's and NQ's within 35 s. WS-retries' 41–49 s misses its 40 s.
+
+**Verdict by §5's rule** (WS on BBR the baseline; `aa_rule.py --bar 0.05` per run, WS′ the A/A copy; scope: the fixtures
+above, N = 1 and 16): **the native client as shipped (NQ) does not match the baseline**. It loses in both runs on the
+server's CPU a MB (every cell), its memory a session (every cell: 15.7–16.5 MB against 8.4–9.5), and the bytes it is
+sent (every cell); it **matches**, better, on kernel socket memory (every cell). With `--congestion bbr-bound` (NQ-bound),
+the bytes fall to 1.06–1.14 a byte and match only on police at 16; CPU and memory still lose. **§1's split**: NQ is within 4 % of WT
+on memory at every cell (both lose), so the memory is the server's; on CPU and bytes NQ is near WT at N = 16 and under
+it at N = 1, so at 16 they are the server's and at 1 part is the browser's (Chrome draws 2.1 × the bytes, NQ 1.2–1.9 ×).
+Where the link, not the decode, binds: everywhere here, no client decodes.
+
+**Actions** (§Rules of the queue file: a problem found gets its action the same day): the WebSocket holding a vanished
+reader's place past 120 s gets a fix row and its review (the dead reader, review m6); the QUIC arms' twice-the-bytes and
+their CPU move the open `bbr` or `bbr-bound` question in `docs/transport/design.md`, the owner's; NQ-ackfreq's CPU cut is a
+lab lever's, recorded in `docs/native/design.md` as a measured option, not built into the product here.
+
 ## For the owner, in plain words
 
-A phone app that talks to our server over QUIC directly does not get a different server: it is served by exactly the code
-that serves the browser's WebTransport. So most of what WebTransport costs the server today, the app costs too: about four
-to five times the processor work per megabyte of the WebSocket, ten or more megabytes of memory per reader while a
-series fills, and, behind a traffic policer, more than twice the bytes it needed. Those are the server's to fix, and fixing
-them helps the browser and the app alike. The app can change two things on its own, and the server a third: how often it acknowledges (by the library's
-default it acknowledges about five times as often as Chrome does, which the server can ask it not to), how much it lets the server send ahead,
-and closing its connection when it leaves so the server's place is freed at once. One thing the comparison has missed so
-far: the WebSocket's memory has only ever been counted inside the server's process, but TCP keeps its buffers in the
-kernel, up to about 4 MB a connection, so the WebSocket looks cheaper on memory than it may be. The run in §5 counts both,
-with 1, 16 and 64 readers at once, on clean, lossy, bursty and policed links, and says where the test machine runs out.
+*Rewritten 2026-12-23 with the run's results; the earlier text said, before any row, that the app's library acknowledges
+about five times as often as Chrome: measured, that holds only once the server stops overfilling the queue
+(`bbr-bound`); on today's default both acknowledge about as often.*
+
+A phone app that talks to our server over QUIC directly is served by the same code as the browser's WebTransport, and
+the run shows it costs the server what the browser does, not what the WebSocket does. Against the WebSocket on BBR, per
+megabyte, the server spends about 10 to 12 times the processor time for one app reader and 6 to 8 times with sixteen
+(the browser's WebTransport 19 to 24 times and 5 to 9 times); it holds about 16 MB of memory per reader against the
+WebSocket's 8.5 to 9.5 MB, counting the kernel's buffers, which are almost all of the WebSocket's share; and it sends
+1.2 to 2.8 times the bytes the reader needed, where the WebSocket sends 1.04 to 1.10. Those costs are the server's: they
+come from its QUIC sender, and the server option that bounds its sending (`bbr-bound`) brings the bytes down to 1.06 to
+1.14 and the processor time to 2 to 11 times the WebSocket's. Asking the app's library to acknowledge less often cut the
+processor time by about a third in the one setting tried. One thing found against the WebSocket: when a reader's network
+vanishes, the WebSocket keeps that reader's place for minutes (still held after two minutes, every time), where QUIC
+frees it in 30 s; a fix is queued. These are cloud test machines with sixteen readers at most; the test machine itself
+ran out at sixty-four, so nothing is said past sixteen. Whether to make the bounded sender the default is your
+decision, already open; this run adds that it also cuts the server's processor time and the bytes for both the browser
+and the app.
