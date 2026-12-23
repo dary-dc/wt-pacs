@@ -369,7 +369,11 @@ Closes 2026-12-29 23:59 UTC.
 | APP-FRAMEWORKS-FIX-REVIEW | 12-23 01:00 | APP-FRAMEWORKS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FAST-LINK-RUN | 12-22 22:05 | — | `claude/fast-link-run` from `claude/fast-link-design`: its §4 on a CI runner; rows; draft PR | 12-25 12:00 |
 | FAST-LINK-RUN-REVIEW | 12-22 22:05 | FAST-LINK-RUN done | blind, §Reviews; not merged | 12-26 12:00 |
-| TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
+| FAST-LINK-RUN-FIX | 12-23 01:00 | — | `claude/fast-link-run`, PR 683 updated: the page, `floors.py` and design.md corrected in place; no new run | 12-25 20:00 |
+| FAST-LINK-RUN-FIX-REVIEW | 12-23 01:00 | FAST-LINK-RUN-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| WT-START-MODE | 12-23 01:00 | — | `claude/wt-start-mode` from `claude/fast-link-run`: a page pushed first, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
+| WT-START-MODE-REVIEW | 12-23 01:00 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
+| TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
@@ -395,7 +399,7 @@ Closes 2026-12-29 23:59 UTC.
 | APP-OPTIONS-REVIEW | 12-23 00:30 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
-| TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
+| TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
@@ -2542,6 +2546,47 @@ By §Reviews: each finding closed in the text, the new quotes matched at their s
 ### FAST-LINK-RUN-REVIEW
 
 By §Reviews.
+
+### FAST-LINK-RUN-FIX
+
+Appended by FAST-LINK-RUN-REVIEW (`docs/queue/FAST-LINK-RUN-REVIEW/findings.md`). *Plan.* Decided: the rows stand, no
+new run; the page is restated from them. Close, in place on `claude/fast-link-run` (PR 683):
+* **B1**: §7 reports the QUIC arms' two starts per cell (n, F, F0, F − F0 per mode; split at F0 300 ms, or the split the
+  rows argue for, stated), every 40 ms comparison per mode; the 1000 · 40 lead and "four-fifths" go; the 300 · 40
+  overflow reading set against the two fast visits (284 drops, ×0.82–0.85 of the WebSocket); `summary.py` prints the
+  modes, with a test that fails without them.
+* **B2**, simplest first: §2's QUIC initial window corrected in place to the controller's (240 000 B for bbr, source
+  quoted), `floors.py` taking it per arm with a test that fails on 12 000, `floors.txt` regenerated, `floors_test.py`'s
+  20 Mbit/s fit rerun and reported whatever it gives; P2 and P3 read as registered and, labelled post hoc, against the
+  corrected floors.
+* **B3**: "the qdiscs see every packet" corrected (§4 as built), the drops called batches in §7 and design.md, the
+  ratio to packets removed, the runner's kernel named as not recorded.
+* The review's P1 ruling written into §7 as the review's, with the owner's open choice; "provisional" kept only where a
+  verdict still rests on one run's medians. **m1–m5** as the findings word them. Nothing else.
+Checked by: `summary.py` and `floors.py` regenerate every number on the page; each new test fails on `5ea67b6e7`'s code
+(mutated); the diff touches only those lines, the tests and the model; the gate's fast-link, floors and ceiling steps.
+
+### FAST-LINK-RUN-FIX-REVIEW
+
+Blind, §Reviews: B1–B3 and m1–m5 closed or argued, the mode table recomputed from the rows, the new tests mutated,
+nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### WT-START-MODE
+
+Appended by FAST-LINK-RUN-REVIEW (B1, the action on a cost the reader pays). *Decides:* why the QUIC arms start ~300 ms
+late in 5 of 10 visits at 1000 · 40 and 18 of 20 at 300 · 40, and so whether the product's start can be made the fast
+one every time. *Plan.* Theory first, on the page before any counted row, each with what it predicts in the rows:
+(a) the bbr controller's first pacing rate set from a slow first RTT sample (a fresh server's handshake), (b) a
+handshake or PTO timer, (c) Chrome's flow-control or stream start, (d) the GSO batch at the shaper (B3); options
+simplest first, each ruled out by a reading. Run: FAST-LINK-RUN's harness, its 1000 · 40 cell, WT and WT′ only, ten
+rounds, seeded and interleaved, with per visit the server's quinn path stats at the first frame and the end (RTT
+samples, cwnd, congestion events, lost packets) logged by the lab server only, and Chrome's net log; then the reading
+that splits the modes. If one cause is shown, a one-line product change is proposed for the owner, not built.
+Nothing in `server/src` but behind a lab feature. Fixtures and limits as FAST-LINK-RUN's.
+
+### WT-START-MODE-REVIEW
+
+Blind, §Reviews.
 
 ### TRANSPORT-BY-LINK
 
