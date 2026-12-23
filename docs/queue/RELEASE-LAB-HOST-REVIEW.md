@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:42 UTC
-heartbeat: 2026-12-23 16:42 UTC
+heartbeat: 2026-12-23 16:44 UTC
 by: 1RBmkbKQ
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" (here: nothing to merge; the verdict stand
 
 ## Resume
 
+2026-12-23 16:44 UTC: checks 1-4 done: verdict pushed before run 2 (9ac702b2f 16:37); image 51381151676 success, deployed digests af1b2cb5/297fe736 in its manifest job; deploy/health exit 0 at f893d7743; net-check 8 rows match run logs, ranges recompute; gate 51381151680 still in progress 16:48. Next: effects vs 0318beb2d, outputs scan, gate's end, Result, done
 2026-12-23 16:42 UTC: claimed. Next: the brief.
 
 ## Result
