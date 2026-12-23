@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 04:45 UTC
-heartbeat: 2026-12-23 04:47 UTC
+heartbeat: 2026-12-23 04:49 UTC
 by: fMrAZnKr
-outputs: (none yet)
+outputs: claude/tcp-controllers 13c22bab5
 
 ## Plan
 
@@ -18,6 +18,7 @@ Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the 
 
 ## Resume
 
+2026-12-23 04:49 UTC: 13c22bab5: rig arms WT-cubic, WS-cubic, three forms, workflow tcp-controllers.yml at smoke (pushed). Next: the page with predictions, then pilot, timeouts, counted
 2026-12-23 04:47 UTC: branch claude/tcp-controllers made (fast-link-run + sent-bytes-fix merged, 41c4e412f); next: the page, then the rig's arms and forms
 2026-12-23 04:45 UTC: claimed. Next: the brief.
 
