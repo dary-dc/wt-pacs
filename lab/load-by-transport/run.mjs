@@ -130,38 +130,39 @@ function descendants(pid) {
   return out;
 }
 
-/** N browser sessions in one headless Chromium, each its own context, so its own connection. */
+/** N browser sessions in one headless Chromium, each its own context, so its own connection; `go` navigates them. */
 async function browserClients(arm, n, cell) {
   const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic"] });
   const url = `http://127.0.0.1:${PAGE_PORT}/lab/load-by-transport/fill.html?transport=${arm.client}&cell=${cell === "reconnect" || cell === "idle" ? cell : "fill"}` +
     `&url=${encodeURIComponent(`https://${SERVER_IP}:${PORT}/`)}&hash=${certHash}`;
   const pages = [];
   for (let i = 0; i < n; i++) pages.push(await (await browser.newContext()).newPage());
-  const t0 = Date.now();
-  await Promise.all(pages.map((p) => p.goto(url)));
-  const done = Promise.all(pages.map((p) => p.waitForFunction(() => globalThis.__session, null, { timeout: FILL_LIMIT_MS, polling: 250 })
-    .then(() => p.evaluate(() => globalThis.__session), (e) => ({ error: String(e?.message ?? e) }))));
+  const go = () => Promise.all(pages.map((p) => p.goto(url))).then(() => Promise.all(pages.map((p) => p.waitForFunction(() => globalThis.__session, null, { timeout: FILL_LIMIT_MS, polling: 250 })
+    .then(() => p.evaluate(() => globalThis.__session), (e) => ({ error: String(e?.message ?? e) })))));
   const kill = () => descendants(process.pid).filter((pid) => read(`/proc/${pid}/cmdline`).includes(CHROME ?? "chrom")).forEach((pid) => {
     try {
       process.kill(pid, "SIGKILL");
     } catch {}
   });
-  return { t0, done, browser: browser.version(), kill, close: () => browser.close().catch(() => {}) };
+  return { go, browser: browser.version(), kill, close: () => browser.close().catch(() => {}) };
 }
 
-/** N native-fill processes, one a session (its own socket and port, as N devices). */
+/** N native-fill processes, one a session (its own socket and port, as N devices), started by `go`. */
 function nativeClients(n) {
-  const procs = Array.from({ length: n }, (_, i) => start(NATIVE, ["--url", `https://${SERVER_IP}:${PORT}/`, "--cert-sha256", certHash,
-    "--bundle", `${SERIES}/series.sbnd`, "--fill", `0-${digests.length - 1}`], `${T}/native.${i}.log`, { TOKIO_WORKER_THREADS: "1" }));
-  const t0 = Date.now();
-  const done = Promise.all(procs.map((k, i) => new Promise((r) => (k.exitCode !== null ? r() : k.once("exit", r))).then(() => {
+  let procs = [];
+  const result = (k, i) => {
     const log = read(`${T}/native.${i}.log`);
     const total = log.match(/^total bytes=(\d+) ms=([\d.]+) dial_ms=([\d.]+) .*failed=(\d+)/m);
     const exact = (log.match(/ identical=true /g) ?? []).length;
     return total ? { frames: exact + Number(total[4]), exact, bytes: Number(total[1]), failed: Number(total[4]), dial_ms: Math.round(Number(total[3])), ms: Math.round(Number(total[2]) + Number(total[3])) }
       : { error: log.slice(-300) || `exit ${k.exitCode ?? k.signalCode}` };
-  })));
-  return { t0, done, kill: () => procs.forEach((k) => k.kill("SIGKILL")), close: async () => Promise.all(procs.map((k) => stop(k))) };
+  };
+  const go = () => {
+    procs = Array.from({ length: n }, (_, i) => start(NATIVE, ["--url", `https://${SERVER_IP}:${PORT}/`, "--cert-sha256", certHash,
+      "--bundle", `${SERIES}/series.sbnd`, "--fill", `0-${digests.length - 1}`], `${T}/native.${i}.log`, { TOKIO_WORKER_THREADS: "1" }));
+    return Promise.all(procs.map((k, i) => new Promise((r) => (k.exitCode !== null ? r() : k.once("exit", r))).then(() => result(k, i))));
+  };
+  return { go, kill: () => procs.forEach((k) => k.kill("SIGKILL")), close: async () => Promise.all(procs.map((k) => stop(k))) };
 }
 
 async function visit(round, name, n, cell, prev) {
@@ -182,11 +183,12 @@ async function visit(round, name, n, cell, prev) {
       tracer = start("strace", ["-f", "-c", "-o", `${T}/strace`, "-p", String(server.pid)], `${T}/strace.log`);
       await sleep(500);
     }
+    clients = arm.client === "nq" ? nativeClients(n) : await browserClients(arm, n, cell);
     const before = { proc: proc(server.pid), cores: perCore(), router: routerCounts(rns), logAt: read(server.log).length };
     const sample = () => samples.push({ t: Date.now(), cores: perCore(), sock: skmem(inNs(sns, "ss -tumnH -a")), fds: proc(server.pid).fds,
       open: placesOpen(arm, cell === "reconnect" ? 2 * n : n, inNs(sns, `ss -tnH state established state close-wait '( sport = :${PORT} )'`), read(server.log).slice(before.logAt)) });
     sampler = setInterval(sample, 100);
-    clients = arm.client === "nq" ? nativeClients(n) : await browserClients(arm, n, cell);
+    const done = clients.go();
     let ended = null;
     if (cell === "killed" || cell === "vanished") {
       await sleep(HALF_FILL_MS);
@@ -194,7 +196,7 @@ async function visit(round, name, n, cell, prev) {
       clients.kill();
       ended = Date.now();
     }
-    const sessions = await Promise.race([clients.done, sleep(FILL_LIMIT_MS + 30_000).then(() => null)]);
+    const sessions = await Promise.race([done, sleep(FILL_LIMIT_MS + 30_000).then(() => null)]);
     const finished = ended ?? Date.now();
     row.clients = sessions ?? "the visit's limit passed";
     row.fill_ms = sessions?.every((s) => s.ms) ? Math.max(...sessions.map((s) => s.ms)) : null;

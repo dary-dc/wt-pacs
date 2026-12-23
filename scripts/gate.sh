@@ -391,6 +391,9 @@ if part lab; then
   run 1 python3 lab/host/h3_test.py
   step "lab: the fast link's floors meet the 20 Mbit/s rows they are checked against"
   run 1 python3 lab/fast-link/floors_test.py
+  step "lab: the load-by-transport run's readings, saturation and rule"
+  run 1 node lab/load-by-transport/readings.test.mjs
+  run 1 python3 lab/load-by-transport/summary_test.py
 
   step "lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM"
   as=()

@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--delay-ms", type=int, default=40, help="one way, each direction")
     ap.add_argument("--queue-ms", type=int, default=100)
     args = ap.parse_args()
+    # The last visit's pair goes with its router's namespace, which the kernel tears down after the process has gone.
+    subprocess.run(["ip", "link", "del", "wkc"], stderr=subprocess.DEVNULL)
     router, server = (subprocess.Popen(["unshare", "-n", "sleep", "infinity"]) for _ in range(2))
     try:
         rns, sns = ns_of(router), ns_of(server)
@@ -78,6 +80,7 @@ def main():
         while True:
             signal.pause()
     finally:
+        subprocess.run(["ip", "link", "del", "wkc"], stderr=subprocess.DEVNULL)
         for p in (router, server):
             p.kill()
 

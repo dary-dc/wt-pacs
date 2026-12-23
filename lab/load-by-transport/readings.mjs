@@ -95,7 +95,8 @@ export function saturation(samples) {
   }
   const by = ["server", "clients", "softirq"].filter((k) => bins.some((b, n) => n > 0 && b[k] >= 0.9 && bins[n - 1][k] >= 0.9));
   const max = Object.fromEntries(["server", "clients", "softirq"].map((k) => [k, Math.round(Math.max(0, ...bins.map((b) => b[k])) * 1000) / 1000]));
-  return { saturated: by.length > 0, by: by.join(",") || undefined, max, seconds: bins.length };
+  const r2 = (v) => Math.round(v * 100) / 100;
+  return { saturated: by.length > 0, by: by.join(",") || undefined, max, seconds: bins.length, bins: bins.map((b) => [r2(b.server), r2(b.clients), r2(b.softirq)]) };
 }
 
 const ETHERNET = 14; // bytes a veth counts a frame beyond the IP packet
