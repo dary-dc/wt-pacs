@@ -227,7 +227,7 @@ def waited(r, t_sw):
         frame = min((f for f in asks if f in last and (asks[f] >= t_sw or last[f][0] > t_sw)), default=None)
         t_ask = asks.get(frame)
     else:
-        flying = [f for f in last if first.get(f, 1e9) <= t_sw < last[f][0]]
+        flying = [f for f in last if first.get(f, 1e9) < t_sw < last[f][0]]
         frame = max(flying, key=lambda f: last[f][0]) if flying else min((f for f in last if last[f][0] > t_sw),
                                                                          default=None)
         t_ask = t_sw
