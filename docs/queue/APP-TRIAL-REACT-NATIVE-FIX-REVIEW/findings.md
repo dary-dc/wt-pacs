@@ -73,6 +73,13 @@ and `docs/lines/native.md`; nothing in `client/`, `server/`, `ingest/`, `common/
   unresolved as on the base, the drift check above. `cargo audit` is not installed here, so `dep_audit.py`'s audit
   itself was not run; CI's gate runs it on the push to `claude/release-v0`.
 
+## The tip's run (not counted)
+
+Run 51277170714 at `c53d696d6` (the committed `Podfile.lock`), still running when the fix ended: three jobs green,
+6 of 6 visits `pass`, every check `worst 0, count 0`, and its `sums.txt` the same 36 SHA-256 as the rerun's on both
+systems.
+
 ## Verdict
 
-No blocker. **Ready to merge: `claude/app-trial-react-native`, `c53d696d6`.**
+No blocker. This review added one commit, `1b0dc4e8e`, to `docs/lines/native.md` only (the line's status).
+**Ready to merge: `claude/app-trial-react-native`, `1b0dc4e8e`** (reviewed through `c53d696d6`).
