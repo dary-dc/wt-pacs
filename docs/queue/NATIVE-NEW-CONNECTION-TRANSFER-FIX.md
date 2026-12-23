@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 18:57 UTC
-heartbeat: 2026-12-23 19:47 UTC
+heartbeat: 2026-12-23 19:48 UTC
 by: vqQEp8Gi
-outputs: claude/native-new-connection-transfer a73d2b0d9
+outputs: claude/native-new-connection-transfer ddf96f1a1, draft PR 775
 
 ## Plan
 
@@ -24,3 +24,12 @@ Output: claude/native-new-connection-transfer from claude/native-first-version-t
 2026-12-23 18:57 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23. Cause found and fixed: quinn-proto 0.11.19's BBR reads its unset ProbeRtt stamp as an expired min RTT, so every new controller (new connection, moved path) entered ProbeRtt at its first ack batch (trace: window 5 304 bytes with 236 589 in flight, then ~145 000 for 200 ms + a round). Options (a) and (c)'s pacing, receive windows and ack rate ruled out by source and trace (srtt 81 ms at first data, no loss, old connection 0 kB on the mobile link).
+Fix: patches/quinn-proto-0.11.19-bbr-min-rtt-from-start.patch (clock starts at build, as the BBR draft's BBROnInit; min RTT from the first sample); removes the start-up ProbeRtt; test a_new_bbr_starts_in_startup_not_probe_rtt, failed by the unpatched build.
+Run 51415129292 (page §6 pushed first at ad291e2c1), one ubuntu-24.04 runner, emulated R 80 ms 20 Mbit/s no loss, default vs fixed interleaved, 216 runs, 0 misses, host under 31 % busy: T1 T2 T3 T5 T6 hold; T4 holds for reconnect (median fall 0.108 s), refuted as worded for make-before-break (0.072 s: less excess sampled, all of it removed).
+Fixed: every new connection's frame 0.339-0.341 s (default 0.38-0.67); W-read late 0 of 12 (default 4 of 12); move less make-before-break -0.13 to -0.14 s, inside ΔX's band 12 of 12. Bytes as sent per byte needed unchanged: 1.075x reconnect arms, 1.009x the move.
+Trial page §5 window sentence and 10/14 split corrected in place; design.md's move and nearby lines moved. B-cells and W-early not rerun.
+Gate not run whole here (no WASM client build in the container; gate.yml not on this branch); series-server and telemetry tests, rows tests, comment budget pass; line doc 11 202 bytes.
+Outputs: claude/native-new-connection-transfer ddf96f1a1, draft PR 775 into claude/native-first-version-trial; review row NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW already queued.
+Owner: the patch changes the product server's BBR for every client, browser included; P2 now matches §4, so the move-or-offset choice is worth 0.13 s on a jump, not 0.3 s.
