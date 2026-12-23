@@ -5,7 +5,14 @@
  * It speaks the format in ../transport/ts/wire.ts: `[4B LE len][JSON]` on control,
  * `[4B BE len][4B BE index][codestream]` on a unidirectional stream.
  */
-import { decodeFodMsg, encodeFodMsg, type FodMsg } from "../transport/ts/wire.ts";
+import { decodeFodBody, encodeFodMsg, type FodMsg } from "../transport/ts/wire.ts";
+
+/** A framed message, `[4B LE len][JSON body]`, as the fake's peer reads it. */
+function decodeFodMsg(bytes: Uint8Array): FodMsg {
+  if (bytes.length < 4) throw new Error("FodMsg too short");
+  const len = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true);
+  return decodeFodBody(bytes.subarray(4, 4 + len));
+}
 
 /** web_sys checks `instanceof` on the bidi stream, which returns false for a bare object. */
 class WebTransportBidirectionalStream {

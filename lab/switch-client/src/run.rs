@@ -105,7 +105,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let (first, last) = args.frames;
     if args.ask == Ask::Fill {
         run.asked = (first..=last).collect();
-        run.send(FodMsg::StreamFrames { from: Some(first), to: Some(last) }).await;
+        run.send(FodMsg::StreamFrames { from: first, to: last }).await;
     }
     let mut pace = tokio::time::interval(Duration::from_millis(args.pace_ms));
     pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -159,7 +159,7 @@ impl Run<'_> {
     async fn send(&mut self, msg: FodMsg) {
         let (event, frame) = match msg {
             FodMsg::RequestFrame { frame } => ("ask", Some(frame)),
-            FodMsg::StreamFrames { from, .. } => ("fill", from),
+            FodMsg::StreamFrames { from, .. } => ("fill", Some(from)),
             _ => ("send", None),
         };
         self.rows.row(Instant::now(), event, frame, None, &format!("conn={}", self.conn));
@@ -378,7 +378,7 @@ impl Run<'_> {
     async fn ask_again(&mut self, frames: Vec<u32>) {
         match (self.args.ask, frames.first()) {
             (_, None) => {}
-            (Ask::Fill, Some(&from)) => self.send(FodMsg::StreamFrames { from: Some(from), to: Some(self.args.frames.1) }).await,
+            (Ask::Fill, Some(&from)) => self.send(FodMsg::StreamFrames { from, to: self.args.frames.1 }).await,
             (Ask::Pace, _) => {
                 for frame in frames {
                     self.send(FodMsg::RequestFrame { frame }).await;
