@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -674,6 +674,8 @@ Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the re
 | PR-STOP-ON-LEAVE-TRIAL-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | PR-STOP-ON-LEAVE-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: the release writes a view frame twice in most LTE visits) | 12-23 19:30 | — | `claude/opening-run-sent-twice` from `claude/release-v0`; the fix, its test; draft PR into `claude/release-v0` | 12-28 12:00 |
 | OPENING-RUN-SENT-TWICE-FIX-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | OPENING-RUN-SENT-TWICE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
+| OPENING-RUN-SENT-TWICE-FIX-2 (appended by OPENING-RUN-SENT-TWICE-FIX-REVIEW, 12-23: B1, the FIX arm ran the release's whole downloader; m1) | 12-23 20:05 | OPENING-RUN-SENT-TWICE-FIX-REVIEW done | `claude/opening-run-sent-twice`; the rig rerun with the fix's hunk only, the page corrected in place, two tests; PR 774 updated | 12-28 12:00 |
+| OPENING-RUN-SENT-TWICE-FIX-2-REVIEW (appended by OPENING-RUN-SENT-TWICE-FIX-REVIEW, 12-23) | 12-23 20:05 | OPENING-RUN-SENT-TWICE-FIX-2 done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-J1-TRACE (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23: B1, E's J1 loss unexplained by its rows) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW done | `claude/one-downloader-trial`; `exact-frames-as-further-indexes.md` §J1 traced, rows; PR 771 updated | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-J1-TRACE-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 12-23) | 12-23 19:55 | EXACT-ONE-DOWNLOADER-J1-TRACE done | blind, §Reviews; not merged | 12-29 20:00 |
 
@@ -5058,6 +5060,26 @@ frame lands before an earlier one, mutated by putting the trigger back; on the r
 ### OPENING-RUN-SENT-TWICE-FIX-REVIEW
 
 Blind, §Reviews: the test mutated, the rig's rows recomputed; ends "ready to merge: branch, commit" or the fix rows.
+
+### OPENING-RUN-SENT-TWICE-FIX-2 (appended by OPENING-RUN-SENT-TWICE-FIX-REVIEW, 2026-12-23: B1; m1)
+
+*Found (read, `docs/queue/OPENING-RUN-SENT-TWICE-FIX-REVIEW/findings.md` B1):* `lab/next-run/README.md` builds the FIX
+tree as the trial's `2f051f131` with `19cec357c`'s whole `client/transport/downloader.js`, which is `claude/release-v0`'s
+downloader (184 insertions, 94 deletions against the trial's file), so REL against FIX measured two downloaders, not the
+fix. *Decides:* whether the fix alone removes the re-send without slowing the refill. *Plan, simplest first.* (1) FIX tree
+= `2f051f131` + `log.patch` + the fix's hunk only (`git diff 19cec357c~1 19cec357c -- client/transport/downloader.js |
+git apply`, which applies cleanly); README and `fix-arm.patch`'s note say so. (2) The page corrected in place (a dated
+correction under §Protocol and §Results: the 12-23 rows kept, labelled as the release's downloader with the fix against the
+trial's), the rerun's protocol addition pushed before its first counted visit; REL against FIX, LTE X, 12 rounds, the same
+tests and margin, rows recomputed. (3) `docs/client/design.md`'s Decided row, `docs/ARCHITECTURE.md`'s line (m2's wrap) and
+the line doc carry the rerun's numbers. (4) m1: the findings' two probes as tests (a run's first frame landing last; a
+second copy of a run's frame after its next run), each mutated (`owed &&` dropped; `i >= from` as `i > from`). If the rerun
+still writes a frame twice under FIX, the page's third outcome holds: say so, and the code is not proposed.
+
+### OPENING-RUN-SENT-TWICE-FIX-2-REVIEW
+
+Blind, §Reviews: the FIX tree's downloader diffed against the trial's (the hunk only), the rows recomputed, the two tests
+mutated; ends "ready to merge: branch, commit" or the fix rows.
 
 ### EXACT-ONE-DOWNLOADER-J1-TRACE (appended by EXACT-ONE-DOWNLOADER-TRIAL-REVIEW, 2026-12-23: B1; m1)
 
