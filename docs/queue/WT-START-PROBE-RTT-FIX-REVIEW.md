@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:32 UTC
-heartbeat: 2026-12-23 13:32 UTC
+heartbeat: 2026-12-23 13:34 UTC
 by: qTQv5sc3
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-23 13:34 UTC: 2026-12-23 13:34 UTC: checks 1-4 done (page before run, order reproduced from seed, §11 numbers recomputed: all match). Next: cargo test bbr_s_first with/without lab-probe-rtt-clock-at-start on d755e26f3, redo 4 mutants, then findings + result
 2026-12-23 13:32 UTC: claimed. Next: the brief.
 
 ## Result
