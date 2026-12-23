@@ -1,6 +1,6 @@
 state: running
 started: 2026-12-22 22:07 UTC
-heartbeat: 2026-12-23 00:58 UTC
+heartbeat: 2026-12-23 01:05 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-22/phone-sitting-1/
 
@@ -10,6 +10,8 @@ a clean checkout. Data only: nothing decided here, no other row's state changed.
 
 ## Resume
 
+2026-12-23 01:05 UTC: step 4 done; step 5 (the timed links) running since 01:01 UTC, about 25 min. Then the end, which must restore
+`stay_on_while_plugged_in` to 0 and uninstall both probe apps.
 2026-12-23 00:58 UTC: steps 1 to 3 done, the host freed; the probe APKs arrived. Next: step 4 (the probe), step 5 (the links) if the
 owner has the time, then the end, which must restore `stay_on_while_plugged_in` to 0 and uninstall both probe apps.
 2026-12-23 00:36 UTC: steps 1 and 2 done; step 3 (cell S) stopped before any switch, the lab host's deploy older than the driver
@@ -84,3 +86,27 @@ What the rows also show, for whoever reads them:
 
 Mobile data: at most 0.46 GB (20 opens of 23.2 MB, as if all crossed mobile); not metered. Battery 35.3 to 37.5 °C, never paused.
 Limits: one phone, one home Wi-Fi, one carrier (LTE), one evening; one series of 50 frames in groups of 8, its view delivery.
+
+## Step 4: the app-shell probe (run 50958338669's APKs, both checksums as the run sheet's)
+
+`app-shell-probe/*.json`, one row a load; WebView 159.0.8154.107, `sdkInt` 36, `targetSdk` 37, a relaunch before each load. Expectations:
+`docs/native/evidence/app-shell-options.md`'s table.
+
+| check | load | read | expected there |
+| --- | --- | --- | --- |
+| I4 | the client's headers, allowlist set | `crossOriginIsolated` false, no `SharedArrayBuffer` | false |
+| I1 | + Document-Isolation-Policy, allowlist set | true; `SharedArrayBuffer`, a shared WebAssembly memory, and `Atomics.wait` in a worker | true |
+| I3 | the same, empty allowlist | false | false |
+| W2 | the default build, + Document-Isolation-Policy | the WebSocket did not open: "closed before open: code 1006"; the platform reports cleartext to 127.0.0.1 permitted; isolated | "opens on Android 17+, refused below (theory)" |
+| W1 | the three loads of the cleartext-allowed build | the WebSocket did not open in any, the same code; cleartext reported permitted | "opens"; refuted by "refused or no `open`" |
+| S1 | every load | the first chunk at 7-21 ms, the body's end at 1 528-1 575 ms | chunks before the end |
+| M1 | every load | byte-exact at 64 KiB to 4 MiB; median round trip 0.54-0.70 ms at 64 KiB, 11.0-12.4 ms at 4 MiB | exact |
+
+The message port was byte-exact too: 1.1-3.1 ms at 64 KiB, 13.4-21.1 ms at 4 MiB. `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is offered.
+**W1's cause is not known**: the same build opened its WebSocket on the emulator (WebView 162.0.8232.0, PR 618), so its rows do not carry over to this phone on that point. I2 and
+M2 are not asked by the probe; W3 is sitting 4's.
+
+**How the buttons were pressed**: the probe draws its first two buttons under the title bar on this Android 16 phone (edge to edge,
+target 37), where no finger reaches them. They were focused with Tab, the focus read back from the activity's view tree, and pressed
+with Enter (`tools/probe.py`): the same click handler, the app unchanged. Two tries before that saved no row: a tap that landed on the title bar, and
+W2's button not found because a failed layout dump left the previous app's behind. Each row names its own page and build. An overlay app of the owner's (a screen dimmer) was running.
