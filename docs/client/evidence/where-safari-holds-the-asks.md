@@ -346,3 +346,33 @@ rows [`lab/redial-after-drop/rows/restore-1/`](../../../lab/redial-after-drop/ro
   the restore turns a permanent freeze into repeated ones. By this section's rule, §11's hand-off is owed on these
   runners whatever real hardware shows. Not read: whether the context was lost a second time (the page's status keeps
   the first loss's text after a restore).
+
+## 15. Where Safari waits, read on the runner; a copied hand-off (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether §14's reading of WebKit's source holds on the runner, and whether a hand-off that keeps the frame off
+the page's thread (`copied`) frees the hold as `bitmap` does. If it does, it is proposed beside §11's; if not, §11's stays
+the only fix found.
+
+*Theory* (§14, from the source, not checked): the hold is a synchronous call from the worker's thread to Safari's GPU
+process in the canvas's commit to its placeholder, which gives up after WebKit's 15 s; the web process then reports the
+GPU process unresponsive, the UI process terminates it, and the context is lost and restored when it relaunches.
+
+**The run**: `handoff.py --stacks`, §10's stand-in with one more arm: `copied` paints into the worker's own
+`OffscreenCanvas` and draws it with `drawImage` onto the transferred canvas's 2D context. Arms `transferred`, `bitmap`,
+`copied` in Safari, the same three in Chrome, two rounds each, seed 1224, both runner images, workflow
+`safari-hold-source.yml`. In every Safari round, from the last step's send, `held_stacks.sh` samples every thread of
+Safari's GPU and web content processes for 4 s (`spindump`), and after the round keeps the WebKit log's lines of the
+last 75 s that name a timeout, an unresponsive or terminated process, a lost context or the GPU process. The first run in
+which every arm reads is counted. *Fixtures and limits*: §10's; the runners' virtual GPU; `spindump` and `log` as root.
+
+*Predictions* (theory):
+
+* `transferred` holds as in §10 (6 of 6 there). During its hold, the stacks show the worker's thread in the web content
+  process waiting in a synchronous send under `OffscreenCanvas::commitToPlaceholderCanvas`; the log shows a failed
+  synchronous send and the GPU process terminated as unresponsive, within 1 s of the loss. **Refuted** if the log names
+  no unresponsive or terminated GPU process in a round that lost its context (the loss then has another source), or if
+  the worker's thread is not in that commit during the hold.
+* The GPU process's stacks name what its work queue waits on; the source does not predict it (§14 (2)), so any reading
+  is reported as found.
+* `bitmap`: no hold, as in §10. `copied`: the source does not decide it: it holds if the wait is in the placeholder's
+  path (shared by every context), not if it is in WebGL's display buffer (§14 (1)). Chrome: no hold in any arm.
