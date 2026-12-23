@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+-- added by the row: the full gate stopped at its prerequisites (the WASM client's build output, client/transport/wasm/pkg/, is absent in this container and the row builds nothing). Its docs steps were run by hand on claude/phone-sitting-1-read 34ad0db15 (release-v0's tip an ancestor, so the scratch merge is the branch itself): comment budget ok; line docs within 12 288 bytes; check_links.py: 3 unresolved, all in files this branch does not touch (docs/av1/queue.md, docs/cloud-queue.md); no personal path. CI's gate on the PR is to be read.
