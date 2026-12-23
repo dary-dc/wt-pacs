@@ -1,0 +1,11 @@
+--- a/server/src/transport/server.rs (the fix with port reuse)
++++ b/server/src/transport/server.rs (the filter removed)
+@@ -2706,7 +2706,7 @@
+         } else {
+             datagram.get(6..6 + usize::from(datagram[5]))
+         };
+-        destination == Some(cid)
++        destination == Some(cid) || true
+     }
+ 
+     fn carries_one_rtt(mut datagram: &[u8]) -> bool {

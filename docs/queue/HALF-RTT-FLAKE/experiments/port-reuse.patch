@@ -1,0 +1,25 @@
+--- a/server/src/transport/server.rs (the fix)
++++ b/server/src/transport/server.rs (each relay takes the previous relay's back port)
+@@ -2636,7 +2636,13 @@
+         const HELLO_GAP: Duration = Duration::from_micros(3400);
+         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+         let relay = front.local_addr().expect("relay addr");
+-        let back = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
++        let back = Arc::new({
++            let mut s = None;
++            if let Some(p) = *LASTBACK.lock().unwrap() { for _ in 0..200 { if let Ok(x) = tokio::net::UdpSocket::bind(("127.0.0.1", p)).await { s = Some(x); break; } tokio::time::sleep(Duration::from_millis(1)).await; } }
++            let s = match s { Some(s) => s, None => tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay") };
++            *LASTBACK.lock().unwrap() = Some(s.local_addr().unwrap().port());
++            s
++        });
+         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+         let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+         let log = seen.clone();
+@@ -2687,6 +2693,7 @@
+     /// RFC 9000 §17: a datagram's packets in turn, long headers skipped by their Length, until a
+     /// short header — always the last.
+     /// RFC 9000 §17.2: a long header's Source Connection ID, after the version and the Destination's.
++    static LASTBACK: std::sync::Mutex<Option<u16>> = std::sync::Mutex::new(None);
+     fn source_cid(datagram: &[u8]) -> &[u8] {
+         let length = 6 + usize::from(datagram[5]);
+         &datagram[length + 1..length + 1 + usize::from(datagram[length])]

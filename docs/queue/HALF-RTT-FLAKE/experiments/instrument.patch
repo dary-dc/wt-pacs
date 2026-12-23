@@ -1,0 +1,57 @@
+diff --git a/server/src/transport/server.rs b/server/src/transport/server.rs
+index 8aec44bf6..1b6f18976 100644
+--- a/server/src/transport/server.rs
++++ b/server/src/transport/server.rs
+@@ -2629,12 +2629,19 @@ mod tests {
+     /// sends in that span answers the client: the datagrams of its first flight that carry a
+     /// 1-RTT packet.
+     async fn half_rtt_datagrams(port: u16, cert_hash: [u8; 32]) -> usize {
++        UPLOG.lock().unwrap().clear();
+         const HOLD: Duration = Duration::from_millis(50);
+         // Firefox's ClientHello spans two datagrams, the second 3.4 ms behind the first here.
+         const HELLO_GAP: Duration = Duration::from_micros(3400);
+         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
+         let relay = front.local_addr().expect("relay addr");
+-        let back = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
++        let back = Arc::new({
++            let mut s = None;
++            if std::env::var("DBGREUSE").is_ok() { if let Some(p) = *LASTBACK.lock().unwrap() { for _ in 0..200 { if let Ok(x) = tokio::net::UdpSocket::bind(("127.0.0.1", p)).await { s = Some(x); break; } tokio::time::sleep(Duration::from_millis(1)).await; } } }
++            let s = match s { Some(s) => s, None => tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay") };
++            *LASTBACK.lock().unwrap() = Some(s.local_addr().unwrap().port());
++            s
++        });
+         back.connect(("127.0.0.1", port)).await.expect("relay upstream");
+         let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+         let log = seen.clone();
+@@ -2649,10 +2656,10 @@ mod tests {
+                         if sent == 2 {
+                             tokio::time::sleep(HELLO_GAP).await;
+                         }
+-                        back.send(&up[..n]).await.ok();
++                        back.send(&up[..n]).await.ok(); if sent == 2 { if let Ok(ms) = std::env::var("DBGSTALL") { tokio::time::sleep(Duration::from_millis(ms.parse().unwrap())).await; } } UPLOG.lock().unwrap().push(tokio::time::Instant::now());
+                     }
+                     Ok(n) = back.recv(&mut down) => {
+-                        log.lock().unwrap().push((tokio::time::Instant::now(), carries_one_rtt(&down[..n])));
++                        log.lock().unwrap().push((tokio::time::Instant::now(), carries_one_rtt(&down[..n]), n, down[0]));
+                         let (front, d, to) = (front.clone(), down[..n].to_vec(), client);
+                         tokio::spawn(async move {
+                             tokio::time::sleep(HOLD).await;
+@@ -2673,12 +2680,16 @@ mod tests {
+         connection.close(0u32.into(), b"");
+         relaying.abort();
+         let seen = seen.lock().unwrap().clone();
+-        let first = seen.first().map(|(at, _)| *at).expect("the server answered nothing");
+-        seen.iter().filter(|(at, one_rtt)| *at < first + HOLD && *one_rtt).count()
++        let first = seen.first().map(|(at, ..)| *at).expect("the server answered nothing");
++        let c = seen.iter().filter(|(at, one_rtt, ..)| *at < first + HOLD && *one_rtt).count();
++        if c > 2 || std::env::var("DBGALL").is_ok() { eprintln!("DEBUGFLIGHT up={:?} {:?}", UPLOG.lock().unwrap().iter().map(|u| first.saturating_duration_since(*u).as_micros()).collect::<Vec<_>>(), seen.iter().map(|(at,o,n,b)| ((*at-first).as_micros(), *o, *n, format!("{b:02x}"))).collect::<Vec<_>>()); }
++        c
+     }
+ 
+     /// RFC 9000 §17: a datagram's packets in turn, long headers skipped by their Length, until a
+     /// short header — always the last.
++    static LASTBACK: std::sync::Mutex<Option<u16>> = std::sync::Mutex::new(None);
++    static UPLOG: std::sync::Mutex<Vec<tokio::time::Instant>> = std::sync::Mutex::new(Vec::new());
+     fn carries_one_rtt(mut datagram: &[u8]) -> bool {
+         fn varint(b: &[u8]) -> (usize, usize) {
+             let len = 1 << (b[0] >> 6);

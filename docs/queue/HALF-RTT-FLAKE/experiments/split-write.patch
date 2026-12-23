@@ -1,0 +1,9 @@
+Applied to the patched crate's generated source (target/.../out/wtransport-0.7.2/src/driver/streams/mod.rs,
+`upgrade_with_frame`), then restored; the restored build's test binary is byte-identical to the fix's.
+-            proto.write_frame_async(frame, &mut bytes).await?;
+-            wtransport_proto::bytes::BytesWriterAsync::put_buffer(&mut self.stream, &bytes).await?;
++            wtransport_proto::bytes::BytesWriterAsync::put_buffer(&mut self.stream, &bytes).await?;
++            tokio::task::yield_now().await;
++            bytes.clear();
++            proto.write_frame_async(frame, &mut bytes).await?;
++            wtransport_proto::bytes::BytesWriterAsync::put_buffer(&mut self.stream, &bytes).await?;
