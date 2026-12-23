@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 17:19 UTC
-heartbeat: 2026-12-23 17:19 UTC
+heartbeat: 2026-12-23 17:24 UTC
 by: rKgdvFnU
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether PR 766 (`claude/wifi-switch-during-dial-fix` 40a9057be) is read
 
 ## Resume
 
+2026-12-23 17:24 UTC: findings pushed (docs/queue/WIFI-SWITCH-DURING-DIAL-FIX-REVIEW/findings.md): no blocker, M1 test gap. Next: append WIFI-SWITCH-DURING-DIAL-FIX-2 and its review to docs/queue-measure-2026-12-22.md, then ledger done.
 2026-12-23 17:19 UTC: claimed. Next: the brief.
 
 ## Result
