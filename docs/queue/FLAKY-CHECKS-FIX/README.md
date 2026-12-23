@@ -68,7 +68,13 @@ watch's note removed fails at once ("the server never wrote it").
 
 Before against after (measured, `raw/`), 40 runs each, interleaved, seed 20261226:
 
-RESULT_TABLE
+| tree | ask test failed | goodbye test failed |
+| --- | --- | --- |
+| 4a4e1d1cd (before) | 9/40 | 0/40 |
+| af1bced46 | 0/40 | 1/40 |
+
+Derived: one-sided Fisher exact on the ask test, p 0.001. Verdict, scope as above: **fixed** for this container's
+load; the test now makes its claim about the server's priorities through a client that does not reorder them.
 
 ## 2. `telemetry-check.mjs`'s `pictured()` on the list page
 
@@ -85,14 +91,36 @@ starts its navigation `late` ms after the click. It lacks the product's list and
 | 0 ms | 3/3 pass | 3/3 pass |
 | 100 ms | 3/3 fail, CI's TypeError | 3/3 pass |
 
-## 3. Seen, not fixed here
+## 3. `a_goodbye_right_after_the_asks_still_gets_every_frame`
 
-* `a_goodbye_right_after_the_asks_still_gets_every_frame`: 1 of 30 `full` runs in `load/`, 1 of 40 on each tree in
-  `witness/`, `accept a frame's uni: ApplicationClosed`. Read, not measured: the server closes once its frames' streams
-  are acknowledged (`Link::finish`), and acknowledged is not read. quinn 0.11 drains a closed connection's received
-  streams ("Check for incoming streams before checking `state.error` so that already-received streams, which are
-  necessarily finite, can be drained from a closed connection.", `quinn/src/connection.rs` `poll_accept`), but
-  wtransport 0.7.2's driver returns at the first error of any branch of its `run_impl` loop (`result?;`), so the uni
-  streams it has not handed on are lost to a client that reads late. Fix row appended: GOODBYE-CLOSE-FIX.
+Failed 1 of 30 `full` runs in `load/`, 1 of 40 on each tree in `witness/`, 1 of 40 after in `raw/`, none in `no629`
+or `alone`: `accept a frame's uni: ApplicationClosed`. Read, not measured: the server closes once its frames' streams
+are acknowledged (`Link::finish`), and acknowledged is not read. quinn 0.11 keeps a closed connection's received
+streams ("Check for incoming streams before checking `state.error` so that already-received streams, which are
+necessarily finite, can be drained from a closed connection.", `quinn/src/connection.rs` `poll_accept`), but
+wtransport 0.7.2's driver returns at the first error of any branch of its `run_impl` loop (`result?;`) and the uni
+streams it has not handed on go with it, so a test reading late loses frames the server delivered. The server's
+behaviour did not move with #629 (its goodbye path ends the loop at the next frame; with every ask already queued
+ahead of the goodbye, all are served): the test did, from one fill to 24 asks. Fix (574c88dc9): the test dials raw
+QUIC and reads each stream to its end. Mutated: `Link::finish` without its wait for acknowledgements fails 3 of 3
+(`a frame cut at the goodbye`). Whether a browser keeps streams it received past a close is not read here; a reader
+that says goodbye does not want more frames, so no reader pays for it today.
+
+Final, both fixes (measured, `final/`), 40 runs each, interleaved, seed 20261227:
+
+FINAL_TABLE
+
+## 4. Seen, not fixed here
+
 * `the_half_rtt_flight_fits_what_a_client_keeps_undecrypted`: 1 of 90 runs in `load/` (`tip.73.log`, `no629` arm).
-  Cause not read; in GOODBYE-CLOSE-FIX's brief.
+  Cause not read; row HALF-RTT-FLAKE appended with its review.
+
+## For the owner
+
+Two server tests failed now and then under the whole test suite, more often since #629 added two heavy tests that
+take cores at the same time. Neither failure was the server's: both tests used the same WebTransport client library
+as their reader, and that library, under load, either kept the asked frame behind streams still waiting for their
+first bytes (at most four wait at once) or dropped frames that had arrived when the server closed. The tests now
+dial the server's raw QUIC mapping, which hands each stream to the test as it arrives and keeps it past a close, and
+the priority test no longer guesses with sleeps when the server has written: it waits until the server has handed
+the frames to QUIC. The deploy check that read the list page's status now waits for the viewer's address first.
