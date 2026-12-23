@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 09:28 UTC
-heartbeat: 2026-12-23 09:54 UTC
+heartbeat: 2026-12-23 10:04 UTC
 by: P6WMCawQ
-outputs: (none yet)
+outputs: docs/queue/TCP-CONTROLLERS-FIX-REVIEW/findings.md; ready to merge: claude/ws-controller 7cbe995d0 (PR 724), claude/ws-controller-run bd137bdb5 (PR 732); CI gate via claude/release-ws-controller run 51298864799
 
 ## Plan
 
@@ -24,3 +24,12 @@ Checked by: commands' output quoted in findings.md.
 2026-12-23 09:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker: `docs/queue/TCP-CONTROLLERS-FIX-REVIEW/findings.md`.
+Ready to merge: `claude/ws-controller`, `7cbe995d0` (PR 724 into `claude/release-v0`); `claude/ws-controller-run`, `bd137bdb5` (PR 732 into `claude/tcp-controllers`).
+Server change as briefed: `TCP_CONGESTION` on the WebSocket listener, read back into `ws_congestion=`, a refusal keeps the default with one WARN; host-setup permits `bbr` without moving any default. Shown here: an unprivileged socket is refused (`EPERM`) a controller not on the permitted list.
+Tests rerun green; 15 mutants redone across server, host-setup, summary.py and check 1, every one killed. CI's whole gate green on `7cbe995d0` (run 51298864799, via `claude/release-ws-controller`).
+Run: page §12 at `299119a2c` before both runs; 240 rows name it; `summary.md` recomputed line for line; §12.1's figures hold inside 20 Mbit/s, 40 ms, two loss forms, GitHub runners.
+Minors: m1 `run_server`'s wiring untested (a mutant passing `"bbr"` survives every server test); m2 two §12.1 figures (first dial "every" 0.13 s: 3 of 240 took 1.1–1.25 s; a byte median from a mixed count); m3 design.md labels §10's derived 17 of 40 as measured; n1–n3.
+In plain words: the server change does what it says, its tests catch it breaking, and the numbers on the page come out of the rows. The WebSocket fallback now gets BBR on a stock host, which on a lossy link fills 3 to 6 times faster and rarely reconnects.
+Line doc not edited: the review pushes nothing to the reviewed branches.
