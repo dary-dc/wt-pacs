@@ -429,6 +429,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | QUIC-PART-LEVERS-REVIEW | 12-23 05:00 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | QUIC-PART-LEVERS-FIX | 12-23 05:45 | — | `claude/quic-part-levers`: B1, M1, m1–m3, n1 of the review; PR 711 updated | 12-27 12:00 |
 | QUIC-PART-LEVERS-FIX-REVIEW | 12-23 05:45 | QUIC-PART-LEVERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| QUIC-PART-LEVERS-FIX-2 | 12-23 06:15 | — | `claude/quic-part-levers`: N1 of the fix review; PR 711 updated | 12-27 12:00 |
+| QUIC-PART-LEVERS-FIX-2-REVIEW | 12-23 06:15 | QUIC-PART-LEVERS-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-OWED-CELLS | 12-23 04:00 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
 | PHONE-OWED-CELLS-REVIEW | 12-23 04:00 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
 | APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: `docs/app/README.md` and one evidence page; draft PR | 12-26 12:00 |
@@ -3156,6 +3158,21 @@ doc within its size on the merged tree, PR 711 updated.
 
 Blind, §Reviews: B1, M1, m1–m3, n1 closed against the findings, each new quote re-read at its source, nothing else
 changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### QUIC-PART-LEVERS-FIX-2 (appended by QUIC-PART-LEVERS-FIX-REVIEW, 2026-12-23: major N1)
+
+*Plan.* From `docs/queue/QUIC-PART-LEVERS-FIX-REVIEW/findings.md` N1. Decided: `docs/native/evidence/quic-part-levers.md`
+on `claude/quic-part-levers` only, corrected in place (*was* given); nothing built or run. §1.5's option 3 says, with the
+source (v6.12 `include/net/inet_hashtables.h` `inet_steal_sock`, `net/ipv4/inet_hashtables.c:351–367`,
+`net/ipv4/udp.c:2425`, sha256 prefixes in the findings, added to the sources table), that a socket assigned from TC is
+re-selected inside a reuseport group, and gives what makes it work (sockets outside a reuseport group, or a hand-off the
+reuseport program reads), each with its cost, labelled theory; §3's clause moves with it. Rules out: a verdict moved,
+a new page. Checked by: each new quote found at its pin, the line doc within its size on the merged tree, PR 711 updated.
+
+### QUIC-PART-LEVERS-FIX-2-REVIEW
+
+Blind, §Reviews: N1 closed against the findings, each new quote re-read at its source, nothing else changed. Ends
+"ready to merge: branch, commit" or fix rows.
 
 ### PHONE-OWED-CELLS
 
