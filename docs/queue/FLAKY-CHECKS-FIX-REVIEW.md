@@ -4,6 +4,15 @@ heartbeat: 2026-12-23 02:22 UTC
 by: bKPEXHMW
 outputs: (none yet)
 
+## Plan
+Blind review of PR 699 (`claude/flaky-checks-fix` 47e0cb773 against `claude/release-gather-fixes` 4a4e1d1cd), by §Reviews.
+1. Diff read: only the two server tests, a `#[cfg(test)]` watch in `link.rs`, `telemetry-check.mjs`'s wait, the line doc; nothing outside the brief.
+2. Cause shown, not assumed: the README's load arms and the wtransport source it quotes, read at the pinned versions; the goodbye test's move to raw QUIC still runs the shared `Link::finish`.
+3. No test weakened: old against new claims side by side; the new ask test fails on an ask at fill priority.
+4. Counts redone: both trees' unit-test binaries built here, 40 whole-suite runs each, interleaved, new seed, failures counted (one container, 4 cores, debug).
+5. Mutants redone: ask at fill priority; `Link::finish` without its ack wait; the watch's note removed; telemetry-check's old wait on the stand-in.
+6. Simpler form looked for. Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-23 02:22 UTC: claimed. Next: the brief.
