@@ -1,0 +1,47 @@
+name: policer-profile
+
+# lab/host/egress-profile_test.sh on a runner, then on two mutants of the helper that must fail at the policer's checks:
+# the old queue below netem, and a police before the device splits a send.
+on:
+  push:
+    branches: [claude/policer-profile-fix]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The profile's test
+        run: |
+          uname -r; tc -V
+          sudo bash lab/host/egress-profile_test.sh 2>&1 | tee test.txt
+      - name: Mutants
+        run: |
+          mutant() {
+            local d; d=$(mktemp -d); cp lab/host/egress-profile_test.sh "$d/"; cp lab/host/egress-profile "$d/"
+            sed -i "$2" "$d/egress-profile"
+            if sudo bash "$d/egress-profile_test.sh" >"$1.txt" 2>&1; then echo "$1 survived"; exit 1; fi
+            echo "$1: $(grep FAIL "$1.txt")"
+            grep -q "$3" "$1.txt" || { echo "$1 failed elsewhere"; tail -5 "$1.txt"; exit 1; }
+          }
+          mutant queue-below-netem \
+            '/handle 7a72: netem/a [[ $1 == policer-10 ]] && tc qdisc add dev "$dev" parent 7a72:1 handle 7a74: tbf rate 10mbit burst 32kb limit 3kb' \
+            "FAIL: policer-10 cut a send"
+          mutant police-before-split \
+            's/tc qdisc add dev "$dev" parent 7a71:1 handle 7a73: prio/{ tc qdisc del dev "$dev" clsact 2>\/dev\/null || true; tc qdisc add dev "$dev" clsact; }/; s/parent 7a73: matchall classid 7a73:1/egress matchall/; s/parent=7a73:1/parent=7a71:1/; s/filter show dev "$dev" parent 7a73:/filter show dev "$dev" egress/' \
+            "FAIL: the police judged 20 times"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: policer-profile
+          path: "*.txt"
