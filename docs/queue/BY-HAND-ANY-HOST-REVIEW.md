@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:50 UTC
-heartbeat: 2026-12-23 18:50 UTC
+heartbeat: 2026-12-23 18:52 UTC
 by: rXEP8wsN
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ outputs: (none yet)
 
 ## Resume
 
+2026-12-23 18:52 UTC: read page, workflow, compose diff, raw rows, CI run 51409384279 (green); no blocker so far; next: gate --quick on new-machine merged onto release-v0 in a scratch tree, a mutant of the extraction, findings
 2026-12-23 18:50 UTC: claimed. Next: the brief.
 
 ## Result
