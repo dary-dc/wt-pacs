@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:13 UTC
-heartbeat: 2026-12-23 18:13 UTC
+heartbeat: 2026-12-23 18:14 UTC
 by: 8yaX3HW8
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Decides: whether `claude/host-by-hand` at `c1999ac38` (BY-HAND-REPORTS-FIX: `f1f
 
 ## Resume
 
+2026-12-23 18:14 UTC: 18:25 UTC: diff read, runs 51401377975/51402566338 green 4/4, mutants clean and red; M1 found (reopen() count check non-binding under set -e, folder mutant shows [ 0 = 1 ] passed). Next: gate size checks, findings.md, fix row, done
 2026-12-23 18:13 UTC: claimed. Next: the brief.
 
 ## Result
