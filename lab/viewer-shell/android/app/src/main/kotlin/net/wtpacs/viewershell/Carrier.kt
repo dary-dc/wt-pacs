@@ -50,9 +50,13 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
         socket = client.newWebSocket(Request.Builder().url(RELAY + query).build(), Listener())
     }
 
-    private fun post(message: WebMessageCompat) = ui.post { if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message) }
+    private fun post(message: WebMessageCompat) {
+        ui.post { if (!ended || message.type == WebMessageCompat.TYPE_STRING) port.postMessage(message) }
+    }
 
-    private fun link(o: JSONObject) = post(WebMessageCompat(o.toString()))
+    private fun link(o: JSONObject) {
+        post(WebMessageCompat(o.toString()))
+    }
 
     private inner class Listener : WebSocketListener() {
         override fun onOpen(webSocket: WebSocket, response: Response) {
@@ -69,10 +73,15 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
             link(JSONObject().put("link", "open"))
         }
 
-        override fun onMessage(webSocket: WebSocket, text: String) = post(WebMessageCompat(text))
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            post(WebMessageCompat(text))
+        }
 
         override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-            if (!shared) return post(WebMessageCompat(bytes.toByteArray()))
+            if (!shared) {
+                post(WebMessageCompat(bytes.toByteArray()))
+                return
+            }
             var i = 0
             while (i < bytes.size && !ended) {
                 val n = minOf(RING_BYTES / 4, bytes.size - i)
@@ -81,11 +90,17 @@ class Carrier(private val port: WebMessagePortCompat, url: String, private val s
             }
         }
 
-        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) = webSocket.close(code, reason)
+        override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+            webSocket.close(code, reason)
+        }
 
-        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = end(code, reason)
+        override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+            end(code, reason)
+        }
 
-        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = end(1006, t.toString())
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            end(1006, t.toString())
+        }
     }
 
     /** Whole and contiguous: a part that does not fit before the ring's end starts the next lap. Blocks for credit. */
