@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 19:03 UTC
-heartbeat: 2026-12-23 19:21 UTC
+heartbeat: 2026-12-23 19:23 UTC
 by: kcuzY5tr
-outputs: claude/release-gather-3, 1c19188ec, PR 770
+outputs: claude/release-gather-3, c88b83f27, PR 770
 
 ## Resume
 
+2026-12-23 19:23 UTC: c88b83f27: gate's personal-path check (runner home in the wifi branch's raw emulator.log) fixed; gate on 1c19188ec failed only there. Next: read gate on c88b83f27 and release-browsers on b271dce54 (WebKit logging), then done
 2026-12-23 19:21 UTC: Run 51415644961 on 808596b0b: fallback green, Chromium and Firefox open the series (3/3 exact), WebKit without WT: no result in 120 s, no page error. b271dce54 adds a Chromium-without-WT control and WebKit logging; next: read its release-browsers run, the gate runs, then done
 2026-12-23 19:12 UTC: 1c19188ec: line docs trimmed under 12288; draft PR 770. Next: read CI (gate on 1c19188ec, release-browsers 51415644961 on 808596b0b), then image.yml note, done
 2026-12-23 19:11 UTC: 808596b0b: workflow release-browsers.yml (fallback check; Chromium, Firefox, WebKit-without-WT) pushed; mutants all caught (docs/queue/RELEASE-GATHER-3/mutants.md); local gate stops at prerequisites (no wasm-pack, not installed). Next: read CI runs on claude/release-gather-3 (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/release-gather-3), draft PR, done
