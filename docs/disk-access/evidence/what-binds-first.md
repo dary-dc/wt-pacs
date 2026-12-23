@@ -250,3 +250,12 @@ stage runs to its summary with every column filled: device bytes and busy time, 
 asker's rows beside the fills, the three arms in order. Untimed, one round, one host's virtual disk in use by nothing
 else known: no number is taken from it.
 
+**Rerun 2026-12-23 with the read-twice measure**, the same command and container class (4 vCPU, 16 GiB, ext4 on a whole
+virtio disk, `lru_gen` absent, 15.7 GiB available, nothing else known on the disk; a 20 GiB series the script made):
+exit 0, the cells 6 s. Each fill's unserved last window measured 3 870 816 B a session (0.92 × `FILL_WINDOW`) at one
+session; **read twice 1.00 in all six cells**, at four sessions 31 883 264 B ÷ (16 400 000 + 4 × 3 870 816) exactly
+in two arms, within one page in the third. The refaults were again 4 096 B a device page in every cell (1 946 and 7 784)
+with nothing read twice, which is why they are out of the summary. Untimed, one round, no pressure: it shows the measure
+reads 1.0 where nothing is read twice, not that it rises where something is. Rows:
+`claude/work-ledger:docs/queue/DISK-FILLS-FIRST-FIX/smoke/`.
+
