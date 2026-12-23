@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 07:46 UTC
-heartbeat: 2026-12-23 08:08 UTC
+heartbeat: 2026-12-23 08:20 UTC
 by: GjVtqLDc
-outputs: claude/redial-after-drop-fix cb9df960c
+outputs: claude/redial-after-drop-fix cae9bbf35, draft PR 725
 
 ## Resume
 
@@ -14,3 +14,10 @@ outputs: claude/redial-after-drop-fix cb9df960c
 2026-12-23 07:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Chrome's own net-log of each dial (two setup runs) shows the cause: a dial made while the address is gone resends at +0, +0.4, +1.1, +2.4 s and Chrome ends it itself at ~4.1 s ("Timeout:4s"), so a dial crossing the restore never sees the path return; the downloader then slept a further `redialMs` (1 s). Fix in `resume()`: tries start `redialMs` apart (a dial held past it is followed at once), and `tries` 5 → 6 to cover as long a loss (every fix round on a 20 s loss was served by its 6th re-dial). New test mutated three ways; two budget tests follow the default.
+Counted (run 51282772359, pre-registered at 92a670547; one macos-26 runner, Chrome 159, loopback alias removed, fix and current pages interleaved, 3 rounds a cell): 3 s loss R+1.04–1.14 s with the fix vs R+1.96–2.15 s, 3 of 3, within 1.5 s; 20 s loss 0.94–1.18 vs 0.58–1.00 (not separated); control unchanged; nothing shown failed. Options (1) re-ask order (0.01–0.02 s here) and (2) overlapping dials (the browser's handshake throttle) not taken, reasons in §4. The `error 46` handshake was not seen again (0 of 10). Safari not read (waits on SAFARI-STEPPING-STALL).
+What stays: the crossing dial's own 4 s timer, 0 to ~4.2 s by the loss's length (derived); REDIAL-CROSSING-DIAL appended to measure it.
+gate.sh not run here (no wasm-pack: client/transport/wasm/pkg missing); the four client node tests and the comment budget pass; the gate on the merged tree is the review's.
+Outputs: claude/redial-after-drop-fix cae9bbf35, draft PR 725 into claude/viewer-across-drops; docs/transport/evidence/redial-after-a-drop.md §4.
+For the owner: after a 3 s network cut Chrome now brings the reader's picture back in about 1.1 s instead of 2.1 s, because the viewer no longer waits an extra second after Chrome gives up on the attempt it made while the network was gone. A cut that ends just after a new attempt started can still cost up to about 4 s, which is Chrome's own timer; the next row measures how often.
