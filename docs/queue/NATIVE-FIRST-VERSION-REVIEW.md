@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 15:32 UTC
-heartbeat: 2026-12-23 15:33 UTC
+heartbeat: 2026-12-23 15:35 UTC
 by: JDsLttt7
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or appends -FIX and -FIX-REVIEW rows; find
 
 ## Resume
 
+2026-12-23 15:35 UTC: Quotes (web, repo, quinn 0.11.11 rebind:243) and §2/§4 arithmetic checked; candidate blocker: §5's MBB arm blocks its pace asks during the dial (run.rs move_or_redial) and B-dead ignores the handshake PTO (~1.0 s, quinn-proto 0.11.19). Next: design.md diff, line-doc size on scratch merge, findings.md
 2026-12-23 15:33 UTC: Plan pushed; reading 389b418df's page docs/native/evidence/first-version.md against its sources. Next: quotes, recomputation, findings to docs/queue/NATIVE-FIRST-VERSION-REVIEW/findings.md
 2026-12-23 15:32 UTC: claimed. Next: the brief.
 
