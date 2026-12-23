@@ -100,7 +100,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
 * [Short drops](../transport/evidence/short-drops.md): over #680; #715, in review.
-* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715, in review; its re-dial fix (§4, `claude/redial-after-drop-fix`) and the crossing dial (§5, nothing to fix, `claude/redial-crossing-dial`), drafts.
+* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715, in review; its re-dial fix (§4, `claude/redial-after-drop-fix`) and the crossing dial (§5, nothing to fix, `claude/redial-crossing-dial`, #729), drafts.
 
 ## PRs
 
