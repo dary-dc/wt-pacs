@@ -43,9 +43,9 @@ rest of its frame (`docs/WIRE.md` §FoD messages, read).
 | part (U:§3) | where | its test, mutated |
 | --- | --- | --- |
 | a cancel on `requestFrame`: the ask rejected as cancelled, its stream stopped at once or when its head comes | `frame-session.ts` `cancelFrame` | `aCancelledAskStopsItsStream`; the stop not called, the later head not stopped, the waiter left armed: each fails |
-| the consumer's side: the ask rejected at once, the downloader told | `consumer.js` `cancel` | `aCancelRejectsAndTellsTheDownloader`; the unasked frame's cancel sent, rejected as lost: each fails |
+| the consumer's side: the ask rejected at once, the downloader told | `consumer.js` `cancel` | `aCancelRejectsAndTellsTheDownloader`; the unasked frame's cancel sent, rejected as lost, the waiter kept (asked again refused): each fails |
 | its release in the downloader: the record let go, nothing failed to the consumer, asked again on the wire | `downloader.js` `ask`, the `cancel` message | `aCancelledAskIsReleased`; the release removed, the record kept, the key ignored: each fails |
-| a third outcome in `#fetchExact`: the slice still asked, the fill's pause lifted, asked again only when shown | `controller.js` `show`, `#left`, `#askExactAhead` | `the stopOnLeave key cancels an exact ask when the reader leaves its slice`; no cancel, no third outcome, re-asked while near, `#fetching` kept: each fails |
+| a third outcome in `#fetchExact`: the slice still asked, the fill's pause lifted, asked again only when shown | `controller.js` `show`, `#left`, `#askExactAhead` | `the stopOnLeave key cancels an exact ask when the reader leaves its slice`, `stopOnLeave asks a pressed slice again on return while the left slice's ask is cancelled`, `stopOnLeave never asks a left slice while it is only near`; no cancel, no third outcome, re-asked while near, `#fetching` kept, `#left` asking nothing: each fails |
 
 **Counted** (source lines, tests and comments left out; `git diff -U0 2f051f131 b16e8beb5 -- client`, read): **+30 −3**, of
 which 5 are the lab key's (its entry, the controller's field, its two hand-offs, the downloader's check). Nothing in the server.
@@ -105,20 +105,25 @@ rounds of each cell, form and arm, then rounds added by the rule (CLEAN to 24, L
 summaries [against REL](../../../lab/stop-on-leave/rows/count-1223-vs-REL.txt), [against PR](../../../lab/stop-on-leave/rows/count-1223-vs-PR.txt).
 Each figure: PRS's round-paired median Δ against PR, its 95 % bootstrap interval, n paired rounds; negative is faster.
 
-| form | the press (X) | J1 (XJ) | link bytes (XJ, fill done) | the rule |
+| form | the press (X) | J1 (XJ) | link bytes (XJ, fill done): REL, PR, PRS for each byte needed; PRS − PR | the rule |
 | --- | --- | --- | --- | --- |
-| DEEP18 | −3 ms [−15, +76], n 12; margin 135: pass | **−113 ms [−186, −62]**, n 11; PR 811: **below** | −1.90 MB [−2.09, −1.80]: pass | **decided: J1 below** |
-| LTE | +5 [−32, +47], n 12; margin 58: pass | **−87 [−108, −21]**, n 12; PR 498: **below** | −1.82 MB [−2.18, −1.71]: pass | **decided: J1 below** |
-| CLEAN | −1 [−15, +21], n 24; margin 33: pass | −1 [−23, +11], n 24; margin 27: no gain | −1.16 MB [−1.35, −1.03]: pass | **decided: no gain** |
-| LOSS | −8 [−22, +10], n 46; margin 121: pass | −225 [−377, −117], n 45; margin 109; width 260 | −3.76 MB [−4.37, −3.53]: pass | **not decided**: J1's interval over twice its margin at 48 rounds |
+| DEEP18 | −3 ms [−15, +76], n 12; margin 135: pass | **−113 ms [−186, −62]**, n 11; PR 811: **below** | 1.48×, 1.06×, **0.87×**; −1.90 MB [−2.09, −1.80]: pass | **decided: J1 below** |
+| LTE | +5 [−32, +47], n 12; margin 58: pass | **−87 [−108, −21]**, n 12; PR 498: **below** | 1.53×, 1.53×, **1.32×**; −1.82 MB [−2.18, −1.71]: pass | **decided: J1 below** |
+| CLEAN | −1 [−15, +21], n 24; margin 33: pass | −1 [−23, +11], n 24; margin 27: no gain | 1.48×, 1.48×, **1.37×**; −1.16 MB [−1.35, −1.03]: pass | **decided: no gain** |
+| LOSS | −8 [−22, +10], n 46; margin 121: pass | −225 [−377, −117], n 45; margin 109; width 260 | 2.58×, 1.37×, **0.91×**; −3.76 MB [−4.37, −3.53]: pass | **not decided**: J1's interval over twice its margin at 48 rounds |
 
-On LOSS J1's interval lies wholly below 0 all the same (reported, not ruled). **Against the release** (reported): PRS's J1
+Each arm's median link bytes in XJ are put (derived) against the release's CLEAN X median, 9 670 087 B, as the X bytes
+below are; that need holds the whole exact frame, which a reader who leaves never needs, so under 1.0× is possible: against
+the fill alone (9 670 087 − 2 113 277 B for the frame = 7 556 810 B) PRS sends 1.11× DEEP18, 1.69× LTE, 1.75× CLEAN, 1.17×
+LOSS. On LOSS J1's interval lies wholly below 0 all the same (reported, not ruled). **Against the release** (reported): PRS's J1
 DEEP18 −264 ms [−296, −256], LOSS −455 [−494, −352], where PR's is −165 and −134; LTE −70 [−124, +36] and CLEAN −3 [−25, +14],
 ties. Its press is PR's: DEEP18 −667, LOSS −1 426, LTE and CLEAN ties. The first picture ties the release's on every form.
 
 **Bytes** (measured; as sent for each byte needed, derived). The stop sent of the exact frame, for nothing: DEEP18 and LOSS
-254 kB (0.12× of the 2.16 MB PR's exact session sends whole), LTE 410 kB (0.19×), CLEAN 1.05 MB (0.49×), in every PRS visit of
-XJ (a stop in each; `stop_sending_rx` 2 on DEEP18 and LOSS with one stream cancelled, not traced). A reader who comes back
+254 kB, 0.12× of the 2 113 277 B frame: on DEEP18 0.12× of the 2.16 MB PR's exact session sends whole, on LOSS 0.08× of its
+3.07 MB (retransmits); LTE 410 kB (0.19× of PR's 2.16 MB), CLEAN 1.05 MB (0.49×), in every PRS visit of XJ (a stop in each;
+`stop_sending_rx` 2 in 8 visits and 1 in 3 on DEEP18, 2 in 26 and 1 in 21 on LOSS, 1 in each on LTE and CLEAN; why two, not
+traced). A reader who comes back
 pays the frame again: 1.12× to 1.49× of it against PR's 1.0×, which keeps it. A reader who does not, as here, is sent nothing
 more by PRS and the whole frame by PR. In X nothing is cancelled: link bytes for each byte needed (the release's CLEAN X
 median, 9 670 087 B, taken as needed, as E's page takes it) DEEP18 REL 1.00×, PR 1.07×, PRS 1.07×; LOSS 1.55×, 1.08×, 1.07×;
@@ -143,6 +148,16 @@ outcome table, **PRS is proposed to the owner over PR**, at +30 −3 client line
 the owner as the design ([`exact-frames-as-further-indexes.md`](exact-frames-as-further-indexes.md) §J1 traced), so this arm,
 owed by E's first verdict, is now the choice if two downloaders are kept. PRS and E were never interleaved: this run does not
 rank them (their medians, from two runs, are not compared).
+
+### Corrected after review (2026-12-23)
+
+A blind review of this branch found that a reader back on a pressed slice was not asked its exact frame again while the
+slice they left was itself being asked (`show()` asks ahead before the cancel settles, and the cancel's `#left` asked nothing).
+Fixed: `#left` asks ahead once the cancel settles, and loses its `#askedAhead` reset, which did nothing (one line in, one
+out). The run above is unchanged by it (read, `lab/exact-pauses/run.mjs`): every counted visit pressed once and, in XJ, jumped
+to the unpressed last slice, so `#left` had no other asked slice to ask, and REL and PR never cancel; nothing is rerun. The
+bytes paragraph's LOSS ratio and stop counts and the table's link bytes as sent for each byte needed are corrected in place
+above.
 
 ## Fixtures and limits (the run)
 
