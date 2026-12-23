@@ -46,9 +46,13 @@ Here it is lossless only, one frame a payload, in this project's own format. The
 * **Frame groups: G = 1.** Inter coding does not pay on DBT (15 volumes, best +1.51 % on one, every other
   larger at every G > 1); cine and ABUS have no sound data — §Frame groups, [`frame-groups.md`](frame-groups.md) §1.
 * **Preview: measured, not adopted.** Whether a lossy picture may come first is the owner's ruling — §Preview.
+  **Corrected 2026-12-23:** the owner ruled on 2026-11-09 — the view is the lossy optimal-quality picture, the exact
+  HTJ2K frame on request (§The owner's decisions); only the scalable (SVC) carrier stays out.
 
 **Focus (owner, 2026-10-03): AV1 alone**, not combined with HTJ2K — that is what the coming real-time stack is expected to
 use, and where the learning is.
+**Corrected 2026-12-23:** superseded by the owner's 2026-11-09 decision, which combines them: the AV1 optimal-quality
+view plus the exact HTJ2K frame on request (§The owner's decisions).
 
 ### Content
 
