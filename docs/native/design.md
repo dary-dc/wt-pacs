@@ -67,7 +67,7 @@ open moves on every switch (*theory*, Chromium's check read in source; whether a
 not read) and waits the server's path validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
 §9.4), the split of the browser's wait (*NC* §6), the phone's cells with stock HTTP/3 for B on Android (*H3*, the fetch
 arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, pre-registered in [`evidence/migrating-client.md`](evidence/migrating-client.md) §5 (Android; the held request and D's changes
-built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md).
+built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md); for B on Android, the fill's `GET` from an Android WebView (133, 162) moved at 20 of 20 emulated switches each ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md), the app holding `ACCESS_NETWORK_STATE`).
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it. *Theory*: a move ties a re-dial at best and costs up to one `R` for a frame over one datagram; it
@@ -81,7 +81,7 @@ none run; the switch client is built (PR 585).
 **4. The local link, per WebView.** Options: the loopback WebSocket (the client unchanged), the app's scheme streamed
 into a `fetch` body, a message channel (each a new file in the client). *Derived from source*: the loopback socket opens
 in the Android WebView (no mixed content, Local Network Access off) and from an app-scheme page in WKWebView (*AS* §9.2).
-*Decides it*: the probe's W1–W3, S1, M1 (Android) and i3–i5 (iOS, no device).
+*Decides it*: the probe's W1–W3, S1, M1 (Android) and i3–i5 (iOS, no device). *Evidence so far*: the viewer runs over the app's scheme (iOS 18.6, 26.2 simulators) and a message port (Android 133, 162; shared memory 162 only, posted to the window), every pass as over the socket, behaviour only ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md)); the phone's times in [`local-link-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/phone-sitting-1-read/docs/native/evidence/local-link-cost.md) §6 (on `claude/phone-sitting-1-read`).
 
 **5. The server for a moving client.** On the default dual-stack bind quinn resets the window and RTT on every move, a
 port-only one included (*MM* §3, *NM* §2, derived). Options: bind an IPv4 address, or map the peer to its canonical form

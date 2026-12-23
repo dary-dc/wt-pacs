@@ -132,3 +132,123 @@ Setup runs fix the carrier, the shells and the harness, never the passes or the 
 
 **The counted run** is the first run of `.github/workflows/app-trial-no-socket.yml` started by the push of the commit
 that adds this paragraph: 3 rounds per link and system, 10 per WebView for HTTP/3, counted whatever it shows.
+
+## Results, 2026-12-23 (measured, behaviour only)
+
+The protocol was pushed at `80ffabd29` before any run; the counted run was named at `12065d4d1` before it started.
+**Counted run**: 51294237620 at `12065d4d1`, rows
+[`viewer-without-socket/run-51294237620-12065d4d1/`](viewer-without-socket/run-51294237620-12065d4d1/);
+`python3 lab/viewer-shell/verdict.py --android-delta 1` on its two row files gives the table. Every visit wrote its row;
+none timed out, no content or render process was lost. Fixtures as §The page and the fixture: Xcode on `macos-15`, the
+iPhone 16 simulator on iOS 18.6 and 26.2; Android 16 `BE2A.250530.026.F3` on one x86_64 emulator, WebViews
+133.0.6943.137 (*stock*) and 162.0.8232.0 (*snapshot*).
+
+| pass | iOS 18.6, scheme | iOS 26.2, scheme | stock 133, messages | snapshot 162, messages | stock 133, shared memory | snapshot 162, shared memory |
+| --- | --- | --- | --- | --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3: **not offered** | 3 of 3 |
+| fill, painted = decoded | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| jump | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| second visit from the cache | **0 of 3**: none read from the cache | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| across a network change | not run (no switch on the simulator) | not run | **2 of 3** | 3 of 3 | 0 of 3 | 3 of 3 |
+
+Beside the passes (*measured*): every frame of every visit passed its digest; the read-backs' worst \|Δ\| was 0 on iOS
+and 1 on the emulator, as over the WebSocket ([`viewer-in-app-shell.md`](viewer-in-app-shell.md)); the page was
+isolated on 162 (its allowlist) and on neither iOS nor 133. iOS 18.6's cache fails on its own cause, as over the
+WebSocket (`createWritable` undefined there).
+
+* **Shared memory on stock 133 is not offered**: `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is false there, so the shell closes
+  each dial with that reason (every row: "the app's link closed (1011 shared memory not offered by this WebView)").
+  On 162 it is offered, but only to the window: a `SharedArrayBuffer` posted on a `MessagePort` throws (setup run 3).
+* **Across a network change**: at each Wi-Fi loss the shell's socket to the relay ended ("Software caused connection
+  abort", every row), the carrier closed, and the downloader dialled again through the same port; the asked slice
+  painted, then again after Wi-Fi's return (8 of 9 on messages and shared memory together). The page's link to the app
+  never broke: it has no socket. **The one miss** (stock 133, messages, round 3): Wi-Fi went 0.6 s after the dial,
+  right after the first frame painted; the page then showed "error: connect: the downloader failed to start: the app's
+  link closed (1006 …)" and dialled no more. *Derived from the code*: a session lost before the downloader reports
+  `started` fails the start (`client/transport/consumer.js`, "A failure before `started` is the start itself failing"),
+  and no carrier is named in that path, so a WebSocket or WebTransport session lost in that window would end the page
+  the same way (*theory*, not run). Its fix row is appended (§Owed).
+
+**HTTP/3 `fetch`, apart** (rows `h3-stock/`, `h3-snapshot/`, `handover.py lab-get-summary`): every round began on
+Wi-Fi with no cellular network (`rounds.jsonl`); the fill's one ranged `GET` **moved** at 10 of 10 drops and 10 of 10
+returns in each WebView, 133 and 162, a `GET` in flight at each, no frame failed or bad, none retried. *Derived*, as an
+order on this runner and never a phone's time: the longest gap between frames across a switch was 1.50–2.11 s against
+the server's pace of about 1 s a frame; Chromium's own run (`frames-over-http3.md`) gave 1.00–1.18 s on another run, not
+interleaved, so the two are not compared. Only after the shell held `ACCESS_NETWORK_STATE` did the WebView's QUIC socket
+connect at all (setup run 4).
+
+## What changes, what it costs
+
+**In the page** (*measured* from the diff against `claude/viewer-in-app-shell`): the carrier
+`client/transport/ts/app-session.ts`, 197 lines, a new file behind `TransportSession`; outside it 16 lines added and 4
+removed in five files: the client `app` named (`viewer/head.js`, `ts/build.sh`), the app's port and shared memory
+passed from the window to the downloader's worker (`viewer/viewer.js`, `view/view.js`, `transport/downloader.js`).
+The scheme link needs none of the five but the client's name. The transport file's `ws_url` names the link: a product
+form would give it its own key. **In the app**: iOS 88 lines of Swift (the scheme's `/carrier` and its relay
+client); Android 135 (`Carrier.kt`) and the port and shared memory in the activity. The contract's clauses run on each
+link over a JavaScript model of the shells' side (`client/contract/fake-app.ts`): 73 of 73 checks per link, one clause
+given a tick for the close to cross to the app (a dial the page abandons is closed one message later).
+
+**The copies of a frame** between the app's memory and the session's own buffer (*derived* from the code; the web
+views' insides *theory*), the session's copy into its wire buffer counted once for every link:
+
+| link | in the app | crossing into the page | in the page | total |
+| --- | --- | --- | --- | --- |
+| scheme, iOS | 1 (the record's header joined to the payload, `head + payload`; two `didReceive` calls would drop it) | ≥ 1, WebKit's IPC to the web content process (*theory*) | 0 (a view of the chunk) + 1 | ≥ 3 |
+| messages, Android | 1 (`ByteString.toByteArray`) | ≥ 1, the WebView's message to the renderer (*theory*) | 0 + 1 | ≥ 3 |
+| shared memory, Android | 1 (into the ring) | 0 (a short text notice per write) | 1 (`ring.slice`, before the credit returns) + 1 | 3 |
+
+**In the background and on return**: every link held the pass on every system where it was offered (15 s away; whether
+the asked frame came on the same session or a new dial is not told apart by these rows).
+
+**The phone's times for each link, quoted, not remeasured** ([`local-link-cost.md`](https://github.com/dary-dc/wt-pacs/blob/claude/phone-sitting-1-read/docs/native/evidence/local-link-cost.md)
+§6 on `claude/phone-sitting-1-read`, *measured* on one S23, Android 16, WebView 159.0.8154.107, 2026-12-22, read
+2026-12-23): "app scheme | 10.98 (11.94)" ms a frame, "299.5 (305.6)" ms a 34 MB fill; "message port | 3.52 (3.91)",
+"59.0 (61.2)"; "shared buffer | 1.30 (1.41)", "27.8 (31.8)"; the loopback WebSocket "not measured"; and "Against the
+network's 53–65 ms a frame and 6.9–8.4 s a fill (§1, another evening): **no link binds**". No iPhone was timed.
+
+## Verdict
+
+**Scope**: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI, one HTJ2K
+series; the native part a stand-in relay over a socket; behaviour only.
+
+* **The page needs no socket to the app on either system.** The product's viewer, its client given one new carrier,
+  opened, filled exact, jumped, scrolled, came back from the background and asked a frame over the app's own scheme
+  on iOS (18.6 and 26.2) and over a message port on Android (133 and 162), as it did over the loopback WebSocket; on
+  Android it came through an emulated network change by dialling again (8 of 9 counting shared memory).
+* **Android's shared memory** works only where the WebView offers it (162 here, not 133), only once the page is
+  isolated, and only posted to the window; it is an alpha library's (androidx.webkit 1.19.0-alpha04).
+* **Android's HTTP/3 `fetch` in the WebView moves with the network** on this emulator, 133 and 162 alike, 20 of 20
+  switches each, so the exclusion of WebView read in Chromium's source (*O5*) does not show here; the app must hold
+  `ACCESS_NETWORK_STATE` for the socket to open at all.
+* **One defect, not the links'**: a session lost in the second after a page's first dial ends the page instead of
+  dialling again (1 of 9 changes); fix row appended.
+
+## Owed
+
+* The start-up loss (above): **START-LOSS-REDIAL** and its review, appended to the queue on 2026-12-23: reproduce in the
+  downloader's rig on the WebSocket and the `app` carrier, then dial again where a session is lost after its open.
+* Not shown here: a phone (any time), an iPhone's scheme timed, a QUIC client in the app in place of the relay, a move
+  on iOS, the page's files served without a socket on Android (they still come from the shell's loopback server,
+  `viewer-in-app-shell.md` setup run 5).
+
+## In plain words, for the owner
+
+We took the real viewer page inside the two small test apps and replaced the hidden local network connection between
+the page and the app with ways that use no network at all: on iPhone the app answers the page's requests itself,
+streaming the pictures as an ordinary download; on Android the app hands the page a private message channel, and in
+one variant writes the pictures straight into memory both can read. On every system where each way exists, the viewer
+behaved exactly as before: all 56 pictures intact, jumping, scrolling, leaving the app and coming back. On Android we
+also switched the emulated phone from Wi-Fi to mobile data and back; the app's connection to the server dropped, the
+page reconnected through the same channel and showed the asked pictures, 8 times out of 9. The one failure was ours
+and not the channel's: if the network changes in the very first second after the viewer opens, the viewer gives up
+instead of reconnecting; a fix is queued. The shared-memory way only exists on the newest Android web view and comes
+from a test release of Google's library. Separately, we checked whether Android's built-in web view, downloading over
+HTTP/3 by itself with no app code, keeps its connection when the network changes: it did, every time, on both web view
+versions, provided the app declares that it may read the network's state. Nothing here is a phone's speed; the phone's
+earlier timings said none of these channels is slow enough to matter. **Owner's choices**: which link a product app
+would use (iOS has only the scheme; on Android messages work everywhere from WebView 116, shared memory only on the
+newest and from an alpha library), and whether Android's own HTTP/3, which moves without any app code, is preferred
+over any app-side part there.
