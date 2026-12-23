@@ -17,7 +17,8 @@ run_server         load the TLS identity, print its SHA-256 for the client to pi
    │               --series: FrameStore::open — once per process: the bundle's index, the RWF_NOWAIT probe
    │               --root:   SeriesTree::new — nothing opened until a session names a series
    │               banner::print (wt_url=, cert_sha256=, frames= or root=, read_fast_path=, transport=, …);
-   │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1
+   │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1;
+   │                 ws_congestion= the controller read back, the host's default when the kernel refused (one WARN)
    │               Sessions::new { series, read_mode, mode, opening_ask, lab },
    │                 warning for each lab lever that is on
    ├─▶ WebSocket accept loop (its own task)   one task per TCP connection

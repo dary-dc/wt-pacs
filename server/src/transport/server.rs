@@ -60,6 +60,9 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// The kernel's TCP controller on the WebSocket's sockets; refused, the host's default. docs/transport/design.md §Rules
+    #[arg(long, value_name = "NAME", default_value = "bbr")]
+    pub ws_congestion: String,
     /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
     #[arg(long, default_value_t = false)]
     pub raw_quic: bool,
@@ -91,7 +94,9 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
 
     let (endpoint, bound) = build_endpoint(&config, &identity)?;
     let websocket = if config.websocket {
-        Some(websocket::bind(config.bind, config.wt_port, &config.cert_pem, &config.key_pem).await?)
+        let (listener, tls) = websocket::bind(config.bind, config.wt_port, &config.cert_pem, &config.key_pem).await?;
+        let congestion = websocket::set_congestion(&listener, &config.ws_congestion);
+        Some((listener, tls, congestion))
     } else {
         None
     };
@@ -112,9 +117,10 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         (None, None) => anyhow::bail!("--series or --root"),
     };
 
-    banner::print(&config, &series, &bound, &cert_sha256);
+    let ws_congestion = websocket.as_ref().map(|(_, _, congestion)| congestion.as_str());
+    banner::print(&config, &series, &bound, &cert_sha256, ws_congestion);
     let sessions = Sessions::new(&config, series);
-    if let Some((listener, tls)) = websocket {
+    if let Some((listener, tls, _)) = websocket {
         tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
     }
     #[cfg(feature = "lab-levers")]
@@ -602,6 +608,7 @@ mod tests {
                 admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
+                ws_congestion: "bbr".into(),
                 raw_quic: false,
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]

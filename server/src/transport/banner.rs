@@ -8,12 +8,13 @@ use std::path::Path;
 use tracing::{info, warn};
 
 /// Under `--root` a series' lines are not printed: no series is open until a session names one.
-pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha256: &str) {
+pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha256: &str, ws_congestion: Option<&str>) {
     let host = url_host(config.bind, config.wt_port);
     let wt_url = format!("https://{host}/");
     println!("wt_url={wt_url}");
-    if config.websocket {
+    if let Some(congestion) = ws_congestion {
         println!("ws_url=wss://{host}/");
+        println!("ws_congestion={congestion}");
     }
     println!("cert_sha256={cert_sha256}");
     let serving = match series {
