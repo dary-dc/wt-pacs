@@ -42,6 +42,8 @@ Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the re
 | BY-HAND-REPORTS-FIX-2-REVIEW (appended by BY-HAND-REPORTS-FIX-REVIEW, 12-23) | 12-23 18:35 | BY-HAND-REPORTS-FIX-2 done | blind, §Reviews; not merged | 12-25 20:00 |
 | BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-FIX done | `claude/new-machine`, a draft PR into `claude/release-v0`, `claude/host-by-hand` merged in | 12-24 20:00 |
 | BY-HAND-ANY-HOST-REVIEW | 12-23 17:30 | BY-HAND-ANY-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
+| BY-HAND-ANY-HOST-FIX (appended by BY-HAND-ANY-HOST-REVIEW, 12-23: M1; m1 to m3) | 12-23 19:20 | BY-HAND-REPORTS-FIX-2-REVIEW done | `claude/host-by-hand` (PR 758) and `claude/new-machine` (PR 769) updated | 12-25 20:00 |
+| BY-HAND-ANY-HOST-FIX-REVIEW (appended by BY-HAND-ANY-HOST-REVIEW, 12-23) | 12-23 19:20 | BY-HAND-ANY-HOST-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
@@ -4870,6 +4872,24 @@ WebTransport and the WebSocket, one kept report, the update and the way back, ev
 ### BY-HAND-ANY-HOST-REVIEW
 
 Blind, §Reviews.
+
+### BY-HAND-ANY-HOST-FIX (appended by BY-HAND-ANY-HOST-REVIEW, 2026-12-23)
+
+*Plan.* From `docs/queue/BY-HAND-ANY-HOST-REVIEW/findings.md` M1. *Decides:* whether an update by either page runs the
+new commit under the new commit's seccomp profile, as the usual deploy does with its checkout. *Simplest first:* one line
+in each page's update block, `curl -fsSL ".../$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json`
+before the new server starts; the way back needs nothing (the old containers keep the profile they were created with,
+*theory*: say so, or show it). `BY-HAND.md` on `claude/host-by-hand` first (PR 758), then that branch merged into
+`claude/new-machine` and `NEW-MACHINE.md` the same (PR 769). Ruled out: a profile per commit, or any new file. With it,
+m1 to m3 (two health-check flags or the sentence; "Ubuntu 24.04" named; the undo's "as it came" narrowed to what the
+snapshot reads). *Checked by:* each page's proof workflow green on its branch, and once with `NEW`'s profile made to
+differ from `OLD`'s in the proof (a copy served locally, or `OLD` and `NEW` chosen across `a7a6e2d02`) so the update
+is shown to use `NEW`'s; the fix mutated once (the line removed: the proof fails).
+
+### BY-HAND-ANY-HOST-FIX-REVIEW (appended by BY-HAND-ANY-HOST-REVIEW, 2026-12-23)
+
+Blind, §Reviews: the line in both pages, the proof's run showing `NEW`'s profile used, the mutant redone, m1 to m3,
+nothing else changed. Ends "ready to merge: branch, commit" for each of PR 758 and PR 769, or fix rows.
 
 ### NATIVE-NEW-CONNECTION-TRANSFER-FIX (appended by NATIVE-FIRST-VERSION-TRIAL, 2026-12-23)
 
