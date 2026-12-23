@@ -674,6 +674,8 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 | NATIVE-NEARBY-DEPTH-REVIEW (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEARBY-DEPTH done | blind, §Reviews; not merged | 12-29 23:00 |
 | PR-STOP-ON-LEAVE-TRIAL (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: E fails J1 against PR, U:§5's owed arm) | 12-23 19:30 | — | `claude/pr-stop-on-leave` from `claude/one-downloader-trial`; a page beside `exact-frames-as-further-indexes.md`, rows; draft PR into it | 12-29 12:00 |
 | PR-STOP-ON-LEAVE-TRIAL-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | PR-STOP-ON-LEAVE-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
+| PR-STOP-ON-LEAVE-TRIAL-FIX (appended by PR-STOP-ON-LEAVE-TRIAL-REVIEW, 12-23: B1, a pressed slice not asked again on return; M1, m1 to m4) | 12-23 21:55 | — | `claude/pr-stop-on-leave`, PR 780 updated | 12-29 12:00 |
+| PR-STOP-ON-LEAVE-TRIAL-FIX-REVIEW (appended by PR-STOP-ON-LEAVE-TRIAL-REVIEW, 12-23) | 12-23 21:55 | PR-STOP-ON-LEAVE-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23: the release writes a view frame twice in most LTE visits) | 12-23 19:30 | — | `claude/opening-run-sent-twice` from `claude/release-v0`; the fix, its test; draft PR into `claude/release-v0` | 12-28 12:00 |
 | OPENING-RUN-SENT-TWICE-FIX-REVIEW (appended by EXACT-ONE-DOWNLOADER-TRIAL, 12-23) | 12-23 19:30 | OPENING-RUN-SENT-TWICE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" or the fix rows | 12-29 12:00 |
 | OPENING-RUN-SENT-TWICE-FIX-2 (appended by OPENING-RUN-SENT-TWICE-FIX-REVIEW, 12-23: B1, the FIX arm ran the release's whole downloader; m1) | 12-23 20:05 | OPENING-RUN-SENT-TWICE-FIX-REVIEW done | `claude/opening-run-sent-twice`; the rig rerun with the fix's hunk only, the page corrected in place, two tests; PR 774 updated | 12-28 12:00 |
@@ -5134,6 +5136,25 @@ a stand-in for nothing; one container, never a phone.
 ### PR-STOP-ON-LEAVE-TRIAL-REVIEW
 
 Blind, §Reviews.
+
+### PR-STOP-ON-LEAVE-TRIAL-FIX (appended by PR-STOP-ON-LEAVE-TRIAL-REVIEW, 2026-12-23)
+
+*Found* (`docs/queue/PR-STOP-ON-LEAVE-TRIAL-REVIEW/findings.md`, shown by its `probe-test.mjs.txt` at `ca1304563`): B1, under
+`stopOnLeave` a reader who returns to a pressed slice while the slice they leave is itself being re-asked is never asked its
+exact frame (`show()`'s `#askExactAhead` runs before the cancel's `#left`, which asks nothing); M1, the "never while only near"
+guard's mutant survives; m1, consumer `cancel` keeping its waiter survives; m2, `#left`'s `#askedAhead` reset does nothing;
+m3, m4, two wording points on the page's bytes. *Plan, simplest first.* (1) `#left` ends with `this.#askExactAhead()` and loses
+its `#askedAhead` line (one line in, one out, no new flag); ruled out only if a controller test then fails: name it. (2) The
+probe as a test that fails at `ca1304563`; a test that a move from 2 to 3 does not re-ask 1 (kills M1's mutant); one assert in
+`consumer.test.mjs` that a cancelled index can be asked again (kills m1's); each mutated. (3) m3 and m4 corrected in place on
+the page (LOSS against its own exact session; XJ's bytes as sent for each byte needed, MB after). (4) Read, and say on the page,
+that the counted visits never took the changed path (one press, a jump to an unpressed slice), so no rerun; if it did, rerun
+XJ on the forms it touches by the page's rule. Checked by the review's `mutants.py` rerun at the fix, all killed.
+
+### PR-STOP-ON-LEAVE-TRIAL-FIX-REVIEW (appended by PR-STOP-ON-LEAVE-TRIAL-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1 closed by the probe, M1 and m1 to m4 closed, `docs/queue/PR-STOP-ON-LEAVE-TRIAL-REVIEW/mutants.py` rerun at
+the fix (all killed), nothing else changed. Ends "ready to merge: branch, commit" or the fix rows.
 
 ### OPENING-RUN-SENT-TWICE-FIX (appended by EXACT-ONE-DOWNLOADER-TRIAL, 2026-12-23)
 
