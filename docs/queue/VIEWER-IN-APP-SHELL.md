@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 03:48 UTC
+heartbeat: 2026-12-23 04:07 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 6925ad8f5
 
 ## Resume
 
+2026-12-23 04:07 UTC: Waiting on run 3's Android job (51239479863).
 2026-12-23 03:48 UTC: Setup run 2: iOS all passes 3/3 on both runtimes but cache on iOS 18.6 (0/3; theory: no createWritable before WebKit 26, probe added at 6925ad8f5). Run 3 (702d8f565) Android diagnostics running; run 4 at 6925ad8f5 queued.
 2026-12-23 03:38 UTC: Setup run 2: Android page never finished loading (no console, status null) on both WebViews; 702d8f565 adds navigation notes; run 3 queued behind run 2's iOS job.
 2026-12-23 03:30 UTC: Setup run 2 (51235122803 at f452cea5c) running.
