@@ -11,25 +11,31 @@ default. Read before its push by an advocate for each order, sessions that wrote
 (quoted verbatim, fetched 2026-12-23, the first 12 hex digits of the fetched file's sha256), **measured**, **derived**,
 **theory**, **not known**.*
 
-**The answer in short.**
+**The answer in short** (after the two advocates' reading, §6).
 
-1. **The cases that need a reconnect weigh the same in both orders, so their frequency cannot choose the order.** Both
-   orders build the same reconnect for them in their first step: move first is "the move with the plainest reconnect
-   behind it", and that reconnect must still dial on a server's close, on the return from a long absence, on a network
-   that cannot reach the server's address, and on a silence. How often they happen decides how good that reconnect must
-   be, which is the same work either way (§4, *derived*).
-2. **Where the orders differ, a network switch with a frame owed, the reader's wait ties**: the move against
-   make-before-break is −0.12 to +0.11 s a wait (*SD* §4), +0.010 s a wait and +0.003 s per reading hour at the default
-   weights (§4, *derived*), under the client's 0.1 s "instant" line. Each first step has four parts beyond a plain
-   reconnect (make-before-break) or three (the move), and each puts a second path through every test.
-3. **So the order is a tie in theory at the fixtures**, and it flips on three things the owner can see (§5): the link
-   and the frame (below about 5 Mbit/s for a 607 kB frame the move's kept half-frame passes 0.1 s a wait on average, to
-   move first); a server behind more than one address or a balancer that routes by address and port (to reconnect
-   first: a move cannot reach it); and a move into a network that cannot reach the server's address left to the
-   silence rule instead of checked (to reconnect first: 3 s a wait).
-4. **The check asked first**, whether a change of address family comes *with* the common case: it does, on some
+1. **The cases that need a reconnect cannot choose the order by the reader's wait.** Both orders build the same
+   reconnect for them in their first step: move first is "the move with the plainest reconnect behind it", and that
+   reconnect must still dial on a server's close, on the return from a long absence, on a network that cannot reach
+   the server's address, on a failed move and on a silence. They differ in how often that code runs: reconnect first
+   runs it at every switch, about 2.5 an hour; move first only in the rare cases, where a defect has nothing behind it
+   (*theory*). That is the one way their frequency bears on the order.
+2. **Where the orders differ, a network switch with a frame owed, the reader's wait ties at the fixtures**: the move
+   against make-before-break is −0.12 to +0.11 s a wait (*SD* §4); at the default weights the model gives +0.000 s a
+   Wi-Fi-lost wait and 0 a Wi-Fi-back wait (§4, *derived*), under the client's 0.1 s "instant" line for one wait.
+3. **The first steps' sizes**: beyond seven parts every version needs, make-before-break adds four, the move two (§4,
+   counted on *FV* §3); the move puts three paths through each switch's tests (moved, refused to a dial, failed to a
+   dial), make-before-break two (beside, replace); the move pins the server to one address and any balancer to routing
+   by connection ID; on iOS, whether Network.framework's QUIC moves at all is not stated by any page read (*NM* §1): a
+   client on it may have only the plain reconnect, one on quinn has `rebind` as on Android (*theory*).
+4. **So the order is a tie in theory at the fixtures, and it flips** (§5) to the move's side on slow links with large
+   frames (a Wi-Fi-lost wait passes 0.1 s below about 8 Mbit/s for 607 kB, or 12 Mbit/s if the server's
+   acknowledgement rides its first datagram), where an ask by offset on the reconnect buys the same; and to the
+   reconnect's side when a move fails without a send error in more than about 3 % of switches, when a family change is
+   left to the silence rule, on an iOS client on the system's own QUIC, and behind a balancer that routes by address
+   and port.
+5. **The check asked first**, whether a change of address family comes *with* the common case: it does, on some
    pairs of networks (§0), but it is a move case or a reconnect case by **our own choice of which server address the
-   client dials**, and a check of the new network before moving costs one rule.
+   client dials**, and a check of the new network before moving costs one part (Android; Apple's half not read).
 
 ## 0. The check first: does a change of address family come with the common case?
 
@@ -138,68 +144,103 @@ frame a move keeps (*SD* §1). Waits for a frame owed and not held; with *nearby
 | Wi-Fi fading | works at the warning or the loss; takes the lossy path's retransmissions along | dial beside the living session | −0.12 s and a loss recovery, to +0.11 s (*SD* §4) | as above; make-before-break's two connections for the reconnect |
 | Wi-Fi back | works; the packets in flight still arrive over mobile (*SD* §4, emulated) | make-before-break: the old finishes, new asks on Wi-Fi | about 0, ±`R_w` (*SD* §4) | the move: nothing more; the reconnect: two connections, ask ownership, first copy wins |
 | a new address, the same network; a carrier's rebinding | passive in both: quinn's server moves the connection at the client's next packet (*NM* §2) | the same | 0 | nothing in either |
-| the family changes, unreachable (§0) | **cannot**: noticed at once if checked; else a send error at once or, without one, the silence rule, 3 s | dial at once in the new family | 0 if checked; +3 s if left to silence (*theory*) | the move: the check |
+| the family changes, unreachable (§0) | **cannot**: noticed at once if checked; else a send on a bound socket with no route fails at once with `ENETUNREACH` (*SD* §2, *AE* I4, emulated); without either, the silence rule, 3 s | dial at once in the new family | 0 if checked or the send fails; +3 s if left to silence (*theory*) | the move: the check |
+| a new network that passes the check and does not carry QUIC to the server (UDP blocked, a captive portal, Apple's better path to a Wi-Fi not yet proved, *SD* §5) | **fails silently**: quinn's `rebind` replaces the socket, so the working path is given up (*theory*); the silence rule, 3 s, then a dial | make-before-break keeps the old path while it lives (Wi-Fi back) or dials (Wi-Fi lost) | +3 s a wait for the move (*theory*); rate **not known** (`move_fails`) | the move: the failed move to a dial |
 | a VPN on | works if the tunnel carries UDP and the socket is moved into it (*theory*, not read) | dial on the VPN's network | a tie (*theory*) | the same signal in both |
 | the radio lost and back within 30 s, the address kept | the kept connection resumes | the kept connection resumes (*FV* §1) | 0 | nothing in either |
 | the app away under 30 s with a switch | works on return if the system's word comes | dial on return | as Wi-Fi lost | the same |
 | the app away over 30 s; a socket reclaimed; the idle timeout | **impossible**: the connection is gone | dial on return, or at the next ask | 0: both dial | the same return check in both |
 | a server restart (close or crash) | **impossible** | dial at once on the close; the silence rule after a crash | 0 | the same |
-| a balancer by address and port; a second host | **fails**: packets from the new address reach another instance (RFC 9308 §3.2) | dial | the move's failure, left to silence: +3 s (*theory*) | a balancer by connection ID, or one address |
+| a balancer by address and port; a second host | **fails**: packets from the new address reach another instance (RFC 9308 §3.2) | dial; its close from the new socket also reaches another instance, so the old session holds its admission place 30 s (*FV* §3 rules 4, 6) | the move's failure, left to silence: +3 s (*theory*; a stateless reset from an instance sharing the key would end it at once, not read for quinn) | a balancer by connection ID |
 
 ## 4. The two orders compared
 
 **Move first** builds the move with the plainest reconnect behind it; **reconnect first** builds *FV*'s version
-(make-before-break) and the move later, if ever. Both have six parts in common (*FV* §3, *derived* by reading it): the
-system's signal, the socket bound to its network, the dial with its retries, asks re-asked on a new connection, the
-silence rule, and the return check (time away on the boot clock against the idle timeout).
+(make-before-break) and the move later, if ever. Counted on *FV* §1, §3 and §5 (*derived* by reading them), seven parts
+every version needs: the system's signal; the socket bound to its network; the dial off the event loop with its retries;
+asks re-asked on a new connection; the silence rule, here as a dial with the old dropped; the return check (time away
+on the boot clock against the idle timeout); and the old connection closed from the new socket, which is itself a
+one-packet rebind (*FV* rule 4).
 
 | | move first | reconnect first |
 | --- | --- | --- |
-| parts beyond the six | rebind on the signal, the reachability check (§0), a failed move to a dial: **3** | two connections at most, ask ownership with `maxMsToLive`, the first copy wins, the old closed from the new socket: **4** |
-| paths through every test | two: move, dial | two: beside, replace |
-| what it pins | the server on one address, or a balancer by connection ID | nothing |
-| the second step | make-before-break, if wanted: nothing thrown away | the move, if the trial of *FV* §5 brings it back: make-before-break kept for silence and fading, nothing thrown away |
+| parts beyond the seven | rebind on the signal; the reachability check (§0): **2** (a failed move falls to the silence rule) | two connections with take-back and abandon (rule 1); a callback on mobile, the only one that hears `maxMsToLive`; ask ownership with the re-ask at its deadline (rule 2); the first copy wins (rule 3): **4** |
+| paths through each switch's tests | three: moved, refused to a dial, failed to a dial (the last needs a dead new path in emulation) | two: beside, replace |
+| how often the dial runs | only in the rare cases and on failed moves | at every switch |
+| what it pins | the server on one address; a balancer by connection ID | the same address for the one-packet close; elsewhere a place held 30 s |
+| iOS | on Network.framework's QUIC, a move not stated by any page read (*NM* §1): perhaps the plain reconnect; on quinn, as on Android | as on Android (Apple's own advice is a new connection, `betterPathUpdateHandler`, *NM* §1) |
+| the second step | make-before-break, if wanted: nothing thrown away | the move, if the trial of *FV* §5 brings it back: nothing thrown away |
+| what the extra parts buy over the plain reconnect | Wi-Fi back and fading at about 0, and `ΔX` at a loss | Wi-Fi back and fading at about 0 |
 | cases served after the first step | all: the move where it can, the dial elsewhere | all: the dial |
 
+*FV*'s own silence rule dials **beside** the silent session, the first copy kept (*FV* §1). Counted that way, two
+connections and the first copy are shared, and make-before-break adds only the mobile callback and the ask ownership
+(2), the move its 2; read either way, the move is not the larger first step.
+
 **Weighted** (`switch_cases.py`, *derived*; every weight on its command line, `name=value`). The default weights: 2.53
-switches an hour (*secondary*, all hours, so an upper bound for reading hours), half of them losses and half returns,
-`owed` 0.1 (**not known**: an assumption, not a measurement), half of the owed frames half received, a 607 kB frame at
-30 Mbit/s, `R_c` 80 ms, `R_w` 40 ms, `S_b` 0.15 s, `D_os` 0.10 s (no row), no unreachable family:
+switches an hour (*secondary*, all hours; not a bound either way for reading hours, *theory*), half of them losses and
+half returns, fading not weighted (it would add the move's loss recovery, *SD* §4), `owed` 0.1 (**not known**: an
+assumption, not a measurement), half of the owed frames half received, the server's acknowledgement half a round trip
+late on average (`ack_late` 0.5, *NM* §4's `[−ΔX, +R − ΔX]`, applied to both a half-received frame and a lost ask), a
+607 kB frame at 30 Mbit/s, `R_c` 80 ms, `R_w` 40 ms, `S_b` 0.15 s, `D_os` 0.10 s (an assumption, no row), no unreachable
+family, no failed move:
 
 ```
 half a frame kept by a move (delta X): 0.081 s
-plain reconnect    parts  6  Wi-Fi lost 0.588 s  Wi-Fi back 0.358 s  per reading hour 0.120 s
-make-before-break  parts 10  Wi-Fi lost 0.588 s  Wi-Fi back 0.000 s  per reading hour 0.074 s
-move               parts  9  Wi-Fi lost 0.567 s  Wi-Fi back 0.000 s  per reading hour 0.072 s
-move saves +0.003 s per reading hour, +0.010 s per wait, against make-before-break: a tie
+plain reconnect    parts  7  Wi-Fi lost 0.588 s  Wi-Fi back 0.358 s  per reading hour 0.120 s
+make-before-break  parts 11  Wi-Fi lost 0.588 s  Wi-Fi back 0.000 s  per reading hour 0.074 s
+move               parts  9  Wi-Fi lost 0.587 s  Wi-Fi back 0.000 s  per reading hour 0.074 s
+move saves +0.000 s a Wi-Fi-lost wait, +0.000 s a Wi-Fi-back wait, +0.000 s per reading hour: a tie
 ```
 
-The whole switch costs the reader under 0.12 s per reading hour in any of the three at these weights; the two
-candidates differ by 0.003 s.
+The whole switch costs the reader about 0.1 s per reading hour in any of the three at these weights; the two
+candidates differ by less than a thousandth of a second.
 
 ## 5. Where the answer flips
 
-Each line names the weight, the value where it flips, and the direction (*derived* from `switch_cases.py` unless marked):
+Each line names the weight, the value where it flips (a gap of 0.1 s on one wait), and the direction (*derived* from
+`switch_cases.py` unless marked):
 
-* **The link and the frame** (`rate_mbps`, `frame_kb`): per wait, the move's mean saving passes 0.1 s at about 5 Mbit/s
-  for 607 kB (+0.111 s; +0.051 at 10, +0.020 at 20). For a half-received frame alone, `ΔX` passes 0.1 s below about
-  24 Mbit/s for 607 kB (*SD* §1's terms). To **move first**, unless the owner takes an ask by offset on the reconnect,
-  which buys the same `ΔX` (*SD* §3).
-* **The family left unchecked** (`family_unreachable`, `family_checked=0`): at 10 % of switches, −0.29 s a wait. To
-  **reconnect first**, or to the check of §0, which removes it.
-* **The topology** (not a weight): a server on more than one address, or behind a balancer by address and port, takes
-  the move away (RFC 9308 §3.2). To **reconnect first**.
-* **Make-before-break dropped** (the plain reconnect, six parts): Wi-Fi back costs 0.36 s a wait at the defaults, 0.046 s
-  per reading hour; under the instant line per hour, over it per wait. The simplest of the three, and the one to choose
-  if Wi-Fi's return with a frame owed is rare enough.
-* **The reconnect-only cases** (away over 30 s, restarts, reclaimed sockets, the idle timeout): **no flip at any rate**,
-  since both orders dial the same way there (§4).
-* **A credential that cannot be presented again**, or a reader switching more than eight times in 30 s from one address
-  (a Retry, *SD* §3): to **move first** (*theory*; neither is today's server).
+* **The link and the frame** (`rate_mbps`, `frame_kb`, `ack_late`): the move's saving on a Wi-Fi-lost wait passes 0.1 s
+  below about 8 Mbit/s for 607 kB (+0.112 s at 8, +0.081 at 10, +0.021 at 20), below about 12 Mbit/s with `ack_late=0`.
+  For a half-received frame alone, `ΔX` passes 0.1 s below about 24 Mbit/s, inside *SD* §1's 20–40 Mbit/s for mobile.
+  This leads to **the owner's choice between the move and an ask by offset on the reconnect**, which buys the same `ΔX`
+  with one path through the tests (*FV* §4), not to move first by itself; and neither wait there is instant (1.16 s
+  against 1.38 s at 5 Mbit/s).
+* **A move that fails without a send error** (`move_fails`): at 3.5 % of switches, −0.105 s a Wi-Fi-lost wait and
+  −0.118 s a Wi-Fi-back wait. To **reconnect first**. Its rate is **not known**.
+* **The family left to the silence rule** (`family_unreachable`, `family_noticed=0`): at 10 % of switches, −0.30 s a
+  wait. To **reconnect first**, or to the check of §0, which removes it, or to a send error, which notices it at once.
+* **iOS on Network.framework's QUIC** (not a weight): with no move stated, move first is the plain reconnect there,
+  Wi-Fi back at 0.36 s a wait. To **reconnect first** for that client (*theory*); a client on quinn is as on Android.
+* **The topology** (not a weight): a balancer that routes by address and port takes the move away (RFC 9308 §3.2); none
+  today (§2). To **reconnect first**.
+* **How rarely move first dials** (not a weight): the reconnect-only cases are where its dial is exercised; the rarer
+  they are, the later its defects surface, with nothing behind them. To **reconnect first** (*theory*).
+* **Make-before-break dropped** (the plain reconnect, seven parts): Wi-Fi back costs 0.36 s a wait at the defaults. The
+  simplest of the three, and the one to choose if Wi-Fi's return with a frame owed is rare enough.
+* **The reconnect-only cases' rates** (away over 30 s, restarts, reclaimed sockets, the idle timeout): **no flip of the
+  wait at any rate**, since both orders dial the same way there (§4).
+* **To move first, each small** (*theory*): a switch made with no TLS ticket costs a reconnect one `R` more and the
+  move nothing (*FV* §4, *SD* §3); the move rides out a short drop that would have made a reconnect fire (*SD* §4: −0.23
+  to −0.05 s against a dial); a credential that cannot be presented again; a reader switching more than eight times in
+  30 s from one address (a Retry, *SD* §3). None is today's server or a measured rate.
 
 ## 6. The advocates' reading
 
-*Pending: one session for each order reads this page before its push; their findings are applied in place.*
+Two sessions that wrote none of this page read it at `7c1195051`, one for each order; every finding was applied in
+place, as below. **The move's advocate**: the parts count favoured make-before-break (its take-back, the mobile
+callback, the deadline's re-ask were missing; its close already uses the move's rebind); the per-wait gap was diluted
+by the Wi-Fi-back waits; the lost ask's half `R` was charged to the move alone; the close from the new socket pins the
+address too; "more than one address" does not break a move, a balancer by address and port does; a family failure
+surfaces as a send error; the ticket and the short drop were missing. Verdict: moderately for moving first.
+**The reconnect's advocate**: *FV*'s silence rule dials beside, which shares two connections and the first copy;
+move first runs its dial only in the rare cases; a failed move that passes the check was not modelled; the
+half-received frame took the move's best acknowledgement; fading was not weighted; the move was credited `ΔX` on
+switches it cannot serve; iOS's Network.framework states no move; crossing 0.1 s on `ΔX` leads to the move or an ask by
+offset (*FV* §4); the move has three test paths. Verdict: moderately for reconnecting first. **Where they disagree,
+the page gives both readings**: the parts count by the silence rule's form (§4), the wait tied at the fixtures (§4),
+and each flip with its direction (§5).
 
 ## Fixtures and limits
 
@@ -209,19 +250,24 @@ Each line names the weight, the value where it flips, and the direction (*derive
   of owed frames at a switch, or of family changes exists here.
 * iOS: whether a raw UDP socket reaches IPv4 through a CLAT on an IPv6-only network is not read; no Apple device.
 * The VPN case is not read on either system.
+* iOS: whether Network.framework's QUIC moves is not stated by any page read (*NM* §1); the reachability check's Apple half
+  (`supportsIPv4`) is not read.
+* Fading Wi-Fi is not weighted; every weight marked **not known** is an assumption the owner can change.
 
 ## For the owner, in plain words
 
 You asked whether the rare cases that always need a reconnect weigh so little that moving the connection should come
-first. They do not choose the order at all: whichever comes first, the app must still reconnect after a server
-restart, after being away more than half a minute, and on a network that cannot reach the server, and that reconnect
-is the same piece of work in both orders. What the two orders treat differently is the common case, switching between
-Wi-Fi and mobile data while a picture is still coming, and there theory gives the reader the same wait within about a
-tenth of a second either way; spread over an hour of reading it is a few thousandths of a second. The two first steps
-are about the same size: the move needs three new pieces and a promise that the server stays at one address; the
-version you chose needs four pieces and promises nothing. A change between IPv4 and IPv6 can indeed happen in the
-common case, on some home and carrier pairs, but if the app checks the new network before moving it simply reconnects
-there, at no extra wait. So the order is a tie at our pictures and links; move first wins only on slow links with large
-pictures, and reconnect first wins if the server may ever sit behind several addresses. The numbers that would settle
-it are how often readers switch networks, how often a picture is still on its way at that moment, and how often the
-family changes; no record holds them yet, and the native app would be the place to count them.
+first. They do not change what the reader waits in either order: whichever comes first, the app must still reconnect
+after a server restart, after being away more than half a minute, and on a network that cannot reach the server, and
+that reconnect is the same piece of work. What their rarity does change is how often that work is tried: built first,
+the reconnect runs at every Wi-Fi switch and its faults show early; behind a move, it runs only in the rare cases. What
+the two orders treat differently is the common case, switching between Wi-Fi and mobile data while a picture is still
+coming, and there theory gives the reader the same wait either way at our pictures and links. The move is the smaller
+first step by two pieces against four, but it needs the server to stay at one address, it has a third way to fail (a
+move into a network that silently does not carry it, which costs three seconds), and on iPhones, if the app uses the system's own QUIC, no page says it can move a connection. A change between IPv4 and IPv6 can indeed come with the common case, on some
+home and carrier pairs; a check of the new network before moving turns it into an ordinary reconnect. So the order is a
+tie, not a default: move first gains on slow links with large pictures, where asking for the rest of a picture from
+where it stopped gains the same; reconnect first gains on iPhones, behind certain balancers, and wherever moves fail
+unseen. The numbers that would settle it are how often readers switch networks, how often a picture is still on its
+way at that moment, how often a move would fail, and how often the family changes; no record holds them yet, and the
+native app is the place to count them.

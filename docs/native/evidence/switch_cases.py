@@ -10,8 +10,10 @@ WEIGHTS = {
     "reading_share": 1.0,
     "owed": 0.1,
     "half_received": 0.5,
+    "ack_late": 0.5,
     "family_unreachable": 0.0,
-    "family_checked": 1.0,
+    "family_noticed": 1.0,
+    "move_fails": 0.0,
     "frame_kb": 607.0,
     "rate_mbps": 30.0,
     "r_mobile": 0.080,
@@ -22,14 +24,15 @@ WEIGHTS = {
     "window_bytes": 240_000.0,
 }
 
-INSTANT = 0.1  # the client's "instant" line, docs/client/design.md
+INSTANT = 0.1  # one wait; the client's "instant" line, docs/client/design.md
 
+SHARED = ["signal", "bound socket", "dial off the event loop, with retries", "asks re-asked", "silence: dial, old dropped",
+          "return check", "old closed from the new socket"]
 PARTS = {
-    "plain reconnect": ["signal", "bound socket", "dial and retries", "asks re-asked", "silence", "return check"],
-    "make-before-break": ["signal", "bound socket", "dial and retries", "asks re-asked", "silence", "return check",
-                          "two connections", "ask ownership and deadline", "first copy wins", "close from new socket"],
-    "move": ["signal", "bound socket", "dial and retries", "asks re-asked", "silence", "return check",
-             "rebind on signal", "reachability check", "failed move to dial"],
+    "plain reconnect": SHARED,
+    "make-before-break": SHARED + ["two connections, take back, abandon", "a callback on mobile for maxMsToLive",
+                                   "ask ownership, re-ask at the deadline", "first copy wins"],
+    "move": SHARED + ["rebind on the signal", "reachability check"],
 }
 
 
@@ -50,23 +53,25 @@ def transfer(size_bytes, w):
 def waits(w):
     frame = w["frame_kb"] * 1000
     whole, rest = transfer(frame, w), transfer(frame / 2, w)
-    dial = w["s_bound"] + w["d_os"] + 2 * w["r_mobile"]
+    dial = w["s_bound"] + w["d_os"] + 2 * w["r_mobile"] + whole
+    late = w["ack_late"] * w["r_mobile"]
+    moved = w["half_received"] * (dial - whole + rest) + (1 - w["half_received"]) * dial + late
+    unreachable = dial + (1 - w["family_noticed"]) * w["d_silence"]
+    fu, mf = w["family_unreachable"], w["move_fails"]
     lost = {
-        "plain reconnect": dial + whole,
-        "make-before-break": dial + whole,
-        "move": w["half_received"] * (dial + rest)
-        + (1 - w["half_received"]) * (dial + 0.5 * w["r_mobile"] + whole),
+        "plain reconnect": dial,
+        "make-before-break": dial,
+        "move": fu * unreachable + (1 - fu) * ((1 - mf) * moved + mf * (w["d_silence"] + dial)),
     }
     back_dial = w["d_os"] + 2 * w["r_wifi"] + whole
-    back = {"plain reconnect": back_dial, "make-before-break": 0.0, "move": 0.0}
-    family_extra = {"plain reconnect": 0.0, "make-before-break": 0.0,
-                    "move": (1 - w["family_checked"]) * w["d_silence"]}
-    exposed = w["switches_per_hour"] * w["reading_share"] * w["owed"] / 2
-    per_hour = {
-        shape: exposed * (lost[shape] + back[shape]) + 2 * exposed * w["family_unreachable"] * family_extra[shape]
-        for shape in PARTS
+    back = {
+        "plain reconnect": back_dial,
+        "make-before-break": 0.0,
+        "move": fu * (1 - w["family_noticed"]) * w["d_silence"] + (1 - fu) * mf * (w["d_silence"] + back_dial),
     }
-    return per_hour, lost, back, whole - rest, 2 * exposed
+    exposed = w["switches_per_hour"] * w["reading_share"] * w["owed"] / 2
+    per_hour = {shape: exposed * (lost[shape] + back[shape]) for shape in PARTS}
+    return per_hour, lost, back, whole - rest
 
 
 def main(argv):
@@ -76,20 +81,23 @@ def main(argv):
         if name not in w:
             sys.exit(f"unknown weight {name}; one of {', '.join(w)}")
         w[name] = float(value)
-    per_hour, lost, back, saved, exposures = waits(w)
+    per_hour, lost, back, saved = waits(w)
     print("weights: " + ", ".join(f"{k}={v:g}" for k, v in w.items()))
     print(f"half a frame kept by a move (delta X): {saved:.3f} s")
     for shape, total in per_hour.items():
         print(f"{shape:18} parts {len(PARTS[shape]):2}  Wi-Fi lost {lost[shape]:.3f} s  "
               f"Wi-Fi back {back[shape]:.3f} s  per reading hour {total:.3f} s")
-    print("the move also pins the server to one address, or to a balancer that routes by connection ID")
-    gap = per_hour["make-before-break"] - per_hour["move"]
-    per_wait = gap / exposures if exposures else 0.0
-    if abs(per_wait) < INSTANT:
+    print("the move also pins the server to one address and a balancer that routes by connection ID, if any")
+    gaps = [lost["make-before-break"] - lost["move"], back["make-before-break"] - back["move"]]
+    largest = max(gaps, key=abs)
+    if abs(largest) < INSTANT:
         verdict = "a tie: neither order changes a wait the reader can tell"
     else:
-        verdict = "move first" if per_wait > 0 else "reconnect first"
-    print(f"move saves {gap:+.3f} s per reading hour, {per_wait:+.3f} s per wait, against make-before-break: {verdict}")
+        verdict = "the move" if largest > 0 else "make-before-break"
+        verdict = f"{verdict} is quicker by more than the instant line on one wait"
+    print(f"move saves {lost['make-before-break'] - lost['move']:+.3f} s a Wi-Fi-lost wait, "
+          f"{back['make-before-break'] - back['move']:+.3f} s a Wi-Fi-back wait, "
+          f"{per_hour['make-before-break'] - per_hour['move']:+.3f} s per reading hour: {verdict}")
 
 
 if __name__ == "__main__":
