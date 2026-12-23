@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 00:39 UTC
-heartbeat: 2026-12-23 02:10 UTC
+heartbeat: 2026-12-23 02:21 UTC
 by: 6xmhqkew
-outputs: claude/flaky-checks-fix e793d9e5e, PR 699
+outputs: claude/flaky-checks-fix 47e0cb773, PR 699
 
 ## Resume
 
@@ -19,3 +19,13 @@ outputs: claude/flaky-checks-fix e793d9e5e, PR 699
 2026-12-23 00:39 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. PR 699 (draft into `claude/release-gather-fixes`), `claude/flaky-checks-fix` 47e0cb773; evidence and raw rows in `docs/queue/FLAKY-CHECKS-FIX/README.md`.
+Cause (measured, one 4-core container, debug, whole-suite runs, failure counts only): load from #629's two wire tests (8/30 with them, 0/30 without, 0/30 alone, p 0.002), meeting the tests' WebTransport client library (read: wtransport 0.7.2 holds at most four incoming streams waiting for a header, and drops unhanded streams at a close). Not the server: its behaviour did not move with #629.
+Fixes: the ask-priority test dials raw QUIC, waits until the server has handed the fill and the ask to QUIC (test-only watch in link.rs), and its relay drops what was sent before each count; the goodbye test dials raw QUIC. Final, 40 interleaved runs each: ask test 9/40 before, 0/40 after (p 0.001); goodbye 0/40 both (5 in 330 earlier runs before the fix).
+Two attempts that did not fix it (log-line waits 11/40 vs 15/40; datagram-count observer 12/40 vs 12/40) are recorded with their rows.
+telemetry-check.mjs waits for the viewer's URL with the list link's click (CI run 51202852143); a stand-in fails the old wait 3/3 with CI's TypeError, passes the new 3/3.
+Mutated: ask at fill priority fails 3/3; the watch's note removed fails; Link::finish without its ack wait fails the goodbye test 3/3.
+Gate here: stopped at its WASM prerequisite (no wasm-pack in this container, not installed); server tests default and --features telemetry pass, lab-levers builds, comment budget ok. CI's gate does not run on this branch (push trigger is `claude/release-*`): it runs when the review merges it.
+Appended: HALF-RTT-FLAKE and its review (that test failed 1 of 90 runs, cause not read). Owed: FLAKY-CHECKS-FIX-REVIEW.
+For the owner: two server tests failed now and then because the client library the tests read through reorders or drops streams under load, not because the server did; the tests now read through the server's raw QUIC mapping, which hands over each frame as it arrives.
