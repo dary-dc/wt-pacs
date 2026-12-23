@@ -606,6 +606,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
+| EXACT-ONE-DOWNLOADER-TRIAL | 12-23 16:40 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `claude/one-downloader-trial` from `claude/one-connection-trial`; `docs/client/evidence/exact-frames-as-further-indexes.md`, rows; draft PR | 12-29 12:00 |
+| EXACT-ONE-DOWNLOADER-TRIAL-REVIEW | 12-23 16:40 | EXACT-ONE-DOWNLOADER-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
 
@@ -4445,6 +4447,24 @@ Blind, §Reviews.
 (3) **What the others pay:** their delay as the exact frame's size over the rate, and the trial's one real fault, a jump after the press waiting 0.1 to 1.3 s behind an exact frame the reader has left: rank by the slice shown now, or stop that stream; which is simpler, and what each sends for nothing. (4) The best design, and what would refute it. (5) Its trial, pre-registered against today's release **and** against the pause with its streams stopped, press and jump both, enough rounds to read LTE; appended as a row with its review. An advocate for two downloaders and one for one read it first.
 
 ### EXACT-ONE-DOWNLOADER-THEORY-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-ONE-DOWNLOADER-TRIAL (appended by EXACT-ONE-DOWNLOADER-THEORY, 2026-12-23)
+
+*Decides:* whether E (the exact frames as indexes `N..2N−1` of the view's series, one downloader, one session) ties P with R
+under the owner's goal of 2026-12-23, a tie with less to run winning. *Plan.* The protocol is
+`docs/client/evidence/one-connection-for-both-series.md` §Under the new goal §5 on `claude/one-connection-trial` (cite its
+commit), run as written, the review's corrections applied first. (1) Build E under lab keys, the release's defaults
+unchanged: the store's pairing from `exactSeries` (a `series-server` lab flag), the fill capped at `N−1`, the exact band in
+`take_ask_priority`, `fill_resumes` for asks `≥ N`, the downloader's index ranges (decoder, groups, owed count), the
+controller's `N+i`; each with a test that fails when the code is broken on purpose. Count the lines each part adds and
+removes against PR's pause kept. (2) The page from §5, pushed before the first counted visit; the pilot's findings added
+before the count. (3) REL, PR, E interleaved, X and XJ, the four forms, rounds as §5 sets them; the rule read as written,
+undecided forms named. If E fails J1 against PR, append PR-with-a-stop as §5 says. A stand-in for nothing: E is the product's
+own client and server under a lab key; still one container, never a reader's phone.
+
+### EXACT-ONE-DOWNLOADER-TRIAL-REVIEW
 
 Blind, §Reviews.
 
