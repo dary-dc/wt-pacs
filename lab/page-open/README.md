@@ -378,6 +378,9 @@ arms in place of S40's five, the transport on UDP 443 among them; protocol, resu
 decoder WASM's preload. Same page, §Re-run. `VIEWER=1` opens the product viewer there instead, `today` against `h3-record`,
 through its lab hook (`viewer-*`) and as a reader opens it (`reader-*`: no lab parameter, frame 0 and the fill read from the
 viewer's bar); the hook adds three round trips before the config (same page, §On the product viewer).
+`VIEWER=port` (with `PORT_BASE=4432`) keeps the reader's page on HTTP/2 and moves the transport instead: on 4433, on 4433
+with a `dns-prefetch` to it in the viewer's HTML, and on UDP 443 of the page's name; the dial is read in the downloader's
+worker and each visit's resolver questions go to its row (same page, §The port's lookup).
 
 ### The order the page's files leave in
 

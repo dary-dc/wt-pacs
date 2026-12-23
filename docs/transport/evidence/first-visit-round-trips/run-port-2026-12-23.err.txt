@@ -1,0 +1,74 @@
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+reader-today-40-0: tun client->server sent 542 lost 0 overflowed 0 codel 0 | server->client sent 3808 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-0: tun client->server sent 546 lost 0 overflowed 0 codel 0 | server->client sent 3812 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-0: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3815 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-1: tun client->server sent 551 lost 0 overflowed 0 codel 0 | server->client sent 3817 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-1: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3817 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-1: tun client->server sent 549 lost 0 overflowed 0 codel 0 | server->client sent 3814 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-2: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3814 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-2: tun client->server sent 542 lost 0 overflowed 0 codel 0 | server->client sent 3819 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-2: tun client->server sent 549 lost 0 overflowed 0 codel 0 | server->client sent 3825 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-3: tun client->server sent 547 lost 0 overflowed 0 codel 0 | server->client sent 3819 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-3: tun client->server sent 552 lost 0 overflowed 0 codel 0 | server->client sent 3822 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-3: tun client->server sent 554 lost 0 overflowed 0 codel 0 | server->client sent 3815 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-4: tun client->server sent 550 lost 0 overflowed 0 codel 0 | server->client sent 3817 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-4: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3823 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-4: tun client->server sent 545 lost 0 overflowed 0 codel 0 | server->client sent 3819 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-5: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3821 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-5: tun client->server sent 544 lost 0 overflowed 0 codel 0 | server->client sent 3813 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-5: tun client->server sent 548 lost 0 overflowed 0 codel 0 | server->client sent 3814 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-40-6: tun client->server sent 545 lost 0 overflowed 0 codel 0 | server->client sent 3817 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-40-6: tun client->server sent 545 lost 0 overflowed 0 codel 0 | server->client sent 3815 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-40-6: tun client->server sent 545 lost 0 overflowed 0 codel 0 | server->client sent 3811 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+rtt 40 done
+reader-today-80-0: tun client->server sent 2392 lost 0 overflowed 0 codel 0 | server->client sent 3930 lost 0 overflowed 3904 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-0: tun client->server sent 1810 lost 0 overflowed 0 codel 0 | server->client sent 3872 lost 0 overflowed 1528 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-0: tun client->server sent 1722 lost 0 overflowed 0 codel 0 | server->client sent 3962 lost 0 overflowed 1385 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-1: tun client->server sent 1649 lost 0 overflowed 0 codel 0 | server->client sent 3883 lost 0 overflowed 1334 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-1: tun client->server sent 1436 lost 0 overflowed 0 codel 0 | server->client sent 3877 lost 0 overflowed 1006 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-1: tun client->server sent 1104 lost 0 overflowed 0 codel 0 | server->client sent 3856 lost 0 overflowed 488 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-2: tun client->server sent 571 lost 0 overflowed 0 codel 0 | server->client sent 3831 lost 0 overflowed 0 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-2: tun client->server sent 1519 lost 0 overflowed 0 codel 0 | server->client sent 3897 lost 0 overflowed 1050 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-2: tun client->server sent 1539 lost 0 overflowed 0 codel 0 | server->client sent 3896 lost 0 overflowed 941 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-3: tun client->server sent 1614 lost 0 overflowed 0 codel 0 | server->client sent 3879 lost 0 overflowed 1191 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-3: tun client->server sent 2275 lost 0 overflowed 0 codel 0 | server->client sent 3876 lost 0 overflowed 1868 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-3: tun client->server sent 1504 lost 0 overflowed 0 codel 0 | server->client sent 3878 lost 0 overflowed 1221 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-4: tun client->server sent 1515 lost 0 overflowed 0 codel 0 | server->client sent 3878 lost 0 overflowed 1020 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-4: tun client->server sent 1557 lost 0 overflowed 0 codel 0 | server->client sent 3881 lost 0 overflowed 1131 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-4: tun client->server sent 1517 lost 0 overflowed 0 codel 0 | server->client sent 3878 lost 0 overflowed 913 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-5: tun client->server sent 1768 lost 0 overflowed 0 codel 0 | server->client sent 3883 lost 0 overflowed 1469 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-5: tun client->server sent 1261 lost 0 overflowed 0 codel 0 | server->client sent 3888 lost 0 overflowed 725 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-5: tun client->server sent 1738 lost 0 overflowed 0 codel 0 | server->client sent 3874 lost 0 overflowed 1429 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-80-6: tun client->server sent 1653 lost 0 overflowed 0 codel 0 | server->client sent 3869 lost 0 overflowed 1230 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-80-6: tun client->server sent 1572 lost 0 overflowed 0 codel 0 | server->client sent 4041 lost 0 overflowed 1211 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-80-6: tun client->server sent 1148 lost 0 overflowed 0 codel 0 | server->client sent 3883 lost 0 overflowed 683 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+rtt 80 done
+reader-today-160-0: tun client->server sent 2024 lost 0 overflowed 0 codel 0 | server->client sent 3913 lost 0 overflowed 2549 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-0: tun client->server sent 2003 lost 0 overflowed 0 codel 0 | server->client sent 3919 lost 0 overflowed 2514 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-0: tun client->server sent 2112 lost 0 overflowed 0 codel 0 | server->client sent 3907 lost 0 overflowed 2647 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-1: tun client->server sent 2084 lost 0 overflowed 0 codel 0 | server->client sent 3914 lost 0 overflowed 2621 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-1: tun client->server sent 1768 lost 0 overflowed 0 codel 0 | server->client sent 3894 lost 0 overflowed 1424 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-1: tun client->server sent 2058 lost 0 overflowed 0 codel 0 | server->client sent 3914 lost 0 overflowed 2582 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-2: tun client->server sent 2068 lost 0 overflowed 0 codel 0 | server->client sent 3927 lost 0 overflowed 2603 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-2: tun client->server sent 2177 lost 0 overflowed 0 codel 0 | server->client sent 3922 lost 0 overflowed 2647 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-2: tun client->server sent 1801 lost 0 overflowed 0 codel 0 | server->client sent 3896 lost 0 overflowed 1447 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-3: tun client->server sent 1486 lost 0 overflowed 0 codel 0 | server->client sent 3891 lost 0 overflowed 1034 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-3: tun client->server sent 1917 lost 0 overflowed 0 codel 0 | server->client sent 4015 lost 0 overflowed 2358 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-3: tun client->server sent 2077 lost 0 overflowed 0 codel 0 | server->client sent 3898 lost 0 overflowed 2630 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-4: tun client->server sent 1989 lost 0 overflowed 0 codel 0 | server->client sent 3925 lost 0 overflowed 2529 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-4: tun client->server sent 2071 lost 0 overflowed 0 codel 0 | server->client sent 3904 lost 0 overflowed 2624 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-4: tun client->server sent 1826 lost 0 overflowed 0 codel 0 | server->client sent 3929 lost 0 overflowed 2211 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-5: tun client->server sent 1872 lost 0 overflowed 0 codel 0 | server->client sent 3873 lost 0 overflowed 1455 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-5: tun client->server sent 2082 lost 0 overflowed 0 codel 0 | server->client sent 3909 lost 0 overflowed 2640 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-5: tun client->server sent 2015 lost 0 overflowed 0 codel 0 | server->client sent 3909 lost 0 overflowed 2522 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-today-160-6: tun client->server sent 2016 lost 0 overflowed 0 codel 0 | server->client sent 3909 lost 0 overflowed 2592 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-hint-160-6: tun client->server sent 1871 lost 0 overflowed 0 codel 0 | server->client sent 3933 lost 0 overflowed 2321 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+reader-wt-443-160-6: tun client->server sent 1741 lost 0 overflowed 0 codel 0 | server->client sent 3941 lost 0 overflowed 2132 codel 0 promoted 0 not-ipv4 0 | unread 0 0
+rtt 160 done

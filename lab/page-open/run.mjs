@@ -18,6 +18,8 @@
  * TUN=1 (with NGINX_ROOTFS, inside `unshare -n`) carries every packet through link_impair.py --tun, servers started per visit.
  * VIEWER=1 (with TUN) opens the product viewer in place of the downloader, `today` against `h3-record`, with its lab hook
  * and without it (`reader-*`), frame 0 and the fill then read from the page's status line.
+ * VIEWER=port (with TUN, PORT_BASE=4432) opens the reader's page on HTTP/2 with the transport on 4433, on 4433 with the
+ * viewer's dns-prefetch to it, and on UDP 443 of the page's name; nginx holds no UDP, as the release's.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -78,6 +80,27 @@ const VIEWER_PLANES = {
   "reader-today": { ...RELEASE_PLANES.today, reader: true },
   "reader-h3-record": { ...RELEASE_PLANES["h3-record"], reader: true },
 };
+// The transport's port, the page on HTTP/2 in each: first-visit-round-trips.md §The port's lookup.
+const PORT = process.env.VIEWER === "port";
+const PORT_PLANES = {
+  "reader-today": { ...RELEASE_PLANES.today, reader: true },
+  "reader-hint": { ...RELEASE_PLANES.today, reader: true, hint: true },
+  "reader-wt-443": { ...RELEASE_PLANES.today, reader: true, wtPort: 443 },
+};
+const HINTED = "client/viewer/index-hint.html";
+// When a worker first builds a WebTransport and when its session is ready, epoch ms: the downloader dials from its worker.
+const DIAL_MARKS = () => {
+  const marks = (globalThis.__wtpacsDial = {});
+  const at = () => performance.timeOrigin + performance.now();
+  globalThis.WebTransport = new Proxy(globalThis.WebTransport, {
+    construct(Real, args) {
+      const wt = Reflect.construct(Real, args);
+      marks.dialed ??= at();
+      wt.ready.then(() => (marks.session ??= at()), () => {});
+      return wt;
+    },
+  });
+};
 // When the viewer first shows frame 1 as painted ("1 / n", no " · …") and its status line the fill: ms from navigation.
 const STATUS_MARKS = () => addEventListener("DOMContentLoaded", () => {
   const [number, status] = ["number", "status"].map((id) => document.getElementById(id));
@@ -91,7 +114,7 @@ const STATUS_MARKS = () => addEventListener("DOMContentLoaded", () => {
 });
 if (process.env.VIEWER && !TUN) throw new Error("VIEWER needs TUN");
 // HOST=dns names each variant's page host and transport host; only h3.test has an HTTPS record.
-const PLANES = process.env.VIEWER ? VIEWER_PLANES : TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
+const PLANES = PORT ? PORT_PLANES : process.env.VIEWER ? VIEWER_PLANES : TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
   h2: { page: "static.test", wt: "static.test" },
   "h2+wt-ip": { page: "static.test", wt: "127.0.0.1" },
   "h2+wt-host": { page: "static.test", wt: "wt.test" },
@@ -176,7 +199,7 @@ function stop() {
   for (const p of kids) p.kill();
   collector.close();
   if (CFG_BAK) fs.writeFileSync(CFG, CFG_BAK);
-  if (HOST === "dns") for (const f of [META, META_FIRST, NO_WASM_PRELOAD]) fs.rmSync(path.join(ROOT, f), { force: true });
+  if (HOST === "dns") for (const f of [META, META_FIRST, NO_WASM_PRELOAD, HINTED]) fs.rmSync(path.join(ROOT, f), { force: true });
   for (const v of RENDERED) fs.rmSync(path.join(ROOT, `lab/page-open/${v}.html`), { force: true });
   removeBoot();
   fs.rmSync(T, { recursive: true, force: true });
@@ -190,6 +213,7 @@ const SERVERS = (process.env.SERVERS || `=${path.join(BIN, "series-server")}`).s
   const [name, bin] = s.split("=");
   return { name, bin, srv: port(), inn: port() };
 });
+if (PORT && SERVERS[0].srv !== 4433) throw new Error("VIEWER=port dials 4433: PORT_BASE=4432");
 const label = (variant, server) => (server.name ? `${variant}@${server.name}` : variant);
 const CELLS = Object.keys(VARIANTS).flatMap((variant) => SERVERS.map((server) => ({ variant, server })));
 execFileSync("bash", ["-c", `openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
@@ -248,9 +272,9 @@ function startIn(ns, cmd, args, out) {
   return ns ? start("nsenter", [`--net=${ns}`, cmd, ...args], out) : start(cmd, args, out);
 }
 if (!TUN) for (const s of SERVERS) serve(s);
-function serve(s, ns) {
+function serve(s, ns, at = s.srv) {
   return startIn(ns, s.bin, [
-    "--port", String(s.srv), "--series", path.join(T, "series.sbnd"),
+    "--port", String(at), "--series", path.join(T, "series.sbnd"),
     "--cert-pem", path.join(T, "cert.pem"), "--key-pem", path.join(T, "key.pem"),
     // Inert for a variant that sends no `?ask=`, so every variant runs on one server. R1's variant needs it.
     "--opening-ask",
@@ -311,24 +335,36 @@ function releaseNginx() {
     .split(/^(?=server \{)/m);
   const at = TUN ? TCP_IN : `127.0.0.1:${TCP_SRV}`;
   const site = (name, altSvc, first) => body
-    .replace(/listen\s+\$\{HTTP_LISTEN\};\s*\$\{TLS_LISTEN\}/, `listen ${at} ssl; listen ${at} quic${first ? " reuseport" : ""};\n` +
+    .replace(/listen\s+\$\{HTTP_LISTEN\};\s*\$\{TLS_LISTEN\}/, `listen ${at} ssl;${PORT ? "" : ` listen ${at} quic${first ? " reuseport" : ""};`}\n` +
       `    http2 on; ssl_certificate ${T}/cert.pem; ssl_certificate_key ${T}/key.pem;` +
       (altSvc ? `\n    add_header Alt-Svc 'h3=":443"; ma=86400' always;` : ""))
     .replace("server_name  _;", `server_name  ${name};`);
-  fs.writeFileSync(path.join(T, "site.conf"), head + site("static.test", false, true) + site("alt.test", true) + site("h3.test", true));
+  const sites = head + site("static.test", false, true) + site("alt.test", true) + site("h3.test", true);
   fs.mkdirSync(path.join(T, "ngx"));
-  fs.writeFileSync(path.join(T, "nginx.conf"),
-    `user root;\npid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
-    ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") +
-    `  include ${T}/site.conf;\n}\n`);
+  const conf = (name, text) => {
+    fs.writeFileSync(path.join(T, `site${name}.conf`), text);
+    fs.writeFileSync(path.join(T, `nginx${name}.conf`),
+      `user root;\npid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
+      ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") +
+      `  include ${T}/site${name}.conf;\n}\n`);
+  };
+  conf("", sites);
+  if (!PORT) return;
+  // The build row's hint, as nginx's entrypoint would render it from WT_URL: before every fetch the page asks.
+  const index = fs.readFileSync(path.join(ROOT, "client/viewer/index.html"), "utf8");
+  const title = "<title>wt-pacs viewer</title>\n";
+  if (!index.includes(title)) throw new Error("index.html has no title to put the hint after");
+  fs.writeFileSync(path.join(ROOT, HINTED), index.replace(title, `${title}<link rel="dns-prefetch" href="https://static.test:4433">\n`));
+  fs.utimesSync(path.join(ROOT, HINTED), new Date(Date.now() - 3600e3), new Date(Date.now() - 3600e3));
+  conf("-hint", sites.replaceAll("rewrite ^ /client/viewer/index.html last;", `rewrite ^ /${HINTED} last;`));
 }
 // Under TUN nginx's TCP takes CUBIC, Linux's default, not the container's BBR, which a namespace cannot change (rig-limits.md §3).
 if (TUN) execFileSync("musl-gcc", ["-shared", "-fPIC", "-o", `${T}/tcp_cc.so`, "lab/stream-shape/tcp_cc.c"], { cwd: ROOT });
-function nginxIn(ns) {
+function nginxIn(ns, name = "") {
   const loader = path.join(NGINX, "lib/ld-musl-x86_64.so.1");
   const cc = TUN ? ["WTPACS_TCP_CC=cubic", loader, "--preload", `${T}/tcp_cc.so`] : [loader];
   return startIn(ns, "env", [...cc, "--library-path", `${NGINX}/lib:${NGINX}/usr/lib`,
-    path.join(NGINX, "usr/sbin/nginx"), "-e", path.join(T, "nginx-error.log"), "-c", path.join(T, "nginx.conf"), "-g", "daemon off;"],
+    path.join(NGINX, "usr/sbin/nginx"), "-e", path.join(T, "nginx-error.log"), "-c", path.join(T, `nginx${name}.conf`), "-g", "daemon off;"],
     fs.openSync(path.join(T, "static.log"), "a"));
 }
 // Chrome takes QUIC only from a known root, except for hosts named here; port 9 is never visited,
@@ -378,6 +414,8 @@ function holdPixels(variant, pixels) {
 async function visit(ctx, variant, server) {
   const page = await ctx.newPage();
   if (HOST === "dns" && (PLANES[variant]?.viewer || PLANES[variant]?.reader)) await page.addInitScript(STATUS_MARKS);
+  const workers = [];
+  if (PORT) page.on("worker", (w) => workers.push(w.evaluate(DIAL_MARKS).then(() => w, () => null)));
   const asked = [];
   ctx.on("request", (r) => asked.push(new URL(r.url()).pathname));
   let err = null;
@@ -397,6 +435,7 @@ async function visit(ctx, variant, server) {
         page: Math.round(n.responseEnd), tls: Math.round(tls), dns: Math.round(n.domainLookupEnd - n.domainLookupStart),
         proto: n.nextHopProtocol, ...globalThis.__wtpacsOpen,
       },
+      origin: performance.timeOrigin,
       // Each response: when it was asked for and when its last byte landed.
       landed: performance.getEntriesByType("resource").filter((r) => r.responseEnd > 0)
         .map((r) => [new URL(r.name).pathname, Math.round(r.requestStart), Math.round(r.responseEnd)]),
@@ -404,6 +443,7 @@ async function visit(ctx, variant, server) {
       pixels: globalThis.__wtpacsPixels ?? null,
     };
   });
+  if (PORT) Object.assign(out.open, await dialMarks(workers, out.origin));
   await page.close();
   if (out.error || err) throw new Error(out.error || err);
   const usedWasm = asked.includes("/client/transport/wasm/pkg/transport_wasm_bg.wasm");
@@ -411,7 +451,7 @@ async function visit(ctx, variant, server) {
   const readFile = asked.includes("/wt/dev-transport.json");
   if (OWN_HOST && readFile !== (variant === "viewer-file")) throw new Error(`${variant} ${readFile ? "read" : "never read"} the transport file`);
   if (viewer) return { ...out.open, ...viewerOpen(variant, viewer, out.landed), landed: out.landed };
-  if (PLANES[variant]?.reader) return { ...out.open, ...readerOpen(variant, asked, out), landed: out.landed };
+  if (PLANES[variant]?.reader) return { ...out.open, ...readerOpen(variant, asked, out), ...(PORT && { looked: lookups(out.origin) }), landed: out.landed };
   holdPixels(variant, out.pixels);
   const wrong = (BOOT_SKIPS[variant] ?? []).filter((f) => asked.includes(f));
   if (wrong.length) throw new Error(`${variant} fetched ${wrong.join(", ")}, which it carries`);
@@ -433,6 +473,21 @@ function readerOpen(variant, asked, { landed, open }) {
   return { config: landed.find(([p]) => p === "/wt/dev-transport.json")?.[2], frame: open.frameMark, fill: open.fillMark };
 }
 
+/** The dial's marks from whichever worker dialled, ms from the page's navigation; none if the marks missed it. */
+async function dialMarks(workers, origin) {
+  for (const w of await Promise.all(workers)) {
+    const m = w && (await w.evaluate(() => globalThis.__wtpacsDial).catch(() => null));
+    if (m?.dialed) return { dialed: Math.round(m.dialed - origin), session: m.session && Math.round(m.session - origin) };
+  }
+  return {};
+}
+
+/** The stand-in resolver's questions since `origin` (epoch ms): name, type, ms from navigation. */
+function lookups(origin) {
+  return fs.readFileSync(path.join(T, "dns.log"), "utf8").trim().split("\n").map((l) => l.split(" "))
+    .filter(([t]) => Number(t) * 1000 >= origin - 1000).map(([t, name, type]) => [name, Number(type), Math.round(Number(t) * 1000 - origin)]);
+}
+
 // A relay per visit: its self-timing tally is the visit's, and a visit it was late for is VOID.
 async function relaysUp(rtt, tag, plane = {}) {
   const logs = [];
@@ -443,7 +498,7 @@ async function relaysUp(rtt, tag, plane = {}) {
     const [cmd, ...rest] = process.env.RELAY_CPU ? ["taskset", "-c", process.env.RELAY_CPU, ...rt] : rt;
     return start(cmd, rest, fs.openSync(logs.at(-1), "a"));
   };
-  const procs = TUN ? await tunUp(rtt, relay, logs) : SERVERS.map((s, i) => relay([
+  const procs = TUN ? await tunUp(rtt, relay, logs, plane) : SERVERS.map((s, i) => relay([
     "lab/scripts/link_impair.py", "--self-timing",
     "--udp", `${plane.wtPort ?? s.inn}:${s.srv}`, ...(plane.wtIp ? ["--listen-ip", plane.wtIp] : []),
     ...(i || HOST === "dns" ? [] : ["--tcp", `${TCP_IN}:${TCP_SRV}`]),
@@ -470,7 +525,7 @@ async function relaysUp(rtt, tag, plane = {}) {
 }
 
 /** One relay on the packet path, the servers in its namespace, the resolver beside the browser. */
-async function tunUp(rtt, relay, logs) {
+async function tunUp(rtt, relay, logs, plane) {
   const procs = [relay(["lab/scripts/link_impair.py", "--self-timing", "--tun", "--delay-ms", String(rtt / 2), ...RELAY_ARGS], "relay-tun")];
   let ns;
   for (let i = 0; i < 100 && !ns; i++) {
@@ -478,7 +533,7 @@ async function tunUp(rtt, relay, logs) {
     ns = fs.readFileSync(logs[0], "utf8").match(/server_netns=(\S+)/)?.[1];
   }
   if (!ns) throw new Error(`no READY from the TUN relay: ${logs[0]}`);
-  procs.push(...SERVERS.map((s) => serve(s, ns)), nginxIn(ns));
+  procs.push(...SERVERS.map((s) => serve(s, ns, plane.wtPort)), nginxIn(ns, plane.hint ? "-hint" : ""));
   procs.push(start("python3", ["lab/page-open/stub_dns.py", "--delay-ms", String(rtt), "--h3", "h3.test",
     "--a", ...["static", "alt", "h3", "wt"].map((n) => `${n}.test=${TUN_SERVER}`)], fs.openSync(path.join(T, "dns.log"), "a")));
   return procs;
@@ -528,7 +583,7 @@ for (const rtt of RTTS) {
 }
 
 const median = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
-const MILESTONES = ["tls", ...(HOST === "dns" ? ["dns"] : []), "page", "script", "config", "session", "frame", "fill"];
+const MILESTONES = ["tls", ...(HOST === "dns" ? ["dns"] : []), "page", "script", "config", "dialed", "session", "frame", "fill"];
 function fit(variant, profile, key) {
   const xs = [];
   const ys = [];
