@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 06:27 UTC
-heartbeat: 2026-12-23 06:33 UTC
+heartbeat: 2026-12-23 06:36 UTC
 by: GqhpSc1h
-outputs: claude/disk-fills-first, 40d7dca66, PR 678
+outputs: claude/disk-fills-first, e121c3e24, PR 678
 
 ## Checks
 
@@ -33,3 +33,13 @@ Gate: `scripts/gate.sh --brief` stops at its prerequisites, the wasm package (`g
 2026-12-23 06:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 12-23 on `claude/disk-fills-first` e121c3e24, PR 678 body updated (draft into `claude/disk-readers`, not merged). Theory only, nothing timed.
+B1: a shared volume's card binds at NIC ÷ L on transmit (500 / 97 / 33 sessions, was 250 / 49 / 17); card or filer first is unknown.
+B2: the volume's 1.3 / 4.9 ms are whole 256 KiB reads: its crossing is not derivable from the rows held; after its burst the read is all transfer, so four at once gains nothing (D, if the cap holds at depth 4). NVMe latency 52 µs less its transfer, f* 43 kB; §2's NVMe rows and §3's 39 ms / 1.8 / 5.2 MB follow.
+B3: the crossing from the page's formula at a named 10 % bar: ~280 kB on the NVMe; 164 kB gains 16 %.
+M1: §ASKAHEAD's send-window trade-off (RSS 9.1 → 4.6 MB, fill +0.7–0.9 %) cited; the fixed 2 MB arm's reason given. m1–m4 as worded.
+B4: `summary.py` "read twice" = device bytes ÷ (fill bytes + N × the unserved last window, measured at the fewest sessions); warm asker's bytes out; refaults raw only; `warm_max_p99_ns` renamed. Smoke rerun (4-vCPU cloud container, 16 GiB, virtio disk, 20 GiB series, untimed, one round, no pressure): 1.00 in all six cells; two mutants read 1.94–2.06. Rows: docs/queue/DISK-FILLS-FIRST-FIX/smoke/.
+ADR summary and codecs line follow; line doc trimmed to 12 287 B on the merged tree. Recomputations in §Checks above.
+Gate: stops at its prerequisites (no wasm-pack or wasm target in this container); bash -n, comment budget and line-doc size pass.
+Plain words: the page's main answer stands — when frames are not in memory, the disk is full first. The corrected numbers: the network card's limit is twice what was written; on the cloud volume after its burst, extra parallel reads buy nothing; at today's frame size they buy about 16 %. And the run's counter for "read twice" now reads 1.0 when nothing is, so the hosts' runs can show the waste if it happens.
