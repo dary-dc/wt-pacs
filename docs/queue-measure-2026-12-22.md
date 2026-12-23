@@ -68,6 +68,8 @@ Starter woken: 2026-12-23 20:05 UTC (a push that changes this line starts the re
 | APP-TRIAL-NAMED-BUFFER-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-NAMED-BUFFER done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-TRIAL-PAINT-UNDER-PAGE (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | IPHONE-WAYS-COMPLETE-REVIEW done | `claude/app-trial-paint-under-page` from `claude/app-trial-no-socket`: the page's controls over the native painter on an iOS simulator, its CI job, a page, rows; draft PR | 12-29 12:00 |
 | APP-TRIAL-PAINT-UNDER-PAGE-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-PAINT-UNDER-PAGE done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-TRIAL-PAINT-UNDER-PAGE-FIX (appended by APP-TRIAL-PAINT-UNDER-PAGE-REVIEW, 12-23 21:00: B1, M1–M4) | 12-23 21:00 | — | `claude/app-trial-paint-under-page`: the lab lock on the root's versions, the verdict's checks, the read-backs kept, a counted rerun, the page corrected in place; PR 776 updated | 12-28 20:00 |
+| APP-TRIAL-PAINT-UNDER-PAGE-FIX-REVIEW (appended by APP-TRIAL-PAINT-UNDER-PAGE-REVIEW, 12-23) | 12-23 21:00 | APP-TRIAL-PAINT-UNDER-PAGE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | IPHONE-WAYS-COMPLETE-FIX (appended by IPHONE-WAYS-COMPLETE-REVIEW, 12-23) | 12-23 16:50 | IPHONE-WAYS-COMPLETE-REVIEW done | `docs/app/evidence/ways-into-an-app.md` §9 on `claude/app-options`, PR 707 updated | 12-27 20:00 |
 | IPHONE-WAYS-COMPLETE-FIX-REVIEW (appended by IPHONE-WAYS-COMPLETE-REVIEW, 12-23) | 12-23 16:50 | IPHONE-WAYS-COMPLETE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | ONE-DOWNLOADER-DESIGN | 12-23 16:19 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` from `claude/one-connection-trial`; draft PR | 12-27 12:00 |
@@ -4694,6 +4696,24 @@ the page's paint left unused and the Swift and Rust added.
 ### APP-TRIAL-PAINT-UNDER-PAGE-REVIEW
 
 Blind, §Reviews.
+
+### APP-TRIAL-PAINT-UNDER-PAGE-FIX (appended by APP-TRIAL-PAINT-UNDER-PAGE-REVIEW, 12-23 21:00: blocker B1; majors M1–M4)
+
+*Plan.* On `claude/app-trial-paint-under-page`, from `docs/queue/APP-TRIAL-PAINT-UNDER-PAGE-REVIEW/findings.md`. B1: `lab/Cargo.lock`
+put on the root lock's versions with `cargo update --manifest-path lab/Cargo.toml -p <name>@<lab version> --precise <root version>`
+for each of the 14 that `scripts/dep_audit.py`'s `lab_lock_follows_root()` lists (no manifest change; ruled out only if the
+lab workspace then fails to resolve: say which crate). M1: `under_verdict.py`'s check 2 holds 24 slices (12 × 16 / 8) and
+check 3 the slice asked (⌊2n/3⌋, then 1), each shown failing on an edited copy of a row. M2: `under.sh` keeps each read-back
+as a lossless PNG in the artifact instead of deleting it. M4: the verdict says only what was shown about the app away, or the
+visit sends a show while away and check 7 expects "away" (simplest first). Then one counted run on CI under the protocol
+as written (the app now built on wgpu 30.0.1), its rows and a dated section on the page; M3 (352 lines, not 422) and m1–m3
+corrected in place there. Checked by: `lab_lock_follows_root()` empty on the branch and on a scratch merge onto
+`claude/app-trial-no-socket`; the run green with both mutants killed; the numbers recomputed from its artifact.
+
+### APP-TRIAL-PAINT-UNDER-PAGE-FIX-REVIEW (appended by APP-TRIAL-PAINT-UNDER-PAGE-REVIEW, 12-23)
+
+Blind, §Reviews: B1 and M1–M4 closed as the findings ask, checks 4 and 5 recomputed from the kept read-backs, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ONE-DOWNLOADER-DESIGN
 
