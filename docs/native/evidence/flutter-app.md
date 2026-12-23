@@ -101,4 +101,80 @@ the change moves the address and the route, never the path's delay.
 
 ## Results
 
-Not yet run.
+Protocol at `844e3ce8c`, pushed before any run. Counted run: CI run 51316723093 at `c7d9e17a8`, three jobs green, rows
+in [`flutter-app/run-51316723093-c7d9e17a8/`](flutter-app/run-51316723093-c7d9e17a8/) (`verdict.jsonl` per system,
+each visit's rows, `sums.txt`: the SHA-256 of every kept `.rgba` and `.samples`, which the artifacts
+`flutter-app-android` and `flutter-app-ios` hold, kept by GitHub for its retention period, not in the repository).
+Emulator 37.3.10.0 (build 16970787), image `BE2A.250530.026.F3`, API 36.
+
+**Before the counted run** (fixes to the build and the harness, none to what is measured): run 51288579991,
+`flutter create` writes its own `pubspec.lock` over the app's (restored after it); 51291852108 and 51295381714, iOS
+2 of 2 passing as below, Android's Gradle first hidden from the plugin portal by a Maven mirror (removed), then the
+first frame painted on screen but no file read back: the runner's `run-as` refuses a release package; 51312781795, a
+debuggable release made Flutter build in debug mode and lose its APK. So the Android app writes its rows to its
+external files directory (`getExternalFilesDir`), which the shell reads and writes; the iOS app is unchanged.
+
+| | Android (emulator, API 36, x86_64) | iOS (simulator, iOS 18.6 runtime, Xcode 16.4) |
+| --- | --- | --- |
+| F1 the plan | `client/native`'s `Store` as it is: no planner written, `git diff` empty for `client/` | the same |
+| F2 the Rust | built for `x86_64-linux-android` with no source change | built for `aarch64-apple-ios-sim`, no source change |
+| F3 the painter | SwiftShader (Vulkan) | the simulator's GPU (Metal) |
+| F4 first, fill, jump, scroll | 4 of 4 visits: 56 of 56 frames exact by digest each, each kept paint equal to the reference (max \|Δ\| 0) | 2 of 2, the same |
+| F5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended; after the first, fill and steps exact; after the second, no frame asked | not run |
+| F6 the screen | the view's rectangle at (0, 300) equal to the last paint, 0 bytes differ, 4 of 4 | equal, 2 of 2 |
+| F7 the paint's thread | on the main thread in every paint (`main` true; the texture written on `main`) | the same |
+
+All *measured*, behaviour only; the fill times in the rows (5.5–10.1 s from the open) are a CI runner's, not a
+phone's, and Flutter's engine runs in release (AOT) on Android and debug (JIT) on the simulator. The Impeller
+backend on the emulator is OpenGL ES (its log), the texture written by Android's hardware canvas into it.
+
+**The change, per visit** (ms from the open; Dart's steps and Rust's events share the open's instant): **1-change**,
+the runner's go at 2 616 (Wi-Fi already off; the 55 asks follow at once, on the old session), the system's word at
+2 835, the new session at 3 850, the fill at 5 640: the asks were owed across the re-dial and served by the new
+session; **2-change**, go 2 954, word 3 138, session 4 139, fill 6 253. The second change at ~24 s, after the fill:
+one re-dial each, no frame asked after it (the jump and scroll paint from the Rust store). As in *RN*, Rust records
+nothing per session, so which session carried which frame is not in the rows.
+
+**The plan, by line** (*measured*, `wc -l` at `c7d9e17a8`): in Rust, `client/native`'s `Store` (44 lines) kept, the
+app's glue to it (`Plan`, its `ask`, and `show`, 38 lines of `core/src/lib.rs`), and the display's rule ported from
+`controller.js` (`for_frame`, 33 lines). In Dart, not written: of the order of the 44-line `Store`, or 661 lines for
+the browser's planner (*derived*, §The app, as built).
+
+**Lines written** (*measured*, `wc -l`, the Rust after `cargo fmt`): shared: Dart 226 (`main.dart` 177, `core.dart`
+49), the Rust library 572 (`lib.rs` 386, `display.rs` 99 of which `parse`, 51, is copied from *RN*, `ffi.rs` 87), the decoders'
+cross-build 85 (copied from *RN*), `pubspec.yaml` 16. Android only: Kotlin 53, its manifest 36 (the template's, with
+two permissions). iOS only: Swift 81, the link settings 10 (three `.xcconfig`). The runner's scripts and verdict
+(`android/run.sh`, `ios/run.sh`, `serve.sh`, `verdict.mjs`, from *RN*'s): 255; the workflow, `flutter-app.yml`, 222,
+not counted. Each job's verdict step ends `|| true`: the verdict is read from `verdict.jsonl`, not the run's colour.
+
+**Copies of a frame**: as derived above, ten on Android and nine on iOS from the socket to the screen; none of the
+samples crosses into Dart, which holds an index and receives the painted RGBA in place. Three are this trial's own:
+the read-back, the method channel's message, and the bitmap (Android) or pixel buffer (iOS).
+
+**Threads** (*measured* where the rows name them): Dart's isolate and the paint on the platform's main thread
+(`main` true; Rust's name for it `unnamed`); the texture written on `main`; the tokio threads (`net`) dial, read and
+collect; `client/native`'s decoder thread decodes. The first paint, the painter's start, took 1.0–1.6 s on the main
+thread in every visit, later paints up to 0.3 s (a runner's times, *measured*, behaviour only): on a phone a
+paint on the main thread holds the interface while it runs (*theory*).
+
+**Verdict, scoped** (one demo series, `dbts_a1`, 56 HTJ2K frames; one emulator image and one simulator runtime on CI
+runners; Wi-Fi lost and back on the emulator only, the first change with the asks owed across the re-dial, the second
+after the fill): a Flutter app holds the viewer with no web view and no socket inside the phone, with the plan in
+Rust as `client/native` has it and no planner written. `client/native`'s session, decoders, check, store and painter
+build and run on both systems unchanged; every frame is exact and every compared paint and screen equals the
+reference to the code. Not shown: a frame on the wire when Wi-Fi goes, a change on iOS, a paint off the main thread,
+a surface painted in place, a phone, time, memory, the screens a reader uses.
+
+## For the owner, in plain words
+
+We built the smallest Flutter app that shows our viewer without a web page inside it. Flutter's own language, Dart,
+only says which image to show; our Rust code does everything else: it decides which images to fetch, fetches them,
+checks them and draws them, and Flutter puts the drawing on screen. None of our browser code runs here, because it is
+JavaScript; the deciding part was already in Rust from the desktop experiment, so nothing had to be rewritten. On
+Android's emulator and iPhone's simulator the app opened the demo series, fetched all 56 images, jumped to the middle
+and scrolled ten images, and every image was exactly right, checked pixel by pixel against our reference and against
+a screenshot. On Android we switched Wi-Fi off and on: each time the app reconnected by itself and the images still
+owed all arrived exactly. About 1 100 lines were written, a sixth of them for one platform only. One thing to know:
+the drawing runs on the same thread as the app's screen, so on a slow phone it would freeze the screen while it
+draws; moving it off is a known next step, not tried here. Not shown: a switch while an image is on its way, a switch
+on iPhone, a real phone, or any speed.
