@@ -6,3 +6,7 @@
 2026-12-23T00:36:00Z step3-end  level: 96 temperature: 355 
 2026-12-23T00:36:53Z step3-try3  level: 96 temperature: 353 
 2026-12-23T00:54:51Z step3-end  level: 100 temperature: 375 
+2026-12-23T00:56:08Z step4  level: 100 temperature: 369 
+2026-12-23T01:01:30Z step5  level: 100 temperature: 359 
+2026-12-23T01:17:50Z step5-end  level: 100 temperature: 349 
+2026-12-23T01:18:15Z end  level: 100 temperature: 350 

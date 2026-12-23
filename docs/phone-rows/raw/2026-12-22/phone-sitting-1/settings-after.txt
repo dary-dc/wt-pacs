@@ -1,0 +1,4 @@
+mobile_data_always_on was=0 now=0
+stay_on_while_plugged_in was=0 now=0
+wifi_on was=1 now=1
+mobile_data was=1 now=1

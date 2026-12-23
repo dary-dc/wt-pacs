@@ -1,6 +1,6 @@
-state: running
+state: done
 started: 2026-12-22 22:07 UTC
-heartbeat: 2026-12-23 01:05 UTC
+heartbeat: 2026-12-23 01:20 UTC
 by: a local run session (the owner's phone)
 outputs: this file; docs/phone-rows/raw/2026-12-22/phone-sitting-1/
 
@@ -10,6 +10,8 @@ a clean checkout. Data only: nothing decided here, no other row's state changed.
 
 ## Resume
 
+2026-12-23 01:20 UTC: done. Steps 1 to 6 ran; the phone's settings read back as found, both probe apps uninstalled, the lab host freed and
+left at `0318beb2d`. Not answered: the WebSocket checks W1, W2 and W1t, by a fault of the probe (§Step 4). Nothing of this row is left to do.
 2026-12-23 01:05 UTC: step 4 done; step 5 (the timed links) running since 01:01 UTC, about 25 min. Then the end, which must restore
 `stay_on_while_plugged_in` to 0 and uninstall both probe apps.
 2026-12-23 00:58 UTC: steps 1 to 3 done, the host freed; the probe APKs arrived. Next: step 4 (the probe), step 5 (the links) if the
@@ -103,10 +105,42 @@ Limits: one phone, one home Wi-Fi, one carrier (LTE), one evening; one series of
 | M1 | every load | byte-exact at 64 KiB to 4 MiB; median round trip 0.54-0.70 ms at 64 KiB, 11.0-12.4 ms at 4 MiB | exact |
 
 The message port was byte-exact too: 1.1-3.1 ms at 64 KiB, 13.4-21.1 ms at 4 MiB. `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is offered.
-**W1's cause is not known**: the same build opened its WebSocket on the emulator (WebView 162.0.8232.0, PR 618), so its rows do not carry over to this phone on that point. I2 and
-M2 are not asked by the probe; W3 is sitting 4's.
+**W1, W2 and the timed WebSocket are not answered, by a fault of the probe** (measured, 01:17 UTC, the app still open). `EchoServer.kt`
+listens on `InetAddress.getLoopbackAddress()`, which on this phone is `::1` (`/proc/net/tcp6`: its only listener), and the page dials
+`ws://127.0.0.1:<port>/`. From the phone's own shell, outside any WebView: 127.0.0.1 "Connection refused", `::1` "101 Switching Protocols". So the 1006 says nothing
+of the WebView, cleartext or isolation. The same build's WebSocket opened on the emulator (PR 618); why the two differ was not looked at. I2 and M2 are not asked by the
+probe; W3 is sitting 4's, and dials the same address.
 
 **How the buttons were pressed**: the probe draws its first two buttons under the title bar on this Android 16 phone (edge to edge,
 target 37), where no finger reaches them. They were focused with Tab, the focus read back from the activity's view tree, and pressed
 with Enter (`tools/probe.py`): the same click handler, the app unchanged. Two tries before that saved no row: a tap that landed on the title bar, and
 W2's button not found because a failed layout dump left the previous app's behind. Each row names its own page and build. An overlay app of the owner's (a screen dimmer) was running.
+
+## Step 5: the local links, timed (01:01 to 01:17 UTC, 964 s)
+
+`app-shell-probe/2026-12-23T01-17-36.210333Z.json`: five rounds, 25 visits of 30 passed; the five missing are the WebSocket's, the fault above. 200
+paced frames of 262 144 B and 5 fills of 34 078 720 B a link; page isolated. `b` is the median clock bracket. Bands: the restated rule's
+(`docs/queue/LOCAL-LINK-PROBE.md`, 2026-12-21 22:40 UTC).
+
+| link | frame, median (p90), ms | b, ms | band | median less b/2 against its slow end | fill, median (p90), ms | band | fill against it | app CPU, ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WebSocket | none | | 1.17-6.54 | not measured | none | 27.3-224.1 | not measured | |
+| scheme | 10.98 (11.94) | 0 | 0.30-2.78 | over | 299.5 (305.6) | 38.5-360.8 | inside | 4 959 |
+| reply proxy, idle | 3.33 (3.63) | 0.10 | 0.08-0.87 | over | 65.5 (74.3) | 10.3-113.7 | inside | 1 685 |
+| reply proxy, busy | 13.83 (14.29) | 0.11 | up to 10.87 | over | 1 340.7 (1 342.0) | none | | 10 137 |
+| message port | 3.52 (3.91) | 0.14 | none | | 59.0 (61.2) | none | | 1 669 |
+| shared buffer | 1.30 (1.41) | 0.13 | none | | 27.8 (31.8) | none | | 1 193 |
+
+By the rule's own words, a median frame over the slow end refutes that link's frame band: the scheme and both reply proxies. S1t: in five of five the reader had all
+100 KiB of `/held/` within 1.6 to 6.7 ms and the body ended at 2 005 to 2 010 ms; the rule's "all 100 KiB before the end refutes".
+The frames are paced one every 940 ms, so each meets an idle phone; whether its clocks slowing down explains frames over the band while fills sit inside it is
+*theory*, not measured. The phone was on USB, charged to 100 %, 34.9 to 35.9 °C; W1r's read sizes are not visible to the probe.
+
+## The end
+
+`settings-after.txt`: `mobile_data_always_on` 0, `stay_on_while_plugged_in` 0, Wi-Fi 1, mobile data 1, each as found. Battery saver, turned off by the owner by hand, is
+theirs to turn on. Forwards removed; both apps uninstalled after their rows were pulled.
+
+**Rows**: `docs/phone-rows/raw/2026-12-22/phone-sitting-1/`: `viewer-switch-0318beb2d*` (counted), `viewer-switch-try1*` (not counted), `phone-net-events.jsonl` and `checks/`
+(addresses dropped at the copy), `app-shell-probe/`, `battery.txt`, the settings, `tools/`. **Found on the way, for whoever owns the tools**: the probe's loopback address and
+its two buttons under the title bar; `viewer_cells.py` does not say why it fails on a deploy older than schema 4, and stops with a traceback when Chrome is in the background and its DevTools do not answer. `conn-0.txt` and `conn-1.txt` hold addresses and stay on the laptop.

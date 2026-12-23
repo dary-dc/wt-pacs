@@ -721,3 +721,35 @@
 {"source": "ip", "host_ms": 1797987266660.7039, "line": "Deleted rmnet_data0 inet6 <address>"}
 {"source": "ip", "host_ms": 1797987266670.2017, "line": "Deleted rmnet_data0 inet6 <address>"}
 {"source": "clock", "phone_ms": 1797987272077.7463, "host_before_ms": 1797987272124.849, "host_after_ms": 1797987272167.062, "host_ms": 1797987272167.0723}
+{"source": "clock", "phone_ms": 1797987332123.1616, "host_before_ms": 1797987332167.279, "host_after_ms": 1797987332213.0508, "host_ms": 1797987332213.0603}
+{"source": "clock", "phone_ms": 1797987392156.675, "host_before_ms": 1797987392213.2886, "host_after_ms": 1797987392248.8145, "host_ms": 1797987392248.8193}
+{"source": "clock", "phone_ms": 1797987452204.603, "host_before_ms": 1797987452249.008, "host_after_ms": 1797987452295.1396, "host_ms": 1797987452295.1487}
+{"source": "clock", "phone_ms": 1797987512249.823, "host_before_ms": 1797987512295.34, "host_after_ms": 1797987512338.8782, "host_ms": 1797987512338.8848}
+{"source": "clock", "phone_ms": 1797987572288.4277, "host_before_ms": 1797987572339.083, "host_after_ms": 1797987572379.04, "host_ms": 1797987572379.05}
+{"source": "clock", "phone_ms": 1797987632331.4436, "host_before_ms": 1797987632379.2927, "host_after_ms": 1797987632422.4492, "host_ms": 1797987632422.4556}
+{"source": "clock", "phone_ms": 1797987692387.0562, "host_before_ms": 1797987692422.765, "host_after_ms": 1797987692477.5784, "host_ms": 1797987692477.5845}
+{"source": "ip", "host_ms": 1797987752152.0867, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987752152.1592, "line": "wlan0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797987752427.2725, "host_before_ms": 1797987752477.727, "host_after_ms": 1797987752517.5994, "host_ms": 1797987752517.6094}
+{"source": "clock", "phone_ms": 1797987812446.684, "host_before_ms": 1797987812517.8262, "host_after_ms": 1797987812536.7463, "host_ms": 1797987812536.7534}
+{"source": "clock", "phone_ms": 1797987872492.9548, "host_before_ms": 1797987872536.9663, "host_after_ms": 1797987872583.966, "host_ms": 1797987872583.9727}
+{"source": "clock", "phone_ms": 1797987932540.99, "host_before_ms": 1797987932584.1875, "host_after_ms": 1797987932631.9565, "host_ms": 1797987932631.9626}
+{"source": "ip", "host_ms": 1797987987257.1216, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797987987257.219, "line": "wlan0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797987992586.1228, "host_before_ms": 1797987992632.1858, "host_after_ms": 1797987992677.8105, "host_ms": 1797987992677.8203}
+{"source": "clock", "phone_ms": 1797988052636.1982, "host_before_ms": 1797988052678.3755, "host_after_ms": 1797988052727.4387, "host_ms": 1797988052727.4443}
+{"source": "clock", "phone_ms": 1797988112683.2268, "host_before_ms": 1797988112728.3606, "host_after_ms": 1797988112775.0042, "host_ms": 1797988112775.0115}
+{"source": "clock", "phone_ms": 1797988172730.237, "host_before_ms": 1797988172775.829, "host_after_ms": 1797988172822.1611, "host_ms": 1797988172822.1702}
+{"source": "ip", "host_ms": 1797988188260.2888, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797988188260.395, "line": "wlan0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797988232776.0022, "host_before_ms": 1797988232822.421, "host_after_ms": 1797988232867.5764, "host_ms": 1797988232867.5825}
+{"source": "clock", "phone_ms": 1797988292830.5579, "host_before_ms": 1797988292868.0828, "host_after_ms": 1797988292922.1606, "host_ms": 1797988292922.1704}
+{"source": "clock", "phone_ms": 1797988352877.6802, "host_before_ms": 1797988352922.4043, "host_after_ms": 1797988352977.2231, "host_ms": 1797988352977.2297}
+{"source": "ip", "host_ms": 1797988390277.61, "line": "wlan0 inet6 <address>"}
+{"source": "ip", "host_ms": 1797988390277.6963, "line": "wlan0 inet6 <address>"}
+{"source": "clock", "phone_ms": 1797988412925.7139, "host_before_ms": 1797988412978.2004, "host_after_ms": 1797988413017.906, "host_ms": 1797988413017.9163}
+{"source": "clock", "phone_ms": 1797988472972.0942, "host_before_ms": 1797988473018.1326, "host_after_ms": 1797988473064.2761, "host_ms": 1797988473064.2864}
+{"source": "clock", "phone_ms": 1797988533017.8862, "host_before_ms": 1797988533065.353, "host_after_ms": 1797988533110.231, "host_ms": 1797988533110.2373}
+{"source": "clock", "phone_ms": 1797988593064.1926, "host_before_ms": 1797988593110.589, "host_after_ms": 1797988593156.5972, "host_ms": 1797988593156.6074}
+{"source": "clock", "phone_ms": 1797988653103.952, "host_before_ms": 1797988653156.8677, "host_after_ms": 1797988653197.5493, "host_ms": 1797988653197.559}
+{"source": "clock", "phone_ms": 1797988695739.3342, "host_before_ms": 1797988695792.1218, "host_after_ms": 1797988695831.824, "host_ms": 1797988695831.8333}
