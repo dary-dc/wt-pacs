@@ -467,8 +467,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23) | 12-23 05:00 | FRAMES-OVER-HTTP3-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
-| ON-DEMAND-FROM-KEPT-FIX | 12-23 05:00 | — | `claude/on-demand-from-kept` (PR 702): the page corrected in place, then the run with *nearby* and (c) bounded on a series past the window, pre-registered; draft PR updated | 12-28 20:00 |
-| ON-DEMAND-FROM-KEPT-FIX-REVIEW | 12-23 05:00 | ON-DEMAND-FROM-KEPT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| ON-DEMAND-FROM-KEPT-FIX | 12-23 04:30 | — | `claude/on-demand-from-kept` (PR 702): the page corrected in place, then the run with *nearby* and (c) bounded on a series past the window, pre-registered; draft PR updated | 12-28 20:00 |
+| ON-DEMAND-FROM-KEPT-FIX-REVIEW | 12-23 04:30 | ON-DEMAND-FROM-KEPT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 
 ## The phone: one sitting
 
@@ -3314,7 +3314,7 @@ Blind, §Reviews.
 
 Blind, §Reviews.
 
-### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 05:30)
+### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 04:40)
 
 *Plan.* From `docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/review.md` B1, m1 to m3, n1; on `claude/on-demand-from-kept` (PR 702).
 *Decides:* whether (c) earns code beside the existing *nearby* preset, and in which form. (1) First, the page corrected in place
