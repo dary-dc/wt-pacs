@@ -80,6 +80,10 @@ const ARMS = {
   "WT-cubic": { ...WT, serverArgs: ["--congestion", "cubic-restart"], cc: "cubic-restart" },
 };
 ARMS["WS-cubic"] = { ...ARMS.WS, tcpCc: "cubic" };
+// docs/transport/evidence/tcp-controllers.md §12: the server's own controller on a host whose default is `cubic`, each dial logged.
+const DIALS = { ...ARMS.WS, transport: "/lab/htj2k-transports/dist/ws-dials.js", tcpCc: "cubic", socketCc: "bbr" };
+Object.assign(ARMS, { "WS-host-cubic": DIALS, "WS-host-cubic'": DIALS,
+  "WS-asked-cubic": { ...DIALS, socketCc: "cubic", serverArgs: ["--ws-congestion", "cubic"] } });
 const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
 if (NAMES.some((a) => !ARMS[a])) throw new Error(`--arms: of ${Object.keys(ARMS).join(" ")}`);
 /** Lab only: Chrome's net log of each visit, and the server's debug log, into this directory. */
@@ -220,6 +224,10 @@ async function visit(round, name, kind, prev) {
     Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), backAt: at(r.backAt) ?? undefined, end: at(r.end),
       lastByte: Object.fromEntries(Object.entries(r.lastByte).map(([i, t]) => [i, at(t)])), failures: r.failures,
       error: r.error ?? undefined });
+    if (r.wire.length) {
+      row.wire = r.wire.map((e) => Object.fromEntries(Object.entries(e).map(([k, v]) => [k, typeof v === "number" && k !== "quietMs" ? at(v) : v])));
+      row.redials = r.wire.filter((e) => "dial" in e).length - 1;
+    }
     row.failed = failedVisit(row) ?? undefined;
     if (row.failed) Object.assign(row, { timedOut: true, end: limitMs });
     Object.assign(row, metrics({ ...row, dial: 0 }));

@@ -157,7 +157,7 @@ export function busiest(a, b) {
 
 /**
  * §8's VOID reasons (a machine fault, or check 1, 2 or 3 failing) and why the run stops (checks 4 and 5), or null.
- * `arm`: `{ quic }` an arm whose banner must read `cc` (bbr unset), `{ tcp }` one whose sockets must read `tcpCc` (bbr unset), `{ proto }` its fetches' protocol.
+ * `arm`: `{ quic }` an arm whose banner must read `cc` (bbr unset), `{ tcp }` one whose sockets must read `socketCc`, else the host default `tcpCc` (bbr unset), `{ proto }` its fetches' protocol.
  */
 export function judge(row, arm) {
   const voids = [];
@@ -168,7 +168,7 @@ export function judge(row, arm) {
   const controller = arm.cc ?? "bbr";
   if (arm.quic && !arm.quic.every((key) => new RegExp(`^${key}=.*congestion=${controller}(,|$)`, "m").test(row.banner))) voids.push(`check 1: the banner does not read congestion=${controller}`);
   const cc = row.tcpCongestion ?? [];
-  const kernel = arm.tcpCc ?? "bbr";
+  const kernel = arm.socketCc ?? arm.tcpCc ?? "bbr";
   if (arm.tcp && !(row.failed && !cc.length) && !(cc.length && cc.every((c) => c === kernel))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}, not ${kernel}`);
   for (const dir of DIRECTIONS) {
     const lost = row.relay[dir]?.lost;
