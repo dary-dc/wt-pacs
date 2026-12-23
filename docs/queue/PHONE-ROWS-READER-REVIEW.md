@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:59 UTC
-heartbeat: 2026-12-23 13:59 UTC
+heartbeat: 2026-12-23 14:03 UTC
 by: TC7SLN9R
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ or B-rows with PHONE-ROWS-READER-FIX and its review appended. Findings in `docs/
 
 ## Resume
 
+2026-12-23 14:03 UTC: 14:25 UTC: hand recomputation done (8 rounds, pace and fill x C0/D1/E-os/E-err, real client rows from runner-cells lost-0-loss0 block 0) and 240/240 equal to committed runs.tsv; 7 writer mutants killed, 5 own, 5 live; B1 found (summary grouped by the setting, §5.3 groups by cellular presence). Next: findings.md, fix rows appended, done.
 2026-12-23 13:59 UTC: claimed. Next: the brief.
 
 ## Result
