@@ -26,7 +26,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (`claude/apple-versions-floor-fix`).
+Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (`claude/apple-versions-floor-fix`, PR 746).
 
 **Known, not carried by a row:**
 
