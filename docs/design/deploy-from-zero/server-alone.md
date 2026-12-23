@@ -125,3 +125,34 @@ reached the host's own default server throughout, the site's file sorting after 
 run; *theory*: it would become the default). **Limits:** GitHub's 4-core runners, Docker 28.0.4; the 151-byte smoke
 series; loopback only, so no firewall, no other machine, no browser opened the page; a test CA's certificates; one other
 site; images of two commits of `claude/release-v0`.
+
+## Visit reports, a renewal and a browser (2026-12-23)
+
+**Decides:** whether the page as written gives a host that keeps its users' visit reports and shows a series in a real
+browser at the release's commit. **Protocol:** the same workflow, with the page's `page()` rendering the image's own
+receiver of visit reports (`deploy/nginx/visit-report.conf`) with its log in `/var/lib/wt-pacs-reports` (root, `0700`)
+unless `REPORTS=0`, and certbot's deploy hook from step 4. Install at `d38be878b`, then: a new leaf for `CHAIN` and `KEY`,
+the hook run for another lineage (nothing copied) and for `CHAIN`'s (the transport's TCP 4433 then served the new leaf,
+by SHA-256 fingerprint); update to `f893d7743` (`claude/release-v0`); after the update and after the way back, a POST
+of `{"schema":4,"from":"team",…}` and one of `"from":"automated"`; the update again, the old one dropped; then
+`client/viewer/check.mjs --url` at `f893d7743` in Chromium (Playwright 1.56.1, the test CA in its NSS store, no flag)
+on `https://viewer.test/?series=grey`, over WebTransport and with `&client=ws`; every undo; the host compared as before,
+the reports' folder and `/etc/letsencrypt` now in the snapshot. Run 51395469936 at
+`de2b231cb`; raw rows: `claude/work-ledger`, `docs/queue/BY-HAND-REPORTS/run-51395469936/`.
+
+| runner | nginx | `REPORTS` | reports kept (update, way back) | automated kept | Chromium, WT and WS | host after undo |
+| --- | --- | --- | --- | --- | --- | --- |
+| x86-64 | 1.24.0, Ubuntu's | 1 | 1, 2 | none | 3/3 exact and drawn, each | as found |
+| ARM64 | nginx.org mainline | 1 | 1, 2 | none | not run | as found |
+| x86-64 | 1.28.0, no HTTP/2 | 1 | 1, 2 | none | 3/3 exact and drawn, each | as found |
+| x86-64 | 1.24.0, Ubuntu's | 0 | 0, 0; `/visit-report` 404 | none | not run | as found |
+
+All *measured*. The other site gave one answer throughout on each. The fourth runner first failed in the workflow's own
+setup (its nginx could not bind 443 at the restart, before any step of the page) and passed on its re-run. The browser's
+automated visits added no line (2 after it). **Without the transport during an update:** 4.2 s from `docker stop` to
+`healthy`, on every runner and both updates. The stop took 0.05 s, and `healthy` and Docker's health check each poll
+every 2 s, so this is when the check first passed, not when the server first answered, which may be sooner (*theory*). **The mutant:** the page's `VISIT_REPORT=` emptied
+(`claude/host-by-hand-reports-mutant`, run 51395507554, x86-64 1.24.0) went red at step 9, `GET /visit-report` not 204.
+**Limits:** GitHub's runners, loopback only, a test CA; the gate's three-frame grey series (one 16-bit `.j2c` three
+times), not a clinical one; SwiftShader, not a GPU; Chromium alone; certbot itself not run, its hook run as
+its documentation says it is.

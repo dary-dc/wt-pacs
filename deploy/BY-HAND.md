@@ -314,8 +314,8 @@ cmp -s "/etc/wt-pacs/site-$NEW.conf" "$SITES/zz-wt-pacs.conf" || site "$NEW"
 check "$NEW"
 ```
 
-Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport, the page unchanged until
-the link flips. **If the check fails**, the way back:
+Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport (4.2 s to `healthy` on the
+proof's runners, *measured*), the page unchanged until the link flips. **If the check fails**, the way back:
 
 ```sh back
 docker rm -f wt-pacs-server && docker rename wt-pacs-server-previous wt-pacs-server && docker start wt-pacs-server && healthy
