@@ -241,3 +241,40 @@ and an untraced server showed the same split. The fix is a few lines in the quin
 10-second clock at the connection's start. It is not built; it is queued, held for your word, with a run to prove it.
 Separately: `docs/transport/design.md` §Decided says `cubic-restart` is the default controller, while the code's
 default is `bbr`; one of the two is out of date.
+
+## 10 · The fix on the same rig: BBR's ProbeRtt clock at the connection's start (pre-registered before its rows)
+
+*Fixed 2026-12-23 by the session that builds and runs it, before any counted row; the owner's word for a lab-only run
+12-23.*
+
+| outcome on WTs, the patched arm | leads to |
+| --- | --- |
+| every visit fast but a cold first visit with (b)'s mark, no ProbeRtt before frame 0, the fast visits' F0 and plain F as today's fast ones | the patch proposed for the default build, the owner's word; the cell `300-40` run as a second check |
+| any WTs visit slow without (b)'s mark, or a ProbeRtt before its frame 0 | not shown; no change; the slow visit's trace read at the step that carries it |
+| WT, today's `bbr`, has fewer than 3 slow visits of 20 | the run cannot tell the arms apart: say so, no change |
+
+* **The change, lab only.** `patches/quinn-proto-0.11.19-probe-rtt-clock-at-start.patch`: `BbrConfig::build` sets the
+  new controller's `probe_rtt_last_started_at` to `Some(now)` (the `now` quinn hands it as the connection is made), so
+  `is_min_rtt_expired` (§6's source lines) first holds 10 s into the connection, as it holds for every later ProbeRtt.
+  Applied by `scripts/patch_crate.sh` only under the server's feature `lab-probe-rtt-clock-at-start`; the default build
+  is unchanged, and the server's banner says `probe_rtt_clock_at_start` when it is on. Test:
+  `server/src/transport/tuning.rs` `bbr_s_first_probe_rtt_is_at_the_first_batch_unless_its_clock_starts_with_the_connection`,
+  run by the gate with and without the feature; four mutants fail it (the clock left at `None`, the clock an hour
+  ahead, `build.rs` ignoring the feature, the default build patched).
+* **Rig:** §7's, no net log, cell `1000-40`, run `3`, ten rounds, both kinds, seed `wt-start-probe-rtt-2026-12-23`.
+  Arms **WT** (the `lab-get,telemetry` build, today's `bbr`) and **WTs** (the same build with
+  `lab-probe-rtt-clock-at-start`), both traced, interleaved in the seeded order: 40 visits. Workflow
+  `.github/workflows/wt-start-probe-rtt.yml`, plan `lab/wt-start-mode/plan-clock-at-start.json`. If the first cell holds,
+  run `4` at `300-40` the same way.
+* **Reading:** `split.py` as in §8 (the slow count by F0 ≥ 350 ms, each theory's mark), and per arm (WT-START-MODE's
+  review asked for it) how many traced visits met ProbeRtt and reached ProbeBw before frame 0, and BBR's mode at frame 0
+  (`reduce.py`'s `modesToFrame0`, `atFrame0.mode`).
+* **Predictions (theory, from §8):** WT as in §8: 10 or more of 20 slow, ProbeRtt before frame 0 in every visit, and
+  the slow ones in ProbeBw at frame 0. WTs: no ProbeRtt before frame 0 in any visit; every visit fast (F0 < 350 ms)
+  but at most one cold first visit with (b)'s mark; F0 median ~200 ms, plain F ~450–500 ms, within 10 % of WT's fast
+  visits' medians; at frame 0 not in ProbeRtt; lost bytes at frame 0 no more than WT's fast visits'. **Refuted by**
+  any WTs visit slow without (b)'s mark, any ProbeRtt before a WTs frame 0, or WTs's fast medians more than 10 % above
+  WT's fast ones.
+* **Not read here:** what happens 10 s in (no fill here lasts that long; theory: the first ProbeRtt then is today's
+  every later one), other round trips and rates but `300-40`, a phone, another browser, `cubic-restart`.
+* **Fixtures and limits:** §5's.

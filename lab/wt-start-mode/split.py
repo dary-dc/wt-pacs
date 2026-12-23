@@ -38,6 +38,23 @@ def signature(r):
     }
 
 
+def arm_modes(rows):
+    """Per arm: how many traced visits met BBR's ProbeRtt or ProbeBw before frame 0, BBR's mode at frame 0, the plain fill."""
+    out = ["\n| arm | traced | ProbeRtt before F0 | ProbeBw before F0 | mode at F0 | plain F median |", "| --- | --- | --- | --- | --- | --- |"]
+    for arm in sorted({r["arm"] for r in rows}):
+        mine = [r for r in rows if r["arm"] == arm]
+        traced = [r["start"]["server"] for r in mine if r.get("start", {}).get("server")]
+        seen = lambda m: sum(m in s.get("modesToFrame0", []) for s in traced)
+        at = {}
+        for s in traced:
+            m = (s.get("atFrame0") or {}).get("mode")
+            at[m] = at.get(m, 0) + 1
+        plain = med(r.get("F") for r in mine if r["kind"] == "plain")
+        out.append(f"| {arm} | {len(traced)} | {seen('ProbeRtt')} | {seen('ProbeBw')} | "
+                   f"{', '.join(f'{m} {n}' for m, n in sorted(at.items(), key=str))} | {plain} |")
+    return "\n".join(out)
+
+
 def med(xs):
     xs = [x for x in xs if x is not None]
     return round(statistics.median(xs), 1) if xs else None
@@ -53,6 +70,7 @@ def main(paths):
         f0 = [r["F0"] for r in rows if r["arm"] == arm and r.get("F0") is not None]
         slow = [x for x in f0 if x >= SLOW_F0_MS]
         print(f"| {arm} | {len(f0)} | {len(slow)} | {med(x for x in f0 if x < SLOW_F0_MS)} | {med(slow)} |")
+    print(arm_modes(rows))
     print(f"\ntraced visits {len(visits)}: fast {len(by['fast'])}, slow {len(by['slow'])}\n")
     if min(len(by["fast"]), len(by["slow"])) < MIN_A_MODE:
         print(f"fewer than {MIN_A_MODE} visits in a mode: the modes cannot be split (§3)")

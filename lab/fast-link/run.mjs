@@ -5,9 +5,10 @@
  *
  *   node lab/fast-link/run.mjs --cell 1000-40 --seed SEED [--run 1] [--rounds 10] [--smoke] [--arms A,B]
  *     [--kinds plain,jump] [--limit-ms 30000] [--idle-ms 5000] [--series DIR] [--server PATH] [--chrome PATH]
- *     [--page COMMIT] [--out FILE] [--trace DIR [--net-log] [--server-untraced PATH]]
+ *     [--page COMMIT] [--out FILE] [--trace DIR [--net-log] [--server-untraced PATH] [--server-clock-at-start PATH]]
  *   --trace: each visit's server controller and path traces (and with --net-log Chrome's net log), reduced into the row's
- *   `start` (lab/wt-start-mode/README.md); the server must be built with `telemetry`. Arm WTu: WT on the untraced server.
+ *   `start` (lab/wt-start-mode/README.md); the server must be built with `telemetry`. Arm WTu: WT on the untraced server;
+ *   arm WTs: WT, traced, on the server built with `lab-probe-rtt-clock-at-start`.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -40,6 +41,7 @@ const PAGE_COMMIT = arg("--page");
 const TRACE = argv.includes("--trace") ? path.resolve(arg("--trace")) : null;
 const NET_LOG = argv.includes("--net-log");
 const SERVER_UNTRACED = arg("--server-untraced");
+const SERVER_CLOCK_AT_START = arg("--server-clock-at-start");
 const OUT = path.resolve(arg("--out", path.join(ROOT, `lab/fast-link/rows/${CELL}-${RUN}.jsonl`)));
 if (!CELLS[CELL]) throw new Error(`--cell ${CELL}: one of ${Object.keys(CELLS).join(" ")}`);
 if (!SEED || !PAGE_COMMIT) throw new Error("--seed and --page: the page's seed and the commit that fixed it (§4 Order)");
@@ -53,7 +55,8 @@ const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${
 const ARMS = {
   WT,
   "WT'": WT,
-  WTu: { ...WT, untraced: true },
+  WTu: { ...WT, untraced: true, server: SERVER_UNTRACED },
+  WTs: { ...WT, server: SERVER_CLOCK_AT_START },
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
@@ -210,8 +213,8 @@ async function startServer(arm, netns) {
     }
     return { k, banner: nginxVersion };
   }
-  if (arm.untraced && !SERVER_UNTRACED) throw new Error("STOP: arm WTu needs --server-untraced");
-  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", arm.untraced ? SERVER_UNTRACED : SERVER, "--series", path.join(SERIES, "series.sbnd"),
+  if ("server" in arm && !arm.server) throw new Error("STOP: arms WTu and WTs need --server-untraced and --server-clock-at-start");
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", arm.server ?? SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
     "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
   `${T}/server.log`, traceEnv(arm));
