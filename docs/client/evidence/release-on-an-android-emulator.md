@@ -153,7 +153,7 @@ reset cut short was named `truncated` while the session did not yet read closed;
 of the run, failed its frames by name instead of asking them again, and with nothing left wanted never dialled again.
 
 **The fix** (three changes, each tested in node and mutated): (a) silence moves the page to the WebSocket only when no
-network switch came since the session opened: a new `navigator.connection.type` (Android's Chrome has one) or the
+network switch came since the session opened (since 2026-12-23, since the session before it was dropped, its dial included: [`../../transport/evidence/websocket-fallback.md`](../../transport/evidence/websocket-fallback.md) §Built): a new `navigator.connection.type` (Android's Chrome has one) or the
 worker's `offline`; a `change` that keeps the type is a new estimate, not a switch (desktop Chromium has no type, so its
 every `change` is one). Where the browser has no type (Safari, Firefox, desktop Chromium), a switch between two live
 networks that fires no `offline` still moves the page, as before. *Amended before the counted run:* the first version

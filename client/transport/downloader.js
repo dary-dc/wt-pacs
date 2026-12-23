@@ -684,7 +684,7 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
-/** A new connection type, or `offline`, since the live session opened: its silence is the switch's, not a stalled WebTransport's.
+/** A new connection type, or `offline`, since the last session was dropped, its re-dial included: its silence is the switch's, not a stalled WebTransport's.
  *  A `change` keeping the type is a new estimate (desktop Chromium has no type): not counted. */
 let networkMoved = false;
 
@@ -708,6 +708,7 @@ async function resume(idle) {
   clearTimeout(stall);
   retire();
   session = null;
+  networkMoved = false;
   dialling = null;
   while (redials < deadlines.tries) {
     if (closed || (!idle && wanted.size === 0 && owedAsks().length === 0)) return;
@@ -997,7 +998,6 @@ function adopt(next) {
   session = next;
   dialMs = deadlines.dialMs;
   sessionBytes = 0;
-  networkMoved = false;
   owedSince = performance.now();
   // A fill riding the dial goes on the wire with it, so its silence is watched from here.
   watch();

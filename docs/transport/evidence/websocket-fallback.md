@@ -157,6 +157,11 @@ B and C are separate commits, so C reverts alone.
   silence after a network switch since the session opened (a new `navigator.connection.type`, or `offline`): on an
   Android emulator Wi-Fi's loss moved the page
   ([`../../client/evidence/release-on-an-android-emulator.md`](../../client/evidence/release-on-an-android-emulator.md) §Rerun).
+  *Corrected again 2026-12-23:* the switch is counted from the moment the session before is dropped, so one that comes
+  while the next session is dialled (the page's first dial, a re-dial) counts too; counted from the session's opening it
+  was erased and that session's silence moved the page (*measured* on `downloader.test.mjs`'s fakes only: quic,tcp before,
+  quic,quic,tcp after, for a `change` and an `offline` during the dial). A recycle (off by default) now carries a switch
+  seen before it into the session it swaps in: one extra stall wait before a move, at most (*derived*).
 * The downloader tells its consumer the carrier at each dial; the lab's result carries it (`overWebSocket`).
 
 **Lines.** Product: +74 −48 (the downloader +58 −3, `session.ts` +8 −2, the consumer +4 −1, the viewer +4 −2; the race
