@@ -1,0 +1,1169 @@
+﻿2026-12-23T17:39:55.0553944Z Current runner version: '2.338.2'
+2026-12-23T17:39:55.0593426Z ##[group]Runner Image Provisioner
+2026-12-23T17:39:55.0594126Z Hosted Compute Agent
+2026-12-23T17:39:55.0594606Z Version: 20261111.635
+2026-12-23T17:39:55.0595064Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-23T17:39:55.0595595Z Build Date: 2026-11-11T01:49:01Z
+2026-12-23T17:39:55.0596125Z Worker ID: {05522d82-15ed-496b-925a-eb276ffbeb16}
+2026-12-23T17:39:55.0596662Z Region: us-east-1
+2026-12-23T17:39:55.0597055Z Cloud: AWS
+2026-12-23T17:39:55.0597431Z ##[endgroup]
+2026-12-23T17:39:55.0598483Z ##[group]Operating System
+2026-12-23T17:39:55.0598929Z Ubuntu
+2026-12-23T17:39:55.0599595Z 24.04.5
+2026-12-23T17:39:55.0600001Z LTS
+2026-12-23T17:39:55.0600374Z ##[endgroup]
+2026-12-23T17:39:55.0600763Z ##[group]Runner Image
+2026-12-23T17:39:55.0601319Z Image: ubuntu-24.04
+2026-12-23T17:39:55.0601741Z Version: 20261129.29.1
+2026-12-23T17:39:55.0602762Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-23T17:39:55.0603962Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-23T17:39:55.0604779Z ##[endgroup]
+2026-12-23T17:39:55.0605578Z ##[group]GITHUB_TOKEN Permissions
+2026-12-23T17:39:55.0607327Z Contents: read
+2026-12-23T17:39:55.0607728Z Metadata: read
+2026-12-23T17:39:55.0608167Z ##[endgroup]
+2026-12-23T17:39:55.0609959Z Secret source: Actions
+2026-12-23T17:39:55.0610655Z Cache mode: write
+2026-12-23T17:39:55.0611269Z Prepare workflow directory
+2026-12-23T17:39:55.0955758Z Prepare all required actions
+2026-12-23T17:39:55.0993831Z Getting action download info
+2026-12-23T17:39:55.3563639Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-23T17:39:56.2475866Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)
+2026-12-23T17:39:56.3392741Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-23T17:39:56.5367119Z Complete job name: by-hand (ubuntu-24.04, distro, --cpus 2, 0, false)
+2026-12-23T17:39:56.6010305Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-23T17:39:56.6011309Z with:
+2026-12-23T17:39:56.6011762Z   persist-credentials: false
+2026-12-23T17:39:56.6012281Z   repository: dary-dc/wt-pacs
+2026-12-23T17:39:56.6016098Z   token: ***
+2026-12-23T17:39:56.6016522Z   ssh-strict: true
+2026-12-23T17:39:56.6016971Z   ssh-user: git
+2026-12-23T17:39:56.6017391Z   clean: true
+2026-12-23T17:39:56.6017823Z   sparse-checkout-cone-mode: true
+2026-12-23T17:39:56.6018337Z   fetch-depth: 1
+2026-12-23T17:39:56.6018797Z   fetch-tags: false
+2026-12-23T17:39:56.6019549Z   show-progress: true
+2026-12-23T17:39:56.6020017Z   lfs: false
+2026-12-23T17:39:56.6020400Z   submodules: false
+2026-12-23T17:39:56.6020969Z   set-safe-directory: true
+2026-12-23T17:39:56.6021530Z   allow-unsafe-pr-checkout: false
+2026-12-23T17:39:56.6022258Z env:
+2026-12-23T17:39:56.6022712Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:39:56.6023419Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:39:56.6023985Z   RUST_VERSION: 1.97.0
+2026-12-23T17:39:56.6024417Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:39:56.6025186Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:39:56.6025969Z   NGINX: distro
+2026-12-23T17:39:56.6026395Z   CORES: --cpus 2
+2026-12-23T17:39:56.6026811Z   REPORTS: 0
+2026-12-23T17:39:56.6027214Z ##[endgroup]
+2026-12-23T17:39:57.7410226Z Syncing repository: dary-dc/wt-pacs
+2026-12-23T17:39:57.7411852Z ##[group]Getting Git version info
+2026-12-23T17:39:57.7412398Z Working directory is '/home/runner/work/wt-pacs/wt-pacs'
+2026-12-23T17:39:57.7413346Z [command]/usr/bin/git version
+2026-12-23T17:39:57.8741090Z git version 2.56.1
+2026-12-23T17:39:57.8755885Z ##[endgroup]
+2026-12-23T17:39:57.8765224Z Temporarily overriding HOME='/home/runner/work/_temp/fca47d51-bc18-4a45-9d3b-b57bdd2ea54c' before making global git config changes
+2026-12-23T17:39:57.8766301Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:39:57.8770620Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+2026-12-23T17:39:57.8819367Z Deleting the contents of '/home/runner/work/wt-pacs/wt-pacs'
+2026-12-23T17:39:57.8822305Z ##[group]Determining repository object format
+2026-12-23T17:39:57.8823346Z ##[endgroup]
+2026-12-23T17:39:57.8824094Z ##[group]Initializing the repository
+2026-12-23T17:39:57.8826968Z [command]/usr/bin/git init /home/runner/work/wt-pacs/wt-pacs
+2026-12-23T17:39:57.9870957Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-23T17:39:57.9871735Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-23T17:39:57.9872259Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-23T17:39:57.9872705Z hint: call:
+2026-12-23T17:39:57.9872947Z hint:
+2026-12-23T17:39:57.9873307Z hint: 	git config --global init.defaultBranch <name>
+2026-12-23T17:39:57.9873659Z hint:
+2026-12-23T17:39:57.9874004Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-23T17:39:57.9874471Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-23T17:39:57.9874843Z hint:
+2026-12-23T17:39:57.9875114Z hint: 	git branch -m <name>
+2026-12-23T17:39:57.9875471Z hint:
+2026-12-23T17:39:57.9875833Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-23T17:39:57.9882935Z Initialized empty Git repository in /home/runner/work/wt-pacs/wt-pacs/.git/
+2026-12-23T17:39:57.9891209Z [command]/usr/bin/git remote add origin https://github.com/dary-dc/wt-pacs
+2026-12-23T17:39:57.9938073Z ##[endgroup]
+2026-12-23T17:39:57.9938642Z ##[group]Disabling automatic garbage collection
+2026-12-23T17:39:57.9941629Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-23T17:39:57.9964592Z ##[endgroup]
+2026-12-23T17:39:57.9965245Z ##[group]Setting up auth
+2026-12-23T17:39:57.9965651Z Removing SSH command configuration
+2026-12-23T17:39:57.9968988Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:39:57.9998106Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:39:58.1928678Z Removing HTTP extra header
+2026-12-23T17:39:58.1933036Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:39:58.1960065Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:39:58.2105786Z Removing includeIf entries pointing to credentials config files
+2026-12-23T17:39:58.2110159Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:39:58.2140367Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:39:58.2289435Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-23T17:39:58.2319251Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git.path /home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:39:58.2341127Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:39:58.2364233Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:39:58.2386617Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:39:58.2406206Z ##[endgroup]
+2026-12-23T17:39:58.2406818Z ##[group]Fetching the repository
+2026-12-23T17:39:58.2411994Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +de2b231cbb10a53a1b706f6ed419645e4f929a6a:refs/remotes/origin/claude/host-by-hand
+2026-12-23T17:40:15.0755109Z From https://github.com/dary-dc/wt-pacs
+2026-12-23T17:40:15.0755710Z  * [new ref]         de2b231cbb10a53a1b706f6ed419645e4f929a6a -> origin/claude/host-by-hand
+2026-12-23T17:40:15.0762930Z [command]/usr/bin/git branch --list --remote origin/claude/host-by-hand
+2026-12-23T17:40:15.0799168Z   origin/claude/host-by-hand
+2026-12-23T17:40:15.0805120Z [command]/usr/bin/git rev-parse refs/remotes/origin/claude/host-by-hand
+2026-12-23T17:40:15.0827919Z de2b231cbb10a53a1b706f6ed419645e4f929a6a
+2026-12-23T17:40:15.0829708Z ##[endgroup]
+2026-12-23T17:40:15.0830289Z ##[group]Determining the checkout info
+2026-12-23T17:40:15.0851029Z ##[endgroup]
+2026-12-23T17:40:15.0851767Z [command]/usr/bin/git sparse-checkout disable
+2026-12-23T17:40:15.0890865Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-23T17:40:15.0913222Z ##[group]Checking out the ref
+2026-12-23T17:40:15.0916822Z [command]/usr/bin/git checkout --progress --force -B claude/host-by-hand refs/remotes/origin/claude/host-by-hand
+2026-12-23T17:40:15.9046248Z Switched to a new branch 'claude/host-by-hand'
+2026-12-23T17:40:15.9052529Z branch 'claude/host-by-hand' set up to track 'origin/claude/host-by-hand'.
+2026-12-23T17:40:15.9078195Z ##[endgroup]
+2026-12-23T17:40:15.9119740Z [command]/usr/bin/git log -1 --format=%H
+2026-12-23T17:40:15.9161158Z de2b231cbb10a53a1b706f6ed419645e4f929a6a
+2026-12-23T17:40:15.9170787Z ##[group]Removing auth
+2026-12-23T17:40:15.9171168Z Removing SSH command configuration
+2026-12-23T17:40:15.9181234Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:40:15.9203627Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:40:15.9360126Z Removing HTTP extra header
+2026-12-23T17:40:15.9362937Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:40:15.9385736Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:40:15.9535370Z Removing includeIf entries pointing to credentials config files
+2026-12-23T17:40:15.9538277Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:40:15.9565021Z includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git.path
+2026-12-23T17:40:15.9565549Z includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git/worktrees/*.path
+2026-12-23T17:40:15.9566203Z includeif.gitdir:/github/workspace/.git.path
+2026-12-23T17:40:15.9566690Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-23T17:40:15.9571874Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git.path
+2026-12-23T17:40:15.9588589Z /home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:40:15.9602112Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-aed1b694\-7f12\-4a16\-bfca\-4cd0cffb650b\.config
+2026-12-23T17:40:15.9631683Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git/worktrees/*.path
+2026-12-23T17:40:15.9649425Z /home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:40:15.9655243Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/wt-pacs/wt-pacs/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-aed1b694\-7f12\-4a16\-bfca\-4cd0cffb650b\.config
+2026-12-23T17:40:15.9684720Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-23T17:40:15.9706097Z /github/runner_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:40:15.9707774Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-aed1b694\-7f12\-4a16\-bfca\-4cd0cffb650b\.config
+2026-12-23T17:40:15.9730216Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-23T17:40:15.9748094Z /github/runner_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config
+2026-12-23T17:40:15.9754044Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-aed1b694\-7f12\-4a16\-bfca\-4cd0cffb650b\.config
+2026-12-23T17:40:15.9780245Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:40:15.9929368Z Removing credentials config '/home/runner/work/_temp/git-credentials-aed1b694-7f12-4a16-bfca-4cd0cffb650b.config'
+2026-12-23T17:40:15.9934804Z ##[endgroup]
+2026-12-23T17:40:16.0092994Z ##[group]Run set -euxo pipefail
+2026-12-23T17:40:16.0093462Z [36;1mset -euxo pipefail[0m
+2026-12-23T17:40:16.0093797Z [36;1msudo systemctl stop nginx 2>/dev/null || true[0m
+2026-12-23T17:40:16.0094178Z [36;1msudo apt-get purge -y -q 'nginx*' >/dev/null 2>&1 || true[0m
+2026-12-23T17:40:16.0094492Z [36;1mcase "$NGINX" in[0m
+2026-12-23T17:40:16.0094884Z [36;1m  distro) sudo apt-get update -q && sudo apt-get install -y -q nginx; SITES=/etc/nginx/sites-enabled ;;[0m
+2026-12-23T17:40:16.0095319Z [36;1m  nginx.org)[0m
+2026-12-23T17:40:16.0095757Z [36;1m    curl -fsSL https://nginx.org/keys/nginx_signing.key | sudo gpg --dearmor -o /usr/share/keyrings/nginx.gpg[0m
+2026-12-23T17:40:16.0096431Z [36;1m    echo "deb [signed-by=/usr/share/keyrings/nginx.gpg] http://nginx.org/packages/mainline/ubuntu noble nginx" | sudo tee /etc/apt/sources.list.d/nginx.list[0m
+2026-12-23T17:40:16.0097208Z [36;1m    sudo apt-get update -q && sudo apt-get install -y -q nginx; SITES=/etc/nginx/conf.d ;;[0m
+2026-12-23T17:40:16.0097549Z [36;1m  no-http2)[0m
+2026-12-23T17:40:16.0097897Z [36;1m    sudo apt-get install -y -q libpcre2-dev zlib1g-dev libssl-dev[0m
+2026-12-23T17:40:16.0098311Z [36;1m    curl -fsSL -o /tmp/nginx.tgz https://nginx.org/download/nginx-1.28.0.tar.gz[0m
+2026-12-23T17:40:16.0098722Z [36;1m    echo "$NGINX_SOURCE_SHA256  /tmp/nginx.tgz" | sha256sum -c[0m
+2026-12-23T17:40:16.0099510Z [36;1m    tar -xzf /tmp/nginx.tgz -C /tmp[0m
+2026-12-23T17:40:16.0099926Z [36;1m    (cd /tmp/nginx-1.28.0 && ./configure --sbin-path=/usr/sbin/nginx --conf-path=/etc/nginx/nginx.conf \[0m
+2026-12-23T17:40:16.0100559Z [36;1m       --pid-path=/run/nginx.pid --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log \[0m
+2026-12-23T17:40:16.0101318Z [36;1m       --user=www-data --with-http_ssl_module >/dev/null && make -s -j"$(nproc)" >/dev/null && sudo make -s install >/dev/null)[0m
+2026-12-23T17:40:16.0101994Z [36;1m    printf 'events {}\nhttp {\n  include /etc/nginx/mime.types;\n  include /etc/nginx/conf.d/*.conf;\n}\n' | sudo tee /etc/nginx/nginx.conf[0m
+2026-12-23T17:40:16.0102527Z [36;1m    sudo install -d /etc/nginx/conf.d; SITES=/etc/nginx/conf.d ;;[0m
+2026-12-23T17:40:16.0102832Z [36;1mesac[0m
+2026-12-23T17:40:16.0103102Z [36;1mecho "SITES=$SITES" >> "$GITHUB_ENV"[0m
+2026-12-23T17:40:16.0103403Z [36;1msudo nginx -V 2>&1 | head -n2[0m
+2026-12-23T17:40:16.0103827Z [36;1mmkdir -p /tmp/ca && cd /tmp/ca[0m
+2026-12-23T17:40:16.0104331Z [36;1mopenssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=by-hand-ca -keyout ca.key -out ca.pem 2>/dev/null[0m
+2026-12-23T17:40:16.0104841Z [36;1mfor n in viewer.test other.test; do[0m
+2026-12-23T17:40:16.0105329Z [36;1m  openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj "/CN=$n" -keyout "$n.key" -out "$n.csr" 2>/dev/null[0m
+2026-12-23T17:40:16.0105978Z [36;1m  printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' "$n" > "ext.${n%.test}"[0m
+2026-12-23T17:40:16.0106653Z [36;1m  openssl x509 -req -in "$n.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile "ext.${n%.test}" -out "$n.crt" 2>/dev/null[0m
+2026-12-23T17:40:16.0107158Z [36;1m  cat "$n.crt" ca.pem > "$n.chain"[0m
+2026-12-23T17:40:16.0107414Z [36;1mdone[0m
+2026-12-23T17:40:16.0107812Z [36;1msudo install -d -m 0755 /etc/ssl/host && sudo install -m 0644 viewer.test.chain other.test.chain /etc/ssl/host/[0m
+2026-12-23T17:40:16.0108320Z [36;1msudo install -m 0600 viewer.test.key other.test.key /etc/ssl/host/[0m
+2026-12-23T17:40:16.0108889Z [36;1msudo cp ca.pem /usr/local/share/ca-certificates/by-hand-ca.crt && sudo update-ca-certificates >/dev/null[0m
+2026-12-23T17:40:16.0109505Z [36;1mecho '127.0.0.1 viewer.test other.test' | sudo tee -a /etc/hosts[0m
+2026-12-23T17:40:16.0109936Z [36;1msudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html[0m
+2026-12-23T17:40:16.0110740Z [36;1mprintf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' \[0m
+2026-12-23T17:40:16.0111342Z [36;1m  | sudo tee "$SITES/other.test.conf"[0m
+2026-12-23T17:40:16.0111612Z [36;1msudo nginx -t[0m
+2026-12-23T17:40:16.0112222Z [36;1mif systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx || { sudo journalctl -u nginx -n 30 --no-pager; exit 1; }; }; else sudo nginx; fi[0m
+2026-12-23T17:40:16.0112965Z [36;1msudo install -d /opt/series && sudo cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/[0m
+2026-12-23T17:40:16.0113465Z [36;1msudo install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy[0m
+2026-12-23T17:40:16.0113804Z [36;1mcurl -fsS https://other.test/[0m
+2026-12-23T17:40:16.5133739Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:40:16.5134072Z env:
+2026-12-23T17:40:16.5134493Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:16.5134871Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:40:16.5135155Z   RUST_VERSION: 1.97.0
+2026-12-23T17:40:16.5135443Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:40:16.5135799Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:40:16.5136203Z   NGINX: distro
+2026-12-23T17:40:16.5136441Z   CORES: --cpus 2
+2026-12-23T17:40:16.5136649Z   REPORTS: 0
+2026-12-23T17:40:16.5136857Z ##[endgroup]
+2026-12-23T17:40:16.5207526Z + sudo systemctl stop nginx
+2026-12-23T17:40:16.5319321Z + sudo apt-get purge -y -q 'nginx*'
+2026-12-23T17:40:33.0003576Z + case "$NGINX" in
+2026-12-23T17:40:33.0003926Z + sudo apt-get update -q
+2026-12-23T17:40:33.0879584Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-23T17:40:33.1060939Z Hit:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-23T17:40:33.1105137Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-23T17:40:33.1155183Z Get:4 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-23T17:40:33.1156461Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-23T17:40:33.1204289Z Get:5 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-23T17:40:33.1903015Z Get:7 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+2026-12-23T17:40:33.2158427Z Get:8 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2026-12-23T17:40:33.2198004Z Get:9 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1760 kB]
+2026-12-23T17:40:33.2250157Z Get:15 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-23T17:40:33.2286636Z Get:16 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [944 kB]
+2026-12-23T17:40:33.2349993Z Get:10 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+2026-12-23T17:40:33.2411383Z Get:11 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2151 kB]
+2026-12-23T17:40:33.2474007Z Get:17 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1023 kB]
+2026-12-23T17:40:33.2580869Z Get:12 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2026-12-23T17:40:33.2660591Z Get:13 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]
+2026-12-23T17:40:33.2716700Z Get:14 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2026-12-23T17:40:33.2732107Z Get:18 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2026-12-23T17:40:33.2780182Z Get:19 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2026-12-23T17:40:33.3049860Z Get:20 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1316 kB]
+2026-12-23T17:40:33.3156377Z Get:21 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/main Translation-en [261 kB]
+2026-12-23T17:40:33.3194075Z Get:22 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1292 kB]
+2026-12-23T17:40:33.3281312Z Get:23 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [275 kB]
+2026-12-23T17:40:33.3326289Z Get:24 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1979 kB]
+2026-12-23T17:40:33.3472142Z Get:25 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [451 kB]
+2026-12-23T17:40:33.3514809Z Get:26 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-23T17:40:33.3533887Z Get:27 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-23T17:40:37.5858616Z Fetched 14.9 MB in 1s (12.3 MB/s)
+2026-12-23T17:40:38.8955954Z Reading package lists...
+2026-12-23T17:40:38.9125286Z + sudo apt-get install -y -q nginx
+2026-12-23T17:40:38.9275581Z Reading package lists...
+2026-12-23T17:40:39.2122447Z Building dependency tree...
+2026-12-23T17:40:39.2128650Z Reading state information...
+2026-12-23T17:40:39.3601511Z The following additional packages will be installed:
+2026-12-23T17:40:39.3609334Z   nginx-common
+2026-12-23T17:40:39.3609645Z Suggested packages:
+2026-12-23T17:40:39.3609965Z   fcgiwrap nginx-doc
+2026-12-23T17:40:39.3741424Z The following NEW packages will be installed:
+2026-12-23T17:40:39.3742793Z   nginx nginx-common
+2026-12-23T17:40:39.3893746Z 0 upgraded, 2 newly installed, 0 to remove and 248 not upgraded.
+2026-12-23T17:40:39.3894360Z Need to get 572 kB of archives.
+2026-12-23T17:40:39.3895061Z After this operation, 1604 kB of additional disk space will be used.
+2026-12-23T17:40:39.3895617Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+2026-12-23T17:40:39.4016245Z Get:2 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx-common all 1.24.0-2ubuntu7.23 [46.4 kB]
+2026-12-23T17:40:39.4043575Z Get:3 http://us-east-1.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx amd64 1.24.0-2ubuntu7.23 [526 kB]
+2026-12-23T17:40:39.5861372Z Preconfiguring packages ...
+2026-12-23T17:40:39.6198773Z Fetched 572 kB in 0s (17.5 MB/s)
+2026-12-23T17:40:39.6370934Z Selecting previously unselected package nginx-common.
+2026-12-23T17:40:39.6396118Z (Reading database ... 
+2026-12-23T17:40:39.6396517Z (Reading database ... 5%
+2026-12-23T17:40:39.6396835Z (Reading database ... 10%
+2026-12-23T17:40:39.6397161Z (Reading database ... 15%
+2026-12-23T17:40:39.6397494Z (Reading database ... 20%
+2026-12-23T17:40:39.6397805Z (Reading database ... 25%
+2026-12-23T17:40:39.6398097Z (Reading database ... 30%
+2026-12-23T17:40:39.6398375Z (Reading database ... 35%
+2026-12-23T17:40:39.6398715Z (Reading database ... 40%
+2026-12-23T17:40:39.6399234Z (Reading database ... 45%
+2026-12-23T17:40:39.6399615Z (Reading database ... 50%
+2026-12-23T17:40:39.6403666Z (Reading database ... 55%
+2026-12-23T17:40:39.6420009Z (Reading database ... 60%
+2026-12-23T17:40:39.6448891Z (Reading database ... 65%
+2026-12-23T17:40:39.6463893Z (Reading database ... 70%
+2026-12-23T17:40:39.6476903Z (Reading database ... 75%
+2026-12-23T17:40:39.6585655Z (Reading database ... 80%
+2026-12-23T17:40:39.6602775Z (Reading database ... 85%
+2026-12-23T17:40:39.6737707Z (Reading database ... 90%
+2026-12-23T17:40:39.6976912Z (Reading database ... 95%
+2026-12-23T17:40:39.6977432Z (Reading database ... 100%
+2026-12-23T17:40:39.6977945Z (Reading database ... 216777 files and directories currently installed.)
+2026-12-23T17:40:39.7012646Z Preparing to unpack .../nginx-common_1.24.0-2ubuntu7.23_all.deb ...
+2026-12-23T17:40:39.7063963Z Unpacking nginx-common (1.24.0-2ubuntu7.23) ...
+2026-12-23T17:40:39.7237697Z Selecting previously unselected package nginx.
+2026-12-23T17:40:39.7330372Z Preparing to unpack .../nginx_1.24.0-2ubuntu7.23_amd64.deb ...
+2026-12-23T17:40:39.7334357Z Unpacking nginx (1.24.0-2ubuntu7.23) ...
+2026-12-23T17:40:39.7633030Z Setting up nginx-common (1.24.0-2ubuntu7.23) ...
+2026-12-23T17:40:40.0265096Z Created symlink /etc/systemd/system/multi-user.target.wants/nginx.service → /usr/lib/systemd/system/nginx.service.
+2026-12-23T17:40:40.0265632Z 
+2026-12-23T17:40:40.1951394Z Setting up nginx (1.24.0-2ubuntu7.23) ...
+2026-12-23T17:40:40.2627462Z  * Upgrading binary nginx
+2026-12-23T17:40:41.2680826Z    ...done.
+2026-12-23T17:40:41.2695174Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-23T17:40:41.2708162Z Not building database; man-db/auto-update is not 'true'.
+2026-12-23T17:40:41.2721410Z Processing triggers for ufw (0.36.2-6) ...
+2026-12-23T17:40:41.9998417Z 
+2026-12-23T17:40:41.9999451Z Running kernel seems to be up-to-date.
+2026-12-23T17:40:41.9999746Z 
+2026-12-23T17:40:41.9999883Z No services need to be restarted.
+2026-12-23T17:40:42.0000065Z 
+2026-12-23T17:40:42.0000604Z No containers need to be restarted.
+2026-12-23T17:40:42.0000757Z 
+2026-12-23T17:40:42.0000912Z No user sessions are running outdated binaries.
+2026-12-23T17:40:42.0001113Z 
+2026-12-23T17:40:42.0001263Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-23T17:40:43.1637689Z + SITES=/etc/nginx/sites-enabled
+2026-12-23T17:40:43.1638175Z + echo SITES=/etc/nginx/sites-enabled
+2026-12-23T17:40:43.1640283Z + sudo nginx -V
+2026-12-23T17:40:43.1640694Z + head -n2
+2026-12-23T17:40:43.1695277Z nginx version: nginx/1.24.0 (Ubuntu)
+2026-12-23T17:40:43.1695730Z built with OpenSSL 3.0.13 30 Jan 2024
+2026-12-23T17:40:43.1701021Z + mkdir -p /tmp/ca
+2026-12-23T17:40:43.1710254Z + cd /tmp/ca
+2026-12-23T17:40:43.1710799Z + openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=by-hand-ca -keyout ca.key -out ca.pem
+2026-12-23T17:40:43.2058390Z + for n in viewer.test other.test
+2026-12-23T17:40:43.2059219Z + openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout viewer.test.key -out viewer.test.csr
+2026-12-23T17:40:43.2093318Z + printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' viewer.test
+2026-12-23T17:40:43.2094106Z + openssl x509 -req -in viewer.test.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out viewer.test.crt
+2026-12-23T17:40:43.2256083Z + cat viewer.test.crt ca.pem
+2026-12-23T17:40:43.2266020Z + for n in viewer.test other.test
+2026-12-23T17:40:43.2266553Z + openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=other.test -keyout other.test.key -out other.test.csr
+2026-12-23T17:40:43.2298575Z + printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' other.test
+2026-12-23T17:40:43.2299520Z + openssl x509 -req -in other.test.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.other -out other.test.crt
+2026-12-23T17:40:43.2455794Z + cat other.test.crt ca.pem
+2026-12-23T17:40:43.2464860Z + sudo install -d -m 0755 /etc/ssl/host
+2026-12-23T17:40:43.2534041Z + sudo install -m 0644 viewer.test.chain other.test.chain /etc/ssl/host/
+2026-12-23T17:40:43.2584688Z + sudo install -m 0600 viewer.test.key other.test.key /etc/ssl/host/
+2026-12-23T17:40:43.2635602Z + sudo cp ca.pem /usr/local/share/ca-certificates/by-hand-ca.crt
+2026-12-23T17:40:43.2690351Z + sudo update-ca-certificates
+2026-12-23T17:40:43.7741368Z rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+2026-12-23T17:40:43.8980227Z + echo '127.0.0.1 viewer.test other.test'
+2026-12-23T17:40:43.8980666Z + sudo tee -a /etc/hosts
+2026-12-23T17:40:43.9028607Z 127.0.0.1 viewer.test other.test
+2026-12-23T17:40:43.9035598Z + sudo install -d /srv/other
+2026-12-23T17:40:43.9095637Z + echo 'the host'\''s other site'
+2026-12-23T17:40:43.9096071Z + sudo tee /srv/other/index.html
+2026-12-23T17:40:43.9138330Z the host's other site
+2026-12-23T17:40:43.9147263Z + printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n'
+2026-12-23T17:40:43.9148123Z + sudo tee /etc/nginx/sites-enabled/other.test.conf
+2026-12-23T17:40:43.9189853Z server {
+2026-12-23T17:40:43.9190251Z   listen 443 ssl;
+2026-12-23T17:40:43.9194468Z   server_name other.test;
+2026-12-23T17:40:43.9194851Z   ssl_certificate /etc/ssl/host/other.test.chain;
+2026-12-23T17:40:43.9195229Z   ssl_certificate_key /etc/ssl/host/other.test.key;
+2026-12-23T17:40:43.9195505Z   root /srv/other;
+2026-12-23T17:40:43.9195768Z }
+2026-12-23T17:40:43.9196035Z + sudo nginx -t
+2026-12-23T17:40:43.9268731Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:40:43.9269397Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:40:43.9277477Z + systemctl cat nginx
+2026-12-23T17:40:43.9305086Z + sudo systemctl restart nginx
+2026-12-23T17:40:43.9928290Z + sudo install -d /opt/series
+2026-12-23T17:40:43.9983224Z + sudo cp -L /home/runner/work/wt-pacs/wt-pacs/fixtures/us_cine_smoke/us_cine_smoke.metadata.json /home/runner/work/wt-pacs/wt-pacs/fixtures/us_cine_smoke/us_cine_smoke.sbnd /opt/series/
+2026-12-23T17:40:44.0032874Z + sudo install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
+2026-12-23T17:40:44.0081689Z + curl -fsS https://other.test/
+2026-12-23T17:40:44.0265159Z the host's other site
+2026-12-23T17:40:44.0317068Z ##[group]Run cat > /tmp/snapshot.sh <<'EOF'
+2026-12-23T17:40:44.0317379Z [36;1mcat > /tmp/snapshot.sh <<'EOF'[0m
+2026-12-23T17:40:44.0317924Z [36;1mfind /etc/nginx /etc/wt-pacs /srv /opt/series /var/lib/wt-pacs-reports /etc/letsencrypt /tmp/wt-pacs-default.before -printf '%p %y %m %U %s %l\n' 2>/dev/null | sort[0m
+2026-12-23T17:40:44.0318578Z [36;1mdocker ps -a --format '{{.Names}} {{.Image}}' | sort[0m
+2026-12-23T17:40:44.0318940Z [36;1mdocker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | sort[0m
+2026-12-23T17:40:44.0319935Z [36;1mss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|8765)$' | sort[0m
+2026-12-23T17:40:44.0320270Z [36;1mnginx -T 2>/dev/null | sha256sum[0m
+2026-12-23T17:40:44.0320509Z [36;1mEOF[0m
+2026-12-23T17:40:44.0320833Z [36;1msudo bash /tmp/snapshot.sh > /tmp/before.txt; wc -l /tmp/before.txt[0m
+2026-12-23T17:40:44.0349422Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:40:44.0349882Z env:
+2026-12-23T17:40:44.0350505Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:44.0350810Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:40:44.0351101Z   RUST_VERSION: 1.97.0
+2026-12-23T17:40:44.0351355Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:40:44.0351705Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:40:44.0352068Z   NGINX: distro
+2026-12-23T17:40:44.0352284Z   CORES: --cpus 2
+2026-12-23T17:40:44.0352482Z   REPORTS: 0
+2026-12-23T17:40:44.0352741Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:40:44.0352985Z ##[endgroup]
+2026-12-23T17:40:44.6562192Z 41 /tmp/before.txt
+2026-12-23T17:40:44.6591697Z ##[group]Run cat > /tmp/watch.sh <<'EOF'
+2026-12-23T17:40:44.6592025Z [36;1mcat > /tmp/watch.sh <<'EOF'[0m
+2026-12-23T17:40:44.6592281Z [36;1mwhile :; do[0m
+2026-12-23T17:40:44.6592748Z [36;1m  o=$(curl -s --max-time 2 -o /tmp/w.o -w '%{http_code} h%{http_version}' https://other.test/; sha256sum < /tmp/w.o | cut -c1-12)[0m
+2026-12-23T17:40:44.6593433Z [36;1m  d=$(curl -skv --max-time 2 -o /tmp/w.d https://127.0.0.1/ 2>&1 | grep -E '^< HTTP|subject:' | tr -s ' \r\n' ' '; sha256sum < /tmp/w.d | cut -c1-12)[0m
+2026-12-23T17:40:44.6593933Z [36;1m  echo "$(cat /tmp/by-hand/phase) | other $o | default $d"[0m
+2026-12-23T17:40:44.6594279Z [36;1m  sleep 0.2[0m
+2026-12-23T17:40:44.6594502Z [36;1mdone[0m
+2026-12-23T17:40:44.6594720Z [36;1mEOF[0m
+2026-12-23T17:40:44.6594994Z [36;1mmkdir -p /tmp/by-hand && echo before > /tmp/by-hand/phase[0m
+2026-12-23T17:40:44.6595378Z [36;1mnohup bash /tmp/watch.sh > /tmp/watch.log 2>/dev/null &[0m
+2026-12-23T17:40:44.6595754Z [36;1msleep 5[0m
+2026-12-23T17:40:44.6624807Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:40:44.6625128Z env:
+2026-12-23T17:40:44.6625378Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:44.6625716Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:40:44.6625976Z   RUST_VERSION: 1.97.0
+2026-12-23T17:40:44.6626224Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:40:44.6626598Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:40:44.6626968Z   NGINX: distro
+2026-12-23T17:40:44.6627183Z   CORES: --cpus 2
+2026-12-23T17:40:44.6627413Z   REPORTS: 0
+2026-12-23T17:40:44.6627618Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:40:44.6627901Z ##[endgroup]
+2026-12-23T17:40:49.6734292Z ##[group]Run blocks() { python3 -I - deploy/BY-HAND.md "$@" <<'PY'
+2026-12-23T17:40:49.6734807Z [36;1mblocks() { python3 -I - deploy/BY-HAND.md "$@" <<'PY'[0m
+2026-12-23T17:40:49.6735147Z [36;1mimport re, sys[0m
+2026-12-23T17:40:49.6735394Z [36;1mtext = open(sys.argv[1]).read()[0m
+2026-12-23T17:40:49.6735789Z [36;1mfound = [body for tag, body in re.findall(r"^```sh (\w+)\n(.*?)^```$", text, re.M | re.S) if tag == sys.argv[2]][0m
+2026-12-23T17:40:49.6736293Z [36;1mprint("".join(reversed(found) if sys.argv[3:] == ["reversed"] else found))[0m
+2026-12-23T17:40:49.6736641Z [36;1mPY[0m
+2026-12-23T17:40:49.6736840Z [36;1m}[0m
+2026-12-23T17:40:49.6737149Z [36;1mphase() { printf 'echo %s > /tmp/by-hand/phase\n' "$1"; }[0m
+2026-12-23T17:40:49.6737436Z [36;1msettings() {[0m
+2026-12-23T17:40:49.6737692Z [36;1m  echo 'set -euxo pipefail'[0m
+2026-12-23T17:40:49.6737965Z [36;1m  echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"[0m
+2026-12-23T17:40:49.6738567Z [36;1m  printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 LISTEN=443 SITES=%s FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$1" "$SITES" "$NEW"[0m
+2026-12-23T17:40:49.6739705Z [36;1m  printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q REPORTS=%s\n' "$CORES" "$REPORTS"[0m
+2026-12-23T17:40:49.6740161Z [36;1m  blocks session[0m
+2026-12-23T17:40:49.6740407Z [36;1m  cat /tmp/proof.sh[0m
+2026-12-23T17:40:49.6740736Z [36;1m}[0m
+2026-12-23T17:40:49.6741025Z [36;1mcat > /tmp/proof.sh <<'EOF'[0m
+2026-12-23T17:40:49.6741513Z [36;1m# A renewal as certbot makes one: a new leaf where CHAIN and KEY are, then the hook for another lineage and for CHAIN's.[0m
+2026-12-23T17:40:49.6742076Z [36;1mrenew() {[0m
+2026-12-23T17:40:49.6742307Z [36;1m  (cd /tmp/ca &&[0m
+2026-12-23T17:40:49.6742812Z [36;1m    openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr 2>/dev/null &&[0m
+2026-12-23T17:40:49.6743574Z [36;1m    openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out renewed.crt 2>/dev/null &&[0m
+2026-12-23T17:40:49.6744150Z [36;1m    cat renewed.crt ca.pem > "$CHAIN" && install -m 0600 renewed.key "$KEY")[0m
+2026-12-23T17:40:49.6744631Z [36;1m  RENEWED_LINEAGE=/etc/letsencrypt/live/other.test /etc/letsencrypt/renewal-hooks/deploy/wt-pacs[0m
+2026-12-23T17:40:49.6745175Z [36;1m  if cmp -s "$CHAIN" /etc/wt-pacs/tls/cert.pem; then echo "the hook acted on another lineage"; return 1; fi[0m
+2026-12-23T17:40:49.6745716Z [36;1m  RENEWED_LINEAGE="$(dirname "$CHAIN")" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs && healthy[0m
+2026-12-23T17:40:49.6746314Z [36;1m  served=$(openssl s_client -connect "$ADDR:4433" -servername "$NAME" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)[0m
+2026-12-23T17:40:49.6746896Z [36;1m  [ "$served" = "$(openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256)" ][0m
+2026-12-23T17:40:49.6747235Z [36;1m}[0m
+2026-12-23T17:40:49.6747607Z [36;1m# A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.[0m
+2026-12-23T17:40:49.6748017Z [36;1mreports() {[0m
+2026-12-23T17:40:49.6748278Z [36;1m  local want=204; [ "$REPORTS" = 1 ] || want=404[0m
+2026-12-23T17:40:49.6748566Z [36;1m  for from in team automated; do[0m
+2026-12-23T17:40:49.6749390Z [36;1m    curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"by-hand\"}" "https://$NAME/visit-report" | grep -x "$want"[0m
+2026-12-23T17:40:49.6749973Z [36;1m  done[0m
+2026-12-23T17:40:49.6750338Z [36;1m  [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * REPORTS )) ][0m
+2026-12-23T17:40:49.6750902Z [36;1m  if grep -q automated /var/lib/wt-pacs-reports/visits.log 2>/dev/null; then echo "an automated visit kept"; return 1; fi[0m
+2026-12-23T17:40:49.6751316Z [36;1m}[0m
+2026-12-23T17:40:49.6751496Z [36;1mEOF[0m
+2026-12-23T17:40:49.6751811Z [36;1m{[0m
+2026-12-23T17:40:49.6752035Z [36;1m  settings "$OLD"[0m
+2026-12-23T17:40:49.6752280Z [36;1m  phase install; blocks install[0m
+2026-12-23T17:40:49.6752603Z [36;1m  phase certbot; blocks certbot; echo renew[0m
+2026-12-23T17:40:49.6752906Z [36;1m  phase update; blocks update; echo 'reports 1'[0m
+2026-12-23T17:40:49.6753263Z [36;1m  phase back; blocks back; echo 'reports 2'[0m
+2026-12-23T17:40:49.6753556Z [36;1m  phase update-again; blocks update[0m
+2026-12-23T17:40:49.6753829Z [36;1m  phase keep; blocks keep[0m
+2026-12-23T17:40:49.6754085Z [36;1m} > /tmp/by-hand.sh[0m
+2026-12-23T17:40:49.6754316Z [36;1m{[0m
+2026-12-23T17:40:49.6754529Z [36;1m  settings "$NEW"[0m
+2026-12-23T17:40:49.6754818Z [36;1m  phase undo; blocks undo reversed[0m
+2026-12-23T17:40:49.6755076Z [36;1m  echo 'sleep 3'[0m
+2026-12-23T17:40:49.6755310Z [36;1m  phase after[0m
+2026-12-23T17:40:49.6755543Z [36;1m} > /tmp/by-hand-undo.sh[0m
+2026-12-23T17:40:49.6755865Z [36;1mgrep -c . /tmp/by-hand.sh /tmp/by-hand-undo.sh[0m
+2026-12-23T17:40:49.6756198Z [36;1msudo bash /tmp/by-hand.sh 2>&1 | tee /tmp/by-hand.log[0m
+2026-12-23T17:40:49.6756576Z [36;1m# healthy polls every 2 s, so each figure is rounded up to its next poll.[0m
+2026-12-23T17:40:49.6757310Z [36;1mawk '/^\++ [0-9.]+ docker stop wt-pacs-server$/ { s = $2 } s && /^\++ [0-9.]+ echo healthy$/ { printf "update: %.1f s from docker stop to healthy\n", $2 - s; s = 0 }' /tmp/by-hand.log | tee /tmp/without-transport.txt[0m
+2026-12-23T17:40:49.6786566Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:40:49.6786994Z env:
+2026-12-23T17:40:49.6787325Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:49.6787658Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:40:49.6787922Z   RUST_VERSION: 1.97.0
+2026-12-23T17:40:49.6788184Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:40:49.6788557Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:40:49.6788941Z   NGINX: distro
+2026-12-23T17:40:49.6789351Z   CORES: --cpus 2
+2026-12-23T17:40:49.6789563Z   REPORTS: 0
+2026-12-23T17:40:49.6789821Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:40:49.6790097Z ##[endgroup]
+2026-12-23T17:40:49.8210550Z /tmp/by-hand.sh:136
+2026-12-23T17:40:49.8211008Z /tmp/by-hand-undo.sh:81
+2026-12-23T17:40:49.8262897Z + PS4='+ ${EPOCHREALTIME} '
+2026-12-23T17:40:49.8263522Z + 1798047649.826181 COMMIT=d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:49.8264002Z + 1798047649.826186 NAME=viewer.test
+2026-12-23T17:40:49.8264350Z + 1798047649.826188 ADDR=127.0.0.1
+2026-12-23T17:40:49.8264688Z + 1798047649.826189 LISTEN=443
+2026-12-23T17:40:49.8265015Z + 1798047649.826191 SITES=/etc/nginx/sites-enabled
+2026-12-23T17:40:49.8265344Z + 1798047649.826194 FROM=/opt/series
+2026-12-23T17:40:49.8265680Z + 1798047649.826196 SERIES=us_cine_smoke
+2026-12-23T17:40:49.8266193Z + 1798047649.826200 NEW=f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:40:49.8266664Z + 1798047649.826208 CHAIN=/etc/ssl/host/viewer.test.chain
+2026-12-23T17:40:49.8267144Z + 1798047649.826211 KEY=/etc/ssl/host/viewer.test.key
+2026-12-23T17:40:49.8267556Z + 1798047649.826213 CORES='--cpus 2'
+2026-12-23T17:40:49.8268087Z + 1798047649.826216 REPORTS=0
+2026-12-23T17:40:49.8268538Z + 1798047649.826221 set -o pipefail
+2026-12-23T17:40:49.8269593Z + 1798047649.826228 H2=
+2026-12-23T17:40:49.8270074Z ++ 1798047649.826659 nginx -v
+2026-12-23T17:40:49.8279380Z ++ 1798047649.826714 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
+2026-12-23T17:40:49.8282538Z + 1798047649.828147 v=1.24.0
+2026-12-23T17:40:49.8284151Z + 1798047649.828354 nginx -V
+2026-12-23T17:40:49.8285306Z + 1798047649.828455 grep -q -- --with-http_v2_module
+2026-12-23T17:40:49.8300825Z ++ 1798047649.829849 printf '1.25.1\n%s\n' 1.24.0
+2026-12-23T17:40:49.8301508Z ++ 1798047649.829928 sort -V
+2026-12-23T17:40:49.8306385Z ++ 1798047649.830014 head -n1
+2026-12-23T17:40:49.8310929Z + 1798047649.831034 '[' 1.24.0 = 1.25.1 ']'
+2026-12-23T17:40:49.8311515Z + 1798047649.831070 echo 'nginx 1.24.0; HTTP/2 for this site: no'
+2026-12-23T17:40:49.8311918Z nginx 1.24.0; HTTP/2 for this site: no
+2026-12-23T17:40:49.8313482Z + 1798047649.831316 echo install
+2026-12-23T17:40:49.8314132Z + 1798047649.831393 uname -m
+2026-12-23T17:40:49.8321200Z x86_64
+2026-12-23T17:40:49.8321715Z + 1798047649.832118 docker version -f 'docker {{.Server.Version}}'
+2026-12-23T17:40:49.8479783Z docker 28.0.4
+2026-12-23T17:40:49.8491084Z + 1798047649.849018 nproc
+2026-12-23T17:40:49.8510385Z 4
+2026-12-23T17:40:49.8512756Z + 1798047649.851220 free -m
+2026-12-23T17:40:49.8513258Z + 1798047649.851276 sed -n 2p
+2026-12-23T17:40:49.8545163Z Mem:           15701         900       13562          45        1569       14800
+2026-12-23T17:40:49.8548366Z + 1798047649.854767 nginx -V
+2026-12-23T17:40:49.8548862Z + 1798047649.854840 head -n1
+2026-12-23T17:40:49.8559576Z nginx version: nginx/1.24.0 (Ubuntu)
+2026-12-23T17:40:49.8565566Z + 1798047649.856464 nginx -V
+2026-12-23T17:40:49.8566110Z + 1798047649.856537 grep -o -- --with-http_v2_module
+2026-12-23T17:40:49.8576848Z --with-http_v2_module
+2026-12-23T17:40:49.8580688Z + 1798047649.857951 nginx -T
+2026-12-23T17:40:49.8581246Z + 1798047649.858012 grep -E '^\s*include |listen[^;]*\b443\b'
+2026-12-23T17:40:49.8620654Z include /etc/nginx/modules-enabled/*.conf;
+2026-12-23T17:40:49.8621114Z 	include /etc/nginx/mime.types;
+2026-12-23T17:40:49.8621391Z 	include /etc/nginx/conf.d/*.conf;
+2026-12-23T17:40:49.8621650Z 	include /etc/nginx/sites-enabled/*;
+2026-12-23T17:40:49.8621917Z 	# listen 443 ssl default_server;
+2026-12-23T17:40:49.8626708Z 	# listen [::]:443 ssl default_server;
+2026-12-23T17:40:49.8627190Z   listen 443 ssl;
+2026-12-23T17:40:49.8629848Z + 1798047649.862803 empty 'ss -Hlntu | grep -E ":(4433|8765)\s"'
+2026-12-23T17:40:49.8630317Z + 1798047649.862824 local out
+2026-12-23T17:40:49.8630967Z ++ 1798047649.863051 eval 'ss -Hlntu | grep -E ":(4433|8765)\s"'
+2026-12-23T17:40:49.8632867Z +++ 1798047649.863224 ss -Hlntu
+2026-12-23T17:40:49.8634007Z +++ 1798047649.863337 grep -E ':(4433|8765)\s'
+2026-12-23T17:40:49.8691167Z + 1798047649.868996 out=
+2026-12-23T17:40:49.8691472Z + 1798047649.869014 true
+2026-12-23T17:40:49.8691829Z + 1798047649.869023 '[' -z '' ']'
+2026-12-23T17:40:49.8692194Z + 1798047649.869056 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
+2026-12-23T17:40:49.8692576Z + 1798047649.869066 local out
+2026-12-23T17:40:49.8693952Z ++ 1798047649.869302 eval 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
+2026-12-23T17:40:49.8695887Z +++ 1798047649.869525 grep -E '^wt-pacs-'
+2026-12-23T17:40:49.8696318Z +++ 1798047649.869529 docker ps -a --format '{{.Names}}'
+2026-12-23T17:40:49.8799376Z + 1798047649.879791 out=
+2026-12-23T17:40:49.8799948Z + 1798047649.879809 true
+2026-12-23T17:40:49.8800293Z + 1798047649.879819 '[' -z '' ']'
+2026-12-23T17:40:49.8800969Z + 1798047649.879850 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
+2026-12-23T17:40:49.8801700Z + 1798047649.879859 local out
+2026-12-23T17:40:49.8802408Z ++ 1798047649.880130 eval 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
+2026-12-23T17:40:49.8803348Z +++ 1798047649.880189 ls -d /srv/wt-pacs '/srv/wt-pacs-*' /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+2026-12-23T17:40:49.8813511Z + 1798047649.881269 out=
+2026-12-23T17:40:49.8813826Z + 1798047649.881287 true
+2026-12-23T17:40:49.8814050Z + 1798047649.881296 '[' -z '' ']'
+2026-12-23T17:40:49.8815229Z + 1798047649.881333 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
+2026-12-23T17:40:49.8815993Z + 1798047649.881347 local out
+2026-12-23T17:40:49.8816938Z ++ 1798047649.881576 eval 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
+2026-12-23T17:40:49.8818679Z +++ 1798047649.881788 nginx -T
+2026-12-23T17:40:49.8819525Z +++ 1798047649.881861 grep -E 'server_name[^;]*[[:space:]]viewer.test[[:space:];]|\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report'
+2026-12-23T17:40:49.8861346Z + 1798047649.885996 out=
+2026-12-23T17:40:49.8861708Z + 1798047649.886014 true
+2026-12-23T17:40:49.8861967Z + 1798047649.886023 '[' -z '' ']'
+2026-12-23T17:40:49.8862415Z + 1798047649.886055 openssl x509 -in /etc/ssl/host/viewer.test.chain -noout -subject -ext subjectAltName -enddate
+2026-12-23T17:40:49.9015570Z subject=CN = viewer.test
+2026-12-23T17:40:49.9016019Z X509v3 Subject Alternative Name: 
+2026-12-23T17:40:49.9016426Z     DNS:viewer.test
+2026-12-23T17:40:49.9016692Z notAfter=Dec 25 17:40:43 2026 GMT
+2026-12-23T17:40:49.9017389Z + 1798047649.901679 test -r /etc/ssl/host/viewer.test.key
+2026-12-23T17:40:49.9017945Z + 1798047649.901706 ls -l /opt/series/us_cine_smoke.sbnd /opt/series/us_cine_smoke.metadata.json
+2026-12-23T17:40:49.9026831Z -rw-r--r--+ 1 root root  42 Dec 23 17:40 /opt/series/us_cine_smoke.metadata.json
+2026-12-23T17:40:49.9027499Z -rw-r--r--+ 1 root root 151 Dec 23 17:40 /opt/series/us_cine_smoke.sbnd
+2026-12-23T17:40:49.9039607Z + 1798047649.902954 curl -skv https://127.0.0.1/ -o /dev/null
+2026-12-23T17:40:49.9040160Z + 1798047649.903019 grep -E '^< HTTP|subject:'
+2026-12-23T17:40:49.9105504Z + 1798047649.910430 cat /tmp/wt-pacs-default.before
+2026-12-23T17:40:49.9112833Z *  subject: CN=other.test
+2026-12-23T17:40:49.9113338Z < HTTP/1.1 200 OK
+2026-12-23T17:40:49.9113801Z + 1798047649.911312 install -d -m 0755 /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages
+2026-12-23T17:40:49.9124449Z + 1798047649.912322 install -d -o 10001 -m 0755 /srv/wt-pacs-wt
+2026-12-23T17:40:49.9138006Z + 1798047649.913602 install -d -o 10001 -m 0700 /etc/wt-pacs/tls
+2026-12-23T17:40:49.9149993Z + 1798047649.914850 install -d -m 0700 /var/lib/wt-pacs-reports
+2026-12-23T17:40:49.9158277Z + 1798047649.915725 install -m 0644 /opt/series/us_cine_smoke.sbnd /opt/series/us_cine_smoke.metadata.json /srv/wt-pacs-studies/
+2026-12-23T17:40:49.9167007Z + 1798047649.916598 ls /srv/wt-pacs-studies
+2026-12-23T17:40:49.9173993Z us_cine_smoke.metadata.json
+2026-12-23T17:40:49.9176336Z us_cine_smoke.sbnd
+2026-12-23T17:40:49.9176956Z + 1798047649.917409 install -o 10001 -m 0644 /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
+2026-12-23T17:40:49.9186238Z + 1798047649.918489 install -o 10001 -m 0600 /etc/ssl/host/viewer.test.key /etc/wt-pacs/tls/key.pem
+2026-12-23T17:40:49.9201433Z + 1798047649.920045 cmp /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
+2026-12-23T17:40:49.9210758Z + 1798047649.921003 cmp /etc/ssl/host/viewer.test.key /etc/wt-pacs/tls/key.pem
+2026-12-23T17:40:49.9221153Z + 1798047649.921861 ls -l /etc/wt-pacs/tls
+2026-12-23T17:40:49.9243598Z total 8
+2026-12-23T17:40:49.9243864Z -rw-r--r-- 1 10001 root 1218 Dec 23 17:40 cert.pem
+2026-12-23T17:40:49.9244200Z -rw------- 1 10001 root  241 Dec 23 17:40 key.pem
+2026-12-23T17:40:49.9247109Z + 1798047649.924516 curl -fsSL https://raw.githubusercontent.com/dary-dc/wt-pacs/d38be878bec8abc4a3deb817327e7824cc1a50d5/deploy/seccomp-uring.json -o /etc/wt-pacs/seccomp-uring.json
+2026-12-23T17:40:49.9561785Z + 1798047649.956056 grep -c io_uring_setup /etc/wt-pacs/seccomp-uring.json
+2026-12-23T17:40:49.9570664Z 1
+2026-12-23T17:40:49.9573408Z + 1798047649.957107 docker pull -q ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:51.4280237Z ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:51.4284680Z + 1798047651.428338 page d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:51.4285214Z + 1798047651.428382 docker pull -q ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:52.5395036Z ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:52.5406212Z + 1798047652.540439 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:53.4200605Z + 1798047653.419859 install -d /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:53.4212731Z + 1798047653.421100 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5/
+2026-12-23T17:40:53.4450668Z + 1798047653.444803 rmdir /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5/wt
+2026-12-23T17:40:53.4469468Z + 1798047653.446684 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5/wt
+2026-12-23T17:40:53.4492004Z + 1798047653.447809 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e EXACT_SERIES= -e HTTP_LISTEN=127.0.0.1:8765 -e 'TLS_LISTEN=listen 443 ssl;  ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e REPORTS=0 -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5 -c 'VISIT_REPORT=$([ "$REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
+2026-12-23T17:40:53.4495115Z + 1798047653.447844 sed 's/server_name  _;/server_name viewer.test;/'
+2026-12-23T17:40:53.7923719Z + 1798047653.792190 docker rm wt-pacs-page
+2026-12-23T17:40:53.8037357Z + 1798047653.803562 docker rmi ghcr.io/dary-dc/wt-pacs-web:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:53.8368886Z + 1798047653.836732 link d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:53.8369691Z + 1798047653.836754 ln -sfn /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 /srv/wt-pacs.next
+2026-12-23T17:40:53.8375799Z + 1798047653.837524 mv -T /srv/wt-pacs.next /srv/wt-pacs
+2026-12-23T17:40:53.8387084Z + 1798047653.838654 ls /srv/wt-pacs/client/viewer/index.html
+2026-12-23T17:40:53.8395783Z /srv/wt-pacs/client/viewer/index.html
+2026-12-23T17:40:53.8396265Z + 1798047653.839560 readlink /srv/wt-pacs/wt
+2026-12-23T17:40:53.8403920Z /srv/wt-pacs-wt
+2026-12-23T17:40:53.8406828Z + 1798047653.840577 grep -n 'server_name\|listen' /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf
+2026-12-23T17:40:53.8414737Z 34:limit_req_zone $server_name        zone=visit_report_all:64k rate=6r/m;
+2026-12-23T17:40:53.8415137Z 37:    listen       127.0.0.1:8765;
+2026-12-23T17:40:53.8415561Z 38:    listen 443 ssl;  ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;
+2026-12-23T17:40:53.8416113Z 39:    server_name viewer.test;
+2026-12-23T17:40:53.8416463Z + 1798047653.841547 start d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:53.8418362Z + 1798047653.841611 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5 --bind 127.0.0.1 --websocket
+2026-12-23T17:40:53.8600427Z 9b8fa381ee9f76ca5d9ba08157eb05f5f6f764a4baf326af1b812136159b1333
+2026-12-23T17:40:53.9291345Z + 1798047653.928951 healthy
+2026-12-23T17:40:53.9304035Z ++ 1798047653.930083 seq 30
+2026-12-23T17:40:53.9308973Z + 1798047653.930821 for _ in $(seq 30)
+2026-12-23T17:40:53.9311890Z ++ 1798047653.931114 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:40:53.9433219Z + 1798047653.943220 '[' starting = healthy ']'
+2026-12-23T17:40:53.9434114Z + 1798047653.943241 sleep 2
+2026-12-23T17:40:55.9444044Z + 1798047655.944250 for _ in $(seq 30)
+2026-12-23T17:40:55.9450413Z ++ 1798047655.944618 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:40:55.9564201Z + 1798047655.956278 '[' starting = healthy ']'
+2026-12-23T17:40:55.9564606Z + 1798047655.956300 sleep 2
+2026-12-23T17:40:57.9577874Z + 1798047657.957526 for _ in $(seq 30)
+2026-12-23T17:40:57.9579854Z ++ 1798047657.957860 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:40:57.9696608Z + 1798047657.969480 '[' healthy = healthy ']'
+2026-12-23T17:40:57.9697205Z + 1798047657.969505 echo healthy
+2026-12-23T17:40:57.9697478Z healthy
+2026-12-23T17:40:57.9697723Z + 1798047657.969512 return
+2026-12-23T17:40:57.9698285Z + 1798047657.969762 docker logs wt-pacs-server
+2026-12-23T17:40:57.9698826Z + 1798047657.969843 grep -E '^(root|bind)='
+2026-12-23T17:40:57.9805743Z root=/run/wt-pacs/root
+2026-12-23T17:40:57.9806085Z bind=127.0.0.1
+2026-12-23T17:40:57.9806590Z + 1798047657.980526 docker inspect -f '{{.HostConfig.SecurityOpt}}' wt-pacs-server
+2026-12-23T17:40:57.9917389Z [seccomp={"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":1,"archMap":[{"architecture":"SCMP_ARCH_X86_64","subArchitectures":["SCMP_ARCH_X86","SCMP_ARCH_X32"]},{"architecture":"SCMP_ARCH_AARCH64","subArchitectures":["SCMP_ARCH_ARM"]},{"architecture":"SCMP_ARCH_MIPS64","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64N32"]},{"architecture":"SCMP_ARCH_MIPS64N32","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64"]},{"architecture":"SCMP_ARCH_MIPSEL64","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64N32"]},{"architecture":"SCMP_ARCH_MIPSEL64N32","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64"]},{"architecture":"SCMP_ARCH_S390X","subArchitectures":["SCMP_ARCH_S390"]},{"architecture":"SCMP_ARCH_RISCV64","subArchitectures":null},{"architecture":"SCMP_ARCH_LOONGARCH64","subArchitectures":null}],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","getxattrat","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listmount","listxattr","listxattrat","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","map_shadow_stack","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","mseal","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","removexattrat","rename","renameat","renameat2","restart_syscall","riscv_hwprobe","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","setxattrat","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statmount","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","uretprobe","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"minKernel":"4.8"}},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":38,"op":"SCMP_CMP_LT"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":39,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_GT"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["sync_file_range2","swapcontext"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["ppc64le"]}},{"names":["arm_fadvise64_64","arm_sync_file_range","sync_file_range2","breakpoint","cacheflush","set_tls"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["arm","arm64"]}},{"names":["arch_prctl"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32"]}},{"names":["modify_ldt"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32","x86"]}},{"names":["s390_pci_mmio_read","s390_pci_mmio_write","s390_runtime_instr"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["s390","s390x"]}},{"names":["riscv_flush_icache"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["riscv64"]}},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_DAC_READ_SEARCH"]}},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","lsm_get_self_attr","lsm_list_modules","lsm_set_self_attr","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"excludes":{"caps":["CAP_SYS_ADMIN"],"arches":["s390","s390x"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"comment":"s390 parameter ordering for clone is different","includes":{"arches":["s390","s390x"]},"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38,"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["reboot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_BOOT"]}},{"names":["chroot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_CHROOT"]}},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_MODULE"]}},{"names":["acct"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PACCT"]}},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PTRACE"]}},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_RAWIO"]}},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TIME"]}},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TTY_CONFIG"]}},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_NICE"]}},{"names":["syslog"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYSLOG"]}},{"names":["bpf"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_BPF"]}},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_PERFMON"]}},{"names":["io_uring_enter","io_uring_register","io_uring_setup"],"action":"SCMP_ACT_ALLOW"}]}]
+2026-12-23T17:40:57.9937242Z + 1798047657.990365 docker inspect -f 'quota={{.HostConfig.NanoCpus}} pin={{.HostConfig.CpusetCpus}}' wt-pacs-server
+2026-12-23T17:40:58.0003019Z quota=2000000000 pin=
+2026-12-23T17:40:58.0014719Z ++ 1798047658.001344 docker inspect -f '{{.State.Pid}}' wt-pacs-server
+2026-12-23T17:40:58.0111579Z + 1798047658.011020 grep Cpus_allowed_list /proc/5100/status
+2026-12-23T17:40:58.0118666Z Cpus_allowed_list:	0-3
+2026-12-23T17:40:58.0120340Z + 1798047658.011946 site d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:40:58.0121118Z + 1798047658.011977 install -m 0644 /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:40:58.0130120Z + 1798047658.012942 nginx -t
+2026-12-23T17:40:58.0166973Z 2026/12/23 17:40:58 [warn] 5456#5456: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:58
+2026-12-23T17:40:58.0195716Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:40:58.0196459Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:40:58.0201912Z + 1798047658.020124 nginx -s reload
+2026-12-23T17:40:58.0236799Z 2026/12/23 17:40:58 [warn] 5457#5457: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:58
+2026-12-23T17:40:58.0263873Z 2026/12/23 17:40:58 [notice] 5457#5457: signal process started
+2026-12-23T17:40:58.0269275Z + 1798047658.026851 sleep 2
+2026-12-23T17:41:00.0285369Z + 1798047660.028276 nginx -T
+2026-12-23T17:41:00.0286357Z + 1798047660.028348 grep -E '^# configuration file .*zz-wt-pacs.conf'
+2026-12-23T17:41:00.0354812Z # configuration file /etc/nginx/sites-enabled/zz-wt-pacs.conf:
+2026-12-23T17:41:00.0357827Z + 1798047660.035670 curl -skv https://127.0.0.1/ -o /dev/null
+2026-12-23T17:41:00.0365645Z + 1798047660.035743 grep -E '^< HTTP|subject:'
+2026-12-23T17:41:00.0366010Z + 1798047660.035820 diff /tmp/wt-pacs-default.before -
+2026-12-23T17:41:00.0421493Z + 1798047660.042043 check d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:00.0423547Z + 1798047660.042275 docker inspect -f '{{.Config.Image}}' wt-pacs-server
+2026-12-23T17:41:00.0424208Z + 1798047660.042335 grep -Fx ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:00.0539805Z ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:00.0544082Z ++ 1798047660.054292 readlink /srv/wt-pacs
+2026-12-23T17:41:00.0550465Z + 1798047660.054921 '[' /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 = /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 ']'
+2026-12-23T17:41:00.0552174Z + 1798047660.055119 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
+2026-12-23T17:41:00.0561000Z + 1798047660.055191 grep -F '"wt_url": "https://viewer.test:4433/id/'
+2026-12-23T17:41:00.0561448Z + 1798047660.055277 grep -F '"cert_sha256": ""'
+2026-12-23T17:41:00.0750314Z {"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
+2026-12-23T17:41:00.0754358Z + 1798047660.075295 curl -fsS -o /dev/null -D - https://viewer.test/
+2026-12-23T17:41:00.0754989Z + 1798047660.075342 grep -i '^cross-origin-embedder-policy: require-corp'
+2026-12-23T17:41:00.0954672Z Cross-Origin-Embedder-Policy: require-corp
+2026-12-23T17:41:00.0958008Z + 1798047660.095664 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+2026-12-23T17:41:00.0960620Z ++ 1798047660.096000 '[' 0 = 1 ']'
+2026-12-23T17:41:00.0960942Z ++ 1798047660.096027 echo 404
+2026-12-23T17:41:00.0962958Z + 1798047660.096222 grep -x 404
+2026-12-23T17:41:00.1153344Z 404
+2026-12-23T17:41:00.1155111Z + 1798047660.115442 echo certbot
+2026-12-23T17:41:00.1156456Z + 1798047660.115583 cat
+2026-12-23T17:41:00.1161284Z ++ 1798047660.116038 dirname /etc/ssl/host/viewer.test.chain
+2026-12-23T17:41:00.1173930Z + 1798047660.117310 chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+2026-12-23T17:41:00.1180109Z + 1798047660.117946 renew
+2026-12-23T17:41:00.1181922Z + 1798047660.118136 cd /tmp/ca
+2026-12-23T17:41:00.1182607Z + 1798047660.118182 openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr
+2026-12-23T17:41:00.1220544Z + 1798047660.121923 openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out renewed.crt
+2026-12-23T17:41:00.1381860Z + 1798047660.138113 cat renewed.crt ca.pem
+2026-12-23T17:41:00.1390992Z + 1798047660.139004 install -m 0600 renewed.key /etc/ssl/host/viewer.test.key
+2026-12-23T17:41:00.1400428Z + 1798047660.139943 RENEWED_LINEAGE=/etc/letsencrypt/live/other.test
+2026-12-23T17:41:00.1400987Z + 1798047660.139952 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+2026-12-23T17:41:00.1407915Z + 1798047660.140667 cmp -s /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
+2026-12-23T17:41:00.1417708Z ++ 1798047660.141664 dirname /etc/ssl/host/viewer.test.chain
+2026-12-23T17:41:00.1423616Z + 1798047660.142274 RENEWED_LINEAGE=/etc/ssl/host
+2026-12-23T17:41:00.1423982Z + 1798047660.142285 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+2026-12-23T17:41:00.2312503Z wt-pacs-server
+2026-12-23T17:41:00.2326778Z + 1798047660.232462 healthy
+2026-12-23T17:41:00.2327718Z ++ 1798047660.232699 seq 30
+2026-12-23T17:41:00.2335356Z + 1798047660.233403 for _ in $(seq 30)
+2026-12-23T17:41:00.2336826Z ++ 1798047660.233614 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:00.2446541Z + 1798047660.244518 '[' starting = healthy ']'
+2026-12-23T17:41:00.2446926Z + 1798047660.244538 sleep 2
+2026-12-23T17:41:02.2455728Z + 1798047662.245365 for _ in $(seq 30)
+2026-12-23T17:41:02.2460669Z ++ 1798047662.245790 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:02.2584273Z + 1798047662.258152 '[' starting = healthy ']'
+2026-12-23T17:41:02.2585040Z + 1798047662.258186 sleep 2
+2026-12-23T17:41:04.2597924Z + 1798047664.259522 for _ in $(seq 30)
+2026-12-23T17:41:04.2599925Z ++ 1798047664.259871 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:04.2713877Z + 1798047664.271198 '[' healthy = healthy ']'
+2026-12-23T17:41:04.2714287Z + 1798047664.271222 echo healthy
+2026-12-23T17:41:04.2714596Z healthy
+2026-12-23T17:41:04.2714823Z + 1798047664.271229 return
+2026-12-23T17:41:04.2718166Z ++ 1798047664.271704 openssl s_client -connect 127.0.0.1:4433 -servername viewer.test
+2026-12-23T17:41:04.2718809Z ++ 1798047664.271758 openssl x509 -noout -fingerprint -sha256
+2026-12-23T17:41:04.2962277Z + 1798047664.296038 served='sha256 Fingerprint=AF:00:F7:44:DA:6E:5B:13:07:C5:D2:42:35:BC:9B:CF:79:BE:03:81:A5:62:65:56:F1:EC:52:07:E2:E3:07:E5'
+2026-12-23T17:41:04.2964112Z ++ 1798047664.296333 openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256
+2026-12-23T17:41:04.3138876Z + 1798047664.313702 '[' 'sha256 Fingerprint=AF:00:F7:44:DA:6E:5B:13:07:C5:D2:42:35:BC:9B:CF:79:BE:03:81:A5:62:65:56:F1:EC:52:07:E2:E3:07:E5' = 'sha256 Fingerprint=AF:00:F7:44:DA:6E:5B:13:07:C5:D2:42:35:BC:9B:CF:79:BE:03:81:A5:62:65:56:F1:EC:52:07:E2:E3:07:E5' ']'
+2026-12-23T17:41:04.3140063Z + 1798047664.313750 echo update
+2026-12-23T17:41:04.3140846Z + 1798047664.313878 docker pull -q ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.0297057Z ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.0311378Z + 1798047665.030998 page f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.0312281Z + 1798047665.031042 docker pull -q ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.9629378Z ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.9642045Z + 1798047665.964066 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.9924971Z + 1798047665.992322 install -d /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:05.9935521Z + 1798047665.993429 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/
+2026-12-23T17:41:06.0196768Z + 1798047666.019482 rmdir /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/wt
+2026-12-23T17:41:06.0203739Z + 1798047666.020279 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/wt
+2026-12-23T17:41:06.0213084Z + 1798047666.021211 sed 's/server_name  _;/server_name viewer.test;/'
+2026-12-23T17:41:06.0215654Z + 1798047666.021214 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e EXACT_SERIES= -e HTTP_LISTEN=127.0.0.1:8765 -e 'TLS_LISTEN=listen 443 ssl;  ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e REPORTS=0 -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a -c 'VISIT_REPORT=$([ "$REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
+2026-12-23T17:41:06.1589178Z + 1798047666.158676 docker rm wt-pacs-page
+2026-12-23T17:41:06.1700948Z + 1798047666.169901 docker rmi ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:06.1934608Z + 1798047666.193303 docker stop wt-pacs-server
+2026-12-23T17:41:06.2277359Z wt-pacs-server
+2026-12-23T17:41:06.2288142Z + 1798047666.228711 docker rename wt-pacs-server wt-pacs-server-previous
+2026-12-23T17:41:06.2395264Z + 1798047666.239365 start f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:06.2397437Z + 1798047666.239428 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a --bind 127.0.0.1 --websocket
+2026-12-23T17:41:06.2542970Z 352a287bbe4b40249b42ac8c0b40405f0120ff5b56afb852fe3f96be8c9492f9
+2026-12-23T17:41:06.3211949Z + 1798047666.320889 healthy
+2026-12-23T17:41:06.3212638Z ++ 1798047666.321146 seq 30
+2026-12-23T17:41:06.3220527Z + 1798047666.321820 for _ in $(seq 30)
+2026-12-23T17:41:06.3221911Z ++ 1798047666.322124 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:06.3338380Z + 1798047666.333715 '[' starting = healthy ']'
+2026-12-23T17:41:06.3339250Z + 1798047666.333738 sleep 2
+2026-12-23T17:41:08.3349177Z + 1798047668.334695 for _ in $(seq 30)
+2026-12-23T17:41:08.3351606Z ++ 1798047668.335083 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:08.3491589Z + 1798047668.349015 '[' starting = healthy ']'
+2026-12-23T17:41:08.3492044Z + 1798047668.349051 sleep 2
+2026-12-23T17:41:10.3507223Z + 1798047670.350468 for _ in $(seq 30)
+2026-12-23T17:41:10.3509577Z ++ 1798047670.350857 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:10.3627258Z + 1798047670.362588 '[' healthy = healthy ']'
+2026-12-23T17:41:10.3627682Z + 1798047670.362610 echo healthy
+2026-12-23T17:41:10.3628397Z healthy
+2026-12-23T17:41:10.3628612Z + 1798047670.362616 return
+2026-12-23T17:41:10.3628941Z + 1798047670.362638 link f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:10.3629595Z + 1798047670.362652 ln -sfn /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a /srv/wt-pacs.next
+2026-12-23T17:41:10.3635578Z + 1798047670.363483 mv -T /srv/wt-pacs.next /srv/wt-pacs
+2026-12-23T17:41:10.3645679Z + 1798047670.364468 cmp -s /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:10.3652543Z + 1798047670.365172 site f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:10.3653276Z + 1798047670.365199 install -m 0644 /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:10.3662404Z + 1798047670.366164 nginx -t
+2026-12-23T17:41:10.3699663Z 2026/12/23 17:41:10 [warn] 6850#6850: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:57
+2026-12-23T17:41:10.3728522Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:41:10.3729571Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:41:10.3734558Z + 1798047670.373394 nginx -s reload
+2026-12-23T17:41:10.3771585Z 2026/12/23 17:41:10 [warn] 6851#6851: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:57
+2026-12-23T17:41:10.3799867Z 2026/12/23 17:41:10 [notice] 6851#6851: signal process started
+2026-12-23T17:41:10.3804007Z + 1798047670.380338 sleep 2
+2026-12-23T17:41:12.3815141Z + 1798047672.381303 check f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:12.3816153Z + 1798047672.381533 docker inspect -f '{{.Config.Image}}' wt-pacs-server
+2026-12-23T17:41:12.3816980Z + 1798047672.381620 grep -Fx ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:12.3927936Z ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:12.3931114Z ++ 1798047672.393024 readlink /srv/wt-pacs
+2026-12-23T17:41:12.3937513Z + 1798047672.393632 '[' /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a = /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a ']'
+2026-12-23T17:41:12.3939499Z + 1798047672.393827 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
+2026-12-23T17:41:12.3947449Z + 1798047672.393962 grep -F '"wt_url": "https://viewer.test:4433/id/'
+2026-12-23T17:41:12.3948024Z + 1798047672.394033 grep -F '"cert_sha256": ""'
+2026-12-23T17:41:12.4143980Z {"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
+2026-12-23T17:41:12.4147838Z + 1798047672.414622 curl -fsS -o /dev/null -D - https://viewer.test/
+2026-12-23T17:41:12.4148514Z + 1798047672.414676 grep -i '^cross-origin-embedder-policy: require-corp'
+2026-12-23T17:41:12.4343927Z Cross-Origin-Embedder-Policy: require-corp
+2026-12-23T17:41:12.4348001Z + 1798047672.434636 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+2026-12-23T17:41:12.4350094Z ++ 1798047672.434946 '[' 0 = 1 ']'
+2026-12-23T17:41:12.4350417Z ++ 1798047672.434973 echo 404
+2026-12-23T17:41:12.4352467Z + 1798047672.435157 grep -x 404
+2026-12-23T17:41:12.4544996Z 404
+2026-12-23T17:41:12.4546318Z + 1798047672.454570 reports 1
+2026-12-23T17:41:12.4546643Z + 1798047672.454588 local want=204
+2026-12-23T17:41:12.4547843Z + 1798047672.454600 '[' 0 = 1 ']'
+2026-12-23T17:41:12.4548139Z + 1798047672.454606 want=404
+2026-12-23T17:41:12.4548460Z + 1798047672.454611 for from in team automated
+2026-12-23T17:41:12.4550297Z + 1798047672.454922 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"by-hand"}' https://viewer.test/visit-report
+2026-12-23T17:41:12.4551272Z + 1798047672.455025 grep -x 404
+2026-12-23T17:41:12.4745499Z 404
+2026-12-23T17:41:12.4746403Z + 1798047672.474592 for from in team automated
+2026-12-23T17:41:12.4749501Z + 1798047672.474817 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"by-hand"}' https://viewer.test/visit-report
+2026-12-23T17:41:12.4750326Z + 1798047672.474848 grep -x 404
+2026-12-23T17:41:12.4939637Z 404
+2026-12-23T17:41:12.4945628Z ++ 1798047672.494460 cat /var/lib/wt-pacs-reports/visits.log
+2026-12-23T17:41:12.4946129Z ++ 1798047672.494523 wc -l
+2026-12-23T17:41:12.4954886Z + 1798047672.495367 '[' 0 = 0 ']'
+2026-12-23T17:41:12.4955293Z + 1798047672.495387 grep -q automated /var/lib/wt-pacs-reports/visits.log
+2026-12-23T17:41:12.4964524Z + 1798047672.496359 echo back
+2026-12-23T17:41:12.4965234Z + 1798047672.496490 docker rm -f wt-pacs-server
+2026-12-23T17:41:12.5330442Z wt-pacs-server
+2026-12-23T17:41:12.5344477Z + 1798047672.534294 docker rename wt-pacs-server-previous wt-pacs-server
+2026-12-23T17:41:12.5454163Z + 1798047672.545281 docker start wt-pacs-server
+2026-12-23T17:41:12.6102857Z wt-pacs-server
+2026-12-23T17:41:12.6116822Z + 1798047672.611582 healthy
+2026-12-23T17:41:12.6119875Z ++ 1798047672.611821 seq 30
+2026-12-23T17:41:12.6126098Z + 1798047672.612507 for _ in $(seq 30)
+2026-12-23T17:41:12.6127917Z ++ 1798047672.612727 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:12.6242297Z + 1798047672.624094 '[' starting = healthy ']'
+2026-12-23T17:41:12.6242780Z + 1798047672.624117 sleep 2
+2026-12-23T17:41:14.6251667Z + 1798047674.624952 for _ in $(seq 30)
+2026-12-23T17:41:14.6261729Z ++ 1798047674.626102 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:14.6392944Z + 1798047674.639146 '[' starting = healthy ']'
+2026-12-23T17:41:14.6395166Z + 1798047674.639344 sleep 2
+2026-12-23T17:41:16.6409620Z + 1798047676.640697 for _ in $(seq 30)
+2026-12-23T17:41:16.6411803Z ++ 1798047676.641082 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:16.6528463Z + 1798047676.652664 '[' healthy = healthy ']'
+2026-12-23T17:41:16.6529017Z + 1798047676.652689 echo healthy
+2026-12-23T17:41:16.6529415Z healthy
+2026-12-23T17:41:16.6529659Z + 1798047676.652696 return
+2026-12-23T17:41:16.6529948Z + 1798047676.652734 link d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:16.6530447Z + 1798047676.652751 ln -sfn /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 /srv/wt-pacs.next
+2026-12-23T17:41:16.6538252Z + 1798047676.653673 mv -T /srv/wt-pacs.next /srv/wt-pacs
+2026-12-23T17:41:16.6548777Z + 1798047676.654763 cmp -s /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:16.6555891Z + 1798047676.655493 site d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:16.6556667Z + 1798047676.655520 install -m 0644 /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:16.6565617Z + 1798047676.656487 nginx -t
+2026-12-23T17:41:16.6603012Z 2026/12/23 17:41:16 [warn] 7436#7436: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:58
+2026-12-23T17:41:16.6632271Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:41:16.6633060Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:41:16.6638172Z + 1798047676.663750 nginx -s reload
+2026-12-23T17:41:16.6673010Z 2026/12/23 17:41:16 [warn] 7437#7437: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:58
+2026-12-23T17:41:16.6699849Z 2026/12/23 17:41:16 [notice] 7437#7437: signal process started
+2026-12-23T17:41:16.6704551Z + 1798047676.670364 sleep 2
+2026-12-23T17:41:18.6714725Z + 1798047678.671220 check d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:18.6715538Z + 1798047678.671458 docker inspect -f '{{.Config.Image}}' wt-pacs-server
+2026-12-23T17:41:18.6716203Z + 1798047678.671512 grep -Fx ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:18.6829606Z ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:18.6832801Z ++ 1798047678.683193 readlink /srv/wt-pacs
+2026-12-23T17:41:18.6839723Z + 1798047678.683848 '[' /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 = /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 ']'
+2026-12-23T17:41:18.6843359Z + 1798047678.684045 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
+2026-12-23T17:41:18.6843972Z + 1798047678.684147 grep -F '"wt_url": "https://viewer.test:4433/id/'
+2026-12-23T17:41:18.6844507Z + 1798047678.684213 grep -F '"cert_sha256": ""'
+2026-12-23T17:41:18.7047344Z {"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
+2026-12-23T17:41:18.7050614Z + 1798047678.704963 curl -fsS -o /dev/null -D - https://viewer.test/
+2026-12-23T17:41:18.7051350Z + 1798047678.705032 grep -i '^cross-origin-embedder-policy: require-corp'
+2026-12-23T17:41:18.7243196Z Cross-Origin-Embedder-Policy: require-corp
+2026-12-23T17:41:18.7247080Z + 1798047678.724567 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+2026-12-23T17:41:18.7248956Z ++ 1798047678.724834 '[' 0 = 1 ']'
+2026-12-23T17:41:18.7249649Z ++ 1798047678.724860 echo 404
+2026-12-23T17:41:18.7251226Z + 1798047678.725059 grep -x 404
+2026-12-23T17:41:18.7444317Z 404
+2026-12-23T17:41:18.7446572Z + 1798047678.744537 rm -rf /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf
+2026-12-23T17:41:18.7460983Z + 1798047678.746000 docker rmi ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:18.7606380Z Untagged: ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:18.7607058Z Untagged: ghcr.io/dary-dc/wt-pacs-server@sha256:af1b2cb5c0d7f25d5da7beff0568054c1cca7ab41d0dae975b02f2750d04803d
+2026-12-23T17:41:18.7607646Z Deleted: sha256:d1b1d43ab79f6dcc931ec79d0cf65a9fe5708b1f390eeb37a71e62f7c58d221a
+2026-12-23T17:41:18.7608089Z Deleted: sha256:56c9f7dc397b1b80143b84c76ce323ac86996d32601450bfc62aca7354e55efc
+2026-12-23T17:41:18.7608551Z Deleted: sha256:fa5bf364e6e25bb8658c0a491745165446cd7cfe06df22d7b2be96ab287a3c3e
+2026-12-23T17:41:18.7609309Z Deleted: sha256:89f9b045ff9b66dd3d59d0e6458b91e5dad3a9f5c115c0a15d80c9d4841e28d9
+2026-12-23T17:41:18.7609827Z Deleted: sha256:52298b2bfea2e8935e2e326d41abbe0d50846b0bf8e393aa8d751c13cf1e68c7
+2026-12-23T17:41:18.7610256Z Deleted: sha256:460aa5223751eb7523de473d63970ddde98c9b83f88e0ed03aa5e9fe8bf9c906
+2026-12-23T17:41:18.7610675Z Deleted: sha256:0a3e36be48870490e377f6bcf2fecc3d033440372e0d53048d6a4c7a65cbf78f
+2026-12-23T17:41:18.7611298Z Deleted: sha256:28a3a577f4fa0e2cfa08bad7d75ceaf1371789921fd4a7b625f5f462ed65c2e9
+2026-12-23T17:41:18.7617758Z + 1798047678.761686 reports 2
+2026-12-23T17:41:18.7618202Z + 1798047678.761708 local want=204
+2026-12-23T17:41:18.7618534Z + 1798047678.761724 '[' 0 = 1 ']'
+2026-12-23T17:41:18.7618897Z + 1798047678.761733 want=404
+2026-12-23T17:41:18.7619398Z + 1798047678.761739 for from in team automated
+2026-12-23T17:41:18.7620822Z + 1798047678.762000 grep -x 404
+2026-12-23T17:41:18.7621618Z + 1798047678.761999 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"by-hand"}' https://viewer.test/visit-report
+2026-12-23T17:41:18.7811106Z 404
+2026-12-23T17:41:18.7812222Z + 1798047678.781169 for from in team automated
+2026-12-23T17:41:18.7815066Z + 1798047678.781392 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"by-hand"}' https://viewer.test/visit-report
+2026-12-23T17:41:18.7815884Z + 1798047678.781476 grep -x 404
+2026-12-23T17:41:18.8005453Z 404
+2026-12-23T17:41:18.8011641Z ++ 1798047678.801063 cat /var/lib/wt-pacs-reports/visits.log
+2026-12-23T17:41:18.8012714Z ++ 1798047678.801135 wc -l
+2026-12-23T17:41:18.8021206Z + 1798047678.802026 '[' 0 = 0 ']'
+2026-12-23T17:41:18.8021686Z + 1798047678.802047 grep -q automated /var/lib/wt-pacs-reports/visits.log
+2026-12-23T17:41:18.8029630Z + 1798047678.802878 echo update-again
+2026-12-23T17:41:18.8030775Z + 1798047678.803011 docker pull -q ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:19.4820800Z ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:19.4832502Z + 1798047679.483087 page f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:19.4833544Z + 1798047679.483141 docker pull -q ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.3253927Z ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.3265528Z + 1798047680.326394 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.3560645Z + 1798047680.355833 install -d /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.3571418Z + 1798047680.357014 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/
+2026-12-23T17:41:20.3759964Z + 1798047680.375754 rmdir /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/wt
+2026-12-23T17:41:20.3768907Z + 1798047680.376732 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a/wt
+2026-12-23T17:41:20.3781677Z + 1798047680.377830 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e EXACT_SERIES= -e HTTP_LISTEN=127.0.0.1:8765 -e 'TLS_LISTEN=listen 443 ssl;  ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e REPORTS=0 -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a -c 'VISIT_REPORT=$([ "$REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
+2026-12-23T17:41:20.3784573Z + 1798047680.377860 sed 's/server_name  _;/server_name viewer.test;/'
+2026-12-23T17:41:20.5127499Z + 1798047680.512547 docker rm wt-pacs-page
+2026-12-23T17:41:20.5258778Z + 1798047680.525482 docker rmi ghcr.io/dary-dc/wt-pacs-web:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.5525704Z + 1798047680.552357 docker stop wt-pacs-server
+2026-12-23T17:41:20.5841098Z wt-pacs-server
+2026-12-23T17:41:20.5852139Z + 1798047680.584871 docker rename wt-pacs-server wt-pacs-server-previous
+2026-12-23T17:41:20.5959503Z + 1798047680.595785 start f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:20.5962250Z + 1798047680.595838 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a --bind 127.0.0.1 --websocket
+2026-12-23T17:41:20.6102119Z 2b6b98b498a5896dfad2215c75337f3fe819724de1a05a06981bed2c38408f8f
+2026-12-23T17:41:20.6660331Z + 1798047680.665827 healthy
+2026-12-23T17:41:20.6662648Z ++ 1798047680.666183 seq 30
+2026-12-23T17:41:20.6671314Z + 1798047680.666988 for _ in $(seq 30)
+2026-12-23T17:41:20.6674276Z ++ 1798047680.667313 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:20.6796345Z + 1798047680.679466 '[' starting = healthy ']'
+2026-12-23T17:41:20.6796866Z + 1798047680.679499 sleep 2
+2026-12-23T17:41:22.6808412Z + 1798047682.680484 for _ in $(seq 30)
+2026-12-23T17:41:22.6809511Z ++ 1798047682.680835 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:22.6932706Z + 1798047682.693117 '[' starting = healthy ']'
+2026-12-23T17:41:22.6933137Z + 1798047682.693145 sleep 2
+2026-12-23T17:41:24.6944873Z + 1798047684.694187 for _ in $(seq 30)
+2026-12-23T17:41:24.6948346Z ++ 1798047684.694671 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+2026-12-23T17:41:24.7065877Z + 1798047684.706411 '[' healthy = healthy ']'
+2026-12-23T17:41:24.7066486Z + 1798047684.706443 echo healthy
+2026-12-23T17:41:24.7066770Z healthy
+2026-12-23T17:41:24.7067124Z + 1798047684.706452 return
+2026-12-23T17:41:24.7067491Z + 1798047684.706490 link f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:24.7068048Z + 1798047684.706506 ln -sfn /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a /srv/wt-pacs.next
+2026-12-23T17:41:24.7075336Z + 1798047684.707464 mv -T /srv/wt-pacs.next /srv/wt-pacs
+2026-12-23T17:41:24.7085754Z + 1798047684.708485 cmp -s /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:24.7092961Z + 1798047684.709231 site f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:24.7093683Z + 1798047684.709250 install -m 0644 /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:24.7105059Z + 1798047684.710376 nginx -t
+2026-12-23T17:41:24.7144155Z 2026/12/23 17:41:24 [warn] 8409#8409: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:57
+2026-12-23T17:41:24.7173854Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:41:24.7174666Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:41:24.7180291Z + 1798047684.717935 nginx -s reload
+2026-12-23T17:41:24.7214251Z 2026/12/23 17:41:24 [warn] 8411#8411: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:57
+2026-12-23T17:41:24.7241983Z 2026/12/23 17:41:24 [notice] 8411#8411: signal process started
+2026-12-23T17:41:24.7275847Z + 1798047684.727471 sleep 2
+2026-12-23T17:41:26.7291255Z + 1798047686.728832 check f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.7293626Z + 1798047686.729208 docker inspect -f '{{.Config.Image}}' wt-pacs-server
+2026-12-23T17:41:26.7294598Z + 1798047686.729266 grep -Fx ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.7412640Z ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.7415157Z ++ 1798047686.741438 readlink /srv/wt-pacs
+2026-12-23T17:41:26.7422308Z + 1798047686.742123 '[' /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a = /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a ']'
+2026-12-23T17:41:26.7424220Z + 1798047686.742337 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
+2026-12-23T17:41:26.7426463Z + 1798047686.742469 grep -F '"wt_url": "https://viewer.test:4433/id/'
+2026-12-23T17:41:26.7427278Z + 1798047686.742532 grep -F '"cert_sha256": ""'
+2026-12-23T17:41:26.7634500Z {"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
+2026-12-23T17:41:26.7638201Z + 1798047686.763682 curl -fsS -o /dev/null -D - https://viewer.test/
+2026-12-23T17:41:26.7638933Z + 1798047686.763730 grep -i '^cross-origin-embedder-policy: require-corp'
+2026-12-23T17:41:26.7835697Z Cross-Origin-Embedder-Policy: require-corp
+2026-12-23T17:41:26.7839575Z + 1798047686.783822 curl -sS -o /dev/null -w '%{http_code}\n' https://viewer.test/visit-report
+2026-12-23T17:41:26.7842340Z ++ 1798047686.784160 '[' 0 = 1 ']'
+2026-12-23T17:41:26.7842728Z ++ 1798047686.784193 echo 404
+2026-12-23T17:41:26.7844489Z + 1798047686.784375 grep -x 404
+2026-12-23T17:41:26.8036369Z 404
+2026-12-23T17:41:26.8037968Z + 1798047686.803749 echo keep
+2026-12-23T17:41:26.8039438Z + 1798047686.803883 docker rm wt-pacs-server-previous
+2026-12-23T17:41:26.8150508Z wt-pacs-server-previous
+2026-12-23T17:41:26.8160016Z + 1798047686.815772 docker rmi ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:26.8320132Z Untagged: ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:26.8332168Z Untagged: ghcr.io/dary-dc/wt-pacs-server@sha256:a3b097b981307ed006bafed1d2018dcf6b76c3af89b2d081b667172ad4f887e3
+2026-12-23T17:41:26.8333159Z Deleted: sha256:bd1391ec955d7711aea1c8aaf5ffcbc071c7441b25cc6171658eb08f52e1bdc8
+2026-12-23T17:41:26.8334066Z Deleted: sha256:245161682fe4acb8489592b227d348be92a3f85d4930600986f29eea411579f9
+2026-12-23T17:41:26.8334801Z Deleted: sha256:71ab35d564dd6b61a005226c146a864da9cb0c4351a628938a4ab7e92bfa1d09
+2026-12-23T17:41:26.8335634Z Deleted: sha256:498ffa7c3856d84047f1fe87c27f38e6b49ec54d5484b9447228452c4d62455d
+2026-12-23T17:41:26.8336370Z Deleted: sha256:5a8066133a351cfe5339135448cee88b6c370f931b9f468a9ff4c51bdfea0a1a
+2026-12-23T17:41:26.8337138Z Deleted: sha256:eaef2b852367bedea15fda62f7a4eea049b6ba95ca53fc426a3e76d6f80621ba
+2026-12-23T17:41:26.8337956Z Deleted: sha256:4473a30ef448618016ba3c6085873263310b346ed0cac6e2019d11a451e1d6ae
+2026-12-23T17:41:26.8338743Z Deleted: sha256:ac2de8ddbc7ebf2dcab1632d42f6298684e667519618755c924ef550935f6b3d
+2026-12-23T17:41:26.8341240Z + 1798047686.833204 rm -rf /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf
+2026-12-23T17:41:26.8348455Z + 1798047686.834741 COMMIT=f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.8375603Z update: 4.2 s from docker stop to healthy
+2026-12-23T17:41:26.8377653Z update: 4.2 s from docker stop to healthy
+2026-12-23T17:41:26.8423130Z ##[group]Run sudo bash /tmp/by-hand-undo.sh 2>&1 | tee /tmp/by-hand-undo.log
+2026-12-23T17:41:26.8423605Z [36;1msudo bash /tmp/by-hand-undo.sh 2>&1 | tee /tmp/by-hand-undo.log[0m
+2026-12-23T17:41:26.8454321Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:41:26.8454627Z env:
+2026-12-23T17:41:26.8454928Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:26.8455248Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.8455497Z   RUST_VERSION: 1.97.0
+2026-12-23T17:41:26.8455745Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:41:26.8456096Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:41:26.8456454Z   NGINX: distro
+2026-12-23T17:41:26.8456706Z   CORES: --cpus 2
+2026-12-23T17:41:26.8456906Z   REPORTS: 0
+2026-12-23T17:41:26.8457140Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:41:26.8457377Z ##[endgroup]
+2026-12-23T17:41:26.8567196Z + PS4='+ ${EPOCHREALTIME} '
+2026-12-23T17:41:26.8567813Z + 1798047686.856642 COMMIT=f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.8568585Z + 1798047686.856647 NAME=viewer.test
+2026-12-23T17:41:26.8568988Z + 1798047686.856649 ADDR=127.0.0.1
+2026-12-23T17:41:26.8569669Z + 1798047686.856650 LISTEN=443
+2026-12-23T17:41:26.8570028Z + 1798047686.856652 SITES=/etc/nginx/sites-enabled
+2026-12-23T17:41:26.8570444Z + 1798047686.856653 FROM=/opt/series
+2026-12-23T17:41:26.8570825Z + 1798047686.856655 SERIES=us_cine_smoke
+2026-12-23T17:41:26.8571181Z + 1798047686.856657 NEW=f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.8571539Z + 1798047686.856663 CHAIN=/etc/ssl/host/viewer.test.chain
+2026-12-23T17:41:26.8572036Z + 1798047686.856670 KEY=/etc/ssl/host/viewer.test.key
+2026-12-23T17:41:26.8572383Z + 1798047686.856673 CORES='--cpus 2'
+2026-12-23T17:41:26.8572716Z + 1798047686.856676 REPORTS=0
+2026-12-23T17:41:26.8573017Z + 1798047686.856681 set -o pipefail
+2026-12-23T17:41:26.8573324Z + 1798047686.856687 H2=
+2026-12-23T17:41:26.8573651Z ++ 1798047686.857090 nginx -v
+2026-12-23T17:41:26.8574042Z ++ 1798047686.857152 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
+2026-12-23T17:41:26.8586980Z + 1798047686.858615 v=1.24.0
+2026-12-23T17:41:26.8589174Z + 1798047686.858837 nginx -V
+2026-12-23T17:41:26.8590364Z + 1798047686.858887 grep -q -- --with-http_v2_module
+2026-12-23T17:41:26.8604685Z ++ 1798047686.860359 printf '1.25.1\n%s\n' 1.24.0
+2026-12-23T17:41:26.8605340Z ++ 1798047686.860430 sort -V
+2026-12-23T17:41:26.8605755Z ++ 1798047686.860505 head -n1
+2026-12-23T17:41:26.8617102Z + 1798047686.861612 '[' 1.24.0 = 1.25.1 ']'
+2026-12-23T17:41:26.8617539Z + 1798047686.861648 echo 'nginx 1.24.0; HTTP/2 for this site: no'
+2026-12-23T17:41:26.8617918Z nginx 1.24.0; HTTP/2 for this site: no
+2026-12-23T17:41:26.8619308Z + 1798047686.861889 echo undo
+2026-12-23T17:41:26.8620133Z + 1798047686.861972 rm -f /etc/nginx/sites-enabled/zz-wt-pacs.conf
+2026-12-23T17:41:26.8627279Z + 1798047686.862657 nginx -t
+2026-12-23T17:41:26.8663950Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:41:26.8664581Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:41:26.8668199Z + 1798047686.866764 nginx -s reload
+2026-12-23T17:41:26.8703991Z 2026/12/23 17:41:26 [notice] 8622#8622: signal process started
+2026-12-23T17:41:26.8707087Z + 1798047686.870630 docker rm -f wt-pacs-server
+2026-12-23T17:41:26.9093110Z wt-pacs-server
+2026-12-23T17:41:26.9102804Z + 1798047686.910197 rm -f /srv/wt-pacs
+2026-12-23T17:41:26.9111924Z + 1798047686.911081 rm -rf /srv/wt-pacs-pages/f893d77432e439190d79b935c7c9e20d022d752a /etc/wt-pacs/site-f893d77432e439190d79b935c7c9e20d022d752a.conf
+2026-12-23T17:41:26.9126229Z + 1798047686.912536 docker rmi ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.9661773Z Untagged: ghcr.io/dary-dc/wt-pacs-server:f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:26.9662781Z Untagged: ghcr.io/dary-dc/wt-pacs-server@sha256:af1b2cb5c0d7f25d5da7beff0568054c1cca7ab41d0dae975b02f2750d04803d
+2026-12-23T17:41:26.9663613Z Deleted: sha256:d1b1d43ab79f6dcc931ec79d0cf65a9fe5708b1f390eeb37a71e62f7c58d221a
+2026-12-23T17:41:26.9664174Z Deleted: sha256:56c9f7dc397b1b80143b84c76ce323ac86996d32601450bfc62aca7354e55efc
+2026-12-23T17:41:26.9664658Z Deleted: sha256:fa5bf364e6e25bb8658c0a491745165446cd7cfe06df22d7b2be96ab287a3c3e
+2026-12-23T17:41:26.9665118Z Deleted: sha256:89f9b045ff9b66dd3d59d0e6458b91e5dad3a9f5c115c0a15d80c9d4841e28d9
+2026-12-23T17:41:26.9665551Z Deleted: sha256:52298b2bfea2e8935e2e326d41abbe0d50846b0bf8e393aa8d751c13cf1e68c7
+2026-12-23T17:41:26.9666019Z Deleted: sha256:460aa5223751eb7523de473d63970ddde98c9b83f88e0ed03aa5e9fe8bf9c906
+2026-12-23T17:41:26.9666457Z Deleted: sha256:0a3e36be48870490e377f6bcf2fecc3d033440372e0d53048d6a4c7a65cbf78f
+2026-12-23T17:41:26.9666892Z Deleted: sha256:28a3a577f4fa0e2cfa08bad7d75ceaf1371789921fd4a7b625f5f462ed65c2e9
+2026-12-23T17:41:26.9667360Z Deleted: sha256:e58989146fcec76699871403b9897b5c014af1ccd85f5a9300a215e7975525d7
+2026-12-23T17:41:26.9679312Z + 1798047686.967780 rm -f /etc/wt-pacs/seccomp-uring.json
+2026-12-23T17:41:26.9689378Z + 1798047686.968793 rm -f /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+2026-12-23T17:41:26.9696546Z + 1798047686.969591 rm -f /etc/wt-pacs/tls/cert.pem /etc/wt-pacs/tls/key.pem
+2026-12-23T17:41:26.9705208Z + 1798047686.970431 find /srv/wt-pacs-studies -mindepth 1 -delete
+2026-12-23T17:41:26.9715842Z + 1798047686.971463 rm -rf /var/lib/wt-pacs-reports
+2026-12-23T17:41:26.9745814Z + 1798047686.972465 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
+2026-12-23T17:41:26.9753924Z + 1798047686.973643 rm -f /tmp/wt-pacs-default.before
+2026-12-23T17:41:26.9754376Z + 1798047686.974554 sleep 3
+2026-12-23T17:41:29.9760957Z + 1798047689.975813 echo after
+2026-12-23T17:41:29.9802933Z ##[group]Run sleep 3; pkill -f /tmp/watch.sh || true
+2026-12-23T17:41:29.9803327Z [36;1msleep 3; pkill -f /tmp/watch.sh || true[0m
+2026-12-23T17:41:29.9803642Z [36;1msudo bash /tmp/snapshot.sh > /tmp/after.txt[0m
+2026-12-23T17:41:29.9803952Z [36;1mdiff /tmp/before.txt /tmp/after.txt[0m
+2026-12-23T17:41:29.9804210Z [36;1mecho "the host is as found"[0m
+2026-12-23T17:41:29.9804513Z [36;1mcut -d'|' -f1 /tmp/watch.log | sort | uniq -c[0m
+2026-12-23T17:41:29.9804865Z [36;1mcut -d'|' -f2- /tmp/watch.log | sort | uniq -c | tee /tmp/answers.txt[0m
+2026-12-23T17:41:29.9805381Z [36;1mtest "$(wc -l < /tmp/answers.txt)" = 1[0m
+2026-12-23T17:41:29.9835064Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:41:29.9835429Z env:
+2026-12-23T17:41:29.9835660Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:29.9836009Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:29.9836275Z   RUST_VERSION: 1.97.0
+2026-12-23T17:41:29.9836626Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:41:29.9836992Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:41:29.9837377Z   NGINX: distro
+2026-12-23T17:41:29.9837597Z   CORES: --cpus 2
+2026-12-23T17:41:29.9837810Z   REPORTS: 0
+2026-12-23T17:41:29.9838040Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:41:29.9838286Z ##[endgroup]
+2026-12-23T17:41:33.0601954Z the host is as found
+2026-12-23T17:41:33.0620017Z      13 after 
+2026-12-23T17:41:33.0620417Z      27 back 
+2026-12-23T17:41:33.0620830Z      23 before 
+2026-12-23T17:41:33.0621109Z      18 certbot 
+2026-12-23T17:41:33.0621338Z      43 install 
+2026-12-23T17:41:33.0621555Z       1 keep 
+2026-12-23T17:41:33.0621800Z      13 undo 
+2026-12-23T17:41:33.0622102Z      35 update 
+2026-12-23T17:41:33.0622345Z      34 update-again 
+2026-12-23T17:41:33.0633658Z     207  other 200 h1.119d6bcb59e5a | default * subject: CN=other.test < HTTP/1.1 200 OK 19d6bcb59e5a
+2026-12-23T17:41:33.0676412Z ##[group]Run printf 'events {}\nhttp { server { listen 127.0.0.1:9999; http2 on; } }\n' > /tmp/h2-on.conf
+2026-12-23T17:41:33.0676981Z [36;1mprintf 'events {}\nhttp { server { listen 127.0.0.1:9999; http2 on; } }\n' > /tmp/h2-on.conf[0m
+2026-12-23T17:41:33.0677406Z [36;1msudo nginx -t -c /tmp/h2-on.conf 2>&1 | tail -n2 || true[0m
+2026-12-23T17:41:33.0677811Z [36;1mif [ "$NGINX" != no-http2 ]; then[0m
+2026-12-23T17:41:33.0678384Z [36;1m  printf 'server {\n  listen 443 ssl http2;\n  server_name legacy.test;\n  ssl_certificate /etc/ssl/host/viewer.test.chain;\n  ssl_certificate_key /etc/ssl/host/viewer.test.key;\n}\n' \[0m
+2026-12-23T17:41:33.0679225Z [36;1m    | sudo tee "$SITES/zz-legacy.conf" >/dev/null[0m
+2026-12-23T17:41:33.0679644Z [36;1m  echo "other site before: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"[0m
+2026-12-23T17:41:33.0680080Z [36;1m  sudo nginx -t 2>&1 | tail -n2 && sudo nginx -s reload && sleep 2[0m
+2026-12-23T17:41:33.0680651Z [36;1m  echo "other site beside a listen ... http2: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"[0m
+2026-12-23T17:41:33.0681156Z [36;1m  sudo rm "$SITES/zz-legacy.conf" && sudo nginx -s reload[0m
+2026-12-23T17:41:33.0681455Z [36;1mfi[0m
+2026-12-23T17:41:33.0710506Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-23T17:41:33.0710818Z env:
+2026-12-23T17:41:33.0711107Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:33.0711454Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:33.0711728Z   RUST_VERSION: 1.97.0
+2026-12-23T17:41:33.0711976Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:41:33.0712356Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:41:33.0712738Z   NGINX: distro
+2026-12-23T17:41:33.0712967Z   CORES: --cpus 2
+2026-12-23T17:41:33.0713309Z   REPORTS: 0
+2026-12-23T17:41:33.0713556Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:41:33.0713802Z ##[endgroup]
+2026-12-23T17:41:33.0821377Z 2026/12/23 17:41:33 [emerg] 9062#9062: unknown directive "http2" in /tmp/h2-on.conf:2
+2026-12-23T17:41:33.0821875Z nginx: configuration file /tmp/h2-on.conf test failed
+2026-12-23T17:41:33.1071788Z other site before: h1.1
+2026-12-23T17:41:33.1167206Z nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026-12-23T17:41:33.1167692Z nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026-12-23T17:41:33.1252506Z 2026/12/23 17:41:33 [notice] 9072#9072: signal process started
+2026-12-23T17:41:35.1486758Z other site beside a listen ... http2: h2
+2026-12-23T17:41:35.1620741Z 2026/12/23 17:41:35 [notice] 9085#9085: signal process started
+2026-12-23T17:41:35.1705845Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-23T17:41:35.1706243Z with:
+2026-12-23T17:41:35.1706492Z   name: by-hand-distro-ubuntu-24.04
+2026-12-23T17:41:35.1707080Z   path: /tmp/by-hand.sh
+/tmp/by-hand.log
+/tmp/by-hand-undo.sh
+/tmp/by-hand-undo.log
+/tmp/without-transport.txt
+/tmp/browser.log
+/tmp/watch.log
+/tmp/before.txt
+/tmp/after.txt
+
+2026-12-23T17:41:35.1707666Z   if-no-files-found: warn
+2026-12-23T17:41:35.1707913Z   compression-level: 6
+2026-12-23T17:41:35.1708201Z   overwrite: false
+2026-12-23T17:41:35.1708427Z   include-hidden-files: false
+2026-12-23T17:41:35.1708672Z   archive: true
+2026-12-23T17:41:35.1708890Z env:
+2026-12-23T17:41:35.1709686Z   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+2026-12-23T17:41:35.1710002Z   NEW: f893d77432e439190d79b935c7c9e20d022d752a
+2026-12-23T17:41:35.1710286Z   RUST_VERSION: 1.97.0
+2026-12-23T17:41:35.1710504Z   PLAYWRIGHT_VERSION: 1.56.1
+2026-12-23T17:41:35.1710995Z   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+2026-12-23T17:41:35.1711357Z   NGINX: distro
+2026-12-23T17:41:35.1711609Z   CORES: --cpus 2
+2026-12-23T17:41:35.1711854Z   REPORTS: 0
+2026-12-23T17:41:35.1712163Z   SITES: /etc/nginx/sites-enabled
+2026-12-23T17:41:35.1712403Z ##[endgroup]
+2026-12-23T17:41:35.2851228Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-23T17:41:35.2854752Z The least common ancestor is /tmp. This will be the root directory of the artifact
+2026-12-23T17:41:35.2855376Z With the provided path, there will be 8 files uploaded
+2026-12-23T17:41:35.2856493Z Artifact name is valid!
+2026-12-23T17:41:35.2856848Z Root directory input is valid!
+2026-12-23T17:41:35.4981143Z Uploading artifact: by-hand-distro-ubuntu-24.04.zip
+2026-12-23T17:41:35.5007639Z Beginning upload of artifact content to blob storage
+2026-12-23T17:41:35.6493137Z Uploaded bytes 18979
+2026-12-23T17:41:35.6665656Z Finished uploading artifact content to blob storage!
+2026-12-23T17:41:35.6666507Z SHA256 digest of uploaded artifact is b2b95e1e46d8f2d3c24477240ef673dfed30818c69fc7217c263f2d53c3cf237
+2026-12-23T17:41:35.6667367Z Finalizing artifact upload
+2026-12-23T17:41:36.0843753Z Artifact by-hand-distro-ubuntu-24.04 successfully finalized. Artifact ID 17689512061
+2026-12-23T17:41:36.0844453Z Artifact by-hand-distro-ubuntu-24.04 has been successfully uploaded! Final size is 18979 bytes. Artifact ID is 17689512061
+2026-12-23T17:41:36.0845158Z Artifact download URL: https://github.com/dary-dc/wt-pacs/actions/runs/51395469936/artifacts/17689512061
+2026-12-23T17:41:36.0938281Z Post job cleanup.
+2026-12-23T17:41:36.1591168Z [command]/usr/bin/git version
+2026-12-23T17:41:36.1623537Z git version 2.56.1
+2026-12-23T17:41:36.1647086Z Temporarily overriding HOME='/home/runner/work/_temp/f6d911a9-ffda-475f-a623-fca59f04c98f' before making global git config changes
+2026-12-23T17:41:36.1648115Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-23T17:41:36.1650409Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/wt-pacs/wt-pacs
+2026-12-23T17:41:36.1680350Z Removing SSH command configuration
+2026-12-23T17:41:36.1685239Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-23T17:41:36.1710395Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-23T17:41:36.1876524Z Removing HTTP extra header
+2026-12-23T17:41:36.1880840Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-23T17:41:36.1908431Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-23T17:41:36.2066262Z Removing includeIf entries pointing to credentials config files
+2026-12-23T17:41:36.2071257Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-23T17:41:36.2093297Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-23T17:41:36.2392276Z Cleaning up orphan processes
