@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:22 UTC
-heartbeat: 2026-12-23 12:46 UTC
+heartbeat: 2026-12-23 13:05 UTC
 by: xbJqFqSw
 outputs: claude/fetch-fill-phone-tools c3d058395, PR 730
 
 ## Resume
 
+2026-12-23 13:05 UTC: dry run 51331744155 still in its rounds; waiting. Next: rows into 2026-12-23-phone-dry-4, trial, paragraph, line doc, PR 730, done
 2026-12-23 12:46 UTC: dry run 51331744155 in its cell step (rounds); still waiting. Next as above: rows into 2026-12-23-phone-dry-4, trial, paragraph, line doc, PR 730, done
 2026-12-23 12:27 UTC: 13:15: waiting on dry run 51331744155 (gh api repos/dary-dc/wt-pacs/actions/runs/51331744155). Mutants and gate log on the ledger (acfd72a42). Next: rows into frames-over-http3/2026-12-23-phone-dry-4, trial read, a paragraph, line doc, PR 730 body, done
 2026-12-23 12:26 UTC: 13:05: c3d058395 page amended (B1 policy, minutes, m1, m2, n1). Dry run 51331744155 in progress. Next: gate --quick, then the run's rows into 2026-12-23-phone-dry-4, a paragraph, line doc, PR 730 body
