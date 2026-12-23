@@ -1,0 +1,186 @@
+# One downloader: why it did not come out simpler, and a design that does
+
+2026-12-23, branch `claude/one-downloader-design` from `claude/one-connection-trial` at `d9e6158a4`. **Theory only:
+nothing built or run.** Labels: **read** (code at `d9e6158a4`, file and line), **derived** (computed here from rows
+another page measured, the arithmetic shown), **theory** (argued; every line count of code not yet written is theory).
+It answers the count of [`one-connection-for-both-series.md`](one-connection-for-both-series.md) §Under the new goal
+(cited *U:§*), which found one downloader removing about 30 lines and adding more. Words are the
+[glossary](../../glossary.md)'s.
+
+**The decision.** Whether a design exists that is simpler than today **in code and in parts at run time**, before any
+trial runs on one that is not. Outcomes: one exists, so the trial runs on it (§5's step 3 under a lab key); or none
+does, so two downloaders stay and the choice left is the pause's (U:§For the owner).
+
+## The picture
+
+```mermaid
+flowchart LR
+  subgraph today["Today: two of everything but the controller"]
+    C1[controller] -->|want, ask i| D1[downloader 1<br/>AV1 decoders] -->|session 1: /view| S1[(view bundle<br/>0..N−1)]
+    C1 -->|requestFrame i| D2[downloader 2<br/>1 OpenJPH decoder] -->|session 2: /exact| S2[(exact bundle<br/>0..N−1)]
+  end
+  subgraph one["One bundle: the exact frames as entries N..2N−1"]
+    C2[controller] -->|want, ask i<br/>requestFrame N+i| D3[downloader<br/>AV1 decoders + 1 OpenJPH] -->|one session: /view| S3[(view bundle<br/>0..N−1 view, N..2N−1 exact)]
+  end
+```
+
+The second picture is not new to the code: the **level series** is already one bundle of 2F entries, entry *i* a
+frame's level prefix and entry F + *i* its rest (glossary; `scripts/level-series.mjs`), asked by index on one session
+(`downloader.js:269-283`, `viewer.js:291`). One bundle gives the exact frames the same grammar: entry N + *i* is slice
+*i*'s whole exact codestream.
+
+## 1 · Why the count came out so (read)
+
+The second downloader cost 30 lines because it is **a second instance**, not a second design: it reuses every line of
+the first. Each layer is written for one series, and an instance is how a second series was added without touching any:
+
+| layer | the one-series assumption | where (read) |
+| --- | --- | --- |
+| the downloader | module state, one series a module: one `cfg` with one `decoder`, `groupLength`, `digests`, `frameCount`; one `session`; one `cache`; every decoder spawned from that `cfg` | `downloader.js:18-101`, `:26`, `:21`, `:82`, `:793` |
+| its index rules | every index is a view index: `isKey`, `wholeGroups` bounded by `cfg.frameCount`; an ask ends the run and the rest is asked again on its head | `:126-145`, `:499-526` |
+| the session's URL | one series a session: the path names the series, `?digest=` its one bundle | `server.rs:218-229`; `docs/WIRE.md` §Naming the series |
+| the server's loop | one planner sized by that store; one loop writing one frame at a time, each write awaited | `server.rs:506-519`; `link.rs:131-136` |
+| the store | one file and one index | `frame_store.rs:27-29`; `read_path.rs:239,268` |
+| the page | the exact series' metadata and transport file fetched and checked apart, a second downloader dialled | `viewer.js:77,104-111,330-339,360-378` |
+
+So removing the instance deletes only the instance (30 lines: `viewer.js:360-378`, `view.js:82-90`,
+`view-worker.js:99-102`), while every design that keeps two series apart inside one instance pays in each layer above.
+That is the count's cause: **one series a session** (U:§1's C names the series on every message, and the server, the
+envelope, `wire.ts`, the WASM and native clients learn it) and **one series a module** (the downloader's state made one a
+series). The third assumption, **a store of one file**, is what made U:§1's E expensive: E pairs two files at the server's
+open, so the store reads two files, the server checks the pair, and the pair needs a new digest. Four of E's nine
+changes come from pairing at the server, not from serving two kinds of frame. And one part goes under no design: the
+exact frame is HTJ2K and the view AV1, so the OpenJPH decoder stays.
+
+**What the second downloader really costs is at run time**, not in code: a worker, a session and its QUIC connection,
+a second admission place (8 pages an address instead of 16, `admission.rs:9`), a second dial and two fetches at load,
+and two congestion controllers fighting over the press (U:§2). A design wins on simplicity by removing those without
+spreading a second series through every layer.
+
+## 2 · The design from zero
+
+**What a client bringing *this frame, at this quality, now* must know.** The slice *i*; the quality (the view or exact);
+for the view, its group (AV1 frames decode from their keyframe, `payload-format.md` §Optimal quality), for exact
+nothing (each HTJ2K frame is whole); which decoder; the digest that makes it *lossless*; and that it goes before the fill.
+**State:** one record a frame in flight, keyed by something every layer already keys on. **Messages:** an ask naming
+the frame. **Order:** the asked frame before the fill. **The store and the wire:** bytes by key.
+
+**The key is the index.** The consumer's waiters (`consumer.js:178-191`), the session's waiters and fill
+(`frame-session.ts:241-283`), the downloader's records, the cache, the planner's served set and the store's index are
+all keyed by one integer. A design that puts the quality *in the index* touches none of those; one that adds a second key
+touches all of them.
+
+Candidates, simplest at run time first:
+
+* **One bundle (recommended).** Ingest writes the view's bundle with the exact frames appended as entries N..2N−1 (the
+  metadata keeps `frameCount` N, as a level series does; it adds `exactFrom: N` and digests `[null × N, exact…]`). One
+  URL, one `?digest=` (the bundle's own), one file: no pairing at the server. The page asks `requestFrame(N + i)` on the
+  one downloader, which sends it **on a side path**: straight to the session and to one OpenJPH decoder, never into the
+  want, the groups or the owed count, so none of the index rules of §1 learns a second kind. The server lets an ask
+  `≥ N` go before the fill without ending it (`planner.rs:96-98` today ends it), so the client asks nothing again.
+* **Further indexes, paired at the server** (U:§1's E). The same index grammar over two files: §1's store, pair check
+  and digest on top of one bundle's parts. Dominated by one bundle unless the exact bytes must not be stored twice
+  (§3).
+* **An index and a quality** (`request_frame {frame, quality}`). A field on the ask *and* on the media stream's head
+  (the envelope names an index only, `link.rs:68`), so `wire.ts`, `common/fod`, the WASM and native clients, both
+  waiters' keys and the cache's key change: **adds more than it removes**, and gives nothing one bundle does not.
+* **The exact frame over HTTP** (a GET by index beside the session). Removes the instance, adds a server route, and
+  keeps a second connection and flow: not simpler at run time. Out.
+* **Sent once: the view a prefix of the exact frame** (as the level series' entry *i* is a prefix of entry F + *i*).
+  Not open to this pair: the view is an AV1 codestream, no prefix of an HTJ2K one. The level delivery already is this
+  design, at a lower resolution rather than a lower quality.
+
+**Two choices inside one bundle**, each the owner's because each trades a delay or bytes the owner may accept against lines:
+
+* **J1, a jump made just after the press.** The server writes one frame at a time and awaits each write
+  (`link.rs:131-136`); a jump's stream opens only when the exact frame's write returns (B1 of the blind review of U:§Under the new goal, 2026-12-23).
+  *Minimal:* accept it, the jump arriving after the exact frame, "the frames behind it later" in the owner's words.
+  *Cured:* a rank band for asks `≥ N` (under the view's asks, over the fill) **and** a write that does not hold the
+  loop, about 21 server lines (theory); the band alone does not cure it (B1).
+* **The exact bytes on disk.** *Kept twice:* the exact bundle stays for `?delivery=exact` and as the level series'
+  source. *Once:* the exact delivery asks N..2N−1 of the one bundle, the client mapping slice *i* to N + *i* as the
+  controller already maps a level series' whole (`controller.js:306-308`); not counted here.
+
+## 3 · Counted against today
+
+Lines are source lines; tests apart. Removed lines are **read**; added lines are **theory**.
+
+| | today | the pause kept | one bundle, minimal | one bundle, J1 cured | paired at the server (E) | index and quality |
+| --- | --- | --- | --- | --- | --- | --- |
+| first line | — | adds 72 lines and the built session (read: `git diff 524e57ed0 d9e6158a4`) | **removes about as much as it adds** | **adds about 17 more than it removes** | adds more than it removes | adds more than it removes |
+| client removed | — | 0 | 53: the instance 30, `pairFetched` 14, its call sites 9 | 53 | 30 | 30 |
+| client added | — | 72 | about 28: the side path 20, its cache 5, the page's config 3 | 28 | 28 and the pair's metadata | 28 and a second key in both waiters and the cache |
+| server added | — | 0 | about 9: `exactFrom` read at open, an ask `≥ N` keeps the fill | about 30: and the band, and the write that does not hold the loop | 30 and the store over two files, the pair check | 30 and the quality parsed and sent on each stream |
+| ingest added | — | 0 | about 12: the exact frames appended, two fields | 12 | a pair digest | 0 |
+| net | 0 | +72 | **about −4** | **about +17** | one bundle's, cured, and the three server parts above | one bundle's, cured, and the field on every layer |
+| message kinds (wire; worker) | 5; unchanged | 5; + `pause` | 5; unchanged | 5; unchanged | 5; unchanged | 5 with a new field; unchanged |
+| downloader workers | 2 | 2 | **1** | **1** | 1 | 1 |
+| sessions = QUIC connections | 2 | 2 | **1** | **1** | 1 | 1 |
+| admission places a page | 2 (8 pages) | 2 | **1 (16 pages)** | **1** | 1 | 1 |
+| decoders | AV1 pool + 1 OpenJPH | the same | the same | the same | the same | the same |
+| at load, besides the view's | the exact series' metadata and transport file fetched, a second dial | the same | **none** | none | its metadata | none |
+| caches | 2 (256 MiB each in memory where OPFS refuses) | 2 | 1, shared: an exact frame displaces 4.6 view frames | 1 | 1 | 1 |
+| state the server holds | a planner a session | the same | + N | + N, a band counter | + a second store | + a quality an ask |
+| tests that go | — | — | `view.test.mjs`'s `connectExact` case; 14 controller fakes of `exactClient` changed | the same | the same | the same |
+
+The minimal one bundle is the only candidate that removes a worker, a session, an admission place, a dial and two
+fetches **and** does not grow the code; curing J1 costs it about 21 lines. Its new tests (theory): an ask `≥ N` keeps
+the fill and is not asked again; it reaches the OpenJPH decoder and is checked against digest `N + i`; a lost one is
+failed `lost` and the controller asks it again (`controller.js:448-455`, as today); with the cure, a view ask written
+while an exact frame's write waits goes first. Each mutated.
+
+**Over the WebSocket** (theory): one ordered stream, so an exact frame waits for what the server already wrote to the
+socket; today's second socket avoids that. The minimal design accepts it on the fallback; two sockets to one URL (U:§3)
+would cost the instance back.
+
+## 4 · What a reader gains or pays
+
+Fixtures: `dbts_b1`, its frame 0 at 2 113 277 B exact, a view frame about 0.46 MB (2.11 MB ÷ 4.6, U:§2); the times are
+**derived** from one container's measured rows (U:§2, the blind review's B1), a mechanism's numbers, never a reader's
+wait.
+
+| | the exact frame's wait | J1 | the first picture | bytes on the link for each byte needed, a press |
+| --- | --- | --- | --- | --- |
+| today | the floor + 0.14-1.68 s (two flows fight) | shares the link with it, on its own session | — | **1.00×** |
+| the pause kept | the floor + 0.09-0.46 s | the reference | today's | **2.99-3.18×** ((2.11 + 4.2-4.6 MB sent twice) ÷ 2.11) |
+| E as first drafted (an ask ends the fill, the rest asked again) | as the pause | +0.09 to +0.84 s | today's | up to **3.98×** ((2.11 + 6.29 MB, the receiver's 6 MiB) ÷ 2.11, theory) |
+| **one bundle, minimal** | as the pause, plus at most one fill frame's write, 41-204 ms (B1's bound) | **+0.09 to +0.84 s** over the pause: it follows the exact frame | today's or sooner: one dial, two fetches fewer (theory) | **1.00×** |
+| **one bundle, J1 cured** | as the pause | at most the exact bytes in flight, 20-125 ms (theory) | the same | **1.00×** |
+
+The floor is 232-1 027 ms across CLEAN to DEEP18, most of it the frame's own bytes over the rate (U:§2); no ordering
+moves it. In every design a press made before the fill reached the slice also receives that slice's view frame, which
+the exact frame then replaces: at most **1.22×** ((2.11 + 0.46) ÷ 2.11, theory). On disk, one bundle with the exact
+bundle kept stores **1.82×** an optimal-quality pair's bytes on `dbts_b1` ((0.46 + 2 × 2.11) ÷ (0.46 + 2.11), derived);
+served from one bundle, 1.00×.
+
+## 5 · From today to one bundle, the release working after each step
+
+1. **Ingest** appends the exact frames to the view's bundle with `exactFrom` and the offset digests; the fixtures are
+   re-ingested. Today's client asks only 0..N−1 (it names both ends of every fill, `frame-session.ts:459`) and still
+   dials the exact series apart: nothing changes for a reader.
+2. **The server**: an ask `≥ exactFrom` goes before the fill without ending it (with the cure: its band and the write
+   that does not hold the loop). Today's client never asks `≥ N`: nothing changes.
+3. **The client, under a lab key**: the downloader's side path, the page's `exact` config, the controller asking
+   `client.requestFrame(N + i)` where the metadata has `exactFrom`. The trial runs here, against today and the pause.
+4. **The product**, if the trial and the owner say so: the key's default flipped; then the instance, `pairFetched` and
+   their tests removed; `docs/WIRE.md` (the ask `≥ N`), `docs/client/design.md` §Rules ("the controller asks the
+   exact series' downloader itself") rewritten.
+
+## Fixtures and limits
+
+Theory only. Code read at `d9e6158a4`; the release at `f893d7743` has the same two downloaders and no pause. Every
+added line count is an estimate from the parts named, to be counted by the build. Times and bytes derived from
+`dbts_b1` rows measured in one container with the link relay and headless Chromium (U:§2, §Results), not a phone.
+
+## For the owner
+
+You expected one downloader to make the code simpler and the count said otherwise. The reason is that the second
+downloader was never a second design: it is a second copy of the first, started with different settings, so it costs
+only the 30 lines that start it. Folding it into one means teaching every layer that was written for one series about a
+second, and that costs more than 30 lines. The way out is not to have a second series at all: ingest can write the
+lossless frames into the view's own file as frames N to 2N−1, as it already does for the resolution preview, and the
+page then asks for frame N + i on its one connection, through a short side path that never mixes with the view's
+frames. That removes a worker, a connection, a server slot, a dial and two downloads at load, and comes out about even
+in lines. One choice is yours: a jump made right after a lossless press then waits for the lossless frame (up to about
+0.8 s on the slowest link), which you said is acceptable; making it not wait costs about 21 more server lines.
+Nothing here was built or run.

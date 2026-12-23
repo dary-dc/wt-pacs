@@ -87,7 +87,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **Press behind the fill** (12-22): P 0, P+R −0.8/−1.3 s, owner: [page](../client/evidence/exact-frame-behind-the-fill.md).
-  One connection: ties P+R, J1 +0.1–1.3 s; E trial owed (12-23): [page](../client/evidence/one-connection-for-both-series.md).
+  [One connection](../client/evidence/one-connection-for-both-series.md) ties P+R; [one bundle](../client/evidence/one-downloader-design.md).
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
@@ -134,7 +134,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 ## Pointers
 
-[`../transport/`](../transport/) (design, conclusions, link conditions and profiles, network mode, upstream drafts),
+[`../transport/`](../transport/) (design, conclusions, link profiles, network mode, upstream drafts),
 [`../design/wire.md`](../design/wire.md), [`../WIRE.md`](../WIRE.md), [`../adr/stream-shape.md`](../adr/stream-shape.md),
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,

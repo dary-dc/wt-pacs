@@ -177,7 +177,9 @@ press, sends none of the 4.2 MB P with R sends twice, and slows every jump made 
 by speed alone. Under the owner's goal of 2026-12-23 (a tie with less to run wins), *theory*: the exact frames served as
 further indexes of the view's series on one session (E), its asks ranked under the view's and over the fill, is the
 one-downloader shape with no new field on any message, at a real build in the store, the digest and the downloader; once the fill is out of the way the press is mostly the frame's
-own bytes over the rate. *Open:* E's trial, pre-registered there; the owner's choice of P with R against the release.
+own bytes over the rate. Why the count grew, *theory* ([`one-downloader-design.md`](evidence/one-downloader-design.md)): the second
+downloader is an instance, 30 lines; the exact frames appended to the view's bundle as entries N..2N−1, as a level series is
+written, asked on a side path, drop a worker, a session and a dial at about even lines. *Open:* its trial; the owner's choice of P with R against the release.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
