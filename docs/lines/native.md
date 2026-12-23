@@ -25,7 +25,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   untouched, `client/native` unchanged under them, every frame and paint exact on the emulator and the simulator, the
   session re-dialled across Wi-Fi lost and back (Android; the second change carries no frame). The review's fixes
   (12-23): the lab lock at the root's versions, `jni` 0.22.4, the rerun at `612e43a35` the same, its paints' SHA-256
-  kept. Owed: a frame on the wire when Wi-Fi goes, a change on iOS. Draft PR 720, its fix review next.
+  kept. Owed: a frame on the wire when Wi-Fi goes, a change on iOS. Draft PR 720; its fix review (12-23) found no blocker: ready to merge, the clock-origin wording and the gate's own run owed.
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally
