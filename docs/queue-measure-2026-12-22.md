@@ -363,6 +363,8 @@ Closes 2026-12-29 23:59 UTC.
 | SURFACE-CENSUS-FIX-REVIEW | 12-22 23:50 | SURFACE-CENSUS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-FRAMEWORKS | 12-22 22:05 | — | `claude/app-frameworks`: a page; draft PR | 12-24 12:00 |
 | APP-FRAMEWORKS-REVIEW | 12-22 22:05 | APP-FRAMEWORKS done | blind, an advocate for each option; not merged | 12-25 12:00 |
+| APP-FRAMEWORKS-FIX | 12-23 01:00 | APP-FRAMEWORKS-REVIEW done | `claude/app-frameworks`, PR 671 updated | 12-26 12:00 |
+| APP-FRAMEWORKS-FIX-REVIEW | 12-23 01:00 | APP-FRAMEWORKS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FAST-LINK-RUN | 12-22 22:05 | — | `claude/fast-link-run` from `claude/fast-link-design`: its §4 on a CI runner; rows; draft PR | 12-25 12:00 |
 | FAST-LINK-RUN-REVIEW | 12-22 22:05 | FAST-LINK-RUN done | blind, §Reviews; not merged | 12-26 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
@@ -2496,6 +2498,14 @@ By §Reviews.
 ### APP-FRAMEWORKS-REVIEW
 
 By §Reviews.
+
+### APP-FRAMEWORKS-FIX (appended by APP-FRAMEWORKS-REVIEW, 12-23: blocker B1; M1, M2, m1, m2, n1)
+
+*Plan.* `docs/queue/APP-FRAMEWORKS-REVIEW/findings.md`, text only, on `claude/app-frameworks`. B1: the host's equivalence is stated per framework by whether the page can be served on the app's scheme (`ios-shell.md` i3, i4): Compose holds the WKWebView (a thin app); Flutter through a community package (`resourceCustomSchemes`, quoted there); React Native's package names no scheme handler, so `file://`, a native web-view module of ours, or nothing; §The answer, §2, §4, §5 (a row: the app's scheme reachable) and §6's "all four routes at once" corrected in place, nothing eliminated. M1: Expo DOM components in §2 and §5 (quotes in the findings). M2: react-native-webgpu as a second 12-bit paint path, labelled community and **not found** for `r16uint`. m1: the Flutter texture's copy labelled theory and its 8-bit formats named. m2: Kotlin/Native's C interop beside UniFFI. n1: the viewer's line count stated with what it counts. Every new quote re-fetched and matched; nothing else changes.
+
+### APP-FRAMEWORKS-FIX-REVIEW (appended by APP-FRAMEWORKS-REVIEW, 12-23)
+
+By §Reviews: each finding closed in the text, the new quotes matched at their sources, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### FAST-LINK-RUN
 
