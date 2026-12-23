@@ -65,7 +65,11 @@ start ≥ 100 ms after the first Initial.
 client has not yet allowed, or a window it raises late, waits for a MAX_STREAMS or MAX_DATA frame. *Predicts:* ready
 and the ask at the same time in both modes; in slow visits a wait between the ask and the first media byte, with a
 BLOCKED or STREAMS_BLOCKED frame from the server or a window update just before the media starts. *Signature:* a
-`*BLOCKED*` frame received, or ≥ 150 ms from the ask sent to the first media byte.
+`*BLOCKED*` frame received before frame 0's last byte, or the first media byte ≥ 150 ms after `ready`. *(Fixed after the
+smoke, before any counted row: the smoke's fast visits each received the server's session-level BLOCKED frame at
+269 ms and later, past frame 0, Chrome's 15 MiB session window reached mid-fill; as first written, "any BLOCKED frame"
+would have marked every fast visit. The ask is no step of its own: the product's opening ask rides in the URL, so media
+leaves with the session's accept.)*
 
 **(d) The GSO batch at the shaper.** The qdiscs see quinn's GSO batches, up to 24 segments (review B3, Linux v6.8
 source); a batch dropped whole is a burst loss. *Predicts:* in slow visits only, drops at the shaper or packets the
@@ -76,7 +80,7 @@ controller trace by frame 0.
 **The reading.** A visit is **slow** when F0 ≥ 350 ms (between the modes of §2, fixed before any row). Per mode, the
 median time of each step from the WebTransport client's creation: first packet in, the server's connection start (its
 controller trace's CLOCK_MONOTONIC, the clock Chrome's net log counts in on Linux), ready, the ask sent, the first media
-byte in, F0. **The step where the slow median first exceeds the fast one by ≥ 200 ms is where the cause sits.** A
+byte in (the first frame received on a server stream other than HTTP/3's control stream), F0. **The step where the slow median first exceeds the fast one by ≥ 200 ms is where the cause sits.** A
 theory is **shown** when its signature is in ≥ 90 % of slow visits and ≤ 10 % of fast ones; **refuted** when it is in
 fewer than half the slow visits. Its prediction about the step must hold too: a shown signature at the wrong step is
 reported, not taken as the cause. If no theory is shown, the step that carries the time and the per-visit rows are the
@@ -92,7 +96,14 @@ result, and the next reading is named there.
 * **Traces** (`--trace`, `lab/wt-start-mode/README.md`): the server built with `lab-get,telemetry`; `WTPACS_CC_TRACE`
   (a row per batch of acknowledgements: window, in flight, delivered, lost, smoothed and latest round trip, BBR's mode,
   the connection's start on CLOCK_MONOTONIC) and path samples every 50 ms; Chrome's net log at `Default` capture.
-  `reduce.py` folds them into each row's `start`; the gzipped traces are kept beside the rows.
+  `reduce.py` folds them into each row's `start`; the controller and path traces are committed gzipped beside the rows,
+  the net logs (~0.6 MB gzipped a visit) stay in the run's artifact.
+* **The smoke** (run 51219355388 at `61e7afcdf`, one round, 4 visits, not counted): every step read; all four fast (F0
+  200–250 ms); the server's connection began 21–25 ms after the client's creation and its first round-trip sample was
+  40.7–42.6 ms; no packet resent; Chrome's ACK frames list missing packet numbers in every visit, which is quinn
+  skipping numbers on purpose, so no signature uses them. A first counted start (run 51221473115 at `8ca375216`) cited
+  a commit without this section and was cancelled before its setup ran; it has no row.
+* **Seed** `wt-start-mode-2026-12-23`, fixed with this section; the counted run cites this commit in `plan.json`.
 * **Unchanged from FAST-LINK-RUN:** the series (`dbts_b1` frames 0–15, 34.4 MB, and frame 40), the client page, the
   server's default `bbr`, quinn-proto 0.11.19 with its two patches, Chrome 158 headless on the runner.
 * **Observer costs (theory):** the controller trace writes a JSON line per acknowledgement batch on the server's
