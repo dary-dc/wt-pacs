@@ -111,10 +111,10 @@ The ranges are over the four rounds of an arm, two a job; each row's cells hold 
 * **Not (d) on this evidence, and not cleared of it.** Both runner images show it, the same Safari on two macOS
   majors; but both are virtual machines with a virtual GPU. Whether Safari on a real Apple GPU holds the thread is not
   measured. *Theory*, not tested: the hold is a WebGL call, or the frame's hand-off at the end of the worker's task, waiting
-  on Safari's GPU process until a timeout makes it give the context up; which of them is not read by this run.
+  on Safari's GPU process until a timeout makes it give the context up; which of them is not read by this run. *Read in §8 and §10: the hand-off, not a call.*
 * **A second defect, derived from the same rows**: once the context is lost the painter never paints again
   (`client/paint/paint-worker.js` prevents the default on `webglcontextlost` and has no `webglcontextrestored` handler),
-  so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20.
+  so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20. *Fixed: §9, the painter repaints after the restore.*
 * **The fix row** is appended to the queue: find the call that holds the thread (a lab-only timing of each WebGL call
   and of the task's end, on this rig), then remove the hold, and repaint after a restored context; the real-GPU check
   is the owner's (§7).
@@ -226,3 +226,47 @@ decoders and the session; a frame made in the worker, not received.
 *Predictions* (theory): `transferred` holds as the product does (a silence of about 15 s after a paint, then the loss);
 `bitmap` holds no more than 2 s, every paint done. **Refuted** if `bitmap` holds as well (then no hand-off the page can
 choose frees it on these runners, and the real-GPU check decides). Chrome: no silence over 1 s in either arm.
+
+**Result, run 51293963914** (rig `fb4fb5493`, 2026-12-23 09:50–10:05 UTC, both images, 12 rounds each, no void;
+*measured*, rows [`lab/redial-after-drop/rows/handoff-1/`](../../../lab/redial-after-drop/rows/handoff-1/), `handoff.txt`
+per image; times from the second paint).
+
+| arm | paints done (of 8) | worker's longest silence | context |
+|---|---|---|---|
+| `transferred` (Safari) | 2, then the other six at 15.04–15.10 s; 6 of 6 rounds | 15.34–15.78 s, from the second paint | lost at 15.06–15.61 s, restored within 0.67 s |
+| `bitmap` (Safari) | 8, 0.6–0.7 s apart; 6 of 6 | 0.11–0.12 s | never lost |
+| `chrome-transferred`, `chrome-bitmap` | 8; 12 of 12 | 0.24–0.34 s | never lost |
+
+* **The stand-in holds as the product does**, so it can decide: the product's painter on a transferred canvas, with no
+  controller, store, downloader or session, is held about 15 s from its second paint, 6 of 6.
+* **The explicit hand-off frees it, on these runners: the prediction holds.** The same painter on its own
+  `OffscreenCanvas`, its frame posted as an `ImageBitmap` and shown by the page's `bitmaprenderer`, is never held and
+  never lost, 6 of 6, both images. So the hold is the transferred canvas's own hand-off in Safari (*derived*), not the
+  painter's calls.
+* Not measured: whether Safari on a real Apple GPU holds at all; what the bitmap hand-off costs a reader (one more
+  message a paint, and the frame shown by the page's thread, which a busy page then delays). Chrome's times here are
+  the worker's, not when the frame reached the screen.
+
+## 11. Proposed, not built: the bitmap hand-off (2026-12-23)
+
+The view worker paints into an `OffscreenCanvas` it makes, and after each paint posts `transferToImageBitmap()` to the page,
+which shows it with `transferFromImageBitmap` on a `bitmaprenderer` canvas; the page's canvas is no longer transferred.
+It changes the view's page half and its worker's paint call (`client/view/view.js`, `view-worker.js`), so it is a
+structural change, proposed here for review. *Theory, to be measured on the product:* Safari's steps all paint on these
+runners; the cost is the page's thread on every frame shown. *Decides it:* the owner's steps on a real Mac or iPhone
+first: if real hardware does not hold, the restore (built) bounds the runners' wait and nothing more is owed; if it
+holds, the hand-off is built and measured on the product, Safari's arms and Chrome's step-to-screen time interleaved.
+
+## 12. For the owner (2026-12-23)
+
+The freeze has a precise cause now. On these Mac test machines, Safari stalls our viewer's drawing thread for about
+15 seconds right after it shows a picture — not while drawing, but at the moment the finished picture is handed to the
+screen. Everything queued behind that thread waits, including the asks for the next frames. After 15 seconds Safari
+gives up its graphics context. Two things changed. The viewer now redraws as soon as Safari gives the context back, so
+instead of freezing for good it recovers after those 15 seconds, and it does not freeze again in that session (seen in
+every round). And we found a way around the stall itself: when the drawing thread hands the picture over as an image
+that the page puts on screen, instead of drawing straight onto the page's canvas, Safari never stalls on the same
+machines. That changes how the viewer's page shows its pictures, so it is written up as a proposal, not built. What
+decides it is your quick check on a real Mac or iPhone (`?preset=on-demand`, press the right arrow a few times): if
+every press shows a new frame, real hardware is fine and the recovery is enough; if it freezes, the hand-off is worth
+building.
