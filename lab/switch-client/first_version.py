@@ -69,7 +69,7 @@ def switch(kind, log):
         step(log, "new_path", "sw-cli", f"route add default via {CELL_GW} dev cell")
         return
     if kind == "wifi-back-dead":
-        dead = 'table ip dead { chain fwd { type filter hook forward priority -10; iifname "r-wifi" drop; oifname "r-wifi" drop; } }'
+        dead = 'table ip dead {\n chain dark {\n  type filter hook forward priority -10;\n  iifname "r-wifi" drop\n  oifname "r-wifi" drop\n }\n}\n'
         step(log, "dead_on", "nft", dead)
     step(log, "new_path", "sw-cli", f"""addr add {WIFI}/24 dev wifi
 route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
@@ -131,6 +131,15 @@ def drive(client, rows_path, moment, kind, phi_s, log):
         switch(kind, log)
 
 
+def server_gone():
+    """Until the server has exited, not only its shell: it drains its connections first, holding the port."""
+    deadline = time.monotonic() + 30
+    while subprocess.run(["pgrep", "-x", "series-server"], capture_output=True).returncode == 0:
+        if time.monotonic() > deadline:
+            raise SystemExit("the server did not exit")
+        time.sleep(0.05)
+
+
 def run(bench, d, cell, arm, phi_s):
     networks, reader, moment, kind = CELLS[cell]
     d.mkdir(parents=True, exist_ok=True)
@@ -155,6 +164,7 @@ def run(bench, d, cell, arm, phi_s):
         client.kill() if client.poll() is None else None
         subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "dead"], capture_output=True)
         bench.stop_server()
+        server_gone()
     return client.wait()
 
 
@@ -177,7 +187,8 @@ def main():
     if not a.no_netem:
         shape()
     failed = 0
-    for n, cell in enumerate(a.cells.split(",")):
+    for cell in a.cells.split(","):
+        n = list(CELLS).index(cell)
         rng = random.Random(a.seed * 100 + n)
         hi = 0.30 if CELLS[cell][2] == "phase-0.30" else PACE_S
         (a.out / cell).mkdir(exist_ok=True)

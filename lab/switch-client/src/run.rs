@@ -7,7 +7,7 @@ use crate::wire::{self, Net, Session};
 use crate::{Args, Ask, Mode, Switch, Trigger, When};
 use anyhow::{bail, Context, Result};
 use fod::FodMsg;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -66,6 +66,8 @@ struct Run<'a> {
     started: HashSet<u32>,
     asked: Vec<u32>,
     refused: HashSet<u32>,
+    /// The bytes read of each frame not yet whole, its head's excepted.
+    in_flight: HashMap<u32, u64>,
     /// The later of the last media read and the write of the oldest owed ask; the silence counts from it.
     quiet_since: Instant,
     udp_rx: u64,
@@ -117,6 +119,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         started: HashSet::new(),
         asked: Vec::new(),
         refused: HashSet::new(),
+        in_flight: HashMap::new(),
         quiet_since: Instant::now(),
         udp_rx: 0,
         switches: args.switch.clone(),
@@ -206,7 +209,12 @@ impl Run<'_> {
 
     async fn on_net(&mut self, event: Net) {
         match event {
-            Net::Read { at } => self.quiet_since = self.quiet_since.max(at),
+            Net::Read { at, frame, bytes } => {
+                self.quiet_since = self.quiet_since.max(at);
+                if let Some(frame) = frame {
+                    *self.in_flight.entry(frame).or_default() += bytes;
+                }
+            }
             Net::Handshake { conn, at, note } => self.rows.row(at, "handshake", None, None, &format!("conn={conn} {note}")),
             Net::FirstByte { frame, at } => {
                 self.started.insert(frame);
@@ -218,6 +226,7 @@ impl Run<'_> {
                 self.fire(|when| *when == When::Half(frame));
             }
             Net::Whole { frame, bytes, at } => {
+                self.in_flight.remove(&frame);
                 let again = self.frames.whole(frame, bytes);
                 self.rows.row(at, if again { "again" } else { "last_byte" }, Some(frame), Some(bytes), "");
                 if let Some((from, to)) = self.args.jump.filter(|(from, _)| *from == frame && !again) {
@@ -340,6 +349,9 @@ impl Run<'_> {
             Err(err) => return self.rows.row(at, "change", None, None, &format!("{why} no route: {err}")),
         };
         self.rows.row(at, "change", None, None, &format!("{why} src={}->{next}", self.path));
+        let mut in_flight: Vec<String> = self.in_flight.iter().map(|(f, b)| format!("{f}:{b}")).collect();
+        in_flight.sort();
+        self.rows.row(at, "in_flight", None, None, &in_flight.join(","));
         if self.args.mode == Mode::None {
             self.path = next;
             return;
@@ -692,7 +704,8 @@ mod tests {
     }
 
     /// Reconnecting mid-fill closes the first connection, dials a second from the second socket and asks the fill
-    /// again from the first frame not yet whole when it asks, which is not the range's first; every frame arrives.
+    /// again from the first frame not yet whole when it asks, which is not the range's first; every frame arrives. The
+    /// change names each frame begun and not whole, with its bytes read.
     #[tokio::test]
     async fn a_reconnected_fill_resumes_from_its_first_missing_frame() {
         let rows = rows_of(40, 1 << 20, &[&FILL[..], &["--mode", "reconnect"]].concat(), Then::Force).await;
@@ -701,6 +714,11 @@ mod tests {
         assert_eq!(count(&rows, "dial", "conn=1 socket=1"), 1);
         assert_eq!(count(&rows, "handshake", "conn=1 1rtt"), 1);
         assert_eq!(count(&rows, "answered", "socket=1"), 1);
+        let change = the(&rows, "change", "");
+        let partly = rows[change + 1].note.split(',').map(|fb| fb.split_once(':').unwrap());
+        let partly: Vec<(u32, u64)> = partly.map(|(f, b)| (f.parse().unwrap(), b.parse().unwrap())).collect();
+        let whole_before = |f| rows[..change].iter().any(|r| r.event == "last_byte" && r.frame == Some(f));
+        assert!(!partly.is_empty() && partly.iter().all(|(f, b)| !whole_before(*f) && *b > 0 && *b < 1 << 20), "{partly:?}");
         let refill = the(&rows, "fill", "conn=1");
         let whole: HashSet<u32> = rows[..refill].iter().filter(|r| r.event == "last_byte").filter_map(|r| r.frame).collect();
         let missing = (0..40).find(|f| !whole.contains(f));
