@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 14:17 UTC
-heartbeat: 2026-12-23 14:17 UTC
+heartbeat: 2026-12-23 14:19 UTC
 by: AbvgCFrL
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Not merged (the row's table line). Ends "ready to merge: branch, commit" or fix 
 
 ## Resume
 
+2026-12-23 14:19 UTC: review pushed at docs/queue/DEPLOY-TWO-PROGRAMS-FIX-REVIEW/review.md: ready to merge claude/deploy-from-zero aac8a5790; next: ledger.py done
 2026-12-23 14:17 UTC: claimed. Next: the brief.
 
 ## Result
