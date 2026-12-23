@@ -149,9 +149,9 @@ class MainActivity : Activity() {
             finished = true
             note("loaded")
             if (visit == "check") {
-                poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated}) : null") { read ->
+                poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null") { read ->
                     val r = read as JSONObject
-                    native.put("userAgent", r.opt("userAgent")).put("crossOriginIsolated", r.opt("isolated"))
+                    native.put("userAgent", r.opt("userAgent")).put("crossOriginIsolated", r.opt("isolated")).put("createWritable", r.opt("createWritable"))
                     write("check", JSONObject().put("page", r.opt("result")))
                 }
             } else {

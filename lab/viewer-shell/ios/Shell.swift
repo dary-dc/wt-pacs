@@ -93,7 +93,7 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.
   func poll() {
-    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated})"
+    let read = "JSON.stringify({result: globalThis.__viewerResult ?? null, userAgent: navigator.userAgent, isolated: globalThis.crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable})"
     webView.evaluateJavaScript(read) { value, _ in
       let read = parsed(value) as? [String: Any] ?? [:]
       guard let result = read["result"], !(result is NSNull) else {
@@ -102,6 +102,7 @@ final class Shell: NSObject, WKNavigationDelegate {
       }
       self.native["userAgent"] = read["userAgent"]
       self.native["crossOriginIsolated"] = read["isolated"]
+      self.native["createWritable"] = read["createWritable"]
       write("check", ["page": result, "native": self.native])
     }
   }
