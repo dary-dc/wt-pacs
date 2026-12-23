@@ -192,3 +192,19 @@ the painter paints again once Safari restores the context.
 8769 (Safari) beside the product's pages. Arms `500ms`, `500ms-preserve`, `one`, `one-preserve`, `chrome-500ms`,
 `chrome-500ms-preserve`, two rounds each, seed 1224, both images, beat.js loaded in both copies. The first run in which
 every arm reads is counted.
+
+**Result, run 51291379017** (rig `3b839fea0`, 2026-12-23 09:20–09:33 UTC, both images, 12 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/preserve-1/`](../../../lab/redial-after-drop/rows/preserve-1/)).
+
+| arm | steps painted | view worker's longest silence | after the loss |
+|---|---|---|---|
+| `500ms` | the first, then the last at 15.41–15.69 s; 4 of 4 | 15.06–15.10 s from the first step | the last step's frame painted; no silence over 0.12 s to the round's end (18 s) |
+| `500ms-preserve` | the same, the last at 15.47–15.74 s; 4 of 4 | 15.06–15.46 s | the same |
+| `one`, `one-preserve` | the one step; 8 of 8 | 15.06–16.52 s | draws after the loss in 5 of 8 (the frame was painted before the hold) |
+| `chrome-500ms`, `-preserve` | 7 of 7; 8 of 8 | 0.23–0.66 s | never lost; each step painted within 0.01–0.10 s of the other copy's |
+
+* **A kept drawing buffer does not free the thread: refuted**, 4 of 4 rounds, both images.
+* **The restore holds**: Safari restores the context about 0.1 s after the loss, and the painter paints the reader's
+  current frame on it (8 of 8 `500ms` rounds, against none of 8 before the handler, §8's run). The restored context does
+  not hold the thread again in any round. So the reader's wait on these runners is now about 15 s once per context, not
+  the rest of the session.
