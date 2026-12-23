@@ -42,6 +42,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 | WIFI-FIX-CODE-REVIEW | 12-23 16:19 | — | blind, of the code of `claude/wifi-loss-websocket-fix` at its tip; its status file | 12-23 17:30 |
 | WIFI-SWITCH-DURING-DIAL-FIX | 12-23 16:40 | WIFI-LOSS-WEBSOCKET-FIX done | `claude/wifi-switch-during-dial-fix` from `claude/wifi-loss-websocket-fix`'s tip; draft PR into `claude/release-v0` | 12-27 12:00 |
 | WIFI-SWITCH-DURING-DIAL-FIX-REVIEW | 12-23 16:40 | WIFI-SWITCH-DURING-DIAL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| WIFI-SWITCH-DURING-DIAL-FIX-2 (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:30 | WIFI-SWITCH-DURING-DIAL-FIX-REVIEW done | `claude/wifi-switch-during-dial-fix`, PR 766 updated | 12-28 12:00 |
+| WIFI-SWITCH-DURING-DIAL-FIX-2-REVIEW (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 12-23) | 12-23 17:30 | WIFI-SWITCH-DURING-DIAL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | SWITCH-CASES-WEIGHED | 12-23 16:19 | — | `docs/native/evidence/switch-cases.md` on `claude/switch-cases` from `claude/native-first-version`; `docs/native/design.md` §First version updated; draft PR | 12-26 12:00 |
 | SWITCH-CASES-WEIGHED-REVIEW | 12-23 16:19 | SWITCH-CASES-WEIGHED done | blind, §Reviews; not merged | 12-27 12:00 |
 | IPHONE-WAYS-COMPLETE | 12-23 16:19 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated; an inventory table | 12-26 12:00 |
@@ -4699,6 +4701,21 @@ Appended by WIFI-FIX-CODE-REVIEW (2026-12-23), its M1: `docs/queue/WIFI-FIX-CODE
 ### WIFI-SWITCH-DURING-DIAL-FIX-REVIEW
 
 Blind, §Reviews.
+
+### WIFI-SWITCH-DURING-DIAL-FIX-2 (appended by WIFI-SWITCH-DURING-DIAL-FIX-REVIEW, 2026-12-23)
+
+From `docs/queue/WIFI-SWITCH-DURING-DIAL-FIX-REVIEW/findings.md` M1 and m1; PR 766 is ready to merge without it. *Decides:*
+nothing in the product: the test pins the re-dial half of the fix. *Plan.* (1) M1: one more case in
+`aSwitchsSilenceKeepsWebTransport`, a switch during the session and a second during the re-dial, both sessions silent
+(`docs/queue/WIFI-SWITCH-DURING-DIAL-FIX-REVIEW/redial-probe.mjs`'s shape: `quic,quic,quic,tcp`); its doc comment says
+which a switch during a *failed* dial followed by a working one does (counted, as the code is). Ruled out: any change to
+`downloader.js`. (2) m1: one clause in `websocket-fallback.md` §Built's 2026-12-23 correction: a dial after a closure
+(`live`) carries the record too, the same bound. Checked by: the mutant that clears the record after `resume`'s `connect`
+returns fails the new case and passes on `40a9057be`; the suite green; the comment budget; nothing else changes.
+
+### WIFI-SWITCH-DURING-DIAL-FIX-2-REVIEW
+
+Blind, §Reviews: the mutant redone, nothing else changed.
 
 ### SHAPER-DROP-COUNT (appended by WT-START-FIRST-SAMPLE, 2026-12-23)
 
