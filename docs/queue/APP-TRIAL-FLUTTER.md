@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:25 UTC
-heartbeat: 2026-12-23 08:38 UTC
+heartbeat: 2026-12-23 08:56 UTC
 by: 6mZyD8Dt
-outputs: claude/app-trial-flutter 8ff4dd694
+outputs: claude/app-trial-flutter 5b842a199
 
 ## Plan
 
@@ -13,6 +13,7 @@ Checked: the protocol page pushed before the counted run (its commit cited); the
 
 ## Resume
 
+2026-12-23 08:56 UTC: 2026-12-23 08:56 UTC: run 51288579991 (8ff4dd694): both Rust cross-builds green; flutter create overwrote pubspec.lock (fixed: restored after it, 5b842a199); run 51291852108 in flight; next: read it, fix build errors, then rows into docs/native/evidence/flutter-app/
 2026-12-23 08:38 UTC: 2026-12-23 08:38 UTC: branch claude/app-trial-flutter from release-v0 d38be878b; protocol docs/native/evidence/flutter-app.md at 844e3ce8c; app, Rust library, flutter-app.yml at 8ff4dd694 pushed, its first CI run in flight; next: read it (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-trial-flutter), fix, rerun, rows into docs/native/evidence/flutter-app/
 2026-12-23 08:25 UTC: claimed. Next: the brief.
 
