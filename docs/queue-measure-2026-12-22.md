@@ -415,6 +415,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 04:00 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
 | FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-23 04:00 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
 | FILL-ONE-BUFFER-REVIEW | 12-23 04:00 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
+| FILL-ONE-BUFFER-FIX (appended by FILL-ONE-BUFFER-REVIEW, 12-23 05:50) | 12-23 05:50 | FILL-ONE-BUFFER-REVIEW done | `claude/fill-one-buffer`: B1, the lever's link from `Sessions` to the pipeline tested; PR 705 updated | 12-26 12:00 |
+| FILL-ONE-BUFFER-FIX-REVIEW | 12-23 05:50 | FILL-ONE-BUFFER-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
 | RULED-OUT-RECHECK-REVIEW | 12-23 03:15 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-CORRECTIONS | 12-23 04:00 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
@@ -2955,6 +2957,20 @@ timed for a verdict; a `--plan` and, if the container allows, a smoke of the sta
 
 By §Reviews; check the lever reaches the fill on every path (the planner's fill, not the asked reader) and changes
 nothing in the default build.
+
+### FILL-ONE-BUFFER-FIX (appended by FILL-ONE-BUFFER-REVIEW, 12-23 05:50)
+
+*Plan.* From `docs/queue/FILL-ONE-BUFFER-REVIEW/findings.md` B1. Decided: a test only, no product change. Deleting
+`.fill_one_buffer(self.fill_one_buffer)` from `Sessions::pipeline` (its M4) leaves every test green, so a break would run
+`F1` as `F10` and report §3's predicted tie. Simplest first: in `server.rs`'s `lab-levers` test, build the pipeline with
+`sessions.pipeline(store, Link::Detached)` and read one fill frame through it, asserting the fill reader names one frame
+with the lever and two without (as `the_one_buffer_lever_reaches_the_fill_reader` does), with the least visibility the
+test needs; its doc states what it tests. Checked by: M4 and M5 each fail it, the series-server tests in the default,
+`telemetry` and `lab-levers` builds, the comment budget. On `claude/fill-one-buffer`, PR 705 updated; nothing else changes.
+
+### FILL-ONE-BUFFER-FIX-REVIEW
+
+By §Reviews: B1 closed, M4 and M5 redone, nothing else changed.
 
 ### STALL-PAGE-HANG-FIX
 

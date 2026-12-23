@@ -1,0 +1,7 @@
+M1-lever-ignored: test result: FAILED. 182 passed; 2 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     media::read_path::tests::one_buffer_fill_starts_no_read_ahead_and_advises_as_today     transport::pipeline::tests::the_one_buffer_lever_reaches_the_fill_reader 
+M2-no-advice: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     media::read_path::tests::one_buffer_fill_starts_no_read_ahead_and_advises_as_today 
+M3-pipeline-drops: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::pipeline::tests::the_one_buffer_lever_reaches_the_fill_reader 
+M4-sessions-pipeline-drops: test result: ok. 184 passed; 0 failed; 4 ignored; 0 measured  | 
+M5-onto-drops: test result: FAILED. 183 passed; 1 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     transport::server::tests::lab_lever_fill_one_buffer_reaches_the_sessions 
+M6-peak-old: test result: FAILED. 182 passed; 2 failed; 4 ignored; 0 meas error: test failed, to rerun pass `-p series-server --lib` |     media::read_path::tests::one_buffer_fill_starts_no_read_ahead_and_advises_as_today     transport::pipeline::tests::the_one_buffer_lever_reaches_the_fill_reader 
+M7-default-on: test result: ok. 174 passed; 0 failed; 4 ignored; 0 measured  | 
