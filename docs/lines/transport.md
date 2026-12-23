@@ -1,8 +1,8 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-23 (the viewer after a drop); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
+71550b59b:docs/lines/transport.md`; the 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number) and
 [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md).
 
@@ -93,15 +93,16 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
-  `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
+* **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered (a `lab-get` path
+  in `server/src`); it waits for the owner.
+* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (not run).
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
 * [Short drops](../transport/evidence/short-drops.md): over #680; #715, in review.
+* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715; corrected, in review.
 
 ## PRs
 
