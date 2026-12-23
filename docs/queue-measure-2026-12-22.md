@@ -419,8 +419,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | RULED-OUT-RECHECK-REVIEW | 12-23 03:15 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-CORRECTIONS | 12-23 04:00 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
 | RULED-OUT-CORRECTIONS-REVIEW | 12-23 04:00 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
-| RULED-OUT-CORRECTIONS-FIX (appended by RULED-OUT-CORRECTIONS-REVIEW, 12-23 05:10: B1, M1–M3, m1, m2) | 12-23 05:10 | — | `claude/ruled-out-corrections`, PR 706 updated: docs only | 12-27 20:00 |
-| RULED-OUT-CORRECTIONS-FIX-REVIEW | 12-23 05:10 | RULED-OUT-CORRECTIONS-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| RULED-OUT-CORRECTIONS-FIX (appended by RULED-OUT-CORRECTIONS-REVIEW, 12-23 04:55: B1, M1–M3, m1, m2) | 12-23 04:55 | — | `claude/ruled-out-corrections`, PR 706 updated: docs only | 12-27 20:00 |
+| RULED-OUT-CORRECTIONS-FIX-REVIEW | 12-23 04:55 | RULED-OUT-CORRECTIONS-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | DATA-CHANNEL-SWITCH | 12-23 05:00 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
 | DATA-CHANNEL-SWITCH-REVIEW | 12-23 05:00 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
 | QUIC-PART-LEVERS | 12-23 05:00 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
