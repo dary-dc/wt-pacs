@@ -1,0 +1,20 @@
+CLEAN xMs (X): n 24 PR median 330 Δ -1 [-15, 21] margin 33 width 36 pass
+CLEAN jumpMs (XJ): n 24 PR median 267 Δ -1 [-23, 11] margin 27 width 34 no gain
+CLEAN linkBytes (XJ): n 24 PR median 14300701 Δ -1156387 [-1345367, -1026762] pass
+CLEAN: J1 no gain, press pass, link bytes pass; kept 144 of 144
+CLEAN sent for nothing: 24 of the stop's XJ visits stopped the exact stream, its session's median 1046116 B; PR's exact session 2156252 B
+DEEP18 xMs (X): n 12 PR median 1350 Δ -3 [-15, 76] margin 135 width 91 pass
+DEEP18 jumpMs (XJ): n 11 PR median 811 Δ -113 [-186, -62] margin 81 width 124 below
+DEEP18 linkBytes (XJ): n 11 PR median 10249233 Δ -1895026 [-2085088, -1804565] pass
+DEEP18: J1 below, press pass, link bytes pass; kept 70 of 72
+DEEP18 sent for nothing: 11 of the stop's XJ visits stopped the exact stream, its session's median 254101 B; PR's exact session 2157351 B
+LOSS xMs (X): n 46 PR median 1211 Δ -8 [-22, 10] margin 121 width 31 pass
+LOSS jumpMs (XJ): n 45 PR median 1093 Δ -225 [-377, -117] margin 109 width 260 below
+LOSS linkBytes (XJ): n 45 PR median 13103553 Δ -3760012 [-4365634, -3531179] pass
+LOSS: wide: add rounds; kept 282 of 288
+LOSS sent for nothing: 47 of the stop's XJ visits stopped the exact stream, its session's median 254111 B; PR's exact session 3068698 B
+LTE xMs (X): n 12 PR median 578 Δ 5 [-32, 47] margin 58 width 79 pass
+LTE jumpMs (XJ): n 12 PR median 498 Δ -87 [-108, -21] margin 50 width 87 below
+LTE linkBytes (XJ): n 12 PR median 14794728 Δ -1823388 [-2175876, -1714832] pass
+LTE: J1 below, press pass, link bytes pass; kept 72 of 72
+LTE sent for nothing: 12 of the stop's XJ visits stopped the exact stream, its session's median 410157 B; PR's exact session 2160676 B

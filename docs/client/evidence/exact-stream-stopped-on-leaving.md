@@ -94,3 +94,72 @@ Run at `b16e8beb5` with `lab/one-bundle/log.patch`, servers built `--features la
   **never a reader's wait**, and no phone, radio or lab host.
 * **Not a stand-in**: PRS is the product's own client and server, the cancel under a lab key. What it lacks as a product: the
   WebSocket's stop (above). One jump, 100 ms after the press, to the far end; a reader who returns is not trialled.
+
+## Results
+
+**Measured** 2026-12-23 19:57 to 21:13 UTC, after this page (`9894f4fbd`) and its pilot (`9322a92ca`) were pushed; the tree
+run was `b16e8beb5` with `lab/one-bundle/log.patch`, the runner `lab/exact-pauses/run.mjs` at `4b85aa7df`. 576 visits: 12
+rounds of each cell, form and arm, then rounds added by the rule (CLEAN to 24, LOSS to the cap of 48); **no error, 8 void**
+(the link relay's self-timing over its bound), dropped (REL 1, PR 4, PRS 3; LOSS 6, DEEP18 2). Rows:
+[`count-1223.jsonl`](../../../lab/stop-on-leave/rows/count-1223.jsonl); the rule [`count-1223-rule.txt`](../../../lab/stop-on-leave/rows/count-1223-rule.txt);
+summaries [against REL](../../../lab/stop-on-leave/rows/count-1223-vs-REL.txt), [against PR](../../../lab/stop-on-leave/rows/count-1223-vs-PR.txt).
+Each figure: PRS's round-paired median Δ against PR, its 95 % bootstrap interval, n paired rounds; negative is faster.
+
+| form | the press (X) | J1 (XJ) | link bytes (XJ, fill done) | the rule |
+| --- | --- | --- | --- | --- |
+| DEEP18 | −3 ms [−15, +76], n 12; margin 135: pass | **−113 ms [−186, −62]**, n 11; PR 811: **below** | −1.90 MB [−2.09, −1.80]: pass | **decided: J1 below** |
+| LTE | +5 [−32, +47], n 12; margin 58: pass | **−87 [−108, −21]**, n 12; PR 498: **below** | −1.82 MB [−2.18, −1.71]: pass | **decided: J1 below** |
+| CLEAN | −1 [−15, +21], n 24; margin 33: pass | −1 [−23, +11], n 24; margin 27: no gain | −1.16 MB [−1.35, −1.03]: pass | **decided: no gain** |
+| LOSS | −8 [−22, +10], n 46; margin 121: pass | −225 [−377, −117], n 45; margin 109; width 260 | −3.76 MB [−4.37, −3.53]: pass | **not decided**: J1's interval over twice its margin at 48 rounds |
+
+On LOSS J1's interval lies wholly below 0 all the same (reported, not ruled). **Against the release** (reported): PRS's J1
+DEEP18 −264 ms [−296, −256], LOSS −455 [−494, −352], where PR's is −165 and −134; LTE −70 [−124, +36] and CLEAN −3 [−25, +14],
+ties. Its press is PR's: DEEP18 −667, LOSS −1 426, LTE and CLEAN ties. The first picture ties the release's on every form.
+
+**Bytes** (measured; as sent for each byte needed, derived). The stop sent of the exact frame, for nothing: DEEP18 and LOSS
+254 kB (0.12× of the 2.16 MB PR's exact session sends whole), LTE 410 kB (0.19×), CLEAN 1.05 MB (0.49×), in every PRS visit of
+XJ (a stop in each; `stop_sending_rx` 2 on DEEP18 and LOSS with one stream cancelled, not traced). A reader who comes back
+pays the frame again: 1.12× to 1.49× of it against PR's 1.0×, which keeps it. A reader who does not, as here, is sent nothing
+more by PRS and the whole frame by PR. In X nothing is cancelled: link bytes for each byte needed (the release's CLEAN X
+median, 9 670 087 B, taken as needed, as E's page takes it) DEEP18 REL 1.00×, PR 1.07×, PRS 1.07×; LOSS 1.55×, 1.08×, 1.07×;
+LTE 1.05× each; CLEAN 1.00× each, PR's and PRS's sent twice the same (4.18-4.64 MB a press on LOSS and DEEP18, PR's pause).
+**The refill end** in XJ (reported): 0.23-1.02 s sooner than PR's on every form, the fill resuming at the jump. **CPU**: the
+servers' ties PR's in X and is at or under it in XJ.
+
+### The predictions against the run
+
+* The press ties PR: **held** on every form.
+* J1 below PR's on DEEP18 and LOSS: **held** on DEEP18; LOSS not decided (wholly below, not ruled). A smaller gain on LTE:
+  −87 ms against DEEP18's −113, **held**. No gain on CLEAN: **held**.
+* Bytes for nothing near U:§3's 0.23 DEEP18, 0.25 LOSS, 0.63 LTE, 1.1 MB CLEAN: **held** on DEEP18, LOSS and CLEAN; LTE's
+  0.41 MB is under it. Link bytes in XJ not above PR's: **held**, under them on every form.
+
+### The verdict, by the rule (scope: this container, the link relay, `dbts_b1`, the product's client and server under a lab key)
+
+**PRS takes J1 below PR's on DEEP18 (−0.11 s) and LTE (−0.09 s)**, ties it on CLEAN, and is slower on no form; the press and
+the link bytes pass on every decided form. LOSS is not decided (J1 wholly below, its interval over twice its margin). By the
+outcome table, **PRS is proposed to the owner over PR**, at +30 −3 client lines and none in the server. It does not change
+E's verdict: two downloaders stay.
+
+## Fixtures and limits (the run)
+
+As §Fixtures and limits above: one container, headless Chromium, software decode, the link relay without its byte count,
+`dbts_b1` (the view bundle coded here at 23 208 296 B); one jump, 100 ms after the press, to the far end; times are this
+container's between interleaved arms, a mechanism's, never a reader's wait. Each form ran to its own round count, set by the
+rule. The press reading in X runs PR's code under PRS (no leave), so its ties are a check on the rig as much as on the arm.
+Nothing found here is a waste the product pays that has no row: PR's bytes sent twice a press are PR's pause's, already
+measured ([`exact-frame-behind-the-fill.md`](exact-frame-behind-the-fill.md)); the release's frame 14 sent twice on LTE has
+its fix row (OPENING-RUN-SENT-TWICE-FIX's brief, `claude/work-ledger`); the bytes the stop sends for nothing are its price,
+quoted above.
+
+## For the owner
+
+You have two downloaders with the pause (P with R) as the current choice, and one weak spot was left: if the reader presses
+*Lossless* and then quickly jumps away, the lossless frame keeps coming down the link and the jump's picture waits for it.
+This trial built the obvious cure in the product's own client under a lab switch: when the reader leaves the slice, its
+lossless transfer is cancelled, and the background fill starts again at once. It needed about thirty lines in the client and
+nothing in the server or on the wire. Measured here, the jump's picture came 0.11 s sooner on the slow, deep-buffered link and
+0.09 s sooner on the LTE-like one; on the clean fast link the lossless frame is nearly done by the time of the jump, so it made
+no difference; on the lossy link it looked faster still but stayed too noisy to call. Pressing *Lossless* itself is unchanged.
+The price is a quarter to one megabyte of a lossless frame thrown away each time the reader leaves early, and paying it again
+if they come back. By the rule set before the run, the cancel is worth adding to P with R. One container, never a phone.

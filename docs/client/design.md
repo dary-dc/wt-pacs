@@ -179,8 +179,11 @@ further indexes of the view's series on one session (E), its asks ranked under t
 one-downloader shape with no new field on any message, at a real build in the store, the digest and the downloader; once the fill is out of the way the press is mostly the frame's
 own bytes over the rate. E's trial (*measured 2026-12-23*, [`exact-frames-as-further-indexes.md`](evidence/exact-frames-as-further-indexes.md),
 one container, the link relay, `dbts_b1`): the press ties P with R or beats it, nothing sent twice, the first picture the
-release's; a jump just after the press +0.26 s (LTE) and +0.77 s (DEEP18) slower: E fails, two downloaders stay. *Open:*
-P with R and the exact stream stopped on leaving, owed; the owner's choice of P with R against the release.
+release's; a jump just after the press +0.26 s (LTE) and +0.77 s (DEEP18) slower: E fails, two downloaders stay. P with R
+and the exact stream stopped on leaving (*measured 2026-12-23*, [`exact-stream-stopped-on-leaving.md`](evidence/exact-stream-stopped-on-leaving.md),
+the same rig): that jump 0.09 s (LTE) and 0.11 s (DEEP18) sooner than P with R's, no gain on CLEAN, the press unchanged, 0.25-1.05 MB
+of the exact frame sent for nothing; proposed over P with R, +30 −3 client lines. *Open:* the owner's choice of P with R, with the
+stop or without it, against the release.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run

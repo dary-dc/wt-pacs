@@ -88,6 +88,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **Press behind the fill** (12-22): P 0, P+R −0.8/−1.3 s, owner: [page](../client/evidence/exact-frame-behind-the-fill.md).
   E, one session: press ties P+R, J1 +0.3/+0.8 s, fails (12-23): [page](../client/evidence/exact-frames-as-further-indexes.md).
+  P+R with the exact stream stopped on leaving: J1 −0.09/−0.11 s, press ties, proposed (12-23): [page](../client/evidence/exact-stream-stopped-on-leaving.md).
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
