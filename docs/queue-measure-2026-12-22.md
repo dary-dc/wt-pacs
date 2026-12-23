@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -539,7 +539,7 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | APP-TRIALS-COMPARED-FIX | 12-23 13:40 | APP-TRIALS-COMPARED-REVIEW done | `claude/app-options`, PR 707 updated | 12-29 12:00 |
 | APP-TRIALS-COMPARED-FIX-REVIEW | 12-23 13:40 | APP-TRIALS-COMPARED-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WEB-VIEW-OWN-TRANSPORT | 12-23 12:50 | — | `claude/web-view-own-transport` from `claude/app-trial-no-socket`; page, rows; draft PR | 12-27 12:00 |
-| WEB-VIEW-OWN-TRANSPORT-REVIEW | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
+| WEB-VIEW-OWN-TRANSPORT-REVIEW (**held**: the owner, 12-23, the way cannot move a connection, so it decides nothing for the goal) | 12-23 12:50 | WEB-VIEW-OWN-TRANSPORT done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-HOLD-SOURCE | 12-23 12:50 | — | a section of `where-safari-holds-the-asks.md` on `claude/safari-hold-source` from `claude/safari-paint-hold`; draft PR | 12-27 12:00 |
 | SAFARI-HOLD-SOURCE-REVIEW | 12-23 12:50 | SAFARI-HOLD-SOURCE done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-HOLD-SOURCE-FIX (appended by SAFARI-HOLD-SOURCE-REVIEW, 12-23: B1, M1, m1–m9) | 12-23 13:40 | — | `claude/safari-hold-source` (PR 742), pulled first; one pre-registered arm on `safari-hold-source.yml` | 12-28 12:00 |
@@ -551,6 +551,10 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | NEW-GOAL-RULE-TEST | 12-23 12:50 | — | `docs/queue/NEW-GOAL-RULE-TEST/page.md` | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR | 12-23 12:50 | — | `claude/apple-versions-floor` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | APPLE-VERSIONS-FLOOR-REVIEW | 12-23 12:50 | APPLE-VERSIONS-FLOOR done | blind, §Reviews; not merged | 12-27 12:00 |
+| DEPLOY-TWO-PROGRAMS | 12-23 13:45 | DEPLOY-FROM-ZERO-FIX done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
+| DEPLOY-TWO-PROGRAMS-REVIEW | 12-23 13:45 | DEPLOY-TWO-PROGRAMS done | blind, §Reviews; not merged | 12-29 12:00 |
+| ONE-CONNECTION-TRIAL | 12-23 13:45 | — | `claude/one-connection-trial` from `claude/exact-pauses-fill`; page, rows; draft PR | 12-28 12:00 |
+| ONE-CONNECTION-TRIAL-REVIEW | 12-23 13:45 | ONE-CONNECTION-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
@@ -4054,6 +4058,8 @@ Blind, §Reviews: B1 and B2 closed, the mutants redone, nothing else changed.
 *Decides:* whether the shipped viewer runs in a phone's web view with nothing added: no link, no native part, the page dialling the server itself (`ways-into-an-app.md` §4.1 f). It is the way with the least new code and the one no trial ran. *Plan.* Theory first, on the page before any run: does each web view expose `WebTransport` (Android's WebView; WKWebView on iOS 26 and 27), from the engines' source and release notes; on which origin the page may dial;
 what the page then does at a switch. Then the viewer as `19b9465fa` has it (it no longer asks for isolation, PR 665), in the shells of `lab/viewer-shell`, the same visits and passes as `viewer-without-socket.md`; on Android the emulated switch too, 3 rounds. The WebSocket fallback is a second arm. If `WebTransport` is absent, that is the result, with the engine's own words. Behaviour, never time. Fixtures and limits as that page's.
 
+*The owner, 12-23 13:45:* the page's own WebTransport cannot move, so this way adds nothing to the goal. The row ends with what its setup runs showed; no counted run, no review.
+
 ### WEB-VIEW-OWN-TRANSPORT-REVIEW
 
 Blind, §Reviews.
@@ -4142,3 +4148,22 @@ Blind, §Reviews.
 ### APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 2026-12-23)
 
 Blind, §Reviews. Ends "ready to merge: branch, commit" or fix rows.
+
+### DEPLOY-TWO-PROGRAMS (the owner, 2026-12-23 13:45)
+
+*Decided by the owner:* the static files and the transport stay two programs, nginx for the first: each has its own request pattern (static files once a visit, frames throughout), nginx is one part less for us to look after, and the static side can later sit in front (a balancer or another host) with several transport servers behind. So one binary for both (options A and C of PR 740) is set aside; it comes back if the separation costs a reader something nginx cannot give.
+*Plan.* Documents only, on PR 740. (1) Record it, and compare only what keeps two programs: today's containers trimmed (D), and the two programs as plain services. (2) **A host holds only what it runs:** the exact list of files (today `deploy.sh` needs a clone of the whole repository, its documents included), how they arrive, how a version is known, how one goes back. (3) The topology with the static side in front and N transport servers: what the page must be told, what a server must not assume, what already allows it (`WT_URL`, the transport file).
+(4) A host that already has nginx and a certificate of its own: the server's image alone, on x86-64 or ARM64, with its cores chosen by the operator (a quota against a pin, and what each does), the certificate's files given by path, every step by hand and short. No host's name, address or product anywhere.
+
+### DEPLOY-TWO-PROGRAMS-REVIEW
+
+Blind, §Reviews.
+
+### ONE-CONNECTION-TRIAL (owed by ONE-DOWNLOADER once the pause's verdict was in; the owner, 2026-12-23 13:45: no exact downloader is worth more than a pause)
+
+*Decides:* whether the exact downloader can go: one connection carrying the view and the exact frames, the exact one first in line. *Plan.* (1) Theory first, on the page before any run: what goes away (a worker, a session, a decoder, an admission place, code by line count) and what changes in the wire, the server and the client; what happens over the WebSocket, one ordered stream; the bytes sent twice at a press, by design none. An advocate for it and one for two connections.
+(2) The trial `docs/client/evidence/one-downloader.md` names (PR 672, *The smallest trial*): the lab's one-connection arm ported onto the pause's tree, against the release and against the pause that also stops its streams (`pause: stop`), under BBR on every leg, on LOSS, DEEP18, LTE and CLEAN, interleaved, its predictions and refutations as written there. Read also the bytes sent, sent twice, and the server's CPU. A stand-in: its number is the mechanism's, never a reader's wait.
+
+### ONE-CONNECTION-TRIAL-REVIEW
+
+Blind, §Reviews.
