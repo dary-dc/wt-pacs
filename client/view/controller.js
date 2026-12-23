@@ -464,7 +464,7 @@ export class Controller {
   #left(i) {
     this.#fetching.delete(i);
     this.#pauseFill();
-    if (this.#askedAhead === i) this.#askedAhead = null;
+    this.#askExactAhead();
   }
 
   #pauseFill() {

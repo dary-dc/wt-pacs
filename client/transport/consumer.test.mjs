@@ -68,7 +68,7 @@ async function acksAndUnreadable() {
 }
 await acksAndUnreadable();
 
-/** A cancelled ask rejects at once as `cancelled` and tells the downloader; a frame not asked is not cancelled. */
+/** A cancelled ask rejects at once as `cancelled`, tells the downloader and can be asked again; a frame not asked is not cancelled. */
 async function aCancelRejectsAndTellsTheDownloader() {
   const sent = [];
   globalThis.Worker = class {
@@ -85,6 +85,9 @@ async function aCancelRejectsAndTellsTheDownloader() {
   check((await asked) === true, "a cancelled ask rejects as cancelled");
   const cancels = sent.filter((m) => m.kind === "cancel").map((m) => m.index);
   check(cancels.join() === "5", `the downloader is told of the asked frame's cancel alone (${cancels})`);
+  const again = client.requestFrame(5).then(() => "asked", (e) => e.message);
+  client.cancel(5);
+  check((await again) !== "frame 5 already requested", "a cancelled frame can be asked again");
   client.close();
 }
 await aCancelRejectsAndTellsTheDownloader();
