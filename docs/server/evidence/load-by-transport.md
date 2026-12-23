@@ -300,6 +300,27 @@ softirq share 0.35–0.41 at N = 16 on **clean**, 0.52–0.75 at 64); the server
 own context. Every arm pays it for the same bytes; the per-arm CPU is the server's process with that included, a limit
 stated with every CPU figure. The visit's limit stays 180 s (the slowest pilot fill at N = 16, 58.7 s, × 3).
 
+### A4 · 2026-12-23, the user timeout's rerun, before its first row (pre-registered by the fix's session)
+
+*Decides:* whether `TCP_USER_TIMEOUT` at 30 s on the WebSocket's listener (`claude/ws-dead-reader`, cherry-picked here)
+returns a vanished reader's place as QUIC's idle timeout does, and leaves the other held cells as they were. Each outcome:
+all WS places back within 35 s, the fix goes to review as it is; back later than 35 s or not at all, the timeout is not
+reaching the accepted socket or not ending it, and the fix is reworked before review; an idle session lost, the timeout
+ends a live page's session, and the fix is withdrawn. *Theory*: the retransmission timer ends a connection whose data
+has gone unacknowledged for the user timeout, and the keep-alive timer ends an idle one at its first probe tick past it
+(Linux `tcp_timer.c`); a place returns at the next 10 Hz reading after that.
+
+*The run*: the held order on **clean**, N = 16, `--arms WS,WT --rounds 6 --run fix`, its own seed; everything else as
+§A2 and §A3 (one job, a GitHub `ubuntu-24.04` runner; WS-retries and NQ left out, the fix touching neither).
+*Predictions*, each judged on all six rounds:
+* **F1, vanished**: every WS place back within 35 s of the drop. Refuted if any is not back by 60 s.
+* **F2, idle**: all 16 WS sessions survive 60 s, as before. Refuted by one lost.
+* **F3, killed and reconnect**: WS's places back within 0.5 s, as before (0.08–0.31 s). Refuted by one later than 2 s.
+* **F4, WT**: unchanged, vanished and killed 30.0–30.2 s, idle all surviving. Refuted by a WT place outside 29–35 s.
+
+*Limits*: one runner's kernel, the emulated link, desktop Chrome headless; seconds here are a kernel timer's behaviour
+on the runner, not a phone's.
+
 ## 7 · Results, 2026-12-23
 
 **Run.** Workflow run 51411941859 at `062401aa7`, the protocol as amended at `cf5c911b1` (§A2, §A3) pushed before it;

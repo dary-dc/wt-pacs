@@ -1,0 +1,108 @@
+# The user timeout's rerun of load-by-transport.yml's held cells: docs/server/evidence/load-by-transport.md §A4.
+# What runs is lab/load-by-transport/plan.json's mode: off, smoke, pilot or counted (lab/load-by-transport/README.md).
+name: ws-dead-reader
+
+on:
+  push:
+    branches: [claude/ws-dead-reader-run]
+
+# A push's run never cancels another's: a rerun of some jobs (plan.json's `only`) runs beside a run still going.
+concurrency:
+  group: ws-dead-reader-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: python3 lab/load-by-transport/plan.py | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.mode != 'off'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The server with telemetry and the lab's levers, native-fill, pack-series; the clients' bundles; the series
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build -q --release -p series-server --features telemetry,lab-levers
+          cargo build -q --release -p native-client --bin native-fill
+          cargo build -q --release -p pack-series
+          bash client/transport/ts/build.sh --product
+          lab/load-by-transport/series.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build
+          include-hidden-files: true
+          path: |
+            target/release/series-server
+            target/release/native-fill
+            client/transport/ts/dist/
+            lab/load-by-transport/.series/
+
+  visits:
+    needs: [plan, build]
+    if: needs.plan.outputs.mode != 'off'
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: build
+      - name: The runner (no browser of Playwright's own; the runner's Chrome is used)
+        run: |
+          chmod +x target/release/series-server target/release/native-fill
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          lab/load-by-transport/runner-setup.sh
+      - name: The visits
+        env:
+          ARGS: ${{ matrix.args }}
+          NAME: ${{ matrix.name }}
+        run: |
+          # shellcheck disable=SC2086
+          NODE_PATH="$(npm root -g)" node lab/load-by-transport/run.mjs $ARGS --chrome /opt/google/chrome/chrome \
+            --out "lab/load-by-transport/rows/${NAME// /-}.jsonl"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rows ${{ matrix.name }}
+          path: lab/load-by-transport/rows/
+          if-no-files-found: ignore
