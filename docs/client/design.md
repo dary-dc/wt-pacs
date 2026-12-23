@@ -168,6 +168,11 @@ laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large
 verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 
+**The lossless press behind the view's fill.** *Measured 2026-12-22* ([`exact-frame-behind-the-fill.md`](evidence/exact-frame-behind-the-fill.md),
+one container, the relay, `dbts_b1`): pausing the fill alone (P) gains nothing on the press; P with its streams stopped
+(R) brings it 1.3 s sooner on LOSS and 0.8 s on DEEP18 and speeds jumps, at +0.7 s of refill and 4.2-4.6 MB sent twice;
+a send window that follows cwnd (B) slows jumps. *Open:* the owner's choice of P with R against the release.
+
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
 (`claude/link-profiles-map:docs/transport/link-profiles.md` §5–§7, 2026-12-02): on the round's phone with `dbts_b1`

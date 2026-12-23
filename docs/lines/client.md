@@ -27,6 +27,10 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+**EXACT-PAUSES-FILL** (2026-12-23): `claude/exact-pauses-fill`, the view's fill paused while an exact frame is owed as
+the lab key `pause` and §5 of the exact-behind-fill design run on the relay; P not adopted, P with R owed to the owner as a
+choice ([`exact-frame-behind-the-fill.md`](../client/evidence/exact-frame-behind-the-fill.md)); its review is EXACT-PAUSES-FILL-REVIEW.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
