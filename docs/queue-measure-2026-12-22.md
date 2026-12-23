@@ -429,6 +429,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | PHONE-OWED-CELLS-REVIEW | 12-23 04:00 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
 | APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: `docs/app/README.md` and one evidence page; draft PR | 12-26 12:00 |
 | APP-OPTIONS-REVIEW | 12-23 03:15 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-OPTIONS-FIX | 12-23 05:30 | APP-OPTIONS-REVIEW done | on `claude/app-options` (PR 707): B1 to B4 and M1 to M7 of `docs/queue/APP-OPTIONS-REVIEW/findings.md`, corrected in place | 12-26 12:00 |
+| APP-OPTIONS-FIX-REVIEW | 12-23 05:30 | APP-OPTIONS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 03:15 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
 | TCP-CONTROLLERS | 12-23 04:00 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
@@ -3135,6 +3137,14 @@ stores and updates; the way back to the browser; judged for which goal; out beca
 ### APP-OPTIONS-REVIEW
 
 Blind, §Reviews, with an advocate for the web view, one for React Native and one for full Rust.
+
+### APP-OPTIONS-FIX
+
+*Plan.* From `docs/queue/APP-OPTIONS-REVIEW/findings.md`, on `claude/app-options` (from `b819f90fe`), each corrected in place, simplest first: B1 the 1.6–2.7 s named a lab page's worst case, a stand-in, the shipped viewer's wait not measured (§1, README §Open 1); B2 the shipped client unchanged in the web view over its own WebTransport, re-dialling, as 4.1 f with its §5 column and a place in trial 1, and the Trusted Web Activity carried or retired in §2.2; B3 Slint's iOS status from its current guide, what `client/native` keeps counted, every §5 column given its goal and its one trial (full Rust: its winit window on the emulator and the simulator across the emulated change); B4 trial 2 says where the bytes go, "after Metro's transpile", §3's React Native count redone by module with each stand-in named; M1 to M7 as the findings say. Each new claim sourced verbatim (fetched, dated) or labelled theory; every source the findings quote is re-fetched, not copied from them. Minors m1 to m10 may be closed in passing. The trials' rows (APP-TRIAL-*) read the corrected page; if one has started, its status file gets a pointer to the findings. Checked by: §Reviews' fix review.
+
+### APP-OPTIONS-FIX-REVIEW
+
+Blind, §Reviews: B1 to B4 and M1 to M7 closed as the findings ask, each new quote matched against its fetched source, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### VIEWER-IN-APP-SHELL
 
