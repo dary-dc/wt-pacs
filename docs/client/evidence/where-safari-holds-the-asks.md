@@ -76,4 +76,59 @@ WebTransport; the WebSocket's count read from the status line); the probe's long
 
 ## 5. Results
 
-*(after the run)*
+Pre-registration at `0efc53bbc`, pushed before both runs. Times are seconds from the first step, on the runner's clock.
+
+**Setup run 1** (51280453176, rig `1f6658049`, not counted): every arm read but `ws-500ms`, whose page on
+`http://10.77.0.1:8767` stayed at "loading…" (not a secure context); that page moved to `127.0.0.1:8767` with its socket on
+`wss://127.0.0.1:4433` (a loopback address too; the WebTransport arms keep `10.77.0.1`). The arms that read show the counted
+run's pattern (the view worker silent 16.06–17.07 s from the first step's paint, every Safari round). Rows: [`lab/redial-after-drop/rows/held-setup-1/`](../../../lab/redial-after-drop/rows/held-setup-1/).
+
+**Counted run** (51283299912, rig `ab1b92d5b`, 2026-12-23 08:40–09:00 UTC): two jobs, each 12 rounds, no void.
+`macos-26` is macOS 26.7.3, `macos-15` is macOS 15.8.3; both arm64 virtual machines, Safari 27.2 and Chrome 159.0.8154.59
+on each. *Measured*; rows and per-round summaries:
+[`lab/redial-after-drop/rows/held-counted/`](../../../lab/redial-after-drop/rows/held-counted/) (`held.jsonl`,
+`server.log`, `summary.txt`, read by `lab/redial-after-drop/held_summary.py`).
+
+| arm | steps painted | probe's longest silence | "WebGL2 context was lost" | asks written after the first |
+|---|---|---|---|---|
+| `as-counted` (Safari) | the first only, 4 of 4 | (no probe) | 15.05–15.50 s | 16.05–16.12 s, all five at once |
+| `500ms` (Safari) | the first only, 4 of 4 | 16.04–16.11 s, from the first step's paint | 15.06–15.65 s | 16.04–16.32 s, all five at once |
+| `2s` (Safari) | the first only, 4 of 4 | 16.07–16.09 s, from the first step's paint | 15.38–15.61 s | 16.06–16.12 s, all five at once |
+| `one` (Safari) | its one step, 4 of 4 | 16.04–16.10 s, from its paint | 15.04–15.55 s | none due |
+| `ws-500ms` (Safari) | the first only, 4 of 4 | 16.06–16.09 s, from the first step's paint | 15.06–15.54 s | (WebSocket: not logged as `ask written`; 7 frames received by the end) |
+| `chrome-500ms` | 7 of 7, 4 of 4 | 1.15 s (its 1 s poll) | never | one per step, each before its paint |
+
+The ranges are over the four rounds of an arm, two a job; each row's cells hold in both jobs alike.
+
+## 6. Verdict, with its scope
+
+* **(a), measured.** In every Safari round, 20 of 20, the view worker answered nothing for 16.04–16.11 s from the first
+  step's paint, and the asks the steps made were written within 0.1 s of its first answer after that. The silence ends
+  just after Safari gives up the WebGL2 context (15.04–15.65 s). It does not depend on the pace (`2s` as `500ms`), on a
+  step pending (`one`, no ask due, the same silence), or on the transport (`ws-500ms` the same): the thread that holds
+  the asks is the view worker's, and what holds it follows the second paint of a page. Not (b), not (c): the asks leave
+  as soon as the thread runs. Chrome on the same runners: no silence past its 1 s poll, every step painted.
+* **Not (d) on this evidence, and not cleared of it.** Both runner images show it, the same Safari on two macOS
+  majors; but both are virtual machines with a virtual GPU. Whether Safari on a real Apple GPU holds the thread is not
+  measured. *Theory*, not tested: the hold is a WebGL call, or the frame's hand-off at the end of the worker's task, waiting
+  on Safari's GPU process until a timeout makes it give the context up; which of them is not read by this run.
+* **A second defect, derived from the same rows**: once the context is lost the painter never paints again
+  (`client/paint/paint-worker.js` prevents the default on `webglcontextlost` and has no `webglcontextrestored` handler),
+  so the page stays on the old frame for good: frames received after the loss, none painted, 20 of 20.
+* **The fix row** is appended to the queue: find the call that holds the thread (a lab-only timing of each WebGL call
+  and of the task's end, on this rig), then remove the hold, and repaint after a restored context; the real-GPU check
+  is the owner's (§7).
+
+## 7. For the owner
+
+On Safari, our viewer showed the first step and then froze for about 16 seconds, after which its picture was gone for
+good. This run found where it waits: not the network and not the server, but the viewer's own background thread that
+both asks for frames and draws them. Right after it draws the second picture of a page, that thread stops answering —
+we know because the page's telemetry panel, which asks it a question once a second, got no answer for 16 seconds, every
+time, on two different macOS versions. The frames the reader asked for in the meantime sit queued behind it and go out
+the moment Safari gives up its graphics context. Slower steps, a single step, and the WebSocket instead of WebTransport
+all freeze the same way; Chrome on the same machines never does. What we do not know yet is which drawing call waits,
+and whether this happens on a real Mac or iPhone or only on these test machines' virtual graphics chip. The fix row
+finds the call and removes the wait, and makes the viewer draw again after Safari restores the context. One quick check
+only you can do: on a Mac or iPhone, open the demo with `?preset=on-demand` and press the right arrow a few times — if
+every press shows a new frame, real hardware is not affected.

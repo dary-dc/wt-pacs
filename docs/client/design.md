@@ -298,6 +298,13 @@ kept copies, with no network use (the owner's idea, the first candidate), so a s
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
 
+**Safari holds the view worker after its second paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view
+worker answers nothing for about 16 s after a page's second paint, until Safari gives up the WebGL2 context; the asks
+wait behind it and the painter never paints again (*measured*, 20 of 20 rounds;
+[`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)). *Open:* which call holds it, whether a
+real Apple GPU does it, and a repaint after a restored context. *Decides:* a timing of each WebGL call on the same rig;
+the owner's steps on a Mac or iPhone.
+
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
 [`frame-clock-in-a-worker.md`](evidence/frame-clock-in-a-worker.md); the downloader merged into it:
