@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 04:45 UTC
 heartbeat: 2026-12-23 08:00 UTC
 by: fMrAZnKr
-outputs: claude/tcp-controllers 21063ded1
+outputs: claude/tcp-controllers 21063ded1, PR 723
 
 ## Plan
 
@@ -36,3 +36,10 @@ Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the 
 2026-12-23 04:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/tcp-controllers` at `21063ded1`, draft PR 723 into `claude/fast-link-run` (sent-bytes-fix merged in, line doc trimmed to 12 285 B). Page `docs/transport/evidence/tcp-controllers.md` pre-registered at `ad45c52f5`, timeouts amended at `13306dc75`.
+Run 51258674562 on runners (4 cores, Chrome 158, kernel 7.0.0, `dbts_b1` 2 MB frames, the relay at 20/50 Mbit/s, 40/60 ms): 1 440 visits, six forms × six arms (WT bbr/cubic-restart/bbr-delivered, WT′, WS bbr/cubic), none VOID or TIMEOUT, every frame exact; busiest core ≤ 0.57.
+Measured: the fill follows the controller (CUBIC ×6.1–6.3 of BBR at 1 % random loss, ×20.5–20.8 at 50 Mbit/s, ×2.6–3.4 bursty); WS ×0.93–1.07 of WT under the same family, clean too. Head-of-line blocking not shown by the rule; under CUBIC WS's ask ×1.27–1.30 later at r1-40 (theory: the frame in hand finishes first on a byte stream).
+Found, with actions: the deploy sets no TCP controller (fallback on the host default): TCP-CONTROLLERS-FIX and its review appended; WS-cubic re-dials on bursty loss, 17 of 40 visits (derived), in that fix; WT's fill after a jump ×1.16–1.27 WS's, already FILL-WRITTEN-ONCE.
+Gate: --quick stops at its prerequisites here (WASM client unbuilt, its tools absent); steps touched run by hand, green but two pre-existing (links, runner paths), as on claude/fast-link-run.
+For the owner: yes, a WebSocket can run BBR; for filling a series QUIC is the same within 1–7 %, and loss changes the controller's cost (×2.6–21), not the transport's. Choose the controller; put the WebSocket on bbr.
