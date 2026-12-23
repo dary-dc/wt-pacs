@@ -656,6 +656,10 @@ Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the re
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
 | SHAPER-DROP-COUNT (appended by WT-START-FIRST-SAMPLE, 12-23: the shaper's drop count at 300 · 40 reads ~1/20 of the packets lost) | 12-23 17:20 | — | `claude/shaper-drop-count` from `claude/wt-start-window-read`: the reading, the rig's count corrected if wrong, the pages that quoted it corrected in place; draft PR | 12-27 12:00 |
 | SHAPER-DROP-COUNT-REVIEW | 12-23 17:20 | SHAPER-DROP-COUNT done | blind, §Reviews; not merged | 12-28 12:00 |
+| NATIVE-NEW-CONNECTION-TRANSFER-FIX (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-FIRST-VERSION-TRIAL-REVIEW done | `claude/native-new-connection-transfer` from `claude/native-first-version-trial`; a page section, rows, the fix or why none; draft PR into it | 12-28 12:00 |
+| NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEW-CONNECTION-TRANSFER-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-NEARBY-DEPTH (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW done | `claude/native-nearby-depth` from `claude/native-first-version-trial`; page, rows; draft PR into it | 12-29 12:00 |
+| NATIVE-NEARBY-DEPTH-REVIEW (appended by NATIVE-FIRST-VERSION-TRIAL, 12-23) | 12-23 18:50 | NATIVE-NEARBY-DEPTH done | blind, §Reviews; not merged | 12-29 23:00 |
 
 ## The phone: one sitting
 
@@ -4866,3 +4870,39 @@ WebTransport and the WebSocket, one kept report, the update and the way back, ev
 ### BY-HAND-ANY-HOST-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-NEW-CONNECTION-TRANSFER-FIX (appended by NATIVE-FIRST-VERSION-TRIAL, 2026-12-23)
+
+*Plan.* *Decides:* whether the new connection's transfer of a whole frame, measured at 0.40–0.49 s (9 of 24 W-jump
+runs) or 0.61–0.66 s (15) from the ask to the last byte where the trial's link gives `R + X(F)` = 0.32 s
+(`docs/native/evidence/first-version-trial.md` §5, emulated), is a waste the product removes. The reader pays it on
+every reconnect, and it is most of why the move led W-jump by three times §4's `ΔX` and why P1 failed. *Options,
+simplest first:* (a) nothing: it is a new connection's window ramp (RFC 9002 §7.2), and the move or *nearby*'s depth
+covers it, said with the measured ramp; (b) one server value, the initial congestion window of a new connection, set to
+what quinn gives a moved path (240 000 bytes, `migration-arms-emulated.md` I2), naming what it removes; (c) why the
+transfer is bimodal, if neither explains it (pacing, the stream's flow-control window, the ack frequency). *What rules
+each out:* the server's congestion window, bytes in flight and pacing per round trip on the reconnect's new connection,
+read from a quinn trace in a W-jump run of the trial's driver (same seed, arms interleaved), a page section pushed before
+the counted run; with (b) built, W-jump and W-read rerun, 12 rounds, against the product's default, interleaved; the
+fix mutated once. *Output:* the evidence page's §6 and rows on the row's branch; `docs/native/design.md`'s line moved
+if the transfer changes.
+
+### NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW
+
+Blind, §Reviews: the trace read against the rows, the fix against the design rules (one value, what it removes), the
+rerun against its pre-registered page.
+
+### NATIVE-NEARBY-DEPTH (appended by NATIVE-FIRST-VERSION-TRIAL, 2026-12-23)
+
+*Plan.* *Decides:* how many frames *nearby* holds ahead in the first native version so that a frame owed when Wi-Fi is
+lost is not shown late: §5's outcome of P1 refuted ("*nearby*'s depth, not the transport, is the next question"). With
+one frame ahead, make-before-break showed one late in 2 of 12 W-read rounds, by up to 0.28 s
+(`first-version-trial.md` §5). *Options, simplest first:* `k` = 1 if the transfer fix brings a reconnect's wait under
+`P − φ` for every `φ`; `k` = 2; a depth set by the pace. *Theory first* from the trial's rows and the fix's: the
+largest wait a frame owed at the switch meets against its due time at each `k`. *Then* W-read at the chosen `k` and at
+`k` = 1, interleaved, 12 rounds, the trial's driver and seed, a page pushed before the counted run. *Output:* the page
+and rows; `docs/native/design.md` §First version's *nearby* line moved.
+
+### NATIVE-NEARBY-DEPTH-REVIEW
+
+Blind, §Reviews: the derivation against the rows, the run against its page, the design line against the result.

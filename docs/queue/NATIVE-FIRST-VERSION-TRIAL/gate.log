@@ -1,0 +1,26 @@
+# 2026-12-23: scripts/gate.sh --quick --brief stops at its prerequisites in this container (no client/transport/wasm/pkg build: the wasm target and binaryen are not installed, and a worker installs no tool). Run instead, at e46f069fa:
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+gate log: /tmp/wt-ledger/docs/queue/NATIVE-FIRST-VERSION-TRIAL/gate.log
+## (cd lab && cargo test -p switch-client)
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.68s
+## python3 lab/switch-client/first_version_rows_test.py
+ok   phi is the switch less frame 4's ask
+ok   D_rt counts from the new path to the first change that names a source
+ok   a reconnect is ready at its new connection's handshake, from the switch
+ok   a frame whole after its due time is late by the gap
+ok   the bytes in flight at the change are what a reconnect asks again
+ok   a run whose every due frame is whole ends done
+ok   a jump's wait is its frame's last byte less the jump
+ok   the jumped-to frame is read as the wait, not as a late frame
+ok   the part of the jumped-to frame received at the switch is logged
+ok   a move is ready at its move row
+ok   a run that timed out is a miss by its end row
+ok   a due frame never whole is a miss even if the run ended done
+ok   a run with no switch is a miss
+## python3 lab/switch-client/emulated_rows_test.py
+ok   the wait runs from its first ask, 100 ms (100)
+ok   it lands 300 ms after the switch (300)
+## scripts/comment_budget.sh
+comment budget ok
+## line docs
+line docs within 12 288 bytes
