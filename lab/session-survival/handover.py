@@ -239,17 +239,24 @@ def silence(res, start, end):
     return round(max(gaps)) if gaps else None
 
 
+def usual_gap(res, before):
+    """The median gap between frames' arrivals before `before`: the try's own pace, which a switch's silence exceeds."""
+    arrivals = sorted(f["at"] for f in res["frames"] if f["at"] < before)
+    gaps = [b - a for a, b in zip(arrivals, arrivals[1:])]
+    return round(statistics.median(gaps)) if gaps else None
+
+
 def decide(tries, fill="fetch-fill"):
-    """The phone cell's pre-registered reading of `tries` ({round, arm, outcomes, silences}): the best WebTransport arm is
-    the one with the shortest median silence at the drop; the fill is refuted if it died or fell back at most of its drops,
-    or if, paired by round with that arm, its silence at the drop was not shorter in most rounds, unless the paired
-    differences' median lies within two standard errors of nought (§7's noise rule: then not decided at this n)."""
+    """The phone cell's pre-registered reading of `tries` ({round, arm, outcomes, extra}: the wait each switch added): the
+    best WebTransport arm is the one with the shortest median wait added at the drop; the fill is refuted if it died or
+    fell back at most of its drops, or if, paired by round with that arm, its wait added at the drop was not shorter in
+    most rounds, unless the paired differences' median lies within two standard errors of nought (then not decided)."""
     counted = [t for t in tries if t["outcomes"] != ["void"]]
-    drop = {(t["round"], t["arm"]): t["silences"][0] for t in counted if t["silences"][0] is not None}
+    drop = {(t["round"], t["arm"]): t["extra"][0] for t in counted if t["extra"][0] is not None}
     back = {}
     for t in counted:
-        if len(t["silences"]) > 1 and t["silences"][1] is not None:
-            back.setdefault(t["arm"], []).append(t["silences"][1])
+        if len(t["extra"]) > 1 and t["extra"][1] is not None:
+            back.setdefault(t["arm"], []).append(t["extra"][1])
     medians = {}
     for (_, arm), s in drop.items():
         medians.setdefault(arm, []).append(s)
@@ -287,7 +294,10 @@ def trial(a):
         at = [s["at"] for s in row["switches"]]
         spans = zip(at, at[1:] + [float("inf")])
         silences = [silence(row["result"], start, end) for start, end in spans] if v["outcomes"] != ["void"] else []
-        tries.append({"round": row["round"], "arm": row["arm"], "outcomes": v["outcomes"], "silences": silences})
+        base = usual_gap(row["result"], at[0]) if silences else None
+        extra = [None if s is None or base is None else s - base for s in silences]
+        tries.append({"round": row["round"], "arm": row["arm"], "outcomes": v["outcomes"], "silences": silences,
+                      "usual_gap": base, "extra": extra})
         print(json.dumps(tries[-1]))
     print(json.dumps(decide(tries)))
 

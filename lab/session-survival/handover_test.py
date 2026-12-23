@@ -473,10 +473,10 @@ class Trial(unittest.TestCase):
     ARMS = ("built", "built&change=redial", "built&change=recycle", "fetch-fill")
 
     def tries(self, drops, outcomes=None, void=()):
-        """One try an arm a round, its silence at the drop from `drops[arm][round]`, 500 ms at the return."""
+        """One try an arm a round, the wait it added at the drop from `drops[arm][round]`, 500 ms at the return."""
         return [{"round": r, "arm": arm, "outcomes": ["void"] if (r, arm) in void else
                  (outcomes or {}).get(arm, ["moved", "moved"] if arm == "fetch-fill" else ["died", "died"]),
-                 "silences": [] if (r, arm) in void else [drops[arm][r], 500]}
+                 "extra": [] if (r, arm) in void else [drops[arm][r], 500]}
                 for arm in drops for r in range(len(drops[arm]))]
 
     def test_a_silence_is_the_longest_gap_between_arrivals_that_overlaps_the_span(self):
@@ -485,6 +485,12 @@ class Trial(unittest.TestCase):
         self.assertEqual(handover.silence(res, 2500, 5500), 3000)
         self.assertEqual(handover.silence(res, 100, 200), 1000)
         self.assertIsNone(handover.silence(res, 9500, 10_000))
+
+    def test_the_usual_gap_is_the_median_between_arrivals_before_the_first_switch(self):
+        """The try's own pace, from frames alone: the first ask is not an arrival."""
+        res = {"issuedAt": 0, "frames": [{"at": 900}, {"at": 1400}, {"at": 2400}, {"at": 3500}, {"at": 9000}]}
+        self.assertEqual(handover.usual_gap(res, 3000), 750)
+        self.assertIsNone(handover.usual_gap(res, 1000))
 
     def test_the_best_webtransport_arm_is_the_shortest_median_at_the_drop_and_the_fill_beats_it(self):
         """The fill is paired with the best (a) arm, not the shipped one, and holds when clearly shorter in most rounds."""
