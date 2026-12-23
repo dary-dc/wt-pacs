@@ -1,0 +1,117 @@
+# The phone cell's dry run: its two scripts, unchanged, against the Android emulator; behaviour only.
+# docs/transport/evidence/frames-over-http3.md §The phone cell
+name: android-emulator-fetch-fill-phone
+
+on:
+  push:
+    branches: [claude/fetch-fill-phone-tools]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-emulator-fetch-fill-phone-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  IMAGE: system-images;android-36;google_apis;x86_64
+  ANDROID_USER_HOME: /home/runner/.android
+  ANDROID_AVD_HOME: /home/runner/.android/avd
+  CHROMIUM_REVISION: '1779747'
+
+jobs:
+  switch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd switch -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+            -camera-back none > emulator.log 2>&1 &
+          emulator -accel-check | tail -2
+          sleep 30 && tail -5 emulator.log
+      - name: Chromium snapshot
+        run: |
+          curl -sfL -o chromium.zip \
+            "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$CHROMIUM_REVISION/chrome-android-desktop.zip"
+          sha256sum chromium.zip | tee chromium.sha256
+          unzip -q -j chromium.zip chrome-android-desktop/apks/ChromePublic.apk && rm chromium.zip
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: emulator-cargo-${{ env.RUST_VERSION }}-${{ hashFiles('**/Cargo.lock', 'patches/**') }}
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The emulator's networks as the phone's
+        run: |
+          mkdir -p out
+          adb install -r ChromePublic.apk
+          python3 lab/session-survival/emulator_networks.py networks | tee out/networks.json
+          for pkg in $(python3 lab/session-survival/emulator_networks.py holders); do
+            echo "$pkg: $(adb shell pm disable-user --user 0 "$pkg" 2>&1 | tr -d '\r')" | tee -a out/cellular-holders.txt
+          done
+          python3 lab/session-survival/emulator_networks.py switch --cycles 3 | tee out/default-switch.jsonl
+      - name: The server
+        run: |
+          nohup lab/session-survival/fetch_fill_server.sh out 10.0.2.2 > out/server-script.log 2>&1 &
+          timeout 1500 bash -c 'until [[ -s out/transport.json ]]; do sleep 2; done'
+          sleep 5 && cat out/transport.json out/get-origin.txt && tail -3 out/server.log && pgrep -f series-server
+      - name: The cell, as the sitting runs it
+        run: |
+          python3 lab/session-survival/emulator_networks.py watch > out/watch.jsonl &
+          WATCH=$!
+          for _ in $(seq 60); do python3 lab/session-survival/emulator_networks.py networks | grep -q CELLULAR || break; sleep 2; done
+          SPKI="$(cat out/spki.txt)" BROWSER=org.chromium.chrome \
+            lab/session-survival/fetch_fill_phone.sh out out/transport.json "$(cat out/get-origin.txt)"
+          echo "clocks: emulator $(adb shell date +%s%3N | tr -d '\r') host $(date +%s%3N)" | tee out/emulator-clocks.txt
+          kill "$WATCH" || true
+          python3 lab/session-survival/emulator_networks.py rounds out/handover.jsonl out/watch.jsonl out/emulator-clocks.txt \
+            | tee out/rounds.jsonl
+          python3 lab/session-survival/handover.py summary out/handover.jsonl out/path.jsonl | tee out/summary.txt
+          python3 lab/session-survival/handover.py lab-get-summary out/handover.jsonl out/lab-get.jsonl | tee out/summary-fetch.txt
+          python3 lab/session-survival/handover.py trial out/handover.jsonl out/path.jsonl out/lab-get.jsonl | tee out/trial.txt
+      - if: always()
+        run: |
+          pkill -f series-server || true
+          rm -f out/key.pem && cp emulator.log chromium.sha256 out/ || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: fetch-fill-phone
+          path: out/
