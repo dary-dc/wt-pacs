@@ -36,7 +36,9 @@ Starter woken: 2026-12-23 17:35 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
 | BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
-| BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
+| BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 12-23: B1, B2, B3; m1, m2) | 12-23 18:20 | — | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
+| BY-HAND-REPORTS-FIX-REVIEW (appended by BY-HAND-REPORTS-REVIEW, 12-23) | 12-23 18:20 | BY-HAND-REPORTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
+| BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-FIX-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
 | BY-HAND-ANY-HOST-REVIEW | 12-23 17:30 | BY-HAND-ANY-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
@@ -4810,6 +4812,24 @@ Also check, found while the page's steps were rehearsed on a host (12-23): (1) t
 `/series/metadata`, a folder the host does not have, so it answers 404: point it at `/srv/wt-pacs-studies/`; (2) nginx's workers
 can write the report log again after it is rotated and reopened; (3) another site of the host may already listen on
 `127.0.0.1:8765`, so the report's inner hop has its port as a setting. Each absent from the page is a finding.
+
+### BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 2026-12-23)
+
+*Plan.* Decides: whether the by-hand page serves `/series/metadata`, keeps reports through a log reopen, and runs beside
+another listener on 8765. From `docs/queue/BY-HAND-REPORTS-REVIEW/findings.md`, simplest first, on `claude/host-by-hand`:
+B1 `page()` also rewrites `/studies/` to `/srv/wt-pacs-studies/`, and `check()` asks `/series/metadata` for 200;
+B2 step 2's reports folder owned by nginx's worker user (read from `nginx -T`'s `user`), `0700`, *What lands* and step 2's
+reason corrected, and one line on rotation (the page does none; rename, then `nginx -s reopen`); B3 a setting `INNER=8765`
+written by `page()` into `HTTP_LISTEN` and the report's `proxy_pass`, and checked free at step 1; m1 the setting named
+`VISIT_REPORTS` as the image names it, `0` or `1` and nothing else. Removes nothing; adds one setting. Ruled out: a
+logrotate file or a script left on the host. Checked by: `by-hand.yml` green on all four runners at the pushed commit,
+with one more step on the `REPORTS=1` runners: rename `visits.log`, `nginx -s reopen`, a team's report is one line of the
+new file and the error log holds no `[emerg]` for it; `INNER` set to another port on one runner; a mutant per finding
+(the `/studies/` rewrite removed; the folder root's again; `INNER` ignored by `proxy_pass`) red. Runners only.
+
+### BY-HAND-REPORTS-FIX-REVIEW
+
+Blind, §Reviews: B1 to B3, m1 and m2 closed, the mutants rerun, nothing else changed.
 
 ### BY-HAND-ANY-HOST (the coordinating session, 2026-12-23)
 
