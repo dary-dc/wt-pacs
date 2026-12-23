@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 08:02 UTC
-heartbeat: 2026-12-23 08:05 UTC
+heartbeat: 2026-12-23 08:07 UTC
 by: 8aKCqB94
-outputs: (none yet)
+outputs: claude/work-ledger 19ccb3fa2 (docs/queue/TCP-CONTROLLERS-REVIEW/findings.md); reviewed claude/tcp-controllers 21063ded1, PR 723, not merged
 
 ## Plan
 
@@ -21,3 +21,10 @@ then rerun. Ends "ready to merge: branch, commit" or fix rows appended with thei
 2026-12-23 08:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Not ready to merge: one blocker. PR 723 (claude/tcp-controllers 21063ded1), read blind: the page (§1–§9 at ad45c52f5) was pushed before the pilot and the counted run (51258674562 at 1b10625d1); §1–§6 did not change after that. The 1 440 rows are what the page says: 144 cells of 10 rounds, none VOID, every controller read back per socket. Every median and ratio in §10 was recomputed from the rows with my own script and matches. summary.py reproduces summary.md byte for byte. Both new tests fail under their mutants. Nothing outside the brief changed. The scratch merge onto claude/fast-link-run has no conflict and its line docs are within size.
+B1: §10's outcome, §11 (the owner's text) and design.md T6 say WebTransport filled 1–7 % ahead of the WebSocket under the same controller family. Under CUBIC the rows show the opposite: WS-cubic took 0.93× WT-cubic's time on the policer (a confirmed `better`) and 0.81–0.84× on bursty loss (a tie by the A/A rule). §1's verdict stands: the controller, not the transport.
+Minors m1–m3 (bytes owed 34.3 MB not 36.4; the resent share 120 % not 113 %; two rounding points) are in docs/queue/TCP-CONTROLLERS-REVIEW/findings.md.
+Action: TCP-CONTROLLERS-PAGE-FIX and its review appended (19ccb3fa2). The line doc is left to that fix row: this review pushed nothing to the branch it reviews.
+Fixtures: GitHub ubuntu-24.04 runners, 4 cores, the relay's TUN plane, 20–50 Mbit/s, one reader, 2 MB HTJ2K frames. A runner's times are compared only between interleaved arms.
+For the owner, in plain words: the measurement was done right, and its main answer holds: the congestion controller sets how fast a series fills on a lossy link, not QUIC against TCP. One sentence you would read is wrong. "QUIC finished 1–7 % ahead" is true under BBR only. Under CUBIC the WebSocket was as fast or faster. A small fix row corrects the text.
