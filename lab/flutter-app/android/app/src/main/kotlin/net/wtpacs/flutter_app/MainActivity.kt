@@ -25,7 +25,7 @@ class MainActivity : FlutterActivity() {
           producer = engine.renderer.createSurfaceProducer().also { it.setSize(side, side) }
           bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
           watchNetwork(channel)
-          result.success(mapOf("texture" to producer.id(), "visit" to (intent.getStringExtra("visit") ?: "plain"), "files" to filesDir.path))
+          result.success(mapOf("texture" to producer.id(), "visit" to (intent.getStringExtra("visit") ?: "plain"), "files" to getExternalFilesDir(null)!!.path))
         }
         "present" -> {
           bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(call.argument<ByteArray>("rgba")!!))

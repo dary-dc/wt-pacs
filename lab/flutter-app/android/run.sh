@@ -9,6 +9,8 @@ SBND=$1 METADATA=$2
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-2}"
 PKG=net.wtpacs.flutter_app
+# The app's external files, which the shell reads and writes: a release package refuses run-as.
+FILES=/sdcard/Android/data/$PKG/files
 
 source "$HERE/../serve.sh"
 trap 'kill "$SERVED" 2>/dev/null || true; adb shell svc wifi enable || true' EXIT
@@ -16,7 +18,7 @@ serve "$SBND" "$METADATA" "$OUT/host" 10.0.2.2
 (cd "$HERE/.." && flutter build apk --release --target-platform android-x64 >"$OUT/flutter-build.log" 2>&1) || { tail -60 "$OUT/flutter-build.log"; exit 1; }
 adb install -r "$HERE/../build/app/outputs/flutter-apk/app-release.apk" >/dev/null
 
-has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
+has() { [[ "$(adb shell "test -e $FILES/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
 wait_for() {
   for _ in $(seq "$2"); do has "$1" && return 0; sleep 1; done
   return 1
@@ -36,7 +38,7 @@ visit() {
       echo "$(date -u +%T.%N) before: $(default_network)" >>"$dir/switch.log"
       adb shell svc wifi disable
       echo "$(date -u +%T.%N) wifi disabled: $(default_network)" >>"$dir/switch.log"
-      adb shell run-as "$PKG" touch files/go
+      adb shell touch "$FILES/go"
       sleep 20
       echo "$(date -u +%T.%N) before enable: $(default_network)" >>"$dir/switch.log"
       adb shell svc wifi enable
@@ -48,7 +50,7 @@ visit() {
   wait_for "done-$kind.json" 900 || echo "no done-$kind.json within 900 s" >>"$dir/timeout.txt"
   adb exec-out screencap -p >"$dir/screen.png"
   for f in "$kind.json" first.rgba first.samples jump.rgba jump.samples scroll.rgba scroll.samples; do
-    has "$f" && adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"
+    has "$f" && adb exec-out cat "$FILES/$f" >"$dir/$f"
   done
   timeout 30 adb logcat -d -s flutter:V AndroidRuntime:E >"$dir/logcat.txt" 2>&1 || true
   echo "round $round $kind: $(head -c 300 "$dir/$kind.json" 2>/dev/null || echo none)"
