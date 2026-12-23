@@ -158,6 +158,12 @@ Setup runs fix the harness, never the passes or the rules; one round each, rows 
 
 ## Results
 
+*The owner, 2026-12-23 13:45, on the row that asked for this page:* "the page's own WebTransport cannot move, so this way
+adds nothing to the goal. The row ends with what its setup runs showed; no counted run, no review." The session running
+it did not re-read its brief before the counted run below, which started at 14:3x UTC, after that word. The run is kept
+as measured, since it is pushed and agrees with setup run 2; it decides nothing for the goal, and nothing below asks for
+more of this way.
+
 **Run 51355742467 at `22c0f68b4`**, 2026-12-23, 3 rounds, the protocol as pushed at `67340eb0b` and amended (the
 runtimes, the carrier's reading) before any counted run. Rows, the server's output, each connection and the tables:
 [`viewer-over-its-own-webtransport/run-51355742467-22c0f68b4/`](viewer-over-its-own-webtransport/run-51355742467-22c0f68b4/tables.md).
@@ -206,8 +212,9 @@ a real certificate in place of the test root.
 **Problems found, and their action.** (1) The lab check's `SharedArrayBuffer` test: already guarded in PR 716 (setup run 1).
 (2) The Android emulator's QUIC loss moving fills to the WebSocket: the emulator's network, nothing to do in the product;
 a phone run says whether a phone loses so. (3) A return from the background moving the page to the WebSocket for the
-rest of the page (iOS 26.5, 1 of 6): whether a session found silent after the page was hidden should re-dial
-WebTransport instead is a row of its own (§For the owner).
+rest of the page (iOS 26.5, 1 of 6, in the counted run): whether a session found silent after the page was hidden
+should re-dial WebTransport first concerns any hidden page, a browser tab included; no row is queued for it, since the
+owner ended this way before the run that found it (§For the owner).
 
 ## For the owner, in plain words
 
@@ -220,6 +227,7 @@ asked. Two things to know: the app must serve the page from its own address and 
 address; and the viewer sometimes falls back to the backup connection when the fast one goes quiet (on the emulator
 because its network drops many packets; once on iPhone after the app came back from the background), and then stays on
 it for the rest of the session. These are simulators and emulators, not phones, and iOS 27 was not available to test.
-**Owner's choice:** whether this way (the app only a shell around the page) is the first one to build an app on, since it
-needs the least new code; and whether a page coming back from the background should try the fast connection again
-before settling on the backup.
+You had already set this way aside (its fast connection cannot follow the phone from Wi-Fi to mobile data without
+reconnecting); the full run above was made by mistake after that, and is kept only as a record. **Owner's choice:**
+whether a page coming back from the background, in an app or a browser tab, should try the fast connection again before
+settling on the backup for the rest of the session: a row for it if you want it.
