@@ -325,6 +325,11 @@ protocol draws its seed at the start and writes it in the rows' first line. The 
 from the dev server's loss rows of steps 1–3.
 
 ### 6. The app-shell probe (APKs above)
+**For the next sitting (2026-12-23, PROBE-LOOPBACK-FIX):** the probe APKs are those of `claude/probe-loopback-fix` `c369e52a9`, CI run 51259735160 (workflow
+`android-probe-loopback-fix.yml`, artifact `probe-loopback-fix`, `apks/`; JDK 17.0.21.1, Gradle 8.14.3, `platforms;android-37.0`):
+`app-cleartextAllowed-debug.apk` `bd0c21ee6d497b95bafa110d031783abe2dde10b256d1e81ddddd3955684da94`,
+`app-cleartextDefault-debug.apk` `8fd93eb642e27f000433a510dec8556e9c3a46efbb56f8c728373b59bce77364`. The echo listens on `127.0.0.1`
+(the first sitting's listened on `::1`), and the buttons sit below the app's name, not under a title bar: press them by touch. These replace the table's two probe rows.
 `$ADB uninstall net.wtpacs.appshellprobe; $ADB uninstall net.wtpacs.appshellprobe.cleartextdefault` (no error if absent),
 then `$ADB install -r` each APK (done at the cut, for W3). In *App shell probe*, one load per launch, the app relaunched between: "App page, the
 client's headers" (I4), "+ Document-Isolation-Policy" (I1), "+ Document-Isolation-Policy, empty allowlist" (I3); in
@@ -332,6 +337,8 @@ client's headers" (I4), "+ Document-Isolation-Policy" (I1), "+ Document-Isolatio
 loaded once more, then recorded as failed. W3 ran at the cut.
 
 ### 7. The local links, timed
+**For the next sitting (2026-12-23):** the APKs of step 6's note. It repeats W1, W2, W1t and the timed WebSocket beside one other link. Before
+any timed visit the page opens the WebSocket once; if it cannot, a red line at the top says so within 20 s and the run leaves it out: stop there and record the line.
 Phone on the charger, screen on, nothing else in front: *App shell probe* → "Local links, timed (about 25 min)", no
 query parameters. Then:
 ```bash
