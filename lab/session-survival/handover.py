@@ -7,6 +7,7 @@ how long does the reader wait. docs/transport/evidence/connection-migration.md �
   handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
   handover.py lab-get-summary rows.jsonl lab-get-rows.jsonl
+  handover.py trial rows.jsonl path-rows.jsonl lab-get-rows.jsonl
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
 (WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
@@ -14,11 +15,13 @@ HTTP/3 fetch beside the fill as well (docs/transport/evidence/http3-switch.md). 
 for the fetch arm from S's two logs (`h3.sh phone`, addresses labelled): docs/transport/evidence/h3-fetch.md §The rule for
 the phone's cells with S; `lab-get-summary` from the product server's lab GET rows instead
 (docs/transport/evidence/frames-over-http3.md). `--pace 0` is a fill: W's as one `want`, the fetch arm's as one ranged
-GET; the arm `fetch-fill` is the fetch arm's fill whatever the pace.
+GET; the arm `fetch-fill` is the fetch arm's fill whatever the pace. `trial` reads the phone's trial of that fill against
+WebTransport at its best (docs/transport/evidence/frames-over-http3.md §The phone cell).
 """
 import argparse
 import calendar
 import json
+import math
 import os
 import random
 import re
@@ -83,7 +86,8 @@ def arm_orders(arms, rounds, seed):
 def run(a):
     devtools.forward(a.adb, a.port)
     with open(a.out, "a") as out:
-        for r, order in enumerate(arm_orders(a.arms.split(","), a.rounds, a.seed)):
+        orders = [o.split(",") for o in a.order.split(";")] if a.order else arm_orders(a.arms.split(","), a.rounds, a.seed)
+        for r, order in enumerate(orders):
             for arm in order:
                 began = time.time() * 1000
                 pace = 0 if arm == "fetch-fill" else a.pace
@@ -197,8 +201,6 @@ def verdict_fetch(row, addresses, moves):
         return {"outcomes": ["void"], "why": f"a GET before the first switch over {', '.join(before)}"}
     address = lambda g: addresses.get((res["tag"], g["g"]))
     moves = [(t, a) for t, a in moves if row["began"] <= t <= row["ended"]]
-    arrivals = sorted([res["issuedAt"]] + [f["at"] for f in res["frames"]])
-    gaps = list(zip(arrivals, arrivals[1:]))
     switches = []
     for s, start, end in zip(row["switches"], at, at[1:] + [float("inf")]):
         in_span = [g for g in gets if start <= g["startedAt"] < end]
@@ -210,7 +212,6 @@ def verdict_fetch(row, addresses, moves):
         other = sorted({g["protocol"] for g in in_span if g.get("protocol") not in (None, "h3")})
         waits = [f["at"] - f["askedAt"] for f in res["frames"]
                  if "askedAt" in f and start - IN_FLIGHT_MS <= f["askedAt"] < end - IN_FLIGHT_MS]
-        silences = [b - a for a, b in gaps if a < end and b > start]
         switches.append({
             "to": s["to"],
             "outcome": "fell back" if other else "died" if retried or new else "moved" if moved_to else "kept",
@@ -220,7 +221,7 @@ def verdict_fetch(row, addresses, moves):
             "retried": retried,
             "protocols": other,
             "longest_wait_ms": round(max(waits)) if waits else None,
-            "longest_silence_ms": round(max(silences)) if silences else None,
+            "longest_silence_ms": silence(res, start, end),
         })
     return {
         "outcomes": [s["outcome"] for s in switches],
@@ -229,6 +230,66 @@ def verdict_fetch(row, addresses, moves):
         "unclaimed_moves": sorted([t, a] for t, a in moves if a and t < at[0] - CLOCK_SLACK_MS),
         "switches": switches,
     }
+
+
+def silence(res, start, end):
+    """The longest gap between frames' arrivals, the first ask standing for the first, that overlaps `start` to `end`."""
+    arrivals = sorted([res["issuedAt"]] + [f["at"] for f in res["frames"]])
+    gaps = [b - a for a, b in zip(arrivals, arrivals[1:]) if a < end and b > start]
+    return round(max(gaps)) if gaps else None
+
+
+def decide(tries, fill="fetch-fill"):
+    """The phone cell's pre-registered reading of `tries` ({round, arm, outcomes, silences}): the best WebTransport arm is
+    the one with the shortest median silence at the drop; the fill is refuted if it died or fell back at most of its drops,
+    or if, paired by round with that arm, its silence at the drop was not shorter in most rounds, unless the paired
+    differences' median lies within two standard errors of nought (§7's noise rule: then not decided at this n)."""
+    counted = [t for t in tries if t["outcomes"] != ["void"]]
+    drop = {(t["round"], t["arm"]): t["silences"][0] for t in counted if t["silences"][0] is not None}
+    back = {}
+    for t in counted:
+        if len(t["silences"]) > 1 and t["silences"][1] is not None:
+            back.setdefault(t["arm"], []).append(t["silences"][1])
+    medians = {}
+    for (_, arm), s in drop.items():
+        medians.setdefault(arm, []).append(s)
+    medians = {arm: statistics.median(v) for arm, v in sorted(medians.items())}
+    best = min((arm for arm in medians if arm != fill), key=medians.get, default=None)
+    fills = [t for t in counted if t["arm"] == fill]
+    lost = sum(t["outcomes"][0] in ("died", "fell back") for t in fills)
+    diffs = [drop[(t["round"], fill)] - drop[(t["round"], best)] for t in fills
+             if (t["round"], fill) in drop and (t["round"], best) in drop]
+    shorter = sum(d < 0 for d in diffs)
+    median = statistics.median(diffs) if diffs else None
+    se = 1.25 * statistics.stdev(diffs) / math.sqrt(len(diffs)) if len(diffs) > 1 else math.inf
+    if not fills or not diffs:
+        verdict = "void"
+    elif lost * 2 > len(fills):
+        verdict = "refuted: the fill died or fell back at most drops"
+    elif abs(median) <= 2 * se:
+        verdict = "not decided at this n"
+    elif (len(diffs) - shorter) * 2 > len(diffs):
+        verdict = "refuted: not shorter than the best WebTransport arm in most rounds"
+    else:
+        verdict = "holds"
+    return {"best": best, "drop_median_ms": medians, "back_median_ms": {a: statistics.median(v) for a, v in sorted(back.items())},
+            "fill_drops": len(fills), "fill_lost": lost, "paired_rounds": len(diffs), "shorter": shorter,
+            "median_difference_ms": median, "standard_error_ms": None if math.isinf(se) else round(se), "verdict": verdict}
+
+
+def trial(a):
+    rows = [json.loads(l) for l in open(a.rows) if l.strip()]
+    path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
+    addresses, moves = lab_get_logs(json.loads(l) for l in open(a.lab_get_rows) if l.strip())
+    tries = []
+    for row in rows:
+        v = verdict_fetch(row, addresses, moves) if row["arm"].startswith("fetch") else verdict(row, path_rows)
+        at = [s["at"] for s in row["switches"]]
+        spans = zip(at, at[1:] + [float("inf")])
+        silences = [silence(row["result"], start, end) for start, end in spans] if v["outcomes"] != ["void"] else []
+        tries.append({"round": row["round"], "arm": row["arm"], "outcomes": v["outcomes"], "silences": silences})
+        print(json.dumps(tries[-1]))
+    print(json.dumps(decide(tries)))
 
 
 def fetch_summary(a):
@@ -317,6 +378,7 @@ def main(argv=None):
     r.add_argument("--rounds", type=int, default=4)
     r.add_argument("--arms", default="built", help="comma-separated; an arm may add query flags: built&change=recycle")
     r.add_argument("--seed", type=int)
+    r.add_argument("--order", help="each round's arms, rounds split by ';', as a protocol writes them: in place of --arms, --rounds, --seed")
     r.add_argument("--fill", type=int, default=60)
     r.add_argument("--pace", type=int, default=500, help="ms between asks; 0, one fill")
     r.add_argument("--series", default="usb_cine", help="the fetch arm's series on S")
@@ -336,8 +398,12 @@ def main(argv=None):
     g = sub.add_parser("lab-get-summary")
     g.add_argument("rows")
     g.add_argument("lab_get_rows")
+    t = sub.add_parser("trial")
+    t.add_argument("rows")
+    t.add_argument("path_rows")
+    t.add_argument("lab_get_rows")
     a = ap.parse_args(argv)
-    {"run": run, "summary": summary, "fetch-summary": fetch_summary, "lab-get-summary": lab_get_summary}[a.cmd](a)
+    {"run": run, "trial": trial, "summary": summary, "fetch-summary": fetch_summary, "lab-get-summary": lab_get_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":

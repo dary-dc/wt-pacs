@@ -469,6 +469,57 @@ class H3Verdict(unittest.TestCase):
         self.assertEqual(handover.h3_verdict(with_h3(round_row(network="cellular")), []), {"h3": "void"})
 
 
+class Trial(unittest.TestCase):
+    ARMS = ("built", "built&change=redial", "built&change=recycle", "fetch-fill")
+
+    def tries(self, drops, outcomes=None, void=()):
+        """One try an arm a round, its silence at the drop from `drops[arm][round]`, 500 ms at the return."""
+        return [{"round": r, "arm": arm, "outcomes": ["void"] if (r, arm) in void else
+                 (outcomes or {}).get(arm, ["moved", "moved"] if arm == "fetch-fill" else ["died", "died"]),
+                 "silences": [] if (r, arm) in void else [drops[arm][r], 500]}
+                for arm in drops for r in range(len(drops[arm]))]
+
+    def test_a_silence_is_the_longest_gap_between_arrivals_that_overlaps_the_span(self):
+        """Gaps wholly before or after the span are not its; the first ask stands for the first arrival."""
+        res = {"issuedAt": 0, "frames": [{"at": 1000}, {"at": 2000}, {"at": 5000}, {"at": 6000}, {"at": 9000}]}
+        self.assertEqual(handover.silence(res, 2500, 5500), 3000)
+        self.assertEqual(handover.silence(res, 100, 200), 1000)
+        self.assertIsNone(handover.silence(res, 9500, 10_000))
+
+    def test_the_best_webtransport_arm_is_the_shortest_median_at_the_drop_and_the_fill_beats_it(self):
+        """The fill is paired with the best (a) arm, not the shipped one, and holds when clearly shorter in most rounds."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "built&change=redial": [1500, 1600, 1550, 1650],
+                        "built&change=recycle": [2000, 2100, 1900, 2050], "fetch-fill": [1000, 1100, 1050, 900]})
+        v = handover.decide(d)
+        self.assertEqual(v["best"], "built&change=redial")
+        self.assertEqual((v["paired_rounds"], v["shorter"]), (4, 4))
+        self.assertEqual(v["verdict"], "holds")
+
+    def test_a_fill_shorter_than_as_shipped_but_not_than_the_best_is_refuted(self):
+        """Beating `built` alone is not enough: the pairing is with the best arm of the sitting."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "built&change=redial": [1000, 1050, 1100, 950],
+                        "fetch-fill": [1500, 1600, 1550, 1650]})
+        self.assertTrue(handover.decide(d)["verdict"].startswith("refuted: not shorter"))
+
+    def test_a_fill_that_died_at_most_drops_is_refuted_whatever_its_silence(self):
+        """The outcome clause is a count and needs no noise rule."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "fetch-fill": [100, 100, 100, 100]},
+                       outcomes={"fetch-fill": ["died", "moved"]})
+        self.assertTrue(handover.decide(d)["verdict"].startswith("refuted: the fill died"))
+
+    def test_a_difference_within_two_standard_errors_of_nought_is_not_decided(self):
+        """Rounds that split both ways by large margins decide nothing at this n."""
+        d = self.tries({"built": [1500, 1500, 1500, 1500], "fetch-fill": [500, 2600, 400, 2700]})
+        self.assertEqual(handover.decide(d)["verdict"], "not decided at this n")
+
+    def test_a_void_try_is_neither_paired_nor_counted(self):
+        """A void best-arm try drops its round from the pairing; a void fill is not one of its drops."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "fetch-fill": [1000, 1100, 1050, 900]},
+                       void={(0, "built"), (3, "fetch-fill")})
+        v = handover.decide(d)
+        self.assertEqual((v["fill_drops"], v["paired_rounds"]), (3, 2))
+
+
 class Ready(unittest.TestCase):
     def evaluate_raising(self, message):
         def evaluate(page, expression):
