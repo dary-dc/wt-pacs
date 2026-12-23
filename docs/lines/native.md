@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-21 (its timed local links). **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise; the app shell probe 2026-12-23 (its loopback address and title bar). **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -43,6 +43,10 @@ only where it beats the browser on a measurement.
   study's 16-frame bands for a 130-frame fill) and minor findings, all closed 2026-12-21: the thresholds restated from the
   study's script at 130 frames, the frame rule allowing half the clock bracket, the clock mapping tested in the smoke.
   Owed: the review of those fixes, then the run on the phone.
+  Fixed 2026-12-23 (`claude/probe-loopback-fix`, draft into `claude/app-shell-probe`, its review owed): the phone's first sitting
+  answered no WebSocket check because the echo listened on `::1` (Android's loopback address) and the page dials `127.0.0.1`;
+  the echo now binds `127.0.0.1` and hands the page its URL; the start screen has no action bar over its buttons; the timed
+  links say in plain words when the WebSocket does not open. A CI workflow builds both APKs and taps every load on an emulator.
 * **Seen, not traced**: in a `view` cine run with `--check` each frame was decoded twice; a failed cache write still
   marks the frame written. Theory first, then a failing test.
 
@@ -52,7 +56,7 @@ only where it beats the browser on a measurement.
 | --- | --- | --- |
 | #367, #250 | the demo tip, then `claude/core`, into `main` | open; the owner's word |
 | #277, #278 | parity with the browser's display controls and cine; the window timed against the browser (interim) | on `claude/core-fold-2026-10-30`, unreviewed as product |
-| #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review |
+| #584 | the app shell probe (`lab/devices/app-shell-probe/`) | draft; the local links' review fixes owe their review; the loopback fix (2026-12-23) owes its review |
 | #211 | step 1's lab check behind the relay (`claude/native-core-2`) | open; run 2026-10-28, a tie ([`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)); whether a tie closes step 1 is the owner's |
 
 ## Owed runs
