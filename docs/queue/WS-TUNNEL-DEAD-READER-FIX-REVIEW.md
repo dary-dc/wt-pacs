@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 23:32 UTC
-heartbeat: 2026-12-23 23:33 UTC
+heartbeat: 2026-12-23 23:35 UTC
 by: mxjYtvSL
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-23 23:35 UTC: 23:55 UTC: nginx 1.24.0/1.28.0 function identical, no downstream read timer (checked); product image's nginx.conf (1.29-alpine-slim c9366b8c amd64) sets keepalive_timeout 65, README/PR say 75 (minor); next: gate on fix tip, scratch merge, findings
 2026-12-23 23:33 UTC: 23:45 UTC: plan pushed; pre-registration (92f46476b before run 51446986333 on 0148c6274) checked; committed rows = artifact 17716642944 byte for byte; §7.T table recomputed, all ranges hold; next: nginx source at tags, fix diff, gate, scratch merge
 2026-12-23 23:32 UTC: claimed. Next: the brief.
 
