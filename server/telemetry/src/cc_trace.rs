@@ -241,7 +241,7 @@ mod tests {
     use wtransport::quinn::congestion::{BbrConfig, CubicConfig};
 
     /// A traced BBR writes one row per batch with the window an untraced one driven alike reports,
-    /// and its mode: quinn's BBR enters ProbeRtt at its first batch, before it has an estimate.
+    /// and its mode: Startup at its first batch (patches/quinn-proto-0.11.19-bbr-min-rtt-from-start.patch).
     #[test]
     fn a_batch_writes_the_inner_window_and_mode() {
         let path = std::env::temp_dir().join(format!("cc-trace-{}.jsonl", std::process::id()));
@@ -265,7 +265,7 @@ mod tests {
         let rows = std::fs::read_to_string(&path).unwrap();
         let row: serde_json::Value = serde_json::from_str(rows.lines().next().unwrap()).unwrap();
         assert_eq!(row["window"], plain.window());
-        assert_eq!(row["mode"], "ProbeRtt");
+        assert_eq!(row["mode"], "Startup");
         assert_eq!(row["t_us"], 5000);
         std::fs::remove_file(&path).unwrap();
     }

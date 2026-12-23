@@ -1,0 +1,145 @@
+server	cell	round	arm	first_s	again_s	jump_wait_s	late_n	late_s	probe_rtt	old_port_kb
+default	W-jump	0	move	0.4191		0.8177	0	0		
+default	W-jump	0	make-before-break	0.4186	0.4058	0.9037	0	0		
+default	W-jump	0	reconnect	0.4018	0.4193	0.9197	0	0		
+default	W-jump	1	make-before-break	0.3975	0.6073	1.1031	0	0		
+default	W-jump	1	reconnect	0.4161	0.4793	0.9776	0	0		
+default	W-jump	1	move	0.4312		0.7962	0	0		
+default	W-jump	2	move	0.3956		0.8296	0	0		
+default	W-jump	2	make-before-break	0.3966	0.408	0.9041	0	0		
+default	W-jump	2	reconnect	0.3823	0.4845	0.9856	0	0		
+default	W-jump	3	make-before-break	0.3908	0.403	0.9006	0	0		
+default	W-jump	3	reconnect	0.3867	0.3876	0.8874	0	0		
+default	W-jump	3	move	0.3903		0.7973	0	0		
+default	W-jump	4	make-before-break	0.3888	0.422	0.9207	0	0		
+default	W-jump	4	reconnect	0.3891	0.4093	0.9067	0	0		
+default	W-jump	4	move	0.4299		0.7943	0	0		
+default	W-jump	5	reconnect	0.3897	0.6605	1.1597	0	0		
+default	W-jump	5	make-before-break	0.3891	0.3877	0.8847	0	0		
+default	W-jump	5	move	0.4307		0.8272	0	0		
+default	W-jump	6	reconnect	0.4865	0.4043	0.9063	0	0		
+default	W-jump	6	move	0.408		0.8272	0	0		
+default	W-jump	6	make-before-break	0.4056	0.6038	1.1007	0	0		
+default	W-jump	7	move	0.4099		0.7950	0	0		
+default	W-jump	7	reconnect	0.4837	0.388	0.8851	0	0		
+default	W-jump	7	make-before-break	0.3982	0.6629	1.1630	0	0		
+default	W-jump	8	make-before-break	0.3849	0.6594	1.1572	0	0		
+default	W-jump	8	move	0.43		0.8289	0	0		
+default	W-jump	8	reconnect	0.3942	0.4854	0.9832	0	0		
+default	W-jump	9	make-before-break	0.3962	0.4186	0.9158	0	0		
+default	W-jump	9	move	0.4195		0.8275	0	0		
+default	W-jump	9	reconnect	0.5175	0.3942	0.8957	0	0		
+default	W-jump	10	move	0.4089		0.7922	0	0		
+default	W-jump	10	make-before-break	0.4077	0.4069	0.9035	0	0		
+default	W-jump	10	reconnect	0.4303	0.4845	0.9835	0	0		
+default	W-jump	11	reconnect	0.3939	0.4844	0.9839	0	0		
+default	W-jump	11	move	0.3823		0.8039	0	0		
+default	W-jump	11	make-before-break	0.3918	0.484	0.9798	0	0		
+default	W-read	0	reconnect	0.4046			0	0		
+default	W-read	0	move	0.3905			0	0		
+default	W-read	0	make-before-break	0.4046			0	0		
+default	W-read	1	reconnect	0.4292			0	0		
+default	W-read	1	make-before-break	0.4351			0	0		
+default	W-read	1	move	0.3853			0	0		
+default	W-read	2	move	0.4054			0	0		
+default	W-read	2	reconnect	0.3901			1	0.0170		
+default	W-read	2	make-before-break	0.4279			1	0.1139		
+default	W-read	3	make-before-break	0.4036			0	0		
+default	W-read	3	reconnect	0.3899			0	0		
+default	W-read	3	move	0.4175			0	0		
+default	W-read	4	make-before-break	0.4305			0	0		
+default	W-read	4	reconnect	0.4048			0	0		
+default	W-read	4	move	0.4306			0	0		
+default	W-read	5	move	0.4008			0	0		
+default	W-read	5	make-before-break	0.3873			0	0		
+default	W-read	5	reconnect	0.4308			0	0		
+default	W-read	6	make-before-break	0.383			1	0.0472		
+default	W-read	6	move	0.3924			0	0		
+default	W-read	6	reconnect	0.4093			1	0.1449		
+default	W-read	7	move	0.3822			0	0		
+default	W-read	7	make-before-break	0.4207			0	0		
+default	W-read	7	reconnect	0.3901			0	0		
+default	W-read	8	move	0.4226			0	0		
+default	W-read	8	make-before-break	0.3984			1	0.0465		
+default	W-read	8	reconnect	0.4133			1	0.1446		
+default	W-read	9	move	0.3856			0	0		
+default	W-read	9	reconnect	0.4048			1	0.0493		
+default	W-read	9	make-before-break	0.4181			1	0.0540		
+default	W-read	10	reconnect	0.4135			0	0		
+default	W-read	10	make-before-break	0.4292			0	0		
+default	W-read	10	move	0.4837			0	0		
+default	W-read	11	reconnect	0.4231			0	0		
+default	W-read	11	move	0.4248			0	0		
+default	W-read	11	make-before-break	0.4063			0	0		
+fixed	W-jump	0	move	0.3393		0.7068	0	0		
+fixed	W-jump	0	make-before-break	0.3391	0.3399	0.8439	0	0		
+fixed	W-jump	0	reconnect	0.3396	0.34	0.8365	0	0		
+fixed	W-jump	1	make-before-break	0.339	0.34	0.8455	0	0		
+fixed	W-jump	1	move	0.3391		0.7068	0	0		
+fixed	W-jump	1	reconnect	0.3391	0.3406	0.8450	0	0		
+fixed	W-jump	2	reconnect	0.3392	0.3401	0.8397	0	0		
+fixed	W-jump	2	move	0.3391		0.7074	0	0		
+fixed	W-jump	2	make-before-break	0.3391	0.3401	0.8407	0	0		
+fixed	W-jump	3	make-before-break	0.3399	0.3402	0.8408	0	0		
+fixed	W-jump	3	move	0.339		0.7067	0	0		
+fixed	W-jump	3	reconnect	0.339	0.34	0.8440	0	0		
+fixed	W-jump	4	move	0.339		0.7063	0	0		
+fixed	W-jump	4	make-before-break	0.3398	0.34	0.8447	0	0		
+fixed	W-jump	4	reconnect	0.3393	0.34	0.8427	0	0		
+fixed	W-jump	5	move	0.3393		0.7069	0	0		
+fixed	W-jump	5	make-before-break	0.3393	0.3401	0.8425	0	0		
+fixed	W-jump	5	reconnect	0.3392	0.3401	0.8395	0	0		
+fixed	W-jump	6	move	0.3391		0.7065	0	0		
+fixed	W-jump	6	make-before-break	0.3391	0.3405	0.8454	0	0		
+fixed	W-jump	6	reconnect	0.3391	0.3402	0.8431	0	0		
+fixed	W-jump	7	make-before-break	0.339	0.34	0.8443	0	0		
+fixed	W-jump	7	reconnect	0.3393	0.34	0.8439	0	0		
+fixed	W-jump	7	move	0.3393		0.7065	0	0		
+fixed	W-jump	8	move	0.339		0.7067	0	0		
+fixed	W-jump	8	reconnect	0.339	0.34	0.8398	0	0		
+fixed	W-jump	8	make-before-break	0.3396	0.3407	0.8434	0	0		
+fixed	W-jump	9	move	0.3393		0.7056	0	0		
+fixed	W-jump	9	make-before-break	0.3393	0.3402	0.8473	0	0		
+fixed	W-jump	9	reconnect	0.3392	0.3399	0.8460	0	0		
+fixed	W-jump	10	reconnect	0.3391	0.34	0.8448	0	0		
+fixed	W-jump	10	move	0.3391		0.7067	0	0		
+fixed	W-jump	10	make-before-break	0.3398	0.3399	0.8384	0	0		
+fixed	W-jump	11	make-before-break	0.3391	0.3405	0.8394	0	0		
+fixed	W-jump	11	reconnect	0.3393	0.3401	0.8471	0	0		
+fixed	W-jump	11	move	0.3393		0.7068	0	0		
+fixed	W-read	0	make-before-break	0.3392			0	0		
+fixed	W-read	0	move	0.3391			0	0		
+fixed	W-read	0	reconnect	0.3397			0	0		
+fixed	W-read	1	reconnect	0.3391			0	0		
+fixed	W-read	1	move	0.3391			0	0		
+fixed	W-read	1	make-before-break	0.339			0	0		
+fixed	W-read	2	reconnect	0.3391			0	0		
+fixed	W-read	2	make-before-break	0.3401			0	0		
+fixed	W-read	2	move	0.3393			0	0		
+fixed	W-read	3	move	0.3392			0	0		
+fixed	W-read	3	make-before-break	0.3397			0	0		
+fixed	W-read	3	reconnect	0.3399			0	0		
+fixed	W-read	4	make-before-break	0.3391			0	0		
+fixed	W-read	4	move	0.3405			0	0		
+fixed	W-read	4	reconnect	0.3399			0	0		
+fixed	W-read	5	move	0.3391			0	0		
+fixed	W-read	5	reconnect	0.3401			0	0		
+fixed	W-read	5	make-before-break	0.3392			0	0		
+fixed	W-read	6	move	0.3392			0	0		
+fixed	W-read	6	make-before-break	0.3397			0	0		
+fixed	W-read	6	reconnect	0.3393			0	0		
+fixed	W-read	7	reconnect	0.3391			0	0		
+fixed	W-read	7	move	0.3398			0	0		
+fixed	W-read	7	make-before-break	0.3393			0	0		
+fixed	W-read	8	make-before-break	0.3397			0	0		
+fixed	W-read	8	move	0.3393			0	0		
+fixed	W-read	8	reconnect	0.339			0	0		
+fixed	W-read	9	reconnect	0.3394			0	0		
+fixed	W-read	9	make-before-break	0.3391			0	0		
+fixed	W-read	9	move	0.339			0	0		
+fixed	W-read	10	move	0.339			0	0		
+fixed	W-read	10	make-before-break	0.339			0	0		
+fixed	W-read	10	reconnect	0.3396			0	0		
+fixed	W-read	11	make-before-break	0.3393			0	0		
+fixed	W-read	11	reconnect	0.339			0	0		
+fixed	W-read	11	move	0.3391			0	0		

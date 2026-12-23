@@ -1,0 +1,145 @@
+depth	cell	round	arm	phi_s	owed_wait_s	owed_slack_s	late_n	late_max_s	end
+1	W-read	0	reconnect	0.6661			0	0.0000	done
+1	W-read	0	move	0.6661			0	0.0000	done
+1	W-read	0	make-before-break	0.6661			0	0.0000	done
+1	W-read	1	reconnect	0.9075			0	0.0000	done
+1	W-read	1	make-before-break	0.9075			0	0.0000	done
+1	W-read	1	move	0.9075			0	0.0000	done
+1	W-read	2	move	0.2695			0	0.0000	done
+1	W-read	2	reconnect	0.2695	0.6259	0.0411	0	0.0000	done
+1	W-read	2	make-before-break	0.2695	0.6263	0.0410	0	0.0000	done
+1	W-read	3	make-before-break	0.0029	0.6268	0.3069	0	0.0000	done
+1	W-read	3	reconnect	0.0029	0.6269	0.3054	0	0.0000	done
+1	W-read	3	move	0.0029			0	0.0000	done
+1	W-read	4	make-before-break	0.8092			0	0.0000	done
+1	W-read	4	reconnect	0.8092			0	0.0000	done
+1	W-read	4	move	0.8092			0	0.0000	done
+1	W-read	5	move	0.8017			0	0.0000	done
+1	W-read	5	make-before-break	0.8016			0	0.0000	done
+1	W-read	5	reconnect	0.8017			0	0.0000	done
+1	W-read	6	make-before-break	0.3049	0.6263	0.0056	0	0.0000	done
+1	W-read	6	move	0.3049			0	0.0000	done
+1	W-read	6	reconnect	0.3049	0.6271	0.0033	0	0.0000	done
+1	W-read	7	move	0.5791			0	0.0000	done
+1	W-read	7	make-before-break	0.5791			0	0.0000	done
+1	W-read	7	reconnect	0.5791			0	0.0000	done
+1	W-read	8	move	0.3025			0	0.0000	done
+1	W-read	8	make-before-break	0.3025	0.6262	0.0080	0	0.0000	done
+1	W-read	8	reconnect	0.3025	0.6259	0.0082	0	0.0000	done
+1	W-read	9	move	0.3035			0	0.0000	done
+1	W-read	9	reconnect	0.3034	0.6266	0.0062	0	0.0000	done
+1	W-read	9	make-before-break	0.3035	0.6263	0.0069	0	0.0000	done
+1	W-read	10	reconnect	0.8035			0	0.0000	done
+1	W-read	10	make-before-break	0.8035			0	0.0000	done
+1	W-read	10	move	0.8035			0	0.0000	done
+1	W-read	11	reconnect	0.5974			0	0.0000	done
+1	W-read	11	move	0.5974			0	0.0000	done
+1	W-read	11	make-before-break	0.5974			0	0.0000	done
+1	W-read-edge	0	make-before-break	0.3188	0.6264	-0.0085	1	0.0085	done
+1	W-read-edge	0	reconnect	0.3188	0.6262	-0.0083	1	0.0083	done
+1	W-read-edge	0	move	0.3188			0	0.0000	done
+1	W-read-edge	1	move	0.3498			0	0.0000	done
+1	W-read-edge	1	reconnect	0.3498			0	0.0000	done
+1	W-read-edge	1	make-before-break	0.3498			0	0.0000	done
+1	W-read-edge	2	make-before-break	0.3224	0.6260	-0.0121	1	0.0121	done
+1	W-read-edge	2	reconnect	0.3224	0.6260	-0.0134	1	0.0134	done
+1	W-read-edge	2	move	0.3224			0	0.0000	done
+1	W-read-edge	3	move	0.3462			0	0.0000	done
+1	W-read-edge	3	make-before-break	0.3462			0	0.0000	done
+1	W-read-edge	3	reconnect	0.3462			0	0.0000	done
+1	W-read-edge	4	make-before-break	0.3274	0.6264	-0.0175	1	0.0175	done
+1	W-read-edge	4	move	0.3274			0	0.0000	done
+1	W-read-edge	4	reconnect	0.3274	0.6267	-0.0175	1	0.0175	done
+1	W-read-edge	5	move	0.2994			0	0.0000	done
+1	W-read-edge	5	reconnect	0.2994	0.6262	0.0106	0	0.0000	done
+1	W-read-edge	5	make-before-break	0.2994	0.6262	0.0103	0	0.0000	done
+1	W-read-edge	6	reconnect	0.3263	0.6265	-0.0169	1	0.0169	done
+1	W-read-edge	6	make-before-break	0.3263	0.6264	-0.0161	1	0.0161	done
+1	W-read-edge	6	move	0.3263			0	0.0000	done
+1	W-read-edge	7	move	0.2906			0	0.0000	done
+1	W-read-edge	7	make-before-break	0.2905	0.6267	0.0186	0	0.0000	done
+1	W-read-edge	7	reconnect	0.2905	0.6261	0.0200	0	0.0000	done
+1	W-read-edge	8	move	0.3182			0	0.0000	done
+1	W-read-edge	8	reconnect	0.3182	0.6261	-0.0084	1	0.0084	done
+1	W-read-edge	8	make-before-break	0.3182	0.6263	-0.0091	1	0.0091	done
+1	W-read-edge	9	make-before-break	0.3460			0	0.0000	done
+1	W-read-edge	9	reconnect	0.3460			0	0.0000	done
+1	W-read-edge	9	move	0.3460			0	0.0000	done
+1	W-read-edge	10	move	0.3360			0	0.0000	done
+1	W-read-edge	10	reconnect	0.3360			0	0.0000	done
+1	W-read-edge	10	make-before-break	0.3360			0	0.0000	done
+1	W-read-edge	11	move	0.3379			0	0.0000	done
+1	W-read-edge	11	make-before-break	0.3379			0	0.0000	done
+1	W-read-edge	11	reconnect	0.3379			0	0.0000	done
+2	W-read	0	make-before-break	0.6661			0	0.0000	done
+2	W-read	0	move	0.6661			0	0.0000	done
+2	W-read	0	reconnect	0.6661			0	0.0000	done
+2	W-read	1	reconnect	0.9075			0	0.0000	done
+2	W-read	1	move	0.9075			0	0.0000	done
+2	W-read	1	make-before-break	0.9075			0	0.0000	done
+2	W-read	2	reconnect	0.2695	0.6267	0.9774	0	0.0000	done
+2	W-read	2	make-before-break	0.2694	0.6260	0.9782	0	0.0000	done
+2	W-read	2	move	0.2694			0	0.0000	done
+2	W-read	3	move	0.0029			0	0.0000	done
+2	W-read	3	make-before-break	0.0029	0.6261	1.2431	0	0.0000	done
+2	W-read	3	reconnect	0.0029	0.6264	1.2438	0	0.0000	done
+2	W-read	4	make-before-break	0.8093			0	0.0000	done
+2	W-read	4	move	0.8092			0	0.0000	done
+2	W-read	4	reconnect	0.8092			0	0.0000	done
+2	W-read	5	move	0.8017			0	0.0000	done
+2	W-read	5	reconnect	0.8017			0	0.0000	done
+2	W-read	5	make-before-break	0.8017			0	0.0000	done
+2	W-read	6	move	0.3049			0	0.0000	done
+2	W-read	6	make-before-break	0.3049	0.6266	0.9415	0	0.0000	done
+2	W-read	6	reconnect	0.3049	0.6260	0.9422	0	0.0000	done
+2	W-read	7	reconnect	0.5791			0	0.0000	done
+2	W-read	7	move	0.5791			0	0.0000	done
+2	W-read	7	make-before-break	0.5791			0	0.0000	done
+2	W-read	8	make-before-break	0.3025	0.6258	0.9452	0	0.0000	done
+2	W-read	8	move	0.3025			0	0.0000	done
+2	W-read	8	reconnect	0.3025	0.6260	0.9453	0	0.0000	done
+2	W-read	9	reconnect	0.3035	0.6258	0.9433	0	0.0000	done
+2	W-read	9	make-before-break	0.3035	0.6261	0.9436	0	0.0000	done
+2	W-read	9	move	0.3035			0	0.0000	done
+2	W-read	10	move	0.8035			0	0.0000	done
+2	W-read	10	make-before-break	0.8035			0	0.0000	done
+2	W-read	10	reconnect	0.8036			0	0.0000	done
+2	W-read	11	make-before-break	0.5974			0	0.0000	done
+2	W-read	11	reconnect	0.5974			0	0.0000	done
+2	W-read	11	move	0.5974			0	0.0000	done
+2	W-read-edge	0	reconnect	0.3188	0.6255	0.9287	0	0.0000	done
+2	W-read-edge	0	make-before-break	0.3188	0.6259	0.9276	0	0.0000	done
+2	W-read-edge	0	move	0.3188			0	0.0000	done
+2	W-read-edge	1	move	0.3498			0	0.0000	done
+2	W-read-edge	1	reconnect	0.3497			0	0.0000	done
+2	W-read-edge	1	make-before-break	0.3498			0	0.0000	done
+2	W-read-edge	2	move	0.3224			0	0.0000	done
+2	W-read-edge	2	reconnect	0.3224	0.6263	0.9248	0	0.0000	done
+2	W-read-edge	2	make-before-break	0.3224	0.6268	0.9245	0	0.0000	done
+2	W-read-edge	3	make-before-break	0.3462			0	0.0000	done
+2	W-read-edge	3	reconnect	0.3462			0	0.0000	done
+2	W-read-edge	3	move	0.3462			0	0.0000	done
+2	W-read-edge	4	reconnect	0.3274	0.6257	0.9197	0	0.0000	done
+2	W-read-edge	4	make-before-break	0.3274	0.6264	0.9194	0	0.0000	done
+2	W-read-edge	4	move	0.3274			0	0.0000	done
+2	W-read-edge	5	reconnect	0.2994	0.6258	0.9482	0	0.0000	done
+2	W-read-edge	5	move	0.2994			0	0.0000	done
+2	W-read-edge	5	make-before-break	0.2994	0.6261	0.9473	0	0.0000	done
+2	W-read-edge	6	move	0.3263			0	0.0000	done
+2	W-read-edge	6	reconnect	0.3263	0.6261	0.9207	0	0.0000	done
+2	W-read-edge	6	make-before-break	0.3263	0.6262	0.9204	0	0.0000	done
+2	W-read-edge	7	move	0.2905			0	0.0000	done
+2	W-read-edge	7	reconnect	0.2905	0.6258	0.9568	0	0.0000	done
+2	W-read-edge	7	make-before-break	0.2905	0.6257	0.9568	0	0.0000	done
+2	W-read-edge	8	make-before-break	0.3182	0.6256	0.9284	0	0.0000	done
+2	W-read-edge	8	reconnect	0.3182	0.6257	0.9295	0	0.0000	done
+2	W-read-edge	8	move	0.3182			0	0.0000	done
+2	W-read-edge	9	move	0.3460			0	0.0000	done
+2	W-read-edge	9	reconnect	0.3460			0	0.0000	done
+2	W-read-edge	9	make-before-break	0.3460			0	0.0000	done
+2	W-read-edge	10	reconnect	0.3360			0	0.0000	done
+2	W-read-edge	10	move	0.3360			0	0.0000	done
+2	W-read-edge	10	make-before-break	0.3360			0	0.0000	done
+2	W-read-edge	11	move	0.3379			0	0.0000	done
+2	W-read-edge	11	make-before-break	0.3379			0	0.0000	done
+2	W-read-edge	11	reconnect	0.3379			0	0.0000	done

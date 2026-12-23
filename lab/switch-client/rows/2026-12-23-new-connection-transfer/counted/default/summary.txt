@@ -1,0 +1,14 @@
+runs 72, misses 0: 
+P1 W-read reconnect: late in 4 of 12 rounds (phi [0.269, 0.305, 0.302, 0.303]), under 0.30 s - D_rt: 1
+P1 W-read make-before-break: late in 4 of 12 rounds (phi [0.269, 0.305, 0.302, 0.303]), under 0.30 s - D_rt: 1
+P1 W-read move: late in 0 of 12 rounds (phi []), under 0.30 s - D_rt: 0
+P1 B-read reconnect: late in 0 of 0 rounds (phi []), under 0.30 s - D_rt: 0
+P1 B-read make-before-break: late in 0 of 0 rounds (phi []), under 0.30 s - D_rt: 0
+P1 B-read move: late in 0 of 0 rounds (phi []), under 0.30 s - D_rt: 0
+P2 W-jump move - make-before-break (s): [-0.086, -0.307, -0.075, -0.103, -0.126, -0.057, -0.274, -0.368, -0.328, -0.088, -0.111, -0.176]; outside -0.16..-0.04: 5 of 12; below -0.10: 8; half_f [0.51, 0.51, 0.52, 0.51, 0.51, 0.5, 0.51, 0.51, 0.5, 0.51, 0.5, 0.52]
+P3 B-jump make-before-break - move jump_wait_s: []; move faster by > 0.1 s: 0 of 0
+P3 B-read make-before-break - move late_s: []; move faster by > 0.1 s: 0 of 0
+P4 B-jump reconnect - make-before-break (s): [], predicted []; over 0.1 s: 0 of 0
+P4 B-dead reconnect - make-before-break late sum (s): [], predicted []; over 0.1 s: 0 of 0; make-before-break late in 0; rounds apart (D_rt >= 0.5 s): 0; ready (s) mbb []
+P5 W-early reconnect - move late sum (s): [], allowed []; move better by more: 0 of 0
+P5 W-early make-before-break - move late sum (s): [], allowed []; move better by more: 0 of 0

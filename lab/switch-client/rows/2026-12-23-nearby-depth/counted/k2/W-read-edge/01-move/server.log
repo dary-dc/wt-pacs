@@ -1,0 +1,4 @@
+cert_sha256=1096c710e52ec13139415a4662d563ae46dc6723aa9518088fe0e550656e98e0
+[2m2026-12-23T20:27:46.212418Z[0m [35mTRACE[0m [1mrecv[0m[1m{[0m[3mspace[0m[2m=[0mData [3mpn[0m[2m=[0m238[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m migration initiated [3mremote[0m[2m=[0m[::ffff:10.2.0.2]:35646
+[2m2026-12-23T20:27:46.293795Z[0m [35mTRACE[0m [1mrecv[0m[1m{[0m[3mspace[0m[2m=[0mData [3mpn[0m[2m=[0m239[1m}[0m[2m:[0m[1mframe[0m[1m{[0m[3mty[0m[2m=[0mACK[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m packets lost: [2247], bytes lost: 0
+[2m2026-12-23T20:27:46.293806Z[0m [35mTRACE[0m [1mrecv[0m[1m{[0m[3mspace[0m[2m=[0mData [3mpn[0m[2m=[0m239[1m}[0m[2m:[0m[1mframe[0m[1m{[0m[3mty[0m[2m=[0mPATH_RESPONSE[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m new path validated

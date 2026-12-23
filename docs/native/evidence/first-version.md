@@ -92,7 +92,9 @@ The browser waited 1.6–2.7 s for the same (*measured*, *CD* §1), almost all i
 **How much of *nearby* covers it.** A frame `k` ahead of the reader is due `k · P` after the ask that made it wanted,
 so the reader does not wait when `k · P` is at least the wait above (*CD* §1, *derived*). At the reading pace of the one
 phone run, `P` = 0.937 s (*CD* §1): **`k = 1` covers 0.32–0.74 s + `D_os` while `D_os` < 0.19 s, `k = 2` while `D_os`
-< 1.1 s**. At a cine pace of 25 frames/s, `P` = 40 ms: `k` = 8–19 + `D_os` / 40 ms. The browser needs `k = 3` in 7 of 8
+< 1.1 s**. *Corrected 2026-12-23* ([`nearby-depth.md`](nearby-depth.md) §2): a frame owed at the switch
+was asked up to its own transfer time `T_w` before it, so `k` covers the wait only while the wait + `T_w` ≤ `k · P`; in
+the trial's emulation (wait 0.63 s, `T_w` 0.34 s) `k` = 1 falls 27 ms short at the worst moment and `k` = 2 holds. At a cine pace of 25 frames/s, `P` = 40 ms: `k` = 8–19 + `D_os` / 40 ms. The browser needs `k = 3` in 7 of 8
 rounds and `k = 4` in all (*CD* §1, its rows).
 
 What *nearby* holds ahead (*source*, `client/view/controller.js`): the memory window is `256 MiB` divided by the decoded

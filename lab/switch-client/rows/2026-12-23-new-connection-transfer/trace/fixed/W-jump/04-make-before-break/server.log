@@ -1,0 +1,4 @@
+cert_sha256=f46e1821c45b003b4a025a8d806d398a129990e15d0a65ffb7368e8e455f3832
+[2m2026-12-23T19:38:57.204850Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m PTO fired [3min_flight[0m[2m=[0m297430 [3mcount[0m[2m=[0m0 [3mspace[0m[2m=[0mData
+[2m2026-12-23T19:38:57.289221Z[0m [35mTRACE[0m [1mrecv[0m[1m{[0m[3mspace[0m[2m=[0mData [3mpn[0m[2m=[0m224[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m migration initiated [3mremote[0m[2m=[0m[::ffff:10.2.0.2]:34617
+[2m2026-12-23T19:38:57.289234Z[0m [35mTRACE[0m [2mquinn_proto::connection[0m[2m:[0m connection closed
