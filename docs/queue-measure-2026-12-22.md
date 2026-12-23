@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -34,6 +34,8 @@ Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
+| RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
 | WIFI-FIX-CODE-REVIEW | 12-23 16:19 | — | blind, of the code of `claude/wifi-loss-websocket-fix` at its tip; its status file | 12-23 17:30 |
 | SWITCH-CASES-WEIGHED | 12-23 16:19 | — | `docs/native/evidence/switch-cases.md` on `claude/switch-cases` from `claude/native-first-version`; `docs/native/design.md` §First version updated; draft PR | 12-26 12:00 |
@@ -592,8 +594,6 @@ Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the re
 | DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23 14:10: B1, M1) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-REVIEW done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEV-IMAGE-PAINT-SETTLE-REVIEW | 12-23 15:10 | — | blind, §Reviews, of PR 748; the development images built on it | 12-24 12:00 |
-| RELEASE-LAB-HOST (**held** until the development image builds at the release's tip: it fails at `987a442d2`) | 12-23 15:10 | — | the lab host at `987a442d2`, checked from outside; its status file | 12-24 12:00 |
-| RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | NATIVE-FIRST-VERSION-REVIEW | 12-23 15:10 | NATIVE-FIRST-VERSION done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-FIRST-VERSION-FIX (appended by NATIVE-FIRST-VERSION-REVIEW, 12-23 16:00: B1, M1, M2) | 12-23 16:00 | — | `claude/native-first-version`, §5 and the minors; PR 753 updated | 12-26 20:00 |
@@ -4337,8 +4337,8 @@ merge: branch, commit" or fix rows.
 
 ### RELEASE-LAB-HOST
 
-*Replaces RELEASE-GATHERED, whose push the merge of PR 741 made unnecessary. Decides:* whether the release is fit for a deploy elsewhere, which this row never does. *The commit:* `987a442d25f7dd01d165253ac0758101d03fb2f4`, `claude/release-v0`'s tip, the merge of PR 741.
-*Plan.* RELEASE-GATHERED's steps (3) to (6), read there, at this commit: the image run green at it (a push the registry refuses may be re-run once); HOST-LOCK; the deploy job in `published` mode, `health.sh`, the net-check from a GitHub runner over WebTransport and over the WebSocket, four rounds interleaved, every frame exact and drawn; a product's fault puts `0318beb2dfc7fd956d12252a5c969c60b0860dde` back and gets its fix row; the lock freed either way; the Result written for the session that deploys. This row pushes to neither `claude/release-v0` nor `main`. No host name or address anywhere. RELEASE-EMULATOR-CHECK's verdict (a stall after a Wi-Fi change, seen once in a setup run) is cited if it has landed, and is not this row's to decide.
+*Urgent: the owner reads the verdict at 17:00 UTC and deploys this commit elsewhere themself by 17:15.* *Decides:* whether `f893d77432e439190d79b935c7c9e20d022d752a` (`claude/release-v0`'s tip: PR 741, and PR 748, which makes its images build) is fit for that deploy, which this row never does.
+*Plan.* (1) Wait for the image run at that commit, started 16:25 UTC, about 7 minutes; a push the registry refuses is re-run once; do not wait for the gate, but give its state. (2) HOST-LOCK, the deploy job in `published` mode, `health.sh`, then the net-check from a GitHub runner on this commit's page: `usb_cine` over WebTransport and over the WebSocket, two rounds interleaved, every frame exact and drawn. (3) **Push the verdict first, in one line at the top of the Result: "fit" or "not fit", with the full commit.** Then two more rounds and the readings. (4) A fault of the product's puts `0318beb2dfc7fd956d12252a5c969c60b0860dde` back and gets its fix row; the lock freed either way. (5) For the session that deploys: what a reader notices against `0318beb2d`, by effect, and the known fault on Wi-Fi's loss (WIFI-LOSS-WEBSOCKET-FIX). Nothing pushed to `claude/release-v0` or `main`. No host name or address anywhere.
 
 ### RELEASE-LAB-HOST-REVIEW
 
