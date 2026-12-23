@@ -25,8 +25,8 @@ its last commit `23367a270`, tag `view/page-last`.
 ## In flight
 
 Branches outside `claude/release-v0` wait for the owner: the APIs' (§Waits), §PRs' drafts, `claude/device-round-3`,
-`claude/phone-run`. Safari's view worker held 16 s after its second paint (PR 726,
-[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): fix queued.
+`claude/phone-run`. Safari held 15 s at a hand-off (PRs 726, 731,
+[`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): restore repaints; hand-off §11.
 
 **Known, not carried by a row:**
 
