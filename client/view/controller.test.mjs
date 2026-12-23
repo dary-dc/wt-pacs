@@ -483,6 +483,27 @@ function optimalRig(answer = (i) => Promise.resolve(exactFrame(i)), opts = {}) {
   return r;
 }
 
+/** Under the lab key `pause` the view's downloader is told from the exact ask to its answer, a failed one included; without it, never. */
+test("the pause key holds the view's downloader while an exact frame is owed", async () => {
+  const pauses = [];
+  for (const answer of [() => Promise.resolve(exactFrame(1)), () => Promise.reject(new Error("refused"))]) {
+    const pending = Promise.withResolvers();
+    const r = optimalRig(() => pending.promise);
+    r.c.client.pause = (on) => pauses.push(on);
+    r.c.pauseForExact = true;
+    r.c.show(1);
+    const asked = r.c.showExact();
+    assert.deepEqual(pauses.slice(-1), [true]);
+    answer().then(pending.resolve, pending.reject);
+    await asked;
+    assert.deepEqual(pauses.slice(-2), [true, false]);
+  }
+  const off = optimalRig();
+  off.c.client.pause = (on) => pauses.push(on);
+  await off.c.showExact();
+  assert.equal(pauses.length, 4);
+});
+
 /**
  * A slice asked exact holds its exact frame in its view frame's place, in the same store: the view frame let go, the
  * downloader asked nothing, every other frame as it was, and its exact frame stays its picture after a step away and back.

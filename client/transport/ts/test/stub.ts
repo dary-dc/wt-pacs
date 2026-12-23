@@ -20,6 +20,10 @@ export class StubTransport {
   readonly closed = new Promise<void>(() => {});
   readonly incomingUnidirectionalStreams: ReadableStream<ReadableStream<Uint8Array>>;
   readonly askOrder: number[] = [];
+  /** Every control message's `op`, and the frames whose stream the client stopped (`openStream`'s). */
+  readonly ops: string[] = [];
+  readonly stopped: number[] = [];
+  private incoming!: ReadableStreamDefaultController<ReadableStream<Uint8Array>>;
   maxInFlight = 0;
   private inFlight = 0;
   private serverFreeAt = 0;
@@ -34,7 +38,10 @@ export class StubTransport {
       ? new ReadableStream<Uint8Array>({ start: (c) => void (this.media = c as unknown as ReadableByteStreamController) })
       : new ReadableStream({ type: "bytes", start: (c) => void (this.media = c) });
     this.incomingUnidirectionalStreams = new ReadableStream({
-      start: (c) => c.enqueue(mediaStream),
+      start: (c) => {
+        this.incoming = c;
+        c.enqueue(mediaStream);
+      },
     });
     // An opening fill, served behind the accept as the server serves `?ask=fill:a-b`.
     const fill = /[?&]ask=fill:(\d+)-(\d+)/.exec(url);
@@ -54,9 +61,19 @@ export class StubTransport {
 
   close() {}
 
+  /** A stream of its own for frame `index`, `sent` bytes of its envelope on it and the rest held, as a server mid-write. */
+  openStream(index: number, sent: number) {
+    const env = envelope(index, this.link.bytes);
+    this.incoming.enqueue(new ReadableStream({
+      start: (c) => c.enqueue(env.slice(0, sent)),
+      cancel: () => void this.stopped.push(index),
+    }));
+  }
+
   private onAsk(chunk: Uint8Array) {
     const len = new DataView(chunk.buffer, chunk.byteOffset, 4).getUint32(0, true);
     const msg = JSON.parse(new TextDecoder().decode(chunk.subarray(4, 4 + len)));
+    this.ops.push(msg.op);
     if (msg.op !== "request_frame") return;
     const { rttMs, tfMs, bytes } = this.link;
     this.askOrder.push(msg.frame);

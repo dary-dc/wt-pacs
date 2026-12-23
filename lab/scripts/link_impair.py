@@ -389,6 +389,9 @@ def stall(pipes, now, seconds):
         pipe.link.next_free = max(pipe.link.next_free, now) + seconds
 
 
+FULL = 1000
+
+
 class UdpPlane:
     """Each client port gets its own upstream port, as a NAT gives it, so two sessions open at once
     are two flows to the server; both cross the one queue and rate clock each way."""
@@ -410,6 +413,8 @@ class UdpPlane:
         self.idle_after, self.promotion = args.idle_promote or (0.0, 0.0)
         self.last_packet = time.monotonic()
         self.promoted = 0
+        # Wall clock, s: the last server->client datagram of FULL bytes or more, a data packet, not an ack.
+        self.last_full = 0.0
         sel.register(self.down, selectors.EVENT_READ, ("udp", self, "down"))
 
     def _upstream(self, client, host="127.0.0.1"):
@@ -457,6 +462,8 @@ class UdpPlane:
         for due, payload, client in self.to_client.ready(now):
             if client != self.dead:
                 self.down.sendto(payload, client)
+                if len(payload) >= FULL:
+                    self.last_full = time.time()
             self.lateness.sent(due)
 
     def cut(self):
@@ -483,9 +490,9 @@ class UdpPlane:
     def tally(self):
         a, b = self.to_server, self.to_client
         return ("udp :%d client->server sent %d lost %d overflowed %d codel %d | server->client "
-                "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d"
+                "sent %d lost %d overflowed %d codel %d swallowed %d promoted %d last_full %.3f"
                 % (self.down.getsockname()[1], a.sent, a.lost, a.overflowed, a.managed, b.sent,
-                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted))
+                   b.lost, b.overflowed, b.managed, self.swallowed, self.promoted, self.last_full))
 
 
 class TcpConn:
