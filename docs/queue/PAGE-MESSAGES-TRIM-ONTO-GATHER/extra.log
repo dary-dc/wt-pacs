@@ -1,0 +1,12 @@
+comment budget ok
+rc=0
+line docs checked
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+no-node_modules
+build rc=0
+typed
+paint check --zoom1: rc 0
+paint check bench --rounds 1 (SwiftShader; times not quoted): rc 0; painter-worker.js's settle import dropped: rc 1
+lab/paint-settle/check.mjs: rc 0
+mutant 'paint module installs a handler' survived at ebca31387 (the gathered stub caught the import), killed at cf1fb0b1c
+mutant 'carrier dropped from stats' survives on this tree: no consumer test reads stats().overWebSocket (the gather's, not the merge's)

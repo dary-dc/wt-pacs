@@ -1,0 +1,17 @@
+KILLED closed's reason back | client/transport/consumer.test.mjs 1
+KILLED perDecoder a product key | client/transport/consumer.test.mjs 1
+KILLED join starts and dials | client/transport/consumer.test.mjs 1
+KILLED #ended drops resumedAt | client/transport/consumer.test.mjs 1
+KILLED #ended drops recycledAt | client/transport/consumer.test.mjs 1
+KILLED telemetry reply drops resumedAt | client/transport/downloader.test.mjs 1
+KILLED telemetry reply drops recycledAt | client/transport/downloader.test.mjs 1
+KILLED View.join gone | client/view/view.test.mjs 1
+KILLED connect's refusal message dropped | client/view/view.test.mjs 1
+KILLED connect dials before refusing | client/view/view.test.mjs 1
+KILLED connect joins a fifth argument | client/view/view.test.mjs 1
+KILLED a failed connect leaves the downloader | client/view/view.test.mjs 1
+KILLED ledger without the telemetry's resumes | client/view/controller.test.mjs 1
+KILLED row's ?. ?? 0 back | lab/downloader-cost/row.test.mjs 1
+SURVIVED paint module installs a handler | client/view/view-worker.test.mjs 0
+SURVIVED carrier dropped from stats | client/transport/consumer.test.mjs 0
+KILLED ack drops a group's reference | client/transport/downloader.test.mjs 1
