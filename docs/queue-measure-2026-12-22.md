@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -32,8 +32,8 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
-| RELEASE-GATHERED | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
-| RELEASE-GATHERED-REVIEW | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
+| RELEASE-GATHERED (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
+| RELEASE-GATHERED-REVIEW (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
 | LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
 | LAB-TOOLS-GATHER-REVIEW | 12-22 00:00 | LAB-TOOLS-GATHER done | blind, §Reviews; not merged | 12-25 12:00 |
 | SWITCH-DRIVER-FROM-READY | 12-22 00:00 | LAB-TOOLS-GATHER done | `claude/switch-driver-from-ready`; draft PR | 12-24 20:00 |
@@ -575,6 +575,22 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 | APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 12-23) | 12-23 13:30 | APPLE-VERSIONS-FLOOR-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23 14:10: B1, M1) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-REVIEW done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
 | DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| RELEASE-LAB-HOST | 12-23 15:10 | — | the lab host at `987a442d2`, checked from outside; its status file | 12-24 12:00 |
+| RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
+| NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| NATIVE-FIRST-VERSION-REVIEW | 12-23 15:10 | NATIVE-FIRST-VERSION done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-ENGINE-AND-MESSAGES | 12-23 15:10 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated | 12-26 12:00 |
+| APP-ENGINE-AND-MESSAGES-REVIEW | 12-23 15:10 | APP-ENGINE-AND-MESSAGES done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-LOAD-BASELINE | 12-23 15:10 | — | `docs/server/session-cost.md` (or the page that owns it) on `claude/native-load-baseline` from `claude/release-v0`; tables, a pre-registered run; draft PR | 12-27 12:00 |
+| NATIVE-LOAD-BASELINE-REVIEW | 12-23 15:10 | NATIVE-LOAD-BASELINE done | blind, §Reviews; not merged | 12-28 12:00 |
+| DECISIONS-WITH-A-HOME | 12-23 15:10 | — | `docs/adr/two-programs.md`, `docs/adr/README.md`, a list in `docs/queue/DECISIONS-WITH-A-HOME/page.md`; `claude/decisions-with-a-home` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| DECISIONS-WITH-A-HOME-REVIEW | 12-23 15:10 | DECISIONS-WITH-A-HOME done | blind, §Reviews; not merged | 12-27 12:00 |
+| HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
+| HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
+| EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-REVIEW done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
+| EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
+| WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
+| WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -4255,3 +4271,79 @@ merged tree.
 
 Blind, §Reviews: B1, B2 and m1 to m3 closed, every changed figure recomputed from the rows, nothing else changed; ends "ready to
 merge: branch, commit" or fix rows.
+
+### RELEASE-LAB-HOST
+
+*Replaces RELEASE-GATHERED, whose push the merge of PR 741 made unnecessary. Decides:* whether the release is fit for a deploy elsewhere, which this row never does. *The commit:* `987a442d25f7dd01d165253ac0758101d03fb2f4`, `claude/release-v0`'s tip, the merge of PR 741.
+*Plan.* RELEASE-GATHERED's steps (3) to (6), read there, at this commit: the image run green at it (a push the registry refuses may be re-run once); HOST-LOCK; the deploy job in `published` mode, `health.sh`, the net-check from a GitHub runner over WebTransport and over the WebSocket, four rounds interleaved, every frame exact and drawn; a product's fault puts `0318beb2dfc7fd956d12252a5c969c60b0860dde` back and gets its fix row; the lock freed either way; the Result written for the session that deploys. This row pushes to neither `claude/release-v0` nor `main`. No host name or address anywhere. RELEASE-EMULATOR-CHECK's verdict (a stall after a Wi-Fi change, seen once in a setup run) is cited if it has landed, and is not this row's to decide.
+
+### RELEASE-LAB-HOST-REVIEW
+
+Blind, §Reviews.
+
+### NATIVE-FIRST-VERSION
+
+*The owner, 2026-12-23:* reconnecting quickly is needed whatever else is built, so the first native version reconnects and does not move its connection; it opens the new connection before the old one dies where the system gives time, and *nearby*'s frames held ahead cover the rest. *Decides:* what that version is, and the one trial that could refute it. Theory first; nothing built here.
+*Plan.* (1) Every event that ends or endangers a session (Wi-Fi lost, Wi-Fi back, a new address on the same network, an IPv4 to IPv6 change, a server restart, the app away and back, the idle timeout), against what the system tells the app and when (Android's callbacks, Apple's path updates; official pages quoted), and what the version does: dial at once, dial beside the living session, or nothing. (2) The reader's wait in each, as a formula in round trips, frame size and rate, for a frame held, a frame half received, a frame never asked (a jump); and the depth of *nearby* that covers it at a reader's pace, from the rows we have (`candidate-discovery.md` §1), with their fixtures. (3) The rules an implementer needs: which session owns an ask while two live, duplicates, when the old one is closed, a dial that fails, two changes in a row, the admission places it takes, a page's session beside it.
+(4) What moving the connection would add over this, at its best and not at quinn's default only: the half-received frame kept, one dial spared; what it needs (the server behind one address, or routing by connection ID; the failure path, which is this version's reconnect anyway); and **what brings it back**, as a number a trial can read. State plainly that in quinn the call itself is one line, so its cost is the testing and the topology, not the code. (5) The trial, pre-registered and appended as a row with its review: `lab/switch-client` already has reconnect, make-before-break and move; the three interleaved on the emulator with *nearby* held ahead, a reading pace and a jump, the reading being frames shown late. (6) The same policy in the browser's client: what it can already do and what the browser hides. An advocate for moving and one for reconnecting read the page before it is pushed.
+
+### NATIVE-FIRST-VERSION-REVIEW
+
+Blind, §Reviews.
+
+### APP-ENGINE-AND-MESSAGES
+
+*The owner, 2026-12-23:* can an iPhone app pass messages to its page as Android does, and can the platform's engine run our JavaScript **inside a native app, with no web view**? *A gap:* no page of ours studies the second, and the first is answered from one property only. *Decides:* two more ways in the frame of §5, or why not. Official pages and the engine's source, quoted; nothing built.
+*Plan.* (1) **iPhone messages**: `WKScriptMessageHandler` one way, `callAsyncJavaScript` the other, both without a binary type; and what the study missed: `WKUserContentController`'s `addBuffer(_:name:to:)`, `ios(27.0)` in WebKit's header, `window.webkit.buffers.<name>`, whose interface (`WebKitBuffer.idl`) gives the page only `asUTF16String()` and `asLatin1String()`. Read whether the bytes survive the Latin-1 string unchanged, the copies, whether a worker sees it, buffers added after the page loads, what removing one frees. Correct every "no binary type" the study says without that limit. (2) **Our JavaScript with no web view**: `JavaScriptCore` (`JSContext`, one `JSVirtualMachine` a thread, `JSObjectMakeArrayBufferWithBytesNoCopy`) on iOS; `androidx.javascriptengine` on Android ("without creating a WebView instance", another process, results as `String`), and an engine shipped in the app. For each: what is missing (DOM, `fetch`, workers, canvas), WebAssembly and its speed without a JIT, threads, how bytes cross, what we would write ourselves.
+(3) Against the React Native trial, which already ran `controller.js`, `store.js`, `clock.js` and `depth-cut.js` unchanged on Hermes with bytes, decoding and drawing in Rust: what a bare engine saves over it and what it costs, and against rewriting those 752 lines in Rust once. (4) What language each way binds us to: which calls exist only as Java/Kotlin or Swift/Objective-C, what reaches Rust through JNI, UniFFI or the C API, and for QUIC on Android: quinn in Rust, Cronet, `HttpEngine`, what each exposes of raw QUIC and of a network change. The frame's table, one entry a way.
+
+### APP-ENGINE-AND-MESSAGES-REVIEW
+
+Blind, §Reviews.
+
+### NATIVE-LOAD-BASELINE
+
+*The owner, 2026-12-23:* take the WebSocket on BBR as the baseline the native transport must match or beat on the server's load, with memory and every other cost beside it, so that nothing is missed. *Decides:* the list of costs, each one's baseline value, and which of them the native way must improve.
+*Plan.* (1) First what we have, in one table with its fixtures: `session-cost.md`, `host-ceiling.md`, PR 724's pages, `BBR-COST`. (2) The full list of costs, each with how it is read: bytes sent over bytes needed; CPU a fill and an idle session; memory a session, the process's **and the kernel's socket buffers** (TCP keeps them in the kernel, QUIC in the process, so resident memory alone flatters the WebSocket); system calls and packets a megabyte, segmentation offload; disk reads and page-cache use; sockets and admission places; what an idle, a dying and a reconnecting session hold. (3) The point to state first: a native app on quinn meets the **same server code** as the browser's WebTransport, so it inherits that server's figures, the bytes sent again behind a policer included; name what is the server's to fix (its controller) and what a native client can change (acknowledgement rate, windows, how it leaves).
+(4) The run, pre-registered: the WebSocket on BBR, WebTransport today and the native client in `client/native`, interleaved, 1, 16 and 64 sessions, a clean link, 1 % random loss, bursts and a policer, every arm at its best. Say where the container saturates and claim nothing past it. An advocate for each arm before the count.
+
+### NATIVE-LOAD-BASELINE-REVIEW
+
+Blind, §Reviews.
+
+### DECISIONS-WITH-A-HOME
+
+*The owner, 2026-12-23:* nginx kept beside the transport server should be an ADR, so that it is not argued again; look for the same fault elsewhere in the docs. *Decides:* which settled decisions have no single home.
+*Plan.* (1) `docs/adr/two-programs.md`: nginx for the page, `series-server` for the frames; the owner's reasons of 12-23 (each its own responsibility and request pattern; nothing gained by writing nginx's work again; a balancer or another host can take the static side with several transport servers behind it); the options set aside from `docs/design/deploy-from-zero.md` (PR 740) in a line each, the goal they were judged for, and what brings them back. No figure not already in that study; both pages point at one another and neither repeats it. (2) Sweep `docs/`, the line docs and the coordination file for decisions the owner or a review settled that (a) stand in two or more places with no owner page, (b) were asked or studied again after being settled (say when), or (c) are contradicted by a later page. A table: the decision, its date, where it stands, its home or none. (3) Give a home only to those that (b) or (c) shows cost us something, at most five, short, in the ADR form; the rest stay in the table. Nothing is deleted; a repetition becomes a pointer only where the text is the same claim.
+
+### DECISIONS-WITH-A-HOME-REVIEW
+
+Blind, §Reviews.
+
+### HOST-BY-HAND-GUIDE
+
+*The owner, 2026-12-23:* a host should hold only what runs, and its owner may prefer to do every step by hand, on a machine that already has its own nginx and certificate and where nothing else may be disturbed. *Decides:* whether `server-alone.md`'s nine steps, written from the files and never run, work as written.
+*Plan.* (1) One page a careful person can follow: what lands on the host, listed (one image, the page's files, one nginx site, two certificate files, the seccomp profile), and nothing else: no clone, no compose, no compiler, no script that changes the host. Each step in three parts: the command, how to see it worked, how to undo it; read-only checks first (ports, names, free cores, memory limits, the nginx version), and a stop point before anything another service could notice. (2) Cores: `--cpuset-cpus` is a choice made **when the container starts**, on whatever machine built the image; say so, and that `--cpus` limits time and pins nothing. (3) The update and the way back: the new image pulled beside the old one, one container replaced, the old one kept until the check passes. (4) The proof: a workflow that runs the page's own commands, taken from the page and not copied, on a GitHub x86-64 runner and an ARM64 one, with an nginx already serving another site that must answer unchanged before, during and after; once with an nginx built without the HTTP/2 module, which the template's `http2 on;` would refuse; then every undo, and the host left as it was found. (5) Today's `deploy/README.md` gets a pointer, no second copy. The steps for a host whose nginx is managed by another program: only the rule that its files are changed through that program. No host is named.
+
+### HOST-BY-HAND-GUIDE-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-ONE-DOWNLOADER-THEORY
+
+*The owner, 2026-12-23:* put more into this. One downloader is wanted for its simplicity: the exact frame usually sooner, the frames behind it later, and that delay is accepted; shortening the exact frame's wait once it is asked for may be worth more still. *A new goal, so a new subject:* the trial's verdict ("two downloaders stay") was given by a rule about speed alone, under which a tie loses; under this goal a tie with less to run wins. Its rows stand, its verdict is judged again. *Decides:* the design to trial next. Theory first, nothing built.
+*Plan.* (1) **What is simpler, counted honestly:** the trial's page says one connection removes about 30 lines and adds a series to every message, the wire and the server's session. Count parts at run time (workers, connections, admission places, decoders) apart from code, for: today; two connections with the fill's streams stopped; one connection naming both series; one worker with two connections; and one not studied: **the exact frames as further indexes of the same store and URL**, so that the wire, the planner and the client's downloader may need no notion of a second series (read what it asks of ingest, the metadata, the cache keys, the digests and the series' identity). (2) **The exact frame's wait once asked, part by part:** the request's trip, the bytes already ahead of it, its own bytes over the rate, repair of a loss, decode, paint; a value for each from existing rows with its fixtures; which part is largest on which link; and every lever on each: the fill's owed streams stopped on the same connection, less queued ahead, a decoder ready, asking **before** the press when the reader rests on a slice (its bytes when no press follows), first bytes first. The image stays bit-exact and its encoding is not a lever.
+(3) **What the others pay:** their delay as the exact frame's size over the rate, and the trial's one real fault, a jump after the press waiting 0.1 to 1.3 s behind an exact frame the reader has left: rank by the slice shown now, or stop that stream; which is simpler, and what each sends for nothing. (4) The best design, and what would refute it. (5) Its trial, pre-registered against today's release **and** against the pause with its streams stopped, press and jump both, enough rounds to read LTE; appended as a row with its review. An advocate for two downloaders and one for one read it first.
+
+### EXACT-ONE-DOWNLOADER-THEORY-REVIEW
+
+Blind, §Reviews.
+
+### WT-START-FIRST-SAMPLE
+
+*The owner, 2026-12-23,* asked what follows the late-start patch, which cured the late starts (13 of 20 to 0 of 20) and left 7 of 20 visits in a small window. *Found by WT-START-WINDOW-READ:* the patch leaves the smallest round trip at zero for 10 s, so the window stays at its first size; the original in quiche takes a sample while that value is zero, a line quinn left out. *Decides:* whether the patch with that line is worth proposing. Lab only: the default build does not change, so nothing is rolled back.
+*Plan.* The line added under the same lab feature, with its test and a mutant that fails; §10's run again as written, pre-registered: today's build, the patch, the patch with the line, interleaved, 20 visits an arm: late starts, first image, the window after Startup, bytes sent twice. Pass: no late start more than the patch, no visit held at its first window, the first image no slower than today's beyond its interval. Otherwise the patch is set aside with what brings it back. Whether it enters the product, or goes to quinn, is the owner's.
+
+### WT-START-FIRST-SAMPLE-REVIEW
+
+Blind, §Reviews.
