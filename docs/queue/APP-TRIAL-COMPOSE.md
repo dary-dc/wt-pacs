@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:26 UTC
-heartbeat: 2026-12-23 08:44 UTC
+heartbeat: 2026-12-23 09:04 UTC
 by: sa63Pjka
-outputs: claude/app-trial-compose 0b998fb82
+outputs: claude/app-trial-compose 0935f8345
 
 ## Plan
 
@@ -20,6 +20,7 @@ with its cause. Checked by: the protocol page pushed before the first counted ru
 
 ## Resume
 
+2026-12-23 09:04 UTC: 2026-12-23 09:23 UTC: first CI run 51289726708: app built on Android, run-as refused (not debuggable); iOS build.sh path bug. Fixed at 0935f8345, rerun in CI. Next: read it, fix, commit rows, results, PR.
 2026-12-23 08:44 UTC: 2026-12-23 09:00 UTC: protocol page, core, app and compose-app.yml pushed at 0b998fb82 (claude/app-trial-compose). Next: read the CI run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-trial-compose), fix and rerun until the visits run; commit rows under docs/native/evidence/compose-app/run-<id>-<sha>/; results in the page; draft PR into claude/release-v0.
 2026-12-23 08:26 UTC: claimed. Next: the brief.
 
