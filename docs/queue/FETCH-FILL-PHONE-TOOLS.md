@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 10:24 UTC
+heartbeat: 2026-12-23 10:43 UTC
 by: XB6Lb2Bz
 outputs: claude/fetch-fill-phone-tools b6f95c3d2, PR 730 (draft)
 
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 10:43 UTC: waiting on the second dry run 51304791373 (running at 10:43). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-2/ and one paragraph, then ledger.py done
 2026-12-23 10:24 UTC: waiting on the second dry run 51304791373 (its cell step running at 10:24). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-2/ and one paragraph, then ledger.py done
 2026-12-23 10:04 UTC: b6f95c3d2: the dry run's paragraph on the page. Waiting on the second dry run 51304791373 at a6fda72ac. Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry-2/ and one paragraph, then ledger.py done
 2026-12-23 10:04 UTC: a6fda72ac: first dry run's rows committed (51293865938: every try done, fill moved 16/16; its reading showed three tool faults, fixed and tested); second dry run 51304791373 a6fda72ac in_progress at the fixed tools. Next: the page's dry-run paragraph and Read-by wording, then read the second run into 2026-12-23-phone-dry-2/, then ledger.py done
