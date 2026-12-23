@@ -77,6 +77,14 @@ Over the WebSocket the stop is not built: its one stream carries every frame, so
   view frames (the release's median link bytes on CLEAN X, as E's page takes them); and the stop's bytes for nothing, PRS's
   exact session where its stream was stopped.
 
+## The pilot (2026-12-23, before the count; not counted)
+
+Run at `b16e8beb5` with `lab/one-bundle/log.patch`, servers built `--features lab-levers`, `REFILL_XJ=1`. Rows:
+[`pilot-1223.jsonl`](../../../lab/stop-on-leave/rows/pilot-1223.jsonl) (REL, PR, PRS; XJ; DEEP18 and CLEAN; 3 rounds: 18).
+**Measured**: every visit completed, none void, every fill done. PRS's exact session showed a stop in each of its 6 visits
+(`stop_sending_rx` 2 on DEEP18, 1 on CLEAN) and sent 254 kB of the exact frame on DEEP18 and 0.75-1.21 MB on CLEAN, against
+2.16-2.18 MB under REL and PR, whose exact frame finished after the jump. Nothing is restated before the count.
+
 ## Fixtures and limits
 
 * `dbts_b1-q8-g8` (50 frames, 2560 × 3328, 10-bit, 23 206 924 B) and its exact series `dbts_b1` (107 407 602 B of frames),
