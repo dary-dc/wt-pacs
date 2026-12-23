@@ -25,6 +25,17 @@ impl Rows {
     }
 }
 
+/// `CLOCK_MONOTONIC` in ns, the clock `Instant` reads on Linux, so another process's times can be put on the rows' clock.
+pub fn monotonic_ns() -> u128 {
+    // SAFETY: `clock_gettime` only writes the `timespec` it is given, which outlives the call.
+    let t = unsafe {
+        let mut t: libc::timespec = std::mem::zeroed();
+        libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut t);
+        t
+    };
+    t.tv_sec as u128 * 1_000_000_000 + t.tv_nsec as u128
+}
+
 /// The process's own CPU time, user and system over every thread (`getrusage(RUSAGE_SELF)`), since the last read.
 #[derive(Default)]
 pub struct Cpu {
