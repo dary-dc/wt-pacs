@@ -44,6 +44,21 @@ jobs:
           path: new
           persist-credentials: false
 
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: matrix.browser
+        with:
+          node-version: 22.22.0
+
+      # The proof's browser and its packages, before the machine is noted as found.
+      - name: Chromium for the proof
+        if: matrix.browser
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y -q libnss3-tools >/dev/null
+          npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
+
       # The gate's grey series, three frames of client/contract/frames/grey-16.j2c, as gate.yml packs it; built while the
       # runner still has its tools.
       - name: A series the viewer decodes
@@ -169,22 +184,14 @@ jobs:
           # healthy polls every 2 s, so each figure is rounded up to its next poll.
           awk '/^\++ [0-9.]+ docker stop wt-pacs-web$/ { s = $2 } s && /^\++ [0-9.]+ echo .web healthy.$/ { printf "update: %.1f s from docker stop to web healthy\n", $2 - s; s = 0 }' /tmp/new-machine.log | tee /tmp/down.txt
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        if: matrix.browser
-        with:
-          node-version: 22.22.0
-
       - name: The series in Chromium over WebTransport and over the WebSocket
         if: matrix.browser
         shell: bash
         working-directory: new
         run: |
           set -euxo pipefail
-          sudo apt-get install -y -q libnss3-tools >/dev/null
           mkdir -p ~/.pki/nssdb && certutil -d sql:"$HOME/.pki/nssdb" -N --empty-password
           certutil -d sql:"$HOME/.pki/nssdb" -A -t C,, -n new-machine-ca -i /tmp/ca/ca.pem
-          npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
-          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey" --decoder htj2k | tee /tmp/browser.log
           NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey&client=ws" --decoder htj2k --client ws | tee -a /tmp/browser.log
           [ "$(sudo docker exec wt-pacs-web cat /reports/visits.log | wc -l)" = 3 ]

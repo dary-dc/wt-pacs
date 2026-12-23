@@ -84,7 +84,7 @@ command and come with the machine's updates; Docker's own packages serve as well
 **Undo** (also removes every image, container and volume, the reports among them):
 
 ```sh undo
-apt-get purge -y -q --autoremove docker.io certbot
+apt-get purge -y -q --autoremove docker.io containerd runc certbot
 rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/letsencrypt /var/lib/letsencrypt /var/log/letsencrypt
 ```
 
