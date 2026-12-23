@@ -324,6 +324,18 @@ before any phone run** (`ef32befbb`): before each try the driver waits up to 90 
 seconds waited, whether cellular was still up, and the packages holding a request for it (`--cellular-down-s`, with a
 test that fails without it).
 
+**The third dry run** (*measured*, behaviour only): run 51314556655 at `226757685`, the same fixture, rows
+[`frames-over-http3/2026-12-23-phone-dry-3/`](frames-over-http3/2026-12-23-phone-dry-3/). The reach check passed; 32 of
+32 tries done, 60 frames each, no failure; the fill `moved` 16 of 16; `redial` re-dialled 16 of 16 (at one drop 1.30 s
+after the stamp, adding 0.98 s); `recycle` swapped 16 of 16. The wait for cellular named its one holder,
+`com.google.android.googlequicksearchbox`, the search app the emulator cell above disabled; the harness found no holder
+at its start this time and disabled nothing, so 16 tries waited the full 90 s with cellular still up and 19 of 32
+drops are void. The rounds took 67 min. Over the 13 clean drops `trial` read "not decided at this n" over two paired
+rounds. **What it leaves for the sitting**: on the phone a holder of cellular is named in each try's row
+(`handover.jsonl`, `cellular_holders`) and its drop is void; the script disables nothing on the owner's phone, so a
+named app is closed by hand between tries, and the voids are reported. A clean emulator rerun disables the search app
+first, as the emulator cell did; not run here.
+
 **Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
 arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
 difference of wire (the reach check shows only that both pass); the networks read by `dumpsys connectivity`, seen only
