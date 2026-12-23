@@ -4541,6 +4541,9 @@ removes against PR's pause kept. (2) The page from §5, pushed before the first 
 before the count. (3) REL, PR, E interleaved, X and XJ, the four forms, rounds as §5 sets them; the rule read as written,
 undecided forms named. If E fails J1 against PR, append PR-with-a-stop as §5 says. A stand-in for nothing: E is the product's
 own client and server under a lab key; still one container, never a reader's phone.
+*Added by EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW (12-23):* ready to run at `b3c5bd4cd`; its m1 (the window premise stated from
+E's 7.38 MB bound) and m2 (LTE's cap from a stated chance of 8 pairs, not their expectation) applied in the page before the
+count: `docs/queue/EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW/findings.md`.
 
 ### EXACT-ONE-DOWNLOADER-TRIAL-REVIEW
 
