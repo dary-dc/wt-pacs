@@ -476,6 +476,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | SAFARI-STEPPING-STALL-FIX-REVIEW | 12-23 08:40 | SAFARI-STEPPING-STALL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23: an `ImageBitmap` hand-off freed Safari's thread on a stand-in; **held** for the owner's Mac or iPhone check: proposed, not built) | 12-23 10:30 | — | `claude/safari-bitmap-handoff` from `claude/safari-paint-hold`; draft PR | 12-29 12:00 |
 | SAFARI-BITMAP-HANDOFF-REVIEW | 12-23 10:30 | SAFARI-BITMAP-HANDOFF done | blind, §Reviews; not merged | 12-29 18:00 |
+| SAFARI-PAINT-HOLD-FIX-2 (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30: blocker B1; M1, M2, m1–m3) | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-REVIEW done | `claude/safari-paint-hold`: a restored context stepped again, pre-registered and run; the view worker's restore tested; the page's readings corrected from its rows; PR 731 updated | 12-28 12:00 |
+| SAFARI-PAINT-HOLD-FIX-2-REVIEW | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
 | VIEWER-ACROSS-DROPS-FIX-REVIEW | 12-23 07:39 | VIEWER-ACROSS-DROPS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3801,3 +3803,25 @@ worker's beats silent under 2 s; Chrome's step-to-screen time no slower than the
 ### SAFARI-BITMAP-HANDOFF-REVIEW (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30)
 
 Blind, §Reviews.
+
+### SAFARI-PAINT-HOLD-FIX-2 (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30: blocker B1; M1, M2, m1–m3)
+
+*Plan.* `docs/queue/SAFARI-PAINT-HOLD-FIX-REVIEW/findings.md` holds each finding with its rows and the fix it asks; on
+`claude/safari-paint-hold` (pulled first), PR 731 updated. Decided first, B1: does a restored context hold again once it
+paints more than once? Simplest first: (1) a new `held_asks.py` arm, `after-restore`, the product's Safari page: one step,
+then, once the loss is posted and a paint follows it, seven steps 500 ms apart, watched 30 s; interleaved with `500ms`,
+two rounds each, seed 1224, both runner images, beat.js loaded, a §13 pushed before the run with its predictions (holds:
+7 of 7 painted, the view worker's longest silence after the restore under 2 s; refuted: a second silence of ~15 s);
+(2) if the rig cannot see the restore, scope §9, `design.md` and §12 to "one paint on the restored context, watched
+~15 s" and say why it was not run. Either way §9, §11's decision rule, §12 and `design.md`'s line follow the result. Then
+M1 (a `view-worker.test.mjs` case: a stub painter's restore callback repaints the current frame, uploaded anew;
+mutated), M2 (the hold ends ~15 s after a paint and the loss follows 0–0.6 s later; "at the hand-off" labelled derived),
+m1 (§9's counts and denominators from the rows), m2 (an odd-width frame in check.html's restore probe; the alignment
+mutant added), m3 (the redundant reset removed or named). m4 stays the owner's. Checked by: the new run's rows committed
+and recomputed by its summary; `check.mjs mutants` and the view worker's test pass and catch their mutants; the line doc
+within its size; Chrome's arm unchanged by construction (no product change outside the restore path).
+
+### SAFARI-PAINT-HOLD-FIX-2-REVIEW (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30)
+
+Blind, §Reviews: a session that wrote none of SAFARI-PAINT-HOLD-FIX, its review or FIX-2. B1 to m3 closed as the findings
+ask, the run's page pushed before it, nothing else changed.
