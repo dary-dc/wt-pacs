@@ -318,6 +318,15 @@ kept copies, with no network use (the owner's idea, the first candidate), so a s
 decode, at the memory and decoder work *nearby* spends, without its link use. *Decides:* a timed scroll over kept
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence:* none yet.
 
+**Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
+runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2
+context 0–0.6 s after it runs again; the asks wait behind it. At the transferred canvas's hand-off (*derived*; shown on
+a stand-in). The painter repaints once the context is restored, and the restored context holds again at its next
+paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
+canvas did, on the stand-in (6 of 6; [`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)
+§8–§13). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
+*Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
+
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
 [`frame-clock-in-a-worker.md`](evidence/frame-clock-in-a-worker.md); the downloader merged into it:

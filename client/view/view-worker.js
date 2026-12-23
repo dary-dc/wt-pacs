@@ -60,7 +60,9 @@ function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
 async function startPainter(canvas) {
   if (settling) await settling;
   try {
-    emit("renderer", { renderer: painter.start(canvas, (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` })) });
+    const lost = (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` });
+    const restored = () => ((lastPainted = null), controller.repaint());
+    emit("renderer", { renderer: painter.start(canvas, lost, restored) });
   } catch (e) {
     emit("renderer", { error: e.message });
     emit("failed", { scope: "worker", reason: `painter: ${e.message}` });

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The whole run on one macOS runner, Chrome and Safari interleaved (arguments go to drive.py). Writes run/.
-# docs/transport/evidence/redial-after-a-drop.md §3
+# The whole run on one macOS runner, Chrome and Safari interleaved (arguments go to $DRIVER, drive.py unless set). Writes run/.
+# docs/transport/evidence/redial-after-a-drop.md §3; held_asks.py: docs/client/evidence/where-safari-holds-the-asks.md §3
 set -euo pipefail
 ADDR=10.77.0.1
 FRAMES=80
@@ -47,27 +47,49 @@ SPKI=$("$OPENSSL" x509 -in "$RUN/leaf.pem" -pubkey -noout | "$OPENSSL" pkey -pub
 HASH=$("$OPENSSL" x509 -in "$RUN/leaf.pem" -outform der | "$OPENSSL" dgst -sha256 -hex | sed 's/.*= //')
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"cert_sha256\": \"$HASH\", \"client\": \"ts\"}" > "$RUN/transport-chrome.json"
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport-safari.json"
+echo "{\"wt_url\": \"https://$ADDR:4433/\", \"ws_url\": \"wss://127.0.0.1:4433/\", \"client\": \"ws\"}" > "$RUN/transport-ws.json"
 # `ask written`: each ask the server serves, on its clock.
-RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4433 --bind 0.0.0.0 \
-  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --series "$RUN/series.sbnd" \
+RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4433 --bind 0.0.0.0 --websocket \
+  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --allow-origin http://127.0.0.1:8768 --allow-origin http://127.0.0.1:8769 --series "$RUN/series.sbnd" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 SERVER=$!
 python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-chrome.log" 2>&1 &
 CHROME_PAGE=$!
 python3 server/dev-server.py --port 8766 --metadata "$RUN/metadata.json" --transport "$RUN/transport-safari.json" > "$RUN/page-safari.log" 2>&1 &
 SAFARI_PAGE=$!
-# The page before the fix (CURRENT, a commit), Chrome's alone: this tree with that commit's downloader.
-CURRENT_PAGE=
+# CURRENT (the page before PR 725's fix) and the WebSocket and VARIANT arms (PR 731's) use the same ports, 8767 on: one or the other.
 if [[ -n "${CURRENT:-}" ]]; then
-  mkdir -p "$RUN/current" && cp -R client server "$RUN/current/"
-  git show "$CURRENT:client/transport/downloader.js" > "$RUN/current/client/transport/downloader.js"
-  python3 "$RUN/current/server/dev-server.py" --port 8767 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-current.log" 2>&1 &
-  CURRENT_PAGE=$!
+  CURRENT_PAGE=
+  if [[ -n "${CURRENT:-}" ]]; then
+    mkdir -p "$RUN/current" && cp -R client server "$RUN/current/"
+    git show "$CURRENT:client/transport/downloader.js" > "$RUN/current/client/transport/downloader.js"
+    python3 "$RUN/current/server/dev-server.py" --port 8767 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-current.log" 2>&1 &
+    CURRENT_PAGE=$!
+  fi
+  trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE $CURRENT_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
+  for port in 8765 8766 ${CURRENT:+8767}; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
+else
+  # The WebSocket arm's page: a secure context on loopback, its socket on 127.0.0.1, which its policy admits.
+  python3 server/dev-server.py --port 8767 --metadata "$RUN/metadata.json" --transport "$RUN/transport-ws.json" > "$RUN/page-ws.log" 2>&1 &
+  WS_PAGE=$!
+  PAGES="127.0.0.1:8765 127.0.0.1:8766 127.0.0.1:8767"
+  # VARIANT: a copy of the viewer variant.sh made, its Chrome and Safari pages on 8768 and 8769.
+  if [[ -n "${VARIANT:-}" ]]; then
+    python3 "$VARIANT/server/dev-server.py" --port 8768 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-chrome-variant.log" 2>&1 &
+    WS_PAGE="$WS_PAGE $!"
+    python3 "$VARIANT/server/dev-server.py" --port 8769 --metadata "$RUN/metadata.json" --transport "$RUN/transport-safari.json" > "$RUN/page-safari-variant.log" 2>&1 &
+    WS_PAGE="$WS_PAGE $!"
+    PAGES="$PAGES 127.0.0.1:8768 127.0.0.1:8769"
+  fi
+  trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE $WS_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
+  for page in $PAGES; do for _ in $(seq 60); do curl -sf -o /dev/null "http://$page/" && break; sleep 1; done; done
 fi
-trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE $CURRENT_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
-for port in 8765 8766 ${CURRENT:+8767}; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 cat "$RUN/where.txt"
 
 sudo safaridriver --enable
-python3 "$HERE/drive.py" --out "$RUN" --addr "$ADDR" --spki "$SPKI" "$@"
-python3 "$HERE/netlog.py" --trim "$RUN"
+if [[ -n "${CURRENT:-}" ]]; then
+  python3 "$HERE/drive.py" --out "$RUN" --addr "$ADDR" --spki "$SPKI" "$@"
+  python3 "$HERE/netlog.py" --trim "$RUN"
+else
+  python3 "$HERE/${DRIVER:-drive.py}" --out "$RUN" --addr "$ADDR" --spki "$SPKI" "$@"
+fi
