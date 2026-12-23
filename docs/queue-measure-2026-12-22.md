@@ -48,6 +48,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | APP-TRIAL-NAMED-BUFFER-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-NAMED-BUFFER done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-TRIAL-PAINT-UNDER-PAGE (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | IPHONE-WAYS-COMPLETE-REVIEW done | `claude/app-trial-paint-under-page` from `claude/app-trial-no-socket`: the page's controls over the native painter on an iOS simulator, its CI job, a page, rows; draft PR | 12-29 12:00 |
 | APP-TRIAL-PAINT-UNDER-PAGE-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-PAINT-UNDER-PAGE done | blind, §Reviews; not merged | 12-29 20:00 |
+| IPHONE-WAYS-COMPLETE-FIX (appended by IPHONE-WAYS-COMPLETE-REVIEW, 12-23) | 12-23 17:15 | — | `docs/app/evidence/ways-into-an-app.md` §9 on `claude/app-options`, PR 707 updated | 12-27 20:00 |
+| IPHONE-WAYS-COMPLETE-FIX-REVIEW (appended by IPHONE-WAYS-COMPLETE-REVIEW, 12-23) | 12-23 17:15 | IPHONE-WAYS-COMPLETE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | ONE-DOWNLOADER-DESIGN | 12-23 16:19 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` from `claude/one-connection-trial`; draft PR | 12-27 12:00 |
 | ONE-DOWNLOADER-DESIGN-REVIEW | 12-23 16:19 | ONE-DOWNLOADER-DESIGN done | blind, §Reviews; not merged | 12-28 12:00 |
 | ONE-DOWNLOADER-DESIGN-FIX (appended by ONE-DOWNLOADER-DESIGN-REVIEW, 12-23) | 12-23 16:45 | ONE-DOWNLOADER-DESIGN-REVIEW done | the page on `claude/one-downloader-design`; PR 761 updated | 12-27 20:00 |
@@ -4566,6 +4568,26 @@ For each: what crosses and as what type, copies, threads, a worker's reach, both
 ### IPHONE-WAYS-COMPLETE-REVIEW
 
 Blind, §Reviews.
+
+### IPHONE-WAYS-COMPLETE-FIX
+
+*From* `docs/queue/IPHONE-WAYS-COMPLETE-REVIEW/findings.md` B1–B3, on `claude/app-options` (PR 707). *Decides:* nothing
+new; it makes §9 the complete list the owner asked for.
+*Plan.* Decided: §9 corrected in place, no new section; the trials APP-TRIAL-NAMED-BUFFER and APP-TRIAL-PAINT-UNDER-PAGE
+unchanged. (1) B1: §9.1's (a)–(c) and §9.2 gain the brief's missing axes, simplest first as one column "copies,
+threads, worker, memory, away and back, App Store" per row, each cell sourced, *theory*, or **not known** with its
+cheapest check; a way already run points to its §5 frame instead of repeating it. Ruled out: a second table per way.
+(2) B2: rows for the page's own WebSocket to the server (iOS and A7), a Safari web extension with the page in Safari
+(the findings' quotes), WebKit's private interfaces (out, 2.5.1), memory shared with the app on iOS (not found at
+trunk, with the headers searched), Android's `content://` provider. (3) B3: one advocate per finalist (a1–a3, a13,
+c1, b1, a24), each a helper of a session that wrote none of §9 and none of the other advocacies, its changes listed in
+§9.5. (4) Minors m1–m2 in passing. Checked by: every new quote re-read from its source; the counts in the answer
+recomputed; the line doc's size on a scratch merge into `claude/app-frameworks`.
+
+### IPHONE-WAYS-COMPLETE-FIX-REVIEW
+
+Blind, §Reviews: B1–B3 closed, each new quote re-fetched, the counts recomputed, nothing outside §9, the answer and the
+line doc changed.
 
 
 ### APP-TRIAL-NAMED-BUFFER
