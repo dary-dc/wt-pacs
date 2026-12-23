@@ -136,6 +136,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split
   ([`evidence/network-change.md`](evidence/network-change.md) §4, §6 item 1).
+  On the product's server a fill as one ranged HTTP/3 `GET` moved at 20 of 20 emulated switches where the session died at 20 of 20 (*measured*, behaviour only); a frame `GET` for the fill, Chromium on Android only, waits on a phone cell and the owner ([`evidence/frames-over-http3.md`](evidence/frames-over-http3.md)).
   [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Session survival.
   What a move would keep, by mechanism and stack, that this server's dual-stack quinn keeps no window on a port-only
   change, and that on the release's ranked streams a move only delays a frame or sends one twice (*derived*):

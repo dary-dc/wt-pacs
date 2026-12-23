@@ -301,7 +301,7 @@ def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
     h3_rows = [json.loads(l) for l in open(a.h3_rows) if l.strip()] if a.h3_rows else None
-    for row in rows:
+    for row in (r for r in rows if not r["arm"].startswith("fetch")):
         h3 = h3_verdict(row, h3_rows) if h3_rows is not None else {}
         print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows), **h3}))
 

@@ -400,6 +400,21 @@ class LabGetSummary(unittest.TestCase):
         self.assertEqual([(p["arm"], [s["in_flight"] for s in p["switches"]]) for p in printed], [("fetch", [True, False])])
 
 
+class Summary(unittest.TestCase):
+    def test_the_fetch_arms_rounds_are_left_to_their_own_summary(self):
+        """`summary` reads the WebTransport arms only: a fetch fill's frames have no ask time, and it is not a session."""
+        rows = [dict(fetch_row([], frames=[{"i": 0, "at": 5}]), round=0, arm="fetch-fill"),
+                dict(round_row(), round=0, arm="built")]
+        with tempfile.TemporaryDirectory() as d:
+            for name, lines in (("rows", rows), ("path", [])):
+                with open(os.path.join(d, name), "w") as f:
+                    f.writelines(json.dumps(x) + "\n" for x in lines)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                handover.main(["summary", os.path.join(d, "rows"), os.path.join(d, "path")])
+        self.assertEqual([json.loads(l)["arm"] for l in out.getvalue().splitlines()], ["built"])
+
+
 def with_h3(row, error=None, ended_at=8000, parts=((1000, 1), (5000, 2), (7000, 3))):
     row["result"]["h3"] = {"bytes": 3, "error": error, "endedAt": ended_at, "parts": [list(p) for p in parts]}
     return row

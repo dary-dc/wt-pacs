@@ -142,3 +142,76 @@ not Google Chrome and not the phone's 158; the emulator's cellular comes up with
 and is not one. Nothing here is a phone's time, Safari's, Firefox's, or a loaded server's.
 
 Rows: `frames-over-http3/2026-12-23/`.
+
+## Results (2026-12-23, *measured*, behaviour only)
+
+Run 51221367734 at `dbdc319c5` (this page pushed at `e8aec4745` before it), 10 rounds of three arms, 30 of 30 done, no
+drop void: before each the last reading had Wi-Fi the default and no cellular network (`rounds.jsonl`), the search app
+disabled as the one holder of cellular (`cellular-holders.txt`), cellular down before round 0 (`driver.log`). Rows
+[`frames-over-http3/2026-12-23/`](frames-over-http3/2026-12-23/), from the run's artifact.
+
+**Read as pre-registered, with two corrections to the reading tools.** The run's job failed after the rounds: `handover.py
+summary` and `emulator_networks.py order` read every round as a WebTransport session and stopped at the first fetch
+round (a fill's frames carry no ask time). Both now leave the fetch arms to `lab-get-summary`, each with a test that fails
+without it; `summary.txt`, `summary-fetch.txt` and `order.jsonl` are the run's rows read by the corrected tools at this
+page's next commit. The rows themselves are as the run wrote them.
+
+| switch | `fetch-fill` (one ranged `GET`) | `fetch` (a `GET` a frame, 1 s apart) | `built` (WebTransport) |
+| --- | --- | --- | --- |
+| Wi-Fi lost, no cellular up | `moved` 10 of 10, a `GET` in flight in each | `moved` 10 of 10; a `GET` open at the switch's stamp in 3 | `died` 10 of 10, one re-dial each |
+| Wi-Fi back | `moved` 10 of 10, in flight in each | `moved` 5, `died` 5 (a new connection, no retried `GET`); open at the stamp in 3 of the 5 moved, 0 of the 5 died | `died` 10 of 10, one re-dial each |
+
+Every fetch round got its 60 frames whole by SHA-256, no failed frame, no retried `GET`, every `GET` over `h3`
+(`handover.jsonl`); every `built` round its 60 frames, no failure. At each `built` switch the session closed in error and
+its re-dial came after the close, 20 of 20 (`order.jsonl`).
+
+*Derived*, by the two clocks (`clocks.txt`: the emulator 352 ms behind the host), as an order on this runner and never a
+phone's time:
+
+* `fetch-fill`: the server saw each drop's move 0.35–0.49 s after the page stamped the switch, each return's 4.1–4.7 s
+  after; the longest gap between frames across a switch was 1.00–1.18 s, against the server's own pace of about 1 s a
+  100 KiB frame (two 64 KiB parts 500 ms apart): no silence the switch added beyond 0.18 s.
+* `fetch`, read at the instant the server logged the switch's move or the old connection's close instead of the
+  switch's stamp: a `GET` was open at 13 of the 15 moves and at 1 of the 5 closes (each close "aborted by peer", 4.0 s
+  after the return, the next `GET` on a new connection). A `GET` the page asks while no network is up waits open, so a
+  drop's move nearly always finds one.
+
+**Against the predictions.** `built` and `fetch-fill` as predicted, every switch. `fetch` **refuted as worded**: 9
+switches `moved` with no `GET` open at the switch's stamp (7 drops, 2 returns). The pre-registered instant was the wrong
+one: Chromium acts when the new network is up (about 0.3–0.5 s after a drop here) or when its probe of the returned Wi-Fi
+ends (about 4 s), not at the switch. Read at that instant the rule of the source holds in 18 of 20 (*derived*, post hoc:
+not a pre-registered reading); the two exceptions lie within the half-second a `GET` is open and are not explained.
+
+## Verdict
+
+**The fill moves**, on this fixture: on the product's own server, the fill as one ranged `GET` over its lab HTTP/3 path
+moved with the phone's emulated network at 10 of 10 drops and 10 of 10 returns, no frame lost or asked again, while the
+product's WebTransport session beside it, interleaved, died and re-dialled at 20 of 20. Frame by frame, the `GET` moved
+at every drop and at half the returns; where it did not, the next `GET` opened a new connection and lost nothing.
+
+**Recommendation** (*judgement*, from the measured rows and the options above):
+
+* **Build (b), and only (b):** the fill as one ranged `GET` on the server's own HTTP/3 endpoint, used by the downloader
+  in Chromium on Android only, behind a flag; WebTransport keeps the asks, the planner and every other browser. It is the
+  one option whose gain this cell shows, at about 150–250 server and 50–100 client lines (*theory*), no new FoD kind.
+* **Not (c) now:** an exact ask by `GET` moves only when a request is open when Chromium acts, about half the returns
+  here; the jump's measured lead is "WT's as the release ships it, not WebTransport's", which the planner's fix
+  addresses. **Not (d):** Firefox, Safari and desktop Chrome gain no migration from a `GET`, and the ask's rank above the
+  fill would be rebuilt over HTTP.
+* **The smallest trial:** the phone's migration cell ([`network-change.md`](network-change.md) §5's instrument, one S23,
+  Chrome, 8 rounds) with `fetch-fill` against `built`, interleaved, on the product's server with this lab path, before
+  anything enters the product. **What would refute it:** the `GET` fill `died` or `fell back` at most of the phone's
+  drops, or the reader's longest wait at the drop not shorter than WebTransport's 1.6–2.7 s; or, on the clean lab path,
+  the fill by `GET` slower than WebTransport's (the HTJ2K run's tie, `fill` ×1.00–1.03, would then be lost).
+
+Nothing here is a phone's time, a carrier's network slower than 10 s, Google Chrome's build, a loaded server, two
+controllers contending for one link (the ask on WebTransport, the fill on HTTP/3), or the viewer's paint. Building (b) is
+a second wire and the owner's call (`stacks.md` l. 295).
+
+For the owner, in plain words: we ran the phone test on an Android emulator with our own server this time, not a
+stand-in. When the emulated phone lost Wi-Fi and got it back, a download of the series as one ordinary HTTP/3 request
+kept going every time, 20 of 20, nothing lost or fetched twice, while our WebTransport session died and reconnected
+every time. Asking frame by frame over HTTP/3 also survived the Wi-Fi loss every time and the return half the time,
+because the browser only moves a connection with a download in progress. So the case for a small HTTP/3 path for the
+background fill, on Android Chrome only, is now real; whether it shortens the 1.6–2.7 s a reader waits on your phone is
+the one thing still to measure, on the phone, before anything is built into the product.

@@ -130,6 +130,12 @@ SOCKS = [{"unix_ms": 205, "sockets": [{"port": 7, "network": "CELLULAR"}]},
 
 
 class Order(unittest.TestCase):
+    def test_a_fetch_arms_round_has_no_session_order(self):
+        """A fetch arm's round (no worker events) gives no lines, where it once stopped the reading."""
+        fetch = {"round": 0, "arm": "fetch-fill", "switches": ROW["switches"], "result": {"frames": []}}
+        self.assertEqual(en.switch_order(fetch, SOCKS, 0), [])
+        self.assertEqual(len(en.switch_order(ROW, SOCKS, 0)), 2)
+
     def test_events_after_each_switch_by_the_order_they_came(self):
         """A `closed` that came before the `change` at the same instant is first: order is the worker's, not the
         clock's; each switch reads only its own events and the session open at it."""

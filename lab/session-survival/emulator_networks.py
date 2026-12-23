@@ -147,6 +147,8 @@ def switch_order(row, readings, offset):
     `change`, `online` and `closed` of the session open at it, by index; the first dial it brought, whether that dial was
     ready before the open session's `closed`, and the sockets' networks in the last reading before that dial and the
     first after its ready that holds a port the earlier did not. Page times less `offset` are the readings' clock."""
+    if row["arm"].startswith("fetch"):  # no session: the fetch arms are read by handover.py lab-get-summary
+        return []
     events = row["result"]["events"] if row.get("result") else []
     ats = [s["at"] for s in row["switches"]] + [float("inf")]
     out = []
