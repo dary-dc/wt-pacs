@@ -1,0 +1,32 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+Firefox 162.0
+chromedriver: /usr/local/share/chromedriver-mac-arm64; geckodriver: /opt/homebrew/opt/geckodriver/bin
+v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+arm64
+--- pf before
+No ALTQ support in kernel
+ALTQ related functions disabled
+Status: Disabled                              Debug: Urgent
+pf enabled
+--- the servers answer
+WebSocket port, TLS: 000
+WebSocket port: curl 52
+HTTP/2 200 
+alt-svc: h3=":4434"; ma=2592000
+--- the dropped cut's filter, checked: a request while it holds, then after
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+during: 000
+during: curl 28 (dropped)
+address present during: 1
+pfctl: Use of -f option, could result in flushing of rules
+present in the main ruleset added by the system at startup.
+See /etc/pf.conf for further details.
+
+after: 200
