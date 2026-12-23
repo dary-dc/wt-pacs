@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 19:01 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 19:09 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -36,6 +36,8 @@ Starter woken: 2026-12-23 19:01 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
 | RELEASE-GATHER-3-REVIEW | 12-23 18:56 | RELEASE-GATHER-3 done | blind, §Reviews; not merged: the owner's word | 12-24 16:00 |
+| REPORTS-WITHOUT-LOOPBACK (the coordinating session, 12-23: a host is waiting for it) | 12-23 19:04 | — | `claude/reports-without-loopback`, a draft PR into `claude/release-v0` | 12-24 12:00 |
+| REPORTS-WITHOUT-LOOPBACK-REVIEW | 12-23 19:04 | REPORTS-WITHOUT-LOOPBACK done | blind, §Reviews; not merged | 12-24 18:00 |
 | CHECK-WINDOWED-SERIES (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/check-windowed-series`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | CHECK-WINDOWED-SERIES-REVIEW | 12-23 18:56 | CHECK-WINDOWED-SERIES done | blind, §Reviews | 12-27 12:00 |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
@@ -4970,5 +4972,28 @@ and gets its own fix row. (2) The check expects what the view's preset asks for:
 *whole series*. Ruled out: a flag that lowers what counts as complete. Checked by: one mutant (a frame of the window missing) red.
 
 ### CHECK-WINDOWED-SERIES-REVIEW
+
+Blind, §Reviews.
+
+### REPORTS-WITHOUT-LOOPBACK (the coordinating session, 2026-12-23)
+
+*The owner, 2026-12-23:* a deploy by hand leaves out nothing the product does, telemetry included. *Found the same day:* the visit
+report's receiver has nginx call itself at `127.0.0.1:8765` so that it reads the body it logs (`deploy/nginx/visit-report.conf`,
+[ADR §4](https://github.com/dary-dc/wt-pacs/blob/claude/release-v0/docs/adr/telemetry-in-production.md)); a host whose nginx runs on
+a network stack of its own may not reach that address (*not known*), and another site may hold the port. *Decides:* whether the
+receiver can keep a report with no TCP connection from nginx to itself. *Plan, simplest first.* From nginx's own documentation and
+source, quoted verbatim: which directives make stock nginx read a request's body into `$request_body` before the log phase. Then try, in
+order, and stop at the first that holds: (1) the same hop over a unix socket (`listen unix:…`, `proxy_pass http://unix:…`), with who may
+connect to it and what a stale socket file does after a crash and at a reload; (2) a way with no hop at all, from the first step's
+reading, if there is one in a stock build with only `http_ssl`, `rewrite`, `proxy` and `limit_req`; (3) if neither, the host's page says so, with what
+remains. Name each option's failure when the inner hop cannot be made: does nginx still start, and does the page then offer
+telemetry it cannot keep? It must not. If (1) or (2) is no longer than today's, it replaces today's for every deploy (one receiver, one
+port fewer); else the ADR says why both stay. `deploy/BY-HAND.md` §A host whose nginx another program manages then says what is
+not "as above": this and HTTP/2 where the module is missing.
+Checked by: the receiver's existing tests on the new form; a report kept, an automated one and another site's POST not kept, the body's
+16 KiB limit, the rates, after a reload and after a rotation, on nginx 1.24.0, 1.28.x without HTTP/2 and mainline; the mutant with
+the body left unread red. No host, no phone.
+
+### REPORTS-WITHOUT-LOOPBACK-REVIEW
 
 Blind, §Reviews.
