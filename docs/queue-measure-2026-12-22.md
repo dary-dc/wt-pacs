@@ -465,6 +465,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | APP-TRIALS-COMPARED-REVIEW | 12-23 16:00 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
 | DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00: B1, m1-m4) | 12-23 05:00 | — | `claude/frames-over-http3-design`, PR 701 updated: the page only, nothing rerun | 12-26 20:00 |
+| FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23) | 12-23 05:00 | FRAMES-OVER-HTTP3-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 
 ## The phone: one sitting
 
@@ -3272,9 +3274,23 @@ Blind, §Reviews.
 
 Blind, an advocate for each option.
 
+### FRAMES-OVER-HTTP3-DESIGN-FIX (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23 05:00)
+
+*Plan.* From `docs/queue/FRAMES-OVER-HTTP3-DESIGN-REVIEW/review.md` B1, m1–m4, on `claude/frames-over-http3-design`, the page
+`frames-over-http3.md` only (and `docs/lines/transport.md` for m2); the cell's rows, Results and Verdict stand and nothing is rerun.
+B1: name (a) at its best, the client's `cfg.networkChange` `redial`/`recycle` (lab keys `change=redial|recycle`, off by default,
+`downloader.js` l.645, `network-change.md` §6), in the options and handover tables; the smallest trial interleaves `built`,
+`built&change=redial`, `built&change=recycle` and `fetch-fill` in one sitting, and its refutation reads (b) against the best (a)
+arm of that sitting, not the 12-10 rows. m1 to m4 as the review words them. Checked by: the diff touches only those lines; each
+number cited equals its source's; the line doc at most 12 288 bytes on the merge onto `claude/release-v0`.
+
+### FRAMES-OVER-HTTP3-DESIGN-FIX-REVIEW (appended by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23)
+
+Blind, §Reviews: B1 and m1–m4 closed, nothing else changed. Ends "ready to merge: branch, commit" (not merged) or fix rows.
+
 ### FETCH-FILL-PHONE-TOOLS
 
-*Decides:* nothing by itself; it makes the smallest trial ready, so that the owner can say yes or no to frames over HTTP/3 on a phone. *Plan.* From `frames-over-http3.md`: the migration cell with `fetch-fill` against `built`, its refutation as written there, as a protocol and a driver for one short sitting, on the lab's build only; its mobile data estimated; dry-run on the emulator, both ways. No product code.
+*Decides:* nothing by itself; it makes the smallest trial ready, so that the owner can say yes or no to frames over HTTP/3 on a phone. *Plan.* From `frames-over-http3.md`: the migration cell with `fetch-fill` against `built`, its refutation as written there, *(added by FRAMES-OVER-HTTP3-DESIGN-REVIEW, 12-23, B1: with `built&change=redial` and `built&change=recycle` interleaved beside them, (b) read against the best (a) arm of the sitting, as FRAMES-OVER-HTTP3-DESIGN-FIX words the page)* as a protocol and a driver for one short sitting, on the lab's build only; its mobile data estimated; dry-run on the emulator, both ways. No product code.
 
 ### FETCH-FILL-PHONE-TOOLS-REVIEW
 
