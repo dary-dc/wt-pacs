@@ -1,0 +1,28 @@
+{
+ "input": 130,
+ "read": 5592369,
+ "w5m": 0,
+ "w1h": 80747,
+ "out": 27413,
+ "requests": 68,
+ "side_requests": 0,
+ "start_load": 44221,
+ "peak_context": 110158,
+ "idle_over_5m": 3,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.3132,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T15:53:24.147Z",
+ "through": "2026-12-23T16:30:48.936Z",
+ "session_id": "f3fd27a7-bf8b-5a1f-ad44-f3dda86ac756",
+ "line": "usage: 68 requests (0 subagent), read 5592k, write 0 5m + 81k 1h, input 130, output 27k, start load 44k, peak context 110k, 0 misses (0 rewritten), 3 waits over 5 min, 0 compactions, ~$2.31 at list price, claude-opus-5-5, through 2026-12-23 16:30 UTC",
+ "branch": "claude/strip-on-demand-counts",
+ "remote_session": "cse_01BSzJmzvXFUAvEsptA6yx1H",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
