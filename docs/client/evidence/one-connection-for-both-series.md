@@ -427,9 +427,10 @@ the trial's page before the count; the rule then reads it as written.
 
 ### 5 · Its trial, pre-registered here
 
-Appended as row EXACT-ONE-DOWNLOADER-TRIAL and its review. Built first under lab keys, the release's defaults unchanged:
-§1's parts for E (the store's pairing a lab flag of `series-server`, the fill cap, the exact band, `fill_resumes` for asks
-`≥ N`, the downloader's index ranges, the controller's `N+i`). Its page cites this section and is pushed before the first
+Appended as row EXACT-ONE-DOWNLOADER-TRIAL and its review; it waits on the review of this section's corrections (the
+serial send, the LTE rounds). Built first under lab keys, the release's defaults unchanged: §1's parts for E (the store's
+pairing a lab flag of `series-server`, the fill cap, the exact band, `fill_resumes` for asks `≥ N`, an ask's write out of the
+session's loop with §1's test, the downloader's index ranges, the controller's `N+i`). Its page cites this section and is pushed before the first
 counted visit. QUIC only: the WebSocket not trialled.
 
 * **Arms**, Williams order (`lab/order.mjs`): **REL**, **PR** (`pause: stop`), **E**, the release's send window on every
@@ -439,15 +440,26 @@ counted visit. QUIC only: the WebSocket not trialled.
   above, the same forms, BBR on every leg, no relay; the link relay without its byte count, the bytes read from quinn's
   connection stats.
 * **Readings**: the press to *✓ Lossless*; J1; the first picture; the refill end (reported, not ruled); bytes sent twice;
-  bytes on the link (X, fill done), against PR and against REL; the servers' CPU; under E, the ask's arrival to its first
-  byte sent (the serial send).
+  bytes on the link (X, fill done), against PR and against REL; the servers' CPU; under E, for the press's ask and for J1's
+  each, its arrival, its stream opened and its write returned, and every fill frame's write that took over 1 ms, with
+  `cwnd` and `rtt_us` (`link.rs:71-73`) and quinn's `frame_tx.data_blocked` (sent only when the peer's credit binds: "Only
+  report blocking on the peer's limit, not on our own send window", quinn-proto's `write`): the serial send's two terms (§2).
+* **The pilot**, before the count, its findings written here first: (1) **the premise**: E, each form, X and XJ, three
+  visits each; a fill frame's write blocked at the press or at J1, or a `data_blocked` sent, makes §4's 0 wrong for this rig
+  and the prediction is restated before the count (§4, *The premise*). (2) **LTE's voids**: each arm, LTE X and XJ, twelve
+  visits, the link relay's byte count off; the void's cause looked for in the relay's self-timing by arm and by time, and
+  removed before the count if it is the rig's and not an arm's. Its keep rate *k* by arm sets LTE's cap: the smallest
+  multiple of 6 rounds at or over 8 ÷ (*k*<sub>E</sub> × *k*<sub>PR</sub>), so 8 paired kept rounds are expected (derived,
+  voids taken as independent between arms). At the last run's rates (PR 4 of 12, E taken as C's 3 of 12) that is **96 rounds**
+  (8 ÷ 1/12), about 576 visits and an hour at that run's 5.8 s a visit (derived). A cap over 96 rounds names LTE **not
+  decided** on this container before the count, and LTE is not run past the pilot.
 * **Rounds**: 12 of each cell, form and arm; then, form by form, rounds added in the same order while any ruled interval
-  against PR is wider than twice its margin, up to 48 rounds a form; voids counted by arm and form.
+  against PR is wider than twice its margin, up to 48 rounds a form (LTE: also while short of 8 paired kept rounds, up to the pilot's cap); voids counted by arm and form.
 * **The rule** (a tie with less to run wins): the margin is **10 % of the reference arm's median** in the same cell. E is
   proposed to the owner as the product's design if, against PR, the upper end of its 95 % interval is under the margin on
   the press (X) and on J1 (XJ); the first picture the same against REL; link bytes on X not above PR's beyond their
   interval; on each of LOSS, DEEP18, LTE and CLEAN. A form short of 8 paired kept rounds, or whose interval stays wider than
-  twice its margin at 48 rounds, is **not decided**: the verdict holds on the forms decided and names the rest.
+  twice its margin at its cap, is **not decided**: the verdict holds on the forms decided and names the rest.
 * **Against the release** the same readings, reported: E is predicted faster on LOSS and DEEP18 as C was.
 * **Fixtures and limits** as §Fixtures and limits above, less the relay: one container, headless Chromium, software decode,
   the link relay, `dbts_b1`; a mechanism's numbers, never a reader's wait.
@@ -474,6 +486,20 @@ against the code. What each required, and what was done:
 * Minor, fixed: 53-67 %; REL−PR on CLEAN and LTE; DEEP18's 0.6-0.9 s; the decoder started with the downloader; the bundle
   opened at the session's start; the levels precedent; link bytes against REL too.
 
+### The review, before the trial (2026-12-23)
+
+A blind review read this section at `d9e6158a4`; its findings are corrected in place above:
+
+* **B1, the serial send holds J1 too** (`link.rs:130-135`): a rank orders bytes already written, and J1's stream is not
+  opened while the session awaits the exact frame's write. **Fixed**: E takes an ask's write out of the session's loop (§1,
+  *the send*, with its test); §2 gives both terms with their sizes and bounds (the press's: one fill frame over the rate,
+  41-205 ms); the premise that the window is full at the press is read from rows (§2: not on these cells, by 0.17 MB at the
+  worst row, Chromium's credit not read) and made the pilot's first reading (§5); §3's J1 row, §4's predictions corrected.
+* **M1, §5 unlikely to read LTE** (about 4-5 paired rounds at the last keep rates). **Fixed**: the pilot looks for the void's
+  cause and sets LTE's cap from its keep rates (§5).
+* m1, E's memory cache where OPFS refuses holds half today's room: **named** in §1 with its one-line alternative. m2, the
+  trial waits on this correction's review: **said** in §5.
+
 ### For the owner (under the new goal)
 
 You asked whether one downloader can win on simplicity once a tie counts as a win. Of the ways to get there, one stands out:
@@ -481,7 +507,11 @@ serve the lossless frames as extra frame numbers of the view's own series, so th
 "frame 50 + i" when the reader presses *Lossless*. Nothing on the wire gains a field and the separate downloader and the
 pause both go, but it is a real build in the server's store, the series' digest and the downloader. The measured
 one-connection trial already tied the pause on the press. The jump that it slowed is fixed here by ranking lossless asks
-below the view's own asks and above the background fill, a few server lines. On the wait itself: once the fill is out of
+below the view's own asks and above the background fill, and by letting the server start a later request while it is
+still handing over the lossless picture (today it waits for each picture to be accepted before it takes the next
+request): a few server lines each. On the trial's links the server has room for the lossless picture at once, so that
+second change is predicted to matter there not at all; it keeps the design sound where a larger series fills the
+server's buffer. On the wait itself: once the fill is out of
 the way, most of the lossless wait is the frame's own 2.1 MB crossing the link, which no ordering can shorten; only asking
 for it before the press, while the reader rests on a slice, removes that, at 2.1 MB a rest without a press. The next step is
 a trial of this design against today's release and the pause, pre-registered above. If it ties the pause, it is your
