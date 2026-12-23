@@ -1,0 +1,439 @@
+{
+ "probe": "app-shell-probe",
+ "at": "2026-12-23T05:05:15.247Z",
+ "userAgent": "Mozilla/5.0 (Linux; Android 16; sdk_gphone64_x86_64 Build/BE2A.250530.026.F3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.6943.137 Mobile Safari/537.36",
+ "location": "https://appassets.androidplatform.net/dip/index.html",
+ "app": {
+  "source": "app-dip",
+  "pageUrl": "https://appassets.androidplatform.net/dip/index.html",
+  "echoUrl": "ws://127.0.0.1:46615/",
+  "echoPort": 46615,
+  "build": "net.wtpacs.appshellprobe",
+  "cleartextToLoopbackPermitted": true,
+  "sdkInt": 36,
+  "targetSdk": 37,
+  "device": "Google sdk_gphone64_x86_64",
+  "webView": "com.google.android.webview 133.0.6943.137",
+  "mixedContentMode": 1,
+  "features": {
+   "MULTI_PROFILE": true,
+   "CROSS_ORIGIN_ISOLATED_ALLOWLIST": false,
+   "CREATE_WEB_MESSAGE_CHANNEL": true,
+   "POST_WEB_MESSAGE": true,
+   "WEB_MESSAGE_PORT_SET_MESSAGE_CALLBACK": true,
+   "WEB_MESSAGE_PORT_POST_MESSAGE": true,
+   "WEB_MESSAGE_ARRAY_BUFFER": true,
+   "WEB_MESSAGE_LISTENER": true,
+   "WEB_MESSAGE_SHARED_ARRAY_BUFFER": false
+  },
+  "allowlist": "not supported",
+  "messagePortSupported": true,
+  "replyProxySupported": true
+ },
+ "capabilities": {
+  "crossOriginIsolated": false,
+  "sharedArrayBuffer": false,
+  "wasmSharedMemory": {
+   "error": "SharedArrayBuffer is not defined"
+  },
+  "webCodecs": true,
+  "opfs": "directory",
+  "offscreenCanvas": true,
+  "webgl2": true,
+  "moduleWorker": {
+   "error": "Uncaught ReferenceError: SharedArrayBuffer is not defined"
+  }
+ },
+ "stream": {
+  "chunks": [
+   {
+    "atMs": 102.29999999998836,
+    "bytes": 2048
+   },
+   {
+    "atMs": 105.29999999998836,
+    "bytes": 63488
+   },
+   {
+    "atMs": 320,
+    "bytes": 2048
+   },
+   {
+    "atMs": 322.5,
+    "bytes": 63488
+   },
+   {
+    "atMs": 430.19999999998254,
+    "bytes": 2048
+   },
+   {
+    "atMs": 430.6000000000058,
+    "bytes": 63488
+   },
+   {
+    "atMs": 519.5,
+    "bytes": 2048
+   },
+   {
+    "atMs": 520.7999999999884,
+    "bytes": 63488
+   },
+   {
+    "atMs": 627.3999999999942,
+    "bytes": 2048
+   },
+   {
+    "atMs": 627.7999999999884,
+    "bytes": 63488
+   },
+   {
+    "atMs": 740.5,
+    "bytes": 65536
+   },
+   {
+    "atMs": 868.6999999999825,
+    "bytes": 2048
+   },
+   {
+    "atMs": 869,
+    "bytes": 63488
+   },
+   {
+    "atMs": 985.6999999999825,
+    "bytes": 2048
+   },
+   {
+    "atMs": 986.1999999999825,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1116.8999999999942,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1119.1000000000058,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1248.3999999999942,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1248.6999999999825,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1367.1999999999825,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1368.2999999999884,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1514.2999999999884,
+    "bytes": 65536
+   },
+   {
+    "atMs": 1627,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1628.6999999999825,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1746.7999999999884,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1749.1000000000058,
+    "bytes": 63488
+   },
+   {
+    "atMs": 1851.6000000000058,
+    "bytes": 65536
+   },
+   {
+    "atMs": 1952.7999999999884,
+    "bytes": 2048
+   },
+   {
+    "atMs": 1954,
+    "bytes": 63488
+   }
+  ],
+  "endMs": 1957.7999999999884,
+  "bytes": 1048576
+ },
+ "webSocket": [
+  {
+   "size": 65536,
+   "exact": true,
+   "roundTripMedianMs": 43,
+   "roundTripsMs": [
+    26.5,
+    35.89999999999418,
+    37,
+    40.19999999998254,
+    43,
+    49.80000000001746,
+    51.60000000000582,
+    56.79999999998836,
+    79.30000000001746
+   ],
+   "burst": {
+    "messages": 512,
+    "echoedBytes": 33554432,
+    "ms": 1998.5,
+    "mbPerS": 16.7898083562672
+   }
+  },
+  {
+   "size": 262144,
+   "exact": true,
+   "roundTripMedianMs": 27.5,
+   "roundTripsMs": [
+    3.5,
+    22,
+    24,
+    26.20000000001164,
+    27.5,
+    31.29999999998836,
+    36.39999999999418,
+    45.59999999997672,
+    64.79999999998836
+   ],
+   "burst": {
+    "messages": 128,
+    "echoedBytes": 33554432,
+    "ms": 1014.1000000000058,
+    "mbPerS": 33.08789271275003
+   }
+  },
+  {
+   "size": 1048576,
+   "exact": true,
+   "roundTripMedianMs": 35.19999999998254,
+   "roundTripsMs": [
+    23.699999999982538,
+    24.900000000023283,
+    28.800000000017462,
+    29.89999999999418,
+    35.19999999998254,
+    38.5,
+    57.19999999998254,
+    57.30000000001746,
+    76.69999999998254
+   ],
+   "burst": {
+    "messages": 32,
+    "echoedBytes": 33554432,
+    "ms": 1028.1000000000058,
+    "mbPerS": 32.63732321758565
+   }
+  },
+  {
+   "size": 4194304,
+   "exact": true,
+   "roundTripMedianMs": 87.60000000000582,
+   "roundTripsMs": [
+    63.89999999999418,
+    67.10000000000582,
+    86.5,
+    86.79999999998836,
+    87.60000000000582,
+    100.60000000000582,
+    102.39999999999418,
+    115.69999999998254,
+    140.70000000001164
+   ],
+   "burst": {
+    "messages": 8,
+    "echoedBytes": 33554432,
+    "ms": 575.7999999999884,
+    "mbPerS": 58.27445640847635
+   }
+  }
+ ],
+ "messagePort": [
+  {
+   "size": 65536,
+   "exact": true,
+   "roundTripMedianMs": 1.2999999999883585,
+   "roundTripsMs": [
+    0.7999999999883585,
+    0.9000000000232831,
+    1,
+    1.1999999999825377,
+    1.2999999999883585,
+    3.2000000000116415,
+    4,
+    5,
+    9.400000000023283
+   ],
+   "burst": {
+    "messages": 512,
+    "echoedBytes": 33554432,
+    "ms": 912.5,
+    "mbPerS": 36.7719802739726
+   }
+  },
+  {
+   "size": 262144,
+   "exact": true,
+   "roundTripMedianMs": 4.300000000017462,
+   "roundTripsMs": [
+    2.1000000000058208,
+    2.599999999976717,
+    3,
+    4.199999999982538,
+    4.300000000017462,
+    6,
+    6.7999999999883585,
+    6.800000000017462,
+    7.600000000005821
+   ],
+   "burst": {
+    "messages": 128,
+    "echoedBytes": 33554432,
+    "ms": 453.6000000000058,
+    "mbPerS": 73.97361552028123
+   }
+  },
+  {
+   "size": 1048576,
+   "exact": true,
+   "roundTripMedianMs": 11.39999999999418,
+   "roundTripsMs": [
+    9,
+    9.10000000000582,
+    9.800000000017462,
+    11,
+    11.39999999999418,
+    11.5,
+    12.800000000017462,
+    14.10000000000582,
+    15.099999999976717
+   ],
+   "burst": {
+    "messages": 32,
+    "echoedBytes": 33554432,
+    "ms": 364.5,
+    "mbPerS": 92.0560548696845
+   }
+  },
+  {
+   "size": 4194304,
+   "exact": true,
+   "roundTripMedianMs": 59.79999999998836,
+   "roundTripsMs": [
+    40.39999999999418,
+    46.39999999999418,
+    52.60000000000582,
+    55.89999999999418,
+    59.79999999998836,
+    60.20000000001164,
+    60.89999999999418,
+    61.5,
+    79.20000000001164
+   ],
+   "burst": {
+    "messages": 8,
+    "echoedBytes": 33554432,
+    "ms": 408.6000000000058,
+    "mbPerS": 82.12048947625922
+   }
+  }
+ ],
+ "replyProxy": [
+  {
+   "size": 65536,
+   "exact": true,
+   "roundTripMedianMs": 2.6000000000058208,
+   "roundTripsMs": [
+    1.1999999999825377,
+    2.1000000000058208,
+    2.5,
+    2.6000000000058208,
+    2.6000000000058208,
+    3,
+    4,
+    4.2000000000116415,
+    4.699999999982538
+   ],
+   "burst": {
+    "messages": 512,
+    "echoedBytes": 33554432,
+    "ms": 1214.3999999999942,
+    "mbPerS": 27.63046113306996
+   }
+  },
+  {
+   "size": 262144,
+   "exact": true,
+   "roundTripMedianMs": 3.7999999999883585,
+   "roundTripsMs": [
+    2.5,
+    3,
+    3.3000000000174623,
+    3.5,
+    3.7999999999883585,
+    4.2000000000116415,
+    4.600000000005821,
+    5.5,
+    8
+   ],
+   "burst": {
+    "messages": 128,
+    "echoedBytes": 33554432,
+    "ms": 236.80000000001746,
+    "mbPerS": 141.699459459449
+   }
+  },
+  {
+   "size": 1048576,
+   "exact": true,
+   "roundTripMedianMs": 6.7000000000116415,
+   "roundTripsMs": [
+    3.5,
+    4.899999999994179,
+    6.199999999982538,
+    6.5,
+    6.7000000000116415,
+    8.799999999988358,
+    10.800000000017462,
+    10.89999999999418,
+    13.60000000000582
+   ],
+   "burst": {
+    "messages": 32,
+    "echoedBytes": 33554432,
+    "ms": 222.20000000001164,
+    "mbPerS": 151.01004500449253
+   }
+  },
+  {
+   "size": 4194304,
+   "exact": true,
+   "roundTripMedianMs": 28.60000000000582,
+   "roundTripsMs": [
+    15.299999999988358,
+    23.39999999999418,
+    24.400000000023283,
+    28.60000000000582,
+    28.60000000000582,
+    29.29999999998836,
+    37.69999999998254,
+    40.80000000001746,
+    49.5
+   ],
+   "burst": {
+    "messages": 8,
+    "echoedBytes": 33554432,
+    "ms": 224.09999999997672,
+    "mbPerS": 149.7297278001048
+   }
+  }
+ ]
+}
