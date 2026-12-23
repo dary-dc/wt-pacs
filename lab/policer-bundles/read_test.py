@@ -37,6 +37,27 @@ class Rule(unittest.TestCase):
         t = {("WIRE", "Wb"): [9000, 9100], ("WIRE", "H"): [1700, 1800]}
         self.assertTrue(read.verdicts(read.readings(rows(t))[0])["V2 WIRE W collapses against H"])
 
+    def test_v1_needs_both_bundled_pairs_to_collapse(self):
+        """On BUNDLE, Wb collapsing against Wbo while Wr ties Wro is not V1."""
+        t = {("BUNDLE", "Wb"): [30000, 31000], ("BUNDLE", "Wbo"): [1500, 1600],
+             ("BUNDLE", "Wr"): [1400, 1500], ("BUNDLE", "Wro"): [1400, 1500]}
+        self.assertIs(read.verdicts(read.readings(rows(t))[0])["V1 BUNDLE offload collapses"], False)
+
+    def test_a_verdict_whose_arms_did_not_run_says_so(self):
+        """A cell of WIRE's arms alone reads V1 and the A/A as not run, not as False."""
+        t = {(l, a): [1500, 1600] for l in ("WIRE",) for a in ("Wb", "Wbo", "Wr", "Wro", "H")}
+        v = read.verdicts(read.readings(rows(t))[0])
+        self.assertEqual(v["V1 BUNDLE offload collapses"], "not run")
+        self.assertEqual(v["A/A HH ties H"], "not run")
+        self.assertIs(v["V2 WIRE W collapses against H"], False)
+
+    def test_police_decisions_are_summed_over_wire_visits(self):
+        """The police's hits and packets add up over WIRE's visits only."""
+        r = [{"link": "WIRE", "qdisc": [{"kind": "police", "hits": 10, "sent": 12}]},
+             {"link": "WIRE", "qdisc": [{"kind": "police", "hits": 5, "sent": 5}, {"kind": "noqueue", "sent": 9}]},
+             {"link": "HOST", "qdisc": [{"kind": "police", "hits": 1, "sent": 1}]}]
+        self.assertEqual(read.police(r), (15, 17))
+
     def test_misses_are_not_counted_and_capped_visits_count_at_the_cap(self):
         """An error, short bytes or an H visit not on h2 is a miss; a capped visit counts at 150 s."""
         r = rows({("HOST", "H"): [1000]}) + [

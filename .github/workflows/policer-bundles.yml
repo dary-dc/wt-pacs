@@ -18,6 +18,8 @@ env:
   PLAYWRIGHT_VERSION: 1.56.1
   CARGO_TERM_COLOR: never
   PROFILE_AT: 12c6a0093
+  # rule.md §2026-12-23, the fix: WIRE's five arms and HOST's cubic-restart pair as the anchor.
+  UNITS: WIRE/Wb,WIRE/Wbo,WIRE/Wr,WIRE/Wro,WIRE/H,HOST/Wr,HOST/Wro
 
 jobs:
   cell:
@@ -68,7 +70,8 @@ jobs:
           { sudo ip netns exec srv ethtool -k vs | grep -E "segmentation|gro" >>"$D/rows/host.txt"; } || true
           for l in HOST BUNDLE WIRE; do
             sudo -E lab/policer-bundles/link.sh set $l
-            sudo ip netns exec cli python3 -I lab/policer-bundles/probe.py recv 9999 25 >"$D/rows/probe-$l.json" &
+            sudo ip netns exec srv ethtool -k vs | grep -E "^(tcp-|generic-)segmentation|tx-udp-segmentation" >"$D/rows/probe-$l-ethtool.txt"
+            sudo ip netns exec cli python3 -I lab/policer-bundles/probe.py recv 9999 30 >"$D/rows/probe-$l.json" &
             sleep 1
             sudo ip netns exec srv python3 -I lab/policer-bundles/probe.py send 10.77.0.2 9999 20
             wait
@@ -81,7 +84,7 @@ jobs:
           D=/tmp/cell
           sudo -E env PROFILE="$D/egress-profile" TREE="$PWD" BIN="$PWD/target/release/series-server" SERIES="$D/s.sbnd" \
             CERT="$D/cert.pem" KEY="$D/key.pem" HASH="$(openssl x509 -in "$D/cert.pem" -outform der | sha256sum | cut -c1-64)" \
-            PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" ROUNDS=8 OUT="$D/rows/rows.jsonl" NODE_PATH="$(npm root -g)" PATH="$PATH" \
+            PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" ROUNDS=8 UNITS="$UNITS" OUT="$D/rows/rows.jsonl" NODE_PATH="$(npm root -g)" PATH="$PATH" \
             ip netns exec cli node lab/policer-bundles/run.mjs 2>&1 | tee "$D/rows/run.log"
       - if: always()
         run: python3 -I lab/policer-bundles/read.py /tmp/cell/rows/rows.jsonl | tee -a "$GITHUB_STEP_SUMMARY" || true

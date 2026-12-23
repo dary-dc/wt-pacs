@@ -29,8 +29,10 @@ case $1 in
     case $2 in
       HOST) srv "$PROFILE" apply policer-10 900 ;;
       BUNDLE) srv tc qdisc replace dev vs root handle 7a73: tbf rate 10mbit burst 32kb limit 3kb ;;
-      # A policer as a wire has one: each packet passed or dropped on arrival by the same bucket, no queue.
+      # A policer as a wire has one: each datagram passed or dropped on arrival by the same bucket, no queue. The server's
+      # veth segments before it sends, so the police sees datagrams, not bundles: rule.md §2026-12-23, the fix.
       WIRE)
+        srv ethtool -K vs tx-udp-segmentation off tso off gso off
         ip netns exec cli tc qdisc add dev vc ingress
         ip netns exec cli tc filter add dev vc parent ffff: matchall action police rate 10mbit burst 32kb mtu 64kb conform-exceed drop
         ;;
@@ -41,6 +43,7 @@ case $1 in
     srv "$PROFILE" clear
     srv tc qdisc del dev vs root 2>/dev/null || true
     ip netns exec cli tc qdisc del dev vc ingress 2>/dev/null || true
+    srv ethtool -K vs tx-udp-segmentation on tso on gso on
     ;;
   counters)
     srv tc -s -j qdisc show dev vs

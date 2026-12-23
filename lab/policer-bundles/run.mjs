@@ -21,8 +21,9 @@ const SERVERS = {
   Wr: ["--congestion", "cubic-restart"], Wro: ["--congestion", "cubic-restart", "--segmentation-offload", "false"],
   H: null, HH: null,
 };
-// [link, server]; HH (H again on HOST) is the A/A arm.
-const UNITS = ["HOST", "BUNDLE", "WIRE"].flatMap((l) => ["Wb", "Wbo", "Wr", "Wro", "H"].map((s) => [l, s])).concat([["HOST", "HH"]]);
+// [link, server]; HH (H again on HOST) is the A/A arm. UNITS="WIRE/Wb,HOST/Wr" runs those alone.
+const UNITS = env.UNITS ? env.UNITS.split(",").map((u) => u.split("/"))
+  : ["HOST", "BUNDLE", "WIRE"].flatMap((l) => ["Wb", "Wbo", "Wr", "Wro", "H"].map((s) => [l, s])).concat([["HOST", "HH"]]);
 
 const inSrv = (cmd, args) => (LOCAL ? [cmd, args] : ["ip", ["netns", "exec", "srv", cmd, ...args]]);
 const link = (...args) => (LOCAL ? "" : execFileSync(path.join(HERE, "link.sh"), args, { encoding: "utf8" }));
@@ -42,18 +43,19 @@ const ready = (c, re) => new Promise((ok, no) => {
 });
 const stop = (c) => new Promise((done) => (c.exitCode != null ? done() : (c.once("exit", done), process.kill(-c.pid, "SIGTERM"))));
 
-/** The policer's sent and dropped packets, and every qdisc's drops, from `tc -s -j`. */
+/** The policer's decisions (`hits`), sent and dropped packets, and every qdisc's drops, from `tc -s -j`. */
 function counters() {
   if (LOCAL) return null;
   const [qdiscs, ...police] = link("counters").split("\n");
   const out = JSON.parse(qdiscs).map((q) => ({ kind: q.kind, handle: q.handle, sent: q.packets, bytes: q.bytes, drops: q.drops, overlimits: q.overlimits }));
   const m = police.join("\n").match(/Sent (\d+) bytes (\d+) pkt \(dropped (\d+), overlimits (\d+)/);
-  if (m) out.push({ kind: "police", handle: "ffff:", sent: Number(m[2]), bytes: Number(m[1]), drops: Number(m[3]), overlimits: Number(m[4]) });
+  const hits = police.join("\n").match(/rule hit (\d+)/);
+  if (m) out.push({ kind: "police", handle: "ffff:", hits: Number(hits?.[1]), sent: Number(m[2]), bytes: Number(m[1]), drops: Number(m[3]), overlimits: Number(m[4]) });
   return out;
 }
 const delta = (a, b) => b && b.map((q) => {
-  const p = a.find((x) => x.handle === q.handle && x.kind === q.kind) ?? { sent: 0, bytes: 0, drops: 0, overlimits: 0 };
-  return { kind: q.kind, handle: q.handle, sent: q.sent - p.sent, bytes: q.bytes - p.bytes, drops: q.drops - p.drops, overlimits: q.overlimits - p.overlimits };
+  const p = a.find((x) => x.handle === q.handle && x.kind === q.kind) ?? { hits: 0, sent: 0, bytes: 0, drops: 0, overlimits: 0 };
+  return { kind: q.kind, handle: q.handle, ...(q.hits != null && { hits: q.hits - p.hits }), sent: q.sent - p.sent, bytes: q.bytes - p.bytes, drops: q.drops - p.drops, overlimits: q.overlimits - p.overlimits };
 });
 
 const page = spawn("python3", ["-I", "-m", "http.server", "8000", "--bind", "127.0.0.1", "--directory", TREE], { stdio: ["ignore", "pipe", "pipe"], detached: true });

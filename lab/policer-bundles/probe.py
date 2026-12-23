@@ -7,7 +7,7 @@ import json, socket, struct, sys, time
 
 UDP_SEGMENT = 103  # linux/udp.h
 SIZE = 1200
-KINDS = {"G2": 2, "G3": 3, "G7": 7, "G24": 24, "S24": 24}  # G: one sendmsg of n datagrams; S: n sendmsg of one
+KINDS = {"G2": 2, "G3": 3, "G7": 7, "G24": 24, "S24": 24, "G32": 32}  # G: one sendmsg of n datagrams; S: n sendmsg of one
 
 
 def send(host, port, trials):

@@ -33,16 +33,25 @@ def compare(a, b):
 
 
 def verdicts(t):
+    """Each verdict True or False; 'not run' when the cell ran none of its arms."""
     c = lambda a, b: compare(t.get(a, []), t.get(b, []))
-    held = lambda *pairs: all(c(a, b)[0] == "collapse" for a, b in pairs)
-    either = lambda *pairs: any(c(a, b)[0] == "collapse" for a, b in pairs)
+    ran = lambda pairs: any(k in t for pair in pairs for k in pair)
+    held = lambda *pairs: all(c(a, b)[0] == "collapse" for a, b in pairs) if ran(pairs) else "not run"
+    either = lambda *pairs: any(c(a, b)[0] == "collapse" for a, b in pairs) if ran(pairs) else "not run"
     return {
         "V1 BUNDLE offload collapses": held((("BUNDLE", "Wb"), ("BUNDLE", "Wbo")), (("BUNDLE", "Wr"), ("BUNDLE", "Wro"))),
         "V3 HOST offload collapses": either((("HOST", "Wb"), ("HOST", "Wbo")), (("HOST", "Wr"), ("HOST", "Wro"))),
         "V2 WIRE W collapses against H": either((("WIRE", "Wb"), ("WIRE", "H")), (("WIRE", "Wr"), ("WIRE", "H"))),
-        "H refuted (BUNDLE or HOST >= x2 WIRE)": any((c((l, "H"), ("WIRE", "H"))[1] or 0) >= 2 for l in ("BUNDLE", "HOST")),
-        "A/A HH ties H": c(("HOST", "HH"), ("HOST", "H"))[0] == "tie",
+        "H refuted (BUNDLE or HOST >= x2 WIRE)": any((c((l, "H"), ("WIRE", "H"))[1] or 0) >= 2 for l in ("BUNDLE", "HOST"))
+        if ran(((("BUNDLE", "H"), ("HOST", "H")),)) else "not run",
+        "A/A HH ties H": c(("HOST", "HH"), ("HOST", "H"))[0] == "tie" if ("HOST", "HH") in t else "not run",
     }
+
+
+def police(rows):
+    """On WIRE, the police's decisions against the packets it saw, summed over the visits: equal when it judges each one."""
+    q = [x for r in rows if r["link"] == "WIRE" for x in r.get("qdisc") or [] if x["kind"] == "police" and "hits" in x]
+    return sum(x["hits"] for x in q), sum(x["sent"] for x in q)
 
 
 def main(path):
@@ -59,6 +68,9 @@ def main(path):
     print()
     for k, v in verdicts(t).items():
         print(f"* **{k}**: {v}")
+    hits, sent = police(rows)
+    if sent:
+        print(f"\n* WIRE police decisions / packets: {hits} / {sent}")
     print(f"\nmisses: {len(misses)}" + "".join(f"\n* {k[0]} {k[1]} round {n}: {why}" for k, n, why in misses))
 
 
