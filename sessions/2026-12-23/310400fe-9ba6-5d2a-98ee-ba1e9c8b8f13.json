@@ -1,0 +1,28 @@
+{
+ "input": 74,
+ "read": 2594797,
+ "w5m": 0,
+ "w1h": 51182,
+ "out": 13759,
+ "requests": 39,
+ "side_requests": 0,
+ "start_load": 44229,
+ "peak_context": 80593,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.2039,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T17:29:22.516Z",
+ "through": "2026-12-23T17:37:37.543Z",
+ "session_id": "310400fe-9ba6-5d2a-98ee-ba1e9c8b8f13",
+ "line": "usage: 39 requests (0 subagent), read 2595k, write 0 5m + 51k 1h, input 74, output 14k, start load 44k, peak context 81k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.20 at list price, claude-opus-5-5, through 2026-12-23 17:37 UTC",
+ "branch": "claude/wifi-switch-during-dial-fix",
+ "remote_session": "cse_01BSzJmyG2Sv4wxz44kvbWuB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
