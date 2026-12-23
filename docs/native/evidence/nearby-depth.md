@@ -80,3 +80,44 @@ closest). Hence a second cell aimed at the band.
 **Bytes** (*theory*): the depth moves when a frame is asked, not what is sent; each frame is sent once but the one
 owed at a reconnect, asked again whole at either depth (§6.1: 1.075× for the reconnect arms, the move 1.009×). No
 controller trace is taken here.
+
+## 5. Results (measured, 2026-12-23)
+
+Run 51427584719 at `218c4c6f9` (this page pushed before it at `d9765dcf7`), both cells on one `ubuntu-24.04` runner
+(4 cores, AMD EPYC 7763, kernel 7.0.0-1020-azure); no core above 30 % busy in any second, so the host did not saturate.
+**Misses: 0 of 144 runs.** Rows: [`rows/2026-12-23-nearby-depth/`](../../../lab/switch-client/rows/2026-12-23-nearby-depth/)
+(`counted/depth.tsv` one line a run, `counted/depth.txt` the counts, `counted/kK/summary.txt` the trial's reading per
+depth). Times are differences on this runner, not a phone's.
+
+| | result | verdict |
+| --- | --- | --- |
+| N1 | `k` = 2: no late frame in 72 of 72 runs; the owed frame's slack 0.919–1.244 s (24 runs) | holds |
+| N2 | `k` = 1, reconnect arms: no late frame outside 0.304–0.342 s; W-read none (as predicted, no `φ` in the band) | holds |
+| N3 | `k` = 1, reconnect arms, W-read-edge: late at all 5 `φ` in 0.314–0.332 s, both arms (10 of 10 runs), by 0.008–0.018 s, each 1–2 ms under `φ` − 0.3085 s; at 0.3360 and 0.3378 s frame 4 was whole before the loss: on time | holds |
+| N4 | the move: no late frame at either depth (48 runs) | holds |
+| | `W` 0.6255–0.6271 s in all 48 reconnect-arm runs with a frame owed, both depths | as §2 |
+
+The band's lower edge, read from the rows: on time by 10.3–10.6 ms at `φ` 0.2994 s, late by 8.3–9.1 ms at 0.3182 s, so
+0.3095 s (theory 0.3085 s); its upper edge is `T_w`: frame 4 whole at `φ` 0.3360 s. Make-before-break and plain
+reconnect are the same here: Wi-Fi is lost abruptly, so the old connection has nothing left to finish.
+
+**Verdict (scope: this emulation, one runner, `R` 80 ms, 20 Mbit/s, no loss, 593 KiB frames, `S` 0.2 s, `D_rt` 1–2 ms,
+the server with §6's BBR fix, `P` 0.937 s).** One frame ahead is late whenever Wi-Fi is lost in the last 27 ms of the
+owed frame's transfer, by up to 27 ms, exactly where `k · P − W < φ < T_w` puts it; two frames ahead are never late, with
+0.92 s to spare. The floor is `k = ⌈(W + T_w) / P⌉`: **2** at this pace. *Nearby* holds its memory window ahead once
+filled, 56–383 frames on the fixtures (`first-version.md` §2), far above 2; so nothing is built: the floor binds only
+while *nearby* fills, at a series' start and after a jump, the two cases the first version already leaves uncovered.
+A phone's `S` and `D_os` enter `W`: `k` = 2 holds while the new connection is ready within about 1.2 s of the loss
+(*derived*); no phone row.
+
+**Loser re-checked once.** `k` = 1 lost to its band, not to its build: the band's place and size are the theory's to
+1 ms, and the transport under it is §6's fixed server, which no longer adds the ProbeRtt stall. A `k` = 1 that never
+loses would need `W + T_w ≤ P`: a ready time under 0.26 s with `S` 0.2 s, or an ask by offset (§4 of
+`first-version.md`), which leaves only the frame's missing part to wait for (*derived*).
+
+**For the owner, in plain words.** When Wi-Fi drops while the next image is arriving, the app has to fetch that image
+again over mobile data, which here takes about 0.63 s. With only one image held ahead the reader is safe unless Wi-Fi
+drops in the last few hundredths of a second of that image's download: then the image shows up to 0.03 s late. With two
+images held ahead it never happened, with almost a second to spare. The app's normal setting already holds dozens of
+images ahead once it has loaded them, so nothing needs to change; the only moments at risk are the first second of
+opening a series and right after a jump, which were already known. Emulated times, not a phone's.

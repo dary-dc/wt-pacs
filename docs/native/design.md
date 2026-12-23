@@ -55,9 +55,11 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
   reconnect on a jump with Wi-Fi back, and no late frame where the new path is dead 0.5 s, 12 of 12 rounds.
 * A silence while an ask is owed stands in for the system's word (a server crash, a rebinding gone wrong); a carrier's
   NAT rebinding is left to quinn's passive move.
-* *Nearby* covers the rest: one frame held ahead was predicted to cover the wait at a 0.94 s pace (*derived*), but in
-  emulation a frame owed at Wi-Fi lost was late in 2 of 12 rounds (by up to 0.28 s), and in none of 12 once the
-  server's BBR no longer enters ProbeRtt at a connection's start (*measured*, emulated): its depth is open (§Open 2).
+* *Nearby* covers the rest. A frame owed when Wi-Fi is lost is late only while its wait `W` and its own transfer `T_w`
+  exceed `k · P`, so *nearby* holds at least `⌈(W + T_w) / P⌉` ahead: **2** at a 0.94 s pace (*measured*, emulated: one
+  ahead late by up to 27 ms when Wi-Fi went in the owed frame's last 27 ms, two never, 72 runs,
+  [`evidence/nearby-depth.md`](evidence/nearby-depth.md)). Its memory window, 56–383 frames on the fixtures, is above
+  that once filled: the floor binds only while it fills.
 * What the move would add: predicted `ΔX`, 0.03–0.12 s (*derived*); *measured* (emulated) on a jump at Wi-Fi lost,
   0.13–0.14 s with the server's BBR fix, over 100 ms in 12 of 12 rounds (0.06–0.37 s before it, when every new
   connection's first frame lost 0.04–0.33 s to ProbeRtt; [`evidence/first-version-trial.md`](evidence/first-version-trial.md)
@@ -70,7 +72,7 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
-| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md) |
+| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md), [`evidence/nearby-depth.md`](evidence/nearby-depth.md) (its floor, 2 ahead) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
@@ -103,7 +105,7 @@ on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 version, [`evidence/first-version.md`](evidence/first-version.md) §5. *Evidence so far* (emulated, one runner, `R` 80 ms,
 20 Mbit/s): the move ahead of make-before-break on a jump at Wi-Fi lost by 0.13–0.14 s with the server's BBR fix, inside
 §4's `ΔX` band and over 100 ms in 12 of 12 rounds (0.10–0.37 s without it, §6); on a jump with Wi-Fi back, make-before-break 0.08 s ahead of the move ([`evidence/first-version-trial.md`](evidence/first-version-trial.md)).
-So the owner's choice of the move or an ask by offset, and *nearby*'s depth (one frame ahead was late in 2 of 12 rounds, none with the fix).
+So the owner's choice of the move or an ask by offset; *nearby*'s depth is settled (§First version).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`
 (*NM* §1, §4). *Decides it*: *NM* I6 and its rule (D1 with mobile up at the switch below D1 without by more than 0.5 s).
