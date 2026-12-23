@@ -37,6 +37,7 @@ struct Args {
     asks: usize,
     #[arg(long, default_value_t = 1)]
     sessions: usize,
+    /// The series' frame count: a fill without `--start` asks 0 to `frames - 1`.
     #[arg(long, default_value_t = 1)]
     frames: u32,
     /// Frames between consecutive asks. `step * frame_bytes` must clear the kernel's

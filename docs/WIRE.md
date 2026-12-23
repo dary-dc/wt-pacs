@@ -249,7 +249,7 @@ at once, behind the accept rather than behind the control stream. A malformed or
 value is ignored and the session proceeds as without it, so an opening ask is never refused (this
 said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
 *Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
-name at INFO (`opening ask ignored: frame:N is retired`); `fill:N-N` asks the one frame.
+name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
 The TypeScript client sends it for
 `connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.

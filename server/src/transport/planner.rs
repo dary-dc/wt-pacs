@@ -374,7 +374,7 @@ mod tests {
     /// A fill of `from..=to` that has served its first frame, with `fill_resumes` on.
     fn resuming_fill(frames: u32, from: u32, to: u32) -> Planner {
         let mut plan = Planner::new(frames).fill_resumes(true);
-        plan.push(Command::Fill { from: from, to: to });
+        plan.push(Command::Fill { from, to });
         assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame, .. } if frame == from));
         plan
     }

@@ -22,7 +22,7 @@ use wtransport::{ClientConfig, Endpoint};
 struct Args {
     #[arg(long)]
     url: String,
-    /// `NNN.<ext>` as ingest wrote them: what the store holds, frame for frame.
+    /// `NNN.<ext>` as ingest wrote them: what the store holds, frame for frame; the fill asks 0 to their count - 1.
     #[arg(long)]
     items: PathBuf,
     #[arg(long)]

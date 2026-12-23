@@ -5,6 +5,7 @@
 //! overtake the fill, it replaces it. This measures what that costs. docs/WIRE.md
 //!
 //! usage: ask_during_fill --url https://127.0.0.1:4433 --frames 200 --at-pct 50 --rounds 5
+//! `--frames` must be the series' frame count: the fill asks 0 to `--frames - 1`, and the server refuses past its end.
 use anyhow::{Context, Result};
 use clap::Parser;
 use fod::{encode_fod_msg, FodMsg};
