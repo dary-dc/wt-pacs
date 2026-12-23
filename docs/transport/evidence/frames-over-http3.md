@@ -243,6 +243,10 @@ Wi-Fi, or, for the fill, a `GET` before the drop not over `h3` or answered and m
 drop: a cellular network already up at the last reading of the phone's networks before it (`watch.jsonl`, read by
 `emulator_networks.py rounds` into `drops.jsonl`, as the emulator cell voids its drops); its return is still read.
 Before each try the driver waits up to 90 s for no cellular network and writes what held one (`--cellular-down-s`).
+A try that starts with cellular still up prints the packages requesting it to the driver's console ("cellular still up
+after 90 s, held by …: close it"): the owner force-stops that app in Settings while the try runs. The third such try in
+a row stops the rounds before it runs (`--held-stop 3`), the rows so far kept and read: a holder costs at most three void
+drops and 4.5 min before the sitting either goes on clean or ends.
 
 **Fixtures.** One S23, Google Chrome (its version written to `browser.txt`), its carrier at one place, home Wi-Fi. The
 server: `series-server --features telemetry,lab-get` at the commit the review passes, on the lab host, WebTransport on
@@ -258,7 +262,9 @@ word, "Chrome on the phone without flags" (12-08). Holding to that word needs su
 <out> <name>`. On the laptop, its `transport.json` and `get-origin.txt` copied: `CLOCK_CMD=<prints the host's clock in
 ms> lab/session-survival/fetch_fill_phone.sh <out> transport.json "$(cat get-origin.txt)"`; it stops before any round
 unless one adb device is found, `mobile_data_always_on` reads back 0, and both wires deliver 10 frames with Wi-Fi off from
-the page's start (`reach.jsonl`), and puts the phone back as found. After: `handover.py trial handover.jsonl path.jsonl
+the page's start (`reach.jsonl`), and no cellular network up within 90 s after it (else it names the packages requesting
+one, to be closed before starting again). After, it turns Wi-Fi on, puts `mobile_data_always_on` back as found, removes
+Chrome's command-line file and clears the debug app: what was there before is written to `found.txt`, not restored. After: `handover.py trial handover.jsonl path.jsonl
 lab-get.jsonl --drops drops.jsonl`.
 
 **Read by `trial`** (its tests in `handover_test.py` `Trial`, each seen to fail on a broken reading): a try's outcome at
@@ -266,9 +272,11 @@ each switch (`summary`'s for WebTransport, a recycle's swap read `recycled`; `la
 added*, the longest gap between frames' arrivals overlapping the switch's span less the try's longest gap before the
 drop (the fill's parts land 0.5 s and 1 s apart, so a median would charge it 0.25 s at every switch). The best (a) arm is the one
 with the shortest median wait added at the drop. Refuted if the fill died or fell back at more than half its counted
-drops; else not decided at this n if the median of the paired differences (the fill less that arm, by round) lies within
-two standard errors (`1.25 · sd / √n`, [`network-change.md`](network-change.md) §7's noise rule) of nought; else refuted
-if not shorter in more than half the paired rounds; else holds. The return is reported per arm, not scored. The page's
+drops (lost at exactly half, the count does not refute); else not decided at this n if the median of the paired
+differences (the fill less that arm, by round) lies within two standard errors (`1.25 · sd / √n`,
+[`network-change.md`](network-change.md) §7's noise rule) of nought; else holds if shorter in more than half the paired
+rounds, else refuted: a 4–4 split of 8 rounds reads refuted, even with the median beyond two standard errors below
+nought (amended before any phone run; the earlier wording read it as holding). The return is reported per arm, not scored. The page's
 third clause, the fill by `GET` slower than WebTransport's on a clean path, is not read here: the `GET` is paced.
 
 **Predictions** (*theory*). `built` `died` at every drop and return, one re-dial each (16 of 16 on the phone 2026-12-10,
@@ -285,8 +293,10 @@ whether its gain at the drop exceeds about 0.5 s; the predicted 0.1–0.5 s may 
 
 **Mobile data and minutes** (*derived*). A try is on mobile from the drop until Wi-Fi is the default again and its
 connection leaves mobile: 12 s plus at most 6.5 s (the 2026-12-10 session's 5.4–5.5 s; the emulator's moves 4.1–4.7 s),
-at most 131 kB/s: at most 2.5 MB with a frame sent twice and QUIC's overhead; 32 tries and the reach check, at most
-85 MB. A try about 85 s with its settle: 32 in about 45 min, with setup and the reach check about 1 h.
+at most 131 kB/s: 2.4 MB, 2.5 MB with a 100 KiB frame sent twice, about 2.7 MB with 5% for QUIC's headers and acks (that
+share taken, not measured); 32 tries and the reach check's 20 frames, at most about 87 MB. A try about 85 s with its
+settle, plus its wait for cellular to go (on the emulator 0–39 s when nothing held it): 32 in 45 to 65 min, with setup and
+the reach check about 1 to 1.25 h; each try that waits the full 90 s adds 1.5 min, at most 4.5 min a holder (above).
 
 **Where the host saturates.** A try asks at most about 1.1 Mbit/s, far under the host's 53 Mbit/s
 ([`host-ceiling.md`](host-ceiling.md)); everything read is a wait, no throughput.
@@ -334,7 +344,11 @@ drops are void. The rounds took 67 min. Over the 13 clean drops `trial` read "no
 rounds. **What it leaves for the sitting**: on the phone a holder of cellular is named in each try's row
 (`handover.jsonl`, `cellular_holders`) and its drop is void; the script disables nothing on the owner's phone, so a
 named app is closed by hand between tries, and the voids are reported. A clean emulator rerun disables the search app
-first, as the emulator cell did; not run here.
+first, as the emulator cell did; not run here. **Fixed before any phone run** (`215ab39de`, from the review's B1 and B2):
+the phone script stops before the rounds while cellular is up 90 s after the reach check, a held try names its holder on
+the console, the third in a row stops the rounds (§Order and switches); `trial`'s wait added, its void drops, the noise
+rule's edge, both half-way counts, `--order` and the wait for cellular are each tested, and each test seen to fail on a
+mutant of the clause (10 mutants, 10 killed).
 
 **Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
 arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
@@ -349,6 +363,6 @@ because the browser only moves a connection with a download in progress. So the 
 background fill, on Android Chrome only, is now real; whether it beats WebTransport at its best, the client's switch (off
 today) that reconnects as soon as the phone reports a network change, raced in the same sitting, is the one thing still
 to measure, on the phone, before anything is built into the product. That test is now written down with its tools
-(§The phone cell): about an hour and under 85 MB of mobile data, the phone put back as found. Tried three times on the
+(§The phone cell): about an hour to an hour and a quarter and under 90 MB of mobile data, the phone's settings put back. Tried three times on the
 emulator, the tools ran every try; there the switch costs a reader almost nothing, so only the phone can say whether the
 new path beats the quick reconnect, and with 8 rounds only if it beats it by about half a second or more.
