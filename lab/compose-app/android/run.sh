@@ -13,6 +13,8 @@ source "$HERE/../serve.sh"
 trap 'kill "$SERVED" 2>/dev/null || true; adb shell svc wifi enable || true' EXIT
 serve "$SBND" "$METADATA" "$OUT" 10.0.2.2
 adb install -r "$APK" >/dev/null
+# The first run's screenshots were under the system's "isn't responding" dialog: hidden from the rerun on.
+adb shell settings put global hide_error_dialogs 1
 
 has() { [[ "$(adb shell "run-as $PKG test -e files/$1 && echo yes" 2>/dev/null | tr -d '\r')" == yes ]]; }
 wait_for() {
@@ -47,6 +49,7 @@ visit() {
     fi
   fi
   wait_for "done-$kind.json" 900 || echo "no done-$kind.json within 900 s" >>"$dir/timeout.txt"
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' >"$dir/focus.txt" || true
   adb exec-out screencap -p >"$dir/screen.png"
   for f in "$kind.json" first.rgba first.samples jump.rgba jump.samples scroll.rgba scroll.samples; do
     has "$f" && adb exec-out run-as "$PKG" cat "files/$f" >"$dir/$f"

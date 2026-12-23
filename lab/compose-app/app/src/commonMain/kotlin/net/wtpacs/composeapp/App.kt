@@ -35,7 +35,7 @@ interface Host {
     /** True once the core has a surface to paint into. */
     fun attached(): Boolean
 
-    /** The view's top-left in the screenshot's pixels, as `{"x":…,"y":…}`. */
+    /** The view's top-left and size in the screenshot's pixels, as `{"x":…,"y":…,"width":…,"height":…}`. */
     fun viewRect(): String
 
     @Composable

@@ -52,9 +52,9 @@ class MainActivity : ComponentActivity() {
             override fun attached() = attached
 
             override fun viewRect(): String {
-                val at = IntArray(2)
-                runOnUiThreadBlocking { view?.getLocationOnScreen(at) }
-                return """{"x":${at[0]},"y":${at[1]}}"""
+                val at = IntArray(4)
+                runOnUiThreadBlocking { view?.run { getLocationOnScreen(at); at[2] = width; at[3] = height } }
+                return """{"x":${at[0]},"y":${at[1]},"width":${at[2]},"height":${at[3]}}"""
             }
 
             @Composable

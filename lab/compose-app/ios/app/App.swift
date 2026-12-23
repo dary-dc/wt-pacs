@@ -53,7 +53,10 @@ final class SwiftSide: NSObject, AppleSide {
             guard let v = view, let window = v.window else { return "null" }
             let at = v.convert(CGPoint.zero, to: window)
             let scale = window.screen.scale
-            return "{\"x\":\(Int((at.x * scale).rounded())),\"y\":\(Int((at.y * scale).rounded()))}"
+            let drawable = (v.layer as! CAMetalLayer).drawableSize
+            return "{\"x\":\(Int((at.x * scale).rounded())),\"y\":\(Int((at.y * scale).rounded())),"
+                + "\"width\":\(v.bounds.width * scale),\"height\":\(v.bounds.height * scale),"
+                + "\"drawable\":[\(drawable.width),\(drawable.height)],\"at\":[\(at.x),\(at.y)],\"scale\":\(scale)}"
         }
     }
     func read(name: String) -> String? { try? String(contentsOf: files.appendingPathComponent(name), encoding: .utf8) }

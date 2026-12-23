@@ -124,4 +124,36 @@ not tested.
 
 ## Results
 
-Not yet run.
+Protocol at `0b998fb82`, pushed before any run. The run at that commit did not reach a visit (the release build was not
+debuggable, so `run-as` refused; `ios/build.sh` took a relative path): fixed at `0935f8345`. Counted run: CI run
+51293435174 at `0935f8345`, three jobs green, rows in
+[`compose-app/run-51293435174-0935f8345/`](compose-app/run-51293435174-0935f8345/) (`verdict.jsonl` per system, each
+visit's rows, `sums.txt`: the SHA-256 of every kept `.rgba` and `.samples`, which stay in the workflow artifacts
+`compose-app-android` and `compose-app-ios` for GitHub's retention period). Emulator 37.3.10.0 (build 16970787), image
+`BE2A.250530.026.F3`, API 36; iOS 18.6 runtime, Xcode 16.4.
+
+| | Android (emulator, API 36, x86_64) | iOS (simulator, iOS 18.6 runtime, Xcode 16.4) |
+| --- | --- | --- |
+| C1 the core | built for `x86_64-linux-android`, no change to `client/native` or `decode.cpp` | built for `aarch64-apple-ios-sim`, the same |
+| C2 the binding | UniFFI's Kotlin, and `Surfaces.window` only by hand | UniFFI's Swift, nothing by hand |
+| C3 the surface | the `SurfaceView`'s window, SwiftShader (Vulkan), `Rgba8Unorm`, readable (`kept`: surface) | the `CAMetalLayer`, the simulator's GPU (Metal), `Bgra8Unorm`, readable |
+| C4 first, fill, jump, scroll | 4 of 4 visits: 56 of 56 frames exact, each kept paint equal to the reference (max \|Δ\| 0) | 2 of 2, the same |
+| C5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended, the fill and the steps exact | not run |
+| C6 the screen | **not compared**: in all four screenshots the system's "System UI isn't responding" dialog is up, and its dim covers the view (every byte differs, the view's pixels at about 0.64 of the paint) | **differs**: the view's picture is about 967 × 961 pixels at (0, 302), not 960 × 960 at (0, 300) as the view reported, so the system scales it (2 310 696 bytes differ, max 183, 2 of 2) |
+
+All *measured*, behaviour only; the fill times in the rows (4.9–9.7 s from the open) are a CI runner's, not a phone's.
+
+**The change, per visit** (ms from the open, *measured*; the asks on the visit's clock, the network on Rust's):
+**1-change**, the system's word at 2 236, the new session at 2 240, the runner's `go` and the 55 asks at 2 378, after
+it; **2-change**, the word at 1 534, the session at 1 537, the asks at 1 415, before it: owed across the re-dial and
+served by the new session. The second change at ~23 s, after the fill: one re-dial each, no frame asked after it. As in
+*RN*, no frame was on the wire when Wi-Fi went, and Rust records nothing per session.
+
+**Threads** (*measured* where Rust can name them): the core's `collect` on `net` (tokio) in every visit; the paint on
+the visit's Kotlin thread, unnamed to Rust (a thread Rust did not start has no Rust name); the decoder on
+`client/native`'s `decoder` thread (unnamed to the rows).
+
+**Not as written, before the rerun** (declared here before it runs): the screen check is repeated with the system's
+error dialogs hidden (`settings put global hide_error_dialogs 1`) and the focused window recorded beside each
+screenshot (`focus.txt`), and the view's size (Android: its width and height; iOS: its bounds at the screen's scale and
+the layer's drawable size) added to the rows, so C6's cause can be named. Nothing else changes; this run's rows stay.
