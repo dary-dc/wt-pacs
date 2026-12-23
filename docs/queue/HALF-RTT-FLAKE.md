@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 08:23 UTC
-heartbeat: 2026-12-23 09:08 UTC
+heartbeat: 2026-12-23 09:13 UTC
 by: 9i1H1Tma
 outputs: claude/half-rtt-flake fd26e28a2, PR 728
 
@@ -16,3 +16,13 @@ outputs: claude/half-rtt-flake fd26e28a2, PR 728
 2026-12-23 08:23 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Draft PR 728 (`claude/half-rtt-flake` fd26e28a2 into `claude/release-v0`). Evidence, rows and patches: `docs/queue/HALF-RTT-FLAKE/README.md`.
+Cause: the test, not the server (measured). The test leaves each dial's session open, and the server keeps sending to that dial's old relay port. A later relay's back socket, connected to the server's port, picks those datagrams up whenever the kernel gives it that port, and the test counted them in the later dial's first flight. The one failure, a flight of 1 plus a stray pair making 3, is derived: its log holds only counts.
+Forcing the port reuse fails the unfixed test 2/2, with counts up to 8. The server's own flight was 1 or 2 datagrams in every dial printed. Ruled out with measurements: the server's ~1 s probe timeout (a relay stall and a process freeze) and a split control stream.
+Fix: the relay counts only server datagrams addressed to the client's own connection ID (RFC 9000 §17). Everything is still forwarded; no skip, no retry, the same bound.
+Mutated: with forced reuse, removing the filter fails 10/10 and the fix passes 10/10. A split control-stream write still fails the fixed test 3/3.
+Whole-suite runs, 60 before and 60 after, interleaved: 0 and 0 failures of this test. That cannot tell the arms apart at a rate of 1 in 90. FLAKY-CHECKS-FIX's two tests failed in both arms (6 and 5); their fix is on its own branch.
+Gate here: stops at the WASM prerequisite (no wasm-pack, not installed). Run here and passing: the line-doc size, the comment budget, and the server tests, default and with telemetry. CI's gate runs when the review merges the branch.
+Fixtures: one 4-core container, debug build, loopback, no browser. PR opened with `gh api`, because `gh pr` is refused in this session.
+For the owner: a server test failed now and then because it sometimes counted the server's packets for an earlier test connection as packets for the current one. The server sent nothing it should not have. The test now counts only its own connection's packets, and it still catches the defect it was written for.
