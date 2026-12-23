@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:59 UTC
-heartbeat: 2026-12-23 12:59 UTC
+heartbeat: 2026-12-23 13:00 UTC
 by: udmPAyYq
 outputs: (none yet)
 
 ## Resume
 
+2026-12-23 13:00 UTC: claimed 12:59; branch claude/deploy-from-zero from claude/release-v0 d38be878b (not yet pushed); next: read evidence (first-visit-round-trips on claude/first-visit-h3-fair, udp-443 on claude/first-visit-443, PR 727), inventory deploy/, write docs/design/deploy-from-zero.md
 2026-12-23 12:59 UTC: claimed. Next: the brief.
 
 ## Result
