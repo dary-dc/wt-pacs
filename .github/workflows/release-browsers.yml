@@ -134,9 +134,9 @@ jobs:
           module.exports = { ...pw, chromium: { launch } };
           JS
           CHROME_ARGS="--ignore-certificate-errors" NODE_PATH="$(npm root -g)" \
-            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --without-webtransport 2>&1 | tee chromium-without-webtransport.log
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee chromium-without-webtransport.log
           PLAYWRIGHT_REAL="$(npm root -g)/playwright" NODE_PATH="$RUNNER_TEMP/webkit:$(npm root -g)" \
-            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --without-webtransport 2>&1 | tee webkit.log
+            node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey" --decoder htj2k --client ws --without-webtransport 2>&1 | tee webkit.log
           grep -q "client ws" webkit.log
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
