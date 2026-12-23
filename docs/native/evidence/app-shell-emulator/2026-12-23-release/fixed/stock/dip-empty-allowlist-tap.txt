@@ -1,0 +1,1 @@
+App page, + Document-Isolation-Policy, empty allowlist at [0,451][1080,577]
