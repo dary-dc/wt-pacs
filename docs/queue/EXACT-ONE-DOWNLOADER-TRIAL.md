@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 17:17 UTC
-heartbeat: 2026-12-23 19:18 UTC
+heartbeat: 2026-12-23 19:21 UTC
 by: NkoXK3sF
-outputs: claude/one-downloader-trial bfb6116ba, draft PR 771
+outputs: claude/one-downloader-trial 2f051f131, draft PR 771; rows appended eb22178d0
 
 ## Resume
 
@@ -21,3 +21,12 @@ outputs: claude/one-downloader-trial bfb6116ba, draft PR 771
 2026-12-23 17:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+E built under lab keys and trialled (U:§5 at `b3c5bd4cd`, review m1/m2 applied): `docs/client/evidence/exact-frames-as-further-indexes.md` on `claude/one-downloader-trial` `2f051f131`, draft PR 771 into `claude/one-connection-trial`; page pushed before the count (`9fa61714c`, pilot `b7e59c657`); rows `lab/one-bundle/rows/count-1223.jsonl`.
+* Built (each part with a test mutated, 7 mutants killed): `--exact-from N` (fill cap, an exact ask keeps the fill, its band, its write off the loop), the downloader's `oneDownloader` side path, `lab/one-bundle` (the design page's one bundle in place of pairing at open: same indexes above the store, said in the page). +128 −22 source lines, nothing removed yet.
+* Pilot: no fill write held the loop, no DATA_BLOCKED (premise holds); LTE voids 0 of 72 with the relay's byte count off (the rig's cause).
+* Count (measured, 936 visits, 0 errors, 22 void): E fails J1 against PR on the decided forms, DEEP18 +772 ms [+705, +790], LTE +255 [+200, +297]; LOSS and CLEAN not decided (wide at 48 rounds), J1 over the margin there too. The press ties or beats PR, first picture ties REL, nothing sent twice (E 1.00× DEEP18 vs PR 1.08×), CPU at or under REL's.
+* Verdict: two downloaders stay, PR the owner's choice. Rows appended: PR-STOP-ON-LEAVE-TRIAL (U:§5's owed arm) and OPENING-RUN-SENT-TWICE-FIX (the release writes a view frame twice in most LTE visits), each with its review.
+* Gate: the full gate stops at its prerequisites here (no WASM client build, no decoder vendor); the steps runnable here pass (server tests on both feature sets, the client unit tests, the budget, line docs), the built-client and browser steps did not run, and 3 unresolved links predate this branch: `docs/queue/EXACT-ONE-DOWNLOADER-TRIAL/subgate.log`.
+* Fixtures and limits: `dbts_b1`, one 4-vCPU container, headless Chromium, software decode, the link relay; a mechanism's numbers, never a reader's wait. Why J1 waits on one connection is not traced.
+For the owner: one downloader was built as it would ship and did well on the lossless press, the first picture, bytes and server work, but a jump made right after pressing Lossless came 0.26 s (LTE-like) to 0.77 s (slow deep link) later than with today's pause, so by the rule fixed in advance it fails and two downloaders with the pause stay your choice; next is the pause with the lossless transfer cancelled when the reader moves away.
