@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 01:18 UTC
-heartbeat: 2026-12-23 01:24 UTC
+heartbeat: 2026-12-23 01:25 UTC
 by: fDZyaGYm
 outputs: (none yet)
 
 ## Resume
 
+2026-12-23 01:25 UTC: §7 restated, pushed (b0c6918e2); next: design.md two items, line doc, gate, PR 683 body
 2026-12-23 01:24 UTC: page §2 and §4 corrections pushed (2a5edbc5a); next: §7 restated per mode (B1, P1 ruling, m1-m4), design.md two items, line doc, gate
 2026-12-23 01:22 UTC: m5 test pushed (967049f95); next: the page §2/§4/§7, design.md, line doc
 2026-12-23 01:22 UTC: B1/B2 code pushed (ba4469a93): summary.py modes + registered floors, summary_test.py in gate, summary.md regenerated; next: page §2 retraction, §4 as built (B3), §7 rewrite per mode, design.md, m1-m5, line doc
