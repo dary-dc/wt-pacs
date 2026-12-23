@@ -8,7 +8,8 @@ there), so the headers and the paths are tested in the thing that ships.
 
 A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing at it, docker with its compose plugin
 (the distribution's packages or docker's own) and certbot. Outside the host, a reader's steps: the name's A record (no
-AAAA: the server binds `ADDR` alone) and the provider's network rules, TCP 80 and 443 and UDP and TCP 4433 in. The rest
+AAAA: the server binds `ADDR` alone) and the provider's network rules, TCP 80 and 443 and UDP and TCP 4433 in (and UDP 443 with
+`WT_PORT=443`, §The transport on UDP 443). The rest
 is three commands, from the clone, as root:
 
 ```bash
@@ -24,13 +25,13 @@ rsync -a <from>/ /srv/wt-pacs/studies/ && chmod -R a+rX /srv/wt-pacs/studies   #
 deploy/deploy.sh <commit>            # each deploy, and each roll back: a commit of claude/release-v0 or main
 ```
 
-**`deploy/host-setup.sh <domain> <address> <first series> [tls dir] [studies dir]`**, safe to run again: refuses
+**`[WT_PORT=443] deploy/host-setup.sh <domain> <address> <first series> [tls dir] [studies dir]`**, safe to run again: refuses
 without root or `docker compose`; makes `TLS_DIR` (`/etc/wt-pacs/tls`) and `STUDIES` (`/srv/wt-pacs/studies`); opens TCP
 80 (the certificate's challenge), 443 and 4433 and UDP 4433 in the host's firewall, through ufw when it is active, else
 in iptables live and in iptables-persistent's `/etc/iptables/rules.v4`, before the filter table's first rule, else not
 at all, said; copies certbot's pair for `DOMAIN`, when there is one, as `cert.pem` and `key.pem` (the key `0600`, the
-server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); and writes `deploy/.env`'s `DOMAIN`,
-`PUBLISH_ADDR`, `WT_URL`, `TLS_DIR`, `STUDIES`, `SERIES` and `EVERY_SERIES=1`, keeping its other lines (§Run it's table).
+server's user's); links certbot's deploy hook to `deploy/renew.sh` (§Renewal); with `WT_PORT=443`, sends UDP 443 to the
+server's 4433 (§The transport on UDP 443); and writes `deploy/.env`'s `DOMAIN`, `PUBLISH_ADDR`, `WT_PORT`, `WT_URL`, `TLS_DIR`, `STUDIES`, `SERIES` and `EVERY_SERIES=1`, keeping its other lines (§Run it's table).
 
 **`deploy/deploy.sh <commit>`**, one line a step on stdout. It refuses (exit 2) a commit that is not 40 hex or not in
 `origin/claude/release-v0` or `origin/main`, or a clone that cannot check it out; for a commit that is not an ancestor
@@ -40,7 +41,7 @@ and an older one (a roll back) by the clone's newer ones; it pulls
 `.github/workflows/image.yml` has not built it, nothing changed); keeps the running images as `:previous`; checks the
 clone out at the commit; starts `compose.yml` with `compose.host.yml` (`up -d --wait --no-build`); and runs the checks of
 §The checks from outside that need no browser against `DOMAIN` (the page, no plain-HTTP copy, the list, `SERIES`'
-transport, the WebSocket). On a failed start or check it puts `:previous` and the clone's commit before back, starts and
+transport against `deploy/.env`'s `WT_URL`, the WebSocket; with the transport on 443, no `Alt-Svc` for `h3`). On a failed start or check it puts `:previous` and the clone's commit before back, starts and
 checks them, and exits 1 naming the check that failed, and whether the images before passed theirs. Run on the host, its
 checks reach the host's own public address: whether that crosses the provider's network rules depends on the provider (on
 the one host tried, 2026-12-18, it did: 8765 timed out), so the browser checks, from another machine, still close a first
@@ -189,7 +190,7 @@ Each is one command and the answer expected.
 | the page | `curl -sSI https://$DOMAIN/` | `HTTP/2 200`, `cross-origin-embedder-policy: require-corp`, `strict-transport-security: max-age=31536000`, `server: nginx` | no answer: 443 or the name; a certificate error: `TLS_DIR`'s chain; no `strict-transport-security`: no certificate reached web |
 | no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(28)`, `(52)` or `(56)`: refused, dropped on the way (a provider's network rules), or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
-| a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"`, `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
+| a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"` (`https://$DOMAIN/id/…` with `WT_PORT=443`), `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
 | the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
 | the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
 | a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$WHOLE" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
@@ -304,6 +305,36 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
   is built (H2 and H3 of that §Correction). The gate's deploy job runs published mode only.
 
+### The transport on UDP 443
+
+Off by default; whether to turn it on is the owner's. `WT_PORT=443 deploy/host-setup.sh …` (then `deploy/deploy.sh`) moves the
+browser's dial from `DOMAIN:4433` to `DOMAIN:443`, which on a first visit saves the dial one DNS lookup, about one round trip
+(**measured** on a loopback rig with a stand-in resolver: [`../docs/transport/evidence/udp-443.md`](../docs/transport/evidence/udp-443.md)).
+`WT_PORT=4433` puts it back. `deploy/.env` keeps the value, so a rerun without it changes nothing.
+
+* **The server does not move.** host-setup.sh writes `WT_URL=https://$DOMAIN/` and adds one rule to the host's nat table that
+  sends UDP 443 on `PUBLISH_ADDR` to its 4433 (`DNAT`; `REDIRECT` for `0.0.0.0`). The server's bind, its healthcheck, its
+  WebSocket on TCP 4433 and the filter rules stay as they are: the filter sees the packet after the redirect, on 4433. A
+  non-root server could not bind 443 on the host's network, and its WebSocket would take nginx's TCP 443.
+* **Where the rule lives.** With ufw, in `/etc/ufw/before.rules`' nat table, then `ufw reload` (ufw-framework(8), *Port
+  Redirections*). With iptables-persistent, live and in `rules.v4`'s nat table. With neither, it is added by hand.
+  The rule names `PUBLISH_ADDR`, so before you change the address, run host-setup with `WT_PORT=4433` at the old one.
+* **One of two on UDP 443.** nginx's HTTP/3 for the page (`listen 443 quic`) wants the same port on the same address.
+  `deploy.sh` refuses a transport on 443 when the page answers with an `Alt-Svc` naming `h3`. It cannot see DNS, so the page's
+  HTTPS record must not name `alpn=h3` either, or a browser sends the page's own requests to the series server (*theory*).
+  With both on, the transport needs a second address and name (the evidence page).
+* **Only with `compose.host.yml`** (what `deploy.sh` runs). With `compose.yml` alone, keep 4433. There, Docker publishes the
+  port, and this rule would take the packet before Docker's does (*derived*, not tried).
+* **What a network sees.** The page loads over TCP either way. A blocked transport port gives no picture, and the console
+  names the refused dial. `?client=ws` dials TCP 4433, so it does not help a network that opens only the usual web ports:
+
+| network | UDP 4433 (default) | UDP 443 |
+| --- | --- | --- |
+| passes UDP | picture | picture |
+| default-deny, opens HTTP/3 (UDP 443) | no picture | picture |
+| blocks UDP 443 alone, to force TCP (one firewall's default) | picture | no picture |
+| blocks all UDP | no picture | no picture |
+
 ## Run it, on one host
 
 From a fresh clone or a `git archive` of one, with docker (podman: §With podman, rootless, below):
@@ -363,6 +394,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
 | `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, UDP 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
+| `WT_PORT` | `4433` | `443`: the browser dials UDP 443, sent to the server's 4433 by the host's firewall; read by `host-setup.sh`, which writes `WT_URL` from it (§The transport on UDP 443) |
 | `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); emptied by `compose.host.yml` |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
