@@ -153,9 +153,12 @@ reset cut short was named `truncated` while the session did not yet read closed;
 of the run, failed its frames by name instead of asking them again, and with nothing left wanted never dialled again.
 
 **The fix** (three changes, each tested in node and mutated): (a) silence moves the page to the WebSocket only when no
-network event (`navigator.connection`'s `change`, the worker's `online` or `offline`) came since the session opened;
-where the browser has no `navigator.connection` (Safari, Firefox), a switch between two live networks that fires no
-`offline` still moves the page, as before; (b) not taken: loading the WebSocket's module with every first dial costs
+network switch came since the session opened: a new `navigator.connection.type` (Android's Chrome has one) or the
+worker's `offline`; a `change` that keeps the type is a new estimate, not a switch (desktop Chromium has no type, so its
+every `change` is one). Where the browser has no type (Safari, Firefox, desktop Chromium), a switch between two live
+networks that fires no `offline` still moves the page, as before. *Amended before the counted run:* the first version
+counted every `change`, and the fallback check at it never finished on the runner (run `51371949003`, *fix*), where
+desktop Chromium's estimates fire `change` (*derived*, not read from that run's log); (b) not taken: loading the WebSocket's module with every first dial costs
 every visit a fetch to spare a re-dial during an outage, which the re-dial loop already retries; (c) a lost ask's error
 leaves the status line once its frame is shown after it. And the stall's own fix: the WebSocket session reads closed
 from its `close` event, before the bytes already received are read, so a frame cut short is the session's loss and is

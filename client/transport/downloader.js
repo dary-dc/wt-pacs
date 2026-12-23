@@ -684,7 +684,8 @@ function startRecycle() {
   recycling ??= recycle().finally(() => { recycling = null; });
 }
 
-/** A network event since the live session opened: its silence is the switch's, not a stalled WebTransport's. */
+/** A new connection type, or `offline`, since the live session opened: its silence is the switch's, not a stalled WebTransport's.
+ *  A `change` keeping the type is a new estimate (desktop Chromium has no type): not counted. */
 let networkMoved = false;
 
 /** The connection's type at the last network event: a `change` that keeps it (a new rtt or downlink estimate) or reaches `none` has no new network to dial on. */
@@ -692,8 +693,8 @@ let linkType = navigator.connection?.type;
 
 /** The lab's answers to a network change (`cfg.networkChange`), off unless asked: claude/network-change-theory:docs/transport/evidence/network-change.md §6 */
 function networkChanged() {
-  networkMoved = true;
   const type = navigator.connection?.type;
+  if (type !== linkType) networkMoved = true;
   // Unknown types (desktop Chromium) act on every event. docs/queue/SWITCH-ARMS-ADVOCATES/page.md on claude/work-ledger
   const moved = type === undefined || (type !== linkType && type !== "none");
   linkType = type;
