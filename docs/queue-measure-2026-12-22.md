@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 19:01 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -34,6 +34,10 @@ Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
+| RELEASE-GATHER-3-REVIEW | 12-23 18:56 | RELEASE-GATHER-3 done | blind, §Reviews; not merged: the owner's word | 12-24 16:00 |
+| CHECK-WINDOWED-SERIES (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/check-windowed-series`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| CHECK-WINDOWED-SERIES-REVIEW | 12-23 18:56 | CHECK-WINDOWED-SERIES done | blind, §Reviews | 12-27 12:00 |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
 | BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
 | BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 12-23: B1, B2, B3; m1, m2) | 12-23 17:50 | — | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
@@ -4875,6 +4879,11 @@ Blind, §Reviews.
 
 ### BY-HAND-ANY-HOST-FIX (appended by BY-HAND-ANY-HOST-REVIEW, 2026-12-23)
 
+*Added by the coordinating session, 12-23, found when the steps were typed into a real shell:* `apt-get install` swallows the lines
+pasted after it, and `< /dev/null` does not prevent it. In both pages each install is a block of its own, with the sentence that says
+to paste nothing after it until the prompt is back; where `needrestart` is installed, `NEEDRESTART_SUSPEND=1` on that command. The
+proof runs blocks as a script and cannot see this: say so on the page's *What the proof ran*.
+
 *Plan.* From `docs/queue/BY-HAND-ANY-HOST-REVIEW/findings.md` M1. *Decides:* whether an update by either page runs the
 new commit under the new commit's seccomp profile, as the usual deploy does with its checkout. *Simplest first:* one line
 in each page's update block, `curl -fsSL ".../$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json`
@@ -4934,3 +4943,32 @@ and rows; `docs/native/design.md` §First version's *nearby* line moved.
 ### NATIVE-NEARBY-DEPTH-REVIEW
 
 Blind, §Reviews: the derivation against the rows, the run against its page, the design line against the result.
+
+### RELEASE-GATHER-3 (the coordinating session, 2026-12-23)
+
+*Decides:* the commit the next deploy takes. *Plan, simplest first.* From the tip of `claude/release-v0` (`f893d7743`), merge in two
+reviewed branches and nothing else: `claude/wifi-switch-during-dial-fix` at `0ce7d16f4` (PR 766, which holds PR 759: a network change
+keeps the page on WebTransport) and `claude/apple-versions-floor-fix` at `9086453cb` (PR 746, which holds 743: Safari 26.0 to 26.3
+opens over the WebSocket). They conflict in the line docs at least; a conflict in code is resolved so that both briefs' tests hold,
+and named in the Result. Then the whole gate in CI, `image.yml`'s build of both images from the branch if a push there may start it
+(else say so: PR 741 merged green and its image did not build), `wifi-loss-fallback-check` on the gathered commit, and Chromium,
+Firefox and WebKit each opening a series, the last with WebTransport absent. The PR's body: what a reader sees change, in five lines.
+Checked by: every check green at the pushed commit, and each branch's own mutant still caught after the merge. Not merged.
+
+### RELEASE-GATHER-3-REVIEW
+
+Blind, §Reviews. The two parents' diffs against the merge: nothing lost from either, nothing added beside the conflicts' answers.
+
+### CHECK-WINDOWED-SERIES (the coordinating session, 2026-12-23)
+
+*Found on two hosts, 12-23:* `client/viewer/check.mjs --url` fails a DBT series of 50 slices as incomplete because it expects every
+frame, while the page under *nearby* brings its first window (15 slices, exact); and `?preset=whole-series` in the address changed
+nothing in one run, cause not read. *Decides:* whether a deploy can be checked on the series it is for, and whether the preset in the
+address works. *Plan, simplest first.* (1) Read and reproduce the preset: `--url` with `?preset=whole-series`, and `--preset
+whole-series`, on a committed series wider than the window; if the page ignores an address the docs promise, that is a product fault
+and gets its own fix row. (2) The check expects what the view's preset asks for: the window at the open, the whole series under
+*whole series*. Ruled out: a flag that lowers what counts as complete. Checked by: one mutant (a frame of the window missing) red.
+
+### CHECK-WINDOWED-SERIES-REVIEW
+
+Blind, §Reviews.

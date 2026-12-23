@@ -76,6 +76,16 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-23, 19:01 UTC (a deploy done by hand; the next release gathered)
+
+**Start here; it replaces §12:50 below where they differ.**
+* **Deployed elsewhere:** `f893d7743`, 18:58 UTC, with the by-hand setup (one server container, the host's nginx, visit reports kept); its facts are in the owner's private notes. `main` is still `65cebb8e4` and waits for the owner's word.
+* **The next release:** RELEASE-GATHER-3 joins PR 766 (holds 759) and PR 746 (holds 743); the owner says the one yes after its review. The lab host is free, at its compose deploy of `f893d7743`.
+* **The owner, 17:15 to 17:55:** deploys the owner does use what runs only, telemetry included; two guides: a public simple one for a machine with nothing (`deploy/NEW-MACHINE.md`, PR 769, sound, its fix queued) and the page for a host with its own nginx (`deploy/BY-HAND.md`, PR 758). Nothing the product does is left out of a guide without a reason. A smaller flow for agents comes after the owner's deploys show which steps are needed.
+* **The coordinator coordinates:** a host's work belongs to the local deploy session.
+* **Native, measured in emulation (NATIVE-FIRST-VERSION-TRIAL, reviewed):** a new connection before the old one dies stays in; on a sudden Wi-Fi loss, moving the connection led a reconnect by 0.10 to 0.37 s on a jump; one image held ahead was late in 2 of 12. NATIVE-NEW-CONNECTION-TRANSFER-FIX looks for why the new connection's first frame is slow before the owner chooses.
+* **Waits for the owner:** `main`'s fast-forward; RELEASE-GATHER-3's merge; the clock-at-start patch of quinn (PR 744: no late start at two speeds on the rig), carried by us or sent upstream; move or resume by offset, after the row above; the messages, C or B (PR 763).
+
 ## Resume 2026-12-23, 12:50 UTC (the night read; the owner's words of midday; the window filled)
 
 **Start here; it replaces §02:45 below where they differ.**
