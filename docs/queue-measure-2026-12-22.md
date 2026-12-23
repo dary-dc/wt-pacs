@@ -7,10 +7,12 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
+* **Bytes are quoted as sent for each byte needed (1.06× and the like), the owner, 2026-12-23**; a saving in MB may follow it, never stand alone. A frame should be sent once.
+* **A fix leaves the code better by its design, not with one more flag (the owner, 2026-12-23).** A fix row names the simplest form that gives the behaviour and what it removes.
 * **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
   or says in its Result why nothing is to be done. "Open" and "noted" are not actions.
 * **The real thing (the owner, 2026-12-22).** A claim about what a reader sees is measured on the product's viewer; one about the product's transport, on its client and server. A stand-in is for isolating a cause: its page says
@@ -32,6 +34,16 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
+| WIFI-FIX-CODE-REVIEW | 12-23 16:19 | — | blind, of the code of `claude/wifi-loss-websocket-fix` at its tip; its status file | 12-23 17:30 |
+| SWITCH-CASES-WEIGHED | 12-23 16:19 | — | `docs/native/evidence/switch-cases.md` on `claude/switch-cases` from `claude/native-first-version`; `docs/native/design.md` §First version updated; draft PR | 12-26 12:00 |
+| SWITCH-CASES-WEIGHED-REVIEW | 12-23 16:19 | SWITCH-CASES-WEIGHED done | blind, §Reviews; not merged | 12-27 12:00 |
+| IPHONE-WAYS-COMPLETE | 12-23 16:19 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated; an inventory table | 12-26 12:00 |
+| IPHONE-WAYS-COMPLETE-REVIEW | 12-23 16:19 | IPHONE-WAYS-COMPLETE done | blind, §Reviews; not merged | 12-27 12:00 |
+| ONE-DOWNLOADER-DESIGN | 12-23 16:19 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` from `claude/one-connection-trial`; draft PR | 12-27 12:00 |
+| ONE-DOWNLOADER-DESIGN-REVIEW | 12-23 16:19 | ONE-DOWNLOADER-DESIGN done | blind, §Reviews; not merged | 12-28 12:00 |
+| IDEAL-PROTOCOL | 12-23 16:19 | — | `docs/design/protocol.md` on `claude/ideal-protocol` from `claude/release-v0`; draft PR | 12-26 12:00 |
+| IDEAL-PROTOCOL-REVIEW | 12-23 16:19 | IDEAL-PROTOCOL done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELEASE-GATHERED (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
 | RELEASE-GATHERED-REVIEW (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
 | LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
@@ -608,7 +620,7 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-FIX | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | the same section on `claude/one-connection-trial`; PR 747 updated | 12-27 20:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| EXACT-ONE-DOWNLOADER-TRIAL | 12-23 16:40 | EXACT-ONE-DOWNLOADER-THEORY-FIX-REVIEW done | `claude/one-downloader-trial` from `claude/one-connection-trial`; `docs/client/evidence/exact-frames-as-further-indexes.md`, rows; draft PR | 12-29 12:00 |
+| EXACT-ONE-DOWNLOADER-TRIAL | 12-23 16:40 | ONE-DOWNLOADER-DESIGN-REVIEW done | `claude/one-downloader-trial` from `claude/one-connection-trial`; `docs/client/evidence/exact-frames-as-further-indexes.md`, rows; draft PR | 12-29 12:00 |
 | EXACT-ONE-DOWNLOADER-TRIAL-REVIEW | 12-23 16:40 | EXACT-ONE-DOWNLOADER-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | WT-START-FIRST-SAMPLE | 12-23 15:10 | — | `docs/transport/evidence/late-quic-start.md` on `claude/wt-start-window-read`, PR 744 updated; rows | 12-26 12:00 |
 | WT-START-FIRST-SAMPLE-REVIEW | 12-23 15:10 | WT-START-FIRST-SAMPLE done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -4501,3 +4513,50 @@ Blind, §Reviews.
 ### DEV-IMAGE-PAINT-SETTLE-REVIEW
 
 *Found 2026-12-23:* the image run at `987a442d2`, `claude/release-v0`'s tip, fails on both platforms at the development build, so no image of that commit can be tried on the lab host. PR 748 (`claude/dev-image-paint-settle` at `d819326fa`, by the coordinator) is the fix. Blind, §Reviews; and build what CI builds, `docker compose -f deploy/compose.yml build` with the development step's two variables from `.github/workflows/image.yml`, at the branch, since only the release branch's push runs that workflow (if the container has no Docker, say so and replay each stage's copies instead). Mutate the test's two new checks. End "ready to merge: branch, commit" or append the fix row.
+
+### LAB-HOST-EARLIER
+
+*Urgent: read by the owner at 17:00 UTC.* *Decides:* whether `d38be878bec8abc4a3deb817327e7824cc1a50d5` (`claude/release-v0` before PR 741, its images published for both platforms) can be deployed elsewhere today. It predates the fault WIFI-LOSS-WEBSOCKET-FIX repairs, which came with PR 741's WebSocket fallback.
+*Plan.* LAB-HOST-V0-CHECK's items 1, 2 and 4 at this commit: HOST-LOCK; the deploy job in `published` mode; `health.sh`; the net-check from a GitHub runner on this commit's page, `usb_cine` over WebTransport and over the WebSocket chosen by hand, two rounds interleaved, every frame exact and drawn. A fault of the product's puts `0318beb2dfc7fd956d12252a5c969c60b0860dde` back. The lock freed either way, at once: another trial waits for the host. In the Result, first: fit or not fit, and what a reader notices against `0318beb2d` (from the merges between them, by effect). Push the verdict before the long text. No host name or address anywhere; nothing merged or pushed to a release branch.
+
+### WIFI-FIX-CODE-REVIEW
+
+*Urgent.* WIFI-LOSS-WEBSOCKET-FIX waits for its emulator run; its code can be read meanwhile, so that the fix may enter the release as soon as the run ends. Read `client/transport/`, `client/viewer/` and their tests on `claude/wifi-loss-websocket-fix` against the row's brief and `docs/transport/design.md`'s fallback. (1) Correct? Safari has no `navigator.connection`: what does a Wi-Fi change do there, and does its stalled session still move; two changes in one session; a change just before the session opens; `offline` with no `online`. (2) **A better design or a patch?** The owner asks that a fix leave the code simpler, not carry one more flag: name the simplest form that gives the same behaviour, in lines, and whether it is worth waiting for. (3) Every test run, each new claim mutated. End "code ready: branch, commit" or blockers with the smallest change for each. WIFI-LOSS-WEBSOCKET-FIX-REVIEW then reads the run and the documents alone.
+
+### SWITCH-CASES-WEIGHED
+
+*The owner, 2026-12-23:* the cases that need a reconnect whatever else is built weigh only as much as they happen. A server restart and a change between IPv4 and IPv6 may be very rare, a long sleep more common; if together they weigh little, **moving the connection may be the right thing to build first**, since it serves the common case. *Decides:* the order, reconnect first or move first; the earlier choice (NATIVE-FIRST-VERSION) is open again and is one of the two candidates, not the default.
+*Plan.* (1) Every way a session ends or its path changes, from the systems' own pages and the sources: Wi-Fi lost for mobile, Wi-Fi back, between access points, a new address, a carrier's rebinding, IPv4 to IPv6 and back, a VPN turned on, the screen locked, the app away for seconds, minutes and hours, a socket the system reclaimed, a server restarted, a balancer or a host changed, the idle timeout. (2) For each: how often, from published figures (address-family shares, mobile networks that give IPv6 alone and what NAT64 or 464XLAT leaves an app's socket, handover studies, session lengths in the background), quoted; from **our own** choices where the frequency is ours (a deploy restarts the server: how many a month, and whether a deploy could let sessions finish); else "not known" and what would tell us, the visit reports' own fields included. **Check one thing first:** a change of address family may come *with* the common case, a home Wi-Fi on IPv4 left for a carrier on IPv6, so it may not be rare at all.
+(3) What a move does in each (works, fails and is noticed after how long, impossible) and what a reconnect does; the reader's wait for both; what must be built for each to be safe. (4) The two orders compared: move first with the plainest reconnect behind it, against reconnect first with the move later: parts built, parts thrown away, cases served after the first step, weighted by (2), with the weights shown so that the owner can change one and see the answer move. (5) Where the answer flips. An advocate for each order reads it before it is pushed.
+
+### SWITCH-CASES-WEIGHED-REVIEW
+
+Blind, §Reviews.
+
+### IPHONE-WAYS-COMPLETE
+
+*The owner, 2026-12-23:* the iPhone may be the main mobile device; not one option or sub-option may be missed, above all those that use **no link over a local network address**. *Decides:* the complete list, each entry judged from its source; nothing dropped for being unlikely, only marked with what rules it out.
+*Plan.* From zero, not from our shortlist: go through Apple's framework index, WebKit's public headers (every class a `WKWebView` app can reach, iOS 26 and 27) and the engine's interfaces, and list **every** way (a) bytes or pictures pass between native code and a page, (b) native code and our JavaScript meet with no page, (c) pictures reach the screen while the page keeps only the controls. At least: a scheme handler answered as one stream, one answer a frame, `XMLHttpRequest`, a module or a WASM binary, an image, a media element; message handlers with and without reply; `callAsyncJavaScript`, `evaluateJavaScript`, user scripts; `addBuffer`; files the app writes and the page reads; the pasteboard; web extensions in a web view; service workers; `WebTransport`, WebRTC and WebSocket from the page; the app's native Metal view **under a transparent page** (frames never enter the page, the controls stay ours); JavaScriptCore; React Native's own bytes (JSI, ArrayBuffer), NativeScript, Lynx, a WASM or QuickJS engine shipped in the app; Kotlin Multiplatform, Swift alone, Rust alone; BrowserEngineKit and who may use it.
+For each: what crosses and as what type, copies, threads, a worker's reach, both directions, version, App Store rules, memory limits, away and back; whether it opens a socket, plainly (a scheme handler does not); what of our code it keeps; what is not known and the smallest thing on a simulator that would tell. Then the same pass for Android, shorter, since its message port passes bytes. Say what each way needs between Kotlin or Swift and Rust (JNI, C, UniFFI) and what a call costs. An advocate per finalist, and one reader whose only task is to find a way the list lacks. Append a behaviour trial, with its review, for the two best not yet run.
+
+### IPHONE-WAYS-COMPLETE-REVIEW
+
+Blind, §Reviews.
+
+### ONE-DOWNLOADER-DESIGN
+
+*The owner, 2026-12-23:* one downloader was expected to make things **simpler**, and the count says it removes about 30 lines and adds more: why? They want the code to get better by a better design, not by patches; the exact downloader's work does not enter the release yet. *Decides:* whether a design exists that is simpler in code **and** in parts at run time, before any trial is run on one that is not.
+*Plan.* (1) Why the count came out so: which assumption (one series a session, one series a module, a store of one file) makes the second series cost code whichever way it is added; shown in the code, by file and line. (2) The design from zero, as if neither downloader existed: what a client that must bring *this frame, at this quality, now* needs to know; its state, its messages, its order; the store and the wire under it. The exact frames as indexes N to 2N−1 of the same series (that page's E) is one candidate, a frame asked by index **and quality** another; find others. (3) Counted against today for each: lines and files removed, changed and added; message kinds; state held; workers, sessions, decoders; tests that go. A candidate that adds more than it removes says so in its first line. (4) What a reader gains or pays: the exact frame's wait, a jump's, **bytes sent as x sent for each byte needed**, never as a saving alone: a frame should be sent once. (5) The steps by which today's code becomes that design with the release working after each. One page a developer new to it can follow, a picture first. Nothing built.
+
+### ONE-DOWNLOADER-DESIGN-REVIEW
+
+Blind, §Reviews.
+
+### IDEAL-PROTOCOL
+
+*The owner, 2026-12-23:* the team is to agree on the messages between a client and the server: the ones we work on from now, and the native client's. *Decides:* a proposal the team can discuss, each message justified by something a reader does.
+*Plan.* From zero, then compared with `docs/WIRE.md`. (1) What a reader does (open, rest, step, scroll steadily, turn back, jump, cine, ask for exact, leave, a network change) and the least the server must be told for each under *nearby*, today's default. (2) The candidates: today's (`request_frame`, `stream_frames`, `end_stream`, `end_session`, `frame_error`); **one message that states the window** (the frame shown, how many ahead and behind, the direction, the quality), the server working out the rest; a list of ranges; others. For each: messages a gesture, bytes up, what happens to frames already on their way when the window moves, what a lost or late message does, order against priority, what a second quality and a resume after a reconnect (what I already hold) need, the state each side keeps, how it reads over WebTransport streams, a WebSocket and raw QUIC. Our refusals of a cancel and of server ordering (`docs/adr/reject-server-cancel.md`, `reject-server-ordering.md`) were judged for other goals: read what they ruled on, and judge again. (3) How others do it, quoted: HTTP priorities and ranges, Media over QUIC's subscribe and fetch, DICOMweb. (4) The table the team will see: gesture, the scroll API's method and what it does, the message. Today's and the proposal's side by side. (5) What changes in the code, counted, and what a frame sent twice costs under each, as x sent for each byte needed. An advocate for today's messages and one for each finalist.
+
+### IDEAL-PROTOCOL-REVIEW
+
+Blind, §Reviews.
