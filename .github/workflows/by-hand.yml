@@ -100,11 +100,11 @@ jobs:
           while :; do
             o=$(curl -s --max-time 2 -o /tmp/w.o -w '%{http_code} h%{http_version}' https://other.test/; sha256sum < /tmp/w.o | cut -c1-12)
             d=$(curl -skv --max-time 2 -o /tmp/w.d https://127.0.0.1/ 2>&1 | grep -E '^< HTTP|subject:' | tr -s ' \r\n' ' '; sha256sum < /tmp/w.d | cut -c1-12)
-            echo "$(cat /tmp/by-hand-phase) | other $o | default $d"
+            echo "$(cat /tmp/by-hand/phase) | other $o | default $d"
             sleep 0.2
           done
           EOF
-          echo before > /tmp/by-hand-phase
+          mkdir -p /tmp/by-hand && echo before > /tmp/by-hand/phase
           nohup bash /tmp/watch.sh > /tmp/watch.log 2>&1 &
           sleep 5
 
@@ -118,7 +118,7 @@ jobs:
           print("".join(reversed(found) if sys.argv[3:] == ["reversed"] else found))
           PY
           }
-          phase() { printf 'echo %s > /tmp/by-hand-phase\n' "$1"; }
+          phase() { printf 'echo %s > /tmp/by-hand/phase\n' "$1"; }
           {
             echo 'set -euxo pipefail'
             printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 LISTEN=443 SITES=%s FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$OLD" "$SITES" "$NEW"
