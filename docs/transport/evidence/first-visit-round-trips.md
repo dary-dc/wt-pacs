@@ -451,6 +451,57 @@ viewer with a 12-frame synthetic series (`lab/fixtures/decode_c512`), headless C
 The stand-in resolver answers a question with no record by an empty answer without an SOA, so how long a real resolver's
 negative answer is kept is not tried; it answers after one round trip, never from a cache nearer the reader.
 
+### Results (2026-12-23, `run.mjs` at `46da47888`, the protocol pushed at `46da47888` before the first counted visit)
+
+**Fixtures and limits:** as the protocol above; one 4-core cloud container; 63 visits, no VOID, no failure, `dialed` read in
+every one; `unread 0 0` in every tally, but **the link's queue dropped packets in 41 visits**: 20 of 21 at 80 ms and every one
+at 160 ms, none at 40 ms (the fill overruns the 300-packet queue, as §On the product viewer found). Pixels not read (no
+hook). Raw rows: `lab/page-open/rows/port-hint-2026-12-23.json`; the report and the tallies:
+[`run-port-2026-12-23.txt`](first-visit-round-trips/run-port-2026-12-23.txt),
+[`run-port-2026-12-23.err.txt`](first-visit-round-trips/run-port-2026-12-23.err.txt). Slopes in round trips over 40 / 80 / 160 ms
+(**measured**; `shake` is `session` − `dialed`, the dial alone).
+
+| arm | page | config | dialed | dial | shake | session | frame | fill |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `reader-today` | 4.01 | 8.06 | 12.10 | 7.05 | 3.01 | 15.12 | 18.06 | 19.18 |
+| `reader-hint` | 4.00 | 8.04 | 12.09 | **6.07** | **2.00** | **14.09** | **16.48** | 18.06 |
+| `reader-wt-443` | 4.00 | 8.05 | 12.10 | **6.04** | **2.01** | **14.11** | **16.67** | 18.22 |
+
+| pair, median ms and won at 40 / 80 / 160 ms | dial | session | frame | fill |
+| --- | --- | --- | --- | --- |
+| `hint` − `today` | −43 7/7, −76 7/7, −158 7/7 | −40 7/7, −80 7/7, −152 7/7 | −25 6/7, −94 7/7, −227 6/7 | −41 6/7, −119 7/7, −169 5/7 |
+| `wt-443` − `today` | −41 7/7, −81 7/7, −154 7/7 | −37 7/7, −85 7/7, −155 7/7 | −34 6/7, −89 6/7, −145 6/7 | −37 6/7, −92 6/7, −177 5/7 |
+| `hint` − `wt-443` | −2 4/7, +5 2/7, −5 5/7 | 0 3/7, +6 3/7, −2 5/7 | +5 3/7, −6 4/7, −49 4/7 | 0 3/7, −35 5/7, −23 4/7 |
+
+The resolver's questions (`looked`, ms from navigation, median [range]): `today` asked `_4433._https.static.test` (type 65) in
+7/7 visits at every delay, at its dial (597, 1 103, 2 054 ms; `dialed` 597, 1 102, 2 053); `reader-hint` in 7/7, 29, 36 and 34 ms
+after its page landed and before its config in every visit (203 [200–213], 373 [361–382], 689 [683–702]); `wt-443` never.
+
+Against the predictions:
+
+1. **Held.** `page` and `config` within 0.02 round trips across the three.
+2. **Held.** `dial`: `wt-443` −1.01 against `today`, `reader-hint` −0.98 and +0.03 against `wt-443`; the hint won 7/7 at every
+   delay against `today`.
+3. **Held.** As above: the hint asks the port's name while the page's scripts load; `wt-443` asks no name past the page's.
+4. **Held.** `session`: `reader-hint` −1.03, `wt-443` −1.01, both won 7/7 at every delay.
+5. **Refuted.** `frame` does move: `reader-hint` −1.58, `wt-443` −1.39 against `today` by slope (won 6/7, 7/7, 6/7 and 6/7, 6/7,
+   6/7); the bring-up's one round at 160 ms showed none. Between `reader-hint` and `wt-443` frame 0 ties within 0.25 at 40 and
+   80 ms and spreads at 160 ms (won 4/7), where every visit dropped packets.
+
+### Verdict (scope: this TUN plane at 20 Mbit with its 300-packet queue, a stand-in resolver one round trip away, the viewer with a 12-frame synthetic series, one container)
+
+* **By the pre-registered rule, the first row: the hint wins the lookup back.** One `dns-prefetch` line to the transport's
+  origin in the viewer's HTML makes the dial on 4433 as short as the dial on UDP 443 of the page's name: −0.98 round trips
+  against today, +0.03 against 443, won in every paired round. The resolver shows why: the port's name is asked while the
+  page's scripts load, about 8 round trips before the dial needs it.
+* **The lookup is no reason to move the transport to UDP 443.** With the hint, 4433 and 443 tie on the dial and the session;
+  the port's remaining case is reach (`udp-443.md`), not round trips.
+* **Frame 0 comes about 1.4 to 1.6 round trips sooner** with either, won 6 of 7 or better at every delay; past the dial's one
+  round trip the plane does not isolate where the rest comes from, and at 80 and 160 ms every visit met the queue's drops.
+* **Not tried:** a real resolver (its negative answer's lifetime, a cache nearer the reader), a hint that names an origin
+  other than the page's host, `preconnect` (option 2, not needed by this rule), another browser.
+* Build row appended to the queue: the hint in the viewer's HTML, its origin rendered from `WT_URL` by nginx's entrypoint.
+
 ## For the owner, in plain words
 
 Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
@@ -466,3 +517,10 @@ half was the test page's, not the viewer's. The first picture arrives about one 
 dropping packets during the series' transfer; by the rule set before the run, that falls short of proving the picture gain. The fair bench also showed that preloading the large decoder file early costs about two round
 trips on either protocol; the real viewer already does not do that. The two changes still compete for the same port on one
 address. Nothing is applied: both changes are on the branch as diffs.
+
+One more line in the viewer's page, a hint that tells the browser to look up the picture connection's address early, wins
+back the one name lookup that kept the picture connection's port apart from the web's usual one. Measured on the real
+viewer, the picture connection with the hint is ready exactly as soon as it is on the usual port, one round trip sooner
+than today, in every paired visit, and the first picture about one and a half round trips sooner. So the picture
+connection can stay on its own port, leave the usual port to the page's HTTP/3, and lose nothing on a first visit; the
+only reason left to move it is networks that block its port. Adding the hint to the page is queued as its own change.

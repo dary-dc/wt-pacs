@@ -1,0 +1,65 @@
+
+host dns, cpu 1x
+variant       profile  milestone  round trips  fixed ms     40 ms    80 ms   160 ms
+reader-today  cold     tls               1.02         8        48       89      170
+reader-today  cold     dns               0.99        -0        39       79      158
+reader-today  cold     page              4.01        15       174      338      656
+reader-today  cold     config            8.06        52       369      703     1338
+reader-today  cold     dialed           12.10       122       597     1102     2053
+reader-today  cold     session          15.12       131       727     1353     2546
+reader-today  cold     frame            18.06       233       975     1650     3133
+reader-today  cold     fill             19.18      2101      2885     3610     5178
+reader-hint   cold     tls               1.01         8        48       89      169
+reader-hint   cold     dns               1.00        -1        38       79      158
+reader-hint   cold     page              4.00        15       174      337      655
+reader-hint   cold     config            8.04        56       373      705     1340
+reader-hint   cold     dialed           12.09       125       601     1103     2056
+reader-hint   cold     session          14.09       135       691     1274     2386
+reader-hint   cold     frame            16.48       271       951     1557     2918
+reader-hint   cold     fill             18.06      2094      2844     3497     4997
+reader-wt-443 cold     tls               1.00         9        49       89      169
+reader-wt-443 cold     dns               0.99        -1        39       78      158
+reader-wt-443 cold     page              4.00        15       175      335      655
+reader-wt-443 cold     config            8.05        56       375      703     1342
+reader-wt-443 cold     dialed           12.10       126       607     1099     2061
+reader-wt-443 cold     session          14.11       135       696     1268     2391
+reader-wt-443 cold     frame            16.67       255       941     1559     2932
+reader-wt-443 cold     fill             18.22      2093      2844     3518     5020
+
+ms at each round trip: median [min-max], and rounds each variant beat reader-today in
+reader-today  tls      48 [47-50] 0/7   89 [88-90] 0/7   170 [168-172] 0/7
+reader-hint   tls      48 [47-49] 3/7   89 [87-91] 3/7   169 [168-171] 4/7
+reader-wt-443 tls      49 [48-49] 2/7   89 [88-90] 4/7   169 [168-171] 3/7
+reader-today  dial     358 [356-369] 0/7   647 [639-655] 0/7   1205 [1196-1210] 0/7
+reader-hint   dial     317 [314-321] 7/7   570 [565-582] 7/7   1047 [1033-1052] 7/7
+reader-wt-443 dial     319 [314-328] 7/7   569 [562-576] 7/7   1046 [1034-1057] 7/7
+reader-today  session  727 [724-750] 0/7   1353 [1342-1374] 0/7   2546 [2526-2549] 0/7
+reader-hint   session  691 [683-698] 7/7   1274 [1262-1292] 7/7   2386 [2362-2403] 7/7
+reader-wt-443 session  696 [682-701] 7/7   1268 [1254-1282] 7/7   2391 [2374-2396] 7/7
+reader-today  config   369 [366-381] 0/7   703 [695-722] 0/7   1338 [1330-1343] 0/7
+reader-hint   config   373 [366-381] 2/7   705 [690-710] 5/7   1340 [1329-1356] 3/7
+reader-wt-443 config   375 [368-382] 1/7   703 [685-712] 3/7   1342 [1331-1349] 2/7
+reader-today  frame    975 [957-1039] 0/7   1650 [1609-1684] 0/7   3133 [2880-3240] 0/7
+reader-hint   frame    951 [920-968] 6/7   1557 [1520-1631] 7/7   2918 [2738-3181] 6/7
+reader-wt-443 frame    941 [927-967] 6/7   1559 [1534-1712] 6/7   2932 [2740-3038] 6/7
+reader-today  fill     2885 [2869-2952] 0/7   3610 [3585-3712] 0/7   5178 [4866-5269] 0/7
+reader-hint   fill     2844 [2830-2880] 6/7   3497 [3428-3583] 7/7   4997 [4723-5233] 5/7
+reader-wt-443 fill     2844 [2840-2878] 6/7   3518 [3454-3613] 6/7   5020 [4640-5082] 5/7
+
+the config's and the metadata's last byte, ms: median; visits the config was asked first in, and landed first in
+
+the document's protocol, visits per variant
+reader-today  {"h2":21}
+reader-hint   {"h2":21}
+reader-wt-443 {"h2":21}
+
+session, ms, each lead by the predecessor it ran after, rounds in brackets
+40 ms, cold
+  reader-hint − reader-today by reader-hint's predecessor: reader-today -42 (3) · reader-wt-443 -40 (2) · first -35 (2)
+  reader-wt-443 − reader-today by reader-wt-443's predecessor: reader-hint -29 (3) · first -41 (2) · reader-today -37 (2)
+80 ms, cold
+  reader-hint − reader-today by reader-hint's predecessor: reader-today -80 (3) · reader-wt-443 -94 (2) · first -63 (2)
+  reader-wt-443 − reader-today by reader-wt-443's predecessor: reader-hint -74 (3) · first -86 (2) · reader-today -93 (2)
+160 ms, cold
+  reader-hint − reader-today by reader-hint's predecessor: reader-today -149 (3) · reader-wt-443 -163 (2) · first -164 (2)
+  reader-wt-443 − reader-today by reader-wt-443's predecessor: reader-hint -152 (3) · first -155 (2) · reader-today -163 (2)

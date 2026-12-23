@@ -79,8 +79,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release (PR 494);
+  the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -88,12 +88,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
 * **The transport stacks compared** (PR 403): fills tie on clean links; H3 and H2 `fetch` answer an ask during a fill
   faster than the TS client (**measured**, one container; `claude/transport-design:docs/transport/evidence/stacks.md` §6).
-  Next: a decision page, not written.
+  Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 % behind, pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698,
-  review next; fair re-run `claude/first-visit-h3-fair`: take the held HTTP/3 diff; on the viewer,
-  `claude/first-visit-h3-viewer`: page and config −1, frame 0 −1.16 (5/7 at 160 ms).
+  review next; branches `claude/first-visit-*`: `-h3-fair`, take the held HTTP/3 diff; `-h3-viewer`, page and config −1,
+  frame 0 −1.16 (5/7 at 160 ms); `-port-hint`, a 4433 `dns-prefetch` ties UDP 443's dial, build row queued.
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
