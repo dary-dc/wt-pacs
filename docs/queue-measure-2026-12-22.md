@@ -474,6 +474,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-HOLD-FIX-REVIEW | 12-23 08:30 | SAFARI-PAINT-HOLD-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SAFARI-STEPPING-STALL-FIX | 12-23 08:40 | SAFARI-STEPPING-STALL-REVIEW done | `claude/safari-stepping-stall`: B1, the thread held and its end corrected from the rows; m1–m3; no run | 12-27 12:00 |
 | SAFARI-STEPPING-STALL-FIX-REVIEW | 12-23 08:40 | SAFARI-STEPPING-STALL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23: an `ImageBitmap` hand-off freed Safari's thread on a stand-in; **held** for the owner's Mac or iPhone check: proposed, not built) | 12-23 10:30 | — | `claude/safari-bitmap-handoff` from `claude/safari-paint-hold`; draft PR | 12-29 12:00 |
+| SAFARI-BITMAP-HANDOFF-REVIEW | 12-23 10:30 | SAFARI-BITMAP-HANDOFF done | blind, §Reviews; not merged | 12-29 18:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
 | VIEWER-ACROSS-DROPS-FIX-REVIEW | 12-23 07:39 | VIEWER-ACROSS-DROPS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3785,3 +3787,17 @@ throttle, `ARCHITECTURE.md` §Re-dial and re-issue, or two handshakes at the ser
 network-change event the lab's `networkChange` options act on (rules it out: no event on a loopback alias; a phone row's).
 Its fix row and review appended if (2) is chosen. The re-ask of left frames (0.01–0.02 s here) is read in the same rows.
 
+### SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30; held)
+
+*Plan.* `docs/client/evidence/where-safari-holds-the-asks.md` §10–§11 (on `claude/safari-paint-hold`, PR 731). Held until
+the owner's steps on a real Mac or iPhone (`?preset=on-demand`, the right arrow a few times): every step painted there
+closes the row with nothing built (the restore, built, bounds the runners' wait). A freeze there: the design first
+(structural, CLAUDE.md), then the build: the view worker paints into an `OffscreenCanvas` of its own and posts each
+frame's `ImageBitmap` to the page, which shows it on a `bitmaprenderer` canvas (`client/view/view.js`,
+`view-worker.js`). Checked on `safari-paint-hold.yml`'s rig: Safari's `500ms` arm 7 of 7 on both images with the view
+worker's beats silent under 2 s; Chrome's step-to-screen time no slower than the transferred canvas's by more than
+0.1 s at the median, interleaved; the new test mutated.
+
+### SAFARI-BITMAP-HANDOFF-REVIEW (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30)
+
+Blind, §Reviews.
