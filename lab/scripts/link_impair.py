@@ -396,7 +396,7 @@ class UdpPlane:
     def __init__(self, sel, listen_port, server_port, args, rng, links, lateness):
         self.sel = sel
         self.server = ("127.0.0.1", server_port)
-        self.down = udp_socket(listen_port)
+        self.down = udp_socket(listen_port, args.listen_ip)
         self.ups = {}
         self.rebind_ip = args.rebind_ip
         self.client = None
@@ -733,6 +733,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--udp", type=parse_pair, action="append",
                     help="LISTEN:SERVER, the QUIC session's plane; again for a neighbour on one link")
+    ap.add_argument("--listen-ip", default="127.0.0.1", help="the address the udp planes listen on")
     ap.add_argument("--tcp", type=parse_pair, help="LISTEN:SERVER, the static host's plane")
     ap.add_argument("--tun", action="store_true",
                     help="relay every IP packet to a server namespace of its own (%s -> %s); "
