@@ -93,9 +93,10 @@ jobs:
           mkdir -p lab/flutter-app/ios/core/lib
           cp target/aarch64-apple-ios-sim/release/libflutter_app_core.a /tmp/decoders/payload/libdecode.a lab/flutter-app/ios/core/lib/
           ls -l lab/flutter-app/ios/core/lib
-      - name: The template filled in around the app's own files
+      - name: The template filled in around the app's own files (flutter create writes its own pubspec.lock over ours)
         run: |
-          cd lab/flutter-app && flutter --disable-analytics && $FLUTTER_CREATE && rm -rf test && flutter pub get --enforce-lockfile
+          cd lab/flutter-app && flutter --disable-analytics && $FLUTTER_CREATE && git checkout -- pubspec.lock && rm -rf test
+          flutter pub get --enforce-lockfile
           flutter --version
       - run: xcodebuild -version; xcrun simctl list runtimes
       - name: The visits
@@ -189,9 +190,10 @@ jobs:
           LIBS=lab/flutter-app/android/app/src/main/jniLibs/x86_64
           mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libflutter_app_core.so /tmp/decoders/payload/libdecode.so "$LIBS/"
           ls -l "$LIBS"
-      - name: The template filled in around the app's own files
+      - name: The template filled in around the app's own files (flutter create writes its own pubspec.lock over ours)
         run: |
-          cd lab/flutter-app && flutter --disable-analytics && $FLUTTER_CREATE && rm -rf test && flutter pub get --enforce-lockfile
+          cd lab/flutter-app && flutter --disable-analytics && $FLUTTER_CREATE && git checkout -- pubspec.lock && rm -rf test
+          flutter pub get --enforce-lockfile
           flutter --version
       - name: Wait for boot
         run: |
