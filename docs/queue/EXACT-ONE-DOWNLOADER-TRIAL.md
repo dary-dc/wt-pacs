@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:17 UTC
-heartbeat: 2026-12-23 19:02 UTC
+heartbeat: 2026-12-23 19:17 UTC
 by: NkoXK3sF
 outputs: claude/one-downloader-trial b7e59c657 (no PR yet)
 
 ## Resume
 
+2026-12-23 19:17 UTC: count complete and results pushed (68948d24b + line doc): E fails J1 on DEEP18, LTE; LOSS, CLEAN not decided. Running gate --quick; next: draft PR into claude/one-connection-trial, rows appended (PR-STOP-ON-LEAVE-TRIAL, OPENING-RUN-SENT-TWICE-FIX + reviews), ledger done.
 2026-12-23 19:02 UTC: 36 rounds: DEEP18 and LTE decided (E fails J1); LOSS and CLEAN wide → rounds 36-47 running (FIRST=36, the cap). Next: results, rows appended, gate, PR.
 2026-12-23 18:54 UTC: rounds 24-35 on LOSS, LTE, CLEAN running (695 rows, pushed). Next: rule.py; rounds 36-47 if wide; results; rows to append: PR-with-a-stop trial (§5, E fails J1) and the opening run's frame sent twice (REL LTE X 17 of 24), each with its review.
 2026-12-23 18:44 UTC: 24 rounds: DEEP18 decided (E fails J1 +772 ms vs PR); LOSS, LTE, CLEAN wide → rounds 24-35 running on those (FIRST=24). Next: rule.py, rounds 36-47 if still wide, then results.
