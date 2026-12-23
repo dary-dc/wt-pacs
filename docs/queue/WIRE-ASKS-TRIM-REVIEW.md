@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-22 23:44 UTC
-heartbeat: 2026-12-22 23:55 UTC
+heartbeat: 2026-12-23 00:06 UTC
 by: JeUSLQcJ
-outputs: claude/release-wire-asks-trim d4f6a7a2a (gate run 51202429722)
+outputs: docs/queue/WIRE-ASKS-TRIM-REVIEW/findings.md; claude/release-wire-asks-trim d4f6a7a2a (CI gate run 51202429722, red: B1); WIRE-ASKS-TRIM-FIX appended
 
 ## Plan
 
@@ -25,3 +25,13 @@ Blind review of `claude/wire-asks-trim` d4f6a7a2a (PR 687) against WIRE-ASKS-TRI
 2026-12-22 23:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of `claude/wire-asks-trim` d4f6a7a2a (PR 687), not merged. Verdict: not ready to merge; one blocker, WIRE-ASKS-TRIM-FIX and its review appended (not before 12-23 00:10). Findings: `docs/queue/WIRE-ASKS-TRIM-REVIEW/findings.md`.
+B1: CI's gate is red on this commit (run 51202429722, pushed as `claude/release-wire-asks-trim` per §Merges): `docs/lines/transport.md` is 12 863 bytes, over the 12 288 cap (the base: 12 279). The gate stops there, so the contract, WASM and browser steps have run nowhere on this work. The deploy job is green.
+The code is right as far as it was run. Items 1-4 were done as planned and nothing outside the brief changed. Keeping `stats().inFlight` is right: `ts/test/run.ts:108` and `clauses.ts:343` read it.
+Old senders, by grep on base and branch: only `lab/window-harness` sent `end_session`. Nothing in the device kit (`lab/devices/`), the native, TS or WASM client, or the lab's scripts sends a retired form.
+Mutants redone, each killed: `EndSession` restored and `from`/`to` defaulted (fod test); the `frame:` arm restored (opening-ask table); the `/harness` alias restored (dev-server test).
+Rerun on one cloud container (x86_64, no wasm32, no WASM `pkg/`), all green: series-server 168, fod 6, native-client 16, lab tests and build, TS build and pin, TS, telemetry, downloader, consumer and dev-server tests, type-check, comment budget. check_links' 3 misses are the same on the base. gate.sh stops at the WASM prerequisite (gate.log beside the findings).
+Minor (in the fix row): m1, two docs still name the dev host's `/harness/` route. m2, three lab harnesses fill to `--frames` rather than the banner's count. n1, a clippy redundant-field warning at `planner.rs:377`. n2, WIRE.md's quoted log line differs from the code.
+Line doc not touched: the reviewed branch's own is over its cap (B1), and the fix row edits it.
+For the owner: the trimmed server code works and is tested. But the branch's full check failed on a size limit in a notes file, which stopped the check before the browser and client-contract tests. Those tests have not run on this change anywhere yet. A small fix row now trims the notes and must show the whole check green before this can merge.
