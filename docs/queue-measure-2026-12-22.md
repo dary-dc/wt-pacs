@@ -510,8 +510,8 @@ Starter woken: 2026-12-23 08:20 UTC (a push that changes this line starts the re
 | APP-TRIAL-FLUTTER-REVIEW | 12-23 08:15 | APP-TRIAL-FLUTTER done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-COMPOSE | 12-23 08:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-compose` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-COMPOSE-REVIEW | 12-23 08:15 | APP-TRIAL-COMPOSE done | blind, §Reviews; not merged | 12-29 12:00 |
-| APP-TRIAL-COMPOSE-FIX (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:50) | 12-23 10:50 | — | `claude/app-trial-compose`: B1, m1–m3, n1 of `docs/queue/APP-TRIAL-COMPOSE-REVIEW/findings.md`, the iOS visits repeated; PR 734 updated | 12-28 12:00 |
-| APP-TRIAL-COMPOSE-FIX-REVIEW | 12-23 10:50 | APP-TRIAL-COMPOSE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-COMPOSE-FIX (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:06) | 12-23 10:06 | — | `claude/app-trial-compose`: B1, m1–m3, n1 of `docs/queue/APP-TRIAL-COMPOSE-REVIEW/findings.md`, the iOS visits repeated; PR 734 updated | 12-28 12:00 |
+| APP-TRIAL-COMPOSE-FIX-REVIEW | 12-23 10:06 | APP-TRIAL-COMPOSE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | FETCH-FILL-PHONE-TOOLS | 12-23 08:15 | FRAMES-OVER-HTTP3-DESIGN-REVIEW done | `claude/fetch-fill-phone-tools` from `claude/frames-over-http3-design`: the phone cell's protocol and driver, dry-run on the emulator; draft PR | 12-28 12:00 |
 | FETCH-FILL-PHONE-TOOLS-REVIEW | 12-23 08:15 | FETCH-FILL-PHONE-TOOLS done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-READY-2 | 12-23 13:15 | RELEASE-GATHERED-REVIEW done | `claude/release-gather-2` from `claude/release-v0`; the list on the ledger; draft PR | 12-28 12:00 |
@@ -3734,7 +3734,7 @@ As APP-TRIAL-FLUTTER, with Compose Multiplatform: Android first, then the iOS si
 
 Blind, §Reviews.
 
-### APP-TRIAL-COMPOSE-FIX (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:50: blocker B1; m1–m3, n1)
+### APP-TRIAL-COMPOSE-FIX (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:06: blocker B1; m1–m3, n1)
 
 *Plan.* `docs/queue/APP-TRIAL-COMPOSE-REVIEW/findings.md` B1. Decided: the iOS screen's cause named from rows, on
 `claude/app-trial-compose` (PR 734), in `compose-app.yml` on the macOS runner only. Simplest first: (1) the iOS rows record
@@ -3747,7 +3747,7 @@ words corrected in place (CLAUDE.md §Docs, the retraction model); Android untou
 verdict checks each kept `.samples` against its digest). Checked by: the rows of the new run committed beside the others,
 `verdict.mjs` and the review's `fit.py` on its screenshots; the line doc's size on a scratch merge onto `claude/release-v0`.
 
-### APP-TRIAL-COMPOSE-FIX-REVIEW (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:50)
+### APP-TRIAL-COMPOSE-FIX-REVIEW (appended by APP-TRIAL-COMPOSE-REVIEW, 12-23 10:06)
 
 Blind, §Reviews.
 
