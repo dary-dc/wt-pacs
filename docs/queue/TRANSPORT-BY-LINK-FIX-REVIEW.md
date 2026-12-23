@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 04:25 UTC
-heartbeat: 2026-12-23 04:25 UTC
+heartbeat: 2026-12-23 04:28 UTC
 by: HaQBBgHi
-outputs: (none yet)
+outputs: claude/transport-by-link 14e859023, PR 697
 
 ## Plan
 Decides: whether PR 697 at the fix's commit (c2f93d317) is ready to merge into `claude/fast-link-run`.
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 04:28 UTC: 2026-12-23 04:50 UTC: B1, M1, m1-m4, n1, n2 checked closed; the misleading-cases table was missing, written on claude/transport-by-link 14e859023 (theory), line doc trimmed to 12 255 bytes. Next: findings file, then done.
 2026-12-23 04:25 UTC: claimed. Next: the brief.
 
 ## Result
