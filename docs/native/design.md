@@ -22,7 +22,7 @@ built, paused (client/native)                            the open choice (eviden
 | core (`client/native`) | the dial and the streams on `wt-pacs/1`, the frame check, native decode, the native cache, the painter | built, measured on lavapipe in containers, paused ([`README.md`](README.md) §Status) |
 | server's raw door | `wt-pacs/1` beside `h3` on the one endpoint, served by the WebTransport path's code | built, off unless `--raw-quic` ([`../WIRE.md`](../WIRE.md) §The raw QUIC mapping) |
 | QUIC part | in an app shell, the connection to the server, the network it is bound to, the OS's network signal, the move or the re-dial | designed, not built ([`evidence/migrating-client.md`](evidence/migrating-client.md) §2 A) |
-| local link | how a page in an app shell reaches its QUIC part: a loopback WebSocket the `"ws"` client already speaks; else the app's scheme or a message channel | designed; the Android probe built, not run (*AS* below) |
+| local link | how a page in an app shell reaches its QUIC part: a loopback WebSocket the `"ws"` client already speaks; else the app's scheme or a message channel | designed; the Android probe run once: isolation as predicted, the WebSocket unanswered by the probe's own fault (*AS* §9.4) |
 
 ## Rules
 
@@ -81,7 +81,10 @@ none run; the switch client is built (PR 585).
 **4. The local link, per WebView.** Options: the loopback WebSocket (the client unchanged), the app's scheme streamed
 into a `fetch` body, a message channel (each a new file in the client). *Derived from source*: the loopback socket opens
 in the Android WebView (no mixed content, Local Network Access off) and from an app-scheme page in WKWebView (*AS* §9.2).
-*Decides it*: the probe's W1–W3, S1, M1 (Android) and i3–i5 (iOS, no device).
+*Measured once* (one S23, 2026-12-22, [`evidence/local-link-cost.md`](evidence/local-link-cost.md) §6): the scheme and the
+message channels carry a 262 144 B frame in 1.3–13.8 ms against 53–65 ms on the wire, and the scheme does not hold back a
+response's last bytes: none binds. *Decides it*: the probe's W1–W3 (unanswered: the probe listened on `::1`), and i3–i5
+(iOS, no device).
 
 **5. The server for a moving client.** On the default dual-stack bind quinn resets the window and RTT on every move, a
 port-only one included (*MM* §3, *NM* §2, derived). Options: bind an IPv4 address, or map the peer to its canonical form

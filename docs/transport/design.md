@@ -131,7 +131,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
   is a cold re-dial: on one phone every switch did, the reader waiting 1.6–2.7 s off Wi-Fi and 0.25–0.65 s back
   (measured 2026-12-10). By theory nothing needs the connection to survive, and the re-dial's own round trips are
-  0.1–0.3 s of that wait; the rest is the phone's switch and the browser's noticing, not yet split. A move waits for
+  0.1–0.3 s of that wait; the phone's own switch is at most about 0.2 s (measured 2026-12-22, 21 switches,
+  [`evidence/network-change.md`](evidence/network-change.md) §8), so the rest is the browser's noticing. A move waits for
   the phone's switch; whether it also waits for the noticing is open: Chromium's WebTransport notices by a failed
   write, its HTTP/3 pool and a native app are told by the OS (source). *Decides:* a device reading, the phone cell
   written and dry-run ([`evidence/connection-migration.md`](evidence/connection-migration.md) §5), not run; and that split

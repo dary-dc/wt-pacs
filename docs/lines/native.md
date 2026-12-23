@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the phone's local links, read), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -74,8 +74,10 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
   the switch client on the phone, the probe, the split of the browser's wait, the phone's fetch arm; then a head-to-head
   on one phone, pre-registered, which waits for B's held request and D's three changes. Its fixes' review left one major
   (H7's polled fallback adds the poll period to a wait that already holds it), two minors and two nits, owed before any run.
-* **The local links on the phone** (the phone session's, after the review of its fixes): *Local links, timed* once, on
-  charge, about 25 minutes; W1r's read sizes need a WebView net log taken outside the probe.
+* **The local links on the phone**: run once 2026-12-22, read 2026-12-23 (draft PR into `claude/release-v0`,
+  `claude/phone-sitting-1-read`; `local-link-cost.md` §6, `app-shell-options.md` §9.4). Owed: W1, W2 and the timed
+  WebSocket after the probe's loopback fix; `?pace=0` against the default (why paced frames run over their bands);
+  W1r's read sizes need a WebView net log taken outside the probe.
 
 * **The view-worker design natively**, pre-registered in [`../native/README.md`](../native/README.md) §The comparison
   and never run: owed the runner (a Williams square with an A/A arm, the relay cells, 1-core pinning, the `/proc`
