@@ -1,0 +1,79 @@
+# Excerpts, by-hand-mutants runs 51393594512 (bb628b2d0) and 51394155878 (4b2da2167), claude/host-by-hand-fix-review-mutants
+# x86-64 ubuntu-24.04, Ubuntu nginx 1.24.0, --cpus 2; GitHub job logs, timestamps cut
+
+## jobs
+51393594512 by-hand (none) success 
+51393594512 by-hand (step-2-undo-dropped) failure The host as it was found
+51393594512 by-hand (listen-http2) failure The page, from its own blocks
+51393594512 by-hand (link-not-flipped) failure The page, from its own blocks
+51393594512 by-hand (viewer-missing) success 
+51394155878 by-hand (back-start-fails) success 
+51394155878 by-hand (viewer-missing) success 
+51394155878 by-hand (step-2-undo-dropped) failure The host as it was found
+51394155878 by-hand (none) success 
+51394155878 by-hand (link-not-flipped) failure The page, from its own blocks
+51394155878 by-hand (listen-http2) failure The page, from its own blocks
+
+## step-2-undo-dropped (158794293085): the host-as-found diff
+22a23,24
+> /etc/wt-pacs d 755 0 4096 
+> /etc/wt-pacs/tls d 700 10001 4096 
+28a31,41
+> /srv/wt-pacs-pages d 755 0 4096 
+> /srv/wt-pacs-studies d 755 0 4096 
+> /srv/wt-pacs-wt d 755 10001 4096 
+> /srv/wt-pacs-wt/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/index.json f 644 10001 18 
+> /srv/wt-pacs-wt/root d 755 10001 4096 
+> /srv/wt-pacs-wt/root/id d 755 10001 4096 
+> /srv/wt-pacs-wt/root/id/75735f63696e655f736d6f6b65.sbnd l 777 10001 27 /studies/us_cine_smoke.sbnd
+> /srv/wt-pacs-wt/us_cine_smoke d 755 10001 4096 
+> /srv/wt-pacs-wt/us_cine_smoke/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/us_cine_smoke/metadata.json f 644 10001 42 
+##[error]Process completed with exit code 1.
+
+## listen-http2 (158794293211): step 8's diff
+2c2
+< < HTTP/1.1 200 OK
+> < HTTP/2 200 
+##[error]Process completed with exit code 1.
+
+## link-not-flipped (158794293252)
++ docker inspect -f '{{.Config.Image}}' wt-pacs-server
+ghcr.io/dary-dc/wt-pacs-server:d38be878bec8abc4a3deb817327e7824cc1a50d5
+++ readlink /srv/wt-pacs
++ '[' /srv/wt-pacs-pages/2e57ee97ad179f126e2937a4f0ffd40624cda5ae = /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 ']'
+##[error]Process completed with exit code 1.
+
+## viewer-missing (158794293395): step 6, the job green
++ rm /srv/wt-pacs-pages/2e57ee97ad179f126e2937a4f0ffd40624cda5ae/client/viewer/index.html
++ ls /srv/wt-pacs/client/viewer/index.html
+ls: cannot access '/srv/wt-pacs/client/viewer/index.html': No such file or directory
++ start 2e57ee97ad179f126e2937a4f0ffd40624cda5ae
+
+## back-start-fails (158796243802): the way back, the job green
++ echo back
++ docker rm -f wt-pacs-server
+wt-pacs-server
++ docker rename wt-pacs-server-previous wt-pacs-server
++ docker start wt-pacs-server-gone
+Error response from daemon: No such container: wt-pacs-server-gone
+Error: failed to start containers: wt-pacs-server-gone
++ link 2e57ee97ad179f126e2937a4f0ffd40624cda5ae
++ ln -sfn /srv/wt-pacs-pages/2e57ee97ad179f126e2937a4f0ffd40624cda5ae /srv/wt-pacs.next
++ mv -T /srv/wt-pacs.next /srv/wt-pacs
++ cmp -s /etc/wt-pacs/site-2e57ee97ad179f126e2937a4f0ffd40624cda5ae.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ check 2e57ee97ad179f126e2937a4f0ffd40624cda5ae
++ docker inspect -f '{{.Config.Image}}' wt-pacs-server
++ grep -Fx ghcr.io/dary-dc/wt-pacs-server:2e57ee97ad179f126e2937a4f0ffd40624cda5ae
+ghcr.io/dary-dc/wt-pacs-server:2e57ee97ad179f126e2937a4f0ffd40624cda5ae
+++ readlink /srv/wt-pacs
++ '[' /srv/wt-pacs-pages/2e57ee97ad179f126e2937a4f0ffd40624cda5ae = /srv/wt-pacs-pages/2e57ee97ad179f126e2937a4f0ffd40624cda5ae ']'
++ curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ grep -F '"wt_url": "https://viewer.test:4433/id/'
++ grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "cert_sha256": "", "client": "ts"}
++ curl -fsS -o /dev/null -D - https://viewer.test/
++ grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ rm -rf /srv/wt-pacs-pages/d38be878bec8abc4a3deb817327e7824cc1a50d5 /etc/wt-pacs/site-d38be878bec8abc4a3deb817327e7824cc1a50d5.conf
