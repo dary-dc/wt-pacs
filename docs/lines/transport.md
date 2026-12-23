@@ -69,15 +69,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   against 2 770 ms, **measured** 2026-12-08); rootless publish, the theory's subject, needs a rootless-podman host.
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol.
-  Its studies, reviewed and merged here by PR 592 (2026-12-21): which stacks migrate
-  ([`../transport/evidence/connection-migration.md`](../transport/evidence/connection-migration.md) §6), what a move keeps
-  ([`../transport/evidence/migration-mechanics.md`](../transport/evidence/migration-mechanics.md)), what a change costs
-  ([`../transport/evidence/network-change.md`](../transport/evidence/network-change.md)); the handover cell's tool,
-  `lab/session-survival/handover.py`, on the server's path rows (the client's address in each). Owed: the cell's phone run
-  (§5 there; found there: at a reading pace the downloader's 3 s stall never fires, not queued); §6's five measurements,
-  the owner's choice; before §7's first round, a switch offset per round in PR 590's driver, an advocate per option, the
-  lab host serving the page for measurement 2 and the page's build named; the cell's re-dial-over-move test case at
-  3 800, not 4 000.
+  Its studies (PR 592, 12-21): [`connection-migration.md`](../transport/evidence/connection-migration.md) §6,
+  [`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), [`network-change.md`](../transport/evidence/network-change.md); the handover
+  cell's tool `lab/session-survival/handover.py`. Owed: the cell's phone run; §6's five measurements, the owner's choice.
 * **T9** WebKit: does Safari negotiate; the iOS stall after 16 MB. One Safari session; an iPhone.
 * **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
   PR 494's branch was merged; the owner's call on the data cost on a metered link.
@@ -110,45 +104,20 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * The congestion controller on real links (T1); host networking's §6 check with rootless publish (T7; not on the lab
   host); a device trace for survival (T8); one Safari session (T9).
-* Above 100 Mbit/s (2026-12-22, FAST-LINK-DESIGN, draft PR 625): four kernel-shaped cells on a CI runner, proposed in
-  [`../transport/evidence/fast-link.md`](../transport/evidence/fast-link.md) §4; a host of 1 Gbit/s only after them. Corrected after its review (2026-12-22): P2 and P3 predicted from
-  each arm's measured receive cost, the model's 20 mutants listed and killed.
-  Run 2026-12-22 on `claude/fast-link-run`, draft PR 683 (from the design's branch with the exact-frames harness merged in): the four
-  cells, ten rounds, rows and §7 in the page. Reviewed 2026-12-23 (FAST-LINK-RUN-REVIEW, three blockers); fixed in place
-  2026-12-23 (FAST-LINK-RUN-FIX, PR 683): §7 per QUIC start at 40 ms, §2's QUIC initial window 240 000 B and its floors,
-  the drops as send batches, the review's P1 ruling (the run counts; the owner's to overrule). Its fix review is next;
-  the slow start's own run (WT-START-MODE) after it. Owed: P4 (the viewer's V and E fills at 300 · 40), restated against the viewer's memory-window fill first; stage B.
+* Above 100 Mbit/s: [`fast-link.md`](../transport/evidence/fast-link.md) §4, §7, run 12-22 (PR 683), reviewed and fixed 12-23, ready to
+  merge. Next: the slow start's own run (WT-START-MODE). Owed: P4 (the viewer's V and E fills at 300 · 40); stage B.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
-* On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
-  BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
-  fix review found every blocker closed, ready to run at that commit; the run cites it):
-  [`../transport/evidence/exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md). Its build is
-  on `claude/htj2k-transports`: the fixture, nginx and the runner's setup in `lab/htj2k-transports/`; the H3
-  arm's `GET` path (`series-server --features lab-get`, `--lab-get-port P --lab-get-file F`, banner line `lab_get=`,
-  `server/README.md` §Lab only); the TUN plane's drop log (`link_impair.py --tun --drop-log`, checked by
-  `lab/scripts/tun_check.sh`); the driver (`lab/htj2k-transports/run.mjs`, its checks' mutants, the workflow run by
-  `plan.json`'s mode, `lab/htj2k-transports/README.md`). Run 2026-12-22: pilot, page amended before any counted row (`19613eb90`), two counted runs on runners, rows in
-  `lab/htj2k-transports/rows/counted/`, results in its §11; outcome C on every form. Its blind review found one
-  blocker (the QUIC arms' overflow at the relay's queue unreported) and seven minor; §11, `../transport/design.md`
-  (its line and the new *Open* item on quinn's `bbr` or the relay) and this line amended 2026-12-22, docs only, no
-  rerun. Owed: the amendment's blind review.
-* Run 2026-12-22 on runners: the sent-bytes ratio (bytes on the wire ÷ frame bytes needed) at 150 ms through the relay
-  (queues 100 and 400 ms) and through a kernel qdisc, six arms, 720 visits:
-  [`../transport/evidence/sent-bytes.md`](../transport/evidence/sent-bytes.md) §9; outcome S, the design's *Open*
-  item now `bbr` or `bbr-bound`, the owner's. Reviewed 2026-12-22 (one blocker: the 40 ms overflow stated as absent);
-  corrected the same day, docs and one test, no rerun: §9's correction and the design's `bbr` option. Owed: the
-  correction's blind review; the same on a phone.
-* Run 2026-12-22 on runners: the window from the delivered rate (`bbr-delivered`) against `bbr`, `bbr-bound` and WS on
-  five forms, 1 000 visits: [`../transport/evidence/the-window-from-the-delivered-rate.md`](../transport/evidence/the-window-from-the-delivered-rate.md)
-  §9; no outcome by the letter (five cells `not conclusive`, none `worse`), `bbr-delivered` proposed as the default to the
-  owner. The jump's frames written twice (1.24–1.29) are not touched by the stop; cause read, fix queued (FILL-WRITTEN-ONCE).
-  Owed: its blind review; the owner's choice of default; the same on a phone.
-* A jump during a fill (2026-12-22, `claude/jump-wait`, draft PR 632 into `claude/htj2k-transports`): the client stops the
-  fill frames in flight a new want dropped; measured on runners, c40 and c150, J 0.70–0.92 s sooner, fill and scroll
-  a tie (the scroll decided by a rerun, 12-22, 20 rounds a run); outcome P, proposed: [`../transport/evidence/a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md).
-  Its first review's findings fixed 12-22 (the scroll rerun, two contract clauses, a downloader test). Owed: their blind
-  review; the owner's choice of the second commit (`d6959ad1c`, late arrivals
-  stopped too); the WASM client's stop.
+* The exact frames under loss, WT against WS, H2, H3 on BBRv1 (PR 603; the rig `lab/htj2k-transports/README.md`):
+  run 12-22, outcome C on every form ([`exact-frames-under-loss.md`](../transport/evidence/exact-frames-under-loss.md) §11); reviewed,
+  amended 12-22. Owed: the amendment's blind review.
+* The sent-bytes ratio at 150 ms (PR 633): [`sent-bytes.md`](../transport/evidence/sent-bytes.md) §9, outcome S; reviewed, corrected 12-22.
+  Owed: the correction's blind review; a phone.
+* `bbr-delivered` against `bbr`, `bbr-bound` and WS (PR 658): [`the-window-from-the-delivered-rate.md`](../transport/evidence/the-window-from-the-delivered-rate.md)
+  §9, proposed as the default to the owner; FILL-WRITTEN-ONCE queued. Owed: its blind review; the owner's choice; a phone.
+* A jump during a fill (PR 632): the client stops dropped fill frames in flight, J 0.70–0.92 s sooner, outcome P
+  ([`a-jump-during-a-fill.md`](../transport/evidence/a-jump-during-a-fill.md)). Owed: its fixes' blind review; the owner's choice of
+  `d6959ad1c`; the WASM client's stop.
+* TCP-CONTROLLERS-PLACEHOLDER
 
 ## Waits for the owner
 
