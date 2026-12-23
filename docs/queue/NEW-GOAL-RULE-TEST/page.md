@@ -69,8 +69,50 @@ existing `CLAUDE.md` §Docs rule not applied, two (`bbr`) the owner's open quest
 
 ## 3 · The advocate against
 
-*(§3 to follow: `areas/advocate-against.md`.)*
+A subagent that wrote none of this, briefed with the first draft and told to argue against it:
+[`advocate-against.md`](advocate-against.md) (its counts *measured* by `grep` and `git show`, the rest its judgement).
 
-## 4 · The lines for `CLAUDE.md`
+| its point | taken? |
+| --- | --- |
+| Lines are cheap: `cache-plan.md` sets aside 5, `candidate-discovery.md` 4, two lines each is 8–10 lines a study | agreed; not the cost |
+| All 9 of those are sourced constraints, so a back-if there is empty | **taken**: the back-if is asked only where no source bars the option under any goal |
+| "A sourced constraint binds only that goal" is false: 70 of 88 sourced entries still hold, many under any goal (Electron desktop-only, no browser migrates a WebTransport session, `sendfile`) | **taken**: that clause is dropped; "no Linux" (N10) is the kind it was for, and the new "unless a source bars it under any goal" keeps its back-if |
+| The goal grep is noise: 474 wordings for 537 goals, and it misses N36, R114, C69 | **taken**, and it agrees with §2.1: the grep is on back-ifs for the fact or goal that moved, not on goal words |
+| The from-zero re-read table costs 22 lines, three quarters *holds*, and the study's survey found both re-opens without it | **taken in part**: no table of every earlier claim; only what the new study cites or puts to the owner is re-read. Not taken: that the survey suffices, since case 2 (a question carried in) and case 3 (a shortlist copied) were both what the survey started from |
+| A floor of a 746-line study for every new goal | not taken: the rule sets what is re-read, not a study's size |
+| "Subproject" is not a `CLAUDE.md` word; §Docs' "each subject has one home" is | **taken**: "a new subject" |
+| Duplicates `CLAUDE.md` §Docs ("corrected in place") and §Measurement ("eliminate only on a sourced hard constraint") | agreed for the six §Docs cases (§1): no words added for them. Not for the rest: those rules say what may eliminate, not what brings an option back or when to look |
+| Its counter-proposal: one clause, "an option set aside on a judgement or a goal, not a source, names that goal and what would bring it back" | it fires no step when something moves, so it prevents nothing §4's frame did not (*derived*, §1: the four back-ifs already written stood stale); it misses cases 2 and 3 and the added goal (N36) |
 
-*(to follow, after §3.)*
+## 4 · The lines for `CLAUDE.md` (at most four, in its style)
+
+In §Measurement, after "Choose between candidates", and in §Docs after "Each subject has one home":
+
+```
+* **An option set aside names the goal it was judged for (dated, whose) and what would bring it back**, unless a
+  source bars it under any goal. Whoever records a goal or a fact moving greps those back-ifs for it.
+* **A new goal is a new subject, from zero:** its options surveyed from their sources, not from an earlier shortlist;
+  nothing earlier is cited or put to the owner until re-read against the newest work, merged or not.
+```
+
+**Re-tested on the same 46 cases** (*derived*, §1's table read again with these words): prevents 35, leaves 2
+findable (R143, a browser fact nobody records moving; case 1, left to §Measurement), misses 9 (six §Docs rules not
+applied, `bbr`'s pair, Q39), the same tally as §1's *new* column. The words that decide moved: N10 by "unless a source
+bars it under any goal"; the four written back-ifs and the fact rows by "greps those back-ifs"; N36, Q43, C39, N60 and
+case 3 by "surveyed from their sources, not from an earlier shortlist"; case 2 by "put to the owner … against the newest
+work, merged or not". What the advocate's sourced holds would cost: nothing, since a source that bars under any goal
+asks no back-if and no re-read unless cited. Not settled here: "goal" is not in `docs/glossary.md`; the owner may want it
+there.
+
+## 5 · For the owner, in plain words
+
+The rule proposed by the ruled-out recheck would have stopped about a fifth of the 46 cases tested; with your "a new
+goal starts from zero" about half; with three changes, about three quarters. The changes: an option set aside on a
+goal or an opinion says what would bring it back, and whoever records that something moved looks those up (four options
+already said what would bring them back and still stood stale for weeks, because nobody looked); a new goal surveys its
+options from the platforms' own pages, not from our earlier shortlist (that is how .NET MAUI fell off); and nothing
+earlier is quoted or put to you until checked against the newest work (that is how the start-up guard was put to you
+after it had been removed). A skeptic's review cut the rest: no grep on goal words, no table of every earlier claim, and
+no back-if where a source rules the option out whatever the goal. The rest that went stale was a rule `CLAUDE.md`
+already has, a correction in place, not applied; no new words fix that. **Yours to decide:** whether the four lines of §4
+go into `CLAUDE.md`, as written or shorter.
