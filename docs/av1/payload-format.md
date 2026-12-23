@@ -277,7 +277,7 @@ source's range, 2026-10-31) and cases 1–3 are exact with every mutation caught
 
 ## 8-bit grey as 4:2:0, not adopted
 
-*Queue row 80 GREY420.*
+*Queue row 80 GREY420.* Re-judged for hardware decode, still not adopted: [`../decode/hardware.md`](../decode/hardware.md) §18.4.
 
 Measured in [`lab/av1/delivery/grey-420`](../../lab/av1/delivery/grey-420/README.md) on the two 8-bit grey series. Coded as full-range
 4:2:0 with every chroma sample mid-grey (`ingest.py --grey8 420`), 8-bit grey is exact through Firefox's

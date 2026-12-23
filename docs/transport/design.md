@@ -180,7 +180,8 @@ plane, [`../rig-limits.md`](../rig-limits.md) §3), one DBT volume `dbts_b1` and
 
 **Gaps, owned by no question above**: a host since 2026-12-08 (the lab host, about 50 Mbit/s up, rootful Docker), reached so
 far only from GitHub's datacenters; no phone on a real link against it yet (blocks T1, T2's confirmation, T6, T8, T11); no telemetry to judge a
-real link (Chromium has no WebTransport `getStats`, and the visit report carries no RTT or loss:
+real link (Chromium has no WebTransport `getStats`; *corrected 2026-12-23*: present from Chromium 160.0.8173.0, a pre-release
+build, [`../decode/engines.md`](../decode/engines.md) row 12; and the visit report carries no RTT or loss:
 [`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); goodput at run time to size the window; ports
 4433/4434 against UDP 443 on restrictive networks (in no document); cellular forms for the relay (loaded RTT, jitter,
 uplink, trace replay; [`../transport/transport-conclusions.md`](transport-conclusions.md) §9 item 4); whether a
