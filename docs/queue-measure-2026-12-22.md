@@ -44,6 +44,10 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | SWITCH-CASES-WEIGHED-REVIEW | 12-23 16:19 | SWITCH-CASES-WEIGHED done | blind, §Reviews; not merged | 12-27 12:00 |
 | IPHONE-WAYS-COMPLETE | 12-23 16:19 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated; an inventory table | 12-26 12:00 |
 | IPHONE-WAYS-COMPLETE-REVIEW | 12-23 16:19 | IPHONE-WAYS-COMPLETE done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-TRIAL-NAMED-BUFFER (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | IPHONE-WAYS-COMPLETE-REVIEW done | `claude/app-trial-named-buffer` from `claude/app-trial-no-socket`: the shell's carrier on iOS 27's named buffers, its CI job, a page, rows; draft PR | 12-29 12:00 |
+| APP-TRIAL-NAMED-BUFFER-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-NAMED-BUFFER done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-TRIAL-PAINT-UNDER-PAGE (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | IPHONE-WAYS-COMPLETE-REVIEW done | `claude/app-trial-paint-under-page` from `claude/app-trial-no-socket`: the page's controls over the native painter on an iOS simulator, its CI job, a page, rows; draft PR | 12-29 12:00 |
+| APP-TRIAL-PAINT-UNDER-PAGE-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-PAINT-UNDER-PAGE done | blind, §Reviews; not merged | 12-29 20:00 |
 | ONE-DOWNLOADER-DESIGN | 12-23 16:19 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` from `claude/one-connection-trial`; draft PR | 12-27 12:00 |
 | ONE-DOWNLOADER-DESIGN-REVIEW | 12-23 16:19 | ONE-DOWNLOADER-DESIGN done | blind, §Reviews; not merged | 12-28 12:00 |
 | IDEAL-PROTOCOL | 12-23 16:19 | — | `docs/design/protocol.md` on `claude/ideal-protocol` from `claude/release-v0`; draft PR | 12-26 12:00 |
@@ -4558,6 +4562,41 @@ Blind, §Reviews.
 For each: what crosses and as what type, copies, threads, a worker's reach, both directions, version, App Store rules, memory limits, away and back; whether it opens a socket, plainly (a scheme handler does not); what of our code it keeps; what is not known and the smallest thing on a simulator that would tell. Then the same pass for Android, shorter, since its message port passes bytes. Say what each way needs between Kotlin or Swift and Rust (JNI, C, UniFFI) and what a call costs. An advocate per finalist, and one reader whose only task is to find a way the list lacks. Append a behaviour trial, with its review, for the two best not yet run.
 
 ### IPHONE-WAYS-COMPLETE-REVIEW
+
+Blind, §Reviews.
+
+
+### APP-TRIAL-NAMED-BUFFER
+
+*From* `ways-into-an-app.md` §9.4 T1 (a13), on `claude/app-options`. *Decides:* whether an iOS 27 app needs a scheme
+handler at all to hand the page its frames, or the named buffer does it with no socket and no request a frame.
+*Plan.* Decided: the shell and carrier of `claude/app-trial-no-socket` kept; only the app→page leg changes to
+`addBuffer(_:name:contentWorld:)` (O84), the asks staying on a message handler with reply (a9) or a POST body (a3), the
+simplest that works first. Options, simplest first: (1) one buffer a frame, its name told by `callAsyncJavaScript`,
+read with `asLatin1String()` into bytes, removed after; (2) a ring of a few names reused. Ruled out: (2) unless (1)
+fails or leaks (memory held until the page's strings are collected, §5.3). Checked by: the viewer exact by `check.mjs`
+on the demo series on an iOS 27 simulator, the app away and back, and memory after 2 fills (behaviour only, no time
+quoted as a phone's). If GitHub's macOS runners give no iOS 27 simulator, the row ends `blocked` with the runner's
+list quoted. The result's first line: is the scheme still needed on iOS 27.
+
+### APP-TRIAL-NAMED-BUFFER-REVIEW
+
+Blind, §Reviews.
+
+### APP-TRIAL-PAINT-UNDER-PAGE
+
+*From* `ways-into-an-app.md` §9.4 T2 (c1), on `claude/app-options`. *Decides:* whether the page can keep the controls
+while no frame enters it, the frames painted by the app beneath.
+*Plan.* Decided: `claude/app-trial-no-socket`'s iOS shell; the web view made non-opaque with clear backgrounds; under
+it a Metal view painted by `client/native`'s painter, fed by the native downloader; the page's controls sending a
+scroll and a jump by a message handler with reply. Options, simplest first: (1) the native view under the page, every
+touch to the page, which tells the app; (2) the native view above the page at the rectangle the page reports. Ruled
+out: (2) unless (1) cannot pass the reader's gestures in time to scroll (behaviour, frames skipped counted). Checked
+by: on an iOS simulator, the frame painted equal to the decoded pixels for a scroll and a jump, the controls drawn
+over the picture, messages a gesture counted, the app away and back; behaviour only. The result counts the lines of
+the page's paint left unused and the Swift and Rust added.
+
+### APP-TRIAL-PAINT-UNDER-PAGE-REVIEW
 
 Blind, §Reviews.
 
