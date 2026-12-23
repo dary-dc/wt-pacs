@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:25 UTC
-heartbeat: 2026-12-23 00:27 UTC
+heartbeat: 2026-12-23 00:28 UTC
 by: quCfQHSH
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends: blockers appended as fix rows with their review in the queue file, or "rea
 
 ## Resume
 
+2026-12-23 00:28 UTC: 00:55: 39 quotes re-fetched, all match (3 differ only by markup); advocates read; B1 (host parity unshown for RN/Flutter scheme), M1-M2, m1-m3, n1-n2 found; next: findings.md and the fix rows
 2026-12-23 00:27 UTC: 00:35: plan pushed; page read (claude/app-frameworks 1cf44dde3); next: re-fetch A1-A24 into scratch, match quotes, then advocates
 2026-12-23 00:25 UTC: claimed. Next: the brief.
 
