@@ -17,6 +17,7 @@ on the ledger; blockers append a fix row and its review to the queue file.
 
 ## Resume
 
+2026-12-23 01:45 UTC: plan pushed; next: check the page's measured numbers against fast-link.md §7, stacks.md §6.1, exact-frames-under-loss.md §11 on claude/transport-by-link
 2026-12-23 01:45 UTC: claimed. Next: the brief.
 
 ## Result
