@@ -373,8 +373,8 @@ Closes 2026-12-29 23:59 UTC.
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
-| APPLE-NETWORK-CHANGE-FIX | 12-23 01:15 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
-| APPLE-NETWORK-CHANGE-FIX-REVIEW | 12-23 01:15 | APPLE-NETWORK-CHANGE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| APPLE-NETWORK-CHANGE-FIX | 12-23 00:35 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-REVIEW | 12-23 00:35 | APPLE-NETWORK-CHANGE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | ELEMENT-BUFFER-CONTROL | 12-22 22:05 | — | `claude/element-buffer-control`: a page and a small cell; draft PR | 12-25 12:00 |
 | ELEMENT-BUFFER-CONTROL-REVIEW | 12-22 22:05 | ELEMENT-BUFFER-CONTROL done | blind, §Reviews; not merged | 12-26 12:00 |
 | NEXT-PATHS | 12-22 22:05 | — | `docs/queue/NEXT-PATHS/page.md` | 12-24 20:00 |
