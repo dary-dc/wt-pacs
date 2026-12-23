@@ -314,12 +314,15 @@ before). Of the clone, a host reads **6 files, 27.7 kB**: `compose.yml`, `compos
   with the commit they belong to.
 * **How they arrive:** `docker pull` of the server's image, then `docker create` and `docker cp` of that folder into
   `releases/<commit>/` on the host; `current` links to it. `host-setup.sh`, the first time, arrives the same way.
+  `.env` stays outside `releases/`, linked into each; certbot's hook links to `current/renew.sh`; `deploy.sh`'s clone
+  steps (`deploy.sh:13-14`, `53-67`, `80`) and its `deploy/`-relative paths are rewritten for it.
 * **How a version is known:** the image tag and the folder's name are the commit; `readlink current` says which runs.
 * **How one goes back:** `current` pointed at the folder before and its images tagged back, as `:previous` is today; the
   older images stay on the host until pruned, so it pulls nothing.
 * **H6 without a clone:** the image workflow runs on a push to the release branch and on `workflow_dispatch` from any
   ref, so an image's tag alone does not prove review. One HTTPS request to the repository's public compare API
-  (`main...<commit>` reported *behind* or *identical*) answers what `merge-base` answers today.
+  (`main...<commit>` reported *behind* or *identical*) answers what `merge-base` answers today, for `main` only: today's
+  `deploy.sh:13-14` also admits a commit on `claude/release-v0`, which this drops, as §1's H6 ("from `main`") asks.
 * **A newer commit's own checks (H9):** its `deploy.sh` is the one in its folder.
 
 **For B with nginx:** the binary, `series-probe`, `series-root.sh`, the start script, the page's files, 2 units and a

@@ -19,7 +19,8 @@ else of the repository: no clone, no compose.
 2. **The page's files**, from the web image without running it:
    `docker create --name page ghcr.io/dary-dc/wt-pacs-web:<commit>`, then
    `docker cp page:/srv/wt-pacs /srv/` and `docker cp page:/etc/nginx/templates /etc/wt-pacs/nginx`, then `docker rm page`.
-3. **Folders.** `install -d /srv/wt-pacs/studies` (each series as `<id>.sbnd` and `<id>.metadata.json`);
+3. **Folders.** `install -d /srv/wt-pacs-studies` (each series as `<id>.sbnd` and `<id>.metadata.json`; outside the
+   page's root, so no `location` added there later can serve it);
    `install -d -o 10001 -m 0755 /srv/wt-pacs/wt` (the server writes the list, metadata and transport files there, and
    **empties it at each start**, so it holds nothing else); `install -d -m 0700 -o 10001 /etc/wt-pacs/tls`.
 4. **The certificate, by path.** `install -o 10001 -m 0644 <chain file> /etc/wt-pacs/tls/cert.pem` and
@@ -38,7 +39,7 @@ else of the repository: no clone, no compose.
      --ulimit memlock=67108864 --ulimit nofile=65535 \
      --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json \
      -e EVERY_SERIES=1 -e SERIES=<id> -e WT_URL=https://<name>:4433/ \
-     -v /srv/wt-pacs/studies:/studies:ro -v /srv/wt-pacs/wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro \
+     -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs/wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro \
      --health-cmd 'series-probe --addr <addr>:4433 --cert-pem /certs/serving.pem' --health-interval 2s \
      ghcr.io/dary-dc/wt-pacs-server:<commit> --bind <addr> --websocket
    ```
@@ -48,15 +49,28 @@ else of the repository: no clone, no compose.
 7. **The firewall:** UDP and TCP 4433 to `<addr>` (the transport and its WebSocket).
 8. **nginx.** Render `/etc/wt-pacs/nginx/wt-pacs.conf.template` as `deploy/nginx/entrypoint.sh` does, with
    `TLS_LISTEN` naming the host's own certificate files, `WT_ORIGINS="https://<name>:4433 wss://<name>:4433"`,
-   `HTTP_LISTEN=127.0.0.1:8765`, `SERIES=<id>` and the others empty, into the folder its nginx includes; `nginx -t`,
-   then reload. The template's paths are `/srv/wt-pacs` for the page and `/srv/wt-pacs/wt` for what the server writes,
-   the folders of steps 2 and 3; visit reports go to `/reports`, or `VISIT_REPORT` is left empty to keep none.
+   `HTTP_LISTEN=127.0.0.1:8765`, `SERIES=<id>` and the others empty, into the folder its nginx includes. Then
+   `sed -i 's/server_name  _;/server_name <name>;/'` on the rendered file: the template answers to no name, and nginx
+   "tests only the request’s header field “Host” to determine which server the request should be routed to" (nginx.org,
+   *How nginx processes a request*), so without it a request for `<name>` reaches one of the host's own sites. `<name>`
+   must not already be a `server_name` of the host's sites (these steps do not merge two sites). `TLS_LISTEN` is
+   `listen 443 ssl; http2 on; …` as the entrypoint writes it, for nginx 1.25.1 or later (of `http2 on;`: "This
+   directive appeared in version 1.25.1.", nginx.org, `ngx_http_v2_module`); before it, `listen 443 ssl http2;` and no
+   `http2 on;` (the `http2` parameter dates from 1.9.5, `ngx_http_core_module`, `listen`). The rendered file goes into the
+   host's `http {}`, so its `map`s (`$revalidate`, `$visit_kept`, `$visit_foreign`, `$hsts`), `log_format visit_report`
+   and two `limit_req_zone`s must not reuse a name the host defines: `nginx -t` says so. Then reload. The template's
+   paths: `/srv/wt-pacs` for the page and `/srv/wt-pacs/wt` for what the server writes (steps 2 and 3);
+   `/studies/<id>.metadata.json` for `/series/metadata`, which the page does not ask when `EVERY_SERIES` lists the series
+   (else link `/studies` to `/srv/wt-pacs-studies`); visit reports go to `/reports`, which must exist and be writable by
+   the host nginx's user, or `VISIT_REPORT` is left empty to keep none.
 9. **Check:** `curl -sS https://<name>/wt/<id>/dev-transport.json` names `https://<name>:4433/id/…` and an empty
    `cert_sha256`; `docker inspect -f '{{.State.Health.Status}}' wt-pacs-server` says `healthy`; a browser opens
    `https://<name>/`.
 
 **Which version runs:** `docker inspect -f '{{.Config.Image}}' wt-pacs-server` names the commit. **Going back:** steps 2
 and 6 with the commit before (`docker rm -f wt-pacs-server` first); the older image is still on the host unless pruned.
+`docker cp` over `/srv/wt-pacs` leaves the newer commit's extra files there, so empty it but `wt/` first; a folder per
+commit and a link, as §6 proposes, avoids that.
 
 ## Its cores: a quota or a pin
 
@@ -70,5 +84,5 @@ The server sizes nothing to the core count but tokio's worker threads, which tok
 | suits | a host whose cores are shared with nginx and others, or a fraction of a core | a host whose cores are known, the server's kept apart from nginx's |
 | risk | a burst over N waits out the period: a frame later, not lost (*theory*) | a busy neighbour on a pinned core slows the server, and nothing caps it there |
 
-Both can be given; the threads are then the smaller. **Not measured:** either under a reader's load, or which keeps a
+Both can be given; the threads are then the smaller (*theory*, not run together: std's page names both as limits on Linux, "when limited by a process-wide affinity mask or cgroup quotas"). **Not measured:** either under a reader's load, or which keeps a
 frame's time steadier.
