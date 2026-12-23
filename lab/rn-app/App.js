@@ -62,21 +62,7 @@ async function run(kind) {
 
   let open = true;
   const networks = [];
-  const pump = (async () => {
-    while (open) {
-      for (const e of answer(await Core.events(200))) {
-        if (e.frame === undefined) {
-          rows.native.push(e);
-          if (e.network) networks.push(e);
-          continue;
-        }
-        if (rows.native.filter((x) => x.decodeThread).length === 0) rows.native.push({ decodeThread: e.thread });
-        const info = { index: e.frame, exact: e.exact, reason: e.reason, width: meta.width, height: meta.height, bits: meta.bitsStored,
-          components: meta.channels ?? 1, signed: !!meta.signed, min: e.min, max: e.max, route: "htj2k", stamps: {} };
-        controller.take({ frameIndex: e.frame, info });
-      }
-    }
-  })();
+  let pump;
   let gone = false;
   const watchGo = kind === "change" && (async () => {
     while (open && !gone) {
@@ -95,6 +81,21 @@ async function run(kind) {
   try {
     step("open");
     answer(await Core.open(visit.url, visit.cert, JSON.stringify(meta)));
+    pump = (async () => {
+      while (open) {
+        for (const e of answer(await Core.events(200))) {
+          if (e.frame === undefined) {
+            rows.native.push(e);
+            if (e.network) networks.push(e);
+            continue;
+          }
+          if (rows.native.filter((x) => x.decodeThread).length === 0) rows.native.push({ decodeThread: e.thread });
+          const info = { index: e.frame, exact: e.exact, reason: e.reason, width: meta.width, height: meta.height, bits: meta.bitsStored,
+            components: meta.channels ?? 1, signed: !!meta.signed, min: e.min, max: e.max, route: "htj2k", stamps: {} };
+          controller.take({ frameIndex: e.frame, info });
+        }
+      }
+    })();
     controller.issuedAt = now();
     controller.store.link(downloader, []);
     // The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away, so the fill crosses it.
@@ -126,7 +127,7 @@ async function run(kind) {
   }
   open = false;
   await watchGo;
-  await pump.catch((e) => rows.errors.push({ scope: "events", reason: e.message }));
+  await pump?.catch((e) => rows.errors.push({ scope: "events", reason: e.message }));
   rows.done = now();
   await save();
   await Core.write(`done-${kind}.json`, "{}");
