@@ -26,6 +26,8 @@ const FrameView = requireNativeComponent("FrameView");
 const SIDE = 960;
 const ONE_TO_ONE = { fit: false, zoom: 1, panX: 0, panY: 0, rotate: 0, flipH: false, flipV: false };
 const STEPS = 10;
+// Device pixels kept clear above the view, below the system's status bar, so the screenshot shows the view alone.
+const CLEAR = 300;
 const SECONDS = (s) => s * 1000;
 
 const answer = (text) => {
@@ -139,7 +141,7 @@ export default function App() {
   }, []);
   return (
     <View style={styles.screen}>
-      <FrameView style={{ width: SIDE / PixelRatio.get(), height: SIDE / PixelRatio.get() }} />
+      <FrameView style={{ marginTop: CLEAR / PixelRatio.get(), width: SIDE / PixelRatio.get(), height: SIDE / PixelRatio.get() }} />
     </View>
   );
 }

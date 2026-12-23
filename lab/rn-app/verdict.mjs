@@ -83,7 +83,10 @@ function screen(dir, rows) {
   const side = rows.side;
   const crop = Buffer.alloc(side * side * 4);
   for (let r = 0; r < side; r++) shot.rgba.copy(crop, r * side * 4, ((y + r) * shot.width + x) * 4, ((y + r) * shot.width + x + side) * 4);
-  return { ...differ(crop, fs.readFileSync(last)), shot: `${shot.width}x${shot.height}`, at: [x, y] };
+  const painted = fs.readFileSync(last);
+  let band = [Infinity, -1];
+  for (let k = 0; k < crop.length; k++) if (crop[k] !== painted[k]) band = [Math.min(band[0], Math.floor(k / 4 / side)), Math.max(band[1], Math.floor(k / 4 / side))];
+  return { ...differ(crop, painted), shot: `${shot.width}x${shot.height}`, at: [x, y], rowsDiffering: band[1] < 0 ? null : band };
 }
 
 let failed = 0;
