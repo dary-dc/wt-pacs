@@ -2,20 +2,25 @@
 """A phone's network switched under a live WebTransport session: does the session move, or die and get re-dialled, and
 how long does the reader wait. docs/transport/evidence/connection-migration.md §5. Standard library only.
 
-  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built|fetch] [--fill 60] [--pace 500]
-                  [--series usb_cine] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
-  handover.py summary rows.jsonl path-rows.jsonl
+  handover.py run --base URL --out rows.jsonl [--rounds 4] [--arms built,fetch,fetch-fill] [--seed N] [--fill 60]
+                  [--pace 500] [--series usb_cine] [--fetch-origin URL] [--to-mobile-at 8] [--to-wifi-at 20] [--settle 20]
+  handover.py summary rows.jsonl path-rows.jsonl [h3-rows.jsonl]
   handover.py fetch-summary rows.jsonl access.log error.log
+  handover.py lab-get-summary rows.jsonl lab-get-rows.jsonl
 
 `run` drives Chrome on the phone over adb; `summary` joins its rows with the server's path rows
-(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch. `fetch-summary` does the same
+(WTPACS_PATH_TELEMETRY_PATH) by wall clock and prints one line a round, an outcome a switch; with http3-get's rows, the
+HTTP/3 fetch beside the fill as well (docs/transport/evidence/http3-switch.md). `fetch-summary` does the same
 for the fetch arm from S's two logs (`h3.sh phone`, addresses labelled): docs/transport/evidence/h3-fetch.md §The rule for
-the phone's cells with S. `--pace 0` is a fill: W's as one `want`, the fetch arm's as one ranged GET.
+the phone's cells with S; `lab-get-summary` from the product server's lab GET rows instead
+(docs/transport/evidence/frames-over-http3.md). `--pace 0` is a fill: W's as one `want`, the fetch arm's as one ranged
+GET; the arm `fetch-fill` is the fetch arm's fill whatever the pace.
 """
 import argparse
 import calendar
 import json
 import os
+import random
 import re
 import statistics
 import subprocess
@@ -68,17 +73,26 @@ def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
         page.call("Page.close")
 
 
+def arm_orders(arms, rounds, seed):
+    """Each round's arms: shuffled by `seed` when given, else rotated by one a round."""
+    rng = random.Random(seed)
+    return [rng.sample(arms, len(arms)) if seed is not None else arms[r % len(arms):] + arms[:r % len(arms)]
+            for r in range(rounds)]
+
+
 def run(a):
     devtools.forward(a.adb, a.port)
-    arms = a.arms.split(",")
     with open(a.out, "a") as out:
-        for r in range(a.rounds):
-            for arm in arms[r % len(arms):] + arms[:r % len(arms)]:
+        for r, order in enumerate(arm_orders(a.arms.split(","), a.rounds, a.seed)):
+            for arm in order:
                 began = time.time() * 1000
-                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={a.pace}"
-                if arm == "fetch":
+                pace = 0 if arm == "fetch-fill" else a.pace
+                url = f"{a.base}/lab/session-survival/index.html?variant={arm}&fill={a.fill}&pace={pace}"
+                if arm.startswith("fetch"):
                     url += f"&arm=fetch&series={a.series}&tag=r{r}-{int(began)}"
-                row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, a.fill * a.pace / 1000 + 90)
+                    url += f"&s={a.fetch_origin}" if a.fetch_origin else ""
+                budget = a.fill * max(pace, a.fill_ms / a.fill) / 1000 + 90
+                row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget)
                 row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000})
                 out.write(json.dumps(row) + "\n")
                 out.flush()
@@ -226,12 +240,70 @@ def fetch_summary(a):
             print(json.dumps({"round": row["round"], "tag": row["result"] and row["result"]["tag"], "arm": row["arm"],
                               **verdict_fetch(row, addresses, moves)}))
 
+def lab_get_logs(rows):
+    """The lab GET path's rows as `fetch-summary` reads S's logs: {(tag, g): the client address its request came from},
+    and [(unix_ms, address)] of each connection's address changes."""
+    addresses, moves, last = {}, [], {}
+    for p in sorted(rows, key=lambda p: p["unix_ms"]):
+        q = "request" in p and re.search(r"[?&]tag=([^&]+)&g=(\d+)", p["request"])
+        if q:
+            addresses[(q[1], int(q[2]))] = p["from"]
+        if "remote" in p:
+            if p["conn"] in last:
+                moves.append((p["unix_ms"], p["remote"]))
+            last[p["conn"]] = p["remote"]
+    return addresses, moves
+
+
+def in_flight(gets, at):
+    """Whether a GET other than Alt-Svc's had been asked and not yet settled at `at`."""
+    return any(g["kind"] != "alt-svc" and g["startedAt"] <= at < g.get("endedAt", float("inf")) for g in gets)
+
+
+def lab_get_summary(a):
+    """`fetch-summary`'s outcome a switch, and whether a GET was in flight at it: Chromium moves only a connection with a
+    request open (docs/transport/evidence/h3-fetch.md §A network change)."""
+    rows = [json.loads(l) for l in open(a.rows) if l.strip()]
+    addresses, moves = lab_get_logs(json.loads(l) for l in open(a.lab_get_rows) if l.strip())
+    for row in rows:
+        if row["arm"].startswith("fetch"):
+            v = verdict_fetch(row, addresses, moves)
+            for s, out in zip(row["switches"], v.get("switches", [])):
+                out["in_flight"] = in_flight(row["result"]["gets"], s["at"])
+            print(json.dumps({"round": row["round"], "arm": row["arm"], **v}))
+
+
+def h3_verdict(row, h3_rows):
+    """The HTTP/3 fetch beside the fill at each switch: `ended` before it, `failed` in error before the next switch, else
+    `carried`, with the parts of the body that landed after it; `moves` are the peer-address changes at the server, in the
+    switch's span, of the connections that took a request in the round (Chromium reuses one across rounds); `void` the
+    whole round when not read."""
+    res = row["result"]
+    h3 = res and res.get("h3")
+    if not h3 or row["network"] not in (None, "wifi"):
+        return {"h3": "void"}
+    asked = {p["conn"] for p in h3_rows if "request" in p and row["began"] <= p["unix_ms"] <= row["ended"]}
+    peers = {}
+    for p in sorted((p for p in h3_rows if "remote" in p and p["conn"] in asked), key=lambda p: p["unix_ms"]):
+        peers.setdefault(p["conn"], []).append(p)
+    changes = [b["unix_ms"] for r in peers.values() for a, b in zip(r, r[1:])]
+    at = [s["at"] for s in row["switches"]]
+    switches = []
+    for s, start, end in zip(row["switches"], at, at[1:] + [row["ended"] + CLOCK_SLACK_MS]):
+        after = [b for t, b in h3["parts"] if t >= start]
+        outcome = "ended" if h3["endedAt"] < start else "failed" if h3["error"] and h3["endedAt"] < end else "carried"
+        switches.append({"to": s["to"], "h3": outcome, "parts_after": len(after),
+                         "moves": sum(start - CLOCK_SLACK_MS <= t < end - CLOCK_SLACK_MS for t in changes)})
+    return {"h3_bytes": h3["bytes"], "h3_error": h3["error"], "h3_connections": len(peers), "h3_switches": switches}
+
 
 def summary(a):
     rows = [json.loads(l) for l in open(a.rows) if l.strip()]
     path_rows = [json.loads(l) for l in open(a.path_rows) if l.strip()]
+    h3_rows = [json.loads(l) for l in open(a.h3_rows) if l.strip()] if a.h3_rows else None
     for row in rows:
-        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows)}))
+        h3 = h3_verdict(row, h3_rows) if h3_rows is not None else {}
+        print(json.dumps({"round": row["round"], "arm": row["arm"], **verdict(row, path_rows), **h3}))
 
 
 def main(argv=None):
@@ -243,22 +315,29 @@ def main(argv=None):
     r.add_argument("--base", required=True, help="the static host the phone reaches on both networks")
     r.add_argument("--out", required=True)
     r.add_argument("--rounds", type=int, default=4)
-    r.add_argument("--arms", default="built")
+    r.add_argument("--arms", default="built", help="comma-separated; an arm may add query flags: built&change=recycle")
+    r.add_argument("--seed", type=int)
     r.add_argument("--fill", type=int, default=60)
     r.add_argument("--pace", type=int, default=500, help="ms between asks; 0, one fill")
     r.add_argument("--series", default="usb_cine", help="the fetch arm's series on S")
+    r.add_argument("--fetch-origin", help="the fetch arm's server, when not the WebTransport URL's origin")
+    r.add_argument("--fill-ms", type=float, default=0, help="how long a paced server takes over the fill, for the budget")
     r.add_argument("--to-mobile-at", type=float, default=8, help="s after the dial")
     r.add_argument("--to-wifi-at", type=float, default=20, help="s after the dial")
     r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")
+    s.add_argument("h3_rows", nargs="?", help="http3-get's stdout")
     f = sub.add_parser("fetch-summary")
     f.add_argument("rows")
     f.add_argument("access_log")
     f.add_argument("error_log")
+    g = sub.add_parser("lab-get-summary")
+    g.add_argument("rows")
+    g.add_argument("lab_get_rows")
     a = ap.parse_args(argv)
-    {"run": run, "summary": summary, "fetch-summary": fetch_summary}[a.cmd](a)
+    {"run": run, "summary": summary, "fetch-summary": fetch_summary, "lab-get-summary": lab_get_summary}[a.cmd](a)
 
 
 if __name__ == "__main__":

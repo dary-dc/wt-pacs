@@ -348,6 +348,8 @@ step "server: tests, default features"
 run 1 cargo test -p series-server --quiet -- --nocapture
 step "server: tests, telemetry feature"
 run 1 cargo test -p series-server --features telemetry --quiet -- --nocapture
+step "server: the lab GET path (lab code, not in a deployment build): its ranges, its root, its rows and flags"
+run 1 cargo test -p series-server --features lab-get --quiet -- lab_get get_path
 step "client: the native core over raw QUIC, against the server and a WebTransport client"
 run 1 cargo test -p native-client --quiet
 step "client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)"
