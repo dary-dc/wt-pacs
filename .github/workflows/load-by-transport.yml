@@ -6,9 +6,9 @@ on:
   push:
     branches: [claude/native-load-run]
 
-# A push while a run is going queues the next run behind it rather than cancelling it.
+# A push's run never cancels another's: a rerun of some jobs (plan.json's `only`) runs beside a run still going.
 concurrency:
-  group: load-by-transport
+  group: load-by-transport-${{ github.sha }}
   cancel-in-progress: false
 
 permissions:

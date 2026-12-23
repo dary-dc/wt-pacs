@@ -35,7 +35,8 @@ def jobs(plan):
 
 def main(path):
     plan = json.loads(Path(path).read_text())
-    include = [{**j, "args": " ".join(j["args"]), "minutes": MINUTES[plan["mode"]]} for j in jobs(plan)]
+    include = [{**j, "args": " ".join(j["args"]), "minutes": MINUTES[plan["mode"]]} for j in jobs(plan)
+               if j["name"] in plan.get("only", [j["name"]])]
     print(f"mode={plan['mode']}")
     print("matrix=" + json.dumps({"include": include or [{"name": "none", "args": "", "minutes": 1}]}))
 

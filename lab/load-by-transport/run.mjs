@@ -62,7 +62,13 @@ process.on("exit", () => {
 process.on("SIGTERM", () => process.exit(143));
 process.on("SIGINT", () => process.exit(130));
 const sh = (cmd) => execFileSync("bash", ["-c", cmd], { cwd: ROOT }).toString().trim();
-const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : "");
+const read = (f) => {
+  try {
+    return fs.readFileSync(f, "utf8");
+  } catch {
+    return ""; // a thread or process can end between its listing and its read
+  }
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(file, text, ms = 15_000) {
   for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(50)) if (read(file).includes(text)) return read(file);
@@ -111,12 +117,22 @@ function proc(pid) {
   const kb = (key) => Number(status.match(new RegExp(`^${key}:\\s+(\\d+)`, "m"))?.[1] ?? 0);
   const snmp = read(`/proc/${pid}/net/snmp`).split("\n").filter((l) => l.startsWith("Udp:")).map((l) => l.split(/\s+/));
   const udp = (key) => (snmp.length === 2 ? Number(snmp[1][snmp[0].indexOf(key)]) : null);
-  const tasks = fs.existsSync(`/proc/${pid}/task`) ? fs.readdirSync(`/proc/${pid}/task`).map((t) => read(`/proc/${pid}/task/${t}/status`)) : [];
+  let tasks = [];
+  try {
+    tasks = fs.readdirSync(`/proc/${pid}/task`).map((t) => read(`/proc/${pid}/task/${t}/status`));
+  } catch {}
   const switches = (key) => tasks.reduce((a, t) => a + Number(t.match(new RegExp(`^${key}:\\s+(\\d+)`, "m"))?.[1] ?? 0), 0);
   return { user: Number(stat[11]), sys: Number(stat[12]), hwm_kb: kb("VmHWM"), rss_kb: kb("VmRSS"),
     voluntary: switches("voluntary_ctxt_switches"), involuntary: switches("nonvoluntary_ctxt_switches"),
-    sndbuf_errors: udp("SndbufErrors"), rcvbuf_errors: udp("RcvbufErrors"), fds: fs.existsSync(`/proc/${pid}/fd`) ? fs.readdirSync(`/proc/${pid}/fd`).length : null };
+    sndbuf_errors: udp("SndbufErrors"), rcvbuf_errors: udp("RcvbufErrors"), fds: count(`/proc/${pid}/fd`) };
 }
+const count = (dir) => {
+  try {
+    return fs.readdirSync(dir).length;
+  } catch {
+    return null;
+  }
+};
 const perCore = () => read("/proc/stat").split("\n").filter((l) => /^cpu\d/.test(l)).map((l) => l.split(/\s+/).slice(1, 9).map(Number));
 
 /** Every process under `pid`, from /proc: a browser's renderers and network service included. */
