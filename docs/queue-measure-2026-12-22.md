@@ -62,6 +62,8 @@ Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the re
 | IDEAL-PROTOCOL-REVIEW | 12-23 16:19 | IDEAL-PROTOCOL done | blind, §Reviews; not merged | 12-27 12:00 |
 | IDEAL-PROTOCOL-FIX (appended by IDEAL-PROTOCOL-REVIEW, 12-23) | 12-23 17:15 | IDEAL-PROTOCOL-REVIEW done | the page on `claude/ideal-protocol`; PR 763 updated | 12-27 12:00 |
 | IDEAL-PROTOCOL-FIX-REVIEW | 12-23 17:15 | IDEAL-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| IDEAL-PROTOCOL-FIX-2 (appended by IDEAL-PROTOCOL-FIX-REVIEW, 12-23) | 12-23 17:50 | IDEAL-PROTOCOL-FIX-REVIEW done | the page on `claude/ideal-protocol`; PR 763 updated | 12-28 12:00 |
+| IDEAL-PROTOCOL-FIX-2-REVIEW (appended by IDEAL-PROTOCOL-FIX-REVIEW, 12-23) | 12-23 17:50 | IDEAL-PROTOCOL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHERED (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
 | RELEASE-GATHERED-REVIEW (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
 | LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
@@ -4715,6 +4717,26 @@ labelled; `scripts/check_links.py` adding nothing; the line doc within its size 
 ### IDEAL-PROTOCOL-FIX-REVIEW (appended by IDEAL-PROTOCOL-REVIEW, 2026-12-23)
 
 Blind, §Reviews: B1 and M1 closed as the fix row says, m1-m5 and n1 each answered, nothing else changed.
+
+### IDEAL-PROTOCOL-FIX-2 (appended by IDEAL-PROTOCOL-FIX-REVIEW, 2026-12-23)
+
+From `docs/queue/IDEAL-PROTOCOL-FIX-REVIEW/findings.md`: B1, m1-m3. *Decides:* whether the team reads the bytes the
+cancel's reversal saves under C and B right. *Plan.* Edit `docs/design/protocol.md` in place, nothing built.
+(1) B1, simplest first: in §4's *Bytes sent for each byte needed* bullet, state the upper bound as equal under the
+`askDepth` cap the page already adds (≤ `askDepth` stale frames a jump under A, B and C, about 1 + 4/65 at a 65-frame
+window, derived), and C's and B's gain over A as only the asks A's server holds unwritten when a jump lands, which
+today's read-then-write loop keeps to about the frame being read while the 6 MiB credit has room (theory, read);
+`dbts_a1`'s 1.00 for all stays. Carry it to the one-screen summary, its table row if it changes, and the owner's
+paragraph. Ruled out: keeping "1.046 against 1.00" unless the page shows C's and B's written stale frames do not cross.
+(2) m1: B's bytes without `have` recomputed from §2's form (48–49 B by the review) wherever 58–60 B stands. (3) m2,
+m3, one clause each. Checked by: each changed number recomputed and labelled; `scripts/check_links.py` adding
+nothing; the line doc within its size on a scratch merge onto `claude/release-v0`. A session that wrote none of the
+page (fS2JEv4r), its review (pQjNwGFz), the fix (9GiVcfHQ) or this review (MfHrKMEn).
+
+### IDEAL-PROTOCOL-FIX-2-REVIEW (appended by IDEAL-PROTOCOL-FIX-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1 and m1-m3 closed as IDEAL-PROTOCOL-FIX-2 says, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### WIFI-SWITCH-DURING-DIAL-FIX
 
