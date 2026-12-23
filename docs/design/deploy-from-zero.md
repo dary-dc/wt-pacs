@@ -171,23 +171,40 @@ without a hint. *Cons:* the most product code; route 1 is a patch the repository
 `releases/<commit>/`, points `current` at it, restarts the unit, runs the same checks, and points back on failure. The
 unit gives what the containers give today: `DynamicUser=` or a fixed user, `AmbientCapabilities=CAP_NET_BIND_SERVICE` to
 bind 443 without root, `SystemCallFilter=`, `CPUQuota=` for R12's limit, `LimitMEMLOCK=` and `LimitNOFILE=`,
-`Restart=on-failure` (*sourced*, survey §9; MediaMTX's documented unit uses `DynamicUser=yes`). Combines with A (one
-binary, one unit) or with today's nginx (two units).
+`Restart=on-failure` (*sourced*, survey §9; MediaMTX's documented unit uses `DynamicUser=yes`). Two variants: with A
+(one binary, one unit), and with today's nginx (two units, below).
 
-*Pieces left (with A):* the binary, its files, one unit, certbot or ACME, the firewall. Docker, compose, the registry
-pull, `:previous` tags and the 883-line seccomp profile go. *Loses:* the image's pinned userland (the binary links the
-host's glibc unless built static); compose's health gate (systemd's `Restart=` sees a crash, not a hang: the same gap
-as today, H13); rootless podman (unsupported today anyway). *Updates and rollback:* a symlink swap, as quick as an image
-tag swap (*theory*). *Several hosts:* the same fetch by commit. *First visit:* unchanged by itself.
-*Pros:* the fewest moving parts on a host; no container runtime to install. *Cons:* H7's "images CI built" becomes
-"files CI built"; the dev and prod images (H14) still exist for the lab, so CI keeps building them.
+*B with A, pieces left:* the binary, its files, one unit, certbot or ACME, the firewall. Docker, compose, the registry
+pull, `:previous` tags, `seccomp-uring.sh` and its generated profile go. *Loses:* the image's pinned userland, unless the
+binary is built static: one advocate for this option built the server for `x86_64-unknown-linux-musl` with no code change,
+a 6.3 MB static binary that served the smoke series (its report, one build in one x86-64 container, not rerun here; the
+frame path, io_uring at run time and arm64 not run). Rootless podman (unsupported today anyway). *The hang (H13):*
+compose cannot restart a hung container (`deploy/README.md` says so); systemd can, through `WatchdogSec=` with
+`sd_notify`, or a timer running `series-probe || systemctl restart` (*theory*), so B is where H13's restarter is native.
+*Updates and rollback:* a symlink swap, as quick as an image tag swap (*theory*). *Several hosts:* the same fetch by
+commit. *First visit:* unchanged by itself; A's routes decide it. *Pros:* the fewest moving parts on a host; no
+container runtime to install. *Cons:* H7's "images CI built" becomes "files CI built"; the dev and prod images (H14)
+still exist for the lab, so CI keeps building them.
+
+*B with today's nginx (two units).* The host's nginx serves the page with D's HTTP/3 and the HTTPS record; the server's
+unit serves the transport on 4433 with the `dns-prefetch` hint; the transport file sits in a directory under `/run`
+instead of a shared volume. No product code, and not waiting on A's routes. *Pieces left:* two units, nginx's site
+files, the binary and the page's files by commit, certbot, the firewall. Docker, compose (113 lines), `push-image.sh`,
+`seccomp-uring.sh` and its profile, and the shared volume go. *Loses:* nginx pinned by digest in an image; its HTTP/3
+then depends on the host's nginx package having the module and a version that serves it (*theory*). *First visit:*
+D's, page −1 and dial −1 (each *measured* apart, not together). *Hang, rollback, renewal:* as B with A, renewal a
+restart. *Pros:* D's gains without a container runtime; H13's restarter native. *Cons:* `deploy.sh` and
+`host-setup.sh` rewritten for units; the nginx site leaves the image the gate checks with `check_equivalence.sh`.
 
 ### C. One container (nginx and the server in one image)
 
-*How:* both processes in one image under a supervisor. *Pieces left:* one service, but two processes, a supervisor, and
-the same ports. *Loses:* one process a container, the health gate between them, separate restarts. *First visit:*
-unchanged. **Set aside.** Its goal: fewer containers. Its reason: it removes one compose service and adds a supervisor,
-so the count of pieces does not fall. What brings it back: a host that can run only one container.
+*How:* both processes in one image; no supervisor is needed: an entrypoint starts both and exits with `wait -n`, and
+`restart: unless-stopped` restarts the container (*theory*, a script of about 10 lines). *Pieces left:* one service,
+two processes, the same ports. It drops the `web` service, the `transport` volume and its mounts, `depends_on`, one
+image stage and one image name per variant: about 40 lines (*counted* in `deploy/compose.yml` and `Containerfile`).
+**Set aside.** Its goal: fewer containers. Its reason: what it costs is not a supervisor but a server and nginx under
+one CPU cap and one seccomp profile, mixed privilege in one container, and nginx restarted on every server restart;
+against that, about 40 lines. What brings it back: a host that can run only one container.
 
 ### D. Today's two containers, fewer pieces
 
@@ -195,25 +212,36 @@ so the count of pieces does not fall. What brings it back: a host that can run o
 (the image's nginx 1.29.8 is built `--with-http_v3_module`, *measured* with `nginx -V`) with the HTTPS DNS record, and
 keep the transport on 4433 with the `dns-prefetch` hint (PR 737) — the design the first-visit page names as
 likely, **not yet measured together**. *Pieces left:* 2 containers, 2 images, ports TCP 80/443/4433 and UDP 443/4433.
-*Loses:* nothing it has today. *First visit:* page −1 and dial −1 (each *measured*, not together). *Renewal, updates,
-several hosts:* as today. *Pros:* smallest change; each piece already reviewed. *Cons:* the most pieces of any option
-kept; nginx's QUIC is experimental by its own page; the WebSocket stays on TCP 4433.
+*Loses:* no feature it has today. *Adds:* a UDP 443 parser nginx calls experimental; a provider rule for UDP 443
+(today's step 2 opens UDP 4433 only); an HTTPS DNS record; and an HTTP/3 check, which nothing does today: the checks
+look for `HTTP/2 200` (`deploy/deploy.sh:28`), and a broken QUIC listener goes unseen because browsers fall back to
+TCP. The page's QUIC passes through Docker's published-port path: its cost is *not measured*. *First visit:* page −1
+and dial −1 (each *measured*, not together). *Renewal, updates, several hosts:* as today. *Pros:* smallest change;
+each piece already reviewed. *Cons:* the most pieces of any option kept; the WebSocket stays on TCP 4433.
 
 ### Side by side (*theory*, from §2's count)
 
-| | processes on the host | open ports | deploy-path lines (*theory*) | first visit vs today | renewal |
+| | processes on the host | open ports | deploy-path lines (*theory*) | first-deploy steps (*theory*) | first visit vs today |
 | --- | --- | --- | --- | --- | --- |
-| today | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 4433 | 840 + 883 | — | restart |
-| A in containers | dockerd, server, probe, certbot | TCP 80, 443; UDP 443 | about 450, plus the server's new HTTP code | page −1, dial −1 | reload |
-| A + B | server, (certbot) | TCP 443; UDP 443 (+80 with certbot) | about 200 | page −1, dial −1 | reload |
-| D | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 443, 4433 | about 700 + 883 | page −1, dial −1 with the hint | restart |
+| today | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 4433 | 858 (*counted*) | 12, 11 by hand (*counted*) | — |
+| A in containers | dockerd, server, probe, certbot | TCP 80, 443; UDP 443 | about 470, plus the server's new HTTP code | 12; 10 with ACME in-process | route 1 or 2: page −1, dial −1; route 3: dial −1 |
+| A + B | server, (certbot) | TCP 443; UDP 443 (+80 with certbot) | about 200, plus the same | 12; 10 with ACME in-process | as A |
+| B with nginx | nginx, server, certbot | TCP 80, 443, 4433; UDP 443, 4433 | about 550–650 | 12 | page −1, dial −1 with the hint |
+| D | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 443, 4433 | about 795–810, plus a few lines of HTTP/3 | 12, with two more items in steps 1–2 and an HTTP/3 check owed | page −1, dial −1 with the hint |
 
-The line counts are estimates of what each would remove from §2's 840 (nginx's 183 lines, the compose files' 113, the
-Containerfile's 103, the image workflow's parts), not a design written out.
+The line counts are estimates of what each would remove from §2's 858 (nginx's 183 lines, the compose files' 113, the
+Containerfile's 103, the image workflow's parts; for D, §4's 50–64 lines that fall inside the 858), not a design written
+out. Of today's 12 steps, 8 do not depend on the option: the host, DNS, the provider's rules, the clone, copying the
+series, CI's build, `deploy.sh`, the browser checks. The others (installing, `host-setup.sh` twice, certbot) change
+little. Renewal is a restart in every row today; a reload with no restart is open to each (A's paragraph).
 
-**Recommended to propose, provisional:** D now, because it is the measured path and changes no product code; A + B as
-the target, because it is the only shape that removes pieces *and* takes both first-visit gains, once its one unknown
-(HTTP/3 requests beside WebTransport on one endpoint) is settled by a reading of `wtransport`'s source and a spike.
+**Recommended to propose, provisional:** §4's removals now, whatever the option. Then D or B with nginx, weighed: both
+take the same measured first-visit gains (not yet measured together) with no product code. D keeps every reviewed
+piece, the pinned nginx and the gate's equivalence check, and changes the least. B with nginx removes Docker, compose and
+the seccomp profile, about 150–250 lines more than D, and gives H13 its restarter, at the price of a host nginx package
+and a rewritten `deploy.sh`. D is proposed first as the smaller step; B with nginx if Docker is the piece the owner wants
+gone. A + B as the target, as the only shape that removes pieces *and* takes both gains without a hint: the reading is
+done (the library refuses HTTP/3 requests as it stands), and what remains is route 1's spike.
 *Serves the value statement:* a reader's first picture sooner and fewer ways for a host to break.
 
 ## 4. Pieces to remove whatever the option
@@ -234,18 +262,20 @@ asks these be put to the owner, not assumed.
 
 ## 5. `deploy/README.md`: what an operator needs
 
-80 426 bytes, 19 sections (*counted*). About **19 kB** (range 15–22) is an operator's: the three commands, what
+80 426 bytes, 15 sections at `## ` and 3 at `### ` (*counted*, `grep -c '^## '`, `grep -c '^### '`). About
+**19 kB** (range 15–22) is an operator's: the three commands, what
 `host-setup.sh` and `deploy.sh` do, the checks-from-outside table, the failure bullets, the variables, what to do on a
 limit, a health failure and the visit log. About 45 kB is rationale and measurement that `CLAUDE.md` §Docs puts in a
 deploy home under docs/ (design and evidence); about 11 kB is lab or developer material (the prebuilt server, the
 equivalence check, most of the dev images); about 5 kB is out of date or repeats `docs/adr/disk-access.md` §6,
-`docs/defaults.md`, `docs/adr/telemetry-in-production.md` §8 and `docs/transport/network-mode.md`. The file also names
-work-ledger rows and branches about 26 times, which `CLAUDE.md` §Names forbids in a checked-in document. A README
+`docs/defaults.md`, `docs/adr/telemetry-in-production.md` §8 and `docs/transport/network-mode.md`. The file also names the
+work ledger's branches 7 times (`grep -o 'claude/[a-z0-9-]*'`), one name shaped as a row's, and the queue 4 times;
+`CLAUDE.md` §Names forbids them in a checked-in document. A README
 rewritten so: about 14 kB if the variables live only in `docs/defaults.md`.
 
 ## Open
 
-* Whether `wtransport` 0.7 answers an ordinary HTTP/3 request on its endpoint (decides A's cost). Not read here.
+* Route 1's patch for A: its size and whether Chromium serves the page and the session on one connection (a spike).
 * The HTTP/3 page and the dial hint measured together (decides D's gain); the first picture on a link that drops nothing.
 * `deploy.sh`'s own time on a host: not measured.
 * The share of networks that open only 443, or block UDP 443 alone: no source.
