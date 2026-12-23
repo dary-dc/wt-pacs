@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 16:21 UTC
-heartbeat: 2026-12-23 17:13 UTC
+heartbeat: 2026-12-23 17:15 UTC
 by: NcB9Ev9d
-outputs: claude/wt-start-window-read 927c89321, PR 744
+outputs: claude/wt-start-window-read 257a0f240, PR 744
 
 ## Resume
 
@@ -14,3 +14,13 @@ outputs: claude/wt-start-window-read 927c89321, PR 744
 2026-12-23 16:21 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23: `claude/wt-start-window-read` 257a0f240, PR 744 updated (draft, into `claude/wt-start-probe-rtt`); not merged.
+The line (f3a723143): the lab patch takes BBR's first min_rtt sample while it is zero (quiche's rule), same feature; bbr_window's test claims min_rtt 40 ms and window > 4 MB with the clock at start; the patch at 1cf3b2aa2 fails it (0ns vs 40ms), default passes.
+Page `docs/transport/evidence/late-quic-start.md` §15 pre-registered at f8443d20a (run 6 added at 514dc6f79 before its rows); §16 results, §17 plain words; design.md's open item and the line doc moved.
+Measured (runs 51383286279 at 1000-40 and 51387485467 at 300-40; 120 visits, 0 failed, every frame exact; WT / WTs (clock only) / WTf (with the line), interleaved, 20 each, traced): WTf passes all three tests in both cells: late starts 0/40 (today 32/40), held windows 0/40 (clock only 11/40), F0 269 and 278 ms, -218 ms (-232 to -189) and -207 ms (-229 to +10) against today's median. Reported: ~50 ms behind today's few fast visits; jumps at 300-40 median 385 vs 344 ms.
+Found: at 300-40 every arm (today's too) sends 18-25 packets that never cross the shaper per counted drop (~10-11.5 MB of ~35 MB lost a visit); theory: the shaper counts a dropped GSO send as one drop. Action: SHAPER-DROP-COUNT and its review appended (8515566c6).
+Fixtures: GitHub ubuntu-24.04 runners, Chrome 158 headless, kernel netem+tbf shaper, clean, 1000-40 and 300-40 only, the first ~1.5 s of a connection; not 10 s in, not a phone, not another browser. Two duplicate run-5 runs started by row pushes were cancelled, unused.
+Gate: stops at its WASM prerequisite here (log on the ledger); bbr_s_ tests in both builds, the mutant, comment budget, check_links (3 pre-existing), line-doc size on a scratch merge all pass by hand. No CI gate on this base.
+For the owner, plainly: putting back the one line quinn lost from Google's code makes the clock-at-start patch work: no late starts and no stuck windows on the test link at two speeds, first image ~275 ms every time (today ~485 typical, ~220 when lucky).
+Owner: whether this patch goes into our build (carried as a patch) or to quinn's maintainers.
