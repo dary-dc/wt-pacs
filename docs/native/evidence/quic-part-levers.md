@@ -1,8 +1,9 @@
 # Which levers closed for want of a browser peer come back for a QUIC part?
 
 Candidates A and C ([`../design.md`](../design.md) §Open 1) put a quinn client on the phone: the QUIC part (A) or the native
-core (C), both speaking `wt-pacs/1` to the server's raw door (`--raw-quic`). Five levers were closed because no browser
-could act on them, or because the server had no raw door. This page reads each one again for that peer. Written
+core (C), both speaking `wt-pacs/1` to the server's raw door (`--raw-quic`). Six levers were closed because no browser
+could act on them, or because the server had no raw door. This page reads each one again for that peer (§1), and four
+more in one line each (§2). Written
 2026-12-23 from sources and the repository's own documents. **Nothing was built, run or measured.** Every claim is
 labelled **source** (quoted, or read at a named version), **theory** (reasoned from sources), **derived** (arithmetic on
 measured terms) or **measured** (an earlier run, cited with its fixture). Base: `claude/release-v0` at `d38be878b`.
@@ -21,6 +22,7 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 | RFC 9000 (QUIC) | rfc-editor.org `rfc9000.txt` | `f88aae47f8b1` |
 | socket(7) | man7.org `socket.7.html` | `45a08136d02b` |
 | Linux v6.12, `net/core/sock_reuseport.c` | the kernel's GitHub mirror, tag `v6.12` | `4822e988a545` |
+| Linux v6.12, `kernel/bpf/crypto.c` | the kernel's GitHub mirror, tag `v6.12` | `42224d219be6` |
 | draft-ietf-quic-load-balancers-21, August 2025 | ietf.org archive | `3510ae6292c6` |
 
 ## 1 · The levers
@@ -31,15 +33,18 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
   Chromium 141 advertises 1 472 and quinn takes the smaller bound … Reopen only for a native peer". Its worth was
   measured: "−35 % CPU, +55 % throughput with a quinn peer". The link was a jumbo-frame LAN
   ([`../../transport/transport-conclusions.md`](../../transport/transport-conclusions.md) §5).
-* **What a quinn peer changes** (source, quinn-proto `config/mod.rs:96–99`). quinn's own default sets the peer's bound
-  to the Ethernet size: the value "Defaults to 1472, which is the largest UDP payload that can be transmitted in the typical
+* **What a quinn peer changes** (source, quinn-proto `config/mod.rs:96–99`). Each endpoint advertises its own
+  `max_udp_payload_size`, and quinn's default for it is the Ethernet size: "Defaults to 1472, which is the largest UDP payload that can be transmitted in the typical
   1500 byte Ethernet MTU. Deployments on links with larger MTUs (e.g. loopback or Ethernet with jumbo frames) can raise
   this". MTU discovery searches only up to "the minimum of `MtuDiscoveryConfig::upper_bound` and the
   `max_udp_payload_size` transport parameter received from the peer" (`config/transport.rs:682–683`). That upper bound
-  defaults to 1452 (`:750`). So a native client could advertise 4 000. Whether a path carries 4 000 is the path's
-  business, not the client's.
-* **On a network change** (theory, from source). A move to a new IP address builds a new `PathData`
-  (`connection/mod.rs:3069–3080`). Its MTU discovery starts again from the initial MTU, keeping the peer's original bound
+  defaults to 1452 (`:750`). So a native client could advertise 4 000, and nothing would change: the server's
+  discovery toward it stays capped by the server's own `upper_bound`, 1 452, which the server leaves at quinn's default
+  (`server/src/transport/tuning.rs` sets neither value), until that bound is raised too. Whether a path carries 4 000 is
+  the path's business, not the client's. (*Corrected*; *was*: "quinn's own default sets the peer's bound", and "a
+  native client could advertise 4 000" with no word of the server's cap.)
+* **On a network change** (theory, from source). A move builds a new `PathData` unless the remote is IPv4 with its IP
+  unchanged (`connection/mod.rs:3068–3080`): a new IP address, and also an IPv6 port-only rebind. Its MTU discovery starts again from the initial MTU, keeping the peer's original bound
   (the test `migrate_detects_new_mtu_and_respects_original_peer_max_udp_payload_size`). A phone's Wi-Fi or mobile path
   to a server has a 1 500-byte hop somewhere, in the typical case quinn's doc names. So the gain stays 0 there. A higher
   bound costs only a few more probes after each move. A re-dial pays the same search.
@@ -83,7 +88,9 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 * **What it gains** (derived, [`../quic.md`](../quic.md) §7.6 item 4): "up to 20 ms off a lost tail's PTO". This is the
   25 ms half of the depth-1 tail.
 * **On a network change** (theory, from source).
-  * On a new IP address the RTT estimator restarts at `initial_rtt` (`paths.rs:72`). quinn's default is 333 ms
+  * On a new IP address, and on an IPv6 port-only rebind (`connection/mod.rs:3068`: the old path's state is kept only
+    when the remote is IPv4 and its IP is unchanged), the RTT estimator restarts at `initial_rtt` (`paths.rs:72`).
+    (*Corrected*; *was*: "On a new IP address", true but narrower than the code.) quinn's default is 333 ms
     (`config/transport.rs:384`). Until the new path is sampled, the PTO is mostly that estimate, so the 20 ms is small
     beside it.
   * The server sends a new request once the RTT moves the wanted delay by more than 20 % (`MAX_RTT_ERROR`,
@@ -144,8 +151,21 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 * **The cost** (source and theory).
   * An index in plain text links a connection's IDs to 1 in W. The load-balancing draft says of such an encoding:
     "An encrypted encoding provides robust protection against this. An unencrypted one provides none" (§9.1). That
-    draft's encrypted server-ID format is the way to meet §5.1.
-  * The rest is unchanged: a BPF program on the socket, a generator per endpoint, the lottery of the per-core ask
+    draft's encrypted server-ID format meets §5.1.
+  * **The program named above cannot decrypt it** (source). At v6.12 the BPF crypto kfuncs are registered for
+    `BPF_PROG_TYPE_SCHED_CLS`, `SCHED_ACT`, `XDP` and, for the context's creation only, `SYSCALL`
+    (`kernel/bpf/crypto.c:383–386`); `SK_REUSEPORT` is not among them, and cBPF has no call at all. (*Corrected*;
+    *was*: the encrypted format named as the way to meet §5.1 inside the reuseport program, which it is not at v6.12.)
+  * **The options, and their costs** (theory, none built or measured):
+    1. A plaintext index. The simplest, and forbidden: it carries "information … to correlate" a connection's IDs,
+       which §5.1 rules out at any W > 1.
+    2. The block cipher written in BPF bytecode in the reuseport program. No kfunc needed; a cipher per short-header
+       packet inside the verifier's limits, unwritten.
+    3. A TC (`SCHED_CLS`) program on the interface, which has the kfuncs, decrypts the ID and assigns the socket. Two
+       programs, the key shared through a map, and the program on the interface rather than the socket.
+    4. A userspace demux: one socket reads, decrypts and hands the packet to the endpoint's core. One more handoff
+       per packet, paid out of the per-core gain.
+  * The rest is unchanged: a generator per endpoint, the lottery of the per-core ask
     (transport-conclusions §6), and the scale cell, never run.
 * **On a network change** (theory). Without steering, per-core breaks candidates A and C: a move reaches its connection
   only 1 time in W, and the client times out at quinn's idle timeout. With steering, a move costs what it costs on one
@@ -156,6 +176,36 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
      endpoints.
 
   Then the scale cell (transport-conclusions §6, `lab/scripts/runtime_ab.sh`) decides whether per-core is worth it.
+  The steering program must be one of the four options above; option 1 is not open.
+
+### 1.6 The client's keep-alive
+
+* **Why it was closed** (source, [`../../adr/transport-idle-sessions.md`](../../adr/transport-idle-sessions.md) §Why the
+  server sends it): "A browser is the product's client, and the WebTransport API exposes no keep-alive knob at all." So
+  the server is the end that may send one, and it sends none by default (`--keep-alive-interval-ms`, off).
+* **What a quinn peer changes** (source, quinn-proto `config/transport.rs:261–266`). `TransportConfig::keep_alive_interval`:
+  "`None` to disable, which is the default. Only one side of any given connection needs keep-alive enabled for the
+  connection to be preserved. Must be set lower than the idle_timeout of both peers to be effective." quinn's idle
+  timeout defaults to 30 s (`:376`), and the server keeps it (`max_idle_timeout_ms: None`, `server/src/transport/tuning.rs`). The timer restarts on each authenticated packet received
+  (`connection/mod.rs:1938`, `:1995–2000`) and, when it fires, sends a PING (`:1205–1207`).
+* **On a network change** (theory, from source and the repository).
+  * The network-change work already names the case: "C0 is a dead arm during a fill on Wi-Fi lost, in a client that
+    sends no keep-alive (the switch client sets none; quinn's default is none) … *Theory*, not run: a keep-alive under
+    the idle timeout would move C0 at its first PING"
+    ([`migration-arms-emulated.md`](migration-arms-emulated.md) lines 217–223; 78 of 80 fills stalled).
+  * Why: after Wi-Fi is lost the client receives nothing, so its timer runs out one interval after the last packet. The
+    PING leaves from the address the OS now routes from (C0 at the reading pace: "the next ask left from b's address",
+    `lab/switch-client/README.md`), the server sees a new address and validates it (RFC 9000 §9), and the connection
+    moves with no code of the client's beyond the setting.
+  * The prediction: C0's fill on Wi-Fi lost survives, its stall bounded by about one interval plus the validation and the
+    server's resend, against a death at 30 s without it. Refuted if C0 with a keep-alive still dies in most rounds.
+  * The cost: one PING per interval of silence, on the phone's radio. Not measured on a phone; the server's measured
+    cost is packets, not state (the ADR's table, container).
+  * A server-sent keep-alive does not do this: its PING goes to the old address.
+* **Verdict: back, for a network change.** Of the levers here it is the one most likely to change a move's outcome.
+* **The run that settles it:** C0 (`--mode none`) on a fill on Wi-Fi lost in the switch client's emulated run
+  (`lab/switch-client/emulate.sh`), with a keep-alive under the idle timeout, interleaved with C0 without it and with
+  E-err. The switch client needs a flag for it (one `keep_alive_interval` call, not built here).
 
 ## 2 · What it changes
 
@@ -165,9 +215,16 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 | 0-RTT, resumption | back | one round trip off a re-dial | `reconnect-0rtt.md` (PR 588); the switch client's `--zero-rtt` |
 | ACK frequency | back | ≤ 20 ms off a lost tail's PTO, small beside a reset RTT | CLIENTS.md's three cells, then the ask under loss |
 | raw-QUIC receive cost | back | none; it prices A's and C's cost | `lab/recv-cost` at `e0dd6d4fb` plus a raw arm |
-| one endpoint per core | back only with connection-ID steering | without steering a move survives 1 in W | the rebind cell steered, then the switch client's move |
+| one endpoint per core | back only with connection-ID steering, decrypted outside a reuseport program at v6.12 | without steering a move survives 1 in W | the rebind cell steered, then the switch client's move |
+| client keep-alive | back | C0's fill on Wi-Fi lost moves at the first PING instead of dying at 30 s | the switch client's emulated C0 fill, with a keep-alive flag |
+| FEC (transport-conclusions.md:748: "needs the receiver to decode: no browser's QUIC does") | back for A and C in principle: a quinn receiver could decode | none; it answers loss, not a move | — (not proposed; no QUIC FEC carried) |
+| a forecasting receiver (Sprout; transport-conclusions.md:747: "Sprout needs a receiver that forecasts, which a browser is not") | back for A and C in principle: a native receiver could forecast | none; it shapes a controller | — (not proposed) |
+| `RESET_STREAM_AT` | stays closed: quinn-proto 0.11.19 has no such frame (`frame.rs`) | none | — |
+| the client's congestion controller | stays closed in effect: a quinn client sets its own (`config/transport.rs:333`), but it shapes only the uplink's asks (CLIENTS.md:72–73: "it shapes only the browser's send side, which carries only asks") | none | — |
 
-**`native/design.md` is unchanged.** No lever changes a choice in its *Open*:
+**`native/design.md` gains one clause** in Open 2. (*Corrected*; *was*: "unchanged".) The client's keep-alive adds an
+option to the move-or-re-dial question: neither, with a keep-alive that lets the connection move by itself. The other
+levers change no choice:
 
 * The move-or-re-dial question (Open 2) assumes one endpoint, and the server has one.
 * 0-RTT is already an arm there.
@@ -177,7 +234,7 @@ Fetched 2026-12-23. The sha256 column gives the first 12 hex digits of each fetc
 ([`../quic.md`](../quic.md) §7.7 items 2 and 3). Per-core waits on its own conditions. And no QUIC part is built for
 any of them to act on.
 
-**The value statement, in one line each.** ACK frequency and 0-RTT make a moving reader's first frame after a loss or a
+**The value statement, in one line each.** A client keep-alive keeps a reader's fill alive across Wi-Fi lost. ACK frequency and 0-RTT make a moving reader's first frame after a loss or a
 change sooner. Steering keeps a moving reader's connection if the server ever spends a core per endpoint.
 
 **What binds.** On the target's links the link binds a fill, not the decode or the receiver: the receive path is
@@ -190,7 +247,11 @@ privacy cost was read from a draft, not measured.
 
 ## 3 · For the owner, in plain words
 
-A phone app with its own QUIC code can use some tricks that browsers refused. Two of them are worth having:
+A phone app with its own QUIC code can use some tricks that browsers refused. Three of them are worth having:
+
+* **A keep-alive from the app**: a tiny packet sent after a few seconds of silence. When the phone loses Wi-Fi in the
+  middle of a download, that packet goes out over mobile data and tells the server where the phone now is. Without it
+  the connection waits 30 s and dies. This is the one most likely to matter, and an existing test can check it.
 
 * **Resuming a connection with 0-RTT** saves a round trip when the app reconnects. That is already being worked out
   elsewhere.
@@ -204,5 +265,7 @@ Two others do not help a phone:
 
 The last, one server thread per CPU core, saves server CPU but drops any phone that moves between networks. It drops
 three out of four at four cores, unless the server routes each packet by the connection's ID rather than by its
-address. Linux can do that routing. The IDs must then be encrypted so an observer cannot follow a phone across
-networks. Nothing here needs a decision before a QUIC part exists.
+address. Linux can do that routing, but the IDs must then be encrypted so an observer cannot follow a phone across
+networks, and the kernel's routing hook cannot decrypt them today: it needs the cipher written by hand, a second
+program in front of it, or the server sorting packets itself. (*Corrected*; *was*: "Linux can do that routing. The IDs
+must then be encrypted", which made it sound simpler.) Nothing here needs a decision before a QUIC part exists.

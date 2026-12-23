@@ -70,8 +70,10 @@ arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a
 built first). *Evidence so far*: theory only; no candidate built, no switch run for it.
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
-new connection on it. *Theory*: a move ties a re-dial at best and costs up to one `R` for a frame over one datagram; it
-gains only a half-received frame's resend; on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
+new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
+itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *theory*). *Theory*: a move ties a
+re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
+on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
 *Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:
 none run; the switch client is built (PR 585).
 
