@@ -91,14 +91,14 @@ def checks(row, out):
         if mark == "return":
             r = native.get("repainted") or {}
             c["repainted"] = counts["repaints"] == 1 and r.get("painted") is True and r.get("differing") == 0
-            c["away"] = counts["away"]
+            c["neverAway"] = counts["away"] == 0
         c["events"] = native["events"]
         result[mark] = c
     return result
 
 
 def passed(c):
-    keys = ("loaded", "pictureThrough", "controlsOver", "repainted")
+    keys = ("loaded", "pictureThrough", "controlsOver", "repainted", "neverAway")
     flat = [c.get(k) for k in keys if k in c] + [c[k]["ok"] for k in ("scroll", "jump", "everyShowPainted") if k in c]
     return "error" not in c and all(flat)
 
