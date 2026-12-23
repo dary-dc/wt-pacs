@@ -1,0 +1,180 @@
+# The page's controls over the app's paint (iOS simulator)
+
+The trial T2 of `docs/app/evidence/ways-into-an-app.md` §9.4 (way c1, on `claude/app-options`): the app paints the frames
+with the native client's painter in a Metal view, and a transparent web view above it keeps the viewer's controls.
+Behaviour only: no time from a simulator is a phone's.
+
+## Decision
+
+**Can the page keep the controls while no frame enters it, the frames painted by the app beneath?**
+
+| outcome | what it leads to |
+| --- | --- |
+| A. Every check below passes on both runtimes | c1's first form (the native view under the page, every touch to the page, which tells the app) works as behaviour; its second form (the native view above the page) is not built; what is left is a phone's feel and the owner's choice of way |
+| B. The picture does not show through, or the controls are not drawn over it | c1 fails on that runtime as built; the second form (the native view above, at the rectangle the page reports) is tried |
+| C. Gestures reach the painter with frames skipped (fewer painted than asked) | the first form cannot pass the reader's gestures; the second form is tried, the gestures native |
+| D. The app does not repaint on its return, or paints while away | the painter's life-cycle is fixed before any other step |
+
+## The way
+
+* **The app** (`lab/viewer-shell/ios/Under.swift`): a `CAMetalLayer` view filling the window, and above it a
+  `WKWebView` with `isOpaque = false` and clear backgrounds, its scroll view held still. A message handler with reply
+  (`addScriptMessageHandler(_:contentWorld:name:)`) answers the page's `{show: i}` by painting frame *i* and replying
+  what was painted. The painter stops while the app is not active and paints the shown frame again on its return, as
+  Apple asks: "When your app is deactivated, stop sending work to Metal. Enable that code only after your app is
+  reactivated." (O134 in the ways file).
+* **The native side** (`lab/app-painter/`): `client/native`'s downloader (`dial`, one fill over `wt-pacs/1` to the
+  series server), its decode (dav1d and OpenJPH at `ingest/tools.sh`'s pins, built for the simulator by
+  `lab/viewer-shell/ios/decode.sh`), each frame's samples held only once they match the metadata's digest, and its
+  wgpu painter drawing into the layer's drawable. Each paint is read back from the drawable and compared byte for byte
+  with the same frame painted off screen by the same painter.
+* **The page** (`lab/viewer-shell/under/`): the product viewer's own `slider.js` and `touch.js`, unchanged, over a
+  transparent element the size of the window; `show(i)` is one message. Frames, decode and paint never load in it.
+
+## Protocol
+
+Pre-registered 2026-12-23, before the first counted run; setup runs carry `[setup]` and are not counted.
+
+**Fixtures.** The demo's first set `dbts_a1` as `scripts/demo-series.sh` makes it (CI's `series` job); `series-server
+--raw-quic` on the same macOS 15 runner over loopback; iPhone 16 simulators on iOS 18.6 and 26.2, GitHub's `macos-15`
+image; 3 rounds, each runtime in turn. The page's gestures are DOM pointer events the page dispatches on itself
+(`under.js`), so UIKit's touch delivery and hit testing are not exercised: in the first form every touch is the web
+view's, which is UIKit's default for a view on top.
+
+**Each visit** (`lab/viewer-shell/ios/under.sh`): launch; wait until the app holds every frame; **scroll**, one
+finger 12 moves of 16 CSS px down the picture, a move a refresh; **jump**, the slider set to ⌊2n/3⌋; mark *before*
+(the simulator's screen and the painter's read-back saved); the app sent away to Settings for 10 s and brought back;
+the app repaints; **jump** to slice 1; mark *return* (screen and read-back again).
+
+**Checks and predictions** (*theory* from the code; `under_verdict.py`):
+
+1. *Loaded*: every frame held, each exact by its digest (or unchecked if the metadata has none), none failed.
+2. *Scroll*: `touch.js` steps a slice each 8 px, so 24 slices, **24 messages, 24 frames painted, 0 bytes differing**.
+3. *Jump*: **1 message, 1 frame painted, 0 bytes differing**, before and after the return.
+4. *Picture through*: between the status bar (62 pt) and the home indicator (40 pt), outside each control's box
+   (6 CSS px around it), at least **99 %** of the screen's pixels within ±2 of the read-back on every channel. Refuted
+   below 99 %; a colour conversion between the drawable and the screenshot would show as a uniform offset, reported
+   with the largest difference.
+5. *Controls over*: in the box of the slider, the finger button and the frame number, at least **5 %** of pixels
+   differing from the read-back by more than 16.
+6. *Every show painted*: the painter's own paint count equals the shows the app received, less those it answered
+   unpainted, plus its repaints.
+7. *Away and back*: one repaint on return, painted, 0 bytes differing; no show answered "away".
+
+**Mutants**, once per runtime in round 1, each must fail a check (*killed*): `--opaque` (the web view left opaque:
+fails 4) and `--drop 3` (every third show answered "painted" with no paint: fails 6).
+
+**Counted for the result**: the messages a gesture costs (2, 3), the page's paint left unused (lines of the viewer's
+view, paint and decode modules the page no longer loads) and the Swift and Rust added.
+
+## Results
+
+**Run** 2026-12-23, CI run 51423143493 at `5faa88027`, protocol at `9f3996188`; raw rows, the verdict and two screens in
+[`paint-under-page/run-51423143493-5faa88027/`](paint-under-page/run-51423143493-5faa88027/). Four setup runs before it
+(not counted): the first stopped before its visits (the page's transports not built), the second's and third's app
+ended at its first paint (the third's output kept: the off-screen reference, a painter on BGRA asked to paint into an
+RGBA texture, below; from `68bdff05b` the reference is a second painter on RGBA, not "the same painter" the protocol
+names: a change to the protocol's way, *noted 2026-12-23*), the fourth passed (`paint-under-page/setup-68bdff05b/`).
+
+**Fixtures and limits.** `dbts_a1`, 56 frames; iPhone 16 simulators, iOS 18.6 and 26.2 (Xcode on GitHub's `macos-15`),
+the painter on "Apple iOS simulator GPU" through Metal, its drawable `Bgra8Unorm`, 1179 × 2556 at scale 3; the server
+on the same runner. The gestures are DOM pointer events the page dispatches (UIKit's touch path not exercised); the
+page holds the viewer's slider and finger-scroll modules, not the viewer: no status line, cine, window drag, pinch or
+telemetry. One series. No time or throughput is claimed, so no saturation point is either.
+
+| check (measured) | iOS 18.6, 3 rounds | iOS 26.2, 3 rounds |
+| --- | --- | --- |
+| 1. loaded, exact by digest | 56 of 56 each | 56 of 56 each |
+| 2. scroll: messages, frames painted, bytes differing | 24, 24, 0 each | 24, 24, 0 each |
+| 3. jump before and after the return | 1, 1, 0 each | 1, 1, 0 each |
+| 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each |
+| 5. controls over: share differing > 16, slider / button / number | 0.139–0.141 / 0.088 / 0.063–0.072 | the same |
+| 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (25–28) |
+| 7. one repaint on return, exact; no show answered "away" (none asked while away) | yes each | yes each |
+
+Mutants, round 1 on each runtime: `--opaque` **killed** (picture through 0.0, largest difference 255: the opaque page
+covers the picture); `--drop 3` **killed** (the painter's paints 17–19 against 25–28 expected).
+
+**Counted.** A finger scroll costs **one message a slice stepped** (24 for 24), a jump **one**; each is answered after
+its paint, so no frame was skipped. The page's paint left unused: `client/paint/paint-worker.js`, `settle.js` and
+`voi.js`, **352 lines** (the paint worker and its static imports, less the shared clock). *Corrected 2026-12-23*: this
+line said 422, which added `reference.js` (70), a module the worker does not import. The count the protocol asks, the
+viewer's view, paint and decode modules the page no longer loads, is in the rerun below. Added: **166 lines of Swift** (`Under.swift`, its scheme handler and message handler
+included) and a 12-line C header (*corrected 2026-12-23*: said 10; `wc -l`); **248 lines of Rust** (`lab/app-painter`, the downloader, decode and painter behind
+C calls) and 7 in `client/native/build.rs` (a static link on iOS); the page 137 lines (110 of them `under.js`, mostly
+the driver).
+
+**Verdict** (scope: two iOS simulators, one series, driven gestures): **outcome A**. The page keeps its controls with
+no frame in it: the app's picture shows through the transparent web view pixel for pixel, the controls are drawn over
+it, a scroll and a jump reach the native painter by a message handler with reply with every frame painted and equal
+to the painter's off-screen paint, and on return the painter repaints the shown frame exactly. *Corrected 2026-12-23*:
+this line said the painter stops while away; nothing was asked of it while away (the driver is idle between *before*
+and the return), so that was not exercised. The second form (the
+native view above the page) is not needed for gestures to arrive in order. Not shown: how a real finger feels on a
+phone, where a paint per message costs real time (*theory*: a slice a refresh needs each paint under 16 ms at 60 Hz), and the product
+viewer itself carrying this mode.
+
+**Found on the way.** `Painter::paint` (`client/native/src/paint.rs`) paints into an `Rgba8Unorm` texture whatever
+format the painter was made for, so on a `Bgra8Unorm` painter it fails wgpu's validation. Nothing calls it so today
+(`native-window` reads its surface back instead); the trial paints its reference with a second painter on RGBA.
+Not fixed: the native path is paused by the owner (2026-11-15), and the fix belongs to whichever row resumes it.
+
+**For the owner, in plain words.** We tried the idea of letting the app draw the images itself, underneath a
+see-through web page that keeps only the buttons and the slider. On two iPhone simulators it worked every time: the
+picture on screen matched what the app drew exactly, the buttons sat on top of it, and every swipe or slider move
+reached the app and got its picture drawn. A swipe across 24 slices sent 24 small messages; a slider jump sent one.
+Leaving the app and coming back redrew the picture correctly. What this does not tell us yet is how it feels on a real
+phone with a real finger, and the page we used was a cut-down one with only the slice controls, not the full viewer.
+
+## Rerun 2026-12-23: the app on the client's own wgpu, the verdict's counts held
+
+**Why.** The blind review found the app built on wgpu 30.0.2 (a fresh resolve of `lab/app-painter`), not the client's
+30.0.1; checks 2 and 3 passing a scroll that moved nothing or a jump to the wrong slice; the read-backs deleted, so
+checks 4 and 5 could not be recomputed. Changed before this run: `lab/Cargo.lock` on the root lock's versions (14
+crates, `f4cc6a0aa`); check 2 holds 24 slices, check 3 the slice asked (⌊2n/3⌋, then 1); each screen and its read-back
+kept as lossless PNG in the artifact (`129122e24`). The protocol above is unchanged and run as written.
+
+**Verdict mutants** (*measured*, the run-51423143493 rows edited in a copy, `under_verdict.checks` on them): the scroll
+set to 0 messages, 0 slices, 0 painted fails check 2; the jump before set to slice 5, or the jump on return to 37,
+fails check 3; the rows as run pass both. On `b4c042aba`'s verdict the first two passed (the review's).
+
+**Run** CI 51441785520 at `129122e24` (push, success; protocol at `9f3996188`); rows, verdict and two screens in
+[`paint-under-page/run-51441785520-129122e24/`](paint-under-page/run-51441785520-129122e24/). One run cancelled before
+it (51441476730, at `f4cc6a0aa`, the lock alone; not counted). **Fixtures and limits** as the first run's: `dbts_a1`, 56
+frames, iPhone 16 simulators on iOS 18.6 and 26.2, GitHub's `macos-15`, the painter on the simulator's GPU, DOM pointer
+events, one series; the app built from the lock at `129122e24` (wgpu 30.0.1), by cargo's default use of the lock, not
+`--locked`. No time is claimed.
+
+| check (measured) | iOS 18.6, 3 rounds | iOS 26.2, 3 rounds |
+| --- | --- | --- |
+| 1. loaded, exact by digest | 56 of 56 each | 56 of 56 each |
+| 2. scroll: messages, slices, frames painted, bytes differing | 24, 24, 24, 0 each | 24, 24, 24, 0 each |
+| 3. jump: slice asked and reached, before / after the return | 37 and 37 / 1 and 1, each one message, one paint, 0 differing | the same |
+| 4. picture through: share within ±2 (largest difference) | 1.0 (0) each | 1.0 (0) each |
+| 5. controls over: slider / button / number | 0.139–0.141 / 0.088 / 0.063–0.072 | 0.139–0.141 / 0.088 / 0.063–0.072 |
+| 6. painter's paints = shows − unpainted + repaints | equal each (25–28) | equal each (25–28) |
+| 7. one repaint on return, exact; no show answered "away" (none asked while away) | yes each | yes each |
+
+Mutants, round 1 on each runtime: `--opaque` **killed** (picture through 0.0, largest difference 255); `--drop 3`
+**killed** (17–19 paints against 25–28 expected). **Recomputed** here from the artifact (`paint-under-page-ios`, id
+17711754032): the branch's `under_verdict.py` over its `rows.jsonl` and its 40 kept PNGs (20 screens, 20 read-backs)
+writes a `verdict.json` byte-identical to the run's, checks 4 and 5 included.
+
+**Counted** (the protocol's count, at `129122e24`, by `wc -l`, the static and literal dynamic imports from
+`client/viewer/viewer.js`): the viewer's view modules 1136 lines (`view.js`, `view-worker.js`, `controller.js`,
+`store.js`, `presets.js`, `clock.js`), paint 422 (`paint-worker.js`, `settle.js`, `voi.js`, and `reference.js`, which
+the controller imports), decode 191 (`decoder.js`, `depth-cut.js`, `frame-buffer.js`, `wasm-glue.js`, `xxh3.js`):
+**1749 lines** the page no longer loads, and the codec's module chosen at run time on top (`htj2k.js` 81; `av1.js` with
+its two static imports 393, its decoders loaded by name not counted). Added code unchanged by this fix but the verdict:
+`under_verdict.py` 172 lines (130 before), `under.sh` 118 (121).
+
+**Verdict** (scope as the first run's): **outcome A** stands on the client's own wgpu, now with the counts the protocol
+predicts held by the verdict and the picture checks recomputable from what is kept. What was shown about the app away:
+one exact repaint on return and nothing asked of the painter while away; its stop while away is not exercised.
+
+**For the owner, in plain words.** We ran the trial again after the review: the app is now built on exactly the same
+graphics library version as the rest of the client, the checker now insists on the exact numbers we predicted (24
+slices for the swipe, slice 37 then slice 1 for the jumps) instead of only "the numbers agree with each other", and we
+keep every captured image so anyone can redo the pixel comparison. Everything passed again on both iPhone simulators,
+and the two deliberately broken versions were caught. One claim was narrowed: we never asked the app to draw while it
+was in the background, so we only know it redraws correctly when it comes back.

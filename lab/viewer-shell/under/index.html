@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>controls over the app's paint</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; color: #fff; font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+  #view { position: absolute; inset: 0; touch-action: none; }
+  #number { position: absolute; top: calc(0.6em + env(safe-area-inset-top)); left: 0.6em; padding: 0.1em 0.4em; border-radius: 4px; background: #000a; }
+  #slice { position: absolute; top: calc(3em + env(safe-area-inset-top)); bottom: calc(4em + env(safe-area-inset-bottom)); right: 0.3em; width: 2em; margin: 0;
+    writing-mode: vertical-lr; appearance: none; background: none; }
+  #slice::-webkit-slider-runnable-track { width: 4px; border-radius: 2px; background: #fff6; box-shadow: 0 0 0 1px #0005; }
+  #slice::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-left: -9px; border: 2px solid #0009; border-radius: 50%; background: #fff; }
+  #finger { position: absolute; bottom: calc(0.8em + env(safe-area-inset-bottom)); left: 0.8em; padding: 0.4em 0.8em; font: inherit; color: #fff;
+    background: #000a; border: 1px solid #fff8; border-radius: 6px; }
+  #finger[hidden] { display: block; }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="number"></div>
+<input id="slice" type="range" min="0" max="0" step="1" value="0" aria-label="Slice">
+<button id="finger" type="button">slices</button>
+<script type="module" src="under.js"></script>
+</body>
+</html>
