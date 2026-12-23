@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-23 15:32 UTC
-heartbeat: 2026-12-23 15:35 UTC
+heartbeat: 2026-12-23 15:37 UTC
 by: JDsLttt7
-outputs: (none yet)
+outputs: claude/work-ledger 2172093a2 (findings, NATIVE-FIRST-VERSION-FIX appended); PR 753 not merged
 
 ## Plan
 
@@ -21,3 +21,11 @@ Ends "ready to merge: branch, commit" or appends -FIX and -FIX-REVIEW rows; find
 2026-12-23 15:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/native-first-version` 389b418df (draft PR 753). Theory only; nothing was built or run. Not merged.
+Every quote holds. The Android and Apple pages were fetched 12-23, the repo's sources read at 389b418df, and quinn 0.11.11's `rebind` is at endpoint.rs:243. The waits, the depth of *nearby* and ΔX were recomputed from SD at 5b6df4623 and from CD. The diff touches only the docs. A scratch merge onto release-v0 987a442d2 is clean, and its line-doc step passes.
+B1 (blocker, §5): the trial cannot read P4 as written. The switch client's make-before-break awaits its dial inside the loop that sends the paced asks (run.rs), and §5's build list does not name a fix. B-dead's prediction also ignores quinn's handshake PTO: about 1.0 s, so the new connection is ready near 3.0 s, after the old path's 2 s life (theory).
+M1: P4's B-jump gap is about 0.3 s by §2's own table, not one handshake. M2: the switch's phase in the reading cells is not seeded.
+Minors m1 to m6: a line number, the quinn pin, onAvailable labelled measured, an unsourced onLosing claim, an undefined `D_rt`, the Instant quote.
+NATIVE-FIRST-VERSION-FIX and its review are appended. The trial now waits on the fix review (claude/work-ledger 2172093a2). Findings: docs/queue/NATIVE-FIRST-VERSION-REVIEW/findings.md.
+For the owner: the plan holds. The app reconnects, and the old connection finishes its work when it can. But the test written for it would have measured a limit of the test program, and a retry timer the page left out, instead of the design. A short fix to the test's text comes first, and nothing has been run yet.
