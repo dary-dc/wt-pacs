@@ -135,6 +135,8 @@ export class Controller {
   #fetching = new Set();
   /** Lab key `pause`: the view's downloader told while an exact frame is owed. docs/design/exact-behind-fill.md §5 */
   pauseForExact = false;
+  /** Lab key `stopOnLeave`: an exact frame is asked only while its slice is shown, its ask cancelled when the reader leaves. */
+  stopOnLeave = false;
   #paused = false;
   /** The last slice asked unpressed, under the hand or ahead: while it is in flight, only a press joins it. No ask can be withdrawn. */
   #askedAhead = null;
@@ -285,7 +287,9 @@ export class Controller {
       if (!against) this.#toward = sign;
       this.#lastStep = sign;
     }
+    const left = this.current;
     this.current = (i + n) % n;
+    if (this.stopOnLeave && left !== this.current && this.#fetching.has(left)) this.exactClient.cancel(left);
     this.store.near = this.current;
     this.store.want(this.want(), this.decodeFirst);
     if (this.#asked.size) this.#askExactAhead();
@@ -404,7 +408,7 @@ export class Controller {
     if (!this.exactClient || this.#fetching.has(this.#askedAhead)) return;
     const owed = (i) => this.#asked.has(i) && !this.#asked.get(i).failed && !this.#fetching.has(i) && !this.#exactFrames.has(this.store.get(i));
     const { order, decode } = this.#parts();
-    const next = owed(this.current) ? this.current : order.slice(0, decode).find(owed);
+    const next = owed(this.current) ? this.current : this.stopOnLeave ? undefined : order.slice(0, decode).find(owed);
     if (next === undefined) return;
     this.#askedAhead = next;
     this.#fetchExact(next);
@@ -429,6 +433,7 @@ export class Controller {
       }
     } catch (err) {
       if (err.lost === true) return this.#wait(i, slice, err.message);
+      if (err.cancelled === true) return this.#left(i);
       failed = err.message;
     }
     this.#fetching.delete(i);
@@ -453,6 +458,13 @@ export class Controller {
     slice.waiting = true;
     if (i === this.current) this.#emit("waiting", { i });
     setTimeout(() => this.#askExactAhead(), this.#retryMs);
+  }
+
+  /** A slice left while its exact frame was owed: still asked, so asked again when shown. */
+  #left(i) {
+    this.#fetching.delete(i);
+    this.#pauseFill();
+    this.#askExactAhead();
   }
 
   #pauseFill() {

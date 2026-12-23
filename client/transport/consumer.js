@@ -41,6 +41,7 @@ export const LAB_KEYS = {
   oneDownloader: "true: the view's exact frames asked on this downloader as entries frameCount.. of its series",
   pixels: '"shared"',
   pause: '"fill", "keep" or "stop": the fill, the keep part only, or the fill and its streams, paused while an exact frame is owed',
+  stopOnLeave: "true: an exact frame's ask cancelled and its stream stopped once the reader leaves its slice",
 };
 
 export class DownloaderClient {
@@ -189,6 +190,15 @@ export class DownloaderClient {
     const p = this.#waitFor(index);
     this.#worker.postMessage({ kind: "ask", index });
     return p;
+  }
+
+  /** Lab key `stopOnLeave`: the ask rejected at once as `cancelled`, and its stream stopped. */
+  cancel(index) {
+    const w = this.#waiters.get(index);
+    if (!w) return;
+    this.#waiters.delete(index);
+    w.reject(Object.assign(new Error(`frame ${index} cancelled`), { cancelled: true }));
+    this.#worker.postMessage({ kind: "cancel", index });
   }
 
   /** The frames wanted, in order, replacing the last want, the first `decodeFirst` decoded; what is owed stays owed. docs/client/evidence/frame-store-owner.md §3, *Built* */

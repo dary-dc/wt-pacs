@@ -3,6 +3,7 @@
 //   TREE=tree DIR=demo-series FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=10 OUT=rows.jsonl NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 // TREE's server is built with --features lab-levers and lab/ranked-deep-cause/log.patch; its client carries the lab key `pause`.
 // ARMS=REL,PR,C picks arms; C, one connection for both series, needs lab/exact-race/build.sh and TREE_ONE: lab/exact-race/README.md.
+// PRS, PR with the exact ask cancelled on leaving its slice, and REFILL_XJ=1, XJ waiting for the refill too: docs/client/evidence/exact-stream-stopped-on-leaving.md.
 // E, the exact frames as entries N..2N−1 of the view's one bundle, needs lab/one-bundle's bundle and TREE built with its log.patch: lab/one-bundle/README.md.
 import { spawn } from "node:child_process";
 import dgram from "node:dgram";
@@ -31,6 +32,7 @@ const ARMS = {
   B: { pause: null, cwnd: true },
   PB: { pause: "fill", cwnd: true },
   PR: { pause: "stop", cwnd: false },
+  PRS: { pause: "stop", cwnd: false, stopOnLeave: true },
   PK: { pause: "keep", cwnd: false },
   C: { pause: null, cwnd: false, one: true },
   E: { pause: null, cwnd: false, exact: true },
@@ -128,15 +130,15 @@ function watch() {
   });
 }
 
-/** The relay's tally on asking, and the view port's last data packet in it (wall clock, ms). */
+/** The relay's tally on asking, and the last data packet of the view's port or the exact one's in it (wall clock, ms). */
 async function lastFull(relayOut, ctrl) {
   const before = relayOut().length;
   const sock = dgram.createSocket("udp4");
   await new Promise((ok) => sock.send("stats", ctrl, "127.0.0.1", ok));
   sock.close();
   for (let n = 0; n < 50; n++) {
-    const m = relayOut().slice(before).match(/udp :5433 [^\n]*last_full ([\d.]+)/);
-    if (m) return Number(m[1]) * 1000;
+    const out = relayOut().slice(before);
+    if (/udp :5433 [^\n]*last_full/.test(out)) return Math.max(...[...out.matchAll(/udp :543[34] [^\n]*last_full ([\d.]+)/g)].map((m) => Number(m[1]) * 1000));
     await new Promise((ok) => setTimeout(ok, 10));
   }
   return null;
@@ -185,7 +187,7 @@ async function visit(label, form, { preset, cell }) {
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
-    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause } : arm.exact ? { oneDownloader: true } : {}));
+    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause, ...(arm.stopOnLeave && { stopOnLeave: true }) } : arm.exact ? { oneDownloader: true } : {}));
     await page.goto(`http://127.0.0.1:9700/?view=worker&preset=${preset}&opts=${opts}`, { waitUntil: "commit" });
     const first = await page.waitForFunction(() => {
       const e = globalThis.__events ?? [];
@@ -228,7 +230,7 @@ async function visit(label, form, { preset, cell }) {
     if (r.error) throw new Error(r.error);
     const { press, ...readings } = r;
     Object.assign(row, readings);
-    if (cell !== "XJ") {
+    if (cell !== "XJ" || env.REFILL_XJ === "1") {
       // The refill: the view port's last data packet once QUIET_MS pass with none, from the press.
       const pressWall = first.origin + press;
       for (const t0 = Date.now(); ; ) {
@@ -253,8 +255,10 @@ async function visit(label, form, { preset, cell }) {
   row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
   if (arm.exact) row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
   // The bytes on the link: quinn's own count of what each of the visit's sessions sent, the exact one's under REL and PR.
-  const exactSession = arm.exact || arm.one ? null : (await sessionOf(LOG.exact, from.exact)).udp_tx_bytes;
+  const exactRow = arm.exact || arm.one ? null : await sessionOf(LOG.exact, from.exact);
+  const exactSession = exactRow?.udp_tx_bytes ?? null;
   row.exactUdpTxBytes = exactSession;
+  row.exactStops = exactRow?.stop_sending_rx ?? null;
   row.linkBytes = arm.one ? linkBytes(tally) : (server.udp_tx_bytes ?? 0) + (exactSession ?? 0);
   const cpu1 = cpu();
   row.cpu = Object.fromEntries(Object.keys(cpu1).map((k) => [k, +(cpu1[k] - cpu0[k]).toFixed(2)]));

@@ -101,6 +101,8 @@ export abstract class FrameSession {
   private stopping: Set<number> | null = null;
   /** The stop of each stream being read, by the frame its head named. */
   private readonly reading = new Map<number, () => void>();
+  /** Asks `cancelFrame` cancelled before their stream's head was read: that stream is stopped when it comes. */
+  private readonly cancelled = new Set<number>();
   /** Set once the session is gone; a waiter armed after this would only reach the timeout. */
   private closedReason: string | null = null;
   private readonly wire: WireBuffers;
@@ -194,7 +196,7 @@ export abstract class FrameSession {
     const onHead = (index: number) => {
       head = index;
       this.reading.set(index, stop);
-      if (this.stopping?.has(index) && !this.waiters.has(index)) return stop();
+      if ((this.stopping?.has(index) || this.cancelled.delete(index)) && !this.waiters.has(index)) return stop();
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -251,6 +253,16 @@ export abstract class FrameSession {
     }
     const { bytes, receivedMs } = await pending;
     return toResult(frameIndex, askMs, bytes, receivedMs);
+  }
+
+  /** Lab key `stopOnLeave`: the ask rejected as cancelled and its stream stopped, now or once its head is read. docs/WIRE.md#fod-messages */
+  cancelFrame(frameIndex: number) {
+    const w = this.takeWaiter(frameIndex);
+    if (!w) return;
+    w.reject(Object.assign(new Error(`frame ${frameIndex} cancelled`), { name: "FrameCancelledError" }));
+    const stop = this.reading.get(frameIndex);
+    if (stop) stop();
+    else this.cancelled.add(frameIndex);
   }
 
   /**

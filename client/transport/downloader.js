@@ -516,7 +516,8 @@ async function ask(index, s) {
     const frame = await promise;
     if (ep === epoch) arrived(index, frame);
   } catch (e) {
-    if (ep === epoch && !lost(e?.name === "FrameTimeoutError")) {
+    if (e?.name === "FrameCancelledError") records.delete(index);
+    else if (ep === epoch && !lost(e?.name === "FrameTimeoutError")) {
       fail(index, String(e?.message ?? e));
       pump();
     }
@@ -989,6 +990,7 @@ async function command(e) {
     }
     if (m.kind === "check") return void watch();
     if (m.kind === "pause") return void (cfg.pause && pause(m.on));
+    if (m.kind === "cancel") return void (cfg.stopOnLeave && session?.cancelFrame(m.index));
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
     // A decoded frame is forgotten only once the page has it. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void records.delete(m.index);
