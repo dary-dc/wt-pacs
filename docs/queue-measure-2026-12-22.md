@@ -7,6 +7,8 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
+Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+
 ## Rules of this file
 
 * **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
