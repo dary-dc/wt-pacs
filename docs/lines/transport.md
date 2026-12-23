@@ -34,9 +34,8 @@ WebTransport wire whose open choices are each decided by evidence on a real link
  same envelopes over TCP is built and off (?client=ws). A session silent for 3 s while owed frames is re-dialled.
 ```
 
-Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
-§1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
-[`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
+Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules, §Decided (one line each, with
+its evidence); [`../design/wire.md`](../design/wire.md) §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Since 2026-12-12 a stop on a media stream ends that stream
 only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
 (`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
@@ -57,8 +56,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay.
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (EXACT-RACE-RUN, -C-REDIAL,
-  -LOSS, each reviewed; `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (each reviewed;
+  `claude/exact-race-run:lab/exact-race/README.md`, outside the release). *Measured*, one cloud host,
   `dbts_b1`: C about half A's first press during a download on every link the host carries; not decided by the
   protocol's rule; provisional on reading B, which the owner has not chosen; the loss cells in its §The loss cells' results.
 * **T6** the WebSocket as default, fallback or race: a field rate of UDP failures; the WebSocket on a phone's real link
@@ -101,7 +100,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * [Apple, network change](../transport/evidence/apple-network-change.md): #680; in review.
 * [Short drops](../transport/evidence/short-drops.md): over #680; #715, in review.
-* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715; corrected, in review; its re-dial fix (§4), `claude/redial-after-drop-fix`, draft.
+* [Viewer after a drop](../transport/evidence/redial-after-a-drop.md): over #715, in review; its re-dial fix (§4, `claude/redial-after-drop-fix`) and the crossing dial (§5, nothing to fix, `claude/redial-crossing-dial`, #729), drafts.
 
 ## PRs
 

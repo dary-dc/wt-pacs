@@ -229,6 +229,98 @@ the first ask on the new session in every cut round.
 * **Scope**: one GitHub-hosted macOS runner, loopback, an address removed from an interface that stays up; Chrome 159
   alone; three rounds a cell; behaviour, and times only between the two pages on the same runner. Safari is not read.
 
+## 5. The dial crossing the restore, over loss lengths (2026-12-23)
+
+### The decision
+
+§4 leaves the reader's wait to the dial in flight at the restore. Is it what a reader sees, and does it need a fix?
+**(a)** every cell's owed frame painted within §1's 1.5 s: nothing to do, and this section says why §4's range was wrong;
+**(b)** past 1.5 s where a prediction below puts it: the options, simplest first — **(1)** nothing, the reader's wait is
+Chrome's own handshake timer, said in the design; **(2)** one more dial when the pending one has been silent past
+`redialMs`, at most two in flight, ruled out if the browser's handshake throttle (`../../ARCHITECTURE.md` §Re-dial and
+re-issue: from a host's second failure each new dial waits `10 * (1 << (pending - 1))` ms × 0.5–1.5) would hold a dial
+past `redialMs` within §4's 20 s loss, or if the server's admission refuses two handshakes from one page; **(3)** on a
+device, the network-change event the lab's `networkChange` options act on, ruled out here (a loopback alias raises no
+such event; it is a phone row's).
+
+### Predictions (*derived* from §4's traces, before the counted run)
+
+From §4's net-logs: a dial made while the address is gone sends its Initial at +0 and resends at about +0.4, +1.0 and
++2.3 s; Chrome ends it at +4.0–4.15 s; the fix's next dial starts 0.02–0.33 s later. Two readings of a resend made after
+the restore R:
+
+* **H-heard**: it reaches the server and is answered, so the paint follows the crossing dial's next resend. Waits:
+  1.0 s loss about 0.05 or 1.35 s (on the edge of the +1.0 resend), 1.5 s about 0.85, 2.0 s about 0.35, **2.5 s
+  1.6–1.9**, 3.0 s 1.1–1.4, 3.5 s 0.6–0.9, 4.0 s 0.1–0.4, 4.5 s 0.05–0.4 (the second dial's +0.4 resend), 5.0 s 0.15–0.5.
+* **H-dead** (§4's reading): nothing in flight at R is answered; the paint follows the dial's end. Waits: **1.0 s
+  3.1–3.4**, **1.5 s 2.6–2.9**, **2.0 s 2.1–2.4**, **2.5 s 1.6–1.9**, 3.0 s 1.1–1.4, 3.5 s 0.6–0.9, 4.0 s 0.1–0.4,
+  **4.5 s 3.8–4.3**, **5.0 s 3.3–3.8**.
+
+The 1.5, 2.0, 4.5 and 5.0 s cells separate them: H-heard is refuted by any of them past 1.5 s with no answer to a resend
+after R (`crossing.py`'s `answered`), H-dead by any answer to one. Either way **(b)** is expected at 2.5 s; **(a)** refutes
+both. The re-ask of the frames left, 0.01–0.02 s after the first ask on the new session in §4, is predicted the same.
+
+On (2), *derived* before the run: a dial silent past `redialMs` is every dial in its tail (+2.3 s to its end), so (2)
+adds one dial per 4.1 s cycle, and a 20 s loss fails about ten handshakes, not five. The throttle's hold on the tenth is
+10 · 2⁹ ms × 0.5–1.5 = 2.6–7.7 s, past `redialMs` from about the seventh (0.64–1.9 s); so (2) is predicted ruled out,
+and is chosen only if the run shows it is not.
+
+### Protocol (counted)
+
+The rig of §4, Chrome only, this branch's page alone (the fix of §4). Cells `none` and `removed-1.0s` to `removed-5.0s`
+in 0.5 s steps; the loss is now timed from the cut (`drive.py`'s `gone_s`; §3 and §4 timed it from after the first step,
+3.08–3.23 s for 3 s). Two rounds a cell, 20 rounds in one seeded order (seed 1226), a fresh browser a round, the net-log
+kept. Read per round: the owed frame's paint from R (`summary.py`) against the age at R of the dial in flight, its
+packets after R and whether one was answered ([`crossing.py`](../../../lab/redial-after-drop/crossing.py)); each dial
+(`netlog.py`). One `macos-26` runner; rows into `rows/crossing/`.
+
+### Counted results (*measured*, behaviour; times from the restore, R)
+
+Run 51289803223 at `599bfb563`, created 08:44:55 UTC, after this section's protocol and predictions were pushed at
+`96d5ff920` (08:44:39 UTC); rounds 2026-12-23 08:47–08:50 UTC, macOS 26.7.3 arm64, Chrome 159.0.8154.59, 20 rounds,
+none void. Rows: [`rows/crossing/`](../../../lab/redial-after-drop/rows/crossing/) (`rows.jsonl`, `server.log`, the
+trimmed net-logs, `summary.txt`, `crossing.txt`, `dials.txt`). The loss as timed (R − cut) ran 0.04–0.25 s past its cell's
+name.
+
+| loss (s) | owed frame painted | the dial in flight at R: age, ended |
+| --- | --- | --- |
+| 1.08, 1.10 | R+3.05, 3.07 s | 1.05, 1.07 s; R+3.01, 2.99 s |
+| 1.56, 1.61 | R+2.56, 2.54 s | 1.52, 1.58 s; R+2.52, 2.48 s |
+| 2.05, 2.13 | R+2.13, 2.06 s | 1.97, 2.10 s; R+2.07, 2.01 s |
+| 2.63, 2.67 | R+1.48, 1.56 s | 2.60, 2.62 s; R+1.41, 1.49 s |
+| 3.04, 3.11 | R+1.03, 1.18 s | 3.01, 3.06 s; R+0.99, 1.07 s |
+| 3.59, 3.61 | R+0.54, 0.57 s | 3.56, 3.56 s; R+0.50, 0.52 s |
+| 4.18, 4.25 | R+4.22, 4.12 s | 0.02, 0.03 s (the second dial); R+4.07, 4.02 s |
+| 4.54, 4.59 | R+3.98, 3.68 s | 0.30, 0.44 s (the second); R+3.82, 3.63 s |
+| 5.02, 5.15 | R+3.26, 3.16 s | 0.88, 1.03 s (the second); R+3.19, 3.01 s |
+| `none` | R+0.01, 0.01 s | none |
+
+In every cut round a dial was in flight at R and none of its packets was answered: it resent after R in 9 of 18 rounds
+(up to three resends, R+0.11 to R+2.46 s) and heard nothing, then Chrome ended it for silence at 4.0–4.1 s of age. The
+next dial was answered at once and the frame painted 0.04–0.16 s after the crossing dial's end. The server did receive
+from each crossing dial: each of the 18 logged one `session ended err=handshake: aborted by peer` (11) or `err=incoming
+session: connection aborted by peer` (7), carrying Chrome's "No recent network activity … Timeout:4s", at that dial's
+end. So after the restore the dial's packets reach the server and the server's do not reach the dial; why is not
+determined (its local address is not in its net-log). No frame shown failed; the owed ask was written 0.00–0.04 s after
+the first ask on the new session in every round.
+
+### Verdict, with its scope
+
+* **H-dead held, H-heard refuted** in each separating cell (1.5, 2.0, 4.5, 5.0 s past 1.5 s, no resend answered). By the
+  dial's age at R, the reader's wait is that dial's remaining life plus 0.04–0.16 s: R+0.54 to R+4.22 s here, past §1's
+  1.5 s in 13 of 18 cut rounds. The 4.0 s cell, predicted 0.1–0.4 s by its name, ran 4.18–4.25 s and so fell just after
+  the second dial's start (age 0.02–0.03 s): the prediction by the age held there too. Over a loss ending at a uniformly
+  random point of the dial's 4.1–4.2 s cycle, the wait is past 1.5 s about two times in three and 2.1–2.2 s on average (*derived* from these rows' ages and ends).
+* **Outcome (b): option (1) chosen, nothing in code.** (2) is ruled out as predicted: by the throttle's rule a second
+  dial per cycle fails about ten handshakes over a 20 s loss, and from the eighth failure the next dial is held
+  0.64–1.9 s (corrected from the prediction's "seventh"; the numbers stand), for five minutes, so a second drop starts
+  throttled; it would trade this wait for longer ones after long losses (*derived*, not run). (3) cannot be read on a
+  loopback alias. The wait is Chrome's own 4 s handshake timer on a dial whose answers do not reach it; `design.md` says so.
+* **The re-ask of the frames left** costs 0.00–0.04 s: nothing to do.
+* **Scope**: one GitHub-hosted macOS runner, loopback, the address removed from an interface that stays up (a stand-in
+  for a loss: whether a real link's return reaches a crossing dial is a phone's question); Chrome 159 alone; two rounds a
+  cell; behaviour and its order on Chrome's and the server's clocks, no time here a phone's.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
@@ -247,6 +339,14 @@ took more than that second. After a 3 s cut the picture now comes back in about 
 else changed. It still depends on luck: an attempt started just before the network returns can still keep the reader
 waiting up to about 4 s, which is Chrome's timer, not ours; the next row measures it over many cut lengths. Re-fetching
 the skipped pictures first cost 0.02 s here and is left as it is.
+
+*The dial crossing the restore (2026-12-23, §5).* We cut the network for every length from 1 s to 5 s in half-second
+steps. When the network comes back, Chrome's connection attempt in progress never hears the server, though the server
+hears it, and Chrome gives up on it 4 s after it began; only the next attempt works. So the picture comes back anywhere
+from half a second to just over 4 s later, depending on when in that 4 s the network returns: past the 1.5 s we aim for
+in 13 of 18 tries. Starting a second attempt alongside would make Chrome slow down every attempt after long cuts, so we
+leave it: the wait is Chrome's own timer, and the design now says so. Whether a real Wi-Fi or mobile network behaves like
+this test is for a phone to show.
 
 ## Fixtures and limits
 

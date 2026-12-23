@@ -12,7 +12,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-GONE_S = {"none": 3, "removed-3s": 3, "removed-20s": 20}
+CUTS = "none,removed-3s,removed-20s"
 STEP_MS = 500
 PAINT_WAIT_S = 60
 DRIVERS = {"chrome": 4444, "safari": 4445}
@@ -46,6 +46,11 @@ w.timer = setInterval(step, arguments[0]);
 STOP = "clearInterval(window.redialWatch.timer); return document.getElementById('number').textContent;"
 PAINTED = "return window.redialWatch.log.find((r) => r.at >= arguments[1] && r.number === arguments[0])?.at ?? null;"  # from the cut: a ride paints before the restore
 READ = "return window.redialWatch;"
+
+
+def gone_s(cut):
+    """A cut named `removed-<seconds>s` holds the address away that long; `none` waits 3 s with it."""
+    return 3.0 if cut == "none" else float(cut.removeprefix("removed-").removesuffix("s"))
 
 
 def capabilities(browser, spki, netlog):
@@ -96,7 +101,7 @@ def one_round(a, browser, arm, cut):
             address(a.addr, False)
             removed = True
         run(STEP, STEP_MS)
-        time.sleep(GONE_S[cut])
+        time.sleep(max(0.0, gone_s(cut) - (time.time() * 1000 - row["cutAt"]) / 1000))
         if removed:
             address(a.addr, True)
             removed = False
@@ -129,7 +134,7 @@ def main():
     p.add_argument("--frames", type=int, default=80)
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--seed", type=int, default=1223)
-    p.add_argument("--cuts", default=",".join(GONE_S))
+    p.add_argument("--cuts", default=CUTS)
     p.add_argument("--browsers", default=",".join(DRIVERS))
     p.add_argument("--arms", default="fix", help="fix: this tree's page; current: the page before the fix (run.sh)")
     a = p.parse_args()
