@@ -133,8 +133,15 @@ class MainActivity : Activity() {
             return try {
                 WebResourceResponse(mimeType(path), null, 200, "OK", HEADERS, assets.open(path.removePrefix("/")))
             } catch (e: IOException) {
+                ui.post { note("404 $path") }
                 WebResourceResponse("text/plain", null, 404, "Not Found", HEADERS, null)
             }
+        }
+
+        override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) = note("started $url")
+
+        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: androidx.webkit.WebResourceErrorCompat) {
+            note("error ${request.url}: ${if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_RESOURCE_ERROR_GET_DESCRIPTION)) error.description else "?"}")
         }
 
         override fun onPageFinished(view: WebView, url: String) {
