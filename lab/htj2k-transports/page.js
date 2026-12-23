@@ -4,7 +4,10 @@ import { DownloaderClient } from "/client/transport/consumer.js";
 const FILL = [...Array(16).keys()];
 const JUMP_AT = 4;
 const JUMP_TO = 40;
+const SCROLL_MS = 1000;
 const OPENJPH = "/client/decode/wasm/built/openjph";
+/** The frames a visit of each kind waits for. `move`: the want moves to frame 40; `back`: then back to 5–15; `scroll`: the want [k..15], k one up a second. */
+const OWED = { plain: FILL, jump: [...FILL, JUMP_TO], move: [...FILL.slice(0, JUMP_AT + 1), JUMP_TO], back: [...FILL, JUMP_TO], scroll: [FILL.at(-1)] };
 
 const at = () => performance.timeOrigin + performance.now();
 const protocols = [];
@@ -13,40 +16,52 @@ const coded = new Map();
 let client = null;
 
 /** Frames are delivered coded (`decode: false`), so a stamp is the last byte's and the jump goes as frame 4's lands. Epoch ms. */
-globalThis.visit = async ({ transport, url, hash, kind, limitMs }) => {
+globalThis.visit = async ({ transport, downloader = "/client/transport/downloader.js", url, hash, kind, limitMs }) => {
   const lastByte = {};
   const failures = [];
-  const owed = kind === "jump" ? [...FILL, JUMP_TO] : FILL;
+  const owed = OWED[kind];
   let finish;
   const finished = new Promise((r) => (finish = r));
   const settle = () => owed.every((i) => i in lastByte || failures.some((f) => f.i === i)) && finish(false);
   const land = (f) => {
-    lastByte[f.frameIndex] = f.info.stamps.lastByte;
+    lastByte[f.frameIndex] ??= f.info.stamps.lastByte;
     coded.set(f.frameIndex, f.bytes);
-    if (kind === "jump" && f.frameIndex === JUMP_AT && askAt === null) ask();
+    if (f.frameIndex === JUMP_AT && askAt === null && kind !== "plain" && kind !== "scroll") ask();
+    if (f.frameIndex === JUMP_TO && kind === "back" && backAt === null) {
+      backAt = at();
+      ready.then((c) => c.want(FILL.slice(JUMP_AT + 1)));
+    }
     settle();
   };
   const failed = (i, reason) => (failures.push({ i, reason }), settle());
   let askAt = null;
+  let backAt = null;
   const ask = () => {
     askAt = at();
-    ready.then((c) => c.requestFrame(JUMP_TO)).then(land, (e) => failed(JUMP_TO, String(e?.message ?? e)));
+    if (kind === "jump") ready.then((c) => c.requestFrame(JUMP_TO)).then(land, (e) => failed(JUMP_TO, String(e?.message ?? e)));
+    else ready.then((c) => c.want([JUMP_TO]));
   };
   const timer = setTimeout(() => finish(true), limitMs);
   const dial = at();
   const ready = DownloaderClient.connect(url, hash, {
-    port: new Worker("/client/transport/downloader.js", { type: "module" }),
+    port: new Worker(downloader, { type: "module" }),
     transport,
     decode: false,
     want: FILL,
     onFrame: land,
     onError: (e) => failed(e.frameIndex, e.reason),
   });
+  let scroll = null;
+  if (kind === "scroll") {
+    let k = 0;
+    scroll = setInterval(() => ++k < FILL.length && ready.then((c) => c.want(FILL.slice(k))), SCROLL_MS);
+  }
   let error = null;
   ready.then((c) => (client = c), (e) => ((error = String(e?.message ?? e)), finish(false)));
   const timedOut = await finished;
   clearTimeout(timer);
-  return { dial, askAt, end: at(), timedOut, lastByte, failures, error };
+  clearInterval(scroll);
+  return { dial, askAt, backAt, end: at(), timedOut, lastByte, failures, error };
 };
 
 /** Each frame decoded by the product's decoder and its samples' XXH3-64 checked: index → true, false or a reason; and each GET's protocol, by now reported. */

@@ -1,0 +1,1 @@
+{"mode": "counted", "forms": ["c150", "c150-kernel", "c150-q400", "c40", "r1-150"], "runs": ["1", "2"], "page": "ea82b86d3", "timeouts": "lab/sent-bytes/fix-timeouts.json", "args": ["--arms", "WT,WT',WT-bound,WT-delivered,WS"]}

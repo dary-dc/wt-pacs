@@ -1,7 +1,7 @@
 # lab
 
 Measurement only, and the downloader's self-check (`harness/index.html`): no product crate depends on anything
-here, but behind a server feature that a default build leaves out (`cc-classify/` by `lab-classify`, `server-telemetry/` by `telemetry`; the frame cache's `disk-access-bench/src/frame_cache.rs`). Each directory's README names what it needs past
+here, but behind a server feature that a default build leaves out (`cc-classify/` by `lab-classify`; the frame cache's `disk-access-bench/src/frame_cache.rs`). Each directory's README names what it needs past
 `README.md` §Prerequisites: most AV1 cells the venv of `av1/requirements.txt` and the AV1 build, the shaped-link
 cells `sudo` for netem or a TUN device. Each directory reproduces a claim a doc
 cites; the doc holds the number, the directory holds how to get it. Variants are interleaved with
@@ -9,7 +9,7 @@ cites; the doc holds the number, the directory holds how to get it. Variants are
 
 The Rust crates no product feature names (`disk-access-bench/`, `container-bench/`, `window-harness/`,
 `telemetry-bench/`, `metadata-store/`) are this directory's own workspace, `Cargo.toml` with its own lock: build them
-from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as before. The two a
+from here (`cd lab && cargo build -p window-harness`), and the binaries land in the root's `target/` as before. Those a
 server feature names stay in the root's.
 
 | where | what |
@@ -23,7 +23,6 @@ server feature names stay in the root's.
 | `stream-shape/` | the stream shape under loss — `docs/adr/stream-shape.md`, `docs/transport/transport-conclusions.md` |
 | `disk-access-bench/` | the server's read path — `docs/adr/disk-access.md` |
 | `cc-classify/` | `--congestion cubic-classify`'s controller (series-server `--features lab-classify`) and its rig — `docs/transport/transport-conclusions.md` §1, *Measured: CLASSIFY* |
-| `server-telemetry/`, `client-telemetry/` | the recorders: the server's crate (series-server `--features telemetry`) and the client's Tap and its bundle (`client-telemetry/build.sh`) — `docs/adr/telemetry-*.md` |
 | `telemetry-bench/` | what telemetry costs — `docs/adr/telemetry-*.md` |
 | `av1/` | AV1, the second codec: tools, exactness, bytes, decode and delivery — `av1/README.md` §The folders, by what they measure, `docs/av1/README.md` |
 | `opfs-cache/` | the Firefox driver the paint's settle check uses; the client cache's cells ran on its harness at `0920153d` |

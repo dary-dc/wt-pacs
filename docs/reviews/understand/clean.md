@@ -116,7 +116,7 @@ imports them; `docs/decode/README.md` links them 8 times (lines 2069, 2101, 2150
 ## 6. The server: lab features compiled behind Cargo features, but the lab is in the workspace
 
 Behind features, none on by default (`server/Cargo.toml:15–28`): `telemetry` (21 `cfg` sites, from
-`lab/server-telemetry`), `lab-levers` (16, `transport/lab_levers.rs`), `lab-frame-cache` (4, `media/lab_frame_cache.rs`
+`lab/server-telemetry`, in `server/telemetry/` since `30328a36f`), `lab-levers` (16, `transport/lab_levers.rs`), `lab-frame-cache` (4, `media/lab_frame_cache.rs`
 `#[path]`-includes `lab/disk-access-bench/src/frame_cache.rs`), `lab-classify` (5, from `lab/cc-classify`). The
 default build refuses each lab flag (`main.rs:126`), and the gate checks the telemetry is absent
 (`server/scripts/check_telemetry_absent.sh`). Six `lab/` crates are workspace members (`Cargo.toml:11–16`), so

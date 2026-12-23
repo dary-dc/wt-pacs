@@ -9,7 +9,7 @@ members = [
     "metadata-store",
 ]
 # Members of the root workspace (series-server's lab features name the first two), not of this one.
-exclude = ["cc-classify", "server-telemetry", "noise-ingest"]
+exclude = ["cc-classify", "noise-ingest"]
 resolver = "2"
 
 # The root's, so a lab crate builds series-server as the product does.

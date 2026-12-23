@@ -16,7 +16,7 @@ members = [
     "tools/check-fastpath",
     "tools/pacs-verify",
     "lab/cc-classify",
-    "lab/server-telemetry",
+    "server/telemetry",
     "lab/noise-ingest",
 ]
 # A bare `cargo build` or `cargo test`: from-parser links ingest/tools.sh's build, the WASM client is wasm-pack's,

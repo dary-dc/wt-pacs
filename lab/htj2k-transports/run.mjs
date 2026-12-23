@@ -4,7 +4,8 @@
  * visits then its jump visits. Rows go to `--out` as they land. lab/htj2k-transports/README.md
  *
  *   node lab/htj2k-transports/run.mjs --form b3-150 [--run 1] [--rounds 10] [--pilot] [--timeouts FILE] [--limit-ms MS]
- *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest] [--arms A,B] [--kinds plain,jump]
+ *     [--mutate cubic|ge-r-100|one-direction-log|no-force-quic|await-restored|digest] [--arms A,B] [--kinds plain,jump,move,back,scroll]
+ *     [--netlog DIR]
  *     [--series DIR] [--server PATH] [--chrome PATH] [--page COMMIT] [--idle-ms 10000] [--out FILE]
  */
 import fs from "node:fs";
@@ -13,7 +14,8 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, tally } from "./checks.mjs";
+import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
+import { ccSummary, pathTotals, reportFrames, serverCpuMs, tcpCounts } from "./server-counts.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const HERE = path.join(ROOT, "lab/htj2k-transports");
@@ -56,15 +58,33 @@ const INDEX = `http://127.0.0.1:${PAGE_PORT}/lab/htj2k-transports/dist/series.in
 const fetchUrl = (port) => `https://${SERVER_IP}:${port}/series.bin?index=${encodeURIComponent(INDEX)}${MUTATE === "await-restored" ? "&mutate=await-restored" : ""}`;
 /** §5. `quic`: the banner lines that must read bbr; `tcp`: the server's sockets must; `proto`: every fetch's protocol. */
 const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${SERVER_IP}:${WT_PORT}/`, quic: ["transport"] };
+/** An earlier client, unpacked by the workflow into `.base/` (before the change) or `.base1/` (the stop of frames in flight only). */
+const earlier = (dir) => ({ ...WT, transport: `/lab/htj2k-transports/${dir}/client/transport/ts/dist/session.js`,
+  downloader: `/lab/htj2k-transports/${dir}/client/transport/downloader.js` });
 const ARMS = {
   WT,
+  WT0: earlier(".base"),
+  "WT0'": earlier(".base"),
+  WT1: earlier(".base1"),
   "WT'": WT,
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
     switches: MUTATE === "no-force-quic" ? [] : [`--origin-to-force-quic-on=${SERVER_IP}:${GET_PORT}`] },
+  // docs/transport/evidence/sent-bytes.md §4: WT with one server setting changed each.
+  "WT-window": { ...WT, serverArgs: ["--send-window-bytes", "625000"] },
+  "WT-bound": { ...WT, serverArgs: ["--congestion", "bbr-bound"], cc: "bbr-bound" },
+  "WT-delivered": { ...WT, serverArgs: ["--congestion", "bbr-delivered"], cc: "bbr-delivered" },
+  "WT-burst": { ...WT, serverArgs: ["--segmentation-offload", "false"] },
+  // docs/transport/evidence/tcp-controllers.md §3: each transport under each controller family.
+  "WT-cubic": { ...WT, serverArgs: ["--congestion", "cubic-restart"], cc: "cubic-restart" },
 };
-const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? Object.keys(ARMS).join(",")).split(",");
+ARMS["WS-cubic"] = { ...ARMS.WS, tcpCc: "cubic" };
+const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
+if (NAMES.some((a) => !ARMS[a])) throw new Error(`--arms: of ${Object.keys(ARMS).join(" ")}`);
+/** Lab only: Chrome's net log of each visit, and the server's debug log, into this directory. */
+const NETLOG = arg("--netlog");
+if (NETLOG) fs.mkdirSync(NETLOG, { recursive: true });
 const KINDS = (arg("--kinds") ?? MUTANTS[MUTATE]?.kinds.join(",") ?? "plain,jump").split(",");
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "htj2k-transports-"));
@@ -104,6 +124,7 @@ const median = (v) => [...v].sort((a, b) => a - b)[(v.length - 1) >> 1];
 sh(`taskset -a -p -c 2,3 ${process.pid} >/dev/null; ip link set lo up`);
 const meta = JSON.parse(fs.readFileSync(path.join(SERIES, "metadata.json"), "utf8"));
 const digests = [...meta.digests.frames];
+const ranges = JSON.parse(fs.readFileSync(path.join(SERIES, "series.index.json"), "utf8")).ranges;
 if (MUTATE === "digest") digests[0] = digests[0].replace(/^./, (c) => (c === "0" ? "1" : "0"));
 fs.mkdirSync(path.join(HERE, "dist"), { recursive: true });
 fs.copyFileSync(path.join(SERIES, "series.index.json"), path.join(HERE, "dist/series.index.json"));
@@ -118,8 +139,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const CHROME = arg("--chrome");
 
 /** §5: written in the server's namespace before its servers start and read back; refused, the run stops. The mutant `cubic` leaves the kernel's default. */
-function tcpSettings(netns) {
-  const settings = { tcp_congestion_control: "bbr", tcp_notsent_lowat: "16384" };
+function tcpSettings(netns, arm) {
+  const settings = { tcp_congestion_control: arm.tcpCc ?? "bbr", tcp_notsent_lowat: "16384" };
   const read = {};
   for (const [k, v] of Object.entries(settings)) {
     const write = MUTATE === "cubic" && k === "tcp_congestion_control" ? "" : `echo ${v} > /proc/sys/net/ipv4/${k} && `;
@@ -140,10 +161,12 @@ async function startServer(arm, netns) {
     }
     return { k, banner: nginxVersion };
   }
-  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "1", ...(NETLOG ? ["env", "RUST_LOG=series_server::transport::link=debug"] : []), SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
-    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
-  `${T}/server.log`);
+    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin"),
+    ...(arm.serverArgs ?? [])],
+  `${T}/server.log`, { WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl`, WTPACS_CC_TRACE: `${T}/cc.jsonl`,
+    WTPACS_TELEMETRY: "1", WTPACS_TELEMETRY_PATH: `${T}/report.json` });
   await until(`${T}/server.log`, "telemetry=");
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
@@ -152,16 +175,19 @@ async function visit(round, name, kind, prev) {
   const arm = ARMS[name];
   const seed = seedOf(FORM, RUN, round, name, kind);
   const row = { form: FORM, run: RUN, round, arm: name, kind, prev, seed, pilot: PILOT, mutate: MUTATE || undefined, page: PAGE_COMMIT, at: new Date().toISOString() };
-  const relay = start("taskset", ["-c", "0", "python3", "lab/scripts/link_impair.py", ...relayArgs(FORM, MUTATE), "--seed", String(seed),
-    "--drop-log", `${T}/drops.log`], `${T}/relay.log`);
+  for (const f of ["path.jsonl", "cc.jsonl", "report.json", "drops.log"]) fs.rmSync(`${T}/${f}`, { force: true });
+  const link = FORMS[FORM].kernel ? ["lab/sent-bytes/kernel_link.py"] : ["lab/scripts/link_impair.py", "--seed", String(seed), "--drop-log", `${T}/drops.log`];
+  const relay = start("taskset", ["-c", "0", "python3", ...link, ...relayArgs(FORM, MUTATE)], `${T}/relay.log`);
   let server, browser;
   let closing = false;
+  const netlog = NETLOG && path.join(path.resolve(NETLOG), `${FORM}-${RUN}-r${round}-${kind}-${name}`);
   try {
     const netns = (await until(`${T}/relay.log`, "READY")).match(/server_netns=(\S+)/)[1];
-    row.tcpSettings = tcpSettings(netns);
+    row.tcpSettings = tcpSettings(netns, arm);
     server = await startServer(arm, netns);
     row.banner = server.banner;
-    const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
+    const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? []),
+      ...(netlog ? [`--log-net-log=${netlog}.netlog.json`, "--net-log-capture-mode=Default"] : [])];
     browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
     browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
     Object.assign(row, { browser: browser.version(), switches });
@@ -176,7 +202,7 @@ async function visit(round, name, kind, prev) {
     const sampler = setInterval(() => samples.push(cores()), 1000);
     let guard;
     const r = await Promise.race([
-      page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, url: arm.url, hash: certHash, kind, limitMs }),
+      page.evaluate((a) => globalThis.visit(a), { transport: arm.transport, downloader: arm.downloader, url: arm.url, hash: certHash, kind, limitMs }),
       new Promise((_, reject) => (guard = setTimeout(() => reject(new Error("the page never returned")), limitMs + 60_000))),
     ]).finally(() => clearTimeout(guard));
     clearInterval(sampler);
@@ -185,12 +211,13 @@ async function visit(round, name, kind, prev) {
     row.busiestCore = { visit: busiest(samples[0], samples.at(-1)), median: median(each), max: Math.max(...each) };
     if (arm.tcp) {
       const ss = sh(`nsenter --net=${netns} ss -tin state established '( sport = :${WT_PORT} or sport = :${H2_PORT} )' || true`);
+      row.tcp = tcpCounts(ss);
       row.tcpCongestion = [...new Set([...ss.matchAll(/(\S+) wscale:/g)].map((m) => m[1]))];
       if (arm.ws) row.upgrade = new RegExp(`${SERVER_IP}:${WT_PORT}\\s`).test(ss) ? "websocket" : null;
       if (r.timedOut) row.ss = ss;
     }
     const at = (t) => (t === null || t === undefined ? t : t - r.dial);
-    Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), end: at(r.end),
+    Object.assign(row, { timedOut: r.timedOut || undefined, limitMs, dial: r.dial, askAt: at(r.askAt), backAt: at(r.backAt) ?? undefined, end: at(r.end),
       lastByte: Object.fromEntries(Object.entries(r.lastByte).map(([i, t]) => [i, at(t)])), failures: r.failures,
       error: r.error ?? undefined });
     row.failed = failedVisit(row) ?? undefined;
@@ -208,13 +235,22 @@ async function visit(round, name, kind, prev) {
   } finally {
     closing = true;
     await browser?.close().catch(() => {});
-    if (server) await stop(server.k);
+    if (server) {
+      if (arm.quic) await until(`${T}/path.jsonl`, '"closed":true', 5_000).catch(() => (row.server = { noClosingRow: true }));
+      row.server = { ...row.server, cpuMs: serverCpuMs(server.k.pid) };
+      await stop(server.k);
+      Object.assign(row.server, pathTotals(`${T}/path.jsonl`), { frames: reportFrames(`${T}/report.json`) }, { cc: ccSummary(`${T}/cc.jsonl`) });
+    }
     await stop(relay);
+    if (netlog && fs.existsSync(`${T}/server.log`)) fs.copyFileSync(`${T}/server.log`, `${netlog}.server.log`);
   }
   const relayLog = fs.readFileSync(`${T}/relay.log`, "utf8");
   let drops = fs.existsSync(`${T}/drops.log`) ? fs.readFileSync(`${T}/drops.log`, "utf8") : "";
   if (MUTATE === "one-direction-log") drops = drops.split("\n").filter((l) => !l.includes(" client->server ")).join("\n");
-  row.relay = { args: relayArgs(FORM, MUTATE), ...tally(relayLog), log: dropRuns(drops) };
+  row.relay = { args: relayArgs(FORM, MUTATE), kernel: FORMS[FORM].kernel, ...tally(relayLog), log: dropRuns(drops) };
+  row.kernel = os.release().split("-")[0];
+  row.sent = sentBytes(row, ranges);
+  if (row.sent.ratio !== undefined) row[row.kind === "plain" ? "B" : "BJ"] = row.sent.ratio;
   return row;
 }
 
@@ -239,7 +275,7 @@ outer: for (let round = 0; round < ROUNDS; round++) {
       stopped = judge(row, ARMS[name]);
       rows.push(row);
       fs.appendFileSync(OUT, JSON.stringify(row) + "\n");
-      const m = kind === "plain" ? `F ${row.F?.toFixed(0)} G ${row.G?.toFixed(0)}` : `J ${row.J?.toFixed(0)} JF ${row.JF?.toFixed(0)}`;
+      const m = ["F", "G", "J", "JF", "B", "S"].filter((k) => row[k] !== undefined && row[k] !== null).map((k) => `${k} ${row[k].toFixed(0)}`).join(" ");
       console.log(`r${round} ${kind.padEnd(5)} ${name.padEnd(3)} ${m} ms F0 ${row.F0?.toFixed(0)} wall ${row.end?.toFixed(0)}` +
         ` core ${row.busiestCore?.visit?.toFixed(2)}/${row.busiestCore?.max?.toFixed(2)} ${row.protocols?.join(",") ?? ""}${row.tcpCongestion ? ` ${row.tcpCongestion}` : ""}` +
         `${row.timedOut ? "  TIMEOUT" : ""}${row.void ? `  VOID ${row.void.join("; ")}` : ""}`);

@@ -18,7 +18,7 @@ path = "src/bin/series-probe.rs"
 
 [features]
 default = ["uring"]
-# Lab only: per-frame rows, path samples and the controller trace, from lab/server-telemetry. docs/adr/telemetry-server-pipeline.md.
+# Off by default: per-frame rows, path samples and the controller trace, from telemetry/. docs/adr/telemetry-server-pipeline.md.
 telemetry = ["dep:server-telemetry"]
 # Lab only: a process-wide frame cache in front of both readers. docs/adr/disk-access.md §13.
 lab-frame-cache = []
@@ -60,7 +60,7 @@ socket2 = "0.6"
 # the version is the one quinn itself resolves, so the types are the same.
 quinn-proto = { version = "0.11", default-features = false }
 cc-classify = { path = "../lab/cc-classify", optional = true }
-server-telemetry = { path = "../lab/server-telemetry", optional = true }
+server-telemetry = { path = "telemetry", optional = true }
 h3 = { version = "0.0.8", optional = true }
 h3-quinn = { version = "0.0.10", optional = true }
 http = { version = "1", optional = true }

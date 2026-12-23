@@ -1,5 +1,6 @@
 pub(crate) mod admission;
 mod banner;
+pub(crate) mod delivered_window;
 #[cfg(feature = "lab-get")]
 pub(crate) mod lab_get;
 #[cfg(feature = "lab-levers")]
