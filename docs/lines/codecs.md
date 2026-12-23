@@ -24,22 +24,18 @@ measured, and every result names its fixtures.
   ready: fill misses printed unjudged; 3 hosts' runs next.
 * **What binds first as sessions grow** (PR 678, [page](../disk-access/evidence/what-binds-first.md), 2026-12-22, theory):
   the device wherever cold, a shared volume's card; the fill's second buffer predicted redundant; `run.sh --fills`
-  adds paced fills, a warm asker, the send window's arms and device and page-cache counters for the 3 hosts' runs;
-  the lever for a one-buffer fill is queued with its review.
-* **Element playback, shelved** (the owner, 2026-12-15): its code reverted from the release (`fda592905`, `040f763a1`;
-  PR 536 merged at `3dc0bc3c3`); under `?play=element-url` it still booted the view worker and dialled a WebTransport session
-  it asked nothing of, beside the MP4's HTTP/3 fetch, so no comparison with the other arms was fair by construction. The
-  design as it was: [`../design/us-element-play.md`](../design/us-element-play.md). PR 526 (US-ELEMENT-BENCH) is still an
-  open draft into `claude/release-v0`. Next: a theory analysis of the element and the next approaches, not queued.
-* **HTJ2K A1**, the attribution run of D+T3's Lossless gain: run and reviewed 2026-11-21
-  ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1), its decision page `claude/reviews-2026-11-28:docs/decisions/exact-frame-layout.md`
-  (PR 405, "do not merge"); `claude/htj2k-a1` is outside the release (PR 408).
+  adds paced fills, a warm asker, the send window's arms and device and page-cache counters for the 3 hosts' runs.
+  Its one-buffer arm `F1` (`--fill-one-buffer`, tested, mutated): `claude/fill-one-buffer`, 12-23, review next.
+* **Element playback, shelved** (the owner, 2026-12-15): reverted from the release (PR 536 at `3dc0bc3c3`); no
+  comparison with the other arms was fair by construction (why: [`../design/us-element-play.md`](../design/us-element-play.md)).
+  PR 526 is still an open draft. Next: a theory analysis of the element and the next approaches, not queued.
+* **HTJ2K A1**: run and reviewed 2026-11-21 ([`../htj2k-tiles.md`](../htj2k-tiles.md) §A1); PRs 405 and 408 below.
 * **An 8-bit depth cut for hardware** ([`../av1/depth-cut-8.md`](../av1/depth-cut-8.md), measured 2026-11-15 on all
   19 volumes): the 8-bit view meets the noise rule at Q 3–11 at 1.14–1.86 times today's bytes and buys a checked
   hardware path on desktop Chromium only (4:2:0 grey, `NV12`). Open: its exactness and speed on a desktop GPU (§Owed
   runs), whether it is acceptable (§Waits).
-* **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), findings 2026-11-11): a
-  recipe key and a pin file; release assets on this repository lead. Who uploads waits for the owner.
+* **One place for the coded sets** ([`../reviews/dataset-hub.md`](../reviews/dataset-hub.md), 2026-11-11): a recipe
+  key and a pin file, release assets leading; who uploads waits for the owner.
 * The review nits of NOISE-AND-QUALITY: the glossary's *speckle* to quote its dependence on the scanner's settings;
   the raw rows copied into `lab/av1/`.
 
