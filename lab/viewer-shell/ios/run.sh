@@ -58,6 +58,8 @@ wait_for() {
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent away and brought back between them).
 visit() {
   local d=$1 runtime=$2 round=$3 name=$4 kind=$5 page=$6 result start=$(date +%s)
+  # The last visit's files go before the launch: the app's own removal can come after wait_for's first read.
+  rm -f "$(xcrun simctl get_app_container "$d" "$BUNDLE" data)"/Documents/{check,before,return}.json
   xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --page "$page" --visit "$kind" >/dev/null
   if [[ $kind == check ]]; then
     result=$(wait_for "$d" check 420)

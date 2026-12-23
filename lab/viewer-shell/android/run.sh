@@ -40,6 +40,8 @@ start() { adb shell "am start -W $1 -n $PKG/.MainActivity --es page '$2' --es vi
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent home and brought back between them).
 visit() {
   local round=$1 name=$2 kind=$3 page=$4 result
+  # The last visit's files go before the launch: the app's own removal can come after wait_for's first read.
+  adb shell run-as "$PKG" rm -f files/check.json files/before.json files/return.json
   start -S "$page" "$kind"
   if [[ $kind == check ]]; then
     result=$(wait_for check 420)

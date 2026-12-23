@@ -163,7 +163,7 @@ read-back `{"error": "never arrived", "i": 55}`, so the check waited out its `de
 move (that pass is 0 of 3 on iOS 18.6 for its cache), but a fill that stops is a failing part with a cause of its own.
 Beside it, the same runtime's round-1 *first* fill took 48 410 ms where every other iOS fill of this run took 2 to 9 s.
 The run's `relay.log` holds three `session ended: connection lost: timed out` and five WebSocket resets, unstamped, so
-none can be tied to a visit; the server's log went to a file the job did not keep. Cause: §Rerun. After each return the asked frame
+none can be tied to a visit; the server's log went to a file the job did not keep. Cause not found: §Rerun. After each return the asked frame
 came over the wire (the status line's count rose by one), so the loopback socket or its redial carried it.
 
 **The two failures and their causes.**
@@ -193,8 +193,8 @@ over the loopback relay: it opens, fills exact, jumps, scrolls, comes back from 
 the route costs, as found: on iOS, the start-up guard (the app-scheme page is never isolated) and, below iOS 26, the
 cache between visits; on Android, this shell could not serve the page through `shouldInterceptRequest` at WebViews 133
 and 162 (setup run 5, cause derived), so it serves it over loopback. The emulator's paint differs by one level, inside
-the painter's measured bound at a fractional DPR, not a route cost (*corrected 2026-12-23*). One iOS 18.6 fill
-stalled (§Rerun). The relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+the painter's measured bound at a fractional DPR, not a route cost (*corrected 2026-12-23*). One fill of 24 on iOS
+18.6 stalled, not again in the rerun; cause not found (§Rerun). The relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
 
 ## Rerun, iOS, 2026-12-23: the stalled fill
 
@@ -205,6 +205,39 @@ stamped in Unix seconds and numbered by WebSocket session (opened with its openi
 each item to the page, each message from the page, the end and its error); the server's own log, stamped, is kept
 (`host/server.out`); each row carries its visit's `start` and `end`. A stall is then placed by frame: not from the
 server, from the server but not to the page, or to the page but not counted by it.
+
+**Results** (*measured*, behaviour only; Xcode 16.4, `macos-15`, the fixture above). Run 51267646542 at `8c013addc`,
+rows, the relay's log and the server's under
+[`viewer-in-app-shell/run-51267646542-8c013addc/`](viewer-in-app-shell/run-51267646542-8c013addc/);
+`lab/viewer-shell/verdict.py` gives the table, `lab/viewer-shell/sessions.py` each relay session against its visit.
+
+| pass | iOS 18.6 | iOS 26.2 |
+| --- | --- | --- |
+| first frame | 3 of 3 | 3 of 3 |
+| fill, painted = decoded | 3 of 3 | 3 of 3 |
+| jump | 3 of 3 | 3 of 3 |
+| scroll | 3 of 3 | 3 of 3 |
+| second visit from the cache | 0 of 3: none read from the cache | 2 of 3 read, **1 missed** (below) |
+| back from the background, a frame asked | 3 of 3 | 3 of 3 |
+
+* **The stall did not recur.** Every fill's relay session carried the 56 frames from the server and all 56 to the
+  page (12 sessions; no frame from the server left unforwarded), and every observed fill counted 56 of 56 exact with
+  read-backs worst 0. Across the four iOS runs on this page (two counted, two setup), **1 of 24 fills on iOS 18.6
+  stalled, and none of 23 on iOS 26.2; cause not found.** The slow round-1 first fill on 18.6 came again, shorter
+  (14 865 ms against 3 to 11 s for the other fills here; between visits on one runner only, no phone's time). What
+  would find it: a run that repeats it with this logging, which places the stop by frame; more rounds on iOS 18.6
+  raise the chance of one.
+* **One visit missed, the harness's.** iOS 26.2 round 1 *again*'s row is byte-equal to the *first* visit's: the
+  harness read the previous visit's `check.json` before the relaunched app had removed it, and the app was stopped
+  before it reported. Its relay session opened with no opening ask and carried no frame (*derived*: the page was
+  reading from the cache, as in rounds 2 and 3, whose sessions carried none either); not counted as a pass. Fixed in
+  the lab: both `run.sh` remove the last visit's files before each launch. No earlier row is a copy (checked over
+  every run's rows).
+* **The relay's "timed out" lines are the return visits'.** In round 1 on both runtimes, the return's QUIC session
+  ended `connection lost: timed out` (the server's log says the same) after the page sat in the background, and the
+  page dialled a new socket for the frame asked after the return (1 frame, painted); in rounds 2 and 3 one socket
+  carried the whole visit. That is §Predictions' "a socket the system closed in the background is dialled again",
+  holding; no fill session timed out.
 
 ## In plain words, for the owner
 
@@ -218,7 +251,11 @@ Safari version lacks the file-writing call our cache uses; the page still works,
 the app must serve the page from a little local web server rather than the usual "intercept" hook, because our
 decoder threads' files slip past that hook. And on the Android emulator the drawn picture was one brightness step off
 from the reference, probably the emulator's graphics, not the phone's; a real phone should be checked. To get this far
-we also fixed the relay, which ignored the page's first request. **Owner's decisions:** whether the client's start-up
+we also fixed the relay, which ignored the page's first request. One more thing, after review: once in 24 loads on the older
+iPhone system the download stopped five pictures short; we ran the iPhone half again with the relay logging every
+picture it passed on, and it did not happen again, so its cause is still unknown and the logging is in place for the
+next time. The Android brightness step turned out to be the drawing code's own known rounding when the screen's pixel
+density is not a whole number, already recorded for it, not something the app adds. **Owner's decisions:** whether the client's start-up
 check may drop its isolation requirement for app shells (the iOS shell needs it), and whether the cache should gain a
 path for iOS below 26 (`createSyncAccessHandle` in the downloader's worker, available since 15.2), or accept no cache
 there.
