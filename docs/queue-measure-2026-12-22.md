@@ -580,6 +580,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | RELEASE-LAB-HOST-REVIEW | 12-23 15:10 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | NATIVE-FIRST-VERSION | 12-23 15:10 | — | `docs/native/design.md` §First version on `claude/native-first-version` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | NATIVE-FIRST-VERSION-REVIEW | 12-23 15:10 | NATIVE-FIRST-VERSION done | blind, §Reviews; not merged | 12-27 12:00 |
+| NATIVE-FIRST-VERSION-TRIAL | 12-23 16:30 | NATIVE-FIRST-VERSION-REVIEW done | `docs/native/evidence/first-version-trial.md` and rows on `claude/native-first-version-trial` from `claude/native-first-version`; draft PR into it | 12-29 12:00 |
+| NATIVE-FIRST-VERSION-TRIAL-REVIEW | 12-23 16:30 | NATIVE-FIRST-VERSION-TRIAL done | blind, §Reviews; not merged | 12-29 23:00 |
 | APP-ENGINE-AND-MESSAGES | 12-23 15:10 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ENGINE-AND-MESSAGES-REVIEW | 12-23 15:10 | APP-ENGINE-AND-MESSAGES done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-LOAD-BASELINE | 12-23 15:10 | — | `docs/server/session-cost.md` (or the page that owns it) on `claude/native-load-baseline` from `claude/release-v0`; tables, a pre-registered run; draft PR | 12-27 12:00 |
@@ -4291,6 +4293,15 @@ Blind, §Reviews.
 ### NATIVE-FIRST-VERSION-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-FIRST-VERSION-TRIAL
+
+*Appended 2026-12-23 by NATIVE-FIRST-VERSION.* *Decides:* whether the first native version stands as decided (reconnect, make-before-break where the old path lives, *nearby* ahead), whether make-before-break earns its place over a plain reconnect, and whether the move comes back: `docs/native/evidence/first-version.md` §5 on `claude/native-first-version` (the decision, cells, predictions, refutations and the return rule are pre-registered there; run as written, not rewritten).
+*Plan.* (1) Build in `lab/switch-client` only what §5's last paragraph names: a reader holding `k` ahead at a pace that records each frame's due time; a jump timed so the switch falls at half the jumped-to frame; a plain-reconnect arm (the old dropped at the dial); `netem` (`R` 80 ms, 20 Mbit/s) on both paths and `S` 0.2 s in `emulate.sh`; each mutated once. (2) A page `docs/native/evidence/first-version-trial.md` with the seed and the cells, pushed before the first counted run (cite the commit). (3) A new workflow on the row's branch, the queue file's §CI machines rule, the three arms interleaved by the seed, 12 rounds a cell; raw rows committed. (4) Read P1–P5, misses reported; the verdict scoped to emulation (behaviour and differences between arms on one runner, never a phone's times); `docs/native/design.md` §First version and §Open 2 moved by the result in the same commit. If NATIVE-FIRST-VERSION-REVIEW appends fixes to §5, run the fixed §5. Output: `claude/native-first-version-trial` from `claude/native-first-version`; draft PR into `claude/native-first-version`.
+
+### NATIVE-FIRST-VERSION-TRIAL-REVIEW
+
+Blind, §Reviews: the build against §5, each new test mutated, the rows recomputed from the artifacts, the verdict against the pre-registered rules.
 
 ### APP-ENGINE-AND-MESSAGES
 
