@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 10:00 UTC
+heartbeat: 2026-12-23 10:01 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket ce32f9143, draft PR 735
+outputs: claude/app-trial-no-socket ce32f9143, draft PR 735; START-LOSS-REDIAL(+REVIEW) appended
 
 ## Resume
 
@@ -22,3 +22,13 @@ outputs: claude/app-trial-no-socket ce32f9143, draft PR 735
 2026-12-23 06:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+The viewer in the app shells with no socket between page and app: `docs/native/evidence/viewer-without-socket.md` on `claude/app-trial-no-socket` at ce32f9143, draft PR 735 into `claude/viewer-in-app-shell`. Protocol pushed at 80ffabd29 before any run; counted run 51294237620 at 12065d4d1, named before it started.
+Built: one carrier `client/transport/ts/app-session.ts` (197 lines) behind TransportSession, 16 lines elsewhere in the page; the shells' native side (iOS scheme, Android port and shared memory) bridging to the relay stand-in; the contract's clauses on each link (73/73 each), mutants of the carrier killed.
+Measured, behaviour only (iOS 18.6/26.2 simulators; one Android 16 emulator, WebViews 133 and 162; dbts_a1, 56 frames): every pass held 3 of 3 on the iOS scheme and Android messages (both WebViews) and shared memory (162), as over the socket (iOS 18.6's cache aside). Shared memory is not offered on 133 and, on 162, only through postWebMessage to the window (a port refuses it, measured).
+Across an emulated Wi-Fi drop and return (Android): the app's socket to the relay died, the page dialled again through the same port, the asked slices painted, 8 of 9. The miss: a change 0.6 s after the first dial ended the page ("the downloader failed to start"), a start-up defect not of the links: fix row START-LOSS-REDIAL and its review appended.
+The WebView's own HTTP/3 GET (frames-over-http3's fetch-fill, lab path) moved at 20 of 20 switches on each of 133 and 162, once the app held ACCESS_NETWORK_STATE (without it the QUIC socket never connected, ERR_INTERNET_DISCONNECTED).
+Copies of a frame (derived): scheme and messages at least 3, shared memory 3. Phone times quoted from local-link-cost.md §6 (one S23): no link binds.
+Not run here: the whole gate (no wasm-pack); a phone; an iPhone's times; a switch on iOS. The run on the merge of claude/viewer-in-app-shell (51303953747) is not counted.
+In plain words: the viewer works inside the apps with the hidden local network link replaced by the apps answering the page themselves (iPhone) or a private message channel (Android), exactly as before, and on Android it reconnects after a Wi-Fi to mobile switch; the one failure is our viewer giving up if the network changes in its first second, now queued for a fix. Android's web view by itself also keeps its HTTP/3 download alive across a network change.
+Owner: which link a product app would use (iOS has only the scheme; Android messages from WebView 116, shared memory only on the newest WebView and from an alpha library), and whether Android's own HTTP/3, which moves with no app code, is preferred there.
