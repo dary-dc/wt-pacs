@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 19:03 UTC
-heartbeat: 2026-12-23 19:52 UTC
+heartbeat: 2026-12-23 20:02 UTC
 by: kcuzY5tr
 outputs: claude/release-gather-3, 30c3a4c3f, PR 770
 
 ## Resume
 
+2026-12-23 20:02 UTC: Result drafted; PR 770 body updated. Waiting on gate 51421265701 on 30c3a4c3f, then ledger done
 2026-12-23 19:52 UTC: Gate green on c88b83f27 (51418146637) and 9f52c1777 (51419271400); release-browsers 51421265699 on 30c3a4c3f: fallback 9 cases ok, Chromium/Firefox 3/3 exact, WebKit picks ws, 3/3 exact received, painter 'WebGL2 is not available' (headed under Xvfb too). Next: gate on 30c3a4c3f (51421265701), then ledger done
 2026-12-23 19:39 UTC: 30c3a4c3f: WebKit windowed under Xvfb (run 51419271343: WebKit headless picks ws itself, 3/3 received and exact, painter fails 'WebGL2 is not available'; Chromium without WT through nginx 3/3 exact client ws; Firefox 3/3; fallback green). Next: read gate c88b83f27/9f52c1777 and release-browsers on 30c3a4c3f, then done
 2026-12-23 19:29 UTC: 9f52c1777: control's expectation fixed (Chromium without WT through nginx: client ws, 3/3 exact, run 51417627214, failed only on the check's expected client name). Next: read release-browsers and gate on 9f52c1777, then done
