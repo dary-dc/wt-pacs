@@ -70,7 +70,7 @@ rows = [json.loads(l) for l in open(sys.argv[1])]
 sys.exit(not (len(rows) == 2 and all(r["result"] and len(r["result"]["frames"]) == 10 for r in rows)))' \
   "$OUT/reach.jsonl" || { log "a wire not reached on mobile data: no rounds"; exit 1; }
 log "rounds: $ORDER"
-run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60
+run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60 --cellular-down-s 90
 clocks "after the rounds"
 echo "clocks: emulator $(adb shell date +%s%3N | tr -d '\r') host $(date +%s%3N)" > "$OUT/net-clocks.txt"
 python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" "$OUT/net-clocks.txt" > "$OUT/drops.jsonl"

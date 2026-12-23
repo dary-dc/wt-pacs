@@ -311,6 +311,18 @@ Chromium 162.0.8232.0 (snapshot `1779747`), a certificate made by the server scr
   re-dial ended between two asks. The corrected reading's verdict there, refuted over 3 paired rounds, is the
   emulator's switch, not a phone's: it shows the reading end to end, nothing about the decision.
 
+**The second dry run** (*measured*, behaviour only): run 51304791373 at `a6fda72ac`, the same fixture, rows
+[`frames-over-http3/2026-12-23-phone-dry-2/`](frames-over-http3/2026-12-23-phone-dry-2/). The reach check passed; 32 of
+32 tries done, 60 frames each, no failure; the fill `moved` 16 of 16; `redial` re-dialled 16 of 16; `recycle` swapped at
+14 of 16 switches and at 2 drops re-dialled instead, 1.19–1.27 s after the stamp; `built` re-dialled at 8 of 8 drops,
+0.31–1.30 s after. Yet 26 of 32 drops met cellular up: a cellular network came up 17 s after the last one went, Wi-Fi the
+default, and stayed, so setting `mobile_data_always_on` first did not keep drops clean. Over the 6 clean drops the wait
+added was 1 ms (`redial`), −4 to 6 ms (the fill), and about 1 s wherever a session re-dialled after the next ask was due
+(`built` once, `recycle` once): `trial` read it end to end, "not decided at this n" over one paired round. **Fixed
+before any phone run** (`<NEXT>`): before each try the driver waits up to 90 s for no cellular network, and writes the
+seconds waited, whether cellular was still up, and the packages holding a request for it (`--cellular-down-s`, with a
+test that fails without it).
+
 **Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
 arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
 difference of wire (the reach check shows only that both pass); the networks read by `dumpsys connectivity`, seen only

@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import handover  # noqa: E402
@@ -542,6 +543,28 @@ class Trial(unittest.TestCase):
                        void={(0, "built"), (3, "fetch-fill")})
         v = handover.decide(d)
         self.assertEqual((v["fill_drops"], v["paired_rounds"]), (3, 2))
+
+
+class CellularDown(unittest.TestCase):
+    def wait(self, states, timeout_s):
+        states = iter(states)
+        with mock.patch.object(handover.emulator_networks, "dumpsys", return_value=""), \
+                mock.patch.object(handover.emulator_networks, "parse", side_effect=lambda _: next(states)), \
+                mock.patch.object(handover.emulator_networks, "cellular_holders", return_value=["a.holder"]), \
+                mock.patch.object(handover.time, "sleep"):
+            return handover.cellular_down("adb", timeout_s)
+
+    def test_a_try_waits_until_no_cellular_network_is_up(self):
+        """Read again while cellular is up; the holders of the last reading are named."""
+        up, down = {"networks": [{"net": 7, "transports": ["CELLULAR"]}]}, {"networks": []}
+        v = self.wait([up, up, down], 60)
+        self.assertFalse(v["cellular_up"])
+        self.assertEqual(v["cellular_holders"], ["a.holder"])
+
+    def test_past_the_timeout_the_try_starts_with_cellular_up_and_says_so(self):
+        """A network that never goes does not stop the cell: the row carries it, and `trial` voids the drop."""
+        up = {"networks": [{"net": 7, "transports": ["CELLULAR"]}]}
+        self.assertTrue(self.wait([up, up], -1)["cellular_up"])
 
 
 class Ready(unittest.TestCase):

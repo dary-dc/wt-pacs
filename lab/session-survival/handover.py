@@ -32,6 +32,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "phone"))
 import devtools  # noqa: E402
+import emulator_networks  # noqa: E402
 
 NOW = "performance.timeOrigin + performance.now()"
 IN_FLIGHT_MS = 2000  # an ask this long before the switch may still have bytes on the wire when it comes
@@ -76,6 +77,18 @@ def one_round(adb, port, url, to_mobile_at, to_wifi_at, budget_s):
         page.call("Page.close")
 
 
+def cellular_down(adb, timeout_s):
+    """Waits until no cellular network is up, so the next drop is a switch; the seconds waited and who held it."""
+    start = time.monotonic()
+    while True:
+        dump = emulator_networks.dumpsys(adb)
+        up = emulator_networks.net_of(emulator_networks.parse(dump), "CELLULAR") is not None
+        if not up or time.monotonic() - start > timeout_s:
+            return {"cellular_wait_s": round(time.monotonic() - start, 1), "cellular_up": up,
+                    "cellular_holders": emulator_networks.cellular_holders(dump)}
+        time.sleep(1)
+
+
 def arm_orders(arms, rounds, seed):
     """Each round's arms: shuffled by `seed` when given, else rotated by one a round."""
     rng = random.Random(seed)
@@ -96,8 +109,9 @@ def run(a):
                     url += f"&arm=fetch&series={a.series}&tag=r{r}-{int(began)}"
                     url += f"&s={a.fetch_origin}" if a.fetch_origin else ""
                 budget = a.fill * max(pace, a.fill_ms / a.fill) / 1000 + 90
+                held = cellular_down(a.adb, a.cellular_down_s) if a.cellular_down_s else {}
                 row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget)
-                row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000})
+                row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000, **held})
                 out.write(json.dumps(row) + "\n")
                 out.flush()
                 print(f"round {r} {arm}: network {row['network']}, "
@@ -400,6 +414,7 @@ def main(argv=None):
     r.add_argument("--to-mobile-at", type=float, default=8, help="s after the dial")
     r.add_argument("--to-wifi-at", type=float, default=20, help="s after the dial")
     r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
+    r.add_argument("--cellular-down-s", type=float, default=0, help="before each try, wait up to this for cellular to go")
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")
