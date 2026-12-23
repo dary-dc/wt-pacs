@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 23:32 UTC
-heartbeat: 2026-12-23 23:35 UTC
+heartbeat: 2026-12-23 23:36 UTC
 by: mxjYtvSL
-outputs: (none yet)
+outputs: review of claude/ws-tunnel-dead-reader a17b37ca1 (PR 781): ready to merge; docs/queue/WS-TUNNEL-DEAD-READER-FIX-REVIEW/findings.md
 
 ## Plan
 
@@ -21,3 +21,16 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 2026-12-23 23:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind. No blocker. Ready to merge: `claude/ws-tunnel-dead-reader`, a17b37ca1 (PR 781). Merge it after #779, or resolve the WIRE.md conflict with #779 as the PR says.
+* §A5 was pushed before the counted run: 92f46476b at 21:53:35, run 51446986333 created at 21:53:41 on its child 0148c6274. The committed rows are the run artifact's, byte for byte (sha256 ef2a7eff…). Every §7.T cell recomputes as printed, from 72 visits.
+* nginx source, read at release-1.28.0 (line 3486) and release-1.24.0: `ngx_http_upstream_process_upgraded` is the same at both tags. It arms timers on upstream write, upstream read and downstream write, and none on downstream read. The theory holds, and T1–T5 hold on the rows.
+* The fix is one listener parameter: the measured keep-alive form. The control arm is the mutant and fails in six of six rounds. Nothing outside the brief changed, and nothing simpler was found. Withdrawing `send_timeout` is right.
+* Gate: this container stops at the WASM prerequisite. The steps it can run pass, and so does the line-doc size check on a scratch merge onto release-v0 (`gate.log`).
+* Minors, for the file's minors row (findings.md):
+  * m1: the product image's nginx.conf sets `keepalive_timeout 65`, not the 75 s the PR says.
+  * m2: what a live idle reader pays is unsaid: one probe every 20 s, the same as on the direct path.
+  * m3: WIRE.md quotes the lab's offset (11.7–12.5 s after the drop), not "about 30 s after the last byte".
+  * m4: the PR also conflicts with #779 on the line doc, which it does not name.
+  * m5: no product test pins `so_keepalive`; a mutant passes the gate.
+In plain words: the measurement and the fix are sound. When the web server sits in front, a reader who disappears while idle had kept their slot for up to an hour. The one setting frees it in about 30 s after their last activity, and nobody still connected is cut. The leftovers are wording and one missing test.
