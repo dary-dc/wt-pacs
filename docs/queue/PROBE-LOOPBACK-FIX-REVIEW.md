@@ -4,6 +4,15 @@ heartbeat: 2026-12-23 06:26 UTC
 by: pBQTw9ti
 outputs: (none yet)
 
+## Plan
+Decides: whether PR 717 (and its companions PR 709, PR 710) are ready to merge as the brief of PROBE-LOOPBACK-FIX asks, or which fix rows they need. Not merged (the row's table line).
+* Read each diff against the brief: loopback bind by number + a test that fails when listener and dialled address differ; why the emulator missed it, from platform source; title-bar fix checked by a tap; WebSocket preflight in plain words; viewer_cells.py's two messages; one design line on in-app relays; CI builds both apps, checksums in the run sheet's steps 6 and 7.
+* Claims rerun: the JVM tests and the viewer_cells tests here where the container can; the CI runs' logs and artifacts read for the rest (no emulator here).
+* Mutants redone: the ::1 bind, the preflight, the two viewer_cells messages.
+* Nothing outside the brief changed; the simpler form looked for; comment budget and the line-doc size step on a scratch merge.
+* Sources: the libcore claim checked against the cited source.
+Ends "ready to merge: branch, commit" per PR, or blockers as appended fix rows and their reviews.
+
 ## Resume
 
 2026-12-23 06:26 UTC: claimed. Next: the brief.
