@@ -4887,6 +4887,14 @@ the counted run; with (b) built, W-jump and W-read rerun, 12 rounds, against the
 fix mutated once. *Output:* the evidence page's §6 and rows on the row's branch; `docs/native/design.md`'s line moved
 if the transfer changes.
 
+*Amended 2026-12-23 by NATIVE-FIRST-VERSION-TRIAL-REVIEW* (`docs/queue/NATIVE-FIRST-VERSION-TRIAL-REVIEW/findings.md` M1):
+by source, the product's server already starts **every** new connection at BBR's 240 000-byte window, the moved
+path's (`series-server` defaults: `Congestion::Bbr`, no `initial_window`; quinn-proto 0.11.19 200 × 1200), and that
+window is above the trial link's 200 000-byte bandwidth-delay product. So (b) as worded changes nothing: drop it, read
+(c) first (start-up pacing from the 333 ms initial RTT, the receive windows, the ack rate), and correct the trial page's
+§5 sentence ("a new connection's congestion window starts small …") in place. The W-jump split is 10 and 14 runs of 24,
+not 9 and 15 (m2).
+
 ### NATIVE-NEW-CONNECTION-TRANSFER-FIX-REVIEW
 
 Blind, §Reviews: the trace read against the rows, the fix against the design rules (one value, what it removes), the
