@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 07:52 UTC
+heartbeat: 2026-12-23 08:25 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket 797c4485c
+outputs: claude/app-trial-no-socket b0edbd933
 
 ## Resume
 
+2026-12-23 08:25 UTC: setup run 51280321799 read: iOS scheme and Android messages hold; 162 throws 'Posting SharedArrayBuffer over MessagePort is not supported' (logcat), so the ring now goes to the window and beside the port; h3 arm: WebView fetch never reaches the lab GET (net log now absolute). Setup run at b0edbd933
 2026-12-23 07:52 UTC: setup run 1 read: iOS scheme holds every pass on 18.6/26.2 but 18.6's cache (as before); fixed an iOS stale-file race; setup run at 797c4485c next; then counted run without [setup]
 2026-12-23 07:39 UTC: setup run 1 read: android messages hold every pass on 133 and 162, change re-dials and paints; shared not offered on 133 (NPE masked it, fixed), 162 not run (port in use, fixed); setup run at 461f717a8 queued; ios setup result pending in run 51273984053
 2026-12-23 07:37 UTC: setup run 51273984053 at 00ccbde2a: h3 job failed (WebView fetch to 10.0.2.2:4443 'Failed to fetch'; flags read), android/ios running; local fix to h3_switch.sh (cert off, net log) unpushed; next: read android/ios, push fixes
