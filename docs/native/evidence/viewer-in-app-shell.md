@@ -124,9 +124,14 @@ folder per run's commit, `setup-<commit>`):
    was neither served nor refused: *derived*, the decoder is a worker started inside the downloader's worker, and its
    module imports bypass the app's interception, so they go to a host that does not exist and the module graph fails
    (a plain `error` event, no message). Not traced in Chromium's source; DevTools did not attach to the nested workers
-   (`8966591b1`). The shell then serves the page over loopback (above). What it costs the route: an Android shell
-   cannot serve this client from `shouldInterceptRequest` (or `WebViewAssetLoader`, which rides on it) while the client
-   starts its decoders from its downloader.
+   (`8966591b1`). The shell then serves the page over loopback (above). What it costs the route, *scope: this shell
+   at WebViews 133 and 162*: served through `shouldInterceptRequest`, the client did not start its decoders. *Corrected
+   2026-12-23 (this said an Android shell cannot serve this client from `shouldInterceptRequest` or
+   `WebViewAssetLoader`):* the rows do not show which context fetched which file (`decoder.js` is logged served once
+   with 1, 2 or 3 decoders asked, and `client/viewer/list.js` `VIEWER_CODE` names `decoder.js` and `frame-buffer.js`
+   among the files the list preloads), so the nested worker's bypass is derived, not shown, and no source was found.
+   The smallest check that would show it, not run: a page on `appassets.androidplatform.net` starting a module worker
+   inside a worker, with one static import, each intercepted path logged.
 
 ## Results, 2026-12-23 (measured, behaviour only)
 
@@ -134,7 +139,9 @@ The protocol above was pushed at `b2b0bf444`, before any run; its one correction
 before the counted Android run. **Counted runs**: iOS, run 51244816959 at `3426e7a67` (no iOS file changed after it),
 rows [`viewer-in-app-shell/run-51244816959-3426e7a67/`](viewer-in-app-shell/run-51244816959-3426e7a67/); Android, run
 51261537959 at `e2e6652ac`, rows [`viewer-in-app-shell/run-51261537959-e2e6652ac/`](viewer-in-app-shell/run-51261537959-e2e6652ac/).
-`python3 lab/viewer-shell/verdict.py` on both gives the table. Every visit wrote its row; no miss, no content or render
+`python3 lab/viewer-shell/verdict.py` on both gives the table. *Added 2026-12-23:* the iOS run was started as a setup
+run (`3426e7a67`'s message) and named counted after its rows were read (`4c497dac0`); no selection is seen, as the
+iOS setup run at `f452cea5c` gives the same table cell for cell. Every visit wrote its row; no miss, no content or render
 process lost. *Corrected 2026-12-23 (this said "no visit timed out"):* one fill stalled, iOS 18.6 round 3 *again*
 (below). Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
 `BE2A.250530.026.F3`, WebViews 133.0.6943.137 (*stock*) and 162.0.8232.0 (*snapshot*).
@@ -171,17 +178,23 @@ came over the wire (the status line's count rose by one), so the loopback socket
   wire instead (8 of 9 fills exact and whole; the ninth stalled, above).
 * **On the emulator every read-back differs by one level from the CPU reference** (frames 0, 28, 55 and 55 windowed,
   both WebViews, every visit), while iOS's Apple GPU and desktop Chromium's SwiftShader (setup above) gave 0. The
-  renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Theory, not
-  traced*: a rounding difference in that translator's shader arithmetic; nothing here tells whether a phone's GPU
-  paints exact. The digests say the decoded pixels are exact; only the paint differs.
+  renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Corrected
+  2026-12-23 (this offered a rounding difference in that translator as the theory):* the read-backs are at zoom 1 but
+  at the emulator's DPR, `1082x2273` device pixels, about 2.63 per CSS pixel, so the painter filters at fractional
+  positions; there [`client/paint/README.md`](../../../client/paint/README.md) already measures "at most 1 code on fit
+  and zooms 2 and 0.5" on SwiftShader, and its exact cells are 1:1 at DPR 1 and 2 only. So Δ 1 is inside the
+  painter's own measured bound at a non-integer DPR, not a cost of the route; the protocol's rule (worst 0) still
+  fails it, as written. A phone's GPU at such a DPR may differ by 1 as well (the README: "the fractional zooms are
+  unproved"). The digests say the decoded pixels are exact.
 
 **Verdict, scope: two iOS simulator runtimes on one Mac runner, one x86_64 Android 16 emulator with two WebViews, CI,
 one HTJ2K series.** The product's viewer page, unchanged but for its start-up guard, runs in both systems' web views
 over the loopback relay: it opens, fills exact, jumps, scrolls, comes back from the background and asks a frame. What
 the route costs, as found: on iOS, the start-up guard (the app-scheme page is never isolated) and, below iOS 26, the
-cache between visits; on Android, the page cannot be served through `shouldInterceptRequest` (setup run 5), so the
-shell serves it over loopback; the emulator's paint is off by one level, which only a phone can confirm or clear. The
-relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+cache between visits; on Android, this shell could not serve the page through `shouldInterceptRequest` at WebViews 133
+and 162 (setup run 5, cause derived), so it serves it over loopback. The emulator's paint differs by one level, inside
+the painter's measured bound at a fractional DPR, not a route cost (*corrected 2026-12-23*). One iOS 18.6 fill
+stalled (§Rerun). The relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
 
 ## Rerun, iOS, 2026-12-23: the stalled fill
 
