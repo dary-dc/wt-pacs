@@ -24,7 +24,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **The first version across a network change** (2026-12-23, `claude/native-first-version`, PR 753): reconnect,
   make-before-break where the old path lives, no move ([`../native/design.md`](../native/design.md) §First version).
-  Its trial, run in emulation (`claude/native-first-version-trial`, draft PR into it;
+  Its trial, run in emulation (`claude/native-first-version-trial`, draft PR 768 into it;
   [`first-version-trial.md`](../native/evidence/first-version-trial.md)): P3–P5 hold, P1 and P2's formula refuted;
   make-before-break stays; the move or an ask by offset, and *nearby*'s depth, go to the owner. Its blind review next.
 
