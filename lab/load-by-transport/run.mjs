@@ -159,12 +159,12 @@ async function startNginx(form, netns) {
   return { k, form, listen: conf.listen, send_timeout: conf.send_timeout, version: spawnSync("nginx", ["-v"]).stderr.toString().trim() };
 }
 
-/** Why nginx closed each tunnel, from its error log: a client or upstream timeout, or a socket error. */
-const tunnelEnds = (log) => ({
-  client_timed_out: (log.match(/client timed out/g) ?? []).length,
-  upstream_timed_out: (log.match(/upstream timed out/g) ?? []).length,
-  connection_timed_out: (log.match(/\(110: Connection timed out\)/g) ?? []).length,
-});
+/** Why nginx ended each tunnel: its error log's messages, each counted, without their connection and addresses. */
+const tunnelEnds = (log) => {
+  const out = {};
+  for (const m of log.matchAll(/^\S+ \S+ \[\w+\] \d+#\d+: \*\d+ (.*?)(?:, client: .*)?$/gm)) out[m[1]] = (out[m[1]] ?? 0) + 1;
+  return out;
+};
 
 /** N browser sessions in one headless Chromium, each its own context, so its own connection; `go` navigates them. */
 async function browserClients(arm, n, cell) {
@@ -250,7 +250,7 @@ async function visit(round, name, n, cell, prev) {
     for (const t0 = Date.now(); Date.now() - t0 < PLACE_WAIT_MS[cell]; await sleep(100)) {
       const open = samples.at(-1)?.open ?? n;
       while (returned.length < n - open) returned.push(Date.now() - finished);
-      if (open === 0) break;
+      if (open === 0 && !samples.at(-1)?.tunnels) break;
     }
     row.places_returned_ms = returned;
     row.places_open_after = samples.at(-1)?.open ?? null;

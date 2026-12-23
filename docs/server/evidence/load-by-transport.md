@@ -369,6 +369,12 @@ recorded beside it. *Predictions*, each judged on all six rounds, seconds from t
 * **T4**, every arm, idle: all 16 sessions survive. Refuted by one lost.
 * **T5**, WS, both vanished cells: every place back within 35 s (§A4's F1 and its keep-alive with the user timeout).
 
+*After the smoke* (run 51443179584, one round, `rows/smoke/tunnel-smoke-clean.jsonl`, not counted; nginx 1.24.0 on the
+runner), two readings change and no prediction: a visit now watches until nginx's tunnels have closed too, not only the
+server's places (the smoke stopped at the places, so a tunnel nginx still held went unread), and nginx's reasons are
+its error log's messages, each counted. T2's "by the server's user timeout" is read as the place returning before
+nginx's tunnel closes.
+
 *Limits*: the runner's distro nginx (its version in every row; the product's image is 1.29), one process
 (`master_process off`, `user root` inside the user namespace), no `http2 on` on the listener (the WebSocket is HTTP/1.1
 either way, *theory*); the page served beside it, not by nginx, so a keep-alive's cost to the page's own connections is
