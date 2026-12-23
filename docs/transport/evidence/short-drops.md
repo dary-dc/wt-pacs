@@ -156,7 +156,11 @@ Safari 27.2 served every ask on both runners; Chrome's `h3` asks went over `h3`,
 6 of 6 a runner): Safari did not take the Alt-Svc for this origin, so its `h3` arm is `fetch` over HTTP/2 and reads as P6,
 not P7. Firefox 162.0 armed but never saw the cut: the driver's script set the page's global and the page did not see it;
 the rig now passes the cut through the root element's data attributes, every browser alike. The `pf` filter checked in
-`where.txt`: a request during it timed out with the address present, one after it served.
+`where.txt`: a request during it timed out with the address present, one after it served. A second setup run
+(51256934065, `1d4d978cd`): every browser served every control ask on both runners, Firefox's `h3` over `h3`.
+
+**Counted**: the workflow's run line set to the full protocol at the commit after `1d4d978cd`; this page and its
+predictions unchanged since `f91cccf2e` but for this section.
 
 ## 3. Should the client hold its asks while the network is away?
 
