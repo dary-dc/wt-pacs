@@ -415,3 +415,48 @@ addition puts it back; a test reproduces the frozen window without a browser and
 the product changed. If you want, the next step is §10's run again with the fix, to see whether it gives the fast
 start without the cost. Separately, quinn's Startup window has no ceiling (a typo against Google's code); nothing here
 shows it hurting, and the default controller remains your call (§9).
+
+## 15 · The patch with its first sample, on the same rig (pre-registered before its rows)
+
+*Fixed 2026-12-23 by the session that builds and runs it, before any counted row; the owner's word for a lab-only run
+12-23. The default build does not change.*
+
+**The decision:** is the clock-at-start patch, with §13's line, worth proposing? Whether it then enters the product or
+goes to quinn is the owner's.
+
+| outcome on WTf, the patch with the line | leads to |
+| --- | --- |
+| all three pass (below) | proposed to the owner: into the product's build or to quinn; the cell `300-40` as a second check |
+| any one fails | set aside; this page names the failing reading and what would bring it back |
+| WT has fewer than 3 slow visits of 20 and WTs none | the late start cannot be compared: say so; the other two tests still read |
+
+* **The change, lab only.** `patches/quinn-proto-0.11.19-probe-rtt-clock-at-start.patch` gains §13's line in `on_ack`:
+  `if self.min_rtt.is_zero() || self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min()`, under the same
+  feature `lab-probe-rtt-clock-at-start`. Test: `server/tests/bbr_window.rs` (renamed
+  `bbr_s_window_after_startup_follows_the_link_when_the_probe_rtt_clock_starts_with_the_connection`): with the feature,
+  BBR's `min_rtt` at 2 s is 40 ms and its window over 4 MB; the patch at `1cf3b2aa2` (no line) fails it (`0ns` against
+  `40ms`, measured); the default build passes it; `bbr_s_first_probe_rtt_…` still passes with the feature (the clock is
+  kept).
+* **Arms**, all traced, all the `lab-get,telemetry` build: **WT** (today's `bbr`), **WTs** (the feature, its patch as at
+  `1cf3b2aa2`: §11's arm), **WTf** (the feature with the line). The workflow builds WTs from that commit's patch file;
+  both patched servers print `probe_rtt_clock_at_start`, the arm names them.
+* **Rig:** §10's: §7's rig, no net log, cell `1000-40`, run `5`, ten rounds, both kinds, seed
+  `wt-start-first-sample-2026-12-23`, interleaved in the seeded order: 60 visits, 20 an arm. Workflow
+  `.github/workflows/wt-start-first-sample.yml` on a push to `claude/wt-start-window-read`, plan
+  `lab/wt-start-mode/plan-first-sample.json`; a smoke (one round, 6 visits) first, not counted.
+* **Reading** (`split.py`, as §11's plus three columns): late starts (F0 ≥ 350 ms); **held**: BBR past Startup at the
+  visit's end with its window under 1 MB (on §11's rows it marks the 7 WTs visits §11 named and no WT visit, checked
+  before this run); **lost bytes**: quinn's count at the visit's end (bytes it declared lost and sent again), visits with
+  any and their median; F0 median against WT's with a 95 % bootstrap interval (seeded, 10 000 resamples); the plain
+  fills; BBR's modes to frame 0.
+* **The three tests (pass):** (1) WTf's late starts no more than WTs's; (2) no WTf visit held; (3) WTf's F0 not slower
+  than WT's: the interval of the median difference does not lie wholly above 0. **Reported, not judged:** lost bytes,
+  the plain fills, F0 against WT's fast visits.
+* **Predictions (theory, §13):** WTf as WTs to frame 0: no ProbeRtt before it, every visit fast, F0 median ~280 ms (the
+  line changes `min_rtt`, and in Startup the window grows by what is acknowledged whatever the target: §13's second
+  line), so test (3) passes with WT's late starts in its median; no visit held, its window past Startup 13–29 MB as WT's
+  ProbeBw ones; plain fills as WTs's unheld ones (~580 ms). WT as §11 (10 or more of 20 late). WTs as §11 (7 held of
+  20, within chance). **Refuted by** any WTf visit late, any held, or test (3) failing.
+* **Not read here:** 10 s in (the first ProbeRtt, as today's every later one), other cells, a phone, another browser,
+  `cubic-restart`, the second line of §13.
+* **Fixtures and limits:** §5's.
