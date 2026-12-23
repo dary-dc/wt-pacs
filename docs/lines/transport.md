@@ -92,7 +92,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
-* **Wire asks trimmed** (#687) onto the gather, draft #750; #641's goodbye kept as `EndSession`. CI green (once red at the strip check).
+* **Wire asks trimmed** (#687) onto the gather, draft #750; #641's goodbye kept as `EndSession`. Green CI.
 
 ## PRs
 
@@ -103,7 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #687, #750 | wire asks trimmed, onto the gather (`claude/release-wire-asks-trim`) | draft, its review next |
+| #687, #750, #757 | wire asks trimmed, onto the gather (`claude/release-wire-asks-trim`); #757 its relay fix | drafts; #757's review next |
 
 ## Owed runs
 

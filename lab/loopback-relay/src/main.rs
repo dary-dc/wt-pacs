@@ -154,14 +154,10 @@ fn fod_framed(json: &str) -> Vec<u8> {
     framed
 }
 
-/// The upgrade URL's `ask=` as the FoD message raw QUIC sends in its place: `docs/WIRE.md` §The raw QUIC mapping.
+/// The upgrade URL's one opening ask, `ask=fill:A-B`, as the FoD message raw QUIC sends in its place: `docs/WIRE.md` §The raw QUIC mapping.
 fn opening_ask(query: &str) -> Option<String> {
     let ask = query.split('&').find_map(|f| f.strip_prefix("ask="))?;
     match ask.split_once(':')? {
-        ("frame", n) => Some(format!(
-            r#"{{"op":"request_frame","frame":{}}}"#,
-            n.parse::<u32>().ok()?
-        )),
         ("fill", range) => {
             let (from, to) = range.split_once('-')?;
             let (from, to) = (from.parse::<u32>().ok()?, to.parse::<u32>().ok()?);
@@ -251,7 +247,7 @@ async fn read_envelope(uni: &mut quinn::RecvStream) -> Result<Vec<u8>> {
 mod tests {
     use super::opening_ask;
 
-    /// The two opening asks the server reads become the FoD messages it would read in their place; anything else, none.
+    /// The one opening ask the server reads, `fill:A-B`, becomes the FoD message it would read in its place; anything else, `frame:N` included, none.
     #[test]
     fn an_opening_ask_becomes_its_fod_message() {
         assert_eq!(
@@ -259,9 +255,10 @@ mod tests {
             Some(r#"{"op":"stream_frames","from":0,"to":55}"#)
         );
         assert_eq!(
-            opening_ask("x=1&ask=frame:7").as_deref(),
-            Some(r#"{"op":"request_frame","frame":7}"#)
+            opening_ask("x=1&ask=fill:3-3").as_deref(),
+            Some(r#"{"op":"stream_frames","from":3,"to":3}"#)
         );
+        assert_eq!(opening_ask("ask=frame:7"), None);
         assert_eq!(opening_ask("ask=fill:a-3"), None);
         assert_eq!(opening_ask("ask=whole"), None);
         assert_eq!(opening_ask("other=1"), None);
