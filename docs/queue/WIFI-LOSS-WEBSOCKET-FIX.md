@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 15:14 UTC
-heartbeat: 2026-12-23 16:31 UTC
+heartbeat: 2026-12-23 16:35 UTC
 by: nCoYaJXT
 outputs: claude/wifi-loss-websocket-fix 69ebb10fe, PR 759
 
@@ -18,3 +18,13 @@ outputs: claude/wifi-loss-websocket-fix 69ebb10fe, PR 759
 2026-12-23 15:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Draft PR 759 (`claude/wifi-loss-websocket-fix`, 69ebb10fe) into `claude/release-v0`, not merged; its review WIFI-LOSS-WEBSOCKET-FIX-REVIEW is next.
+Causes (*derived* from the rows and the code): (1) silence after Wi-Fi's loss reached `lost(true)`, which moved the page to the WebSocket. Its module was fetched while the network was down, so that fetch failed and left an error on the status line. (2) The setup run's stall is a defect of its own. A WebSocket reset ended the media stream cleanly, and the cut frame was reported `truncated` before the session read closed. The downloader then failed the run by name and never dialled again.
+Fix: (a) silence moves the page only when no network switch came since the session opened, a switch being a new `navigator.connection.type` or `offline`; a new estimate does not count. (b) not taken. (c) a lost ask's error clears once its frame is shown. The WebSocket session now reads closed from its `close` event. Each change was tested in node and mutated.
+Measured on the Android emulator, run 51376401967 at 2d58d522f against `19b9465fa`, 3 rounds, both Wi-Fi scenarios: the fix had every check 3/3 and 0 of 6 visits on the WebSocket; the release moved 1 of 6 (no false error this time). Every frame was exact. 1 of 6 is too few to prove the fix alone; the node tests prove the rule. The pre-registered "most of 6" for the release was refuted and is corrected in place.
+Safari's rule is unchanged: `fallback-check.mjs` passes 18/18 at both commits (runs 51376401843, 51382563098) and in this container.
+Void runs: 51367516462, 51371949003 and 51375990149/51375990425. The first fix's page did not parse because `viewer.js` declared a second `shownAt`.
+Gate: the full gate stops at the WASM prerequisite here (no wasm-pack, not installed). Its steps were run one by one and are green, except 3 `check_links` failures that `claude/release-v0` already has. Logs are in this row's folder.
+Fixtures: one emulator image (Chrome 133, software GPU), one 160-frame synthetic series, the emulator's NAT. Not tested: a phone, or Safari/Firefox switching between two live networks, where silence still moves the page.
+For the owner: when Wi-Fi dropped, the page sometimes mistook the pause for a broken link and switched to the slower backup for the rest of the visit. Once that left a false error, and once the page stopped. Now a network change reconnects the normal way, a backup link cut mid-picture asks for that picture again, and a stale error clears. Safari still gets its backup as before.
