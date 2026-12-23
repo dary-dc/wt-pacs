@@ -43,7 +43,7 @@ drop without `remote_may_migrate` (`:3862–3866`, the server's `migration`); `p
 
 ## M1–M5, m1–m4: closed
 
-M1 0.08–0.23 with the split stated; M2 the app's own dial subtracted; M3 the rule verbatim (`native-migration.md:343–345`);
+M1 0.08–0.23 with the split stated; M2 the app's own dial subtracted; M3 the rule verbatim (`native-migration.md:343–344`);
 M4 two §3 rows, labelled theory; M5 corrected the other way, rightly: the release's `port-only-mapped` patch compares
 `to_canonical()` (`mod.rs:3105`), `port-only-change.md` §Verdict, so the review's "every move resets" was out of date;
 m1 one count ("from the 8th"); m2 each price beside its claim; m3 no ledger word left (`grep`); m4 the M2 row names the validation.
