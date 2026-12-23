@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 01:12 UTC
+heartbeat: 2026-12-23 01:41 UTC
 by: YiARDsAA
 outputs: claude/viewer-in-app-shell 187b1cbd7
 
 ## Resume
 
+2026-12-23 01:41 UTC: Setup run 51213315427: iOS done (first, fill, return-ask hold on both runtimes; cache read 0 on 18.6, 56 on 26.2; jump/scroll lost to a shell race, fixed locally). Android stock arm still running. Next: Android rows, fix, push, counted run.
 2026-12-23 01:12 UTC: Waiting on CI run 51213315427 (series done; ios, android running). Relay test's two mutants killed.
 2026-12-23 00:59 UTC: CI run 51213315427 at 7229143d3 in progress (setup run). Gate: this container lacks wasm-pack and the wasm target (gate stops at prerequisites, not installed); consumer.test.mjs fails by design (the guard relaxed on this branch). Next: read the run's jobs, fix setup failures, push, then counted run and §Results.
 2026-12-23 00:56 UTC: Protocol pushed at b2b0bf444 (before any counted run); workflow at 7229143d3. Next: read the CI run (gh api actions/runs?branch=claude/viewer-in-app-shell), fix setup failures, then the counted run, results into docs/native/evidence/viewer-in-app-shell.md §Results.
