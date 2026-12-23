@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 14:59 UTC
-heartbeat: 2026-12-23 14:59 UTC
+heartbeat: 2026-12-23 15:01 UTC
 by: CmZCAgxC
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file. No
 
 ## Resume
 
+2026-12-23 15:01 UTC: page pushed 14:19:27 before first row 14:20:27, page above Results unchanged; summaries recompute exactly, independent bootstrap agrees; found: J1 LTE vs PR misquoted (+378 is vs REL; vs PR +134 [95,327] n5), owner text 0.4-1.3 s should be 0.1-1.3; voids per arm unreported (PR 33/96). Next: code diff, arms at best, line doc size.
 2026-12-23 14:59 UTC: claimed. Next: the brief.
 
 ## Result
