@@ -201,8 +201,6 @@ jobs:
       IMAGE: system-images;android-36;google_apis;x86_64
       GRADLE_DIST: gradle-8.14.3
       SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
-      ANDROID_USER_HOME: /home/runner/.android
-      ANDROID_AVD_HOME: /home/runner/.android/avd
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -218,6 +216,9 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: SDK, image and AVD
         run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
           sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true

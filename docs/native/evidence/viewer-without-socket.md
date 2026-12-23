@@ -39,7 +39,7 @@ to its stand-in native part over one (the relay stands in for an in-process QUIC
 passes it to the downloader's worker, where the carrier runs.
 
 **HTTP/3 `fetch`** needs a frame door on HTTP/3 at the server, which the product does not have; the lab's
-(`server/src/transport/lab_get.rs` on `claude/frames-over-http3-design`) serves a synthetic series, not the viewer's. So
+([`server/src/transport/lab_get.rs`](https://github.com/dary-dc/wt-pacs/blob/8c7d66454f47753f6b98e52a09ba1814a71f3c4a/server/src/transport/lab_get.rs) at `8c7d66454` on `claude/frames-over-http3-design`) serves a synthetic series, not the viewer's. So
 this link is run apart, not in the viewer: the question it answers is [`ways-into-an-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-options/docs/app/evidence/ways-into-an-app.md)
 §6's, whether the web view's HTTP/3 connection **moves** with the network (the server sees the same connection from a
 new address) or is **re-dialled** (a new handshake), which Chromium's sources leave open for WebView (its O4 against O5).
