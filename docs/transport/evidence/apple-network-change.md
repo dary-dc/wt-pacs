@@ -10,18 +10,19 @@ the phone's rows), and repeats neither.*
 
 **The answer in short.** Safari does not migrate HTTP/3 (WebKit never opts in, *source*), but that is not why a reader
 on Safari loses the session: the product's session is WebTransport, which no browser migrates, Chromium on Android
-included. On two macOS runners (loopback) Safari 27.2 failed its WebTransport session at the page's first send after the session's
-address went, 12 of 12, 3 s gone or 20 s, while the WebSocket rode out 3 s (*measured*, loopback, 6 of 6). So where the
-page sends into a loss, the re-dial starts at that send, and a 3 s loss costs one too; with nothing sent, see §2's
-`quiet` cell. *(Corrected 2026-12-23: this said Safari ended the session 0.04–0.18 s after the address was removed and
-a 3 s loss ended it as surely as a 20 s one, "so the re-dial starts at once, and every loss costs one". Every cut round
-had an ask within 0.2 s of the cut, and the close came with it: the run cannot tell a lost path noticed from a send
-failed.)* On the product's numbers a move would
-save at least the re-dial's round trips and the transport file, 0.20–0.57 s of the viewer's 1.7–3.0 s wait, plus an
-unmeasured share of the device's switch and noticing (one Android phone, Chrome; no Apple device), and a better re-dial
-takes back part of that on the web (*derived*). *(Corrected 2026-12-23: this said the move would save "0.2–0.56 s of a
-1.6–2.7 s wait", a floor written as the saving, against the lab page's wait without the transport file.)* The share of readers on Apple devices is not known. "The product must be native"
-does not follow; what would make it follow is in §5.
+included. On two macOS runners (loopback) Safari 27.2 failed its WebTransport session at the page's first send after the
+session's address went, 12 of 12, 3 s gone or 20 s, while the WebSocket rode out 3 s (6 of 6); with nothing sent, the
+session carried on through 3 s and 20 s and served the next ask (12 of 12, §2's `quiet` cell) (*measured*). So Safari
+learns of a loss only at a send: where the page sends into a loss, the re-dial starts at that send and a 3 s loss costs
+one; a loss nobody sends into costs nothing. *(Corrected 2026-12-23: this said Safari ended the session 0.04–0.18 s after
+the address was removed and a 3 s loss ended it as surely as a 20 s one, "so the re-dial starts at once, and every loss
+costs one". Every cut round had an ask within 0.2 s of the cut, and the close came with it.)* On the product's numbers a
+move would save at least the re-dial's round trips and the transport file, 0.20–0.57 s of the viewer's 1.7–3.0 s wait,
+plus an unmeasured share of the device's switch and noticing (one Android phone, Chrome; no Apple device), and a better
+re-dial takes back part of that on the web (*derived*). *(Corrected 2026-12-23: this said the move would save "0.2–0.56 s
+of a 1.6–2.7 s wait", a floor written as the saving, against the lab page's wait without the transport file.)* The share
+of readers on Apple devices is not known. "The product must be native" does not follow; what would make it follow is in
+§5.
 
 ## The chain, link by link
 
@@ -207,14 +208,16 @@ to the session's address is `interface: lo0`, and `route get` on `en0`'s own add
 * **P2 refuted**: Safari's WebTransport session is not left hanging when a send meets a dead path; it failed at the
   page's first send after the address went (6 of 6, 0.04–0.18 s after the cut), and the product's client failed that ask
   "session closed" at once. Where the page sends into the loss, the noticing `D_wt` on Safari is that send's, not the
-  client's 3 s timer; with nothing sent it is not measured here. *(Corrected 2026-12-23: this said "Safari ends it within
+  client's 3 s timer; with nothing sent Safari ended nothing in 20 s (the `quiet` cell, 12 of 12), so `D_wt` on Safari
+is the next send's. *(Corrected 2026-12-23: this said "Safari ends it within
   0.04–0.18 s of the address's removal" and "`D_wt` on Safari is about a tenth of a second": every round sent within
   0.2 s of the cut, so the time is the page's ask's, not Safari's noticing.)*
 * **P3 held**: the WebSocket is not closed within 15 s (6 of 6).
 * **P4 refuted**: a 3 s loss of the address, with the page asking a frame inside it, ended Safari's WebTransport session
   every time (6 of 6); the session did not wait for the path to come back. So on Safari a short loss that a send meets
   costs a re-dial, where the stack allowed otherwise (the same addresses came back; the server would have kept the
-  connection to its idle timeout). *(Corrected 2026-12-23: this said "a 3 s loss of the address ends Safari's
+  connection to its idle timeout). With nothing sent, a 3 s and a 20 s loss were ridden out on the same session (the
+`quiet` cell, 12 of 12): the re-dial is the send's cost, not the loss's. *(Corrected 2026-12-23: this said "a 3 s loss of the address ends Safari's
   WebTransport session every time" and "every short loss costs a re-dial"; a loss with nothing sent was not run.)*
 * **P5 held**: the WebSocket rides a 3 s loss, served 0.06–2.11 s after the restore (6 of 6; four of six near 2.1 s,
   TCP's retransmission backoff, *theory*).
@@ -273,6 +276,41 @@ pending (no timer in `client/transport/ts/session.ts` or `ws-session.ts`); the s
 **Its verdict moves** this page's `D_wt` lines (§2's P2, §3) and short-loss lines (§2's P4, §5, the answer in short, the
 owner's words) and the `docs/transport/design.md` line, whichever way it comes out.
 
+#### Run, results and verdict (2026-12-23)
+
+**Run**: `51212532825` at `8688247a0`, 2026-12-23 00:51–00:59 UTC, both runners through all 12 rounds; this section was
+pushed at `35748ed1f`, before it. Same runners, macOS and Safari builds as §2's (`where.txt`). Raw rows:
+[`lab/apple-network-change/rows/quiet-51212532825/`](../../../lab/apple-network-change/rows/quiet-51212532825/), laid out as §2's
+(`rows.jsonl` byte-identical to the artifact's, `cmp`). Not counted: run `51213858528`, started by the push of these rows,
+cancelled before its rounds.
+
+**Results** (*measured*, behaviour only). Every round armed; every frame exact; the address gone 3.13–4.24 s (`blip`,
+the driver's own calls adding to the 3 s) or 20.11–20.28 s (`lost`). Times marked R from the restore.
+
+| arm | cut | before the restore | the first ask after it (asked R+1.01–1.07 s) | `macos-15` | `macos-26` |
+| --- | --- | --- | --- | --- | --- |
+| `wt` | blip | no `closed` | served on the same session, then two more | 3 of 3, R+1.03–1.05 s | 3 of 3, R+1.02–1.07 s |
+| `wt` | lost | no `closed` | as blip | 3 of 3, R+1.04–1.07 s | 3 of 3, R+1.04–1.08 s |
+| `ws` | blip | — | as blip | 3 of 3, R+1.03–1.07 s | 3 of 3, R+1.04–1.07 s |
+| `ws` | lost | — | as blip | 3 of 3, R+1.05–1.06 s | 3 of 3, R+1.01–1.07 s |
+
+Every `wt` row's `closed` comes 0.50–0.51 s after its last frame, `closeCode` 0: the page's own `session.close()` after
+its pace, not Safari's. The server logged each of the 12 `wt` sessions `closed by peer`, none `timed out`. No `wt` round
+had frame 2 arrive within 25 ms of the cut (the nearest 0.026 s before it), so the owed-acknowledgement case Q1 names was
+not met. `online` stayed empty in every row.
+
+**Verdict, with its scope.**
+
+* **Q1 and Q2 held**: with nothing sent, Safari did not end its WebTransport session when its address went, in 3 s or in
+  20 s, and the same session served the next ask (12 of 12). With §2's rows: Safari learns of a lost address at a send,
+  not by itself. So on Safari `D_wt` is the next send's: the reader's next ask, or a pending ask's own traffic; a short
+  loss nobody sends into costs the reader nothing.
+* **Q3 held**: the WebSocket served the first ask after the restore, 12 of 12.
+* **Scope**: as §2's (two macOS runners, Safari 27.2, loopback, an address removed from an interface that stays up),
+  losses up to 20 s against a server idle timeout of 30 s (*theory*: quinn's default). Not a loss that keeps the address
+  (no send error at all), not an iPhone; whether iOS's framework fails a session on a lost Wi-Fi interface with nothing
+  sent is the device reading this cannot replace.
+
 ## 3. What a reader on Safari feels: a new dial against a moved connection
 
 On the product's own numbers (network-change.md §4's terms, §5's rows: one Android phone, Chrome 158, its carrier, `usb_cine`;
@@ -290,8 +328,9 @@ dead path, which a move never pays (*theory*, network-change.md §2). *(Correcte
 0.2–0.56 s of the 1.6–2.7 s the reader waited".)* The rest is the phone's switch `S` and the noticing `D`, which the rows
 cannot split (network-change.md §5: no OS network event); a move pays `S` too (*theory*), and for `D` only in the part where the OS tells a native app sooner than the page learns. On
 Safari that part is small where §2's run reaches and the page is asking: Safari failed the session at the first send
-after its address went (*measured*, macOS, loopback), so the product's re-dial starts then, not after its 3 s timer; with
-nothing sent it is not measured, nor on an iPhone. *(Corrected 2026-12-23: this said "Safari closed the session
+after its address went (*measured*, macOS, loopback), so the product's re-dial starts then, not after its 3 s timer;
+with nothing sent Safari did not notice in 20 s (§2's `quiet` cell), so `D_wt` there is the reader's next ask's; not
+measured on an iPhone. *(Corrected 2026-12-23: this said "Safari closed the session
 0.04–0.18 s after its address went", as if Safari noticed the loss.)* A half-received frame, sent again whole on a re-dial, is the one more loss (`X(F)` against `X(f)`).
 
 **What a better re-dial removes on Safari** (*theory*): `T`, by not fetching the transport file again before a re-dial
@@ -313,8 +352,9 @@ resent partial frame as a move's alone.)*
 **A short loss** (*measured* where §2 reaches, scoped by its `quiet` cell): where a send meets a 3 s loss, Safari ends the
 WebTransport session and the reader pays a whole re-dial, `D_wt + T + 2.1R + R + X(F)` after the gap, for an outage the
 server would have kept to its 30 s idle timeout; a native connection that is not failed by its send, or the WebSocket,
-pays the gap and its retransmission's wait (§2: the WebSocket's ask served 0.06–2.11 s after the restore, 6 of 6). This
-cost is outside the sums above, which are for a switch.
+pays the gap and its retransmission's wait (§2: the WebSocket's ask served 0.06–2.11 s after the restore, 6 of 6). Where
+nothing is sent during the loss, Safari's session rides it and the reader pays nothing (§2's `quiet` cell, 3 s and 20 s,
+12 of 12). This cost is outside the sums above, which are for a switch.
 
 ## 4. What a native app gains on Apple, stack by stack (*source* where quoted, else *theory*)
 
@@ -370,7 +410,8 @@ is true but is not the reason:
 re-dial on Safari comes within one or two round trips of a native move. §2's run took one candidate refuter off the
 table where a send meets the loss: Safari does **not** ride out a short loss on the same session then (a 3 s loss with
 an ask inside it ended it, 6 of 6), so on Safari a short outage that a moved or a patient connection would survive costs a
-re-dial; and Safari tells the page at that send, so the re-dial is not late while the page is asking. *(Corrected
+re-dial; and Safari tells the page at that send, so the re-dial is not late while the page is asking. A short loss nobody sends
+into was ridden out (the `quiet` cell, 12 of 12), so that refuter stands for a reader between asks. *(Corrected
 2026-12-23: this said "a 3 s loss ended it" and "Safari tells the page at once", without the send the run made in every
 gap.)* **What would strengthen it**: the same early close on an iPhone for losses that keep the
 address (a short outage; a cell-to-cell change, which by network-change-ranking.md keeps it and should not touch the
@@ -401,8 +442,9 @@ is already how the viewer works. We then drove the real Safari on two of GitHub'
 from under a live connection while the page kept asking for images. Safari dropped our connection the moment the page
 next sent a request, and told the page then, so the viewer can reconnect straight away rather than wait for its own
 3-second timer; but it dropped it even when the address came back after 3 seconds, so on Safari a short drop that a
-request runs into costs a reconnect (the slower WebSocket backup rode out the 3 seconds). Whether Safari also drops a
-connection that sends nothing during the drop was not tested by that run; a second run asks it (§2, `quiet`).
+request runs into costs a reconnect (the slower WebSocket backup rode out the 3 seconds). A second run kept the page
+silent during the drop: then Safari kept the connection through 3 and 20 seconds and the next image came over it, every
+time, so a reader who is not loading anything when the network blinks loses nothing.
 *(Corrected 2026-12-23: this said Safari dropped the connection "within a fifth of a second" and that "every short drop
 costs a reconnect".)* On our own measured numbers (one Android phone in Chrome; no Apple device), a reconnect costs at least a fifth to
 half a second more than a moved connection would, out of the 1.7 to 3.0 seconds the viewer would wait when a phone leaves
