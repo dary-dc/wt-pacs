@@ -91,7 +91,7 @@ async function run(kind) {
             if (e.network) networks.push(e);
             continue;
           }
-          if (rows.native.filter((x) => x.decodeThread).length === 0) rows.native.push({ decodeThread: e.thread });
+          if (rows.native.filter((x) => x.collectThread).length === 0) rows.native.push({ collectThread: e.thread });
           const info = { index: e.frame, exact: e.exact, reason: e.reason, width: meta.width, height: meta.height, bits: meta.bitsStored,
             components: meta.channels ?? 1, signed: !!meta.signed, min: e.min, max: e.max, route: "htj2k", stamps: {} };
           controller.take({ frameIndex: e.frame, info });
@@ -100,7 +100,7 @@ async function run(kind) {
     })();
     controller.issuedAt = now();
     controller.store.link(downloader, []);
-    // The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away, so the fill crosses it.
+    // The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away.
     if (kind === "change") controller.store.want([0], 1);
     else controller.store.want(controller.want(), controller.decodeFirst);
     await until("first frame", () => rows.shown.some((s) => s.i === 0), SECONDS(120));

@@ -117,7 +117,7 @@ for (const name of fs.readdirSync(out).filter((d) => /^\d+-(plain|change)$/.test
   const networks = rows.native.filter((e) => e.network);
   const row = { system, visit: name, pass, checks, missing: rows.missing, errors: rows.errors, fillMs: fill?.fillMs, dials, networks,
     ended: rows.native.filter((e) => e.ended !== undefined), renderer: rows.paints[0]?.renderer, paintThread: rows.paints[0]?.thread,
-    decodeThread: rows.native.find((e) => e.decodeThread)?.decodeThread };
+    collectThread: rows.native.find((e) => e.collectThread)?.collectThread };
   if (kind === "change") row.changeFill = { go: step("go")?.at, fillAt: fill?.at, networksAt: networks.map((e) => e.at) };
   failed += pass ? 0 : 1;
   console.log(JSON.stringify(row));
