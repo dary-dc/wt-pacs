@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 19:58 UTC
+heartbeat: 2026-12-23 20:19 UTC
 by: fiEUu1wf
-outputs: claude/native-load-run 58e405e8d
+outputs: claude/native-load-run 2d9a476a2
 
 ## Resume
 
+2026-12-23 20:19 UTC: §7 Results pushed (2d9a476a2); hold run 2 rerun (51417121178) still running. Next: design.md lines (native, transport), line doc, fix rows WS-DEAD-READER-FIX(+REVIEW) on the ledger, PR into claude/native-load-baseline, ledger done.
 2026-12-23 19:58 UTC: counted: main (8 jobs) and hold run 1 still running, hold run 2 rerun running; second and trace rows in. Next: rows, summary, §Results.
 2026-12-23 19:38 UTC: counted: trace and second-order jobs done; main and hold running. Next: rows, summary, §Results.
 2026-12-23 19:19 UTC: counted run 51411941859 in progress; hold run 2 stopped on a /proc race, fixed at 58e405e8d and rerun as run 51417121178 (only that job). Next: collect rows of both runs into lab/load-by-transport/rows/counted/ (drop the stopped hold run 2 partial to rows/stopped/), summary.py, §Results.
