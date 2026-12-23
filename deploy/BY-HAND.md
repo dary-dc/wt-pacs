@@ -11,11 +11,13 @@ and an ARM64 runner beside an nginx serving another site (§What the proof ran).
 * one image, `ghcr.io/dary-dc/wt-pacs-server:<commit>`, and one container of it, `wt-pacs-server`, on the host's
   network; the web image is pulled only to copy the page out of it, then removed;
 * the page's files, `/srv/wt-pacs-pages/<commit>/`, served through the link `/srv/wt-pacs`;
-* one nginx site, `zz-wt-pacs.conf`, in the folder the host's nginx includes;
+* one nginx site, `zz-wt-pacs.conf`, in the folder the host's nginx includes, rendered from
+  `/etc/wt-pacs/site-<commit>.conf` (one per commit held);
 * two certificate files, copies of the host's, `/etc/wt-pacs/tls/cert.pem` and `key.pem`;
 * the io_uring seccomp profile, `/etc/wt-pacs/seccomp-uring.json`;
 * the folders `/srv/wt-pacs-studies` (the series, read-only to the server) and `/srv/wt-pacs-wt` (what the server
-  writes for nginx: emptied at each start, so it holds nothing else).
+  writes for nginx: emptied at each start, so it holds nothing else);
+* `/tmp/wt-pacs-default.before`, step 1's note of the default server, until step 1's undo.
 
 Nothing else: no clone, no compose, no compiler, no script left on the host. Docker and nginx are the host's.
 
@@ -90,7 +92,8 @@ check() {
 `H2` is `http2 on;` only where the directive exists, nginx 1.25.1 or later built with the HTTP/2 module (of `http2 on;`:
 "This directive appeared in version 1.25.1.", nginx.org, `ngx_http_v2_module`). Before it the page is served over
 HTTP/1.1: the older `listen … http2` parameter belongs to the address and port, not to one site, so it would turn HTTP/2
-on for the host's other sites on that port (*theory*, from nginx.org, `listen`; not run here).
+on for the host's other sites on that port (*measured* on 1.24.0 and 1.31.11:
+[`server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand).
 
 ## 1. Read only
 
@@ -104,7 +107,8 @@ empty 'ss -Hlntu | grep -E ":(4433|8765)\s"'
 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs 2>/dev/null'
 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
-openssl x509 -in "$CHAIN" -noout -subject -ext subjectAltName -enddate && test -r "$KEY"
+openssl x509 -in "$CHAIN" -noout -subject -ext subjectAltName -enddate
+test -r "$KEY"
 ls -l "$FROM/$SERIES.sbnd" "$FROM/$SERIES.metadata.json"
 curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' > /tmp/wt-pacs-default.before; cat /tmp/wt-pacs-default.before
 ```
@@ -151,7 +155,9 @@ find /srv/wt-pacs-studies -mindepth 1 -delete
 ```sh install
 install -o 10001 -m 0644 "$CHAIN" /etc/wt-pacs/tls/cert.pem
 install -o 10001 -m 0600 "$KEY" /etc/wt-pacs/tls/key.pem
-cmp "$CHAIN" /etc/wt-pacs/tls/cert.pem && cmp "$KEY" /etc/wt-pacs/tls/key.pem && ls -l /etc/wt-pacs/tls
+cmp "$CHAIN" /etc/wt-pacs/tls/cert.pem
+cmp "$KEY" /etc/wt-pacs/tls/key.pem
+ls -l /etc/wt-pacs/tls
 ```
 
 A copy, not a mount of the files where they are: a key kept `0600` by root is unreadable to uid 10001, and a tool that
@@ -230,7 +236,8 @@ curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' | diff
 
 The file's name sorts it after the host's own sites, so a request for a name no site has still reaches the host's
 default server, which the `diff` shows unchanged. `nginx -t` refusing it leaves the running nginx as it was: undo now,
-before anything else reloads nginx. **Undo:**
+before anything else reloads nginx. With this site, nginx 1.24.0 warns `duplicate extension "js"` at every `nginx -t`
+and reload (*measured*, the proof's runs); it is a warning only, and the proof's checks pass beside it. **Undo:**
 
 ```sh undo
 rm -f "$SITES/zz-wt-pacs.conf" && nginx -t && nginx -s reload
@@ -283,10 +290,12 @@ rm -rf "/srv/wt-pacs-pages/$COMMIT" "/etc/wt-pacs/site-$COMMIT.conf"
 COMMIT=$NEW
 ```
 
+`COMMIT=$NEW` holds in this shell only: write the new commit into step 0's `COMMIT` before a new shell runs it.
+
 ## Undo everything
 
-Each step's **Undo**, from step 9 back to step 1. The host is then as step 1 found it, but for what Docker caches of the
-web image's layers, which `docker rmi` removed with it.
+Each step's **Undo**, from step 9 back to step 1; during an update, the way back first (not run by the proof).
+The host is then as step 1 found it, but for what Docker caches of the web image's layers, which `docker rmi` removed with it.
 
 ## Cores
 
