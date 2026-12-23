@@ -19,6 +19,7 @@ entries leave the file, and git keeps them (N4 of the worker-usage design, on `c
 | PACS receive and metadata | receive what the PCS sends, build and update each study's store, serve by UID | [`metadata.md`](metadata.md) | 2026-10-29; branches 2026-11-20 |
 | 2D viewer | a 2D DICOM viewer product on the client, breast reading first (paused) | [`viewer.md`](viewer.md) | 2026-11-12; branches 2026-11-20 |
 | native | a native client on raw QUIC, without the browser's limits (paused) | [`native.md`](native.md) | 2026-11-15 |
+| app | the reader's viewer in a phone app, going on across a network change, Android and Apple ([`../app/README.md`](../app/README.md)) | [`app.md`](app.md) | 2026-12-23 |
 
 Two files here are not lines, and came with the merges of 2026-11-15: [`plan.md`](plan.md), the plan of 2026-11-10
 for the 11-13 build and the way into `main` (its unification part is now `claude/work-ledger:docs/queue-merge-2026-11-15.md`),
