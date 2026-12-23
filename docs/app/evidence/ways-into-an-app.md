@@ -8,7 +8,7 @@ pages, then the earlier studies read against this goal (§2.2), our client count
 families kept apart (§4), one frame for each (§5). Eliminated only on a sourced hard constraint (`CLAUDE.md`
 §Measurement). The subproject's front page: [`../README.md`](../README.md). Corrected in place the same day after a
 blind review (§7 lists each change). Extended the same day (§8): iOS's binary buffers into the page, and our
-JavaScript on the platform's own engine with no web view (§5.14), and what language each way binds us to (§5.15).*
+JavaScript on the platform's own engine with no web view (§5.14), and what language each way binds us to (§5.15). Completed the same day (§9): every way between our code and an iPhone's screen from zero, from WebKit's public headers, then Android's, each judged from its source.*
 
 **Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O102; O84–O102 fetched by §8's session, WebKit at `c6cb3010c`; O65–O80 fetched by a helper of the session that rewrote §5, WebKit's commit not recorded), each quote matched against
 the fetched text by this session (Apple's pages through their documentation JSON, Chromium's through gitiles' text
@@ -70,6 +70,13 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
   Android's HTTP/3 `fetch`; React Native with our downloader on Hermes and the Rust under it; a third worth its cost:
   the shipped browser viewer with frames held ahead across an emulated change, the way back that needs no app; and
   one trial each for Flutter, Compose, .NET MAUI and full Rust, named in §5 even where none is planned.
+* **Every way, from zero (§9): on the iPhone, 31 ways between app and page, 12 with no page, 4 that keep the page to
+  the controls.** With no socket at all and exact frames, four kinds stand: the scheme handler (from iOS 11, run), whose
+  request also carries the page's ask as a body (O105, *derived*, new); the named buffer, iOS 27 only, one way; the
+  app's own paint under a transparent page that keeps only the controls (not run); JavaScriptCore with no page (not
+  run). Out, each by its source or a labelled step: the pasteboard (a user gesture, O110), BrowserEngineKit (the EU's terms, Japan's not read: browsers and in-app browsing that "doesn't include content embedded within or only obtainable via the app",
+  O107), images and video (8-bit or lossy, *theory*), documents and user scripts per frame (a navigation, *derived*).
+  Two trials appended: the named buffer, and the paint under the page.
 
 ## 1. The goal, before any option
 
@@ -892,6 +899,11 @@ JavaScriptEngine or of JavaScriptCore's interpreter, nor whether iOS's shipped J
 Objective-C module loader and Cronet's experimental engine were not read. O31, O34 and O35 were not re-read at the correction (GitHub's
 pages refused).
 
+§9: WebKit's headers at `d34fe31ff` (trunk, 2026-12-23; not what a phone ships, but each API's availability mark
+names the iOS that has it), Apple's and the engines' pages (O103–O120); read, not run. Not read: the kinds of proxy an
+`nw_proxy_config_t` names, Japan's browser-engine terms, NativeScript's and Lynx's byte types, UniFFI's lowering,
+JNA's per-call cost, WebKit's media loader on a custom scheme, `file://` fetches in a `WKWebView`.
+
 ## Sources (fetched 2026-12-23 UTC)
 
 * O1, O3 https://developer.android.com/reference/androidx/webkit/Profile
@@ -1046,3 +1058,12 @@ in the app itself, on Android in a separate process the app can only send messag
 timers and the rest React Native gave our code, so we would write those; the screens are written natively per
 platform. Nothing here was built or run; the trial that would tell most is our planner on each engine in the
 emulator and simulator, behaviour only.
+
+**The complete list (§9).** Going through everything Apple's web view offers, there are four ways to get frames from
+the app to the page, or past it, with no network connection inside the phone at all. The app can answer the page's
+requests itself (this already works on the simulator, and the page's request can carry its ask, which we had not
+used); from iOS 27 the app can drop frames into a named buffer the page reads; the app can paint the pictures itself
+beneath a see-through page that keeps only the buttons and the scroll; or our planning code can run in Apple's
+JavaScript engine with no page at all. Everything else either needs the reader to tap (the clipboard, picking a file),
+loses the exact pixels (images, video), reloads the page each time, or is only for browsers (the EU's terms read, Japan's not). Two
+trials are queued for the two not yet tried: the named buffer, and the app painting under the page.

@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-23 (iOS's buffers and the platform's engine added, corrected after review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-23 (every iPhone way listed from zero, §9). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -20,6 +20,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **iOS's buffers and our JavaScript on the platform's engine** (2026-12-23): the evidence's §8, 5.3's iOS column,
   5.14 and 5.15; read, not run; on `claude/app-options`, PR 707. Blind review: Swift's buffer copies twice in the app
   (5.3 corrected per API), the shipped engine itemised (5.14); fixed, its fix review next.
+* **Every way, from zero** (2026-12-23): the evidence's §9, the iPhone's ways from WebKit's public headers, Android's
+  shorter, the Rust bindings; read, not run; on `claude/app-options`, PR 707; its blind review next. Two trials
+  queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 
 ## Owed
 
