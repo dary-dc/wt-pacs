@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:38 UTC
-heartbeat: 2026-12-23 09:30 UTC
+heartbeat: 2026-12-23 09:58 UTC
 by: 2b1uu9gc
-outputs: claude/app-trial-no-socket 12065d4d1
+outputs: claude/app-trial-no-socket 8c0871b3a
 
 ## Resume
 
+2026-12-23 09:58 UTC: results pushed at 8c0871b3a (docs/native/evidence/viewer-without-socket.md); next: append START-LOSS-REDIAL(+REVIEW) to the queue file, scratch-merge line-doc size check onto claude/viewer-in-app-shell, draft PR, ledger done
 2026-12-23 09:30 UTC: counted run 51294237620 at 12065d4d1 in progress (h3, ios, android); next: rows to docs/native/evidence/viewer-without-socket/run-51294237620-12065d4d1/, results, verdict, line doc, draft PR into claude/viewer-in-app-shell
 2026-12-23 09:08 UTC: counted run started by 12065d4d1 (named in the page at that commit); setup h3: WebView GET moved 4/4 per WebView. Next: wait for the run (scratchpad waitrun.sh 12065d4d1), commit rows under viewer-without-socket/run-<id>-12065d4d1, results, verdict, line doc, PR
 2026-12-23 08:51 UTC: setup run 51286170886 (b0edbd933): every link holds its passes in 1 round (iOS scheme 18.6/26.2, Android messages 133/162, shared 162; shared not offered on 133); h3 arm: ERR_INTERNET_DISCONNECTED at WebView's QUIC socket, ACCESS_NETWORK_STATE added; setup run at 34361095d for h3; then counted run (named in the page first)
