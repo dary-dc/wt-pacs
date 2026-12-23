@@ -889,6 +889,7 @@ async function firstDial() {
     } catch (e) {
       if (!cfg.survival || closed || n >= deadlines.tries) throw e;
       await sleep(deadlines.redialMs);
+      if (closed) throw e;
     }
   }
 }
