@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:53 UTC
-heartbeat: 2026-12-23 16:53 UTC
+heartbeat: 2026-12-23 16:59 UTC
 by: xzrbrD2r
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (writer ptA6yx1H; this session xzrbrD2r wrote none of it) of `claud
 
 ## Resume
 
+2026-12-23 16:59 UTC: findings + rows pushed (docs/queue/STRIP-ON-DEMAND-COUNTS-REVIEW/). No blocker. Next: ledger.py done.
 2026-12-23 16:53 UTC: 16:58 UTC: diff read (7 files, fix in lab/viewer/check-page.js only), rows.tsv recomputed: every count in the page's table matches. Next: build, run_check.sh on aea4cd3fa, stand-in arms interleaved (lab/strip-check-flake/interleave.py).
 2026-12-23 16:53 UTC: claimed. Next: the brief.
 
