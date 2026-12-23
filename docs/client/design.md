@@ -299,9 +299,11 @@ decode, at the memory and decoder work *nearby* spends, without its link use. *D
 frames at several speeds: each step's wait and the frames painted against the steps. *Evidence* (2026-12-23, one 4-core
 host, headless Chromium, two synthetic 64-frame HTJ2K series, [`on-demand-past-the-decoder.md`](evidence/on-demand-past-the-decoder.md)):
 no option clears the pre-registered bar (it asked a gain at 20 steps/s, where today already shows 0.94 of the steps);
-outside it, only (c) helps: at 30/s 0.95 of the steps' frames shown against today's 0.52, each in 2 ms against 27 ms,
-for the series decoded and held; (a) shows fewer of the reader's own frames, (b) halves a scroll back. Owed: the
-review's advocates, then the owner's choice.
+outside it, the frames around the reader decoded from kept copies help: at 30/s 0.95 of the steps' frames shown
+against today's 0.52, each in 2 ms against 27 ms, for the series decoded and held; but on a 64-frame series inside the
+128-frame window the submitted (c) is the *nearby* preset, which was not run (*corrected 2026-12-23*, review B1). (a)
+shows fewer of the reader's own frames on software GL's paint and cannot clear the bar by construction; (b) is a memory
+option, not a scroll one. Owed: §4, *nearby* and a bounded (c) on a series past the window, then the owner's choice.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:

@@ -138,8 +138,10 @@ rounds discarded and the round run again whole.
 3 and 4 ran faster in every arm (a drift of the host, which the interleaving shares out). The A/A spread of
 `downShown`: 0.00 at 10/s, 0.07 at 20/s, 0.01 at 30/s. With a 1 s rest, (c) shows 1.00 down at 10–30/s and decodes
 nothing during the scroll (`decodedPerStep` 0.00: the whole series was decoded in the rest); today is as at rest 0.
+*Corrected 2026-12-23:* that cell is a fully decoded *nearby*: its decodes finish before the counted window, the CPU
+read and the `progress` events counted open (`run.mjs`, `scroll()`), so it shows no cost of (c) at all.
 Mean decode on this host 15–18 ms a frame in today's arm, 21–24 ms in (c)'s (three decoders at work at once);
-`cpuBusy` at most 0.44 of the 4 cores, so the bound at 40/s is the step-to-paint path, not the cores.
+`cpuBusy` at most 0.45 of the 4 cores (*corrected 2026-12-23*: 0.44 before; the rows' peak is 0.45), so the bound at 40/s is the step-to-paint path, not the cores.
 
 **ct512** (512², 12-bit, decode about 6 ms): see §3.1.
 
@@ -158,30 +160,47 @@ could gain 0.10 there: (c) shows 1.00 (+0.06), (a) 0.94, (b) 0.90. The bar was s
 kept as set; its error (a cell with less headroom than the gain it asked) is the protocol's, named here, not mended
 after the fact.
 
-**Outside the bar** (*measured*, not what the protocol gated on): only (c) improves the fast scroll. At 30/s it shows
-0.95 of the steps' own frames down the series against today's 0.52 (A/A 0.01), every frame of the path painted
-(`downPaints` 1.00 against 0.67), and it cuts each step's wait for its own frame from 24–29 ms to 2 ms at every speed
-from 10/s, at the cost of the whole 64-frame series decoded and held (128 MiB on g1024; today ends holding as many,
-scattered) and about 1.4 s of decoder time at the open (64 × about 22 ms, over three decoders) whether or not the reader scrolls. (a) paints more frames of
-the path past 20/s (0.97 a step at 30/s) but fewer of the reader's own (0.22 against 0.52): the paint loop spends
-itself on late frames, as predicted. (b) shows the path as today going down and halves it coming back (0.52 against
-1.00 at 30/s), holding one frame, as predicted. Every prediction of §2 held, but today's at 20/s (0.94, not falling).
+**Outside the bar** (*measured*, not what the protocol gated on). *Corrected 2026-12-23* (the review,
+`ON-DEMAND-FROM-KEPT-REVIEW` B1, m1, m2): this paragraph read "only (c) improves the fast scroll", which these rows
+cannot say. The memory window on g1024 is 128 frames (256 MiB ÷ 2 MiB a frame) and the series 64, so the submitted (c)
+cuts its want at 128 and decodes the whole series at the open: **on this fixture (c) as submitted is the existing
+*nearby* preset**, and no *nearby* arm was run to tell them apart. What the rows show is that the frames around the
+reader, decoded from the kept copies, make the fast scroll show its path: at 30/s 0.95 of the steps' own frames down
+the series against today's 0.52 (A/A 0.01), every frame of the path painted (`downPaints` 1.00 against 0.67), and each
+step's wait for its own frame cut from 24–29 ms to 2 ms at every speed from 10/s, at the cost of the whole series
+decoded and held (128 MiB; today ends holding as many, scattered) and about 1.4 s of decoder time at the open (64 ×
+about 22 ms, over three decoders) whether or not the reader scrolls. What (c) costs on a series longer than the window
+(the window held and about 128 decodes at every open, *theory*), and whether a bounded form keeps the gain, are §4's.
+(a) paints more frames of the path past 20/s (0.97 a step at 30/s) but fewer of the reader's own (0.22 against 0.52):
+a late paint takes the slot the reader's frame lands in. That loss is scoped to this host's paint, a 1024² upload in
+software GL (the same path that bounds 40/s); on a GPU a paint is cheaper and the loss smaller (*theory*, not
+measured); and (a) cannot clear a `downShown` bar by construction, since it changes only which held frame is painted,
+not what is decoded: its gain is `downPaints` alone. Its advocate found no better form. (b) is not a fix for the fast
+scroll, by design: going down it runs today's path, and coming back it halves the path shown (0.52 against 1.00 at
+30/s), holding one frame (two, counting the one on screen). It is a memory option, for on demand's own promise of only
+the frame you look at, which a 64-frame series inside the window cannot show: the memory case is open. A build of (b)
+rewrites three of `client/view/controller.test.mjs`'s 79 tests, which assert today's keep-everything (a held frame
+painted with no downloader message, a replaced want's frame kept, a scroll through a group after a jump), and under the
+patch that file stops at the first, which never settles. Every prediction of §2 held, but today's at 20/s (0.94, not
+falling).
 
 **Scope.** One host (4 cores, no GPU, software GL), headless Chromium 159, two synthetic HTJ2K series of 64 frames
 that fit the memory window, unchecked frames, loopback; speeds up to 30/s, 40/s past the host's paint path. Not run: a
 series longer than the window, a series kept in part, AV1 groups, a phone. The designs were written and fixed by the
-session that ran them; no advocate per option fixed them before the run (`CLAUDE.md` §Measurement), so each loser is
-owed its re-check by the review: (a) with the reader's own frame painted first, (b) as a memory change, not a scroll
-one.
+session that ran them; no advocate per option fixed them before the run (`CLAUDE.md` §Measurement). The review's
+advocates, one per option, each blind to the rows, re-checked them after: (a) and (b) are at their best form for this
+scroll; (c)'s best form is bounded (§4).
 
-**For the owner, in plain words.** On demand decodes only the frame you are on. When you scroll faster than the
-decoder, each frame comes back a little after you have left it, and today the viewer throws that work away: on our
-test series at 30 slices a second only about half the slices you pass are ever drawn. Option (c), your idea, decodes
-the slices around you from the copies already on the device, the way *nearby* does, without using the network; on
-the same scroll it drew 95 % of the slices, and each slice appeared in about 2 ms instead of about 28 ms. It costs
-memory (the decoded frames around you, here 128 MiB) and some decoder work when the series opens. Painting late frames
-(a) draws more of the path but fewer of the slices you are actually on; letting frames go (b) saves memory and makes
-scrolling back slower. By the test I wrote before running, nothing passed, because at 20 slices a second today was
-already nearly perfect and the test asked for a 10-point gain there too; that was my test's mistake, not a result
-against (c). Whether to build (c) is yours, after the review's advocates have checked (a) and (b) were given a fair
-shape.
+**For the owner, in plain words.** *Corrected 2026-12-23*: this paragraph said only (c), your idea, helps; on
+this series that cannot be told from choosing *nearby*. On demand decodes only the frame you are on. When you scroll
+faster than the decoder, each frame comes back a little after you have left it, and today the viewer throws that
+work away: on our test series at 30 slices a second only about half the slices you pass are ever drawn. Decoding the
+slices around you from the copies already on the device fixes that: 95 % of the slices drawn, each in about 2 ms
+instead of about 28 ms. But our series has 64 slices and the memory allows 128, so (c) as written decoded the whole
+series at the open, which is exactly what the *nearby* preset (the default) already does; the test did not run
+*nearby* beside it, and did not run a series too long to fit. §4 runs both, and a smaller (c) that decodes only 8
+slices around you. Painting late frames (a) draws more of the path but fewer of the slices you are actually on, on
+this machine's slow software painter; letting frames go (b) is about memory, not speed. By the test I wrote before
+running, nothing passed, because at 20 slices a second today was already nearly perfect and the test asked for a
+10-point gain there too; that was my test's mistake, not a result against (c). Whether (c) is worth code beside
+*nearby* waits on §4.
