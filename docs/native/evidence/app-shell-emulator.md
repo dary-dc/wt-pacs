@@ -119,7 +119,9 @@ of both arms wrote its row; no miss.
 
 Before the counted run the probe's own build failed two things the phone's run would also have met (setup runs above):
 the echo listened on `::1` only, so every WebSocket died with 1006 (fixed, then `::ffff:127.0.0.1`, 12 of 12 loads), and the first two
-buttons sit under the action bar from targetSdk 35 (not fixed in the app; the driver presses by focus).
+buttons sit under the action bar from targetSdk 35 (not fixed in the app at this run; the driver pressed by focus). Corrected
+2026-12-23: the app has no action bar and its views sit inside the system bars, and the driver taps each button at its place,
+so a bar drawn over a button fails the load (`lab/devices/app-shell-probe/README.md` §Emulator).
 
 **Verdict, scope: one x86_64 Android 16 emulator, two WebViews, CI.** A page in a plain `WebView` runs the client's
 needs once the WebView offers the allowlist: on 162 the `/dip/` page is isolated with shared memory and workers that

@@ -1,8 +1,8 @@
 // The page's checks in desktop Chromium, served by serve.py with its echo, the app's two message carriers stood in
 // for by page-side echoes. Exits 0 when both pages are isolated, the stream arrives in chunks before its end, every
 // size comes back exact, a run whose echoes change one byte reads exact: false for every size, and a short links run
-// answers every link's every ask, its stand-in stamps mapped onto the page's clock. Times here are the stand-ins', not a
-// measurement.
+// answers every link's every ask, its stand-in stamps mapped onto the page's clock, and one whose WebSocket cannot open
+// says so and times the other links. Times here are the stand-ins', not a measurement.
 // Usage: node smoke.mjs [OUT.json]
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const PORT = 8461, ECHO = 8462;
+const PORT = 8461, ECHO = 8462, NO_ECHO = 8463;
 const STREAM_BYTES = 16 * (64 << 10);
 const LINKS = { rounds: 2, frames: 3, fill: 8, pace: 20 };
 const STAMPED = ["replyProxy", "replyProxyBusy", "messagePort", "sharedBuffer"];
@@ -34,19 +34,19 @@ function standInSource(text, post) {
 
 /** The app's bridge (MainActivity.Bridge) on a clock an hour ahead of the page's; `mark` stamps a frame as Stamps does.
  * Each stamped link starts with a minute-old stamp, as a failed visit leaves one. */
-function standInApp(echoPort, stamped) {
+function standInApp(echoUrl, stamped) {
   const nowUs = () => (performance.now() + 3_600_000) * 1000;
   const stamps = Object.fromEntries(stamped.map((link) => [link, [nowUs() - 60e6]]));
   globalThis.probeApp = {
-    facts: () => JSON.stringify({ echoPort, messagePortSupported: true, features: { WEB_MESSAGE_SHARED_ARRAY_BUFFER: true } }),
+    facts: () => JSON.stringify({ echoUrl, cleartextToLoopbackPermitted: true, messagePortSupported: true, features: { WEB_MESSAGE_SHARED_ARRAY_BUFFER: true } }),
     nowUs, cpuMs: () => 0, save: () => "stand-in",
     stamps: (link) => { const taken = stamps[link] ?? []; stamps[link] = []; return JSON.stringify(taken); },
     mark: (link) => (stamps[link] ??= []).push(nowUs()),
   };
 }
 
-function standInEchoes({ corrupt, source, app, echoPort, stamped }) {
-  if (app) new Function(`return ${app}`)()(echoPort, stamped);
+function standInEchoes({ corrupt, source, app, echoUrl, stamped }) {
+  if (app) new Function(`return ${app}`)()(echoUrl, stamped);
   const answer = new Function(`return ${source}`)();
   const echo = (buffer) => {
     const copy = buffer.slice(0);
@@ -72,17 +72,19 @@ const loads = [
   { path: "coop/index.html", ws: true, corrupt: false },
   { path: "dip/index.html", ws: true, corrupt: false },
   { path: "dip/index.html", ws: false, corrupt: true },
-  { path: `dip/links.html?rounds=${LINKS.rounds}&frames=${LINKS.frames}&pace=${LINKS.pace}&fill=${LINKS.fill}`, ws: false, corrupt: false, app: true },
+  { path: `dip/links.html?rounds=${LINKS.rounds}&frames=${LINKS.frames}&pace=${LINKS.pace}&fill=${LINKS.fill}`, ws: false, corrupt: false, app: ECHO },
+  { path: `dip/links.html?rounds=1&frames=1&pace=${LINKS.pace}&fill=1`, ws: false, corrupt: false, app: NO_ECHO },
 ];
 const rows = [];
 try {
   for (const load of loads) {
     const page = await browser.newPage();
     const app = load.app ? standInApp.toString() : null;
-    await page.addInitScript(standInEchoes, { corrupt: load.corrupt, source: standInSource.toString(), app, echoPort: ECHO, stamped: STAMPED });
+    await page.addInitScript(standInEchoes, { corrupt: load.corrupt, source: standInSource.toString(), app, echoUrl: `ws://127.0.0.1:${load.app}/`, stamped: STAMPED });
     const ws = load.ws ? `ws=ws://127.0.0.1:${ECHO}/` : "";
     await page.goto(`http://127.0.0.1:${PORT}/${load.path}${ws && (load.path.includes("?") ? "&" : "?") + ws}`);
-    rows.push(await page.waitForFunction(() => globalThis.probeRow, null, { timeout: 180_000 }).then((h) => h.jsonValue()));
+    const row = await page.waitForFunction(() => globalThis.probeRow, null, { timeout: 180_000 }).then((h) => h.jsonValue());
+    rows.push({ ...row, warning: await page.locator("#warning:visible").textContent({ timeout: 1000 }).catch(() => null) });
     await page.close();
   }
 } finally {
@@ -108,6 +110,14 @@ function linksOk(row) {
   return row.crossOriginIsolated && n === 6 && visits.length === 6 * LINKS.rounds && rotated && held && mapped;
 }
 
+/** The WebSocket that cannot open is named on the page and in the row, and left out of every round; the other links run. */
+function noEchoOk(row) {
+  console.log("no echo:", row.warning, "links", row.links.join(" "));
+  return typeof row.webSocketOpened === "string" && /did not open/.test(row.warning ?? "")
+    && !row.links.includes("webSocket") && row.links.length === 5 && row.visits.every((v) => !v.error);
+}
+
+const noEchoRow = rows.pop();
 const linksRow = rows.pop();
 const carriers = (row) => (row.webSocket === "no echo URL" ? [] : ["webSocket"]).concat("messagePort", "replyProxy");
 let ok = true;
@@ -124,5 +134,6 @@ rows.forEach((row, i) => {
     if (!sizes.length) console.log(`  ${name}`, JSON.stringify(row[name]));
   }
 });
-ok &&= linksOk(linksRow);
+ok &&= linksOk(linksRow) && linksRow.webSocketOpened === true && linksRow.warning === null;
+ok &&= noEchoOk(noEchoRow);
 process.exit(ok ? 0 : 1);

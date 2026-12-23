@@ -14,7 +14,7 @@ const PORT_WAIT_MS = 3000;
 
 const probeApp = globalThis.probeApp;
 const app = probeApp ? JSON.parse(probeApp.facts()) : null;
-const echoUrl = app ? `ws://127.0.0.1:${app.echoPort}/` : params.get("ws");
+const echoUrl = app ? app.echoUrl : params.get("ws");
 const sleep = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 /** The app's clock against the page's: `appUs / 1000 - offsetMs` is page time, within `bracketMs / 2`. */
@@ -49,13 +49,31 @@ function framer(name, send, messageBytes, busyMs = 0) {
   return { name, ask, arrived, fail };
 }
 
-async function webSocketLink() {
+async function openSocket() {
   const socket = new WebSocket(echoUrl);
   socket.binaryType = "arraybuffer";
   await within(new Promise((resolve, reject) => {
     socket.onopen = resolve;
     socket.onclose = (e) => reject(new Error(`closed before open: code ${e.code}`));
   }), "open");
+  return socket;
+}
+
+/** Opens the WebSocket once; when it cannot, says so on the page and leaves it out of the timed run. */
+async function checkWebSocket(order, row) {
+  if (!echoUrl) return order;
+  const failed = await attempt(async () => (await openSocket()).close());
+  row.webSocketOpened = failed ? failed.error : true;
+  if (!failed) return order;
+  const cleartext = app ? ` The app reports cleartext to 127.0.0.1 ${app.cleartextToLoopbackPermitted ? "permitted" : "refused"}.` : "";
+  const warning = document.getElementById("warning");
+  warning.textContent = `The WebSocket to ${echoUrl} did not open (${failed.error}), so this run leaves it out and times the other links.${cleartext}`;
+  warning.hidden = false;
+  return order.filter(([name]) => name !== "webSocket");
+}
+
+async function webSocketLink() {
+  const socket = await openSocket();
   const link = framer("webSocket", (text) => socket.send(text), WS_MESSAGE_BYTES);
   socket.onmessage = (e) => link.arrived(e.data.byteLength);
   return { ...link, close: () => socket.close() };
@@ -177,7 +195,7 @@ async function main() {
     protocol: { rounds: ROUNDS, pacedFrames: PACED_FRAMES, paceMs: PACE_MS, fillFrames: FILL_FRAMES, frameBytes: FRAME_BYTES, busyMs: BUSY_MS },
     held: [], visits: [],
   };
-  const order = await links();
+  const order = await checkWebSocket(await links(), row);
   row.links = order.map(([name]) => name);
   for (let round = 0; round < ROUNDS; round++) {
     row.held.push(await attempt(() => within(streamTiming("/held/"), "held")));

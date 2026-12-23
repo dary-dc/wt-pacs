@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Every load of the probe's Run on a booted Android emulator, by its buttons, each row pulled.
+"""Every load of the probe's Run on a booted Android emulator, each button tapped at its place, each row pulled.
 
-Behaviour only: no time from an emulator is a phone's. docs/native/evidence/app-shell-emulator.md
+Behaviour only: no time from an emulator is a phone's. README.md §Emulator
 """
 import argparse
 import json
@@ -18,6 +18,7 @@ FLAGS_FILE = "/data/local/tmp/webview-command-line"
 TYPED_URL_FLAGS = "_ --ignore-certificate-errors"
 INDEX_WAIT_S = 600
 LINKS_WAIT_S = 3600
+LINKS_BUTTON = "Local links, timed (about 25 min)"
 LOG_TAGS = ("chromium", "cr_", "AndroidRuntime", "appshellprobe", "WebView")
 
 
@@ -30,7 +31,8 @@ def loads(typed_url, links):
         ("dip-cleartext-default", DEFAULT, "App page, + Document-Isolation-Policy", None),
         ("url", ALLOWED, "Page from this URL", typed_url),
     ]
-    return out + ([("links", ALLOWED, "Local links, timed (about 25 min)", None)] if links else [])
+    timed = [("links", ALLOWED, LINKS_BUTTON, None), ("links-cleartext-default", DEFAULT, LINKS_BUTTON, None)]
+    return out + (timed if links else [])
 
 
 def adb(*args, check=True):
@@ -49,24 +51,24 @@ def screen():
         return []
 
 
+def tap_middle(node):
+    left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
 def tap(match):
+    """At the middle of the matching view, as a finger presses it: anything drawn over it takes the tap instead.
+    A system "isn't responding" dialog (a booting emulator's System UI, run 51257331073) is waited out first."""
     for _ in range(30):
-        for node in filter(match, screen()):
-            left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
-            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-            return
+        nodes = screen()
+        for node in (n for n in nodes if n.get("resource-id") == "android:id/aerr_wait"):
+            print("a system 'isn't responding' dialog: Wait pressed", flush=True)
+            tap_middle(node)
+        for node in filter(match, nodes):
+            tap_middle(node)
+            return node.get("bounds")
         time.sleep(1)
     raise RuntimeError("not on screen")
-
-
-def press(label):
-    """By focus, not a tap: from targetSdk 35 the action bar covers the first buttons (edge-to-edge)."""
-    for _ in range(12):
-        if any(n.get("text") == label and n.get("focused") == "true" for n in screen()):
-            adb("shell", "input", "keyevent", "KEYCODE_ENTER")
-            return
-        adb("shell", "input", "keyevent", "KEYCODE_TAB")
-    raise RuntimeError(f"never focused: {label}")
 
 
 def wait_for_system():
@@ -96,8 +98,8 @@ def run_load(name, package, button, typed_url, out):
     if typed_url:
         tap(lambda n: n.get("class") == "android.widget.EditText")
         adb("shell", "input", "text", typed_url)
-    press(button)
-    deadline = time.monotonic() + (LINKS_WAIT_S if name == "links" else INDEX_WAIT_S)
+    (out / f"{name}-tap.txt").write_text(f"{button} at {tap(lambda n: n.get('text') == button)}\n")
+    deadline = time.monotonic() + (LINKS_WAIT_S if name.startswith("links") else INDEX_WAIT_S)
     while time.monotonic() < deadline:
         new = sorted(rows(package) - before)
         if new:
