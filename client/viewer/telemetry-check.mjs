@@ -96,7 +96,7 @@ if (a.who) {
   say((await box.isVisible()) === kept, kept ? "the list offers telemetry" : "the list offers no telemetry");
   if (kept) {
     await box.check();
-    await link(tab).click();
+    await Promise.all([tab.waitForURL(/[?&]series=/), link(tab).click()]);
     await pictured(tab);
     await sleep(1500);
     say((await tab.locator("#sending").isVisible()) && (await tab.locator("#sending input").isChecked()), "opened from the list ticked: the viewer's box shows it sends");
