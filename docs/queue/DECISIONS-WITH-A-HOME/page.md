@@ -1,0 +1,56 @@
+# Settled decisions with no single home (DECISIONS-WITH-A-HOME, 2026-12-23)
+
+**Decides:** which settled decisions have no single home, and which get one now. **Read:** `claude/release-v0` `987a442d2`
+(`docs/`, `docs/lines/`), `claude/work-ledger` (`docs/lines/coordination.md`, the queue files' owner lines) and PR 740's
+`docs/design/deploy-from-zero.md` (`aac8a5790`), 2026-12-23 15:40–16:40 UTC. Three read-only passes (coordination and queue files;
+`docs/` but the line docs; the line docs), each row then checked at its cited line by the row's session; a row not re-read is
+marked *unchecked*. Process rules (git, queues, merges) left out. Everything here is *read*; nothing is measured.
+
+Kinds: **(a)** stands in two or more places with no owner page; **(b)** asked or studied again after it was settled; **(c)**
+contradicted by a later page. **Home**: an ADR, or one *Decided* row of a `design.md`.
+
+| # | decision | settled | where it stands | home | kind, evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | two programs: nginx for the page, `series-server` for the frames | the owner, 12-23 13:45 | coordination §12:50 (13:45); PR 740 §Decided | **`docs/adr/two-programs.md`** (this row) | (a); (b) for its port: the transport on UDP 443 measured 2026-09-26 ("Neither is adopted", `ARCHITECTURE.md` S40), studied again 12-22/23 (`udp-443.md`); `defaults.md`:29 still calls 4433 "**harmless**" (c) |
+| 2 | visit reports stay in the host's append-only log: no copy off it, no database for now | the owner, 12-19 (coordination §12-20 19:08) | coordination only | **`docs/adr/visit-reports-stay-on-the-host.md`** (this row) | (c): coordination §12-18 14:40 still reads "every user's report is kept and copied off the host"; PR 570 (a design for that wording) is open; PR 740 §1 R13 (12-23) cites the reversed 12-18 wording |
+| 3 | *on demand* past the decoder's rate: no investment until *on demand* is a goal; PR 702 parked | the owner, 12-18 ("documented now and designed later"), 12-23 13:45 (parked) | coordination; `client/design.md`:322-328 (*Open*) | **`docs/adr/on-demand-waits-for-a-goal.md`** (this row) | (b): after 12-18, ON-DEMAND-FROM-KEPT, its review, fix and fix-review (12-22) built and measured PR 702; (c): `client/design.md`:328 still "*Evidence:* none yet" |
+| 4 | the phone's hardware decoder for the DBT view is tried, not dropped; an unchecked painted view is no argument against it | the owner, 11-23 ~02:00 (for the demo) and 12-06 ~22:40 | `queue-2026-11-14.md`:257; `queue-2026-11-30.md`:430; coordination §Decisions this week | **`docs/adr/hardware-view-unchecked.md`** (this row) | (b): DBT-HW-VERDICT (reviewed 12-06) recommended discarding it, partly for no digest, after 11-23; withdrawn 12-06; (c): `decode/hardware.md`:863 still asks "whether … an unchecked hardware view is ever acceptable"; coordination §Decisions this week still lists the verdict as "discarded for V0" |
+| 5 | one view, the view worker; the page view removed | the owner, 12-01; PR 466, 12-02 | `client/design.md` *Decided*; `lines/client.md`:22 | `client/design.md` *Decided* | (c): `lines/client.md`:104 still waits on "which view is the target"; `phone-rows/next-round.md` Cell 3 (:143, :167) pre-registers the page view against the worker under `cubic-restart`, and `lines/client.md`:72 lists it owed: run as written it spends a phone sitting on a settled question |
+| 6 | `bbr` the default controller, a uni stream a frame, asks ranked first | 12-11, adopted (measured rule) | `transport/design.md`:51, 54; `adr/stream-shape.md` | `adr/stream-shape.md`; `transport/design.md` *Decided* | (b): `transport/design.md`:115 (12-22) "whether `bbr` is withdrawn" (a measured reason, not a cost); (c): `lines/transport.md`:27, 34 draw "one uni, shared" and "cubic-restart"; `lines/transport.md` and `lines/release.md`:112 hold #473 "a stream a frame" for the owner's word; `client/design.md`:124 "`bbr` an option" not marked superseded |
+| 7 | the WebSocket a fallback after a dial that never reached the server or a silent session; the race removed | the owner, 12-22 17:15 | `transport/design.md`:63; `ARCHITECTURE.md`; `CLIENTS.md`; `defaults.md`:166 | `transport/design.md` *Decided* | (c): `client/design.md`:124 and `design/README.md`:39 "chosen from the URL", "off by default"; `transport/evidence/frames-over-http3.md`:60 (12-23) compares against "off by default" |
+| 8 | client telemetry: one switch, the reader's yes | the owner, 12-03 and 12-18 | `adr/telemetry-in-production.md`; `defaults.md`:89; `client/design.md`:101-102, 287 | `adr/telemetry-in-production.md` | (c): `client/design.md`:102 "built now, sampled", :287 "stays off"; `adr/README.md` "proposed …; theory only" for a built ADR; the ADR's own *Open* still asks "p … 0.01" |
+| 9 | a mismatched exact frame is blocked, never painted | the owner, 11-14; built 12-05 | `client/design.md`:57, 105, 278; `adr/exactness-in-production.md`; `ARCHITECTURE.md` | `client/design.md` *Decided* | (c): `client/design.md`:278 "The 2026-11-14 decision is not built: the tip marks and paints"; `adr/README.md` "not built" against the ADR's "Built" |
+| 10 | host networking for the deploy | the owner, 12-01 | `transport/design.md`:66, 229; `client/design.md`:124; `network-mode.md` | `transport/design.md` *Decided* | (b): measured again 12-08 ("neither overturned nor newly proven", `network-mode.md`:174) and 12-22 on CI (`rootless-publish.md`); the second gave a measured reason; no contradiction left |
+| 11 | native paused, "no row builds or measures it" | the owner, 11-15; reaffirmed 12-01 | `client/design.md`:109; `native/design.md`:50; `lines/native.md`:3-5; `lines/README.md`:21 | `native/design.md` *Decided* | (c): the app a new goal (the owner, 12-23 02:45), the first native version decided 12-23 15:00; native pages and a phone run 12-20 to 12-23; NATIVE-FIRST-VERSION (in flight) owns its design page, so no home here |
+| 12 | one downloader or two for the exact frame; an exact frame pauses the fill | the owner, 12-03 (pause), 12-23 13:45 and 15:00 | `lines/transport.md`:86; `design/api-v0.md`:34, 163; `client/design.md`:174-180 (*Open*); `one-downloader.md` | none | (a), (b): asked 12-22 and 12-23 twice; **not settled** (EXACT-ONE-DOWNLOADER-THEORY in flight), so no home here |
+| 13 | transferred frames the default; `shared` a lab arm | 12-03, with the release | `client/design.md`:345 (*Open*, "answered"); `paths-inventory.md` C9 | none | (b): `paths-inventory.md` (12-21) reopens it for the owner after a phone run; *unchecked* beyond the cited lines |
+| 14 | no `no-cache` on the client's modules; the build key for the next release | the owner, 12-18 (PR 502 dropped 12-15) | coordination; `lines/client.md`:50; `deploy/README.md` (behaviour) | none | (a), (c): `client/evidence/stale-client-code.md`:64 still "**The product: the owner's call**" |
+| 15 | admission: 256 sessions, 16 an address | the owner, 12-15 | `WIRE.md`:350-356; `deploy/README.md`; `lines/release.md`:58 | `WIRE.md` §How many sessions | (a) only; the places agree |
+| 16 | XXH3 here, BLAKE3 at the PCS | the owner, 10-28 | coordination; `lines/release.md`:27; `adr/exactness-in-production.md`; `ingest/design.md`:12-14 | `adr/exactness-in-production.md` | (a) only; agree (`ingest/design.md`:330 dates it 10-12, a slip) |
+| 17 | one package per series, PCS to PACS | the owner, 10-25 | `adr/README.md` (pcs-transfer row); `ingest/pacs-receive-design.md`:82; `ingest/design.md`:15 | none | (c): reopened 10-28 ("one file per series is open again"), `adr/README.md` still "decided (10-25)" |
+| 18 | the study index's engine | not decided (the owner: "I'm not really sure", `pacs-receive-design.md`:516) | `adr/study-index.md` title; `adr/README.md` | none | (c): `adr/README.md` still "'MySQL fits' (owner, 10-25)" |
+| 19 | the codec from the study index | the owner, 10-24 | `pacs-receive-design.md`:473; `adr/display-metadata.md`; `adr/viewer-metadata.md` | none | (a): two proposed ADRs that conflict carry it |
+| 20 | `serving-by-uid` built with §9's defaults | built 10-26 | `adr/serving-by-uid.md`:3; `adr/README.md` | `adr/serving-by-uid.md` | (c), status only: the index says "theory only" |
+| 21 | the client skips no slices | the owner, 11-30 | `client/design.md`:117, 363 | `client/design.md` *Decided* | (c): `adr/stride-is-bandwidth-conservation.md` still "accepted" (already flagged at `client/design.md`:363) |
+| 22 | the resolution preview a delivery | the owner, 12-01 | `client/design.md`:122; `design/delivery.md` | `client/design.md` *Decided* | (c): `adr/resolution-fitting-for-large-frames.md` "accepted, blocked …; everything ships at rung 0", unmarked |
+| 23 | the client's ask depth | ADR 08-26; window removed 10-03; memory window 3:1 the owner 12-18 | `adr/client-window-depth.md`; `client/design.md`:117-132 | none current | (b): `keep-ahead-depth.md` (12-22) asks the default again (measured reason); the ADR "accepted" for a removed mechanism (c) |
+| 24 | the frame clock kept | the owner, 11-11 | `client/design.md`:101; `lines/release.md`:114; `lines/client.md`:104 | `client/design.md` *Decided* | (c): `lines/release.md`:114 "the frame clock removed … merged"; `lines/client.md`:104 still asks; `lab/frame-clock/` in the tree; *unchecked* which holds |
+| 25 | the 11-11 six-octet reading is of record | the owner, 11-14 | `lines/client.md`:127; `phone-rows/next-round.md`:344 | none | (a), (c): `client/design.md`:368 *Open* 3 and `client/evidence/view-target.md`:49 still ask it |
+| 26 | the demo deploys from `main` only | the owner, 12-16 21:20 | coordination | none | (c) within the day, corrected there; no cost left |
+| 27 | a dropped experiment is recovered from history, no `archive/` tag | the owner, 11-04, corrected 11-11 | `lines/release.md`:29-32; coordination §Decisions (the owner's) | none | (c): coordination still states the 11-04 wording; (b): the archive policy waits for the owner again (`lines/release.md`:132) |
+| 28 | no HTJ2K resolution preview for ultrasound | the owner, 12-06 | `queue-2026-11-30.md`:435 only | none | (a)-like: in no `docs/` page; never re-asked |
+| 29 | the Rust ingest the one product ingest, later | the owner, 12-22 | coordination only | none | in no `docs/` page; never re-asked |
+| 30 | an independent product, MIT; designs switchable, test-only code out of product functions | the owner, 10-07, 10-18 | `lines/release.md`:23-26; coordination | none | only line docs; never re-asked |
+
+## Homes given (at most five; (b) or (c) shows a cost)
+
+* 1, 2, 3, 4 above: four ADRs on `claude/decisions-with-a-home`. 2–4 each cost a row, a design or a review done against a
+  decision already made, and each still has a page that says otherwise.
+* Not given, with why: 5–10 and 20–24 have a home and need their contradicting lines corrected, not a new page; 11 and 12 are
+  owned by rows in flight; 13–19 and 25–30 show no cost (or no settled decision) in what was read.
+
+## Action (the queue's same-day rule)
+
+The (c) lines of rows 2, 3, 4, 5, 6, 7, 8, 9, 14, 17, 18, 20, 22, 23, 24, 27 are stale text standing against a home; they are
+appended as one fix row, DECISIONS-WITH-A-HOME-FIX, each line corrected in place or turned into a pointer to its home
+(nothing deleted), with its review.
