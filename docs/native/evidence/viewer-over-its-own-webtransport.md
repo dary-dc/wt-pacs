@@ -147,8 +147,8 @@ Setup runs fix the harness, never the passes or the rules; one round each, rows 
   the viewer: its pixel watch (`lab/viewer/hooks.js`, `carriesPixels`) tests `v instanceof SharedArrayBuffer`, and a page
   that is not cross-origin isolated has no such global in these engines. The return and change visits, which do not
   load the check, painted every asked frame. *Fixed for the counted run:* that one test guarded
-  (`globalThis.SharedArrayBuffer && …`) in the job's copy of `19b9465fa`, the viewer untouched; the release's own fix is
-  a row of its own. The same run showed WebKit's WebTransport opening a TCP connection beside its QUIC one, which the
+  (`globalThis.SharedArrayBuffer && …`) in the job's copy of `19b9465fa`, the viewer untouched. The same guard is already
+  `187b1cbd7` on `claude/viewer-in-app-shell`, PR 716 (open, into `claude/release-v0`), so the release gets it there. The same run showed WebKit's WebTransport opening a TCP connection beside its QUIC one, which the
   server's WebSocket refuses at TLS (`peer doesn't support any known protocol`): its `configureTCP` is
   `NW_PARAMETERS_DEFAULT_CONFIGURATION` unless `requireUnreliable` (S10), so it tries HTTP/2 too (*theory* from source).
   Counting TCP dials alone would have named that a WebSocket; `carriers.py` now counts what each connection carried.

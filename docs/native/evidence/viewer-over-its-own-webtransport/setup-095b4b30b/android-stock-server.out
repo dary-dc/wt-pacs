@@ -1,0 +1,37 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=760080fccd7393633c98ab2de2e94c8ae9d545c5e05a334445faa4e3056cd2de
+series=demo/dbts_a1.sbnd
+frames=56
+read_fast_path=preadv2
+read_ring=available
+bind=[::] dual-stack
+transport=congestion=bbr
+telemetry=absent
+2026-12-23T13:34:42.709249Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=demo/dbts_a1.sbnd
+2026-12-23T13:36:21.050459Z  INFO series_server::transport::pipeline: session reads hits=0 misses=56 miss_rate=1.0 fill_hits=0 fill_misses=56 tile_hits=0 tile_misses=0 named=2 in_flight=1 ring=false fills=1
+2026-12-23T13:37:17.098613Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=1 fill_misses=0 tile_hits=6 tile_misses=0 named=1 in_flight=0 ring=false fills=1
+2026-12-23T13:37:17.098736Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T13:37:28.311617Z  INFO series_server::transport::pipeline: session reads hits=1 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=1 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-23T13:37:28.311665Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T13:37:41.742796Z  INFO series_server::transport::pipeline: session reads hits=2 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=2 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-23T13:37:41.742865Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T13:37:54.733576Z  INFO series_server::transport::pipeline: session reads hits=36 misses=0 miss_rate=0.0 fill_hits=36 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-23T13:38:16.546170Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1666 cwnd=247149 sent=12 lost=0 congestion_events=0 datagrams_tx=12 sendmsg=11
+2026-12-23T13:38:16.546214Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-23T13:38:18.090233Z  INFO series_server::transport::pipeline: session reads hits=28 misses=0 miss_rate=0.0 fill_hits=28 fill_misses=0 tile_hits=0 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+2026-12-23T13:38:18.090360Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=19214 cwnd=895693 sent=29149 lost=9903 congestion_events=522 datagrams_tx=29148 sendmsg=2182
+2026-12-23T13:38:18.090424Z  WARN series_server::transport::server: session ended err=write frame: connection lost: timed out
+2026-12-23T13:39:09.133111Z  INFO series_server::transport::pipeline: session reads hits=7 misses=0 miss_rate=0.0 fill_hits=1 fill_misses=0 tile_hits=6 tile_misses=0 named=1 in_flight=0 ring=false fills=1
+2026-12-23T13:39:09.133159Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=12810 cwnd=362660 sent=7449 lost=1991 congestion_events=91 datagrams_tx=7448 sendmsg=578
+2026-12-23T13:39:09.133184Z  WARN series_server::transport::server: session ended err=connection lost: timed out
+2026-12-23T13:39:10.657490Z  WARN series_server::transport::websocket: WebSocket session ended err=read the WebSocket: IO error: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+2026-12-23T13:39:10.657615Z  INFO series_server: shutdown signal received
+2026-12-23T13:39:10.657698Z  INFO series_server::transport::pipeline: session reads hits=2 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=2 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-23T13:39:10.657709Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=1749 cwnd=101082 sent=1790 lost=59 congestion_events=4 datagrams_tx=1790 sendmsg=194
+2026-12-23T13:39:10.657714Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-23T13:39:10.657741Z  INFO series_server::transport::pipeline: session reads hits=1 misses=0 miss_rate=0.0 fill_hits=0 fill_misses=0 tile_hits=1 tile_misses=0 named=1 in_flight=0 ring=false fills=0
+2026-12-23T13:39:10.657744Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=910 cwnd=11540 sent=897 lost=0 congestion_events=0 datagrams_tx=897 sendmsg=109
+2026-12-23T13:39:10.657745Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+2026-12-23T13:39:10.657793Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2096 cwnd=247187 sent=13 lost=0 congestion_events=0 datagrams_tx=13 sendmsg=12
+2026-12-23T13:39:10.657796Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
