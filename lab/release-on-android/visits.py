@@ -261,13 +261,24 @@ def visit_fallback(a, rows, base):
         # Both writes are left unawaited by the downloader: client/transport/downloader.js dialEither, probe.
         hosts = wait_hosts(tab, (bool, lambda h: h == {}, lambda h: True)[k], PROBE_S)
         row["remembered"] = sorted(hosts) if isinstance(hosts, dict) else hosts
-        row["websocket_sessions"] = int(sh(a.ws_count) or 0) - before
+        tab.close()
+        row["websocket_sessions"] = settled(lambda: int(sh(a.ws_count) or 0)) - before
         row["checks"].update({1: {"over_websocket": row["websocket_sessions"] > 0, "remembered": bool(hosts) and "error" not in hosts},
                               2: {"forgotten": hosts == {}},
                               3: {"over_webtransport": row["websocket_sessions"] == 0}}[k + 1])
-        tab.close()
         rows.append(row)
     sh(a.udp_on)
+
+
+def settled(read, every_s=2.0, most_s=20.0):
+    """nginx logs a WebSocket when it closes, so the count is read once the closed tab's line has landed."""
+    end, last = time.monotonic() + most_s, None
+    while True:
+        time.sleep(every_s)
+        now = read()
+        if now == last or time.monotonic() > end:
+            return now
+        last = now
 
 
 def wait_hosts(tab, done, seconds):
