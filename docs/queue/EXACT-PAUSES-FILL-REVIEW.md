@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 01:22 UTC
-heartbeat: 2026-12-23 01:26 UTC
+heartbeat: 2026-12-23 01:28 UTC
 by: yrX8bT5Y
-outputs: (none yet)
+outputs: claude/exact-pauses-fill-review, cd686c6be, PR 695; docs/queue/EXACT-PAUSES-FILL-REVIEW/findings.md
 
 ## Plan
 
@@ -23,3 +23,16 @@ Ends "ready to merge: branch, commit" or blockers with their fix rows appended. 
 2026-12-23 01:22 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of EXACT-PAUSES-FILL (`claude/exact-pauses-fill` `c79063c68`, PR 694): **no blocker**. Findings: `docs/queue/EXACT-PAUSES-FILL-REVIEW/findings.md`.
+Page pushed 22:25:20 UTC, first counted visit 22:30:16 (GitHub's activity; measured); nothing ran changed after it.
+Rows as the page says: 1 120 = 112 cells × 10 rounds, Williams order, 0 miss, 0 void; both summaries rerun byte-identical, nine headline cells recomputed independently and agreeing.
+Tests green; four mutants redone, each fails its test; client changes behind the lab key; check_links' 3 unresolved links are the same on `claude/release-v0`.
+Arms at their best: P's press verdict holds against a better resume (the resume runs after the exact frame lands; read); P's refill cost is an upper bound.
+Minor m1-m3 corrected in place on `claude/exact-pauses-fill-review` `cd686c6be`, draft PR 695: an against-P figure that was against the release, one late press unreported, "jumps faster" overstated (ties on three nearby forms).
+Fixtures, as the page: `dbts_b1-q8-g8`, one 4-vCPU container, headless Chromium with software decode, the relay's four forms; no phone, no host cell.
+Ready to merge: `claude/exact-pauses-fill-review`, `cd686c6be` (`c79063c68` and the three corrections). Not merged.
+For the owner: the measurement is sound and its numbers come back the same from its rows. Pausing the download alone does
+not bring the lossless picture sooner; pausing it and cancelling what is already on the way does, by about 1.3 s on a lossy
+link and 0.8 s on a deep-buffered one, with jumps as fast or faster, at about 0.7 s more to finish the download and about
+4.5 MB sent twice a press. Your decision stands as the page puts it: adopt P with R, or keep the release.
