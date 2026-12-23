@@ -1,0 +1,30 @@
+chrome fix none
+  order 3 159.0.8154.59: owed 8 / 80 painted R+0.01s; steps 7, paints before the restore 7; first error none; errors shown 0; the owed ask written by the server R+0.00s, 0.00s after the first ask written since the restore
+  order 11 159.0.8154.59: owed 8 / 80 painted R+0.01s; steps 7, paints before the restore 6; first error none; errors shown 0; the owed ask written by the server R+0.00s, 0.00s after the first ask written since the restore
+chrome fix removed-1.0s
+  order 1 159.0.8154.59: owed 4 / 80 painted R+3.05s; steps 3, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.04s, 0.00s after the first ask written since the restore
+  order 5 159.0.8154.59: owed 4 / 80 painted R+3.07s; steps 3, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.06s, 0.01s after the first ask written since the restore
+chrome fix removed-1.5s
+  order 6 159.0.8154.59: owed 5 / 80 painted R+2.54s; steps 4, paints before the restore 1; first error none; errors shown 0; the owed ask written by the server R+2.53s, 0.01s after the first ask written since the restore
+  order 7 159.0.8154.59: owed 5 / 80 painted R+2.56s; steps 4, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.55s, 0.00s after the first ask written since the restore
+chrome fix removed-2.0s
+  order 0 159.0.8154.59: owed 6 / 80 painted R+2.13s; steps 5, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+2.11s, 0.01s after the first ask written since the restore
+  order 15 159.0.8154.59: owed 6 / 80 painted R+2.06s; steps 5, paints before the restore 1; first error none; errors shown 0; the owed ask written by the server R+2.05s, 0.01s after the first ask written since the restore
+chrome fix removed-2.5s
+  order 8 159.0.8154.59: owed 7 / 80 painted R+1.48s; steps 6, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+1.47s, 0.02s after the first ask written since the restore
+  order 19 159.0.8154.59: owed 7 / 80 painted R+1.56s; steps 6, paints before the restore 1; first error none; errors shown 0; the owed ask written by the server R+1.54s, 0.01s after the first ask written since the restore
+chrome fix removed-3.0s
+  order 2 159.0.8154.59: owed 8 / 80 painted R+1.03s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+1.02s, 0.01s after the first ask written since the restore
+  order 12 159.0.8154.59: owed 8 / 80 painted R+1.18s; steps 7, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+1.17s, 0.01s after the first ask written since the restore
+chrome fix removed-3.5s
+  order 10 159.0.8154.59: owed 9 / 80 painted R+0.54s; steps 8, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+0.53s, 0.01s after the first ask written since the restore
+  order 18 159.0.8154.59: owed 9 / 80 painted R+0.57s; steps 8, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+0.56s, 0.01s after the first ask written since the restore
+chrome fix removed-4.0s
+  order 13 159.0.8154.59: owed 10 / 80 painted R+4.12s; steps 9, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+4.10s, 0.04s after the first ask written since the restore
+  order 16 159.0.8154.59: owed 10 / 80 painted R+4.22s; steps 9, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+4.21s, 0.02s after the first ask written since the restore
+chrome fix removed-4.5s
+  order 4 159.0.8154.59: owed 11 / 80 painted R+3.68s; steps 10, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.67s, 0.01s after the first ask written since the restore
+  order 14 159.0.8154.59: owed 11 / 80 painted R+3.98s; steps 10, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.97s, 0.03s after the first ask written since the restore
+chrome fix removed-5.0s
+  order 9 159.0.8154.59: owed 11 / 80 painted R+3.26s; steps 10, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.25s, 0.03s after the first ask written since the restore
+  order 17 159.0.8154.59: owed 12 / 80 painted R+3.16s; steps 11, paints before the restore 0; first error none; errors shown 0; the owed ask written by the server R+3.14s, 0.01s after the first ask written since the restore

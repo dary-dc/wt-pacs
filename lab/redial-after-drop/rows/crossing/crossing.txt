@@ -1,0 +1,19 @@
+loss_s paint_R_s  the dial in flight at the restore (times from R, s)
+ 1.08   3.05  age 1.05; sent after R +1.26 +3.01; answered no; ended +3.01 FAILED
+ 1.10   3.07  age 1.07; sent after R +1.16 +2.99; answered no; ended +2.99 FAILED
+ 1.56   2.56  age 1.52; sent after R +0.74 +2.52; answered no; ended +2.52 FAILED
+ 1.61   2.54  age 1.58; sent after R +0.70 +2.48; answered no; ended +2.48 FAILED
+ 2.05   2.13  age 1.97; sent after R +0.33 +2.07; answered no; ended +2.07 FAILED
+ 2.13   2.06  age 2.10; sent after R +0.35 +2.01; answered no; ended +2.01 FAILED
+ 2.63   1.48  age 2.60; sent after R +1.40; answered no; ended +1.41 FAILED
+ 2.67   1.56  age 2.62; sent after R +1.49; answered no; ended +1.49 FAILED
+ 3.04   1.03  age 3.01; sent after R +0.99; answered no; ended +0.99 FAILED
+ 3.11   1.18  age 3.06; sent after R +1.07; answered no; ended +1.07 FAILED
+ 3.59   0.54  age 3.56; sent after R +0.50; answered no; ended +0.50 FAILED
+ 3.61   0.57  age 3.56; sent after R +0.52; answered no; ended +0.52 FAILED
+ 4.18   4.22  age 0.02; sent after R +0.42 +1.10 +2.37 +4.07; answered no; ended +4.07 FAILED
+ 4.25   4.12  age 0.03; sent after R +0.42 +1.17 +2.46 +4.02; answered no; ended +4.02 FAILED
+ 4.54   3.98  age 0.30; sent after R +0.15 +0.87 +2.15 +3.82; answered no; ended +3.82 FAILED
+ 4.59   3.68  age 0.44; sent after R +0.57 +1.84 +3.63; answered no; ended +3.63 FAILED
+ 5.02   3.26  age 0.88; sent after R +0.11 +1.32 +3.19; answered no; ended +3.19 FAILED
+ 5.15   3.16  age 1.03; sent after R +1.32 +3.01; answered no; ended +3.01 FAILED
