@@ -11,7 +11,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
-import { ARMS, ORDERS, busy, placesOpen, saturation, seedOf, skmem, routerCounts, sessionEnds } from "./readings.mjs";
+import { ARMS, ORDERS, busy, nginxConf, placesOpen, saturation, seedOf, skmem, routerCounts, sessionEnds } from "./readings.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
 const HERE = path.join(ROOT, "lab/load-by-transport");
@@ -41,7 +41,8 @@ const FILL_LIMIT_MS = Number(arg("--limit-ms", 180_000));
 const SERVER_IP = "10.77.0.2";
 const [PORT, PAGE_PORT] = [4433, 8765];
 const HALF_FILL_MS = 21_500; // 107 407 602 B at 20 Mbit/s a session is 43 s: the dying cells' moment
-const PLACE_WAIT_MS = { fill: 40_000, idle: 40_000, reconnect: 40_000, killed: 120_000, vanished: 120_000 };
+const PLACE_WAIT_MS = { fill: 40_000, idle: 40_000, reconnect: 40_000, killed: 120_000, vanished: 120_000, "vanished-idle": 180_000 };
+const TUNNEL_PORT = 443;
 
 const T = fs.mkdtempSync(path.join(os.tmpdir(), "load-by-transport-"));
 const kids = new Set();
@@ -146,11 +147,32 @@ function descendants(pid) {
   return out;
 }
 
+async function startNginx(form, netns) {
+  const conf = nginxConf(form, read(path.join(ROOT, "deploy/nginx/entrypoint.sh")), read(path.join(ROOT, "deploy/nginx/websocket.conf")),
+    { listen: `${SERVER_IP}:${TUNNEL_PORT}`, upstream: `${SERVER_IP}:${PORT}`, dir: T });
+  fs.writeFileSync(`${T}/nginx.conf`, conf.text);
+  fs.writeFileSync(`${T}/nginx.log`, "");
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0", "nginx", "-e", `${T}/nginx.log`, "-c", `${T}/nginx.conf`, "-g", "daemon off;"],
+    `${T}/nginx.out`);
+  for (const t0 = Date.now(); !inNs(netns, `ss -tlnH '( sport = :${TUNNEL_PORT} )'`).trim(); await sleep(50))
+    if (Date.now() - t0 > 10_000 || k.exitCode !== null) throw new Error(`STOP: nginx did not listen: ${read(`${T}/nginx.out`)}${read(`${T}/nginx.log`).slice(-400)}`);
+  return { k, form, listen: conf.listen, send_timeout: conf.send_timeout, version: spawnSync("nginx", ["-v"]).stderr.toString().trim() };
+}
+
+/** Why nginx closed each tunnel, from its error log: a client or upstream timeout, or a socket error. */
+const tunnelEnds = (log) => ({
+  client_timed_out: (log.match(/client timed out/g) ?? []).length,
+  upstream_timed_out: (log.match(/upstream timed out/g) ?? []).length,
+  connection_timed_out: (log.match(/\(110: Connection timed out\)/g) ?? []).length,
+});
+
 /** N browser sessions in one headless Chromium, each its own context, so its own connection; `go` navigates them. */
 async function browserClients(arm, n, cell) {
   const browser = await chromium.launch({ headless: true, executablePath: CHROME, args: [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic"] });
-  const url = `http://127.0.0.1:${PAGE_PORT}/lab/load-by-transport/fill.html?transport=${arm.client}&cell=${cell === "reconnect" || cell === "idle" ? cell : "fill"}` +
-    `&url=${encodeURIComponent(`https://${SERVER_IP}:${PORT}/`)}&hash=${certHash}`;
+  const page = { reconnect: "reconnect", idle: "idle", "vanished-idle": "idle" }[cell] ?? "fill";
+  const dial = arm.nginx ? `https://${SERVER_IP}:${TUNNEL_PORT}/id/` : `https://${SERVER_IP}:${PORT}/`;
+  const url = `http://127.0.0.1:${PAGE_PORT}/lab/load-by-transport/fill.html?transport=${arm.client}&cell=${page}` +
+    `&url=${encodeURIComponent(dial)}&hash=${certHash}`;
   const pages = [];
   for (let i = 0; i < n; i++) pages.push(await (await browser.newContext()).newPage());
   const go = () => Promise.all(pages.map((p) => p.goto(url))).then(() => Promise.all(pages.map((p) => p.waitForFunction(() => globalThis.__session, null, { timeout: FILL_LIMIT_MS, polling: 250 })
@@ -186,7 +208,7 @@ async function visit(round, name, n, cell, prev) {
   const row = { link: LINK, order: ORDER, run: RUN, round, arm: name, sessions: n, cell, prev, seed: seedOf(LINK, ORDER, RUN, n), page: PAGE_COMMIT,
     trace: TRACE || undefined, at: new Date().toISOString(), needed: n * NEEDED };
   const link = start("python3", [path.join(HERE, "link.py"), "--form", LINK, "--sessions", String(n)], `${T}/link.log`);
-  let server, clients, tracer;
+  let server, clients, tracer, nginx;
   const samples = [];
   let sampler;
   try {
@@ -195,6 +217,10 @@ async function visit(round, name, n, cell, prev) {
     row.sysctl = sysctls(sns, arm);
     server = await startServer(arm, sns);
     row.banner = server.banner;
+    if (arm.nginx) {
+      nginx = await startNginx(arm.nginx, sns);
+      row.nginx = { form: nginx.form, version: nginx.version, listen: nginx.listen, send_timeout: nginx.send_timeout };
+    }
     if (TRACE) {
       tracer = start("strace", ["-f", "-c", "-o", `${T}/strace`, "-p", String(server.pid)], `${T}/strace.log`);
       await sleep(500);
@@ -202,13 +228,14 @@ async function visit(round, name, n, cell, prev) {
     clients = arm.client === "nq" ? nativeClients(n) : await browserClients(arm, n, cell);
     const before = { proc: proc(server.pid), cores: perCore(), router: routerCounts(rns), logAt: read(server.log).length };
     const sample = () => samples.push({ t: Date.now(), cores: perCore(), sock: skmem(inNs(sns, "ss -tumnH -a")), fds: proc(server.pid).fds,
-      open: placesOpen(arm, cell === "reconnect" ? 2 * n : n, inNs(sns, `ss -tnH state established state close-wait '( sport = :${PORT} )'`), read(server.log).slice(before.logAt)) });
+      open: placesOpen(arm, cell === "reconnect" ? 2 * n : n, inNs(sns, `ss -tnH state established state close-wait '( sport = :${PORT} )'`), read(server.log).slice(before.logAt)),
+      tunnels: nginx ? inNs(sns, `ss -tnH state established state close-wait '( sport = :${TUNNEL_PORT} )'`).split("\n").filter((l) => l.trim()).length : undefined });
     sampler = setInterval(sample, 100);
     const done = clients.go();
     let ended = null;
-    if (cell === "killed" || cell === "vanished") {
+    if (cell === "killed" || cell.startsWith("vanished")) {
       await sleep(HALF_FILL_MS);
-      if (cell === "vanished") for (const dev of ["wkr0", "wkr1"]) inNs(rns, `tc qdisc change dev ${dev} root handle 1: netem delay 40ms limit 100000 loss 100%`);
+      if (cell.startsWith("vanished")) for (const dev of ["wkr0", "wkr1"]) inNs(rns, `tc qdisc change dev ${dev} root handle 1: netem delay 40ms limit 100000 loss 100%`);
       clients.kill();
       ended = Date.now();
     }
@@ -227,6 +254,12 @@ async function visit(round, name, n, cell, prev) {
     }
     row.places_returned_ms = returned;
     row.places_open_after = samples.at(-1)?.open ?? null;
+    if (nginx) {
+      const at = (k) => samples.find((s) => s.t >= finished && s[k] === 0)?.t;
+      row.nginx.tunnels_open_after = samples.at(-1)?.tunnels ?? null;
+      row.nginx.tunnels_closed_ms = at("tunnels") ? at("tunnels") - finished : null;
+      row.nginx.ends = tunnelEnds(read(`${T}/nginx.log`));
+    }
     clearInterval(sampler);
     sample();
     const after = { proc: proc(server.pid), cores: perCore(), router: routerCounts(rns) };
@@ -256,6 +289,7 @@ async function visit(round, name, n, cell, prev) {
   } finally {
     clearInterval(sampler);
     await clients?.close();
+    if (nginx) await stop(nginx.k, "SIGKILL");
     if (server) await stop(server.k);
     await stop(link);
   }

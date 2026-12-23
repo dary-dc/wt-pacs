@@ -11,6 +11,9 @@ export const ARMS = {
   "WS'": WS,
   "WS-lowat": { ...WS, sysctl: { tcp_notsent_lowat: 16384 } },
   "WS-retries": { ...WS, sysctl: { tcp_retries2: 6 } },
+  "WS-nginx": { ...WS, nginx: "before" },
+  "WS-nginx-keepalive": { ...WS, nginx: "keepalive" },
+  "WS-nginx-fix": { ...WS, nginx: "fix" },
   WT,
   "WT-bound": { ...WT, server: BOUND },
   "WT-lean": { ...WT, server: LEAN },
@@ -27,6 +30,7 @@ export const ORDERS = {
   second: { links: ["clean", "police"], sessions: [16, 64], arms: SECOND, cells: ["fill"], rounds: 6 },
   hold: { links: ["clean"], sessions: [16], arms: ["WS", "WS-retries", "WT", "NQ"], cells: ["idle", "reconnect", "killed", "vanished"], rounds: 6,
     only: { idle: ["WS", "WT"], reconnect: ["WS", "WT"] } },
+  tunnel: { links: ["clean"], sessions: [16], arms: ["WS", "WS-nginx", "WS-nginx-keepalive", "WS-nginx-fix"], cells: ["vanished", "vanished-idle", "idle"], rounds: 6 },
   trace: { links: LINKS, sessions: [1, 16, 64], arms: MAIN, cells: ["fill"], rounds: 1 },
   pilot: { links: LINKS, sessions: [1, 16, 64], arms: [...MAIN, "WT-lean", "NQ-lean", "NQ-ackfreq"], cells: ["fill"], rounds: 1 },
 };
@@ -58,6 +62,42 @@ export function sessionEnds(log) {
   const count = (re) => (log.match(re) ?? []).length;
   return { quic: count(/ session path/g), quic_by_peer: count(/ session closed by peer/g), quic_error: count(/ session ended/g),
     ws_by_peer: count(/WebSocket session closed by peer/g), ws_error: count(/WebSocket session ended/g) };
+}
+
+/**
+ * deploy/nginx's WebSocket tunnel as one nginx.conf (page §A5): `fix` as the deploy files are, `keepalive` without their
+ * send_timeout on /id/, `before` without that and so_keepalive on 443. One process, no user switch: it runs in `unshare -r`.
+ */
+export function nginxConf(form, entrypoint, websocket, { listen, upstream, dir }) {
+  const params = entrypoint.match(/TLS_LISTEN="listen 443 ssl([^;]*);/)?.[1];
+  const location = websocket.replaceAll("${WS_UPSTREAM}", upstream);
+  if (params === undefined || !location.includes("location /id/")) throw new Error("STOP: deploy/nginx has no 443 listener or no /id/ location");
+  if (!["before", "keepalive", "fix"].includes(form)) throw new Error(`STOP: nginx form ${form}`);
+  const conf = {
+    params: form === "before" ? params.replace(/\s*so_keepalive=\S+/, "") : params,
+    location: form === "fix" ? location : location.replace(/^\s*send_timeout\s[^;]*;\n/m, ""),
+  };
+  const kept = (lever) => new RegExp(lever).test((conf.params + conf.location).replace(/#.*$/gm, ""));
+  if (kept("so_keepalive") !== (form !== "before") || kept("send_timeout") !== (form === "fix")) throw new Error(`STOP: the ${form} form's levers are not the deploy files'`);
+  return { listen: conf.params.trim(), send_timeout: conf.location.match(/send_timeout\s+([^;]+);/)?.[1] ?? "60s (default)", text: `
+worker_processes 1;
+master_process off;
+user root root;
+pid ${dir}/nginx.pid;
+error_log ${dir}/nginx.log info;
+events { worker_connections 1024; }
+http {
+  access_log off;
+  client_body_temp_path ${dir}/ngx-body; proxy_temp_path ${dir}/ngx-proxy; fastcgi_temp_path ${dir}/ngx-fcgi;
+  uwsgi_temp_path ${dir}/ngx-uwsgi; scgi_temp_path ${dir}/ngx-scgi;
+  server {
+    listen ${listen} ssl${conf.params};
+    ssl_certificate ${dir}/cert.pem;
+    ssl_certificate_key ${dir}/key.pem;
+${conf.location}
+  }
+}
+` };
 }
 
 /** Places the server holds now: the WebSocket's live sockets, or the QUIC sessions dialled and not yet ended. */

@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 LINKS = ["clean", "r1", "bursts", "police"]
-ORDERS = {"main": LINKS, "second": ["clean", "police"], "hold": ["clean"], "trace": LINKS}
-MINUTES = {"smoke": 60, "pilot": 120, "counted": 355, "fix": 120}
+ORDERS = {"main": LINKS, "second": ["clean", "police"], "hold": ["clean"], "trace": LINKS, "tunnel": ["clean"]}
+MINUTES = {"smoke": 60, "pilot": 120, "counted": 355, "fix": 120, "tunnel-smoke": 60, "tunnel": 200}
 
 
 def jobs(plan):
@@ -32,7 +32,10 @@ def jobs(plan):
                       for link in LINKS]
     if mode == "fix":  # the user timeout's rerun, page §A4
         return [{"name": "hold clean fix", "args": ["--link", "clean", "--order", "hold", "--run", "fix", "--sessions", "16", "--arms", "WS,WT", "--rounds", "6", *page]}]
-    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, counted or fix")
+    if mode in ("tunnel-smoke", "tunnel"):  # nginx's WebSocket tunnel, page §A5
+        rounds = "1" if mode == "tunnel-smoke" else "6"
+        return [{"name": f"{mode} clean", "args": ["--link", "clean", "--order", "tunnel", "--run", mode, "--sessions", "16", "--rounds", rounds, *page]}]
+    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, counted, fix, tunnel-smoke or tunnel")
 
 
 def main(path):

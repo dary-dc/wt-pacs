@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ARMS, ORDERS, placesOpen, saturation, sessionEnds, skmem } from "./readings.mjs";
+import fs from "node:fs";
+import { ARMS, ORDERS, nginxConf, placesOpen, saturation, sessionEnds, skmem } from "./readings.mjs";
 
 /** TCP counts its receive, queued and reserved bytes (wmem_alloc is inside the queue); UDP its receive, in-flight and reserved. */
 test("skmem sums the server's sockets by protocol", () => {
@@ -50,4 +51,23 @@ test("saturation needs two bins running at 0.9", () => {
 test("the orders name only arms that exist", () => {
   for (const o of Object.values(ORDERS)) for (const a of o.arms) assert.ok(ARMS[a], a);
   assert.deepEqual(ORDERS.main.arms, ["WS", "WS'", "WS-lowat", "WT", "WT-bound", "NQ", "NQ-bound"]);
+});
+
+/** The tunnel's forms differ by the deploy files' two levers alone: `before` has neither, `keepalive` one, `fix` both. */
+test("nginx's forms: before drops so_keepalive and send_timeout, keepalive drops send_timeout, fix keeps both", () => {
+  const root = new URL("../../deploy/nginx/", import.meta.url);
+  const [entrypoint, websocket] = ["entrypoint.sh", "websocket.conf"].map((f) => fs.readFileSync(new URL(f, root), "utf8"));
+  const at = { listen: "10.77.0.2:443", upstream: "10.77.0.2:4433", dir: "/t" };
+  const fix = nginxConf("fix", entrypoint, websocket, at);
+  const before = nginxConf("before", entrypoint, websocket, at);
+  assert.match(fix.text, /listen 10\.77\.0\.2:443 ssl so_keepalive=20s:5s:2;/);
+  assert.match(fix.text, /send_timeout\s+30s;/);
+  assert.match(before.text, /listen 10\.77\.0\.2:443 ssl;/);
+  assert.doesNotMatch(before.text.replace(/#.*$/gm, ""), /so_keepalive|send_timeout/);
+  assert.equal(before.send_timeout, "60s (default)");
+  const keepalive = nginxConf("keepalive", entrypoint, websocket, at);
+  assert.equal(fix.text.replace(/^\s*send_timeout\s+30s;\n/m, ""), keepalive.text);
+  assert.equal(keepalive.text.replace(" so_keepalive=20s:5s:2", ""), before.text);
+  assert.throws(() => nginxConf("other", entrypoint, websocket, at), /STOP/);
+  for (const t of [fix.text, before.text]) assert.match(t, /proxy_pass\s+https:\/\/\$websocket;[\s\S]*set\s+\$websocket 10\.77\.0\.2:4433;|set\s+\$websocket 10\.77\.0\.2:4433;[\s\S]*proxy_pass/);
 });

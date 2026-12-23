@@ -2,12 +2,13 @@
 
 The run of [`docs/server/evidence/load-by-transport.md`](../../docs/server/evidence/load-by-transport.md) §5, with its
 amendments, on GitHub's `ubuntu-24.04` runners: `.github/workflows/load-by-transport.yml` runs what `plan.json`'s mode
-says (`off`, `smoke`, `pilot`, `counted`). Nothing here is a result; the page holds them.
+says (`off`, `smoke`, `pilot`, `counted`); `ws-dead-reader.yml` and `ws-tunnel-dead-reader.yml` run `fix` (§A4) and
+`tunnel-smoke`, `tunnel` (§A5, nginx's WebSocket tunnel from `deploy/nginx/` in the server's namespace). Nothing here is a result; the page holds them.
 
 | file | what |
 | --- | --- |
 | `run.mjs` | the driver: per visit a fresh link and server, N sessions at once, the arms in a seeded Williams order; rows to `--out` as they land |
-| `readings.mjs` | the arms, the orders (`main`, `second`, `hold`, `trace`, `pilot`) and the readings as functions; `readings.test.mjs` tests them |
+| `readings.mjs` | the arms, the orders (`main`, `second`, `hold`, `trace`, `tunnel`, `pilot`) and the readings as functions; `readings.test.mjs` tests them |
 | `link.py` | the kernel link of `sent-bytes.md` §5 in its four forms: `clean`, `r1`, `bursts`, `police` |
 | `flood.py` | the pilot's flood, TCP and UDP at N × 20 Mbit/s (standard library) |
 | `fill.html`, `fill.js` | one browser session over the product's downloader: `fill`, `idle` or `reconnect`, every frame's SHA-256 checked |
