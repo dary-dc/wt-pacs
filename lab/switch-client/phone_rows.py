@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""One line per switch of each cycle phone.py ran, each wait by emulated_rows.py's rule, then per condition, switch and
-arm the medians, and D1 − E-os by block: docs/native/evidence/native-migration.md §5.3 reads them.
+"""One line per switch of each cycle phone.py ran, each wait by emulated_rows.py's rule, then per ask, cellular
+presence, switch and arm the medians, and D1 − E-os by round:
+docs/native/evidence/native-migration.md §5.3 reads them.
 
   phone_rows.py OUT_DIR...   each a phone.py --out directory
 """
@@ -12,8 +13,8 @@ from statistics import median
 from emulated_rows import _ms, rows, wait_columns, waited
 
 SWITCH = {"svc wifi disable": "lost", "svc wifi enable": "back"}
-COLS = ["cycle", "block", "condition", "arm", "attempt", "exit", "switch", "end", "conns", "os_ms", "frame", "a_ms",
-        "wait_ms", "land_ms", "part_bytes", "frame_bytes", "part", "note"]
+COLS = ["cycle", "block", "ask", "setting", "cellular", "arm", "attempt", "exit", "switch", "end", "conns", "os_ms",
+        "frame", "a_ms", "wait_ms", "land_ms", "part_bytes", "frame_bytes", "part", "note"]
 
 
 def cycles(out_dir):
@@ -23,8 +24,9 @@ def cycles(out_dir):
 def lines(out_dir, cycle):
     r = rows(out_dir / cycle["rows"])
     end = next((n for t, e, f, b, n in r if e == "end"), "none")
-    about = {"cycle": cycle["cycle"], "block": cycle["block"], "condition": f"{cycle['ask']}-{cycle['always_on']}",
-             "arm": cycle["arm"], "attempt": cycle["attempt"], "exit": cycle["exit"], "end": end.split()[0],
+    about = {"cycle": cycle["cycle"], "block": cycle["block"], "ask": cycle["ask"], "setting": cycle["always_on"],
+             "cellular": int(cycle["cellular_present"]), "arm": cycle["arm"], "attempt": cycle["attempt"],
+             "exit": cycle["exit"], "end": end.split()[0],
              "conns": end.split("conns=")[1].split()[0] if "conns=" in end else "?"}
     switches = [(t, SWITCH.get(n, n)) for t, e, f, b, n in r if e == "switch"]
     if not switches:
@@ -46,28 +48,37 @@ def lines(out_dir, cycle):
     return out
 
 
+def settings(values):
+    return ",".join(sorted({str(v) for v in values}))
+
+
 def print_summary(found):
-    print("\n# condition\tswitch\tarm\tcycles\tdone\tmedian_wait_ms\tmedian_land_ms", file=sys.stderr)
     last = {}
     for line in found:
-        key = (line["condition"], line.get("switch"), line["arm"], line["block"])
+        # a round is one block's (ask, setting); §5.3 groups it by the cellular presence its cycles logged
+        key = (line["ask"], line["setting"], line.get("switch"), line["arm"], line["block"])
         if line["attempt"] >= last.get(key, {"attempt": 0})["attempt"]:
             last[key] = line
-    groups = {}
-    for (condition, switch, arm, _), line in last.items():
-        groups.setdefault((condition, switch, arm), []).append(line)
-    for (condition, switch, arm), group in sorted(groups.items(), key=str):
+    groups, pairs = {}, {}
+    for (ask, setting, switch, arm, block), line in last.items():
+        groups.setdefault((ask, line["cellular"], switch, arm), []).append(line)
+        eos = last.get((ask, setting, switch, "E-os", block), {})
+        if arm == "D1" and "wait_ms" in line and "wait_ms" in eos:
+            cellular = line["cellular"] if line["cellular"] == eos["cellular"] else "mixed"
+            pairs.setdefault((ask, cellular, switch), []).append((setting, line["wait_ms"] - eos["wait_ms"]))
+    print("\n# ask\tcellular\tswitch\tarm\tsettings\tcycles\tdone\twaits\tmedian_wait_ms\tmedian_land_ms",
+          file=sys.stderr)
+    for (ask, cellular, switch, arm), group in sorted(groups.items(), key=str):
         waits = [g["wait_ms"] for g in group if "wait_ms" in g]
         lands = [g["land_ms"] for g in group if "land_ms" in g]
-        print(f"{condition}\t{switch}\t{arm}\t{len(group)}\t{sum(g['end'] == 'done' for g in group)}\t"
-              f"{median(waits) if waits else ''}\t{median(lands) if lands else ''}", file=sys.stderr)
-    print("\n# condition\tswitch\tblocks\tmedian_D1_minus_E-os_wait_ms\tpositive", file=sys.stderr)
-    for condition, switch in sorted({(c, s) for c, s, _, _ in last}, key=str):
-        diffs = [last[(condition, switch, "D1", b)]["wait_ms"] - last[(condition, switch, "E-os", b)]["wait_ms"]
-                 for c, s, a, b in last if (c, s, a) == (condition, switch, "D1")
-                 and "wait_ms" in last[(c, s, a, b)] and "wait_ms" in last.get((c, s, "E-os", b), {})]
-        if diffs:
-            print(f"{condition}\t{switch}\t{len(diffs)}\t{median(diffs)}\t{sum(d > 0 for d in diffs)}", file=sys.stderr)
+        print(f"{ask}\t{cellular}\t{switch}\t{arm}\t{settings(g['setting'] for g in group)}\t{len(group)}\t"
+              f"{sum(g['end'] == 'done' for g in group)}\t{len(waits)}\t{median(waits) if waits else ''}\t"
+              f"{median(lands) if lands else ''}", file=sys.stderr)
+    print("\n# ask\tcellular\tswitch\tsettings\trounds\tmedian_D1_minus_E-os_wait_ms\tpositive", file=sys.stderr)
+    for (ask, cellular, switch), paired in sorted(pairs.items(), key=str):
+        diffs = [d for _, d in paired]
+        print(f"{ask}\t{cellular}\t{switch}\t{settings(s for s, _ in paired)}\t{len(diffs)}\t{median(diffs)}\t"
+              f"{sum(d > 0 for d in diffs)}", file=sys.stderr)
 
 
 def main():
