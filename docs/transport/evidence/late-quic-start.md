@@ -328,3 +328,90 @@ controller then settled on a sending window about a hundredth of what the link c
 of them a whole-series download took 3.5–4.5 seconds instead of under one. It looks like a second defect in quinn's
 BBR, which today's early ProbeRtt was hiding. Nothing in the product changed; the patch stays a lab-only build option. Next: a
 run that records BBR's own numbers to find why its window stops growing.
+
+## 13 · Why the window stays small: read and replayed, 2026-12-23
+
+*Read by the session that wrote §13, from quinn-proto 0.11.19 as `scripts/patch_crate.sh quinn-proto` unpacks it
+(checksum in that script) and quiche at `google/quiche` `main` `18c2e9042` (fetched 2026-12-23); quinn's `main` fetched
+the same day carries the two quinn lines below unchanged.*
+
+**The source, verbatim.** quinn-proto `src/congestion/bbr/mod.rs`:
+
+* `Bbr::new` (line 89): `min_rtt: Default::default(),` — zero.
+* `on_ack` (lines 411–413), the only place `min_rtt` is set:
+  `if self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min() { self.min_rtt = rtt.min(); }`
+* `is_min_rtt_expired` (lines 213–219): `.map(|last| now.saturating_duration_since(last) > Duration::from_secs(10))
+  .unwrap_or(true)` on `probe_rtt_last_started_at`.
+* `get_target_cwnd` (lines 264–274): `let bdp = self.min_rtt.as_micros() as u64 * bw;` … `// BDP estimate will be zero if
+  no bandwidth samples are available yet.` `if cwnd == 0 { return self.init_cwnd; }`
+* `calculate_cwnd` (lines 313–326): `let mut target_window = self.get_target_cwnd(self.cwnd_gain); if
+  self.is_at_full_bandwidth { … target_window += self.ack_aggregation.max_ack_height.get(); }` … `if
+  self.is_at_full_bandwidth { self.cwnd = target_window.min(self.cwnd + bytes_acked); }`
+* `metrics` (line 498): `pacing_rate: Some(self.pacing_rate * 8),` while `connection/pacing.rs`'s `delay(smoothed_rtt,
+  bytes_to_send, mtu, window, now)` paces from the window and the smoothed RTT: the reported pacing rate does not
+  limit sending.
+
+quiche's `BbrSender::MaybeUpdateMinRtt`, which quinn's BBR ports:
+`// Do not expire min_rtt if none was ever available.` `bool min_rtt_expired = !min_rtt_.IsZero() && (now >
+(min_rtt_timestamp_ + kMinRttExpiry));` `if (min_rtt_expired || sample_min_rtt < min_rtt_ || min_rtt_.IsZero()) {`
+
+**The defect (derived from those lines).** quinn dropped quiche's two `IsZero` clauses; its unset ProbeRtt clock
+(`unwrap_or(true)`) is what fills a zero `min_rtt` at the first acknowledgement, and also what starts today's early
+ProbeRtt (§8). §10's patch sets that clock at the start, so for 10 s `is_min_rtt_expired` is false and `0 >
+rtt.min()` never holds: `min_rtt` stays zero, every BDP target is zero and `get_target_cwnd` returns `init_cwnd`
+(240 000 B). In Startup the window grows anyway (below); once `is_at_full_bandwidth`, `calculate_cwnd` sets it to
+`min(240 000 + max_ack_height, cwnd + bytes_acked)` and holds it there until the 10 s expiry. The pacing rate is
+`bandwidth × gain` and never reads `min_rtt`, so it stays at 2.4–3.0 Gbit/s while the window is pinned.
+
+**The traces agree (derived from §11's rows).** The 7 WTs visits that left Startup entered Drain at 240 000 B plus
+48 024–116 160 B (`max_ack_height`'s range, theory), e.g. round 3's fill: 7 470 047 B at 326.4 ms, 295 111 B at
+327.4 ms in Drain. The trace's `min_rtt_us` (40 050 µs there) is quinn's `RttEstimator`, not BBR's own, which is why
+§11 could not see it. The 13 that stayed in Startup never declared full bandwidth.
+
+**Replayed offline (measured, a unit test).** `server/tests/bbr_window.rs`
+`bbr_s_window_after_startup_is_its_initial_one_when_the_probe_rtt_clock_starts_with_the_connection`: an
+`RttEstimator` captured from a loopback quinn handshake with `initial_rtt` 40 ms (quinn calls `on_ack` before its first
+sample, so `min()` reads 40 ms), then `BbrConfig::default()` driven 2 s on a modelled link: one 1 200 B packet each
+9.6 µs (1 Gbit/s), each acknowledged alone 40 ms after it left, the sender never idle, no loss.
+
+| build | BBR's `min_rtt` at 2 s | full bandwidth | window at 2 s |
+| --- | --- | --- | --- |
+| default (`bbr` today) | 40 ms | yes | 10 001 300 B (2 × 125 MB/s × 40 ms + ack height) |
+| `lab-probe-rtt-clock-at-start` | 0 ns | yes | 241 300 B (240 000 + 1 300) |
+
+Mutants, each run and each failing the test: the default build without the expiry clause in `on_ack`'s update (its
+window falls to 241 300 B, `min_rtt` 0 ns: the mechanism alone reproduces the freeze); the patched build with the fix
+below (its window 10 001 300 B, `min_rtt` 40 ms). The gate's `lab-probe-rtt-clock-at-start` step runs both `bbr_s_`
+tests. *Fixtures and limits:* a modelled link, not §10's rig: no queue, no Chrome, no ack batching, one ack per
+packet, so its ack height (1 300 B) is not the traces'; it shows the mechanism and the window's floor, not a visit's
+time. Step (3) of the plan, a traced rig run, was not needed and was not run.
+
+**Today's `bbr` (theory from the source, the traces agree).** It cannot do the same: its first acknowledgement
+finds the clock unset, so `min_rtt` takes `rtt.min()` (the 333 ms initial RTT, as quinn calls `on_ack` before its
+first sample; §11's traces' first line reads `min_rtt_us` 333 000) and the next batch lowers it to the measured ~40 ms;
+it is never zero again. Every WT visit of §11 that reached ProbeBw ended with its window at 13.9–28.7 MB (r4's plain
+fill stayed in Startup, 33.9 MB).
+
+**A second line, not this defect (theory, reported).** `calculate_cwnd` line 327 reads `else if (self.cwnd_gain <
+target_window as f32) || (self.acked_bytes < self.init_cwnd)` where quiche's reads `else if (congestion_window_ <
+target_window ||`: `cwnd_gain` (2.885) is always below a target of at least 4 × the MTU, so Startup's window grows by
+every acknowledged byte with no target. §11's Startup windows, 35.1–39.5 MB at a 5 MB bandwidth × delay, agree.
+Nothing measured here says it costs a visit (no drop at the shaper in §11).
+
+**Fix proposed, not built in the product:** in the lab patch, take the first sample as quiche does: `if
+self.min_rtt.is_zero() || self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min()`. Offline it keeps
+the clock at the start (`bbr_s_first_probe_rtt_…` passes, Startup at 5 ms) and restores the window (10 001 300 B).
+Whether it also removes the late start and §11's ~60 ms F0 cost on the rig is unmeasured: §10's run again, with the fix.
+
+## 14 · For the owner, in plain words (why the window stayed small)
+
+The small window was a bug in our own lab patch's interaction with quinn, not a second hidden quinn behaviour. quinn's
+BBR keeps its "shortest round trip seen" at zero until its 10-second clock says it is time to measure it; today that
+clock is unset at the start, so the first acknowledgement fills it in (and also triggers the early slow phase that
+makes visits late). Our patch started the clock, so for the first 10 seconds the round trip stayed zero, and BBR, once
+it decided the link was full, sized its window from a zero round trip: just its starting 240 KB. Google's original
+code, which quinn copied, has an explicit "if it is still zero, take the sample" rule that quinn left out. A one-line
+addition puts it back; a test reproduces the frozen window without a browser and shows the line removes it. Nothing in
+the product changed. If you want, the next step is §10's run again with the fix, to see whether it gives the fast
+start without the cost. Separately, quinn's Startup window has no ceiling (a typo against Google's code); nothing here
+shows it hurting, and the default controller remains your call (§9).

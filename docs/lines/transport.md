@@ -109,7 +109,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   changed Chrome's receive path and hid the mode; stage 2 (no net log, traced against untraced) showed it: quinn's BBR
   enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
   draft PR 739 into that branch): no late start, but a ~0.3 MB window after Startup in 7 of 20 visits; not proposed.
-  Owed: its review; WT-START-WINDOW-READ and its review; the review of this row.
+  Why (2026-12-23, `claude/wt-start-window-read` from `claude/wt-start-probe-rtt`): the patch leaves BBR's `min_rtt` at
+  zero; replayed offline by `server/tests/bbr_window.rs`; a one-line fix proposed, not built (page §13).
+  Owed: its review; the window read's review; the review of this row; the owner's word on a rig run with the fix.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
