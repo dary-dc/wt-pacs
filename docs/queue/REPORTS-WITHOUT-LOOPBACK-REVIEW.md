@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 19:27 UTC
-heartbeat: 2026-12-23 19:27 UTC
+heartbeat: 2026-12-23 19:28 UTC
 by: haRjCbQj
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-23 19:28 UTC: read PR 772 at 0017a976d (diff, rows, ADR §4); next: build nginx 1.24.0/1.28.3/1.31.11 from nginx.org in scratchpad/ng, rerun lab/visit-report/receiver.sh new+unread, probe edge cases (no-live-upstreams log, error_page inheritance, h2)
 2026-12-23 19:27 UTC: claimed. Next: the brief.
 
 ## Result
