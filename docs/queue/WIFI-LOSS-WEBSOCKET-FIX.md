@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 15:14 UTC
-heartbeat: 2026-12-23 15:23 UTC
+heartbeat: 2026-12-23 15:42 UTC
 by: nCoYaJXT
 outputs: claude/wifi-loss-websocket-fix
 
 ## Resume
 
+2026-12-23 15:42 UTC: Tip 432fd8106. Emulator run 51367516462 (at 531578a65, behaviour-identical to tip) in its visits; 51371948616 (duplicate at tip) cancelled. fallback-check fails here on every case incl. a healthy network (container lacks the decoder vendor; not fetched per procedure), so run on CI: wifi-loss-fallback-check run 51371949003, release and fix. Next: read both runs, commit rows under docs/client/evidence/raw/release-on-an-android-emulator/rerun-51367516462/, results, design lines, line doc, PR.
 2026-12-23 15:23 UTC: Tip 5d146d99c (comment only past 531578a65). CI run 51367516462 at 531578a65 in progress (51367855034 at the tip cancelled: comment-only change). Gate: full gate exits at the WASM client prerequisite (wasm-pack not in this container, not installed per procedure); 16 steps by hand green but check_links (3 pre-existing, not this branch) and the two needing the WASM pkg: docs/queue/WIFI-LOSS-WEBSOCKET-FIX/gate-steps.log. fallback-check.mjs running. Next: wait the run (HOST-free: gh api runs/51367516462), rows, results, design line, line doc, PR.
 2026-12-23 15:21 UTC: Pushed 531578a65: fix (3d86e7747, ws markClosed, viewer lastError), lab scenario filter, rerun pre-registered at 5acc09a35, workflow wifi-loss-on-android run 51367516462 in progress. Next: gate (scripts/gate.sh --brief --no-browser? see container), wait run, gh api .../actions/runs/51367516462/artifacts, commit rows to docs/client/evidence/raw/release-on-an-android-emulator/rerun-51367516462, results section, design fallback line, line doc, PR into claude/release-v0.
 2026-12-23 15:20 UTC: Pushed: (a) 3d86e7747 network event since the session opened keeps silence on WebTransport; truncation fix (ws markClosed) and (c) lastError's spent lost asks, each tested and mutated. Next: gate, then the CI Wi-Fi rerun (lab/release-on-android/run.sh, fix vs 19b9465fa, 3 rounds), then the page's rerun section and transport design's fallback line.
