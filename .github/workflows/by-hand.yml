@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/host-by-hand]
+    branches: [claude/host-by-hand-fix-2-review-mutant-noreopen]
 
 permissions:
   contents: read
@@ -26,10 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, inner: 8766, browser: false }
-          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, inner: 8765, browser: false }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
@@ -184,7 +181,7 @@ jobs:
           # A rotation as the page gives it: the log renamed, nginx reopens, a team's report lands in the new file.
           reopen() {
             [ "$VISIT_REPORTS" = 1 ] || return 0
-            mv /var/lib/wt-pacs-reports/visits.log /var/lib/wt-pacs-reports/visits.log.1 && nginx -s reopen && sleep 2
+            mv /var/lib/wt-pacs-reports/visits.log /var/lib/wt-pacs-reports/visits.log.1 && sleep 2
             curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"team","visit":"reopen"}' "https://$NAME/visit-report" | grep -x 204
             [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log)" = 1 ]
             [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log.1)" = 2 ]
