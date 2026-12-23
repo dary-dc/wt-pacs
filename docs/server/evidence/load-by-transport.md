@@ -268,7 +268,8 @@ the predictions or the rule changes.
 * **Readings as built** (`lab/load-by-transport/run.mjs`, `readings.mjs`): kernel memory is the sum over the server's
   sockets in its namespace (`ss -tumn -a`, 10 Hz) of `r + w + f` for TCP and `r + t + f` for UDP; a QUIC session's place
   returns at its `session path` log line, a WebSocket's when its socket leaves ESTAB and CLOSE-WAIT; saturation is read
-  in one-second bins, two running at 0.9 or more; the dying cells act 21.5 s after the clients start (half the 43 s a fill
+  in one-second bins, two running at 0.9 or more, from the clients' first navigation (the browser's launch and its
+  contexts are the rig's, before it: the smoke's 16 sessions saturated the clients' cores while launching); the dying cells act 21.5 s after the clients start (half the 43 s a fill
   takes at 20 Mbit/s), **vanished** being `netem loss 100%` both ways in the router, then the clients killed; **idle**
   survives if frame 1, asked after 60 s, arrives within 10 s.
 * **NQ is in the killed and vanished cells**, which need no build, and **not in idle and reconnect** (`native-fill` has
