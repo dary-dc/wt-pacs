@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:51 UTC
-heartbeat: 2026-12-23 16:51 UTC
+heartbeat: 2026-12-23 16:54 UTC
 by: pQjNwGFz
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Findings in `docs/queue/IDEAL-PROTOCOL-REVIEW/findings.md`: blockers append FIX 
 
 ## Resume
 
+2026-12-23 16:54 UTC: 2026-12-23 17:10 UTC: read the page against the brief; code claims, ADR and source quotes checked (RFC 9110/9218, moq-23, PS3.18 current=2026e verbatim); links and line doc on a scratch merge onto release-v0 f893d7743 green; gate stops at the wasm pkg prerequisite. Found B1 (the cancel ADR re-judged wrongly: C/B drop unwritten frames), M1 (count misses files). Next: findings.md, FIX and FIX-REVIEW rows, done blocked.
 2026-12-23 16:51 UTC: claimed. Next: the brief.
 
 ## Result
