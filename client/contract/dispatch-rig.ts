@@ -1978,6 +1978,19 @@ async function aClosedClientTriesNoFurtherFirstDial(DownloaderClient: Downloader
   worker.terminate();
 }
 
+/** A close during the wait between first dials ends them: no dial after it. */
+async function aCloseDuringTheFirstDialsWaitEndsThem(DownloaderClient: DownloaderCtor, check: Check) {
+  const survival = { ...QUICK, redialMs: 600 };
+  const { fake, worker, port } = begin(DownloaderClient, { decode: false, survival, refuseDials: 1, linked: true });
+  await until(async () => (await fake.dials().catch(() => 0)) >= 1);
+  await settle(100);
+  port.postMessage({ kind: "close" });
+  await settle(survival.redialMs + 400);
+  const dials = await fake.dials();
+  check(dials === 1, `dial: a close during the wait between first dials ends them (${dials} dials)`);
+  worker.terminate();
+}
+
 /** A command during a resumption waits for it rather than dialling beside it: one session, and the ask on it. */
 async function aCommandDuringAResumeDialsNoSessionOfItsOwn(DownloaderClient: DownloaderCtor, check: Check) {
   const { c, fake } = await stalledFill(DownloaderClient, { survival: { ...QUICK, redialMs: 400, stallMs: 30_000 } });
@@ -2103,6 +2116,7 @@ export async function run(DownloaderClient: DownloaderCtor, log: Log, only?: str
     anUndefinedOptionKeepsItsDefault,
     aFailedFirstDialIsTriedAsARedialIs,
     aClosedClientTriesNoFurtherFirstDial,
+    aCloseDuringTheFirstDialsWaitEndsThem,
     aCommandDuringAResumeDialsNoSessionOfItsOwn,
   ];
   /** The decoders' and the downloader's own, whichever client carried the bytes. */
