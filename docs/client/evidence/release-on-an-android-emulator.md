@@ -157,8 +157,9 @@ network switch came since the session opened: a new `navigator.connection.type` 
 worker's `offline`; a `change` that keeps the type is a new estimate, not a switch (desktop Chromium has no type, so its
 every `change` is one). Where the browser has no type (Safari, Firefox, desktop Chromium), a switch between two live
 networks that fires no `offline` still moves the page, as before. *Amended before the counted run:* the first version
-counted every `change`, and the fallback check at it never finished on the runner (run `51371949003`, *fix*), where
-desktop Chromium's estimates fire `change` (*derived*, not read from that run's log); (b) not taken: loading the WebSocket's module with every first dial costs
+counted every `change`, which desktop Chromium fires for a new estimate (*theory*, from the Network Information API; not
+seen here). Runs `51367516462`, `51371949003` and `51375990149`/`51375990425` are void, not counted: the fix's page did
+not parse (a second `shownAt` in `client/viewer/viewer.js`), so every fix-arm visit had no result; (b) not taken: loading the WebSocket's module with every first dial costs
 every visit a fetch to spare a re-dial during an outage, which the re-dial loop already retries; (c) a lost ask's error
 leaves the status line once its frame is shown after it. And the stall's own fix: the WebSocket session reads closed
 from its `close` event, before the bytes already received are read, so a frame cut short is the session's loss and is
