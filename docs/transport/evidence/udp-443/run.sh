@@ -8,6 +8,7 @@ trap 'rm -rf "$T"' EXIT
 mkdir -p "$T/clone/deploy" "$T/bin" "$T/etc/iptables"
 cp "$ROOT/deploy/host-setup.sh" "$ROOT/deploy/renew.sh" "$T/clone/deploy/"
 for tool in docker ufw iptables chown; do printf '#!/bin/sh\n[ "$1" != status ]\n' > "$T/bin/$tool"; done
+printf '#!/bin/sh\ncase " $* " in *" -C "*) exit 1 ;; esac\n' > "$T/bin/iptables"
 printf '#!/bin/sh\necho 0\n' > "$T/bin/id"
 chmod +x "$T/bin/"*
 for case in "192.0.2.7 10.9.0.2 443" "0.0.0.0 0.0.0.0 443" "192.0.2.7 10.9.0.2 4433"; do

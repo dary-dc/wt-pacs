@@ -191,7 +191,7 @@ Each is one command and the answer expected.
 | no plain-HTTP copy | `curl -sS -m 5 http://$DOMAIN:8765/` | `curl: (7)`, `(28)`, `(52)` or `(56)`: refused, dropped on the way (a provider's network rules), or closed with no answer | a page: web started without `TLS_DIR`'s two files |
 | the list | `curl -sS https://$DOMAIN/series/index.json` | `["<id>", ...]`, every series | `[]` or an id missing: `STUDIES`' files (an id over 22 characters, or no `.metadata.json`) |
 | a series' transport | `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `"wt_url": "https://$DOMAIN:4433/id/…"` (`https://$DOMAIN/id/…` with `WT_PORT=443`), `"cert_sha256": ""` | a hash: no certificate reached the server (`/supplied`); another host: `WT_URL` |
-| the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/` | `101` | a timeout: TCP 4433 closed; a certificate error: the server's certificate |
+| the WebSocket | `curl -sS -o /dev/null -w '%{http_code}\n' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' https://$DOMAIN:4433/id/<id>` (where the page dials: the transport file's `ws_url`, else its `wt_url`) | `101` | `404` with `WT_PORT=443`: no `ws_url`, so the page dials nginx's 443 (`WS_URL` not in `deploy/.env`: host-setup.sh again); a timeout: TCP 4433 closed; a certificate error: the server's certificate |
 | the WebSocket, published (§The WebSocket on 443) | the same `curl` to `https://$DOMAIN/id/`, and `curl -sS https://$DOMAIN/wt/$FIRST/dev-transport.json` | `101`; `"ws_url": "wss://$DOMAIN/id/…"` | `404`: web started without `WS_UPSTREAM`; `403`: the `Host` nginx sends is not the page's (the server logs `origin not allowed`); `502`: the server's listener is off (no `--websocket`); no `ws_url`: `WS_URL` empty |
 | a series to its end over UDP, every frame exact | `node client/viewer/check.mjs --url "https://$DOMAIN/?series=$WHOLE" --decoder htj2k` | `every frame complete, exact and drawn` | `Opening handshake failed`: UDP 4433 closed, or the root unknown to Chromium (the server logs `certificate unknown`) |
 | the same over the WebSocket | `… --url "https://$DOMAIN/?series=$WHOLE&client=ws" --decoder htj2k --client ws` | the same | `WebSocket dial failed (code 1006)`: TCP 4433, or a certificate the browser does not trust |
@@ -301,7 +301,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
   nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
-  and `WS_URL` and `WS_UPSTREAM` are emptied. web, published from Docker's bridge, cannot reach a server bound on the host's
+  `WS_UPSTREAM` is emptied and `WS_URL` is `deploy/.env`'s, empty but with `WT_PORT=443` (§The transport on UDP 443). web, published from Docker's bridge, cannot reach a server bound on the host's
   `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
   is built (H2 and H3 of that §Correction). The gate's deploy job runs published mode only.
 
@@ -316,8 +316,14 @@ browser's dial from `DOMAIN:4433` to `DOMAIN:443`, which on a first visit saves 
   sends UDP 443 on `PUBLISH_ADDR` to its 4433 (`DNAT`; `REDIRECT` for `0.0.0.0`). The server's bind, its healthcheck, its
   WebSocket on TCP 4433 and the filter rules stay as they are: the filter sees the packet after the redirect, on 4433. A
   non-root server could not bind 443 on the host's network, and its WebSocket would take nginx's TCP 443.
+* **The WebSocket is named.** The `ws` client dials `wt_url` as `wss:` when the file names no `ws_url`: on 443 that is nginx,
+  which has no `/id/` on the host's network. So host-setup.sh also writes `WS_URL=wss://$DOMAIN:4433/`, the file names it
+  as `ws_url`, and `deploy.sh` checks the WebSocket where the page dials it. With 4433, `WS_URL` is empty, as before.
 * **Where the rule lives.** With ufw, in `/etc/ufw/before.rules`' nat table, then `ufw reload` (ufw-framework(8), *Port
-  Redirections*). With iptables-persistent, live and in `rules.v4`'s nat table. With neither, it is added by hand.
+  Redirections*). Each `ufw reload` loads that table again on top of the live one, so a reload while the rule is in the file
+  adds a live copy: harmless, the first copy matches and the rest are never reached (*derived*: `DNAT` and `REDIRECT` end the chain). `WT_PORT=4433` takes it out of the
+  file and deletes every live copy, on either path. With iptables-persistent, live and in `rules.v4`'s nat table. With
+  neither, it is added by hand.
   The rule names `PUBLISH_ADDR`, so before you change the address, run host-setup with `WT_PORT=4433` at the old one.
 * **One of two on UDP 443.** nginx's HTTP/3 for the page (`listen 443 quic`) wants the same port on the same address.
   `deploy.sh` refuses a transport on 443 when the page answers with an `Alt-Svc` naming `h3`. It cannot see DNS, so the page's
@@ -326,7 +332,7 @@ browser's dial from `DOMAIN:4433` to `DOMAIN:443`, which on a first visit saves 
 * **Only with `compose.host.yml`** (what `deploy.sh` runs). With `compose.yml` alone, keep 4433. There, Docker publishes the
   port, and this rule would take the packet before Docker's does (*derived*, not tried).
 * **What a network sees.** The page loads over TCP either way. A blocked transport port gives no picture, and the console
-  names the refused dial. `?client=ws` dials TCP 4433, so it does not help a network that opens only the usual web ports:
+  names the refused dial. `?client=ws` dials TCP 4433 (the file's `ws_url`), so it does not help a network that opens only the usual web ports:
 
 | network | UDP 4433 (default) | UDP 443 |
 | --- | --- | --- |
@@ -395,7 +401,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, UDP 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
 | `WT_PORT` | `4433` | `443`: the browser dials UDP 443, sent to the server's 4433 by the host's firewall; read by `host-setup.sh`, which writes `WT_URL` from it (§The transport on UDP 443) |
-| `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); emptied by `compose.host.yml` |
+| `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); with `compose.host.yml`, `deploy/.env`'s: `wss://$DOMAIN:4433/` from host-setup.sh's `WT_PORT=443`, else empty |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
 | `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
 | `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
