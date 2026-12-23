@@ -160,7 +160,7 @@ Setup runs fix the harness, never the passes or the rules; one round each, rows 
 
 *The owner, 2026-12-23 13:45, on the row that asked for this page:* "the page's own WebTransport cannot move, so this way
 adds nothing to the goal. The row ends with what its setup runs showed; no counted run, no review." The session running
-it did not re-read its brief before the counted run below, which started at 14:3x UTC, after that word. The run is kept
+it did not re-read its brief before the counted run below, which started at 14:26 UTC, after that word. The run is kept
 as measured, since it is pushed and agrees with setup run 2; it decides nothing for the goal, and nothing below asks for
 more of this way.
 

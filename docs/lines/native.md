@@ -43,7 +43,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The viewer over its own WebTransport in a web view** (2026-12-23): `claude/web-view-own-transport` (draft PR into
   `claude/app-trial-no-socket`), `LINK=own` in `lab/viewer-shell/`: nothing added to the page. Every pass on Android
   WebView 133, 162 and iOS 26.2 (its WebSocket fallback), 26.4, 26.5; no iOS 27 runtime on the runner. Results:
-  [`../native/evidence/viewer-over-its-own-webtransport.md`](../native/evidence/viewer-over-its-own-webtransport.md); its blind review next.
+  [`../native/evidence/viewer-over-its-own-webtransport.md`](../native/evidence/viewer-over-its-own-webtransport.md); set aside by the owner (12-23: its session cannot move), no review.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
