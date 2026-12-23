@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 17:24 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -34,6 +34,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| **BY-HAND-REPORTS** (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
+| **BY-HAND-REPORTS-REVIEW** | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
@@ -4716,5 +4718,27 @@ sent twice at 300 · 40 is a cost the reader pays on a real link (theory) or onl
 former. Nothing on a phone or the lab host.
 
 ### SHAPER-DROP-COUNT-REVIEW
+
+Blind, §Reviews.
+
+### BY-HAND-REPORTS (the coordinating session, 2026-12-23)
+
+*The owner, 2026-12-23:* the deploys done by hand use `deploy/BY-HAND.md` from now on, with telemetry in them. *Decides:*
+whether the page as written gives a host that keeps its users' visit reports and shows a series in a real browser at the
+release's commit. *Plan, simplest first*, on `claude/host-by-hand`: (1) `page()` renders the site with the image's own
+`/etc/nginx/templates/visit-report.conf` as `VISIT_REPORT`, its log path set to one folder of the host (0700, root), and a
+setting that turns it off, the page then offering telemetry nowhere (`GET /visit-report` 404). `check()` asks for the 204. The
+folder is on *What lands on the host*; no undo deletes reports without a line that says to copy them first. The update and
+the way back keep the log. (2) A renewed certificate: the page's two `install` lines and the restart as one certbot deploy hook
+for a host that uses certbot, run once by the proof with `RENEWED_LINEAGE` set. (3) `by-hand.yml`: `NEW` is
+`f893d77432e439190d79b935c7c9e20d022d752a` and `OLD` `d38be878bec8abc4a3deb817327e7824cc1a50d5`; a report with `"from":"team"`
+is one line of the log after the update and after the way back, one with `"from":"automated"` is none; then
+`client/viewer/check.mjs` in Chromium opens a committed series of more than one frame through the host's nginx, over
+WebTransport and over the WebSocket, on the runner with nginx 1.24.0 and on the one built without HTTP/2.
+Ruled out: a script or a clone left on the host. Checked by: all three runners green at the pushed commit, and the mutant with
+`VISIT_REPORT=` emptied red. Runners only: nothing on the lab host (held) or a phone. In the Result: the steps' order and the
+seconds without the transport, for someone who follows the page this afternoon.
+
+### BY-HAND-REPORTS-REVIEW
 
 Blind, §Reviews.
