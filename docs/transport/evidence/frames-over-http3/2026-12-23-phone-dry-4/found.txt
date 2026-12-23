@@ -1,0 +1,2 @@
+flags file: cat: /data/local/tmp/chrome-command-line: No such file or directory
+debug app: null
