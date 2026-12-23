@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-23 (after the review fix). **Work state: documents only.** The design and its evidence:
+Last verified 2026-12-23 (after the trials compared). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -13,11 +13,12 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **The ways, from zero** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md),
   `claude/app-options` from `claude/app-frameworks`, draft PR 707; reviewed blind, four blockers, corrected in place
   2026-12-23 (its §7); the fix's own blind review next.
+* **The trials compared** (2026-12-23): the evidence's §5 rewritten as one frame a way, Android and iOS apart, each
+  way advocated before the table was final; the front page's table in step; on `claude/app-options`, PR 707. Its blind
+  review, an advocate for each way, next. The page's own WebTransport's cells owed until its trial ends.
 
 ## Owed
 
-* Behaviour trials on the Android emulator and the iOS simulator, as the evidence's §6 fixes them: the page kept
-  (the shipped client on its own WebTransport, the app's scheme, Android's messages and shared memory, Android's HTTP/3
-  `fetch`); React Native with our downloader on Hermes over our Rust; the browser's viewer with frames held ahead;
-  Flutter and Compose; .NET MAUI and full Rust named, not planned.
+* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS; the
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.
