@@ -38,7 +38,7 @@ the rerun `claude/ws-dead-reader-run` at `bd9fa1ced`, run 51433431063 (head `68e
 * **M1, two unresolved paths.** `docs/WIRE.md` lines 425 and 428 name `docs/server/evidence/load-by-transport.md`, which
   is not on `claude/release-v0` (it is on `claude/native-load-run`); next to it is a branch name, and the link check does not accept a branch name there.
   `scripts/check_links.py` on the merged tree: 5 unresolved against 3 at the base, so the step is red before and after.
-  The fix is one word each: name the commit beside it (`bd9fa1ced`, `claude/native-load-run`'s §7 commit), or let
+  The fix is one word each: name the commit beside each (line 425: `bd9fa1ced`, §7.1's on `claude/ws-dead-reader-run`; line 428: `54e5a2383`, `claude/native-load-run`'s tip, read 12-23), or let
   `claude/native-load-run` merge first. A doc pointer: by this file's rule it goes to the row that gathers minors, no fix row.
 * **n1.** The banner's `ws_user_timeout_ms=` line has no test; the run's banner shows it at 30000.
 
