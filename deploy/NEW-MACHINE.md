@@ -175,15 +175,11 @@ start "$COMMIT"
 ```
 
 **Worked if:** `server healthy` (a QUIC handshake to `ADDR:4433` trusting only the copied certificate, `README.md`
-§Health), then `web healthy`. **Undo:**
+§Health), then `web healthy`. **Undo**, the reports' volume last: they are the users' visits, so
+`docker cp wt-pacs-web:/reports/visits.log .` first if they are to be kept:
 
 ```sh undo
 docker rm -f wt-pacs-web wt-pacs-server && docker volume rm wt-pacs-transport
-```
-
-The reports are the users' visits: `docker cp wt-pacs-web:/reports/visits.log .` while it runs, before this:
-
-```sh undo
 docker volume rm wt-pacs-reports
 ```
 

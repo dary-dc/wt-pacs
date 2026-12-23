@@ -167,7 +167,7 @@ jobs:
           sudo bash /tmp/new-machine.sh 2>&1 | tee /tmp/new-machine.log
           grep -cE '^\+ [0-9.]+ ' /tmp/new-machine.log || true
           # healthy polls every 2 s, so each figure is rounded up to its next poll.
-          awk '/^\++ [0-9.]+ docker stop wt-pacs-web$/ { s = $2 } s && /^\++ [0-9.]+ echo web healthy$/ { printf "update: %.1f s from docker stop to web healthy\n", $2 - s; s = 0 }' /tmp/new-machine.log | tee /tmp/down.txt
+          awk '/^\++ [0-9.]+ docker stop wt-pacs-web$/ { s = $2 } s && /^\++ [0-9.]+ echo .web healthy.$/ { printf "update: %.1f s from docker stop to web healthy\n", $2 - s; s = 0 }' /tmp/new-machine.log | tee /tmp/down.txt
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         if: matrix.browser
