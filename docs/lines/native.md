@@ -38,7 +38,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   row each second). The emulated switch (#613, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)):
   I1–I4 as predicted, every bound arm moves or re-dials, C0 dies during a fill; D1 made make-before-break. Both are merged
   here, so the harness carries the fixed D1. Its waits now run from a frame's first ask (2026-12-23,
-  `claude/switch-wait-first-ask`, draft PR): D1's re-ask had hidden its dial; at `S_emul` 500 ms D1 and E-os land together. Owed: the phone run (`native-migration.md` §5.3), another row's.
+  `claude/switch-wait-first-ask`, draft #714): D1's re-ask had hidden its dial; at `S_emul` 500 ms D1 and E-os land together. Owed: the phone run (`native-migration.md` §5.3), another row's.
 * **Reconnect against migrate, theory and protocol** ([`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
   PR 582, fixed after its blind review; the fix's review owed). network-change.md's native-migrating row (`R + X(F)`)
   carries the same amplification-limit gap, for that file's line.
