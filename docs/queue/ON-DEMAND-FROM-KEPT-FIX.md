@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:31 UTC
-heartbeat: 2026-12-23 07:37 UTC
+heartbeat: 2026-12-23 07:38 UTC
 by: Tdd1aRtr
-outputs: claude/on-demand-from-kept, 08cd662b9, PR 702
+outputs: claude/on-demand-from-kept, 938c4f807, PR 702
 
 ## Resume
 
+2026-12-23 07:38 UTC: Line doc at 938c4f807 (sizes checked on a scratch merge onto release-v0); gate --quick running; next: gate log to the ledger, PR 702 body, done.
 2026-12-23 07:37 UTC: Results and verdict pushed at 08cd662b9 (c8 proposed); next: line doc, the line-doc size check on a scratch merge onto release-v0, gate, PR body, done.
 2026-12-23 07:22 UTC: g1024x192 at 76 of 135 rows, committed at 11c776251; next: the rest, §4's results, line doc, done.
 2026-12-23 07:12 UTC: g1024x64 done (9ccda5118); g1024x192 rows landing, committed at 2dd1817f3; next: its last rows, §4's results, line doc, done.
