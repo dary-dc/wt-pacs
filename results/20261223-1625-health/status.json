@@ -1,0 +1,8 @@
+{
+ "exit": 0,
+ "started": "2026-12-23T16:26:45Z",
+ "ended": "2026-12-23T16:26:48Z",
+ "commit": "d38be878bec8abc4a3deb817327e7824cc1a50d5",
+ "script": "health.sh",
+ "timed_out": false
+}
