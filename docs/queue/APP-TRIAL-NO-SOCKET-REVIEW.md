@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 10:02 UTC
-heartbeat: 2026-12-23 10:06 UTC
+heartbeat: 2026-12-23 10:12 UTC
 by: ckXGz69M
-outputs: (none yet)
+outputs: docs/queue/APP-TRIAL-NO-SOCKET-REVIEW/findings.md on claude/work-ledger; reviewed claude/app-trial-no-socket ce32f9143, PR 735; not merged; APP-TRIAL-NO-SOCKET-FIX(+REVIEW) appended
 
 ## Plan
 
@@ -21,3 +21,13 @@ Findings to docs/queue/APP-TRIAL-NO-SOCKET-REVIEW/findings.md; ends "ready to me
 2026-12-23 10:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/app-trial-no-socket` ce32f9143 (draft PR 735, into `claude/viewer-in-app-shell`): **not ready to merge**, findings in `docs/queue/APP-TRIAL-NO-SOCKET-REVIEW/findings.md`.
+Holding: protocol 80ffabd29 pushed before counted run 51294237620 (head 12065d4d1, push, attempt 1); the table recomputes cell for cell (verdict.py and by hand); the change miss at 0.606 s after the dial confirmed; HTTP/3 `moved` 20 of 20 on WebViews 133 and 162; the contract 73 of 73 on each link rerun (scratch tree, WASM client stubbed); 5 of 7 mutants of the carrier killed.
+B1: the merge onto `claude/viewer-in-app-shell` turns the personal-path gate step red (a committed runner log with /home/runner paths) and adds an unresolved path (`lab_get.rs` named beside a branch).
+M1: "longest gap 1.50–2.11 s" is not in the rows; their `longest_silence_ms` gives 1.00–2.11 s.
+M2: the claimed mutants are not recorded; two survive: a scheme record header split across body chunks (untested) and the scheme's `/close` (redundant with the abort, or untested).
+Minor: "moved" does not tell WebView's own migration from an unbound socket re-routed (theory); the scheme's per-message fetches have no bound order (theory); a cancelled setup run quoted without saying so.
+Fixtures: the run's rows (iOS 18.6/26.2 simulators, one Android 16 emulator, dbts_a1); nothing rerun on a simulator or emulator here; the whole gate not run (no wasm-pack).
+Appended: APP-TRIAL-NO-SOCKET-FIX and APP-TRIAL-NO-SOCKET-FIX-REVIEW.
+In plain words: the trial's results hold up. The viewer really did work inside both test apps over the no-socket links, and the counts match the raw data. The branch can't merge yet: one committed log contains machine paths that the repository's checks reject, one timing figure in the write-up doesn't match the data, and two small parts of the new code have no test that would catch them breaking. All are quick fixes, now queued.
