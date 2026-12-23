@@ -1,0 +1,69 @@
+
+host dns, cpu 1x
+variant          profile  milestone  round trips  fixed ms     40 ms    80 ms   160 ms
+viewer-today     cold     tls               1.01         8        48       88      169
+viewer-today     cold     dns               1.01        -2        38       78      159
+viewer-today     cold     page              4.00        14       174      333      654
+viewer-today     cold     config           11.03        64       504      947     1828
+viewer-today     cold     frame            21.57       186      1093     1847     3660
+viewer-today     cold     fill             22.61      2086      3036     3826     5726
+viewer-h3-record cold     tls               1.00         8        48       88      168
+viewer-h3-record cold     dns               1.00        -1        38       79      158
+viewer-h3-record cold     page              3.01        13       133      253      494
+viewer-h3-record cold     config           10.05        65       468      869     1674
+viewer-h3-record cold     frame            18.45       319      1063     1785     3274
+viewer-h3-record cold     fill             20.30      2213      3005     3865     5450
+reader-today     cold     tls               1.00         8        48       88      168
+reader-today     cold     dns               0.99        -0        39       79      158
+reader-today     cold     page              4.00        14       174      334      654
+reader-today     cold     config            8.00        53       371      695     1332
+reader-today     cold     frame            18.29       203       984     1593     3154
+reader-today     cold     fill             19.47      2081      2915     3555     5224
+reader-h3-record cold     tls               1.01         8        48       88      169
+reader-h3-record cold     dns               1.00        -1        39       79      159
+reader-h3-record cold     page              3.01        12       133      252      494
+reader-h3-record cold     config            6.99        55       333      617     1173
+reader-h3-record cold     frame            17.13       228       955     1536     2990
+reader-h3-record cold     fill             18.21      2103      2872     3497     5036
+
+ms at each round trip: median [min-max], and rounds each variant beat viewer-today in
+viewer-today     tls      48 [47-49] 0/7   88 [87-92] 0/7   169 [167-169] 0/7
+viewer-h3-record tls      48 [48-49] 2/7   88 [87-89] 2/6   168 [168-169] 3/7
+reader-today     tls      48 [47-48] 3/7   88 [87-90] 3/7   168 [167-169] 3/7
+reader-h3-record tls      48 [47-50] 2/7   88 [88-89] 2/7   169 [168-171] 1/7
+viewer-today     config   504 [500-511] 0/7   947 [937-980] 0/7   1828 [1822-1845] 0/7
+viewer-h3-record config   468 [464-471] 7/7   869 [863-877] 6/6   1674 [1665-1679] 7/7
+reader-today     config   371 [367-373] 7/7   695 [683-703] 7/7   1332 [1326-1337] 7/7
+reader-h3-record config   333 [328-340] 7/7   617 [615-622] 7/7   1173 [1171-1185] 7/7
+viewer-today     frame    1093 [1062-1128] 0/7   1847 [1825-1933] 0/7   3660 [3355-3798] 0/7
+viewer-h3-record frame    1063 [1042-1095] 6/7   1785 [1756-1942] 4/6   3274 [3208-3682] 5/7
+reader-today     frame    984 [953-1027] 7/7   1593 [1570-1785] 7/7   3154 [2921-3178] 7/7
+reader-h3-record frame    955 [916-995] 7/7   1536 [1528-1552] 7/7   2990 [2728-3038] 7/7
+viewer-today     fill     3036 [2997-3079] 0/7   3826 [3785-3978] 0/7   5726 [5343-5776] 0/7
+viewer-h3-record fill     3005 [2977-3038] 6/7   3865 [3701-3878] 3/6   5450 [5209-5656] 6/7
+reader-today     fill     2915 [2870-2959] 7/7   3555 [3509-3713] 7/7   5224 [5045-5242] 7/7
+reader-h3-record fill     2872 [2833-2921] 7/7   3497 [3472-3539] 7/7   5036 [4721-5186] 7/7
+
+the config's and the metadata's last byte, ms: median; visits the config was asked first in, and landed first in
+
+the document's protocol, visits per variant
+viewer-today     {"h2":21}
+viewer-h3-record {"h3":20}
+reader-today     {"h2":21}
+reader-h3-record {"h3":21}
+
+session, ms, each lead by the predecessor it ran after, rounds in brackets
+40 ms, cold
+  viewer-h3-record − viewer-today by viewer-h3-record's predecessor: 
+  reader-today − viewer-today by reader-today's predecessor: 
+  reader-h3-record − viewer-today by reader-h3-record's predecessor: 
+80 ms, cold
+  viewer-h3-record − viewer-today by viewer-h3-record's predecessor: 
+  reader-today − viewer-today by reader-today's predecessor: 
+  reader-h3-record − viewer-today by reader-h3-record's predecessor: 
+160 ms, cold
+  viewer-h3-record − viewer-today by viewer-h3-record's predecessor: 
+  reader-today − viewer-today by reader-today's predecessor: 
+  reader-h3-record − viewer-today by reader-h3-record's predecessor: 
+
+pixels: 42 visits bit-exact to viewer-today's first, 0 not
