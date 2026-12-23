@@ -394,3 +394,9 @@ is refused by name, the canvas cleared (*corrected 2026-12-01*: it painted nothi
 read, not run: [`isolation-need.md`](evidence/isolation-need.md)); the lab's `wait` clock and `pixels: "shared"` do.
 Keeping them costs a viewer framed by, or opened from, another origin's page (derived from the browsers' rules) and buys
 the product nothing. *Decides:* the owner.
+
+**One name per concept in the page's start messages.** *transport* names the transport file's URL, its contents and
+the client's module; `levels` reaches the decoder apart from `groupLength`; *decode* is D in the view's start and
+"deliver coded" in the downloader's. Options per item: rename, leave. *Proposed 2026-12-22, read, nothing built:* the
+URL one name and `levels` once, about 17 lines, nothing a deployment sees; the rest optional or left
+([`transport-and-decode-names.md`](evidence/transport-and-decode-names.md)). *Decides:* the owner's review.
