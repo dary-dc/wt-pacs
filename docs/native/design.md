@@ -69,7 +69,7 @@ open moves on every switch (*theory*, Chromium's check read in source; whether a
 not read) and waits the server's path validation as the others do. *Decides it*: the switch client's phone run (*NM* §5), the Android WebView probe (*AS*
 §9.4), the split of the browser's wait (*NC* §6), the phone's cells with stock HTTP/3 for B on Android (*H3*, the fetch
 arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, pre-registered in [`evidence/migrating-client.md`](evidence/migrating-client.md) §5 (Android; the held request and D's changes
-built first). *Evidence so far*: theory only; no candidate built, no switch run for it.
+built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md); for B on Android, the fill's `GET` from an Android WebView (133, 162) moved at 20 of 20 emulated switches each ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md), the app holding `ACCESS_NETWORK_STATE`).
 
 **2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
@@ -89,6 +89,7 @@ in the Android WebView (no mixed content, Local Network Access off) and from an 
 message channels carry a 262 144 B frame in 1.3–13.8 ms against 53–65 ms on the wire, and the scheme does not hold back a
 response's last bytes: none binds. *Decides it*: the probe's W1–W3 (unanswered: the probe listened on `::1`), and i3–i5
 (iOS, no device).
+*Evidence so far*: the viewer runs over the app's scheme (iOS 18.6, 26.2 simulators) and a message port (Android 133, 162; shared memory 162 only, posted to the window), every pass as over the socket, behaviour only ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md)).
 Where the boundary sits, six ways (the wire, the page's own calls, a shipped engine, one Rust source, a helper app,
 all native; *survey*, nothing run): the wire keeps the page unchanged and lets a native cache move behind it later;
 decoders move only at the downloader's messages ([`evidence/native-parts.md`](evidence/native-parts.md)).

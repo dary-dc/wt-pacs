@@ -1,0 +1,2 @@
+debuggable: 1
+  Current WebView package (name, version): (com.android.webview, 162.0.8232.0)
