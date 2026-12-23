@@ -1,0 +1,138 @@
+# Does the shipped viewer run in a phone's web view over its own WebTransport, with nothing added?
+
+*Protocol written 2026-12-23 by one session, before any counted run, and pushed first (its commit is cited in §Results).
+Labels as in `CLAUDE.md`: **source** (quoted verbatim), **theory**, **derived**, **measured** (behaviour on a simulator or
+an emulator only), **not found**.*
+
+## The decision
+
+The ways into an app ([`ways-into-an-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-options/docs/app/evidence/ways-into-an-app.md)
+§4.1 f, on `claude/app-options`) name one way with no link, no native part and no frame door: the app is only a shell,
+and the page dials the server itself, as it does in a browser. It is the way with the least new code, and no trial has
+run it. This runs it: the viewer as `19b9465fa` (`claude/release-next`) has it, in the shells of
+[`lab/viewer-shell`](../../../lab/viewer-shell/README.md), with the visits and passes of
+[`viewer-without-socket.md`](viewer-without-socket.md).
+
+| outcome, per web view | leads to |
+| --- | --- |
+| `WebTransport` exposed, the page dials it, every pass holds | the way stands on that web view: the app is a shell, the page is the product's |
+| `WebTransport` exposed but the dial fails | the cause named (the origin, the certificate, the engine); the page is on its WebSocket fallback there |
+| `WebTransport` absent | that is the result, with the engine's own words; the page runs on its WebSocket fallback, whose passes this also runs |
+| a pass fails on either carrier | the cause named: ours is fixed (a fix row), the platform's is the way's cost |
+
+## Theory, before any run
+
+**Is `WebTransport` exposed?**
+
+* **Android's WebView (Blink).** The interface: `Exposed=(Window,Worker), SecureContext` and its constructor
+  `[CallWith=ScriptState, RaisesException, MeasureAs=WebTransport] constructor(USVString url, optional WebTransportOptions
+  options = {});`, with `RuntimeEnabled` only on members (S1). WebView's own feature overrides (S2) and its features
+  (S3) name no WebTransport feature; they name QUIC twice (`kCloseQuicSessionsOnPreFreeze` disabled
+  "DISABLED_TEMPORARY", `kWebViewAddQuicHints` "Kill switch for Profile.addQuicHints"). *Theory:* exposed in WebView
+  wherever the page is a secure context, as in Chrome; the 133 and 162 WebViews both.
+* **WKWebView.** WebKit's interface: `EnabledBySetting=WebTransportEnabled, Exposed=(Window,Worker), SecureContext` (S4).
+  The setting: `default: false` and `WebKit: WebKit::defaultWebTransportEnabled()` (S5), which returns `true` under
+  `HAVE(WEBTRANSPORT_WITHOUT_SOFT_LINKING)` and, under `HAVE(WEBTRANSPORT)`, only if the Network framework's WebTransport
+  functions load: "WebTransport implementations before the availability of all these functions were experimental and
+  so incomplete that we shouldn't expose them to the web" (S6). `HAVE_WEBTRANSPORT` is defined for iOS from
+  `__IPHONE_OS_VERSION_MIN_REQUIRED >= 260000`, `HAVE_WEBTRANSPORT_WITHOUT_SOFT_LINKING` from `>= 270000` (S7). Safari's
+  notes: "Added support for WebTransport." in Safari 26.4 (S8), and no WebTransport line in 26.2's, 27's, 27.1's or
+  27.2's (S8). *Theory* (trunk, not the shipped tags): absent on iOS 26.0–26.3, present on 26.4 and up and on 27. That
+  the shipped WKWebView follows Safari's setting is theory: Safari and the web view share WebKit, and the setting has no
+  per-app value (S5).
+
+**On which origin may the page dial?**
+
+* **Secure context.** Android's page is `http://127.0.0.1:47200` (the shell's server), loopback, so potentially
+  trustworthy. iOS's is `viewer://app/`; WebKit counts a scheme the app handles as potentially trustworthy:
+  `if (LegacySchemeRegistry::schemeIsHandledBySchemeHandler(protocol)) return true;` (S9). *Theory:* both secure.
+* **The server's door.** The server admits a page whose host is the host dialled, else only `--allow-origin` values
+  (`server/src/transport/origin.rs`; `docs/WIRE.md` §Which pages may dial). Neither page's host is the server's
+  (`10.0.2.2` on Android, `127.0.0.1` on iOS against `app`), so the server is started with `--allow-origin` naming each
+  page's origin, `http://127.0.0.1:47200` and `viewer://app`. A deployment's app shell needs the same: *derived*. Whether
+  WebKit sends `viewer://app` or `null` as the `Origin` is **not found**; the server's log says.
+* **The certificate.** The transport file pins the certificate by hash, as the dev host's does (`docs/WIRE.md`: "the hash
+  a browser pins through `serverCertificateHashes`"). WebKit passes the hashes to its trust check
+  (`hashes = std::exchange(options.serverCertificateHashes, { })`, S10); Blink checks them as in Chrome. *Theory.* The
+  WebSocket has no pin: "the browser's trust store" (`docs/WIRE.md` §The WebSocket mapping), so each shell's system
+  trusts a test root (§The fixture).
+
+**What the page does at a switch** (Android; the simulator has no switch). The page's WebTransport session does not
+move: Chromium's WebTransport client has no migration code (`ways-into-an-app.md` O7, *derived* there). The session
+ends with the old network, the downloader re-dials on the new one, as in the browser (`docs/transport/evidence/
+websocket-fallback.md` §Built: "a lab network-change re-dial and a closed session do not move it" to the WebSocket).
+*Theory.*
+
+**The WebSocket fallback.** The shipped `ts` client falls back to the WebSocket when a dial never reaches the server,
+`WebTransport` absent included (`websocket-fallback.md` §Built: "or no `WebTransport` (`session.ts` marks the error
+`unreached`)"). So a web view without `WebTransport` still shows the series, on TCP.
+
+## Predictions (theory)
+
+| web view | `WebTransport` | arm *wt* | arm *fallback* | refuted by |
+| --- | --- | --- | --- | --- |
+| Android WebView 133 (stock), 162 (snapshot) | exposed | every pass on WebTransport | every pass on the WebSocket | `typeof WebTransport` not `function`, or a *wt* visit carried on the WebSocket |
+| iOS 26.x below 26.4 | absent | every pass, on the WebSocket (the fallback) | the same | `WebTransport` a function there |
+| iOS 26.4 and up, iOS 27 | exposed | every pass on WebTransport | every pass on the WebSocket | `WebTransport` absent, or the dial refused (the cause named) |
+| across a change (Android, each arm) | — | the session ends, the page re-dials, both asked slices painted | the same over TCP | an asked slice not painted in 20 s |
+
+## The fixture and the arms
+
+* **The product.** `series-server` and the page's files (`client`, `lab/viewer`, `lab/frame-clock`) from `19b9465fa`,
+  built in the job; the shells and the harness from this branch. `series-server --websocket` on port 4433 (QUIC and TCP),
+  `--allow-origin` as above. The page from the shell, as in [`viewer-in-app-shell.md`](viewer-in-app-shell.md): iOS's
+  scheme `viewer://app/`, Android's server in the app on `127.0.0.1:47200` (that page's setup run 5: the page cannot start
+  from `shouldInterceptRequest`). The transport file the dev host's: `wt_url`, `cert_sha256`, `ws_url`, client `ts`.
+* **Nothing added** in the *own* link: no document-start script, no port, no carrier, no cross-origin allowlist on
+  Android; the headers are `server/dev-server.py`'s with the server's host in `connect-src`. The page asks for no
+  isolation at `19b9465fa` (PR 665).
+* **The certificate.** A test root and a leaf it signs (ECDSA P-256, two days, `localhost`, `127.0.0.1`, `10.0.2.2`). The
+  root is trusted by the simulator (`simctl keychain add-root-cert`) and by the Android app's network security
+  configuration (debug build). The page pins the leaf's hash for WebTransport; the WebSocket relies on the root.
+* **Arm *wt*.** The page as served: it dials WebTransport at `https://HOST:4433/`.
+* **Arm *fallback*.** The same page with the lab's `?wt=https://HOST:4434/&hash=…`: no QUIC listens on UDP 4434, a TCP
+  forwarder on 4434 reaches the server's 4433, so the dial never reaches the server and the page's own fallback carries
+  it, as `client/viewer/fallback-check.mjs`'s "UDP swallowed" case does in Chromium.
+* **Order.** Each round runs both arms, each from a cleared app (`pm clear`; iOS a fresh install), in the order
+  `random.Random(20261223)` shuffles per round (`fallback`, `wt` for rounds 1 to 3). 3 rounds.
+* **Systems.** One x86_64 Android 16 emulator (`android-36` `google_apis`) with its own WebView (stock) and the Chromium
+  snapshot's (162), as `viewer-without-socket.md`; the iPhone 16 simulator on the newest iOS 26 and the newest iOS 27
+  runtime the runner holds (named in the result; if one is missing, that is said).
+
+## The visits and the passes
+
+[`viewer-in-app-shell.md`](viewer-in-app-shell.md) §The visits and the passes, unchanged, per arm: first frame; the fill
+painted = decoded (Android's read-backs at a worst |Δ| ≤ 1, as `viewer-without-socket.md`); jump; scroll; a second
+visit from the cache; back from the background. On Android, the change visit of `viewer-without-socket.md`: after the
+first frame Wi-Fi off (cellular the default within 30 s), slice 20 asked and painted within 20 s; Wi-Fi on, slice 40
+the same.
+
+**Read beside each visit:** the shell's `typeof WebTransport`, `isSecureContext`, the user agent; **the carrier** of each
+visit from the server's log (a QUIC session's `session path` line, a WebSocket's own lines) within the visit's start and
+end; the server's `origin not allowed` lines.
+
+## Limits, stated before the runs
+
+Behaviour only: no time from a simulator, an emulator or a CI runner is a phone's or quoted as one. The simulator shares
+the Mac's network: no switch is emulated on iOS, and its WebKit is the runtime's, which may differ from a device's of the
+same version (*theory*). The emulated switch is two networks behind one host's NAT, not a carrier's. One series
+(`dbts_a1`, 56 frames of 1142 × 1785, 12-bit HTJ2K), one window, a few seconds in the background; no locked screen, no low
+memory. The test root is trusted by the system: a deployment's real certificate is, which the dev host's pin stands in
+for. The page is served by the shell, not a deployment's host.
+
+## Sources (fetched 2026-12-23 UTC; trunk, no tag pinned: a later read may differ)
+
+* S1 https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/modules/webtransport/web_transport.idl
+* S2 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/browser/aw_field_trials.cc
+* S3 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/common/aw_features.cc
+* S4 https://github.com/WebKit/WebKit/blob/main/Source/WebCore/Modules/webtransport/WebTransport.idl
+* S5 https://github.com/WebKit/WebKit/blob/main/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml (`WebTransportEnabled`)
+* S6 https://github.com/WebKit/WebKit/blob/main/Source/WebKit/Shared/WebPreferencesDefaultValues.cpp (`defaultWebTransportEnabled`)
+* S7 https://github.com/WebKit/WebKit/blob/main/Source/WTF/wtf/PlatformHave.h
+* S8 https://developer.apple.com/documentation/safari-release-notes/safari-26_4-release-notes (and 26_2, 27, 27_1, 27_2), read as their JSON
+* S9 https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/SecurityOrigin.cpp (`shouldTreatAsPotentiallyTrustworthy`)
+* S10 https://github.com/WebKit/WebKit/blob/main/Source/WebKit/NetworkProcess/webtransport/cocoa/NetworkTransportSessionCocoa.mm
+
+## Results
+
+*None yet: the counted run follows this page's push.*
