@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:14 UTC
-heartbeat: 2026-12-23 16:14 UTC
+heartbeat: 2026-12-23 16:15 UTC
 by: WjN2GXWX
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends: "ready to merge: branch, commit", or fix row + review appended.
 
 ## Resume
 
+2026-12-23 16:15 UTC: 16:35 UTC: read BY-HAND.md, by-hand.yml, server-alone.md §Run by hand; run 51377141928's rows recomputed (175-203 asks, one answer each, host as found, cores) and its job logs (http2 on refused on 1.24.0/no-module; listen..http2 turned other site h1.1->h2 on 1.24.0 and 1.31.11). Next: mutants on claude/host-by-hand-review (new workflow by-hand-mutants.yml, x86 distro: undo dropped, listen http2, link not flipped), read the run.
 2026-12-23 16:14 UTC: claimed. Next: the brief.
 
 ## Result
