@@ -735,6 +735,144 @@ O85's files). The cell now gives each API. 5.14's closing paragraph now gives th
 item; 5.14 names `console` in both engines, `clock.js`'s `requestAnimationFrame` and `MessageChannel`, and
 JavaScriptCore's rule for threads as O90 words it; 5.3 names the buffer's content world.
 
+## 9. Every way, from zero (2026-12-23): iPhone first, then Android
+
+*Added by a session that wrote none of §1–§8, at the owner's word: "the iPhone may be the main mobile device; not one
+option or sub-option may be missed, above all those that use no link over a local network address". Read, not run.
+Started from WebKit's public headers (`Source/WebKit/UIProcess/API/Cocoa/*.h` and `API/Swift/*.swift` at WebKit
+`d34fe31ff`, the 61 headers there that carry an availability mark, O103), Apple's pages and the engines' own pages (O104–O120), not from §4's list; §4's
+ways are matched to their row afterwards. Nothing is dropped for being unlikely: a way that loses says what rules it
+out and with what label.*
+
+**What "a socket" means here.** A way **opens a socket** when page or app dials an address. TN3179: "A local network
+is an IP network associated with a broadcast-capable network interface. Such interfaces include Wi-Fi and Ethernet,
+but not cellular (WWAN) or VPN" (O109); loopback is not named there, so whether `127.0.0.1` counts as a local network
+address for the privacy prompt is **not found** (the cheapest check: a simulator app that dials its own loopback
+listener with `NSLocalNetworkUsageDescription` absent, and logs any prompt or refusal). The owner's word asks
+for the ways with no such link; the loopback ways are kept and marked **L**.
+
+### 9.1 The iPhone: every way between our code and the screen
+
+Columns: **dir** app→page (↓) or page→app (↑); **as** the type each side sees; **iOS** the first version; **sock**
+none, L (loopback) or N (the network); **kept** what of today's client stays as it is (§3); **standing** what rules it
+in or out, labelled; **cheapest check** what is not known and the smallest simulator run that tells (time is a phone's
+only, §Rules).
+
+**(a) Bytes or pictures between native code and a page in a `WKWebView`**
+
+| # | way | dir | as | iOS | sock | kept | standing | cheapest check |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a1 | scheme handler, **one long response**, frames written as they come (§5.2) | ↓ | `NSData` → a `fetch` body's stream of `Uint8Array` | 11 | none | all; a carrier (`app-session.ts`) | **in**: streamed "incrementally" (O20); run on 18.6 and 26.2 (§5.2, *measured*, simulator); every `didReceive` crosses the app's main thread (§5.2, *theory*) | a worker's `fetch` of the scheme (a1–a4 from the downloader's worker, not the page's main thread): not known; one simulator page whose worker fetches `app://` and logs |
+| a2 | scheme handler, **one answer a frame** | ↓ | as a1, a request each | 11 | none | as a1 | **in** (O20); not run as one answer a frame | as a1 |
+| a3 | the ask as the request's **body** (`fetch` POST to the scheme) | ↑ | `ArrayBuffer` → `NSURLRequest.HTTPBody` | 11 | none | as a1 | **in, new**: the task's request is built `nsURLRequest(WebCore::HTTPBodyUpdatePolicy::UpdateHTTPBody)` (O105, *derived*: the body is copied into the `NSURLRequest`), so the ask need not ride the URL as Android's does (§5.2, L4) | the body seen by the handler for a 1 KB and a 1 MB POST, on a simulator |
+| a4 | `XMLHttpRequest` to the scheme, `responseType = "arraybuffer"` | ↓↑ | as a1/a3, whole response | 11 | none | as a1 | **in**, a1–a3 by another API; **synchronous** XHR: the page's thread waits while the app's main thread answers (§5.2's `callOnMainRunLoopAndWait`), a deadlock risk (*theory*) | a synchronous XHR to the scheme, on a simulator: answered, or hung |
+| a5 | a **module** or **WebAssembly binary** answered by the scheme (`import("app://…")`, `WebAssembly.instantiateStreaming`) | ↓ | code or a `.wasm` compiled in the page | 11 | none | all | **in** for code we ship (it is a1 with a MIME type); for frames, no gain over a1 (*derived*); App Store 2.5.2 on code that "introduces or changes features" (O64) | none needed for frames |
+| a6 | an **image** answered by the scheme (`<img>`, `createImageBitmap`) | ↓ | a decoded bitmap | 11 | none | the page; the paint changes | **out for exact frames** (*theory*: the page's 2D canvas reads pixels as 8-bit `ImageData`; our frames are 12-bit); a preview could ride it | none for exact |
+| a7 | a **media element** fed by the app (`<video>` on the scheme, or Managed Media Source fed bytes from a1) | ↓ | decoded video | 17.1 (MMS; *not read*) | none | the page; the paint changes | **out for exact frames**: a lossy video codec's picture is not the ingest's pixels (*theory*); whether WebKit's media loader asks a custom scheme at all: **not found** | a `<video src="app://…">` on a simulator: asked, or not |
+| a8 | **message handler**, no reply (`postMessage`) | ↑ | the six types: "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21) | 8 | none | all; a carrier | **in** for asks; frames only as text (base64) | none: §5.3 |
+| a9 | **message handler with reply** (`addScriptMessageHandlerWithReply`) | ↑ then ↓ | the six types each way; the reply an `id` (O103) | 14 | none | as a8 | **in**: an ask and its answer in one call; the answer is not bytes (*derived*, O103, O106) | the reply's largest string and its time, on a simulator (behaviour only) |
+| a10 | `evaluateJavaScript` | ↓ (↑ result) | a script string; the result as O106 | 8 | none | as a8 | **in** for small calls; a frame only as a string literal (base64); a result holds "bool, double, String, Seconds", arrays, maps, handles, nodes, no bytes (O106, *derived*) | none |
+| a11 | `callAsyncJavaScript` with arguments | ↓ (↑ result) | the six types (O89) | 14 | none | as a8 | **in**, as a10 without building source text | none |
+| a12 | **user scripts** (`addUserScript`) | ↓ | a source string, run at load | 8 | none | all | **out per frame**: run at document start or end only (*derived*, O103); in for the bridge's own code | none |
+| a13 | **named buffers** (`addBuffer(_:name:contentWorld:)`, §5.3) | ↓ | `NSData`/`RawSpan` → `window.webkit.buffers.<name>` read with `asLatin1String()` (O84, O86) | 27 | none | all; a carrier | **in from iOS 27**, one way; the page's main thread turns the string to bytes (§5.3, *derived*) | §5.3's own: the copy loop's time on an iPhone; behaviour first on an iOS 27 simulator (§9.4 T1) |
+| a14 | **`WKJSHandle`** (a handle to a page object, passed back to `callAsyncJavaScript`) | ↓↑ by reference | an opaque handle | 27 | none | all | **out as a carrier**: "a reference to a JavaScript object" kept alive while held, usable "as an argument to future JavaScript run via `callAsyncJavaScript`" (O103); no bytes are read through it (*derived*: O106 carries a `JSHandleInfo`, an identifier and its frame). It can spare a lookup per call (§9.4 T1 may use it) | none |
+| a15 | **files the app writes, the page reads**: page loaded by `loadFileURL(_:allowingReadAccessTo:)`, reading `file://` | ↓ | a file → `fetch`/XHR body | 9 | none | all; a carrier | **not known**: whether a `file://` page may `fetch` a `file://` URL in a `WKWebView` is **not found** in the headers read; a file served through a1 is a1 | one simulator page under `loadFileURL` that fetches a sibling file and logs |
+| a16 | **a download** the page starts (`<a download>` of a `Blob`) → `WKDownload` | ↑ | a file in the app's container | 14.5 (O103) | none | all | **in, page→app only**, a file a transfer (*derived*); no use for frames (wrong way), none for asks over a8 | none |
+| a17 | **a file input** the app answers (`runOpenPanelWithParameters`) | ↓ | URLs the app picks → `File` objects | 18.4 (O103) | none | all | **out per frame** (*theory*): opening the panel needs the reader's act; a way for a one-off file | none |
+| a18 | **the pasteboard** (`navigator.clipboard`) | ↓↑ | text or images | 13.4 (*not read*) | none | all | **out**: "If a page attempts to programmatically read from the pasteboard outside of a user gesture, the promise will immediately reject" (O110, *source*) | none |
+| a19 | **a navigation** the app watches (`decidePolicyFor`, a scheme in `location`, an `<iframe>`) | ↑ | a URL; a form's body | 8 | none | all | **in** for small asks, the old bridge; no gain over a8 (*derived*) | none |
+| a20 | **cookies or storage** the app writes (`WKHTTPCookieStore`) | ↓ | a cookie string | 11 | none | all | **out for frames** by size (*theory*, a cookie's few kilobytes); none for asks | none |
+| a21 | **a document the app hands over** (`loadData`, `loadHTMLString`, `loadSimulatedRequest`) | ↓ | a whole document | 9; 15 | none | all | **out per frame**: each call is a navigation that replaces the page and its state (*derived*, O103) | none |
+| a22 | **a web extension** in the web view (`WKWebExtensionController`, `browser.runtime.sendNativeMessage` or a port) | ↓↑ | "The message must be JSON-serializable according to `NSJSONSerialization`" (O103) | 18.4 (O103) | none | all; a carrier, an extension | **in**, as a8 with an extension's packaging; no binary (*source*) | none |
+| a23 | **a service worker** of the page, answering its fetches | — | the page's own fetches | **not found** for `WKWebView` | — | all | **no gain**: it answers from caches or the network, and has no channel to the app but a8–a22's (*theory*); WebKit's App-Bound Domains post names no service worker (O111, **not found**) | one page that registers a worker, on a simulator: registered, or refused |
+| a24 | **the page's own WebTransport**, to the server (§5.6, 4.1 f) | — | the page's own link | 26 (§2.1, *theory*) | N | all, nothing added | **in**; it re-dials on a change and "cannot move a connection, so it decides nothing for the goal" (the owner, 12-23, holding its review) | queued (§5.6) |
+| a25 | the page's own `fetch` over the web view's HTTP/3 (§5.5) | — | the page's own link | 11 | N | all but the transport | **in**; WebKit handles no path event (O65, O66): re-dials (§5.0) | §5.5 |
+| a26 | **WebSocket, WebTransport or HTTP to an app part on loopback** (§5.1) | ↓↑ | the link's own types | 11 | **L** | all; the part | **in**, marked L (§9 head) | §5.1; the privacy prompt above |
+| a27 | **WebRTC** data channel to a peer inside the app (a native WebRTC stack) | ↓↑ | `ArrayBuffer` | 11 (*not read*) | **L** (a host candidate) | all; a WebRTC stack | **out on cost** (*theory*): a whole native WebRTC stack and ICE for a link inside one process; marked L | none |
+| a28 | **WebRTC** from the page to the server | — | the page's own link | 11 | N | all but the transport | **out on cost** (*derived*): our server speaks no WebRTC; a server transport added (`docs/WIRE.md`) | none |
+| a29 | **a proxy the app names** for the page's loads (`WKWebsiteDataStore.proxyConfigurations`, an `nw_proxy_config_t`) | — | the page's own requests, through the proxy | 17 (O103) | L (a proxy in the app) or N (a relay) | all | **in as a variant** of a25/a26: the app's proxy in-process is L; a relay's behaviour across a change is **not known**; the kinds of proxy an `nw_proxy_config_t` names were **not read** | a proxy config to a local proxy on a simulator: the page's loads seen there |
+| a30 | **WebKit for SwiftUI**: `WebPage` with a Swift `URLSchemeHandler` answered as an `AsyncSequence` of `.response`/`.data` (O104) | ↓↑ | as a1–a3, Swift values | 26 (O104) | none | as a1 | **in**, a1 with Swift concurrency; the same task underneath (*theory*) | none beyond a1's |
+| a31 | **pictures of the page to the app** (`takeSnapshot`, `createPDF`) | ↑ | an image, a PDF | 11; 14 (O103) | none | all | **no use** (the wrong way for frames, *derived*) | none |
+
+**(b) Native code and our JavaScript with no page**
+
+| # | way | as | iOS | sock | kept | standing | cheapest check |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| b1 | **JavaScriptCore** in the app (§5.14) | `JSValue`, typed arrays over app memory, "A JSObjectRef Array Buffer whose backing store is the same as the one pointed to by bytes" (O91) | 7; 10 for no-copy (O91) | none | the planner (661 lines, §3) | **in**; no timer, `fetch` or worker (§5.14, *derived*); JIT only with an entitlement Apple gives browsers (O92, *derived*) | §5.14's |
+| b2 | **a hidden `WKWebView`** running our JavaScript, nothing shown | as (a) | 8 | as (a) | all of the client's logic; the paint replaced | **in**: the page's workers, timers, `fetch` and WebAssembly kept, the screen native (c1) (*derived*); every (a) way is its carrier | the same carrier with the view off-screen, on a simulator: does WebKit throttle an off-screen page's timers (**not known**) |
+| b3 | **React Native**, Hermes, JSI (§5.7) | JSI's C++ objects; Nitro's "zero-copy" `ArrayBuffer` (O26) | 15.1 (*not read*) | none | the planner after transpile | **in**, run (§5.7) | §5.7's |
+| b4 | **NativeScript**: our JavaScript calling UIKit's classes directly | "the conversion of JavaScript data types to native platform language (Swift/Objective C and Kotlin/Java) data types and vice versa" (O114) | *not read* | none | the planner | **in**, not built here; no byte type found in its marshalling page (**not found**); its engine on iOS **not read** | its marshalling of an `ArrayBuffer` to `NSData`, from its source |
+| b5 | **Lynx**: "a dual-thread JavaScript runtime", "executing PrimJS bytecode" (O115) | its own elements | *not read* | none | the planner after its bundler | **in**, not built here; no page on native bytes read (**not found**) | its native module's byte type, from its docs |
+| b6 | **QuickJS** shipped in the app: "a small and embeddable Javascript engine. It supports the ES2025 specification" (O116) | its C API's values; Rust through a binding (*not read*) | any (C) | none | the planner | **in**, as b1 with an engine we ship and update; an interpreter (O116) | none before b1 is run |
+| b7 | **a WebAssembly engine** shipped in the app: Wasmtime's interpreter, "Pulley", `aarch64-apple-ios` in **Tier 3** (O117); Wasm3, "Wasm3 will enter a minimal maintenance phase" (O118) | Wasm memory | any | none | our decoders' `.wasm` | **out on gain** (*derived*): the decoders are already native Rust and C in `client/native`; an interpreter runs them slower than native (*theory*). Kept as a way for code we only ship as `.wasm` | none |
+| b8 | **Swift alone** (no shared code but the Rust) | Swift values; Rust by C | any | N | the Rust | **in**, the native client's iOS form (§4.2); every screen written again | none here |
+| b9 | **Kotlin Multiplatform**, Compose on iOS (§5.9) | Kotlin/Native's C interop | 14+ (*not read*) | N | the Rust | **in**, run on Android and iOS (§5.9) | §5.9's |
+| b10 | **Rust alone** (§5.11), Flutter (§5.8), .NET MAUI (§5.10) | — | as there | N | as there | as there | as there |
+| b11 | **BrowserEngineKit**, another engine in the app | the engine's own | 17.4 (*not read*) | N | all, on another engine | **out, sourced**: "for dedicated browser apps and apps providing in-app browsing experiences in the EU"; in-app browsing "doesn't include content embedded within or only obtainable via the app"; a browser app must "Be distributed solely on iOS and/or iPadOS in the European Union" (O107); 2.5.6, "Apps that browse the web must use the appropriate WebKit framework and WebKit JavaScript" (O108). Japan's terms (O108 names them) **not read** | none |
+| b12 | **`SFSafariViewController`** or `ASWebAuthenticationSession`: Safari's own view | — | 9 | N | all, in Safari's view | **out for a link to the app** (*not read here*: no API passes data between it and the app was found in §2's sources); the browser way back (§1) | none |
+
+**(c) Pictures on the screen while the page keeps only the controls**
+
+| # | way | what the page keeps | iOS | sock | kept | standing | cheapest check |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| c1 | **the app's Metal view under a transparent page**: the web view not opaque, its backgrounds clear (`underPageBackgroundColor`, O103), the frames painted by the app's wgpu painter (`client/native`) beneath | the controls, its layout, the reader's gestures, told to the app by a9 | 15 for `underPageBackgroundColor` (O103) | none in the page; N in the app | the page's controls and planner; the downloader, decode and paint the native client's | **in**, not run: frames never enter the page (*derived*); every touch lands on the web view, which covers the screen, so a gesture reaches the paint only as a message (*theory*); the page's 12-bit paint is not used | §9.4 T2 |
+| c2 | **the app's Metal view above the page**, placed at the rectangle the page reports | the controls around the picture | 8 | as c1 | as c1 | **in**, as c1 with the gestures on the native view (*theory*); scrolling the page moves the hole and the view out of step unless the page is fixed (*theory*) | as T2, the view on top |
+| c3 | **a native player** (`AVPlayerLayer`) under or over the page | as c1 | 8 | as c1 | as c1 | **out for exact frames** as a7 (*theory*) | none |
+| c4 | **the page paints, the app decodes** (a1–a13 carry decoded pixels) | everything | as the carrier | none | all but the decoders | **in**; 12-bit pixels are twice the bytes of the frame's HTJ2K (*theory*), so the carrier's cost grows | none before T1 |
+
+### 9.2 Android, the same pass, shorter
+
+Its message port passes bytes, so fewer ways are needed; each is §2.1's or §5's unless marked new.
+
+| # | way | dir | as | from | sock | standing |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | `shouldInterceptRequest` (§5.2) | ↓ | `InputStream` → body | API 21 | none | in, run on a phone (§5.2); the ask rides the URL (L4) |
+| A2 | message port / `addWebMessageListener` with `ArrayBuffer` (§5.3) | ↓↑ | `ArrayBuffer` | WebView 116 (O10) | none | in, run (§5.3) |
+| A3 | `SharedArrayBuffer` with the app (§5.4) | ↓↑ | shared memory | alpha (O13) | none | in, alpha |
+| A4 | `addJavascriptInterface` (new here) | ↑ (sync return ↓) | strings and numbers (byte types **not found**) | API 1 (*not read*) | none | in for asks: "JavaScript interacts with Java object on a private, background thread of this WebView" (O120); synchronous for the page (*theory*) |
+| A5 | `evaluateJavascript`, `postWebMessage` | ↓ | a string; a message | API 19; 23 (*not read*) | none | in, strings (A2 is the binary form) |
+| A6 | files: `WebViewAssetLoader` or `file://` | ↓ | a response | androidx (*not read*) | none | a form of A1 |
+| A7 | the page's own WebTransport or HTTP/3 (§5.5, §5.6) | — | its link | WebView | N | in; HTTP/3 moved on the emulator (§5.5, *measured*) |
+| A8 | loopback WebSocket, WebTransport, HTTP (§5.1) | ↓↑ | its link | any | **L** | in, marked L |
+| A9 | JavaScriptEngine, no page (§5.14) | ↓↑ | strings, `ArrayBuffer` on ports (O95) | API 26 | none | in |
+| A10 | `SurfaceView` under a transparent WebView (c1's Android form) | — | — | any (*not read*) | none in the page | in, not run, as c1 |
+| A11 | Trusted Web Activity, Custom Tabs | — | Chrome's own page | Chrome | N | the browser in an app frame; data between it and the app **not read** here |
+| A12 | React Native, Flutter, Compose, Rust alone (§5.7–§5.11) | — | — | as there | N | as there |
+
+### 9.3 Between Kotlin or Swift and Rust, and what a call costs
+
+| side | the binding | what a call does | cost, labelled |
+| --- | --- | --- | --- |
+| Swift → Rust | a C function exported by Rust (`extern "C"`), called through a C header; or UniFFI's generated Swift | a plain C call; pointers and lengths cross as they are; UniFFI lowers compound types into a buffer it serialises (*not read* here) | a C call: no runtime between (*theory*); UniFFI's serialising: **not measured** |
+| Objective-C → Rust | the same C header | as above | as above |
+| Kotlin → Rust | JNI: "a way for the bytecode that Android compiles from managed code (written in the Java or Kotlin programming languages) to interact with native code (written in C/C++)" (O113); or UniFFI's Kotlin over JNA ("the one shipped with JNA", O112) | a JNI call crosses from ART into native code; a direct `ByteBuffer` shares memory (*theory*) | "Marshalling across the JNI layer has non-trivial costs" (O113, *source*); JNA's per call above JNI's (*theory*, not read); no number found |
+| JavaScript → Rust | JSI's C++ (b3), JavaScriptCore's C callbacks (b1), Android's JavaScriptEngine by asynchronous message (§5.14) | in-process call (b1, b3); a message across processes (A9) | **not measured** for any |
+| page → Rust | only through a carrier of §9.1 (a) or §9.2 | the carrier's copies (§5.2, §5.3) | §5's |
+
+### 9.4 The finalists, their advocates, and the way the list lacked
+
+**Finalists** (the ways with no socket between page and app and no lossy picture, on the iPhone): **a1–a3** the
+scheme (run, §5.2), **a13** the named buffer (iOS 27, not run), **c1** the native paint under the page's controls (not
+run), **b1** JavaScriptCore (not run), and, with a socket to the network but none inside the phone, **a24** the page's own
+WebTransport (queued). Each was given to an advocate, a helper of this session that wrote none of §9, asked to make
+its best case from the sources above and to correct any cell; their changes are in place and listed in §9.5.
+
+**The reader for gaps**, a helper that wrote none of §9, asked only to find a way the list lacks: its findings are in
+§9.5 with what was added.
+
+**Two behaviour trials, the two best not yet run** (appended to the queue with their reviews):
+
+* **T1, the named buffer on iOS 27** (a13, asks by a9 or a3): the shipped viewer's carrier reading frames from
+  `window.webkit.buffers` on an iOS 27 simulator, frames exact by `check.mjs`, the app away and back; it tells
+  whether iOS 27 needs a scheme at all. Not run if GitHub's macOS runners give no iOS 27 simulator: the row says so.
+* **T2, the native paint under a transparent page** (c1): the page's controls over `client/native`'s painter on an
+  iOS simulator, a scroll and a jump told by a9, the frame painted equal to the decoded pixels; it tells whether the
+  page can keep the controls with no frame in it, and what a gesture costs in messages.
+
+### 9.5 Changed by the advocates and the gap reader
+
+(written after their reports)
+
 ## Fixtures and limits
 
 §5's trials (each on its own page, linked there): one Android 16 x86_64 emulator image (WebViews 133 and 162 for the
@@ -852,6 +990,24 @@ pages refused).
 * O100 https://developer.android.com/develop/connectivity/cronet/reference/org/chromium/net/CronetEngine
 * O101 https://developer.apple.com/documentation/network/nw_path_monitor_create() (iOS 12.0) and `.../nw_quic_create_options()` (iOS 15.0), through their documentation JSON
 * O102 https://github.com/facebook/hermes README at `30a3e65a4` ("Hermes is a JavaScript engine optimized for fast start-up of React Native apps."); "It features ahead-of-time static optimization and compact bytecode.")
+* O103 WebKit `d34fe31ff` (main, 2026-12-23), `Source/WebKit/UIProcess/API/Cocoa/`: `WKUserContentController.h` (`addScriptMessageHandlerWithReply:contentWorld:name:` `ios(14.0)`; `addBuffer:name:contentWorld:` `ios(27.0)`), `WKJSHandle.h` (`ios(27.0)`; "A WKJSHandle object contains a reference to a JavaScript object."; "The `WKJSHandle` can also be used as an argument to future JavaScript run via `[WKWebView callAsyncJavaScript:...]`"), `WKUserScript.h` (`WKUserScriptInjectionTimeAtDocumentStart`, `…AtDocumentEnd`), `WKWebView.h` (`loadData:…` `ios(9.0)`, `loadSimulatedRequest:response:responseData:` `ios(15.0)`, `takeSnapshotWithConfiguration:` `ios(11.0)`, `createPDFWithConfiguration:` `ios(14.0)`, `underPageBackgroundColor` `ios(15.0)`), `WKWebsiteDataStore.h` (`proxyConfigurations`, `NSArray<nw_proxy_config_t>`, `ios(17.0)`), `WKDownload.h` (`ios(14.5)`), `WKUIDelegate.h` and `WKOpenPanelParameters.h` (`runOpenPanelWithParameters:` `ios(18.4)`), `WKWebExtensionMessagePort.h` (`ios(18.4)`; "The message must be JSON-serializable according to ``NSJSONSerialization``."), `WKWebExtensionControllerDelegate.h` (`sendMessage:toApplicationWithIdentifier:`)
+* O104 WebKit `d34fe31ff`, `Source/WebKit/UIProcess/API/Swift/URLSchemeHandler.swift` (`@available(anyAppleOSAndDownlevels 26.0, *)`; `public enum URLSchemeTaskResult` with `case response(URLResponse)` and `case data(Data)`; `func reply(for request: URLRequest) -> TaskSequence`)
+* O105 WebKit `d34fe31ff`, `Source/WebKit/UIProcess/WebURLSchemeTask.cpp` 249 (`m_request.nsURLRequest(WebCore::HTTPBodyUpdatePolicy::UpdateHTTPBody)`), `API/Cocoa/WKURLSchemeTask.mm` 105
+* O106 WebKit `d34fe31ff`, `Source/WebKit/Shared/JavaScriptEvaluationResult.serialization.in` 32 (`Variant<…EmptyType, bool, double, String, Seconds, Vector<WebKit::JSObjectID>, HashMap<…>, UniqueRef<WebKit::JSHandleInfo>, UniqueRef<WebCore::SerializedNode>>`)
+* O107 https://developer.apple.com/support/alternative-browser-engines/ ("Using alternative browser engines in the European Union")
+* O108 https://developer.apple.com/app-store/review/guidelines/ ("Last Updated: October 16, 2026"; 2.5.6)
+* O109 https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy (through its documentation JSON)
+* O110 https://webkit.org/blog/10855/async-clipboard-api/
+* O111 https://webkit.org/blog/10882/app-bound-domains/ ("content supplied by the app through local files, data URLs, and HTML strings are always treated as app bound domains"; no service worker named)
+* O112 https://mozilla.github.io/uniffi-rs/latest/kotlin/configuration.html
+* O113 https://developer.android.com/training/articles/perf-jni
+* O114 https://docs.nativescript.org/guide/marshalling.md
+* O115 https://lynxjs.org/llms.txt
+* O116 https://bellard.org/quickjs/
+* O117 https://docs.wasmtime.dev/stability-tiers.html ("Target aarch64-apple-ios" under Tier 3; "This is how Wasmtime's interpreter works and this is intended to work on all platforms.")
+* O118 https://github.com/wasm3/wasm3 README (raw)
+* O119 https://developer.apple.com/documentation/browserenginekit (through its documentation JSON: "Create a browser that renders content using an alternative browser engine.")
+* O120 https://developer.android.com/reference/android/webkit/WebView (`addJavascriptInterface`)
 
 ## For the owner, in plain words
 
