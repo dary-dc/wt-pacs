@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:24 UTC
-heartbeat: 2026-12-23 04:24 UTC
+heartbeat: 2026-12-23 04:27 UTC
 by: f7HFwkgy
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends: "ready to merge: branch, commit" or blockers with fix rows appended; findi
 
 ## Resume
 
+2026-12-23 04:27 UTC: 04:50 UTC: read PR 703 at 7b13f68b2: page order, rows, recompute (all reproduce), quinn source verbatim, 6 mutants (3 survive), scratch merge onto fast-link-run (line-doc conflict, 12 374 B). Next: write docs/queue/WT-START-MODE-REVIEW/findings.md, note on WT-START-PROBE-RTT-FIX brief, ledger.py done.
 2026-12-23 04:24 UTC: claimed. Next: the brief.
 
 ## Result
