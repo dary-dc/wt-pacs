@@ -2444,6 +2444,9 @@ HTJ2K frame on a slow device": a phone is owed.
 * 2026-11-04: no per-browser-version defaults; every decision states its fixtures' limits.
 * 2026-11-05: full depth on the client; one noise point per candidate; lossless AV1 and SVC kept outside the top.
 * 2026-11-06: a preview, if any, is the small full-size stream only; reduced-resolution previews not considered now.
+  *Corrected 2026-12-23:* moved for HTJ2K on 2026-12-01, when a resolution level no smaller than the screen became one
+  of three deliveries ([`../client/design.md`](../client/design.md) §Decided); an AV1 reduced-resolution base has not
+  been judged again, on phones or elsewhere.
 * 2026-11-09: optimal quality plus the exact HTJ2K frame on request; the residual dropped. G fixed per modality by
   measurement (no adaptive detector); Q per series by the noise rule; the PCS chooses both, and our side handles any
   Q, G and depth. Splitting the optimal-quality picture's decoded samples into top and low streams: discarded (it needs a second
