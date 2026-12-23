@@ -171,7 +171,10 @@ stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 **The lossless press behind the view's fill.** *Measured 2026-12-22* ([`exact-frame-behind-the-fill.md`](evidence/exact-frame-behind-the-fill.md),
 one container, the relay, `dbts_b1`): pausing the fill alone (P) gains nothing on the press; P with its streams stopped
 (R) brings it 1.3 s sooner on LOSS and 0.8 s on DEEP18 and speeds jumps, at +0.7 s of refill and 4.2-4.6 MB sent twice;
-a send window that follows cwnd (B) slows jumps. *Open:* the owner's choice of P with R against the release.
+a send window that follows cwnd (B) slows jumps. One connection for both series, the exact frame first (a lab stand-in,
+*measured 2026-12-23*, [`one-connection-for-both-series.md`](evidence/one-connection-for-both-series.md)) ties P with R on the
+press, sends nothing twice, and slows every jump made meanwhile by the exact frame's transfer: two downloaders stay. *Open:* the
+owner's choice of P with R against the release.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run

@@ -168,8 +168,9 @@ NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/exact-pauses/run.mjs`; `python3
 288 visits, 12 rounds of each cell, form and arm: **no error, 73 void** (the link relay's `--self-timing` p99 over its bound),
 dropped. The voids fall on every arm, most on LTE: LTE X kept 6, 4 and 3 visits of 12 (REL, PR, C), and a top-up of six more
 LTE rounds, run after the count and not in the rule, voided 20 of 36 more. **LTE X is not read**: two paired rounds. The pause run on
-the same rig had none; this run's link relay also counts its bytes (`link_impair.py`, one sum a delivery), which may or may not
-be the cause (not tested). Rows: [`one-connection-1223.jsonl`](../../../lab/exact-race/rows/one-connection-1223.jsonl), the top-up
+the same rig had none; this run's link relay also counts its bytes (`link_impair.py`, one sum a delivery), checked after the run, LTE X, the release
+alone, six visits each: 4 void with the count, 2 without (measured): not the whole cause; this container voids where the pause
+run's did not. Rows: [`one-connection-1223.jsonl`](../../../lab/exact-race/rows/one-connection-1223.jsonl), the top-up
 [`one-connection-1223-lte-topup.jsonl`](../../../lab/exact-race/rows/one-connection-1223-lte-topup.jsonl); summaries
 [against REL](../../../lab/exact-race/rows/one-connection-1223-vs-REL.txt), [against PR](../../../lab/exact-race/rows/one-connection-1223-vs-PR.txt),
 [LTE with the top-up](../../../lab/exact-race/rows/one-connection-1223-with-lte-topup-vs-PR.txt). Each figure: the median Δ in ms,
@@ -196,7 +197,7 @@ losses retransmitted first.
 carries the exact frame's bytes too under C, as written above: not ruled on); against REL later, +484 LOSS, +170 DEEP18.
 
 **Bytes sent twice**: C **−4.18 MB** against PR on LOSS and DEEP18 (PR 4.18 MB, C 0 in the median). Against REL C ties but is not
-the predicted 0: one view frame (0.46 MB) was written twice in about half of C's X visits on every form (theory: a fill frame ranked
+the predicted 0: one view frame (0.46 MB) was written twice in at least half of C's X visits on every form (theory: a fill frame ranked
 under the exact frame waits past its deadline and is asked again; not traced). **Bytes on the link** (X, fill done): C ties PR on
 LOSS and DEEP18 (−0.71 and −0.36 MB, intervals across zero) and REL on DEEP18 and CLEAN; +0.70 MB [+0.00, +1.18] over REL on LOSS.
 
@@ -209,7 +210,7 @@ one above: **the CPU question is not decided**, as ruled.
 * Held: C ties PR on CLEAN; C's press beats the release on LOSS and DEEP18 by about what PR does on DEEP18; bytes sent twice fall
   from PR's 4.2 MB; C slows J1 by about the exact frame's transfer (derived after the pilot, before the count).
 * Refuted: **C at or under PR on LOSS and DEEP18** (O:§5): a tie on both, LOSS's median 375 ms behind; **bytes sent twice 0** under
-  C (0.46 MB in about half the visits); **link bytes under PR's by its twice-sent bytes** (ties); **the servers' CPU within noise of
+  C (0.46 MB in at least half the visits); **link bytes under PR's by its twice-sent bytes** (ties); **the servers' CPU within noise of
   REL's** (lower without the relay, higher with it).
 
 ### The verdict, by O:§5's rule (scope: this container, the link relay, `dbts_b1`, a stand-in)
