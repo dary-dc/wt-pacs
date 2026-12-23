@@ -186,9 +186,13 @@ from `docker stop` to `healthy` (polled every 2 s, as above). **The mutants**, e
 the fix undone in the page alone: the `/studies/` rewrite removed (`claude/host-by-hand-fix-mutant-studies`, run
 51401421576) red at step 9's first `check`, `/series/metadata` empty; the folder root's again
 (`claude/host-by-hand-fix-mutant-folder`, run 51401431649, attempt 2; attempt 1 failed in the workflow's own setup, 443
-in use at nginx's restart, as once before) red at the reopen: the new file 0 lines, the master had made it `www-data`'s
-in a `root 700` folder, and each of the four workers logged `[emerg] … open() "/var/lib/wt-pacs-reports/visits.log"
-failed (13: Permission denied)`, so the review's *theory* is now *measured* on x86-64 1.24.0; `INNER` not written into `proxy_pass`
+in use at nginx's restart, as once before) red at the reopen's `[emerg]` check, not at its count: the new file held 0
+lines, but the two counts were one `&&` list, whose first test does not stop a `set -e` script (corrected 12-23); the
+master had made the file `www-data`'s in a `root 700` folder, and each of the four workers logged `[emerg] … open()
+"/var/lib/wt-pacs-reports/visits.log" failed (13: Permission denied)`, so the review's *theory* is now *measured* on
+x86-64 1.24.0. With the counts on two lines (`b7ce8da66`, run 51411305241, the four runners green, each `1 = 1` then
+`2 = 2`), the same mutant (`claude/host-by-hand-fix-2-mutant-folder`, run 51411339463) is red at the new file's count,
+`[ 0 = 1 ]`, before the `[emerg]` check; `INNER` not written into `proxy_pass`
 (`claude/host-by-hand-fix-mutant-inner`, run 51401434054, ARM64 with the host's 8765) red at the first team's report,
 not 204. **Limits:** as above; one rotation, by hand, not logrotate's; the reopen's failure without the fix is measured on
 one runner, not a host.

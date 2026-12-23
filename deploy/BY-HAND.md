@@ -74,7 +74,7 @@ start() {
     --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json \
     -e EVERY_SERIES=1 -e SERIES="$SERIES" -e WT_URL="https://$NAME:4433/" \
     -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro \
-    --health-cmd "series-probe --addr $ADDR:4433 --cert-pem /certs/serving.pem" --health-interval 2s \
+    --health-cmd "series-probe --addr $ADDR:4433 --cert-pem /certs/serving.pem" --health-interval 2s --health-timeout 2s --health-retries 15 \
     "ghcr.io/dary-dc/wt-pacs-server:$1" --bind "$ADDR" --websocket
 }
 
@@ -325,6 +325,7 @@ NEW=<commit>
 
 ```sh update
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && page "$NEW"
+curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
 docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous
 start "$NEW" && healthy && link "$NEW"
 cmp -s "/etc/wt-pacs/site-$NEW.conf" "$SITES/zz-wt-pacs.conf" || site "$NEW"
@@ -332,7 +333,9 @@ check "$NEW"
 ```
 
 Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport (4.2 s to `healthy` on the
-proof's runners, *measured*), the page unchanged until the link flips. **If the check fails**, the way back:
+proof's runners, *measured*), the page unchanged until the link flips. The new server starts under `NEW`'s io_uring profile, as the usual deploy's
+checkout gives it. Docker copies a profile into the container when it is created, so the old container keeps its own
+and the way back needs no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
 
 ```sh back
 docker rm -f wt-pacs-server && docker rename wt-pacs-server-previous wt-pacs-server && docker start wt-pacs-server && healthy
@@ -380,7 +383,9 @@ way of removing it. Everything else is as above.
 `.github/workflows/by-hand.yml` extracts this page's blocks by their tag (`settings` it supplies itself; `session`,
 `install`, `certbot`, `update`, `back`, `keep`, then every `undo` from last to first) and runs them as root on a fresh
 runner whose nginx already serves another site, checking that site answers the same before, during and after, and that
-the host is left as it was found. Between them it renews the certificate and runs the hook as certbot would, sends a
+the host is left as it was found. Before the first update it marks the profile on disk (`defaultErrnoRet` 38, which
+no commit serves) and recreates the running server under it, then sees the updated server hold `NEW`'s and the way
+back's hold the marked one. Between them it renews the certificate and runs the hook as certbot would, sends a
 team's and an automated visit report after the update and after the way back, renames the log and reopens it as above
 and sends one more, and opens a series in Chromium over WebTransport and over the WebSocket; on one runner `INNER` is
 8766 and the host's own nginx answers on 8765. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.

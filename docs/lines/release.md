@@ -91,8 +91,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   cellular is owed, and the deploy agent is not installed.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740; the owner's two
   programs (12-23): D against two plain services, 6 files not a clone, several transport servers, the server beside a
-  host's nginx. Its fix's review owed. By hand: `deploy/BY-HAND.md` (PR 758 into 740). A new machine:
-  `deploy/NEW-MACHINE.md`, `new-machine.yml` on x86-64 and ARM64, draft PR 769 into this branch; its review owed.
+  host's nginx. Its fix's review owed. By hand: `deploy/BY-HAND.md`, `by-hand.yml`, PR 758 into 740. A new machine:
+  `deploy/NEW-MACHINE.md`, `new-machine.yml` on x86-64 and ARM64, draft PR 769 into this branch. Both pages' update
+  fetches `NEW`'s io_uring profile (12-23); its review owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
