@@ -175,13 +175,14 @@ mod tests {
 
     /// **Every committed frame digest the product decodes holds natively.** Both HTJ2K contract codestreams and every
     /// AV1 golden payload of the lossy view's form (grey, 8 or 10 bits, no split) with a `NAME.xxh3` decode here to
-    /// samples whose XXH3-64 is that digest, as the browser's frame check computes it: 7 frames; the other 11 goldens
-    /// are lossless AV1's and refused by name. `docs/FIXTURES.md` §Frame digests.
+    /// samples whose XXH3-64 is that digest, as the browser's frame check computes it: 8 frames, the signed
+    /// `lossy/s10` (offset 300) among them; the other 11 goldens are lossless AV1's and refused by name.
+    /// `docs/FIXTURES.md` §Frame digests.
     #[test]
     fn every_committed_frame_decodes_to_its_digest() {
         let (mut htj2k, mut av1) = (Decoder::new("{}").unwrap(), av1());
         let (mut checked, mut lossless) = (0, 0);
-        for dir in ["frames", "av1/payloads/plain", "av1/payloads/optimized"] {
+        for dir in ["frames", "av1/payloads/plain", "av1/payloads/optimized", "av1/payloads/lossy"] {
             let mut digests: Vec<_> = std::fs::read_dir(contract().join(dir)).unwrap().map(|e| e.unwrap().path()).collect();
             digests.retain(|p| p.extension().is_some_and(|e| e == "xxh3"));
             for digest in digests {
@@ -200,7 +201,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!((checked, lossless), (7, 11));
+        assert_eq!((checked, lossless), (8, 11));
     }
 
     /// Every header and stream case `av1.test.mjs` refuses is refused here by the same words, before or after

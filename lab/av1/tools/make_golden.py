@@ -5,13 +5,14 @@
   client/contract/av1/payloads/{plain,optimized}/NAME.sha256 the source samples' checksum
   client/contract/av1/payloads/*/NAME.xxh3                  its frame digest (docs/FIXTURES.md §Frame digests)
   client/contract/av1/payloads/depth-cut/NNN.av1            a 12-bit series' depth cut, Q 8, G 4; NNN.sha256 of its codes
+  client/contract/av1/payloads/lossy/s10.av1                 signed 10-bit grey, offset 300, Q 8, G 1; .sha256, .xxh3 as above
   client/decode/av1-probe.js                              a 16×16 grey unit per depth WebCodecs may take
 
 Every source is written with the checksum of its samples before anything codes it; the ingest
 writes a payload only if it decodes back to that. A probe's FNV-1a is of its coded planes as made
 here, checked against native dav1d before it is written.
 
-usage: make_golden.py BUILD [--depth-cut]   — ingest/coded-frames/README.md; --depth-cut writes only its own
+usage: make_golden.py BUILD [--depth-cut | --signed-lossy]   — ingest/coded-frames/README.md; each flag writes only its own
 """
 import base64
 import hashlib
@@ -115,6 +116,23 @@ def depth_cut(build, work):
     (dst / "metadata.json").write_text((out / "metadata.json").read_text())
 
 
+def signed_lossy(build, work):
+    """One signed frame as the view codes it, its digest that of dav1d's samples less the header's offset."""
+    src, out, dst = work / "s10", work / "s10.out", PAYLOADS / "lossy"
+    write_set(src, 1, -300, 700, True, 300)
+    subprocess.run([sys.executable, ROOT / "lab/av1/tools/ingest_coded.py", build, src, out, "--lossy", "8", "1",
+                    "--exact-series", "s10", "--jobs", "1"], check=True)
+    data = (out / "000.av1").read_bytes()
+    bits, flags, offset = data[1], data[4], struct.unpack_from("<I", data, 8)[0]
+    if not (flags & 1 and offset == 300 and bits == 10):
+        sys.exit(f"s10: header bits {bits} flags {flags} offset {offset}, not a signed 10-bit offset 300")
+    codes, _ = ingest.decoded(build, "av1", data[20:], W * H)
+    dst.mkdir(parents=True, exist_ok=True)
+    (dst / "s10.av1").write_bytes(data)
+    (dst / "s10.sha256").write_text((src / "000.sha256").read_text())
+    (dst / "s10.xxh3").write_text(ingest.frame_digest(codes[..., 0] - offset, True) + "\n")
+
+
 def fnv(planes):
     h = 0x811C9DC5
     for p in planes:
@@ -149,6 +167,8 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         if "--depth-cut" in sys.argv:
             return depth_cut(build, Path(tmp))
+        if "--signed-lossy" in sys.argv:
+            return signed_lossy(build, Path(tmp))
         payloads(build, Path(tmp))
         probes(build, Path(tmp))
 
