@@ -21,7 +21,7 @@ Blind review (this session wrote none of the work), 2026-12-23, of `claude/first
 * **The rig change** (`run.mjs`, `stub_dns.py`, `link_impair.py`) read: the arms share one relay type and delay; the
   transport on 443 drops only nginx's UDP 443 relay, as its deploy would; no arm-specific timing. Not rerun: the
   counted cell needs the image's rootfs unpacked by digest and the series-server built; nothing here contradicts the rows.
-* **Merged in a scratch tree onto `claude/release-v0`** (`2e57ee97a`), no conflict; `comment_budget.sh` ok;
+* **Merged in a scratch tree onto `claude/release-v0`** (its tip `d38be878b`), no conflict; `comment_budget.sh` ok;
   `check_personal_paths.sh` ok; the line-doc size step and `check_links.py` below (m6). The full gate was not run here.
 
 ## Blockers
