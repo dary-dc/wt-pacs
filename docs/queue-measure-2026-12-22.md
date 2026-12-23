@@ -588,6 +588,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | NATIVE-FIRST-VERSION-TRIAL-REVIEW | 12-23 16:30 | NATIVE-FIRST-VERSION-TRIAL done | blind, §Reviews; not merged | 12-29 23:00 |
 | APP-ENGINE-AND-MESSAGES | 12-23 15:10 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ENGINE-AND-MESSAGES-REVIEW | 12-23 15:10 | APP-ENGINE-AND-MESSAGES done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-ENGINE-AND-MESSAGES-FIX (appended by APP-ENGINE-AND-MESSAGES-REVIEW, 12-23 16:10: B1, M1) | 12-23 16:10 | — | `claude/app-options`, 5.3 and 5.14 and the minors; PR 707 updated | 12-27 12:00 |
+| APP-ENGINE-AND-MESSAGES-FIX-REVIEW (appended by APP-ENGINE-AND-MESSAGES-REVIEW, 12-23) | 12-23 16:10 | APP-ENGINE-AND-MESSAGES-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-LOAD-BASELINE | 12-23 15:10 | — | `docs/server/session-cost.md` (or the page that owns it) on `claude/native-load-baseline` from `claude/release-v0`; tables, a pre-registered run; draft PR | 12-27 12:00 |
 | NATIVE-LOAD-BASELINE-REVIEW | 12-23 15:10 | NATIVE-LOAD-BASELINE done | blind, §Reviews; not merged | 12-28 12:00 |
 | DECISIONS-WITH-A-HOME | 12-23 15:10 | — | `docs/adr/two-programs.md`, `docs/adr/README.md`, a list in `docs/queue/DECISIONS-WITH-A-HOME/page.md`; `claude/decisions-with-a-home` from `claude/release-v0`; draft PR | 12-26 12:00 |
@@ -4343,6 +4345,18 @@ Blind, §Reviews: the build against §5, each new test mutated, the rows recompu
 ### APP-ENGINE-AND-MESSAGES-REVIEW
 
 Blind, §Reviews.
+
+### APP-ENGINE-AND-MESSAGES-FIX
+
+*Appended 2026-12-23 by APP-ENGINE-AND-MESSAGES-REVIEW.* *Plan.* Decides: whether 5.3's iOS buffer can be compared with the scheme handler on copies, and whether the shipped engine is covered as the brief asks. Text only, on `claude/app-options` (PR 707), following `docs/queue/APP-ENGINE-AND-MESSAGES-REVIEW/findings.md`:
+* **B1**: state the app-side copies per API, read at WebKit `c6cb3010c`. Swift's `addBuffer(_: RawSpan, ...)` (O84) makes two (`_addDataSpan` → `SharedBuffer::create(span)`, a `Vector` copy, then `SharedMemory::copyBuffer`). Objective-C's `NSData` form makes one (`SharedBuffer::create(NSData *)` wraps). A read-only region makes none. Correct 5.3's iOS copies cell (3–4 from Swift, 2–3 from `NSData`, on §5.0's basis), the line in §The answer or the front page if either compares them, and §8, adding the files read to O85.
+* **M1**: the shipped engine (Hermes) given the brief's items in four lines or a column: WebAssembly (O30, O31), no JIT on iOS (O92's rule, *theory*), threads, bytes by JSI's `ArrayBuffer` as the trial did.
+* **m1 to m4** as the findings word them; nothing else.
+Checked by: each new claim's file and line cited; the diff touches only 5.3, 5.14, §8, §Sources, and the front page or line doc if a line they hold moves; the line-doc size step and `check_links.py` pass on a scratch merge onto `claude/app-frameworks`.
+
+### APP-ENGINE-AND-MESSAGES-FIX-REVIEW
+
+Blind, §Reviews: B1 and M1 closed; nothing else changed.
 
 ### NATIVE-LOAD-BASELINE
 
