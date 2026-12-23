@@ -2,7 +2,7 @@
 
 Blind review (this session wrote none of the work) of §9 and the answer of `docs/app/evidence/ways-into-an-app.md` on
 `claude/app-options` at `8919bf6e0` (PR 707), against IPHONE-WAYS-COMPLETE's brief in `docs/queue-measure-2026-12-22.md`.
-Read 2026-12-23 16:50–17:10 UTC. Docs only; nothing was run.
+Read 2026-12-23 16:47–16:55 UTC. Docs only; nothing was run.
 
 ## What was checked, and holds
 
