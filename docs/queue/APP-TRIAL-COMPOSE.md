@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:26 UTC
-heartbeat: 2026-12-23 09:31 UTC
+heartbeat: 2026-12-23 09:55 UTC
 by: sa63Pjka
-outputs: claude/app-trial-compose ca6375dbb
+outputs: claude/app-trial-compose 3d25f708c
 
 ## Plan
 
@@ -20,6 +20,7 @@ with its cause. Checked by: the protocol page pushed before the first counted ru
 
 ## Resume
 
+2026-12-23 09:55 UTC: 2026-12-23 10:45 UTC: rerun 51298676926 read, results + verdict + line doc pushed at 3d25f708c. Next: gate --quick, draft PR into claude/release-v0, ledger done.
 2026-12-23 09:31 UTC: 2026-12-23 10:00 UTC: counted run 51293435174 at 0935f8345: C1-C5 pass both systems; C6 not compared on Android (system ANR dialog), differs on iOS (view scaled ~967x961). Rows + results pushed; rerun at ca6375dbb records view size, hides error dialogs. Next: read the rerun, its dated section, line doc, PR, done.
 2026-12-23 09:04 UTC: 2026-12-23 09:23 UTC: first CI run 51289726708: app built on Android, run-as refused (not debuggable); iOS build.sh path bug. Fixed at 0935f8345, rerun in CI. Next: read it, fix, commit rows, results, PR.
 2026-12-23 08:44 UTC: 2026-12-23 09:00 UTC: protocol page, core, app and compose-app.yml pushed at 0b998fb82 (claude/app-trial-compose). Next: read the CI run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/app-trial-compose), fix and rerun until the visits run; commit rows under docs/native/evidence/compose-app/run-<id>-<sha>/; results in the page; draft PR into claude/release-v0.
