@@ -80,7 +80,7 @@ printf 'SERIES=old\nSERVER_CPUS=4\nDOMAIN=old.example\n' > "$T/clone/deploy/.env
 check "$(setup) $(cat "$T/tls/cert.pem") $(cat "$T/tls/key.pem") $(stat -c %a "$T/tls/cert.pem") $(stat -c %a "$T/tls/key.pem") $(grep -c '^chown 10001 .*/tls/key.pem$' "$T/calls")" \
   "0 CHAIN KEY 644 600 1" "certbot's pair in TLS_DIR, the key the server's user's alone"
 check "$(tr '\n' ' ' < "$T/clone/deploy/.env")" \
-  "SERVER_CPUS=4 DOMAIN=pacs.example PUBLISH_ADDR=192.0.2.7 WT_PORT=4433 WT_URL=https://pacs.example:4433/ TLS_DIR=$T/tls STUDIES=$T/studies SERIES=s1 EVERY_SERIES=1 " \
+  "SERVER_CPUS=4 DOMAIN=pacs.example PUBLISH_ADDR=192.0.2.7 WT_PORT=4433 WT_URL=https://pacs.example:4433/ WS_URL= TLS_DIR=$T/tls STUDIES=$T/studies SERIES=s1 EVERY_SERIES=1 " \
   "deploy/.env: its keys from the arguments, every other line kept"
 DNAT='-A PREROUTING -d 192.0.2.7/32 -p udp -m udp --dport 443 -j DNAT --to-destination 192.0.2.7:4433'
 nat_saved() { sed -n '/^\*nat/,/^COMMIT/p' "$T/etc/iptables/rules.v4" | tr '\n' '|'; }
@@ -89,15 +89,15 @@ PORT=443
 check "$(setup) $(nat_saved)" "0 *nat|:PREROUTING ACCEPT [0:0]|$DNAT|-A PREROUTING -j OTHER|COMMIT|" \
   "WT_PORT=443: UDP 443 sent to the server's 4433 on PUBLISH_ADDR, saved before the nat table's first rule"
 check "$(grep '^nat ' "$T/live")" "nat ${DNAT#-A }" "and inserted live in the nat table"
-check "$(grep -E '^WT_(PORT|URL)=' "$T/clone/deploy/.env" | tr '\n' ' ')" "WT_PORT=443 WT_URL=https://pacs.example/ " \
-  "deploy/.env: the transport file names the page's own name and port 443"
+check "$(grep -E '^W[TS]_(PORT|URL)=' "$T/clone/deploy/.env" | tr '\n' ' ')" "WT_PORT=443 WT_URL=https://pacs.example/ WS_URL=wss://pacs.example:4433/ " \
+  "deploy/.env: the transport file names the page's own name and port 443, and the WebSocket the server's own TCP 4433"
 PORT=""
 check "$(setup) $(grep -c 'iptables -t nat -I' "$T/calls") $(grep -cxF -- "$DNAT" "$T/etc/iptables/rules.v4") $(grep -c '^WT_PORT=443$' "$T/clone/deploy/.env")" \
   "0 1 1 1" "a second run with no WT_PORT keeps deploy/.env's 443: nothing inserted or saved twice"
 PORT=4433
-check "$(setup) $(nat_saved) $(grep -c '^nat ' "$T/live" || true) $(grep -E '^WT_URL=' "$T/clone/deploy/.env")" \
-  "0 *nat|:PREROUTING ACCEPT [0:0]|-A PREROUTING -j OTHER|COMMIT| 0 WT_URL=https://pacs.example:4433/" \
-  "WT_PORT=4433 again: the redirect taken out, saved and live, the transport back on 4433"
+check "$(setup) $(nat_saved) $(grep -c '^nat ' "$T/live" || true) $(grep -E '^W[TS]_URL=' "$T/clone/deploy/.env" | tr '\n' ' ')" \
+  "0 *nat|:PREROUTING ACCEPT [0:0]|-A PREROUTING -j OTHER|COMMIT| 0 WT_URL=https://pacs.example:4433/ WS_URL= " \
+  "WT_PORT=4433 again: the redirect taken out, saved and live, the transport back on 4433 and no ws_url"
 fresh && mkdir "$T/etc/iptables" && printf '*filter\nCOMMIT\n' > "$T/etc/iptables/rules.v4" && PORT=443 ADDR=0.0.0.0
 check "$(setup) $(nat_saved)" "0 *nat|:PREROUTING ACCEPT [0:0]|-A PREROUTING -p udp -m udp --dport 443 -j REDIRECT --to-ports 4433|COMMIT|" \
   "PUBLISH_ADDR 0.0.0.0: redirected to the receiving address; a saved file with no nat table gets one"

@@ -36,8 +36,11 @@ checks() {
   transport=$(fetch "https://$domain/wt/$series/dev-transport.json") || true
   grep -qF "\"wt_url\": \"${wt_url%/}/" <<<"$transport" && grep -qF '"cert_sha256": ""' <<<"$transport" ||
     { failed="a series' transport"; return 1; }
+  # Where the page's `ws` client dials: the file's ws_url, else its wt_url (docs/WIRE.md §The WebSocket mapping).
+  ws=$(sed -n 's/.*"ws_url": "\([^"]*\)".*/\1/p' <<<"$transport")
+  [[ -n $ws ]] || ws=$(sed -n 's/.*"wt_url": "\([^"]*\)".*/\1/p' <<<"$transport")
   ws=$(fetch -o /dev/null -w '%{http_code}' --http1.1 -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
-    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://$domain:4433/") || true
+    -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' "https://${ws#*://}") || true
   [[ $ws == 101 ]] || { failed="the WebSocket"; return 1; }
   echo "checked at $domain: the page, no plain-HTTP copy, the list, a series' transport, the WebSocket"
 }

@@ -75,12 +75,12 @@ install -d "$etc/letsencrypt/renewal-hooks/deploy"
 ln -sfn "$PWD/deploy/renew.sh" "$etc/letsencrypt/renewal-hooks/deploy/wt-pacs"
 echo "renewal: certbot's deploy hook runs deploy/renew.sh"
 
-keys='DOMAIN|PUBLISH_ADDR|WT_PORT|WT_URL|TLS_DIR|STUDIES|SERIES|EVERY_SERIES'
-port=":$wt_port"; [ "$wt_port" != 443 ] || port=""
+keys='DOMAIN|PUBLISH_ADDR|WT_PORT|WT_URL|WS_URL|TLS_DIR|STUDIES|SERIES|EVERY_SERIES'
+port=":$wt_port" ws=""; [ "$wt_port" != 443 ] || port="" ws="wss://$domain:4433/"
 {
   [ ! -f deploy/.env ] || grep -vE "^($keys)=" deploy/.env || true
-  printf 'DOMAIN=%s\nPUBLISH_ADDR=%s\nWT_PORT=%s\nWT_URL=https://%s%s/\nTLS_DIR=%s\nSTUDIES=%s\nSERIES=%s\nEVERY_SERIES=1\n' \
-    "$domain" "$addr" "$wt_port" "$domain" "$port" "$tls" "$studies" "$first"
+  printf 'DOMAIN=%s\nPUBLISH_ADDR=%s\nWT_PORT=%s\nWT_URL=https://%s%s/\nWS_URL=%s\nTLS_DIR=%s\nSTUDIES=%s\nSERIES=%s\nEVERY_SERIES=1\n' \
+    "$domain" "$addr" "$wt_port" "$domain" "$port" "$ws" "$tls" "$studies" "$first"
 } > deploy/.env.new
 mv deploy/.env.new deploy/.env
 echo "deploy/.env: $(echo "$keys" | sed 's/|/, /g') written, its other lines kept"

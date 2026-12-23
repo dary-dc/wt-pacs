@@ -3,7 +3,7 @@
 # release branch and one CI has not built are each refused before anything changes; a good commit is pulled, the running
 # images kept as :previous, started and checked; a failed check or start puts :previous and the deploy files back, starts
 # and checks them, and exits non-zero naming the check; with no images before, nothing is put back; the transport file
-# names deploy/.env's WT_URL, and a transport on UDP 443 refuses a page that offers HTTP/3 there too.
+# names deploy/.env's WT_URL, the WebSocket is checked where the page dials it, and a transport on UDP 443 refuses a page that offers HTTP/3 there too.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
@@ -48,14 +48,16 @@ case "\$url" in
   http://pacs.example:8765/) exit "\$(cat "$T/plain" 2>/dev/null || echo 7)" ;;
   */index.json) echo '["s0","s1"]' ;;
   */dev-transport.json) hash=; grep -qxF "$R/wt-pacs-server:$NEW" "$T/running" && [ -e "$T/pinned" ] && hash=ab12
-    echo '{"wt_url": "'\$(cat "$T/wt" 2>/dev/null || echo https://pacs.example:4433)'/id/s1", "cert_sha256": "'\$hash'", "client": "ts"}' ;;
-  https://pacs.example:4433/) printf 101 ;;
+    ws=; [ ! -e "$T/ws" ] || ws=', "ws_url": "'\$(cat "$T/ws")'/id/s1"'
+    echo '{"wt_url": "'\$(cat "$T/wt" 2>/dev/null || echo https://pacs.example:4433)'/id/s1"'\$ws', "cert_sha256": "'\$hash'", "client": "ts"}' ;;
+  https://pacs.example:4433/id/s1) printf 101 ;;
+  https://pacs.example/id/s1) printf 404 ;;
 esac
 STUB
 chmod +x "$T/bin/git" "$T/bin/docker" "$T/bin/curl"
 failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
-fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned" "$T/plain" "$T/wt" "$T/h3"
+fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned" "$T/plain" "$T/wt" "$T/ws" "$T/h3"
   mkdir "$T/tags" && echo "$OLD" > "$T/head" && touch "$T/calls"; }
 running() { echo "wt-pacs-$1:$OLD" > "$T/tags/wt-pacs-$1"; }
 deploy() { if PATH="$T/bin:$PATH" bash "$T/clone/deploy/deploy.sh" "$@" < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }
@@ -101,7 +103,7 @@ https://pacs.example/|the page
 http://pacs.example:8765/|no plain-HTTP copy
 https://pacs.example/series/index.json|the list
 https://pacs.example/wt/s1/dev-transport.json|a series' transport
-https://pacs.example:4433/|the WebSocket
+https://pacs.example:4433/id/s1|the WebSocket
 EOF
 fresh && running server && running web && touch "$T/pinned"
 check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 a series' transport" \
@@ -117,8 +119,12 @@ fresh && echo https://pacs.example/ > "$T/broken"
 check "$(deploy "$NEW") $(tail -n 1 "$T/out") $(ls "$T/tags" | grep -c previous || true)" \
   "1 failed: the page; no images before this deploy to put back 0" "a first deploy that fails: nothing to put back, said"
 cp "$T/clone/deploy/.env" "$T/env-4433" && sed -i 's#^WT_URL=.*#WT_URL=https://pacs.example/#' "$T/clone/deploy/.env"
+fresh && running server && running web && echo https://pacs.example > "$T/wt" && echo wss://pacs.example:4433 > "$T/ws"
+check "$(deploy "$NEW") $(grep -c '^curl https://pacs.example:4433/id/s1$' "$T/calls")" "0 1" \
+  "WT_URL on 443, the transport file naming it and the WebSocket on 4433: deployed, the WebSocket dialled where the page dials"
 fresh && running server && running web && echo https://pacs.example > "$T/wt"
-check "$(deploy "$NEW")" 0 "WT_URL on 443, the transport file naming it: deployed"
+check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 the WebSocket" \
+  "WT_URL on 443 and no ws_url: the page's WebSocket dials nginx's 443, which has no /id/ on the host's network, so the check fails"
 fresh && running server && running web
 check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 a series' transport" \
   "WT_URL on 443 and a transport file still naming 4433: the transport's check fails"
