@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-23 (frames over HTTP/3, #701); 2026-12-22 (the studies gathered, #624 over #623; the short sittings, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -111,6 +111,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, the test gaps | gathered into #623 (`claude/release-gather-product`), its review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each at its reviewed commit | gathered into #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
+| #701 | frames over HTTP/3: the options, the emulator cell on the product's server (the fill by `GET` moved 20 of 20, the session died 20 of 20), `lab-get` extended (`claude/frames-over-http3-design`) | draft, review next |
 
 ## Owed runs
 
@@ -122,12 +123,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
   the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
+* The fill by `GET` against the session at the phone's switches, on the product's server with its lab path
+  ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict, the smallest trial).
 
 ## Waits for the owner
 
 * The cellular sitting's reading (it ran 2026-12-10, §Pointers): it bears on T1, T2, T6, T8, T11.
 * T5's reading (A or B) and C as a wire change; T10's data cost on a metered link; any wire change (T3, T5).
-* A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5).
+* A GET path in the product (`claude/transport-design:docs/transport/evidence/stacks.md` §5.5): recommended since 12-23 for
+  the fill only, Chromium on Android, after its phone cell ([`../transport/evidence/frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict).
 * The phone round of 11-11's reading: whether its two failures under `bbr` withdraw it (T1).
 * A cellular arm, only if a server the phone reaches over the Internet is in scope.
 * PRs 391, 403, 473: merge or close.
