@@ -4,6 +4,16 @@ heartbeat: 2026-12-23 09:59 UTC
 by: xSY4nNRn
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 734 (`claude/app-trial-compose` 3d25f708c) holds as the trial's result, read blind against its brief, its plan and §Reviews.
+Checks, cheapest first: (1) the protocol commit 0b998fb82 precedes the counted run 51293435174 and the rerun 51298676926, and its text is unchanged after
+(the rerun's declared change excepted); (2) the committed rows are the runs' artifacts, and 56/56 exact, max |Δ| 0, re-dials, the iOS scale and the line
+counts recompute from them; (3) each claim stays inside its fixtures (emulator, simulator, Wi-Fi off/on, iOS change not run); (4) the code: nothing
+outside the brief changed against `claude/release-v0` (client/, server/, existing workflows), the workflow obeys §CI machines, `lab/Cargo.lock`
+follows the root (the React Native trial's B1), the verdict mutated to show it fails a wrong paint; (5) the simpler form looked for; the line doc's
+size on a scratch merge. Blockers append a fix row and its review; else it ends "ready to merge: branch, commit", not merged.
+
 ## Resume
 
 2026-12-23 09:59 UTC: claimed. Next: the brief.
