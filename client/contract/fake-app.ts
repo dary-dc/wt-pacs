@@ -126,7 +126,7 @@ function seeded(seed: number) {
 export type AppLinkKind = "port" | "shared" | "scheme";
 
 /** The options a shell's page gives the `app` client for each link. */
-export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { app?: ReturnType<typeof appGift> } {
+export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { wsUrl: string; app?: ReturnType<typeof appGift> } {
   if (kind === "scheme") return { ...options, wsUrl: "viewer://app/carrier" };
   return { ...options, wsUrl: "port:", app: appGift(kind === "shared") };
 }

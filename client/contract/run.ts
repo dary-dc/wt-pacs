@@ -158,14 +158,15 @@ console.log(`\n${only}`);
 if (only === "transport-race") {
   await runRace(await raceImpl(), check);
 } else {
-  const impl = await {
+  const byName: Record<string, () => Promise<Implementation>> = {
     "transport-ts": typescriptImpl,
     "transport-wasm": wasmImpl,
     "transport-ws": websocketImpl,
     "transport-app-port": () => appImpl("port"),
     "transport-app-shared": () => appImpl("shared"),
     "transport-app-scheme": () => appImpl("scheme"),
-  }[only]!();
+  };
+  const impl = await byName[only]!();
   const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
   const rig = nodeRig(impl, fake);
   await runClauses(rig, check);
