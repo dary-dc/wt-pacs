@@ -27,11 +27,6 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-**On demand past the decoder's rate** (2026-12-23): the three options measured on the product's viewer,
-[`on-demand-past-the-decoder.md`](../client/evidence/on-demand-past-the-decoder.md); none built; owed: its blind review
-with an advocate per option, then the owner's choice. Branch `claude/on-demand-from-kept`, draft PR into
-`claude/release-v0`.
-
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
@@ -63,6 +58,7 @@ All drafts; merging or closing each is the owner's.
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
+| #702 | on demand past the decoder ([evidence](../client/evidence/on-demand-past-the-decoder.md) §4): (c) bounded proposed; owed its review |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each branch in `claude/release-v0` by another merge |
 | #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
@@ -102,8 +98,6 @@ All drafts; merging or closing each is the owner's.
   and on demand (MODES-ONE-WINDOW: no, by the measured rows) owes the owner's word on data used, then O1 (the window
   on ranked streams), O2 (memory), O3, O4; §14, D and K as presets (VIEW-DK-DESIGN, fixed, no blocker) owes O1 on
   today's wire and ranked streams under `bbr`, O2, O4, O5, O6 (O3 retired).
-* The view worker's open questions ([the design](../client/design.md) §Open): each one's deciding run is in its
-  evidence file; none queued.
 
 ## Waits for the owner
 
