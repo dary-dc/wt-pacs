@@ -1,0 +1,223 @@
+# The deployment from zero: what it must do, what it is, what it could be
+
+A reading, 2026-12-23, at `claude/release-v0` `d38be878b`. Nothing is built or changed. **Decides:** which
+simplifications are proposed to the owner. Labels: *measured* (a run, a CI log, a registry manifest), *counted* (files and
+lines read here), *sourced* (a project's own page, quoted in [`survey.md`](deploy-from-zero/survey.md)), *theory* (derived,
+not run). The piece-by-piece count with its file:line evidence is [`inventory.md`](deploy-from-zero/inventory.md).
+
+## 1. The need
+
+What a deployment must do, each item traced to who asked. Where the owner asked, the date is the owner's; "a brief" is a
+coordinating session's text, "a review" a review's finding: neither is the owner's word.
+
+**For a reader**
+
+| # | must | who asked |
+| --- | --- | --- |
+| R1 | the page over HTTPS: WebTransport and cross-origin isolation need a secure context | a brief (Oct) |
+| R2 | no plain-HTTP copy of the page; HSTS | a review, then a brief |
+| R3 | only credited series under an attribution licence | the owner, 12-16 |
+| R4 | several series from one host, listed at `/` | a brief, 12-03 |
+| R5 | the transport on the host's network, no userspace hop | the owner, 12-01: "**The deploy uses the host network.**" |
+| R6 | a network that drops UDP still gets the images (WebSocket) | the owner made the WebSocket selectable, 12-01 |
+| R7 | a fast first visit (ECDSA certificate; HTTP/3 and the dial hint open) | design ([`ARCHITECTURE.md`](../ARCHITECTURE.md) §What production adds); which to take is the owner's |
+| R8 | after an update, old modules may run; no `no-cache` on modules | the owner, 12-18 |
+| R9 | a renewal drops no reader longer than the re-dial budget | a brief |
+| R10 | only the product's own page may dial the server (origin check) | a review, then a brief |
+| R11 | no other site embeds the page (`frame-ancestors 'none'`) | the owner, 12-15 |
+| R12 | admission: 256 sessions, 16 an address; a CPU limit | the owner, 12-15 |
+| R13 | telemetry by the reader's yes alone; every report kept, copied off the host | the owner, 12-18 |
+
+**For whoever runs the host**
+
+| # | must | who asked |
+| --- | --- | --- |
+| H1 | run unattended, from this tree alone | the owner, 10-03: "keep `deploy/` and make it work" |
+| H2 | one command a deploy | the owner, 12-16 |
+| H3 | roll back by itself on a failed start or check | a brief, under H2's yes |
+| H4 | set a host up once, idempotently | a brief, under H2's yes |
+| H5 | renew the certificate without hand work | a brief |
+| H6 | deploy only reviewed commits, from `main` | the owner, 12-16 and 12-20 |
+| H7 | the host never builds; it runs the images CI built for the commit | a design (unmerged), a brief |
+| H8 | a session deploys without the host's address or keys (the deploy agent) | the owner, 12-16 |
+| H9 | a commit is judged by its own checks | the deploy session, at the owner's word, 12-18 |
+| H10 | ARM64 hosts as well as x86-64 | the owner, 12-16; the demo host is x86-64 (12-17) |
+| H11 | io_uring allowed by a narrow seccomp profile | the owner, 10-14 |
+| H12 | non-root, pinned bases, restart on crash, health check | a brief |
+| H13 | a probe that catches a hung server, and something that restarts it | a brief; the restarter is not built |
+| H14 | dev and prod images both kept | the owner, 12-15 |
+| H15 | an operator's README, one screen first, followable by someone new | a brief, a review |
+
+**Asked by nobody, present anyway** (*counted*): the `pair` profile's second server; Kubernetes notes; a server compiled
+outside the image (`Containerfile.prebuilt`, `build-arm64.sh`); an untried SELinux module; rootless podman notes the
+scripts do not support. **Asked by nobody, absent:** an update that keeps sessions (every deploy recreates the
+containers), a backup of the series or the host's settings.
+
+## 2. Today, counted
+
+```
+ reader ──TCP 443──▶ web: nginx (TLS, HTTP/2, static page, headers, gzip, visit reports) ─┐ shared volume:
+        ──UDP 4433─▶ server: series-server (WebTransport)                                  │ transport file
+        ──TCP 4433─▶ server: the WebSocket fallback                                        ┘
+ host: docker + compose, certbot + its timer (TCP 80), a renewal hook, firewall rules, a git clone, .env
+ CI:   one workflow builds prod + dev images, amd64 + arm64, and pushes them by commit
+```
+
+| kind | count today (*counted*) | of which the product deploy uses |
+| --- | --- | --- |
+| containers | 3 (`server`, `web`, `exact`) | 2 (`exact` only under the `pair` profile, which `deploy.sh` never passes) |
+| images pushed per commit | prod server, prod web, their `-dev`, `server -stats`; each for amd64 and arm64 | 2 |
+| processes on the host | dockerd, `timeout` → `series-server`, the probe every 2 s, nginx (master + workers), certbot's timer | all |
+| ports open | TCP 80, 443, 4433; UDP 4433 | all (80 for the certificate only) |
+| files on the host outside the images | the clone, `.env`, the certificate pair, the studies, the renewal hook, firewall rules, 3 volumes | all; the agent's 4 files are not installed |
+| scripts and config in the deploy path | 19 files, **840 lines** (tests aside), plus the 883-line generated seccomp profile and an 885-line README | — |
+| secrets | the TLS key, certbot's account, CI's registry token, an optional build CA | — |
+| manual steps, first deploy | 11 steps, 9 manual: host, DNS, provider rules, install docker/certbot/git, clone, `host-setup.sh`, certbot, `host-setup.sh` again, copy the studies, `deploy.sh <commit>`, browser checks | — |
+| manual steps, second deploy | the merge, then `deploy/deploy.sh <commit>` on the host (and a workflow re-run when a push fails) | — |
+
+**Time and bytes.** CI's image workflow, 20 green runs 12-16 to 12-23: **290–401 s, mean 337 s** (*measured*, Actions API);
+the dev images add 45–90 s per platform. `deploy.sh` on a host: *not measured*. Pull, from the registry's manifests of
+`d38be878b` (*measured* once, compressed): a first deploy **about 63 MB** (server 36.3, web 26.6, amd64); a second deploy
+**about 7.7 MB** of new layers, and the same seven layers differ against two older commits, so CI's builds give new
+digests every run (*measured* once, not timed). The clone: 77 MB of objects in 15.2 s (README, one cloud container).
+
+**What breaks without each piece**, in short (the full table: [`inventory.md`](deploy-from-zero/inventory.md) §1):
+nginx is the only thing that serves the page, the modules, the metadata and the transport file, and it terminates TLS
+for them; the server serves nothing over HTTP (no `Content-Type` anywhere in `server/src`). The server reads its
+certificate once at start, so a renewal restarts it (`renew.sh`). The `timeout` wrapper exists for a self-minted
+certificate only. The shared volume exists because the server writes the transport file that nginx serves.
+
+## 3. Options, from zero
+
+What decides between them (*theory* where not marked):
+
+* **The first visit.** Measured on the product's viewer, fixtures below: today the page costs 4.0 round trips, config 8.0,
+  the dial about 7.05. An HTTP/3 page with an HTTPS DNS record (`alpn=h3`) saves **−0.99** on the page and **−1.01** on the
+  config, every paired round; the first picture's gain is not established (5 of 7 at 160 ms). The transport on UDP 443
+  under the page's name saves **−1.01** on the dial, because a dial to 4433 asks the resolver one more name,
+  `_4433._https.<name>` (RFC 9460 §2.3, §9.1); a `dns-prefetch` hint ties it (**−0.98**, 7 of 7)
+  ([`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md) and
+  [`udp-443.md`](../transport/evidence/udp-443.md), on their branches, PRs 704, 733, 727; fixtures: one 4-core container,
+  a stand-in resolver adding one round trip a query, headless Chromium, cold profile, 7 interleaved rounds, a fair link of
+  20 Mbit; no real resolver, network, phone or other browser).
+* **The port conflict.** nginx's HTTP/3 and the transport cannot share UDP 443 on one address: the kernel spreads
+  datagrams by hash, not by connection (*derived* from socket(7) `SO_REUSEPORT`, `udp-443.md`, provisional). So with two
+  processes the page's HTTP/3 and the transport on 443 exclude each other; `udp-443.md` gives 443 to the page.
+* **nginx cannot carry WebTransport.** Its HTTP/3 module is "experimental, caveat emptor applies"; its proxy speaks
+  HTTP 1.0, 1.1 and 2 to a backend; on WebTransport its team wrote "We currently do not have near term plan to support it
+  but plans change" (*sourced*, survey §5, a forum reply, not its docs). Whatever the option, UDP reaches the Rust server
+  directly.
+* **What comparable servers ship** (*sourced*, survey §1–§3, §6–§7): Caddy, MediaMTX and the Media-over-QUIC relay each
+  ship **one binary**, with a systemd unit as the documented production path and a container image beside it. The relay,
+  the nearest to this server, does no ACME: "Get a publicly trusted certificate from an external client or certificate
+  manager", and "Certificate files are watched and reloaded for new connections". Caddy does ACME in-process (HTTP and
+  TLS-ALPN challenges on by default) but serves no WebTransport. OHIF ships static files for any web server, today's
+  pattern; Dicoogle one `java -jar` with its web page inside.
+
+### A. One binary: page, series and transport (TCP 443 and UDP 443)
+
+*How:* `series-server` also answers HTTPS: HTTP/1.1 and HTTP/2 on TCP 443 (rustls, already a dependency) for the page,
+the modules, the metadata and the transport file, and HTTP/3 on UDP 443 for the same files and for WebTransport, from one
+QUIC endpoint. The WebSocket moves to TCP 443 under a path. The page's files are a folder beside the binary or embedded
+in it. Headers (HSTS, COOP/COEP/CORP, CSP, `no-cache` on HTML and JSON), the visit-report receiver and its limits, and
+precompressed files replace nginx's. The certificate: certbot's files watched and reloaded (the relay's way), or ACME
+in-process by TLS-ALPN-01 on 443 (`rustls-acme`: "TLS-ALPN-01 OR HTTP-01", *sourced* §8).
+
+*Pieces left:* one process, one port number (TCP and UDP 443), one certificate, no shared volume, no transport file to
+hand over, no TCP 80 if ACME is in-process. *Loses:* nginx's separation (an HTTP parsing bug shares the process that reads
+the series); nginx's tested HTTP edge (range, conditional requests, gzip, rate limits) becomes product code to write and
+test; the gate's `check_equivalence.sh` compares against nothing. *First visit (theory):* the HTTP/3 page and the
+transport on 443 under one name stop excluding each other, so the page's −1 and the dial's −1 come together, with no
+hint and no second port; whether Chromium pools the WebTransport session onto the page's connection is not known here.
+The WebSocket on TCP 443 reaches networks that open only 443 (their share: no source). *Updates:* a restart drops every
+session, as today. *Renewal:* a reload with no restart, which today's server cannot do (R9's restart goes). *Several
+hosts:* each needs its certificate; ACME in-process needs each host reachable on 443 under its name.
+*Pros:* the fewest pieces of any option; the only one that takes both measured first-visit gains without a hint.
+*Cons:* the most product code; **not checked**: whether `wtransport` 0.7 can answer an ordinary HTTP/3 `GET` on the
+endpoint it serves sessions from. If it cannot, the page's HTTP/3 needs another HTTP/3 stack on the same `quinn`
+endpoint, which is the largest cost of this option and the first thing to settle.
+
+### B. The binary under systemd, no container
+
+*How:* CI publishes the binary (amd64, arm64) and the page's files by commit; `deploy.sh <commit>` fetches them into
+`releases/<commit>/`, points `current` at it, restarts the unit, runs the same checks, and points back on failure. The
+unit gives what the containers give today: `DynamicUser=` or a fixed user, `AmbientCapabilities=CAP_NET_BIND_SERVICE` to
+bind 443 without root, `SystemCallFilter=`, `CPUQuota=` for R12's limit, `LimitMEMLOCK=` and `LimitNOFILE=`,
+`Restart=on-failure` (*sourced*, survey §9; MediaMTX's documented unit uses `DynamicUser=yes`). Combines with A (one
+binary, one unit) or with today's nginx (two units).
+
+*Pieces left (with A):* the binary, its files, one unit, certbot or ACME, the firewall. Docker, compose, the registry
+pull, `:previous` tags and the 883-line seccomp profile go. *Loses:* the image's pinned userland (the binary links the
+host's glibc unless built static); compose's health gate (systemd's `Restart=` sees a crash, not a hang: the same gap
+as today, H13); rootless podman (unsupported today anyway). *Updates and rollback:* a symlink swap, as quick as an image
+tag swap (*theory*). *Several hosts:* the same fetch by commit. *First visit:* unchanged by itself.
+*Pros:* the fewest moving parts on a host; no container runtime to install. *Cons:* H7's "images CI built" becomes
+"files CI built"; the dev and prod images (H14) still exist for the lab, so CI keeps building them.
+
+### C. One container (nginx and the server in one image)
+
+*How:* both processes in one image under a supervisor. *Pieces left:* one service, but two processes, a supervisor, and
+the same ports. *Loses:* one process a container, the health gate between them, separate restarts. *First visit:*
+unchanged. **Set aside.** Its goal: fewer containers. Its reason: it removes one compose service and adds a supervisor,
+so the count of pieces does not fall. What brings it back: a host that can run only one container.
+
+### D. Today's two containers, fewer pieces
+
+*How:* keep nginx and the server; remove what the product deploy does not use (§4); add HTTP/3 to nginx for the page
+(the image's nginx 1.29.8 is built `--with-http_v3_module`, *measured* with `nginx -V`) with the HTTPS DNS record, and
+keep the transport on 4433 with the `dns-prefetch` hint (PR 737) — the design `first-visit-round-trips.md` names as
+likely, **not yet measured together**. *Pieces left:* 2 containers, 2 images, ports TCP 80/443/4433 and UDP 443/4433.
+*Loses:* nothing it has today. *First visit:* page −1 and dial −1 (each *measured*, not together). *Renewal, updates,
+several hosts:* as today. *Pros:* smallest change; each piece already reviewed. *Cons:* the most pieces of any option
+kept; nginx's QUIC is experimental by its own page; the WebSocket stays on TCP 4433.
+
+### Side by side (*theory*, from §2's count)
+
+| | processes on the host | open ports | deploy-path lines (*theory*) | first visit vs today | renewal |
+| --- | --- | --- | --- | --- | --- |
+| today | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 4433 | 840 + 883 | — | restart |
+| A in containers | dockerd, server, probe, certbot | TCP 80, 443; UDP 443 | about 450, plus the server's new HTTP code | page −1, dial −1 | reload |
+| A + B | server, (certbot) | TCP 443; UDP 443 (+80 with certbot) | about 200 | page −1, dial −1 | reload |
+| D | dockerd, nginx, server, probe, certbot | TCP 80, 443, 4433; UDP 443, 4433 | about 700 + 883 | page −1, dial −1 with the hint | restart |
+
+The line counts are estimates of what each would remove from §2's 840 (nginx's 183 lines, the compose files' 113, the
+Containerfile's 103, the image workflow's parts), not a design written out.
+
+**Recommended to propose, provisional:** D now, because it is the measured path and changes no product code; A + B as
+the target, because it is the only shape that removes pieces *and* takes both first-visit gains, once its one unknown
+(HTTP/3 requests beside WebTransport on one endpoint) is settled by a reading of `wtransport`'s source and a spike.
+*Serves the value statement:* a reader's first picture sooner and fewer ways for a host to break.
+
+## 4. Pieces to remove whatever the option
+
+Each with its proof of non-use (*counted*, file:line in [`inventory.md`](deploy-from-zero/inventory.md) §4). The brief
+asks these be put to the owner, not assumed.
+
+| piece | proof of non-use | ask |
+| --- | --- | --- |
+| the `exact` service, its volume, nginx's exact locations, the entrypoint's check | `deploy.sh:7` passes no `--profile pair`; `host-setup.sh` writes `EVERY_SERIES=1`; only `lab/host/deploy.sh:38` uses it; `docs/paths-inventory.md` D8 "`pair`: lab" | move to the lab's compose file? |
+| the deploy agent (`agent.py`, its unit, 137 + 15 lines, 204 of tests) | no workflow or script names it; neither request nor result branch exists; "not installed" (`docs/lines/release.md`); it imports `lab/host/runner.py` | the owner said yes to it (12-16): keep, or drop until a second host? |
+| nginx's WebSocket tunnel (`websocket.conf`) | production empties `WS_UPSTREAM` (`compose.host.yml:20-21`); the gate and the lab's published mode use it | keep for the gate, or move it there? |
+| `Containerfile.prebuilt`, `build-arm64.sh` | nothing in CI or the deploy uses them (`docs/paths-inventory.md` D1, D2) | to `lab/host/`? |
+| `wtpacs_io_uring.te` | no step installs it; "untried" | the owner's SELinux call is open |
+| the cross-origin isolation headers | **in use**: `client/transport/consumer.js:245-246` throws "serve the page cross-origin isolated" without them. The code that needs SharedArrayBuffer is lab-only (the `wait` clock; the product uses `"timeout"`, `view.js:162`; `pixels: "shared"` is a lab key); no decoder uses threads | remove the guard and the headers, or keep them for the timer's resolution and later threads? Either way the nginx comment and README's "degrades silently" are wrong: the page fails |
+| lab parts in the images | the server build copies three `lab/` sources so cargo resolves the workspace; the prod binary compiles none (`scripts/check_lab_absent.sh`); the prod web image is checked to hold no `lab/` (`image.yml:45-47`) | nothing to remove from the prod images; the dev and stats images are the owner's (12-15) |
+| the `timeout` wrapper and `RESTART_AFTER` | needed only for a self-minted certificate (`server-start.sh:12`) | keep for a host without a name |
+
+## 5. `deploy/README.md`: what an operator needs
+
+80 426 bytes, 19 sections (*counted*). About **19 kB** (range 15–22) is an operator's: the three commands, what
+`host-setup.sh` and `deploy.sh` do, the checks-from-outside table, the failure bullets, the variables, what to do on a
+limit, a health failure and the visit log. About 45 kB is rationale and measurement that `CLAUDE.md` §Docs puts in a
+`docs/deploy/` home (design and evidence); about 11 kB is lab or developer material (the prebuilt server, the
+equivalence check, most of the dev images); about 5 kB is out of date or repeats `docs/adr/disk-access.md` §6,
+`docs/defaults.md`, `docs/adr/telemetry-in-production.md` §8 and `docs/transport/network-mode.md`. The file also names
+work-ledger rows and branches about 26 times, which `CLAUDE.md` §Names forbids in a checked-in document. A README
+rewritten so: about 14 kB if the variables live only in `docs/defaults.md`.
+
+## Open
+
+* Whether `wtransport` 0.7 answers an ordinary HTTP/3 request on its endpoint (decides A's cost). Not read here.
+* The HTTP/3 page and the dial hint measured together (decides D's gain); the first picture on a link that drops nothing.
+* `deploy.sh`'s own time on a host: not measured.
+* The share of networks that open only 443, or block UDP 443 alone: no source.
