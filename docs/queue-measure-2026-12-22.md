@@ -379,6 +379,8 @@ Closes 2026-12-29 23:59 UTC.
 | WT-START-MODE-REVIEW | 12-23 01:00 | WT-START-MODE done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRANSPORT-BY-LINK | 12-22 22:05 | FAST-LINK-RUN-FIX-REVIEW done | `claude/transport-by-link`: a page; nothing built; draft PR | 12-26 12:00 |
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
+| TRANSPORT-BY-LINK-FIX (added 12-23 02:00 by TRANSPORT-BY-LINK-REVIEW) | 12-23 02:00 | — | `claude/transport-by-link`; page amended in place, design.md T6, lines/transport; PR 697 updated | 12-27 12:00 |
+| TRANSPORT-BY-LINK-FIX-REVIEW | 12-23 02:00 | TRANSPORT-BY-LINK-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
 | APPLE-NETWORK-CHANGE-FIX | 12-23 00:35 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
@@ -2649,6 +2651,25 @@ a good rule for choosing a transport, or does it mislead (a wired computer behin
 ### TRANSPORT-BY-LINK-REVIEW
 
 By §Reviews.
+
+### TRANSPORT-BY-LINK-FIX (appended by TRANSPORT-BY-LINK-REVIEW, 2026-12-23: blocker B1; M1, m1-m4, n1-n2)
+
+*Plan.* Decides: whether PR 697's verdict (no rule earns its code) stands with every row on file in it. From
+`docs/queue/TRANSPORT-BY-LINK-REVIEW/findings.md`, on `claude/transport-by-link`, theory only, no run:
+* **B1**, first: add `stacks.md` §6.1's ENT cell (WS 0.842 of WT-TS's fill; enterprise Wi-Fi, a uniform 10 ms reorder at
+  90 Mbit/s, 2 ms) to §2 with its limits as `stacks.md` states them (unbalanced, five paired rounds; "a property of this jitter
+  model"; the 11-18 build, Chromium 157). Correct in place, as `docs/adr/disk-access.md` §2 does, every "only"/"once" it
+  falsifies (§1, §2, §7, design.md T6, lines/transport) and rule D's "no row on file"; say what sees reordering (page, system,
+  server), quoting quinn's and the kernel's source if the argument leans on it. Then keep or change the verdict and its test.
+* **M1**: cost a race to frame 0 (both dialled, the first frame's transport kept) in §5 on §2's rows: what it wins, what it
+  costs the server and the wire, and why it does or does not earn its code.
+* **m1 to m4, n1, n2** as the findings word them; nothing else.
+Checked by: `scripts/check_links.py` no new unresolved path; the diff touches only the page, T6 and the line's row.
+
+### TRANSPORT-BY-LINK-FIX-REVIEW (appended by TRANSPORT-BY-LINK-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1, M1, m1 to m4, n1, n2 closed, ENT's numbers and limits as `stacks.md` gives them, nothing else changed;
+ends "ready to merge: branch, commit" or fix rows.
 
 ### APPLE-NETWORK-CHANGE
 
