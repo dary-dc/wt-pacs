@@ -160,7 +160,7 @@ the rig now passes the cut through the root element's data attributes, every bro
 (51256934065, `1d4d978cd`): every browser served every control ask on both runners, Firefox's `h3` over `h3`.
 
 **Counted**: run 51258222926 at `91658dd4e` (the workflow's run line set to the full protocol; this page and its
-predictions unchanged since `f91cccf2e` but for this section), 2026-12-23 05:39–06:25 UTC, six jobs, 63 rounds each, 378
+predictions unchanged since `f91cccf2e` but for this section), 2026-12-23 05:39–06:13 UTC (created 05:39:30, `updated_at` 06:12:45), six jobs, 63 rounds each, 378
 rows, none void. Rows: [`lab/short-drops/rows/`](../../../lab/short-drops/rows/) (`<runner>-<browser>/rows.jsonl`,
 `server.log`, `where.txt`), read by [`summary.py`](../../../lab/short-drops/summary.py) into
 [`rows/summary.txt`](../../../lab/short-drops/rows/summary.txt). Browsers: Safari 27.2, Chrome 159.0.8154.59, Firefox 162.0,
@@ -184,13 +184,13 @@ restore; "wait" is the first ask served after the cut, from its own asking.
 | `ws` | removed-20s, asking | the ask timed out at 15.1–15.3 s; the retry at 25 s failed "session closed" | the same | the same |
 | `ws` | any cut, quiet | served | served | served |
 | `h3` | removed-3s, asking | **HTTP/2** (Safari kept to it): rode it, same connection, R+0.02–1.77 | the ask served R+0.98–1.14 on a **new** connection, no error to the page | served R+0.51–3.10; in 2 of 6 the ask went over HTTP/2 (TCP), its connect 4.06–4.09 s |
-| `h3` | removed-20s, asking | the ask aborted by the page's 15 s timeout; the retry after the restore served on a new connection | `TypeError: Failed to fetch` at 8.1–8.4 s; the retry served, new connection | the page's 15 s timeout; the retry served |
+| `h3` | removed-20s, asking | the ask aborted by the page's 15 s timeout; the retry after the restore served, new or reused not read (its connect time negative in 6 of 6, −6 to −85 ms) | `TypeError: Failed to fetch` at 8.1–8.4 s; the retry served, new connection | the page's 15 s timeout; the retry served |
 | `h3` | dropped-3s | rode it, both modes | rode it, same connection | rode it; 1 of 6 asking over HTTP/2, connect 4.06 s |
 
 The server logged each closed `wt` session's end `timed out` (Chrome 9 a runner: its 6 asking and 3 quiet cut sessions;
 Safari 6: its asking ones) and none for Firefox (`grep -c` on each `server.log`): a browser that closed told the server
 nothing. `online` and `offline` never fired, 0 of 378 rows. Firefox's connect times are above 0 on asks of the control too
-(the second ask after the cut in 2 of 6 control rounds, 3–6 ms), so "new connection" is read for Chrome and Safari only. Safari's `h3` asks went over HTTP/2 in all but the 20 s retries on `macos-26`, which went over HTTP/3.
+(the second ask after the cut in 2 of 6 control rounds, 3–6 ms), so "new connection" is read for Chrome and Safari only, and for Safari not on `h3` removed-20s, whose connect times are negative. Safari's `h3` asks went over HTTP/2 in all but the 20 s retries on `macos-26`, which went over HTTP/3.
 
 ### Verdict, with its scope
 
@@ -219,7 +219,7 @@ nothing. `online` and `offline` never fired, 0 of 378 rows. Firefox's connect ti
 ## 3. Should the client hold its asks while the network is away?
 
 **What the rows say (*measured*).** A session lost to a short drop is lost at a send on Chrome and Safari, and on Chrome
-also by its own keep-alive after 15 s with nothing sent; a drop that keeps the address (the commonest on mobile, §1)
+also by its own keep-alive after 15 s with nothing sent; a drop that keeps the address (the bulk of mobile's lost time, §1)
 ended nothing anywhere. Holding asks would save a Chrome or Safari session through a short address loss (quiet,
 3 s: 12 of 12) — but only if the page knew the network was away, and nothing told it: `online`/`offline` never fired, and the
 first sign was the send that ended the session.
