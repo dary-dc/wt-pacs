@@ -43,14 +43,21 @@ PY
 sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$RUN/ca.pem"
 SPKI=$("$OPENSSL" x509 -in "$RUN/leaf.pem" -pubkey -noout | "$OPENSSL" pkey -pubin -outform der | "$OPENSSL" dgst -sha256 -binary | base64)
 
-echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport.json"
-"$BIN/series-server" --port 4433 --bind 0.0.0.0 --allow-origin http://127.0.0.1:8765 --series "$RUN/series.sbnd" \
+# Chrome refused the keychain's leaf from the viewer's worker ("certificate unknown"), so its page pins the leaf by hash.
+HASH=$("$OPENSSL" x509 -in "$RUN/leaf.pem" -outform der | "$OPENSSL" dgst -sha256 -hex | sed 's/.*= //')
+echo "{\"wt_url\": \"https://$ADDR:4433/\", \"cert_sha256\": \"$HASH\", \"client\": \"ts\"}" > "$RUN/transport-chrome.json"
+echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport-safari.json"
+# `ask written`: each ask the server serves, on its clock.
+RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4433 --bind 0.0.0.0 \
+  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --series "$RUN/series.sbnd" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 SERVER=$!
-python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport.json" > "$RUN/page.log" 2>&1 &
-PAGE=$!
-trap 'kill $SERVER $PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
-for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
+python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-chrome.log" 2>&1 &
+CHROME_PAGE=$!
+python3 server/dev-server.py --port 8766 --metadata "$RUN/metadata.json" --transport "$RUN/transport-safari.json" > "$RUN/page-safari.log" 2>&1 &
+SAFARI_PAGE=$!
+trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
+for port in 8765 8766; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 cat "$RUN/where.txt"
 
 sudo safaridriver --enable

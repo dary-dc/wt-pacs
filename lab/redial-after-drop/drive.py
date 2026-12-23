@@ -1,6 +1,7 @@
 """Chrome and Safari by their WebDriver, interleaved: the product's viewer, a reader stepping across a removed address.
 docs/transport/evidence/redial-after-a-drop.md §3"""
 import argparse
+import base64
 import json
 import os
 import random
@@ -15,6 +16,7 @@ GONE_S = {"none": 3, "removed-3s": 3, "removed-20s": 20}
 STEP_MS = 500
 PAINT_WAIT_S = 60
 DRIVERS = {"chrome": 4444, "safari": 4445}
+PAGES = {"chrome": "http://127.0.0.1:8765", "safari": "http://127.0.0.1:8766"}
 
 # The page's own status line, watched: each change of the frame number or of the error it shows, on the host's clock.
 WATCH = """
@@ -79,7 +81,7 @@ def one_round(a, browser, cut):
     row = {"browser": browser, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
     removed = False
     try:
-        call(browser, "POST", f"/session/{sid}/url", {"url": f"{a.base}/?preset=on-demand"})
+        call(browser, "POST", f"/session/{sid}/url", {"url": f"{PAGES[browser]}/?preset=on-demand"})
         first = f"1 / {a.frames}"
         deadline = time.monotonic() + 60
         while run("return document.getElementById('number')?.textContent ?? null") != first:
@@ -103,6 +105,9 @@ def one_round(a, browser, cut):
             time.sleep(0.2)
         row["paintedAt"] = painted
         row["page"] = run(READ)
+        row["status"] = run("return document.getElementById('status').textContent")
+        shot = call(browser, "GET", f"/session/{sid}/screenshot")
+        (a.out / f"round-{a.order}-{browser}-{cut}.png").write_bytes(base64.b64decode(shot))
         return row
     finally:
         if removed:
@@ -113,7 +118,6 @@ def one_round(a, browser, cut):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--base", default="http://127.0.0.1:8765")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--addr", required=True, help="the lo0 alias the page dials")
     p.add_argument("--spki", default="", help="the leaf's SPKI SHA-256, base64, for Chrome's QUIC")
@@ -131,6 +135,7 @@ def main():
         time.sleep(3)
         with (a.out / "rows.jsonl").open("a") as rows:
             for k, (browser, cut, r) in enumerate(order):
+                a.order = k
                 try:
                     row = one_round(a, browser, cut)
                 except Exception as e:  # a driver failure is a row too, never a lost round

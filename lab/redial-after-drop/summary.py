@@ -1,4 +1,4 @@
-"""The rows read per browser and cut: the owed frame's paint from the restore, the failures shown, the server's sessions.
+"""The rows read per browser and cut: the owed frame's paint from the restore, the failures shown, the owed ask on the server's clock.
 docs/transport/evidence/redial-after-a-drop.md §3"""
 import json
 import re
@@ -9,11 +9,12 @@ from pathlib import Path
 
 run = Path(sys.argv[1])
 ansi = re.compile(r"\x1b\[[0-9;]*m")
-sessions = []
+asks = []
 for line in (run / "server.log").read_text(errors="replace").splitlines():
     line = ansi.sub("", line)
-    if "session path" in line:
-        sessions.append(datetime.fromisoformat(line.split()[0].replace("Z", "+00:00")).timestamp() * 1000)
+    if "ask written" in line:
+        frame = int(re.search(r"frame=(\d+)", line).group(1))
+        asks.append((datetime.fromisoformat(line.split()[0].replace("Z", "+00:00")).timestamp() * 1000, frame))
 
 cells = defaultdict(list)
 for row in map(json.loads, (run / "rows.jsonl").read_text().splitlines()):
@@ -27,11 +28,13 @@ for row in map(json.loads, (run / "rows.jsonl").read_text().splitlines()):
     errors = [f"{(r['at'] - cut) / 1000:.2f}s {r['error'][7:90]}" for r in shown if r["error"]]
     first_error = errors[0] if errors else "none"
     during = sum(1 for r in shown if r["at"] < restored and "…" not in r["number"])
-    served = sum(1 for t in sessions if row["openedAt"] <= t <= row["closedAt"] + 2000)
+    owed = int(row["owed"].split(" / ")[0]) - 1
+    written = next((t for t, f in asks if f == owed and cut <= t <= row["closedAt"]), None)
+    served = "never" if written is None else f"R{(written - restored) / 1000:+.2f}s"
     wait = "NOT painted in 60 s" if painted is None else f"R{(painted - restored) / 1000:+.2f}s"
     cells[key].append(f"  order {row['order']} {row['version']}: owed {row['owed']} painted {wait}; steps {len(page['steps'])}, "
                       f"paints before the restore {during}; first error {first_error}; errors shown {len(errors)}; "
-                      f"server sessions ended in the round {served}")
+                      f"the owed ask written by the server {served}")
 for (browser, cut), lines in sorted(cells.items()):
     print(f"{browser} {cut}")
     print("\n".join(lines))

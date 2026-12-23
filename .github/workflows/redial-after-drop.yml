@@ -53,4 +53,5 @@ jobs:
             lab/redial-after-drop/run/*.jsonl
             lab/redial-after-drop/run/*.txt
             lab/redial-after-drop/run/*.log
+            lab/redial-after-drop/run/*.png
           if-no-files-found: warn
