@@ -1,0 +1,5 @@
+visits 24, kept 24, void or failed 0
+REL: n 12; written twice in 10 (5078212 B, frames [[14], [14], [12, 14], [14], [14], [14], [14], [14], [14], [14]]); link 1.050x needed (median); refill end median 8.5 ms
+FIX: n 12; written twice in 0 (0 B, frames []); link 1.002x needed (median); refill end median -143.5 ms
+refill end FIX - REL, paired by round: median -143 ms [-220, -100], n 12
+twice: pass; refill end: pass (margin +40 ms)

@@ -858,6 +858,52 @@ async function heldFramesEndARun() {
 }
 await heldFramesEndARun();
 
+/**
+ * A run's last frame landing before an earlier one does not issue the next run: that run would start at the earlier
+ * frame, still in flight, and the server would send it twice. The next run starts past the run once its last owed frame
+ * lands. Mutant: the next run issued when the run's `to` lands.
+ */
+async function theNextRunWaitsForTheRunsFrames() {
+  const w = await wantWorld("run-landed", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 10 }, (_, i) => i) } });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 20 }, (_, i) => i) } });
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 9]) w.onFill(frame(i));
+  await settle();
+  check(JSON.stringify(w.fills) === "[[0,9]]", `frame 9 before 8 issues no run (${JSON.stringify(w.fills)})`);
+  w.onFill(frame(8));
+  await settle();
+  check(JSON.stringify(w.fills) === "[[0,9],[10,19]]", `frame 8 issues the run past it (${JSON.stringify(w.fills)})`);
+}
+await theNextRunWaitsForTheRunsFrames();
+
+/** A run whose first frame lands last issues no run before it: that run would ask the first frame again. Mutant: `owes` from `i > from`. */
+async function aRunsFirstFrameLandingLastIssuesNoRun() {
+  const w = await wantWorld("run-first-last", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 10 }, (_, i) => i) } });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 20 }, (_, i) => i) } });
+  for (let i = 1; i < 10; i++) w.onFill(frame(i));
+  await settle();
+  check(JSON.stringify(w.fills) === "[[0,9]]", `frame 0 still owed issues no run (${JSON.stringify(w.fills)})`);
+  w.onFill(frame(0));
+  await settle();
+  check(JSON.stringify(w.fills) === "[[0,9],[10,19]]", `frame 0 issues the run past it (${JSON.stringify(w.fills)})`);
+}
+await aRunsFirstFrameLandingLastIssuesNoRun();
+
+/** A second copy of a run's frame, landing after the next run is issued, issues that run no second time. Mutant: `owed &&` dropped. */
+async function aFrameNoLongerOwedIssuesNoRun() {
+  const w = await wantWorld("run-not-owed", { decode: false, decoders: 0 });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 10 }, (_, i) => i) } });
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 20 }, (_, i) => i) } });
+  const run = w.onFill;
+  for (let i = 0; i < 10; i++) run(frame(i));
+  await settle();
+  run(frame(9));
+  await settle();
+  check(JSON.stringify(w.fills) === "[[0,9],[10,19]]", `a frame not owed issues no run (${JSON.stringify(w.fills)})`);
+}
+await aFrameNoLongerOwedIssuesNoRun();
+
 /** A run delivering 2–9 next, and a want headed by its 2nd frame (3), its 4th (5), its 5th (6) or one behind it (0): each is asked, which ends the run. */
 async function aHeadPastTheRunsNextIsAsked() {
   const asked = [];
@@ -2587,5 +2633,5 @@ async function anEstimateLeavesTheSilenceRule() {
 }
 await anEstimateLeavesTheSilenceRule();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
 process.exit(failed ? 1 : 0);
