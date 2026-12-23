@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 07:04 UTC
-heartbeat: 2026-12-23 07:16 UTC
+heartbeat: 2026-12-23 07:34 UTC
 by: yQ7bCLUk
-outputs: (none yet)
+outputs: claude/app-trial-react-native, c53d696d6, PR 720
 
 ## Resume
 
@@ -14,3 +14,9 @@ outputs: (none yet)
 2026-12-23 07:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 closed on `claude/app-trial-react-native` at `8aa4761c7`: `lab/Cargo.lock` brought to the root lock's versions by `cargo update --precise` (wgpu and naga 30.0.1, indexmap 2.14.2, jni 0.22.4 and the rest; windows-sys 0.45 gone); no crate failed to resolve. `android.rs` moved to jni 0.22's `EnvUnowned`/`with_env` (it also catches panics now); checked by building it host-side in a stub crate, since this container has no Android NDK.
+On the branch merged onto `claude/release-v0` (scratch merge `9842f94a6`): `lab_lock_follows_root()` returns `[]`, the comment budget is ok, the line docs are under 12 288 bytes, there are no personal paths, and the links show the same 3 unresolved as the base. `scripts/gate.sh --quick` stops at its prerequisites here (no WASM client build), and `dep_audit.py`'s cargo-audit step was not run (not installed). Log: `docs/queue/APP-TRIAL-REACT-NATIVE-FIX/gate.log`.
+I repeated rn-app.yml as CI run 51272740727 at `612e43a35`. All three jobs are green and all 6 visits pass: 56 of 56 frames exact, paints and screens 0 bytes different. Each visit's `.rgba` and `.samples` is uploaded with its SHA-256 (m3). Xcode 16.4 is chosen, the emulator's version is recorded and Podfile.lock is committed (m4). M1 was answered by wording, not a new step: the second change carries no frame. The page also now gives m1 per visit, the `collectThread` rename (m2) and n1–n3.
+Run 51277170714 at `c53d696d6` (the one with the committed Podfile.lock) was still running when this row ended. It is not a counted run.
+For the owner: the dependency mismatch that would have failed the release gate is fixed. A second run gave the same exact results on both systems, and the page now says plainly that the Wi-Fi-back switch was a reconnection with nothing left to fetch.
