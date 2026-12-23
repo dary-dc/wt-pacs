@@ -1,0 +1,123 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index 857af5d3e..2ac2b13cf 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -11,6 +11,7 @@ let TransportSession = null;
+ 
+ /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+ const now = () => performance.timeOrigin + performance.now();
++globalThis.__heads = new Map();
+ /** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+ const boot = { downloaderEvaluated: now() };
+ let bootCarried = false;
+@@ -303,6 +304,7 @@ function landed(index, frame, since) {
+   order.delete(index);
+   if (rec.priority === "ask") forgetEnded();
+   rec.stamps.lastByte = lastByteAt;
++  rec.stamps.head = globalThis.__heads.get(index);
+   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
+   rec.stamps.mediaReads = session?.stats().mediaReads;
+   inHand(index, rec, frame.bytes);
+@@ -796,6 +798,7 @@ async function askExact(index) {
+   const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
+   if (!frame) return;
+   stamps.lastByte = stamps.dispatched = now();
++  stamps.head = globalThis.__heads.get(index);
+   stamps.wireMs = stamps.lastByte - stamps.ask;
+   await d.up;
+   d.outstanding += 1;
+diff --git a/client/transport/ts/dist/session.js b/client/transport/ts/dist/session.js
+index e2c04e3d1..c1fcd3ecc 100644
+--- a/client/transport/ts/dist/session.js
++++ b/client/transport/ts/dist/session.js
+@@ -141,6 +141,7 @@ var FrameSession = class {
+     const stop = () => void cancel().catch(() => {
+     });
+     const onHead = (index) => {
++      globalThis.__heads?.set(index, performance.timeOrigin + performance.now());
+       head = index;
+       this.reading.set(index, stop);
+       if (this.stopping?.has(index) && !this.waiters.has(index)) return stop();
+diff --git a/client/view/controller.js b/client/view/controller.js
+index 9e7af686b..3f6e4f084 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -173,6 +173,7 @@ export class Controller {
+     }
+     const k = f.frameIndex;
+     const i = k % this.#n;
++    this.#emit("arrived", { i: k, exact: f.info.exact, stamps: f.info.stamps, at: now() });
+     if (this.#failedChecks.has(k)) return void (this.#count(f.info), f.ack?.());
+     if (this.store.exactSlices.has(k)) return void (this.#count(f.info), f.ack?.());
+     if (f.info.exact === false) return this.#failedCheck(k, f);
+@@ -421,6 +422,7 @@ export class Controller {
+     let failed;
+     try {
+       const { info } = await this.exactClient.requestFrame(i);
++      this.#emit("arrived", { i: 1000 + i, exact: info.exact, stamps: info.stamps, at: now() });
+       this.#timeDecode(info);
+       if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+       else if (this.#asked.get(i) === slice) {
+diff --git a/lab/exact-pauses/run.mjs b/lab/exact-pauses/run.mjs
+index bb1dba0ef..034f55c08 100644
+--- a/lab/exact-pauses/run.mjs
++++ b/lab/exact-pauses/run.mjs
+@@ -121,7 +121,7 @@ function watch() {
+     set(fn) {
+       d.set.call(this, fn && function (e) {
+         const m = e.data;
+-        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, scope: m.scope, reason: m.reason });
++        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), at: performance.timeOrigin + performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, scope: m.scope, reason: m.reason, stamps: m.stamps, arrivedAt: m.at });
+         return fn.call(this, e);
+       });
+     },
+@@ -157,7 +157,9 @@ function serialSend(text) {
+   const out = { asks: {}, held: [], dataBlocked: null };
+   for (const line of text.replace(/\x1b\[[0-9;]*m/g, "").split("\n")) {
+     const t = Date.parse(line.slice(0, 27));
+-    const m = line.match(/(ask read|ask stream opened|ask write returned) frame=(\d+)/);
++    const m = line.match(/(ask read|ask stream opened|ask write returned|stream acked) frame=(\d+)/);
++    const w = line.match(/frame written frame=(\d+) bytes=(\d+) ask=(\w+)/);
++    if (w) (out.written ??= []).push({ t, frame: +w[1], bytes: +w[2], ask: w[3] === "true" });
+     if (m) (out.asks[m[2]] ??= {})[m[1].split(" ").at(-1)] = t;
+     const h = line.match(/write held the loop frame=(\d+) ms=([\d.]+) cwnd=(\d+) rtt_us=(\d+) data_blocked=(\d+)/);
+     if (h) out.held.push({ t, frame: +h[1], ms: +h[2], cwnd: +h[3], rttUs: +h[4], dataBlocked: +h[5] });
+@@ -218,7 +220,7 @@ async function visit(label, form, { preset, cell }) {
+         const x = jumpAt === null && e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
+         if (x) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i };
+         const j = jumpAt !== null && e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
+-        if (j) return { pressDelay: Math.round(press - start), press, jumpMs: j.t - jumpAt };
++        if (j) return { pressDelay: Math.round(press - start), press, jumpMs: j.t - jumpAt, pressAt: performance.timeOrigin + press, jumpAt: performance.timeOrigin + jumpAt, trace: e.filter((v) => v.t >= press - 50 && ["arrived", "shown"].includes(v.type)) };
+         const bad = e.find((v) => v.type === "failed" && v.t >= press);
+         if (bad) return { error: `${bad.scope}: ${bad.reason}` };
+         if (performance.now() - press > 60000) return { error: `no ${jumpAt === null ? "exact" : "jump"} paint in 60 s` };
+@@ -251,7 +253,8 @@ async function visit(label, form, { preset, cell }) {
+   row.server = server;
+   row.void = /VOID/.test(tally);
+   row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
+-  if (arm.exact) row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
++  row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
++  if (!arm.exact) row.serialExact = serialSend(readFileSync(LOG.exact).subarray(from.exact).toString());
+   // The bytes on the link: quinn's own count of what each of the visit's sessions sent, the exact one's under REL and PR.
+   const exactSession = arm.exact || arm.one ? null : (await sessionOf(LOG.exact, from.exact)).udp_tx_bytes;
+   row.exactUdpTxBytes = exactSession;
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index 21aac2da1..75d538ad9 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -156,6 +156,7 @@ impl Media {
+                         debug!(frame = idx, "ask write returned");
+                         let _ = uni.quic().finish();
+                         let _ = uni.quic().stopped().await;
++                        debug!(frame = idx, "stream acked");
+                     }
+                     Ok(Some(code)) => debug!(frame = idx, %code, "frame's stream stopped by the peer"),
+                     Err(err) => debug!(frame = idx, err = %format_args!("{err:#}"), "ask write failed"),
+@@ -181,6 +182,7 @@ impl Media {
+             if whole {
+                 let _ = uni.quic().finish();
+                 let _ = uni.quic().stopped().await;
++                debug!(frame = idx, "stream acked");
+             } else {
+                 std::future::pending::<()>().await;
+             }
