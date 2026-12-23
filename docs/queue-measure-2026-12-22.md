@@ -321,6 +321,8 @@ Closes 2026-12-29 23:59 UTC.
 | GATHER-FIXES-REVIEW | 12-22 22:05 | GATHER-FIXES done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATHER-FIXES-FIX (appended by GATHER-FIXES-REVIEW, 12-22 23:45: B1, B2; m1, m2, n1) | 12-22 23:45 | — | `claude/release-gather-fixes`, pulled first; draft PR 679 updated, CI green | 12-25 12:00 |
 | GATHER-FIXES-FIX-REVIEW (appended by GATHER-FIXES-REVIEW, 12-22) | 12-22 23:45 | GATHER-FIXES-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
+| FLAKY-CHECKS-FIX (appended by GATHER-FIXES-FIX, 12-23: m2) | 12-23 01:10 | — | `claude/flaky-checks-fix` from `claude/release-gather-fixes`; draft PR into it | 12-27 12:00 |
+| FLAKY-CHECKS-FIX-REVIEW (appended by GATHER-FIXES-FIX, 12-23) | 12-23 01:10 | FLAKY-CHECKS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | GATE-LAB-ASIDE | 12-22 22:05 | — | `claude/gate-lab-aside`; draft PR | 12-24 12:00 |
 | GATE-LAB-ASIDE-REVIEW | 12-22 22:05 | GATE-LAB-ASIDE done | blind, §Reviews; not merged | 12-25 12:00 |
 | GATE-LAB-ASIDE-FIX (appended by GATE-LAB-ASIDE-REVIEW, 12-22 23:35) | 12-22 23:35 | GATE-LAB-ASIDE-REVIEW done | `claude/gate-lab-aside`, PR 676 updated; tests that fail first | 12-25 12:00 |
@@ -2297,6 +2299,22 @@ the tip, interleaved, failures counted; worse on the tip: the merge that makes i
 ### GATHER-FIXES-FIX-REVIEW
 
 By §Reviews: B1, B2, m1, m2, n1 closed; every merge since `0131c725e` at its reviewed commit; nothing else changed.
+
+### FLAKY-CHECKS-FIX
+
+Appended by GATHER-FIXES-FIX (`docs/queue/GATHER-FIXES-FIX/m2/README.md`). *Plan.* (1) `an_ask_finishes_ahead_of_the_fill_queued_before_it`
+fails 1 of 40 full-suite runs on `524e57ed0` and 11 of 40 on the gather, the rise from #629's merge (`01d713a9f`);
+#629's `a_goodbye_right_after_the_asks_still_gets_every_frame` failed 2 of 100. First the cause, simplest first: the
+base's test binary run beside #629's two new wire tests alone (load), against the gather's server under the base's
+tests (behaviour); then the smallest fix: the test waits on an event, not on its two 300 ms sleeps, or the server's
+change if the behaviour moved. Never a skip, an ignore or a retry. (2) `client/viewer/telemetry-check.mjs`'s
+`pictured()` reads `#status` on the list page when its predicate runs before the click's navigation (CI run
+51202852143, deploy, passed on re-run): wait for the viewer's URL first. Checked by: 40 interleaved full-suite runs
+before and after on one container, failures counted; each fix mutated; CI's gate and deploy on the pushed tip.
+
+### FLAKY-CHECKS-FIX-REVIEW
+
+By §Reviews: the cause shown, not assumed; no test weakened; the counts redone.
 
 ### GATE-LAB-ASIDE
 
