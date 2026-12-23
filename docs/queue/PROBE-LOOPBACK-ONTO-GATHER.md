@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 15:08 UTC
-heartbeat: 2026-12-23 15:54 UTC
+heartbeat: 2026-12-23 16:13 UTC
 by: Bqh1rKbC
 outputs: claude/release-probe-loopback, e51f8915c, PR 752
 
 ## Resume
 
+2026-12-23 16:13 UTC: tip e51f8915c: gate run 51374700578 parts and deploy green, product in progress; next: read it, PR body, done
 2026-12-23 15:54 UTC: emulator run 51365349956 green, both mutants caught, rows and dated section pushed, one-run workflow removed; tip e51f8915c; next: CI gate on e51f8915c, then PR body, done
 2026-12-23 15:44 UTC: PR 752; emulator run 51365349956 still in its emulator step at 15:44; next unchanged
 2026-12-23 15:22 UTC: PR 752 open; waiting on emulator run 51365349956 (both arms in their emulator step); next: read jobs, download artifact rows to docs/native/evidence/app-shell-emulator/2026-12-23-release/, remove the one-run workflow, update PR body, finish
