@@ -143,6 +143,14 @@ Mean decode on this host 15–18 ms a frame in today's arm, 21–24 ms in (c)'s 
 
 **ct512** (512², 12-bit, decode about 6 ms): see §3.1.
 
+### 3.1 ct512: the decoder keeps up (*measured*, 3 rounds, reported, not gated)
+
+Every arm showed every step's own frame, down and back, at every speed 10–40/s (`downShown` and `backShown` 1.00 in
+all 28 cells). Each step's wait: today 6 ms (8 at 40/s), (a) as today, (b) as today down and 6–10 ms back (it decodes
+again), (c) 1 ms at every speed. `held` 64 in every arm but (b)'s 1. So 40/s is not past this host's paint path on a
+512² frame: g1024's bound there is its frame's size (a 1024² upload in software GL), and on a frame the decoder keeps
+up with, the options differ only in wait (c: 5 ms less a step) and memory (b).
+
 ### Verdict, by the bar as pre-registered: none clears it
 
 The bar asked a gain of 0.10 at **both** 20 and 30/s. At 20/s today already shows 0.94 of the steps down, so no option

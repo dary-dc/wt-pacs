@@ -27,6 +27,11 @@ its last commit `23367a270`, tag `view/page-last`.
 Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+**On demand past the decoder's rate** (2026-12-23): the three options measured on the product's viewer,
+[`on-demand-past-the-decoder.md`](../client/evidence/on-demand-past-the-decoder.md); none built; owed: its blind review
+with an advocate per option, then the owner's choice. Branch `claude/on-demand-from-kept`, draft PR into
+`claude/release-v0`.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
