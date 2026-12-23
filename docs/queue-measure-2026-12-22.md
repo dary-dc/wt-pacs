@@ -405,42 +405,42 @@ Closes 2026-12-29 23:59 UTC.
 | FIRST-VISIT-H3-VIEWER-REVIEW | 12-23 02:30 | FIRST-VISIT-H3-VIEWER done | blind, §Reviews; not merged | 12-29 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-23 03:15 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
-| NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 08:15 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
-| NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 08:15 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
-| FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-23 08:15 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
-| FILL-ONE-BUFFER-REVIEW | 12-23 08:15 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
+| NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 04:00 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
+| NEXT-PATHS-FIX-REVIEW (appended by NEXT-PATHS-REVIEW, 12-23) | 12-23 04:00 | NEXT-PATHS-FIX done | blind, §Reviews | 12-27 20:00 |
+| FILL-ONE-BUFFER (appended by DISK-FILLS-FIRST, 12-22 22:35) | 12-23 04:00 | DISK-FILLS-FIRST done | `claude/fill-one-buffer` from `claude/disk-fills-first`: a lab lever and its arm in the disk readers' fill stage, nothing timed for a verdict; draft PR | 12-26 12:00 |
+| FILL-ONE-BUFFER-REVIEW | 12-23 04:00 | FILL-ONE-BUFFER done | blind, §Reviews; not merged | 12-27 12:00 |
 | RULED-OUT-RECHECK | 12-23 00:30 | — | `docs/queue/RULED-OUT-RECHECK/page.md` on the ledger: every option ruled out, for what goal, and whether that still holds | 12-26 12:00 |
 | RULED-OUT-RECHECK-REVIEW | 12-23 03:15 | RULED-OUT-RECHECK done | blind, §Reviews; not merged | 12-27 12:00 |
-| RULED-OUT-CORRECTIONS | 12-23 08:15 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
-| RULED-OUT-CORRECTIONS-REVIEW | 12-23 08:15 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
-| DATA-CHANNEL-SWITCH | 12-23 13:15 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
-| DATA-CHANNEL-SWITCH-REVIEW | 12-23 13:15 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
-| QUIC-PART-LEVERS | 12-23 13:15 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
-| QUIC-PART-LEVERS-REVIEW | 12-23 13:15 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
-| PHONE-OWED-CELLS | 12-23 08:15 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
-| PHONE-OWED-CELLS-REVIEW | 12-23 08:15 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
+| RULED-OUT-CORRECTIONS | 12-23 04:00 | RULED-OUT-RECHECK done | `claude/ruled-out-corrections` from `claude/release-v0`: docs only, each stale line corrected in place; draft PR | 12-27 12:00 |
+| RULED-OUT-CORRECTIONS-REVIEW | 12-23 04:00 | RULED-OUT-CORRECTIONS done | blind, §Reviews; not merged | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH | 12-23 05:00 | RULED-OUT-RECHECK done | `claude/data-channel-switch` from `claude/release-v0`: a page pushed first, the emulator's rows; draft PR | 12-28 12:00 |
+| DATA-CHANNEL-SWITCH-REVIEW | 12-23 05:00 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
+| QUIC-PART-LEVERS | 12-23 05:00 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
+| QUIC-PART-LEVERS-REVIEW | 12-23 05:00 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| PHONE-OWED-CELLS | 12-23 04:00 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
+| PHONE-OWED-CELLS-REVIEW | 12-23 04:00 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
 | APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: `docs/app/README.md` and one evidence page; draft PR | 12-26 12:00 |
 | APP-OPTIONS-REVIEW | 12-23 03:15 | APP-OPTIONS done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL | 12-23 00:30 | — | `claude/viewer-in-app-shell` from `claude/release-v0`: a lab shell for each system, its CI job, rows; nothing in the product; draft PR | 12-27 12:00 |
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 03:15 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
-| TCP-CONTROLLERS | 12-23 08:15 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
-| TCP-CONTROLLERS-REVIEW | 12-23 08:15 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| TCP-CONTROLLERS | 12-23 04:00 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
+| TCP-CONTROLLERS-REVIEW | 12-23 04:00 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-SITTING-1-READ | 12-23 03:15 | — | the sitting's page (`docs/queue/PHONE-SHORT-SITTING/page.md`), its rules applied, and each design line they move; `claude/phone-sitting-1-read` from `claude/release-v0`; draft PR | 12-25 12:00 |
 | PHONE-SITTING-1-READ-REVIEW | 12-23 03:15 | PHONE-SITTING-1-READ done | blind, §Reviews; not merged | 12-26 12:00 |
 | PROBE-LOOPBACK-FIX | 12-23 03:15 | — | `claude/probe-loopback-fix` from `claude/app-shell-probe`: the fix, its tests, a CI build of both apps; draft PR | 12-25 12:00 |
 | PROBE-LOOPBACK-FIX-REVIEW | 12-23 03:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS | 12-23 03:15 | — | `claude/switch-best-designs` from `claude/release-v0`: one page; draft PR | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS-REVIEW | 12-23 03:15 | SWITCH-BEST-DESIGNS done | blind, an advocate for reconnecting and one for moving; not merged | 12-27 12:00 |
-| SHORT-DROPS | 12-23 08:15 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
-| SHORT-DROPS-REVIEW | 12-23 08:15 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
-| APP-TRIAL-REACT-NATIVE | 12-23 13:15 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
-| APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 13:15 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
-| APP-TRIAL-NO-SOCKET | 12-23 13:15 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
-| APP-TRIAL-NO-SOCKET-REVIEW | 12-23 13:15 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
-| POLICER-BUNDLES | 12-23 13:15 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
-| POLICER-BUNDLES-REVIEW | 12-23 13:15 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
-| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 08:15 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
-| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 08:15 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| SHORT-DROPS | 12-23 04:00 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
+| SHORT-DROPS-REVIEW | 12-23 04:00 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
+| APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-TRIAL-NO-SOCKET | 12-23 05:00 | APP-OPTIONS-REVIEW done, VIEWER-IN-APP-SHELL-REVIEW done | `claude/app-trial-no-socket` from `claude/viewer-in-app-shell`: the same shell without a socket, a page, rows; draft PR | 12-28 12:00 |
+| APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
+| POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
+| POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
+| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B4, M1, m1-m4) | 12-23 04:00 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place; B4 in `run.sh` and `summary.py` with a smoke rerun | 12-26 12:00 |
+| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 04:00 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
