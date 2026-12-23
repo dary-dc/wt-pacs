@@ -348,4 +348,7 @@ every time. Asking frame by frame over HTTP/3 also survived the Wi-Fi loss every
 because the browser only moves a connection with a download in progress. So the case for a small HTTP/3 path for the
 background fill, on Android Chrome only, is now real; whether it beats WebTransport at its best, the client's switch (off
 today) that reconnects as soon as the phone reports a network change, raced in the same sitting, is the one thing still
-to measure, on the phone, before anything is built into the product.
+to measure, on the phone, before anything is built into the product. That test is now written down with its tools
+(§The phone cell): about an hour and under 85 MB of mobile data, the phone put back as found. Tried three times on the
+emulator, the tools ran every try; there the switch costs a reader almost nothing, so only the phone can say whether the
+new path beats the quick reconnect, and with 8 rounds only if it beats it by about half a second or more.
