@@ -1,0 +1,49 @@
+wt_url=https://127.0.0.1:4433/
+ws_url=wss://127.0.0.1:4433/
+cert_sha256=b17b81158943deee3e59ad6f297c2bba9257ddfd00d02c8f547031957858e0d4
+series=lab/apple-network-change/run/series.sbnd
+frames=40
+2026-12-22T22:17:32.642067Z  WARN series_server::transport::banner: RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+2026-12-22T22:17:32.642162Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=lab/apple-network-change/run/series.sbnd
+2026-12-22T22:17:33.749451Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: WebSocket protocol error: No "Connection: upgrade" header: No "Connection: upgrade" header
+2026-12-22T22:17:45.663481Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:17:46.147248Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:08.289078Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:08.291429Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:18:30.002580Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:30.014223Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:18:51.640926Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:51.641139Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:18:56.317516Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:18:56.318983Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:19:01.012183Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:01.023931Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:19:02.511607Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:02.523928Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:24.655481Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:24.656296Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:26.234699Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:26.234838Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:31.099185Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:31.099909Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:19:36.021748Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:19:36.023259Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:19:57.908785Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:02.777816Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:02.778031Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:04.673612Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:04.677188Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:20:06.370697Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:06.371482Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:28.573691Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:28.576618Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:20:30.195056Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:30.197322Z  WARN series_server::transport::websocket: WebSocket session ended err=TLS handshake: peer doesn't support any known protocol
+2026-12-22T22:20:35.242433Z  WARN series_server::transport::server: session refused: origin not allowed origin="http://127.0.0.1:8765" authority="10.77.0.1:4433"
+2026-12-22T22:20:35.243391Z  WARN series_server::transport::websocket: WebSocket session ended err=WebSocket upgrade: HTTP error: 403 Forbidden
+2026-12-22T22:20:35.565546Z  INFO series_server: shutdown signal received
