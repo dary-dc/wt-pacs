@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mutant: [none, step-2-undo-dropped, listen-http2, link-not-flipped, viewer-missing]
+        mutant: [none, step-2-undo-dropped, listen-http2, link-not-flipped, viewer-missing, back-start-fails]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -51,6 +51,7 @@ jobs:
             listen-http2) sed -i 's/TLS_LISTEN="listen $LISTEN ssl; $H2 /TLS_LISTEN="listen $LISTEN ssl http2; /' deploy/BY-HAND.md ;;
             link-not-flipped) sed -i 's/start "$NEW" \&\& healthy \&\& link "$NEW"/start "$NEW" \&\& healthy/' deploy/BY-HAND.md ;;
             viewer-missing) sed -i 's|^page "$COMMIT" \&\& link "$COMMIT"$|&\nrm "/srv/wt-pacs-pages/$COMMIT/client/viewer/index.html"|' deploy/BY-HAND.md ;;
+            back-start-fails) sed -i 's/\&\& docker start wt-pacs-server \&\& healthy$/\&\& docker start wt-pacs-server-gone \&\& healthy/' deploy/BY-HAND.md ;;
           esac
           git diff --stat; git diff | grep '^[-+][^-+]' || true
           test "$MUTANT" = none || ! git diff --quiet
