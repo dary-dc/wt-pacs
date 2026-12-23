@@ -567,6 +567,8 @@ Starter woken: 2026-12-23 13:52 UTC (a push that changes this line starts the re
 | DISK-FILLS-FIRST-FIX-2-REVIEW (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23) | 12-23 07:20 | DISK-FILLS-FIRST-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | APPLE-VERSIONS-FLOOR-FIX (appended by APPLE-VERSIONS-FLOOR, 12-23 13:30) | 12-23 13:30 | APPLE-VERSIONS-FLOOR done | `claude/apple-versions-floor-fix` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 12-23) | 12-23 13:30 | APPLE-VERSIONS-FLOOR-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23 14:10: B1, M1) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-REVIEW done | `claude/deploy-from-zero`, PR 740 updated | 12-28 12:00 |
+| DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 12-23) | 12-23 14:10 | DEPLOY-TWO-PROGRAMS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -4179,6 +4181,21 @@ Blind, §Reviews. Ends "ready to merge: branch, commit" or fix rows.
 ### DEPLOY-TWO-PROGRAMS-REVIEW
 
 Blind, §Reviews.
+
+### DEPLOY-TWO-PROGRAMS-FIX (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 2026-12-23)
+
+*Plan.* Documents only, on PR 740 (`claude/deploy-from-zero`). From `docs/queue/DEPLOY-TWO-PROGRAMS-REVIEW/findings.md`.
+(1) B1: `server-alone.md` step 8 sets `server_name <name>;` after the render (one `sed`), and says `<name>` must not
+already be a `server_name` of the host's own sites. (2) M1: step 8 names nginx 1.25.1 as the floor of `http2 on;` and
+gives `listen 443 ssl http2;` for an older nginx, quoting nginx.org. (3) m1 to m6 as worded there, wording only. Ruled
+out: changing `deploy/nginx/` itself (the container has one server; nothing there is wrong). Checked by: the rendered
+file read with `nginx -t` in the pinned web image if the container can run it, else said so; the scratch merge's
+line-doc size and links steps.
+
+### DEPLOY-TWO-PROGRAMS-FIX-REVIEW (appended by DEPLOY-TWO-PROGRAMS-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1, M1 and m1 to m6 closed as the findings ask, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### ONE-CONNECTION-TRIAL (owed by ONE-DOWNLOADER once the pause's verdict was in; the owner, 2026-12-23 13:45: no exact downloader is worth more than a pause)
 
