@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job a link and order (and
+run, when counted). README.md here.
+
+    python3 lab/load-by-transport/plan.py [PLAN]
+"""
+import json
+import sys
+from pathlib import Path
+
+LINKS = ["clean", "r1", "bursts", "police"]
+ORDERS = {"main": LINKS, "second": ["clean", "police"], "hold": ["clean"], "trace": LINKS}
+MINUTES = {"smoke": 60, "pilot": 120, "counted": 355}
+
+
+def jobs(plan):
+    mode, page = plan["mode"], ["--page", plan["page"]]
+    if mode == "off":
+        return []
+    if mode == "smoke":
+        smoke = ["--run", "smoke", *page]
+        return [{"name": "clean smoke", "args": ["--link", "clean", "--order", "pilot", "--sessions", "1,16", *smoke]},
+                {"name": "police smoke", "args": ["--link", "police", "--order", "pilot", "--sessions", "1", "--arms", "WS,NQ-ackfreq", *smoke]},
+                {"name": "hold smoke", "args": ["--link", "clean", "--order", "hold", "--rounds", "1", "--arms", "WS,WT,NQ", *smoke]}]
+    if mode == "pilot":
+        return [{"name": f"{link} pilot", "args": ["--link", link, "--order", "pilot", *page]} for link in LINKS]
+    if mode == "counted":
+        out = [{"name": f"{order} {link} run {r}", "args": ["--link", link, "--order", order, "--run", r, *page]}
+               for order in ("main", "second", "hold") for link in ORDERS[order] for r in plan["runs"]]
+        return out + [{"name": f"trace {link}", "args": ["--link", link, "--order", "trace", "--run", "trace", "--trace", *page]} for link in LINKS]
+    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot or counted")
+
+
+def main(path):
+    plan = json.loads(Path(path).read_text())
+    include = [{**j, "args": " ".join(j["args"]), "minutes": MINUTES[plan["mode"]]} for j in jobs(plan)]
+    print(f"mode={plan['mode']}")
+    print("matrix=" + json.dumps({"include": include or [{"name": "none", "args": "", "minutes": 1}]}))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).with_name("plan.json"))

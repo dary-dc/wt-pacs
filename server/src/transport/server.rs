@@ -2251,6 +2251,34 @@ mod tests {
         assert_eq!((unset.tuning.send_window, unset.tuning.initial_rtt_ms), (None, None));
     }
 
+    /// `--ack-every` reaches the endpoint's transport: a quinn client is sent ACK_FREQUENCY, which it is not without it.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test]
+    async fn lab_lever_ack_every_asks_the_client_for_its_acknowledgement_rate() {
+        for (ack_every, asked) in [(Some(10), true), (None, false)] {
+            let fx = Fixture::new(1);
+            let lab = LabLevers { ack_every, ..LabLevers::default() };
+            let config = lab_levers::apply(ServeConfig { raw_quic: true, bind: Some(LOOPBACK_V4), lab, ..fx.config() });
+            let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem).await.expect("identity");
+            let (endpoint, _) = build_endpoint(&config, &identity).expect("endpoint");
+            let port = endpoint.local_addr().expect("bound").port();
+            let accepted = tokio::spawn(async move {
+                let server = endpoint.accept().await.expect("incoming").await.expect("handshake");
+                let mut send = server.open_uni().await.expect("open uni");
+                send.write_all(&vec![0u8; 1 << 20]).await.expect("write");
+                send.finish().expect("finish");
+                send.stopped().await.expect("acknowledged");
+                (endpoint, server)
+            });
+            let client = quinn::Endpoint::client(SocketAddr::new(LOOPBACK_V4, 0)).expect("client");
+            let connection = dial_raw_from(&client, &fx, SocketAddr::new(LOOPBACK_V4, port)).await.expect("raw QUIC");
+            connection.accept_uni().await.expect("accept uni").read_to_end(2 << 20).await.expect("read");
+            let _server = accepted.await.expect("accept task");
+            assert_eq!(connection.stats().frame_rx.ack_frequency > 0, asked, "{ack_every:?}: {:?}", connection.stats().frame_rx);
+            connection.close(0u32.into(), b"done");
+        }
+    }
+
     /// `--force-pool-reads` makes the store the server serves read every frame as a miss, where the
     /// same series unforced reads it from the page cache it was just written into.
     #[cfg(feature = "lab-levers")]
