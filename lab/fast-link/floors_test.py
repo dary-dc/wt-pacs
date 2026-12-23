@@ -79,6 +79,14 @@ def test_wt_jump_fits_its_20_mbit_medians():
 
 
 
+def test_quic_arms_start_at_quinn_bbr_initial_window():
+    """The QUIC arms run quinn's BBR, whose first flight is 200 datagrams of 1 200 B, not Cubic's 12 000 B: at 300 · 40
+    H3's fill is 1.14 s, where the 12 000-B start gave 1.31 s."""
+    for arm in ("WT", "H3"):
+        assert floors.ARMS[arm][3] == 240_000, arm
+    assert abs(fill("H3", 300e6, 0.040)[2] - 1.144) < 0.001
+
+
 def test_the_receive_path_holds_every_arm_at_a_gigabit_on_short_paths():
     """At 1 Gbit/s and 5 or 40 ms, each arm is held by its browser receive path: QUIC's 478 and 816 Mbit/s at its two
     ends, TCP's 900 at both."""
@@ -91,11 +99,11 @@ def test_the_receive_path_holds_every_arm_at_a_gigabit_on_short_paths():
 
 def test_tcp_arms_fill_sooner_where_the_quic_receive_path_is_slow():
     """At 1000 · 5 with QUIC's receive path at its 478 Mbit/s end, H2 and WS fill in under ×0.6 of WT's time; at its
-    816 end, in ×0.90–0.95."""
+    816 end, in ×0.97–1.00."""
     wt_slow, wt_fast = (fill("WT", 1000e6, 0.005, receive_end=e)[2] for e in (0, 1))
     for arm in ("H2", "WS"):
         f = fill(arm, 1000e6, 0.005)[2]
-        assert f / wt_slow < 0.6 and 0.90 <= f / wt_fast <= 0.95, (arm, f / wt_slow, f / wt_fast)
+        assert f / wt_slow < 0.6 and 0.97 <= f / wt_fast <= 1.00, (arm, f / wt_slow, f / wt_fast)
 
 
 def test_quinn_send_window_holds_wt_at_a_gigabit_and_150_ms():
