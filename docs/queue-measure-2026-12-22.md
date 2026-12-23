@@ -351,6 +351,8 @@ Closes 2026-12-29 23:59 UTC.
 | URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1) | 12-22 23:52 | — | `claude/url-aliases-out`, PR 685 updated; CI's gate green | 12-28 12:00 |
 | URL-ALIASES-OUT-FIX-REVIEW | 12-22 23:52 | URL-ALIASES-OUT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| RELEASE-LINE-SIZE-FIX (appended by URL-ALIASES-OUT-FIX-REVIEW, 12-23 01:00) | 12-23 01:00 | — | `claude/release-line-size` from `claude/release-v0`; draft PR; CI's gate green | 12-28 12:00 |
+| RELEASE-LINE-SIZE-FIX-REVIEW | 12-23 01:00 | RELEASE-LINE-SIZE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SERVER-FLAGS-TRIM (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/server-flags-trim` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | SERVER-FLAGS-TRIM-REVIEW | 12-22 22:35 | SERVER-FLAGS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | DEPLOY-EXACT-WEBSOCKET (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | — | `claude/deploy-exact-websocket` from `claude/release-v0`; a check that fails first; draft PR | 12-27 12:00 |
@@ -2489,6 +2491,19 @@ whole gate on it: every step green, or each red one shown red on `524e57ed0` too
 ### URL-ALIASES-OUT-FIX-REVIEW (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52)
 
 By §Reviews; B1 closed with CI's gate green on the tip, nothing else changed; end "ready to merge: branch, commit".
+
+### RELEASE-LINE-SIZE-FIX (appended by URL-ALIASES-OUT-FIX-REVIEW, 12-23 01:00)
+
+*Plan.* From `docs/queue/URL-ALIASES-OUT-FIX-REVIEW/findings.md` R1: `claude/release-v0`'s own gate is red at `2e57ee97a`
+(run 51208511734): `docs/lines/release.md is 12676 bytes, over 12 288`, so every branch merged with the release fails CI there
+first. Simplest first: a finished entry of `docs/lines/release.md` moved to its git history as `docs/lines/README.md` asks, and
+the newest lines (PR 644's) shortened, to 12 288 or less; no open PR dropped from the file (a past review's blocker). Nothing
+else changes. Checked by CI's whole gate on `claude/release-line-size` (a `claude/release-*` name): every step green.
+
+### RELEASE-LINE-SIZE-FIX-REVIEW (appended by URL-ALIASES-OUT-FIX-REVIEW, 12-23 01:00)
+
+By §Reviews: the file at or under 12 288 bytes, no open PR dropped, nothing else changed, CI's gate green on the tip; end
+"ready to merge: branch, commit".
 
 ### SERVER-FLAGS-TRIM
 
