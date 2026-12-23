@@ -2695,18 +2695,34 @@ mod tests {
     }
 
     /// A client that asks every frame and says goodbye at once still gets every frame:
-    /// the session's end waits for its frames' streams to be acknowledged.
+    /// the session's end waits for its frames' streams to be acknowledged. Raw QUIC, whose client
+    /// keeps the streams it received past the close; a WebTransport client library may not.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_goodbye_right_after_the_asks_still_gets_every_frame() {
         let frames = 24u32;
-        wire_test(frames, |mut control, mut media| async move {
-            for frame in 0..frames {
-                control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap()).await.expect("ask");
-            }
-            control.finish().await.expect("finish");
-            assert_eq!(media.whole(frames).await, (0..frames).collect::<Vec<_>>(), "a frame was lost at the goodbye");
-        })
-        .await;
+        let fx = Fixture::new(frames);
+        let server = tokio::spawn(run_server(ServeConfig { raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let connection = dial_raw(&fx).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        for frame in 0..frames {
+            control.write_all(&fod::encode_fod_msg(&FodMsg::RequestFrame { frame }).unwrap()).await.expect("ask");
+        }
+        control.finish().expect("finish");
+        let mut got = Vec::new();
+        for _ in 0..frames {
+            let mut uni = tokio::time::timeout(Duration::from_secs(10), connection.accept_uni())
+                .await
+                .expect("frame never arrived")
+                .expect("a frame was lost at the goodbye");
+            let bytes = uni.read_to_end(usize::MAX).await.expect("a frame cut at the goodbye");
+            let (idx, codestream) = unwrap(&bytes[4..]).expect("envelope");
+            assert_eq!(codestream, pattern(idx), "frame {idx} came back wrong");
+            got.push(idx);
+        }
+        got.sort_unstable();
+        assert_eq!(got, (0..frames).collect::<Vec<_>>(), "a frame was lost at the goodbye");
+        server.abort();
     }
 
     /// `StreamFrames { from, to }` recites that range, nothing outside it.
