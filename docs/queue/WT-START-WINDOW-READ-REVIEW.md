@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:45 UTC
-heartbeat: 2026-12-23 13:45 UTC
+heartbeat: 2026-12-23 13:49 UTC
 by: k9e5mgXR
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ End: "ready to merge: branch, commit" (not merged, per the row) or fix rows appe
 
 ## Resume
 
+2026-12-23 13:49 UTC: 2026-12-23 13:49 UTC: quinn-proto 0.11.19 lines (89, 213-219, 264-274, 313-327, 411-413, 498), on_ack before rtt.update, pacing from the window, quiche 18c2e9042 l.542-546 and 831, quinn main l.411/327 all checked verbatim; §11 traces recomputed (7 WTs Drain at 240000+48024..116160; WT ends 13.9-28.7 MB; Startup 35.1-39.5 MB) match; bbr_window passes both builds. Next: mutants (/tmp/claude-0/mut.sh: mutA default w/o expiry, fixB lab with fix), diff scope, comment budget, line-doc size on merged tree, findings.
 2026-12-23 13:45 UTC: claimed. Next: the brief.
 
 ## Result
