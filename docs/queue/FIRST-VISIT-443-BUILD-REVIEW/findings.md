@@ -54,4 +54,4 @@ rather than relying on the reload, or say the duplicates are harmless); a test o
 * m1. `run.sh`'s `WT_PORT=4433` case starts from an empty rules file, so it shows no rule saved, not a rule taken out; the
   443→4433 transition is shown only with stubs.
 * m2. No CI ran on `b53baacb0` (the branch is not `claude/release-*`, so `gate.yml` does not fire); the gate result below is
-  this container's.
+  this container's: `scripts/gate.sh --quick --no-browser` on the scratch merge stops at its prerequisite (`client/transport/wasm/pkg/transport_wasm_bg.wasm` missing, `gate.log`), as the build row's did; the two deploy test files, the comment budget and the line-doc size were run by hand and pass. The line doc (`docs/lines/release.md` on the PR's branch) is left to FIRST-VISIT-443-FIX: a review pushes no branch of its own.
