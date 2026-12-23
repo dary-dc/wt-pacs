@@ -520,6 +520,12 @@ Starter woken: 2026-12-23 12:51 UTC (a push that changes this line starts the re
 | FETCH-FILL-PHONE-TOOLS-FIX-REVIEW (appended by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23) | 12-23 12:20 | FETCH-FILL-PHONE-TOOLS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | GATHER-READY-2 | 12-23 12:50 | — | `claude/release-gather-2` from `claude/release-v0` with `19b9465fa` merged in; the list on the ledger; draft PR | 12-28 12:00 |
 | GATHER-READY-2-REVIEW | 12-23 12:50 | GATHER-READY-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| WIRE-ASKS-TRIM-ONTO-GATHER | 12-23 15:00 | GATHER-READY-2 done | `claude/release-wire-asks-trim` from `claude/release-gather-2` with PR 687 merged; draft PR | 12-29 12:00 |
+| WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW | 12-23 15:00 | WIRE-ASKS-TRIM-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
+| PAGE-MESSAGES-TRIM-ONTO-GATHER | 12-23 15:00 | GATHER-READY-2 done | `claude/release-page-messages-trim` from `claude/release-gather-2` with PR 684 merged; draft PR | 12-29 12:00 |
+| PAGE-MESSAGES-TRIM-ONTO-GATHER-REVIEW | 12-23 15:00 | PAGE-MESSAGES-TRIM-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
+| PROBE-LOOPBACK-ONTO-GATHER | 12-23 15:00 | GATHER-READY-2 done | the probe's one loopback fix on `claude/release-probe-loopback` from `claude/release-gather-2`; draft PR | 12-29 12:00 |
+| PROBE-LOOPBACK-ONTO-GATHER-REVIEW | 12-23 15:00 | PROBE-LOOPBACK-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
@@ -3843,6 +3849,46 @@ Blind, §Reviews.
 ### GATHER-READY-2-REVIEW
 
 Blind, §Reviews.
+
+### WIRE-ASKS-TRIM-ONTO-GATHER (appended by GATHER-READY-2, 12-23)
+
+*Plan.* PR 687 (`claude/wire-asks-trim` `e78d86b0d`, reviewed ready by WIRE-ASKS-TRIM-FIX-REVIEW) conflicts with the release
+since its review: `server/src/transport/planner.rs`, `server.rs`, `server/README.md` (the fill's optional bounds, `EndSession`
+and the goodbye tests the gathered 629 and 641 brought). On `claude/release-wire-asks-trim` from `claude/release-gather-2`'s
+tip, merge `e78d86b0d` `--no-ff` and resolve so the trim holds over those fixes and they over it: each hunk's choice named in
+the merge commit; nothing else changed. Checked by: the server's tests, default and `lab-levers`; the trim's and the goodbye
+fixes' mutants redone; CI's gate on the pushed tip (a `claude/release-*` branch).
+
+### PAGE-MESSAGES-TRIM-ONTO-GATHER (appended by GATHER-READY-2, 12-23)
+
+*Plan.* PR 684 (`claude/page-messages-trim` `3138fc48a`, reviewed ready by PAGE-MESSAGES-TRIM-FIX-3-REVIEW, base `524e57ed0`)
+conflicts in eight files with what the release gathered since (the consumer's `resumedAt`/`recycledAt`/`overWebSocket`,
+`View.connect` dialling for a failed connect, the painter's own worker, the isolation test of 665, the web files list).
+On `claude/release-page-messages-trim` from `claude/release-gather-2`'s tip, merge `3138fc48a` `--no-ff`, each conflict
+resolved and named in the merge commit, so the trim holds without undoing a gathered fix; nothing else changed. Checked
+by: the client's node tests and the trim's mutants redone; CI's gate on the pushed tip.
+
+### PROBE-LOOPBACK-ONTO-GATHER (appended by GATHER-READY-2, 12-23)
+
+*Plan.* The app-shell probe has two reviewed fixes of the same faults (the echo on `::1`, buttons under the title bar):
+the release's through PR 618 (`eeb73a6e3`, `060ca50fd`, emulator runs), and PR 717 (`claude/probe-loopback-fix`
+`9f616db92`, PROBE-LOOPBACK-FIX-REVIEW, a `::1` mutant and a title-bar mutant on CI). They conflict in five files under
+`lab/devices/app-shell-probe/`. Options, simplest first: keep the release's and close 717 with its tests carried over if
+they catch something the release's do not; take 717's over the release's; compose. Decided by which version's tests
+catch both faults' mutants on the merged tree. On `claude/release-probe-loopback` from `claude/release-gather-2`'s tip;
+lab only. Checked by: the chosen version's mutants on CI's emulator; CI's gate on the pushed tip.
+
+### WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW
+
+Blind, §Reviews: every conflict's resolution read against both parents, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### PAGE-MESSAGES-TRIM-ONTO-GATHER-REVIEW
+
+Blind, §Reviews: every conflict's resolution read against both parents, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### PROBE-LOOPBACK-ONTO-GATHER-REVIEW
+
+Blind, §Reviews: every conflict's resolution read against both parents, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### PHONE-SITTING-3-SHEET
 
