@@ -585,6 +585,8 @@ function nextRun() {
   return { from, to: runEnd(from, (i) => wanted.has(i)) };
 }
 
+const owes = (from, to) => [...wanted].some((i) => i >= from && i <= to);
+
 /** The contiguous run from `from` over the frames `next` admits. */
 function runEnd(from, next) {
   let to = from;
@@ -604,9 +606,10 @@ function fillHandlers(from, to) {
       else first = t;
       if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
       const issued = runs;
+      const owed = wanted.has(frame.frameIndex);
       arrived(frame.frameIndex, frame);
-      // A second fill of the same run would end the first on the server and send its head again.
-      if (frame.frameIndex === to && runs === issued) issueFill();
+      // A fill while a frame of this run is in flight would end it on the server and send that frame again.
+      if (owed && !owes(from, to) && runs === issued) issueFill();
     },
     // A refused range is one frame_error at `from`, so the run fails whole.
     onError: (_index, reason) => {

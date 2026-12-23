@@ -187,7 +187,7 @@ sequenceDiagram
     K-->>D: done {wire buffer back to the ring}
     D->>D: its coded bytes kept in the cache (exact true, or unchecked as a view frame), written once nothing is owed
   end
-  D->>V: the next run once the last frame of this one has arrived
+  D->>V: the next run once every frame of this one has arrived
 ```
 
 The downloader keeps a record per owed frame (`wire` → `queued` → `decoding` → acked), and the wire carries one
@@ -586,7 +586,9 @@ port on `addEventListener` lost 100 of 100, either worker's `onmessage` set 50 m
   keyframe, whose acknowledged frames counted as unsent, so the run ended and the group crossed again from its
   keyframe, and the re-sent keyframe could take the decoder the group's next frame needed, which then failed by name
   ("frame N of its group did not decode"); until 2026-12-02 a group whose first wanted frame was itself still decoding
-  was widened the same way, and its acknowledged frames crossed again. A run's end issues the next run once: arriving at its last frame may
+  was widened the same way, and its acknowledged frames crossed again. A run's end issues the next run once, when the run's last owed frame lands, not its frame `to`: a run's frames land
+  in any order, a uni stream each, and a run from a frame still in flight sends it twice (2026-12-23, an LTE stand-in).
+  Arriving at that frame may
   already have issued it, and a second identical `stream_frames` would end the first and send its head twice
   (WINDOW-REFETCH-DIAGNOSIS, `window.test.mjs` *a group in flight when the want moves*).
 * **What to want** — fill a series whole or hold a window around the reader, chosen by the series' decoded size
