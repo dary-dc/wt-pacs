@@ -1,0 +1,12 @@
+[package]
+name = "compose-app-bindgen"
+version = "0.1.0"
+edition = "2021"
+description = "UniFFI's own bindings generator, run on the built core: `cargo run -p compose-app-bindgen -- generate --library LIB`."
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "main.rs"
+
+[dependencies]
+uniffi = { version = "=0.33.0", features = ["cli"] }
