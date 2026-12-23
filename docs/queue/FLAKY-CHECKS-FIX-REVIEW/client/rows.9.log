@@ -1,0 +1,28 @@
+
+running 167 tests
+....................................................................................... 87/167
+...........................................ii.. 134/167
+transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it --- FAILED
+..ii............................
+failures:
+
+---- transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it stdout ----
+wt_url=https://127.0.0.1:48978/
+cert_sha256=0340070f0f0c6333f5f26c7b6151065214612d1b4c9eee09dc001652b72c8544
+series=/tmp/wtpacs-test-24591-26/batch.sbnd
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=send_window=67108864,congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (24913) panicked at server/src/transport/server.rs:2905:9:
+frame 63 was not among the frames the first datagrams carried: [0, 1, 2, 3, 4, 5, 6, 7]
+
+
+failures:
+    transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.46s
+
