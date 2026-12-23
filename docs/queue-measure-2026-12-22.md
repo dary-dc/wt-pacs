@@ -445,6 +445,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | PROBE-LOOPBACK-FIX-REVIEW | 12-23 03:15 | PROBE-LOOPBACK-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS | 12-23 03:15 | — | `claude/switch-best-designs` from `claude/release-v0`: one page; draft PR | 12-26 12:00 |
 | SWITCH-BEST-DESIGNS-REVIEW | 12-23 03:15 | SWITCH-BEST-DESIGNS done | blind, an advocate for reconnecting and one for moving; not merged | 12-27 12:00 |
+| SWITCH-WAIT-FIRST-ASK | 12-23 05:45 | — | `claude/switch-wait-first-ask` from `claude/release-v0`: the emulated waits from the first ask; draft PR | 12-27 12:00 |
+| SWITCH-WAIT-FIRST-ASK-REVIEW | 12-23 05:45 | SWITCH-WAIT-FIRST-ASK done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-DROPS | 12-23 04:00 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
 | SHORT-DROPS-REVIEW | 12-23 04:00 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
@@ -3234,6 +3236,14 @@ sent none, and 78 of 80 fills on Wi-Fi lost never finished; the first PING shoul
 ### SWITCH-BEST-DESIGNS-REVIEW
 
 Blind, §Reviews, an advocate for each side.
+
+### SWITCH-WAIT-FIRST-ASK
+
+*Found by SWITCH-BEST-DESIGNS, 2026-12-23* (`docs/transport/evidence/switch-designs.md` §6 item 6, on `claude/switch-best-designs`): `lab/switch-client/emulated_rows.py` times a pace wait from a frame's **last** ask (`asks = {f: t …}` over the rows in order), and D1's re-ask on the new connection (`run.rs` `ask_again`) is logged as an ask, so D1's wait starts after its dial and hides it and `S_b`; on the committed rows both arms land at 690–693 ms after a 500 ms switch, where the page reports 108 against 190. *Plan.* Time each wait from the frame's first ask (or the switch, the later), as `native-migration.md` §5.3's statistic says, and add each frame's landing time from the switch; one test on rows with an ask then a re-ask that fails on the current rule; mutate it. Recompute `migration-arms-emulated.md`'s summaries from the committed rows, correct its medians in place, and check its verdict's line on the bands. Say in the page how sitting 3's read must time its waits (the same rule). Nothing runs.
+
+### SWITCH-WAIT-FIRST-ASK-REVIEW
+
+Blind, §Reviews.
 
 ### SHORT-DROPS
 
