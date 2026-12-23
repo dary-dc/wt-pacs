@@ -467,6 +467,7 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | VIEWER-ACROSS-DROPS-REVIEW | 12-23 06:30 | VIEWER-ACROSS-DROPS done | blind, §Reviews; not merged | 12-29 12:00 |
 | REDIAL-AFTER-DROP-FIX | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/redial-after-drop-fix` from `claude/viewer-across-drops`: the downloader's re-dial and re-ask, the counted cells rerun; draft PR | 12-27 12:00 |
 | REDIAL-AFTER-DROP-FIX-REVIEW | 12-23 07:45 | REDIAL-AFTER-DROP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| REDIAL-CROSSING-DIAL | 12-23 08:30 | REDIAL-AFTER-DROP-FIX-REVIEW done | `claude/redial-crossing-dial` from `claude/redial-after-drop-fix`: the dial crossing the restore, over loss lengths; its fix or why none | 12-28 12:00 |
 | SAFARI-STEPPING-STALL | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/safari-stepping-stall` from `claude/viewer-across-drops`: the cause, then its fix or why none; draft PR | 12-27 12:00 |
 | SAFARI-STEPPING-STALL-REVIEW | 12-23 07:45 | SAFARI-STEPPING-STALL done | blind, §Reviews; not merged | 12-28 12:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
@@ -3686,3 +3687,18 @@ supersedes the M1 line of `docs/queue/DISK-FILLS-FIRST-FIX.md`'s Result. Nothing
 
 Blind, §Reviews: B1 and m1 closed as the findings ask, the quotes found verbatim, nothing else changed; ends "ready to
 merge: branch, commit" or fix rows.
+
+### REDIAL-CROSSING-DIAL (appended by REDIAL-AFTER-DROP-FIX, 12-23)
+
+*Plan.* `redial-after-a-drop.md` §4 (PR 725): with re-dials starting `redialMs` apart, Chrome paints R+1.04–1.14 s after
+a 3 s loss, but a dial in flight at the restore sends nothing after its last resend (+2.4 s) until Chrome ends it at
+about 4.1 s, so the wait is *derived* to run 0 to about 4.2 s by where the loss ends in a dial's cycle. Decided first:
+is that range what a reader sees? Read on the same rig (fix page, Chrome, net-log kept), loss lengths 1.0 to 5.0 s in
+0.5 s steps, one seeded order, two rounds each: the owed frame's paint from R against the crossing dial's age at R.
+Outcomes: (a) all within 1.5 s: nothing to do, the page says why the theory was wrong; (b) past it where predicted:
+the options, simplest first — (1) nothing, the reader's wait is Chrome's timer, said in the design; (2) one more dial
+when the pending one has been silent past `redialMs`, at most two in flight (rules it out: the browser's handshake
+throttle, `ARCHITECTURE.md` §Re-dial and re-issue, or two handshakes at the server's admission); (3) on a device, the
+network-change event the lab's `networkChange` options act on (rules it out: no event on a loopback alias; a phone row's).
+Its fix row and review appended if (2) is chosen. The re-ask of left frames (0.01–0.02 s here) is read in the same rows.
+
