@@ -139,7 +139,7 @@ visit's rows, `sums.txt`: the SHA-256 of every kept `.rgba` and `.samples`, whic
 | C3 the surface | the `SurfaceView`'s window, SwiftShader (Vulkan), `Rgba8Unorm`, readable (`kept`: surface) | the `CAMetalLayer`, the simulator's GPU (Metal), `Bgra8Unorm`, readable |
 | C4 first, fill, jump, scroll | 4 of 4 visits: 56 of 56 frames exact, each kept paint equal to the reference (max \|Δ\| 0) | 2 of 2, the same |
 | C5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended, the fill and the steps exact | not run |
-| C6 the screen | **not compared**: in all four screenshots the system's "System UI isn't responding" dialog is up, and its dim covers the view (every byte differs, the view's pixels at about 0.64 of the paint) | **differs**: the view's picture is about 967 × 961 pixels at (0, 302), not 960 × 960 at (0, 300) as the view reported, so the system scales it (2 310 696 bytes differ, max 183, 2 of 2) |
+| C6 the screen | **not compared**: in all four screenshots the system's "System UI isn't responding" dialog is up, and its dim covers the view (every byte differs, the view's pixels at about 0.64 of the paint) | **differs**: the view's picture is about 967 × 961 pixels at (0, 302), not 960 × 960 at (0, 300) as the view reported, so the system scales it (2 310 696 bytes differ, max 183, 2 of 2) (*corrected 2026-12-23*: the system scaled the whole window, not the view: §The iOS screen's cause) |
 
 All *measured*, behaviour only; the fill times in the rows (4.9–9.7 s from the open) are a CI runner's, not a phone's.
 
@@ -169,13 +169,15 @@ As declared above, at `ca6375dbb`: CI run 51298676926, three jobs green, rows in
 | --- | --- | --- |
 | C1–C4 | as the counted run: 56 of 56 exact, every kept paint equal to the reference (max \|Δ\| 0) | the same |
 | C5 | 1-change: asks at 1 258, word 1 387, session 1 390; 2-change: asks 1 482, word 1 613, session 1 616 (both owed across the re-dial); second change at ~25 s, one re-dial each, no session ended | not run |
-| C6 | **equal**: 0 bytes differ, 4 of 4; the app's window focused (`focus.txt`); the view 960 × 960 at (0, 300) | **differs as before**, 2 310 696 bytes, max 183, 2 of 2; the view reports 960 × 960 pixels at (0, 300) (320 points at scale 3), its layer's drawable 960 × 960, yet the screenshot's picture fits best (*measured*, a search over sizes and offsets) as the paint scaled to about 967 × 965 from y 304 |
+| C6 | **equal**: 0 bytes differ, 4 of 4; the app's window focused (`focus.txt`); the view 960 × 960 at (0, 300) | **differs as before**, 2 310 696 bytes, max 183, 2 of 2; the view reports 960 × 960 pixels at (0, 300) (320 points at scale 3), its layer's drawable 960 × 960, yet the screenshot's picture fits best (*measured*, a search over sizes and offsets) as the paint scaled to about 967 × 965 from y 304 (*corrected 2026-12-23*: the whole window drawn at 1170 × 2532 and scaled to 1179 × 2556, because of the SDK the binary records: §The iOS screen's cause) |
 
 All *measured*, behaviour only. The paint on the surface is exact on both systems: what the core presented, read back,
 equals the reference to the code. On the simulator what reaches the screenshot is that texture resized by under 1 %
-after the view. **Cause not found.** Theory, two candidates: the simulator's composition of a Metal layer (the *RN*
+after the view. ~~**Cause not found.** Theory, two candidates: the simulator's composition of a Metal layer (the *RN*
 trial's `UIImageView` was equal on the same runtime), or Compose's placement of the UIKit view. What decides: the same
-`CAMetalLayer` view in a plain UIKit window without Compose, on the simulator, and on an iPhone; neither run here.
+`CAMetalLayer` view in a plain UIKit window without Compose, on the simulator, and on an iPhone; neither run here.~~
+*Retracted 2026-12-23*: neither candidate; the cause is our build (the SDK its binary recorded), measured one change at a
+time below, and with it fixed the screen equals the paint.
 
 ### The iOS screen's cause (declared 2026-12-23, before its run)
 
@@ -253,8 +255,9 @@ runners; Wi-Fi lost and back on the emulator only, the first change across the r
 second after the fill): a Compose Multiplatform app holds the viewer with no web view and no socket inside the phone.
 `client/native`'s session, decoders, check, plan and painter build and run unchanged on both systems behind UniFFI's
 own generated Kotlin and Swift, with one JNI call written by hand; every frame is exact and every paint the core
-presents equals the reference to the code; on Android the screen equals it too, on the iOS simulator the screen shows
-it resized by under 1 %, cause not found. Not shown: a frame on the wire when Wi-Fi goes, a change on iOS, the
+presents equals the reference to the code; the screen equals it too, on Android and, once the build records the
+installed SDK, on the iOS simulator (*corrected 2026-12-23*: this said "resized by under 1 %, cause not found"; the
+resize was our build's, §The iOS screen's cause). Not shown: a frame on the wire when Wi-Fi goes, a change on iOS, the
 browser's plan, a phone, time, memory, the screens a reader uses.
 
 ## For the owner, in plain words
@@ -266,8 +269,10 @@ connection between Kotlin or Swift and Rust is generated by a standard tool (Uni
 written by hand on Android, to hand Rust the drawing surface. On Android's emulator and iPhone's simulator the app
 opened the demo series, fetched all 56 images, jumped to the middle and scrolled ten images, and every image was
 exactly right, checked pixel by pixel. On Android, switching Wi-Fi off and on made the app reconnect by itself each
-time, with every image still arriving exactly. Two things to know: on the iPhone simulator the screenshot shows our
-exact drawing slightly enlarged (less than 1 %) after it leaves our code, and we have not found why; and this app uses
+time, with every image still arriving exactly. On the iPhone simulator the screenshot first showed our exact drawing
+slightly enlarged (less than 1 %); the cause was in how we built the app: it told iOS it was made with an older iPhone
+toolkit, so iOS drew the whole app for an older, slightly smaller screen and stretched it. Built to say the toolkit it
+was really made with, the app gets the full screen and the screenshot equals our drawing exactly. One thing to know: this app uses
 our Rust code's own simpler fetching plan, not the browser's planning code, which Compose cannot run (it would have to
 be rewritten in Kotlin, about 660 lines). Not shown: a real phone, speed, memory, a switch on iPhone, or a switch while
 an image is on its way.
