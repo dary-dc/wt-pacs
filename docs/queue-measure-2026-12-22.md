@@ -4779,6 +4779,7 @@ counts, at its line; if it is sends, the rig reports packets and each page that 
 place with the corrected number (§Rules: a retracted claim is corrected, not dropped); and whether a third of the bytes
 sent twice at 300 · 40 is a cost the reader pays on a real link (theory) or only this rig's, with its fix row if the
 former. Nothing on a phone or the lab host.
+*Added by WT-START-FIRST-SAMPLE-REVIEW, 2026-12-23* (`docs/queue/WT-START-FIRST-SAMPLE-REVIEW/findings.md` n1, n2): recomputed from run 6's rows, the ratio is 17.8–29.7 a counted drop (median 20.8), not 18–25, and one visit (WT, round 9, plain) is above a 24-packet send; and §16's "a median 718–779 packets a visit" adds netem's and tbf's `dropped`, equal in every visit, so one count's median is 359–389.5. Both are corrected in place in §16 with the rest of this row's reading.
 
 ### SHAPER-DROP-COUNT-REVIEW
 
