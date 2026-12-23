@@ -5,9 +5,10 @@ question (the owner, 2026-12-23): a new goal, not the October one of a faster na
 ([`../../native/README.md`](../../native/README.md)), started from zero: the options read first from the platforms' own
 pages, then the earlier studies read against this goal (§2.2), our client counted by module (§3), the options in two
 families kept apart (§4), one frame for each (§5). Eliminated only on a sourced hard constraint (`CLAUDE.md`
-§Measurement). The subproject's front page: [`../README.md`](../README.md).*
+§Measurement). The subproject's front page: [`../README.md`](../README.md). Corrected in place the same day after a
+blind review (§7 lists each change).*
 
-**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O50), each quote matched against
+**Labels.** **source**: quoted verbatim from a page fetched 2026-12-23 (§Sources, O1–O64), each quote matched against
 the fetched text by this session (Apple's pages through their documentation JSON, Chromium's through gitiles' text
 form; a `//` comment's lines joined); **derived**: a step written out from sources or from this repository at
 `67bb35c3d`; **theory**: follows, not checked; **not found**: looked for in the sources named and absent;
@@ -23,10 +24,16 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
 * **The one way with no native part at all is Android's web view fetching over HTTP/3**, and its source contradicts
   itself: Chromium enables moving QUIC sessions on a network change by default on Android (O4), a header says that
   default is set "on Android but not on WebView" (O5), and WebView passes Android's network signals to its stack by
-  default (O6). Whether a page's `fetch` in WebView moves is **re-opened**, not settled; an emulator can show it (§6).
+  default (O6), and WebView's own start-up and field-trial code holds no override of that default (read, O61). Whether
+  a page's `fetch` in WebView moves is **re-opened**, leaning to "moves" (theory), not settled; an emulator shows it
+  (§6).
   A WebTransport session would not move in either case: Chromium's dedicated WebTransport client has no migration
   code (derived, O7). On Apple's side no such way was found: no statement that WKWebView's networking survives a change
   (**not found**, O20–O25).
+* **The way with the least new code is the shipped client unchanged in the web view, over its own WebTransport,
+  re-dialling on a change as it does in the browser** (§4.1 f): Blink exposes `WebTransport` to a secure context with
+  no flag on the interface (O51), and WebKit's trunk turns it on by default for iOS (O52). Both are theory for the
+  web views that ship; neither has been run. On Android a Trusted Web Activity keeps that page in Chrome itself.
 * **Without a socket inside the phone, the page reaches native code three ways, each sourced:** on iOS a scheme
   handler that streams a response "incrementally" (O20); on Android binary `ArrayBuffer` messages from WebView 116
   (O10, O11) and, in alpha, memory shared between app and page (O13, O14). iOS messages carry no binary type (O21).
@@ -34,14 +41,17 @@ form; a `//` comment's lines joined); **derived**: a step written out from sourc
   production WebAssembly (O30, O31), so the decoders are native, as they already are in `client/native`; Flutter's
   shaders take no unsigned integers (O38), Android's AGSL is GLSL ES 1.0 (O42), .NET MAUI's canvas is 2D (O45), so in
   each the 12-bit paint is our wgpu painter on a native surface (derived). React Native is the one where our JavaScript
-  planning logic (about 2 500 lines, §3) can run on as it is, with stand-ins under it, and frames need never enter
-  JavaScript (derived).
+  runs on, after Metro's transpile: 661 lines of planning as they are and 1 424 lines of downloading and view logic
+  over stand-ins (§3). The downloader carries every frame's bytes, so in it frames pass through JavaScript, as handles
+  over the Rust's memory (§6 trial 2, theory). Full Rust keeps the most of ours that is Rust: `client/native` already
+  holds the session, the view's downloader, the cache, the paint thread and a desktop winit window (§4.2 e).
 * **Ranked only where a source decides:** on iOS, of the no-socket links, the scheme handler before messages (O20,
   O21); of the bindings to Rust in React Native, the generated one says of itself "should not yet be used in
   production" (O28), Nitro states no maturity (O26). Nothing else is ranked: no option has been run for this goal.
-* **The trials** (§6): the page kept with each no-socket link and Android's HTTP/3 `fetch`; React Native with our
-  planner on Hermes and the Rust under it; a third worth its cost: the shipped browser viewer with frames held ahead
-  across an emulated change, the way back that needs no app.
+* **The trials** (§6): the page kept with the shipped client on its own WebTransport, each no-socket link and
+  Android's HTTP/3 `fetch`; React Native with our downloader on Hermes and the Rust under it; a third worth its cost:
+  the shipped browser viewer with frames held ahead across an emulated change, the way back that needs no app; and
+  one trial each for Flutter, Compose, .NET MAUI and full Rust, named in §5 even where none is planned.
 
 ## 1. The goal, before any option
 
@@ -50,7 +60,7 @@ what would show it met (behaviour on an emulator or simulator, times only on a p
 
 | condition | shown met when |
 | --- | --- |
-| **goes on across a change**: Wi-Fi lost, Wi-Fi found, mobile to Wi-Fi, the app sent away and back | the frame asked next after the change is painted with no act of the reader, and its wait is no longer than the browser's on the same phone and change (the browser's: 1.6–2.7 s on Wi-Fi lost, *measured*, one phone, [`candidate-discovery.md`](../../native/evidence/candidate-discovery.md) §1) |
+| **goes on across a change**: Wi-Fi lost, Wi-Fi found, mobile to Wi-Fi, the app sent away and back | the frame asked next after the change is painted with no act of the reader, and its wait is no longer than the shipped browser viewer's on the same phone and change. That wait is **not measured**. The one switch measured, 1.6–2.7 s on Wi-Fi lost (*measured*, one phone, [`candidate-discovery.md`](../../native/evidence/candidate-discovery.md) §1), is a lab page's: it "asks one frame at a time, so nothing is held ahead: the worst case for a reader". It is a stand-in, not the reader's wait |
 | **frames exact as today** | every frame asked exact is checked against the ingest's digest and painted equal to the decoded pixels, as the page's own check does (`client/viewer/check.mjs`) |
 | **no slower than the browser's viewer** | first picture, full fill and a jump's frame on the same phone, link and series, interleaved against the browser's viewer: none worse beyond the run's noise |
 | **the least new code to keep** | the lines written and kept per platform, counted; the lines of today's client kept as they are, counted (§3) |
@@ -72,7 +82,9 @@ What each platform offers an app for this goal, before any of our studies (sourc
   `shouldInterceptRequest`, where "If the return value is `null`, the WebView will continue to load the resource as
   usual. Otherwise, the return response and data will be used" (O8), the body an `InputStream` of which "Callers must
   implement `InputStream.read(byte[])`" (O9). Messages: `ArrayBuffer` over `JsReplyProxy` and the message listener,
-  "only available from `WebView` version 116" (O10). Shared memory, alpha (O13, O14).
+  "Please note that this API will only be available from WebView version 116" (O10). Shared memory, alpha (O13, O14).
+  WebTransport: Blink's interface is `Exposed=(Window,Worker), SecureContext` with no runtime flag on it (O51), so it is
+  in WebView as in Chrome wherever the page is a secure context (theory; not run in WebView).
 * **Android's platform.** `NetworkCallback.onAvailable`, "Called when the framework connects and has declared a new
   network ready for use", and `onLost` (O15); `Network.bindSocket`: "All data traffic on the socket will be sent on this
   `Network`" (O16). The platform's own HTTP stack moves QUIC: "active QUIC connections will be migrated onto the new
@@ -81,17 +93,23 @@ What each platform offers an app for this goal, before any of our studies (sourc
 * **Apple's web view.** A scheme handler streams: "You may call that method multiple times to deliver data
   incrementally, or call it once with all of the data" (O20). A message's body: "Allowed types are" NSNumber,
   NSString, NSDate, NSArray, NSDictionary and NSNull (O21, the six named by link): no binary type. WebTransport:
-  "Added support for WebTransport" in Safari 26.4 (O22); whether it is on in WKWebView: **not found** (O22, O23).
+  "Added support for WebTransport" in Safari 26.4 (O22). In WKWebView, **on by default at WebKit's trunk**:
+  `WebTransportEnabled` takes `WebKit: WebKit::defaultWebTransportEnabled()` (O52), which returns `true` under
+  `HAVE(WEBTRANSPORT_WITHOUT_SOFT_LINKING)`, defined for iOS from a minimum of 27, and under `HAVE(WEBTRANSPORT)`, iOS 26
+  and up, when the Network framework's WebTransport functions load (O52b, O52c; derived). For the shipped iOS, theory.
 * **Apple's platform.** Multipath TCP handover, "seamless handover between Wi-Fi and cellular in order to preserve the
   connection", with an entitlement (O24); on a better path, "If you can migrate your work to a new connection, try
   establishing a new connection. Once that new connection is ready, cancel the original connection" (O25).
 * **The frameworks without a web view**, each in its own words: React Native's New Architecture, "enabled by default"
   since 0.76, JSI "to hold a reference to a C++ object" (O26b); Nitro's "zero-copy" `ArrayBuffer` (O26);
-  `uniffi-bindgen-react-native`, "early development" (O28); Worklets, "Version: 0.15" (O29); Hermes's WebAssembly, "an
+  `uniffi-bindgen-react-native`, "early development" (O28); Worklets, "Version: 0.15" in its docs, 0.14.3 npm's latest
+  (O29, O63); Hermes's WebAssembly, "an
   early preview" (O30); react-native-webgpu (O32); Flutter's `dart:ffi` (O36) and flutter_rust_bridge, "officially
   Flutter Favorite" (O37); Compose Multiplatform "Stable" on Android and iOS (O40); .NET MAUI, iOS 15 and Android 7 and
-  up (O43); Slint's iOS "tech-preview" (O47), Dioxus's "experimentally with WGPU" (O48), egui naming no iOS (O49),
-  wgpu's Metal and Vulkan "First Class Support" (O50).
+  up (O43); Slint: "Slint applications written in Rust or C++ can be cross-compiled to iOS and run on iPhones, iPads,
+  and their respective simulators" (O53; the "tech-preview" of O47 was 1.12, June 2025); winit has `android` and `ios`
+  platform modules (O54); Dioxus's "experimentally with WGPU" (O48); egui's own frame, eframe, naming no iOS (O49);
+  Makepad's build tool with iOS and Android targets (O62); wgpu's Metal and Vulkan "First Class Support" (O50).
 
 ### 2.2 The earlier studies, read against this goal
 
@@ -100,20 +118,21 @@ What each platform offers an app for this goal, before any of our studies (sourc
 | "the reader does not notice a network change" is the requirement, over "the connection migrates" | `candidate-discovery.md` §The answer | **holds**: it is §1's first condition |
 | frames held ahead deep enough to cover a switch (E) | `candidate-discovery.md` §2 | **holds**, for every option; the third trial (§6) |
 | Electron is out on phones | `app-shell-options.md` §The answer | **holds** |
+| a Trusted Web Activity with a native part: "survives, **new**", the page in Chrome itself | `candidate-discovery.md` §2.1 | **holds**, as 4.1 f's Android host: isolation and WebTransport as in the browser (theory there) |
 | Tauri 2 recommended as the shell: "the only shell found whose official pages name both phones and computers" | `app-shell-options.md` §The answer | **moot** as a reason (no desktop asked); Tauri stays a host whose relay is Rust in its own process, no binding |
-| the loopback WebSocket keeps the client unchanged | `app-shell-options.md` §3, `native-parts.md` (a) | **holds** |
+| the loopback WebSocket keeps the client unchanged | `app-shell-options.md` §3, `native-parts.md` (a) | **holds**; 4.1 f keeps it unchanged with no link at all |
 | Android `ArrayBuffer` messages; iOS native to page in binary **not found** | `app-shell-options.md` §3 | **holds**; O10, O21 confirm both |
 | on iOS the page is served on the app's own scheme, the loopback blocked from `https` | `docs/native/design.md` §Rules, `ios-shell.md` i3, i4 | **holds** |
 | the shipped page's guard stops a page that is not isolated; the app's scheme is not isolated | `app-frameworks.md` §1, `ios-shell.md` i1 | **holds**; the owner's decision there stays open |
 | B on Android: the page's HTTP/3 `fetch`, "which Chromium then moves on every switch" (theory) | `docs/native/design.md` §Open 1 | **re-open**: O4 against O5 (§4.1 e) |
 | "No browser moves a WebTransport session" | `docs/native/design.md` §Rules | **holds**; WebView's dedicated client has no migration code (O7) |
 | `addJavascriptInterface` is out as a frame's link; an own engine on iOS is out | `native-parts.md` §The answer | **holds** |
-| the transport session as one Rust crate, WASM in the browser, native in the app, bindings generated | `native-parts.md` (d) | **holds**, and React Native is where it pays (§4.2 a) |
+| the transport session as one Rust crate, WASM in the browser, native in the app, bindings generated | `native-parts.md` (d) | **holds**: the generator also targets WASM "using wasm-bindgen" (O28); React Native is where it pays (§4.2 a) |
 | React Native's engine lists no `Worker`, `WebAssembly`, WebGL | `app-frameworks.md` §2 | **holds**; Hermes's WebAssembly is a preview (O30) |
 | none of the four frameworks runs the page's JavaScript as it is | `app-frameworks.md` §The answer | **re-open** in part: React Native runs the planning logic with stand-ins (§3) |
 | ".NET MAUI · React Native: **no Linux**", "fails desktop first" | `docs/native/README.md` §4 | **moot**: no desktop asked |
 | Flutter: "five texture paths" | `docs/native/README.md` §4 | **moot** in part: two on phones (a `CVPixelBuffer` on Apple, `SurfaceProducer` on Android) |
-| Slint: "all five (iOS in Rust only)" | `docs/native/README.md` §4 | **re-open**: iOS is a "tech-preview" in its own words (O47) |
+| Slint: "all five (iOS in Rust only)" | `docs/native/README.md` §4 | **holds**: its current iOS guide names no preview (O53) |
 | Compose Multiplatform: iOS stable since 1.8.0 | `docs/native/README.md` §4 | **holds** (O40) |
 | a native client "earns its place only where it beats the browser on a measurement" | `docs/lines/native.md` §Goal | **moot**: this goal's bar is "no slower" |
 
