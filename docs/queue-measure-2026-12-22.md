@@ -36,8 +36,8 @@ Starter woken: 2026-12-23 17:35 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | BY-HAND-REPORTS (the coordinating session, 12-23: the owner wants telemetry in the by-hand deploy) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | `claude/host-by-hand`, PR 758 updated | 12-24 12:00 |
 | BY-HAND-REPORTS-REVIEW | 12-23 17:20 | BY-HAND-REPORTS done | blind, §Reviews; not merged | 12-24 20:00 |
-| BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 12-23: B1, B2, B3; m1, m2) | 12-23 18:20 | — | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
-| BY-HAND-REPORTS-FIX-REVIEW (appended by BY-HAND-REPORTS-REVIEW, 12-23) | 12-23 18:20 | BY-HAND-REPORTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
+| BY-HAND-REPORTS-FIX (appended by BY-HAND-REPORTS-REVIEW, 12-23: B1, B2, B3; m1, m2) | 12-23 17:50 | — | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
+| BY-HAND-REPORTS-FIX-REVIEW (appended by BY-HAND-REPORTS-REVIEW, 12-23) | 12-23 17:50 | BY-HAND-REPORTS-FIX done | blind, §Reviews; not merged | 12-25 12:00 |
 | BY-HAND-ANY-HOST (the coordinating session, 12-23: the owner asks what a host without nginx does) | 12-23 17:30 | BY-HAND-REPORTS-FIX-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-24 20:00 |
 | BY-HAND-ANY-HOST-REVIEW | 12-23 17:30 | BY-HAND-ANY-HOST done | blind, §Reviews; not merged | 12-25 12:00 |
 | RELEASE-LAB-HOST | 12-23 16:24 | — | the lab host at `f893d7743`, checked from outside; its status file | 12-23 17:15 |
