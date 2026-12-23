@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 00:35 UTC
+heartbeat: 2026-12-23 00:54 UTC
 by: YiARDsAA
-outputs: (none yet)
+outputs: claude/viewer-in-app-shell 187b1cbd7
 
 ## Resume
 
+2026-12-23 00:54 UTC: 187b1cbd7 pushed: lab/viewer-shell (iOS Shell.swift, Android app, serve.sh, drive.js), loopback-relay carries the opening ask (found: without it the viewer gets no frame over the relay), hooks.js SAB guard, consumer.js guard relaxed. Desktop Chromium over the relay, not isolated: all passes local. Next: android/run.sh, verdict.py, protocol page (push before CI), workflow .github/workflows/viewer-in-app-shell.yml.
 2026-12-23 00:35 UTC: Claimed 00:31; branch claude/viewer-in-app-shell from release-v0 2e57ee97a (local, not pushed yet). Next: protocol page docs/native/evidence/viewer-in-app-shell.md, lab/viewer-shell/ (iOS swiftc app, Android gradle app, site.sh, run scripts), workflow viewer-in-app-shell.yml; demo series dbts_a1 built in CI by scripts/demo-series.sh.
 2026-12-23 00:31 UTC: claimed. Next: the brief.
 
