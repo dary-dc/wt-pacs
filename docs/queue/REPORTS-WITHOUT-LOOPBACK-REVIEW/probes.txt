@@ -1,0 +1,83 @@
+# Probes added by the review, 2026-12-23, same builds and fixture; the receiver.sh setup with these checks after its start (PORT=8765 so the old form's hop is made). The 'no warning at start' FAIL is the template's duplicate js mime type, the same in both forms, not this change.
+== new 1.24.0
+nginx version: nginx/1.24.0 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19180#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== old 1.24.0
+nginx version: nginx/1.24.0 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19223#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== new 1.28.3
+nginx version: nginx/1.28.3 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19266#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== old 1.28.3
+nginx version: nginx/1.28.3 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19309#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== new 1.29.8
+nginx version: nginx/1.29.8 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19352#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== old 1.29.8
+nginx version: nginx/1.29.8 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19395#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== new 1.31.11
+nginx version: nginx/1.31.11 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19438#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== old 1.31.11
+nginx version: nginx/1.31.11 
+ok: a chunked report kept
+ok: a report sent with Expect: 100-continue kept
+ok: a PUT answered, not kept
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+[warn] 19481#0: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+== new 1.31.11, mutant unread
+FAIL: a chunked report kept: got '204 0', want '204 1'
+FAIL: a report sent with Expect: 100-continue kept: got '204 0', want '204 2'
+FAIL: a PUT answered, not kept: got '204 0', want '204 2'
+ok: no upstream line in nginx's error log
+FAIL: no warning at start: got '2', want '0'
+# HTTP/2 over TLS (self-signed; TLS_LISTEN 'listen 18443 ssl http2' on 1.24.0, 'listen 18443 ssl; http2 on' else)
+== new 1.24.0
+ok: a report over HTTP/2 and TLS kept
+{"at":"2026-12-23T19:32:15+00:00","report":"{\"schema\":4,\"from\":\"user\",\"visit\":\"h2\"}"}
+== new 1.29.8
+ok: a report over HTTP/2 and TLS kept
+{"at":"2026-12-23T19:32:16+00:00","report":"{\"schema\":4,\"from\":\"user\",\"visit\":\"h2\"}"}
+== new 1.31.11
+ok: a report over HTTP/2 and TLS kept
+{"at":"2026-12-23T19:32:17+00:00","report":"{\"schema\":4,\"from\":\"user\",\"visit\":\"h2\"}"}
+== new 1.24.0, mutant unread
+FAIL: a report over HTTP/2 and TLS kept: got '2 204 0', want '2 204 1'

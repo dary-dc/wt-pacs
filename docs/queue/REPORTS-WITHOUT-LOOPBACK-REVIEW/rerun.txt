@@ -1,0 +1,271 @@
+# lab/visit-report/receiver.sh at claude/reports-without-loopback 0017a976d, run 2026-12-23 19:29-19:36 UTC by REPORTS-WITHOUT-LOOPBACK-REVIEW in a Linux cloud container; nginx built from nginx.org's tarballs (--with-http_ssl_module, HTTP/2 on all but 1.28.3). 'new' = the branch's receiver; 'old' = claude/release-v0 f893d7743's receiver through the same script (PORT 18765: its hop to 127.0.0.1:8765 unmade; PORT=8765: made); 'unread' = the script's mutant. Temp paths replaced by T.
+== new 1.24.0
+nginx version: nginx/1.24.0 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old 1.24.0
+nginx version: nginx/1.24.0 
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '502 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '502 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '502 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '502 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '502 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+FAIL: one address: 6 at once, the 7th limited: got '502 502 502 502 502 502 429 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '6', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new unread 1.24.0
+nginx version: nginx/1.24.0 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new 1.28.3
+nginx version: nginx/1.28.3 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old 1.28.3
+nginx version: nginx/1.28.3 
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '502 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '502 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '502 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '502 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '502 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+FAIL: one address: 6 at once, the 7th limited: got '502 502 502 502 502 502 429 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '6', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new unread 1.28.3
+nginx version: nginx/1.28.3 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new 1.31.11
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old 1.31.11
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '502 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '502 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '502 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '502 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '502 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+FAIL: one address: 6 at once, the 7th limited: got '502 502 502 502 502 502 429 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '6', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new unread 1.31.11
+nginx version: nginx/1.31.11 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== old PORT=8765 1.24.0
+nginx version: nginx/1.24.0 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old PORT=8765 1.28.3
+nginx version: nginx/1.28.3 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old PORT=8765 1.31.11
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== new 1.29.8
+nginx version: nginx/1.29.8 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== old PORT=8765 1.29.8
+nginx version: nginx/1.29.8 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:57
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== new unread 1.29.8
+nginx version: nginx/1.29.8 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in T/site.conf:59
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
