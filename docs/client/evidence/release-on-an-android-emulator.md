@@ -50,7 +50,9 @@ frame's digest; and *no_error*: no `error:` on the status line, no uncaught erro
    (`iptables -t raw OUTPUT`, so neither the emulator's NAT nor the runner's Chrome reaches the WebTransport port):
    *over_websocket* (nginx logged at least one `GET /id/… 101`), *remembered* (the downloader's `wt-pacs.over-websocket`
    IndexedDB names the host). Visits 2 and 3 with UDP back: visit 2 *forgotten* (the host gone from IndexedDB within
-   60 s, by the probe beside the WebSocket session), visit 3 *over_webtransport* (no WebSocket upgrade).
+   60 s, by the probe beside the WebSocket session), visit 3 *over_webtransport* (no WebSocket upgrade). nginx logs a
+   WebSocket when it closes, so each visit's count is read after its tab is closed (*corrected 2026-12-23 before the
+   counted run*, §Setup runs: it was read with the tab open).
 4. **wifi:P** for *nearby* and *on demand*, the emulator only: from the first picture, slices 1 to 150 one every
    400 ms; Wi-Fi off by `svc wifi disable` at 8 s, on at 20 s, off at 32 s, on at 44 s: *scroll_end_painted*, then
    *exact_all*, *no_error*, the fill's end where the preset fills.
@@ -82,5 +84,16 @@ on `claude/emulator-data-off`): the frames still all pass their digests.
   page pins its hash ([`compose.hash.yml`](../../../lab/release-on-android/compose.hash.yml)), because a QUIC session
   wants a root Chromium knows. A deployment pins no hash.
 * **Behaviour only.** No time from this run is quoted; the rows carry the page's status line, whose times are not read.
+
+## Setup runs (not counted)
+
+* `51339264787`: stopped before any visit, a script's file mode.
+* `51341554623`, one round: the certificate route is the SPKI flag (the emulator's Chrome 133.0.6943.137, the runner's
+  Chrome 158.0.8127.88); the emulator has 4014272 kB of memory, `mobile_data_always_on` 0. The WebSocket count was
+  read before nginx logged the visit's line, so *over_websocket* and *over_webtransport* read the visit before: fixed
+  above. Seen once and not counted: at *release*, *wifi:nearby* stalled. After a switch the page went over the WebSocket
+  (nginx: one `GET /id/?ask=fill:76-76 … 101`), that session was reset at the next switch, the WebTransport session
+  timed out, and no session followed in the 5 minutes left; the status line kept `error: frame 159: truncated: 131072 of
+  641314 bytes`, 84 of 160 frames received, all exact. *before* passed the same scenario once. The counted run decides.
 
 Raw rows: [`raw/release-on-an-android-emulator/`](raw/release-on-an-android-emulator/).
