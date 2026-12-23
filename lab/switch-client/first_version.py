@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""The trial of docs/native/evidence/first-version.md §5: emulated.py's namespaces, each path shaped to R = 80 ms and
+20 Mbit/s, the three arms in a seeded order per round, one directory of rows per run.
+
+  first_version.py OUT --seed N [--cells W-read,B-dead] [--rounds 12] [--bin DIR] [--no-netem]
+  --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
+
+Root, iproute2, nftables and openssl; series-server, pack-series and switch-client built in --bin first.
+"""
+import argparse
+import os
+import random
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+import emulated
+from emulated import CELL_GW, CELL_TABLE, WIFI, WIFI_GW, WIFI_TABLE, ip
+
+ONE_WAY_MS = 40  # R = 80 ms
+RATE = "20mbit"
+FRAME_BYTES = 593 * 1024  # dbts_a1's per-frame size
+FRAMES = 48
+PACE_S = 0.937
+S_S = 0.2  # Wi-Fi lost to the new path usable
+OLD_ALIVE_S = 2.0
+DEAD_S = 0.5
+WARM = 4  # the read cells switch after frame 4's ask
+JUMP = (3, 32)
+ARMS = {
+    "reconnect": ["--mode", "plain-reconnect"],
+    "make-before-break": ["--mode", "reconnect"],
+    "move": ["--mode", "migrate"],
+}
+READ = ["--ask", "pace", "--pace-ms", "937", "--ahead", "1", "--frames", "0-11"]
+JUMPER = ["--ask", "pace", "--pace-ms", "937", "--ahead", "1", "--frames", f"0-{JUMP[1] + 3}", "--jump", "%d:%d" % JUMP]
+CELLS = {  # (networks before, the reader, the switch's moment, the switch)
+    "W-read": ("lost", READ, "phase", "wifi-lost"),
+    "W-jump": ("lost", JUMPER, "half", "wifi-lost"),
+    "B-read": ("appears", READ, "phase", "wifi-back"),
+    "B-jump": ("appears", JUMPER, "half", "wifi-back"),
+    "B-dead": ("appears", READ, "phase-0.30", "wifi-back-dead"),
+    "W-early": ("lost", ["--ask", "pace", "--pace-ms", "937", "--ahead", "4", "--frames", "0-9"], "early", "wifi-lost"),
+}
+SERVER_LOG = "packets lost|PTO fired|migration initiated|new path validated|path validation failed|cert_sha256|ERROR|WARN"
+
+
+def shape():
+    for ns, dev in (("sw-rt", "r-wifi"), ("sw-cli", "wifi"), ("sw-rt", "r-cell"), ("sw-cli", "cell")):
+        subprocess.run(["ip", "netns", "exec", ns, "tc", "qdisc", "add", "dev", dev, "root", "netem",
+                        "delay", f"{ONE_WAY_MS}ms", "rate", RATE, "limit", "10000"], check=True)
+
+
+def step(log, name, ns=None, script=None):
+    log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\t{name}\n")
+    log.flush()
+    if script is not None and ns == "nft":
+        subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "-f", "-"], input=script, text=True, check=True)
+    elif script is not None:
+        ip(ns, script)
+
+
+def switch(kind, log):
+    """The scripted change; each step's CLOCK_MONOTONIC and CLOCK_REALTIME in ns into `log`."""
+    if kind == "wifi-lost":
+        step(log, "wifi_lost", "sw-cli", f"addr flush dev wifi\nroute flush table {WIFI_TABLE}\nroute del default")
+        time.sleep(S_S)
+        step(log, "new_path", "sw-cli", f"route add default via {CELL_GW} dev cell")
+        return
+    if kind == "wifi-back-dead":
+        dead = 'table ip dead { chain fwd { type filter hook forward priority -10; iifname "r-wifi" drop; oifname "r-wifi" drop; } }'
+        step(log, "dead_on", "nft", dead)
+    step(log, "new_path", "sw-cli", f"""addr add {WIFI}/24 dev wifi
+route add default via {WIFI_GW} dev wifi table {WIFI_TABLE}
+route replace default via {WIFI_GW} dev wifi
+neigh replace {WIFI_GW} lladdr {emulated.mac("sw-rt", "r-wifi")} dev wifi nud permanent""")
+    alive = OLD_ALIVE_S
+    if kind == "wifi-back-dead":
+        time.sleep(DEAD_S)
+        step(log, "dead_off", "nft", "delete table ip dead")
+        alive -= DEAD_S
+    time.sleep(alive)
+    step(log, "old_path_ends", "sw-cli", f"route flush table {CELL_TABLE}")
+
+
+def rows_of(path):
+    lines = path.read_text().splitlines()[1:] if path.exists() else []
+    return [line.split("\t") for line in lines if line.count("\t") == 4]
+
+
+def mono_ns(rows, t_us):
+    """A rows' time on CLOCK_MONOTONIC, through the client's `clock` row."""
+    clock = next(int(r[4].split("=")[1]) for r in rows if r[1] == "clock")
+    return clock + int(t_us) * 1000
+
+
+def wait_row(client, rows_path, event, frame):
+    """The rows once `event` for `frame` is written; None if the client ends first."""
+    while client.poll() is None:
+        rows = rows_of(rows_path)
+        if any(r[1] == event and r[2] == str(frame) for r in rows):
+            return rows
+        time.sleep(0.002)
+    return None
+
+
+def sleep_until_ns(mono):
+    time.sleep(max(0, mono - time.monotonic_ns()) / 1e9)
+
+
+def drive(client, rows_path, moment, kind, phi_s, log):
+    """Waits for the cell's moment, then switches: `phi_s` after frame WARM's ask, at half of the jumped-to frame
+    (the client's SIGUSR1), or 0.5 s after frame 0 is whole."""
+    if moment.startswith("phase"):
+        rows = wait_row(client, rows_path, "ask", WARM)
+        if rows is None:
+            return
+        ask = next(r for r in rows if r[1] == "ask" and r[2] == str(WARM))
+        sleep_until_ns(mono_ns(rows, ask[0]) + int(phi_s * 1e9))
+    elif moment == "half":
+        if signal.sigtimedwait({signal.SIGUSR1}, 60) is None:
+            return
+    else:
+        rows = wait_row(client, rows_path, "last_byte", 0)
+        if rows is None:
+            return
+        last = next(r for r in rows if r[1] == "last_byte" and r[2] == "0")
+        sleep_until_ns(mono_ns(rows, last[0]) + int(0.5e9))
+    if client.poll() is None:
+        switch(kind, log)
+
+
+def run(bench, d, cell, arm, phi_s):
+    networks, reader, moment, kind = CELLS[cell]
+    d.mkdir(parents=True, exist_ok=True)
+    emulated.before(networks)
+    bench.start_server(d / "server.log")
+    while signal.sigtimedwait({signal.SIGUSR1}, 0) is not None:
+        pass
+    rows = d / "rows.tsv"
+    half = ["--switch", f"half:{JUMP[1]}=kill -USR1 {os.getpid()}"] if moment == "half" else []
+    client = subprocess.Popen(
+        ["ip", "netns", "exec", "sw-cli", str(bench.bin / "switch-client"), "--url", f"https://{emulated.SERVER}:4433/",
+         "--cert-sha256", bench.cert_hash(), "--rows", str(rows), "--timeout-s", "60", "--trigger", "os",
+         *ARMS[arm], *reader, *half],
+        stdout=subprocess.DEVNULL, stderr=open(d / "client.log", "w"))
+    try:
+        with open(d / "switch.tsv", "w") as log:
+            log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tstart {cell} {arm} phi_ms={phi_s * 1000:.0f}\n")
+            drive(client, rows, moment, kind, phi_s, log)
+            client.wait()
+            log.write(f"{time.monotonic_ns()}\t{time.time_ns()}\tend\n")
+    finally:
+        client.kill() if client.poll() is None else None
+        subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "dead"], capture_output=True)
+        bench.stop_server()
+    return client.wait()
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("out", type=Path)
+    p.add_argument("--seed", type=int, required=True)
+    p.add_argument("--cells", default=",".join(CELLS))
+    p.add_argument("--rounds", type=int, default=12)
+    p.add_argument("--bin", type=Path, default=Path(__file__).resolve().parents[2] / "target/release")
+    p.add_argument("--no-netem", action="store_true")
+    a = p.parse_args()
+    a.out.mkdir(parents=True, exist_ok=True)
+    signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
+    sizes = a.out / "sizes.tsv"
+    sizes.write_text("".join(f"{i}\t{FRAME_BYTES}\n" for i in range(FRAMES)))
+    emulated.SERVER_LOG = SERVER_LOG
+    bench = emulated.Bench(a.out, a.bin.resolve(), sizes)
+    emulated.topology(0, False)
+    if not a.no_netem:
+        shape()
+    failed = 0
+    for n, cell in enumerate(a.cells.split(",")):
+        rng = random.Random(a.seed * 100 + n)
+        hi = 0.30 if CELLS[cell][2] == "phase-0.30" else PACE_S
+        (a.out / cell).mkdir(exist_ok=True)
+        with open(a.out / cell / "order.tsv", "a") as order:
+            order.write(f"# seed {a.seed} cell {cell} generator {a.seed * 100 + n}\n")
+            for r in range(a.rounds):
+                arms = list(ARMS)
+                rng.shuffle(arms)
+                phi_s = rng.uniform(0, hi)
+                for arm in arms:
+                    code = run(bench, a.out / cell / f"{r:02d}-{arm}", cell, arm, phi_s)
+                    order.write(f"{r}\t{arm}\t{phi_s * 1000:.0f}\t{code}\n")
+                    order.flush()
+                    failed += code != 0
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
