@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:53 UTC
-heartbeat: 2026-12-23 15:07 UTC
+heartbeat: 2026-12-23 15:10 UTC
 by: EQ7m4U4X
-outputs: claude/release-emulator-check 30dfb0ba6
+outputs: claude/release-emulator-check cf31bcd8d, PR 749
 
 ## Resume
 
+2026-12-23 15:10 UTC: verdict pushed (5ca6d9ff5), personal-path gate fix cf31bcd8d, draft PR 749 into claude/release-v0, fix row WIFI-LOSS-WEBSOCKET-FIX appended (8a656f406). Next: read the gate on cf31bcd8d; cancel the needless release-on-android rerun once its emulator step passes; ledger.py done
 2026-12-23 15:07 UTC: counted run's rows committed. One fault at release: wifi:on-demand round 1 no_error (stale 'Failed to fetch dynamically imported module ws-session.js; asked again'); cause derived: downloader.js lost() flips to the WebSocket on a silent session at Wi-Fi loss. Next: verdict on the page, fix row + review on the queue, line doc, draft PR
 2026-12-23 14:46 UTC: counted run 51349515684 still in its visits. Next: as before
 2026-12-23 14:16 UTC: counted run 51349515684 in its visits (66 units). Next: as before: download artifact, commit rows, verdict, fix row
