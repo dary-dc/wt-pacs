@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 16:38 UTC
-heartbeat: 2026-12-23 16:42 UTC
+heartbeat: 2026-12-23 16:43 UTC
 by: doSuQ8yz
-outputs: (none yet)
+outputs: docs/queue/WIFI-LOSS-WEBSOCKET-FIX-REVIEW/findings.md on claude/work-ledger (5239affa1); reviewed claude/wifi-loss-websocket-fix 69ebb10fe, PR 759
 
 ## Plan
 
@@ -21,3 +21,11 @@ commit" or fix rows. Findings in docs/queue/WIFI-LOSS-WEBSOCKET-FIX-REVIEW/findi
 2026-12-23 16:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: `claude/wifi-loss-websocket-fix`, `69ebb10fe` (PR 759, into `claude/release-v0`; not merged here). No blocker. Blind: docs/queue/WIFI-LOSS-WEBSOCKET-FIX-REVIEW/findings.md.
+Measurement held: the pre-registration's last amendment is in `2d58d522f` (16:02:53Z), the counted run 51376401967 started on that commit by its push (16:02:57Z); void runs named with their reason beforehand.
+Recomputed from the rows (recompute.py): the seeded plan reproduces `plan.jsonl`, rows follow it, 12 units, no void; every count in summary.txt and the page's table matches (fix 0/6 WebSocket, release 1/6, every frame exact, no error, no reset). fallback-check 18/18 at both commits; green at 69ebb10fe (run 51382563098).
+Code since the blind code review (d94edcd9b): the merge's test change only waits for a dial, the check unchanged. Every client test green at the tip; the fix's 9 mutants redone there, all killed (mutants.log). Line docs within size on the merged tree; links: the release's 3 known failures. The full gate stops at the WASM prerequisite here (gate.log).
+m1 (scope): the emulator run measured 2d58d522f, before the merge brought the release's re-dial timing; the PR should say so. m2 (wording): "re-dialled once" rests on transport-file reads, labelled derived. Both go to the minors row; no fix row.
+Fixtures: the committed rows and API records; no emulator, phone or browser run here.
+For the owner: the fix keeps the page on its normal connection when Wi-Fi drops and returns, and Safari's stuck connection still moves to the backup. Every number in the write-up recomputes from the raw rows. It can go into the release; the follow-up for a switch during a reconnect is already queued.
