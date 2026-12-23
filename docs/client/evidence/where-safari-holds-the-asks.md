@@ -158,3 +158,37 @@ on a `BroadcastChannel` the page stamps on receipt, and the view worker posts ea
 
 *Predictions* (theory): the stall still shows (Safari's first step only, the probe silent about 16 s); Chrome's
 workers no silence over 1 s. Refuted if beat.js removes the stall: then the page says so and reads without it.
+
+**Result, run 51288884642** (rig `6ba0d23ad`, 2026-12-23 08:39–08:47 UTC, both images, 6 rounds each, no void; *measured*,
+rows [`lab/redial-after-drop/rows/beats-1/`](../../../lab/redial-after-drop/rows/beats-1/), `beats.txt` and `summary.txt`
+per image). The stall held with beat.js loaded (Safari's first step only, 8 of 8 rounds; Chrome 7 of 7, 4 of 4).
+
+* **The view worker is the silent one.** In 8 of 8 Safari rounds its first beat the page got came 15.04–16.45 s after the
+  first step, at the loss (its status shown within 0.4 s); the downloader and the three decoders beat throughout, their
+  longest silence 0.12–0.46 s. Chrome's view worker: 0.24–0.62 s at most.
+* **No call holds it.** Not one WebGL call, canvas setter or `postMessage` in the view worker took 20 ms or more; the one
+  gap posted was 0.44 s after the loss. So the thread is held **between tasks**, after a paint's last call returned:
+  the frame's hand-off to Safari's compositor (*derived*: nothing else the worker runs is outside a timed call or a
+  beat).
+* In one round (`macos-15`, `one`, order 1) the step's own ask was written at 14.97 s and its frame never painted: the
+  hold there began before the step, after frame 1's paint. The hold follows a paint, the first or the second.
+* So §6's reading stands, sharpened: B1's alternative (the downloader) is ruled out by its beats.
+
+## 9. A kept drawing buffer, and a repaint after a restored context (pre-registered 2026-12-23, by the session that runs it)
+
+*Decision*: whether `preserveDrawingBuffer: true` ships as the fix (§8's second outcome, its simplest option), and whether
+the painter paints again once Safari restores the context.
+
+* **The fix** (theory): with the buffer kept, the hand-off copies it rather than swapping, so the worker does not wait for
+  a buffer the compositor holds. **Holds** if `500ms-preserve` paints 7 of 7 steps in every round of both images with the
+  view worker's longest silence under 2 s, and `chrome-500ms-preserve` paints 7 of 7 with each step painted no later than
+  `chrome-500ms`'s by more than 0.1 s at the median. **Refuted** by any Safari round stalled; then the explicit
+  `transferToImageBitmap` hand-off is next (a change to the page's canvas, proposed before it is built).
+* **The restore** (product, both copies): `webglcontextrestored` remakes the painter's state and repaints the current
+  frame. **Holds** if, in `one`, the view worker draws again after the loss; if Safari never restores the context, the
+  page says so and the loss stays final on these runners.
+
+**The run**: `variant.sh` copies the viewer and flips only that flag; `run.sh` serves the copy on ports 8768 (Chrome) and
+8769 (Safari) beside the product's pages. Arms `500ms`, `500ms-preserve`, `one`, `one-preserve`, `chrome-500ms`,
+`chrome-500ms-preserve`, two rounds each, seed 1224, both images, beat.js loaded in both copies. The first run in which
+every arm reads is counted.

@@ -11,8 +11,8 @@ from pathlib import Path
 
 import drive
 
-PAGES = {**drive.PAGES, "ws": "http://127.0.0.1:8767"}
-# arm: browser, page, query, ms between steps, steps; `as-counted` is drive.py's control round, unchanged.
+PAGES = {**drive.PAGES, "ws": "http://127.0.0.1:8767", "chrome-preserve": "http://127.0.0.1:8768", "safari-preserve": "http://127.0.0.1:8769"}
+# arm: browser, page, query, ms between steps, steps; `as-counted` is drive.py's control round, unchanged; `-preserve`, variant.sh's copy.
 ARMS = {
     "as-counted": None,
     "500ms": ("safari", "safari", "&telemetry=1", 500, 7),
@@ -20,6 +20,9 @@ ARMS = {
     "one": ("safari", "safari", "&telemetry=1", 500, 1),
     "ws-500ms": ("safari", "ws", "&telemetry=1", 500, 7),
     "chrome-500ms": ("chrome", "chrome", "&telemetry=1", 500, 7),
+    "500ms-preserve": ("safari", "safari-preserve", "&telemetry=1", 500, 7),
+    "one-preserve": ("safari", "safari-preserve", "&telemetry=1", 500, 1),
+    "chrome-500ms-preserve": ("chrome", "chrome-preserve", "&telemetry=1", 500, 7),
 }
 HOLD_S = 30
 PAINT_WAIT_S = 60

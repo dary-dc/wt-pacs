@@ -1,13 +1,14 @@
 /**
  * Lab only, imported first by each worker beats.sh names: a beat every 100 ms, and each WebGL or postMessage call of
  * 20 ms or more, and each gap of as much from the last such call to the worker's next task, on a BroadcastChannel the
- * page stamps. docs/client/evidence/where-safari-holds-the-asks.md §8
+ * page stamps; each beat carries the worker's draws so far. docs/client/evidence/where-safari-holds-the-asks.md §8
  */
 const SLOW_MS = 20;
 const who = `${location.pathname.split("/").pop()}:${Math.random().toString(36).slice(2, 6)}`;
 const channel = new BroadcastChannel("lab-beat");
 const post = (m) => channel.postMessage({ who, at: Date.now(), ...m });
-setInterval(() => post({}), 100);
+let draws = 0;
+setInterval(() => post({ draws }), 100);
 
 let last = null;
 let pending = false;
@@ -20,6 +21,7 @@ function afterTask() {
 function timed(name, fn) {
   return function (...args) {
     const from = Date.now();
+    if (name === "gl.drawArrays") draws++;
     try {
       return fn.apply(this, args);
     } finally {

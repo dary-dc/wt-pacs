@@ -20,7 +20,11 @@ for row in sorted(map(json.loads, (Path(sys.argv[1]) / "held.jsonl").read_text()
     for who, bs in sorted(by.items()):
         got = [t0] + [b["got"] for b in bs if "call" not in b and b["got"] >= t0] + [row["closedAt"]]
         gap, at = max((b - a, a) for a, b in zip(got, got[1:]))
-        print(f"  {who}: longest silence {s(gap)} s from {s(at - t0)}")
+        lost = next((r["at"] for r in row["page"]["log"] if r["at"] >= t0 and "context was lost" in r["status"]), None)
+        after = [b for b in bs if lost and b["got"] > lost and "draws" in b]
+        more = after and after[-1]["draws"] > after[0]["draws"]
+        print(f"  {who}: longest silence {s(gap)} s from {s(at - t0)}"
+              + (f"; lost at {s(lost - t0)}, draws after it: {'yes, by ' + s(next(b['got'] for b in after if b['draws'] > after[0]['draws']) - t0) if more else 'none'}" if lost and who.startswith("view") else ""))
         slow = [b for b in bs if "call" in b and b["from"] + b["ms"] >= t0]
         for b in sorted(slow, key=lambda b: -b["ms"])[:12]:
             print(f"    {b['call']} {b['ms']} ms from {s(b['from'] - t0)}")
