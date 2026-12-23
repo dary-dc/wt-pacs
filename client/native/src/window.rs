@@ -650,7 +650,7 @@ async fn load(args: Args, metadata: String, count: usize, proxy: EventLoopProxy<
             Event::Refused { frame, reason } => println!("frame={frame} refused={reason:?}"),
         }
     }
-    session.close();
+    session.close().await;
     Ok(())
 }
 
