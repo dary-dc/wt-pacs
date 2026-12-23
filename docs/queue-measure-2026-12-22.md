@@ -399,8 +399,8 @@ Closes 2026-12-29 23:59 UTC.
 | FRAMES-OVER-HTTP3-DESIGN-REVIEW | 12-23 03:15 | FRAMES-OVER-HTTP3-DESIGN done | blind, an advocate for WebTransport alone; not merged | 12-27 20:00 |
 | FIRST-VISIT-ROUND-TRIPS | 12-22 22:20 | — | `claude/first-visit-round-trips` from `claude/release-v0`: a page, its pre-registered cell in a container or on a CI runner, rows; draft PR | 12-26 12:00 |
 | FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-23 03:15 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
-| FIRST-VISIT-H3-FAIR | 12-23 02:30 | — | `claude/first-visit-h3-fair` from `claude/first-visit-round-trips`: a page, its pre-registered cell in a container, rows; draft PR | 12-27 12:00 |
-| FIRST-VISIT-H3-FAIR-REVIEW | 12-23 02:30 | FIRST-VISIT-H3-FAIR done | blind, §Reviews; not merged | 12-28 12:00 |
+| FIRST-VISIT-H3-FAIR | 12-23 02:00 | — | `claude/first-visit-h3-fair` from `claude/first-visit-round-trips`: a page, its pre-registered cell in a container, rows; draft PR | 12-27 12:00 |
+| FIRST-VISIT-H3-FAIR-REVIEW | 12-23 02:00 | FIRST-VISIT-H3-FAIR done | blind, §Reviews; not merged | 12-28 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-23 03:15 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
 | NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 08:15 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
@@ -2832,7 +2832,7 @@ the web image's `nginx -V` read for `ngx_http_v3_module`.
 
 By §Reviews.
 
-### FIRST-VISIT-H3-FAIR (appended by FIRST-VISIT-ROUND-TRIPS, 12-23 02:30)
+### FIRST-VISIT-H3-FAIR (appended by FIRST-VISIT-ROUND-TRIPS, 12-23 02:00)
 
 *Plan.* *Decides:* whether `docs/transport/evidence/first-visit-round-trips/deploy-h3-held.diff` (HTTP/3 for the page on the
 release's nginx, with its HTTPS record) is applied. *Known:* FIRST-VISIT-ROUND-TRIPS (`claude/first-visit-round-trips`,
