@@ -96,6 +96,8 @@ const refetched = new Set();
 let paused = false;
 let stepped = false;
 let wantHead;
+/** Lab key: entries from `from` are the view's exact frames, asked beside the want on a decoder of their own. docs/client/evidence/one-downloader-design.md §2 */
+let exact = null;
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
@@ -781,8 +783,27 @@ function uncached(index) {
   return true;
 }
 
+/** The exact frames' decoder, up before any press; their digests by entry, as a level series' are. */
+function exactOn({ from, decoder, digests }) {
+  exact = { from, decoder: spawn({ decoder, groupLength: 1, digests: [...Array(from).fill(null), ...digests] }) };
+}
+
+/** An exact frame: straight to the session and its decoder, never into the want, the groups, the owed count or the fill. */
+async function askExact(index) {
+  const d = exact.decoder;
+  const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
+  const s = await live();
+  const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
+  if (!frame) return;
+  stamps.lastByte = stamps.dispatched = now();
+  stamps.wireMs = stamps.lastByte - stamps.ask;
+  await d.up;
+  d.outstanding += 1;
+  d.worker.postMessage({ kind: "decode", index, key: true, bytes: frame.bytes, stamps }, [frame.bytes.buffer]);
+}
+
 /** A decoder worker, up once `d.up` settles; `start` puts it in the pool at once, `grow` once it is up. */
-function spawn() {
+function spawn(init = cfg) {
   // The decoder is a seam like the transport: a test points it at a controllable stand-in.
   const worker = new Worker(cfg.decoderWorker ?? new URL("../decode/decoder.js", import.meta.url), { type: "module" });
   const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null };
@@ -790,7 +811,7 @@ function spawn() {
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
   d.port = ch.port1;
-  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: cfg.decoder, groupLength: cfg.groupLength, digests: cfg.digests, pixels: cfg.pixels }, [ch.port1]);
+  worker.postMessage({ kind: "init", toConsumer: ch.port1, decoder: init.decoder, groupLength: init.groupLength, digests: init.digests, pixels: cfg.pixels }, [ch.port1]);
   worker.onerror = (e) => {
     e.preventDefault();
     replace(d, `decoder ${d.id} crashed: ${e.message}`);
@@ -955,6 +976,8 @@ async function command(e) {
       serveWant();
       return void toConsumer({ kind: "started" });
     }
+    if (m.kind === "exact") return void exactOn(m);
+    if (m.kind === "ask" && exact && m.index >= exact.from) return void (await askExact(m.index));
     if (m.kind === "ask") {
       const s = await live();
       for (const i of wholeGroups([m.index])) askFor(s, i);

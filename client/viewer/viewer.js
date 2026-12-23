@@ -358,6 +358,7 @@ async function connectView() {
 }
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact(pair) {
+  if (options.oneDownloader) return exactOnView(pair);
   const opts = {
     transport: transport.module,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
@@ -369,6 +370,16 @@ async function connectExact(pair) {
   };
   try {
     await view.connectExact(pair.transport.wt_url, pair.transport.cert_sha256, opts);
+    exactConnected = true;
+    losslessEl.hidden = !losslessAskable(qualityEl.className);
+  } catch (e) {
+    fail(`lossless: ${e.message}`);
+  }
+}
+/** Lab key `oneDownloader`: entry `n + i` of the view's series is slice i's exact frame, on the view's downloader. */
+async function exactOnView(pair) {
+  try {
+    await view.exactOnView({ from: n, decoder: await builds.openjph, digests: pair.meta.digests.frames });
     exactConnected = true;
     losslessEl.hidden = !losslessAskable(qualityEl.className);
   } catch (e) {

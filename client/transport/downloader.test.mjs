@@ -722,6 +722,37 @@ async function aPauseHoldsTheFillNotAStep() {
 }
 await aPauseHoldsTheFillNotAStep();
 
+/**
+ * Under `oneDownloader` an exact frame, entry `from + i`, is asked of the session beside the fill, which goes on unended
+ * and is not asked again; it decodes on its own decoder, started by the `exact` message with the exact digests at entries
+ * `from..`, never on the view's. Mutants: the exact ask taken as a view ask; the digests not offset.
+ */
+async function anExactEntryIsAskedBesideTheFill() {
+  const w = servedInOrder();
+  const made = handDecoders();
+  w.ends = [];
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async () => ({ ...(await connect()), endStream: async () => w.ends.push("end") });
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // one-downloader";
+  await import("./downloader.js?one-downloader");
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1, oneDownloader: true } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "want", indices: [...Array(10).keys()] } });
+  const digests = [...Array(10).keys()].map((i) => String(i).padStart(16, "0"));
+  await onmessage({ data: { kind: "exact", from: 10, decoder: { codec: "htj2k" }, digests } });
+  await settle();
+  const [view, exact] = made;
+  check(made.length === 2 && exact.init.digests.length === 20 && exact.init.digests[13] === digests[3] && exact.init.digests[3] === null, `the exact decoder starts with the digests at entries 10.. (${exact?.init.digests})`);
+  const asked = onmessage({ data: { kind: "ask", index: 13 } });
+  await settle();
+  check(w.asks.join() === "13" && w.fills.length === 1 && w.ends.length === 0, `the exact ask goes out beside the fill, which goes on (asks ${w.asks}, runs ${JSON.stringify(w.fills)}, ends ${w.ends})`);
+  await w.serveOne();
+  await asked;
+  check(exact.decoding.map((m) => m.index).join() === "13" && !view.decoding.some((m) => m.index === 13), `entry 13 decodes on the exact decoder alone (${exact.decoding.map((m) => m.index)})`);
+  check(w.fills.length === 1 && w.ends.length === 0 && w.asks.length === 1, `nothing of the fill is asked again (runs ${JSON.stringify(w.fills)}, asks ${w.asks})`);
+}
+await anExactEntryIsAskedBesideTheFill();
+
 /** The misses around held frames are asks, not one run: a run never crosses a frame the consumer holds. */
 async function heldFramesEndARun() {
   const w = await wantWorld("held", { decode: false, decoders: 0 });
@@ -2064,5 +2095,5 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, an exact entry asked beside the fill: ok");
 process.exit(failed ? 1 : 0);

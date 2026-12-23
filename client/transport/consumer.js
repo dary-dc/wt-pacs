@@ -38,6 +38,7 @@ export const LAB_KEYS = {
   networkChange: '"redial" or "recycle": a session dialled at a network change',
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
+  oneDownloader: "true: the view's exact frames asked on this downloader as entries frameCount.. of its series",
   pixels: '"shared"',
   pause: '"fill", "keep" or "stop": the fill, the keep part only, or the fill and its streams, paused while an exact frame is owed',
 };

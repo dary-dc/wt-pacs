@@ -49,6 +49,9 @@ pub(crate) struct Media {
     acks: JoinSet<()>,
     fills: u32,
     asks: u32,
+    /// Lab only: frames from here are exact, asked in a band of their own and written off the session's loop. `--exact-from`
+    exact_from: Option<u32>,
+    exacts: u32,
 }
 
 /// The opening ask is served before the client opens control, so its stream may still be coming.
@@ -59,8 +62,14 @@ pub(crate) enum ControlStream {
 }
 
 impl Link {
-    pub(crate) fn quic(connection: QuicSession, control: ControlStream, stall_left: Option<u64>, cwnd_ahead: Option<u64>) -> Self {
-        Self::Quic { media: Media::default(), control, connection, stall_left, cwnd_ahead }
+    pub(crate) fn quic(
+        connection: QuicSession,
+        control: ControlStream,
+        stall_left: Option<u64>,
+        cwnd_ahead: Option<u64>,
+        exact_from: Option<u32>,
+    ) -> Self {
+        Self::Quic { media: Media { exact_from, ..Media::default() }, control, connection, stall_left, cwnd_ahead }
     }
 
     /// `body` is the whole codestream in the reader's own buffer; quinn keeps it until the
@@ -70,8 +79,9 @@ impl Link {
         match self {
             Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
                 if ask && tracing::enabled!(Level::DEBUG) {
-                    let path = connection.quic().stats().path;
-                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
+                    let stats = connection.quic().stats();
+                    let (path, data_blocked) = (stats.path, stats.frame_tx.data_blocked);
+                    debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, data_blocked, "ask written");
                 }
                 if let Some(ahead) = cwnd_ahead {
                     let quic = connection.quic();
@@ -81,7 +91,7 @@ impl Link {
                 match stall_left {
                     Some(left) if whole > *left => {
                         let (head, body, whole) = within(head, body, *left as usize);
-                        media.send(connection, head, body, whole, ask).await?;
+                        media.send(connection, idx, head, body, whole, ask).await?;
                         connection.quic().closed().await;
                         Err(anyhow!("the session stalled after its byte budget"))
                     }
@@ -89,7 +99,7 @@ impl Link {
                         if let Some(left) = stall_left {
                             *left -= whole;
                         }
-                        media.send(connection, head, body, true, ask).await
+                        media.send(connection, idx, head, body, true, ask).await
                     }
                 }
             }
@@ -128,12 +138,40 @@ impl Link {
 
 impl Media {
     /// `whole` false is the lab stall's cut frame, whose stream must never finish.
-    async fn send(&mut self, connection: &QuicSession, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
+    async fn send(&mut self, connection: &QuicSession, idx: u32, head: Bytes, body: Bytes, whole: bool, ask: bool) -> Result<()> {
         let mut uni = connection.open_uni().await?;
-        let priority = if ask { take_ask_priority(&mut self.asks) } else { take_priority(&mut self.fills) };
+        let priority = match (ask, self.exact_from) {
+            (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),
+            (true, _) => take_ask_priority(&mut self.asks),
+            (false, _) => take_priority(&mut self.fills),
+        };
         let _ = uni.quic().set_priority(priority);
+        // Lab only: an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
+        if ask && self.exact_from.is_some() {
+            debug!(frame = idx, priority, "ask stream opened");
+            self.acks.spawn(async move {
+                match write_frame(uni.quic(), head, body).await {
+                    Ok(None) => {
+                        debug!(frame = idx, "ask write returned");
+                        let _ = uni.quic().finish();
+                        let _ = uni.quic().stopped().await;
+                    }
+                    Ok(Some(code)) => debug!(frame = idx, %code, "frame's stream stopped by the peer"),
+                    Err(err) => debug!(frame = idx, err = %format_args!("{err:#}"), "ask write failed"),
+                }
+            });
+            while self.acks.try_join_next().is_some() {}
+            return Ok(());
+        }
+        let started = std::time::Instant::now();
         // A stop on a frame's stream declines that frame alone; quinn has reset the stream. `docs/WIRE.md` §FoD messages.
-        if let Some(code) = write_frame(uni.quic(), head, body).await? {
+        let stopped = write_frame(uni.quic(), head, body).await?;
+        if self.exact_from.is_some() && started.elapsed() > Duration::from_millis(1) {
+            let stats = connection.quic().stats();
+            let ms = started.elapsed().as_secs_f64() * 1e3;
+            debug!(frame = idx, ms, cwnd = stats.path.cwnd, rtt_us = stats.path.rtt.as_micros() as u64, data_blocked = stats.frame_tx.data_blocked, "write held the loop");
+        }
+        if let Some(code) = stopped {
             debug!(%code, "frame's stream stopped by the peer");
             return Ok(());
         }
@@ -218,6 +256,13 @@ fn take_ask_priority(asks: &mut u32) -> i32 {
     p
 }
 
+/// Lab only: under every view ask (`> i32::MAX / 2` for a session's first billion) and over every fill (`≤ 0`), earlier above later.
+fn take_exact_priority(exacts: &mut u32) -> i32 {
+    let p = (i32::MAX / 2 - i32::try_from(*exacts).unwrap_or(i32::MAX)).max(1);
+    *exacts = exacts.saturating_add(1);
+    p
+}
+
 /// The peer's stop code, if it stopped this stream.
 async fn write_frame(uni: &mut quinn::SendStream, head: Bytes, body: Bytes) -> Result<Option<quinn::VarInt>> {
     match uni.write_all_chunks(&mut [head, body]).await {
@@ -280,6 +325,19 @@ mod tests {
         assert!(ask.iter().all(|a| fill.iter().all(|f| a > f)), "an ask ranks at or below a fill: {ask:?} {fill:?}");
         let (mut seq, mut asks) = (0, u32::MAX);
         assert!(take_ask_priority(&mut asks) > take_priority(&mut seq), "the last ask ranks at or below the first fill");
+    }
+
+    /// Exact asks rank under every view ask and over every fill frame, earlier exact asks above later ones.
+    #[test]
+    fn exact_asks_rank_between_view_asks_and_fill_frames() {
+        let (mut fills, mut asks, mut exacts) = (0, 0, 0);
+        let fill = take_priority(&mut fills);
+        let exact: Vec<i32> = (0..3).map(|_| take_exact_priority(&mut exacts)).collect();
+        let ask = take_ask_priority(&mut asks);
+        assert!(exact.windows(2).all(|w| w[0] > w[1]), "a later exact ask outranks an earlier one: {exact:?}");
+        assert!(exact.iter().all(|&e| e > fill && e < ask), "an exact ask is outside the band: {exact:?} against {fill}, {ask}");
+        let mut many = 1_000_000_000;
+        assert!(take_exact_priority(&mut many) > take_priority(&mut fills), "a late exact ask fell to the fill's ranks");
     }
 
     /// A budget cuts the envelope where it ends, head first, and only a budget that covers the

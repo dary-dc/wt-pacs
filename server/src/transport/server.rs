@@ -176,6 +176,7 @@ pub(super) struct Sessions {
     pub(super) stall: Option<u64>,
     pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
+    pub(super) exact_from: Option<u32>,
     #[cfg(feature = "telemetry")]
     taps: Arc<dyn Fn() -> Option<Tap> + Send + Sync>,
 }
@@ -197,6 +198,7 @@ impl Sessions {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            exact_from: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(Tap::for_session),
         };
@@ -245,11 +247,11 @@ impl Sessions {
         let reader = tokio::spawn(read(tx));
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
-            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, self.fill_resumes).await,
-            None => drive(&mut product, &mut asks, self.fill_resumes).await,
+            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, self.fill_resumes, self.exact_from).await,
+            None => drive(&mut product, &mut asks, self.fill_resumes, self.exact_from).await,
         };
         #[cfg(not(feature = "telemetry"))]
-        let result = drive(&mut product, &mut asks, self.fill_resumes).await;
+        let result = drive(&mut product, &mut asks, self.fill_resumes, self.exact_from).await;
         reader.abort();
         let _ = reader.await;
         result
@@ -362,7 +364,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
 
     let session = || QuicSession::WebTransport(connection.clone());
     let ahead = sessions.cwnd_ahead(&store);
-    let link = |control| Link::quic(session(), control, sessions.stall, ahead);
+    let link = |control| Link::quic(session(), control, sessions.stall, ahead, sessions.exact_from);
     let result = async {
         match opening {
             Some(ask) => {
@@ -403,7 +405,7 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let ahead = sessions.cwnd_ahead(&store);
-    let link = Link::quic(session, control, sessions.stall, ahead);
+    let link = Link::quic(session, control, sessions.stall, ahead, sessions.exact_from);
     let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
     sessions.serve(sessions.pipeline(store, link), None, read).await
 }
@@ -497,14 +499,20 @@ pub(super) async fn drive<P: FramePipeline>(
     pipeline: &mut P,
     asks: &mut mpsc::Receiver<Command>,
     fill_resumes: bool,
+    exact_from: Option<u32>,
 ) -> Result<()> {
-    let result = steps(pipeline, asks, fill_resumes).await;
+    let result = steps(pipeline, asks, fill_resumes, exact_from).await;
     pipeline.finish().await;
     result
 }
 
-async fn steps<P: FramePipeline>(pipeline: &mut P, asks: &mut mpsc::Receiver<Command>, fill_resumes: bool) -> Result<()> {
-    let mut plan = Planner::new(pipeline.store().frame_count()).fill_resumes(fill_resumes);
+async fn steps<P: FramePipeline>(
+    pipeline: &mut P,
+    asks: &mut mpsc::Receiver<Command>,
+    fill_resumes: bool,
+    exact_from: Option<u32>,
+) -> Result<()> {
+    let mut plan = Planner::new(pipeline.store().frame_count()).fill_resumes(fill_resumes).exact_from(exact_from);
     loop {
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
@@ -526,7 +534,10 @@ async fn read_asks(control_recv: &mut impl QuicStream<quinn::RecvStream>, tx: &m
 /// goodbye, stops it with no ask, so the loop ends when it next waits.
 pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Command>) -> ControlFlow<()> {
     let ask = match msg {
-        Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
+        Ok(Some(FodMsg::RequestFrame { frame })) => {
+            tracing::debug!(frame, "ask read");
+            Command::Frame(frame)
+        }
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
         Ok(Some(FodMsg::EndSession)) => Command::EndSession,
@@ -694,7 +705,7 @@ mod tests {
         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3), Command::EndSession] {
             tx.try_send(ask).expect("queue ask");
         }
-        drive(&mut rec, &mut rx, false).await.expect("drive");
+        drive(&mut rec, &mut rx, false, None).await.expect("drive");
         let tiles = |names: &[u32]| Next::Tiles(names.to_vec());
         assert_eq!(
             rec.seen,
@@ -716,7 +727,7 @@ mod tests {
         .expect("queue fill");
         tx.try_send(Command::EndSession).expect("queue end");
         drop(tx);
-        drive(&mut rec, &mut rx, false).await.expect("drive fill");
+        drive(&mut rec, &mut rx, false, None).await.expect("drive fill");
         assert_eq!(rec.fills, 0, "a fill cancelled by EndSession was counted");
 
         let mut rec = LoopRecorder {
@@ -732,7 +743,7 @@ mod tests {
         })
         .expect("queue fill");
         drop(tx);
-        drive(&mut rec, &mut rx, false).await.expect("drive fill");
+        drive(&mut rec, &mut rx, false, None).await.expect("drive fill");
         let fill = |after, first| Next::Fill { after, first };
         assert_eq!(
             rec.seen,
@@ -752,7 +763,7 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Frame(0)).expect("queue ask");
         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
-        assert!(drive(&mut rec, &mut rx, false).await.is_err(), "the failure was swallowed");
+        assert!(drive(&mut rec, &mut rx, false, None).await.is_err(), "the failure was swallowed");
         assert!(rec.drained, "a session that ended in error skipped the finishes' grace");
     }
 
@@ -806,6 +817,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            exact_from: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(|| None),
         }
@@ -1938,6 +1950,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            exact_from: None,
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
         };
         let config = fx.config();
@@ -2069,6 +2082,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            exact_from: None,
             taps: Arc::new(|| None),
         };
         let config = fx.config();
@@ -2281,6 +2295,34 @@ mod tests {
         assert!(ahead > 0, "the fill wrote nothing before the ask: the test bounded nothing");
         assert!(ahead <= window, "the ask waited behind {ahead} bytes, more than the window's {window}");
         relaying.abort();
+        server.abort();
+    }
+
+    /// Under `--exact-from`, an exact ask's write does not hold the session: with the exact frame's write held by a
+    /// client that never reads its stream, a view ask made after it still arrives whole.
+    #[cfg(feature = "lab-levers")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn under_exact_from_a_view_ask_arrives_while_an_exact_write_is_held() {
+        let fx = Fixture::new(8);
+        let lab = LabLevers { exact_from: Some(4), ..LabLevers::default() };
+        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let mut config = pinned(fx.cert_hash);
+        let mut transport = wtransport::quinn::TransportConfig::default();
+        transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(16 * 1024));
+        config.quic_config_mut().transport_config(Arc::new(transport));
+        let connection = client(config).connect(format!("https://127.0.0.1:{}/", fx.port)).await.expect("session");
+        let (mut control, _recv) = open_control(&connection).await;
+
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 5 }).await.expect("exact ask");
+        let _held = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+        write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 1 }).await.expect("view ask");
+        let mut view = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni())
+            .await
+            .expect("the view ask's stream never opened: the exact write held the session")
+            .expect("uni");
+        let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut view)).await.expect("the view ask never ended");
+        assert_eq!((idx, body == pattern(1)), (1, true), "the second stream is not the view ask, whole");
         server.abort();
     }
 

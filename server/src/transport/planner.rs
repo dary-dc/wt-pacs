@@ -55,6 +55,7 @@ pub struct Planner {
     fill: Option<Fill>,
     frames: u32,
     fill_resumes: bool,
+    exact_from: Option<u32>,
 }
 
 impl Planner {
@@ -64,12 +65,26 @@ impl Planner {
             fill: None,
             frames,
             fill_resumes: false,
+            exact_from: None,
         }
     }
 
     /// Lab only: an ask no longer ends a fill but goes before it. docs/WIRE.md §Proposed: one queue, an ask moves its frame to the front
     pub fn fill_resumes(self, on: bool) -> Self {
         Self { fill_resumes: on, ..self }
+    }
+
+    /// Lab only: entries `n..` are exact frames; an ask for one keeps the fill, and a fill with no end stops at `n − 1`.
+    /// docs/client/evidence/one-downloader-design.md §2
+    pub fn exact_from(self, n: Option<u32>) -> Self {
+        Self { exact_from: n, ..self }
+    }
+
+    fn keeps_the_fill(&self, ask: &Command) -> bool {
+        match ask {
+            Command::Frame(f) => self.fill_resumes || self.exact_from.is_some_and(|n| *f >= n),
+            _ => false,
+        }
     }
 
     pub fn push(&mut self, ask: Command) {
@@ -94,14 +109,14 @@ impl Planner {
                 }
             }
             let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
-            if !(self.fill_resumes && matches!(ask, Command::Frame(_))) {
+            if !self.keeps_the_fill(&ask) {
                 self.fill = None;
             }
             match ask {
                 Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
-                Command::Fill { from, to } => match fill_range(from, to, self.frames) {
+                Command::Fill { from, to } => match fill_range(from, to.or(self.exact_from.map(|n| n.saturating_sub(1))), self.frames) {
                     Ok((frame, to)) => self.fill = Some(Fill { frame, to, first: true, served: BTreeSet::new() }),
                     Err(reason) => return Ok(Step::Refuse { frame: from.unwrap_or(0), reason }),
                 },
@@ -448,6 +463,33 @@ mod tests {
             assert!(matches!(plan.next(|| None).unwrap(), Step::Wait | Step::End));
             assert!(served(&mut plan).is_empty(), "the fill outlived {:?}", end());
         }
+    }
+
+    /// Under `exact_from`, a fill with no end stops at the last view frame: `{}` never sends an exact one.
+    #[test]
+    fn under_exact_from_a_fill_with_no_end_stops_at_the_last_view_frame() {
+        let mut plan = Planner::new(8).exact_from(Some(4));
+        plan.push(Command::Fill { from: None, to: None });
+        assert_eq!(frames_of(&served(&mut plan)), vec![0, 1, 2, 3]);
+        plan.push(Command::Fill { from: Some(5), to: None });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Refuse { frame: 5, .. }), "an open fill from an exact frame was served");
+    }
+
+    /// Under `exact_from`, an ask for an exact frame mid-fill is served next and the fill resumes; a view ask still ends it.
+    #[test]
+    fn under_exact_from_an_exact_ask_keeps_the_fill_and_a_view_ask_ends_it() {
+        let mut plan = Planner::new(8).exact_from(Some(4));
+        plan.push(Command::Fill { from: Some(0), to: Some(3) });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(6));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 6, .. }));
+        assert_eq!(frames_of(&served(&mut plan)), vec![1, 2, 3]);
+
+        plan.push(Command::Fill { from: Some(0), to: Some(3) });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        let mut arrived = Some(Command::Frame(2));
+        assert!(matches!(plan.next(|| arrived.take()).unwrap(), Step::Serve { frame: 2, .. }));
+        assert!(served(&mut plan).is_empty(), "a view ask no longer ended the fill");
     }
 
     /// An `Err` in hand makes `next` return it.

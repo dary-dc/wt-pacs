@@ -128,6 +128,11 @@ const INTENTS = {
 const CALLS = {
   connect,
   connectExact,
+  exactOnView: ({ exact }) => {
+    downloader.postMessage({ kind: "exact", ...exact });
+    const { client } = controller;
+    controller.exactClient = { requestFrame: (i) => client.requestFrame(exact.from + i), check() {}, close() {} };
+  },
   repaint: () => controller.repaint(),
   valueAt: ({ x, y }) => controller.valueAt(x, y),
   ledger: async ({ flip }) => {

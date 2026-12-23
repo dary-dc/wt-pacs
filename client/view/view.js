@@ -89,6 +89,11 @@ export class View {
     return this.#join("connectExact", { downloader, port: port2, url, certHash, config, sent: [], unstarted: unstarted.promise });
   }
 
+  /** Lab key `oneDownloader`: the exact frames from entry `from` of the view's own series, on its downloader. */
+  exactOnView(exact) {
+    return this.#call("exactOnView", { exact });
+  }
+
   #join(kind, { downloader, port, url, certHash, config, sent, unstarted }, issuedAt) {
     this.#downloaders.push(downloader);
     unstarted.catch((e) => this.#emit("failed", { scope: "series", reason: e.message }));
