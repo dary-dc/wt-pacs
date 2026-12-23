@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 15:18 UTC
-heartbeat: 2026-12-23 15:20 UTC
+heartbeat: 2026-12-23 15:21 UTC
 by: u6wWzC3x
-outputs: (none yet)
+outputs: ready to merge: claude/dev-image-paint-settle, d819326fa (PR 748); findings in docs/queue/DEV-IMAGE-PAINT-SETTLE-REVIEW/
 
 ## Plan
 
@@ -23,3 +23,10 @@ Ends "ready to merge: branch, commit" or appends the fix row and its review.
 2026-12-23 15:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. Ready to merge: `claude/dev-image-paint-settle`, `d819326fa` (PR 748), into `claude/release-v0` (still `987a442d2`, its parent).
+CI's failure at `987a442d2` read verbatim: `cp: cannot stat 'lab/paint-settle/fence.js'` in the bundles stage, both platforms.
+No Docker daemon here, so the compose build was not run; each stage's copies were replayed under both ignore files: parent fails with CI's error, fix passes; podman's ignore file emptied `lab/http3-get` at parent, not at fix.
+The test fails at each reverted fix and on three more mutants. One mutant survives (m1: the COPY moved to another stage passes the test, the build fails); m2: an equivalent COPY spelling fails it. Neither blocks: `docs/queue/DEV-IMAGE-PAINT-SETTLE-REVIEW/findings.md`.
+Gate --quick stopped at its prerequisites (no WASM client built; building it installs tools): gate.log. The real build is the release branch's next image run.
+For the owner: the development image failed to build because one folder of test files was not copied into the build step that needs it. The fix copies it, and the check now catches that mistake. It is safe to merge; the first image run after the merge is the proof.
