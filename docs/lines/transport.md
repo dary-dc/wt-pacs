@@ -88,15 +88,15 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **Press behind the fill** (12-22): P 0, P+R −0.8/−1.3 s, owner: [page](../client/evidence/exact-frame-behind-the-fill.md).
   12-23: E passes (build fixed): [page](../client/evidence/exact-frames-as-further-indexes.md); P+R, the exact
-  stream stopped on leaving, J1 −0.1 s: [page](../client/evidence/exact-stream-stopped-on-leaving.md).
-* **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
+  stream stopped on leaving, J1 −0.1 s, fixed after review (PR 780): [page](../client/evidence/exact-stream-stopped-on-leaving.md).
+* **Transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against cold nginx W is 5.4 %
+* **Short transfers against nginx's HTTP/3** (#610, namespace rig): against cold nginx W is 5.4 %
   behind, all pacing; W's frame 0 behind every frame's first packet
-  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The exact frames under loss at mobile round trips** (#603): not gathered (a `lab-get` server path).
-* **The lab host's results unread**: the `-stats` image's path rows; `lab/host/arms.sh` (unrun).
+  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2, pacing call.
+* **Exact frames under loss at mobile round trips** (#603): not gathered (`lab-get` server path).
+* **Lab host results unread**: the `-stats` image's path rows; `lab/host/arms.sh` (unrun).
 * **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
   583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
   #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
