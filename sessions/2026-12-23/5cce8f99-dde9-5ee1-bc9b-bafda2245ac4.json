@@ -1,0 +1,28 @@
+{
+ "input": 258,
+ "read": 22880777,
+ "w5m": 0,
+ "w1h": 228411,
+ "out": 111160,
+ "requests": 134,
+ "side_requests": 0,
+ "start_load": 44227,
+ "peak_context": 257822,
+ "idle_over_5m": 18,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 8.6277,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T08:56:04.704Z",
+ "through": "2026-12-23T12:14:07.289Z",
+ "session_id": "5cce8f99-dde9-5ee1-bc9b-bafda2245ac4",
+ "line": "usage: 134 requests (0 subagent), read 22881k, write 0 5m + 228k 1h, input 258, output 111k, start load 44k, peak context 258k, 0 misses (0 rewritten), 18 waits over 5 min, 0 compactions, ~$8.63 at list price, claude-opus-5-5, through 2026-12-23 12:14 UTC",
+ "branch": "claude/fetch-fill-phone-tools",
+ "remote_session": "cse_01BSzJmyL1ZvZKfMXB6Lb2Bz",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
