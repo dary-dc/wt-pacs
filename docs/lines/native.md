@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the emulated waits from the first ask), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the emulated waits from the first ask; the phone's rows read by the same rule), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -38,7 +38,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   row each second). The emulated switch (#613, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)):
   I1–I4 as predicted, every bound arm moves or re-dials, C0 dies during a fill; D1 made make-before-break. Both are merged
   here, so the harness carries the fixed D1. Its waits now run from a frame's first ask (2026-12-23,
-  `claude/switch-wait-first-ask`, draft #714): D1's re-ask had hidden its dial; at `S_emul` 500 ms D1 and E-os land together. Owed: the phone run (`native-migration.md` §5.3), another row's.
+  `claude/switch-wait-first-ask`, draft #714): D1's re-ask had hidden its dial; at `S_emul` 500 ms D1 and E-os land together. `phone_rows.py` reads `phone.py`'s rows by that rule, with the part of a fill's frame in flight at the loss where a `broken` row holds it, its rounds grouped by the cellular presence they logged as §5.3 asks, a fill with no frame in flight at the switch reported apart (2026-12-23, `claude/phone-rows-reader`, draft #745 into #714's branch, the re-review's fix done; its review owed). Owed: the phone run (`native-migration.md` §5.3), another row's.
 * **Reconnect against migrate, theory and protocol** ([`../native/evidence/native-migration.md`](../native/evidence/native-migration.md),
   PR 582, fixed after its blind review; the fix's review owed). network-change.md's native-migrating row (`R + X(F)`)
   carries the same amplification-limit gap, for that file's line.
