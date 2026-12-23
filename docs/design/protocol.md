@@ -11,30 +11,32 @@ Nothing on this page was run for it. Today's wire, byte for byte: [`../WIRE.md`]
 ```
  reader ──gesture──▶ View.show(i) / play / exact ──▶ controller: want order ──▶ downloader ──▶ wire ──▶ server
                                                                                   │
-   today (A):  the downloader turns the want into asks and runs:   request_frame ×≤4, stream_frames, end_stream
-               the server serves asks before the run; an ask ENDS the run; the client re-asks the rest
-   window (B): the downloader states where the reader is:          window {at, ahead, behind, dir}
-               the server orders the frames itself, skips what it sent or was told is held
-   ranges (C): the downloader puts its want on the wire:           want {ranges in order}
-               the server walks the list, skips what it sent; the order stays the client's
+   today (A):  the downloader turns the want into asks, a run when it ascends:  request_frame ×n, stream_frames
+               the server serves asks before the run; an ask ENDS the run; the rest goes as asks
+   ranges (C): the downloader puts its want on the wire:            want {order, have}
+               the server walks the order, skips what it sent; the order stays the client's
+   window (B): the downloader states where the reader is:           window {at, dir, count, have}
+               the server computes the order itself, skips what it sent or was told is held
 ```
 
-| | A, today | B, one message stating the window | C, a list of ranges |
+| | A, today | C, the want as ranges | B, one message stating the window |
 | --- | --- | --- | --- |
-| client → server kinds | 3 used (`request_frame`, `stream_frames`, `end_stream`) + `end_session`, sent by no client | 2: `window`, `request_frame` | 2: `want`, `request_frame` |
-| messages for a jump during the fill | up to 5: 4 `request_frame`, then `stream_frames` for the rest (read) | 1 | 1 |
-| bytes up for that jump | 4 × 38 + 45 = 197 B (derived) | 58–59 B (derived) | 320–358 B at a 65-frame window (derived) |
-| who orders the frames | the client, by ask order, asks ranked above the run | **the server**, from the client's four numbers | the client |
-| a frame sent twice in a session | possible: the new head, if the ended run had it in flight (read: `downloader.js` `serveWant`) | never: the server keeps what it sent | never: the server keeps what it sent |
-| x sent for each byte needed, protocol's own waste | 1 + f/F per jump that lands on a frame in flight (derived; f the frame, F the frames kept); not measured | 1.00 within a session (derived) | 1.00 within a session (derived) |
-| state the server adds | none | the window, a bit a frame sent | the list, a bit a frame sent |
+| client → server kinds | 2 used (`request_frame`, `stream_frames`); `end_stream` and `end_session` sent by no product client | 2: `want`, `request_frame` | 2: `window`, `request_frame` |
+| messages for a jump under *nearby* | one `request_frame` a missing frame, 4 in flight at a time, each topped up as one lands (read: `serveWant`; `downloader.test.mjs`: "once the head lands, the run's unsent frames are asked in the want's order") | 1 | 1 |
+| bytes up for that jump, 65-frame window | 38 B a missing frame, up to 65 × 38 = 2 470 B (derived) | 74–102 B with a round-robin step, 320–600 B as plain ranges by direction (derived) | 58–60 B (derived) |
+| who orders the frames | the client, by ask order | the client | **the server**, from the client's numbers |
+| a frame sent twice in a session | possible: a jump's new head that a run had in flight (read: `serveWant`); runs are rare under *nearby* | never: the server keeps what it sent | never |
+| state the server adds | none | the order, a bit a frame sent | the order's rule (a port of `wantOrder`), a bit a frame sent |
 
-**The recommendation to discuss: B**, with C as its fallback if the team keeps the order on the client. Each removes the
-downloader's translation of a want into asks and runs, and the server's end of a run on an ask (§5). Neither is shown
-faster: under *nearby* the time a reader waits is the link's, and the one measurement of a server that keeps its run
-through an ask ([`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md), queue row 249's
-candidate 1, measured 2026-10-16) gave the ask a tie or worse alone. What they buy is one message a gesture, no frame
-sent twice, a server the native client can use with four numbers, and fewer lines (§5). What would refute each is in §6.
+**The recommendation to discuss: C**, the client's want on the wire, with `request_frame` kept for one frame now.
+It removes the downloader's translation of a want into asks and runs and the server's end of a run on an ask (§5),
+keeps the order where the state it needs lives (§4, *the two refusals*), and is one message a gesture. **B** is the
+team's choice only if it wants one order for both clients and builds it once, shared by the server and the browser;
+with two copies of the order, the ordering ADR's objection stands. **A at its best** (its advocate's three changes,
+§Advocates) is the conservative path. None is shown faster: the one measurement of a server that keeps its run through an
+ask ([`../client/evidence/ask-during-a-fill.md`](../client/evidence/ask-during-a-fill.md), queue row 249's candidate
+1, measured 2026-10-16) gave the ask a tie or worse alone, its gain the send window's. What would refute each is in §6.
+This recommendation changed after the advocates read the first draft, which put B first (§Advocates).
 
 ## 1 · What a reader does, and the least the server must be told
 
@@ -67,26 +69,38 @@ and the client turns each gesture into that.
 
 `request_frame {frame}`, `stream_frames {from, to}`, `end_stream`, `end_session`, `frame_error` (`common/fod`, read). The
 view's downloader receives the want order and, when nothing is owed and the order's head starts an ascending run of
-at least `askDepth` (4) frames, sends the run as `stream_frames`; otherwise up to 4 `request_frame`s (`serveWant`, read).
-A `request_frame` during a run **ends** it on the server (`planner.rs` `next`); the client re-asks the rest on the
-asked frame's envelope head (`ask`, `issueFill`). No product client sends `end_session` or `end_stream`
-(`../design/api-v0.md` §3: "the transport's `endStream` has no product caller left").
+at least `askDepth` (4) frames, sends the run as `stream_frames`; otherwise up to 4 `request_frame`s, each topped up as
+one lands (`serveWant`, read). Under *nearby* the order alternates sides, so runs come only where the want ascends: the
+dial, the whole series, the keep part (`serveKeep`). A `request_frame` during a run **ends** it on the server
+(`planner.rs` `next`); after a jump the rest goes as asks, and only an explicit ask (`askFor`) re-issues the run on its
+frame's envelope head. No product client sends `end_session` or `end_stream` (`../design/api-v0.md` §3: "the
+transport's `endStream` has no product caller left").
+
+### C · The want as a list of ranges
+
+`{"op":"want","order":[[100,100],[101,101],[99,99],{"mix":[[102,148],[98,84]],"take":[3,1]}],"have":[[0,9]]}`
+replaces the last. Each step is a range, inclusive, descending when its first end is the larger; a `mix` takes `take[k]`
+frames from lane k in turn, a lane that ends giving its turns to the others (`wantOrder`'s own rule: "a side that ends
+giving its share to the other"). The server walks the order, skipping frames it has sent in this session or that
+`have` names; a frame out of range gets its own `frame_error` and the walk goes on. This is the downloader's own `want`
+(glossary: "one `want` message that replaces the last") put on the wire. Without `mix`, the interleaving makes it 33 to
+65 plain ranges at a 65-frame window, 320–600 B by direction; with it, 74–102 B, checked against `wantOrder` at `g` 1
+for each direction (derived, by its advocate; the still order with held groups not checked, it falls back to plain
+ranges). Groups of G need none: whole groups are already ranges (7–9 at `g` 8).
 
 ### B · One message that states the window
 
-`{"op":"window","at":120,"ahead":48,"behind":16,"dir":1}` replaces the last; `{"op":"request_frame","frame":N}` stays
-for one frame now, sent or not (the exact frame, a frame that failed). The server computes the want order the client
-computes today (`wantOrder`, 23 lines), sends its frames in that order, one stream each, skipping every frame it has sent
-in this session. The opening `window` may carry `have`, ranges of frames this device already holds; after it, the server
-knows. `ahead` and `behind` are counts the client derives from its memory window and preset; *wider* and *whole series*
-are larger counts, *on demand* is `ahead 0, behind 0`.
+`{"op":"window","at":N,"dir":-1|0|1,"count":K,"have":[[a,b],…]}` replaces the last. `dir` is the controller's
+direction, set once two steps agree; `count` is frames, the decoded part plus the keep part the client converts from
+its preset's time (*wider* is 10 s of the link's goodput, `downloader.js`: `Math.floor((goodput * cfg.keepMs) /
+frameBytes)`); `have` adds to the server's skip set. The server computes `wantOrder(at, n, g, dir, held)`, cuts it to
+`count` in whole groups, and sends that in order. It needs the same `held` rule (the groups of the last cut, used on a
+one-step turn), so it must see every step. On a level series the level pictures go first, as `want()` orders them.
 
-### C · A list of ranges
-
-`{"op":"want","ranges":[[30,31],[29,29],[32,34],…]}` replaces the last: the client's want order, compressed to runs,
-in its order. The server walks it, skipping frames sent in this session. `request_frame` stays as in B. This is the
-downloader's own `want` (glossary: "one `want` message that replaces the last") put on the wire. The interleaving of
-three ahead for one behind makes it 33–39 ranges at a 65-frame window (derived, `wantOrder` at `n` 56 and 200).
+In both, `request_frame` stays: one frame now, sent before or not, for the exact frame, a truncated frame, a frame
+lost with its decoder, or one the device let go (the in-memory cache drops a frame once full, `cache.js`: `if (inMemory
++ bytes.length > MEMORY_BYTES) return;`). So "the server sent it" is not "the device holds it", and that one message
+covers the gap.
 
 ### Others, and why they are not finalists
 
@@ -129,84 +143,125 @@ Fetched 2026-12-23: RFC 9110, RFC 9218 and the MoQ draft from rfc-editor.org and
 
 ## 4 · Each candidate against the questions
 
-| | A, today | B, window | C, ranges |
+| | A, today | C, ranges | B, window |
 | --- | --- | --- | --- |
-| messages a gesture | a step inside a filled window: 0; a step or jump that moves the head off the run: ≤ 4 asks, then a run | 0 while the window is filled; else 1, at most one an animation frame if coalesced (theory) | as B |
-| bytes up a message | 38 (`request_frame` 120), 45 (`stream_frames` 46–199) | 58–59 | 320–358 at 65 frames; a whole 1000-frame series as one range |
-| frames on their way when the window moves | arrive and are kept (the cache evicts nothing); the run ends; the head may cross twice | arrive and are kept; the server re-orders what it has not written | as B |
-| a lost or late message | the control stream is reliable and ordered on all three wires: no loss inside a session; late, the server serves the old asks for that time | late: the old window's order for that time, frames still kept; no loss | as B |
-| order against priority | asks above the run, each in ask order (`../WIRE.md` §Media streams) | one order, the server's; each stream ranked by its place | one order, the client's |
-| a second quality | a second session to the exact series, its own downloader (read: `View.connectExact`) | the same, one window a session; or a `quality` field to one session (the one-downloader design's question, not this page's) | the same |
-| a resume after a reconnect | the downloader re-asks what it is owed by its records | one `window` with `have`: the server's state is rebuilt from it | one `want`; held frames left out of it by the client |
-| state the client keeps | the want, the run's frames, the ended set, asks in flight, asks on the wire, the epoch | the last window sent | the last want sent |
-| state the server keeps | ≤ 8 asks in hand, the run's position | the window, a bit a frame sent, a position | the list, a bit a frame sent, a position |
-| WebTransport streams | a stream a frame, asks above the run | a stream a frame, ranked by its place in the order | as B |
-| a WebSocket | one ordered stream: the frames in send order | the same: send order is the server's order | as B |
+| messages a gesture | inside a held window: 0; a step or jump with frames missing: one `request_frame` a missing frame, 4 at a time | 0 while the window is held; else 1, at most one an animation frame if coalesced (theory) | as C, but every step, for the `held` rule |
+| bytes up a message | 38 (`request_frame` 120), 45 (`stream_frames` 46–199) | 74–102 with `mix`; a whole series as one range | 58–60; 74 with `have` `[[0,55]]` |
+| frames on their way when the window moves | arrive; the run ends; a head the run had in flight crosses twice | arrive; the server re-orders only what it has not written to the transport, up to Chromium's 6 MiB of credit behind it (`../WIRE.md` §Proposed) | as C |
+| a lost or late message | the control stream is reliable and ordered on all three wires: no loss inside a session; late, the server serves the old asks for that time | late: the old order for that time; no loss | as C |
+| order against priority | asks above the run, each in ask order (`../WIRE.md` §Media streams) | one order, the client's; each stream ranked by its place | one order, the server's |
+| a second quality | a second session to the exact series, its own downloader (`View.connectExact`, read) | the same; the exact session sends `request_frame` only | the same; a `quality` field to one session is the one-downloader design's question, not this page's |
+| a resume after a reconnect | the downloader re-asks what it is owed by its records | one `want` with `have` | one `window` with `have` |
+| a frame sent but not held | asked again by its records | `request_frame` | `request_frame` |
+| state the client keeps | the want, the records, the run's frames, the ended set, asks in flight, asks on the wire, the epoch, the group chains | the want, the records, the epoch, the group chains | the same as C, and the last window, and still the order for its decodes and cache reads |
+| state the server keeps | ≤ 8 asks in hand, the run's position | the order, a bit a frame sent, a position | the same, and the order's rule |
+| WebTransport streams | a stream a frame, asks above the run | a stream a frame, ranked by its place | as C |
+| a WebSocket | one ordered stream: send order | the same: send order is the order | as C |
 | raw QUIC (`wt-pacs/1`) | the same bytes as WebTransport | the same | the same |
 
 **The two refusals, read again.**
 
 * [`reject-server-cancel.md`](../adr/reject-server-cancel.md) ruled on *latency*: does dropping asks the server still
   holds bring the wanted frame sooner? Measured no, but at `D ≈ 1` and three unique frames, which the ADR itself calls
-  "not a strong null". Today's goal adds bytes. Under B and C a frame in flight when the window moves is still kept by
-  the cache, so dropping it saves no byte the reader would not use on a turn back. **The refusal stands, for a new
-  reason**: nothing in flight is waste while the cache keeps it (theory). It would not stand for a client that keeps
-  nothing.
+  "not a strong null". Today's goal adds bytes. A frame in flight when the window moves is kept by the coded cache
+  while it has room, so dropping it saves no byte the reader would not use on a turn back. **The refusal stands, for a
+  new reason**, under every candidate: nothing in flight is waste while the cache keeps it (theory). It would not stand
+  for a client that keeps nothing, as the native client does today (`cache: None`, its advocate read).
 * [`reject-server-ordering.md`](../adr/reject-server-ordering.md) ruled on three arguments. "Last-ask-wins is the wrong
-  rule": B uses no ask recency, it states one window. "A second, competing scheme … only the client knows the cursor
-  position, the direction of travel, what is already cached, and the reader's speed": B sends the cursor, the direction
-  and what is held, so the server's order is the only one, not a second; the reader's speed it does not get, and today's
-  want order does not use it either (`wantOrder`'s arguments, read). "The saving is bounded by one frame time": that
-  bound is on latency and still holds. **The refusal does not rule on B**: B is not argued on latency. C keeps the order
-  on the client and does not touch the ADR at all.
+  rule": no candidate uses ask recency. "The saving is bounded by one frame time": a latency bound, and no candidate is
+  argued on latency. The third decides: "only the client knows the cursor position, the direction of travel, what is
+  already cached, and the reader's speed". **It still rules against B.** B's numbers carry the cursor and the
+  direction, but the order also rests on what the client alone holds: the groups the last want decoded (`held`, used on
+  a one-step turn), where a group under decode starts, the decoded and kept parts, the level pictures, frames withheld.
+  The client keeps ordering its decodes and cache reads by the same order (`store.want(this.want(), …)`), so B makes
+  two copies of the order. One implementation shared by the server and the browser (the browser already runs WASM)
+  would answer it; short of that, the objection stands. **C agrees with the ADR**: "The client encodes priority as
+  ask order" becomes one statement of that order that replaces the last. It does undo the ADR's §5 "the server keeps
+  no ask queue": C's server holds the order and a set of frames sent.
 
 ## 5 · What changes in the code, counted, and a frame sent twice
 
 Counted by reading at `f893d7743`, lines including comments; not built, so a build's count will differ.
 
-| | B | C |
+| | C | B |
 | --- | --- | --- |
 | client, goes (`downloader.js`) | the run and ask translation: `serveWant` 33 → about 10, `forgetEnded` 9, `waitedOn` 4, `nextRun` 5, `runEnd` 5, `fillHandlers` 25, `issueFill` 9, `addToFill` 7, `ask`'s hold and release in 26, and the state `wanted`, `ended`, `runs`, `asksInFlight`: about −130 | the same, about −130 |
 | client, goes (`frame-session.ts`, `ws-session.ts`) | `fillFrames`, `endStream` and the run's bookkeeping | the same |
-| client, added | the window's four numbers from the controller, `have` from the cache: about +20 | ranges from the want: about +10 |
+| client, added | the want to ranges and `mix`: about +25 | the window's numbers, `have`: about +20; the order stays (it orders decodes) |
 | server, goes (`planner.rs`, `common/fod`) | the run (`Fill`, `fill_step`, `fill_range`, the lab lever `fill_resumes`), `EndStream`, `EndSession`: about −90 | the same, about −90 |
-| server, added | the want order in Rust (`wantOrder` is 23 lines in JS), a bit a frame sent, `have`: about +60 | a range list cursor and a bit a frame: about +40 |
+| server, added | the order's walk, `mix`, a bit a frame sent: about +50 | `wantOrder` and `decodedCount` in Rust (about 30 lines in JS), the level rule, a bit a frame sent: about +70, or one shared implementation |
 | message kinds, client → server | 4 → 2 | 4 → 2 |
-| the native client | sends four numbers; reuses the server's order | must carry the want order itself, as the browser client does |
+| the native client | puts its own order on the wire (`client/native/src/view.rs` `want`, nearest first, no direction, no groups) | sends numbers; the server's order replaces its own on the wire |
 | tests that go | `planner.rs`'s run tests (about 8), the downloader's run and re-ask tests | the same |
+| the lab | 37 lab files speak `request_frame` or `stream_frames` (its advocate's count); `request_frame` stays, the runs' callers change | the same |
 
-**A frame sent twice** (derived, not measured). Today, a jump whose new head the ended run had in flight sends that
-frame again (`serveWant`: "The head is asked at once, so a head the ended run had in flight crosses twice"). With F the
-bytes of the frames kept and f the head's, that is **1 + f/F sent for each byte needed** a jump: for `dbts_a1`, a
-frame of 56, about **1.018** a jump that lands on a frame in flight, and 1.00 for every other gesture. B and C keep a
-bit a frame sent and so send none twice in a session: **1.00**. Across a reconnect all three resend a frame cut mid-way
-(its bytes so far are lost, the cut part's share); B's `have` and today's records keep every held frame from crossing
-again. "Needed" here is a frame the preset keeps; what the preset fetches and the reader never sees is the preset's
-cost, not the wire's, and is the same under each candidate.
+**A frame sent twice** (derived, not measured). Today, a jump whose new head a run had in flight sends that frame again
+(`serveWant`: "The head is asked at once, so a head the ended run had in flight crosses twice"). With F the bytes of the
+frames kept and f the head's, that is **1 + f/F sent for each byte needed** a jump: for `dbts_a1`, a frame of 56, about
+**1.018** for a jump that lands on a frame a run has in flight, and 1.00 for every other gesture. Under *nearby* runs
+are rare (§2 A), so this is a minority case, its frequency not measured. B and C keep a bit a frame sent and send none
+twice in a session: **1.00**. Across a reconnect all three resend a frame cut mid-way (its bytes so far are lost); `have`
+and today's records keep every held frame from crossing again. A frame sent but dropped by a full in-memory cache is
+asked again under every candidate. "Needed" is a frame the preset keeps; what the preset fetches and the reader never
+sees is the preset's cost, the same under each candidate.
 
 ## 6 · What decides, and what would refute each
 
-* **A against B or C, the reader's wait**: theory says a tie under *nearby* on a link where the frame, not the round
-  trip, dominates (the ordering ADR's bound); refuted if a jump during the fill waits longer under B than A beyond the
-  A/A spread, interleaved, on row 249's cells. B is refused as the default then.
-* **B against C, where the order lives**: decided by the team, not by a run: B puts one order in the server for both
-  clients and loses nothing the client knows today; C keeps it on the client and touches no ADR. A measurement cannot
-  tell them apart unless their orders differ.
-* **The bytes**: refuted if a trace of today's product shows no frame sent twice over a reading session (the head case
-  may be rare); then B's and C's gain is code alone.
+* **The reader's wait, C or B against A**: theory says a tie under *nearby* where the frame, not the round trip,
+  dominates (the ordering ADR's bound), and the reordering reaches only what is not yet written to the transport.
+  Refuted if a jump during a fill waits longer than under A with the send-window lever, beyond the A/A spread
+  (×0.980–1.008, `ask-during-a-fill.md`), interleaved, on row 249's cells. The candidate is refused as the default then.
+* **C against B, where the order lives**: the team's call. B needs one shared order (or a golden table both suites
+  check) and a server deploy for each change to a preset or the 3:1 rule; C keeps both clients' orders their own and
+  their policy client-only.
+* **Worth changing the wire at all**: refuted, and A at its best kept, if a trace of today's product under *nearby*
+  shows a frame sent twice under 1 % of bytes and few jumps during a run, **and** a built C does not come out lower in
+  lines once the downloader's and the lab's tests are ported.
 
 ## Advocates
 
-*To come: an advocate for today's messages and one for each finalist, each from a session that wrote none of this page.*
+Each from a session that wrote none of this page, reading the first draft (`68f929564`) and the code, 2026-12-23. Their
+corrections are taken above; what stays is their case.
+
+**For A, today's messages.** *Corrections taken:* two kinds used, not three; a jump goes as asks, not a run; runs are
+rare under *nearby*; "kept" depends on the cache. *A at its best*, three changes and no new state: (1) remove
+`end_stream` and `end_session`, which no client sends, as the ordering ADR says of an ignored message ("an ignored
+message is worse than no message"); (2) a `request_frame` for a frame the server is still writing rides that stream,
+so the head never crosses twice, with no client change (`deliver` resolves a waiter by index whatever stream carries
+it); (3) the send-window lever, where the measured gain came from. *Its case:* the closest thing to B and C, a run kept
+through an ask, lost alone (read); a server that cannot reorder cannot order wrongly (read, the ADR); the client knows
+what four numbers cannot say (read); the bytes up are under 0.1 % of a DBT frame's (derived); 37 lab files and every
+past measurement speak today's wire (read). *Would change its mind:* a trace where jumps during a run are common and
+twice-sent bytes exceed about 1 %; a built B or C that is lower in lines with the tests ported.
+
+**For C, the want as ranges.** *Corrections taken:* the plain range counts by direction; the native client already has
+its own order; B's numbers lose client state, so the ordering ADR still applies to B; C does touch the ADR's §5; a
+client that lets a frame go needs `request_frame`. *Its case:* the order needs decoder and cache state only the client
+has (read); C's server only executes the order it is given (read, the ADR); policy changes never touch the server
+(derived); both clients already make an order and C puts it on the wire unchanged (read); `mix` costs 15–45 B over B
+(derived). *Its weaknesses:* `mix` is about 10 lines of server logic; the still order with held groups is unchecked;
+each client keeps its own order code. *Would change its mind:* B carrying that state in a few fields, shown by a test
+that diffs the two orders; the team choosing one order for both clients.
+
+**For B, the window.** *Corrections taken:* `wantOrder` takes no counts, so the message is `at`, `dir`, `count`, not
+`ahead` and `behind`; *wider* is time converted on the client; the cache's in-memory part drops a frame once full; the
+order does not leave the client; 58–60 B. *Its case:* one message a gesture (read); the server knows the whole order,
+so its disk reader can plan further than `ASKS_AHEAD` (8) (derived; the disk gain theory); the native client sends a
+few numbers (read). *Its weaknesses:* two copies of the order unless one implementation is shared; each change to the
+order needs a server deploy; reordering reaches only what is not written to the transport; the `held` rule needs every
+step on the wire. *Would change its mind:* the order not shareable as one implementation, or a shared table drifting
+in a test; the team wanting to tune the order on the client without a deploy.
 
 ## For the owner, in plain words
 
-Today the browser decides, frame by frame, what to fetch, and tells the server in two kinds of message: "this frame"
-and "this run of frames". A jump while frames are arriving makes the server stop the run, so the browser asks again for
-the rest, and can be sent a frame twice. The proposal is that the browser says, in one short message, where the reader
-is, which way they are going and how many frames around them it wants; the server works out the order, remembers what
-it has sent and never sends a frame twice. That is one message per gesture in place of up to five, about 130 lines fewer
-in the browser and roughly even on the server, and the native client gets the same order for four numbers. It is not
-shown to be faster: on today's links the wait is the link's, and the one comparable measurement was a tie. If the team
-prefers the browser to keep deciding the order, the second option sends the browser's whole list instead, with the same
-gains in lines and repeats. Nothing changes until the team chooses and a timed comparison passes.
+Today the browser decides what to fetch and tells the server one frame at a time, four at once, or, when the frames it
+wants run upward, as a run. After a jump that is one message per missing frame, up to 65 for a large series, and a
+frame a run had already sent can be sent a second time. The proposal is that the browser send its whole list of
+wanted frames, in its order, as one short message that replaces the last; the server walks that list, remembers what
+it has sent and never sends a frame twice. A single message, "this frame now", stays for the exact frame and for a
+frame that went wrong. That is one message a gesture, about 130 lines fewer in the browser and roughly even on the
+server. The other option, the browser saying only where the reader is and which way they go, is shorter on the wire,
+but the server would then have to repeat the browser's ordering rule, which depends on what the browser has decoded;
+it is worth it only if the team wants one ordering for the browser and the native app, built once. Neither option is
+shown to be faster: on today's links the wait is the link's, and the one comparable measurement was a tie. Nothing
+changes until the team chooses and a timed comparison passes.
