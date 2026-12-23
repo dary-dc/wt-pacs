@@ -88,6 +88,8 @@ load. *Never run*: Firefox, WebKit.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
+* **The deployment from zero** (a reading, 2026-12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR
+  740; proposes the two containers trimmed now, one binary under systemd as the target; its blind review is owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
