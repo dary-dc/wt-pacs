@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 19:50 UTC
-heartbeat: 2026-12-23 19:50 UTC
+heartbeat: 2026-12-23 19:51 UTC
 by: aE1tq8aA
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or blockers with FIX rows appended.
 
 ## Resume
 
+2026-12-23 19:51 UTC: 2026-12-23 20:05 UTC: diff read; the patch's cause confirmed in quinn-proto 0.11.19 bbr/mod.rs (is_min_rtt_expired unwrap_or(true) at 213-219). Next: build in /tmp/claude-0/rv (worktree at ddf96f1a1), run the test, redo mutants (None back; is_zero clause dropped), then recompute the rows.
 2026-12-23 19:50 UTC: claimed. Next: the brief.
 
 ## Result
