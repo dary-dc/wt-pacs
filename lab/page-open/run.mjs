@@ -14,7 +14,7 @@
  * OWN_HOST=1 runs the product page reading the transport file against the same page dialling its own host.
  * RELAY_CPU=N runs every relay on core N alone, out of the reach of the browser's threads.
  * HOST=dns runs as root: it binds 443 and 53 and gives the browser its own resolv.conf.
- * NGINX=ROOTFS (with HOST=dns) serves the page from the release image's nginx, unpacked at ROOTFS, in place of h3-host.
+ * NGINX_ROOTFS=DIR (with HOST=dns) serves the page from the release image's nginx, unpacked at DIR, in place of h3-host.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -45,7 +45,7 @@ const OWN_HOST = Boolean(process.env.OWN_HOST);
 const RENDERED = ["viewer-file", "viewer-own-host"];
 // NGINX: static.test speaks HTTP/2 alone, alt.test adds Alt-Svc for HTTP/3, h3.test Alt-Svc and an HTTPS record;
 // a transport on 443 listens on wtIp, since nginx's HTTP/3 holds UDP 443 on the page's address.
-const NGINX = process.env.NGINX;
+const NGINX = process.env.NGINX_ROOTFS;
 const RELEASE_PLANES = {
   today: { page: "static.test", wt: "static.test" },
   "h3-alt-svc": { page: "alt.test", wt: "alt.test" },
@@ -207,6 +207,8 @@ for (const s of SERVERS) {
     "--cert-pem", path.join(T, "cert.pem"), "--key-pem", path.join(T, "key.pem"),
     // Inert for a variant that sends no `?ask=`, so every variant runs on one server. R1's variant needs it.
     "--opening-ask",
+    // A transport on a name of its own admits the page origins, as its deploy would have to; a list replaces the default.
+    ...(NGINX ? ["static", "alt", "h3"].flatMap((n) => ["--allow-origin", `https://${n}.test`]) : []),
   ], fs.openSync(path.join(T, `server${s.name}.log`), "a"));
 }
 if (HOST === "dev") {
@@ -251,6 +253,8 @@ function releaseNginx() {
     .replace(/\$\{SERIES\}/g, "us_cine_smoke").replace(/\$\{EXACT_SERIES\}/g, "")
     .replace("${WT_ORIGINS}", ["static", "alt", "h3", "wt"].map((n) => `https://${n}.test:*`).join(" "))
     .replace("${VISIT_REPORT}", "").replace("${WEBSOCKET}", "")
+    // The downloader's inline script is not 'self': the policy goes, as h3-host sent none.
+    .replace(/^\s*add_header Content-Security-Policy .*\n/m, "")
     .split(/^(?=server \{)/m);
   const listen = `listen 127.0.0.1:${TCP_SRV} ssl; listen 127.0.0.1:${TCP_SRV} quic reuseport;`;
   const site = (name, altSvc, first) => body
@@ -261,7 +265,7 @@ function releaseNginx() {
   fs.writeFileSync(path.join(T, "site.conf"), head + site("static.test", false, true) + site("alt.test", true) + site("h3.test", true));
   fs.mkdirSync(path.join(T, "ngx"));
   fs.writeFileSync(path.join(T, "nginx.conf"),
-    `pid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
+    `user root;\npid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
     ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") +
     `  include ${T}/site.conf;\n}\n`);
   start(path.join(NGINX, "lib/ld-musl-x86_64.so.1"), ["--library-path", `${NGINX}/lib:${NGINX}/usr/lib`,
