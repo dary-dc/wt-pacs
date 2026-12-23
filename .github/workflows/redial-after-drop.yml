@@ -44,7 +44,7 @@ jobs:
       - name: The page's transport
         run: bash client/transport/ts/build.sh --product
       - name: The rounds
-        run: lab/redial-after-drop/run.sh --rounds 1
+        run: lab/redial-after-drop/run.sh --rounds 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
