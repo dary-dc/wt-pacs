@@ -33,7 +33,7 @@ frames is written before the exact ask, under quinn's default send window of 10 
 
 ## What was built (E under lab keys, the release's defaults unchanged)
 
-At `230633ff2` on `claude/one-downloader-trial` (from `claude/one-connection-trial` `d9e6158a4`):
+At `230633ff2` on `claude/one-downloader-trial` (from `claude/one-connection-trial` `d9e6158a4`; after the run, `8a40b0340` honours the `exact` message only under the key and reads the decoders' options from `cfg` by name, for `consumer.test.mjs`'s key check, the run's behaviour unchanged):
 
 | part (U:§1) | where | its test, mutated |
 | --- | --- | --- |
