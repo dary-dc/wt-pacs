@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 01:35 UTC
-heartbeat: 2026-12-23 02:28 UTC
+heartbeat: 2026-12-23 02:33 UTC
 by: HgpTLvgF
-outputs: claude/on-demand-from-kept 8d2666748
+outputs: claude/on-demand-from-kept d37bb2803, PR 702
 
 ## Resume
 
@@ -17,3 +17,11 @@ outputs: claude/on-demand-from-kept 8d2666748
 2026-12-23 01:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Page docs/client/evidence/on-demand-past-the-decoder.md on claude/on-demand-from-kept (d37bb2803), draft PR 702 into claude/release-v0; protocol pushed at 0e3e8c958 before the first counted run; rows lab/on-demand-scroll/rows/ (g1024 5 rounds, ct512 3; 140 runs, no failure; ct512 round 2 cut twice by session limits, discarded and rerun whole).
+Measured (product viewer, headless Chromium 159, one 4-core host, synthetic 64-frame HTJ2K, unchecked frames, loopback): by the pre-registered bar none clears it: it asked +0.10 at 20 steps/s, where today already shows 0.94 of the steps (the bar's error, kept as set and named).
+Outside the bar: only (c) from kept helps: 1024² at 30/s, 0.95 of the steps' own frames shown vs today 0.52 (A/A 0.01), wait 2 ms vs ~27 ms at every speed, for the series decoded and held (128 MiB) and ~1.4 s decoder time at the open. (a) shows fewer own frames (0.22), (b) halves a scroll back (0.52 vs 1.00), holds 1 frame. 512²: every arm shows every step to 40/s.
+Host saturates at 40/s on 1024² (step-to-paint path, CPU <= 0.44): nothing claimed there.
+Gate: stops at prerequisites here (no wasm-pack); CI's run is the gate's. No fix row appended: the defect is the known limit already documented; whether to build (c) waits on ON-DEMAND-FROM-KEPT-REVIEW, whose advocates also owe each loser's re-check (no advocate fixed the designs before the run).
+For the owner: on demand throws away frames decoded after you pass them, so a fast scroll draws about half its slices; your option (c) decodes the slices around you from the copies on the device and drew 95 %, each at once, for memory and some decoding at the open. My pre-set test could not be passed at 20 slices/s because today is already near perfect there; that is the test's fault, not a result against (c).
+Owner decision: build (c) for on demand after the review, yes or no.
