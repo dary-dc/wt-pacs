@@ -73,7 +73,7 @@ and the fix. These runs show only that the fix does not make the test fail. Othe
 `an_ask_finishes_ahead_of_the_fill_queued_before_it` 5 times and `a_goodbye_right_after_the_asks_still_gets_every_frame`
 once; after, the ask test 5 times (FLAKY-CHECKS-FIX's two tests, fixed on its branch). Row 5 has no summary line,
 because a ledger commit rewrote its log while it was being written; its exit code (0) holds. Whole suite 12.3–13.3 s
-a run; the host was not saturated (load average under 1 on 4 cores).
+a run; the load average was 0.6–0.8 on 4 cores, read once at run 6; the runs mostly wait on the tests' timers.
 
 Also, from 38 whole-suite runs of an instrumented `d38be878b` binary (`experiments/instrumented-whole-suite.rows`,
 compiles running beside some of them): no flight above 2. Five runs failed on other tests, the two FLAKY-CHECKS-FIX fixes on its branch
