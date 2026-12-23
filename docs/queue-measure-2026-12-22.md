@@ -347,6 +347,8 @@ Closes 2026-12-29 23:59 UTC.
 | WIRE-ASKS-TRIM-REVIEW | 12-22 22:35 | WIRE-ASKS-TRIM done | blind, §Reviews; not merged | 12-29 12:00 |
 | WIRE-ASKS-TRIM-FIX (appended by WIRE-ASKS-TRIM-REVIEW, 12-23 00:10: B1; m1, m2, n1, n2) | 12-23 00:10 | — | `claude/wire-asks-trim`, PR 687 updated; CI's gate green on a `claude/release-*` push of its tip | 12-28 12:00 |
 | WIRE-ASKS-TRIM-FIX-REVIEW | 12-23 00:10 | WIRE-ASKS-TRIM-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| CRAFTED-PORT-RACE (appended by WIRE-ASKS-TRIM-FIX-REVIEW, 12-23 01:24: m1) | 12-23 01:24 | — | `claude/crafted-port-race` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| CRAFTED-PORT-RACE-REVIEW | 12-23 01:24 | CRAFTED-PORT-RACE done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT (appended by SURFACE-CENSUS, 12-22 22:35) | 12-22 22:35 | SURFACE-CENSUS-REVIEW done | `claude/url-aliases-out` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | URL-ALIASES-OUT-REVIEW | 12-22 22:35 | URL-ALIASES-OUT done | blind, §Reviews; not merged | 12-29 12:00 |
 | URL-ALIASES-OUT-FIX (appended by URL-ALIASES-OUT-REVIEW, 12-22 23:52: B1; m1) | 12-22 23:52 | — | `claude/url-aliases-out`, PR 685 updated; CI's gate green | 12-28 12:00 |
@@ -2478,6 +2480,21 @@ red step other than B1's is reported, fixed if it is this branch's, or the row e
 Blind, §Reviews: B1 closed and CI's whole gate read green on the fix's tip; m1, m2, n1, n2 closed; nothing else changed.
 Ends "ready to merge: branch, commit" or fix rows.
 
+
+### CRAFTED-PORT-RACE (appended by WIRE-ASKS-TRIM-FIX-REVIEW, 12-23 01:24: m1)
+
+*Plan.* From `docs/queue/WIRE-ASKS-TRIM-FIX-REVIEW/findings.md` m1. Decided: the test only, no product change.
+`client/viewer/crafted.mjs:29-39` binds UDP to a free port, then TCP to the same number, unreserved: CI run 51211258498
+attempt 1 failed there with `EADDRINUSE` on a docs-only commit. Simplest first: bind TCP to port 0, then UDP to TCP's
+number, retrying both on `EADDRINUSE` a bounded number of times; else the reverse order with the same retry. Ruled out
+if the test then dials a port other than the transport file's. Checked by: a test that holds the first port it would
+take and fails before the fix, passes after; the gate's crafted step green; CI's `gate` on a `claude/release-*` push of
+the tip read whole (`claude/release-v0`'s own red `docs/lines/release.md` step, run 51208511734, is not this row's: name
+it if still there).
+
+### CRAFTED-PORT-RACE-REVIEW (appended by WIRE-ASKS-TRIM-FIX-REVIEW, 12-23 01:24)
+
+Blind, §Reviews: the test fails first, the mutant redone, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 ### URL-ALIASES-OUT
 
 *From SURFACE-CENSUS* (`claude/surface-census:docs/surface-census.md` (PR 677) U1, `docs/surface-census/client.md` C3–C4). *Plan.* `?view=`'s refusal goes (the option died with the page view; a stale link then opens the one view); `?fill=0` and `?window=v0`, aliases of `?preset=`, go once every setter (README, `client/README.md`, `check.mjs`, `demo-check.mjs`, `series-check.mjs`, `level-check.mjs`, `crafted.mjs`, `lab/`'s order trace, levers and check page) is rewritten to `?preset=`; `docs/design/api-v0.md` D3's "`?window=v0` stays" is about the preset, not its alias: quote it and say so. A crafted link with an old alias: refused by name or ignored, whichever `crafted.mjs` makes the rule, with a test that fails first. The viewer check green on every arm that used an alias.
