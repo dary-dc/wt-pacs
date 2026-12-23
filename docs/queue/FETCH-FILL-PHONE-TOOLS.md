@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 09:51 UTC
+heartbeat: 2026-12-23 10:04 UTC
 by: XB6Lb2Bz
-outputs: claude/fetch-fill-phone-tools 0f3cf04d0, PR 730 (draft)
+outputs: claude/fetch-fill-phone-tools a6fda72ac, PR 730 (draft)
 
 ## Plan
 Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 10:04 UTC: a6fda72ac: first dry run's rows committed (51293865938: every try done, fill moved 16/16; its reading showed three tool faults, fixed and tested); second dry run 51304791373 a6fda72ac in_progress at the fixed tools. Next: the page's dry-run paragraph and Read-by wording, then read the second run into 2026-12-23-phone-dry-2/, then ledger.py done
 2026-12-23 09:51 UTC: dry run 51293865938: the cell step still running at 09:51. Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/, the dry run's paragraph in §The phone cell, then ledger.py done
 2026-12-23 09:32 UTC: dry run 51293865938: the cell step running since about 09:20. Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/, the dry run's paragraph in §The phone cell, then ledger.py done
 2026-12-23 09:11 UTC: waiting on dry run 51293865938 (the server step was building at 09:50). Next: its artifact into docs/transport/evidence/frames-over-http3/2026-12-23-phone-dry/ (gh api .../actions/runs/51293865938/artifacts), the dry run's paragraph in §The phone cell, then ledger.py done
