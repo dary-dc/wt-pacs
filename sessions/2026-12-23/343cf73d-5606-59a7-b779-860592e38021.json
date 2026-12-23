@@ -1,0 +1,28 @@
+{
+ "input": 411,
+ "read": 30158364,
+ "w5m": 178734,
+ "w1h": 222519,
+ "out": 130163,
+ "requests": 212,
+ "side_requests": 62,
+ "start_load": 44211,
+ "peak_context": 251930,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 11.3104,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T01:31:48.335Z",
+ "through": "2026-12-23T02:33:16.616Z",
+ "session_id": "343cf73d-5606-59a7-b779-860592e38021",
+ "line": "usage: 212 requests (62 subagent), read 30158k, write 179k 5m + 223k 1h, input 411, output 130k, start load 44k, peak context 252k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$11.31 at list price, claude-opus-5-5, through 2026-12-23 02:33 UTC",
+ "branch": "claude/frames-over-http3-design",
+ "remote_session": "cse_01BSzJmxbgrV485YwXvyYnLE",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
