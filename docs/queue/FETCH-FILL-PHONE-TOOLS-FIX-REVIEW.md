@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:19 UTC
-heartbeat: 2026-12-23 13:19 UTC
+heartbeat: 2026-12-23 13:21 UTC
 by: L7G3pymM
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 13:21 UTC: 13:35: tests 74 pass at 6572aa4cc; 20 mutants on handover.py redone (the findings' 13 classes and the new held-stop code), 19 killed, one survivor at the noise rule's exact equality (minor). Next: the script's B1, the page (m1, m2, n1, minutes), dry run 4's trial rerun, scratch merge line-doc size, gate --quick
 2026-12-23 13:19 UTC: claimed. Next: the brief.
 
 ## Result
