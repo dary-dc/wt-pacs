@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 17:51 UTC
+heartbeat: 2026-12-23 18:02 UTC
 by: fiEUu1wf
 outputs: claude/native-load-run e300fcd22
 
 ## Resume
 
+2026-12-23 18:02 UTC: smoke 2 run 51399308074 in progress; gate step for readings/summary tests added locally (uncommitted). Next: read smoke 2, then plan pilot.
 2026-12-23 17:51 UTC: e300fcd22: smoke 2 (first smoke found browser kill and switch-count bugs, fixed). Next: read smoke 2 (gh api actions/runs?branch=claude/native-load-run), then plan.json mode pilot.
 2026-12-23 17:47 UTC: A2 pushed at 61589fc45; smoke run 51397810342 in progress (3 jobs). Next: read smoke rows/logs, fix driver, then plan.json mode pilot, amend timeouts/saturated N, then counted.
 2026-12-23 17:44 UTC: 3640f1635 pushed: driver lab/load-by-transport + workflow (smoke mode) + --ack-every lever. Next: read the smoke run (gh api actions/runs?branch=claude/native-load-run), fix, then A2 amendment (WS' A/A, police form, flood pilot, no lab-get feature) into the page, pilot, counted.
