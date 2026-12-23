@@ -1,0 +1,40 @@
+--- a/src/congestion/bbr/mod.rs
++++ b/src/congestion/bbr/mod.rs
+@@ -62,7 +62,7 @@ pub struct Bbr {
+ 
+ impl Bbr {
+     /// Construct a state using the given `config` and current time `now`
+-    pub fn new(config: Arc<BbrConfig>, current_mtu: u16) -> Self {
++    pub fn new(config: Arc<BbrConfig>, now: Instant, current_mtu: u16) -> Self {
+         let initial_window = config.initial_window;
+         Self {
+             config,
+@@ -85,7 +85,7 @@ impl Bbr {
+             min_cwnd: calculate_min_window(current_mtu as u64),
+             prev_in_flight_count: 0,
+             exit_probe_rtt_at: None,
+-            probe_rtt_last_started_at: None,
++            probe_rtt_last_started_at: Some(now),
+             min_rtt: Default::default(),
+             exiting_quiescence: false,
+             pacing_rate: 0,
+@@ -408,7 +408,7 @@ impl Controller for Bbr {
+         self.max_bandwidth
+             .on_ack(now, sent, bytes, self.round_count, app_limited);
+         self.acked_bytes += bytes;
+-        if self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min() {
++        if self.min_rtt.is_zero() || self.min_rtt > rtt.min() || self.is_min_rtt_expired(now, app_limited) {
+             self.min_rtt = rtt.min();
+         }
+     }
+@@ -537,8 +537,8 @@ impl Default for BbrConfig {
+ }
+ 
+ impl ControllerFactory for BbrConfig {
+-    fn build(self: Arc<Self>, _now: Instant, current_mtu: u16) -> Box<dyn Controller> {
+-        Box::new(Bbr::new(self, current_mtu))
++    fn build(self: Arc<Self>, now: Instant, current_mtu: u16) -> Box<dyn Controller> {
++        Box::new(Bbr::new(self, now, current_mtu))
+     }
+ }
+ 

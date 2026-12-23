@@ -2,10 +2,14 @@
 """The trial of docs/native/evidence/first-version.md §5: emulated.py's namespaces, each path shaped to R = 80 ms and
 20 Mbit/s, the three arms in a seeded order per round, one directory of rows per run.
 
-  first_version.py OUT --seed N [--cells W-read,B-dead] [--rounds 12] [--bin DIR] [--no-netem]
+  first_version.py OUT --seed N [--cells W-read,B-dead] [--rounds 12] [--bin DIR] [--servers A=DIR,B=DIR] [--trace]
+                   [--no-netem]
+  --servers    each round runs every arm against each named series-server build, all in one seeded order; a server's
+               runs go under OUT/NAME, read by first_version_rows.py OUT/NAME
+  --trace      the server's controller trace (a telemetry build) and the client's mobile link captured, per run
   --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
 
-Root, iproute2, nftables and openssl; series-server, pack-series and switch-client built in --bin first.
+Root, iproute2, nftables, openssl (tcpdump with --trace); series-server, pack-series and switch-client built in --bin first.
 """
 import argparse
 import os
@@ -141,11 +145,16 @@ def server_gone():
         time.sleep(0.05)
 
 
-def run(bench, d, cell, arm, phi_s):
+def run(bench, d, cell, arm, phi_s, server_bin=None, trace=False):
     networks, reader, moment, kind = CELLS[cell]
     d.mkdir(parents=True, exist_ok=True)
     emulated.before(networks)
-    bench.start_server(d / "server.log")
+    capture = None
+    if trace:
+        os.environ.update(WTPACS_CC_TRACE=str(d / "cc.jsonl"), WTPACS_LOSS_TRACE=str(d / "loss.jsonl"))
+        capture = subprocess.Popen(["ip", "netns", "exec", "sw-cli", "tcpdump", "-i", "cell", "-n", "-s", "96",
+                                    "-w", str(d / "cell.pcap"), "udp"], stderr=subprocess.DEVNULL)
+    bench.start_server(d / "server.log", server_bin=server_bin)
     while signal.sigtimedwait({signal.SIGUSR1}, 0) is not None:
         pass
     rows = d / "rows.tsv"
@@ -166,6 +175,9 @@ def run(bench, d, cell, arm, phi_s):
         subprocess.run(["ip", "netns", "exec", "sw-rt", "nft", "delete", "table", "ip", "dead"], capture_output=True)
         bench.stop_server()
         server_gone()
+        if capture:
+            capture.terminate()
+            capture.wait()
     return client.wait()
 
 
@@ -176,13 +188,16 @@ def main():
     p.add_argument("--cells", default=",".join(CELLS))
     p.add_argument("--rounds", type=int, default=12)
     p.add_argument("--bin", type=Path, default=Path(__file__).resolve().parents[2] / "target/release")
+    p.add_argument("--servers", default="")
+    p.add_argument("--trace", action="store_true")
     p.add_argument("--no-netem", action="store_true")
     a = p.parse_args()
+    servers = dict(s.split("=", 1) for s in a.servers.split(",") if s) or {"": None}
     a.out.mkdir(parents=True, exist_ok=True)
     signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGUSR1})
     sizes = a.out / "sizes.tsv"
     sizes.write_text("".join(f"{i}\t{FRAME_BYTES}\n" for i in range(FRAMES)))
-    emulated.SERVER_LOG = SERVER_LOG
+    emulated.SERVER_LOG = SERVER_LOG + ("|draining|connection closed" if a.trace else "")
     bench = emulated.Bench(a.out, a.bin.resolve(), sizes)
     emulated.topology(0, False)
     if not a.no_netem:
@@ -194,18 +209,23 @@ def main():
         n = list(CELLS).index(cell)
         rng = random.Random(a.seed * 100 + n)
         hi = 0.30 if CELLS[cell][2] == "phase-0.30" else PACE_S
-        (a.out / cell).mkdir(exist_ok=True)
-        with open(a.out / cell / "order.tsv", "a") as order:
-            order.write(f"# seed {a.seed} cell {cell} generator {a.seed * 100 + n}\n")
-            for r in range(a.rounds):
-                arms = list(ARMS)
-                rng.shuffle(arms)
-                phi_s = rng.uniform(0, hi)
-                for arm in arms:
-                    code = run(bench, a.out / cell / f"{r:02d}-{arm}", cell, arm, phi_s)
-                    order.write(f"{r}\t{arm}\t{phi_s * 1000:.0f}\t{code}\n")
-                    order.flush()
-                    failed += code != 0
+        orders = {}
+        for name in servers:
+            (a.out / name / cell).mkdir(parents=True, exist_ok=True)
+            orders[name] = open(a.out / name / cell / "order.tsv", "a")
+            orders[name].write(f"# seed {a.seed} cell {cell} generator {a.seed * 100 + n}\n")
+        for r in range(a.rounds):
+            runs = [(arm, name) for arm in ARMS for name in servers]
+            rng.shuffle(runs)
+            phi_s = rng.uniform(0, hi)
+            for arm, name in runs:
+                bin_ = Path(servers[name]).resolve() if servers[name] else None
+                code = run(bench, a.out / name / cell / f"{r:02d}-{arm}", cell, arm, phi_s, bin_, a.trace)
+                orders[name].write(f"{r}\t{arm}\t{phi_s * 1000:.0f}\t{code}\n")
+                orders[name].flush()
+                failed += code != 0
+        for order in orders.values():
+            order.close()
     stop.set()
     raise SystemExit(1 if failed else 0)
 

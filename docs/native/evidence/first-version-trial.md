@@ -94,12 +94,13 @@ emulation's rtnetlink; a phone's `D_os` is not this). Times are differences betw
 
 **Where the reconnect arms lose (measured, from the rows).** In W-jump both reconnect arms are ready 0.285 s after Wi-Fi
 is lost (`S` + `D_rt` + one `R`), the first byte of the frame asked again comes 0.090 s after its ask, and its last byte
-0.40–0.49 s (9 runs of 24) or 0.61–0.66 s (the other 15) after the ask, where the link's rate gives `R + X(F)` = 0.32 s. The
+0.40–0.49 s (10 runs of 24) or 0.61–0.66 s (the other 14; *corrected 2026-12-23*, was 9 and 15) after the ask, where the link's rate gives `R + X(F)` = 0.32 s. The
 move's last byte comes 0.58–0.61 s after the switch, the server declaring the old path's packets lost 0.325 s after it.
 So the gap is not `ΔX` alone: the whole frame on a new connection takes 0.08–0.34 s longer than the link's rate gives,
-and the move keeps half of it. *Theory, not isolated here*: a new connection's congestion window starts small and grows
-per round trip, where quinn's move on a new address restarts the server's window at 240 000 bytes (*AE* I2); why the new
-connection's transfer is bimodal is not read from these rows. The same slower transfer is why P1 fails in W-read (a
+and the move keeps half of it. *Corrected 2026-12-23* (the review's M1; this
+sentence said a new connection's congestion window starts small and grows per round trip): by source the server starts
+every new connection, as it starts a moved path (*AE* I2), at BBR's 240 000 bytes, above this link's 200 000-byte
+bandwidth-delay product, so the window's start does not explain it; §6 reads the cause. The same slower transfer is why P1 fails in W-read (a
 frame owed at the switch, due `P − φ`, waits 0.29 s for the new connection and 0.40–0.66 s more for the frame) and why P4's differences exceed their
 predictions.
 
@@ -124,3 +125,88 @@ saved about a third of a second on a jump, three times what we predicted, becaus
 with only one image held ahead, a reader sometimes saw one image late (2 rounds of 12). So two choices come back to
 you: whether to build the move (or resume a half-received image by offset, which saves the same), and how many images
 the reader should hold ahead. These are emulated times, not a phone's.
+
+## 6. Why a new connection's first frame is slow (pushed before its run)
+
+*2026-12-23, the row that reads §5's slow transfer. Same emulation and fixtures as §3; behaviour, and differences
+between builds interleaved on one runner, never a phone's times.*
+
+**Decision.** Whether the 0.08–0.34 s a new connection's whole frame takes beyond `R + X(F)` is a waste the server
+removes. Outcomes: the cause is one fault with a small fix (the fix lands, and §5's W-jump and W-read differences are
+re-read without it); or no single cause (nothing to do: the move or *nearby*'s depth covers it, said with the
+measured ramp).
+
+**What the rows already show (measured, §5's rows).** The first frame on the very first connection is slow too:
+frame 0, ask to last byte, 0.38–0.48 s in W-jump's 36 runs, where a warm frame takes 0.336 s in every run. In the slow
+mode a frame asked again on the new connection reaches its half at 0.53 s and its end 0.13 s later, at the link's rate:
+the transfer stalls early, then runs at full rate. No `packets lost` line follows the new connection in any of the 24
+runs. The old connection is migrated by the server in all 24 ("migration initiated" from the mobile address).
+
+**The candidates, by source** (quinn-proto 0.11.19 as patched, *theory*):
+
+* **Start-up pacing.** quinn's pacer refills at `1.25 × window / smoothed RTT` (`connection/pacing.rs`); the smoothed RTT
+  is the handshake's first sample, not the 333 ms initial value, and 1.25 × 240 000 bytes per 80 ms is 30 Mbit/s, above
+  the link. Predicts no stall. Ruled out unless the trace shows a smoothed RTT above 120 ms.
+* **Receive windows.** The client keeps quinn's defaults: 1 250 000 bytes a stream, the connection unlimited; a frame is
+  607 240. Predicts no stall. Ruled out.
+* **Ack rate.** The client acks every second packet with a 25 ms maximum delay, the same on the warm connection, which
+  runs at the link's rate. Predicts no difference between a new and a warm connection. Ruled out.
+* **BBR's first ProbeRtt.** `bbr/mod.rs`: `probe_rtt_last_started_at` starts `None`, and `is_min_rtt_expired` reads
+  `None` as expired:
+
+  ```
+  fn is_min_rtt_expired(&self, now: Instant, app_limited: bool) -> bool {
+      !app_limited
+          && self
+              .probe_rtt_last_started_at
+              .map(|last| now.saturating_duration_since(last) > Duration::from_secs(10))
+              .unwrap_or(true)
+  }
+  ```
+
+  So the first batch of acknowledgements that is not app-limited puts every new BBR, a new connection's or a moved
+  path's, into ProbeRtt: its window becomes `0.75 ×` the bandwidth estimate `×` min RTT (4 × MTU at the least), held until
+  bytes in flight fall under it and then 200 ms and a round trip. The server's telemetry test already records it ("quinn's
+  BBR enters ProbeRtt at its first batch"). BBR's draft starts the clock at the connection instead,
+  draft-cardwell-iccrg-bbr-congestion-control-02 §4.2.1, `BBROnInit()`: "BBR.min_rtt_stamp = Now()", with
+  "MinRTTFilterLen is 10 secs". Predicts the stall, and its size by when in the transfer the first such batch lands:
+  the bimodal split.
+
+**The fix (built).** [`patches/quinn-proto-0.11.19-bbr-min-rtt-from-start.patch`](../../../patches/quinn-proto-0.11.19-bbr-min-rtt-from-start.patch):
+a new BBR's ten-second clock starts when it is built (`Some(now)`), and its min RTT is taken from the first sample
+(`min_rtt.is_zero()`, as Chromium's BBR takes it; without it the clock now not expired would leave min RTT at zero).
+It removes the ProbeRtt episode at every connection's and every moved path's start; nothing else in BBR changes. Test:
+`a_new_bbr_starts_in_startup_not_probe_rtt` (`server/src/transport/tuning.rs`), failed by the unpatched build (mode
+`ProbeRtt`); the telemetry test's expected mode moves to `Startup`. The min-RTT clause has no unit test (quinn's
+`RttEstimator` cannot be built outside quinn); the trace shows it (below).
+
+**Protocol.** One `ubuntu-24.04` runner, §3's links, series and seed **20261223**; workflow
+`native-new-connection-transfer.yml`. Two builds of `series-server`: *default* at `dc65f17f8` (§5's), *fixed* at this
+branch's tip. `first_version.py --servers default=…,fixed=…`: per round the generator shuffles the six (arm, build)
+runs, then draws `φ`, the same for the round's six.
+
+1. **Counted.** W-jump and W-read, 12 rounds, plain release builds. Read by `first_version_rows.py` per build and
+   [`transfer_rows.py`](../../../lab/switch-client/transfer_rows.py): the first frame (frame 0, ask to last byte), the frame
+   asked again on the new connection (W-jump's reconnect arms), the jump's wait, the late frames.
+2. **Trace.** W-jump, 12 rounds, the two builds with `--features telemetry`, `--trace`: the server's controller each
+   ack batch (window, bytes in flight, smoothed and min RTT, BBR's mode) and the client's mobile link captured, which
+   also says whether the migrated old connection keeps sending there.
+
+**Predictions** (*derived*), each refuted as worded:
+
+| | prediction | refuted if |
+| --- | --- | --- |
+| T1 | default: the controller is in ProbeRtt within its first 2 s on every connection; fixed: on none | a default connection without it, or a fixed one with it |
+| T2 | fixed: the frame asked again takes 0.32–0.37 s, ask to last byte, in 24 of 24 reconnect-arm runs | over 0.37 s in more than 2 |
+| T3 | fixed: the first frame takes 0.32–0.37 s in W-jump and W-read | over 0.37 s in more than 4 of 72 |
+| T4 | the reconnect arms' jump wait falls by 0.08–0.34 s from default to fixed, round by round | a median fall under 0.08 s |
+| T5 | W-read: the fixed build late in no more rounds than the default, per arm | more |
+| T6 | the trace shows no smoothed RTT above 120 ms before the frame and no loss on the new connection; the old connection sends under 50 kB on the mobile link after Wi-Fi is lost | either seen: another cause shares the stall |
+
+The move's wait is read, not predicted: a moved path builds a new BBR too, so it should fall as well, and P2's gap
+(§5) is re-read from these runs.
+
+**What each leads to.** T1–T4 hold: the patch stays in the server, §5's "where the reconnect arms lose" and the design's
+line on what the move adds are re-read without the stall. T2 or T3 refuted with T1 holding: ProbeRtt is part of the
+cost; the remainder is read from the trace before anything else is built. T1 refuted: the patch is withdrawn and
+option (a) is written with the measured ramp.
