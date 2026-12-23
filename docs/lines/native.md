@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the React Native trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -20,6 +20,11 @@ only where it beats the browser on a measurement.
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 
+* **A React Native app, no web view** (2026-12-23): `claude/app-trial-react-native`, `lab/rn-app/`, its CI job
+  `rn-app.yml`; [`react-native-app.md`](../native/evidence/react-native-app.md): our controller and store on Hermes
+  untouched, `client/native` unchanged under them, every frame and paint exact on the emulator and the simulator, the
+  session re-dialled across Wi-Fi lost and back (Android). Owed: a change during a fill, a change on iOS. Draft PR, its
+  blind review next.
 * **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
   commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
 * **An app shell around the page**: Tauri 2 with a loopback relay recommended provisionally

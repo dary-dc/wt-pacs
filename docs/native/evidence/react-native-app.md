@@ -94,4 +94,71 @@ so the change moves the address and the route, never the path's delay.
 
 ## Results
 
-Not yet run.
+Protocol at `2792a1fab`, pushed before any run. Counted run: CI run 51266081279 at `c005a4c5b`, rows in
+[`react-native-app/run-51266081279-c005a4c5b/`](react-native-app/run-51266081279-c005a4c5b/) (`verdict.jsonl` per system,
+each visit's rows); the run before it (51261685419 at `041ea5df5`, same results, the screen compared under the status
+bar) in [`run-51261685419-041ea5df5/`](react-native-app/run-51261685419-041ea5df5/). Two earlier runs did not reach a
+visit (the Android module refused, the event pump started before the open: fixed, below).
+
+**As written, and where not** (fixed before the counted run, not after it):
+
+* The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away (`go`), so the fill runs after
+  the first change; on the emulator the fill (56 frames) ends in 2–3 s, before Wi-Fi returns 20 s later. **No change
+  fell inside a fill**: what is shown is the session going on across each change, not a frame in flight across one.
+* iOS ran the plain visits only (the simulator has no network of its own to change, as written).
+* The view sits 300 device pixels below the top, so the system's status bar is not over it; the screen is compared
+  once, after the scroll.
+
+| | Android (emulator, API 36, x86_64) | iOS (simulator, iOS 18.6 runtime, Xcode 16.4) |
+| --- | --- | --- |
+| R1 the JavaScript | ran; both stand-ins needed, as predicted (`performance.timeOrigin`, `Promise.withResolvers` absent) | the same |
+| R2 the Rust | built for `x86_64-linux-android` with no source change | built for `aarch64-apple-ios-sim`, no source change |
+| R3 the painter | SwiftShader (Vulkan) | the simulator's GPU (Metal) |
+| R4 first, fill, jump, scroll | 4 of 4 visits: every frame's digest matched (56 of 56), each kept paint equal to the reference to the code (max \|Δ\| 0) | 2 of 2, the same |
+| R5 the change | 2 of 2 visits: one re-dial per change (Wi-Fi lost, Wi-Fi back), no session ended, no frame lost, fill and steps after it exact | not run |
+| R6 the screen | equal to the painted RGBA, 0 bytes differ, 4 of 4 | equal, 2 of 2 |
+
+All *measured*, behaviour only; the fill times in the rows (3.5–7.7 s) are a CI runner's, not a phone's.
+
+**What of our JavaScript ran untouched** (*measured*: `git diff` against `claude/release-v0` empty for `client/`):
+`client/view/controller.js` (531 lines), `store.js` (130), `clock.js` (85, `now` used), `client/decode/depth-cut.js`
+(6): 752 lines. **Stand-ins**: the two globals (6 lines); `wasm-glue.js`, which `controller.js` imports for a hash this
+app never takes (Metro redirect, 4 lines: its `import.meta` has no meaning in a bundle); the downloader (1 line: the
+store's `want` to the module), the paint (8), the event pump that hands each frame's shape to `controller.take` (14).
+**Not run**: `downloader.js`, `consumer.js`, `cache.js` (1 349 lines), because the bytes stay in Rust; their work is
+`client/native`'s `view.rs` downloader and decoders, used unchanged; `view-worker.js` and `view.js`, whose seams
+`App.js` replaces. So of *WA* §3's ~2 500 lines, 752 ran untouched here (*measured*), against the ~1 600 its review's
+advocate derived for the bytes-in-JavaScript form.
+
+**Lines written** (*measured*, `wc -l`): shared: `App.js` 147, Metro 21, the Rust module 360 (`lib.rs` 237,
+`display.rs` 47 copied from `paint-check.rs`, `ffi.rs` 76), the decoders' cross-build 85. Android only: `android.rs` 68,
+Kotlin 153. iOS only: Objective-C 133, its header and podspec 26. The runner's scripts and verdict: 250.
+
+**Copies of a frame**: as derived above, nine from the socket to the screen; none crosses into JavaScript, which
+holds an index and a shape. Two are this trial's own: the painter's read-back and the copy into the platform's bitmap
+(on Android a third, the direct buffer into the `Bitmap`); a surface painted in place would have neither.
+
+**Threads** (*measured* from the rows where Rust can name them, the rest from the code): the JavaScript thread holds the
+order and the store; the module's call thread (`core-calls`, named by Kotlin and by the dispatch queue, unnamed to Rust)
+paints; the tokio threads (`net`) dial, read and collect decoded frames; `client/native`'s `decoder` thread decodes;
+the main thread only sets the image.
+
+**Verdict, scoped** (one demo series, `dbts_a1`, 56 HTJ2K frames; one emulator image and one simulator runtime on CI
+runners; Wi-Fi lost and back on the emulator only, never during a fill): a React Native app holds the viewer with no
+web view and no socket inside the phone. Our controller and store run on Hermes untouched with two one-line globals;
+`client/native`'s session, decoders, check and painter build and run on both systems unchanged; every frame is exact
+and every compared paint and screen equals the reference to the code. Not shown: a change during a fill, a change on
+iOS, a phone, time, memory, the screens a reader uses.
+
+## For the owner, in plain words
+
+We built the smallest phone app that shows our viewer without a web page inside it: React Native for the app, our
+existing planning code (which frame to fetch next, which to keep) running unchanged in its JavaScript engine, and our
+Rust networking, decoding and drawing code underneath, which never hands the pictures to JavaScript. On Android's
+emulator and iPhone's simulator it opened the demo series, showed the first image, fetched all 56 images, jumped to the
+middle and scrolled ten images, and every image was exactly right, checked pixel by pixel against our reference and
+against a screenshot. On Android we also switched Wi-Fi off and on during the visit: each time the app reconnected by
+itself and nothing was lost. Two small gaps had to be filled for our code to run (a timing value and one promise
+helper that React Native's engine lacks), and about 1 000 lines were written for the app, a third of them for one
+platform only. What this does not show: a switch while images are still arriving, a switch on iPhone, a real phone,
+or any speed; and the app has none of the viewer's real screens yet.
