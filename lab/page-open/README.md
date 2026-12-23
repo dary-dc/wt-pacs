@@ -372,6 +372,10 @@ the record with the hint together; the transport on UDP 443; a real resolver; ng
 (`deploy/Containerfile`'s `nginx:1.29-alpine` digest, its amd64 layers unpacked into DIR) on the deploy template, with six
 arms in place of S40's five, the transport on UDP 443 among them; protocol, results and the commands:
 [`../../docs/transport/evidence/first-visit-round-trips.md`](../../docs/transport/evidence/first-visit-round-trips.md).
+`TUN=1` (with `NGINX_ROOTFS`, a `--rate-kbit` in `RELAY_ARGS`, inside `unshare -n`) moves that rig onto `link_impair.py
+--tun`: per visit, a relay whose server namespace runs nginx (its TCP on CUBIC through `lab/stream-shape/tcp_cc.c`, built with
+`musl-gcc`) and the server, so HTTP/2 pays its own slow start; four arms, `today` and `h3-record` with and without the
+decoder WASM's preload. Same page, §Re-run.
 
 ### The order the page's files leave in
 
