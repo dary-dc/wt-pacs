@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 19:43 UTC
-heartbeat: 2026-12-23 19:47 UTC
+heartbeat: 2026-12-23 19:49 UTC
 by: qRbpa3xA
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 19:49 UTC: 2026-12-23 19:49 UTC: claims green, mutants M1-M3 red, M4 (memoryWindow halved) green in the check, red in controller.test.mjs; next: gate's static steps and the line-doc size on a scratch merge onto claude/release-v0, then findings
 2026-12-23 19:47 UTC: 2026-12-23 19:47 UTC: claims rerun green at b60715f14 (8 arms, wide stand-in, served and --url), rows in scratch; next: mutants (author's three and my own: a frame short of the fill under --url, the preset ignored), the 3-frame arms, line-doc size on a scratch merge
 2026-12-23 19:44 UTC: 2026-12-23 19:43 UTC: diff read (b60715f14 vs f893d7743); next: build vendor, transport wasm, series-server/pack-series, rerun the wide arm, presets and --url, then mutants
 2026-12-23 19:43 UTC: claimed. Next: the brief.
