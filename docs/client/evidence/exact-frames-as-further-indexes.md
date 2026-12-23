@@ -185,6 +185,44 @@ own round count, set by the rule. The release's opening run writes a view frame 
 earlier one (REL, LTE X: frame 14 in most visits; read: `fillHandlers` issues the next run when `to` lands, from the
 smallest frame still wanted, still in flight): a waste of the release, not of E; its fix row is appended.
 
+## J1 traced (2026-12-23, row EXACT-ONE-DOWNLOADER-J1-TRACE)
+
+*Why:* the blind review found J1's +0.77 s on DEEP18 unexplained by E's own rows (at most 0.38 MB of the exact frame could be
+ahead of J1's asks on the path, ≈ 0.17 s at 18 Mbit/s, derived there), and CLAUDE.md §Measurement asks the loser re-checked
+once for losing to its build. *Decides:* whether E lost J1 to its build or to one connection.
+
+**The trace** (measured, not counted; `lab/one-bundle/rows/trace-1223.jsonl`, the trial's tree `2f051f131` with `log.patch` and
+`trace.patch`: each frame's first byte, last byte and decode on the page, each stream's acknowledgement on the server; PR and E,
+DEEP18 XJ, 6 visits each, interleaved). Times from the jump. In all 6 of E's visits J1's asks are read and their streams opened
+at +24 to +26 ms, yet frame 48's first byte reaches the page **within 2 ms after the exact frame's last** (+988 to +1 126 ms),
+then 48 and 49 follow at the rate (≈ 0.2 s each) and decode in about 0.1 s: J1 1 522-1 660 ms. Under PR frame 48's first byte
+arrives at +126 to +178 ms: J1 718-817 ms. The wait is the server's send order, not the path, the page's queue or decode.
+
+**The cause** (read: `patched/wtransport`'s `OpeningUniStream`, quinn-proto 0.11.19 `streams/state.rs`
+`write_stream_frames`). wtransport writes a stream's WebTransport header when it opens it, before `Media::send` can call
+`set_priority`, so the header is queued at quinn's default priority, 0. quinn sends from the highest priority with data queued,
+and reads a stream's new priority only when it requeues it after sending from it. E's exact band (`i32::MAX / 2` down) is
+above 0: a view ask's stream opened while the exact frame is queued keeps its header, and so all its bytes, behind the exact
+frame's last byte. The release has no band between 0 and the view asks', so it is not affected; PR's exact frame is on another
+connection. **E lost J1 to its build.**
+
+**The fix** (`e13999f2f`, under `--exact-from` only): the exact band moves under 0 (`-1` down) and the fill under it
+(`- 2^30`), the rank chosen in `Media::rank`. Tests, each failing when the code is broken on purpose:
+`under_exact_from_a_view_ask_is_not_held_behind_exact_frames_queued` (server's datagrams held while eight exact asks and then
+a view ask are made; the view frame must not end last) fails on the old band and on the exact ask ranked as a view ask;
+`exact_asks_rank_under_view_asks_and_new_headers_and_over_fill_frames` (through `Media::rank`, the review's m1) fails on the
+old band, on the fill not moved under it, and on the exact ask ranked as a view ask.
+
+**The rerun** (pre-registered here, pushed before the first counted visit). E (at `e13999f2f`) against PR, nearby **XJ** on
+**DEEP18** and **LTE**, Williams order, 12 rounds a form, then 12 more while J1's interval against PR is wider than twice its
+margin, up to 48 (DEEP18's and LTE's keep rate was 1 in the trial, so LTE's cap for shortness is not reached); the rule's J1
+line as written (`rule.py`: E passes if the upper end of its 95 % round-paired interval is under 10 % of PR's median). The
+press, the first picture and the bytes are not rerun (the brief's scope); the fix moves only E's exact band relative to the
+fill's stream headers, a few bytes each (theory, not measured). *Predictions* (theory): J1's wait loses the exact frame
+behind it; what is left is the path's queue at the ask and E's one connection against PR's two, so J1 **ties or beats PR**
+on both forms. *Refuted by:* the interval's upper end at or over the margin on either form. *Leads to:* a pass on both makes
+E pass every reading decided on DEEP18 and LTE, and the verdict below is restated; a fail keeps it, now traced.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
