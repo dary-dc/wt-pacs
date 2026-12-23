@@ -50,6 +50,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | APP-TRIAL-PAINT-UNDER-PAGE-REVIEW (appended by IPHONE-WAYS-COMPLETE, 12-23) | 12-23 17:00 | APP-TRIAL-PAINT-UNDER-PAGE done | blind, §Reviews; not merged | 12-29 20:00 |
 | ONE-DOWNLOADER-DESIGN | 12-23 16:19 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | `docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` from `claude/one-connection-trial`; draft PR | 12-27 12:00 |
 | ONE-DOWNLOADER-DESIGN-REVIEW | 12-23 16:19 | ONE-DOWNLOADER-DESIGN done | blind, §Reviews; not merged | 12-28 12:00 |
+| ONE-DOWNLOADER-DESIGN-FIX (appended by ONE-DOWNLOADER-DESIGN-REVIEW, 12-23) | 12-23 16:45 | ONE-DOWNLOADER-DESIGN-REVIEW done | the page on `claude/one-downloader-design`; PR 761 updated | 12-27 20:00 |
+| ONE-DOWNLOADER-DESIGN-FIX-REVIEW | 12-23 16:45 | ONE-DOWNLOADER-DESIGN-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IDEAL-PROTOCOL | 12-23 16:19 | — | `docs/design/protocol.md` on `claude/ideal-protocol` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | IDEAL-PROTOCOL-REVIEW | 12-23 16:19 | IDEAL-PROTOCOL done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELEASE-GATHERED (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
@@ -4608,6 +4610,21 @@ Blind, §Reviews.
 ### ONE-DOWNLOADER-DESIGN-REVIEW
 
 Blind, §Reviews.
+
+### ONE-DOWNLOADER-DESIGN-FIX (appended by ONE-DOWNLOADER-DESIGN-REVIEW, 2026-12-23)
+
+*Plan.* From `docs/queue/ONE-DOWNLOADER-DESIGN-REVIEW/findings.md` on `claude/work-ledger`, in place in
+`docs/client/evidence/one-downloader-design.md` on `claude/one-downloader-design` (pulled first), nothing built or run.
+Decided: B1, a whole-series fill (`{}`, an absent `to`, WIRE §FoD messages) on a one-bundle series. Simplest first: (a) the
+planner caps an open `to` at `exactFrom − 1`, counted in §3's server row, named in §2 and §5 steps 1-2, its test named for
+the trial (a `{}` fill ends at N−1, mutated); (b) `{}` redefined in WIRE, only if (a) is shown to cost more. Then m1-m8 as
+written there, each a line. Checked by: every new number labelled, `scripts/check_links.py` adding nothing, the line doc
+within its size on a scratch merge onto `claude/one-connection-trial`. A session that wrote neither the page (im2rnFcx)
+nor its review (D4roNEhC).
+
+### ONE-DOWNLOADER-DESIGN-FIX-REVIEW
+
+Blind, §Reviews: B1 closed as the fix row says, m1-m8 each answered, nothing else changed.
 
 ### IDEAL-PROTOCOL
 
