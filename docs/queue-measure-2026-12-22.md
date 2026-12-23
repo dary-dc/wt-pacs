@@ -413,8 +413,8 @@ Closes 2026-12-29 23:59 UTC.
 | VIEWER-IN-APP-SHELL-REVIEW | 12-23 00:30 | VIEWER-IN-APP-SHELL done | blind, §Reviews; not merged | 12-28 12:00 |
 | TCP-CONTROLLERS | 12-23 00:30 | FAST-LINK-RUN-FIX-REVIEW done | `claude/tcp-controllers` from `claude/fast-link-run`, `claude/sent-bytes-fix` merged in: a page pushed first, rows; draft PR | 12-27 12:00 |
 | TCP-CONTROLLERS-REVIEW | 12-23 00:30 | TCP-CONTROLLERS done | blind, §Reviews; not merged | 12-28 12:00 |
-| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:50: B1-B3, M1, m1-m4) | 12-23 01:50 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place | 12-26 12:00 |
-| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 01:50 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06: B1-B3, M1, m1-m4) | 12-23 01:06 | — | `claude/disk-fills-first`, PR 678 updated: the page, the ADR paragraph and the line doc corrected in place | 12-26 12:00 |
+| DISK-FILLS-FIRST-FIX-REVIEW (appended by DISK-FILLS-FIRST-REVIEW, 12-23) | 12-23 01:06 | DISK-FILLS-FIRST-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 
 ## The phone: one sitting
 
@@ -2683,7 +2683,7 @@ By §Reviews; check that no refuted path was revived without a new fact.
 
 By §Reviews.
 
-### DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:50)
+### DISK-FILLS-FIRST-FIX (appended by DISK-FILLS-FIRST-REVIEW, 12-23 01:06)
 
 *Plan.* From `docs/queue/DISK-FILLS-FIRST-REVIEW/findings.md`. Decided: what `what-binds-first.md` may claim, theory only,
 nothing timed. On `claude/disk-fills-first`, each figure corrected in place with a dated note (`docs/adr/disk-access.md` §2 the
