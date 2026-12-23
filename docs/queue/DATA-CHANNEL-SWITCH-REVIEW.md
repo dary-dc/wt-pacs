@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 05:58 UTC
 heartbeat: 2026-12-23 06:03 UTC
 by: 1dDV5mf9
-outputs: (none yet)
+outputs: docs/queue/DATA-CHANNEL-SWITCH-REVIEW/findings.md; reviewed claude/data-channel-switch 92de2c1c5, PR 713
 
 ## Plan
 
@@ -20,3 +20,11 @@ Output: `docs/queue/DATA-CHANNEL-SWITCH-REVIEW/findings.md`; ends "ready to merg
 2026-12-23 05:58 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. No blocker; ready to merge: `claude/data-channel-switch`, `92de2c1c5` (PR 713). Findings: `docs/queue/DATA-CHANNEL-SWITCH-REVIEW/findings.md`.
+Checked: the page (`a6ba864bc`) precedes run 51254030398 (05:12:48Z, the workflow's only run), later edits a rename and a link; the committed rows equal the run's artifact but the two masks the page names; kept 20 of 20, died 20 of 20, 0 bytes lost, 60 of 60 frames a round, offers, restarts and the order of events recomputed; quotes found; no product file changed; the workflow as §CI machines asks; lab tests pass, 4 of 5 mutants killed; the merge onto `claude/release-v0` `d38be878b` clean, line docs within size, links as the base.
+Advocate for the re-dial: the `built` arm was at its best (one dial, no frame failed); its 13 to 74 ms waits rest on a 1.7 ms path (*theory*: on cellular a dial grows, the channel's resend timer does not shrink), so the phone cell should read both arms' waits, not only `kept`.
+M1 (minor, to the minors' row): "middle of 10" is the sixth value; the channel's drop median is 888 ms, not 1 313, split five under 0.5 s and five at 1.3 to 3.3 s; the owner's "about a second longer" should say half the drops.
+M2: the channel verdict counts lost bytes by a failure's time, not its ask's, against the page's definition (shown on a synthetic row; the mutant survives); no effect here (0 failures); the one-line fix and its test are owed before the phone cell is read with it.
+m1: the gate not run in this container (no WASM build), and no CI run at the tip; n1 in the findings.
+For the owner, in plain words: the run was done as promised and its counts are right; the data channel did survive every emulated switch. Two corrections: the "about a second longer" wait is really half the switches under half a second and half 1.3 to 3.3 seconds, and a counting rule must be fixed before the phone test uses it.
