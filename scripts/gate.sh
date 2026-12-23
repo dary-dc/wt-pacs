@@ -366,7 +366,7 @@ if part lab; then
   step "perf: each arm of the nightly's campaign, and the value a round it judges"
   run 1 node scripts/perf_campaign.test.mjs
 
-  step "lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows"
+  step "lab: the viewer's levers — a fill's time and reads, steps on demand, the sawtooth trace, Experiment 2's rule over rows, an emulated switch's wait from a frame's first ask"
   run 1 node lab/viewer/levers.test.mjs
   run 1 node lab/phone/beacon.test.mjs
   run 1 sh lab/phone/read-path_test.sh
@@ -374,6 +374,7 @@ if part lab; then
   run 1 "$PYTHON" lab/phone/fill_test.py
   run 1 "$PYTHON" lab/phone/viewer_cells_test.py
   run 1 "$PYTHON" lab/phone/controllers_test.py
+  run 1 python3 lab/switch-client/emulated_rows_test.py
   run 1 node lab/viewer/trace.test.mjs
 
   step "lab: the net check's arms by their slots, and the HTTP/3 comparison's void rules, readings and verdict"
