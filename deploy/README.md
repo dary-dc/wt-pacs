@@ -6,6 +6,8 @@ there), so the headers and the paths are tested in the thing that ships.
 
 A host that already runs its own nginx and certificate, where nothing else may be disturbed, takes the server's image by
 hand instead: [`BY-HAND.md`](BY-HAND.md).
+A new machine with nothing on it, set up by hand with no clone and no compose, takes the two images by hand:
+[`NEW-MACHINE.md`](NEW-MACHINE.md).
 
 ## From an empty host to the internet
 
