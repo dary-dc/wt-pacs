@@ -1,0 +1,238 @@
+# What is the native client's first version across a network change, and what trial could refute it?
+
+*2026-12-23. **Theory on sources and on numbers already on file; nothing was built or run.** The owner decided on
+2026-12-23 that "reconnecting quickly is needed whatever else is built, so the first native version reconnects and does
+not move its connection; it opens the new connection before the old one dies where the system gives time, and
+*nearby*'s frames held ahead cover the rest". This file states what that version does, event by event, what the reader
+waits, the rules an implementer needs, what moving would add and what would bring it back, and the one trial that
+could refute the choice. It repeats none of its sources and cites them by these marks:*
+
+| mark | file | what it holds |
+| --- | --- | --- |
+| *NM* | [`native-migration.md`](native-migration.md) | the OS's signals (§1, Android and Apple pages quoted), quinn's move at the lab's pin (§2), the arms' formulas (§4) |
+| *SD* | `claude/switch-best-designs:docs/transport/evidence/switch-designs.md` at `5b6df4623` (PR 712, reviewed, no blocker, not merged) | the terms and the numbers on file (§1), six designs at their best (§2), the benefits of moving (§3) |
+| *CD* | [`candidate-discovery.md`](candidate-discovery.md) | what the reader notices, and how many frames held ahead cover a switch (§1) |
+| *AE* | [`migration-arms-emulated.md`](migration-arms-emulated.md) | the switch client's arms on an emulated switch (behaviour) |
+| *MC* | [`migrating-client.md`](migrating-client.md) | the candidate clients A–D and what eliminates what |
+
+Labels: **source** (quoted verbatim, fetched 2026-12-23 unless a mark's file dates it, sha256 of the fetched file's first
+12 hex digits), **measured** (a row timed it, named), **derived** (arithmetic on measured or sourced terms), **theory**
+(follows from sources, not checked). Terms as *SD* §1: `S` the phone's switch, `S_b` the part of it a client bound to the
+new network still waits, `D_os` the time from the OS's decision to the app hearing it, `R` the round trip, `X(B)` the
+transfer of `B` bytes from a fresh window, `F` a frame, `f` its part still to come, `ΔX = X(F) − X(f)`, `L` the old
+path's life after the switch, `P` the reader's pace between frames.
+
+**The answer in short.** The first version is one rule: *on the system's word that the network the connection uses is
+going or gone, dial a new connection on the new network; while the old one still works, let it finish what it already
+owes and close it after; every ask not yet answered is asked again on the new one.* A silence while an ask is owed
+stands in for the system's word where the system says nothing (a server restart, a carrier's rebinding gone wrong).
+At the reading pace, once *nearby* has filled what it holds ahead, a reader is predicted to see no switch at all: one
+frame held ahead covers an app's predicted wait of 0.3–0.7 s plus `D_os` at a 0.94 s pace (§2, *derived*). What a reader
+still meets is a **jump** to a frame not held during the switch, and the **first seconds** of a series before *nearby*
+holds anything ahead; there a move would differ from this reconnect by −0.12 to +0.11 s (*SD* §4, *derived*). The trial
+that could refute it is §5.
+
+## 1. The events, what the system says, what the version does
+
+Android: `ConnectivityManager.NetworkCallback` (`40de54c6781f`; *NM* §1 quotes `onAvailable`, `onLost`, `onLosing` with
+`maxMsToLive`); Apple: `NWPathMonitor` and `NWConnection.betterPathUpdateHandler` (*NM* §1). Quoted here only what *NM*
+does not:
+
+* `onLinkPropertiesChanged`: "Called when the network corresponding to this request changes LinkProperties."
+  `LinkProperties.getLinkAddresses()`: "Returns all the LinkAddress on this link."; `getNat64Prefix()`: "Returns the
+  NAT64 prefix in use on this link, if any." (`developer.android.com/reference/android/net/LinkProperties`, `b3d6ee93f3be`).
+* Doze: "Suspends network access." and "If a user leaves a device unplugged and stationary for a period of time, with
+  the screen off, the device enters Doze mode." (`developer.android.com/training/monitoring-device-state/doze-standby`,
+  `dbf1dba9d33f`).
+* The cached apps freezer: "In Android 14 (API level 34) and higher … App processes in the cached state are frozen 10
+  seconds after entering the cached state. The system immediately unfreezes a frozen app process during a lifecycle
+  event." (`source.android.com/docs/core/perf/cached-apps-freezer`, `d79d9152cc78`).
+* iOS: "That method has five seconds to perform any tasks and return. Shortly after that method returns, the system puts
+  your app into the suspended state." (the method is `applicationDidEnterBackground(_:)`; UIKit, *Extending your app's
+  background execution time*, JSON `a57bd4232249`).
+* The product's server, stopping: `endpoint.close(STOPPING…, b"server stopping")` (`server/src/transport/server.rs:150`,
+  *source*). Its idle timeout is quinn's default, 30 s (`docs/WIRE.md` §How many sessions a server admits).
+
+| event | what the system tells the app, and when | what the first version does | label |
+| --- | --- | --- | --- |
+| **Wi-Fi lost** (abrupt) | Android: `onAvailable(mobile)` on the default-network callback once mobile is the default, 0.08–0.23 s after Wi-Fi's address went (*SD* §1, *measured*, one phone); `onLost(Wi-Fi)` on a callback for Wi-Fi itself; Apple: a path update | **dial at once** on mobile; the old connection cannot deliver, so its asks are asked again on the new one; the old closed locally | *source*; the action *theory* |
+| **Wi-Fi fading** | Android: `onLosing` "is not guaranteed to be called before NetworkCallback.onLost" (*NM* §1); Apple: `betterPathUpdateHandler` | on `onLosing` or a better path: **dial beside the living session**; with no warning, as Wi-Fi lost | *source*; *theory* |
+| **Wi-Fi back** (mobile to Wi-Fi) | `onAvailable(Wi-Fi)` as the new default; mobile lingers `L` = 1.70–2.08 s (*SD* §1, *measured*) | **dial beside the living session** on Wi-Fi; the old finishes what it owes, then closes; new asks go to the new connection once it is ready | *measured* `L`; *theory* |
+| **a new address on the same network** (a renewed lease, an IPv6 address rotated) | Android: `onLinkPropertiesChanged` with the new `LinkAddress` list (no `onAvailable`: the network is the same); Apple: a path update (*not read* whether one fires) | if the address the socket sends from is **gone**: dial at once; if it is still on the link (a deprecated IPv6 address still valid): **nothing** | *source* for the callback; that a new address changes `LinkProperties` *theory* |
+| **IPv4 to IPv6, or back** | as Wi-Fi lost or a new address; `getNat64Prefix()` names a NAT64 network | dial at once to the server's address in the family the new network has (DNS gives both when the server has both); with only a NAT64 prefix, the synthesized address | *theory*; a move is impossible here (RFC 9000 §9, *NM* §4) |
+| **a carrier NAT rebinding** (same network, new public port or address) | nothing | **nothing**: quinn's server moves the connection passively at the client's next packet (*NM* §2); this version keeps it, it costs no code | *source* (*NM* §2) |
+| **server restart** | a graceful stop sends `CONNECTION_CLOSE` "server stopping": the connection closes at once; a crash sends nothing the client can trust (a new process cannot sign a stateless reset for the old connection's IDs, *theory*) | on the close: **dial at once**, the server's certificate read again as the browser does (`docs/ARCHITECTURE.md` §An open page follows a server restart); on a crash: the silence rule below | *source* for the close; *theory* for the crash |
+| **the app away and back** | Android: the cached app frozen after 10 s (Android 14+), network suspended in Doze; iOS: suspended shortly after `applicationDidEnterBackground(_:)` returns (5 s) | **nothing while away**; on return to the foreground, if the connection was closed (quinn's idle timer fires at once on the first poll after a long freeze, *theory*), dial at once; if it is still open, use it, and let the silence rule catch a dead one | *source* for the system; *theory* |
+| **the idle timeout** (30 s with nothing sent) | the client's own quinn closes the connection when its idle timer ends (both ends use the smaller of the two timeouts) | **dial at once only while the viewer is in the foreground**; otherwise at the next ask | *theory* |
+| **silence** while an ask is owed and no byte comes | — | after `D_sil`, **dial beside** the silent session (it may still deliver; the first copy of a frame wins, §3) | *theory*; `D_sil` the browser's `stallMs`, 3 s, until §5 says otherwise |
+
+## 2. The reader's wait
+
+**The waits** (*derived* from *NM* §4 and *SD* §1–§2; an ask outstanding at the switch, the old path's end at `t = 0`,
+the dial on a socket bound to the new network). The new connection is ready at `S_b + D_os + R` (handshake, a resumed
+1-RTT; 0-RTT does not run against today's server, *NM* §2), and a frame asked on it lands `R + X(F)` later:
+
+| the frame at the switch | Wi-Fi lost (the old path dead) | Wi-Fi back (the old path alive for `L`) |
+| --- | --- | --- |
+| **held** (in *nearby*) | 0 | 0 |
+| **half received** | `S_b + D_os + 2R + X(F)`: the whole frame asked again (the received part lost, `ΔX`) | 0 beyond the old path's own delivery, if it lands before `L` ends; else as Wi-Fi lost with `S_b` → 0 |
+| **never asked** (a jump, asked at `a` after the switch) | `max(0, S_b + D_os + R − a) + R + X(F)` | `R_w + X(F)` on the new connection once ready, else on the old: no extra wait |
+
+On the numbers on file (*derived*; `R` 49–111 ms on mobile, `2R + X(F)` 0.24–0.51 s for a 262 144 B frame, *SD* §1;
+`S_b ≤ S` 0.08–0.23 s, *measured* one phone; `D_os` **no row**): an ask at a Wi-Fi loss waits **0.32–0.74 s + `D_os`**.
+The browser waited 1.6–2.7 s for the same (*measured*, *CD* §1), almost all its noticing (*SD* §1).
+
+**How much of *nearby* covers it.** A frame `k` ahead of the reader is due `k · P` after the ask that made it wanted,
+so the reader does not wait when `k · P` is at least the wait above (*CD* §1, *derived*). At the reading pace of the one
+phone run, `P` = 0.937 s (*CD* §1): **`k = 1` covers 0.32–0.74 s + `D_os` while `D_os` < 0.19 s, `k = 2` while `D_os`
+< 1.1 s**. At a cine pace of 25 frames/s, `P` = 40 ms: `k` = 8–19 + `D_os` / 40 ms. The browser needs `k = 3` in 7 of 8
+rounds and `k = 4` in all (*CD* §1, its rows).
+
+What *nearby* holds ahead (*source*, `client/view/controller.js`): the memory window is `256 MiB` divided by the decoded
+frame's bytes, and it runs three ahead of the reader for each one behind (`docs/client/design.md` §Rules). For the
+fixtures (*derived*): `usb_cine`, 512² 8-bit, 1 024 frames, so its 64 frames whole; `dbts_a1`, 1142 × 1785 at 2 bytes,
+65 frames, so its 56 whole; a 512² 16-bit series, 512 frames, so 384 ahead. **Once filled, *nearby* covers any switch
+at either pace on these fixtures** (*theory*: it holds what it has fetched, and the fill's own time decides when that
+is). Three cases are not covered: the first seconds of a series, before the fill reaches `k`; a jump to a frame not
+held; and a series whose memory window is smaller than `k` at cine pace (none of the fixtures).
+
+## 3. The rules an implementer needs
+
+1. **Two connections at most**, the current and the one being dialled. A third change while a dial runs abandons that
+   dial if its network is gone; the newest network wins.
+2. **An ask belongs to the connection it was written on.** At the switch: asks owed on a dead connection move to the new
+   one at once; asks owed on a living one (make-before-break) stay there until it ends or `L` runs out, then move. New
+   asks go to the new connection from the moment it is ready.
+3. **Duplicates.** A frame may arrive on both. The first whole copy that passes its check is kept (`docs/native/design.md`
+   §Rules: `exact` only after the digest), the second is dropped unread. The client keys frames by index, so no ask
+   needs to be cancelled to be safe; an ask moved to the new connection is cancelled on the old one only to save bytes.
+4. **The old connection is closed** with a `CONNECTION_CLOSE` once what it owes has landed, or at `onLost`, or when `L`
+   ends. Closed on a dead path, the close cannot reach the server, which holds the old session's admission place to its
+   idle timeout, 30 s (`docs/WIRE.md` §How many sessions a server admits, *source*).
+5. **A dial that fails** is retried on the then-current network, while anything is owed: the browser's rule, six tries
+   starting 1 s apart, a dial's deadline doubling with each failure (`docs/ARCHITECTURE.md` §Re-dial and re-issue). An
+   owed ask stays owed through the tries and fails by name after the last.
+6. **Admission places.** Each live connection takes one of 16 places per address and 256 in all; once half of either is
+   taken, a dial from an unproved address is answered with a Retry, one `R` more (`docs/WIRE.md`, *source*). A reader
+   who switches eight times inside 30 s from one address pays that `R` (*SD* §3, *derived*). Nothing to build for this
+   version; a session that names the one it replaces would free the place at once (a wire and server change, *SD* §3).
+7. **A page's own session beside it** (an app shell whose page also dials, *MC* §2 A) takes its own place and makes its
+   own re-dial; the two are not coordinated in this version. In shape A, the page's asks reach the server through the
+   QUIC part, so the page holds no session of its own (*MC* §2).
+8. **The bound socket.** The new connection's socket is bound to the network the system named (`Network.bindSocket` /
+   `android_setsocknetwork`, *NM* §1), so the route cannot move it under the client and the passive move is the only
+   one left (rule from *AE*: 0 passive moves in 960 bound runs, *measured* there, emulation).
+
+## 4. What moving would add
+
+**At its best** (*SD* §2–§4, *derived*): a move on the system's signal keeps the received part of a half-received frame,
+`ΔX` = 0.03–0.09 s for 262 144 B, 0.06–0.12 s for 607 kB, half that on average; and it spares the handshake only to pay
+the server's path validation under its amplification limit, so for any frame over one datagram it ties a reconnect at
+best and costs up to one `R` (0.05–0.11 s) more. Against a reconnect that already holds a connection on the other
+network, −0.07 to +0.11 s; against a dial, −0.12 to +0.11 s. A move keeps no congestion window across a network switch
+(RFC 9000 §9.4, quinn as patched, *SD* §3). What an ask by offset would buy the reconnect (the same `ΔX`) is a wire,
+server and client change, open in [`../../transport/design.md`](../../transport/design.md) §Open (*SD* §3).
+
+**What it needs** (*theory* except where marked): the server reachable at the **same address** from the new network
+(true for one server; behind several, a load balancer that routes by connection ID, not read here); the server
+allowing it (`quic.migration(true)`, `server/src/transport/server.rs:293`, *source*); and a failure path for every case
+a move cannot serve, an address family change, a server restart, a long sleep, which is this version's reconnect. **In
+quinn the call is one line**, `Endpoint::rebind(socket)` (`quinn/src/endpoint.rs:243`, *NM* §2, *source*): its cost is
+not the code but the second path through every test (both ways tried at every event above) and the topology it pins.
+
+**What brings it back**, as a number §5's trial reads: the median, over interleaved rounds, of the move's wait less the
+make-before-break reconnect's wait for a frame half received at a Wi-Fi loss, below **−100 ms** (the move faster by
+more than the client's 100 ms "instant" line, `docs/client/design.md`) in at least 9 of 12 rounds; or any cell where
+the move shows fewer frames late than the reconnect in at least 9 of 12 rounds. Theory does **not** settle it: at the
+trial's link (`R` 80 ms, 20 Mbit/s, a 607 kB frame half received) the move's wait less the reconnect's is `[0, R] − ΔX`
+= −0.12 to −0.04 s (*derived*: `ΔX` ≈ 303 kB at 20 Mbit/s, 0.12 s, the 240 000 B window not stalling at `R` 80 ms), so
+the line can be crossed only where the server resends its lost data at `2R` (*NM* §4's lower end). Should it be, the
+same `ΔX` is open to the reconnect too by an ask from an offset (*SD* §3), and the owner chooses between the two.
+
+## 5. The trial (pre-registered here, before any build or run)
+
+**Decision.** Whether the first version stands as decided (reconnect, make-before-break where the old path lives,
+*nearby* ahead), whether make-before-break earns its place over a plain reconnect, and whether moving comes back.
+
+**Where.** The switch client's emulated switch (`lab/switch-client/emulate.sh`, Linux network namespaces) on one
+GitHub runner, as *AE* ran it: behaviour, and times only **between arms interleaved on the same machine**, never quoted
+as a phone's (queue rules). Each path shaped with `netem` to `R` = 80 ms and 20 Mbit/s (inside the phone's 49–111 ms
+and 20–40 Mbit/s, *SD* §1); the new path usable 0.2 s after the old goes (`S`, inside the phone's 0.08–0.23 s); the
+OS's word is the rtnetlink trigger (`--trigger os`), standing for `D_os`.
+
+**Arms**, each run in every round, in an order drawn from a seeded shuffle (the seed in the row's page):
+**reconnect** (dial on the signal, the old dropped at once), **make-before-break** (the switch client's `reconnect`
+mode, which keeps the old while its address stays, *AE*), **move** (`migrate --trigger os`).
+
+**Cells** (switch × reader), 12 rounds each:
+
+| cell | switch | reader | frames |
+| --- | --- | --- | --- |
+| W-read | Wi-Fi lost | reading pace 937 ms, `k` = 1 ahead (the thinnest cover §2 predicts enough), filled before the switch | `dbts_a1-q8-g8-cut.sizes.tsv` |
+| W-jump | Wi-Fi lost when half of the jumped-to frame has arrived | a jump to a frame not held | 607 kB frames |
+| B-read | Wi-Fi back, the old path alive 2 s | as W-read | as W-read |
+| B-jump | Wi-Fi back, half of the jumped-to frame arrived | a jump to a frame not held | as W-jump |
+| W-early | Wi-Fi lost 0.5 s after the first frame | reading pace, `k` = 4 asked, not yet filled | as W-read |
+
+**The reading.** A frame is *shown late* by `max(0, its last byte − its due time)`, its due time the moment the reader
+reaches it (`k · P` after the ask; for a jump, the jump itself). Per run: the frames shown late and their sum in ms.
+Misses (a run that times out) are counted and reported, not dropped.
+
+**Predictions and what refutes them** (*theory*, from §2 and §4):
+
+| | prediction | refuted when |
+| --- | --- | --- |
+| P1 | W-read, B-read: no frame late in any arm (the wait 0.2 s + `D_rt` + about 0.44 s, under `P`) | any arm shows a late frame in more than 1 of 12 rounds |
+| P2 | W-jump: the move's wait less make-before-break's between −0.12 and −0.04 s (§4) | outside that band in ≥ 9 of 12 rounds: §4's formulas are wrong; below −0.10 s in ≥ 9 of 12: **the move comes back** (§4) |
+| P3 | B-jump and B-read: make-before-break no slower than the move | the move faster by > 100 ms median in ≥ 9 of 12 rounds |
+| P4 | B-jump: make-before-break faster than plain reconnect, by about one handshake (the new connection ready while the old still serves) | the difference under 100 ms in ≥ 9 of 12 rounds: **make-before-break is dropped**, plain reconnect is simpler |
+| P5 | W-early: the reconnect arms' late sum within 100 ms of the move's | the move better by > 100 ms median in ≥ 9 of 12 |
+
+**What each outcome leads to.** P1–P5 hold: the first version is built as §1–§3 say. P2, P3 or P5 refuted: the move
+is designed as a second path and the reconnect kept as its failure path. P4 refuted: make-before-break leaves the
+design. P1 refuted: *nearby*'s depth, not the transport, is the next question.
+
+**What the trial must build first** (in `lab/switch-client`): a reader that holds `k` ahead at a pace and records each
+frame's due time; a jump; the plain-reconnect arm (the old dropped at the dial); `netem` on both paths in
+`emulate.sh`. A page of the decision, these cells and the seed, pushed before the first counted run.
+
+## 6. The same policy in the browser's client
+
+**What it already does** (*source*, `client/transport/downloader.js`): on `online` and on `navigator.connection`'s
+`change`, if the connection type moved, `cfg.networkChange` either re-dials (`"redial"`) or recycles (`"recycle"`): a
+new session dialled while the old still delivers, then the old retired and every owed ask asked again on the new one
+(`recycle()`, `retire()`); off unless asked, a lab setting. A silence of 3 s during a fill (`stallMs`) re-dials; a failed
+dial is retried six times (`docs/ARCHITECTURE.md` §Re-dial and re-issue). The page forwards visibility, `pageshow` and
+freeze/resume (`downloader.js:1050`).
+
+**What it differs in** (*source* for the code, *theory* for the consequence): `recycle()` retires the old session the
+moment the new one is adopted, so an answer in flight on the old is asked again rather than let finish: rule 2 of §3
+would keep it. Changing that is a client change of a few lines; whether it pays is P4's question for the browser too.
+
+**What the browser hides** (*MC* §1, *SD* §2): the network's identity and its loss (`change` fires on Android Chrome
+only; Firefox and Safari have none); binding a session to a network, so a page cannot dial on mobile before the
+default moves; `onLosing` and `L`; the dial's own timing (Chromium throttles failed WebTransport dials per page,
+`docs/ARCHITECTURE.md`); and no browser moves a WebTransport session at all (*MC* §1). So the browser can follow the
+same policy only where `change` fires, and waits its own noticing elsewhere: 1.6–2.7 s measured on one phone (*CD* §1).
+
+## Fixtures and limits
+
+No run. The waits rest on one phone, one carrier, two evenings (*SD* §1) and on quinn 0.11.19 as the lab pins it
+(*NM* §2). `D_os` has no row on any device; Apple's behaviour after a path update is not read for QUIC (*NM* §1). The
+memory window's depth is the code's arithmetic on three frame geometries, not a measured fill. The trial is emulation:
+it shows behaviour and differences between arms on one runner, never a phone's times.
+
+## For the owner, in plain words
+
+The first native version does one thing when the network changes: it opens a new connection on the new network and
+asks again for whatever it was still waiting for. When Wi-Fi comes back and the mobile connection is still alive for its
+last two seconds, it opens the Wi-Fi connection first and lets the old one finish the picture it was sending. The app
+hears about a lost network from the phone itself, which on the one phone we measured had moved to mobile data within a
+quarter of a second, so the app should wait about a third to three-quarters of a second plus however long the phone
+takes to tell it; the browser waited two to three seconds for the same. A reader moving at reading pace has at least one
+picture already on the phone in front of them, which is enough to hide that wait; for the test series, *nearby* holds the
+whole series once it has filled. What a reader can still notice is a jump to a picture not yet fetched, or a switch in
+the first second of a series. Moving the connection instead would save at most about a tenth of a second on a picture
+half-downloaded, and can cost about as much; in quinn it is one line, but it doubles what has to be tested. The test in
+§5 runs all three ways side by side on an emulated network, and it says in advance which numbers would make us build the
+move after all.
