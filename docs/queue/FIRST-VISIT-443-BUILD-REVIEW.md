@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 08:52 UTC
-heartbeat: 2026-12-23 08:54 UTC
+heartbeat: 2026-12-23 08:58 UTC
 by: pf9yazwZ
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/FIRST-VISIT-443-BUILD-REVIEW/findings.md; PR 727 reviewed at b53baacb0, not merged
 
 ## Plan
 
@@ -21,3 +21,10 @@ branch read, line-doc size on a scratch merge. Ends "ready to merge: branch, com
 2026-12-23 08:52 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23. Blind review of PR 727 (`claude/first-visit-443` at b53baacb0). Two blockers, not ready to merge. FIRST-VISIT-443-FIX and its review are appended. Findings: `docs/queue/FIRST-VISIT-443-BUILD-REVIEW/findings.md`.
+Holds: the found fault (compose.host.yml empties the server's ports). run.sh was rerun and its three lines repeat. Every RFC 9460, iptables and ufw quote was found verbatim. The deploy tests pass, and 5 mutants of my own were all killed. Nothing outside deploy/ and docs changed.
+B1 (read from the code): with WT_PORT=443 the transport file names no ws_url (compose.host.yml sets WS_URL ""). The ws client therefore dials wss://DOMAIN/, which is TCP 443, nginx, and has no /id/ in host mode. So `?client=ws` breaks, and so does a CLIENT=ws deploy. deploy.sh's WebSocket check still passes because it dials :4433. The README and udp-443.md say the opposite.
+B2 (shown in a netns with iptables-restore -n): ufw's reload never flushes the nat table (MANAGE_BUILTINS=no). So on ufw, WT_PORT=4433 leaves the live redirect until a reboot, and each reload adds another copy.
+Minors: m1 (run.sh shows no 443→4433 transition), m2 (no CI on the branch; the gate stops at the WASM prerequisite here).
+For the owner: the port-443 setting works for the picture connection, but turning it on would quietly break the WebSocket fallback. On hosts using ufw, it also can't be switched off without a reboot. Both fixes are small and are queued. Nothing is merged.
