@@ -77,7 +77,7 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
 * **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
-  `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
+  `127.0.0.1:8765` in its container, for the healthcheck, so a published 8765 reaches nothing
   and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
 * **HSTS on 443, one year, this name only.** `Strict-Transport-Security: max-age=31536000`, sent over TLS alone: "An HSTS
   Host MUST NOT include the STS header field in HTTP responses conveyed over non-secure transport" (RFC 6797 §7.2). The

@@ -20,7 +20,7 @@ VISIT_REPORT=$receiver python3 -I -c 'import os, re, sys; print(re.sub(r"\$\{([A
 cat > "$T/nginx.conf" <<EOF
 user root; worker_processes 1; pid $T/nginx.pid; error_log $T/error.log;
 events {}
-http { access_log $T/access.log; client_body_temp_path $T/body; proxy_temp_path $T/proxy; include $T/site.conf; }
+http { access_log $T/access.log; client_body_temp_path $T/body; include $T/site.conf; }
 EOF
 start() { "$NGINX" -p "$T" -c "$T/nginx.conf" -e "$T/error.log" 2>>"$T/stderr" && sleep 0.3; }
 stop() { "$NGINX" -p "$T" -c "$T/nginx.conf" -s stop; sleep 0.5; }
