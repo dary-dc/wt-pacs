@@ -56,6 +56,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | ONE-DOWNLOADER-DESIGN-FIX-REVIEW | 12-23 16:45 | ONE-DOWNLOADER-DESIGN-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IDEAL-PROTOCOL | 12-23 16:19 | — | `docs/design/protocol.md` on `claude/ideal-protocol` from `claude/release-v0`; draft PR | 12-26 12:00 |
 | IDEAL-PROTOCOL-REVIEW | 12-23 16:19 | IDEAL-PROTOCOL done | blind, §Reviews; not merged | 12-27 12:00 |
+| IDEAL-PROTOCOL-FIX (appended by IDEAL-PROTOCOL-REVIEW, 12-23) | 12-23 17:15 | IDEAL-PROTOCOL-REVIEW done | the page on `claude/ideal-protocol`; PR 763 updated | 12-27 12:00 |
+| IDEAL-PROTOCOL-FIX-REVIEW | 12-23 17:15 | IDEAL-PROTOCOL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHERED (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | FLAKY-CHECKS-FIX-REVIEW done | `claude/release-v0` fast-forwarded to `19b9465fa`; the lab host deployed there and checked from outside; its status file | 12-23 20:00 |
 | RELEASE-GATHERED-REVIEW (**held**: replaced by RELEASE-LAB-HOST) | 12-23 02:40 | RELEASE-GATHERED done | blind, §Reviews; the merge commit read against its parents | 12-24 12:00 |
 | LAB-TOOLS-GATHER | 12-22 00:00 | — | `claude/lab-tools` from `claude/release-v0`; its status file; draft PR | 12-24 12:00 |
@@ -4656,6 +4658,24 @@ Blind, §Reviews: B1 closed as the fix row says, m1-m8 each answered, nothing el
 ### IDEAL-PROTOCOL-REVIEW
 
 Blind, §Reviews.
+
+### IDEAL-PROTOCOL-FIX (appended by IDEAL-PROTOCOL-REVIEW, 2026-12-23)
+
+From `docs/queue/IDEAL-PROTOCOL-REVIEW/findings.md`: B1, M1, m1-m5, n1. *Decides:* whether the team reads the proposal's
+judgement of the two refusals and its code count right. *Plan.* Edit `docs/design/protocol.md` in place, nothing built.
+(1) B1, simplest first: in §4 *The two refusals*, say that C and B, by replacing the last order, drop frames the server
+holds and has not written, so they supersede `reject-server-cancel.md` for those frames while A keeps it; judge that on
+bytes sent for each byte needed and on the ADRs' latency bound, with its limit (only what is not yet written); answer the
+ordering ADR's "Keying on window *generation* …" sentence; add one row to the one-screen table (asks the server holds when
+the want moves) and a clause to the owner's paragraph. Ruled out: keeping "the refusal stands under every candidate"
+unless the page shows the server sends the old order's unwritten frames under C and B. (2) M1: the files the findings
+list, counted or listed as uncounted. (3) m1-m5, n1, one line each. Checked by: each changed number recomputed and
+labelled; `scripts/check_links.py` adding nothing; the line doc within its size on a scratch merge onto
+`claude/release-v0`. A session that wrote neither the page (fS2JEv4r) nor its review (pQjNwGFz).
+
+### IDEAL-PROTOCOL-FIX-REVIEW (appended by IDEAL-PROTOCOL-REVIEW, 2026-12-23)
+
+Blind, §Reviews: B1 and M1 closed as the fix row says, m1-m5 and n1 each answered, nothing else changed.
 
 ### WIFI-SWITCH-DURING-DIAL-FIX
 
