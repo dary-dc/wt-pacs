@@ -453,6 +453,41 @@ reader's place past 120 s gets a fix row and its review (the dead reader, review
 their CPU move the open `bbr` or `bbr-bound` question in `docs/transport/design.md`, the owner's; NQ-ackfreq's CPU cut is a
 lab lever's, recorded in `docs/native/design.md` as a measured option, not built into the product here.
 
+### 7.T · 2026-12-23, nginx's WebSocket tunnel and a vanished reader (§A5)
+
+Run 51446986333 (workflow `ws-tunnel-dead-reader`, `claude/ws-tunnel-dead-reader-run` 0148c6274, page §A5 at 92f46476b,
+seed 553), rows `lab/load-by-transport/rows/tunnel/tunnel-clean.jsonl` (72 visits, none crashed). *Fixtures*: one GitHub
+`ubuntu-24.04` runner, 4 cores; **clean**, N = 16; Chrome 158.0.8127.88 headless; nginx 1.24.0 (Ubuntu) in the server's
+namespace, one process; the server with §A4's user timeout. Four vanished visits had the clients' cores saturated
+(WS-nginx r1, WS-nginx-keepalive r1 and r3, WS-nginx-fix r3, all by the clients, during the fill); the places' times are
+kernel and nginx timers and are given for all six. *Measured*, seconds from the clients' kill after the drop, the last
+of the 16 places (and nginx's tunnels) over six rounds:
+
+| arm | vanished (mid-fill): places back | its tunnels closed | vanished-idle: places back | its tunnels closed | idle: sessions surviving |
+| --- | --- | --- | --- | --- | --- |
+| WS (direct) | 30.2–31.2 | — | 11.7–13.1 | — | 16 of 16, six of six |
+| WS-nginx (as deployed) | 30.4–30.5 | 60.0–60.2 | **none of 16 by 180 s**, six of six | none by 180 s | 16 of 16, six of six |
+| WS-nginx-keepalive | 30.4–30.6 | 60.0–60.3 | 11.7–12.5 | 11.7–12.5 | 16 of 16, six of six |
+| WS-nginx-fix (both levers) | 30.0–30.2 | 30.0–30.2 | 11.9–12.6 | 11.8–12.5 | 16 of 16, six of six |
+
+nginx's log, vanished: "client timed out (110: Connection timed out) while proxying upgraded connection", one a tunnel
+(16 a visit; 14 and 15 in WS-nginx-keepalive's r2 and r5, where 2 and 1 sessions had finished their whole fill before
+the drop, 100 and 50 frames exact, and closed normally); vanished-idle, no message logged at `info` for any arm.
+
+* **T1 holds**: WS-nginx's idle reader that vanished keeps all 16 places and nginx's 16 tunnels past 180 s, every round.
+* **T2 holds**: mid-fill, the place returns at 30.0–30.6 s through nginx in every nginx arm, before nginx's tunnel closes
+  (60 s, its default `send_timeout`, or 30 s with the lever): the server's own user timeout on nginx's zero window.
+* **T3 holds**: with keep-alive on 443, vanished-idle places back in 11.7–12.6 s (30 s after the reader's last byte, the
+  page idle since frame 0, so about 12 s after a drop at 21.5 s).
+* **T4 holds**: every idle session survives in every arm. **T5 holds**: WS direct, 30.2–31.2 s and 11.7–13.1 s.
+
+**Verdict by §A5's rule** (scope: the fixtures above, the server with §A4's user timeout): behind nginx as deployed a
+vanished idle reader's place is not returned; **keep-alive on the 443 listener alone** returns it in both vanished cells
+within 35 s and ends no idle session, so it is the fix and `send_timeout 30s` is withdrawn: it shortens only nginx's own
+hold of a mid-fill tunnel, 60 s to 30 s, not the server's place. Without §A4's user timeout the mid-fill place would wait
+for nginx's 60 s `send_timeout` (*theory*, not run here). What keep-alive costs the page's own connections on 443, one
+probe and its acknowledgement per 20 s idle until nginx's `keepalive_timeout` closes them, is *theory*, not read here.
+
 ## For the owner, in plain words
 
 *Rewritten 2026-12-23 with the run's results; the earlier text said, before any row, that the app's library acknowledges
@@ -469,7 +504,9 @@ come from its QUIC sender, and the server option that bounds its sending (`bbr-b
 1.14 and the processor time to 2 to 11 times the WebSocket's. Asking the app's library to acknowledge less often cut the
 processor time by about a third in the one setting tried. One thing found against the WebSocket: when a reader's network
 vanishes, the WebSocket keeps that reader's place for two minutes or more (still held when the test stopped looking, every time), where QUIC
-frees it in 30 s; a fix is queued. These are cloud test machines with sixteen readers at most; the test machine itself
+frees it in 30 s; a fix is queued. Behind the web server that fronts the WebSocket in deployment, a reader who
+vanishes while idle kept the place for the web server's hour, past three minutes in every test; the web server's own
+connection check every 20 s returns it in about 12 s and a vanished reader mid-fill in 30 s, and no live idle reader is cut. These are cloud test machines with sixteen readers at most; the test machine itself
 ran out at sixty-four, so nothing is said past sixteen. Whether to make the bounded sender the default is your
 decision, already open; this run adds that it also cuts the server's processor time and the bytes for both the browser
 and the app.
