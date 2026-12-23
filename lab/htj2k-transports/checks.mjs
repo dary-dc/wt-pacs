@@ -20,11 +20,15 @@ export const FORMS = Object.fromEntries(
 /** docs/transport/evidence/sent-bytes.md §4: `c150` with a 400 ms queue, and through a kernel qdisc instead of the relay. */
 FORMS["c150-q400"] = { ...FORMS.c150, queueMs: 400 };
 FORMS["c150-kernel"] = { ...FORMS.c150, kernel: true };
+/** docs/transport/evidence/tcp-controllers.md §4: 1 % loss at 50 Mbit/s and 60 ms, `c40` on a 400 ms queue, `c40` policed. */
+FORMS["r1-60-50"] = { delay: 30, loss: ["--loss", "1"], percent: 1, bursty: false, rateKbit: 50000 };
+FORMS["c40-q400"] = { ...FORMS.c40, queueMs: 400 };
+FORMS["c40-police"] = { ...FORMS.c40, queueMs: 10 };
 
 export function relayArgs(form, mutate) {
   const f = FORMS[form];
   const loss = mutate === "ge-r-100" ? f.loss.map((a, k) => (f.loss[k - 1] === "--ge-r" ? "100" : a)) : f.loss;
-  const link = ["--rate-kbit", "20000", "--queue-ms", String(f.queueMs ?? 100), "--delay-ms", String(f.delay)];
+  const link = ["--rate-kbit", String(f.rateKbit ?? 20000), "--queue-ms", String(f.queueMs ?? 100), "--delay-ms", String(f.delay)];
   return f.kernel ? link : ["--tun", ...link, ...loss, "--self-timing"];
 }
 
@@ -153,7 +157,7 @@ export function busiest(a, b) {
 
 /**
  * §8's VOID reasons (a machine fault, or check 1, 2 or 3 failing) and why the run stops (checks 4 and 5), or null.
- * `arm`: `{ quic }` an arm whose banner must read bbr, `{ tcp }` one whose sockets must, `{ proto }` its fetches' protocol.
+ * `arm`: `{ quic }` an arm whose banner must read `cc` (bbr unset), `{ tcp }` one whose sockets must read `tcpCc` (bbr unset), `{ proto }` its fetches' protocol.
  */
 export function judge(row, arm) {
   const voids = [];
@@ -164,7 +168,8 @@ export function judge(row, arm) {
   const controller = arm.cc ?? "bbr";
   if (arm.quic && !arm.quic.every((key) => new RegExp(`^${key}=.*congestion=${controller}(,|$)`, "m").test(row.banner))) voids.push(`check 1: the banner does not read congestion=${controller}`);
   const cc = row.tcpCongestion ?? [];
-  if (arm.tcp && !(row.failed && !cc.length) && !(cc.length && cc.every((c) => c === "bbr"))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}`);
+  const kernel = arm.tcpCc ?? "bbr";
+  if (arm.tcp && !(row.failed && !cc.length) && !(cc.length && cc.every((c) => c === kernel))) voids.push(`check 1: the server's sockets ran ${cc.join(",") || "nothing read"}, not ${kernel}`);
   for (const dir of DIRECTIONS) {
     const lost = row.relay[dir]?.lost;
     if (row.relay.log[dir].lines !== lost) voids.push(`check 2: ${dir} drop log ${row.relay.log[dir].lines} lines, tally lost ${lost}`);

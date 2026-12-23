@@ -76,7 +76,10 @@ const ARMS = {
   "WT-bound": { ...WT, serverArgs: ["--congestion", "bbr-bound"], cc: "bbr-bound" },
   "WT-delivered": { ...WT, serverArgs: ["--congestion", "bbr-delivered"], cc: "bbr-delivered" },
   "WT-burst": { ...WT, serverArgs: ["--segmentation-offload", "false"] },
+  // docs/transport/evidence/tcp-controllers.md §3: each transport under each controller family.
+  "WT-cubic": { ...WT, serverArgs: ["--congestion", "cubic-restart"], cc: "cubic-restart" },
 };
+ARMS["WS-cubic"] = { ...ARMS.WS, tcpCc: "cubic" };
 const NAMES = (arg("--arms") ?? MUTANTS[MUTATE]?.arms.join(",") ?? "WT,WT',WS,H2,H3").split(",");
 if (NAMES.some((a) => !ARMS[a])) throw new Error(`--arms: of ${Object.keys(ARMS).join(" ")}`);
 /** Lab only: Chrome's net log of each visit, and the server's debug log, into this directory. */
@@ -136,8 +139,8 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const CHROME = arg("--chrome");
 
 /** §5: written in the server's namespace before its servers start and read back; refused, the run stops. The mutant `cubic` leaves the kernel's default. */
-function tcpSettings(netns) {
-  const settings = { tcp_congestion_control: "bbr", tcp_notsent_lowat: "16384" };
+function tcpSettings(netns, arm) {
+  const settings = { tcp_congestion_control: arm.tcpCc ?? "bbr", tcp_notsent_lowat: "16384" };
   const read = {};
   for (const [k, v] of Object.entries(settings)) {
     const write = MUTATE === "cubic" && k === "tcp_congestion_control" ? "" : `echo ${v} > /proc/sys/net/ipv4/${k} && `;
@@ -180,7 +183,7 @@ async function visit(round, name, kind, prev) {
   const netlog = NETLOG && path.join(path.resolve(NETLOG), `${FORM}-${RUN}-r${round}-${kind}-${name}`);
   try {
     const netns = (await until(`${T}/relay.log`, "READY")).match(/server_netns=(\S+)/)[1];
-    row.tcpSettings = tcpSettings(netns);
+    row.tcpSettings = tcpSettings(netns, arm);
     server = await startServer(arm, netns);
     row.banner = server.banner;
     const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? []),

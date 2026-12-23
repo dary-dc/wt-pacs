@@ -285,3 +285,19 @@ test("J of a move and B of a back, and a timed-out back takes its end", () => {
 test("S of a scroll", () => {
   assert.equal(metrics({ kind: "scroll", dial: 0, end: 3000, lastByte: { 3: 400, 15: 2500 } }).S, 2500);
 });
+
+/** tcp-controllers.md §3: an arm that asks for the kernel's cubic is VOID on bbr sockets and passes on cubic ones. */
+test("check 1 reads a TCP arm's own controller", () => {
+  const onBbr = plain({ tcpCongestion: ["bbr"] });
+  judge(onBbr, { tcp: true, tcpCc: "cubic" });
+  assert.match(onBbr.void.join(), /check 1: .* ran bbr, not cubic/);
+  const onCubic = plain({ tcpCongestion: ["cubic"] });
+  judge(onCubic, { tcp: true, tcpCc: "cubic" });
+  assert.equal(onCubic.void, undefined);
+});
+
+/** tcp-controllers.md §4: the 50 Mbit/s form sets its own rate; the policed form is a 10 ms queue. */
+test("a form's rate and queue reach the relay", () => {
+  assert.deepEqual(relayArgs("r1-60-50").slice(0, 9), ["--tun", "--rate-kbit", "50000", "--queue-ms", "100", "--delay-ms", "30", "--loss", "1"]);
+  assert.deepEqual(relayArgs("c40-police").slice(0, 7), ["--tun", "--rate-kbit", "20000", "--queue-ms", "10", "--delay-ms", "20"]);
+});
