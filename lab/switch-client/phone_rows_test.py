@@ -47,6 +47,9 @@ CYCLES = [
                                      (1_200_000, "move", "-", "-", "socket=1"), (1_300_000, "last_byte", 7, 600_000, "-"),
                                      (1_500_000, "last_byte", 8, 600_000, "-"),
                                      (2_000_000, "end", "-", "-", "done twice=0 conns=1")]),
+    (0, "fill", 1, True, "C0", 1, [FILL, (1_000_000, "first_byte", 8, "-", "-"),
+                                   (1_100_000, "switch", "-", "-", "svc wifi disable"),
+                                   (9_000_000, "end", "-", "-", "failed twice=0 conns=1")]),
     (1, "fill", 1, True, "D1", 1, [FILL, (1_000_000, "first_byte", 8, "-", "-"),
                                    (1_100_000, "switch", "-", "-", "svc wifi disable"),
                                    (1_300_000, "broken", 8, 60_000, "conn=0 connection lost"),
@@ -148,13 +151,14 @@ def the_part_in_flight_is_given_only_where_a_broken_row_holds_it():
 def the_summary_pairs_each_rounds_last_attempt():
     """D1 − E-os by round takes the fill's second attempt (799 − 399 = 400 ms), not the first (300 ms), and pairs each
     block apart: with block 1's tie (0 ms) the fill gives two rounds, median 200 ms, one positive; the pace's return
-    gives 50 ms."""
+    gives 50 ms; a C0 that never lands counts as a cycle and not as a wait."""
     stdout, arms, paired = summary()
     check(["fill", "1", "lost", "1", "2", "200.0", "1"] in paired, f"fill lost: two rounds, 200 ms, one positive ({paired})")
     check(["pace", "1", "back", "1", "1", "50", "1"] in paired, f"pace back: 50 ms over one round ({paired})")
     check(["fill", "1", "lost", "D1", "1", "2", "2", "2", "649.5", "649.5"] in arms,
           f"fill D1 at the loss: two cycles, two waits, median 649.5 ms ({arms})")
-    check(len(stdout.splitlines()) == 1 + 13, f"one line per switch, thirteen ({len(stdout.splitlines()) - 1})")
+    check(["fill", "1", "lost", "C0", "1", "1", "0", "0", "", ""] in arms, f"fill C0: one cycle, no wait ({arms})")
+    check(len(stdout.splitlines()) == 1 + 14, f"one line per switch, fourteen ({len(stdout.splitlines()) - 1})")
 
 
 def rounds_are_grouped_by_the_cellular_presence_their_cycles_logged_not_by_the_setting():
@@ -167,8 +171,8 @@ def rounds_are_grouped_by_the_cellular_presence_their_cycles_logged_not_by_the_s
     check(["pace", "1", "lost", "D1", "0,1", "3", "3", "3", "400", "400"] in arms,
           f"pace D1 with cellular up: three cycles from both settings ({arms})")
     check(["pace", "0", "lost", "E-os", "1", "1", "1", "1", "300", "300"] in arms, f"pace E-os with it absent ({arms})")
-    line = by(found_lines(), 8, "lost")
-    check((line["setting"], line["cellular"]) == (0, 1), f"cycle 8: setting 0, cellular 1 ({line})")
+    line = by(found_lines(), 9, "lost")
+    check((line["setting"], line["cellular"]) == (0, 1), f"cycle 9: setting 0, cellular 1 ({line})")
 
 
 def main():

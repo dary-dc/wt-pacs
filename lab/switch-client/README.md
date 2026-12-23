@@ -198,6 +198,10 @@ switch and a fill's first frames before its switch, not at the switch itself. Ch
 `emulated_rows.py`'s rule (from the frame's first ask, or from the switch when that ask came before it;
 `docs/transport/evidence/switch-designs.md` §7 change 1), its landing from the switch, the OS's first `netlink` row after
 it, and at a loss the part of that frame received before it (`part_bytes`/`frame_bytes`) where a `broken` row holds it:
-a reconnect writes one, a moved session does not, so its part is empty, never estimated. On stderr, per condition,
-switch and arm the medians, and D1 − E-os by block (each block's last attempt), its median and how many are positive.
-Checked on a hand-made directory (`phone_rows_test.py`) and on the fake adb's output; not on a phone's rows.
+a reconnect writes one, a moved session does not, so its part is empty, never estimated. Each line carries the ask,
+the setting and the cellular network's presence the cycle logged (`cellular`). On stderr, grouped by ask and that
+presence, not by the setting (`docs/native/evidence/native-migration.md` §5.3), with the settings each group ran under:
+per switch and arm the cycles, the waits counted and their medians; and D1 − E-os per round (a block's ask and setting,
+each arm's last attempt), its median and how many are positive; a round whose two arms logged different presence is
+`mixed`. Checked on a hand-made directory (`phone_rows_test.py`), on the fake adb's output and on 320 emulated runs put in
+`phone.py`'s layout; not on a phone's rows.
