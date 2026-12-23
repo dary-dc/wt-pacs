@@ -427,6 +427,8 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | DATA-CHANNEL-SWITCH-REVIEW | 12-23 05:00 | DATA-CHANNEL-SWITCH done | blind, §Reviews; not merged | 12-29 12:00 |
 | QUIC-PART-LEVERS | 12-23 05:00 | RULED-OUT-RECHECK done | `claude/quic-part-levers` from `claude/release-v0`: one evidence page, theory and sources; draft PR | 12-27 12:00 |
 | QUIC-PART-LEVERS-REVIEW | 12-23 05:00 | QUIC-PART-LEVERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| QUIC-PART-LEVERS-FIX | 12-23 05:45 | — | `claude/quic-part-levers`: B1, M1, m1–m3, n1 of the review; PR 711 updated | 12-27 12:00 |
+| QUIC-PART-LEVERS-FIX-REVIEW | 12-23 05:45 | QUIC-PART-LEVERS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-OWED-CELLS | 12-23 04:00 | RULED-OUT-RECHECK done | `docs/queue/PHONE-OWED-CELLS/page.md` on the ledger: which owed cells enter the one sitting, each with its protocol or a pointer to one | 12-27 12:00 |
 | PHONE-OWED-CELLS-REVIEW | 12-23 04:00 | PHONE-OWED-CELLS done | blind, §Reviews | 12-28 12:00 |
 | APP-OPTIONS | 12-23 03:15 | APP-FRAMEWORKS-REVIEW done | `claude/app-options` from `claude/app-frameworks`: `docs/app/README.md` and one evidence page; draft PR | 12-26 12:00 |
@@ -3132,6 +3134,26 @@ redone. Rules out: building or running anything. `native/design.md` *Open* gains
 ### QUIC-PART-LEVERS-REVIEW
 
 Blind, §Reviews: each lever's source re-read; any lever closed for a browser and missed by the page named.
+
+### QUIC-PART-LEVERS-FIX (appended by QUIC-PART-LEVERS-REVIEW, 2026-12-23: blocker B1; M1, m1–m3, n1)
+
+*Plan.* From `docs/queue/QUIC-PART-LEVERS-REVIEW/findings.md`. Decided: the page `docs/native/evidence/quic-part-levers.md`
+on `claude/quic-part-levers` only, corrected in place (a retracted claim says *was*); nothing built or run. Simplest
+first: (B1) a §1.6 for the client's keep-alive (R10) in the page's form: why it was closed
+(`adr/transport-idle-sessions.md:26`), what quinn's `keep_alive_interval` gives (source, quinn-proto 0.11.19
+`config/transport.rs:261–266`), what it changes on a move (theory, from `migration-arms-emulated.md:217–223`), the cell
+that settles it (C0's fill on Wi-Fi lost with a keep-alive under the idle timeout, in the switch client's existing
+emulated run), and a row in §2's table and §3; (M1) §1.5's cost and §3's line state that the v6.12 BPF crypto kfuncs do
+not reach `SK_REUSEPORT` (`kernel/bpf/crypto.c:383–386`), with the options the findings list and their costs, labelled
+theory; (m1, m2) one line each in §2 for FEC, a forecasting receiver, RESET_STREAM_AT and the client's controller;
+(m3, n1) §1.1's and §1.3's wording. Rules out: a new page, a verdict moved without a source. If B1 changes a choice in
+`native/design.md` *Open*, that one line moves in the same commit. Checked by: every new quote found at its pin, the line
+doc within its size on the merged tree, PR 711 updated.
+
+### QUIC-PART-LEVERS-FIX-REVIEW
+
+Blind, §Reviews: B1, M1, m1–m3, n1 closed against the findings, each new quote re-read at its source, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PHONE-OWED-CELLS
 
