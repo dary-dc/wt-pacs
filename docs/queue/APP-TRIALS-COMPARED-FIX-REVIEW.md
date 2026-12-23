@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:52 UTC
-heartbeat: 2026-12-23 13:52 UTC
+heartbeat: 2026-12-23 13:53 UTC
 by: F8J5EZgs
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ links resolve. Ends "ready to merge: claude/app-options, <commit>" or fix rows. 
 
 ## Resume
 
+2026-12-23 13:53 UTC: 2026-12-23 14:05 UTC: plan pushed; diff fa81835a6..296c56cd7 read. Next: each source re-read (O81, O82, O83, O43, O66 l.1231, the trial pages, local-link-cost.md), then review.md under docs/queue/APP-TRIALS-COMPARED-FIX-REVIEW/.
 2026-12-23 13:52 UTC: claimed. Next: the brief.
 
 ## Result
