@@ -1,0 +1,35 @@
+diff --git a/lab/exact-pauses/run.mjs b/lab/exact-pauses/run.mjs
+index bb1dba0ef..72398aa55 100644
+--- a/lab/exact-pauses/run.mjs
++++ b/lab/exact-pauses/run.mjs
+@@ -34,6 +34,7 @@ const ARMS = {
+   PK: { pause: "keep", cwnd: false },
+   C: { pause: null, cwnd: false, one: true },
+   E: { pause: null, cwnd: false, exact: true },
++  FIX: { pause: null, cwnd: false, fix: true },
+ };
+ const ARMS_ASKED = env.ARMS?.split(",");
+ // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
+@@ -104,7 +105,12 @@ const oneHost = one && (() => {
+     "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "one-exact-transport.json")],
+     env.TREE_ONE, path.join(RUN, "one-host.log"));
+ })();
+-await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/), ...(one ? [ready(one, /relay port=/), ready(oneHost, /port=87/)] : [])]);
++// FIX: the page from TREE_FIX, whose client differs from TREE's by the fix alone.
++const fixHost = ARMS_ASKED?.includes("FIX") && run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8767",
++  "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
++  "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
++  env.TREE_FIX, path.join(RUN, "fix-host.log"));
++await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /port=87/), ...(one ? [ready(one, /relay port=/), ready(oneHost, /port=87/)] : []), ...(fixHost ? [ready(fixHost, /port=87/)] : [])]);
+ 
+ /** CPU seconds (user + system) each process has used: the servers', and C's relay. */
+ const cpuOf = (c) => { const f = readFileSync(`/proc/${c.pid}/stat`, "utf8").split(") ")[1].split(" "); return (Number(f[11]) + Number(f[12])) / 100; };
+@@ -174,7 +180,7 @@ async function visit(label, form, { preset, cell }) {
+   const from = { view: size(LOG[view]), exact: size(LOG.exact) };
+   const ctrl = ctrlPort++;
+   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",
+-    ...(arm.one ? ["--udp", `5433:${ONE}`] : arm.exact ? ["--udp", `5433:${PORT[view]}`] : ["--udp", `5433:${PORT[view]}`, "--udp", "5434:4434"]), "--tcp", `9700:${arm.one ? 8766 : 8765}`, "--control-port", String(ctrl), ...FORMS[form]], TREE);
++    ...(arm.one ? ["--udp", `5433:${ONE}`] : arm.exact ? ["--udp", `5433:${PORT[view]}`] : ["--udp", `5433:${PORT[view]}`, "--udp", "5434:4434"]), "--tcp", `9700:${arm.one ? 8766 : arm.fix ? 8767 : 8765}`, "--control-port", String(ctrl), ...FORMS[form]], TREE);
+   let tally = "";
+   relay.stdout.on("data", (d) => (tally += d));
+   relay.stderr.on("data", (d) => (tally += d));
