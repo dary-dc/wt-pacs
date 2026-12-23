@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:25 UTC
-heartbeat: 2026-12-23 10:45 UTC
+heartbeat: 2026-12-23 11:06 UTC
 by: 6mZyD8Dt
-outputs: claude/app-trial-flutter 568942bfb
+outputs: claude/app-trial-flutter c7d9e17a8
 
 ## Plan
 
@@ -13,6 +13,7 @@ Checked: the protocol page pushed before the counted run (its commit cited); the
 
 ## Resume
 
+2026-12-23 11:06 UTC: 2026-12-23 11:06 UTC: run 51312781795: iOS 2/2 pass a third time; Android's debuggable release made Flutter build in debug and lose the apk; fixed instead at c7d9e17a8 (files in the app's external dir, read by adb shell); its run in flight; next: read it, artifacts, Results
 2026-12-23 10:45 UTC: 2026-12-23 10:45 UTC: run 51295381714: Android painted frame 0 on screen but the runner read no files (run-as refused: release package not debuggable); fixed at 568942bfb (isDebuggable in the kept build.gradle.kts); its run in flight; next: read it, artifacts into docs/native/evidence/flutter-app/, Results
 2026-12-23 10:16 UTC: 2026-12-23 10:16 UTC: run 51295381714: Android visits still running past 50 min (visits timing out at 900 s each, cause unread until the job ends); next: its log and artifact flutter-app-android
 2026-12-23 09:46 UTC: 2026-12-23 09:46 UTC: run 51295381714 (d59428f29): iOS 2/2 pass again (screen 0 bytes differ); Android built and installed, its visits running long (likely a visit timing out); next: read its log and artifact, fix, rerun
