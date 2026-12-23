@@ -56,9 +56,8 @@ impl Congestion {
 
 #[derive(Clone, Debug, PartialEq, clap::Args)]
 pub struct TransportTuning {
-    /// QUIC send window per connection in bytes: unacknowledged data held, so N sessions × this
-    /// bounds memory under slow clients.
-    #[arg(long = "send-window-bytes")]
+    /// Lab only: set by `--send-window-bytes`, a flag of the `lab-levers` build.
+    #[arg(skip)]
     pub send_window: Option<u64>,
     /// QUIC idle timeout.
     #[arg(long)]
@@ -73,9 +72,8 @@ pub struct TransportTuning {
     /// opt-in: docs/transport/link-conditions.md §Re-measured, proposed, the window behind deep buffers.
     #[arg(long = "initial-window-bytes")]
     pub initial_window: Option<u64>,
-    /// The RTT assumed before the first sample, which sets the first probe timeout.
-    /// quinn default: 333 ms.
-    #[arg(long)]
+    /// Lab only: set by `--initial-rtt-ms`, a flag of the `lab-levers` build.
+    #[arg(skip)]
     pub initial_rtt_ms: Option<u64>,
     /// Lab only: set by `--segmentation-offload`, a flag of the `lab-levers` build.
     #[arg(skip = true)]
