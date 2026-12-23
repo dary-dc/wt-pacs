@@ -160,3 +160,85 @@ NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/exact-pauses/run.mjs`; `python3
 * **A stand-in**: C adds a loopback hop (the relay terminates the page's QUIC and re-sends each stream) and a
   `BroadcastChannel` hop to the guest downloader (`lab/exact-race/README.md`, "What a product C would be and this is not").
   Its number is the mechanism's, never a reader's wait. No phone, no radio, no lab host.
+
+## Results
+
+**Measured** 2026-12-23 14:20 to 14:45 UTC, after this page was pushed at `af399a59a`; the trees ran were `af399a59a` with
+`log.patch` and the lab-levers build (`TREE`), and the same commit with C's module as its `dist/session.js` (`TREE_ONE`).
+288 visits, 12 rounds of each cell, form and arm: **no error, 73 void** (the link relay's `--self-timing` p99 over its bound),
+dropped. The voids fall on every arm, most on LTE: LTE X kept 6, 4 and 3 visits of 12 (REL, PR, C), and a top-up of six more
+LTE rounds, run after the count and not in the rule, voided 20 of 36 more. **LTE X is not read**: two paired rounds. The pause run on
+the same rig had none; this run's link relay also counts its bytes (`link_impair.py`, one sum a delivery), which may or may not
+be the cause (not tested). Rows: [`one-connection-1223.jsonl`](../../../lab/exact-race/rows/one-connection-1223.jsonl), the top-up
+[`one-connection-1223-lte-topup.jsonl`](../../../lab/exact-race/rows/one-connection-1223-lte-topup.jsonl); summaries
+[against REL](../../../lab/exact-race/rows/one-connection-1223-vs-REL.txt), [against PR](../../../lab/exact-race/rows/one-connection-1223-vs-PR.txt),
+[LTE with the top-up](../../../lab/exact-race/rows/one-connection-1223-with-lte-topup-vs-PR.txt). Each figure: the median Δ in ms,
+round-paired, its 95 % bootstrap interval, n paired rounds; negative is faster. Fixtures and limits below.
+
+**The press, nearby X** (the rule's cell):
+
+| form | C against PR | C against REL | PR against REL |
+| --- | --- | --- | --- |
+| LOSS | +375 [−93, +656], n 7 | **−659 [−1 171, −573]**, n 10 | **−1 314 [−1 402, −1 244]**, n 7 |
+| DEEP18 | +3 [−395, +109], n 10 | **−664 [−855, −571]**, n 11 | **−662 [−901, −506]**, n 10 |
+| LTE | not read (n 2) | not read | not read |
+| CLEAN | −19 [−133, +13], n 8 | −53 [−189, +1], n 9 | — |
+
+**J1, XJ** (the jump 100 ms after the press): C slower against PR on every form, DEEP18 **+821 [+760, +1 329]**, LOSS **+1 346
+[+1 013, +1 506]**, LTE **+378 [+253, +442]** (n 7, with the top-up), CLEAN **+127 [+6, +206]**; against REL +811 DEEP18, +896 LOSS,
++378 LTE, CLEAN a tie. The derived 0.94, 0.85, 0.34 and 0.19 s hold on DEEP18, LTE and CLEAN; LOSS's is larger, the exact frame's
+losses retransmitted first.
+
+**The first picture**: C slower than PR on X DEEP18 **+102 [+11, +298]** and X LOSS **+182 [+25, +291]**; than REL on X LOSS **+134
+[+21, +293]** and X CLEAN **+54 [+6, +175]**; ties in every XJ cell. Before any press C acts on nothing but the relay's hop (read).
+
+**The refill end**: C sooner than PR on LOSS −603 [−1 181, −199] and DEEP18 −542 [−878, −380], later on CLEAN +822 (its port
+carries the exact frame's bytes too under C, as written above: not ruled on); against REL later, +484 LOSS, +170 DEEP18.
+
+**Bytes sent twice**: C **−4.18 MB** against PR on LOSS and DEEP18 (PR 4.18 MB, C 0 in the median). Against REL C ties but is not
+the predicted 0: one view frame (0.46 MB) was written twice in about half of C's X visits on every form (theory: a fill frame ranked
+under the exact frame waits past its deadline and is asked again; not traced). **Bytes on the link** (X, fill done): C ties PR on
+LOSS and DEEP18 (−0.71 and −0.36 MB, intervals across zero) and REL on DEEP18 and CLEAN; +0.70 MB [+0.00, +1.18] over REL on LOSS.
+
+**CPU** (s of user and system time a visit): the servers alone, C lower than REL on every X cell (LOSS −0.24 [−0.28, −0.20],
+DEEP18 −0.06, CLEAN −0.03); the servers with C's relay, higher on DEEP18 +0.13 and CLEAN +0.10, a tie on LOSS. One bound below,
+one above: **the CPU question is not decided**, as ruled.
+
+### The predictions against the run
+
+* Held: C ties PR on CLEAN; C's press beats the release on LOSS and DEEP18 by about what PR does on DEEP18; bytes sent twice fall
+  from PR's 4.2 MB; C slows J1 by about the exact frame's transfer (derived after the pilot, before the count).
+* Refuted: **C at or under PR on LOSS and DEEP18** (O:§5): a tie on both, LOSS's median 375 ms behind; **bytes sent twice 0** under
+  C (0.46 MB in about half the visits); **link bytes under PR's by its twice-sent bytes** (ties); **the servers' CPU within noise of
+  REL's** (lower without the relay, higher with it).
+
+### The verdict, by O:§5's rule (scope: this container, the link relay, `dbts_b1`, a stand-in)
+
+* **Building (b) is refuted on all three of the rule's terms.** C is not faster than PR beyond its interval on any of LOSS, DEEP18
+  (LTE not read: even a gain there would be one of three, the rule asks two); C is slower beyond its interval on J1 in every form and
+  on the first picture in two cells; "Any of these and two downloaders stay, tuned by P, B or R" (O:§5).
+* **What the trial shows of the mechanism**: one connection, the exact frame ranked first, takes the press about as far as the
+  pause that stops its streams (PR), without PR's 4.2 MB sent twice, and costs every jump made while the exact frame is in flight
+  as much as the exact frame's transfer, because "first in line" holds whatever the reader does next.
+* **Re-checked for losing to its build** (CLAUDE.md §Measurement): the three build defects the advocates and the pilot found were
+  fixed before the count. J1's cost is the briefed design, not the build: a product (b) ranking the shown slice's ask above an exact
+  frame the reader left would remove it, and would then be a different design, owing a trial of its own. The first picture's
+  +0.1-0.2 s is the relay's hop, which a product (b) would not have (theory, not separated here); without it C would still fail on
+  the press and on J1.
+
+### For the owner
+
+The question was whether the lossless picture could come faster if the view and the lossless series shared one connection, with
+the lossless frame always first in line, so the separate lossless downloader could go. On the emulated links, one connection does
+make the lossless press faster than today's release, by about 0.65 s on the lossy and the deep-buffered link. But it is no faster
+than the fix already measured, pausing the view's download and cancelling its queued streams, and it makes the reader's next move
+slower: a jump to another slice right after pressing *Lossless* waits 0.4 to 1.3 s longer, because the lossless frame keeps its
+place at the front even after the reader has left it. It does save the 4 MB that the pause re-downloads per press. So the two
+downloaders stay; the choice in front of you is still the pause with its streams stopped against the release, now with this
+beside it: one connection is not a better route to the same gain. Measured in one cloud container on an emulated link with a
+stand-in relay, not on a phone.
+
+## Fixtures and limits (the run)
+
+As §Fixtures and limits above, and: Playwright's Chromium 159.0.8154.112 (the pause run's); 73 of 288 visits void, LTE X not read;
+the top-up is outside the rule and changes no term of the verdict; C's relay on CPUs 0-2 beside the browser and the servers.

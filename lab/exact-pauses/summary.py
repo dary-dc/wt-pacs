@@ -59,8 +59,9 @@ def main(paths):
                     continue
                 lo, hi = interval(deltas, rng)
                 beyond = "faster" if hi < 0 else "slower" if lo > 0 else "tie"
-                print(f"{preset} {cell} {form} {key} {arm} {len(deltas)} {statistics.median(base):.0f} "
-                      f"{statistics.median(deltas):.0f} {lo:.0f} {hi:.0f} {beyond}")
+                f = ".2f" if key.startswith("cpu") else ".0f"
+                print(f"{preset} {cell} {form} {key} {arm} {len(deltas)} {statistics.median(base):{f}} "
+                      f"{statistics.median(deltas):{f}} {lo:{f}} {hi:{f}} {beyond}")
 
 
 if __name__ == "__main__":

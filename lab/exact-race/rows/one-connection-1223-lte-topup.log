@@ -1,0 +1,37 @@
+12 LTE nearby X REL: x 585 j - refill 90 twice 461454 
+12 LTE nearby X PR: x 602 j - refill 98 twice 461454 VOID 
+12 LTE nearby X C: x 501 j - refill 393 twice 0 VOID 
+12 LTE nearby XJ REL: x undefined j 440 refill - twice 461454 VOID 
+12 LTE nearby XJ PR: x undefined j 490 refill - twice 461454 
+12 LTE nearby XJ C: x undefined j 761 refill - twice 0 
+13 LTE nearby X C: x 686 j - refill 567 twice 1856386 
+13 LTE nearby X PR: x 649 j - refill 170 twice 461454 VOID 
+13 LTE nearby X REL: x 607 j - refill 67 twice 461454 VOID 
+13 LTE nearby XJ C: x undefined j 808 refill - twice 0 VOID 
+13 LTE nearby XJ PR: x undefined j 541 refill - twice 461454 
+13 LTE nearby XJ REL: x undefined j 444 refill - twice 461454 
+14 LTE nearby X PR: x 611 j - refill 104 twice 461454 VOID 
+14 LTE nearby X C: x 531 j - refill 402 twice 0 VOID 
+14 LTE nearby X REL: x 762 j - refill 156 twice 925126 VOID 
+14 LTE nearby XJ PR: x undefined j 517 refill - twice 0 VOID 
+14 LTE nearby XJ C: x undefined j 792 refill - twice 0 
+14 LTE nearby XJ REL: x undefined j 434 refill - twice 1389860 
+15 LTE nearby X REL: x 528 j - refill -76 twice 0 VOID 
+15 LTE nearby X C: x 512 j - refill 418 twice 465630 
+15 LTE nearby X PR: x 615 j - refill 35 twice 461454 VOID 
+15 LTE nearby XJ REL: x undefined j 593 refill - twice 461454 VOID 
+15 LTE nearby XJ C: x undefined j 698 refill - twice 1380625 VOID 
+15 LTE nearby XJ PR: x undefined j 556 refill - twice 0 VOID 
+16 LTE nearby X C: x 584 j - refill 391 twice 463672 
+16 LTE nearby X REL: x 607 j - refill 161 twice 461454 
+16 LTE nearby X PR: x 693 j - refill 97 twice 461454 VOID 
+16 LTE nearby XJ C: x undefined j 1029 refill - twice 2318547 
+16 LTE nearby XJ REL: x undefined j 492 refill - twice 461454 
+16 LTE nearby XJ PR: x undefined j 389 refill - twice 0 VOID 
+17 LTE nearby X PR: x 595 j - refill 116 twice 461454 
+17 LTE nearby X REL: x 622 j - refill 82 twice 461454 VOID 
+17 LTE nearby X C: x 547 j - refill 401 twice 918630 
+17 LTE nearby XJ PR: x undefined j 493 refill - twice 0 VOID 
+17 LTE nearby XJ REL: x undefined j 722 refill - twice 0 VOID 
+17 LTE nearby XJ C: x undefined j 582 refill - twice 0 
+RUN_EXIT 0
