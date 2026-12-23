@@ -160,8 +160,8 @@ could gain 0.10 there: (c) shows 1.00 (+0.06), (a) 0.94, (b) 0.90. The bar was s
 kept as set; its error (a cell with less headroom than the gain it asked) is the protocol's, named here, not mended
 after the fact.
 
-**Outside the bar** (*measured*, not what the protocol gated on). *Corrected 2026-12-23* (the review,
-`ON-DEMAND-FROM-KEPT-REVIEW` B1, m1, m2): this paragraph read "only (c) improves the fast scroll", which these rows
+**Outside the bar** (*measured*, not what the protocol gated on). *Corrected 2026-12-23* (the review's
+B1, m1, m2): this paragraph read "only (c) improves the fast scroll", which these rows
 cannot say. The memory window on g1024 is 128 frames (256 MiB ÷ 2 MiB a frame) and the series 64, so the submitted (c)
 cuts its want at 128 and decodes the whole series at the open: **on this fixture (c) as submitted is the existing
 *nearby* preset**, and no *nearby* arm was run to tell them apart. What the rows show is that the frames around the
@@ -204,3 +204,78 @@ this machine's slow software painter; letting frames go (b) is about memory, not
 running, nothing passed, because at 20 slices a second today was already nearly perfect and the test asked for a
 10-point gain there too; that was my test's mistake, not a result against (c). Whether (c) is worth code beside
 *nearby* waits on §4.
+
+## 4. Is (c) more than *nearby*, and in which form? (protocol, pre-registered 2026-12-23)
+
+Written by the session that corrects §3 (the fix of the review's B1); it wrote none of the patches. Pushed before the
+first counted run (the results cite the commit). Pilot-informed: one uncounted round at 20 and 30/s on the 192-frame
+series (§4.1).
+
+**The decision.** Whether (c) earns code beside the *nearby* preset, and in which form. Checked in this order,
+simplest first:
+
+1. **`c8` against `c`.** If `c8`'s `downShown` is within twice the A/A spread of `c`'s at the gated cell of both
+   fixtures (below), the smaller form stands for (c) from here on; else `c` does.
+2. **That form against *nearby*.** It *ties* *nearby* when its `downShown` is within max(2 × A/A spread, 0.05) of
+   *nearby*'s at the gated cell of both fixtures. `c` tying *nearby* means (c) as submitted adds nothing *nearby* lacks
+   but the preset's name.
+3. **The bar against today**, below. *Outcomes:* `c8` stands and clears the bar → `c8` is proposed for a build, its
+   case against *nearby* being what it costs at the open and in memory (`heldAtFirstStep`, `heldPeak`, `toFrame0Ms`),
+   reported beside it; `c` stands, clears the bar and does not tie *nearby* → `c` is proposed; `c` stands and ties
+   *nearby*, or nothing clears the bar → nothing built, and the answer for a reader who wants the fast scroll is the
+   *nearby* preset (the release's default).
+
+**Arms.** `today` (the release under `?preset=on-demand`), `aa` (the same again, the A/A arm), `nearby` (the release
+under `?preset=nearby`), `c` ([`c-from-kept.patch`](../../../lab/on-demand-scroll/c-from-kept.patch), as submitted, under
+on demand), `c8` ([`c8-kept-near.patch`](../../../lab/on-demand-scroll/c8-kept-near.patch), the review's advocate's
+`c-best.patch` byte for byte, SHA-256 `c2b53c2e…`: 8 kept frames decoded around the reader, under on demand). (a) and
+(b) are not run again: the review found each at its best form and neither changes what is decoded ahead.
+
+**Fixtures.** g1024 at **64** frames (inside the memory window of 128) and at **192** (past it), both made now by
+`lab/scripts/gen_htj2k_fixtures.sh g1024` with `FRAMES=64` and `FRAMES=192` and packed by `pack-series` without frame
+digests, as §3's; `field` content depends on the frame's index over the count, so the 64 are not the 192's first 64.
+Not committed (105 and 315 MB).
+
+**Schedule.** Rest 0 in every arm; speeds 20, 30 and 40 steps/s, 40 past this host's paint path and reported only.
+Rest 1000 ms in `today`, `nearby`, `c` and `c8`, for the open's cost alone: there `heldAtFirstStep` is what a reader
+who opens the series and stops for a second has paid in decodes; its scroll measures are of a view decoded ahead
+before the counted window opens (§3's correction) and are never gated. 27 cells a round in an order shuffled per round
+by mulberry32 from seed 20261224 + round; 5 rounds on the 64-frame series, then 5 on the 192. The scroll is §2's: down the
+series and back, 2(n − 1) steps.
+
+**Measures**, per run, medians over rounds (`summary.mjs`): §2's, plus `toFrame0Ms` (navigation start to frame 0
+painted, on the page's clock), `heldAtFirstStep` (decoded frames held when the first step is taken: the decodes paid
+at the open) and `heldPeak` (the most decoded frames held, read off the view's strip every 250 ms from the dial to the
+end, in every arm alike). The harness now confirms each origin keeps the whole series in a fresh tab before the first
+run (the 192-frame series' cache writes outlast §2's 3 s: 20 s, up to three visits).
+
+**The bar, with headroom.** On each fixture the gated cell is the speed at or under 30/s where today's median
+`downShown` is lowest. An arm clears the bar when, at the gated cell of **both** fixtures, its `downShown` exceeds
+today's by at least 0.10 and by more than twice the A/A spread (|today − aa|), and its `backShown` and `settleMs` are
+not worse than today's by more than twice the spread (or 0.05, 10 ms, whichever is larger). A fixture whose gated cell
+shows today above 0.90 has no headroom; the bar there is reported as not testable, not passed.
+
+**Predictions** (*theory*, pilot-informed):
+
+* `nearby` and `c`: the same `downShown` on both fixtures within the tie (on a kept series they ask the same order and
+  decode the same count); `heldAtFirstStep` near the window's fill on both, `heldPeak` 64 and 128. *Refuted if* they
+  differ by more than the tie.
+* `c8`: within twice the A/A spread of `c` at 20 and 30/s (the advocate's blind prediction: within about 0.05);
+  `heldAtFirstStep` at most 9, against `c`'s and *nearby*'s tens; `heldPeak` as today's, the frames passed. *Refuted
+  if* it falls short of `c` by more than twice the spread.
+* today: `downShown` about 0.5 at 30/s on the 64 and lower than 1 on the 192; `aa` within 0.07 of it.
+* At rest 1000, `heldAtFirstStep`: today 1, `c8` at most 9, `c` and `nearby` the whole 64-frame series and on the
+  192 tens of frames up to the window's 128.
+* `toFrame0Ms`: no arm apart from today's by more than its A/A spread (frame 0 rides the opening want alone in every
+  arm). *Refuted if* `c`, `nearby` or `c8` is later by more than twice the spread.
+
+**Checked by** the review's recompute script, on the new rows: the schedule's order and the measures recomputed from
+the raw events, not from `summary.mjs`.
+
+### 4.1 Pilot (2026-12-23, not counted)
+
+A first round of `today`, `nearby`, `c`, `c8` at 30/s on the 192-frame series found the keep short (frames 186–191
+never written before the tab closed), which the 20 s quiet and the fresh-tab check mend. A second, of the five arms at
+20 and 30/s, one run a cell: today 1.00 at 20/s and 0.72 at 30/s, `aa` 1.00 and 0.65; `nearby`, `c` and `c8` 0.94 to
+1.00 at both; every arm `heldPeak` 128 and `heldAtFirstStep` 1 to 9 at rest 0, so the open's cost does not show at
+rest 0 on a full sweep: the rest cells above were added for it. Its rows are not kept as results.

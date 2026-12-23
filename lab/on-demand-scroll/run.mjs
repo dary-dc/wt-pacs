@@ -2,7 +2,7 @@
 // client; `?opts={}` loads the lab hooks, `?scroll=1` (lab/viewer/hooks.js) records the paints: docs/client/evidence/on-demand-past-the-decoder.md §2.
 //
 //   NODE_PATH=$(npm root -g) node lab/on-demand-scroll/run.mjs --series X.sbnd --out rows.jsonl
-//     [--arms today,aa,a,b,c] [--rest-arms today,c] [--speeds 10,20,30,40] [--rounds 5] [--first-round 0] [--seed 20261223]
+//     [--arms today,aa,a,b,c,nearby,c8] [--rest-arms today,c] [--speeds 10,20,30,40] [--rounds 5] [--first-round 0] [--seed 20261223]
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,12 +17,18 @@ const list = (k, d) => arg(k, d).split(",");
 const SERIES = path.resolve(arg("--series"));
 const OUT = path.resolve(arg("--out"));
 const SEED = Number(arg("--seed", "20261223"));
-/** Each arm's patch of the release's client; `aa` is today again, the A/A arm. */
-const PATCHES = { today: null, aa: null, a: "a-nearer.patch", b: "b-let-go.patch", c: "c-from-kept.patch" };
+/** Each arm's patch of the release's client; `aa` is today again, the A/A arm; `nearby` is today under its own preset. */
+const PATCHES = { today: null, aa: null, nearby: null, a: "a-nearer.patch", b: "b-let-go.patch", c: "c-from-kept.patch", c8: "c8-kept-near.patch" };
+const presetOf = (arm) => (arm === "nearby" ? "nearby" : "on-demand");
 const ARMS = list("--arms", "today,aa,a,b,c");
 const SPEEDS = list("--speeds", "10,20,30,40").map(Number);
 /** ms after the reader's last step that its frame may still take. */
 const SETTLE_MS = 5000;
+/** ms between reads of the decoded frames held, for their peak. */
+const HELD_EVERY_MS = 250;
+const KEEP_TRIES = 3;
+/** ms the whole-series tab stays open once every frame is here: its cache writes go one at a time after the fill. */
+const KEEP_QUIET_MS = 20000;
 /** ms from frame 0 shown to the first step: none in every arm, and a second's rest in the arms `--rest-arms` names. */
 const RESTS = { 0: ARMS, 1000: list("--rest-arms", "today,c").filter((a) => ARMS.includes(a)) };
 
@@ -113,23 +119,43 @@ async function opened(context, url) {
   return { tab, errors };
 }
 
-/** The whole series kept on this origin's store: a whole-series visit until every frame is held, then its writes' quiet. */
+/** The frames kept or held, read off a page's strip. */
+const keptOn = (tab) => tab.evaluate(() => globalThis.__scroll.view.strip().then((t) => t.states.filter((x) => x >= 2).length));
+
+/** The whole series kept on this origin's store: a whole-series visit until every frame is kept, then its writes' quiet,
+ *  until a fresh on-demand tab finds every frame kept (at most KEEP_TRIES visits). */
 async function keep(context, url, n) {
-  const { tab } = await opened(context, `${url}?preset=whole-series&scroll=1&opts=%7B%7D`);
-  await tab.waitForFunction((n) => globalThis.__scroll.view.ledger().then((l) => l.frames.length >= n), n, { timeout: 120000, polling: 500 });
-  await tab.waitForTimeout(3000);
-  await tab.close();
+  for (let k = 0; k < KEEP_TRIES; k++) {
+    const { tab } = await opened(context, `${url}?preset=whole-series&scroll=1&opts=%7B%7D`);
+    await tab.waitForFunction((n) => globalThis.__scroll.view.strip().then((t) => t.states.filter((x) => x >= 2).length >= n), n, { timeout: 300000, polling: 500 });
+    await tab.waitForTimeout(KEEP_QUIET_MS);
+    await tab.close();
+    const { tab: fresh } = await opened(context, `${url}?preset=on-demand&scroll=1&opts=%7B%7D`);
+    const kept = await keptOn(fresh);
+    await fresh.close();
+    if (kept >= n) return;
+    console.log(`keep ${url}: ${kept} of ${n} kept after visit ${k + 1}`);
+  }
+  throw new Error(`${url}: the series not kept whole in ${KEEP_TRIES} visits`);
 }
 
 /** One scroll: a fresh on-demand tab, frame 0 shown, `restMs`, `steps` one every `everyMs`, the last step's frame or SETTLE_MS. */
-async function scroll(context, url, steps, everyMs, restMs) {
-  const { tab, errors } = await opened(context, `${url}?preset=on-demand&scroll=1&opts=%7B%7D`);
+async function scroll(context, url, preset, steps, everyMs, restMs) {
+  const { tab, errors } = await opened(context, `${url}?preset=${preset}&scroll=1&opts=%7B%7D`);
+  // The decoded frames held, read off the strip (not the ledger, which hashes every frame) every HELD_EVERY_MS: their peak.
+  await tab.evaluate((every) => {
+    const s = globalThis.__scroll;
+    s.heldPeak = 0;
+    s.heldPoll = setInterval(() => s.view.strip().then((t) => { s.heldPeak = Math.max(s.heldPeak, t.states.filter((x) => x === 3).length); }), every);
+  }, HELD_EVERY_MS);
   await tab.waitForFunction(() => globalThis.__scroll.painted.some((e) => e.type === "shown" && e.i === 0), null, { timeout: 60000 });
   await tab.waitForTimeout(restMs);
   const before = cpu();
   const r = await tab.evaluate(async ({ steps, everyMs, settle }) => {
     const s = globalThis.__scroll;
-    const kept = (await s.view.strip()).states.filter((x) => x >= 2).length;
+    const strip = (await s.view.strip()).states;
+    const kept = strip.filter((x) => x >= 2).length;
+    const heldAtFirstStep = strip.filter((x) => x === 3).length;
     const from = s.painted.length;
     const stepped = await s.steps(steps, everyMs);
     const last = stepped.at(-1);
@@ -137,9 +163,12 @@ async function scroll(context, url, steps, everyMs, restMs) {
     while (performance.now() < end && !s.painted.slice(from).some((e) => e.type === "shown" && e.i === last.i && e.drawnMs + s.issuedAt >= last.at)) {
       await new Promise((r) => setTimeout(r, 5));
     }
+    clearInterval(s.heldPoll);
     const ledger = await s.view.ledger();
+    const first = s.painted.find((e) => e.type === "shown" && e.i === 0);
     const { paintMs, decodeMs } = await s.view.telemetry();
-    return { kept, stepped, issuedAt: s.issuedAt, events: s.painted.slice(from), held: ledger.frames.length, paintMs, decodeMs: decodeMs.exact };
+    return { kept, heldAtFirstStep, stepped, issuedAt: s.issuedAt, events: s.painted.slice(from), held: ledger.frames.length,
+      heldPeak: Math.max(s.heldPeak, ledger.frames.length), toFrame0Ms: first.drawnMs + s.issuedAt - performance.timeOrigin, paintMs, decodeMs: decodeMs.exact };
   }, { steps, everyMs, settle: SETTLE_MS });
   const cpuBusy = busy(before, cpu());
   await tab.close();
@@ -161,7 +190,7 @@ async function main() {
   const first = Number(arg("--first-round", "0"));
   for (let round = first; round < first + Number(arg("--rounds", "5")); round++) {
     for (const { arm, speed, restMs } of shuffled(cells, random(SEED + round))) {
-      const r = await scroll(context, urls[arm], steps, 1000 / speed, restMs);
+      const r = await scroll(context, urls[arm], presetOf(arm), steps, 1000 / speed, restMs);
       appendFileSync(OUT, `${JSON.stringify({ round, arm, speed, restMs, series: path.basename(SERIES), n, at: new Date().toISOString(), ...r })}\n`);
       console.log(`round ${round} ${arm} ${speed}/s rest ${restMs}: kept ${r.kept}, held ${r.held}, cpu ${r.cpuBusy?.toFixed(2)}${r.errors.length ? `, errors ${r.errors.length}` : ""}`);
     }

@@ -24,7 +24,7 @@ function sweep(stepped, drawn, next) {
 }
 
 /** One run's measures: down the series (frames never decoded in this tab) and back, apart. */
-export function measures({ n, stepped, events, issuedAt, held, cpuBusy, paintMs, decodeMs }) {
+export function measures({ n, stepped, events, issuedAt, held, heldPeak, heldAtFirstStep, toFrame0Ms, cpuBusy, paintMs, decodeMs }) {
   const drawn = events.filter((e) => e.type === "shown").map((e) => ({ i: e.i, at: e.drawnMs + issuedAt }));
   const down = sweep(stepped.slice(0, n - 1), drawn, stepped[n - 1]);
   const back = sweep(stepped.slice(n - 1), drawn, null);
@@ -34,12 +34,12 @@ export function measures({ n, stepped, events, issuedAt, held, cpuBusy, paintMs,
     backShown: back.shownShare, backWait: back.waitMedian, backPaints: back.paintsPerStep,
     settleMs: back.last,
     decodedPerStep: decoded.length ? (Math.max(...decoded) - Math.min(...decoded) + 1) / stepped.length : 0,
-    held, cpuBusy, paintMs, decodeMs,
+    held, heldPeak, heldAtFirstStep, toFrame0Ms, cpuBusy, paintMs, decodeMs,
   };
 }
 
 const COLUMNS = [["downShown", 2], ["downWait", 0], ["downP90", 0], ["downPaints", 2], ["backShown", 2], ["backWait", 0], ["backPaints", 2],
-  ["settleMs", 0], ["decodedPerStep", 2], ["held", 0], ["cpuBusy", 2], ["paintMs", 1], ["decodeMs", 1]];
+  ["settleMs", 0], ["decodedPerStep", 2], ["held", 0], ["heldPeak", 0], ["heldAtFirstStep", 0], ["toFrame0Ms", 0], ["cpuBusy", 2], ["paintMs", 1], ["decodeMs", 1]];
 
 function main() {
   const rows = readFileSync(process.argv[2], "utf8").trim().split("\n").map(JSON.parse);
