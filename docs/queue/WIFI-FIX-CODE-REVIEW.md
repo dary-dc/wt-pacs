@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 16:24 UTC
-heartbeat: 2026-12-23 16:28 UTC
+heartbeat: 2026-12-23 16:32 UTC
 by: ht36Tupq
-outputs: (none yet)
+outputs: claude/work-ledger c4b448b48 (findings); reviewed claude/wifi-loss-websocket-fix d94edcd9b
 
 ## Plan
 
@@ -19,3 +19,10 @@ Findings in docs/queue/WIFI-FIX-CODE-REVIEW/findings.md; end "code ready: branch
 2026-12-23 16:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Code ready: `claude/wifi-loss-websocket-fix`, `d94edcd9b`. No blocker. Blind read of client/transport and client/viewer against the fix's brief and the transport design's fallback: docs/queue/WIFI-FIX-CODE-REVIEW/findings.md.
+Tests (node, this container): every client test touched green, session.js at its pin, comment budget ok; the gate stops at its WASM prerequisite here (gate.log). All 9 mutants of the fix's claims killed (mutants.sh).
+Probes on the test fakes (measured, fakes only): two changes in a session keep WebTransport; Safari's stall with no event still moves; offline with no online re-dials until spent, as at the release. Desktop Chromium 159 refetches a worker's failed module import (measured, loopback), so the WebSocket's module failing offline does not disable the fallback.
+M1 (minor): a switch during the dial is erased by adopt(), so that session's silence moves to the WebSocket, as at the release. One line moved to resume() closes it (dial-window.diff, suite green): WIFI-SWITCH-DURING-DIAL-FIX and its review appended, after the rerun.
+D1 for the owner: "retry WebTransport once, then the WebSocket" is ~2 lines instead of ~8, no network listening, same on Safari as Android; costs macOS 15 Safari one extra stall wait (~6 s, derived) and moves a page with two switches. Not worth holding the fix for.
+Plain words: the fix works as written; a change of network during a reconnect still drops the page to the slower path, a one-line follow-up; a simpler retry-once rule is your choice.
