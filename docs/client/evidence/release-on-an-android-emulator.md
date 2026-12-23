@@ -96,4 +96,46 @@ on `claude/emulator-data-off`): the frames still all pass their digests.
   timed out, and no session followed in the 5 minutes left; the status line kept `error: frame 159: truncated: 131072 of
   641314 bytes`, 84 of 160 frames received, all exact. *before* passed the same scenario once. The counted run decides.
 
+## Results, 2026-12-23 (counted run `51349515684`, at `e2c9d6f07`, the page at `c96b0b9e6` and `5b49720cf`)
+
+*Measured.* Three rounds, 66 units, 84 visits, no void. The emulator's Chrome 133.0.6943.137 (route: the SPKI flag),
+the runner's Chrome 158.0.8127.88; arms at `19b9465fa` and `0318beb2d` (`arms.txt`). Passes of runs, every check not
+listed passing 3 of 3 in every arm (`summary.txt`):
+
+| arm | scenario | check | passes |
+| --- | --- | --- | --- |
+| release | wifi:on-demand | no_error | 2/3 |
+| before | fallback, visit 1 | first_picture, exact_all, no_error, fill_ended, over_websocket, remembered | 0/3 each, as predicted |
+
+* **Every frame's digest**: in all 84 visits but *before*'s three UDP-dropped ones, every frame received passed its
+  XXH3-64 (`received R, exact R`, R 160 where the preset fills, 42 for *on demand*'s jump and scroll, 150 or 151 for *on demand* across
+  Wi-Fi); no frame was ever `not exact` or without a digest, in any arm.
+* **The fallback** worked on the emulator as on the runner, 3 of 3: visit 1 over the WebSocket with the host
+  remembered, visit 2's probe forgot it, visit 3 over WebTransport. *before* has no fallback; its first visit failed
+  `Opening handshake failed`, as predicted.
+* **The fault.** *release*, *wifi:on-demand*, round 1: the scroll reached slice 150 painted and every frame exact, but
+  the status line ended on `error: frame 22: Failed to fetch dynamically imported module:
+  https://10.0.2.2/client/transport/ts/dist/ws-session.js; asked again`. *Derived* from the code, not measured: Wi-Fi's
+  loss silences the session; the stall watch's proof makes `lost(true)` in `client/transport/downloader.js` move the page
+  to the WebSocket for the rest of the visit (the rule built for Safari's stalled WebTransport), so the re-dial imports
+  the WebSocket's module while the network is down; the import fails, the frame's ask is lost and asked again, and the
+  status line keeps that error after the frame lands. The setup run's stall (§Setup runs, not counted) is the same path
+  one step further: the WebSocket dial succeeded on mobile data, that session was reset at the next switch, and the page
+  never dialled again. *before*, without the fallback, passed the scenario 3 of 3; the runner's Chrome has no Wi-Fi to
+  lose, so the desktop column of the decision's table is not read for it.
+
+**Verdict, with its scope.** The release has one fault on the Android emulator, new since `0318beb2d`: a Wi-Fi switch
+moves the page onto the WebSocket by the silent-session rule, where a lost module fetch leaves a false error on the status
+line (1 of 6 Wi-Fi visits counted) and, once seen in setup, a stall. Its fix row is appended the same day. Nothing else
+differs between the emulator and the runner's Chrome: cold opens, a jump and a scroll in each preset, and the fallback
+pass in every round with every frame exact. Scope: one emulator image and its Chrome 133, a software GPU, one synthetic
+series of 160 frames, the emulator's NAT for both networks, three rounds; no time read; a pass here is not a phone's.
+
+**For the owner, in plain words.** The release opens, jumps, scrolls and falls back to the WebSocket on Android exactly
+as it does on a desktop, and every picture it showed was bit for bit the stored one. One thing is wrong: when Wi-Fi drops,
+the page mistakes the moment of silence for a broken WebTransport and moves to the WebSocket for the rest of the visit.
+Usually that goes unnoticed; once it left a false error on the screen, and once (in a trial run) the page stopped loading.
+The earlier release did not have the WebSocket, so it did not do this. A fix is queued; the phone sitting can go ahead for
+everything else, but Wi-Fi switching on the release should wait for the fix.
+
 Raw rows: [`raw/release-on-an-android-emulator/`](raw/release-on-an-android-emulator/).

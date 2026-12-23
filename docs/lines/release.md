@@ -90,6 +90,10 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   owner's: the stop on a jump (632, 654, 664; 658, 667 hold it), 646's idle decoders, 669's C ABI decoder; 648 a plan;
   682. The list: `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
+* **The release on an Android emulator** (`claude/release-emulator-check`, 2026-12-23): `19b9465fa` against `0318beb2d`
+  and the runner's Chrome; every frame exact everywhere; one fault, new: Wi-Fi's loss moves the page to the
+  WebSocket ([evidence](../client/evidence/release-on-an-android-emulator.md)); its fix row is queued.
+
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
 

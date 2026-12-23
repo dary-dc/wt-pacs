@@ -154,6 +154,8 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP; the fallback is built (§Decided) and a
   swallowed dial costs 4 s once a day a host. A field rate of failed dials decides whether a head start pays; a rate of
   stall switches off macOS 15 whether the stall rule moves too many. [`evidence/websocket-fallback.md`](evidence/websocket-fallback.md) §What would change it.
+  It moves Wi-Fi's loss: on an Android emulator the silence of a switch put the page on the WebSocket for the visit, a
+  false error in 1 of 6 counted visits and, in a setup run, a stall (*measured*, [`../client/evidence/release-on-an-android-emulator.md`](../client/evidence/release-on-an-android-emulator.md)).
 * **A handover:** no browser's WebTransport migrates (Chromium 159–160, Firefox 162, WebKit *derived*, read 2026-12-20; HTTP/3 `fetch`
   only in Chromium on Android with a request open; Apple's and Android's native stacks only when an app opts in, with no
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover
