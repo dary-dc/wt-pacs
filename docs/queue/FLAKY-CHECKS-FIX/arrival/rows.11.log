@@ -1,0 +1,28 @@
+
+running 167 tests
+....................................................................................... 87/167
+...........................................ii.....ii.......................... 165/167
+transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it --- FAILED
+.
+failures:
+
+---- transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it stdout ----
+wt_url=https://127.0.0.1:48857/
+cert_sha256=84091210191dc8f40887d6e4cb14b5d537aedc103a72da685e2d94bdb4389f23
+series=/tmp/wtpacs-test-19319-26/batch.sbnd
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=send_window=67108864,congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (19636) panicked at server/src/transport/server.rs:2861:90:
+the server never logged "fill written"
+
+
+failures:
+    transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.84s
+

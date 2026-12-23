@@ -1,0 +1,19 @@
+
+running 167 tests
+....................................................................................... 87/167
+................................... 122/167
+transport::server::tests::a_websocket_carries_the_same_envelopes_and_refusals --- FAILED
+.......ii.....ii............................
+failures:
+
+---- transport::server::tests::a_websocket_carries_the_same_envelopes_and_refusals stdout ----
+
+thread 'transport::server::tests::a_websocket_carries_the_same_envelopes_and_refusals' (15883) panicked at server/src/transport/server.rs:1519:38:
+TLS with the QUIC certificate: Custom { kind: InvalidData, error: InappropriateHandshakeMessage { expect_types: [ServerHello, HelloRetryRequest], got_type: ClientHello } }
+
+
+failures:
+    transport::server::tests::a_websocket_carries_the_same_envelopes_and_refusals
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.40s
+
