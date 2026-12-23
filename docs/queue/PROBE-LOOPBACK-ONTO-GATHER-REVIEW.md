@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:35 UTC
-heartbeat: 2026-12-23 16:35 UTC
+heartbeat: 2026-12-23 16:37 UTC
 by: bWGZngJK
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: a blind read of merge `03bbdaa1e` (parents `9b067f95b` release-gather-2
 
 ## Resume
 
+2026-12-23 16:37 UTC: 2026-12-23 16:36 UTC: read merge 03bbdaa1e's five resolutions by remerge-diff (all hold; m1: emulator_run.py lost the release's 100755 mode); next: smoke.mjs on e51f8915c in /tmp/wt-review, gradle test if present, CI runs 51365349956/51374700578 read
 2026-12-23 16:35 UTC: claimed. Next: the brief.
 
 ## Result
