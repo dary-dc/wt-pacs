@@ -1,0 +1,2 @@
+  <testcase name="listensWhereThePageDials" classname="net.wtpacs.appshellprobe.EchoServerTest" time="0.039">
+    <failure message="java.net.ConnectException: Connection refused" type="java.net.ConnectException">java.net.ConnectException: Connection refused

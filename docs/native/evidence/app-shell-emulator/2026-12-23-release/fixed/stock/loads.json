@@ -1,0 +1,9 @@
+{
+ "coop": "row",
+ "dip": "row",
+ "dip-empty-allowlist": "row",
+ "dip-cleartext-default": "row",
+ "url": "row",
+ "links": "row",
+ "links-cleartext-default": "row"
+}

@@ -119,7 +119,9 @@ of both arms wrote its row; no miss.
 
 Before the counted run the probe's own build failed two things the phone's run would also have met (setup runs above):
 the echo listened on `::1` only, so every WebSocket died with 1006 (fixed, then `::ffff:127.0.0.1`, 12 of 12 loads), and the first two
-buttons sit under the action bar from targetSdk 35 (not fixed in the app; the driver presses by focus).
+buttons sit under the action bar from targetSdk 35 (not fixed in the app at this run; the driver pressed by focus). Corrected
+2026-12-23: the app has no action bar and its views sit inside the system bars, and the driver taps each button at its place,
+so a bar drawn over a button fails the load (`lab/devices/app-shell-probe/README.md` §Emulator).
 
 **Verdict, scope: one x86_64 Android 16 emulator, two WebViews, CI.** A page in a plain `WebView` runs the client's
 needs once the WebView offers the allowlist: on 162 the `/dip/` page is isolated with shared memory and workers that
@@ -136,5 +138,20 @@ page gets the shared memory and threads our viewer can use, exactly as the paper
 three ways for the app's native part to hand pictures to the page work, and every size arrived intact. One prediction
 was wrong in a harmless direction: data the app sends arrives at the page at once, not held back. Before it could run,
 the test app had two faults that would also have spoiled the phone session: its local server listened on the wrong
-loopback address (fixed), and on new Android versions the top two buttons hide under the title bar (still to fix, or
-the phone session cannot press them). No speeds are claimed; the phone still measures those.
+loopback address (fixed), and on new Android versions the top two buttons hide under the title bar (fixed 2026-12-23:
+see the rerun below). No speeds are claimed; the phone still measures those.
+
+## Rerun on the release's tree (2026-12-23, measured, behaviour only)
+
+The probe's second fix (#717: the echo hands the page its URL, no action bar, a tap at each button's place) composed
+onto the release's first (#618) on `claude/release-probe-loopback` at `e1a5651de`; predictions in that commit, pushed
+before the run. Fixture: run 51365349956, GitHub's `ubuntu-24.04`, the Android 16 (API 36) x86_64 image above, its own
+WebView only, two arms in parallel on two runners (no times compared). Rows: [`app-shell-emulator/2026-12-23-release/`](app-shell-emulator/2026-12-23-release/).
+
+| arm | predicted | measured |
+| --- | --- | --- |
+| fixed build | every load writes a row, the timed links in both builds; the listener test fails on a `::1` listener | 7 of 7 loads wrote a row; the echo on `::ffff:127.0.0.1`; the allowed build's WebSocket opened, 25 visits, no error; the platform default's did not open (1006), named on the page, its other four links 20 visits; the `::1` mutant failed `listensWhereThePageDials` (connection refused): holds |
+| title-bar mutant (the theme and layout before the fix) | the first two buttons take no tap, the third does | `coop` and `dip` timed out, `dip-empty-allowlist` wrote a row; the default build's first button timed out too: holds |
+
+Verdict, scope: one emulator image, CI, behaviour only. On the release's tree the tests catch both faults: a listener off
+the page's address fails a unit test, and a bar over a button fails its load. Not run here: a phone, any WebView but the image's.
