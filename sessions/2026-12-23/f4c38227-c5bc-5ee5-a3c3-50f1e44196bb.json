@@ -1,0 +1,28 @@
+{
+ "input": 158,
+ "read": 8677284,
+ "w5m": 0,
+ "w1h": 121891,
+ "out": 35257,
+ "requests": 83,
+ "side_requests": 0,
+ "start_load": 44227,
+ "peak_context": 151302,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.4164,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T15:04:03.587Z",
+ "through": "2026-12-23T15:51:16.091Z",
+ "session_id": "f4c38227-c5bc-5ee5-a3c3-50f1e44196bb",
+ "line": "usage: 83 requests (0 subagent), read 8677k, write 0 5m + 122k 1h, input 158, output 35k, start load 44k, peak context 151k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$3.42 at list price, claude-opus-5-5, through 2026-12-23 15:51 UTC",
+ "branch": "claude/release-wire-asks-trim",
+ "remote_session": "cse_01BSzJmw8PkxSdi6vQ2zbte8",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
