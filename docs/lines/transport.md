@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-23 (the nginx tunnel's keep-alive, its PR below); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-23 (nginx keep-alive); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -90,8 +90,6 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
-* **Gathered** (2026-12-22): the lab's tools and studies in the release (#623, #624); the 12-22 fixes and studies on
-  `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
@@ -103,7 +101,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| (draft, `claude/ws-tunnel-dead-reader`) | a vanished idle reader's WebSocket place behind nginx: keep-alive on 443, back in 12 s, held past 180 s without (**measured**, `claude/ws-tunnel-dead-reader-run` §7.T); its review next | draft |
+| (draft) | behind nginx, keep-alive on 443: a vanished idle reader's place back in 12 s (`claude/ws-tunnel-dead-reader`) | draft |
 | #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
