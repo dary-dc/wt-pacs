@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 17:04 UTC
-heartbeat: 2026-12-23 19:49 UTC
+heartbeat: 2026-12-23 20:10 UTC
 by: 7toCYGo2
-outputs: claude/app-trial-paint-under-page 5faa88027
+outputs: claude/app-trial-paint-under-page, b4c042aba, PR 776
 
 ## Resume
 
@@ -19,3 +19,12 @@ outputs: claude/app-trial-paint-under-page 5faa88027
 2026-12-23 17:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Outcome A (measured, behaviour only): on iPhone 16 simulators, iOS 18.6 and 26.2, 3 rounds each, the viewer's slice controls in a transparent WKWebView kept working over frames the app painted with client/native's painter; no frame entered the page.
+Every check passed: 56/56 frames exact by digest; the screen equal to the painter's read-back outside the controls (share 1.0, largest difference 0); controls drawn over the picture; a 24-slice finger scroll = 24 messages, 24 paints, 0 bytes differing from the off-screen paint; a jump = 1 message, 1 paint; one exact repaint on return, nothing shown while away.
+Mutants killed: an opaque page (picture through 0.0) and a dropped paint (17-19 paints against 25-28).
+Counted: the page's paint left unused 422 lines (paint-worker.js, settle.js, voi.js); added 166 Swift, 248 Rust (lab/app-painter) and 7 in client/native/build.rs.
+Fixtures and limits: dbts_a1 (56 frames), the series server on the same macos-15 runner; gestures are dispatched DOM pointer events (UIKit's touch path not exercised); the page holds only the slider and finger-scroll modules, not the full viewer; no time quoted.
+Found, not fixed: Painter::paint paints into RGBA whatever its painter's format, so it fails on a BGRA painter; nothing calls it so, and the native path is paused (the owner, 2026-11-15).
+Page: docs/native/evidence/paint-under-page.md (protocol 9f3996188, run CI 51423143493 at 5faa88027). Draft PR 776 into claude/app-trial-no-socket. Gate: stops at its prerequisites in this container (no WASM build); comment budget and line-doc size pass.
+In plain words: the app can draw the images itself under a see-through page that keeps only the buttons and slider; on two iPhone simulators it worked every time, with one small message per slice scrolled. How it feels on a real phone, and the full viewer in this mode, are not tested yet.
