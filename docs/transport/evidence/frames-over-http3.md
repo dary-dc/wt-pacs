@@ -295,7 +295,7 @@ whether its gain at the drop exceeds about 0.5 s; the predicted 0.1–0.5 s may 
 connection leaves mobile: 12 s plus at most 6.5 s (the 2026-12-10 session's 5.4–5.5 s; the emulator's moves 4.1–4.7 s),
 at most 131 kB/s: 2.4 MB, 2.5 MB with a 100 KiB frame sent twice, about 2.7 MB with 5% for QUIC's headers and acks (that
 share taken, not measured); 32 tries and the reach check's 20 frames, at most about 87 MB. A try about 85 s with its
-settle, plus its wait for cellular to go (on the emulator 0–39 s when nothing held it): 32 in 45 to 65 min, with setup and
+settle, plus its wait for cellular to go (on the emulator 0–39 s in the third dry run, 0 s at all 32 tries of the fourth): 32 in 45 to 65 min, with setup and
 the reach check about 1 to 1.25 h; each try that waits the full 90 s adds 1.5 min, at most 4.5 min a holder (above).
 
 **Where the host saturates.** A try asks at most about 1.1 Mbit/s, far under the host's 53 Mbit/s
@@ -350,6 +350,17 @@ the console, the third in a row stops the rounds (§Order and switches); `trial`
 rule's edge, both half-way counts, `--order` and the wait for cellular are each tested, and each test seen to fail on a
 mutant of the clause (10 mutants, 10 killed).
 
+**The fourth dry run** (*measured*, behaviour only): run 51331744155 at `215ab39de`, the same fixture, the search app
+disabled before the cell, rows [`frames-over-http3/2026-12-23-phone-dry-4/`](frames-over-http3/2026-12-23-phone-dry-4/).
+The reach check passed, 10 of 10 on each wire, and no cellular network was up after it; 32 of 32 tries done, 60 frames
+each; no try waited for cellular (0 s at all 32), none started with it up, no drop void; the rounds took 41.3 min. The
+fill `moved` at 16 of 16 switches, a `GET` in flight at each; `built` and `redial` re-dialled at 16 of 16; `recycle`
+swapped at 15 of 16 and re-dialled at one drop. `trial` read 8 paired rounds end to end (rerun on the rows, byte for
+byte): best arm `redial`, the fill shorter in 0 of 8, median difference +108 ms, standard error 41 ms, "refuted: not
+shorter than the best WebTransport arm in most rounds" — the emulator's switch, where cellular is up within about 0.3 s
+and no arm waits, not a phone's: it shows the reading decides at n = 8, nothing about the decision. `found.txt`: no flags
+file and no debug app before the run.
+
 **Limits.** One phone, one carrier at one place, one evening; the server's pace stands in for a slow link; the reading
 arms are the lab page, not the viewer; the two wires on two UDP ports, so a carrier that treats them apart shows as a
 difference of wire (the reach check shows only that both pass); the networks read by `dumpsys connectivity`, seen only
@@ -363,6 +374,6 @@ because the browser only moves a connection with a download in progress. So the 
 background fill, on Android Chrome only, is now real; whether it beats WebTransport at its best, the client's switch (off
 today) that reconnects as soon as the phone reports a network change, raced in the same sitting, is the one thing still
 to measure, on the phone, before anything is built into the product. That test is now written down with its tools
-(§The phone cell): about an hour to an hour and a quarter and under 90 MB of mobile data, the phone's settings put back. Tried three times on the
+(§The phone cell): about an hour to an hour and a quarter and under 90 MB of mobile data, the phone's settings put back. Tried four times on the
 emulator, the tools ran every try; there the switch costs a reader almost nothing, so only the phone can say whether the
 new path beats the quick reconnect, and with 8 rounds only if it beats it by about half a second or more.
