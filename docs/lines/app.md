@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-23 (after the trials compared). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-23 (the trials compared, corrected after review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -14,11 +14,12 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   `claude/app-options` from `claude/app-frameworks`, draft PR 707; reviewed blind, four blockers, corrected in place
   2026-12-23 (its §7); the fix's own blind review next.
 * **The trials compared** (2026-12-23): the evidence's §5 rewritten as one frame a way, Android and iOS apart, each
-  way advocated before the table was final; the front page's table in step; on `claude/app-options`, PR 707. Its blind
-  review, an advocate for each way, next. The page's own WebTransport's cells owed until its trial ends.
+  way advocated before the table was final; the front page's table in step; on `claude/app-options`, PR 707. Reviewed
+  blind, five blockers (among them `Network.framework`'s documented QUIC move), corrected in place 2026-12-23 (its §7);
+  the fix's own blind review next. The page's own WebTransport's cells owed until its trial ends.
 
 ## Owed
 
-* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS; the
+* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.
