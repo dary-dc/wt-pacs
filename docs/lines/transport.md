@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-23 (#701's fix); 2026-12-22 (#624 over #623; #627); the rest 2026-12-16 against `claude/release-v0`
+Last verified 2026-12-23 (#701, #730); 2026-12-22 (#624 over #623; #627); the rest 2026-12-16 against `claude/release-v0`
 `71550b59b`. Finished entries leave this file and git keeps them (`git show 71550b59b:docs/lines/transport.md`; the
 longer 12-22 text: `f09556301`). The design is [`../transport/design.md`](../transport/design.md) (§Decided, §Open,
 §The questions by number) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -109,7 +109,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #589, #609, #604, #619 | the port-only change, telemetry as product code, test gaps | in #623 (`claude/release-gather-product`), review next |
 | #601 and the studies above | the lab's tools and the 12-22 studies, each reviewed | in #624 (`claude/release-gather-studies`, over #623) |
 | #603 | the exact frames under loss: protocol, pilots, a `lab-get` server path | reviewed, no blocker; left out of #624 (server code) |
-| #701 | frames over HTTP/3: options, an emulator cell on the product's server, `lab-get` extended | draft; its trial now races (a) at its best, fix review next |
+| #701 | frames over HTTP/3: options, an emulator cell on the product's server, `lab-get` extended | draft; ready to merge at `8c7d66454` (its fix review) |
 
 ## Owed runs
 
@@ -119,10 +119,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   timed from ready with §7's offsets (#614). Not run: logcat's line and `ip monitor` unseen on a phone.
 * T6's cell T, with cells D and J, on the deployed viewer (`lab/phone/viewer_cells.py`, #591 in #601); the phone's HTJ2K
   decode by size and C9's shared frames, cells E and M ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md), #606);
-  the phone's migration and H1–H3 cells with S (#586). In six short sittings, each alone, about 10 GB of mobile:
+  the phone's migration and H1–H3 cells with S (#586). In six short sittings, about 10 GB of mobile:
   `claude/work-ledger:docs/queue/PHONE-SHORT-SITTING/page.md`; their tools #627, review next.
 * The fill by `GET` against the session as shipped and with `change=redial|recycle`, at the phone's switches
-  ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §Verdict).
+  ([`frames-over-http3.md`](../transport/evidence/frames-over-http3.md) §The phone cell; tools #730).
 
 ## Waits for the owner
 
