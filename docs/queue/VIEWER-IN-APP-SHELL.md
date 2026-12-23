@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 03:38 UTC
+heartbeat: 2026-12-23 03:48 UTC
 by: YiARDsAA
-outputs: claude/viewer-in-app-shell 702d8f565
+outputs: claude/viewer-in-app-shell 6925ad8f5
 
 ## Resume
 
+2026-12-23 03:48 UTC: Setup run 2: iOS all passes 3/3 on both runtimes but cache on iOS 18.6 (0/3; theory: no createWritable before WebKit 26, probe added at 6925ad8f5). Run 3 (702d8f565) Android diagnostics running; run 4 at 6925ad8f5 queued.
 2026-12-23 03:38 UTC: Setup run 2: Android page never finished loading (no console, status null) on both WebViews; 702d8f565 adds navigation notes; run 3 queued behind run 2's iOS job.
 2026-12-23 03:30 UTC: Setup run 2 (51235122803 at f452cea5c) running.
 2026-12-23 03:11 UTC: Setup run 1 (51213315427): iOS mostly passes (rows in docs/.../setup-7229143d3); Android every visit timed out (no console). f452cea5c: Android shell logs console+status, stops an arm whose first visit never reports; iOS drive race fixed. Run 51235122803 at f452cea5c is setup run 2.
