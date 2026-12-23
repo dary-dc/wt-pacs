@@ -4,6 +4,14 @@ heartbeat: 2026-12-23 08:56 UTC
 by: XB6Lb2Bz
 outputs: (none yet)
 
+## Plan
+Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
+1. Protocol, pre-registered on `frames-over-http3.md` as its own section: arms `built`, `built&change=redial`, `built&change=recycle`, `fetch-fill`, 8 rounds in a balanced order, Wi-Fi off at 8 s and on at 20 s; the page's frames' arrivals give each try's longest silence across each switch; (b) refuted as the page words it, against the best (a) arm of the sitting; predictions from theory; checks, voids, fixtures, minutes and mobile data (derived).
+2. Driver: the simplest that reuses what ran on the emulator: `handover.py run` (its arms already take `built&change=...`) given an explicit order; one reading `handover.py trial` (silences, the best (a) arm, the verdict), tested and mutated; a server script (series, GET root, ports) and a phone script (checks, flags, clocks, the run), both run unchanged by the dry run.
+3. Dry run on the Android emulator in a new workflow on this branch, both switches (Wi-Fi lost, Wi-Fi back), all four arms; rows committed; behaviour only, no time quoted as a phone's.
+Ruled out: switches.py (its fetch arm is not built; the emulator never ran it with `fetch-fill`); a TCP door with Alt-Svc on the lab build (new server code; named as the owner's alternative to the flag).
+Checked by: the workflow green with every arm's rows, `trial` reading them, its tests failing when broken, the gate.
+
 ## Resume
 
 2026-12-23 08:56 UTC: claimed. Next: the brief.
