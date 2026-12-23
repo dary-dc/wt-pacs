@@ -532,6 +532,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | PROBE-LOOPBACK-ONTO-GATHER-REVIEW | 12-23 15:00 | PROBE-LOOPBACK-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
 | STRIP-ON-DEMAND-COUNTS (appended by WIRE-ASKS-TRIM-ONTO-GATHER, 12-23) | 12-23 15:50 | — | `claude/strip-on-demand-counts` from `claude/release-gather-2`: the cause, the smallest fix; draft PR into it | 12-29 12:00 |
 | STRIP-ON-DEMAND-COUNTS-REVIEW (appended by WIRE-ASKS-TRIM-ONTO-GATHER, 12-23) | 12-23 15:50 | STRIP-ON-DEMAND-COUNTS done | blind, §Reviews; not merged | 12-29 20:00 |
+| RELAY-OPENING-ASK-FILL-ONLY (appended by WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW, 12-23: M1, m1) | 12-23 16:00 | — | `claude/relay-opening-ask-fill-only` from `claude/release-wire-asks-trim` `c359e3427`; draft PR into it | 12-29 12:00 |
+| RELAY-OPENING-ASK-FILL-ONLY-REVIEW (appended by WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW, 12-23) | 12-23 16:00 | RELAY-OPENING-ASK-FILL-ONLY done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | PHONE-SITTING-3-SHEET-FIX (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23 13:40: B1, B2, M1) | 12-23 13:40 | — | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger, corrected in place; the reader's build row and its review appended | 12-28 12:00 |
@@ -3987,6 +3989,19 @@ fixed if it is wrong. Never a skip or a retry. The fix mutated; interleaved runs
 ### STRIP-ON-DEMAND-COUNTS-REVIEW
 
 Blind, §Reviews.
+
+### RELAY-OPENING-ASK-FILL-ONLY (appended by WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW, 12-23: M1, m1)
+
+*Plan.* From `docs/queue/WIRE-ASKS-TRIM-ONTO-GATHER-REVIEW/findings.md` M1, m1. Decided: the lab relay reads the opening ask as the
+server now does, nothing else. `lab/loopback-relay/src/main.rs` `opening_ask` drops its `frame` arm (so `frame:N` gives none, as the
+server ignores it), its doc line and its test say one opening ask, `fill:A-B`, with `frame:7` asserted `None`; m1:
+`docs/transport/evidence/switch-designs.md` l. 79's "`?ask=frame:N`, read by the server" corrected in place, dated, to `fill:N-N`.
+On `claude/relay-opening-ask-fill-only` from `claude/release-wire-asks-trim` `c359e3427`. Checked by: the relay's tests; the arm put
+back as a mutant fails the test; `scripts/check_links.py` clean; draft PR into `claude/release-wire-asks-trim`.
+
+### RELAY-OPENING-ASK-FILL-ONLY-REVIEW
+
+Blind, §Reviews: the mutant redone, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PHONE-SITTING-3-SHEET
 
