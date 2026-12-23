@@ -1,0 +1,92 @@
+name: policer-bundles
+
+# The CI cell of lab/policer-bundles/rule.md: two namespaces on a veth, the lab host's egress profile, our server and
+# HTTP/2 beside it. Rows leave as an artifact.
+on:
+  push:
+    branches: [claude/policer-bundles]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  CARGO_TERM_COLOR: never
+  PROFILE_AT: 12c6a0093
+
+jobs:
+  cell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Rust, Playwright's Chromium, nginx
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          npm i -g "playwright@$PLAYWRIGHT_VERSION"
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium
+          sudo apt-get install -y -q nginx-light >/dev/null || sudo apt-get install -y -q nginx >/dev/null
+          sudo systemctl stop nginx || true
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            target
+          key: cargo-policer-${{ env.RUST_VERSION }}-${{ hashFiles('Cargo.lock') }}
+      - name: The server with its lab levers, the series, the certificate
+        run: |
+          cargo build -q --release -p series-server -p pack-series --features series-server/lab-levers
+          D=/tmp/cell && mkdir -p "$D/rows"
+          python3 -I lab/policer-bundles/make_series.py "$D/raw"
+          target/release/pack-series --metadata "$D/raw/metadata.json" --frames "$D/raw/frames" --output "$D/s.sbnd"
+          cp "$D/raw/frames/000.htj2k" "$D/f0.bin"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$D/key.pem" -out "$D/cert.pem" \
+            -days 10 -subj /CN=policer-bundles -addext "subjectAltName=IP:10.77.0.1"
+          git show "$PROFILE_AT:lab/host/egress-profile" >"$D/egress-profile" && chmod +x "$D/egress-profile"
+          sed "s|DIR|$D|g" lab/policer-bundles/nginx.conf >"$D/nginx.conf"
+          chmod -R a+rX "$D"
+      - name: The link, its setup check, nginx
+        run: |
+          D=/tmp/cell
+          export PROFILE=$D/egress-profile
+          { uname -r; tc -V; nginx -v 2>&1; } | tee "$D/rows/host.txt"
+          sudo -E lab/policer-bundles/link.sh up
+          sudo ip netns exec srv nginx -c "$D/nginx.conf"
+          { sudo ip netns exec srv ethtool -k vs | grep -E "segmentation|gro" >>"$D/rows/host.txt"; } || true
+          for l in HOST BUNDLE WIRE; do
+            sudo -E lab/policer-bundles/link.sh set $l
+            sudo ip netns exec cli python3 -I lab/policer-bundles/probe.py recv 9999 25 >"$D/rows/probe-$l.json" &
+            sleep 1
+            sudo ip netns exec srv python3 -I lab/policer-bundles/probe.py send 10.77.0.2 9999 20
+            wait
+            sudo -E lab/policer-bundles/link.sh counters >"$D/rows/probe-$l-qdisc.json"
+            sudo -E lab/policer-bundles/link.sh clear
+            echo "$l $(cat "$D/rows/probe-$l.json")" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: The rounds
+        run: |
+          D=/tmp/cell
+          sudo -E env PROFILE="$D/egress-profile" TREE="$PWD" BIN="$PWD/target/release/series-server" SERIES="$D/s.sbnd" \
+            CERT="$D/cert.pem" KEY="$D/key.pem" HASH="$(openssl x509 -in "$D/cert.pem" -outform der | sha256sum | cut -c1-64)" \
+            PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" ROUNDS=8 OUT="$D/rows/rows.jsonl" NODE_PATH="$(npm root -g)" PATH="$PATH" \
+            ip netns exec cli node lab/policer-bundles/run.mjs 2>&1 | tee "$D/rows/run.log"
+      - if: always()
+        run: python3 -I lab/policer-bundles/read.py /tmp/cell/rows/rows.jsonl | tee -a "$GITHUB_STEP_SUMMARY" || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: policer-bundles-rows
+          path: /tmp/cell/rows
