@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 06:31 UTC
-heartbeat: 2026-12-23 07:01 UTC
+heartbeat: 2026-12-23 07:12 UTC
 by: Tdd1aRtr
-outputs: claude/on-demand-from-kept, 9ccda5118, PR 702
+outputs: claude/on-demand-from-kept, 2dd1817f3, PR 702
 
 ## Resume
 
+2026-12-23 07:12 UTC: g1024x64 done (9ccda5118); g1024x192 rows landing, committed at 2dd1817f3; next: its last rows, §4's results, line doc, done.
 2026-12-23 07:01 UTC: g1024x64 counted, 5 rounds, rows at 9ccda5118 (order recomputed ok); g1024x192 running; next: its rows, then §4's results, line doc, done.
 2026-12-23 06:52 UTC: Counted runs going (started 06:47): g1024x64 rows committed to 6e3cf442b as they land, then g1024x192; next: commit rows each round, then §4's results, the line doc, done.
 2026-12-23 06:46 UTC: §4 pushed at ead779925 before any counted run. Counted runs started 06:47 (g1024x64 then g1024x192, 5 rounds x 27 cells, seed 20261224), rows to lab/on-demand-scroll/rows/g1024x{64,192}.jsonl, committed as they land; if stalled: resume with run.mjs --first-round <next> on the fixture short of 5 rounds (script in the session's scratch, its command in §4's Schedule).
