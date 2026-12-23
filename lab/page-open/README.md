@@ -375,7 +375,9 @@ arms in place of S40's five, the transport on UDP 443 among them; protocol, resu
 `TUN=1` (with `NGINX_ROOTFS`, a `--rate-kbit` in `RELAY_ARGS`, inside `unshare -n`) moves that rig onto `link_impair.py
 --tun`: per visit, a relay whose server namespace runs nginx (its TCP on CUBIC through `lab/stream-shape/tcp_cc.c`, built with
 `musl-gcc`) and the server, so HTTP/2 pays its own slow start; four arms, `today` and `h3-record` with and without the
-decoder WASM's preload. Same page, §Re-run.
+decoder WASM's preload. Same page, §Re-run. `VIEWER=1` opens the product viewer there instead, `today` against `h3-record`,
+through its lab hook (`viewer-*`) and as a reader opens it (`reader-*`: no lab parameter, frame 0 and the fill read from the
+viewer's bar); the hook adds three round trips before the config (same page, §On the product viewer).
 
 ### The order the page's files leave in
 

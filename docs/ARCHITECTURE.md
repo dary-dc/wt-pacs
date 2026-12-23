@@ -1478,7 +1478,7 @@ literal's, 7/7 against today's. Neither is adopted; the hint is one line in the 
 a static host and a DNS change. **Re-run on the release's nginx 1.29.8** (2026-12-23,
 [`transport/evidence/first-visit-round-trips.md`](transport/evidence/first-visit-round-trips.md)): the record's round trip holds
 to the page; on loopback the config landed 0.95 round trips after today's, which the re-run where TCP pays its own slow start corrects:
-there HTTP/3 with the record keeps its round trip through the session (half of it without the decoder WASM's preload); the transport on the
+there HTTP/3 with the record keeps its round trip through the session, and on the product viewer through its config (frame 0 by slope, not by the win rule at 160 ms); the transport on the
 page's own name at UDP 443 takes a round trip off the dial, as the hint does.
 
 ### The opening ask

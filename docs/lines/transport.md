@@ -91,9 +91,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   Next: a decision page, not written.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): against a cold nginx W is 5.4 % behind, pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698
-  into `claude/release-v0`, review next; its fair re-run, `claude/first-visit-h3-fair` (`--tun`): take the held
-  HTTP/3 diff. Owed: the viewer's cold open; the downloader's unused config preload.
+* **First visit round trips** (2026-12-23, [`first-visit-round-trips.md`](../transport/evidence/first-visit-round-trips.md)): PR 698,
+  review next; fair re-run `claude/first-visit-h3-fair`: take the held HTTP/3 diff; on the viewer,
+  `claude/first-visit-h3-viewer`: page and config −1, frame 0 −1.16 (5/7 at 160 ms).
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; it waits for the owner beside the product's gather.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
