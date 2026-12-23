@@ -105,6 +105,7 @@ B6 `gh run download 51086969229 -R dary-dc/wt-pacs -D $OUT/builds` with `sha256s
 mobile data on. Then, into `$OUT/settings-before.txt`, the run sheet §Phone settings' block; `$ADB shell settings put global
 stay_on_while_plugged_in 7`, read back (a `put` that does not read back stops the sitting). Battery logged at each cell's
 start into `$OUT/battery.txt`, and the run sheet's rule: over 40.0 °C, wait on the charger until under 38.0 °C.
+`$ADB shell getprop persist.netmon.linger >> $OUT/settings-before.txt` (*added 2026-12-23*, [`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3: the phone's linger, read once).
 `python3 lab/devices/phone_net.py --out $OUT/phone-net.jsonl --adb "$ADB" &` runs the whole sitting (`switches.py` and
 `phone.py` start their own instead, so sittings 2–4 do not start this one).
 
@@ -142,6 +143,8 @@ No lab-host hold; the deploys as they run.
    cellular interface's address removed (its `ip monitor` rows) and the `ConnectivityService` lines between; `CELLULAR` in
    `conn-1.txt` or not. *Predicted* (source above): with the setting at 0, cellular goes about 30 s after Wi-Fi is the
    default again; at 1 (AOSP's default), it stays. A third reading (5.4–5.5 s as in §7's rows, or none) is reported as found.
+   *Read 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3): **refuted**, the cellular network went 1.70–2.08 s after the default moved back to Wi-Fi,
+   2.23–2.93 s after Wi-Fi's address, 21 of 21; measured from `svc wifi enable` that is 5.7–7.6 s, the third reading.
 3. **The viewer across Wi-Fi lost and back** (25 min), cell S, on the lab host's deploy:
 
    ```bash
@@ -163,6 +166,9 @@ No lab-host hold; the deploys as they run.
    * *on-demand*: at Wi-Fi off, a step over 1 000 ms or unpainted (the browser's 1.6–2.7 s switch on this phone); a second
      one after Wi-Fi's return if the session dies inside the walk, which ends 26 s after the return (step 2 says whether
      it can: 5.4 s does, 30 s does not).
+   *Read 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md)): *nearby* 10 of 10 without a wait over 21 ms, but the whole series was most likely on the phone
+   before Wi-Fi off in 9 of 10 (§2 a); *on-demand* paid at frame 16, its first ask 6 s after the loss (§2 b), and again at frame 32
+   after the return, 10 of 10.
    * Before the switch, both: the longest wait under 100 ms for *nearby*; *on-demand*'s each step waiting on the link.
 
    **Decision rule, fixed now.** *The default reader does not see a switch* if, in at least 9 of 10 *nearby* opens, no step
@@ -332,6 +338,9 @@ sheet's step 0 items 4–5 (checks C1–C9, with `$SW` as written there and C8 s
 is missing or C3 or C9 fails, as §7 says. Then `down 2`, the deploy back, the host freed, the end.
 
 *Mobile data (the run sheet's, derived):* 0.05–0.22 GB, page loads on Wi-Fi. *Decides:* §7's verdict rules, unchanged.
+*Corrected 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3): on this phone the cellular network goes 1.70–2.08 s after Wi-Fi is the default again, not
+30 s, so measurement 3's `C` has about 2 s to dial on Wi-Fi; a replacement that dials over cellular dies with it and is
+reported as such, not as `C`'s wait.
 
 ## Sitting 3: native reconnect against migration, cut (about 95 min, 1.6–2.4 GB)
 
@@ -350,6 +359,8 @@ it back on every exit. Then `$ADB shell rm /data/local/tmp/switch-client`; `down
 *Time, derived:* §5.3 states about three hours for 192 cycles with their settles, about 56 s a cycle; 72 cycles about
 67 min. *Mobile data, derived (the run sheet's per-cycle sizes):* 48 pace cycles × 16–33 MB + 24 fill cycles × 34 MB =
 1.6–2.4 GB. *Decides:* §5.3's rule as quoted above, provisional until I5–I8.
+*Corrected 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3): at `pace-0` the settle ends about 2 s after Wi-Fi is the default, not 30 s, so a cycle is
+shorter than derived; the old path's life at Wi-Fi appearing is 1.70–2.08 s on the phone against the emulator's 5 s.
 
 ## Sitting 4: the fill, decode and memory, W3 (about 100 min, at most 1.8 GB)
 
