@@ -469,8 +469,10 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | APP-TRIAL-NO-SOCKET-REVIEW | 12-23 05:00 | APP-TRIAL-NO-SOCKET done | blind, §Reviews; not merged | 12-29 12:00 |
 | POLICER-BUNDLES | 12-23 05:00 | — | `claude/policer-bundles` from `claude/policer-cause`: a CI cell, rows, `h3-fetch.md`'s section; draft PR | 12-28 12:00 |
 | POLICER-BUNDLES-REVIEW | 12-23 05:00 | POLICER-BUNDLES done | blind, §Reviews; not merged | 12-29 12:00 |
-| POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00) | 12-23 07:00 | POLICER-BUNDLES-REVIEW done | `claude/policer-profile-fix` from `claude/h2-arm-build`: `policer-10` a policer on arrival, its test on a runner; draft PR | 12-29 12:00 |
+| POLICER-PROFILE-FIX (appended by POLICER-BUNDLES, 12-23 07:00) | 12-23 07:00 | POLICER-BUNDLES-FIX-REVIEW done (moved by POLICER-BUNDLES-REVIEW, B1) | `claude/policer-profile-fix` from `claude/h2-arm-build`: `policer-10` a policer on arrival, its test on a runner; draft PR | 12-29 12:00 |
 | POLICER-PROFILE-FIX-REVIEW | 12-23 07:00 | POLICER-PROFILE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| POLICER-BUNDLES-FIX (appended by POLICER-BUNDLES-REVIEW, 12-23 07:10) | 12-23 07:00 | — | `claude/policer-bundles` and `claude/policer-bundles-doc`: WIRE policing each datagram, its probe and rerun; the section corrected; PRs 718, 719 updated | 12-28 12:00 |
+| POLICER-BUNDLES-FIX-REVIEW | 12-23 07:00 | POLICER-BUNDLES-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | HALF-RTT-FLAKE | 12-23 08:15 | — | `claude/half-rtt-flake` from `claude/release-v0`: the cause, the smallest fix; draft PR | 12-28 12:00 |
 | HALF-RTT-FLAKE-REVIEW | 12-23 08:15 | HALF-RTT-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-EMULATOR-CHECK | 12-23 08:15 | RELEASE-GATHERED done | `claude/release-emulator-check` from `claude/release-v0`: a CI cell, rows; draft PR | 12-28 12:00 |
@@ -3406,13 +3408,33 @@ before dequeuing one; a policer on a wire does not, and our server's collapse th
 egress filter on the same ports), netem and the splitter unchanged for the other profiles; (2) keep the tbf but give netem
 nothing to hold (the policer above netem, not below it). Either is checked by `lab/policer-bundles/probe.py`'s table on a
 runner: under `policer-10` sends of 3, 7 and 24 datagrams arrive whole with the bucket full (WIRE's row), single sends as
-before; the profile's existing test kept green and the new claim mutated. Not on the lab host; reinstalling the helper there is
+before; the profile's existing test kept green and the new claim mutated. *Moved by POLICER-BUNDLES-REVIEW (B1)*: a `clsact` egress `police` runs before the device segments, so it judges a bundle whole as WIRE did; the policer must judge datagrams, checked by its hit count equal to the datagrams and a G32 send arriving in part (`docs/queue/POLICER-BUNDLES-REVIEW/findings.md`). Not on the lab host; reinstalling the helper there is
 the owner's.
 
 ### POLICER-PROFILE-FIX-REVIEW
 
 Blind, §Reviews.
 
+
+### POLICER-BUNDLES-FIX (appended by POLICER-BUNDLES-REVIEW, 12-23 07:10: blocker B1; m1, m2)
+
+*Plan.* From `docs/queue/POLICER-BUNDLES-REVIEW/findings.md`. *Decides*: whether V2 (the reader's loss behind a strict policer)
+holds for a policer that judges each datagram, which WIRE did not (it judged each bundle whole: 562 police decisions for 1 202
+datagrams). *Options, simplest first*: (1) WIRE's link with the server's veth segmenting before it sends
+(`ip netns exec srv ethtool -K vs tx-udp-segmentation off tso off gso off` on `set WIRE`, restored on `clear`), the police
+unchanged; (2) if (1) still shows fewer police hits than datagrams, an `ifb` or the police moved after a point that sees
+datagrams, named. *Checked by*: the setup check extended, pre-registered in `rule.md` (a dated section, the old protocol kept)
+and pushed before any new row: the police's hit count equals the datagrams sent, and a send larger than the bucket (G32,
+32 × 1 242 B ≈ 39.7 kB) arrives in part (about 26) where whole-bundle policing passes none; then WIRE's five arms (Wb, Wbo, Wr,
+Wro, H) and HOST's Wr and Wro as an anchor, interleaved, 8 rounds, the same rule. The section's V2, verdict and plain-words
+paragraph corrected in place by what it measures (the earlier WIRE kept and named a bundle policer). m1: a `read_test.py` case
+with one V1 pair collapsing, the `held`→`either` mutant killed. m2: the plain words say a reader behind BUNDLE got no picture
+with `bbr`. Limits as POLICER-BUNDLES's.
+
+### POLICER-BUNDLES-FIX-REVIEW
+
+Blind, §Reviews: the new protocol pushed before its rows, the police's hit count read against the datagrams, the numbers
+recomputed, the m1 mutant redone. Ends "ready to merge: branch, commit" or fix rows.
 ### FIRST-VISIT-H3-VIEWER (appended by FIRST-VISIT-H3-FAIR, 12-23 02:30)
 
 *Plan.* *Decides:* the reader's gain in round trips from `deploy-h3-held.diff` (HTTP/3 for the page and its HTTPS record),
