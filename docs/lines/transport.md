@@ -105,13 +105,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   cells, ten rounds, rows and §7 in the page; P1 failed, so its verdicts are provisional until the run's review rules on
   it. Owed: P4 (the viewer's V and E fills at 300 · 40), restated against the viewer's memory-window fill first; stage B.
 * Why a QUIC visit starts ~300 ms late (2026-12-23, WT-START-MODE, `claude/wt-start-mode` from `claude/fast-link-run`, draft PR 703):
-  [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Run 1 (Chrome's net log on)
-  changed Chrome's receive path and hid the mode; stage 2 (no net log, traced against untraced) showed it: quinn's BBR
+  [`../transport/evidence/late-quic-start.md`](../transport/evidence/late-quic-start.md). Chrome's net log hid the
+  mode (run 1); stage 2 (no net log) showed it: quinn's BBR
   enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
   draft PR 739 into that branch): no late start, but a ~0.3 MB window after Startup in 7 of 20 visits; not proposed.
-  Why (2026-12-23, `claude/wt-start-window-read` from `claude/wt-start-probe-rtt`): the patch leaves BBR's `min_rtt` at
-  zero; replayed offline by `server/tests/bbr_window.rs`; a one-line fix proposed, not built (page §13).
-  Owed: its review; the window read's review; the review of this row; the owner's word on a rig run with the fix.
+  Why (12-23, `claude/wt-start-window-read`): the patch leaves BBR's `min_rtt` at zero; a one-line fix proposed (§13).
+  Owed: the reviews of the three; the owner's word on a rig run with the fix.
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
