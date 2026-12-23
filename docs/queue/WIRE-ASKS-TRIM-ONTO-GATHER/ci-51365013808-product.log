@@ -1,0 +1,16 @@
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 112 ms, first exact on screen 112 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 113 ms, readbacks 0:0 1:0 2:0 2:0, page heard 19 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 123 ms, first exact on screen 123 ms, readbacks 0:0 1:0 2:0 2:0, cine 3 frames, page heard 32 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client wasm: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 136 ms, readbacks 0:0 1:0 2:0 2:0, page heard 19 messages, 0 with pixels, cache: 0 of 1 read
+viewer check: every frame complete, exact and drawn (chromium, wasm)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 105 ms, first exact on screen 117 ms, readbacks 0:0 1:0 2:0 2:0, page heard 24 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), fill 127 ms, first exact on screen 126 ms, readbacks 0:0 1:0 2:0 2:0, page heard 22 messages, 0 with pixels, cache: 0 of 3 read
+viewer check: every frame complete, exact and drawn (chromium, ts)
+series (htj2k), client ts: 3/3 received, 3 exact, routes {"htj2k":3}, renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver), on demand, first exact on screen 108 ms, readbacks 0:0 1:0 2:0 2:0, page heard 21 messages, 0 with pixels, cache: 0 of 1 read
+FAIL: series (htj2k): the strip: {"text":"1 ready to show · 0 on this device · 0 on the way · 2 not asked for · of 3","counts":"1 memory 0 cache 0 coming 2 not asked","hidden":false,"drawn":true,"height":8,"clear":true}
+viewer check: 1 failing (chromium, ts)
+GATE FAILED: bash client/viewer/run_check.sh

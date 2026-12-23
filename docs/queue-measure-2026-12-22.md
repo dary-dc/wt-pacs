@@ -530,6 +530,8 @@ Starter woken: 2026-12-23 15:05 UTC (a push that changes this line starts the re
 | PAGE-MESSAGES-TRIM-ONTO-GATHER-REVIEW | 12-23 15:00 | PAGE-MESSAGES-TRIM-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
 | PROBE-LOOPBACK-ONTO-GATHER | 12-23 15:00 | GATHER-READY-2 done | the probe's one loopback fix on `claude/release-probe-loopback` from `claude/release-gather-2`; draft PR | 12-29 12:00 |
 | PROBE-LOOPBACK-ONTO-GATHER-REVIEW | 12-23 15:00 | PROBE-LOOPBACK-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
+| STRIP-ON-DEMAND-COUNTS (appended by WIRE-ASKS-TRIM-ONTO-GATHER, 12-23) | 12-23 15:50 | — | `claude/strip-on-demand-counts` from `claude/release-gather-2`: the cause, the smallest fix; draft PR into it | 12-29 12:00 |
+| STRIP-ON-DEMAND-COUNTS-REVIEW (appended by WIRE-ASKS-TRIM-ONTO-GATHER, 12-23) | 12-23 15:50 | STRIP-ON-DEMAND-COUNTS done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
 | PHONE-SITTING-3-SHEET-FIX (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23 13:40: B1, B2, M1) | 12-23 13:40 | — | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger, corrected in place; the reader's build row and its review appended | 12-28 12:00 |
@@ -3960,6 +3962,21 @@ Blind, §Reviews: every conflict's resolution read against both parents, nothing
 ### PROBE-LOOPBACK-ONTO-GATHER-REVIEW
 
 Blind, §Reviews: every conflict's resolution read against both parents, nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### STRIP-ON-DEMAND-COUNTS (appended by WIRE-ASKS-TRIM-ONTO-GATHER, 12-23)
+
+*Plan.* CI's gate on `claude/release-wire-asks-trim` `d567d6a38` (run 51365013808, job gate (product)) failed once at
+`client/viewer/check.mjs`'s strip check, ts client on demand: 3 of 3 frames received and exact, the strip read "1 ready to
+show · 0 on this device · 0 on the way · 2 not asked for · of 3" (`docs/queue/WIRE-ASKS-TRIM-ONTO-GATHER/ci-51365013808-product.log`).
+The same check passed on `claude/release-gather-2` `9b067f95b`; the merge changes no viewer or downloader code. GATE-FLAKES did not
+reproduce the older `--strip` failure (0 of 120), which was the line's place, not its counts. First the cause: the check reading the
+strip before its counts catch up, or the strip miscounting what the asks brought; repeat the on-demand strip arm under load on
+`9b067f95b` until it fails or 120 runs pass. Then the smallest fix: the check waits on the strip's counts, or the strip's count is
+fixed if it is wrong. Never a skip or a retry. The fix mutated; interleaved runs before and after.
+
+### STRIP-ON-DEMAND-COUNTS-REVIEW
+
+Blind, §Reviews.
 
 ### PHONE-SITTING-3-SHEET
 
