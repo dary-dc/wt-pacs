@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 04:25 UTC
 heartbeat: 2026-12-23 04:28 UTC
 by: HaQBBgHi
-outputs: claude/transport-by-link 14e859023, PR 697
+outputs: claude/transport-by-link 14e859023, PR 697; findings on claude/work-ledger
 
 ## Plan
 Decides: whether PR 697 at the fix's commit (c2f93d317) is ready to merge into `claude/fast-link-run`.
@@ -19,3 +19,12 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-23 04:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: blind review of PR 697 at the fix's `c2f93d317`; findings `docs/queue/TRANSPORT-BY-LINK-FIX-REVIEW/findings.md`. No blocker.
+Closed as worded: B1 (ENT in §2 with stacks.md's numbers and limits, re-read verbatim: 0.842, 0.847, 42 of 64, five paired rounds, 176 s against ~9.6 s, "not of a radio"; every "only"/"once" and rule D corrected in place; quinn-proto 0.11.19's thresholds and loss test verbatim from the crate, the server sets neither), M1 (the race's numbers recomputed, derived), m1-m4, n1, n2.
+Nothing else changed: the diff is the page, T6, the line's row; check_links the same 3 old unresolved paths; the branch's base is `claude/fast-link-run`'s tip.
+Written by this review, at the brief's word: the owner's table of the cases where the link's type misleads was missing; added to §4, theory only, judgements labelled (`14e859023`); the line doc, over the gate's 12 288 bytes, trimmed to 12 255 in the same commit.
+n3 (a wording minor for the gathering row): quinn's Cubic cuts at most once a round trip, not at each reordered packet.
+Ready to merge: claude/transport-by-link, 14e859023 (into claude/fast-link-run; not merged here).
+Fixtures: as the page's; theory, no run; the new table has had no reader but its writer.
+In plain words: the fix did what its review asked, and its numbers and quotes check out. The table of networks that fool a link-type rule was missing, so this review wrote it: in each case what matters is the path (loss, blocked UDP, a change of address), which the type does not show. The answer stays: no rule by link.
