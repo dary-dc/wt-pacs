@@ -120,7 +120,8 @@ Setup runs fix the carrier, the shells and the harness, never the passes or the 
    (`AppWebMessagePort`, logcat). The release notes name only two ways, *source*: "this can be used in
    `WebMessageCompat` for `WebViewCompat#postWebMessage` and `JavaScriptReplyProxy#postMessage`" (androidx.webkit
    1.19.0-alpha03, fetched 2026-12-23). So the shell posts the shared memory to the page's window
-   (`postWebMessage`), and the page hands it to the downloader's worker beside the port. **HTTP/3**: unchanged.
+   (`postWebMessage`), and the page hands it to the downloader's worker beside the port. **HTTP/3**: unchanged
+   (`h3-stock-driver.log` keeps the error; its traceback, which named the runner's paths, is cut from the copy).
 4. `b0edbd933` (run 51286170886). Every link held every pass it was run for, one round: scheme on both iOS runtimes
    (iOS 18.6's cache aside), messages on both WebViews, shared memory on the snapshot; shared memory on stock 133 not
    offered. **HTTP/3**: the WebView's net log shows the `GET` bound to a QUIC job whose UDP socket opened and never
@@ -128,7 +129,8 @@ Setup runs fix the carrier, the shells and the harness, never the passes or the 
    for `ACCESS_NETWORK_STATE`. *Theory, not traced*: Chromium on Android binds a QUIC socket to the network the system
    names, which an app without that permission cannot read.
 5. `34361095d` (run 51291032385), HTTP/3 alone, 2 rounds per WebView: with the permission, every `GET` reached the
-   lab path and each switch's outcome was `moved` (4 of 4 per WebView), no frame lost.
+   lab path and each switch's outcome was `moved` (4 of 4 per WebView), no frame lost. The run was then cancelled
+   (gh api: `cancelled`): its `h3` job had finished (`success`), the Android job was cancelled and the iOS job skipped.
 
 **The counted run** is the first run of `.github/workflows/app-trial-no-socket.yml` started by the push of the commit
 that adds this paragraph: 3 rounds per link and system, 10 per WebView for HTTP/3, counted whatever it shows.
@@ -173,23 +175,44 @@ WebSocket (`createWritable` undefined there).
 
 **HTTP/3 `fetch`, apart** (rows `h3-stock/`, `h3-snapshot/`, `handover.py lab-get-summary`): every round began on
 Wi-Fi with no cellular network (`rounds.jsonl`); the fill's one ranged `GET` **moved** at 10 of 10 drops and 10 of 10
-returns in each WebView, 133 and 162, a `GET` in flight at each, no frame failed or bad, none retried. *Derived*, as an
-order on this runner and never a phone's time: the longest gap between frames across a switch was 1.50–2.11 s against
-the server's pace of about 1 s a frame; Chromium's own run (`frames-over-http3.md`) gave 1.00–1.18 s on another run, not
-interleaved, so the two are not compared. Only after the shell held `ACCESS_NETWORK_STATE` did the WebView's QUIC socket
+returns in each WebView, 133 and 162, a `GET` in flight at each, no frame failed or bad, none retried. *Measured*, as an
+order on this runner and never a phone's time: the longest gap between frames across a switch (`longest_silence_ms` in
+each `summary-fetch.txt`) was 1003–1186 ms at the drops and 1005–2107 ms at the returns on 133, 1003–1112 and
+1002–1688 ms on 162, against the server's pace of about 1 s a frame (corrected 2026-12-23 from "1.50–2.11 s", which no
+reading of the rows gives); Chromium's own run (`frames-over-http3.md`) gave 1.00–1.18 s on another run, not
+interleaved, so the two are not compared. **The move is the WebView's own** (*measured*, the last of the 10 rounds in
+each WebView: the net log the workflow keeps spans that round alone, `netlog.json.gz`, read by
+`lab/viewer-shell/netlog_migration.py`): at Wi-Fi's loss `QUIC_CONNECTION_MIGRATION_WAITING_FOR_NEW_NETWORK`, then
+`…_SUCCESS_WAITING_FOR_NETWORK` and `…_SUCCESS` when the cellular network connected; at Wi-Fi's return
+`…_ON_MIGRATE_BACK` and `…_SUCCESS_AFTER_PROBING`; on 162 also one `…_ON_PATH_DEGRADING` answered by `…_FAILURE`
+("Migration on path degrading not enabled"). So in that round the session was moved by Chromium's connection migration,
+not by the kernel re-routing an unbound socket; the other nine rounds' logs were not kept. Only after the shell held `ACCESS_NETWORK_STATE` did the WebView's QUIC socket
 connect at all (setup run 4).
 
 ## What changes, what it costs
 
 **In the page** (*measured* from the diff against `claude/viewer-in-app-shell`): the carrier
-`client/transport/ts/app-session.ts`, 197 lines, a new file behind `TransportSession`; outside it 16 lines added and 4
+`client/transport/ts/app-session.ts`, 195 lines, a new file behind `TransportSession`; outside it 16 lines added and 4
 removed in five files: the client `app` named (`viewer/head.js`, `ts/build.sh`), the app's port and shared memory
 passed from the window to the downloader's worker (`viewer/viewer.js`, `view/view.js`, `transport/downloader.js`).
 The scheme link needs none of the five but the client's name. The transport file's `ws_url` names the link: a product
-form would give it its own key. **In the app**: iOS 88 lines of Swift (the scheme's `/carrier` and its relay
-client); Android 135 (`Carrier.kt`) and the port and shared memory in the activity. The contract's clauses run on each
+form would give it its own key. **In the app**: iOS 87 lines of Swift (the scheme's `/carrier` and its relay
+client); Android 135 (`Carrier.kt`) and the port and shared memory in the activity. The page's close on the scheme is
+the `fetch`'s abort, which stops the handler's task and closes the relay (`Shell.swift`, `stop`; that WebKit stops the
+task on an abort is *theory*, not run since the `/close` request was dropped, 2026-12-23). Each page→app message is a
+`fetch` of its own (`/up`): nothing binds WebKit to start the handler's tasks in the page's order (*theory*, not seen in
+these rows); a product form would carry an order in the query. The contract's clauses run on each
 link over a JavaScript model of the shells' side (`client/contract/fake-app.ts`): 73 of 73 checks per link, one clause
-given a tick for the close to cross to the app (a dial the page abandons is closed one message later).
+given a tick for the close to cross to the app (a dial the page abandons is closed one message later). The fake's
+scheme body is cut at seeded boundaries, each record's header included, as WebKit may cut it; a media payload stays one
+piece after its header, since the clauses count a read per media chunk, so a payload split across pieces is not driven.
+
+**Mutants** (2026-12-23, `app-session.ts` changed, rebuilt, the contract run on the named link; the WASM client not
+built, so its clauses not run): the scheme's `if (have < 5) break;` removed: 21 checks fail and the run ends on an
+uncaught error (it survived the fake's earlier whole headers); the scheme's `abort.abort()` removed from `close`: 1
+fails, "the dial it abandoned is closed, not left open"; the record's length read big-endian: 13 fail; the shared
+memory's credit never returned: 3 fail; `ring.slice` made a view: 1 fails, "frames larger than the ring arrive exact";
+the app's `close` ignored on the port: 9 fail; the 4000 offset of a close code dropped: 2 fail. None survives.
 
 **The copies of a frame** between the app's memory and the session's own buffer (*derived* from the code; the web
 views' insides *theory*), the session's copy into its wire buffer counted once for every link:
@@ -221,7 +244,8 @@ series; the native part a stand-in relay over a socket; behaviour only.
 * **Android's shared memory** works only where the WebView offers it (162 here, not 133), only once the page is
   isolated, and only posted to the window; it is an alpha library's (androidx.webkit 1.19.0-alpha04).
 * **Android's HTTP/3 `fetch` in the WebView moves with the network** on this emulator, 133 and 162 alike, 20 of 20
-  switches each, so the exclusion of WebView read in Chromium's source (*O5*) does not show here; the app must hold
+  switches each, by Chromium's own connection migration in the one round whose net log was kept per WebView, so the
+  exclusion of WebView read in Chromium's source (*O5*) does not show here; the app must hold
   `ACCESS_NETWORK_STATE` for the socket to open at all.
 * **One defect, not the links'**: a session lost in the second after a page's first dial ends the page instead of
   dialling again (1 of 9 changes); fix row appended.

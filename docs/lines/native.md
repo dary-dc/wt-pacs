@@ -36,7 +36,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The viewer with no socket to the app** (2026-12-23): `claude/app-trial-no-socket` (draft PR into
   `claude/viewer-in-app-shell`), the client `app` over the app's scheme (iOS) and a message port or shared memory
   (Android), and the WebView's own HTTP/3 across emulated switches. Results:
-  [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md); its blind review next.
+  [`../native/evidence/viewer-without-socket.md`](../native/evidence/viewer-without-socket.md); reviewed, its fixes in
+  (2026-12-23: no runner path, the switch gaps recomputed, the move read in the net log, the scheme's close its abort,
+  a split header tested, seven mutants killed); the fixes' review next.
   Owed: START-LOSS-REDIAL (a session lost before `started` ends the page); the owner's choice of link.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
