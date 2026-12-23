@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 02:22 UTC
-heartbeat: 2026-12-23 02:22 UTC
+heartbeat: 2026-12-23 02:23 UTC
 by: bKPEXHMW
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blind review of PR 699 (`claude/flaky-checks-fix` 47e0cb773 against `claude/rele
 
 ## Resume
 
+2026-12-23 02:23 UTC: building both trees' unit-test binaries in /tmp/fcr (CARGO_TARGET_DIR=/tmp/fcr/target); next: 40 interleaved runs each, seed 20261228
 2026-12-23 02:22 UTC: claimed. Next: the brief.
 
 ## Result
