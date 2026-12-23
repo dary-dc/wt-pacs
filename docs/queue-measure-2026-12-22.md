@@ -373,6 +373,8 @@ Closes 2026-12-29 23:59 UTC.
 | TRANSPORT-BY-LINK-REVIEW | 12-22 22:05 | TRANSPORT-BY-LINK done | blind, §Reviews; not merged | 12-27 12:00 |
 | APPLE-NETWORK-CHANGE | 12-22 22:05 | — | `claude/apple-network-change`: a page, a CI cell if one can be built; draft PR | 12-25 20:00 |
 | APPLE-NETWORK-CHANGE-REVIEW | 12-22 22:05 | APPLE-NETWORK-CHANGE done | blind, §Reviews; not merged | 12-26 20:00 |
+| APPLE-NETWORK-CHANGE-FIX | 12-23 01:15 | APPLE-NETWORK-CHANGE-REVIEW done | `claude/apple-network-change`; PR 680 updated | 12-27 20:00 |
+| APPLE-NETWORK-CHANGE-FIX-REVIEW | 12-23 01:15 | APPLE-NETWORK-CHANGE-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | ELEMENT-BUFFER-CONTROL | 12-22 22:05 | — | `claude/element-buffer-control`: a page and a small cell; draft PR | 12-25 12:00 |
 | ELEMENT-BUFFER-CONTROL-REVIEW | 12-22 22:05 | ELEMENT-BUFFER-CONTROL done | blind, §Reviews; not merged | 12-26 12:00 |
 | NEXT-PATHS | 12-22 22:05 | — | `docs/queue/NEXT-PATHS/page.md` | 12-24 20:00 |
@@ -2561,6 +2563,26 @@ By §Reviews.
 ### APPLE-NETWORK-CHANGE-REVIEW
 
 Blind, §Reviews, an advocate for the web and one for native.
+
+### APPLE-NETWORK-CHANGE-FIX
+
+*Plan.* Decides: whether PR 680 says only what its run showed, and, by one more cell, whether Safari ends a WebTransport
+session when its address goes with nothing sent. From `docs/queue/APPLE-NETWORK-CHANGE-REVIEW/findings.md`, on
+`claude/apple-network-change`:
+* **B1**, simplest first: correct in place (`docs/adr/disk-access.md` §2's way) every line that reads the close as Safari
+  noticing the loss, or a 3 s loss as ending the session whatever the page does: measured is "failed at its first send after
+  the address went, 12 of 12". Then a dated section pre-registered and pushed before its run: `quiet` rounds (the page sends
+  nothing from the cut until 1 s after the restore; blip 3 s and lost 20 s; both arms; 3 rounds, seeded, both runners), on
+  the same workflow; it records `closed` and whether the first ask after the restore is served on the same session. Its
+  verdict moves the page's `D_wt` and short-loss lines and the design.md line, whichever way it comes out.
+* **M1 to M5** and **m1 to m6** as the findings word them; theory labelled; nothing else.
+Checked by: the new run's rows committed byte-identical to its artifact; every figure recomputed from rows; links and
+comment budget as before.
+
+### APPLE-NETWORK-CHANGE-FIX-REVIEW
+
+Blind, §Reviews: B1 closed (the correction and the `quiet` cell's pre-registration before its run, its rows what it says),
+M1 to M5 and the minors as worded, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### ELEMENT-BUFFER-CONTROL
 
