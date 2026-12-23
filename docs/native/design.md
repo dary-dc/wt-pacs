@@ -45,18 +45,21 @@ their reviewed commits, none merged yet.
 ## First version
 
 Decided by the owner 2026-12-23; the events, waits, rules and trial in
-[`evidence/first-version.md`](evidence/first-version.md) (*theory*, nothing built or run).
+[`evidence/first-version.md`](evidence/first-version.md) (*theory*); the trial run in emulation, one runner, 2026-12-23:
+[`evidence/first-version-trial.md`](evidence/first-version-trial.md).
 
 * On the system's word that the connection's network is going or gone, dial a new connection on a socket bound to the
   new network; every ask not yet answered is asked again there. It does not move its connection.
 * Where the old path still works (Wi-Fi back, fading Wi-Fi, a silence), dial beside it: the old finishes what it owes and
-  closes after; the first whole checked copy of a frame wins.
+  closes after; the first whole checked copy of a frame wins. *Measured* (emulated): 0.44–0.62 s faster than a plain
+  reconnect on a jump with Wi-Fi back, and no late frame where the new path is dead 0.5 s, 12 of 12 rounds.
 * A silence while an ask is owed stands in for the system's word (a server crash, a rebinding gone wrong); a carrier's
   NAT rebinding is left to quinn's passive move.
-* *Nearby* covers the rest: one frame held ahead covers an app's predicted 0.3–0.7 s plus `D_os` at a 0.94 s reading
-  pace (*derived*); a jump to a frame not held and a series' first second are not covered.
-* What the move would add: a frame half received at an abrupt loss, `ΔX`, 0.03–0.12 s (*derived*); the pre-registered
-  trial reads it, and over 100 ms in 9 of 12 rounds puts to the owner the move or an ask by offset, which takes the same.
+* *Nearby* covers the rest: one frame held ahead was predicted to cover the wait at a 0.94 s pace (*derived*), but in
+  emulation a frame owed at Wi-Fi lost was late in 2 of 12 rounds (by up to 0.28 s): its depth is open (§Open 2).
+* What the move would add: predicted `ΔX`, 0.03–0.12 s (*derived*); *measured* (emulated) on a jump at Wi-Fi lost, 0.10–0.37 s,
+  over 100 ms in 11 of 12 rounds, because a new connection's whole frame takes 0.40–0.66 s: the move or an ask by
+  offset is put to the owner (§Open 2).
 
 ## Decided
 
@@ -94,8 +97,11 @@ new connection on it, or neither, with a client keep-alive under the idle timeou
 itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *theory*). *Theory*: a move ties a
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
 on Wi-Fi appearing a make-before-break re-dial is no worse (*NM* §4).
-*Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move). *Evidence so far*:
-none run; the switch client is built (PR 585).
+*Decides it*: *NM* §5.3's fill rule (median D1 − E-os above 0.15 s in 9 of 12 rounds: build the move); for the first
+version, [`evidence/first-version.md`](evidence/first-version.md) §5. *Evidence so far* (emulated, one runner, `R` 80 ms,
+20 Mbit/s): the move ahead of make-before-break on a jump at Wi-Fi lost by 0.10–0.37 s, over 100 ms in 11 of 12 rounds,
+three times §4's `ΔX`; on a jump with Wi-Fi back, make-before-break 0.08 s ahead of the move ([`evidence/first-version-trial.md`](evidence/first-version-trial.md)).
+So the owner's choice of the move or an ask by offset, and *nearby*'s depth (one frame ahead was late in 2 of 12 rounds).
 
 **3. Bind to mobile before the phone switches.** *Theory*: with mobile kept up, a socket bound to it skips most of `S`
 (*NM* §1, §4). *Decides it*: *NM* I6 and its rule (D1 with mobile up at the switch below D1 without by more than 0.5 s).
