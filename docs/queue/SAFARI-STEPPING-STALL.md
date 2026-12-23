@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 07:47 UTC
-heartbeat: 2026-12-23 08:19 UTC
+heartbeat: 2026-12-23 08:26 UTC
 by: DYK6jYLd
-outputs: claude/safari-stepping-stall, ab1b92d5b
+outputs: claude/safari-stepping-stall, 11977c9e0
 
 ## Resume
 
+2026-12-23 08:26 UTC: 11977c9e0: counted rows + §5–§7 verdict (a) pushed. Next: append PAINT-HOLD fix row + review to docs/queue-measure-2026-12-22.md on claude/work-ledger, line doc client.md, gate, draft PR into claude/viewer-across-drops
 2026-12-23 08:19 UTC: counted run 51283299912 at ab1b92d5b in its rounds; next as before
 2026-12-23 08:09 UTC: ab1b92d5b: setup run 1 rows committed (view worker's probe silent ~16 s after the first step's paint, every Safari arm, both images; ws arm void). Counted run 51283299912 in progress. Next: download artifacts to lab/redial-after-drop/rows/held-counted/<image>/, summarise, write §5 + verdict, append fix row + review to the queue file, line doc, PR
 2026-12-23 08:04 UTC: CI run 51280453176 in progress (rig 1f6658049, summary script held_summary.py pushed). Next: download artifacts safari-held-asks-macos-26/-15 into lab/redial-after-drop/rows/held-<image>/, python3 lab/redial-after-drop/held_summary.py <dir>, write §5
