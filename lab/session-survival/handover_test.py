@@ -544,6 +544,60 @@ class Trial(unittest.TestCase):
         v = handover.decide(d)
         self.assertEqual((v["fill_drops"], v["paired_rounds"]), (3, 2))
 
+    def test_a_median_between_one_and_two_standard_errors_of_nought_is_not_decided(self):
+        """The noise rule's edge: 3 of 4 rounds shorter, the median 1.1 standard errors below nought, decides nothing."""
+        d = self.tries({"built": [1500] * 4, "fetch-fill": [1200, 1100, 1000, 2100]})
+        v = handover.decide(d)
+        self.assertEqual((v["median_difference_ms"], v["standard_error_ms"]), (-350, 317))
+        self.assertEqual(v["verdict"], "not decided at this n")
+
+    def test_a_fill_lost_at_exactly_half_its_drops_is_not_refuted_by_the_count(self):
+        """"At most drops" is more than half: 2 of 4 lost goes on to the waits."""
+        d = self.tries({"built": [2600, 2700, 2500, 2800], "fetch-fill": [1000, 1100, 1050, 900]})
+        for t in d:
+            if t["arm"] == "fetch-fill" and t["round"] < 2:
+                t["outcomes"] = ["died", "moved"]
+        v = handover.decide(d)
+        self.assertEqual((v["fill_drops"], v["fill_lost"]), (4, 2))
+        self.assertEqual(v["verdict"], "holds")
+
+    def test_a_fill_shorter_in_exactly_half_the_rounds_is_refuted(self):
+        """Holding needs shorter in more than half the rounds: a 4-4 split is refuted, even with the median beyond two
+        standard errors below nought."""
+        d = self.tries({"built": [1500] * 8, "fetch-fill": [500] * 4 + [1500] * 4})
+        v = handover.decide(d)
+        self.assertEqual((v["paired_rounds"], v["shorter"], v["median_difference_ms"]), (8, 4, -500))
+        self.assertLess(2 * v["standard_error_ms"], 500)
+        self.assertTrue(v["verdict"].startswith("refuted: not shorter"))
+
+    def test_trial_reads_the_files_end_to_end(self):
+        """From `run`'s rows, the path rows, the lab GET rows and `drops.jsonl`: each switch's wait added is its silence
+        less the try's usual gap, and a drop marked void in `--drops` is neither paired nor counted."""
+        def row(r, arm, after_drop, after_return):
+            frames = [1000, 2000, 3000, 4000, *range(after_drop, 19_001, 500), after_return, after_return + 1000]
+            res = {"issuedAt": 0, "frames": [{"at": t, "askedAt": t - 100} for t in frames], "failures": [],
+                   "resumedAt": [], "tag": f"t{r}", "gets": [{"kind": "fill", "g": 0, "startedAt": 500, "protocol": "h3",
+                                                              "ok": True}]}
+            return {"round": r, "arm": arm, "network": "wifi", "began": 0, "ended": 30_000, "result": res,
+                    "switches": [{"to": "mobile", "at": 5000}, {"to": "wifi", "at": 20_000}]}
+        rows = [row(0, "built", 7000, 21_500), row(0, "fetch-fill", 5500, 20_500),
+                row(1, "built", 7000, 21_500), row(1, "fetch-fill", 5500, 20_500)]
+        lab_get = [{"unix_ms": 0, "request": f"/lab?tag=t{r}&g=0", "from": "10.0.0.x"} for r in (0, 1)]
+        drops = [{"drop_void": False}, {"drop_void": False}, {"drop_void": False}, {"drop_void": True}]
+        with tempfile.TemporaryDirectory() as d:
+            paths = []
+            for name, lines in (("rows", rows), ("path", []), ("lab-get", lab_get), ("drops", drops)):
+                paths.append(os.path.join(d, name))
+                with open(paths[-1], "w") as f:
+                    f.writelines(json.dumps(x) + "\n" for x in lines)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                handover.main(["trial", *paths[:3], "--drops", paths[3]])
+        *tries, v = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([t["extra"] for t in tries], [[2000, 1500], [500, 500], [2000, 1500], [500, 500]])
+        self.assertEqual([t["drop_void"] for t in tries], [False, False, False, True])
+        self.assertEqual((v["fill_drops"], v["paired_rounds"], v["median_difference_ms"]), (1, 1, -1500))
+
 
 class CellularDown(unittest.TestCase):
     def wait(self, states, timeout_s):
@@ -565,6 +619,50 @@ class CellularDown(unittest.TestCase):
         """A network that never goes does not stop the cell: the row carries it, and `trial` voids the drop."""
         up = {"networks": [{"net": 7, "transports": ["CELLULAR"]}]}
         self.assertTrue(self.wait([up, up], -1)["cellular_up"])
+
+
+class Run(unittest.TestCase):
+    def run_rows(self, *args, held=()):
+        """`run` with the phone mocked; `held[i]` is whether the i-th try's wait for cellular ended with it up."""
+        held = iter(list(held) + [False] * 99)
+        wait = lambda adb, s: {"cellular_wait_s": s if (up := next(held)) else 1.0, "cellular_up": up,
+                               "cellular_holders": ["a.holder"] if up else []}
+        out, err = io.StringIO(), None
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(handover.devtools, "forward"), \
+                mock.patch.object(handover, "one_round", return_value={"network": "wifi", "switches": [], "result": {}}), \
+                mock.patch.object(handover, "cellular_down", side_effect=wait) as down, \
+                mock.patch.object(handover.time, "sleep"), contextlib.redirect_stdout(out):
+            path = os.path.join(d, "rows.jsonl")
+            try:
+                handover.main(["run", "--base", "http://x", "--out", path, *args])
+            except SystemExit as e:
+                err = str(e)
+            rows = [json.loads(l) for l in open(path)]
+        return rows, out.getvalue(), err, down.call_count
+
+    def test_order_gives_each_round_its_arms_rounds_split_by_semicolons(self):
+        """A protocol's written order is run as written: round by round, each round's arms in its order."""
+        rows, *_ = self.run_rows("--order", "a,b&c=d;b&c=d,a")
+        self.assertEqual([(r["round"], r["arm"]) for r in rows], [(0, "a"), (0, "b&c=d"), (1, "b&c=d"), (1, "a")])
+
+    def test_each_try_waits_for_cellular_and_its_row_says_how_it_went(self):
+        """With --cellular-down-s, every try first waits for cellular to go, and the row carries what the wait found."""
+        rows, _, _, calls = self.run_rows("--order", "a,b", "--cellular-down-s", "90")
+        self.assertEqual(calls, 2)
+        self.assertEqual([(r["cellular_wait_s"], r["cellular_up"]) for r in rows], [(1.0, False), (1.0, False)])
+
+    def test_a_try_starting_with_cellular_up_names_its_holder_on_the_console(self):
+        """The person at the phone is told which app to close."""
+        _, console, err, _ = self.run_rows("--order", "a,b", "--cellular-down-s", "90", held=[False, True])
+        self.assertIn("round 0 b: cellular still up after 90.0 s, held by a.holder: close it", console)
+        self.assertIsNone(err)
+
+    def test_held_stop_ends_the_rounds_at_that_many_held_tries_in_a_row(self):
+        """Two held tries, a clean one, then three held: the third of those stops before its try, the rows kept."""
+        rows, _, err, _ = self.run_rows("--order", "a,b,c;a,b,c;a,b,c", "--cellular-down-s", "90", "--held-stop", "3",
+                                        held=[True, True, False, True, True, True])
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(err, "stopped before round 1 c: cellular up at 3 tries in a row")
 
 
 class Ready(unittest.TestCase):

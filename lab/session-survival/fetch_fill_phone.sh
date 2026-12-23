@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The phone cell's driver: Chrome on the one adb device, mobile data's linger and the one QUIC flag set and read back,
-# handover.py's rounds in the written order, then the phone put back as found.
+# handover.py's rounds in the written order, then Wi-Fi and the setting put back, the flags file and debug app removed.
 # docs/transport/evidence/frames-over-http3.md §The phone cell
 #
 #   [BROWSER=com.android.chrome] [ORDER=<arms a round, rounds split by ;>] [PACE=1000] [PACE_MS=500] [SPKI=<base64>] \
@@ -28,6 +28,8 @@ clocks() { echo "$1: phone $(adb shell date +%s%3N | tr -d '\r') laptop $(date +
 
 [[ "$(adb devices | grep -c 'device$')" == 1 ]] || { log "not one adb device"; exit 1; }
 FOUND="$(setting)"
+{ echo "flags file: $(adb shell cat /data/local/tmp/chrome-command-line 2>&1 | tr -d '\r')"
+  echo "debug app: $(adb shell settings get global debug_app | tr -d '\r')"; } | tee "$OUT/found.txt"
 restore() {
   for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done
   adb shell cmd wifi set-wifi-enabled enabled || true
@@ -69,8 +71,14 @@ python3 -c 'import json, sys
 rows = [json.loads(l) for l in open(sys.argv[1])]
 sys.exit(not (len(rows) == 2 and all(r["result"] and len(r["result"]["frames"]) == 10 for r in rows)))' \
   "$OUT/reach.jsonl" || { log "a wire not reached on mobile data: no rounds"; exit 1; }
+cellular() { python3 $HERE/emulator_networks.py --adb "$(command -v adb)" networks | grep -q CELLULAR; }
+for _ in $(seq 45); do cellular || break; sleep 2; done
+! cellular || { log "cellular up 90 s after the reach check, a request for it from: $(python3 $HERE/emulator_networks.py \
+  --adb "$(command -v adb)" holders | tr '\n' ' ')- close that app and start again: no rounds"; exit 1; }
 log "rounds: $ORDER"
-run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60 --cellular-down-s 90
+STOPPED=0
+run --out "$OUT/handover.jsonl" --order "$ORDER" --fill 60 --cellular-down-s 90 --held-stop 3 || STOPPED=1
 clocks "after the rounds"
 echo "clocks: emulator $(adb shell date +%s%3N | tr -d '\r') host $(date +%s%3N)" > "$OUT/net-clocks.txt"
 python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" "$OUT/net-clocks.txt" > "$OUT/drops.jsonl"
+[[ "$STOPPED" == 0 ]] || { log "stopped: cellular up before 3 tries in a row; the rows so far are kept"; exit 1; }

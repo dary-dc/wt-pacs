@@ -100,6 +100,7 @@ def run(a):
     devtools.forward(a.adb, a.port)
     with open(a.out, "a") as out:
         orders = [o.split(",") for o in a.order.split(";")] if a.order else arm_orders(a.arms.split(","), a.rounds, a.seed)
+        held_in_a_row = 0
         for r, order in enumerate(orders):
             for arm in order:
                 began = time.time() * 1000
@@ -110,6 +111,12 @@ def run(a):
                     url += f"&s={a.fetch_origin}" if a.fetch_origin else ""
                 budget = a.fill * max(pace, a.fill_ms / a.fill) / 1000 + 90
                 held = cellular_down(a.adb, a.cellular_down_s) if a.cellular_down_s else {}
+                held_in_a_row = held_in_a_row + 1 if held.get("cellular_up") else 0
+                if held_in_a_row:
+                    print(f"round {r} {arm}: cellular still up after {held['cellular_wait_s']} s, held by "
+                          f"{', '.join(held['cellular_holders']) or 'no package named'}: close it", flush=True)
+                if a.held_stop and held_in_a_row >= a.held_stop:
+                    sys.exit(f"stopped before round {r} {arm}: cellular up at {held_in_a_row} tries in a row")
                 row = one_round(a.adb, a.port, url, a.to_mobile_at, a.to_wifi_at, budget)
                 row.update({"round": r, "arm": arm, "began": began, "ended": time.time() * 1000, **held})
                 out.write(json.dumps(row) + "\n")
@@ -291,7 +298,7 @@ def decide(tries, fill="fetch-fill"):
         verdict = "refuted: the fill died or fell back at most drops"
     elif abs(median) <= 2 * se:
         verdict = "not decided at this n"
-    elif (len(diffs) - shorter) * 2 > len(diffs):
+    elif shorter * 2 <= len(diffs):
         verdict = "refuted: not shorter than the best WebTransport arm in most rounds"
     else:
         verdict = "holds"
@@ -415,6 +422,7 @@ def main(argv=None):
     r.add_argument("--to-wifi-at", type=float, default=20, help="s after the dial")
     r.add_argument("--settle", type=float, default=20, help="s for Wi-Fi to come back between rounds")
     r.add_argument("--cellular-down-s", type=float, default=0, help="before each try, wait up to this for cellular to go")
+    r.add_argument("--held-stop", type=int, default=0, help="stop when this many tries in a row would start with cellular up")
     s = sub.add_parser("summary")
     s.add_argument("rows")
     s.add_argument("path_rows")

@@ -84,7 +84,7 @@ jobs:
           adb install -r ChromePublic.apk
           python3 lab/session-survival/emulator_networks.py networks | tee out/networks.json
           adb shell settings put global mobile_data_always_on 0
-          for pkg in $(python3 lab/session-survival/emulator_networks.py holders); do
+          for pkg in com.google.android.googlequicksearchbox $(python3 lab/session-survival/emulator_networks.py holders); do
             echo "$pkg: $(adb shell pm disable-user --user 0 "$pkg" 2>&1 | tr -d '\r')" | tee -a out/cellular-holders.txt
           done
           python3 lab/session-survival/emulator_networks.py switch --cycles 3 | tee out/default-switch.jsonl
