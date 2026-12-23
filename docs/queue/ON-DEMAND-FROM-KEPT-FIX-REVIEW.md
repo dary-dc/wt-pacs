@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 07:44 UTC
-heartbeat: 2026-12-23 07:44 UTC
+heartbeat: 2026-12-23 07:45 UTC
 by: 92CNQQKG
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Out: `docs/queue/ON-DEMAND-FROM-KEPT-FIX-REVIEW/review.md`; blockers append a fi
 
 ## Resume
 
+2026-12-23 07:45 UTC: 07:55 UTC: claimed, plan pushed; read: corrections vs advocates (match), c8 patch byte-identical (sha c2b53c2e), harness unchanged after ead779925; next: push time via activity API, recompute rows, review.md
 2026-12-23 07:44 UTC: claimed. Next: the brief.
 
 ## Result
