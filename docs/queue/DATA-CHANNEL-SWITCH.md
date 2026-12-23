@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 05:04 UTC
-heartbeat: 2026-12-23 05:08 UTC
+heartbeat: 2026-12-23 05:12 UTC
 by: 6SHMt19V
-outputs: claude/data-channel-switch a6ba864bc
+outputs: claude/data-channel-switch 486fd6cf3
 
 ## Resume
 
+2026-12-23 05:12 UTC: rig pushed 486fd6cf3 (lab/data-channel, handover.py datachannel arm, workflow android-emulator-data-channel); gate --quick cannot run here (no WASM toolchain: prerequisite missing pkg), lab tests and links pass; next: read the workflow run on the branch, its artifact into docs/transport/evidence/data-channel-switch/<date>/
 2026-12-23 05:08 UTC: page pushed a6ba864bc on claude/data-channel-switch; next: lab/data-channel (page, peer, signal.py), handover.py --seed and the datachannel arm, the rig files from http3-switch-emulated, the workflow; then the run
 2026-12-23 05:04 UTC: claimed. Next: the brief.
 
