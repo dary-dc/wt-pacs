@@ -29,7 +29,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   make-before-break stays; the move or an ask by offset, and *nearby*'s depth, go to the owner. Reviewed: ready to merge.
   Its slow new connection fixed (`claude/native-new-connection-transfer`, draft PR into the trial's branch; §6 of the
   same page): quinn's BBR entered ProbeRtt at every connection's start; a quinn-proto patch removes it. Its blind review next.
-  *Nearby*'s depth (`claude/native-nearby-depth`, from the fix's tip, draft PR into the trial's branch;
+  *Nearby*'s depth (`claude/native-nearby-depth`, from the fix's tip, draft PR 778 into the trial's branch;
   [`nearby-depth.md`](../native/evidence/nearby-depth.md)): the floor is 2 ahead at a 0.94 s pace, below *nearby*'s
   memory window, nothing to build. Its blind review next.
 
