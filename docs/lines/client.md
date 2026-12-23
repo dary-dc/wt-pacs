@@ -48,7 +48,7 @@ All drafts; merging or closing each is the owner's.
 
 | PR | what |
 | --- | --- |
-| #685 | `claude/url-aliases-out` (2026-12-22): `?preset=` alone names the data usage; `?fill=` and `?window=` refused by name, `?view=` opens the one view. Owed: the gate where `wasm-pack` is, the WASM arms and `demo-check.mjs` |
+| #685 | `claude/url-aliases-out`: `?preset=` alone names data usage, `?fill=`, `?window=` refused, `?view=` ignored. Owed: the WASM arms, `demo-check.mjs` |
 | #367 | the demo tip into `claude/core` |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
@@ -60,7 +60,7 @@ All drafts; merging or closing each is the owner's.
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each branch in `claude/release-v0` by another merge |
+| #481, #483, #438, #393, #384, #387, #392 | each in `claude/release-v0` by another merge |
 | #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
