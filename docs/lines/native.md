@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-23 (the viewer in an app shell), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -27,6 +27,12 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   owed). The local link's cost, theory only ([`local-link-cost.md`](../native/evidence/local-link-cost.md), #597); the page
   over `lab/loopback-relay` against its own session, timed in headless Chromium
   ([`relayed-page-cost.md`](../native/evidence/relayed-page-cost.md), #611; owed: its line in the native design's §Open 4).
+* **The viewer in an app shell** (2026-12-23): `claude/viewer-in-app-shell`, `lab/viewer-shell/`, the shipped page in
+  WKWebView (iOS simulator) and an Android WebView (emulator) over `lab/loopback-relay`, which now carries the opening
+  ask; the start-up guard relaxed on that branch only. Results:
+  [`../native/evidence/viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md); reviewed and fixed (an iOS rerun:
+  the stall of 1 fill in 24 on iOS 18.6 did not recur, cause not found); its fix review next. Owed: the owner's word on the start-up guard and on the cache below iOS 26; the
+  painter's fractional cells on a GPU (`client/paint/README.md`), which the emulator's Δ 1 at DPR 2.63 falls under.
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
