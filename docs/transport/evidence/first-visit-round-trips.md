@@ -391,6 +391,66 @@ after the config; the count does not depend on it.
 * **The lab hook costs three round trips before the config** on either protocol: a cold open measured through it is late by
   that much, and its frame 0 spreads too far here to decide a one-round-trip question.
 
+## The port's lookup (pre-registered 2026-12-23, before the first counted visit)
+
+**Why.** `udp-443.md` (on `claude/first-visit-443`, PR 727) gives UDP 443 to the page's HTTP/3 and leaves the transport on
+4433, where its dial asks a name the page never asked: `_4433._https.<page host>` (RFC 9460 §2.3, §9.1; *derived* there). Whether
+a hint in the viewer's HTML asks it early is neither sourced nor measured.
+
+**Decision.** Whether the viewer's HTML carries `<link rel="dns-prefetch" href="https://<host>:4433">`, its origin rendered
+from `WT_URL` by nginx's entrypoint. On `dial` (`session` − `config`), `reader-hint` against `reader-today` and `reader-wt-443`:
+
+| outcome | leads to |
+| --- | --- |
+| `reader-hint` ≤ −0.75 round trips against `today` and within ±0.25 of `wt-443`, won ≥ 6 of 7 paired rounds at every delay | a build row puts the hint in the viewer's HTML; the transport keeps 4433 and the lookup is no reason to move it |
+| between −0.25 and −0.75 | the hint wins part; the build row still, and the rest named as the port's remaining case |
+| above −0.25, or fewer wins | `preconnect` (option 2) is the next cell; until then the port's lookup stays the transport's cost |
+
+**Rig.** §On the product viewer's TUN plane as it is, with `VIEWER=port` (`lab/page-open/run.mjs` on this branch): the reader's
+page (`/`, no lab parameter) on `static.test`, HTTP/2, so only the dial varies; nginx with no UDP listener, as the release's
+`TLS_LISTEN`. Three arms:
+
+| arm | the transport | the page |
+| --- | --- | --- |
+| `reader-today` | `static.test:4433` | `client/viewer/index.html` |
+| `reader-hint` | `static.test:4433` | the same with the hint after `<title>`, served at `/` |
+| `reader-wt-443` | `static.test:443`, the server bound on UDP 443 | `client/viewer/index.html` |
+
+`dialed` and `session` are read in the downloader's worker (a `WebTransport` wrapper the harness puts in each worker as it
+starts: the constructor, then `ready`); a visit whose wrapper missed the dial has none and is reported. Each visit's resolver
+questions with their times go to the row (`looked`). Delays 40, 80, 160 ms; 7 rounds; `lab/order.mjs`'s order; cold profile.
+
+```bash
+unshare -n sh -c "ip link set lo up && HOST=dns TUN=1 VIEWER=port PORT_BASE=4432 NGINX_ROOTFS=<dir> \
+  RELAY_ARGS='--rate-kbit 20000 --queue-pkts 300' RTTS=40,80,160 ROWS=lab/page-open/rows/port-hint-2026-12-23.json \
+  NODE_PATH=$(npm root -g) node lab/page-open/run.mjs 7"
+```
+
+`<dir>`: the amd64 manifest `sha256:3bcf852a…` of `deploy/Containerfile`'s nginx, unpacked by digest, every layer's sha256
+checked, `nginx/1.29.8`.
+
+**Predictions** (**theory** unless marked; ±0.25 round trips a tie):
+
+1. `page` and `config` tie across the three (the page is the same bytes but for one line).
+2. `dial`: `wt-443` −1 against `today` (no new name to ask); `reader-hint` ties `wt-443`.
+3. `looked`: `today` asks `_4433._https.static.test` (type 65) when it dials; `reader-hint` asks it within one round trip
+   after `page`, before `config`; `wt-443` never asks it.
+4. `session`: as `dial`.
+5. `frame`: ties across the three. **Not theory:** the bring-up below showed it; the reason is not isolated.
+
+Each is refuted by a slope outside its band, or (2, 4) by fewer than 6 paired wins at any delay.
+
+**Disclosed before counting:** two uncounted bring-up runs (one round at 40 ms; one at 40 and 160 ms) were seen before these
+predictions were written. At 160 ms, `session` − `dialed` was 492 ms in `today`, 332 in `reader-hint` and 332 in `wt-443`;
+`reader-hint` asked `_4433._https.static.test` 25 ms after its page landed (679 against 654); `wt-443` asked no new name;
+frame 0 at 3 078, 3 060, 3 080 ms. In the first run `dialed` was missing: the downloader dials from its worker, where a page's
+init script does not run; the wrapper moved into the worker.
+
+**Limits.** As §On the product viewer's: one 4-core container, the userspace relay at 20 Mbit with its 300-packet queue, the
+viewer with a 12-frame synthetic series (`lab/fixtures/decode_c512`), headless Chromium, fresh server processes every visit.
+The stand-in resolver answers a question with no record by an empty answer without an SOA, so how long a real resolver's
+negative answer is kept is not tried; it answers after one round trip, never from a cache nearer the reader.
+
 ## For the owner, in plain words
 
 Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
