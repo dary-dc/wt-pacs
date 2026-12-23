@@ -77,6 +77,11 @@ impl ProductPipeline {
         self.fill_one_buffer = on;
         self
     }
+
+    #[cfg(test)]
+    pub(super) fn fill_stats(&self) -> Option<ReadStats> {
+        self.fill.as_ref().map(FillReader::stats)
+    }
 }
 
 /// The spans the read path starts on: the planner's names, through the series' index.
@@ -403,7 +408,7 @@ mod tests {
                 ProductPipeline::new(Arc::clone(&store), Link::Detached, ReadMode::Auto, TILE_SLOTS, false).fill_one_buffer(on);
             rt.block_on(pipeline.read(0, &Next::Fill { after: Some(1), first: true })).expect("fill read");
             rt.block_on(pipeline.read(4, &Next::Tiles(vec![5, 6]))).expect("tile read");
-            let fill = pipeline.fill.as_ref().expect("a fill reader").stats();
+            let fill = pipeline.fill_stats().expect("a fill reader");
             let tile = pipeline.tile.as_ref().expect("a tile reader").stats();
             assert_eq!(fill.peak_named, named, "fill_one_buffer={on}");
             assert_eq!(tile.peak_named, 3, "fill_one_buffer={on} changed the tile reader");

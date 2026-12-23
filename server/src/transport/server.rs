@@ -2216,16 +2216,21 @@ mod tests {
         }
     }
 
-    /// `--fill-one-buffer` reaches every session's pipeline; off by default.
+    /// `--fill-one-buffer` reaches the fill a session reads: a fill read through `Sessions::pipeline`
+    /// names one frame with the lever and two without; off by default.
     #[cfg(feature = "lab-levers")]
     #[test]
-    fn lab_lever_fill_one_buffer_reaches_the_sessions() {
-        let fx = Fixture::new(1);
-        for on in [false, true] {
+    fn lab_lever_fill_one_buffer_reaches_a_sessions_fill() {
+        let fx = Fixture::new(8);
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        for (on, named) in [(false, 2), (true, 1)] {
             let lab = LabLevers { fill_one_buffer: on, ..LabLevers::default() };
             let store = Arc::new(FrameStore::open(&fx.series).expect("open"));
-            let sessions = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(store));
-            assert_eq!(sessions.fill_one_buffer, on, "--fill-one-buffer={on}");
+            let sessions = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(Arc::clone(&store)));
+            let mut pipeline = sessions.pipeline(store, Link::Detached);
+            rt.block_on(pipeline.read(0, &Next::Fill { after: Some(1), first: true })).expect("fill read");
+            let fill = pipeline.fill_stats().expect("a fill reader");
+            assert_eq!(fill.peak_named, named, "--fill-one-buffer={on}");
         }
     }
 
