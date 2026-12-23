@@ -1,0 +1,19 @@
+failures:
+
+---- transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it stdout ----
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=send_window=67108864,congestion=bbr
+telemetry=absent
+
+thread 'transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it' (25722) panicked at server/src/transport/server.rs:2877:9:
+frame 63 first finished 49th of 65: [2, 0, 1, 4, 3, 7, 5, 6, 8, 9, 11, 10, 13, 12, 14, 16, 15, 18, 17, 20, 19, 21, 24, 22, 25, 23, 26, 28, 27, 29, 31, 30, 32, 33, 35, 34, 37, 38, 36, 40, 39, 43, 41, 42, 44, 45, 47, 48, 46, 63, 49, 50, 51, 52, 53, 54, 56, 55, 59, 58, 57, 60, 62, 61, 63]
+
+
+failures:
+    transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it
+
+test result: FAILED. 162 passed; 1 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.20s
+
