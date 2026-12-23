@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 18:19 UTC
-heartbeat: 2026-12-23 18:19 UTC
+heartbeat: 2026-12-23 18:20 UTC
 by: A8Ns6vib
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Output: `docs/queue/NATIVE-FIRST-VERSION-TRIAL-REVIEW/findings.md` on this branc
 
 ## Resume
 
+2026-12-23 18:20 UTC: order checked (page 26e830e4a in a748d1a71's tree, one run 51394052771, §1-4 unchanged after); artifact 17689384700 equals committed rows (cert.pem left out, SOURCE added); first_version_rows.py reproduces runs.tsv and summary.txt. Next: independent recount from rows.tsv, code read against §5, mutations (cargo test in lab/switch-client).
 2026-12-23 18:19 UTC: claimed. Next: the brief.
 
 ## Result
