@@ -530,6 +530,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | PROBE-LOOPBACK-ONTO-GATHER-REVIEW | 12-23 15:00 | PROBE-LOOPBACK-ONTO-GATHER done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SITTING-3-SHEET | 12-23 13:15 | SWITCH-BEST-DESIGNS-REVIEW done, PHONE-OWED-CELLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-REVIEW done, FETCH-FILL-PHONE-TOOLS-FIX-REVIEW done (added by FETCH-FILL-PHONE-TOOLS-REVIEW, 12-23), PHONE-SITTING-1-READ-REVIEW done | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger | 12-28 12:00 |
 | PHONE-SITTING-3-SHEET-REVIEW | 12-23 13:15 | PHONE-SITTING-3-SHEET done | blind, §Reviews | 12-29 12:00 |
+| PHONE-SITTING-3-SHEET-FIX (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23 14:10: B1, B2, M1) | 12-23 14:10 | — | `docs/queue/PHONE-SITTING-3-SHEET/page.md` on the ledger, corrected in place; the reader's build row and its review appended | 12-28 12:00 |
+| PHONE-SITTING-3-SHEET-FIX-REVIEW (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23) | 12-23 14:10 | PHONE-SITTING-3-SHEET-FIX done | blind, §Reviews | 12-29 12:00 |
 | APP-TRIALS-COMPARED | 12-23 12:50 | APP-TRIAL-REACT-NATIVE-REVIEW done, APP-TRIAL-NO-SOCKET-REVIEW done, APP-TRIAL-FLUTTER-REVIEW done, APP-TRIAL-COMPOSE-REVIEW done | `docs/app/README.md`'s table, on `claude/app-options` | 12-29 12:00 |
 | APP-TRIALS-COMPARED-REVIEW | 12-23 12:50 | APP-TRIALS-COMPARED done | blind, an advocate for each option; not merged | 12-29 20:00 |
 | APP-TRIALS-COMPARED-FIX | 12-23 13:40 | APP-TRIALS-COMPARED-REVIEW done | `claude/app-options`, PR 707 updated | 12-29 12:00 |
@@ -3921,6 +3923,14 @@ Blind, §Reviews: every conflict's resolution read against both parents, nothing
 ### PHONE-SITTING-3-SHEET-REVIEW
 
 Blind, §Reviews.
+
+### PHONE-SITTING-3-SHEET-FIX (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23 14:10: blockers B1, B2; major M1)
+
+*Plan.* On the ledger, from `docs/queue/PHONE-SITTING-3-SHEET-REVIEW/findings.md`; the page corrected in place, a dated note per change. B1: the 1.6–2.7 s is the lab page's (`network-change.md` l. 144), not a reader's; say what the product's viewer showed at the switch on 12-22 (`PHONE-SITTING-1-READ/read.md` l. 27–30, its scope), what H's gain is for (*theory*), and re-weigh H against D in the order with that reason, or say why it stays; the owner's paragraph to match. B2: D's step 3 says how the phone is on battery while §23.2 runs, as the source allows, the protocol unchanged. M1: append a build row for the reader of `phone.py`'s rows (each wait from the frame's first ask, *SD* §7 change 1; `f/F` at the loss where the rows can give it, change 3) and its review, before N is read; N's *Owed* line names that row. The minors m1–m4 only if they cost a line each. Nothing runs. Checked by: each finding's quote found at its pin; every changed sum recomputed.
+
+### PHONE-SITTING-3-SHEET-FIX-REVIEW (appended by PHONE-SITTING-3-SHEET-REVIEW, 12-23)
+
+Blind, §Reviews: B1, B2 and M1 closed as the findings ask, the appended rows' briefs read, nothing else changed.
 
 ### ON-DEMAND-FROM-KEPT-FIX (appended by ON-DEMAND-FROM-KEPT-REVIEW, 12-23 04:40)
 
