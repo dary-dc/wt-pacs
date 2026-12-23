@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:47 UTC
-heartbeat: 2026-12-23 16:49 UTC
+heartbeat: 2026-12-23 16:50 UTC
 by: AzMnHbQY
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ appended with their reviews; findings in `docs/queue/IPHONE-WAYS-COMPLETE-REVIEW
 
 ## Resume
 
+2026-12-23 16:50 UTC: 17:00: §9 at 8919bf6e0 read whole; WebKit quotes O105/O126/O127 checked verbatim at d34fe31ff (hold). Gap candidates sourced (2.5.1 SPI, Safari web extension native messaging on iOS, Android content://). Next: write docs/queue/IPHONE-WAYS-COMPLETE-REVIEW/findings.md, append fix row + review.
 2026-12-23 16:49 UTC: 16:58: §9 at 8919bf6e0 read whole; WebKit quotes O105/O126/O127 checked verbatim at d34fe31ff (all hold). Next: verify gap candidates (SPI 2.5.1, Safari extension native messaging, Android content://), write docs/queue/IPHONE-WAYS-COMPLETE-REVIEW/findings.md, fix row.
 2026-12-23 16:47 UTC: claimed. Next: the brief.
 
