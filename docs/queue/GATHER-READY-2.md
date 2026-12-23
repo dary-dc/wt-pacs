@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-23 12:55 UTC
-heartbeat: 2026-12-23 13:16 UTC
+heartbeat: 2026-12-23 13:32 UTC
 by: TECzApEz
 outputs: claude/release-gather-2, 9b067f95b, PR 741
 
@@ -15,3 +15,10 @@ outputs: claude/release-gather-2, 9b067f95b, PR 741
 2026-12-23 12:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-23: `claude/release-gather-2` at `9b067f95b` (from `19b9465fa`), draft PR 741 into `claude/release-v0`. List: `docs/queue/GATHER-READY-2/list.md`.
+In, merged at the reviewed commit: 728, 696, 682, 676, 689, 685, 692 (686), 690, 691, 727, 721 (680, 715), 725, 731 (726), 674, 677, 688, 698, 706, 708, 709, 711, 712, 713, 714, 710 (671, 707), 720, 734, 738. As documents only: 735 (716), 701, 697 (683), 723 and 732.
+Conflicts resolved and named in each merge commit; one composed by hand: 731's context restore over 645's kept textures (`prepare()` forgets the kept frame and table; its mutant caught, headless Chromium here). 69 files naming a runner path left at their commits, as `0131c725e` did.
+Out, reviewed ready but conflicting with the release since: 687, 684, 717; rows WIRE-ASKS-TRIM-, PAGE-MESSAGES-TRIM-, PROBE-LOOPBACK-ONTO-GATHER and their reviews appended.
+Checked: CI run 51340816552 on `9b067f95b` green (parts, deploy, gate product); gate lab green on `14c1f04c3` (run 51340678660; lab tree unchanged since) and here. Local full gate stops at the WASM prerequisite (container, no WASM build). Server tests 162 of 163 once, the failing `a_client_that_closes_right_after_the_accept_ends_cleanly` passing 3 of 3 alone (load, not the merge, by reading); line docs within 12 288 B; links at the base's 3 unresolved.
+For the owner, in plain words: the reviewed fixes, tests and studies are on one branch with a green check. Left for you, each one line in the list: pausing the download for a sooner lossless picture (694/695), HTTP/3 for the page (700 and its stack), *on demand* beside *nearby* (702), quinn's start patch (703), BBR for the WebSocket fallback (724), retrying a failed first connection (736), and the earlier choices (669, 646, the jump stop, disk memory).
