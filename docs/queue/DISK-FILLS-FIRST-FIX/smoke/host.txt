@@ -1,0 +1,8 @@
+host vm 2026-12-23T06:33:16Z · commit cbf8a0746
+kernel 6.18.44-fc-v5705 · x86_64 · cpus 4 ·  Intel(R) Xeon(R) Processor @ 2.10GHz
+mem 16473148 kB · fs ext4   /dev/vda rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+device vda · scheduler none [mq-deadline] kyber  · nr_requests 256 · rotational 1
+read_ahead_kb 128
+lru_gen absent · max_sectors_kb 4096 · MemAvailable: 15734892 kB
+ulimit -l 8192 -n 20000 · io_uring_disabled 0 · load 1.73 1.04 0.43
+series /home/user/smoke/s.sbnd: 128570 frames, 20G
