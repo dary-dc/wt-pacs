@@ -124,14 +124,14 @@ lab/decode-bench's own worker. **`mismatchOn`** (decoder.js:93): test only (disp
 Consumer's frame object (c:136-144): `frameIndex`, `info`, `ack` read by product (controller.js:165-181, 419);
 **`bytes`** and **`timing`** read by no product code: client/contract/clauses.ts:12,117-119,354 (the shared
 `TransportSession` frame shape) and lab pages. Per-route `#exact` tally (c:62-63,146-149) read only via `stats().exact`:
-lab/test, while controller.js:205-209 (`seen`) counts the same exact/inexact/unchecked and routes for the product.
+lab/test, while controller.js:205-209 (`seen`) counts exact/inexact/unchecked and frames per route for the product, not exactness per route (*Corrected 2026-12-23 (review)*: this said "the same").
 
 ## 6. Paint module, clock, telemetry channel
 
 * paint-worker.js:251-266 (`start`->`ready`/`lost`, `paint`->`painted`): runs only when paint-worker.js is its own
   worker under painter.js (client/paint/check.html:8,32). In the product it is imported by the view worker, which
   overwrites the handler (vw:143) and calls `paint()`/`start()` directly. Verdict test (the paint check).
-* clock.js:63-83 MessageChannel sources `channel`/`wait`: already covered (lab-out-of-product).
+* clock.js:63-83 MessageChannel sources `channel`/`wait`: already covered (moving the lab's code out of the product).
 * `BroadcastChannel("wtpacs-telemetry")`: client/telemetry/session-telemetry.ts:20-22 answers `"harvest"` with `{report}`;
   posted only by lab/harness/shell.js:165. Not built for nor shipped by the product (deploy/web-files.sh;
   client/scripts/check_telemetry_absent.sh guards it). Verdict lab; it already sits outside the product's files.
@@ -142,7 +142,7 @@ lab/test, while controller.js:205-209 (`seen`) counts the same exact/inexact/unc
 | # | what | evidence |
 |---|---|---|
 | M1 | `repaint`, `cine`, `ledger` calls are three lab hooks beside a fourth, `check`, that already runs a lab module inside the view worker with `{controller, port}` (vw:139) | lab/viewer/check-view.js:31,55 already calls `controller.repaint()` itself; `ledger` needs vw's `boot` (vw:13), `cine` needs vw's `cine` (vw:23): pass both in the check context |
-| M2 | consumer `#exact` (c:146-149) and controller `seen` (controller.js:205-209): two tallies of the same per-frame `exact`/`route` | readers: product reads `seen` only (viewer.js:445-450, telemetry.js:116); `stats().exact` lab/test only (check-view.js:97, dispatch-rig.ts:730, lab/av1/delivery/*/page.js) |
+| M2 | consumer `#exact` (c:146-149) and controller `seen` (controller.js:205-209): two tallies of the per-frame `exact`/`route`, not of the same thing. *Corrected 2026-12-23 (review)*: this row said "of the same"; `seen` holds `exact`/`inexact`/`unchecked` and a count per route, `#exact` holds exactness per route, a split `seen` cannot give back | readers: product reads `seen` only (viewer.js:445-450, telemetry.js:116); `stats().exact` lab/test only: lab/viewer/check-view.js:97, lab/viewer/levers.js:66 (`checked`) → lab/av1/delivery/top-first/run.mjs:382,483, lab/av1/delivery/top-first/page.js:61, lab/av1/delivery/total-time/page.js:53, client/contract/dispatch-rig.ts:730 |
 | M3 | `resumed`/`recycled` kinds carry only a time the page stamps (c:115-116); the `telemetry` reply already carries the downloader's counters (`arrivals`, dl:943) | readers of the stamps lab/test only (§4) |
 | M4 | `connect`'s url/certHash/opts duplicate what the page already used in `View.dial` (view.js:65-73), which started and dialled the downloader | §1; `configOf` runs twice on one config (view.js:65, consumer.js:85) |
 | M5 | `shown.firstShownMs` is the `drawnMs` of the first `shown` with `exact === true` or `level` (controller.js:263); the page sees every `shown` | read once, viewer.js:454. Not proposed: one line either side, no kind gone |
@@ -154,13 +154,13 @@ lab/test, while controller.js:205-209 (`seen`) counts the same exact/inexact/unc
 | # | what goes | lines (est.) | kinds gone | a product reader loses | fix-row sketch |
 |---|---|---|---|---|---|
 | C1 | `valueAt` call: view.js:142-144, vw:131, controller.js:500-515; `reference.js` leaves the product web set (web-files.sh:11,16; moves to the dev set, check-view.js:83 imports it); tests controller.test.mjs:95-103,992, view.test.mjs:50; design.md:11 and ARCHITECTURE.md:514 lose the word | ~20 product + 1 shipped file (+~10 test) | `valueAt` | nothing: no page or UI calls it (git grep `valueAt`); a pixel readout is built when asked | *value at out*: drop the view's `valueAt` and ship `reference.js` to dev only |
-| C2 | `tick` intent and `View.tick` (view.js:167-169, vw:118); `play`'s `source` field and the `SOURCES` lookup once lab-out-of-product leaves one source (view.js:158-165, vw:103-107, clock.js:14,19,42-43); Cine keeps a no-timer form for clock.test.mjs:43,54 | ~10 | `tick` | nothing: product and lab both pass `"timeout"` (view.js:162, levers.js:83); `tick` has one caller, view.test.mjs:93. Adjacent to the complexity summary item 3 (three of four sources), which leaves `tick`/`posted` | *cine one clock*: one timer, no `source`, no posted ticks; tests drive `Cine.tick` directly |
+| C2 | `tick` intent and `View.tick` (view.js:167-169, vw:118); `play`'s `source` field and the `SOURCES` lookup once moving the lab's code out of the product leaves one source (view.js:158-165, vw:103-107, clock.js:14,19,42-43); Cine keeps a no-timer form for clock.test.mjs:43,54 | ~10 | `tick` | nothing: product and lab both pass `"timeout"` (view.js:162, levers.js:83); `tick` has one caller, view.test.mjs:93. Adjacent to the complexity summary item 3 (three of four sources), which leaves `tick`/`posted` | *cine one clock*: one timer, no `source`, no posted ticks; tests drive `Cine.tick` directly |
 | C3 | `connect`'s url, certHash, opts (view.js:73,92,97 for connect; vw:76,82-88 pass them, with `want`/`decodeFirst`, into a dialled connect that sends nothing); `connectExact`'s `issuedAt`, `sent`; View.connect's url/certHash/opts params when `dialled` is given (viewer.js:344) | ~6 | none (3+2 fields) | nothing: the page started and dialled the downloader (view.js:72), consumer.js:88 skips the rest | *connect port only*: `connect` carries `{port, issuedAt, sent}`; config validated once on the page |
 | C4 | `repaint`, `cine`, `ledger` calls folded into the lab's `check` module (view.js:138-140,146-148,180-183; vw:130,132-136; controller.js:517-530 to lab/viewer) | ~25 product lines move to lab/ | `repaint`, `cine`, `ledger` | nothing: callers are lab/viewer/hooks.js:69,81, levers.js:88 only (M1) | *lab calls in check*: the view worker's one lab door is `check`; `boot`, `cine` passed in its context |
-| C5 | consumer per-route `#exact` and `stats().exact` (c:62-63,146-149,199) | ~6 | none | nothing: product counts the same in controller `seen` (M2); lab pages count the frames they receive; check-view.js:97 reads `controller.seen` | *exact counted once* |
+| C5 | consumer per-route `#exact` and `stats().exact` (c:62-63,146-149,199) | ~6 | none | nothing for a reader; the lab loses its per-route exactness (M2). *Corrected 2026-12-23 (review)*: this row said the product counts the same in `seen` and that check-view.js:97 reads `controller.seen`; it reads `controller.client.stats().exact`, and `seen` has no per-route exactness. Stays unless each lab reader counts the split from the `route` and `exact` of the frames it receives | *exact counted once*, conditional |
 | C6 | `resumed` and `recycled` kinds (dl:635,669; c:55,58,115-116,199) as stamps the downloader keeps and returns in its `telemetry` reply | ~4 net | `resumed`, `recycled` | nothing: readers are lab/test (§4); `recycled` is posted only under LAB_KEYS | *survival in telemetry*: lab reads resumes/recycles from `client.telemetry()` |
 | C7 | four fields nobody reads: `progress.at` (controller.js:192), `done.byteCount` (decoder.js:69; fake-decoder.js:92), coded `frame.decoded` (dl:308), `closed.reason` (dl:955; c:124 -> `#end` with the reason `close()` set) | 4 fields, ~0 lines | none | nothing (grep: no reader in client/, lab/, scripts/) | *unread fields out* |
-| C8 | paint-worker.js:250-266, its own `onmessage` and the `ready`/`lost`/`painted` kinds, into a check-side worker that imports paint-worker.js (client/paint/check.html is its only user via painter.js) | ~16 out of a product file | `start`/`paint`/`ready`/`lost`/`painted` (painter's) | nothing: the view worker overwrites it (vw:143). Partly the complexity summary item 3 (painter.js); lab-out-of-product moves painter.js but keeps this handler (its diff edits :258) | *paint handler to check* |
+| C8 | paint-worker.js:250-266, its own `onmessage` and the `ready`/`lost`/`painted` kinds, into a check-side worker that imports paint-worker.js (client/paint/check.html is its only user via painter.js) | ~16 out of a product file | `start`/`paint`/`ready`/`lost`/`painted` (painter's) | nothing: the view worker overwrites it (vw:143). Partly the complexity summary item 3 (painter.js); moving the lab's code out of the product moves painter.js but keeps this handler (its diff edits :258) | *paint handler to check* |
 | C9 | `perDecoder`, `askDepth` moved from `PRODUCT_KEYS` to `LAB_KEYS` (consumer.js:20-21) | 0 net | none | nothing: only `?opts` sets them; defaults stay in dl:26 | *keys true*: the product list names what the product sets |
 
 ## Not candidates (lab/test, with why)
@@ -180,11 +180,11 @@ lab/test, while controller.js:205-209 (`seen`) counts the same exact/inexact/unc
 
 ## Already covered (not candidates here)
 
-* lab-out-of-product: `raf`/`channel`/`wait` clock sources (clock.js:44-83, the only MessageChannels in the product's own
+* Moving the lab's code out of the product: `raf`/`channel`/`wait` clock sources (clock.js:44-83, the only MessageChannels in the product's own
   code), paint `settle` (`lab.settle` in `start`, `settle` in `paint`, settle.js), painter.js out of the product.
 * the complexity summary item 3: the 100 ms progress throttle (vw:10-11,29-40), the deferred GPU start (vw:93, `startPainter`),
   the JS range pass. Item 8 (WebSocket race) is in the transport, not these messages.
-* unused-code-out, av1-lossless-to-lab, the one-downloader question: nothing of theirs is in these messages, except
+* Removing unused code, moving lossless AV1 to the lab, the one-downloader question: nothing of theirs is in these messages, except
   that the `levels`/lossless decoder paths ride `init.decoder` unchanged.
 
 Counts: 9 candidates (C1-C9), 7 merge items (M1-M4 feed C3-C6; M5-M7 not proposed).

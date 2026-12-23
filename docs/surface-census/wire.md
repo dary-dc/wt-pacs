@@ -15,7 +15,7 @@ Server dispatch: `server/src/transport/server.rs:527-542` (`forward`), planner `
 | `request_frame {frame}` | c->s | TS `frame-session.ts:236`; WASM `session.rs:615`; downloader `downloader.js:521` | native `transport.rs:84`; lab harnesses | server `server.rs:529` -> `planner.rs:108-123` (served, named as upcoming) | product |
 | `stream_frames {from,to}` | c->s | TS `frame-session.ts:260`; WASM `session.rs:644`; downloader `downloader.js:586` | native `transport.rs:88` | `server.rs:530` -> `planner.rs:104-107`, `fill_range` `planner.rs:155-166` | product |
 | `stream_frames` with `from`/`to` **omitted** (`{}`, `Option`, `lib.rs:17-21`) | c->s | none: TS, WASM and native always send both | `lab/window-harness/src/bin/ask_during_fill.rs:44`, `fill_load.rs:110`, `lab/disk-access-bench/src/bin/server_ab.rs:409-414` | `planner.rs:157-158` (`unwrap_or`) | **lab** |
-| `end_stream` | c->s | none: no caller of `endStream()` in `downloader.js`, `consumer.js`, `client/view*/` (grep: 0 hits) | contract `client/contract/clauses.ts:126-158,372-377`; `lab/proposals/r3_arm.sh:24` (R3 "wake" arm); server tests | `server.rs:531` -> `planner.rs:103,118` | **lab** (R3 arm) + test |
+| `end_stream` | c->s | none: no caller of `endStream()` in `downloader.js`, `consumer.js`, `client/view*/` (grep: 0 hits) | contract `client/contract/clauses.ts:126-158,372-377`; `lab/proposals/r3_arm.sh:24` (the radio wake before *Lossless*); server tests | `server.rs:531` -> `planner.rs:103,118` | **lab** (the wake) + test |
 | `end_session` | c->s | none (TS `wire.ts` has no such op) | `lab/window-harness/src/client.rs:232`; server tests `server.rs:694,717,1249` | `server.rs:532` -> `planner.rs:101` | **lab** |
 | `frame_error {frame_index, reason}` | s->c | server `link.rs:102-110` (planner refusals `planner.rs:106,110`) | fake `client/contract/fake-transport.ts:119` | TS `frame-session.ts:174-176` (both fields read, `failWaiter`); WS `ws-session.ts:48`; WASM `session.rs:514`; native `transport.rs:137` | product |
 | `frame_error` sent c->s | c->s | none | none | `server.rs:533`: parsed and skipped | none (a tolerance, 1 line) |
@@ -50,7 +50,7 @@ Defined `common/frame-envelope/src/lib.rs:1-42`; written `server/src/transport/l
 | ALPN `wt-pacs/1`, `--raw-quic` | `server.rs:63-65,78,288-290,332-338,391-409`; `link.rs:35-44,158,167,176` | native `transport.rs:16`; `lab/loopback-relay/run.sh:27`; `lab/switch-client/*`; `client/paint/window.mjs:142` (native window check); server tests | — ; `deploy/README.md:280`: "nothing here passes" it | **lab** (native only) |
 | datagrams | quinn defaults, no code | nobody | nobody (`WIRE.md:455`) | none, but no code to remove |
 | series refusal close, codes 1-5 + reason | `series_tree.rs:45-66`; QUIC `server.rs:352`; WS 4000+code `websocket.rs:135,166` | server | TS `closedReasonOf` `frame-session.ts:54-58`, WS `ws-session.ts:52,72-74`, WASM `session.rs:688-699`: **printed only**, no client branches on the code; over WebTransport the code never reaches a browser (`WIRE.md:343-348`, measured). Server branches on it for log level `server.rs:424-431` | product (message + log); the per-code "the client should" column of `WIRE.md:329-335` is implemented by no client |
-| code 3 `series changed` | `series_tree.rs` via `?digest=` | no client sends `?digest=` (grep: 0 in client/, lab/) | — | already covered (unused-code-out) |
+| code 3 `series changed` | `series_tree.rs` via `?digest=` | no client sends `?digest=` (grep: 0 in client/, lab/) | — | already covered (removing unused code) |
 | `STOPPING` 0x100 at shutdown | `server.rs:75,150` | server | printed only (`session closed (code 256)`), not delivered to a browser over WT | product (no reader branches; a close needs a code) |
 | origin 403 | `origin.rs`; `server.rs:340-343`; `websocket.rs:142-147` | server | the page cannot read it (`WIRE.md:301-306`); operator log | product (guard) |
 | admission refuse / retry | `server.rs:129-137`; `websocket.rs:113-116`; `admission.rs` | server | client sees a failed dial; downloader re-dials `downloader.js:666-671` | product (guard) |
@@ -66,7 +66,7 @@ Defined `common/frame-envelope/src/lib.rs:1-42`; written `server/src/transport/l
 | `?ask=fill:A-B` | `server.rs:463-467` (QUIC `:358`, WS `websocket.rs:171`) | TS `frame-session.ts:439-441`; WASM `session.rs:443-445` | lab `cold_fill.rs:110`, `first_ask.rs:162` | product (measured −1.13 RTT, `docs/ARCHITECTURE.md:1494-1497`) |
 | `?ask=frame:N` | `server.rs:458-462` | **none** (grep `ask=frame`: server tests `server.rs:1315,1322-1323,1777,1828` and docs only) | tests | **test** |
 | `--opening-ask false` | `server.rs:57-59,172,194,358`; `websocket.rs:171` | nobody passes `false`; lab passes the default `true`: `lab/page-open/run.mjs:197`, `lab/scripts/first_ask_cells.sh:211,226,255,256`. With `false` the product client arms a fill the server never sends (`ARCHITECTURE.md:1497-1499`) | — | **none** (a switch that only breaks the shipped client) |
-| `?digest=` | `server.rs:225` | none | none | already covered (unused-code-out) |
+| `?digest=` | `server.rs:225` | none | none | already covered (removing unused code) |
 
 ## 5. Server banner (stdout, `server/src/transport/banner.rs:11-44`) — operator/harness interface, not a wire field
 
@@ -102,7 +102,7 @@ by `downloader.js:824`, `viewer.js:346,366`; `client` by `head.js:39`, `list.js:
 | `connect`, `requestFrame(onHead)`, `fillFrames`, `releaseWireBuffer`, `close` | `downloader.js:521,586,287,775,622,842` | product |
 | `stats().closed/lastByteAt/mediaReads` | `downloader.js:301,352,463,599` | product |
 | `stats().inFlight` (TS `frame-session.ts:285`, WASM `session.rs:681`) | none; `client/contract/clauses.ts:303-313,343` only (`lab/harness/index.html:77` reads the *consumer's* `inFlight`) | **test** |
-| `endStream()` (TS `frame-session.ts:277-280`, WASM `lib.rs:56-59`, `session.rs:661-669`) | none (see §1); `docs/CLIENTS.md:174` still says "the downloader's `.catch` on it" — stale | **lab** (R3) + test |
+| `endStream()` (TS `frame-session.ts:277-280`, WASM `lib.rs:56-59`, `session.rs:661-669`) | none (see §1); `docs/CLIENTS.md:174` still says "the downloader's `.catch` on it" — stale | **lab** (the wake) + test |
 | `link()` (`session.ts:92-95`) | `downloader.js:943` (telemetry panel) | product |
 
 ## MERGE list
@@ -112,7 +112,7 @@ by `downloader.js:824`, `viewer.js:346,366`; `client` by `head.js:39`, `list.js:
 | `?ask=fill:A-B` and `stream_frames {from,to}`: one fill, two encodings | measured −1.13 RTT to a fill's first frame, −1.52 at 4x (`docs/ARCHITECTURE.md:1494-1497`) | keep both |
 | `?ask=frame:N` and `request_frame` | the URL form has no sender (§4) | **merge: drop the URL form** (C3) |
 | `end_session` and the four goodbyes (close, FIN, STOP_SENDING, WS Close) | `WIRE.md:24-26`: "No client sends `end_session`"; all end INFO at `server.rs:415-418` | **merge: drop `end_session`** (C1) |
-| `end_stream` and "any message ends a fill" (`planner.rs:98-100`) | a no-op message only R3's wake needs (`docs/client/evidence/wake-before-lossless.md:17-18,37-38`) | merge once R3 is decided (C2) |
+| `end_stream` and "any message ends a fill" (`planner.rs:98-100`) | a no-op message only the radio wake before *Lossless* needs (`docs/client/evidence/wake-before-lossless.md:17-18,37-38`) | merge once the wake is decided (C2) |
 | `envelope_len` and the uni stream's FIN | derivable over QUIC (one frame a stream since 2026-12-11), not over the WebSocket's one ordered stream (`websocket.rs:53-61`) | keep: one envelope for both carriers |
 | `ws_url` (transport file) and `wt_url` with `wss:` | `ws-session.ts:27` derives it when absent; needed when nginx tunnels on 443 (`deploy/README.md:194`) | keep |
 | one `FodMsg` enum for both directions | server skips a client `frame_error` (`server.rs:533`); native errors on a server ask (`transport.rs:138`) | keep: a split adds a type for one line |
@@ -124,7 +124,7 @@ by `downloader.js:824`, `viewer.js:346,366`; `client` by `head.js:39`, `list.js:
 | # | item, verdict | lines that would go (estimate) | kinds gone | a reader loses | fix-row sketch |
 | --- | --- | --- | --- | --- | --- |
 | C1 | `end_session` (lab) | `common/fod/src/lib.rs:24,140`; `server.rs:532`; `planner.rs:9,15,101`; tests `planner.rs:243-252`, part of `440-451`; `server.rs:694,717-720` (swap for `drop(tx)`), `1240-1261` (send a Close instead); `lab/window-harness/src/client.rs:232` -> `connection.close`. ~6 product, ~25 test | 1 message | nothing: no product client sends it; an old one would now end as WARN (malformed) instead of INFO | "Drop `end_session` from the wire: every client already ends by closing" |
-| C2 | `end_stream` / `endStream()` (lab R3 + test) | `wire.ts:6`; `frame-session.ts:277-280`; `ts/dist/session.js:210-213`; WASM `lib.rs:56-59`, `session.rs:661-669`; `lib.rs:23`; `server.rs:531`; `planner.rs:14,103,118`; `client/telemetry/parse.ts:39-40`; tests `server.rs:2804-2841`, `planner.rs:223-231,349-361`, `clauses.ts:126-158,372-377`, ~12 `endStream` stubs in `downloader.test.mjs`. ~25 product, ~90 test | 1 message, 1 seam method | nothing today; **but** it is R3's wake (`lab/proposals/r3_arm.sh:24`), whose phone run is open (`wake-before-lossless.md:50-57`): a candidate only once R3 is decided or given another no-op | "After R3's phone run: drop `end_stream` and `endStream()`; fix CLIENTS.md:29,56,174" |
+| C2 | `end_stream` / `endStream()` (lab wake + test) | `wire.ts:6`; `frame-session.ts:277-280`; `ts/dist/session.js:210-213`; WASM `lib.rs:56-59`, `session.rs:661-669`; `lib.rs:23`; `server.rs:531`; `planner.rs:14,103,118`; `client/telemetry/parse.ts:39-40`; tests `server.rs:2804-2841`, `planner.rs:223-231,349-361`, `clauses.ts:126-158,372-377`, ~12 `endStream` stubs in `downloader.test.mjs`. ~25 product, ~90 test | 1 message, 1 seam method | nothing today; **but** it is the radio wake (`lab/proposals/r3_arm.sh:24`), whose phone run is open (`wake-before-lossless.md:50-57`): a candidate only once the wake is decided or given another no-op | "After the wake's phone run: drop `end_stream` and `endStream()`; fix CLIENTS.md:29,56,174" |
 | C3 | `?ask=frame:N` (test) | `server.rs:458-462` (5) and its doc line `:57,454`; tests `server.rs:1315,1322-1323` and the two `?ask=frame:3` loops `:1777,1828` move to `fill:3-3`. ~5 product, ~4 test | 1 URL form | nothing: no client builds it | "The opening ask is a fill only: drop `ask=frame:N`" |
 | C4 | `--opening-ask` flag (none) | `server.rs:57-59,172,194`, `.then(...)` at `:358` and `websocket.rs:171`; test fixtures `server.rs:602,623,804`; lab args `lab/page-open/run.mjs:196-197`, `first_ask_cells.sh:211,226,255,256`. ~8 product | 1 flag | nothing: `false` only strands the shipped client's opening fill (`ARCHITECTURE.md:1497-1499`) | "Always honour `?ask=`; drop `--opening-ask`" |
 | C5 | `stream_frames` with omitted ends (lab) | `lib.rs:17-21` (`Option` + serde attrs -> `u32`); `planner.rs:13,155-158`; `server.rs:530`; opening ask `server.rs:465`; ~12 `from: None/to: None` in server tests; 3 lab harnesses ask `0..=frames-1` (they would need the count: banner `frames=`). ~8 product | the `{}` form | nothing: every product client sends both ends | "Make `from`/`to` required on `stream_frames`" |
@@ -139,13 +139,13 @@ fields, ask-over-fill ranking, `wt-pacs-probe`, codes 1-5, `STOPPING`, origin/ad
 
 ## Already covered (not candidates here)
 
-* `?digest=` and refusal code 3's only trigger — origin/claude/unused-code-out ("server `?digest=` refused").
+* `?digest=` and refusal code 3's only trigger — removing unused code, PR 639 ("server `?digest=` refused").
 * Planner `served` set / `fill_resumes` (`planner.rs:44,57,70-73`), link `stall_left` and `cwnd_ahead` (`link.rs:22-25`),
-  tile-name advice (`server.rs:175`) — origin/claude/lab-out-of-product; also the complexity summary item 3.
+  tile-name advice (`server.rs:175`) — moving the lab's code out of the product, PR 637; also the complexity summary item 3.
 * The QUIC-or-WebSocket race `client/transport/ts/race-session.ts:1-40` — the complexity summary item 8.
 * Tile slots / `Next::Tiles` named upcoming frames — the complexity summary item 9.
 * `cubic-restart` (`restart.rs`), `bbr-bound` (`loss_bound.rs`) — the complexity summary item 6.
 * `readMin` (BYOB) — the complexity summary "smaller open questions".
 * Two sessions for lossy + exact — the *one downloader* question, not proposed.
 
-Count: **9 candidates** (C1-C9), of which C2 waits on R3 and C6 is the owner's call on the native client.
+Count: **9 candidates** (C1-C9), of which C2 waits on the wake and C6 is the owner's call on the native client.

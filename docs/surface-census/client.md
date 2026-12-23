@@ -75,7 +75,7 @@ Read in: `client/viewer/head.js:4-39`, `viewer.js:16-387`, `view/presets.js:19-2
 | Item | Defined | Sent by | Read | Verdict |
 |---|---|---|---|---|
 | start: `canvas`,`meta`,`decode`,`keepMs`,`size` | view.js:54 | viewer.js:102 | view-worker.js:51-56 | product |
-| start: `lab.settle` | view.js:35,54 | viewer.js:102 (`levers.settle`) | view-worker.js:54 | excluded (lab-out-of-product) |
+| start: `lab.settle` | view.js:35,54 | viewer.js:102 (`levers.settle`) | view-worker.js:54 | excluded (moving the lab's code out) |
 | start: `lab.check`, ctor `lab.watch` | view.js:35,42,95 | viewer.js:102 (`hooks?.check/watch`) | view-worker.js:55,139 | lab |
 | `View.dial({worker,...})` / `connectExact({worker,...})` `worker` option | view.js:64,66,83-84 | **nobody passes `worker`** (grep `worker:` in client/, lab/) | | none |
 | `connect` call's `url`,`certHash` | view.js:97 | view.js:77/#join | view-worker.js:76,82 → `DownloaderClient.connect` with `dialled: true` (view-worker.js:88), where consumer.js:88 skips them | none (dead fields) |
@@ -98,7 +98,7 @@ Read in: `client/viewer/head.js:4-39`, `viewer.js:16-387`, `view/presets.js:19-2
 | `av1.init(d, load)` 2nd arg | av1.js:14-15 | av1.test.mjs:203,336,397,438 only | test seam |
 | paint-worker `start(offscreen,onLost)`; `paint({frame,same,display,width,height,dpr})` | paint-worker.js:193,217 | view-worker.js:47,61 | product |
 | `paint({read})` (readback) | paint-worker.js:228,243 | lab/viewer/check-view.js:82, client/paint/check.html:43 | lab/test |
-| `paint({settle})` | paint-worker.js:244-245 | | excluded (lab-out-of-product) |
+| `paint({settle})` | paint-worker.js:244-245 | | excluded (moving the lab's code out) |
 | paint-worker's own `self.onmessage` (start/painted) | paint-worker.js:250-265 | client/paint/painter.js:15 (Worker) ← client/paint/check.html only | test (once painter.js leaves the product, this handler is the paint check's alone) |
 
 ## 3. Exports of the deployed set
@@ -117,7 +117,7 @@ controller.js:35,60, dial-link.js:106) are product code exported for a test: not
 | `samplesOf` controller.js:20 | lab/viewer/check-view.js:4 | controller.js:512 (`valueAt` only) | lab once `valueAt` goes |
 | `paintReference` reference.js:30 | paint check.html, native.mjs, window.mjs, lab check-view.js | — | test/lab; the product loads reference.js only for `toSource` in `valueAt` (controller.js:505) |
 | `finish` htj2k.js:11 | lab, tests | htj2k.js:79 | excluded: COMPLEXITY item 3 (the JS range pass) |
-| `Painter` painter.js:2 | client/paint/check.html | — | excluded (lab-out-of-product) |
+| `Painter` painter.js:2 | client/paint/check.html | — | excluded (moving the lab's code out) |
 
 ## 4. Config the page fetches
 
@@ -155,15 +155,15 @@ Other fetched config: `/series/index.json` (list.js:106, an array of ids: produc
 | # | What | Verdict | Lines that go (est.) | Kinds gone | Reader loses | Fix-row sketch |
 |---|---|---|---|---|---|---|
 | C1 | `valueAt` across view.js:142-144, view-worker.js:131, controller.js:500-515; reference.js and its import leave the product's web-files (deploy/web-files.sh:11,16; list.test.mjs:91) | test | ~20 product, ~12 test; reference.js (70) out of the image | `valueAt` call | nothing: no UI reads a sample (docs/client/design.md:11 and design.html:378 list it as API, view-worker-design.md:33 "pixel tools" is a future) | *value at out*: drop the call and its tests, `samplesOf` stays for lab check-view.js; design.md/.html/ARCHITECTURE.md:514 lose the word |
-| C2 | `View.tick`, the `tick` intent, Cine's `posted` source and `play`'s `source` argument (view.js:162-169, view-worker.js:104-107,118, clock.js:14-19) | test | ~8 product, ~6 test (view.test.mjs:88-96) | `tick` intent; `source` field of `play` | nothing: only `"timeout"` is ever passed. Follow-on to lab-out-of-product, which removes raf/channel/wait but keeps `tick` and `source` (its view-worker.js:120) | *clock one source*: `play(fps, t0)`, Cine always on its timer; levers.js:83 drops its third argument |
+| C2 | `View.tick`, the `tick` intent, Cine's `posted` source and `play`'s `source` argument (view.js:162-169, view-worker.js:104-107,118, clock.js:14-19) | test | ~8 product, ~6 test (view.test.mjs:88-96) | `tick` intent; `source` field of `play` | nothing: only `"timeout"` is ever passed. Follow-on to moving the lab's code out of the product, which removes raf/channel/wait but keeps `tick` and `source` (its view-worker.js:120) | *clock one source*: `play(fps, t0)`, Cine always on its timer; levers.js:83 drops its third argument |
 | C3 | `?view=` refusal (viewer.js:272-273) | test | 2 product, 3 crafted.mjs rows | — | nothing: a `?view=page` link opens the one view instead of a refusal; the option died at the one-view commit | *view param out* |
-| C4 | M1: `?fill=0`/`?window=v0` aliases (presets.js:15-16, :20 half) | lab/test | ~3 product, 2 test lines (presets.test.mjs:15-16,22-23,33) | 2 URL params | nothing if README.md:186,367 and client/README.md:650 say `?preset=on-demand` | *preset one name*: rewrite every setter (check.mjs, demo-check, series-check, level-check, crafted, order-trace, lab levers/check-page read `preset`) |
+| C4 | M1: `?fill=0`/`?window=v0` aliases (presets.js:15-16, :20 half) | lab/test | ~3 product, 2 test lines (presets.test.mjs:15-16,22-23,33) | 2 URL params | nothing if README.md:186,367,396 and client/README.md:650 say `?preset=on-demand` and an old alias is refused by name, not ignored (*Corrected 2026-12-23 (review)*: an ignored `?fill=0` fills the series a metered reader chose not to) | *preset one name*: rewrite every setter (check.mjs, demo-check, series-check, level-check, crafted, order-trace, lab levers/check-page read `preset`) |
 | C5 | `endStream()` in both sessions (frame-session.ts:277-280; wasm lib.rs:56-60, session.rs:661-670) and the `end_stream` op type (wire.ts:6) | test | ~16 product (TS+Rust), ~45 contract (clauses.ts:126-158,372-377,693) | client's `end_stream` FoD message | nothing: no product, lab or native caller | *end stream out* client side; the server's `Command::EndStream` (planner.rs:14,103,118) then has no sender: hand to the server census |
 | C6 | `worker` option of `View.dial`/`connectExact` (view.js:64,66,83-84) | none | 2 (two `worker ??`) | — | nothing: no caller passes it | fold into C7's row |
-| C7 | M5: `connect` message's `url`/`certHash`, `View.connect` dead args on the early-dial path (view.js:73,77,97; view-worker.js:76,82; viewer.js:344) | none | ~3 net | 2 fields of `connect` | nothing | *view connect one shape*: `View.connect(dialled, issuedAt)`, caller dials with `View.dial` always |
+| C7 | M5: `connect` message's `url`/`certHash`, `View.connect` dead args on the early-dial path (view.js:73,77,97; view-worker.js:76,82; viewer.js:344) | none | ~3 net | 2 fields of `connect` | nothing | *view connect one shape*: on the dialled path `connect` carries what it uses. *Corrected 2026-12-23 (review)*: this said `View.connect(dialled, issuedAt)` with the caller always dialling first; the one-call `View.connect(url, certHash, opts, issuedAt)` is the app's documented start (`docs/design/client.md:21`) and the viewer's own (`viewer.js:350`), and stays |
 | C8 | M2: one `seriesAt(id)` → `{ metadata, transportFile }` for head.js:9-10, pair.js:17,50, viewer.js:363; config key `transport` renamed for the module (e.g. `sessionModule`) | merge | ~3 net, 4 spellings → 1 | — | nothing | proposal first (CLAUDE.md: a structural rename is reviewed) |
 | C9 | `perDecoder`, `askDepth` listed in PRODUCT_KEYS (consumer.js:20-21) but set only by tests | test | 0 (move 2 lines to LAB_KEYS or make them constants) | — | nothing | *keys true*: move to LAB_KEYS, so the list says what the product passes |
-| C10 | paint-worker's own `self.onmessage` (paint-worker.js:250-265), loaded with the view worker on every visit, serves only painter.js ← paint check.html | test | ~16 product | `start`/`painted` of the standalone paint worker | nothing. Follow-on to lab-out-of-product (painter.js leaves web-files, the handler stays) | *paint handler to check*: a 16-line worker wrapper beside check.html imports `start`/`paint` |
+| C10 | paint-worker's own `self.onmessage` (paint-worker.js:250-265), loaded with the view worker on every visit, serves only painter.js ← paint check.html | test | ~16 product | `start`/`painted` of the standalone paint worker | nothing. Follow-on to moving the lab's code out of the product (painter.js leaves web-files, the handler stays) | *paint handler to check*: a 16-line worker wrapper beside check.html imports `start`/`paint` |
 | C11 | Trivia: `export` on pair.js:41 and clock.js:43; ws-session.ts:10 re-export; `decodeFodMsg` (wire.ts:21-25) into fake-transport.ts; `metrics=1` in order-trace.mjs:129 | none/test | ~7 | — | nothing | one tidy row |
 | C12 | M3: `levels` once, as an init field like `groupLength` (viewer.js:288, downloader.js:768, decoder.js:22) | merge | ~0 net | `decoder.levels` | nothing | fold into C8's proposal |
 
@@ -175,11 +175,11 @@ experiment, docs/lines/transport.md:119); View's lab methods `repaint/ledger/cin
 
 ## Already covered (not candidates here)
 
-* lab-out-of-product: paint `settle` (view.js:35,54, view-worker.js:21,54, paint-worker.js:244-245, settle.js), painter.js out of web-files,
+* Moving the lab's code out of the product: paint `settle` (view.js:35,54, view-worker.js:21,54, paint-worker.js:244-245, settle.js), painter.js out of web-files,
   clock raf/channel/wait; `?settle` in levers.
 * the complexity summary item 3: the JS range pass (`finish`, htj2k.js:11,79); item 8: race-session.ts and its re-export; "smaller open questions":
   `startOnNeed`, `readMin`, `recycleAtBytes` (LAB_KEYS).
-* av1-lossless-to-lab: adds a lossless-AV1 refusal at pair.js:5 (no overlap with C8, which touches pair.js:17,50).
-* unused-code-out: nothing in this area.
+* Moving lossless AV1 to the lab: adds a lossless-AV1 refusal at pair.js:5 (no overlap with C8, which touches pair.js:17,50).
+* Removing unused code: nothing in this area.
 
-Counts: 12 candidates (C1-C12), of which 4 are merges (C4, C7, C8, C12); 2 are follow-ons to lab-out-of-product (C2, C10).
+Counts: 12 candidates (C1-C12), of which 4 are merges (C4, C7, C8, C12); 2 are follow-ons to moving the lab's code out of the product (C2, C10).

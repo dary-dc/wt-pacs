@@ -32,9 +32,9 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `--hold-sessions` | lab_levers.rs:15 | — | only context lines of `lab/disk-access-bench/arms/{fit-zeroed,ring-no-coop}.patch:11` | none (S6) |
 | `--stall-after-bytes` | lab_levers.rs:18 | — | `lab/session-survival/recycle_cells.sh` | lab |
 | `--segmentation-offload` | lab_levers.rs:22 | — | `lab/scripts/lossy_link_levers.sh:24`, `README.md:563` | lab |
-| `--send-window-follows-cwnd` | lab_levers.rs:26 | — | `lab/ranked-deep-cause/run.mjs`, `lab/host/arms_test.py` | lab (branch lab-out-of-product touches it) |
+| `--send-window-follows-cwnd` | lab_levers.rs:26 | — | `lab/ranked-deep-cause/run.mjs`, `lab/host/arms_test.py` | lab (moving the lab's code out of the product touches it) |
 | `--reply-repeated-initial` | lab_levers.rs:30 | — | none outside `server/` and docs | none (S6; the complexity summary item 7) |
-| `--advise-tile-names` | lab_levers.rs:33 | — | `lab/disk-access-bench/tile_advice_ab.py` | lab (already covered: lab-out-of-product) |
+| `--advise-tile-names` | lab_levers.rs:33 | — | `lab/disk-access-bench/tile_advice_ab.py` | lab (already covered: moving the lab's code out of the product) |
 | `--fill-resumes-after-asks` | lab_levers.rs:36 | — | none outside `server/` and docs | none (S6) |
 
 ### Other product binaries
@@ -46,13 +46,13 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `series-probe --timeout-ms` (default 1500) | series-probe.rs:26-27, read :65,67 | `server/tests/probe.rs:79` only (`1000`); compose's own `timeout: 2s` bounds it | **test** |
 | `pack-series --metadata --frames --output` | `tools/pack-series/src/main.rs:12-17` | `ingest/from-dicom/from_dicom.py:60` | product |
 | `from_dicom.py BUILD INPUT OUT --jobs` | `ingest/from-dicom/from_dicom.py:35-40` | `README.md:161`, `scripts/stacks_end_to_end.sh:23` | product |
-| `from_dicom.py --codec --preset` | from_dicom.py:38-39 | tests, lab | already covered (av1-lossless-to-lab removes both) |
+| `from_dicom.py --codec --preset` | from_dicom.py:38-39 | tests, lab | already covered (moving lossless AV1 to the lab removes both) |
 | `stack_fixture.py` (subcommands, `--size --channels --modality --cine-rate`) | `ingest/from-dicom/stack_fixture.py:79-89` | not checked who calls each option | not checked |
 | `from-parser SERIES OUTPUT --jobs --optimal-quality --group` | `ingest/from-parser/src/main.rs:20-34` | `ingest/from-parser/same.py:75` (harness), `lab/noise-ingest/run.py:24`; no deploy | test/lab — the complexity summary item 1 |
 | `pacs-receiver ROOT INCOMING` (positional, no clap) | `ingest/receiver/src/main.rs:7-11` | no deploy, script or systemd unit runs it; tests use the library | product binary with no deployed caller (none in `deploy/`) |
 | `carrier --root --tcp --cert --key --allow` | `carrier/src/main.rs:16-26` | `carrier/README.md:27-28` only; no deploy unit | product binary, no deployed caller |
 | `carrier --max-size --stall-secs` | carrier/src/main.rs:27-30 | `carrier/README.md:29-30` (documented); tests build `Limits` directly (`carrier/tests/common/mod.rs:74-75`) | product (operator knob, default everywhere) |
-| `sender --profile EXAM SERIES…` | `carrier/sender/src/main.rs:28-36` | `carrier/sender/tests/*` | product; profile keys `transport`/`metadata` already covered (unused-code-out) |
+| `sender --profile EXAM SERIES…` | `carrier/sender/src/main.rs:28-36` | `carrier/sender/tests/*` | product; profile keys `transport`/`metadata` already covered (removing unused code) |
 | `pacs-verify PATHS --json` | `tools/pacs-verify/src/main.rs:16-20` | none outside its crate | product tool, no caller (the complexity summary item 12: waits for a deployed study DB) |
 | `check-fastpath TARGET` | `tools/check-fastpath/src/main.rs:11` | `lab/container-bench/Containerfile.dockerread:24` only | lab — the complexity summary item 12; see §6 for the README's claim |
 
@@ -172,10 +172,10 @@ Owner-decided, so **not** candidates: `--keep-alive-interval-ms` (ADR proposed, 
 
 ## Already covered (named, not proposed again)
 
-* lab-out-of-product: `--send-window-follows-cwnd`, `--advise-tile-names`, two-frame window (`windowing_two_frames`,
+* Moving the lab's code out of the product: `--send-window-follows-cwnd`, `--advise-tile-names`, two-frame window (`windowing_two_frames`,
   `read_path.rs:158`), stall bytes.
-* unused-code-out: sender profile `transport`/`metadata` keys (`carrier/sender/src/main.rs:56-62`), receiver `update`.
-* av1-lossless-to-lab: `from_dicom.py --codec`, `--preset` (`from_dicom.py:38-39`).
+* Removing unused code: sender profile `transport`/`metadata` keys (`carrier/sender/src/main.rs:56-62`), receiver `update`.
+* Moving lossless AV1 to the lab: `from_dicom.py --codec`, `--preset` (`from_dicom.py:38-39`).
 * `docs/paths-inventory.md`: S5 `--opening-ask` (remove), S6 `--hold-sessions`, `--reply-repeated-initial`,
   `--fill-resumes-after-asks` (remove), S7 `lab-frame-cache` (keep), S9 `cert-compression` (keep), S4 `--raw-quic`.
 * the complexity summary item 1 (from-parser and its flags, `INGEST_BUILD`/`INGEST_AOMENC`), item 2 (`uring`,
