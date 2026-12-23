@@ -401,6 +401,8 @@ Closes 2026-12-29 23:59 UTC.
 | FIRST-VISIT-ROUND-TRIPS-REVIEW | 12-23 03:15 | FIRST-VISIT-ROUND-TRIPS done | blind, §Reviews; not merged | 12-27 12:00 |
 | FIRST-VISIT-H3-FAIR | 12-23 02:00 | — | `claude/first-visit-h3-fair` from `claude/first-visit-round-trips`: a page, its pre-registered cell in a container, rows; draft PR | 12-27 12:00 |
 | FIRST-VISIT-H3-FAIR-REVIEW | 12-23 02:00 | FIRST-VISIT-H3-FAIR done | blind, §Reviews; not merged | 12-28 12:00 |
+| FIRST-VISIT-H3-VIEWER | 12-23 02:30 | — | `claude/first-visit-h3-viewer` from `claude/first-visit-h3-fair`: its pre-registered cell on the product viewer in a container, rows; draft PR | 12-28 12:00 |
+| FIRST-VISIT-H3-VIEWER-REVIEW | 12-23 02:30 | FIRST-VISIT-H3-VIEWER done | blind, §Reviews; not merged | 12-29 12:00 |
 | ON-DEMAND-FROM-KEPT | 12-22 22:20 | — | `claude/on-demand-from-kept` from `claude/release-v0`: a page, a design per option, the pre-registered timed scroll, rows; nothing adopted; draft PR | 12-26 20:00 |
 | ON-DEMAND-FROM-KEPT-REVIEW | 12-23 03:15 | ON-DEMAND-FROM-KEPT done | blind, an advocate for each option; not merged | 12-27 20:00 |
 | NEXT-PATHS-FIX (appended by NEXT-PATHS-REVIEW, 12-23 01:20: B2, m1, m4) | 12-23 08:15 | — | `docs/queue/NEXT-PATHS/page.md` on the ledger, corrected in place with a dated note | 12-26 20:00 |
@@ -3140,5 +3142,23 @@ Blind, §Reviews.
 our server with bundled sends on and off (`--segmentation-offload`), each under `bbr` and `cubic-restart`; HTTP/2 beside them; and the same rate limited packet by packet (bundles split before the limiter, as a wire would). The prediction and its rule before any row. Decides: a flaw of our test link, or a loss a reader on a strictly limited line would meet; if the second, name the fix and append its row. Limits stated: a model of a policer, no provider's.
 
 ### POLICER-BUNDLES-REVIEW
+
+Blind, §Reviews.
+
+### FIRST-VISIT-H3-VIEWER (appended by FIRST-VISIT-H3-FAIR, 12-23 02:30)
+
+*Plan.* *Decides:* the reader's gain in round trips from `deploy-h3-held.diff` (HTTP/3 for the page and its HTTPS record),
+which FIRST-VISIT-H3-FAIR found worth taking on the downloader page (`docs/transport/evidence/first-visit-round-trips.md`
+§Re-run on `claude/first-visit-h3-fair`): −1.08 round trips on `session` with the decoder WASM preloaded, −0.54 without it,
+the product viewer's shape. *Options, simplest first:* (1) `run.mjs`'s `TUN=1` plane as it is, with the product viewer
+(`client/viewer/index.html`, its lab hook reporting config, frame 0 and the fill) served by the release image's nginx in place
+of the downloader, `today` against `h3-record`; (2) if the viewer cannot report through nginx, the viewer's milestones read
+from the Navigation and Resource Timing entries and a page-side mark, named as such. *Rules out:* a claimed gain past what the
+viewer shows; *checked by* a page section pushed before the first counted visit, 40/80/160 ms, 7 rounds interleaved, misses
+reported. Also: the downloader's `/wt/dev-transport.json` preload has no `crossorigin`, so `fetch()` asks it again a round trip
+later (FIRST-VISIT-H3-FAIR's rows); fix the lab page and its anchors in `run.mjs`, checked by one round showing a single
+config request. End: the reader's gain in round trips on the viewer, the verdict on the held diff confirmed or narrowed.
+
+### FIRST-VISIT-H3-VIEWER-REVIEW
 
 Blind, §Reviews.
