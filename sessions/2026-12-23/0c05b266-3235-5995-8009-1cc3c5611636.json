@@ -1,0 +1,28 @@
+{
+ "input": 112,
+ "read": 4667344,
+ "w5m": 0,
+ "w1h": 73705,
+ "out": 23465,
+ "requests": 59,
+ "side_requests": 0,
+ "start_load": 44210,
+ "peak_context": 103116,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.9929,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T01:25:57.821Z",
+ "through": "2026-12-23T02:25:32.319Z",
+ "session_id": "0c05b266-3235-5995-8009-1cc3c5611636",
+ "line": "usage: 59 requests (0 subagent), read 4667k, write 0 5m + 74k 1h, input 112, output 23k, start load 44k, peak context 103k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$1.99 at list price, claude-opus-5-5, through 2026-12-23 02:25 UTC",
+ "branch": "claude/crafted-port-race",
+ "remote_session": "cse_01BSzJmx5JzXmVkK5x7BTtSS",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
