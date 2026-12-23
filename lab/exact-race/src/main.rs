@@ -138,18 +138,17 @@ async fn view_media(browser: &Connection, side: &Connection, asked: &Asked) -> R
     let asks = Arc::new(std::sync::atomic::AtomicI32::new(0));
     for seq in 0i32.. {
         let mut from_side = side.accept_uni().await?;
-        let (browser, asked, asks) = (browser.clone(), Arc::clone(asked), Arc::clone(&asks));
+        // Opened in the server's order, so a stream credit goes to the earlier frame first, as the server's own would.
+        let mut to_browser = browser.open_uni().await?.await?;
+        to_browser.set_priority(-seq);
+        let (asked, asks) = (Arc::clone(asked), Arc::clone(&asks));
         tokio::spawn(async move {
             let mut head = [0u8; 8];
             from_side.read_exact(&mut head).await?;
             let index = u32::from_be_bytes(head[4..].try_into()?);
-            let rank = if asked.lock().unwrap().remove(&index) {
-                i32::MAX - 1 - asks.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            } else {
-                -seq
-            };
-            let mut to_browser = browser.open_uni().await?.await?;
-            to_browser.set_priority(rank);
+            if asked.lock().unwrap().remove(&index) {
+                to_browser.set_priority(i32::MAX - 1 - asks.fetch_add(1, std::sync::atomic::Ordering::Relaxed));
+            }
             to_browser.write_all(&[0]).await?;
             to_browser.write_all(&head).await?;
             pipe(from_side, to_browser).await

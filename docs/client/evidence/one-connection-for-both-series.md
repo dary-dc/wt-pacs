@@ -86,7 +86,7 @@ C is predicted to save in bytes, beside the press.
   server-to-page bytes on every UDP port of the visit), **bytes sent twice** as above (C's relay re-sends nothing: it
   forwards each server stream once, read), and **the servers' CPU** (user + system time of both server processes over
   the visit, from `/proc`; under C also the relay's, reported apart: a product C has no relay).
-* **Rounds**: 10 of each cell, form and arm; a visit with an error or a void link relay is dropped and counted.
+* **Rounds**: 12 of each cell, form and arm (three arms repeat their Williams order every 6 rounds, so 12 balance it); a visit with an error or a void link relay is dropped and counted.
 * **The interval**: each arm's Δ against REL and against PR, round-paired, median and 95 % bootstrap interval over rounds
   (`lab/exact-pauses/summary.py`, `REF=PR` for the second); "beyond" means the interval excludes zero.
 
@@ -100,9 +100,56 @@ C is predicted to save in bytes, beside the press.
 > LTE; or C slower beyond its interval on any cell, the lossy one included; or the view's first picture or a jump slower
 > under C. Any of these and two downloaders stay, tuned by P, B or R.
 
-*A-with-the-winner* is PR here. Added by this row before the run (theory): bytes sent twice under C 0 on every cell;
+*A-with-the-winner* is PR here.
+
+Added after the pilot, before the counted run (derived): **C slows J1** on XJ, by design as briefed. The exact frame is "first
+in line" at `i32::MAX`, so a jump asked 100 ms after the press waits for the rest of it: about its 2.11 MB over the link's
+rate, 0.94 s on DEEP18, 0.85 s on LOSS, 0.34 s on LTE, 0.19 s on CLEAN (2 113 277 B × 8 / rate, the series' frame 0; the
+pilot's: 1.6 and 3.4 s against REL's 0.9 and 1.0 on DEEP18). Under two connections the jump shares the link with the exact frame
+instead. A product C would rank the shown slice's ask above an exact frame the reader left; this stand-in does not, and the
+rule reads it as written. **The first picture**: C's relay adds a hop this page cannot separate; if the first picture is
+C's only refuting term, the verdict says so. Added by this row before the run (theory): bytes sent twice under C 0 on every cell;
 bytes on the link under C under PR's by about PR's twice-sent 4.2-4.6 MB on LOSS and DEEP18; the servers' CPU within noise
 of REL's (the same frames sent once).
+
+### The advocates, before any run (2026-12-23)
+
+One advocate for C and one for two connections, each a session that wrote none of the arms, read the port, the runner and
+this page. What each required, and what was done:
+
+* **For C: the relay flattened the view server's ranks.** Since 2026-12-02 the server sends a stream a frame, fill frames
+  ranked `-seq` and asked frames `i32::MAX - n` (`server/src/transport/link.rs`); the relay of `6941f78f6` relayed every view
+  stream at 0, harmless when it was written (one shared stream then), so quinn shared the link among all of them in turn: frame 0
+  late, the jump's ask behind the fill. The pilot showed it (DEEP18, one round, not counted: C's first picture 4.7 s against
+  REL's 1.8 s). **Fixed**: the relay ranks the view's streams as the server does: fill frames `-seq` in the order the server
+  opened them, a frame the page asked by name (`request_frame`, read from the view's control stream) above every fill frame,
+  earlier asks first, and the exact series' streams at `i32::MAX` above both; the page's streams opened in the server's order,
+  so stream credit goes to the earlier frame first. A frame both recited and asked is ranked as asked (the server ranks it by
+  which path sent it): a difference that can only favour C's jump.
+* **For C: the relay's send window.** quinn's default send window shared among a hundred relayed writers lets view bytes take
+  window the exact frame would need. **Fixed**: the relay's `--send-window-bytes 67108864`, above the pair's bytes; what is in
+  flight stays BBR's.
+* **For two connections: CPU like with like.** Under C the lossy leg's work (acknowledgements, retransmissions) is the relay's,
+  so the servers' CPU alone flatters C and the relay terminates QUIC twice. **Ruled**: CPU is read both ways, the servers'
+  alone (C's lower bound) and the servers' with the relay (its upper bound); if neither bound clears REL, the CPU question is
+  not decided.
+* **For two connections: link bytes on X only.** An XJ visit ends at the jump's paint, so a faster arm sends fewer bytes.
+  **Ruled**: link bytes are read on X cells, the fill done and the refill not capped (`summary.py`).
+* **For two connections: the rule's terms, fixed now.** Passing is read on the nearby X press against PR. *Slower* is against
+  PR on the X press, J1 (XJ) and the first picture (both cells), and the first picture against REL too, each by
+  `summary.py`'s interval. Under C the refill reading's port carries the exact series' bytes too (one UDP flow), against C;
+  the refill is reported for C, not ruled on.
+* **Found by the pilot, the rig's:** a Playwright route (how `6941f78f6` served C's module) slowed the first picture by itself:
+  the release with routes on, 2 823 and 2 680 ms against 1 866 and 1 848 without (DEEP18, two rounds, not counted). **Fixed**:
+  C's page comes from a static host of its own (`TREE_ONE`, the same tree with C's module as `dist/session.js`), no route.
+  After the three fixes the pilot's C first picture was 2.0 s against REL's 1.8 s on DEEP18 (two rounds, not counted): what is
+  left is read as the stand-in's relay hop (theory), not separated by any arm here.
+* Not fixed, named: a guest re-dial after a 3 s stall could take the rest of a stream another guest began; no visit here
+  re-dials unless it fails, and a failed visit is a miss.
+
+The counted run: `TREE=… DIR=… ARMS=REL,PR,C CELLS=nearby:X,nearby:XJ FORMS=LOSS,DEEP18,LTE,CLEAN RUNS=12 OUT=rows.jsonl
+NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/exact-pauses/run.mjs`; `python3 lab/exact-pauses/summary.py rows.jsonl` and
+`REF=PR python3 lab/exact-pauses/summary.py rows.jsonl`.
 
 ## Fixtures and limits
 
