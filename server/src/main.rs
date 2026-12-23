@@ -137,7 +137,7 @@ mod tests {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--stall-after-bytes", "1"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"], &["--reply-repeated-initial"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
+            &["--advise-tile-names"], &["--fill-resumes-after-asks"], &["--fill-one-buffer"],
         ];
         for flag in flags {
             assert!(Args::try_parse_from([&["series-server", "--series", "s.sbnd"], flag].concat()).is_err(), "{flag:?} parsed");
@@ -163,7 +163,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--stall-after-bytes", "7", "--segmentation-offload", "false",
             "--send-window-follows-cwnd", "--reply-repeated-initial",
-            "--advise-tile-names", "--fill-resumes-after-asks", "--ask-slots", "1",
+            "--advise-tile-names", "--fill-resumes-after-asks", "--fill-one-buffer", "--ask-slots", "1",
         ];
         let lab = LabLevers {
             force_pool_reads: true,
@@ -176,6 +176,7 @@ mod tests {
             reply_repeated_initial: true,
             advise_tile_names: true,
             fill_resumes_after_asks: true,
+            fill_one_buffer: true,
         };
         let args = parse(&flags);
         assert_eq!(args.lab, lab);

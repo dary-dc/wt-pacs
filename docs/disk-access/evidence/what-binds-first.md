@@ -125,7 +125,10 @@ the second buffer, until the device's queue alone passes those times, at saturat
 device is the limit, quinn's buffer is empty, the write returns at once, and the overlap is that call alone,
 microseconds. Either way the second buffer adds no depth; the kernel's window gives the depth. **Prediction: the fill
 without its second buffer ties today's on the wait and the rate at every count below saturation**; it saves one frame
-a fill (≤ 2 MB) and the `Ahead` state. No such arm exists: it needs a lab lever (§What the runs add).
+a fill (≤ 2 MB) and the `Ahead` state. The arm is `F1`, `--fill-one-buffer` on a `lab-levers` build (§What the runs
+add). **Refuted if** `F1`'s fill rate or the warm asker's p50 differs from `F10`'s by more than `F10` differs from its
+copy `F10aa`, in the same direction in every round, at a count below the one where `F10`'s device busy time reaches
+~100 %; at and past that count no prediction is made.
 
 **The least that keeps the disk from being waited for (D):**
 
@@ -187,15 +190,18 @@ the change adds after them, on the same hosts:
 | the device's sectors read, reads and busy time per cell (`/sys/block/<dev>/stat`), and the page cache's refaults and activations (`/proc/vmstat` `workingset_refault_file`, `workingset_activate_file`) | §1's device at each count; §4's double read as device bytes ÷ bytes served | new columns on every row |
 | paced fills past RAM, past their first window (8 MiB a session, at 103 Mbit/s by `server_ab --gap-us`), at 1, 16, 64 and 256 sessions, beside one asked session re-reading a region it has read twice | §1 under fills; §4: the co-tenant's miss share, rising past the point the fills' windows outgrow the cache | `run.sh --fills --past-ram`, after the cells above's frames; `fills.tsv` |
 | the send window at 2 MB (`--send-window-bytes`, a product flag) against today's 10 MB, and an A/A | §3: memory a session against the fill's rate | the fill stage's arms |
+| the fill without its second buffer at today's send window (`F1`, `--fill-one-buffer`, a lab lever: `FillReader` advises the next frame as today and starts no read of it) | §3's prediction that the second buffer ties | the fill stage's fourth arm |
 | the same stage inside a memory limit where *N* × (10 MB + 4 MiB + *f*) passes it (`MEM_MAX`, a second pass in a user cgroup by `systemd-run --user --scope`; the run stops before its cells where the host cannot make one) | §4 on any host, without a thousand sessions | `MEM_MAX` |
 | `FRAME_BYTES` 16 000 and 2 000 000 besides 164 000, forced misses on every host, past RAM where the disk has room (one series at a time) | §2's crossing and the asked frame's wait at 2 MB | env, no code |
 | `lru_gen`, `max_sectors_kb` and `MemAvailable` in `host.txt` | which list rule §4 is under; a 2 MB frame's requests | `host.txt` |
 
 **Its budget,** printed by `--plan` (at 164 kB on a 16 GiB host): the fill stage's fresh frames take the series from
-~103 GiB to ~150 GiB, ~200 GiB with `MEM_MAX`; `FILL_SESSIONS` shrinks it. A smoke run is in §Results.
+~103 GiB to ~167 GiB, ~231 GiB with `MEM_MAX` (four arms; three made it ~151 and ~199); `FILL_SESSIONS` shrinks it. A smoke run is in §Results.
 
-**Not in the script:** the fill without its second buffer (§3) needs a lab lever in the server, `--fill-one-buffer`,
-built and tested before the hosts run; it is queued as its own row with its review.
+**The one-buffer arm's lever (2026-12-23):** `--fill-one-buffer` reaches the fill reader of every session's planned
+fill and not the asked frames' reader; with it no read is in flight when `read` returns, the advice is unchanged, and
+without it the next frame's read still starts. Each is a test in `server/` that fails on its mutant. The fourth arm
+adds a third to the fill stage's frames and time (the budget above).
 
 **Two defects of the script, fixed on the way (found by the smoke below):** `--past-ram DIR/NAME.sbnd` made the series
 at `DIR/../NAME/NAME.sbnd`, not at the path given, then a second one under the output directory, then stopped (the
@@ -215,4 +221,8 @@ FILL_ROUNDS=1 FILL_MIB=4 run.sh --fills --past-ram`, a 20 GiB series on a 16 GiB
 stage runs to its summary with every column filled: device bytes and busy time, refaults and activations, the warm
 asker's rows beside the fills, the three arms in order. Untimed, one round, one host's virtual disk in use by nothing
 else known: no number is taken from it.
+
+The same smoke with the fourth arm, 2026-12-23 (the same command and container, its own 20 GiB series): all four arms ran
+to the summary, in order.py's order; only `F1`'s server logs carry the lever's warning, and its rows fill every column.
+Untimed, one round: no number is taken from it.
 

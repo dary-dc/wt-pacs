@@ -177,6 +177,7 @@ pub(super) struct Sessions {
     pub(super) stall: Option<u64>,
     pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
+    pub(super) fill_one_buffer: bool,
     #[cfg(feature = "telemetry")]
     taps: Arc<dyn Fn() -> Option<Tap> + Send + Sync>,
 }
@@ -199,6 +200,7 @@ impl Sessions {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            fill_one_buffer: false,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(Tap::for_session),
         };
@@ -214,6 +216,7 @@ impl Sessions {
 
     pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
         ProductPipeline::new(store, link, self.read_mode, self.ask_slots, self.advise_tile_names)
+            .fill_one_buffer(self.fill_one_buffer)
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -809,6 +812,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            fill_one_buffer: false,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(|| None),
         }
@@ -1942,6 +1946,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            fill_one_buffer: false,
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
         };
         let config = fx.config();
@@ -2074,6 +2079,7 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
+            fill_one_buffer: false,
             taps: Arc::new(|| None),
         };
         let config = fx.config();
@@ -2207,6 +2213,24 @@ mod tests {
             let store = Arc::new(FrameStore::open(&fx.series).expect("open"));
             let sessions = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(store));
             assert_eq!(sessions.ask_slots, want, "--ask-slots {lever:?}");
+        }
+    }
+
+    /// `--fill-one-buffer` reaches the fill a session reads: a fill read through `Sessions::pipeline`
+    /// names one frame with the lever and two without; off by default.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn lab_lever_fill_one_buffer_reaches_a_sessions_fill() {
+        let fx = Fixture::new(8);
+        let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("rt");
+        for (on, named) in [(false, 2), (true, 1)] {
+            let lab = LabLevers { fill_one_buffer: on, ..LabLevers::default() };
+            let store = Arc::new(FrameStore::open(&fx.series).expect("open"));
+            let sessions = Sessions::new(&ServeConfig { lab, ..fx.config() }, Series::One(Arc::clone(&store)));
+            let mut pipeline = sessions.pipeline(store, Link::Detached);
+            rt.block_on(pipeline.read(0, &Next::Fill { after: Some(1), first: true })).expect("fill read");
+            let fill = pipeline.fill_stats().expect("a fill reader");
+            assert_eq!(fill.peak_named, named, "--fill-one-buffer={on}");
         }
     }
 
