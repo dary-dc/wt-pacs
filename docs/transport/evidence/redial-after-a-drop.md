@@ -76,8 +76,10 @@ step's paint before the restore, and the owed ask's `ask written` on the server'
   3), unlike short-drops' page; Chrome's page now pins it by hash. The server logs a session only at its end, and
   Safari's outlived their rounds, so the per-round session count is replaced by the owed ask's `ask written`.
 * Run 51271657487 at `e3e8d880d`, the rig as counted: every cell read. Seen, not counted: Safari's control stepped
-  frames 3–8 with none painted; the server wrote their asks 13 s later, on a new session, and the page reported the
-  WebGL2 context lost at 15 s (2 of 2 setup runs). The counted control cell reads it three times.
+  frames 3–8 with none painted; the server wrote their asks 13 s later, on the round's first session, and the page reported the
+  WebGL2 context lost at 15 s (2 of 2 setup runs). (*Corrected 2026-12-23*: this said "on a new session". *Derived* from
+  setup 2's `server.log`: the session whose reads match the round's six asks and its fill, `fill_misses=1 tile_misses=6`,
+  ended at 07:07:29; a second, `fill_misses=1 tile_misses=0`, ended at R+16.38 s, after the context was lost.) The counted control cell reads it three times.
 
 ### Counted
 
@@ -97,8 +99,23 @@ Run 51273372010 at `d4ad37cc7` (this page's predictions unchanged since `b4296c8
 
 No frame was shown failed in any cut round (0 `error:`), so no five-try give-up happened in 20 s, either browser. In
 every cut round, 11 of 11, the server wrote frames 1–4 (the first four steps after the cut, which the reader had left)
-before the owed one, on the session after the restore. In Chrome's `removed-3s` rounds a handshake reached the server at
-about R+0.9 s and was ended by the client ("handshake: aborted by peer"), and the serving session's asks came at R+2.0 s.
+before the owed one, on the session after the restore.
+
+Every handshake the server logged as ended after the restore in a `removed-3s` round (the server logs a connection at its
+end; the quoted text is the client's close as the server received it):
+
+| round | ended | the server's line | serving session's first ask |
+| --- | --- | --- | --- |
+| 6, Chrome | R+0.89 s | `handshake: aborted by peer: … No recent network activity after 4008798us. Timeout:4s` | R+2.03 s |
+| 7, Chrome | R+0.95 s | the same, `after 4082705us. Timeout:4s` | R+2.01 s |
+| 13, Chrome | R+0.16 s | `incoming session: connection aborted by peer: the cryptographic handshake failed: error 46: TLS alert error` | R+2.03 s |
+| 13, Chrome | R+0.94 s | the same as 6, `after 4092326us. Timeout:4s` | |
+| 16, Safari | R+0.17 s | the same as 13's `error 46` | R+2.90 s |
+| 8, Safari | none | | R+2.89 s |
+
+Each `Timeout:4s` close less its idle time puts that dial's start at R−3.12 to R−3.15 s, 0.01–0.02 s after the cut's first
+step (*derived*). Order 6 also logged one at R+8.34 s, a dial started R+4.25 s, after the paint; out of this read. TLS
+alert 46 is `certificate_unknown` (RFC 8446 §6.2), sent by the client.
 
 ### Verdict, with its scope
 
@@ -108,9 +125,13 @@ about R+0.9 s and was ended by the client ("handshake: aborted by peer"), and th
   runner's paravirtual GPU or the page's; which one is the next row's to say.
 * **P2 held** (painted after the restore, every round), and **P3 held** (never left failed).
 * **The decision: (b).** Against §1's 1.5 s, Chrome's `removed-3s` (2.06 s, 3 of 3) and both Safari cut cells are later;
-  Chrome's `removed-20s` is within it. Chrome's 2 s fits the "dials hang" column (a dial in flight at the restore, its
-  handshake through about 2 s later), not "fail at once" (*derived* from the rows and §2). The re-dial's schedule is the
-  fix; so is the re-ask, which puts four left frames on the wire ahead of the one on screen, 11 of 11.
+  Chrome's `removed-20s` is within it. *Corrected 2026-12-23* (this said Chrome's 2 s was a dial in flight at the
+  restore "its handshake through about 2 s later"): the dial made at the cut never got through. *Derived* from the table
+  above and `resume()`: Chrome ended it itself at R+0.89–0.95 s, 3 of 3, after 4 s with nothing received (its close says
+  `Timeout:4s`, before the downloader's 5 s `dialMs`); the downloader slept `redialMs` (1 s) and dialed again, and that
+  dial served at R+2.0 s. The `error 46` handshakes (order 13 Chrome, order 16 Safari, R+0.16–0.17 s) are refused by the
+  client, why not determinable here. What decides both: the client's own trace of each dial (its start, end and error
+  name), which these rows lack. The re-dial's schedule is the fix; so is the re-ask, which puts four left frames on the wire ahead of the one on screen, 11 of 11.
 * **Scope**: one GitHub-hosted macOS runner, loopback, an address removed from an interface that stays up; two
   releases; three rounds a cell; one small codestream, 38 KiB a frame, so the four stale frames cost little here and more
   on a phone's link (*derived*, not measured). Behaviour only: no time here is a phone's.
@@ -119,8 +140,9 @@ about R+0.9 s and was ended by the client ("handshake: aborted by peer"), and th
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
 network came back the picture the reader was on appeared. Chrome took 2 s after a 3 s cut and under 1 s after a 20 s
-one; we had said anything over 1.5 s means the reconnect needs work, so it does. Two things to fix: the reconnect seems to wait
-on a connection attempt made while the network was gone instead of starting a fresh one when it returns, and when it
+one; we had said anything over 1.5 s means the reconnect needs work, so it does. Two things to fix: the reconnect keeps the connection
+attempt it made while the network was gone, which Chrome itself gives up on about 1 s after the network is back, and only
+then waits 1 s and tries again (corrected 2026-12-23: we first wrote that this attempt finished about 2 s late), and when it
 reconnects it first re-fetches the four pictures the reader stepped past before the one on screen. Safari took 3 s and
 18–19 s, but Safari's viewer also stalled with no cut at all — one step painted, then nothing for a minute — so Safari
 first needs its own look: either a real Safari bug in our viewer or the test machine's graphics. Both fixes are queued.
@@ -131,3 +153,7 @@ One GitHub-hosted macOS runner, loopback, both ends on one host; the address rem
 short-drops' `removed-*`; the browsers its image ships; an 80-frame series of one small codestream; the `on-demand`
 preset alone (a preset that holds frames nearby would paint the steps it holds without the wire). Not a real radio, not a
 phone, not iOS or Android. Behaviour, and times only against the control on the same runner: no time here is a phone's.
+
+For a rerun on this rig (the review's minors, not read here): a round whose WebDriver cleanup fails loses its reads with it
+(`one_round`'s `finally`), as order 0 did; and in 2 of 3 Safari `removed-20s` rounds the paint follows its ask by about
+1 s (R+18.09→19.07, R+17.97→18.97 s) against at most 0.02 s elsewhere, unexplained.
