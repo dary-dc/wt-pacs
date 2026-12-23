@@ -2682,6 +2682,8 @@ Checked by: `scripts/check_links.py` no new unresolved path; the diff touches on
 
 ### TRANSPORT-BY-LINK-FIX-REVIEW (appended by TRANSPORT-BY-LINK-REVIEW, 2026-12-23)
 
+*Added 2026-12-23:* the table of misleading cases was added to the fix's brief as it was being claimed. If the page lacks it, the review writes it on the fix's branch, theory only, and says so.
+
 Blind, §Reviews: B1, M1, m1 to m4, n1, n2 closed, ENT's numbers and limits as `stacks.md` gives them, nothing else changed;
 ends "ready to merge: branch, commit" or fix rows.
 
