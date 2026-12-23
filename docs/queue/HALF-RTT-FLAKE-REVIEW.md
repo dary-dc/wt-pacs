@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 09:15 UTC
-heartbeat: 2026-12-23 09:15 UTC
+heartbeat: 2026-12-23 09:19 UTC
 by: t27X7aSn
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or the fix rows; minors named as minors.
 
 ## Resume
 
+2026-12-23 09:19 UTC: Mutants rerun: fix+reuse 8/8 pass, no-filter+reuse 8/8 fail (7-10), split-write 3/3 fail, restored passes. Next: line-doc size on merged tree, simpler-form check, result.
 2026-12-23 09:15 UTC: Plan pushed; diff read. Next: build server tests at fd26e28a2 (cd server; cargo test --lib half_rtt), then port-reuse/no-filter/split-write mutants from docs/queue/HALF-RTT-FLAKE/experiments/.
 2026-12-23 09:15 UTC: claimed. Next: the brief.
 
