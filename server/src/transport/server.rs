@@ -112,7 +112,8 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         (None, None) => anyhow::bail!("--series or --root"),
     };
 
-    banner::print(&config, &series, &bound, &cert_sha256);
+    let ws_user_timeout = websocket.as_ref().and_then(|(listener, _)| websocket::user_timeout(listener));
+    banner::print(&config, &series, &bound, &cert_sha256, ws_user_timeout);
     let sessions = Sessions::new(&config, series);
     if let Some((listener, tls)) = websocket {
         tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
@@ -1965,6 +1966,21 @@ mod tests {
         serving.abort();
         let warned = warned.load(std::sync::atomic::Ordering::Relaxed);
         assert!((1..=6).contains(&warned), "{warned} failed accepts in 500 ms");
+    }
+
+    /// **A WebSocket session's socket gives up on a silent peer after 30 s, QUIC's idle timeout.**
+    /// Set on the listener, it is carried by the socket the kernel accepts, and the banner's read-back
+    /// is the listener's.
+    #[tokio::test]
+    async fn an_accepted_websocket_socket_carries_the_user_timeout() {
+        let fx = Fixture::new(1);
+        let localhost = Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
+        let (listener, _tls) = websocket::bind(localhost, 0, &fx.cert_pem, &fx.key_pem).await.expect("bind");
+        let _client = tokio::net::TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
+        let (tcp, _) = listener.accept().await.expect("accept");
+        let thirty = Some(Duration::from_secs(30));
+        assert_eq!(socket2::SockRef::from(&tcp).tcp_user_timeout().expect("TCP_USER_TIMEOUT"), thirty);
+        assert_eq!(websocket::user_timeout(&listener), thirty);
     }
 
     /// Counts the lines a log subscriber writes.
