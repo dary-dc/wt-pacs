@@ -15,6 +15,7 @@
  * RELAY_CPU=N runs every relay on core N alone, out of the reach of the browser's threads.
  * HOST=dns runs as root: it binds 443 and 53 and gives the browser its own resolv.conf.
  * NGINX_ROOTFS=DIR (with HOST=dns) serves the page from the release image's nginx, unpacked at DIR, in place of h3-host.
+ * TUN=1 (with NGINX_ROOTFS, inside `unshare -n`) carries every packet through link_impair.py --tun, servers started per visit.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -46,6 +47,13 @@ const RENDERED = ["viewer-file", "viewer-own-host"];
 // NGINX: static.test speaks HTTP/2 alone, alt.test adds Alt-Svc for HTTP/3, h3.test Alt-Svc and an HTTPS record;
 // a transport on 443 listens on wtIp, since nginx's HTTP/3 holds UDP 443 on the page's address.
 const NGINX = process.env.NGINX_ROOTFS;
+// TUN: kernel TCP pays its own slow start (docs/rig-limits.md §3); the servers live in the relay's namespace.
+const TUN = Boolean(process.env.TUN);
+if (TUN && !(NGINX && RELAY_ARGS.includes("--rate-kbit"))) throw new Error("TUN needs NGINX_ROOTFS and a --rate-kbit in RELAY_ARGS");
+const TUN_SERVER = "10.77.0.2";
+// The decoder's WASM, which nginx's HTTP/3 sent ahead of later small answers (first-visit-round-trips.md).
+const WASM_PRELOAD = '  <link rel="preload" as="fetch" href="/client/decode/wasm/vendor/openjph/openjphjs.wasm" />\n';
+const NO_WASM_PRELOAD = "lab/page-open/no-wasm-preload.html";
 const RELEASE_PLANES = {
   today: { page: "static.test", wt: "static.test" },
   "h3-alt-svc": { page: "alt.test", wt: "alt.test" },
@@ -54,8 +62,14 @@ const RELEASE_PLANES = {
   "h3-record+wt-443+hint": { page: "h3.test", wt: "wt.test", wtPort: 443, wtIp: "127.0.0.2", hint: true },
   "today+wt-443": { page: "static.test", wt: "static.test", wtPort: 443, wtIp: "127.0.0.1" },
 };
+const FAIR_PLANES = {
+  today: RELEASE_PLANES.today,
+  "h3-record": RELEASE_PLANES["h3-record"],
+  "today-no-wasm-preload": { ...RELEASE_PLANES.today, doc: "no-wasm-preload.html" },
+  "h3-record-no-wasm-preload": { ...RELEASE_PLANES["h3-record"], doc: "no-wasm-preload.html" },
+};
 // HOST=dns names each variant's page host and transport host; only h3.test has an HTTPS record.
-const PLANES = NGINX ? RELEASE_PLANES : {
+const PLANES = TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
   h2: { page: "static.test", wt: "static.test" },
   "h2+wt-ip": { page: "static.test", wt: "127.0.0.1" },
   "h2+wt-host": { page: "static.test", wt: "wt.test" },
@@ -83,9 +97,9 @@ const VARIANTS = STAGES
   : HOST === "dns"
   ? Object.fromEntries(Object.entries(PLANES).map(([variant, p]) => [variant, (_, s) => {
       const q = new URLSearchParams();
-      if (p.hint) q.set("dns", `https://${p.wt}:${p.wtPort ?? s.inn}`);
+      if (p.hint) q.set("dns", `https://${p.wt}:${wtPort(p, s)}`);
       if (p.meta) q.set("meta", `/${META}`);
-      return `https://${p.page}/lab/page-open/${p.meta ?? "downloader.html"}?${q}`;
+      return `https://${p.page}/lab/page-open/${p.meta ?? p.doc ?? "downloader.html"}?${q}`;
     }]))
   : {
       downloader: (base) => `${base}/lab/page-open/downloader.html`,
@@ -94,6 +108,10 @@ const VARIANTS = STAGES
       "viewer-wasm": (base) => viewerAt(base, { transport: "/client/transport/wasm/session-adapter.js" }),
     };
 for (const variant of Object.keys(VARIANTS)) if (process.env.ONLY && !process.env.ONLY.split(",").includes(variant)) delete VARIANTS[variant];
+/** The port the page dials: under TUN no relay stands between, so the server's own. */
+function wtPort(plane, s) {
+  return plane.wtPort ?? (TUN ? s.srv : s.inn);
+}
 const PROFILES = STAGES || HOST === "dns" ? ["cold"] : ["cold", "warm"];
 
 // The product page reports through its lab hook, lab/viewer/levers.js, which only the dev host serves.
@@ -134,7 +152,7 @@ function stop() {
   for (const p of kids) p.kill();
   collector.close();
   if (CFG_BAK) fs.writeFileSync(CFG, CFG_BAK);
-  if (HOST === "dns") for (const f of [META, META_FIRST]) fs.rmSync(path.join(ROOT, f), { force: true });
+  if (HOST === "dns") for (const f of [META, META_FIRST, NO_WASM_PRELOAD]) fs.rmSync(path.join(ROOT, f), { force: true });
   for (const v of RENDERED) fs.rmSync(path.join(ROOT, `lab/page-open/${v}.html`), { force: true });
   removeBoot();
   fs.rmSync(T, { recursive: true, force: true });
@@ -201,8 +219,13 @@ if (OWN_HOST) {
 // QUIC takes no root but a known one or a forced origin's; the file's page pins the hash besides.
 const TRUST_ARGS = OWN_HOST ? [`--ignore-certificate-errors-spki-list=${spki}`, `--origin-to-force-quic-on=127.0.0.1:${SERVERS[0].inn}`] : [];
 
-for (const s of SERVERS) {
-  start(s.bin, [
+/** `cmd args` run in the network namespace `ns`, or in this one. */
+function startIn(ns, cmd, args, out) {
+  return ns ? start("nsenter", [`--net=${ns}`, cmd, ...args], out) : start(cmd, args, out);
+}
+if (!TUN) for (const s of SERVERS) serve(s);
+function serve(s, ns) {
+  return startIn(ns, s.bin, [
     "--port", String(s.srv), "--series", path.join(T, "series.sbnd"),
     "--cert-pem", path.join(T, "cert.pem"), "--key-pem", path.join(T, "key.pem"),
     // Inert for a variant that sends no `?ask=`, so every variant runs on one server. R1's variant needs it.
@@ -221,7 +244,12 @@ if (HOST === "dev") {
   if (!page.includes(config)) throw new Error("downloader.html has no config preload to put the metadata ahead of");
   fs.writeFileSync(path.join(ROOT, META_FIRST),
     page.replace(config, `  <link rel="preload" as="fetch" href="/${META}" crossorigin="anonymous" />\n${config}`));
-  if (NGINX) releaseNginx();
+  if (!page.includes(WASM_PRELOAD)) throw new Error("downloader.html has no decoder WASM preload to drop");
+  fs.writeFileSync(path.join(ROOT, NO_WASM_PRELOAD), page.replace(WASM_PRELOAD, ""));
+  if (NGINX) {
+    releaseNginx();
+    if (!TUN) nginxIn();
+  }
   else {
     execFileSync("go", ["build", "-o", path.join(T, "h3-host"), "."], { cwd: path.join(ROOT, "lab/page-open/h3-host") });
     start(path.join(T, "h3-host"), [ROOT, `127.0.0.1:${TCP_SRV}`, `${T}/cert.pem`, `${T}/key.pem`],
@@ -256,9 +284,9 @@ function releaseNginx() {
     // The downloader's inline script is not 'self': the policy goes, as h3-host sent none.
     .replace(/^\s*add_header Content-Security-Policy .*\n/m, "")
     .split(/^(?=server \{)/m);
-  const listen = `listen 127.0.0.1:${TCP_SRV} ssl; listen 127.0.0.1:${TCP_SRV} quic reuseport;`;
+  const at = TUN ? TCP_IN : `127.0.0.1:${TCP_SRV}`;
   const site = (name, altSvc, first) => body
-    .replace(/listen\s+\$\{HTTP_LISTEN\};\s*\$\{TLS_LISTEN\}/, `${first ? listen : `listen 127.0.0.1:${TCP_SRV} ssl; listen 127.0.0.1:${TCP_SRV} quic;`}\n` +
+    .replace(/listen\s+\$\{HTTP_LISTEN\};\s*\$\{TLS_LISTEN\}/, `listen ${at} ssl; listen ${at} quic${first ? " reuseport" : ""};\n` +
       `    http2 on; ssl_certificate ${T}/cert.pem; ssl_certificate_key ${T}/key.pem;` +
       (altSvc ? `\n    add_header Alt-Svc 'h3=":443"; ma=86400' always;` : ""))
     .replace("server_name  _;", `server_name  ${name};`);
@@ -268,7 +296,13 @@ function releaseNginx() {
     `user root;\npid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
     ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") +
     `  include ${T}/site.conf;\n}\n`);
-  start(path.join(NGINX, "lib/ld-musl-x86_64.so.1"), ["--library-path", `${NGINX}/lib:${NGINX}/usr/lib`,
+}
+// Under TUN nginx's TCP takes CUBIC, Linux's default, not the container's BBR, which a namespace cannot change (rig-limits.md §3).
+if (TUN) execFileSync("musl-gcc", ["-shared", "-fPIC", "-o", `${T}/tcp_cc.so`, "lab/stream-shape/tcp_cc.c"], { cwd: ROOT });
+function nginxIn(ns) {
+  const loader = path.join(NGINX, "lib/ld-musl-x86_64.so.1");
+  const cc = TUN ? ["WTPACS_TCP_CC=cubic", loader, "--preload", `${T}/tcp_cc.so`] : [loader];
+  return startIn(ns, "env", [...cc, "--library-path", `${NGINX}/lib:${NGINX}/usr/lib`,
     path.join(NGINX, "usr/sbin/nginx"), "-e", path.join(T, "nginx-error.log"), "-c", path.join(T, "nginx.conf"), "-g", "daemon off;"],
     fs.openSync(path.join(T, "static.log"), "a"));
 }
@@ -277,7 +311,7 @@ function releaseNginx() {
 const DNS_ARGS = HOST === "dns" ? [`--origin-to-force-quic-on=h3.test:9${NGINX ? ",alt.test:9" : ""}`] : [];
 const DNS_ENV = HOST === "dns" ? { no_proxy: `${process.env.no_proxy ?? ""},.test`, NO_PROXY: `${process.env.NO_PROXY ?? ""},.test` } : {};
 // An hour old, as a deployed config would be: one written seconds ago is revalidated (rig-limits.md §6).
-function pointAt(s, host = "127.0.0.1", port = s.inn) {
+function pointAt(s, host = "127.0.0.1", port = TUN ? s.srv : s.inn) {
   fs.writeFileSync(CFG, JSON.stringify({ wt_url: `https://${host}:${port}/`, cert_sha256: hash }) + "\n");
   const then = new Date(Date.now() - 3600e3);
   fs.utimesSync(CFG, then, then);
@@ -375,13 +409,13 @@ async function relaysUp(rtt, tag, plane = {}) {
     const [cmd, ...rest] = process.env.RELAY_CPU ? ["taskset", "-c", process.env.RELAY_CPU, ...rt] : rt;
     return start(cmd, rest, fs.openSync(logs.at(-1), "a"));
   };
-  const procs = SERVERS.map((s, i) => relay([
+  const procs = TUN ? await tunUp(rtt, relay, logs) : SERVERS.map((s, i) => relay([
     "lab/scripts/link_impair.py", "--self-timing",
     "--udp", `${plane.wtPort ?? s.inn}:${s.srv}`, ...(plane.wtIp ? ["--listen-ip", plane.wtIp] : []),
     ...(i || HOST === "dns" ? [] : ["--tcp", `${TCP_IN}:${TCP_SRV}`]),
     "--delay-ms", String(rtt / 2), ...RELAY_ARGS,
   ], `relay${i}`));
-  if (HOST === "dns") {
+  if (HOST === "dns" && !TUN) {
     procs.push(relay([
       "lab/scripts/link_impair.py", "--self-timing", "--tcp", `${TCP_IN}:${TCP_SRV}`,
       // The transport on the page's own address and port takes UDP 443 from the page's HTTP/3.
@@ -395,8 +429,25 @@ async function relaysUp(rtt, tag, plane = {}) {
   await new Promise((r) => setTimeout(r, 1000));
   return async () => {
     await Promise.all(procs.map((p) => new Promise((r) => (p.exitCode != null ? r() : (p.once("exit", r), p.kill())))));
+    // A drop is the link's queue (overflowed) or the rig's (unread): each visit's tally goes with the run.
+    if (TUN) process.stderr.write(`${tag}: ${fs.readFileSync(logs[0], "utf8").match(/^tun .*$/m)?.[0]}\n`);
     return logs.some((l) => fs.readFileSync(l, "utf8").includes("VOID"));
   };
+}
+
+/** One relay on the packet path, the servers in its namespace, the resolver beside the browser. */
+async function tunUp(rtt, relay, logs) {
+  const procs = [relay(["lab/scripts/link_impair.py", "--self-timing", "--tun", "--delay-ms", String(rtt / 2), ...RELAY_ARGS], "relay-tun")];
+  let ns;
+  for (let i = 0; i < 100 && !ns; i++) {
+    await new Promise((r) => setTimeout(r, 50));
+    ns = fs.readFileSync(logs[0], "utf8").match(/server_netns=(\S+)/)?.[1];
+  }
+  if (!ns) throw new Error(`no READY from the TUN relay: ${logs[0]}`);
+  procs.push(...SERVERS.map((s) => serve(s, ns)), nginxIn(ns));
+  procs.push(start("python3", ["lab/page-open/stub_dns.py", "--delay-ms", String(rtt), "--h3", "h3.test",
+    "--a", ...["static", "alt", "h3", "wt"].map((n) => `${n}.test=${TUN_SERVER}`)], fs.openSync(path.join(T, "dns.log"), "a")));
+  return procs;
 }
 
 let voided = 0;
@@ -406,7 +457,7 @@ for (const rtt of RTTS) {
     let prev = null;
     for (const { variant, server } of order(CELLS, round)) {
       const plane = HOST === "dns" ? PLANES[variant] : undefined;
-      pointAt(server, plane?.wt, plane?.wtPort);
+      pointAt(server, plane?.wt, plane && wtPort(plane, server));
       const name = label(variant, server);
       const relaysDown = await relaysUp(rtt, `${name}-${rtt}-${round}`, plane);
       // A fresh profile is what makes the cold variant cold: no HTTP cache, no compiled-code cache.
