@@ -279,3 +279,67 @@ never written before the tab closed), which the 20 s quiet and the fresh-tab che
 20 and 30/s, one run a cell: today 1.00 at 20/s and 0.72 at 30/s, `aa` 1.00 and 0.65; `nearby`, `c` and `c8` 0.94 to
 1.00 at both; every arm `heldPeak` 128 and `heldAtFirstStep` 1 to 9 at rest 0, so the open's cost does not show at
 rest 0 on a full sweep: the rest cells above were added for it. Its rows are not kept as results.
+
+### 4.2 Results (2026-12-23, *measured*)
+
+Protocol pushed at `ead779925` (06:46:33 UTC), before the first counted row (06:48:35). Raw rows:
+[`rows/g1024x64.jsonl`](../../../lab/on-demand-scroll/rows/g1024x64.jsonl) and
+[`rows/g1024x192.jsonl`](../../../lab/on-demand-scroll/rows/g1024x192.jsonl), the series' metadata beside them; 135 runs
+each (5 rounds × 27 cells), every round's order the seed's, recomputed. No run failed, none had a frame short of kept,
+no page error; `cpuBusy` at most 0.43 of the 4 cores.
+
+Rest 0, medians of 5 rounds (`downShown` / `downWait` ms / `backShown` / `settleMs` / `toFrame0Ms`):
+
+| series, steps/s | today | aa (A/A) | nearby | (c) as submitted | `c8` |
+| --- | --- | --- | --- | --- | --- |
+| 64, 20 | 1.00 / 22 / 1.00 / 2 / 212 | 1.00 / 21 / 1.00 / 1 / 212 | 1.00 / 2 / 1.00 / 1 / 246 | 1.00 / 2 / 1.00 / 1 / 260 | 1.00 / 1 / 1.00 / 1 / 250 |
+| **64, 30** (gated) | 0.67 / 26 / 1.00 / 1 / 205 | 0.60 / 25 / 1.00 / 2 / 193 | 0.97 / 1 / 1.00 / 1 / 250 | 1.00 / 1 / 1.00 / 2 / 251 | **1.00** / 1 / 1.00 / 1 / 243 |
+| 64, 40 (reported) | 0.40 / 20 / 0.97 / 7 / 200 | 0.46 / 22 / 0.90 / 4 / 201 | 0.89 / 4 / 1.00 / 5 / 242 | 0.89 / 5 / 1.00 / 1 / 241 | 1.00 / 4 / 1.00 / 2 / 263 |
+| 192, 20 | 1.00 / 21 / 1.00 / 20 / 195 | 1.00 / 20 / 1.00 / 19 / 205 | 1.00 / 1 / 1.00 / 1 / 257 | 1.00 / 1 / 1.00 / 1 / 242 | 1.00 / 1 / 1.00 / 1 / 228 |
+| **192, 30** (gated) | 0.70 / 27 / 0.92 / 29 / 200 | 0.72 / 27 / 0.93 / 35 / 216 | 0.95 / 1 / 1.00 / 1 / 254 | 0.98 / 1 / 1.00 / 1 / 234 | **1.00** / 1 / 1.00 / 1 / 225 |
+| 192, 40 (reported) | 0.46 / 21 / 0.81 / 23 / 197 | 0.48 / 19 / 0.81 / 28 / 200 | 0.85 / 4 / 1.00 / 3 / 275 | 0.86 / 4 / 1.00 / 5 / 263 | 1.00 / 4 / 1.00 / 4 / 224 |
+
+**The open's cost** (rest 1000, `heldAtFirstStep`, the decodes paid in the first second of a reader who stops): today 1;
+`c8` 8 on both series; `nearby` and `c` 64 on the 64-frame series and 128 on the 192 (the window: 256 MiB). At rest 0
+every arm holds 1 to 10 frames at the first step, and on a full sweep every arm's `heldPeak` is the series or the window
+(64, 128), today's included: the frames passed stay held. `decodedPerStep` 0.44–0.50 on 64 and 0.65–0.67 on 192 in every
+arm at rest 0.
+
+**The gated cells** are 30/s on both series (today lowest there at or under 30/s). A/A spread of `downShown`: 0.06 on 64,
+0.03 on 192.
+
+1. `c8` against `c`: 1.00 against 1.00 on 64, 1.00 against 0.98 on 192, within twice the spread on both: **`c8` stands
+   for (c)**.
+2. Against *nearby*: `c8` 1.00 against 0.97 (tie within 0.13) and 1.00 against 0.95 (tie within 0.054, by 0.002); `c`
+   ties *nearby* too. On the fast scroll neither form shows more than *nearby* does.
+3. The bar: `c8` gains 0.33 on 64 and 0.30 on 192 over today, each above 0.10 and above twice the spread; `backShown`
+   and `settleMs` as today's or better (1.00 against 0.92, 1 ms against 29 on 192). **`c8` clears the bar.**
+
+Predictions: `nearby` and `c` tied, as predicted; `c8` within the spread of `c`, as predicted; the open's cost as
+predicted. **Refuted:** `toFrame0Ms`. Every arm that decodes ahead paints frame 0 later than today: 25–54 ms on the
+gated cells (`c8` 243 against 205 and 225 against 200; *nearby* 250 and 254), against an A/A spread of 12–16 ms.
+*Theory*: frame 0 rides the opening want first but its decode shares the cores with the decodes ahead. Not past this
+host's paint path at 40/s after all: `c8` shows 1.00 there on both series, `c` and *nearby* 0.85–0.89; §2.1's bound
+was decoders competing with the paint, not the paint alone (*measured*, reported only, not gated).
+
+### Verdict, by §4's rules: `c8` is proposed for a build
+
+`c8`, on demand with the 8 frames around the reader decoded from the kept copies, clears the bar on both series, ties
+(c) as submitted, and ties *nearby* on the fast scroll. What it has that *nearby* lacks is the open's cost: an open
+that stops decodes 8 frames (16 MiB), not the window's 128 (256 MiB); its time to frame 0 is *nearby*'s within twice
+the A/A spread. What it costs against today is 25–40 ms to frame 0 and 8
+decodes at every open. (c) as submitted is *nearby* under another name and is not proposed.
+
+**Scope.** One host (4 cores, no GPU, software GL), headless Chromium 159 (Playwright 1.63.0), two synthetic HTJ2K g1024
+series (64 and 192 frames, `field` content, unchecked), kept whole, loopback, a full sweep down and back at 20–40
+steps/s. This host ran faster than §3's (today 0.67 at 30/s on the 64 against 0.52 then): times are compared only
+between arms of one run. Not run: a series kept in part, AV1 groups, a rocking or stopping scroll, a reader who jumps,
+a phone. A build is a product change, timed against its parent as the standing rules ask, with its tests.
+
+**For the owner, in plain words (§4).** The smaller version of your idea works: decoding just the 8 slices around you
+from the copies already on the device shows every slice of a fast scroll (at 30 a second, all of them, against about
+70 % today), on a short series and on one too long to fit in memory. It does as well on the scroll as the *nearby*
+preset, which is the default and already decodes everything around you that fits. Where it differs is what an open
+costs: if you open a series and do not scroll, *nearby* decodes 128 slices (256 MiB) and this decodes 8. The price
+against today's on demand is a first picture about 30 ms later and 8 decodes at each open. So (c) is worth code only
+as this small form, and only if on demand should stay a choice beside *nearby*: whether it should is yours.

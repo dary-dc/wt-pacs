@@ -303,7 +303,10 @@ outside it, the frames around the reader decoded from kept copies help: at 30/s 
 against today's 0.52, each in 2 ms against 27 ms, for the series decoded and held; but on a 64-frame series inside the
 128-frame window the submitted (c) is the *nearby* preset, which was not run (*corrected 2026-12-23*, review B1). (a)
 shows fewer of the reader's own frames on software GL's paint and cannot clear the bar by construction; (b) is a memory
-option, not a scroll one. Owed: §4, *nearby* and a bounded (c) on a series past the window, then the owner's choice.
+option, not a scroll one. §4 (2026-12-23, the same host, g1024 at 64 and 192 frames): (c) bounded to 8 frames around the
+reader clears a bar with headroom on both (1.00 at 30/s against today's 0.67 and 0.70), ties the submitted (c) and
+*nearby* on the scroll, and pays 8 decodes at an open against *nearby*'s 128, and 25–40 ms more to frame 0 than today:
+proposed for a build; the owner's choice is whether on demand stays beside *nearby*.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:
