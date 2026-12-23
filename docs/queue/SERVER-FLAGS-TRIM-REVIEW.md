@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 00:08 UTC
-heartbeat: 2026-12-23 00:15 UTC
+heartbeat: 2026-12-23 00:19 UTC
 by: NAaf5CeZ
-outputs: (none yet)
+outputs: findings on claude/work-ledger a82a367d3; reviewed claude/server-flags-trim 1793b2742, PR 689
 
 ## Plan
 
@@ -23,3 +23,12 @@ Checked by: findings in `docs/queue/SERVER-FLAGS-TRIM-REVIEW/findings.md`; ends 
 2026-12-23 00:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: no blocker. **ready to merge: claude/server-flags-trim, 1793b2742** (draft PR 689 into `claude/release-v0`; not merged, by the row). Findings: `docs/queue/SERVER-FLAGS-TRIM-REVIEW/findings.md`.
+Measured here (one cloud container, behaviour only): series-server tests green in default, `lab-levers`, `telemetry`, `lab-classify` and the lab image's feature set; carrier, study-db green; workspace (less `from-parser`, which needs libopenjph here and is untouched) and lab workspace build; warnings identical to the parent's; comment budget ok.
+The absence check fails on the parent's binary (both flags found) and passes on the branch's. A lab build started as `run_wire.sh` starts it reaches `ready` with `send_window=2000000`; no deploy file passes either flag.
+Five mutants redone (both carries in `apply`, the flag back in the default build, the probe at 6 s, the carrier's old names as aliases): each killed by its test.
+The census's two exceptions confirmed: `fod::MAX_FOD_LEN` private breaks series-server (E0603); `ReadStats` is read by `lab/container-bench`. The absence grep belongs in `check_telemetry_absent.sh`, as done, not `check_lab_absent.sh` (that one checks lab sources, not flags).
+Not rerun: `run_wire.sh`'s browser arms (unbuilt bundles); the gate stops at its WASM prerequisite here; CI shows no run on 1793b2742. No line doc changed: a review with no output branch.
+n1 (nothing to do here): `server/Cargo.toml`'s `lab-levers` comment names four of ten flags, stale before this change; it points to `server/README.md`, which lists all ten.
+For the owner: the change does what it says. The two tuning flags no deployment uses now exist only in the lab's build, the probe and the carrier lose a needless option and a mismatched spelling, and the server's library shows only what other code uses. Nothing a deployment passes or a reader sees changes, so it can go into the release branch as is.
