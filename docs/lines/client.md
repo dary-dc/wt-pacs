@@ -22,7 +22,7 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-2026-12-23: #684 (unread page messages trimmed), reviewed ready, merged onto the 12-23 gather: draft #751, its review next.
+2026-12-23: #684 (unread page messages trimmed) merged onto the 12-23 gather, #751 reviewed: each conflict holds, no blocker, ready to merge.
 Overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
