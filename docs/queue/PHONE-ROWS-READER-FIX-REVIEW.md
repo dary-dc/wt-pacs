@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 14:15 UTC
-heartbeat: 2026-12-23 14:15 UTC
+heartbeat: 2026-12-23 14:18 UTC
 by: kz4MqZGD
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ and review appended. Nothing runs on a phone or the lab host.
 
 ## Resume
 
+2026-12-23 14:18 UTC: findings pushed (B1: non-straddling fill rounds counted; m1-m5); next: append FIX-2 and its review to the queue file, then done
 2026-12-23 14:15 UTC: claimed. Next: the brief.
 
 ## Result
