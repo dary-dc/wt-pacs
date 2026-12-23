@@ -148,7 +148,7 @@ Rows: `frames-over-http3/2026-12-23/`.
 Run 51221367734 at `dbdc319c5` (this page pushed at `e8aec4745` before it), 10 rounds of three arms, 30 of 30 done, no
 drop void: before each the last reading had Wi-Fi the default and no cellular network (`rounds.jsonl`), the search app
 disabled as the one holder of cellular (`cellular-holders.txt`), cellular down before round 0 (`driver.log`). Rows
-[`frames-over-http3/2026-12-23/`](frames-over-http3/2026-12-23/), from the run's artifact.
+[`frames-over-http3/2026-12-23/`](frames-over-http3/2026-12-23/), from the run's artifact. A second run (51228945498, started by the push of the reading tools' fix at `a19719c98`) was cancelled in setup and is not counted.
 
 **Read as pre-registered, with two corrections to the reading tools.** The run's job failed after the rounds: `handover.py
 summary` and `emulator_networks.py order` read every round as a WebTransport session and stopped at the first fetch
