@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 17:32 UTC
-heartbeat: 2026-12-23 20:21 UTC
+heartbeat: 2026-12-23 20:40 UTC
 by: fiEUu1wf
-outputs: claude/native-load-run 2d9a476a2
+outputs: claude/native-load-run 54e5a2383, draft PR 777
 
 ## Resume
 
@@ -24,3 +24,13 @@ outputs: claude/native-load-run 2d9a476a2
 2026-12-23 17:32 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/native-load-run` at `54e5a2383`, draft PR 777 into `claude/native-load-baseline`. `docs/server/evidence/load-by-transport.md` §A2 and §A3 were pushed before the count (`cf5c911b1`), then §7 with the results.
+* Built: `lab/load-by-transport/` (driver, the kernel link's four forms, flood, page, summary; tests mutated) and a new workflow on this branch. Server: `--ack-every`, a lab lever, tested and mutated. Cherry-picked: PR 724's server commit and PR 765's close fix.
+* Departures, each amended before the count: WS′ added as the A/A copy that `aa_rule` needs; `police` defined (m3); the pilot floods with `flood.py` because `ceiling.py` stops at 200 Mbit/s; `lab-get` no longer exists. The pilot found that no link carries N = 64 on the runners, so the count is N = 1 and 16.
+* Measured: 984 counted visits, every frame exact. Runs 51411941859 and 51417121178, rows in `lab/load-by-transport/rows/counted/`.
+* Verdict (§5's rule; scope: runners, kernel link, N ≤ 16): the native client does not match the WebSocket on BBR. It loses on the server's CPU a MB (6–13 ×), memory a session (15.7–16.5 MB against 8.4–9.5) and bytes (1.2–2.8 a byte needed against 1.04–1.10). It matches on kernel memory. These costs are the server's, since NQ is within 4 % of WT on memory. `bbr-bound` brings bytes to 1.06–1.14. WT on `bbr` saturates the server's core first, at 16.
+* P3 and P4 refuted: CPU 19–24 ×, and quinn and Chrome acknowledge alike on `bbr`. P1 and P2 hold, judged at 16. P5 and P6 hold. A vanished reader's WebSocket place was still held at 120 s in every round, so WS-DEAD-READER-FIX and its review were appended.
+* Limits: on the runners the router's softirq runs on the server's core. The full gate did not run here (no `wasm-pack`): the server tests, the lab tests, the link check and the comment budget pass.
+* Plain words: an app reader costs the server what a browser on WebTransport does, about 6 to 13 times the WebSocket's processor time per MB and twice its memory. The server's sender causes this, and its bounded mode cuts most of the waste.
+* Owner: whether `bbr-bound` becomes the default (already open in `docs/transport/design.md`). This run adds that it cuts both the bytes and the server's CPU.
