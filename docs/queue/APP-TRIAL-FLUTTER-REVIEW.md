@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 11:31 UTC
-heartbeat: 2026-12-23 11:32 UTC
+heartbeat: 2026-12-23 11:35 UTC
 by: 1Yc5BaD9
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Output: `docs/queue/APP-TRIAL-FLUTTER-REVIEW/findings.md` with any scripts besid
 
 ## Resume
 
+2026-12-23 11:35 UTC: 12:10 UTC: verdict.mjs reruns to the committed rows; mutants.sh 8 of 11 killed (screen, missing, errors not in pass); Flutter SHA-256s and the FlutterDartProject.mm quote hold; merged tree (release-v0 d38be878b + 52a8e62e1): drift 0, comment budget, line docs, links (3 pre-existing), personal paths ok. Next: gate --quick on /tmp/wt-merged (running), then findings.md.
 2026-12-23 11:32 UTC: 11:55 UTC: protocol 844e3ce8c before run 51316723093, unchanged above Results; 13 rows byte-equal to artifacts, sums hold; all 18 kept paints recomputed with the product's WASM decoder (digest, samples, display rule, paint 0 bytes differ) by docs/queue/APP-TRIAL-FLUTTER-REVIEW/recompute.mjs. Next: verdict.mjs run and mutated, code read, merged-tree checks.
 2026-12-23 11:31 UTC: claimed. Next: the brief.
 
