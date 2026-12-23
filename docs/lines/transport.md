@@ -223,7 +223,10 @@ accept (§9 item 9); several series sharing one link; ECN; a data-use policy on 
   POLICER-BUNDLES-REVIEW): a CI cell (`.github/workflows/policer-bundles.yml`, `lab/policer-bundles/`, rule `0aae0ff12` before
   any row, rows `7046612c6`). The host's `policer-10` keeps two datagrams of every bundle (netem hands them to the 3 kB fifo
   together); behind it `cubic-restart` collapses (×13.8 without offload), behind a policer on arrival nothing does and W beats
-  HTTP/2. Next: POLICER-PROFILE-FIX (appended), then its review; `bbr`'s collapse on the host stays unexplained.
+  HTTP/2. *Fixed 2026-12-23 (POLICER-BUNDLES-FIX, closing POLICER-BUNDLES-REVIEW's B1, m1, m2):* that WIRE judged bundles whole;
+  WIRE now polices each datagram (rule's dated section `e7660f9b1`, cell `16324da74`, rows `9ab03624e`, two runs): nothing collapses
+  there and W beats HTTP/2; the section corrected on `claude/policer-bundles-doc` `f4bdfa07b`. PRs 718, 719 updated. Next:
+  POLICER-BUNDLES-FIX-REVIEW, then POLICER-PROFILE-FIX; `bbr`'s collapse on the host stays unexplained.
 
 ## PRs
 
