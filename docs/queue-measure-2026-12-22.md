@@ -553,6 +553,8 @@ Starter woken: 2026-12-23 13:20 UTC (a push that changes this line starts the re
 | ON-DEMAND-FROM-KEPT-FIX-REVIEW | 12-23 04:30 | ON-DEMAND-FROM-KEPT-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | DISK-FILLS-FIRST-FIX-2 (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23 07:20: B1) | 12-23 07:20 | — | `claude/disk-fills-first`, PR 678 updated: §3's row-171 paragraph and one clause in §What the runs add, nothing rerun | 12-27 12:00 |
 | DISK-FILLS-FIRST-FIX-2-REVIEW (appended by DISK-FILLS-FIRST-FIX-REVIEW, 12-23) | 12-23 07:20 | DISK-FILLS-FIRST-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
+| APPLE-VERSIONS-FLOOR-FIX (appended by APPLE-VERSIONS-FLOOR, 12-23 13:30) | 12-23 13:30 | APPLE-VERSIONS-FLOOR done | `claude/apple-versions-floor-fix` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 12-23) | 12-23 13:30 | APPLE-VERSIONS-FLOOR-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -4075,3 +4077,12 @@ branch, commit" or fix rows.
 ### APPLE-VERSIONS-FLOOR-REVIEW
 
 Blind, §Reviews.
+
+
+### APPLE-VERSIONS-FLOOR-FIX (appended by APPLE-VERSIONS-FLOOR, 2026-12-23)
+
+*Decides:* whether a reader on Safari 26.0 to 26.3, inside the owner's Apple floor and without `WebTransport`, gets the series instead of `error: connect: …`. *Found:* `docs/CLIENTS.md` §Apple versions the product assumes on `claude/apple-versions-floor` (read from the code, not run): the default `ts` client's `new WebTransport` throws, `firstDial` passes it on, and no client is chosen by what the browser has, while the deployment serves the WebSocket (`--websocket`, `ws_url`). *Plan, simplest first.* (1) `client/viewer/head.js`: when neither `?client=` nor the transport file names a client and `typeof WebTransport` is `"undefined"`, load `ws`; a named client stays as named. (2) Ruled out: racing both (`race-session.ts`, opt-in, dials twice where one cannot dial); a server-side choice (the server does not know the browser). (3) Checked on the product's viewer in Chromium with `WebTransport` deleted before the page's scripts: the series to its end, exact, over the WebSocket; the same page with it present still dials WebTransport; the new test mutated. The real Safari 26.0 to 26.3 is not run here: the result says so. Corrects `CLIENTS.md` §Choosing the client and §Apple versions in place, and the client design's Decided row.
+
+### APPLE-VERSIONS-FLOOR-FIX-REVIEW (appended by APPLE-VERSIONS-FLOOR, 2026-12-23)
+
+Blind, §Reviews. Ends "ready to merge: branch, commit" or fix rows.
