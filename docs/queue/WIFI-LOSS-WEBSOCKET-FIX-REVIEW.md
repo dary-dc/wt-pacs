@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 16:38 UTC
-heartbeat: 2026-12-23 16:38 UTC
+heartbeat: 2026-12-23 16:42 UTC
 by: doSuQ8yz
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ commit" or fix rows. Findings in docs/queue/WIFI-LOSS-WEBSOCKET-FIX-REVIEW/findi
 
 ## Resume
 
+2026-12-23 16:42 UTC: Run 51376401967 recomputed (plan reproduced from seed, every check and count matches, pre-registration at the run's own commit); client tests green at 69ebb10fe; 9 mutants killed (mutants.log). Next: docs read (design.md fallback line, websocket-fallback.md, evidence page in place), line-doc size on merged tree, findings, done.
 2026-12-23 16:38 UTC: claimed. Next: the brief.
 
 ## Result
