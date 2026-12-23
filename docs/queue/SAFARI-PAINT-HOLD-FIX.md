@@ -2,7 +2,7 @@ state: done
 started: 2026-12-23 08:37 UTC
 heartbeat: 2026-12-23 09:21 UTC
 by: 9iuLfLVD
-outputs: claude/safari-paint-hold, dd9067f6f, PR 731
+outputs: claude/safari-paint-hold, 211db4c56, PR 731
 
 ## Resume
 
@@ -16,7 +16,7 @@ outputs: claude/safari-paint-hold, dd9067f6f, PR 731
 
 ## Result
 
-Done: `claude/safari-paint-hold` dd9067f6f, draft PR 731 into `claude/safari-stepping-stall` (merged up to its 8914c043f); `where-safari-holds-the-asks.md` §8–§12, pre-registered before each run (6ba0d23ad, 3b839fea0, fb4fb5493).
+Done: `claude/safari-paint-hold` 211db4c56, draft PR 731 into `claude/safari-stepping-stall` (merged up to its 8914c043f); `where-safari-holds-the-asks.md` §8–§12, pre-registered before each run (6ba0d23ad, 3b839fea0, fb4fb5493).
 Fixtures: CI macos-26 (26.7.3) and macos-15 (15.8.3), arm64 VMs with virtual GPUs, Safari 27.2, Chrome 159; the rig of redial-after-a-drop §3; behaviour only, no time quoted as a reader's; no real Mac or phone.
 Measured, run 51288884642: each worker's beats (lab only, beat.js on the CI checkout): Safari's view worker silent ~15 s from a paint, 8 of 8; downloader and decoders beat throughout; no WebGL/canvas/postMessage call of 20 ms: held between tasks, at the frame's hand-off.
 Measured, run 51291379017: preserveDrawingBuffer does not free it (refuted, 4 of 4, interleaved against the product).
