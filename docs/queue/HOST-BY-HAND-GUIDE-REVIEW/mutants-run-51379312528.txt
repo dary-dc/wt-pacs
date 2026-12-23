@@ -1,0 +1,38 @@
+# mutant run 51379312528 on claude/host-by-hand-review 9be6e8517 (x86-64, Ubuntu nginx 1.24.0, --cpus 2), attempt 1 then 2
+## step-2-undo-dropped, attempt 1 (job 158744566692): green; step 'The host as it was found' printed:
+  NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+  NGINX: distro
+  CORES: --cpus 2
+  MUTANT: step-2-undo-dropped
+  SITES: /etc/nginx/sites-enabled
+##[endgroup]
+22a23,24
+> /etc/wt-pacs d 755 0 4096 
+> /etc/wt-pacs/tls d 700 10001 4096 
+28a31,41
+> /srv/wt-pacs-pages d 755 0 4096 
+> /srv/wt-pacs-studies d 755 0 4096 
+> /srv/wt-pacs-wt d 755 10001 4096 
+> /srv/wt-pacs-wt/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/index.json f 644 10001 18 
+> /srv/wt-pacs-wt/root d 755 10001 4096 
+> /srv/wt-pacs-wt/root/id d 755 10001 4096 
+> /srv/wt-pacs-wt/root/id/75735f63696e655f736d6f6b65.sbnd l 777 10001 27 /studies/us_cine_smoke.sbnd
+> /srv/wt-pacs-wt/us_cine_smoke d 755 10001 4096 
+> /srv/wt-pacs-wt/us_cine_smoke/dev-transport.json f 644 10001 104 
+> /srv/wt-pacs-wt/us_cine_smoke/metadata.json f 644 10001 42 
+     13 after 
+     19 back 
+     22 before 
+     91 install 
+     15 undo 
+     43 update 
+     41 update-again 
+## listen-http2, attempt 2 (job 158746495645): red at step 8's diff:
++ grep -E '^< HTTP|subject:'
++ diff /tmp/wt-pacs-default.before -
+2c2
+< < HTTP/1.1 200 OK
+---
+> < HTTP/2 200 
+##[error]Process completed with exit code 1.

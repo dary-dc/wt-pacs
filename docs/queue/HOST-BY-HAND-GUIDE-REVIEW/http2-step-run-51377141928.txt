@@ -1,0 +1,15 @@
+# run 51377141928 (f46849111), step 'What this nginx makes of http2', from the jobs' logs (cut to the step's output lines)
+## job 158737007487: Complete job name: by-hand (ubuntu-24.04, no-http2, --cpus 2)
+nginx: [emerg] unknown directive "http2" in /tmp/h2-on.conf:2
+nginx: configuration file /tmp/h2-on.conf test failed
+## job 158737008299: Complete job name: by-hand (ubuntu-24.04-arm, nginx.org, --cpuset-cpus 2,3)
+nginx: the configuration file /tmp/h2-on.conf syntax is ok
+other site before: h1.1
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+other site beside a listen ... http2: h2
+## job 158737008300: Complete job name: by-hand (ubuntu-24.04, distro, --cpus 2)
+2026/12/23 16:07:52 [emerg] 8770#8770: unknown directive "http2" in /tmp/h2-on.conf:2
+nginx: configuration file /tmp/h2-on.conf test failed
+other site before: h1.1
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+other site beside a listen ... http2: h2

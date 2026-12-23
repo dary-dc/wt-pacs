@@ -616,6 +616,8 @@ Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the re
 | DECISIONS-WITH-A-HOME-FIX-REVIEW (appended by DECISIONS-WITH-A-HOME, 12-23) | 12-23 16:50 | DECISIONS-WITH-A-HOME-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
+| HOST-BY-HAND-GUIDE-FIX (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23: B1) | 12-23 17:20 | HOST-BY-HAND-GUIDE-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-27 12:00 |
+| HOST-BY-HAND-GUIDE-FIX-REVIEW (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | blind, §Reviews; the mutants of `claude/host-by-hand-review` rerun on the fix; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-FIX | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | the same section on `claude/one-connection-trial`; PR 747 updated | 12-27 20:00 |
@@ -4453,6 +4455,20 @@ Blind, §Reviews.
 ### HOST-BY-HAND-GUIDE-REVIEW
 
 Blind, §Reviews.
+
+### HOST-BY-HAND-GUIDE-FIX
+
+*Plan.* Decides: whether `by-hand.yml` can show the host left as found. From `docs/queue/HOST-BY-HAND-GUIDE-REVIEW/findings.md`,
+on `claude/host-by-hand`: **B1**, simplest first: the step's `diff /tmp/before.txt /tmp/after.txt` on its own line, so `-e`
+stops on it; the page's checks that sit mid-`&&` with nothing after to catch them (step 1's `openssl … && test -r`, step 4's
+`cmp … && cmp … && ls`) one to a line. m1 to m4 as the findings word them; m5 and m6 only if one line each. Nothing else.
+Checked by: `by-hand.yml` green on all three runners at the pushed commit; the mutant `step-2-undo-dropped` (as
+`.github/workflows/by-hand-mutants.yml` on `claude/host-by-hand-review` applies it) red at "The host as it was found", run on
+a branch of the row's own that carries that workflow with its trigger renamed, the run cited.
+
+### HOST-BY-HAND-GUIDE-FIX-REVIEW
+
+Blind, §Reviews: B1's mutant and the other two rerun on the fix; ends "ready to merge: claude/host-by-hand, commit" or the fix rows.
 
 ### EXACT-ONE-DOWNLOADER-THEORY
 
