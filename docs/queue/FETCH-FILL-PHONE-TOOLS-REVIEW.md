@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 12:15 UTC
-heartbeat: 2026-12-23 12:15 UTC
+heartbeat: 2026-12-23 12:18 UTC
 by: aXWiUNNE
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Checked by: findings in docs/queue/FETCH-FILL-PHONE-TOOLS-REVIEW/findings.md; bl
 
 ## Resume
 
+2026-12-23 12:18 UTC: 12:40: read PR 730 at 8d972e6dd: tests pass 66, 13 mutants (7 survive: noise factor, half boundaries, trial's wait-added and drop_void wiring, --order, cellular_down call); dry-3 rows recomputed (32/32, 16/16, 19 void, trial.txt reproduced). Next: findings.md, fix rows, done
 2026-12-23 12:15 UTC: claimed. Next: the brief.
 
 ## Result
