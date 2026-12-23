@@ -11,7 +11,7 @@ open; until it is run, iOS keeps the scheme ([`viewer-without-socket.md`](viewer
   iOS version.
 
 Behaviour only: no time from a simulator is a phone's (the copy loop's time a frame is owed on an iPhone,
-[`ways-into-an-app.md`](../../app/evidence/ways-into-an-app.md) §5.3, on `claude/app-options`).
+[`ways-into-an-app.md`](https://github.com/dary-dc/wt-pacs/blob/claude/app-options/docs/app/evidence/ways-into-an-app.md) §5.3, on `claude/app-options`).
 
 ## What would run (*derived*, not built)
 
