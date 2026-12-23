@@ -67,7 +67,13 @@ client's first datagram (an empty ID matched every short header). Forced reuse c
 `load/run.sh`: before (`claude/release-v0` `d38be878b`) and after (`8726a7862`), whole unit-test binary, arms in a
 seeded order (seed 20261223), 60 runs each. Rows: `load/whole.rows`.
 
-RESULTS_PENDING
+**The half-RTT test failed 0 of 60 before and 0 of 60 after.** At the earlier rate of 1 in 90, 0.7 failures were
+expected before, so these runs cannot tell the arms apart: the forced-reuse arms above are the evidence for the cause
+and the fix. These runs show only that the fix does not make the test fail. Other failures, in both arms: before,
+`an_ask_finishes_ahead_of_the_fill_queued_before_it` 5 times and `a_goodbye_right_after_the_asks_still_gets_every_frame`
+once; after, the ask test 5 times (FLAKY-CHECKS-FIX's two tests, fixed on its branch). Row 5 has no summary line,
+because a ledger commit rewrote its log while it was being written; its exit code (0) holds. Whole suite 12.3–13.3 s
+a run; the host was not saturated (load average under 1 on 4 cores).
 
 Also, from 38 whole-suite runs of an instrumented `d38be878b` binary (`experiments/instrumented-whole-suite.rows`,
 compiles running beside some of them): no flight above 2. Five runs failed on other tests, the two FLAKY-CHECKS-FIX fixes on its branch
