@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 16:14 UTC
-heartbeat: 2026-12-23 16:21 UTC
+heartbeat: 2026-12-23 16:22 UTC
 by: WjN2GXWX
-outputs: claude/host-by-hand-review 9be6e8517
+outputs: claude/host-by-hand-review 5daf0443c (mutants, line doc); findings on claude/work-ledger; no PR
 
 ## Plan
 Decides: whether PR 758 (`claude/host-by-hand` d60d39fc6 into `claude/deploy-from-zero`) holds to its brief, so ready to merge or fix rows.
@@ -21,3 +21,12 @@ Ends: "ready to merge: branch, commit", or fix row + review appended.
 2026-12-23 16:14 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, with one blocker: PR 758 (`claude/host-by-hand` d60d39fc6) is not ready to merge. Findings: `docs/queue/HOST-BY-HAND-GUIDE-REVIEW/findings.md`.
+B1 (measured): `by-hand.yml`'s `diff before after && echo` cannot fail a job under bash's `-e`. The mutant with step 2's undo dropped left 13 paths behind and stayed green on both attempts (run 51379312528, `claude/host-by-hand-review` 9be6e8517). So the workflow does not check "the host left as found".
+Two other mutants went red: the update's link not flipped, and the old `listen … http2` fallback restored (step 8's diff saw the default server turn HTTP/2).
+The recorded run stands, recomputed from its rows: 203, 184 and 175 answers, one answer each; before and after identical on all three runners; the cores as stated. The `http2` finding is confirmed from the jobs' logs and is now kept as a row here.
+Minors m1 to m6, none blocking: the page calls the measured `listen … http2` effect theory; the "what lands" list leaves out `site-<commit>.conf`; `COMMIT` after `keep`; undo during an update; nginx 1.24's "duplicate js" warning; the setup's nginx restart flake.
+HOST-BY-HAND-GUIDE-FIX and its review are appended. On the scratch merge onto `claude/deploy-from-zero`: no conflict, the line doc is 12 277 bytes, links unchanged (3 unresolved, as on the base), comment budget ok. The full gate was not run.
+Fixtures: GitHub x86-64 runners only for the mutants, with Ubuntu nginx 1.24.0 and `--cpus 2`.
+For the owner, in plain words: the guide is sound and its run really left the machines as found. But the robot that re-checks the guide would not notice if a later edit forgot a clean-up step. A small fix is queued.
