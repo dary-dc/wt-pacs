@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>video buffer cell</title>
+<video muted playsinline></video>
+<script>
+const video = document.querySelector("video");
+
+const once = (target, name) => new Promise((resolve) => target.addEventListener(name, resolve, { once: true }));
+
+window.buffered = () => Array.from({ length: video.buffered.length },
+  (_, i) => [+video.buffered.start(i).toFixed(3), +video.buffered.end(i).toFixed(3)]);
+
+window.state = () => ({ buffered: buffered(), readyState: video.readyState, networkState: video.networkState,
+  currentTime: +video.currentTime.toFixed(3), duration: video.duration, error: video.error && video.error.message });
+
+window.loadSrc = async (url, preload) => {
+  video.preload = preload;
+  video.src = url;
+  await once(video, "loadedmetadata");
+  return state();
+};
+
+window.seek = async (t) => {
+  const seeked = once(video, "seeked");
+  video.currentTime = t;
+  await Promise.race([seeked, new Promise((r) => setTimeout(r, 3000))]);
+  return state();
+};
+
+function boxes(bytes) {
+  const view = new DataView(bytes.buffer);
+  const out = [];
+  for (let at = 0; at < bytes.length;) {
+    const size = view.getUint32(at);
+    out.push({ type: String.fromCharCode(...bytes.subarray(at + 4, at + 8)), at, size });
+    at += size;
+  }
+  return out;
+}
+
+let source, sourceBuffer, init, fragments = [], appendLog = [];
+
+function append(bytes) {
+  return new Promise((resolve) => {
+    try {
+      sourceBuffer.appendBuffer(bytes);
+    } catch (e) {
+      return resolve(e.name);
+    }
+    sourceBuffer.addEventListener("updateend", () => resolve("ok"), { once: true });
+  });
+}
+
+window.loadMse = async (url, codec) => {
+  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  const all = boxes(bytes);
+  const moov = all.findIndex((b) => b.type === "moov");
+  init = bytes.subarray(0, all[moov].at + all[moov].size);
+  fragments = [];
+  for (let i = moov + 1; i < all.length; i++) {
+    if (all[i].type !== "moof") continue;
+    const mdat = all[i + 1];
+    fragments.push(bytes.subarray(all[i].at, mdat.at + mdat.size));
+  }
+  source = new MediaSource();
+  video.src = URL.createObjectURL(source);
+  await once(source, "sourceopen");
+  sourceBuffer = source.addSourceBuffer(`video/mp4; codecs="${codec}"`);
+  await append(init);
+  return { fragments: fragments.length, bytes: bytes.length };
+};
+
+window.appendFragments = async (from, to) => {
+  const rows = [];
+  for (let i = from; i < to; i++) {
+    const result = await append(fragments[i]);
+    rows.push({ fragment: i, result, buffered: buffered(), currentTime: +video.currentTime.toFixed(3) });
+    if (result !== "ok") break;
+  }
+  return rows;
+};
+
+window.remove = async (start, end) => {
+  sourceBuffer.remove(start, end);
+  await once(sourceBuffer, "updateend");
+  return state();
+};
+</script>
