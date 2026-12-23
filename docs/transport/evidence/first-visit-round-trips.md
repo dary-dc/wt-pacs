@@ -141,3 +141,12 @@ Round trips are slopes over 40 / 80 / 160 ms (**measured**); "won" counts the ro
 * **Alt-Svc alone buys nothing on a first visit.**
 * (a) and (c) on one address exclude each other (socket(7), derived); with HTTP/3 the transport at 443 needs a second address
   and the hint, which ties the transport on its own port with the hint.
+
+## For the owner, in plain words
+
+Putting the picture connection on the web's usual port (UDP 443), under the page's own name, makes a first visit's
+connection one network round trip faster. It needs only a different published port, no web-server change. Turning on HTTP/3
+for the page with a DNS record gets the page itself one round trip sooner. But on the release's web server, the scripts that
+follow then arrive later, so by the time the picture connection starts, the visit is about one round trip behind today's.
+Part of that is how this test bench treats ordinary HTTPS, so a fairer re-run is queued before anything is decided. Those two
+changes also compete for the same port on one address. Nothing is applied. Both changes are on the branch as diffs.
