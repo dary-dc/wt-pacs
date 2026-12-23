@@ -1,5 +1,5 @@
 """The hand-off stand-in, by arm, Safari and Chrome interleaved: a first paint, then seven 500 ms apart, then 30 s
-watched; Safari's stacks during the hold and its WebKit log after, with --stacks. docs/client/evidence/where-safari-holds-the-asks.md §10, §15"""
+watched; Safari's stacks during the hold and its WebKit log after, with --stacks. docs/client/evidence/where-safari-holds-the-asks.md §10, §15, §17"""
 import argparse
 import json
 import random
@@ -11,8 +11,8 @@ from pathlib import Path
 import drive
 
 ARMS = {
-    "transferred": "safari", "bitmap": "safari", "copied": "safari",
-    "chrome-transferred": "chrome", "chrome-bitmap": "chrome", "chrome-copied": "chrome",
+    "transferred": "safari", "bitmap": "safari", "copied": "safari", "worker-bitmap": "safari",
+    "chrome-transferred": "chrome", "chrome-bitmap": "chrome", "chrome-copied": "chrome", "chrome-worker-bitmap": "chrome",
 }
 STACKS = Path(__file__).with_name("held_stacks.sh")
 STEPS = 7
@@ -26,6 +26,7 @@ def one_round(a, arm, tag):
     sid = v["sessionId"]
     run = lambda js, *args: drive.call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
     row = {"browser": browser, "version": v["capabilities"].get("browserVersion")}
+    began = time.monotonic()
     try:
         page = f"{drive.PAGES[browser]}/lab/redial-after-drop/handoff.html?arm={arm.removeprefix('chrome-')}"
         drive.call(browser, "POST", f"/session/{sid}/url", {"url": page})
@@ -45,7 +46,7 @@ def one_round(a, arm, tag):
         time.sleep(WATCH_S)
         if traced:
             stacks.wait()
-            subprocess.run([STACKS, "log", a.out / "stacks", tag])
+            subprocess.run([STACKS, "log", a.out / "stacks", tag, f"{int(time.monotonic() - began) + 1}s"])
         row["closedAt"] = int(time.time() * 1000)
         row["page"] = run("return globalThis.handoff")
         return row

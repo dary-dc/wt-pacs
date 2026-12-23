@@ -487,3 +487,30 @@ that step, and never froze. **Recommendation: build the bitmap hand-off now** (�
 measured on the product with Chrome's step-to-screen time interleaved, rather than wait for a device: it is small,
 it avoids the step that hangs by Safari's own code, and the device check then only tells how urgent it was. Reporting
 the hang to WebKit, with the test page, is yours to decide.
+
+## 17. The worker's own bitmap hand-off (pre-registered 2026-12-23, by a session that wrote neither §1–§16 nor their review)
+
+*Decision*: which hand-off §16 recommends. **Held** (the new arm holds as `transferred` does): §16 keeps §11's, frames
+through the page's thread to a page-side `bitmaprenderer`. **Not held** (it paints as `bitmap` does): §16 recommends the
+worker's own, which keeps the transferred canvas, sends no frame through the page's thread and leaves `client/view/view.js`
+as it is; the change is then the view worker's paint call only. Either way the held bitmap hand-off's brief is restated by
+the coordinator from the result.
+
+**The arm** `worker-bitmap`, in §10's stand-in: the page transfers its canvas, as `transferred` does; the worker paints
+into an `OffscreenCanvas` of its own (the WebGL canvas, as in `bitmap`), and after each paint calls
+`transferToImageBitmap()` on it and `transferFromImageBitmap` on a `bitmaprenderer` context of the transferred canvas, in
+the worker. Chrome's twin `chrome-worker-bitmap`. The run: `handoff.py --stacks`, arms `transferred`, `bitmap`,
+`worker-bitmap` and the same three in Chrome, two rounds each, seed 1224, interleaved, both runner images, workflow
+`safari-hold-source.yml`. `held_stacks.sh log` now keeps the log since the round began (§15's kept the last 75 s, §15's
+m2 below). The first run in which every arm reads is counted. *Fixtures and limits*: §10's and §15's; the runners'
+virtual GPU; the stand-in, not the product's viewer, so no number here is a reader's wait.
+
+*Prediction* (theory, from the source at `d953bbedb`): not held. `transferToImageBitmap` reaches `transferToImageBuffer`,
+which has no `flushDrawingContext` (`WebGLRenderingContextBase.cpp:878–885`); the transferred canvas's commit then reads
+`ImageBitmapRenderingContext::surfaceBufferToImageBuffer`, which returns its buffer with no flush
+(`WebCore/html/canvas/ImageBitmapRenderingContext.cpp:110–120`). So no read in the path waits on the GPU process: every
+paint done within 2 s of its send, the worker's longest silence under 2 s, the context never lost, no
+`FlushContextSync` failure in the round's log. The source does not decide whether `setPlaceholderBuffer` with a buffer that
+has draws pending waits elsewhere. **Refuted** if `worker-bitmap` holds in any round (a silence over 2 s, or a lost
+context); the round's stacks then say where. `transferred` holds and `bitmap` does not, as in §10 and §15; Chrome: no
+silence over 1 s in any arm.

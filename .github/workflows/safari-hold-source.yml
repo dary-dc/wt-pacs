@@ -1,4 +1,4 @@
-# The hand-off stand-in with a copied arm, and Safari's stacks and WebKit log during the hold, on two runner images: docs/client/evidence/where-safari-holds-the-asks.md §15.
+# The hand-off stand-in with a copied arm, and Safari's stacks and WebKit log during the hold, on two runner images: docs/client/evidence/where-safari-holds-the-asks.md §15, §17.
 # A push to this row's branch alone; no secret; rows leave as an artifact.
 name: safari-hold-source
 
@@ -48,7 +48,7 @@ jobs:
       - name: The page's transport
         run: bash client/transport/ts/build.sh --product
       - name: The rounds
-        run: DRIVER=handoff.py lab/redial-after-drop/run.sh --rounds 2 --stacks
+        run: DRIVER=handoff.py lab/redial-after-drop/run.sh --rounds 2 --stacks --arms transferred,bitmap,worker-bitmap,chrome-transferred,chrome-bitmap,chrome-worker-bitmap
       - name: WebKit's build
         if: always()
         run: |
