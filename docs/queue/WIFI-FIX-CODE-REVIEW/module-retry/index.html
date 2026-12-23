@@ -1,0 +1,1 @@
+<!DOCTYPE html><script>window.w = new Worker("w.js"); window.ask = (q) => new Promise(r => { w.onmessage = e => r(e.data); w.postMessage(q); });</script>

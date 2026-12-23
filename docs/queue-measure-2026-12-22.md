@@ -38,6 +38,8 @@ Starter woken: 2026-12-23 16:25 UTC (a push that changes this line starts the re
 | RELEASE-LAB-HOST-REVIEW | 12-23 16:24 | RELEASE-LAB-HOST done | blind, §Reviews; not merged | 12-24 12:00 |
 | LAB-HOST-EARLIER | 12-23 16:19 | — | the lab host at `d38be878b`, checked from outside; its status file | 12-23 17:30 |
 | WIFI-FIX-CODE-REVIEW | 12-23 16:19 | — | blind, of the code of `claude/wifi-loss-websocket-fix` at its tip; its status file | 12-23 17:30 |
+| WIFI-SWITCH-DURING-DIAL-FIX | 12-23 16:40 | WIFI-LOSS-WEBSOCKET-FIX done | `claude/wifi-switch-during-dial-fix` from `claude/wifi-loss-websocket-fix`'s tip; draft PR into `claude/release-v0` | 12-27 12:00 |
+| WIFI-SWITCH-DURING-DIAL-FIX-REVIEW | 12-23 16:40 | WIFI-SWITCH-DURING-DIAL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SWITCH-CASES-WEIGHED | 12-23 16:19 | — | `docs/native/evidence/switch-cases.md` on `claude/switch-cases` from `claude/native-first-version`; `docs/native/design.md` §First version updated; draft PR | 12-26 12:00 |
 | SWITCH-CASES-WEIGHED-REVIEW | 12-23 16:19 | SWITCH-CASES-WEIGHED done | blind, §Reviews; not merged | 12-27 12:00 |
 | IPHONE-WAYS-COMPLETE | 12-23 16:19 | — | `docs/app/evidence/ways-into-an-app.md` on `claude/app-options`, PR 707 updated; an inventory table | 12-26 12:00 |
@@ -4574,5 +4576,13 @@ Blind, §Reviews.
 *Plan.* From zero, then compared with `docs/WIRE.md`. (1) What a reader does (open, rest, step, scroll steadily, turn back, jump, cine, ask for exact, leave, a network change) and the least the server must be told for each under *nearby*, today's default. (2) The candidates: today's (`request_frame`, `stream_frames`, `end_stream`, `end_session`, `frame_error`); **one message that states the window** (the frame shown, how many ahead and behind, the direction, the quality), the server working out the rest; a list of ranges; others. For each: messages a gesture, bytes up, what happens to frames already on their way when the window moves, what a lost or late message does, order against priority, what a second quality and a resume after a reconnect (what I already hold) need, the state each side keeps, how it reads over WebTransport streams, a WebSocket and raw QUIC. Our refusals of a cancel and of server ordering (`docs/adr/reject-server-cancel.md`, `reject-server-ordering.md`) were judged for other goals: read what they ruled on, and judge again. (3) How others do it, quoted: HTTP priorities and ranges, Media over QUIC's subscribe and fetch, DICOMweb. (4) The table the team will see: gesture, the scroll API's method and what it does, the message. Today's and the proposal's side by side. (5) What changes in the code, counted, and what a frame sent twice costs under each, as x sent for each byte needed. An advocate for today's messages and one for each finalist.
 
 ### IDEAL-PROTOCOL-REVIEW
+
+Blind, §Reviews.
+
+### WIFI-SWITCH-DURING-DIAL-FIX
+
+Appended by WIFI-FIX-CODE-REVIEW (2026-12-23), its M1: `docs/queue/WIFI-FIX-CODE-REVIEW/findings.md`. *Decides:* whether a network switch that comes while the next session is being dialled keeps the page on WebTransport, as one during the session does. *Plan.* The switch's record is cleared in `adopt`, after the dial, so a `change` or `offline` during the page's first dial or a re-dial is erased and that session's silence moves the page to the WebSocket (*measured* on `downloader.test.mjs`'s fakes). Simplest first: (a) clear it in `resume()` where the old session is dropped, the same line moved (`docs/queue/WIFI-FIX-CODE-REVIEW/dial-window.diff`: the whole suite passes with it); (b) a count of switches read at each dial's start, only if (a) fails a case. What rules (a) out: a recycle (off by default) carrying a stale record into the session it swaps in, if that is shown to move a Safari stall later than one extra wait. Checked by: a test of a switch during the dial (the two probes in that directory's `probes.mjs`), mutated by putting the line back in `adopt`; `fallback-check.mjs` green on CI; no emulator rerun unless the review asks. Nothing else changes.
+
+### WIFI-SWITCH-DURING-DIAL-FIX-REVIEW
 
 Blind, §Reviews.
