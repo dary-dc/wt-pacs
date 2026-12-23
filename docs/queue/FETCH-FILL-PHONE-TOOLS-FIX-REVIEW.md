@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 13:19 UTC
-heartbeat: 2026-12-23 13:21 UTC
+heartbeat: 2026-12-23 13:22 UTC
 by: L7G3pymM
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-23 13:22 UTC: 13:45: mutants 19 of 20 killed; the stop path run on a fake adb; dry run 4's trial reproduced byte for byte; line docs within size. Next: gate --quick on 6572aa4cc into the ledger's gate log, then findings and done
 2026-12-23 13:21 UTC: 13:35: tests 74 pass at 6572aa4cc; 20 mutants on handover.py redone (the findings' 13 classes and the new held-stop code), 19 killed, one survivor at the noise rule's exact equality (minor). Next: the script's B1, the page (m1, m2, n1, minutes), dry run 4's trial rerun, scratch merge line-doc size, gate --quick
 2026-12-23 13:19 UTC: claimed. Next: the brief.
 
