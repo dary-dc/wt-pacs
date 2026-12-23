@@ -16,6 +16,7 @@
  * HOST=dns runs as root: it binds 443 and 53 and gives the browser its own resolv.conf.
  * NGINX_ROOTFS=DIR (with HOST=dns) serves the page from the release image's nginx, unpacked at DIR, in place of h3-host.
  * TUN=1 (with NGINX_ROOTFS, inside `unshare -n`) carries every packet through link_impair.py --tun, servers started per visit.
+ * VIEWER=1 (with TUN) opens the product viewer in place of the downloader, `today` against `h3-record`.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -68,8 +69,14 @@ const FAIR_PLANES = {
   "today-no-wasm-preload": { ...RELEASE_PLANES.today, doc: "no-wasm-preload.html" },
   "h3-record-no-wasm-preload": { ...RELEASE_PLANES["h3-record"], doc: "no-wasm-preload.html" },
 };
+// The product viewer reports through its lab hook, lab/viewer/levers.js, which nginx serves from /lab/.
+const VIEWER_PLANES = {
+  "viewer-today": { ...RELEASE_PLANES.today, viewer: true },
+  "viewer-h3-record": { ...RELEASE_PLANES["h3-record"], viewer: true },
+};
+if (process.env.VIEWER && !TUN) throw new Error("VIEWER needs TUN");
 // HOST=dns names each variant's page host and transport host; only h3.test has an HTTPS record.
-const PLANES = TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
+const PLANES = process.env.VIEWER ? VIEWER_PLANES : TUN ? FAIR_PLANES : NGINX ? RELEASE_PLANES : {
   h2: { page: "static.test", wt: "static.test" },
   "h2+wt-ip": { page: "static.test", wt: "127.0.0.1" },
   "h2+wt-host": { page: "static.test", wt: "wt.test" },
@@ -96,6 +103,7 @@ const VARIANTS = STAGES
   ? Object.fromEntries(RENDERED.map((v) => [v, (base) => viewerAt(base, {}, `lab/page-open/${v}.html`)]))
   : HOST === "dns"
   ? Object.fromEntries(Object.entries(PLANES).map(([variant, p]) => [variant, (_, s) => {
+      if (p.viewer) return viewerAt(`https://${p.page}`, {});
       const q = new URLSearchParams();
       if (p.hint) q.set("dns", `https://${p.wt}:${wtPort(p, s)}`);
       if (p.meta) q.set("meta", `/${META}`);
@@ -240,7 +248,7 @@ if (HOST === "dev") {
 } else if (HOST === "dns") {
   fs.writeFileSync(path.join(ROOT, META), metadata(2200));
   const page = fs.readFileSync(path.join(ROOT, "lab/page-open/downloader.html"), "utf8");
-  const config = '  <link rel="preload" as="fetch" href="/wt/dev-transport.json" />';
+  const config = '  <link rel="preload" as="fetch" href="/wt/dev-transport.json" crossorigin />';
   if (!page.includes(config)) throw new Error("downloader.html has no config preload to put the metadata ahead of");
   fs.writeFileSync(path.join(ROOT, META_FIRST),
     page.replace(config, `  <link rel="preload" as="fetch" href="/${META}" crossorigin="anonymous" />\n${config}`));
@@ -276,6 +284,7 @@ if (HOST === "dev") {
 function releaseNginx() {
   const [head, body] = fs.readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8")
     .replace("alias /srv/wt-pacs/wt/dev-transport.json", `alias ${CFG}`)
+    .replace("alias /studies/${SERIES}.metadata.json", `alias ${T}/metadata.json`)
     .replace(/\/srv\/wt-pacs/g, ROOT)
     .replace("/etc/nginx/mime.types", `${NGINX}/etc/nginx/mime.types`)
     .replace(/\$\{SERIES\}/g, "us_cine_smoke").replace(/\$\{EXACT_SERIES\}/g, "")
@@ -600,20 +609,20 @@ if (STAGES) {
   byPredecessor("session", LABELS.slice(1).map((variant) => [variant, first]));
 }
 if (HOST === "dns") {
-  const stage = { tls: (r) => r.tls, dial: (r) => r.session - r.config, session: (r) => r.session };
+  const stage = { tls: (r) => r.tls, dial: (r) => r.session - r.config, session: (r) => r.session, config: (r) => r.config, frame: (r) => r.frame, fill: (r) => r.fill };
   const first = LABELS[0];
   console.log(`\nms at each round trip: median [min-max], and rounds each variant beat ${first} in`);
   for (const [key, of] of Object.entries(stage)) {
     for (const variant of LABELS) {
       const cells = RTTS.map((rtt) => {
-        const mine = rows.filter((r) => r.variant === variant && r.rtt === rtt && r.session != null);
+        const mine = rows.filter((r) => r.variant === variant && r.rtt === rtt && Number.isFinite(of(r)));
         if (!mine.length) return "-";
         const v = mine.map(of).sort((x, y) => x - y);
         const ref = new Map(rows.filter((r) => r.variant === first && r.rtt === rtt).map((r) => [r.round, of(r)]));
         const won = mine.filter((r) => ref.has(r.round) && of(r) < ref.get(r.round)).length;
         return `${median(v).toFixed(0)} [${v[0].toFixed(0)}-${v.at(-1).toFixed(0)}] ${won}/${mine.length}`;
       });
-      console.log(`${variant.padEnd(W)} ${key.padEnd(8)} ${cells.join("   ")}`);
+      if (cells.some((c) => c !== "-")) console.log(`${variant.padEnd(W)} ${key.padEnd(8)} ${cells.join("   ")}`);
     }
   }
   console.log(`\nthe config's and the metadata's last byte, ms: median; visits the config was asked first in, and landed first in`);
