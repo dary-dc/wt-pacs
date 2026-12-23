@@ -455,7 +455,9 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | SWITCH-WAIT-FIRST-ASK-REVIEW | 12-23 05:45 | SWITCH-WAIT-FIRST-ASK done | blind, §Reviews; not merged | 12-28 12:00 |
 | SHORT-DROPS | 12-23 04:00 | APPLE-NETWORK-CHANGE-FIX-2-REVIEW done | `claude/short-drops` from `claude/apple-network-change`: a page pushed first, its CI cell, rows; draft PR | 12-27 12:00 |
 | SHORT-DROPS-REVIEW | 12-23 04:00 | SHORT-DROPS done | blind, §Reviews; not merged | 12-28 12:00 |
-| VIEWER-ACROSS-DROPS | 12-23 06:30 | SHORT-DROPS-REVIEW done | `claude/viewer-across-drops` from `claude/short-drops`: a page pushed first, its CI cell, rows; draft PR | 12-28 12:00 |
+| SHORT-DROPS-FIX | 12-23 06:30 | — | `claude/short-drops`: B1, m1–m4 of `docs/queue/SHORT-DROPS-REVIEW/findings.md`; PR 715 updated | 12-26 12:00 |
+| SHORT-DROPS-FIX-REVIEW | 12-23 06:30 | SHORT-DROPS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| VIEWER-ACROSS-DROPS | 12-23 06:30 | SHORT-DROPS-FIX-REVIEW done | `claude/viewer-across-drops` from `claude/short-drops`: a page pushed first, its CI cell, rows; draft PR | 12-28 12:00 |
 | VIEWER-ACROSS-DROPS-REVIEW | 12-23 06:30 | VIEWER-ACROSS-DROPS done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
@@ -3304,6 +3306,21 @@ beside Safari where they run on macOS: the address taken away for 3 s and 20 s, 
 ### SHORT-DROPS-REVIEW
 
 Blind, §Reviews.
+
+### SHORT-DROPS-FIX (appended by SHORT-DROPS-REVIEW, 12-23 06:30)
+
+*Plan.* `docs/queue/SHORT-DROPS-REVIEW/findings.md`. Decided: B1 only changes files; the measurement stands. B1, simplest
+first: remove the six `lab/short-drops/rows/*/caddy.log` from the branch (nothing cites them; Caddy's version is in
+`where.txt`) and list `caddy.log` in `lab/short-drops/.gitignore`, so the rig's next row does not bring them back; ruled
+out only if a claim needs a line of them, then replace the runner's home with `~` in those lines. m1–m4 are wording in
+`short-drops.md` and `docs/transport/design.md`, each changed in place. Checked by: `scripts/check_personal_paths.sh`
+"no personal path", `scripts/check_links.py` no new unresolved link, the line-doc size step, all on the branch merged onto
+`claude/apple-network-change` in a scratch tree; `scripts/gate.sh --quick` where the container runs it, each skipped step named.
+
+### SHORT-DROPS-FIX-REVIEW (appended by SHORT-DROPS-REVIEW, 12-23 06:30)
+
+Blind, §Reviews: B1 closed (the step's output quoted), m1–m4 as findings say, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### VIEWER-ACROSS-DROPS (appended by SHORT-DROPS, 12-23 06:20)
 
