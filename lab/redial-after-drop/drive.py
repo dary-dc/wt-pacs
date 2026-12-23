@@ -47,11 +47,12 @@ PAINTED = "return window.redialWatch.log.find((r) => r.at >= arguments[1] && r.n
 READ = "return window.redialWatch;"
 
 
-def capabilities(browser, spki):
+def capabilities(browser, spki, netlog):
     if browser == "safari":
         return {"browserName": "safari"}
     return {"browserName": "chrome", "goog:chromeOptions": {"args": [
-        f"--ignore-certificate-errors-spki-list={spki}", "--no-first-run", "--no-default-browser-check"]}}
+        f"--ignore-certificate-errors-spki-list={spki}", "--no-first-run", "--no-default-browser-check",
+        f"--log-net-log={netlog}", "--net-log-capture-mode=Everything"]}}
 
 
 def driver_command(browser):
@@ -75,7 +76,7 @@ def address(addr, present):
 
 
 def one_round(a, browser, cut):
-    v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki)}})
+    v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki, (a.out / f"netlog-{a.order}.json").resolve())}})
     sid = v["sessionId"]
     run = lambda js, *args: call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
     row = {"browser": browser, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
@@ -113,7 +114,10 @@ def one_round(a, browser, cut):
         if removed:
             address(a.addr, True)
         row["closedAt"] = int(time.time() * 1000)
-        call(browser, "DELETE", f"/session/{sid}")
+        try:
+            call(browser, "DELETE", f"/session/{sid}")
+        except RuntimeError as e:  # the round's reads stay; its cleanup's failure is noted on it
+            row["cleanup"] = str(e)[:200]
 
 
 def main():
