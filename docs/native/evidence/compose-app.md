@@ -177,6 +177,26 @@ after the view. **Cause not found.** Theory, two candidates: the simulator's com
 trial's `UIImageView` was equal on the same runtime), or Compose's placement of the UIKit view. What decides: the same
 `CAMetalLayer` view in a plain UIKit window without Compose, on the simulator, and on an iPhone; neither run here.
 
+### The iOS screen's cause (declared 2026-12-23, before its run)
+
+A review (blind, 2026-12-23) fitted the rerun's iOS screenshots better as the whole window drawn at 1170 × 2532 and
+scaled to the simulator's 1179 × 2556 (mean |Δ| 0.442 over a 900 × 900 box, against 1.442 for the fit above): the
+390 × 844-point screen of earlier iPhones at scale 3. *Theory*: the app runs at a compatibility size because of how
+`ios/build.sh` links it (`swiftc`, deployment target 15.1, an `Info.plist` without the keys Xcode writes), which the
+*RN* trial's Xcode-built app did not share; then neither candidate above is the cause.
+
+**The decision**: is the < 1 % resize ours, in the build, or the system's? **The run**: the app as built and three
+copies each changing one thing (`ios/variants.sh`: *plist*, the keys Xcode writes; *minos*, deployment target 18.0;
+*sdk*, the SDK the binary records set to the installed one), each launched once on a new iPhone 16 (iOS 18.6 runtime)
+to record the screen its process is given (`UIScreen.main` bounds, `nativeBounds`, `scale`, `nativeScale`, the window's
+frame; no Compose, `ios/screen.sh`); then the two plain visits, as before, on the first copy whose bounds are
+393 × 852 points, else on the app as built; the visits' rows now carry the same screen record. **Predictions and what
+refutes them**: S1, the app as built reads 390 × 844 (refuted by 393 × 852: then the theory is wrong and the plain
+UIKit `CAMetalLayer` view without Compose decides between the two candidates above, a run of its own); S2, at least one
+copy reads 393 × 852, and the visits on it show C6 equal, 0 bytes differ (refuted by any differing byte: then the
+resize has a second cause). Which copy fits names the cause; more than one fitting is reported as it falls. Fixtures as
+above; the Android job runs unchanged and its rows are not counted here.
+
 ## What the trial records
 
 **The binding** (*measured*, the generated files): UniFFI's Kotlin (1 345 lines, JNA) and Swift, both generated from
