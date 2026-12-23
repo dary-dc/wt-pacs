@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:31 UTC
-heartbeat: 2026-12-23 04:32 UTC
+heartbeat: 2026-12-23 04:34 UTC
 by: 4hSkjAjG
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decides: whether PR 702's page (claude/on-demand-from-kept, d37bb2803) holds, an
 
 ## Resume
 
+2026-12-23 04:34 UTC: 05:00: protocol 0e3e8c958 (01:52:41) before first counted row (01:53:19); harness/patches unchanged after it; order per round = mulberry32(20261223+r) all 8 rounds; every §3 number recomputed from rows by scratch recompute.py, all match. Advocates a,b,c still running. Next: their notes, then review.md.
 2026-12-23 04:32 UTC: 04:45: plan pushed (3daba3862 ledger). Three blind advocates (a,b,c) reading the blind copy (page §1-2, patches) in scratch; verdict unread. Next: protocol-before-rows check, rows vs protocol, recompute §3 from rows, review.md in docs/queue/ON-DEMAND-FROM-KEPT-REVIEW/.
 2026-12-23 04:31 UTC: claimed. Next: the brief.
 
