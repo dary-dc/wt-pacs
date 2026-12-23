@@ -461,6 +461,10 @@ Starter woken: 2026-12-23 02:45 UTC (a push that changes this line starts the re
 | SHORT-DROPS-FIX-REVIEW | 12-23 06:30 | SHORT-DROPS-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | VIEWER-ACROSS-DROPS | 12-23 06:30 | SHORT-DROPS-FIX-REVIEW done | `claude/viewer-across-drops` from `claude/short-drops`: a page pushed first, its CI cell, rows; draft PR | 12-28 12:00 |
 | VIEWER-ACROSS-DROPS-REVIEW | 12-23 06:30 | VIEWER-ACROSS-DROPS done | blind, §Reviews; not merged | 12-29 12:00 |
+| REDIAL-AFTER-DROP-FIX | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/redial-after-drop-fix` from `claude/viewer-across-drops`: the downloader's re-dial and re-ask, the counted cells rerun; draft PR | 12-27 12:00 |
+| REDIAL-AFTER-DROP-FIX-REVIEW | 12-23 07:45 | REDIAL-AFTER-DROP-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| SAFARI-STEPPING-STALL | 12-23 07:45 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/safari-stepping-stall` from `claude/viewer-across-drops`: the cause, then its fix or why none; draft PR | 12-27 12:00 |
+| SAFARI-STEPPING-STALL-REVIEW | 12-23 07:45 | SAFARI-STEPPING-STALL done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE | 12-23 05:00 | APP-OPTIONS-REVIEW done | `claude/app-trial-react-native` from `claude/release-v0`: a lab app, its CI job, a page, rows; draft PR | 12-28 12:00 |
 | APP-TRIAL-REACT-NATIVE-REVIEW | 12-23 05:00 | APP-TRIAL-REACT-NATIVE done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-TRIAL-REACT-NATIVE-FIX | 12-23 06:55 | — | `claude/app-trial-react-native`: B1, M1, m1–m4, n1–n3 of `docs/queue/APP-TRIAL-REACT-NATIVE-REVIEW/findings.md`, the run repeated; PR 720 updated | 12-27 12:00 |
@@ -3352,6 +3356,40 @@ interleaved by seed; reads: the owed frame's paint after the restore, the dials 
 first, from `client/transport/downloader.js`. Behaviour only. `lab/short-drops/` is the rig to extend.
 
 ### VIEWER-ACROSS-DROPS-REVIEW (appended by SHORT-DROPS, 12-23 06:20)
+
+Blind, §Reviews.
+
+### REDIAL-AFTER-DROP-FIX (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
+
+*Plan.* `redial-after-a-drop.md` (PR 721), outcome (b): Chrome paints the reader's frame R+2.06 s after a 3 s address loss,
+3 of 3, past the pre-registered 1.5 s; a handshake reached the server about R+0.9 s and the client ended it; and every
+re-dial, 11 of 11, re-asked the four frames the reader had left ahead of the one on screen. Decided: the fix is the
+downloader's (`client/transport/downloader.js`, `resume()`, `reaskOwed()`), measured on the same rig, interleaved
+against the current code. Options, simplest first: (1) re-ask only the frames still wanted, the one on screen first —
+rules it out: a left frame the view still counts on; (2) a re-dial that does not hold a dial made while the path was
+gone for its whole `dialMs` (a fresh dial every `redialMs` while one is pending, the first to open adopted) — rules it
+out: two handshakes racing at the server's admission, or a dial budget the browser enforces; (3) both. Read the owed
+ask's `ask written` and paint per round, Chrome `none`, `removed-3s`, `removed-20s`, three rounds a cell, both arms one
+seeded order; Safari's cells only once SAFARI-STEPPING-STALL has read its control. Done when the 3 s cell is within
+1.5 s, 3 of 3, with the control unchanged, or the page says why not. Mutate the new test.
+
+### REDIAL-AFTER-DROP-FIX-REVIEW (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
+
+Blind, §Reviews.
+
+### SAFARI-STEPPING-STALL (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
+
+*Plan.* `redial-after-a-drop.md` (PR 721), Safari's control: on the product's viewer, `?preset=on-demand`, a reader
+stepping every 500 ms with no cut, Safari 27.2 painted one step and then none in 60 s, 3 of 3 counted and 2 of 2 setup;
+the server wrote the next asks about 16 s after the first step on the same session, and the page showed "the WebGL2
+context was lost" at 15.4–15.5 s. Chrome on the same runner painted every step. Decided first: which side holds the asks
+(the page, Safari's WebTransport, or the server) and whether the lost context is the runner's GPU. Options, simplest
+first: (1) the same rounds with steps 2 s apart, and with one step only, to see if pace matters; (2) the downloader's
+own trace of each ask's send against `ask written`; (3) the TypeScript client's WebSocket on the same page (`?client=ws`)
+to separate the transport from the painter; (4) a `macos-15` runner for the GPU. Behaviour only, the same rig
+(`lab/redial-after-drop/`). Ends with the cause and its fix row, or a page that says it is the runner's and why.
+
+### SAFARI-STEPPING-STALL-REVIEW (appended by VIEWER-ACROSS-DROPS, 12-23 07:35)
 
 Blind, §Reviews.
 
