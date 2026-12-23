@@ -92,7 +92,7 @@ load. *Never run*: Firefox, WebKit.
   740. The owner decided two programs (12-23): one binary set aside; D (two containers trimmed) against two plain
   services, a host holding 6 files not a clone, several transport servers, the server's image beside a host's own nginx.
   Reviewed 12-23: the site's name and nginx's `http2` floor fixed, six wordings; its fix's review owed. By hand
-  (12-23): `deploy/BY-HAND.md`, `by-hand.yml` on x86-64 and ARM64, PR 758 into 740; fixed 5 times (the last, `NEW`'s io_uring profile at the update); reports, certbot,
+  (12-23): `deploy/BY-HAND.md`, `by-hand.yml` on x86-64 and ARM64, PR 758 into 740; fixed 5 times; reports, certbot,
   Chromium.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
