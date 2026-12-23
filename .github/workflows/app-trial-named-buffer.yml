@@ -1,0 +1,35 @@
+# The product's viewer page in an app shell whose frames reach the page as iOS 27's named buffers, on the iOS
+# simulator; behaviour only, no time from it is a phone's. docs/native/evidence/viewer-named-buffer.md
+name: app-trial-named-buffer
+
+on:
+  push:
+    branches: [claude/app-trial-named-buffer]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-trial-named-buffer-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  runners:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - run: |
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          for x in /Applications/Xcode*.app; do echo "== $x"; DEVELOPER_DIR="$x/Contents/Developer" xcrun --sdk iphonesimulator --show-sdk-version || true; done
+          xcrun simctl list runtimes
