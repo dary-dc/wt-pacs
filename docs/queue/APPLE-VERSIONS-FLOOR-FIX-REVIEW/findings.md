@@ -29,7 +29,7 @@ No blocker. Ready to merge: `claude/apple-versions-floor-fix`, `9086453cb` (afte
   published (`deploy/README.md` §The WebSocket on 443), so the CLIENTS.md parenthesis holds.
 * **Scratch merge onto `claude/release-v0`** (`--no-ff`, no conflict): line-doc size within 12288 bytes, comment budget ok,
   links the same 3 unresolved as the base, no personal path; TS client tests, type-check and every `client/viewer/*.test.mjs` pass.
-* **CI:** CI_LINE
+* **CI:** the whole gate and the deploy image green on `9086453cb`, pushed for it to `claude/release-apple-versions-floor-fix` (run 51353562459, `gate.yml` runs on `claude/release-*`), so the WASM steps this container cannot run were run there.
 * **Nothing outside the brief changed:** `head.js`, `crafted.mjs` (the test, and its fake host answering per-series paths for
   the dialling case), `check.mjs` (the flag), `CLIENTS.md`, the client design's Decided row, the line doc. The simpler form was
   looked for: two lines in `head.js`; none simpler found.
