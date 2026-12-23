@@ -51,12 +51,21 @@ def screen():
         return []
 
 
+def tap_middle(node):
+    left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
 def tap(match):
-    """At the middle of the matching view, as a finger presses it: anything drawn over it takes the tap instead."""
+    """At the middle of the matching view, as a finger presses it: anything drawn over it takes the tap instead.
+    A system "isn't responding" dialog (a booting emulator's System UI, run 51257331073) is waited out first."""
     for _ in range(30):
-        for node in filter(match, screen()):
-            left, top, right, bottom = map(int, node.get("bounds").replace("][", ",").strip("[]").split(","))
-            adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+        nodes = screen()
+        for node in (n for n in nodes if n.get("resource-id") == "android:id/aerr_wait"):
+            print("a system 'isn't responding' dialog: Wait pressed", flush=True)
+            tap_middle(node)
+        for node in filter(match, nodes):
+            tap_middle(node)
             return node.get("bounds")
         time.sleep(1)
     raise RuntimeError("not on screen")
