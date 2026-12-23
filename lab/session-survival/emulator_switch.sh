@@ -3,7 +3,8 @@
 # against the server on this host. The emulator is booted and the only adb device.
 # docs/transport/evidence/emulator-network-switch.md
 #
-#   BROWSER=<package> lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
+#   BROWSER=<package> [MOBILE_DATA_ALWAYS_ON=0|1] [CELLULAR_HOLDERS_OFF=1] [ARMS=a,b] [SEED=n] [SOCKETS=1] [H3=1] [DATA_CHANNEL=1] \
+#     lab/session-survival/emulator_switch.sh <out-dir> [rounds] [pace-ms]
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -18,6 +19,9 @@ trap 'for p in "${PIDS[@]:-}"; do kill "$p" 2>/dev/null || true; done; rm -rf "$
 log() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$OUT/driver.log"; }
 mask() { sed -E 's/([0-9]+\.[0-9]+\.[0-9]+)\.[0-9]+/\1.x/g'; }
 
+if [[ -n "${SOCKETS:-}" ]]; then  # /proc/net/udp names the sockets' local addresses to root only
+  adb root && adb wait-for-device && adb shell id
+fi
 cargo build -q --release -p series-server --features telemetry
 cargo build -q -p pack-series
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/key.pem" -out "$T/cert.pem" \
@@ -33,14 +37,50 @@ WTPACS_PATH_TELEMETRY=1 WTPACS_PATH_TELEMETRY_MS=200 WTPACS_PATH_TELEMETRY_PATH=
   target/release/series-server --port 4433 --bind 127.0.0.1 --allow-origin http://localhost:8792 --series "$T/series.sbnd" \
   --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$OUT/server.log" 2>&1 &
 PIDS+=("$!")
-echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"}" > "$T/transport.json"
+FLAGS='_ --disable-fre --no-default-browser-check --no-first-run'
+H3_URL=
+if [[ -n "${H3:-}" ]]; then  # one slow HTTP/3 body fetched beside each fill: docs/transport/evidence/http3-switch.md
+  cargo build -q --release -p http3-get
+  target/release/http3-get --port 4443 --bind 127.0.0.1 --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" \
+    > "$OUT/h3-path.jsonl" 2> "$OUT/h3-server.log" &
+  PIDS+=("$!")
+  SPKI=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform DER | openssl dgst -sha256 -binary | base64)
+  FLAGS="$FLAGS --origin-to-force-quic-on=10.0.2.2:4443 --ignore-certificate-errors-spki-list=$SPKI"
+  H3_URL=', "h3_url": "https://10.0.2.2:4443/body"'
+fi
+echo "{\"wt_url\": \"https://10.0.2.2:4433/\", \"cert_sha256\": \"$HASH\"$H3_URL}" > "$T/transport.json"
 python3 server/dev-server.py --port 8792 --transport "$T/transport.json" > /dev/null 2>&1 &
 PIDS+=("$!")
 adb reverse tcp:8792 tcp:8792
+if [[ -n "${DATA_CHANNEL:-}" ]]; then  # the data channel's peer in this host's Chrome: data-channel-switch.md
+  python3 lab/data-channel/signalling.py --port 8793 --log "$OUT/peer.jsonl" &
+  PIDS+=("$!")
+  adb reverse tcp:8793 tcp:8793
+  CHROME="${PEER_CHROME:-google-chrome}"
+  "$CHROME" --version | tee "$OUT/peer-browser.txt"
+  # Its host candidates unhidden, else the emulator's page has no address to reach it by.
+  "$CHROME" --headless=new --no-sandbox --disable-features=WebRtcHideLocalIpsWithMdns --user-data-dir="$T/peer" \
+    http://localhost:8792/lab/data-channel/peer.html > "$OUT/peer-browser.log" 2>&1 &
+  PIDS+=("$!")
+fi
 
 log "networks"
 python3 $HERE/emulator_networks.py networks | tee "$OUT/networks.json"
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-before.txt"
+always_on() { echo "$1: mobile_data_always_on $(adb shell settings get global mobile_data_always_on | tr -d '\r')" \
+  "persist.netmon.linger '$(adb shell getprop persist.netmon.linger | tr -d '\r')'" | tee -a "$OUT/always-on.txt"; }
+if [[ -n "${MOBILE_DATA_ALWAYS_ON:-}" ]]; then
+  always_on "found"
+  adb shell settings put global mobile_data_always_on "$MOBILE_DATA_ALWAYS_ON"
+  always_on "set"
+fi
+if [[ -n "${CELLULAR_HOLDERS_OFF:-}" ]]; then  # cellular down while Wi-Fi is default, as on the phone: http3-switch.md
+  log "cellular's holders disabled"
+  for pkg in $(python3 $HERE/emulator_networks.py holders); do
+    echo "$pkg: $(adb shell pm disable-user --user 0 "$pkg" 2>&1 | tr -d '\r')" | tee -a "$OUT/cellular-holders.txt"
+  done
+  touch "$OUT/cellular-holders.txt"
+fi
 log "default following svc wifi"
 python3 $HERE/emulator_networks.py switch --cycles 3 | tee "$OUT/default-switch.jsonl"
 
@@ -48,7 +88,7 @@ log "browser"
 adb shell pm list packages | grep -E 'chrome|chromium|webview' | sort | tee "$OUT/browser.txt"
 echo "driven: $BROWSER" | tee -a "$OUT/browser.txt"
 adb shell dumpsys package "$BROWSER" | grep -E 'versionName|versionCode' | sort -u | tee -a "$OUT/browser.txt"
-adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+adb shell "echo '$FLAGS' > /data/local/tmp/chrome-command-line"
 adb shell am force-stop com.android.chrome
 adb shell am set-debug-app --persistent "$BROWSER"
 adb shell pm grant "$BROWSER" android.permission.POST_NOTIFICATIONS  # else its prompt blocks DevTools' new tab
@@ -68,11 +108,23 @@ head -c 4000 "$OUT/console.jsonl"
 echo "clocks: emulator $(adb shell date +%s%3N) host $(date +%s%3N)" | tee "$OUT/clocks.txt"
 python3 $HERE/emulator_networks.py watch > "$OUT/watch.jsonl" &
 PIDS+=("$!")
+if [[ -n "${SOCKETS:-}" ]]; then
+  python3 $HERE/emulator_networks.py sockets > "$OUT/sockets.jsonl" &
+  PIDS+=("$!")
+fi
+if [[ -n "${CELLULAR_HOLDERS_OFF:-}" ]]; then
+  for _ in $(seq 60); do python3 $HERE/emulator_networks.py networks | grep -q CELLULAR || break; sleep 2; done
+  log "before round 0: $(python3 $HERE/emulator_networks.py networks | grep -q CELLULAR && echo 'cellular up' || echo 'cellular down')"
+fi
 log "handover run"
 python3 $HERE/handover.py --adb "$(command -v adb)" run --base http://localhost:8792 --out "$OUT/handover.jsonl" \
-  --rounds "$ROUNDS" --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
+  --rounds "$ROUNDS" --arms "${ARMS:-built}" ${SEED:+--seed "$SEED"} --fill 60 --pace "$PACE" 2>&1 | tee -a "$OUT/driver.log" || log "handover failed"
 sleep 5
 adb shell dumpsys connectivity | mask > "$OUT/connectivity-after.txt"
+[[ -z "${MOBILE_DATA_ALWAYS_ON:-}" ]] || always_on "after the rounds"
 [[ -s "$OUT/handover.jsonl" ]] || { log "no round reached: a setup run"; exit 1; }
-python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" | tee "$OUT/rounds.jsonl"
-python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" | tee "$OUT/summary.txt"
+python3 $HERE/emulator_networks.py rounds "$OUT/handover.jsonl" "$OUT/watch.jsonl" ${CELLULAR_HOLDERS_OFF:+"$OUT/clocks.txt"} | tee "$OUT/rounds.jsonl"
+python3 $HERE/handover.py summary "$OUT/handover.jsonl" "$OUT/path.jsonl" ${H3:+"$OUT/h3-path.jsonl"} | tee "$OUT/summary.txt"
+if [[ -n "${SOCKETS:-}" ]]; then
+  python3 $HERE/emulator_networks.py order "$OUT/handover.jsonl" "$OUT/sockets.jsonl" "$OUT/clocks.txt" | tee "$OUT/order.jsonl"
+fi

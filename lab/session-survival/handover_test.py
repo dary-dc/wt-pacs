@@ -355,5 +355,71 @@ class Ready(unittest.TestCase):
             handover.devtools.evaluate = real
 
 
+def channel_row(events, failures=(), frames=None, network="wifi"):
+    """A data channel round: switches at 10 s and 20 s, the page done at 40 s."""
+    frames = frames if frames is not None else [{"i": i, "askedAt": i * 1000, "at": i * 1000 + 100} for i in range(30)]
+    return {
+        "began": 0, "ended": 45_000, "network": network,
+        "switches": [{"to": "mobile", "at": 10_000}, {"to": "wifi", "at": 20_000}],
+        "result": {"frames": frames, "failures": list(failures), "resumedAt": [], "restarts": [
+            {"at": 10_050, "why": "change"}, {"at": 20_050, "why": "change"}, {"at": 20_060, "why": "send failed"}],
+            "events": list(events) + [{"at": 40_000, "what": "done"}, {"at": 40_001, "what": "channel", "state": "close"}]},
+    }
+
+
+class ChannelVerdict(unittest.TestCase):
+    def test_a_channel_open_throughout_is_kept_at_each_switch(self):
+        """No close in a span reads `kept`, the page's own close once done counted at no switch."""
+        v = handover.channel_verdict(channel_row([{"at": 500, "what": "channel", "state": "open"}]))
+        self.assertEqual(v["outcomes"], ["kept", "kept"])
+        self.assertEqual([s["bytes_lost"] for s in v["switches"]], [0, 0])
+
+    def test_a_close_after_a_switch_is_that_switchs(self):
+        """A close in the return's span is the return's alone, with the bytes of the frames that failed there."""
+        row = channel_row([{"at": 21_000, "what": "channel", "state": "close"}],
+                          failures=[{"i": 21, "at": 21_000, "askedAt": 21_000}, {"i": 22, "at": 22_000, "askedAt": 22_000}])
+        v = handover.channel_verdict(row)
+        self.assertEqual(v["outcomes"], ["kept", "closed"])
+        self.assertEqual(v["switches"][1]["bytes_lost"], 2 * handover.FRAME_BYTES)
+
+    def test_a_close_before_the_first_switch_belongs_to_none(self):
+        """A channel that closed before any switch is counted apart, not given to the first."""
+        v = handover.channel_verdict(channel_row([{"at": 5_000, "what": "channel", "state": "closing"}]))
+        self.assertEqual((v["outcomes"], v["closed_before"]), (["kept", "kept"], 1))
+
+    def test_restarts_are_counted_by_cause_in_their_span(self):
+        """Each switch reports the restarts the page called after it, by why."""
+        v = handover.channel_verdict(channel_row([]))
+        self.assertEqual([s["restarts"] for s in v["switches"]], [{"change": 1}, {"change": 1, "send failed": 1}])
+
+    def test_the_order_runs_to_the_first_frame_after_the_switch(self):
+        """The events from the switch to the first frame landed after it, then `frame`; later events are not listed."""
+        row = channel_row([{"at": 10_010, "what": "connection", "type": "cellular"},
+                           {"at": 10_020, "what": "ice", "state": "disconnected"},
+                           {"at": 12_000, "what": "ice", "state": "connected"}],
+                          frames=[{"i": 0, "askedAt": 0, "at": 100}, {"i": 10, "askedAt": 10_000, "at": 11_500},
+                                  {"i": 25, "askedAt": 25_000, "at": 25_100}])
+        v = handover.channel_verdict(row)
+        self.assertEqual(v["switches"][0]["order"], ["connection cellular", "ice disconnected", "frame"])
+
+    def test_unfinished_or_off_wifi_rounds_are_void(self):
+        """As the WebTransport verdict: a round not done or not started on Wi-Fi is void."""
+        self.assertEqual(handover.channel_verdict({**channel_row([]), "result": None})["outcomes"], ["void"])
+        self.assertEqual(handover.channel_verdict(channel_row([], network="cellular"))["outcomes"], ["void"])
+
+
+class ArmOrders(unittest.TestCase):
+    def test_a_seed_shuffles_every_round_the_same_way_each_run(self):
+        """Seeded, each round holds every arm once, the order reproduced by the seed and not one order throughout."""
+        a = handover.arm_orders(["built", "datachannel"], 10, 20261223)
+        self.assertEqual(a, handover.arm_orders(["built", "datachannel"], 10, 20261223))
+        self.assertTrue(all(sorted(o) == ["built", "datachannel"] for o in a))
+        self.assertGreater(len({tuple(o) for o in a}), 1)
+
+    def test_no_seed_rotates_by_one_a_round(self):
+        """Unseeded, the order the rig always had: rotated by one a round."""
+        self.assertEqual(handover.arm_orders(["a", "b"], 3, None), [["a", "b"], ["b", "a"], ["a", "b"]])
+
+
 if __name__ == "__main__":
     unittest.main()

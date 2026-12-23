@@ -16,11 +16,12 @@ had run with it. Behaviour only: no time from this rig is a phone's ([`emulator-
 ## Protocol
 
 **The rig.** [`emulator_switch.sh`](../../../lab/session-survival/emulator_switch.sh) as the no-cellular run of
-[`http3-switch.md`](http3-switch.md) (on `claude/http3-switch-emulated` at `a8afb103d`) ran it: GitHub's `ubuntu-24.04`
+`docs/transport/evidence/http3-switch.md` (on `claude/http3-switch-emulated` at `a8afb103d`) ran it: GitHub's `ubuntu-24.04`
 runner with KVM, `system-images;android-36;google_apis;x86_64`, the Chromium snapshot `1779747`
 (`ChromePublic.apk`, its SHA-256 kept beside the rows), `mobile_data_always_on` set to 0 and cellular's holders disabled,
 so that cellular is down while Wi-Fi is the default, as on the phone. [`handover.py`](../../../lab/session-survival/handover.py)
-drives the rounds: Wi-Fi off 8 s after the page is ready, on at 20 s, 60 asks one every 1 000 ms, 100 KB frames.
+drives the rounds (the rig's three files, `emulator_switch.sh` and `emulator_networks.py` with its test, are that branch's,
+with the data channel's peer added): Wi-Fi off 8 s after the page is ready, on at 20 s, 60 asks one every 1 000 ms, 100 KB frames.
 
 **Two arms, interleaved.** Each of **10 rounds** runs both, their order shuffled by `--seed 20261223`:
 
@@ -30,7 +31,7 @@ drives the rounds: Wi-Fi off 8 s after the page is ready, on at 20 s, 60 asks on
   answer whole (its index, its length, its fill byte). It calls `restartIce()` at each `navigator.connection` change
   and at a send that throws. The peer is a second page, in the runner's Google Chrome headless, with its host
   candidates unhidden (`--disable-features=WebRtcHideLocalIpsWithMdns`) so the emulator's Chromium can reach it; the
-  offers and answers go through [`signal.py`](../../../lab/data-channel/signal.py) on the runner over `adb reverse`.
+  offers and answers go through [`signalling.py`](../../../lab/data-channel/signalling.py) on the runner over `adb reverse`.
 
 **Read per switch** (the span from a switch to the next, the last to the round's end):
 
