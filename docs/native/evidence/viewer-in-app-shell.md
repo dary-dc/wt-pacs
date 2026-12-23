@@ -135,7 +135,8 @@ before the counted Android run. **Counted runs**: iOS, run 51244816959 at `3426e
 rows [`viewer-in-app-shell/run-51244816959-3426e7a67/`](viewer-in-app-shell/run-51244816959-3426e7a67/); Android, run
 51261537959 at `e2e6652ac`, rows [`viewer-in-app-shell/run-51261537959-e2e6652ac/`](viewer-in-app-shell/run-51261537959-e2e6652ac/).
 `python3 lab/viewer-shell/verdict.py` on both gives the table. Every visit wrote its row; no miss, no content or render
-process lost, no visit timed out. Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
+process lost. *Corrected 2026-12-23 (this said "no visit timed out"):* one fill stalled, iOS 18.6 round 3 *again*
+(below). Fixtures as §The fixture: Xcode 16.4, the iOS 18.5 SDK, `macos-15`; Android 16
 `BE2A.250530.026.F3`, WebViews 133.0.6943.137 (*stock*) and 162.0.8232.0 (*snapshot*).
 
 | pass | iOS 18.6 | iOS 26.2 | Android, stock 133 | Android, snapshot 162 |
@@ -148,7 +149,14 @@ process lost, no visit timed out. Fixtures as §The fixture: Xcode 16.4, the iOS
 | back from the background, a frame asked | 3 of 3 | 3 of 3 | 3 of 3 | 3 of 3 |
 
 Beside the passes (*measured*): no page was cross-origin isolated on iOS (as `ios-shell.md` i1) or on stock 133; the
-snapshot's was, through the allowlist. Every frame of every visit passed its digest. After each return the asked frame
+snapshot's was, through the allowlist. Every frame that arrived passed its digest. *Corrected 2026-12-23 (this said
+every frame of every visit, and iOS 18.6 "still fills exact"):* **one counted fill stopped short**, iOS 18.6 round 3
+*again*: `received 51`, `exact 51` of `n 56`, `fillMs null`, status "received 52, exact 52 … filling", the third
+read-back `{"error": "never arrived", "i": 55}`, so the check waited out its `deadline=300`. The pass's cell does not
+move (that pass is 0 of 3 on iOS 18.6 for its cache), but a fill that stops is a failing part with a cause of its own.
+Beside it, the same runtime's round-1 *first* fill took 48 410 ms where every other iOS fill of this run took 2 to 9 s.
+The run's `relay.log` holds three `session ended: connection lost: timed out` and five WebSocket resets, unstamped, so
+none can be tied to a visit; the server's log went to a file the job did not keep. Cause: §Rerun. After each return the asked frame
 came over the wire (the status line's count rose by one), so the loopback socket or its redial carried it.
 
 **The two failures and their causes.**
@@ -159,8 +167,8 @@ came over the wire (the status line's count rose by one), so the loopback socket
   relaunch loses (*derived*, from the code). *Source*: MDN's compatibility data,
   `api/FileSystemFileHandle.json` (fetched 2026-12-23): `createWritable`, `"safari": {"version_added": "26"}`,
   `safari_ios` mirroring it; `createSyncAccessHandle` (a worker's synchronous handle) `"version_added": "15.2"`. So
-  on an iPhone below iOS 26 the page in a shell, like Safari, caches nothing between visits; the page still fills
-  exact.
+  on an iPhone below iOS 26 the page in a shell, like Safari, caches nothing between visits; the page fills from the
+  wire instead (8 of 9 fills exact and whole; the ninth stalled, above).
 * **On the emulator every read-back differs by one level from the CPU reference** (frames 0, 28, 55 and 55 windowed,
   both WebViews, every visit), while iOS's Apple GPU and desktop Chromium's SwiftShader (setup above) gave 0. The
   renderer is "Android Emulator OpenGL ES Translator (Google SwiftShader)": the emulator's own GL path. *Theory, not
@@ -174,6 +182,16 @@ the route costs, as found: on iOS, the start-up guard (the app-scheme page is ne
 cache between visits; on Android, the page cannot be served through `shouldInterceptRequest` (setup run 5), so the
 shell serves it over loopback; the emulator's paint is off by one level, which only a phone can confirm or clear. The
 relay needed the opening ask (setup 1) before any of it worked. No time here is a phone's.
+
+## Rerun, iOS, 2026-12-23: the stalled fill
+
+*Named before it ran.* The iOS visits of §The visits and the passes, as written: 3 rounds, iOS 18.6 and 26.2, the same
+fixture. **Counted: the `ios` job's run on the commit that adds this section** (its message opens `[ios]`; the Android
+job does not run on it). What changed is lab logging only, to place a stall: the relay writes one line per event,
+stamped in Unix seconds and numbered by WebSocket session (opened with its opening ask, each frame from the server,
+each item to the page, each message from the page, the end and its error); the server's own log, stamped, is kept
+(`host/server.out`); each row carries its visit's `start` and `end`. A stall is then placed by frame: not from the
+server, from the server but not to the page, or to the page but not counted by it.
 
 ## In plain words, for the owner
 

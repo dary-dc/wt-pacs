@@ -57,7 +57,7 @@ wait_for() {
 
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent away and brought back between them).
 visit() {
-  local d=$1 runtime=$2 round=$3 name=$4 kind=$5 page=$6 result
+  local d=$1 runtime=$2 round=$3 name=$4 kind=$5 page=$6 result start=$(date +%s)
   xcrun simctl launch --terminate-running-process "$d" "$BUNDLE" --page "$page" --visit "$kind" >/dev/null
   if [[ $kind == check ]]; then
     result=$(wait_for "$d" check 420)
@@ -71,7 +71,8 @@ visit() {
     result=$(printf '{"before": %s, "relaunch": %s, "return": %s}' "$before" "$(python3 -I -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$away")" "$(wait_for "$d" return 60)")
   fi
   xcrun simctl terminate "$d" "$BUNDLE" || true
-  printf '{"system": "ios", "runtime": "%s", "round": %s, "visit": "%s", "result": %s}\n' "$runtime" "$round" "$name" "$result" >>"$OUT/rows.jsonl"
+  printf '{"system": "ios", "runtime": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
+    "$runtime" "$round" "$name" "$start" "$(date +%s)" "$result" >>"$OUT/rows.jsonl"
   echo "$runtime round $round $name: $(head -c 200 <<<"$result")"
 }
 

@@ -51,7 +51,7 @@ jobs:
 
   ios:
     needs: series
-    # The iOS rows are counted at 3426e7a67 (docs/native/evidence/viewer-in-app-shell.md §Results); "[android]" runs Android alone.
+    # "[android]" runs Android alone, "[ios]" iOS alone; which runs are counted: docs/native/evidence/viewer-in-app-shell.md.
     if: ${{ !contains(github.event.head_commit.message, '[android]') }}
     runs-on: macos-15
     timeout-minutes: 120
@@ -86,9 +86,11 @@ jobs:
           path: |
             out/rows.jsonl
             out/host/*.log
+            out/host/*.out
 
   android:
     needs: series
+    if: ${{ !contains(github.event.head_commit.message, '[ios]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     env:
@@ -150,7 +152,7 @@ jobs:
         run: |
           curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
           unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
-          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee webview-apk.sha256
+          mkdir -p out && rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee out/webview-apk.sha256
       - name: Wait for boot
         run: |
           timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
@@ -174,7 +176,7 @@ jobs:
       - if: always()
         run: |
           python3 lab/viewer-shell/verdict.py out/rows.jsonl || true
-          cp emulator.log webview-apk.sha256 out/ 2> /dev/null || true
+          cp emulator.log out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
       - if: always()
@@ -184,5 +186,7 @@ jobs:
           path: |
             out/rows.jsonl
             out/*.txt
+            out/*.sha256
             out/host-*/*.log
+            out/host-*/*.out
             out/emulator.log
