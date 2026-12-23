@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 15:56 UTC
 heartbeat: 2026-12-23 15:59 UTC
 by: t6cLXQDL
-outputs: (none yet)
+outputs: docs/queue/DECISIONS-WITH-A-HOME-REVIEW/findings.md (ledger a82d7c1f9); PR 756 reviewed, not merged
 
 ## Plan
 
@@ -21,3 +21,16 @@ minors listed, no fix row for minors alone.
 2026-12-23 15:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 756 (`claude/decisions-with-a-home` `a1b8c294f`) and the ledger's `docs/queue/DECISIONS-WITH-A-HOME/page.md`. Everything was read, nothing measured. The findings are in `docs/queue/DECISIONS-WITH-A-HOME-REVIEW/findings.md`.
+Verdict: **not ready to merge**. B1 and B2 go to DECISIONS-WITH-A-HOME-FIX, which is already queued and takes them first. No new row is needed.
+B1: `on-demand-waits-for-a-goal.md` refers to on demand as `?fill=0`. The product has refused `?fill=` since 12-22 (`client/view/presets.js`:16 and its test), and the owner said "no aliases" on 12-15.
+B2: a stale line the sweep missed. `defaults.md`:167 and :212 still list `?fill=0` and `?window=v0` as aliases.
+What holds:
+  - `two-programs.md` matches the deployment study (`aac8a5790`) option by option and repeats none of its figures.
+  - The owner's quotes are verbatim, and each of the four homes answers a cost named in the table.
+  - 12 table rows were re-read at their cited lines on `987a442d2`, and each says what the table says.
+Checks on a scratch merge onto `claude/release-v0` (`0704e0b2e`, no conflict): the 3 unresolved links all come from the base, the comment budget passes and the line doc is under its size limit.
+The full gate stops at its prerequisites because the WASM client is not built here. No CI ran on the branch either, since `gate.yml` covers neither the branch nor PRs into `claude/release-v0`.
+Minors m1–m6 are in the findings: a wrong commit cited for the hardware decoder's pre-registration, an unlabelled *derived* claim, PR 740's link back to the ADR that no row owns, the CI remark in the row's own result, a dropped source and an off-by-one line number.
+For the owner: the four new decision pages are right in substance. One of them tells readers to use a link the product no longer accepts, and another page still lists those old links as valid. The fix row already queued corrects both before anything merges.
