@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 04:45 UTC
-heartbeat: 2026-12-23 06:23 UTC
+heartbeat: 2026-12-23 06:44 UTC
 by: fMrAZnKr
 outputs: claude/tcp-controllers 1b10625d1
 
@@ -18,6 +18,7 @@ Checked by: aa_rule against WT'; crossed pairs only speak of the transport; the 
 
 ## Resume
 
+2026-12-23 06:44 UTC: clean forms' counted rows committed (c40, c40-q400, c40-police: 720 visits, none VOID); lossy forms r1-40, b1-40, r1-60-50 still running. Next: their artifacts, summary.md, §10
 2026-12-23 06:23 UTC: counted run 51258674562 running since ~05:58 (c40 jobs due ~07:10, the CUBIC-heavy forms ~08:30). Next: artifacts into lab/tcp-controllers/rows/counted, summary.md, §10
 2026-12-23 06:03 UTC: counted run 51258674562 still running. Local gate --quick stops at its prerequisites (the WASM client unbuilt; wasm tools not in this container): ran by hand the steps this change touches: comment budget ok, line docs ok, checks.test 28/28; check_links 3 unresolved and personal-path hits in runner rows, both as on claude/fast-link-run. Next: counted artifacts
 2026-12-23 05:44 UTC: counted run 51258674562 running (12 jobs); line doc trimmed to 11 983 B (pushed). Next: on completion, artifacts into lab/tcp-controllers/rows/counted, summary.md, page §10, design.md line, line doc entry, gate, draft PR into claude/fast-link-run
