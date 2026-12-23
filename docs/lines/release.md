@@ -89,7 +89,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
-  one fault, Wi-Fi's loss moving the page to the WebSocket; fix PR 759, reviewed; a switch during the dial or re-dial counted too, PR 766.
+  one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
+  (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.

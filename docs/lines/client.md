@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-22 (the reviewed fixes gathered, draft #679; Apple floor 2026-12-23; the longer text `git show 7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-22 (the reviewed fixes gathered, draft #679; the longer text `git show 7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -26,7 +26,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (`claude/apple-versions-floor-fix`, PR 746).
+Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 **Known, not carried by a row:**
 
