@@ -108,7 +108,14 @@ that says goodbye does not want more frames, so no reader pays for it today.
 
 Final, both fixes (measured, `final/`), 40 runs each, interleaved, seed 20261227:
 
-FINAL_TABLE
+| tree | ask test failed | goodbye test failed | any test failed |
+| --- | --- | --- | --- |
+| 4a4e1d1cd (before) | 9/40 | 0/40 | 9/40 |
+| 574c88dc9 | 0/40 | 0/40 | 0/40 |
+
+Derived: ask test, one-sided Fisher exact, p 0.001. The goodbye test failed 5 times in the 330 earlier runs here, all on trees before
+574c88dc9, and not in these 40; 0 of 40 bounds its rate below about 7% (95%, one-sided), no tighter. The
+container restarted after run 38; runs 39 to 80 ran on in the same seeded order (`run.sh`, `SKIP`).
 
 ## 4. Seen, not fixed here
 
