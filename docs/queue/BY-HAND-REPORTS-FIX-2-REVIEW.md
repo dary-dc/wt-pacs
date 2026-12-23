@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 18:59 UTC
-heartbeat: 2026-12-23 19:01 UTC
+heartbeat: 2026-12-23 19:05 UTC
 by: x8bG1hjz
-outputs: (none yet)
+outputs: docs/queue/BY-HAND-REPORTS-FIX-2-REVIEW/findings.md on claude/work-ledger; ready to merge claude/host-by-hand 200ed05dc (PR 758); mutants claude/host-by-hand-fix-2-review-mutant-folder f7eac25af, -noreopen 8c5167712
 
 ## Plan
 
@@ -21,3 +21,12 @@ Decides: whether FIX-2 closes M1 and may merge. Blind (FIX-2 by another session)
 2026-12-23 18:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. Ready to merge: `claude/host-by-hand`, `200ed05dc` (PR 758 into `claude/deploy-from-zero`); findings in `docs/queue/BY-HAND-REPORTS-FIX-2-REVIEW/findings.md`.
+M1 closed: `reopen()`'s two counts are two commands under `set -euxo pipefail`, called as a plain command. *Measured* in bash here: the old `&&` form runs on past a failing first test, the new one exits 1.
+*Measured*, CI: `by-hand.yml` green on four jobs at `200ed05dc` (run 51412086949); the three reports-on jobs trace `1 = 1` then `2 = 2`, folder `www-data`/`www-data`/`nginx` 700.
+Mutants (one x86-64 nginx 1.24.0 runner each): FIX-2's folder mutant (run 51411339463) and this review's at the tip (`f7eac25af`, run 51413531179) red at `[ 0 = 1 ]` before `stat` and the `[emerg]` grep; a new one with `nginx -s reopen` removed (`8c5167712`, run 51413538960 attempt 2, attempt 1 the known 443 setup flake) red at the new file's count.
+Nothing else changed: three files, each for M1. Simpler form: none.
+m1 (doc wording, for the minors row): `server-alone.md` says all four runners show both counts; the reports-off one shows none.
+Not run here: `scripts/gate.sh` (no Docker daemon, no built client); CI is the evidence. Fixtures: GitHub runners only, one rotation by hand.
+For the owner: the robot's check that reports keep landing after the log file is rotated now really fails when they don't; shown three ways by breaking it on purpose. The by-hand branch is ready to merge.
