@@ -616,8 +616,8 @@ Starter woken: 2026-12-23 16:21 UTC (a push that changes this line starts the re
 | DECISIONS-WITH-A-HOME-FIX-REVIEW (appended by DECISIONS-WITH-A-HOME, 12-23) | 12-23 16:50 | DECISIONS-WITH-A-HOME-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | HOST-BY-HAND-GUIDE | 12-23 15:10 | — | `deploy/BY-HAND.md`, `.github/workflows/by-hand.yml` on `claude/host-by-hand` from `claude/deploy-from-zero`; draft PR | 12-26 12:00 |
 | HOST-BY-HAND-GUIDE-REVIEW | 12-23 15:10 | HOST-BY-HAND-GUIDE done | blind, §Reviews; not merged | 12-27 12:00 |
-| HOST-BY-HAND-GUIDE-FIX (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23: B1) | 12-23 17:20 | HOST-BY-HAND-GUIDE-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-27 12:00 |
-| HOST-BY-HAND-GUIDE-FIX-REVIEW (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23) | 12-23 17:20 | HOST-BY-HAND-GUIDE-FIX done | blind, §Reviews; the mutants of `claude/host-by-hand-review` rerun on the fix; not merged | 12-28 12:00 |
+| HOST-BY-HAND-GUIDE-FIX (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23: B1) | 12-23 16:20 | HOST-BY-HAND-GUIDE-REVIEW done | `claude/host-by-hand`, PR 758 updated | 12-27 12:00 |
+| HOST-BY-HAND-GUIDE-FIX-REVIEW (appended by HOST-BY-HAND-GUIDE-REVIEW, 12-23) | 12-23 16:20 | HOST-BY-HAND-GUIDE-FIX done | blind, §Reviews; the mutants of `claude/host-by-hand-review` rerun on the fix; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY | 12-23 15:10 | ONE-CONNECTION-TRIAL-FIX done | `docs/client/evidence/one-connection-for-both-series.md` §Under the new goal, on `claude/one-connection-trial`; draft PR updated | 12-27 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW | 12-23 15:10 | EXACT-ONE-DOWNLOADER-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | EXACT-ONE-DOWNLOADER-THEORY-FIX | 12-23 16:30 | EXACT-ONE-DOWNLOADER-THEORY-REVIEW done | the same section on `claude/one-connection-trial`; PR 747 updated | 12-27 20:00 |
