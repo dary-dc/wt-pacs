@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 01:45 UTC
-heartbeat: 2026-12-23 01:45 UTC
+heartbeat: 2026-12-23 01:47 UTC
 by: DjTEwa2h
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ on the ledger; blockers append a fix row and its review to the queue file.
 
 ## Resume
 
+2026-12-23 01:47 UTC: numbers checked vs fast-link §7, stacks §6.1, exact-frames §11, jump-wait, ARCHITECTURE; sources spot-checked (BCD 8.1.14, netinfo, Android, Apple); found B1 (stacks ENT omitted). Next: findings.md + fix rows
 2026-12-23 01:45 UTC: plan pushed; next: check the page's measured numbers against fast-link.md §7, stacks.md §6.1, exact-frames-under-loss.md §11 on claude/transport-by-link
 2026-12-23 01:45 UTC: claimed. Next: the brief.
 
