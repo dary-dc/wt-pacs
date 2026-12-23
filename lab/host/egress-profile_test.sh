@@ -236,7 +236,8 @@ for _ in range(5):
                 s.recvfrom(2048); got += 1
         except socket.timeout:
             print(f"{n}:{got}")')
-hits=$(in_srv "$helper" show | awk '/ police /{ p = 1 } p && /Sent/ { print $4; exit }')
+# matchall's rule hits count its decisions; the police's own packets count a bundle's datagrams.
+hits=$(in_srv "$helper" show | grep -oE "rule hit [0-9]+" | awk '{ print $3; exit }')
 echo "  sent:arrived $(echo $sends); police decisions: $hits for $((5 * 66)) datagrams"
 [[ $hits == $((5 * 66)) ]] || fail "the police judged $hits times, not once a datagram"
 for send in $sends; do

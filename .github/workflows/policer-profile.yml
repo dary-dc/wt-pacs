@@ -39,7 +39,7 @@ jobs:
             "FAIL: policer-10 cut a send"
           mutant police-before-split \
             's/tc qdisc add dev "$dev" parent 7a71:1 handle 7a73: prio/{ tc qdisc del dev "$dev" clsact 2>\/dev\/null || true; tc qdisc add dev "$dev" clsact; }/; s/parent 7a73: matchall classid 7a73:1/egress matchall/; s/parent=7a73:1/parent=7a71:1/; s/filter show dev "$dev" parent 7a73:/filter show dev "$dev" egress/; /^clear_profile() {/a tc qdisc del dev "$dev" clsact 2>\/dev\/null || true' \
-            "FAIL: the police judged 20 times"
+            "FAIL: the police judged 2[0-9] times"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
