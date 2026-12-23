@@ -185,7 +185,7 @@ cut (`removedAt`) or, marked R, from the restore (`restoredAt`); 3 rounds a cell
 | `ws` | blip (3 s) | the session **rode it out**: the ask pending across the gap served, then two more | 3 of 3, first at R+0.06, R+2.10, R+2.11 s | 3 of 3, first at R+0.10, R+2.06, R+2.11 s |
 | `ws` | lost (20 s) | no close: the ask ended by the client's own `FrameTimeoutError` at 15.0 s; the retry after the restore (R+4.8–4.9 s) failed at once, "session closed (code 1006)" | 3 of 3 | 3 of 3 |
 
-In the closed rounds the close came 0.002–0.008 s after the page's first ask past the cut in 11 of 12, that ask 0.03–0.18 s
+In the closed rounds the close came 0.002–0.012 s after the page's first ask past the cut in 11 of 12, that ask 0.03–0.18 s
 after the cut; in one (`macos-15`, order 4) it came 0.035 s before that ask, but frame 2 had arrived 0.002 s before the cut,
 so Safari's own acknowledgement of it was due inside the gap (*theory*: a QUIC receiver acknowledges within its max ACK
 delay, 25 ms by default, RFC 9000 §18.2). So every close fits a send failing on the removed address. *(Corrected
