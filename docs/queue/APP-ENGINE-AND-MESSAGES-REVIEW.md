@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 15:34 UTC
-heartbeat: 2026-12-23 15:34 UTC
+heartbeat: 2026-12-23 15:36 UTC
 by: iqbGfU2Y
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Blind review (§Reviews) of 815164026 on claude/app-options (PR 707), docs only,
 
 ## Resume
 
+2026-12-23 15:36 UTC: 15:50 UTC: WebKit c6cb3010c sources re-read (O84-O93 hold but the copy count: Swift addBuffer(RawSpan) copies twice, span->Vector->SharedMemory); next Android/Chromium/Hermes sources, then findings.md in docs/queue/APP-ENGINE-AND-MESSAGES-REVIEW/
 2026-12-23 15:34 UTC: claimed. Next: the brief.
 
 ## Result
