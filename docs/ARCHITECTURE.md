@@ -1861,7 +1861,9 @@ open WebTransport session in the back/forward cache (read, not measured).
 WebTransport needs UDP. Some networks impair it — Chrome's field data puts it near 5 % — and some
 browsers have no WebTransport. **A WebSocket carrying the same envelopes takes over when WebTransport
 cannot carry the page** (2026-12-22, the owner's choice): after a dial that never reached the server, remembered
-for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent, for the rest of the page
+for the host a day unless a WebTransport probe beside it reaches the server, and after a session proved silent with no network switch since it opened (a new connection type, or `offline`), for the
+rest of the page; a switch's silence re-dials WebTransport (2026-12-23,
+[`client/evidence/release-on-an-android-emulator.md`](client/evidence/release-on-an-android-emulator.md) §Rerun)
 ([`transport/evidence/websocket-fallback.md`](transport/evidence/websocket-fallback.md) §Built).
 
 **How fast a client knows** (`lab/scripts/udp_reject_time.mjs`, headless Chromium, 6 rounds
