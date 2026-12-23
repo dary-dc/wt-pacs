@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:31 UTC
-heartbeat: 2026-12-23 00:32 UTC
+heartbeat: 2026-12-23 00:33 UTC
 by: xg8VzXPo
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Ends: "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-23 00:33 UTC: pre-registration and rows checked; B1 found: every Safari close coincides with the page's first send after the cut (confound); next: budget/links, advocates' findings, findings.md, fix rows
 2026-12-23 00:32 UTC: plan pushed; two advocates (web, native) running as subagents; next: pre-registration, rows, recompute, then findings.md
 2026-12-23 00:31 UTC: claimed. Next: the brief.
 
