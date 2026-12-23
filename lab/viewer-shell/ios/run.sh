@@ -8,7 +8,7 @@ ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2
 shift 2
 RUNTIMES=("$@")
-OUT="${OUT:-$HERE/out}"
+OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
 BUNDLE=net.wtpacs.viewershell
 # The page kept open after its check, so the cache's trailing writes land (client/transport/cache.js `write`).

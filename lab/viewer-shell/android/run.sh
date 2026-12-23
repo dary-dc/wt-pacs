@@ -6,7 +6,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 SBND=$1 METADATA=$2 LABEL=$3
-OUT="${OUT:-$HERE/out}"
+OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
 PKG=net.wtpacs.viewershell
 # The page kept open after its check, so the cache's trailing writes land (client/transport/cache.js `write`).
