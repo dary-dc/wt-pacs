@@ -324,7 +324,6 @@ NEW=<commit>
 
 ```sh update
 docker pull -q "ghcr.io/dary-dc/wt-pacs-server:$NEW" && page "$NEW"
-curl -fsSL "https://raw.githubusercontent.com/dary-dc/wt-pacs/$NEW/deploy/seccomp-uring.json" -o /etc/wt-pacs/seccomp-uring.json
 docker stop wt-pacs-server && docker rename wt-pacs-server wt-pacs-server-previous
 start "$NEW" && healthy && link "$NEW"
 cmp -s "/etc/wt-pacs/site-$NEW.conf" "$SITES/zz-wt-pacs.conf" || site "$NEW"
