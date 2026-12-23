@@ -30,5 +30,5 @@ Verdict, scope as above: worse on the gather; the rise comes with the merge of #
 `8e83df669`, merged at 01d713a9f) and no later merge adds to it. Why is not established. Theory, not tested: #629 adds
 two multi-thread wire tests (one serves 200 frames) that run beside this one and take the cores its two 300 ms sleeps
 time against; or #629's goodbye path changes what the server does. Other failures seen: `a_goodbye_right_after_the_asks_still_gets_every_frame`
-(#629's rewritten test) once in 60 runs of trees with #629 (`failure-run7.txt`, `failure-bisect*.txt`), none on base.
+(#629's rewritten test) twice in the 100 runs of trees with #629, both on the tip (`failure-run7.txt`, `failure-bisect*.txt`), none on base.
 Fix row: FLAKY-CHECKS-FIX in `docs/queue-measure-2026-12-22.md`.
