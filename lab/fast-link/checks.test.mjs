@@ -11,7 +11,7 @@ test("shaper qdiscs", () => {
   assert.match(shaperQdiscs("s0", CELLS["300-40"])[1], /rate 300mbit burst 65536 limit 3750000$/);
 });
 
-/** The order is every arm once, the same for one seed, cell and round, and not the same in every round. */
+/** The order is every arm once, the same for one seed, cell and round, not the same in every round, and drawn per cell. */
 test("seeded order", () => {
   const a = orderOf("7", "1000-5", 0);
   assert.deepEqual([...a].sort(), [...ARMS].sort());
@@ -19,6 +19,8 @@ test("seeded order", () => {
   const rounds = new Set([...Array(10).keys()].map((r) => orderOf("7", "1000-5", r).join()));
   assert.ok(rounds.size > 5, `${rounds.size} distinct orders in 10 rounds`);
   assert.notDeepEqual(orderOf("8", "1000-5", 0), a);
+  const cells = new Set(Object.keys(CELLS).map((c) => orderOf("7", c, 0).join()));
+  assert.ok(cells.size > 1, "every cell drew one order for round 0");
 });
 
 /** Each arm's plain and jump visits run back to back, and which comes first flips every round. */
