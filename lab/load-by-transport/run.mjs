@@ -111,11 +111,24 @@ function proc(pid) {
   const kb = (key) => Number(status.match(new RegExp(`^${key}:\\s+(\\d+)`, "m"))?.[1] ?? 0);
   const snmp = read(`/proc/${pid}/net/snmp`).split("\n").filter((l) => l.startsWith("Udp:")).map((l) => l.split(/\s+/));
   const udp = (key) => (snmp.length === 2 ? Number(snmp[1][snmp[0].indexOf(key)]) : null);
+  const tasks = fs.existsSync(`/proc/${pid}/task`) ? fs.readdirSync(`/proc/${pid}/task`).map((t) => read(`/proc/${pid}/task/${t}/status`)) : [];
+  const switches = (key) => tasks.reduce((a, t) => a + Number(t.match(new RegExp(`^${key}:\\s+(\\d+)`, "m"))?.[1] ?? 0), 0);
   return { user: Number(stat[11]), sys: Number(stat[12]), hwm_kb: kb("VmHWM"), rss_kb: kb("VmRSS"),
-    voluntary: kb("voluntary_ctxt_switches"), involuntary: kb("nonvoluntary_ctxt_switches"),
+    voluntary: switches("voluntary_ctxt_switches"), involuntary: switches("nonvoluntary_ctxt_switches"),
     sndbuf_errors: udp("SndbufErrors"), rcvbuf_errors: udp("RcvbufErrors"), fds: fs.existsSync(`/proc/${pid}/fd`) ? fs.readdirSync(`/proc/${pid}/fd`).length : null };
 }
 const perCore = () => read("/proc/stat").split("\n").filter((l) => /^cpu\d/.test(l)).map((l) => l.split(/\s+/).slice(1, 9).map(Number));
+
+/** Every process under `pid`, from /proc: a browser's renderers and network service included. */
+function descendants(pid) {
+  const parent = Object.fromEntries(fs.readdirSync("/proc").filter((d) => /^\d+$/.test(d)).map((d) => [d, read(`/proc/${d}/stat`).split(") ")[1]?.split(" ")[1]]));
+  const out = [];
+  for (let frontier = [String(pid)]; frontier.length; ) {
+    frontier = Object.keys(parent).filter((d) => frontier.includes(parent[d]));
+    out.push(...frontier.map(Number));
+  }
+  return out;
+}
 
 /** N browser sessions in one headless Chromium, each its own context, so its own connection. */
 async function browserClients(arm, n, cell) {
@@ -128,7 +141,12 @@ async function browserClients(arm, n, cell) {
   await Promise.all(pages.map((p) => p.goto(url)));
   const done = Promise.all(pages.map((p) => p.waitForFunction(() => globalThis.__session, null, { timeout: FILL_LIMIT_MS, polling: 250 })
     .then(() => p.evaluate(() => globalThis.__session), (e) => ({ error: String(e?.message ?? e) }))));
-  return { t0, done, browser: browser.version(), kill: () => browser.process()?.kill("SIGKILL"), close: () => browser.close().catch(() => {}) };
+  const kill = () => descendants(process.pid).filter((pid) => read(`/proc/${pid}/cmdline`).includes(CHROME ?? "chrom")).forEach((pid) => {
+    try {
+      process.kill(pid, "SIGKILL");
+    } catch {}
+  });
+  return { t0, done, browser: browser.version(), kill, close: () => browser.close().catch(() => {}) };
 }
 
 /** N native-fill processes, one a session (its own socket and port, as N devices). */
@@ -219,10 +237,7 @@ async function visit(round, name, n, cell, prev) {
     if (row.crash.startsWith("STOP:")) throw e;
   } finally {
     clearInterval(sampler);
-    if (clients) {
-      clients.kill();
-      await clients.close();
-    }
+    await clients?.close();
     if (server) await stop(server.k);
     await stop(link);
   }
