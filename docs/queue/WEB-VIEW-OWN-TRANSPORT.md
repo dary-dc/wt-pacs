@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 12:57 UTC
-heartbeat: 2026-12-23 14:56 UTC
+heartbeat: 2026-12-23 15:25 UTC
 by: Uz72reWj
 outputs: claude/web-view-own-transport 78ad73285
 
 ## Resume
 
+2026-12-23 15:25 UTC: Waiting on the counted run's iOS job (run 51355742467). Next: iOS rows, Results, design, line doc, PR.
 2026-12-23 14:56 UTC: Counted run Android rows pushed (all 7 passes 3/3 per arm per WebView; QUIC fills lost 30-57% in the emulator NAT, 4/6 first visits moved to WS by the stall watch). iOS job still running. Next: iOS rows, Results, design, line doc, PR.
 2026-12-23 14:36 UTC: Counted run 51355742467 at 22c0f68b4 in progress (ios, android). Next: rows to docs/native/evidence/viewer-over-its-own-webtransport/run-51355742467-22c0f68b4/, Results, design.md Open 1, line doc, draft PR into claude/app-trial-no-socket.
 2026-12-23 14:26 UTC: Setup 2 complete (all passes; iOS 26.2 no WT -> fallback; 26.4/26.5 WT). Counted run at 22c0f68b4: run 51355742467, 3 rounds. Next: when done, rows to docs/native/evidence/viewer-over-its-own-webtransport/run-<id>-22c0f68b4/, Results + plain prose, design.md Open 1 line, line doc, draft PR into claude/app-trial-no-socket.
