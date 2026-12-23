@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-23 00:50 UTC
-heartbeat: 2026-12-23 00:50 UTC
+heartbeat: 2026-12-23 00:52 UTC
 by: 6yEUEHeL
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Findings in `docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/findings.md` here; end "re
 
 ## Resume
 
+2026-12-23 00:52 UTC: 2026-12-23 00:52 UTC: §1 unchanged after 92c9a357b (pushed before rows e5a1a52b4); every number in §3 recomputed from the rows (medians, 63 B spread, quota sequence identical x3); all Chromium/Firefox/WebKit/WHATWG/MSE quotes found verbatim. Next: read lab/video-buffer code, try a rerun, a mutant, then findings in docs/queue/ELEMENT-BUFFER-CONTROL-REVIEW/findings.md
 2026-12-23 00:50 UTC: claimed. Next: the brief.
 
 ## Result
