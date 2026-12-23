@@ -421,6 +421,10 @@ does, a WARN; a live tab's kernel answers the probes, so an idle page keeps its 
 QUIC. A test reads the options back (`an_accepted_socket_probes_a_silent_peer`); the kernel's
 expiry is not observed. A peer that vanishes while the server is writing to it is not probed: the
 kernel's retransmissions end it, after `tcp_retries2` (about 15 minutes by default), not measured.
+Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
+vanishes is ended by nginx's keep-alive on 443, which closes the tunnel, and the server reads the close (**measured**:
+11.7–12.5 s after the drop, held past 180 s without it; `docs/server/evidence/load-by-transport.md` §7.T on
+`claude/ws-tunnel-dead-reader-run`).
 An accept that fails, as when the process is out of descriptors, is retried after 100 ms, not at
 once (`a_failing_websocket_accept_is_retried_at_a_pace`). *Shown 2026-10-16, row 272:*
 `prlimit --nofile=64 series-server --websocket …`, 80 TCP connections held open, then the
