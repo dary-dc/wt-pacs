@@ -3,7 +3,8 @@
 Last verified 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`). §V0 and PR 509's
+`claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
+the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23). §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
 
 ## Plan
@@ -82,18 +83,8 @@ load. *Never run*: Firefox, WebKit.
 
 ## In flight
 
-* **Fixes from the owner's use of the demo** (`claude/work-ledger:docs/queue-release-fixes-2026-12-18.md` and
-  `queue-deploy-2026-12-18.md`), each a draft PR into this branch, merged by its review (findings in its status file),
-  all 2026-12-18. In `main` and on the demo: PRs 567, 568, 569, 571 (four minor findings open) and 572, each named at
-  `git show 22729b828:docs/lines/release.md` §In flight. Next, for a later `main`: the memory window's share, PR 573,
-  merged here 12-18 (a tie, a jump fixed); the fuller report (steps, who), PR 574, in review. The minor findings of the
-  reports' reviews (the steps' cap tested, a step left for cine keeps no wait, the visit-report lab check current, a hide
-  before the host's answer still sends): PR 580, merged here 2026-12-21 (at `bdf9ac275`, fast-forward).
-
-* **The images' pushes** (2026-12-22): `image.yml` failed at its pushes on the registry's `unknown blob`, a refusal that
-  passes on a later try (`deploy/README.md` §Dev and prod images); each push tried again, neither platform cancelling the
-  other: draft PR 644, reviewed ready to merge at `5a67c7180` (2026-12-22), its README counts corrected after. Owed:
-  its first run on this branch after the merge.
+* **The images' pushes**: each tried again on the registry's `unknown blob` (`deploy/README.md` §Dev and prod
+  images), PR 644, merged 2026-12-22. Owed: its first run on this branch.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
