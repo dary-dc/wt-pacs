@@ -120,3 +120,80 @@ Run at `cd7d1c2ac` with `lab/one-bundle/log.patch` (the code of `5362fd6c6`), se
 * **Seen in the pilot, not ruled** (LTE, 12 rounds, `rule.py`): E's press −133 ms [−200, −87] against PR; J1 **+204 ms [+130,
   +314]**, over its 52 ms margin; the first picture −6 ms [−20, +13] against REL. View frame 14 was written twice in LTE
   visits of every arm (the opening run's out-of-order end, as in the smoke run): the rig's or the release's, not E's.
+
+## Results
+
+**Measured** 2026-12-23 18:05 to 19:15 UTC, after this page and its pilot were pushed (`b7e59c657`); the tree run was
+`cd7d1c2ac` with `lab/one-bundle/log.patch`. 936 visits: 12 rounds of each cell, form and arm, then rounds added by the rule
+(DEEP18 to 24, LTE to 36, LOSS and CLEAN to the cap of 48); **no error, 22 void** (the link relay's self-timing over its
+bound), dropped, on every arm and form (REL 10, PR 6, E 6 of 312 each). Rows:
+[`count-1223.jsonl`](../../../lab/one-bundle/rows/count-1223.jsonl); the rule [`count-1223-rule.txt`](../../../lab/one-bundle/rows/count-1223-rule.txt);
+summaries [against REL](../../../lab/one-bundle/rows/count-1223-vs-REL.txt), [against PR](../../../lab/one-bundle/rows/count-1223-vs-PR.txt).
+Each figure: E's round-paired median Δ in ms, its 95 % bootstrap interval, n paired rounds; negative is faster; the margin is
+10 % of the reference's median.
+
+| form | the press (X), E against PR | J1 (XJ), E against PR | the first picture, E against REL | link bytes (X), E against PR | the rule |
+| --- | --- | --- | --- | --- | --- |
+| DEEP18 | −126 [−227, −96], n 23; margin 139: **pass** | **+772 [+705, +790]**, n 23; margin 83: **fail** | −3 [−13, +3], n 47: pass | −0.79 MB [−0.83, −0.77]: pass | **decided: E fails** |
+| LTE | −93 [−118, −54], n 34; margin 61: **pass** | **+255 [+200, +297]**, n 35; margin 52: **fail** | +9 [−3, +20], n 69: pass | −5 kB [−6, −4]: pass | **decided: E fails** |
+| LOSS | −31 [−78, +385], n 46; margin 124; width 463 | +423 [+302, +558], n 47; margin 119 | 0 [−10, +7], n 89: pass | −0.64 MB [−1.38, +0.54]: pass | **not decided**: the press's interval over twice its margin at 48 rounds |
+| CLEAN | −16 [−35, −7], n 47; margin 34: pass | +97 [+57, +139], n 46; margin 38; width 82 | −13 [−21, −6], n 92: pass | −5 kB [−6, −4]: pass | **not decided**: J1's interval over twice its margin (76) at 48 rounds |
+
+On the two forms not decided, J1's interval lies wholly above its margin all the same (reported, not ruled). **E's press on
+LOSS is bimodal** (measured): 24 of its 47 kept visits at 1 117-1 189 ms, under every PR press but one (1 053-1 799 ms), and
+the rest at 1 273-2 216 ms; not traced.
+
+**Against the release** (reported): E's press is faster on every form, LOSS −1 233 [−1 464, −934], DEEP18 −844 [−944,
+−792], LTE −88 [−109, −55], CLEAN −66 [−73, −27] (as predicted on LOSS and DEEP18); its J1 is slower on every form, DEEP18
++579 [+541, +596], LOSS +216 [+158, +318], LTE +218 [+158, +267], CLEAN +99 [+83, +125], where PR's J1 is faster than the
+release's on DEEP18, LOSS and LTE and ties it on CLEAN. The first picture ties the release on every form.
+
+**Bytes**: E sends **nothing twice** of its own (the view frame 14 written twice on LTE in most visits of every arm, REL's
+included, is the opening run's out-of-order end, below); PR sends 4.18-4.64 MB twice a press on LOSS and DEEP18. As sent for
+each byte needed (X, the fill done; the release's median on CLEAN, 9 669 305 B, taken as the bytes needed; derived): DEEP18
+REL 1.00×, PR 1.08×, **E 1.00×**; LOSS REL 1.53×, PR 1.09×, **E 1.05×**; LTE 1.05× each; CLEAN 1.00× each. **CPU**: E's
+servers tie the release's on every cell or are under it (DEEP18 X −0.02 s, XJ LOSS −0.09 s); against PR, over it by 0.01 s on XJ LTE
+alone.
+**The refill end** (reported, not ruled): under E the view's port also carries the exact frame, so it ends with that frame on
+CLEAN and LTE (+0.77 s and +0.32 s against REL) and ties or beats the release's where the press does (DEEP18, LOSS).
+
+**The serial send** (measured, E's 312 visits): no fill write held the session's loop over 1 ms, quinn sent no
+`DATA_BLOCKED`, and an ask's stream opened at most 135 ms after the server read it (once over 10 ms in 1 595 asks; the median 1 ms): §4's premise held,
+and J1's wait is not in the server's loop. Its stream opened, J1's bytes still arrived after nearly the whole exact frame:
+on DEEP18, +772 ms against PR is 0.82 of the exact frame's 939 ms over the rate (derived). Where it waits (quinn's send order
+across the band, the path's queue, the page) is **not traced**.
+
+### The predictions against the run
+
+* The press ties PR: **held** on DEEP18, LTE and CLEAN (E faster, inside or under the margin); LOSS undecided.
+* **J1 ties PR: refuted** on DEEP18 and LTE, and over the margin on LOSS and CLEAN too (not ruled there).
+* The first picture ties REL: **held** on every form. Bytes sent twice near 0: **held**. CPU at or under REL's: **held**.
+
+### The verdict, by U:§5's rule (scope: this container, the link relay, `dbts_b1`, the product's client and server under lab keys)
+
+**E fails** on the two forms the rule decides (DEEP18, LTE): its J1 is slower than PR's beyond the margin, +0.77 s and
++0.26 s. LOSS and CLEAN are not decided (an interval over twice its margin at 48 rounds), with J1 over the margin on both.
+**The earlier verdict stands: two downloaders, PR the owner's choice.** U:§5's owed arm, PR with its exact stream stopped when
+the reader leaves its slice, is appended as a row. E's other readings held: a press as fast as PR's or faster, the same first
+picture, nothing sent twice, one session's CPU.
+
+## Fixtures and limits (the run)
+
+As §Fixtures and limits above: one container, headless Chromium, software decode, the link relay without its byte count,
+`dbts_b1`; times are this container's between interleaved arms, a mechanism's, never a reader's wait. Each form ran to its
+own round count, set by the rule. The release's opening run writes a view frame twice when its last frame lands before an
+earlier one (REL, LTE X: frame 14 in most visits; read: `fillHandlers` issues the next run when `to` lands, from the
+smallest frame still wanted, still in flight): a waste of the release, not of E; its fix row is appended.
+
+## For the owner
+
+You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
+the product's own client and server under lab switches: the lossless frames served as extra frame numbers of the view's own
+series, on one connection, ranked below the reader's own requests and above the background fill. It did well on most counts:
+the lossless frame came as fast as with today's pause, or faster; the first picture was the same; nothing was sent twice; the
+server did no more work. But a jump made just after pressing *Lossless* came later than with the pause, by about a quarter of
+a second on the LTE-like link and three quarters on the slow, deep-buffered one, because on one connection the jump still
+waited for most of the lossless frame. By the rule set before the run, that fails it, so two downloaders with the pause stay
+your choice. Two links stayed undecided after the most rounds allowed, though the jump was slower there too. The next step,
+set out in advance, is to try the pause with the lossless transfer cancelled when the reader moves away. Separately, the run
+found that today's release sometimes sends one image twice at the start on the LTE-like link; a fix is queued.
