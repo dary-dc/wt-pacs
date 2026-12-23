@@ -1,0 +1,28 @@
+{
+ "input": 128,
+ "read": 6874482,
+ "w5m": 0,
+ "w1h": 112651,
+ "out": 38810,
+ "requests": 68,
+ "side_requests": 0,
+ "start_load": 44215,
+ "peak_context": 142061,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.0528,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T06:26:58.311Z",
+ "through": "2026-12-23T06:36:33.189Z",
+ "session_id": "33fb34ac-2a51-50b9-8d3b-6b77366c3f4c",
+ "line": "usage: 68 requests (0 subagent), read 6874k, write 0 5m + 113k 1h, input 128, output 39k, start load 44k, peak context 142k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$3.05 at list price, claude-opus-5-5, through 2026-12-23 06:36 UTC",
+ "branch": "claude/disk-fills-first",
+ "remote_session": "cse_01BSzJn1925Sbz15GqhpSc1h",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
