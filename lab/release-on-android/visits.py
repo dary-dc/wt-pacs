@@ -10,6 +10,7 @@ is one JSON row of what the page showed, and each check a pass or a fail; behavi
 import argparse
 import json
 import random
+import re
 import subprocess
 import sys
 import time
@@ -94,7 +95,6 @@ def plan(seed, rounds, arms, desktop_arms=()):
 
 def parse_status(text):
     """The status line's counts: client/viewer/viewer.js status()."""
-    import re
     counts = re.search(r"received (\d+), exact (\d+), not exact (\d+), no digest (\d+)", text or "")
     out = {"received": None, "exact": None, "inexact": None, "unchecked": None, "filled": bool(re.search(r"· fill \d+ ms", text or "")),
            "error": None}
