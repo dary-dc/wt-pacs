@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 17:35 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-23 18:03 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -4831,17 +4831,21 @@ new file and the error log holds no `[emerg]` for it; `INNER` set to another por
 
 Blind, §Reviews: B1 to B3, m1 and m2 closed, the mutants rerun, nothing else changed.
 
-### BY-HAND-ANY-HOST (the coordinating session, 2026-12-23)
+### BY-HAND-ANY-HOST (the coordinating session, 2026-12-23; widened the same day at the owner's word)
 
-*The owner, 2026-12-23:* why nginx on the host, and what a host without one does. *Decides:* whether one page serves both kinds of
-host with nothing of the product changed and nothing it does left out. *Plan, simplest first:* the page says in its first lines
-which host it is on. **443 already belongs to the host's nginx:** the steps as they are. **443 is free:** the web image runs as it
-is, a second container started by one `docker run` with the environment, mounts and ports `deploy/compose.yml` and
-`compose.host.yml` give it, so no nginx is installed, HTTP/2 comes with it, and `page`, `link` and `site` are not used. Then a table
-of what the usual deploy gives (reports, HTTP/2, the certificate's renewal, the WebSocket, several series, the health checks, the
-way back), one line each: kept, or what the page leaves out and why; anything left out without a reason is put back.
-Ruled out: compose or a clone on the host. Checked by: `by-hand.yml` with one more runner that has no nginx, the same checks, the
-series opened in Chromium over WebTransport and the WebSocket, every undo, the host as found.
+*The owner, 2026-12-23:* a simple guide for a machine that has nothing, beside the page for a host with its own nginx.
+*Decides:* whether someone with a new machine and a domain gets the viewer running from one short page, with only what runs left on
+it, nothing of the product changed and nothing it does left out. *Plan, simplest first:* one page of its own, `deploy/NEW-MACHINE.md`
+(a plain name; rename if a better one fits), linked from `deploy/README.md` and `deploy/BY-HAND.md`, each saying in its first lines
+which machine it is for. A fresh Ubuntu with no Docker, no nginx and no certificate: Docker installed, the ports opened, the
+certificate asked for, the series copied, then the server and the web image as they are, two `docker run` with the environment,
+mounts and ports `deploy/compose.yml` and `compose.host.yml` give them; no nginx installed on the host. The renewal hook, the
+update, the way back, the check. As few steps as it can hold, one sentence of why for each. Then a table of what the usual deploy
+gives (reports, HTTP/2, renewal, the WebSocket, several series, the health checks, the way back) against both pages, one line each:
+kept, or left out and why; anything left out without a reason is put back.
+Ruled out: a clone, compose or a compiler on the host. Checked by: a workflow that runs the page's own blocks on a fresh runner with
+Docker and nginx removed first (a test certificate stands for certbot's, and the page says so), a series opened in Chromium over
+WebTransport and the WebSocket, one kept report, the update and the way back, every undo. In the Result: the count of commands.
 
 ### BY-HAND-ANY-HOST-REVIEW
 
