@@ -49,15 +49,23 @@ echo "{\"wt_url\": \"https://$ADDR:4433/\", \"cert_sha256\": \"$HASH\", \"client
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport-safari.json"
 # `ask written`: each ask the server serves, on its clock.
 RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4433 --bind 0.0.0.0 \
-  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --series "$RUN/series.sbnd" \
+  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --series "$RUN/series.sbnd" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 SERVER=$!
 python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-chrome.log" 2>&1 &
 CHROME_PAGE=$!
 python3 server/dev-server.py --port 8766 --metadata "$RUN/metadata.json" --transport "$RUN/transport-safari.json" > "$RUN/page-safari.log" 2>&1 &
 SAFARI_PAGE=$!
-trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
-for port in 8765 8766; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
+# The page before the fix (CURRENT, a commit), Chrome's alone: this tree with that commit's downloader.
+CURRENT_PAGE=
+if [[ -n "${CURRENT:-}" ]]; then
+  mkdir -p "$RUN/current" && cp -R client server "$RUN/current/"
+  git show "$CURRENT:client/transport/downloader.js" > "$RUN/current/client/transport/downloader.js"
+  python3 "$RUN/current/server/dev-server.py" --port 8767 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-current.log" 2>&1 &
+  CURRENT_PAGE=$!
+fi
+trap 'kill $SERVER $CHROME_PAGE $SAFARI_PAGE $CURRENT_PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
+for port in 8765 8766 ${CURRENT:+8767}; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 cat "$RUN/where.txt"
 
 sudo safaridriver --enable
