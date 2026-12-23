@@ -219,6 +219,53 @@ to the session's address is `interface: lo0`, and `route get` on `en0`'s own add
   the same on Wi-Fi lost is the device reading this cannot replace. A switch to a second interface was not built: the
   runner has a second port (`en1`) but no second path to a server on the same host (§2).
 
+### The `quiet` cell (pre-registered 2026-12-23, before its run)
+
+*Pre-registered 2026-12-23 by the session that runs it, pushed before its run, from the review's B1: every cut round
+above sent inside the gap, so they cannot tell a path noticed from a send failed.*
+
+**Decides.** Whether Safari ends a WebTransport session when its address goes and nothing is sent, and so: the page's
+`D_wt` line (Safari's own noticing, or the page's next send), and its short-loss line (a short loss costs a re-dial
+always, or only when a send meets it).
+
+**Outcomes and what each leads to.**
+
+* `wt` closed before the restore, with nothing sent: Safari (or the framework beneath it) notices the loss itself;
+  `D_wt` on Safari is that close's time from the cut, and every loss past it costs a re-dial.
+* `wt` not closed, the first ask after the restore served on the same session: Safari learns of a loss only by a send;
+  a short loss nobody sends into costs a reader nothing, and `D_wt` is the next send's (the client's ask, or its 3 s
+  silence timer when an ask is pending, `docs/CLIENTS.md`).
+* `wt` not closed before the restore, the first ask after it failing: the session is broken without a close to tell the
+  page; the noticing is that failed ask's.
+
+**Cells.** `quiet` rounds: `cut` `blip` (gone 3 s) and `lost` (gone 20 s), `arm` `wt` and `ws`, 3 rounds a cell an arm,
+12 a runner, in one order shuffled with seed 1223, on `macos-15` and `macos-26`, on the same workflow
+(`.github/workflows/apple-network-change.yml`, `run.sh --quiet --seed 1223`).
+
+**A round.** As §2's, but after frames 0–2 the page sends nothing until 1 s after the driver's restore
+(`restoredAt`, written into the page by the driver), then asks as before: frames one at a time, 500 ms apart, until 3
+are served; on a failed ask it watches for `closed` until 25 s from the cut and asks once more if none came. Recorded:
+`closed` (time and how, `wt` only: the WebSocket client has no close promise the page reads) and every ask after the
+restore, whose first is "served on the same session" if exact. Neither client sends anything on its own while no ask is
+pending (no timer in `client/transport/ts/session.ts` or `ws-session.ts`); the server sends no keep-alive by default
+(`server/src/transport/tuning.rs`). Safari's own QUIC may (an ACK, a PING): that is what the cell sees.
+
+**Predictions (*theory*).**
+
+* Q1 (`blip`, `wt`): not closed; the first ask after the restore served. Grounds: WebKit ignores `waiting` (§1); with
+  nothing to send, no send fails, save an acknowledgement still owed for frame 2 when the cut falls within its max ACK
+  delay of frame 2's arrival (25 ms by default, RFC 9000 §18.2; the rows give both times, and such a round is named). Refuted if `closed` comes, or the
+  first ask fails, in 2 or more of 3 on a runner.
+* Q2 (`lost`, `wt`): as Q1, unless Safari's QUIC sends a keep-alive inside 20 s; refuted as Q1. A close here gives its
+  time from the cut, the noticing with nothing sent.
+* Q3 (`blip` and `lost`, `ws`): the first ask after the restore served (TCP with nothing in flight sends nothing).
+  Refuted as Q1.
+
+**What voids a round.** As §2's. **Where the host saturates.** As §2's: only ordering against 1 s, 3 s and 20 s.
+
+**Its verdict moves** this page's `D_wt` lines (§2's P2, §3) and short-loss lines (§2's P4, §5, the answer in short, the
+owner's words) and the `docs/transport/design.md` line, whichever way it comes out.
+
 ## 3. What a reader on Safari feels: a new dial against a moved connection
 
 On the product's own numbers (network-change.md §4's terms, §5's rows: one Android phone, Chrome 158, its carrier, `usb_cine`;
