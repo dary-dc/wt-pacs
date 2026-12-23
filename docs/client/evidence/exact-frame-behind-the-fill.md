@@ -84,7 +84,8 @@ moment is sent twice (read). That is P as built here; a resume that waited for t
 
 **Measured** 2026-12-22 22:30 to 2026-12-23 00:56 UTC, after this page was pushed at `4217b6dac`; the tree ran was
 `684b8fc87` with `log.patch`, the lab-levers build. 1 120 visits, 10 rounds of every cell and arm, **no miss, no void
-visit**. Rows: [`lab/exact-pauses/rows-1222.jsonl`](../../../lab/exact-pauses/rows-1222.jsonl); summaries
+visit**; one visit (P with R, nearby X LOSS, round 9) was pressed 787 ms late, its lossless button still hidden at the
+press's time, and is counted (its 1 278 ms sits among that cell's). Rows: [`lab/exact-pauses/rows-1222.jsonl`](../../../lab/exact-pauses/rows-1222.jsonl); summaries
 [`summary-1222.txt`](../../../lab/exact-pauses/summary-1222.txt) (against the release) and
 [`summary-1222-vs-P.txt`](../../../lab/exact-pauses/summary-1222-vs-P.txt) (against P). Each figure: the median Δ in ms,
 round-paired, and its 95 % bootstrap interval; negative is faster. Fixtures and limits as above: one series, one 4-vCPU
@@ -122,7 +123,8 @@ P is faster on CLEAN −80, LOSS −635 [−1 115, −434] and LTE −380 [−64
 cell (`summary-1222-vs-P.txt`).
 
 **Against P** (does B or R add to it, nearby X): P with B faster on LOSS −1 133 and DEEP18 −513; P with R faster on LOSS
-−1 338 and DEEP18 −834, CLEAN −40 (hi −7 ms); both tie on LTE but for P with B's −15 [−41, −5].
+−1 338 and DEEP18 −834; both tie on CLEAN and LTE but for P with B's −15 [−41, −5] on LTE. *Corrected (the review, 12-23)*: first
+written "CLEAN −40 (hi −7 ms)", which is P with R against the release; against P it is −14 [−81, +8], a tie.
 
 ### The predictions (`ecc286040`) against the run
 
@@ -156,6 +158,7 @@ When the reader presses *Lossless* while the view is still downloading, the loss
 view's server has already queued. Pausing the download (P, your Amendment 12) does not help on its own: the bytes already
 handed to the network keep coming. Pausing it **and** cancelling those streams (P with R, the route you chose on 12-12)
 brings the lossless picture 1.3 s sooner on the lossy link and 0.8 s sooner on the deep-buffered one, and the jumps made
-meanwhile get faster too. It costs the view about 0.7 s more to finish its download after the press on those links, and
+meanwhile are as fast or faster (faster on the deep-buffered link, and under wider on the lossy one and LTE).
+*Corrected (the review, 12-23)*: first written "get faster too"; on nearby LOSS, LTE and CLEAN they tie. It costs the view about 0.7 s more to finish its download after the press on those links, and
 about 4.5 MB downloaded twice per press. Your call: adopt P with R in the product, or keep the release. Measured in one
 cloud container on an emulated link, not on a phone.
