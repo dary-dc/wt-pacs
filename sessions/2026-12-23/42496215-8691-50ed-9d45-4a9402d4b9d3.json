@@ -1,0 +1,28 @@
+{
+ "input": 120,
+ "read": 5182668,
+ "w5m": 0,
+ "w1h": 84368,
+ "out": 30666,
+ "requests": 62,
+ "side_requests": 0,
+ "start_load": 44249,
+ "peak_context": 113779,
+ "idle_over_5m": 5,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.3253,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-23T21:21:43.284Z",
+ "through": "2026-12-23T22:14:33.761Z",
+ "session_id": "42496215-8691-50ed-9d45-4a9402d4b9d3",
+ "line": "usage: 62 requests (0 subagent), read 5183k, write 0 5m + 84k 1h, input 120, output 31k, start load 44k, peak context 114k, 0 misses (0 rewritten), 5 waits over 5 min, 0 compactions, ~$2.33 at list price, claude-opus-5-5, through 2026-12-23 22:14 UTC",
+ "branch": "claude/app-trial-paint-under-page",
+ "remote_session": "cse_01BSzJmxQWQk2hGrZUrkcgb9",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
