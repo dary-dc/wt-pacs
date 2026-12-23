@@ -32,9 +32,10 @@ class EveryServerServesTheWebSocket(unittest.TestCase):
         self.check("compose.yml", "compose.host.yml")
 
     def test_exact_publishes_its_tcp(self):
-        """`exact` publishes TCP 4434, the port its WebSocket is dialled on when its transport file names no `ws_url`."""
-        ports = {(p.get("published"), p.get("protocol")) for p in services("compose.yml")["exact"]["ports"]}
-        self.assertIn(("4434", "tcp"), ports)
+        """`exact` publishes TCP 4434, the port its WebSocket is dialled on when its transport file names no `ws_url`, onto
+        4433, the container port the server binds when started with no `--port`."""
+        ports = {(p.get("published"), p.get("target"), p.get("protocol")) for p in services("compose.yml")["exact"]["ports"]}
+        self.assertIn(("4434", 4433, "tcp"), ports)
 
 
 if __name__ == "__main__":
