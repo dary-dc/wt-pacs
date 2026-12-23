@@ -563,7 +563,9 @@ on the client's ingress). Arms: our server (`claude/policer-cause` `5201fcfd1`, 
 product `TransportSession` dialling and asking frame 0, or one `fetch` on a fresh connection, from before the dial to the last
 byte. Fixture: 467 835 seeded random bytes, frame 0 of `dbts_b1-q8-g8`'s size. Rows, probe and reading:
 `lab/policer-bundles/rows/2026-12-23/` on `claude/policer-bundles`
-(`7046612c6`).
+(`7046612c6`). A second run on the same harness (`51268283780`, rows `rows/2026-12-23-run2/` at `dbc9e6b8f`) repeats the setup
+check cell for cell and every verdict below (HOST `cubic-restart` 14 039 ms against 1 148 without offload and 1 892 for HTTP/2;
+BUNDLE `bbr` 8 of 8 visits failed again; WIRE W 907-1 151 ms against HTTP/2's 2 294).
 
 **The setup check (measured;** 20 trials, datagrams received of those sent; every cell as the protocol predicted).
 
