@@ -756,7 +756,7 @@ certificate's hash changed across each restart:
 
 One run each. The build needed this host's limits and proxy: `MEMLOCK` 8 MiB and `NOFILE` 20 000 (the sandbox's hard
 limits), the ports moved off 8765/4433, and apt pointed at HTTPS through the build CA in a scratch copy of the
-`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 5 s
+`Containerfile`; nothing in the images' contents differs. A fill across a restart rides `tries` × `redialMs`, about 6 s
 if each stale dial is refused at once, up to about 30 s if each waits out `dialMs`; whether that outlasts a `compose
 restart` is not measured.
 
@@ -1695,7 +1695,7 @@ throughput; only the radio cell's re-dials are read, its fill time varying 20–
 
 ### Re-dial and re-issue
 
-A dial that fails is retried `tries` times `redialMs` apart while anything is owed; then every owed
+A dial that fails is retried `tries` times, the tries starting `redialMs` apart, while anything is owed; then every owed
 frame is failed, once. On the new session the downloader issues exactly what the records still owe —
 the fill's remainder as a run, any outstanding ask again. Frames delivered, decoding or queued for a
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
@@ -1703,13 +1703,16 @@ sits behind the records rather than behind a session-level retry. **A resume is 
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
 resume happened, as `stats().resumedAt`.
 
-Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 5, dialMs: 5000 }`; `survival: false` turns it off,
+Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
 an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame
 last arrived**, across resumptions: a session that is accepted and then dies or stays silent before
 delivering spends one, as a refused dial does, and once they are spent what was owed is named.
 *Corrected 2026-10-03:* `tries` bounded the dials in one resumption only, so a server that accepted
 every dial and never sent was re-dialled for ever at a doubling wait. Eight dispatch clauses hold it,
 each mutated and seen to fail.
+*Changed 2026-12-23:* the wait after a failed dial was a full `redialMs`, so a dial Chrome held to its own 4 s
+handshake timeout across a short drop was followed a second late; the tries now start `redialMs` apart, and `tries` went
+from 5 to 6 to cover as long a loss ([`transport/evidence/redial-after-a-drop.md`](transport/evidence/redial-after-a-drop.md) §4).
 
 **`dialMs` doubles with each dial it ends, up to 120 s, and is 5 s again once a session opens.** Chromium
 throttles WebTransport dials per page (frames and dedicated workers share one bucket, so the exact series'

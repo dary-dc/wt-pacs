@@ -136,6 +136,62 @@ alert 46 is `certificate_unknown` (RFC 8446 §6.2), sent by the client.
   releases; three rounds a cell; one small codestream, 38 KiB a frame, so the four stale frames cost little here and more
   on a phone's link (*derived*, not measured). Behaviour only: no time here is a phone's.
 
+## 4. The fix: each dial traced, then the re-dial's wait (2026-12-23)
+
+### What a dial across the cut does (*measured*, Chrome; setup, not counted)
+
+Run 51279694064 at `a20adafe1`: Chrome 159.0.8154.59 alone, the rig of §3 with Chrome's own net-log per round
+(`--log-net-log`), 2 rounds a cell, seed 1224. Each WebTransport dial read by
+[`netlog.py`](../../../lab/redial-after-drop/netlog.py): [`rows/setup-trace/dials.txt`](../../../lab/redial-after-drop/rows/setup-trace/dials.txt).
+In all four cut rounds, the same sequence:
+
+1. The step after the cut ends the session: `Write failed with error: -108` (Chrome's `ADDRESS_INVALID`).
+2. The downloader dials again within 0.01 s. That dial's Initial is "sent" with no write error and resent on QUIC's
+   backed-off timer, at +0, +0.4, +1.1 and +2.4 s; nothing answers. Chrome ends it itself at +4.06 to +4.15 s:
+   `No recent network activity after 4119659us. Timeout:4s` (QUIC error 25), before the downloader's 5 s `dialMs`.
+3. A dial in flight at the restore sends nothing between its last resend and that end: in both `removed-3s` rounds it
+   ended at R+0.94 and R+1.09 s with no packet after R−0.66 s, so the path's return went unseen.
+4. The downloader then sleeps `redialMs` and dials again: started R+2.01 and R+2.25 s (1.06 and 1.16 s after the end;
+   the rest is the transport file's read), answered in 3 ms, painted R+2.05 and R+2.30 s. On `removed-20s` the same
+   cycle repeats every 5.2 to 5.4 s, five dials in all, the fifth (the last the budget allows) serving at R+1.0 and R+1.3 s.
+
+No `error 46` was seen (0 of 2 `removed-3s` rounds against 1 of 3 Chrome rounds in §3's counted run): why the client
+refused that crossing handshake stays undetermined, and the counted run below keeps the net-log to catch it.
+
+### The options, simplest first
+
+* **(1) Re-ask only what is still wanted, the frame on screen first.** Ruled out as the cause: the owed ask was written
+  0.01 s after the first ask on the new session in both `removed-3s` rounds (0.03–0.15 s after 40 left frames on
+  `removed-20s`), against a 1.1 s wait before the dial. Its cost grows with the frames left and the link (*derived*); it
+  is a question of its own (a group's keyframe must still go first), not this fix.
+* **(2) A fresh dial every `redialMs` while one is pending.** Ruled out by the browser's budget: each failed handshake
+  counts against a page for five minutes and delays its next dial ([`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
+  §Re-dial and re-issue, Chromium's throttle): a dial a second through a 20 s loss is about 20 failed handshakes, and from
+  the second each delays the next by 10·2^(n−1) ms, up to 60 s.
+* **(A) Tries start `redialMs` apart, not `redialMs` after a failure.** A dial Chrome held for 4 s is followed at once.
+  Chosen: it removes the 1 s step 4 adds, and leaves a dial refused at once as it was. Because a Chrome try then takes
+  about 4.2 s, not 5.3 s, `tries` goes from 5 to 6, so the budget still covers what it covered (about 25 s against 26 s,
+  *derived* from step 2's numbers); with 5, a 20 s loss would spend it just before the restore.
+
+What (A) cannot remove is step 3: the dial in flight at the restore is dead to it until Chrome ends it.
+
+### Predictions (*derived* from the trace and the change, before the counted run)
+
+* **Q1** (`removed-3s`): the fix paints at about R+1.0 s (the crossing dial's end, R+0.9–1.1 s, then a 3 ms dial), within
+  §1's 1.5 s, 3 of 3; the page before the fix at about R+2.0–2.3 s, as §3.
+* **Q2** (`removed-20s`): no frame shown failed with either; the fix paints within R+0–4.3 s, the page before it within
+  R+0–5.4 s; three rounds do not separate them.
+* **Q3** (`none`): the two pages the same (no dial is made).
+* **Refutes**: a fix round in `removed-3s` past 1.5 s, or any frame shown failed with the fix.
+
+### Protocol (counted)
+
+The rig of §3, Chrome only (Safari's cells wait on its stall with no cut, §3), two pages on the same host: **fix** (this
+branch) and **current** (the same tree with `client/transport/downloader.js` from `e8a4fba8e`, run.sh's `CURRENT`). Cells
+`none`, `removed-3s`, `removed-20s` × the two pages, three rounds each, 18 rounds in one seeded order (seed 1225), a fresh
+browser a round, the net-log kept. Read as §3: the owed frame's paint from the restore, failures shown, the owed ask's
+`ask written`; and each dial from the net-log. One `macos-26` runner.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
