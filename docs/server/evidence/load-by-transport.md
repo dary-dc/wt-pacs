@@ -303,8 +303,8 @@ stated with every CPU figure. The visit's limit stays 180 s (the slowest pilot f
 ## 7 · Results, 2026-12-23
 
 **Run.** Workflow run 51411941859 at `062401aa7`, the protocol as amended at `cf5c911b1` (§A2, §A3) pushed before it;
-the held cells' run 2 again as run 51417121178 after the driver stopped on a `/proc` race (its partial rows in
-`rows/stopped/`, not counted). 912 counted visits (main 672, second 168, held 72), every frame of every fill visit exact,
+the held cells' run 2 again as run 51417121178 at `58e405e8d` after the driver stopped on a `/proc` race (its partial
+rows in `rows/stopped/`, not counted). 984 counted visits (main 672, second 168, held 144), every frame of every fill visit exact,
 none timed out; rows in `lab/load-by-transport/rows/counted/`, `strace` visits in `rows/trace/`, the tables by
 `python3 lab/load-by-transport/summary.py lab/load-by-transport/rows/counted`. **Fixtures and limits**: one synthetic
 series (`dbts_b1`'s 50 frame sizes, random bytes, 107 407 602 B); GitHub `ubuntu-24.04` runners, 4 cores, the server on
@@ -340,11 +340,12 @@ never `worse` or `better`. The QUIC arms' kernel socket memory is 0.002–0.07 M
 from 1.31 × WS's a MB to 0.52 × and its CPU from 8.1 × to 5.6 ×, its bytes unchanged (2.43); WT-lean 2.65 × WS's CPU and
 1.08 bytes a byte, NQ-lean 4.65 × and 1.10.
 
-**The held cells** (clean, N = 16, run 1; run 2 below when it lands): **idle**, all 16 WS and WT sessions survived 60 s
+**The held cells** (clean, N = 16, six rounds a run; run 1 had no saturated visit, run 2's runner saturated the server's
+core in 52 of its 72, so the claims rest on run 1 and run 2 is quoted where it agrees): **idle**, all 16 WS and WT sessions survived 60 s
 in every round (Chrome keeps the WebTransport session alive with keep-alive off at the server); **reconnect**, every place
 back 0.27–0.31 s after the fill, WT sending 3.14 bytes a byte needed and WS 1.25; **killed**, WS's and WS-retries' places back in
-0.08–0.28 s, WT's and NQ's in 30.1–30.2 s (the idle timeout); **vanished**, WS's 16 places still held at 120 s in all six
-rounds, WS-retries' back in 41.4–49.4 s, WT's and NQ's in 30.0–30.2 s.
+0.08–0.28 s, WT's and NQ's in 30.1–30.2 s (the idle timeout); **vanished**, WS's 16 places still held at 120 s in all
+six rounds of both runs, WS-retries' back in 41.4–49.4 s (24.4–49.5 in run 2), WT's and NQ's in 30.0–30.2 s in both.
 
 **Predictions** (each against its rows; N = 64 was not run, so the N = 64 ones are judged at 16 and say so):
 * **P1 holds at N = 16**: WS's kernel memory on police and bursts 3.6–3.8 MB a session in both runs, over 1 MB. Its
@@ -356,7 +357,7 @@ rounds, WS-retries' back in 41.4–49.4 s, WT's and NQ's in 30.0–30.2 s.
   alike on `bbr` (0.23–0.49), where the sender overflows the queue and every gap is acknowledged at once; on `bbr-bound`
   Chrome's is 0.12–0.17 and quinn's 0.46–0.49, the 3–4 × §A1 read in source. NQ-ackfreq is within 1.5 × WT's (0.35 ×).
 * **P5 holds**: on police WT 2.07 / 2.63 and NQ 1.93 / 2.76 bytes a byte (N = 1 / 16), WS 1.07 / 1.10.
-* **P6 holds**: WS's vanished place not back by 120 s; WT's and NQ's within 35 s. WS-retries' 41–49 s misses its 40 s.
+* **P6 holds**: WS's vanished place not back by 120 s; WT's and NQ's within 35 s. WS-retries' 41–49 s (run 1) misses its 40 s.
 
 **Verdict by §5's rule** (WS on BBR the baseline; `aa_rule.py --bar 0.05` per run, WS′ the A/A copy; scope: the fixtures
 above, N = 1 and 16): **the native client as shipped (NQ) does not match the baseline**. It loses in both runs on the
