@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# The whole run on one macOS runner, Chrome and Safari interleaved (arguments go to drive.py). Writes run/.
+# docs/transport/evidence/redial-after-a-drop.md §3
+set -euo pipefail
+ADDR=10.77.0.1
+FRAMES=80
+cd "$(dirname "$0")/../.."
+HERE=lab/redial-after-drop
+RUN=$HERE/run
+BIN=target/release
+rm -rf "$RUN" && mkdir -p "$RUN/frames"
+OPENSSL=openssl
+command -v brew >/dev/null && [[ -x "$(brew --prefix openssl@3 2>/dev/null)/bin/openssl" ]] && OPENSSL="$(brew --prefix openssl@3)/bin/openssl"
+
+{
+  sw_vers
+  echo "Safari $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"
+  echo "Chrome $(defaults read '/Applications/Google Chrome.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
+  echo "chromedriver: ${CHROMEWEBDRIVER:-unset}"
+  uname -m
+} > "$RUN/where.txt" 2>&1
+sudo ifconfig lo0 alias "$ADDR"
+
+digest="$(cat client/contract/frames/grey-16.xxh3)"
+for i in $(seq -f %03g 0 $((FRAMES - 1))); do cp client/contract/frames/grey-16.j2c "$RUN/frames/$i.htj2k"; done
+python3 - "$RUN/metadata.json" "$FRAMES" "$digest" <<'PY'
+import json, sys
+out, n, d = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+json.dump({"frameCount": n, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT",
+           "window": {"center": [30000], "width": [60000], "function": "LINEAR"},
+           "digests": {"algorithm": "xxh3-64", "frames": [d] * n}}, open(out, "w"))
+PY
+"$BIN/pack-series" --metadata "$RUN/metadata.json" --frames "$RUN/frames" --output "$RUN/series.sbnd"
+
+# A local root trusted by the System keychain, and a leaf it signs that meets Apple's TLS rules: short-drops' own.
+"$OPENSSL" ecparam -name prime256v1 -genkey -noout | "$OPENSSL" pkcs8 -topk8 -nocrypt -out "$RUN/ca.key"
+"$OPENSSL" req -x509 -new -key "$RUN/ca.key" -sha256 -days 10 -subj "/CN=redial root" -out "$RUN/ca.pem" \
+  -extensions v3_ca -config <(printf '[req]\ndistinguished_name=dn\n[dn]\n[v3_ca]\nbasicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n')
+"$OPENSSL" ecparam -name prime256v1 -genkey -noout | "$OPENSSL" pkcs8 -topk8 -nocrypt -out "$RUN/leaf.key"
+"$OPENSSL" req -new -key "$RUN/leaf.key" -subj "/CN=localhost" -out "$RUN/leaf.csr"
+"$OPENSSL" x509 -req -in "$RUN/leaf.csr" -CA "$RUN/ca.pem" -CAkey "$RUN/ca.key" -CAcreateserial -sha256 -days 10 \
+  -out "$RUN/leaf.pem" -extfile <(printf "basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=IP:$ADDR,IP:127.0.0.1,DNS:localhost\n")
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$RUN/ca.pem"
+SPKI=$("$OPENSSL" x509 -in "$RUN/leaf.pem" -pubkey -noout | "$OPENSSL" pkey -pubin -outform der | "$OPENSSL" dgst -sha256 -binary | base64)
+
+echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport.json"
+"$BIN/series-server" --port 4433 --bind 0.0.0.0 --allow-origin http://127.0.0.1:8765 --series "$RUN/series.sbnd" \
+  --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
+SERVER=$!
+python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport.json" > "$RUN/page.log" 2>&1 &
+PAGE=$!
+trap 'kill $SERVER $PAGE 2>/dev/null || true; sudo ifconfig lo0 alias "$ADDR" 2>/dev/null || true' EXIT
+for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8765/ && break; sleep 1; done
+cat "$RUN/where.txt"
+
+sudo safaridriver --enable
+python3 "$HERE/drive.py" --out "$RUN" --addr "$ADDR" --spki "$SPKI" "$@"
