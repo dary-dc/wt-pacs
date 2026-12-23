@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-23 08:56 UTC
-heartbeat: 2026-12-23 09:04 UTC
+heartbeat: 2026-12-23 09:05 UTC
 by: XB6Lb2Bz
-outputs: claude/fetch-fill-phone-tools 3fb94ef17
+outputs: claude/fetch-fill-phone-tools 4b6e74482
 
 ## Plan
 Decides nothing itself: makes the phone's trial of (b) against (a) at its best runnable in one short sitting.
@@ -14,6 +14,7 @@ Checked by: the workflow green with every arm's rows, `trial` reading them, its 
 
 ## Resume
 
+2026-12-23 09:05 UTC: 4b6e74482: trial reads the wait a switch added; dry run 51293632843 at 4b6e74482 in progress (51293305885 cancelled, at the earlier reading). Next: the protocol section in frames-over-http3.md (docs only, no rerun), then the run's artifact into frames-over-http3/2026-12-23-phone-dry/
 2026-12-23 09:04 UTC: 3fb94ef17: scripts and the emulator workflow pushed; dry run 51293305885 in progress. Next: the protocol section in frames-over-http3.md, then read the run (gh api .../actions/runs/51293305885), commit its rows under frames-over-http3/2026-12-23-phone-dry/
 2026-12-23 09:01 UTC: 06f1a886c: handover.py --order and trial, tested. Next: fetch_fill_server.sh, fetch_fill_phone.sh, the emulator workflow, then the protocol section in frames-over-http3.md
 2026-12-23 08:56 UTC: claimed. Next: the brief.
