@@ -117,7 +117,7 @@ GitHub's `ubuntu-24.04` runners (4 cores), the runner's Chrome 158 headless, a k
 random loss), one cell. Times from a runner are compared only between visits of this run. A cause shown here is shown
 for Chrome on Linux against this server on this shaper; a phone's stack or a real path may add or remove it.
 
-*§6 is run 1; §7 the second stage, fixed before its rows; §8 its results; §9 for the owner.*
+*§6 is run 1; §7 the second stage, fixed before its rows; §8 its results; §9 for the owner; §10–§12 the clock-at-start patch; §13–§14 why its window stayed small; §15–§17 the patch with its first sample.*
 
 ## 6 · Run 1, 2026-12-23 (measured)
 
@@ -462,3 +462,66 @@ goes to quinn is the owner's.
 * **The second check, run `6`** (fixed with run 5's rows in hand, before its own): the same arms, seed, tests and
   predictions at `300-40`, where §2's WT was late in 28 of 30; plan `lab/wt-start-mode/plan-first-sample.json` with that cell.
 * **Fixtures and limits:** §5's.
+
+## 16 · The patch with its first sample: runs 5 and 6, 2026-12-23 (measured)
+
+Run 5: 51383286279 at `b183b60c4`, cell `1000-40`, page `f8443d20a` (smoke 51381347319, 6 visits, not counted: every
+step present, both patched servers' banners as built). Run 6: 51387485467 at `4816a362b`, cell `300-40`, page
+`514dc6f79`. GitHub `ubuntu-24.04`, Chrome 158 headless, check 1 passed in both, 60 visits each, none failed, every
+frame exact. Rows `lab/wt-start-mode/rows/{1000-40-run-5,300-40-run-6}.jsonl`, traces `rows/trace/{1000-40-5,300-40-6}-*`,
+readings `rows/split-run-{5,6}.md`. Two pushes of rows re-ran run 5's plan (51387441880, 51387475909); both were
+cancelled and none of their rows is used.
+
+| cell | arm | late (F0 ≥ 350 ms) | F0 median (range) | held | window past Startup | plain F, ms | jump J median |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1000-40 | WT, today's `bbr` | 19 of 20 | 486 (218–543) | 0 | 18.8–38.5 MB (19) | 789–890 | 107 |
+| 1000-40 | WTs, the clock only | 0 | 269 (261–316) | **6** | 0.26–0.43 MB (6) | 572–624; **2 128, 4 039** | 107; **372, 388** |
+| 1000-40 | WTf, with the line | **0** | 269 (265–273) | **0** | 31.7–39.5 MB (3) | 571–580 | 107 |
+| 300-40 | WT | 13 of 20 | 485 (211–541) | 0 | 11.2–23.6 MB (19) | 1 117–1 488 | 344 |
+| 300-40 | WTs | 1 | 279 (273–497) | **5** | 0.26 MB (5) | 1 171–1 398; **3 985, 4 148** | 376 |
+| 300-40 | WTf | **0** | 278 (273–293) | **0** | 22.7 MB (1) | 1 171–1 205 | 385 |
+
+"Window past Startup": the visit's end, among those whose BBR left Startup (their count); the others stayed in Startup.
+
+**The three tests (§15), WTf:**
+
+| test | 1000-40 | 300-40 |
+| --- | --- | --- |
+| (1) late starts no more than WTs's | 0 against 0: pass | 0 against 1: pass |
+| (2) no visit held | 0 of 20: pass | 0 of 20: pass |
+| (3) F0 median − WT's, 95 % interval not wholly above 0 | −218 ms (−232 to −189): pass | −207 ms (−229 to +10): pass |
+
+**Reported, not judged:**
+
+* **F0 against today's fast start.** WTf's 269 and 278 ms are ~50 ms above WT's few fast visits (218 at 1000-40, one
+  visit; 236 at 300-40, seven): the line does not change Startup's growth from 240 KB (§11, §13), so WTf's first image
+  is WTs's, not today's lucky one. It is 210–220 ms ahead of today's median, because today is late in 13–19 of 20.
+* **Jumps at 300-40:** WTf's median 385 ms against WT's 344 (ranges 309–514 and 134–469); equal at 1000-40 (107).
+* **Bytes sent twice (quinn's lost count).** At 1000-40 one or two visits an arm, ≤ 32 KB. At 300-40 every visit of
+  every arm: medians 10.3 MB (WT), 10.8 (WTs), 11.5 (WTf) a visit of ~35 MB, while the shaper dropped a median 718–779
+  packets a visit. quinn counted ~7 100–8 000 packets lost a visit, and in one visit read (WTs, round 0) it sent 33 123
+  packets while 24 210 crossed the shaper, the client's received datagrams: most of what quinn resent was lost
+  before the shaper, on the server's side of the rig (*measured*; where is not read). The same in all three arms, so not
+  this patch's; the rig's "no drop at the shaper" does not see it.
+* **Against §15's predictions:** all held (no ProbeRtt before frame 0 in WTf, every visit fast, F0 ~270–280 ms, none
+  held, fills as WTs's unheld ones) but one: 17 and 19 of 20 WTf visits never left Startup, and the 4 that did ended at
+  22.7–39.5 MB, above the predicted 13–29.
+
+**Verdict, scoped (§5's fixtures, two cells at 40 ms, the first ~1.5 s of a connection):** the patch with its first
+sample passes all three tests in both cells. It removes the late start (0 of 40 against today's 32 of 40) and the held
+window (0 of 40 against the clock-only patch's 11 of 40); its first image is ~50 ms behind today's fast visits and ~210
+ms ahead of today's median. **Proposed to the owner** for the product's build or for quinn. Not read: 10 s in, other
+round trips, loss, a phone, another browser; the losses before the shaper at 300-40 have their own reading (the
+queue's row LOST-BEFORE-THE-SHAPER).
+
+## 17 · For the owner, in plain words (the patch with its first sample)
+
+We put back the one line from Google's original that quinn's copy lost, and ran today's server, the earlier patch and
+the patch with that line side by side on the test link at two speeds. With the line, no visit started late (today: 32
+of 40 did) and no visit got stuck with a tiny sending window (the earlier patch: 11 of 40 did). The first image arrives
+in about 270–280 ms every time: about 50 ms slower than today's lucky visits, but about 210 ms faster than today's
+typical one, which is late. Nothing else got worse that we judged; jumps at the slower speed were ~40 ms slower in the
+middle, not judged. So it is worth proposing. Whether it goes into our build (a patch we carry) or to quinn's
+maintainers (it fixes their copy of Google's code) is your call. Separately, at 300 Mbit/s every server, today's
+included, resends about a third of the bytes, mostly lost before the test link's shaper; that has its own reading
+queued, and it is not caused by this patch.

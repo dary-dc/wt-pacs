@@ -109,8 +109,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   mode (run 1); stage 2 (no net log) showed it: quinn's BBR
   enters ProbeRtt at the first acknowledgement. The clock-at-start patch, lab only (WT-START-PROBE-RTT-FIX,
   draft PR 739 into that branch): no late start, but a ~0.3 MB window after Startup in 7 of 20 visits; not proposed.
-  Why (12-23, `claude/wt-start-window-read`): the patch leaves BBR's `min_rtt` at zero; a one-line fix proposed (§13).
-  Owed: the reviews of the three; the owner's word on a rig run with the fix.
+  Why (12-23, `claude/wt-start-window-read`, PR 744): `min_rtt` left at zero; the line put back (§13), run (§16):
+  no late start, no held window. Owed: the reviews; the owner's word (build or quinn).
 * On the relay: the ask's wait (T3); the initial window at loaded RTTs (T2). T5 on a phone.
 * On the relay: the exact frames under 1 and 3 % loss at 40 and 150 ms, WT against WS, HTTP/2 and HTTP/3 `fetch` on
   BBRv1 (pre-registered 2026-12-22, PR 603; reviewed, four blockers, amended in place the same day at `97962bda9`; its
