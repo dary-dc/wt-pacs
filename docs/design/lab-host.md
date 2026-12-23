@@ -419,10 +419,13 @@ it arrives. *Corrected 2026-12-23*: it was a `tbf … limit 3kb` below netem, wh
 every packet that is due into its child before it hands one on (`net/sched/sch_netem.c`, `netem_dequeue`, **theory** read
 from the source), so a send of n datagrams reached a queue of two at once and lost all but two whatever the bucket held
 (**measured** on a GitHub-hosted runner, kernel as the run logs it: sends of 3, 7, 24 and 32 datagrams of 1 200 B, the
-bucket full, arrived 2 each in 5 of 5 trials). A `police` before the device's segmentation (`clsact` egress) would judge a
-send whole instead, a bundle policer. Now, on the same runner and probe: 3, 7 and 24 arrive whole and 32 arrives 26
-(32 kB ÷ 1 242 B on the wire = 26.4, **derived**) in 5 of 5 trials, and the police decides 330 times for 330 datagrams.
-The check is in `lab/host/egress-profile_test.sh` and fails on both the old queue and a `clsact` police. Rows measured
+bucket full, arrived 2 each in 5 of 5 trials). A `police` before the device's segmentation (`clsact` egress) judges a
+send whole instead, a bundle policer (**measured**, same probe: 3, 7 and 24 whole, 32 none, 20 decisions for 330
+datagrams). Now, on the same runner (kernel 7.0.0-1020-azure, iproute2 6.1.0): 3, 7 and 24 arrive whole and 32 arrives 26
+(32 kB ÷ 1 242 B on the wire = 26.4, **derived**) in 5 of 5 trials, and matchall's rule hits are 330 for 330 datagrams (the
+action's own packet count counts a bundle's datagrams, so it cannot tell). The check is in `lab/host/egress-profile_test.sh`,
+run by `.github/workflows/policer-profile.yml` with both as mutants, each failing it (run 51278658988, rows in
+`lab/host/rows/policer-profile-2026-12-23/`). Rows measured
 under the old `policer-10` measured that queue, not a policer: [`../transport/evidence/h3-fetch.md`](../transport/evidence/h3-fetch.md).
 **Tested** as the
 two above, in the same namespaces (*measured* on a GitHub-hosted runner, PROFILES-OF-INTEREST): each profile's arguments as
