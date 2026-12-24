@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:51 UTC
-heartbeat: 2026-12-24 20:56 UTC
+heartbeat: 2026-12-24 20:59 UTC
 by: LD158GPq
-outputs: claude/app-network-callback-times, 229c7b37d
+outputs: claude/app-network-callback-times, 18462c23e
 
 ## Resume
 
+2026-12-24 20:59 UTC: 18462c23e: page pre-registered (docs/native/evidence/network-callback-times.md); app e61f9b411; reader 229c7b37d. Next: workflow .github/workflows/network-callback-times.yml push, read the run, commit its rows, Results.
 2026-12-24 20:56 UTC: 229c7b37d: reader lab/devices/callback_times.py + test (12 mutants killed), phone_net TZ=UTC + rule + NetworkCallbacks tag. Next: the app lab/devices/network-callbacks, then page docs/native/evidence/network-callback-times.md pushed before the CI workflow.
 2026-12-24 20:53 UTC: Claimed 20:52; branch claude/app-network-callback-times from release-v0 c5089e005 (not pushed yet). Next: app lab/devices/network-callbacks, reader + tests, page docs/native/evidence/network-callback-times.md, CI workflow.
 2026-12-24 20:51 UTC: claimed. Next: the brief.
