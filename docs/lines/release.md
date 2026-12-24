@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-23 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight, `main` by a PR; 2026-12-23 the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -99,9 +99,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **`main` by a reviewed PR** (2026-12-21): a design, nothing built, [`../deploy/evidence/main-by-pr.md`](../deploy/evidence/main-by-pr.md),
-  recommends copying the release's images to `main`'s commit, merge-commit method only, `main` merged into the release
-  before each release PR; review's findings closed 2026-12-21 (PR 578), the blind re-review found them closed, no blocker; the owner reads it first.
+* **`main` by a reviewed PR** (2026-12-21 design, PR 578; built 2026-12-24 on `claude/main-by-pr`, draft PR into this
+  branch): [`../deploy/evidence/main-by-pr.md`](../deploy/evidence/main-by-pr.md) §8. Owed: its blind review; the ruleset's
+  change and §4's probe, the owner's.
 
 ## PRs
 

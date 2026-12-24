@@ -1,8 +1,8 @@
 # How the release reaches `main` by a reviewed PR, and the deploy runs `main`'s commit
 
 *The question (the owner, 2026-12-20):* the release reaches `main` by an ordinary reviewed PR merge, waits for CI, and
-the deploy runs the commit that is on `main`, with no push to `main` from a laptop and no rule bypassed. A design,
-nothing built: the owner reads it first. Written 2026-12-21. Labels: **source** (quoted verbatim), **read** (the
+the deploy runs the commit that is on `main`, with no push to `main` from a laptop and no rule bypassed. A design
+written 2026-12-21; option (b) built 2026-12-24 (§8), the ruleset still unchanged. Labels: **source** (quoted verbatim), **read** (the
 repository's files or GitHub's API, at the date given), **measured**, **shown** (run once on a throwaway repository),
 **theory**.
 
@@ -135,8 +135,8 @@ the release ran. Neither image is tested as an image by CI (§1): what (a) loses
 
 **(b) keeps the bytes the release already ran.** **Theory**: the copy references the release's per-platform manifests by
 digest, so the layers and config `main`'s tag names are the ones the release's deploy ran (and any check made there);
-CI tested the source and its own build, not these images (§1). Whether the
-copied index's own digest equals the source's is not checked. It needs the checkout's history (`fetch-depth: 0`, or the
+CI tested the source and its own build, not these images (§1). The copied index's own digest equals the source's:
+**shown** 2026-12-24 (§8), for a copy of one index, where 2026-12-21 had it unchecked. It needs the checkout's history (`fetch-depth: 0`, or the
 release branch fetched) to find the tree.
 
 **(c)** costs nothing in CI but puts the lookup on the host. **Read** (`deploy/deploy.sh` lines 55-59, `deploy/README.md`
@@ -182,3 +182,42 @@ release's history, so the next release's PR conflicts. Rebuilding on `main` (you
 minutes and deploys images no release ran (one package is fetched unpinned); note CI tests the source, not the images,
 either way. `main` took four changes of its own last week (the queue's tooling), so the copy would often find no match;
 merge `main` into the release before each release PR, as on 12-17, or send those changes through the release branch. A merge queue would be neater but needs an organization-owned repository.
+
+## 8 · Built, 2026-12-24 (option (b), as §5 and §6 write it)
+
+*The owner, 2026-12-24:* "`main` should move by a pull request, not by a push." Built on `claude/main-by-pr`; the
+ruleset is not changed (§4 is the owner's), and nothing ran against `main` or a released tag.
+
+**What was built.** `deploy/name-main-images.sh <main commit> <release ref>` walks the release ref's history for
+commits whose tree is `main`'s, takes the newest whose five images (`wt-pacs-server` at `<sha>`, `<sha>-dev`,
+`<sha>-stats`; `wt-pacs-web` at `<sha>`, `<sha>-dev`) all answer `docker buildx imagetools inspect`, and only then runs
+`docker buildx imagetools create -t <image>:<main><suffix> <image>:<release><suffix>` for each. No commit so: exit 1,
+naming each candidate's missing images, nothing named. `.github/workflows/main-images.yml` runs it on every push to
+`main` (`fetch-depth: 0`, so `origin/claude/release-v0` is there; `packages: write`). No image is rebuilt.
+
+**Checked, stub** (`deploy/name-main-images_test.sh`, in the gate's deploy step; a scratch repository, a stub `docker`
+whose registry is a file of refs): equal trees, five names made, each to the same kind; `main` with a change of its own,
+refused, nothing named; a release commit lacking `wt-pacs-web:<sha>-dev`, refused, that image named, nothing named; two
+release commits with the tree, the newer without images, the older lends them. **Mutated**, each killed (failing checks
+in brackets): tree match dropped (2), image check dropped (3), `-stats` dropped (2), source and target swapped (2), stop
+at the first tree match (2).
+
+**Shown, a real registry on throwaway names** (run 51473050680, `aabf74df3`'s `main-images-show.yml`, removed after:
+GitHub's `ubuntu-24.04`, buildx v0.39.1, the `registry:2` service at `localhost:5000/show`, each source image a copy of
+`busybox:1.37`'s multi-platform index, 8 platforms with attestations; a scratch repository as §3's):
+equal trees, exit 0, all five of `main`'s names point at an index whose digest equals the release name's
+(`sha256:5b0da975…` both), and `docker pull` of `main`'s web name succeeds; `main` with its own change, exit 1, "no
+commit of claude/release-v0 with …'s tree has its images: nothing named"; one `-dev` image missing, exit 1, the missing
+name given, and none of `main`'s five names exists afterwards. Raw rows: [`main-by-pr/show-2026-12-24.txt`](main-by-pr/show-2026-12-24.txt).
+
+**Limits.** The stand-in images are busybox's, not the release's two-platform indexes (same kind of object: an index
+copied whole); ghcr.io's own behaviour under `imagetools create` (its auth, its cross-tag mount) is **not shown**, only
+the release's own `manifest` job, which uses the same command there, is evidence for it. Not timed. §4's probe (a PR
+merges with 0 approvals, the image checks on its head count, only the merge commit offered, a laptop push refused) is
+still owed and is the owner's, since it changes a ruleset.
+
+**In plain words.** The job is built and tested: when `main` moves, it finds the release commit with exactly
+`main`'s files and gives its images `main`'s commit as a second name, the very same image (the same digest), in a
+few seconds of copying index entries, never a rebuild. If `main` holds anything the release does not, or an image is
+missing, it fails, says which, and names nothing, so `deploy.sh` refuses `main`'s commit as it does today. What is left is your
+click on the ruleset: the settings are in the PR's body.
