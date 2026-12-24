@@ -20,6 +20,7 @@ import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
 private const val STEPS = 10
+private const val IDLE_MS = 60_000L
 
 /**
  * The visit of docs/native/evidence/compose-app.md §The visit: the plan is the core's, so the visit only says which
@@ -80,6 +81,15 @@ class Visit(private val host: Host) {
         paint(i, keep)
     }
 
+    /** docs/native/evidence/idle-session-redial.md §Protocol: nothing asked for IDLE_MS, then the one frame `i`. */
+    private suspend fun next(i: Int) {
+        delay(IDLE_MS)
+        val asked = now()
+        core.show(i, 1)
+        until("frame $i held", 120) { arrived.containsKey(i) }
+        step("next", "i" to i, "waitMs" to now() - asked)
+    }
+
     /** The core's events, waited for on another thread and taken on the visit's own. */
     private fun pump(scope: CoroutineScope) = scope.launch(Dispatchers.Default) {
         while (open) {
@@ -117,29 +127,31 @@ class Visit(private val host: Host) {
             step("open")
             core.open(visit["url"]!!.jsonPrimitive.content, visit["cert"]!!.jsonPrimitive.content, meta.toString(), host.files)
             pump(scope)
-            // The change visit asks frame 0 alone, then the rest once the runner has taken Wi-Fi away.
-            core.show(0, if (kind == "change") 1 else 0)
+            // The change and idle visits ask frame 0 alone; the change visit the rest once the runner has taken Wi-Fi away.
+            core.show(0, if (kind == "change" || kind == "idle") 1 else 0)
             until("first frame", 120) { arrived.containsKey(0) }
             paint(0, "first")
             step("first", "exact" to arrived[0])
             save(kind, n)
-            if (kind == "change") {
-                host.write("ready-change.json", "{}")
-                until("the runner's go", 120) { host.read("go") != null }
-                step("go")
-                core.show(0, 0)
+            if (kind == "idle") next(mid) else {
+                if (kind == "change") {
+                    host.write("ready-change.json", "{}")
+                    until("the runner's go", 120) { host.read("go") != null }
+                    step("go")
+                    core.show(0, 0)
+                }
+                until("fill", 600) { state().let { it["exact"]!!.jsonPrimitive.int + it["inexact"]!!.jsonPrimitive.int == n } }
+                val s = state()
+                fill = obj("exact" to s["exact"], "inexact" to s["inexact"])
+                step("fill", "fillMs" to core.sinceOpen(), "seen" to fill)
+                if (kind == "change") {
+                    runCatching { until("both changes", 120) { networks >= 2 } }.onFailure { errors += obj("scope" to "change", "reason" to it.message) }
+                }
+                show(mid, "jump")
+                step("jump", "i" to mid, "lastShown" to shown.last())
+                for (k in 1..STEPS) show((mid + k) % n, if (k == STEPS) "scroll" else "")
+                step("scroll", "i" to (mid + STEPS) % n, "lastShown" to shown.last())
             }
-            until("fill", 600) { state().let { it["exact"]!!.jsonPrimitive.int + it["inexact"]!!.jsonPrimitive.int == n } }
-            val s = state()
-            fill = obj("exact" to s["exact"], "inexact" to s["inexact"])
-            step("fill", "fillMs" to core.sinceOpen(), "seen" to fill)
-            if (kind == "change") {
-                runCatching { until("both changes", 120) { networks >= 2 } }.onFailure { errors += obj("scope" to "change", "reason" to it.message) }
-            }
-            show(mid, "jump")
-            step("jump", "i" to mid, "lastShown" to shown.last())
-            for (k in 1..STEPS) show((mid + k) % n, if (k == STEPS) "scroll" else "")
-            step("scroll", "i" to (mid + STEPS) % n, "lastShown" to shown.last())
             view = Json.parseToJsonElement(host.viewRect())
         } catch (e: Throwable) {
             errors += obj("scope" to "visit", "reason" to (e.message ?: e.toString()))
