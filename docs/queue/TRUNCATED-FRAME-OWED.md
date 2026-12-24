@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 05:23 UTC
-heartbeat: 2026-12-24 05:45 UTC
+heartbeat: 2026-12-24 05:54 UTC
 by: s3ZiR2hP
-outputs: claude/truncated-frame-owed 915c790df PR 810; claude/truncated-frame-owed-port 6204ea562; claude/truncated-frame-owed-run e627d6271 (run 51518750435)
+outputs: claude/truncated-frame-owed 915c790df PR 810; claude/truncated-frame-owed-port 6204ea562; claude/truncated-frame-owed-run b97bb5ba3 (run 51518750435)
 
 ## Resume
 
+2026-12-24 05:54 UTC: Rerun done: 6/6 painted exact once at Wi-Fi loss (b97bb5ba3 on claude/truncated-frame-owed-run); PR 810 body updated. Next: ledger.py done.
 2026-12-24 05:45 UTC: Still waiting on run 51518750435 (port leg); PR 810 open. Then: artifact change-frame-port-fixed -> claude/truncated-frame-owed-run docs/app/evidence/change-with-frame-on-wire/run-51518750435-e627d6271/port/, verdict.py port, dated section.
 2026-12-24 05:35 UTC: Draft PR 810 (claude/truncated-frame-owed 915c790df into claude/release-v0); gate --quick stops at prerequisites (no WASM build/wasm-pack) — named. Waiting on run 51518750435; then download artifact change-frame-port-fixed into claude/truncated-frame-owed-run docs/app/evidence/change-with-frame-on-wire/run-51518750435-e627d6271/port/, verdict.py port, dated section.
 2026-12-24 05:34 UTC: Rerun pushed: claude/truncated-frame-owed-run e627d6271, run 51518750435 (app-change-frame-fixed, port 6 pairs, PORT_TREE 6204ea562). Next: gate on claude/truncated-frame-owed (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/TRUNCATED-FRAME-OWED/gate.log), draft PR into claude/release-v0; then wait on the run (gh api repos/dary-dc/wt-pacs/actions/runs/51518750435), download artifact change-frame-port-fixed, verdict.py port, evidence section.
