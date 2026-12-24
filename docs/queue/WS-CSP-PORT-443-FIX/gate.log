@@ -1,0 +1,16 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== by hand, 2026-12-24T05:54:41Z, at bb5fe414a
+comment budget ok
+line docs checked (release.md 12285)
+deploy/deploy_test.sh: rc=0 fails=0
+deploy/entrypoint_test.sh: rc=0 fails=0
+deploy/host-setup_test.sh: rc=0 fails=0
+deploy/push-image_test.sh: rc=0 fails=0
+deploy/renew_test.sh: rc=0 fails=0
+deploy/server_start_test.sh: rc=0 fails=0
+deploy/web-files_test.sh: rc=0 fails=0
+deploy/agent_test.py: rc=0
+deploy/compose_test.py: rc=0
+deploy/visit_kept_test.py: rc=0
