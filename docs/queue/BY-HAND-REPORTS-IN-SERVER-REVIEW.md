@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 13:28 UTC
-heartbeat: 2026-12-24 13:42 UTC
+heartbeat: 2026-12-24 13:48 UTC
 by: w5q5SgT4
-outputs: (none yet)
+outputs: claude/by-hand-reports-review-mutant e73df1883; claude/release-by-hand-reports-review 7876a9ae2; fix rows appended
 
 ## Plan
 
@@ -23,3 +23,10 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 2026-12-24 13:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: not ready to merge; one blocker, fix row appended. Findings: `docs/queue/BY-HAND-REPORTS-IN-SERVER-REVIEW/findings.md`.
+B1: PR 818 (`claude/by-hand-reports` `af18cf444`) merged onto `claude/reports-in-server-build` `6280cb2bf` cleanly (`7876a9ae2`, mirror `claude/release-by-hand-reports-review`), but CI's gate (run 51595189866) is red in `gate (product)`: `check_links.py` flags `server-alone.md:230` naming the removed `deploy/nginx/visit-report.conf` without a removal word. Appended BY-HAND-REPORTS-IN-SERVER-FIX (one line of that page) and its review.
+Holding (*measured*, from the API and raw rows): run 51592451849 green on all four runners; the author's mutant red at step 9; plan (a) as briefed, nothing outside the brief, no simpler form found.
+The review's own mutant (no `/reports` mount; `claude/by-hand-reports-review-mutant` `e73df1883`, run 51595036003, one x86-64 runner): red at the workflow's kept count, but healthy and passing step 9's 204 (m2: the page's check cannot see where reports land). m1: a capital after a semicolon in `docs/lines/release.md`.
+Limits: GitHub runners, images built on the runner, one day's file; local gate stops at prerequisites (log here). No line doc touched: the review owns no branch of the line but its mutant.
+For the owner, in plain words: the change itself is right. A hand-installed host now keeps visit reports in the server, as the standard deploy does, and it passed on four fresh machines. One sentence in its design page names a deleted file in a way the repository's link checker rejects, so the full test suite fails after the merge. A one-line fix is queued. Separately, the page's final check cannot tell whether reports are saved to the host's folder. The automated test does catch that, but a person following the page by hand would not.
