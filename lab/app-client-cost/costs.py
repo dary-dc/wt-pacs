@@ -7,14 +7,14 @@ import statistics
 import sys
 from pathlib import Path
 
-ARMS = ("kept", "compose", "browser")
+PACKAGES = {"kept": "net.wtpacs.viewershell", "compose": "net.wtpacs.composeapp", "browser": "com.android.chrome"}
+ARMS = tuple(PACKAGES)
 MEASURES = ("peak_kb", "after_kb", "cpu_ticks")
 
 
-def cost(samples: list) -> dict:
-    """Peak and last summed PSS; processor ticks summed per pid, less what a pid already had in the first sample."""
+def cost(samples: list, before: dict) -> dict:
+    """Peak and last summed PSS; processor ticks summed per pid, less what `before` (pid: ticks before the launch) held."""
     sums = [sum(p["pss_kb"] for p in s["procs"]) for s in samples]
-    first = {p["pid"]: p.get("ticks", 0) for p in samples[0]["procs"]} if samples else {}
     last = {}
     for s in samples:
         for p in s["procs"]:
@@ -23,10 +23,19 @@ def cost(samples: list) -> dict:
     return {
         "peak_kb": max(sums, default=0),
         "after_kb": sums[-1] if sums else 0,
-        "cpu_ticks": sum(t - first.get(pid, 0) for pid, t in last.items()),
+        "cpu_ticks": sum(t - before.get(pid, 0) for pid, t in last.items()),
         "samples": len(samples),
         "names": sorted({p["name"] for s in samples for p in s["procs"]}),
     }
+
+
+def before_launch(visit_dir: Path, arm: str, samples: list) -> dict:
+    """Each pid's ticks in the sample taken before the launch; a run without one, the first sample less the arm's package,
+    which run.sh force-stops before every launch."""
+    pre = visit_dir / "before.jsonl"
+    procs = json.loads(pre.read_text())["procs"] if pre.exists() else [
+        p for p in (samples[0]["procs"] if samples else []) if not p["name"].startswith(PACKAGES[arm])]
+    return {p["pid"]: p.get("ticks", 0) for p in procs}
 
 
 def exact_page(result: dict) -> bool:
@@ -49,7 +58,7 @@ def rows(out: Path):
         samples = [json.loads(line) for line in (d / "samples.jsonl").read_text().splitlines() if line.startswith("{")]
         visit = json.loads((d / "visit.json").read_text())
         exact = verdicts.get(rnd, False) if arm == "compose" else exact_page(visit.get("result"))
-        yield {"round": int(rnd), "arm": arm, "exact": exact, **visit, **cost(samples)}
+        yield {"round": int(rnd), "arm": arm, "exact": exact, **visit, **cost(samples, before_launch(d, arm, samples))}
 
 
 def ratios(all_rows: list) -> dict:

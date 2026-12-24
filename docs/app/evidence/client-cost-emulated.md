@@ -30,7 +30,9 @@ GitHub `ubuntu-24.04` runner, the series' servers on the runner, reached at `10.
 
 * **K, the page kept**: `lab/viewer-shell` at `claude/app-trial-no-socket` `63d2333c8`, the product's page in the image's
   own Android System WebView, its frames over the message port (`LINK=messages`: no socket in the phone), the app's
-  QUIC to `series-server --raw-quic`.
+  WebSocket (`Carrier.kt`, OkHttp) over `adb reverse` to `loopback-relay` on the runner, which holds the QUIC to
+  `series-server --raw-quic` (`lab/viewer-shell/serve.sh`). *Corrected 2026-12-24*: this said "the app's QUIC"; K's
+  counted processes pay neither QUIC nor TLS, which C's pays, so K's processor time is short of a native part's by that.
 * **C, no web view**: `lab/compose-app` at `claude/app-trial-compose` `91cd4ac4e`, Compose with the Rust core by UniFFI
   and native decoders, to its own `series-server --raw-quic`.
 * **B, the shipped viewer in Chrome**: the same page tree as K (that commit's `client/`), served by `server/dev-server.py`
@@ -60,7 +62,10 @@ A sampler on the runner, every 2 s from the launch to 15 s after the visit's end
   process whose name starts with the web view provider's package (K), `com.android.chrome` and its sandboxed and
   privileged processes (B), the app's process (C). Peak: the largest sum sampled; after: the last sample.
 * **Processor**: `/proc/<pid>/stat` utime + stime (clock ticks, `getconf CLK_TCK` on the device recorded) of each such
-  process at its last sample, summed over the visit's processes; a process gone before a sample counts to its last one.
+  process at its last sample, less what it had in a sample taken before the launch (`before.jsonl`; a process absent
+  from it counts from zero), summed over the visit's processes; a process gone before a sample counts to its last one.
+  *Corrected 2026-12-24*: the counted run took no sample before the launch and subtracted the first sample's ticks, so
+  a launch that sample caught lost its start; its ratios are re-derived in §Results.
 * **Exact**: the arm's own result per visit; a visit not exact is a miss, reported, and not counted.
 
 Every row in `client-cost-emulated/run-<run>-<commit>/rows.jsonl`; the process list of each visit in its row.
@@ -105,27 +110,37 @@ Each arm over Compose's, per round, the median and the range of 7 rounds (ratios
 
 | | PSS at peak | PSS after the visit | processor time |
 | --- | --- | --- | --- |
-| K, the page kept ÷ C | **1.98 ×** (1.78–2.12) | **1.56 ×** (1.55–1.68) | **1.73 ×** (1.65–3.56) |
-| B, Chrome ÷ C | 2.08 × (1.93–2.11) | 1.62 × (1.60–1.63) | 1.75 × (1.47–3.42) |
-| B ÷ K | 1.05 × (0.94–1.18) | 1.04 × (0.97–1.05) | 1.01 × (0.89–1.04) |
+| K, the page kept ÷ C | **1.98 ×** (1.78–2.12) | **1.56 ×** (1.55–1.68) | **1.71 ×** (1.65–1.80) |
+| B, Chrome ÷ C | 2.08 × (1.93–2.11) | 1.62 × (1.60–1.63) | 1.73 × (1.68–1.75) |
+| B ÷ K | 1.05 × (0.94–1.18) | 1.04 × (0.97–1.05) | 1.01 × (0.96–1.04) |
+
+*Corrected 2026-12-24* (processor column, re-derived from the committed samples, no rerun; `verdict-rederived.json`
+beside the run's own `verdict.json`): the run's `costs.py` subtracted every process's ticks in the visit's first
+sample, and in rounds 1 and 5 that sample already held the cold-started Compose app (207 and 219 ticks), in round 2
+Chrome (99). Those launches were dropped. Counting the arm's own package from zero (`run.sh` force-stops it before
+every launch) and the web view provider's two processes, which outlive the visits, from the first sample as before,
+the column was K ÷ C 1.73 × (1.65–3.56), B ÷ C 1.75 × (1.47–3.42), B ÷ K 1.01 × (0.89–1.04).
 
 Where it goes (*measured*, the median share of the peak's sum): K, the web view's renderer 78 %, the app's own process
 18 %, the provider's `webview_apk` and `webview_service` 4 %; B, the renderer 74 %, Chrome's own process 18 %, its GPU
 process 7 %, its zygote 1 %. C is its one process, whose PSS barely falls after the visit (peak and after within 3 %),
 where K's and B's fall by a fifth once the fill ends.
 
-C's processor time is two-valued: about 230 ticks in rounds 1 and 5, 425 to 461 in the other five, with no change in its
-memory or its result; not explained here. K's lies within 748–786 ticks in every round, B's 676–801. Every ratio's worst
+C's processor time lies within 425–461 ticks in every round, K's 748–786, B's 744–801. *Corrected 2026-12-24*: this
+said C's was two-valued (about 230 ticks in rounds 1 and 5), not explained; it was the dropped launch above. Every ratio's worst
 round still clears the predictions' bars.
 
 **Verdict.** P1 holds: the page kept's memory is 1.98 × Compose's at peak and 1.56 × after, every round above 1.5 × at
-peak and above 1.2 × after, the renderer most of it. P2 holds: 1.73 ×, every round at least 1.65 ×. P3 holds narrowly:
-Chrome costs what the page kept costs, 1.01 to 1.05 ×, one round's processor at 0.89 ×; the web view saves the device
+peak and above 1.2 × after, the renderer most of it. P2 holds: 1.71 ×, every round at least 1.65 ×. P3 holds narrowly:
+Chrome costs what the page kept costs, 1.01 to 1.05 ×, one round's processor at 0.96 ×; the web view saves the device
 nothing over the browser. **Scope**: one emulator image, software paint on the runner's processor, one 56-frame series,
 cold visits; behaviour and ratios, no phone's number. By §The decision, memory and processor stay in the family choice,
 and the same three arms on a phone go to the owner's list.
 
-Nothing here is a defect to fix: the cost is the family's, and it is the choice §Open 5 puts to the owner.
+The cost is the family's, and it is the choice §Open 5 puts to the owner. Two defects of the comparison, not of the
+families, were fixed after the run (2026-12-24): the counting above, and the Compose trial's store, which held the whole
+series where the page holds 256 MiB (`VIEW_MEMORY`); `dbts_a1` decoded is 217.7 MiB, under both, so this run is not
+moved by it, but a larger series would have compared two budgets.
 
 Raw rows: [`client-cost-emulated/run-51510052099-4faf52b55/`](client-cost-emulated/run-51510052099-4faf52b55/)
 (`rows.jsonl`, `verdict.json`, `compose-verdict.jsonl`, the devices, each visit's samples and result); screenshots and
