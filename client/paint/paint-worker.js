@@ -201,10 +201,10 @@ function readback(width, height) {
   return rows;
 }
 
-/** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker about 15 s. */
+/** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker, bitmap-hand-off.md §1. */
 export const holdsAtRead = (userAgent) => /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
 
-/** There, the drawing buffer goes to the screen as a bitmap; elsewhere the transferred canvas is drawn on: bitmap-hand-off.md §6. */
+/** There, the drawing buffer goes to the screen as a bitmap; elsewhere the transferred canvas is drawn on: bitmap-hand-off.md §7–§8. */
 function show() {
   shown?.transferFromImageBitmap(canvas.transferToImageBitmap());
 }

@@ -213,14 +213,22 @@ UTC, 54 rounds an image, no void; *measured*, rows [`lab/safari-draws/rows/hando
   the cine paint's median moves by up to 11 ms with no change of code: the runners' between-round spread (16–37 ms a
   round in every run here) is larger than §4's 1 ms cine bound. That reading also bounds §5's: its cine rise is not
   the hand-off's by itself. §6's 10 rounds a tree saw the same +3 ms on both images and +2 ms a step, and it stands as
-  measured, but at the edge of what these runners resolve.
+  measured. *Corrected 2026-12-24* (was "at the edge of what these runners resolve"): tested at the level of whole
+  rounds (*derived* from the committed rows by `lab/safari-draws/round_test.py`: the difference of the medians of each
+  round's median, two-sided permutation, 20 000 shuffles, seed 1), §6's rise is resolved, cine +6.5 ms p = 0.036 on
+  `macos-15` and +2.8 ms p = 0.010 on `macos-26`, step +2.5 ms p = 0.026 and +1.9 ms p = 0.14; this run's cine rise,
+  with Chrome's code unchanged, is not (+7.2 ms on `macos-26`, p = 0.40), nor any of §5's 3-round arms (p 0.20–1.0).
+  So §6's rise is the hand-off's and this run's is the runners' spread. The path `start` took in the runner's Chrome is
+  derived above, not recorded: a field for it in the cost rows is owed to the next run on this rig.
 
 ## 8. Verdict, with its scope
 
 **The bitmap hand-off frees the release in Safari on these runners**, measured in three runs (§5, §7, and the setup
-run), both transports, both images: every check exact, no reader wait over 10 s where before 28–31 of 72 points waited
+run), both transports, both images: every check exact as read (Safari's readbacks read the drawing buffer before the
+hand-off, and its screen cannot be read), no reader wait over 10 s where before 28–31 of 72 points waited
 13–17 s, no context lost, the stand-in never held. **Its cost to Chrome is at most about 2 ms a step and 3 ms a cine
-paint** at a 1024-wide canvas (§6, 10 rounds a tree), at the edge of these runners' spread (§7). By the pre-registered
+paint** at a 1024-wide canvas (§6, 10 rounds a tree), resolved at the level of whole rounds where §7's is not (§7,
+*derived*). By the pre-registered
 bound that makes **form B**, WebKit alone, the built form at the branch's tip; form A, one path, is the branch's
 `82eddc317` paint module and costs readers in other browsers that much or nothing.
 
@@ -231,7 +239,9 @@ restore probe's six mutants. A loss with another cause (a GPU reset, a phone put
 event is for, and nothing here measured one (*theory*).
 
 *Scope*: GitHub's `macos-15` and `macos-26` images, virtual GPUs, Safari 27.2 and Chrome 159; loopback; 80 copies of one
-38 KB 16-bit grey frame; Safari's screen not readable (its screenshot shows no canvas), so "shown" is the page's word;
+38 KB 16-bit grey frame; Safari's screen not readable (its screenshot shows no canvas), so "shown" is the page's word
+and "exact" the drawing buffer's; what the hand-off puts on screen is checked in Chromium alone, every 1:1 cell read
+from the shown canvas on both paths (`client/paint/README.md`, since 2026-12-24);
 Chrome's cost at a 1024 × 455 and 1024 × 448 canvas, DPR 1, the fence settled before the hand-off, so the compositor's
 work after it is not in the number; no real Apple GPU, no iPhone, no Firefox.
 
@@ -240,7 +250,8 @@ work after it is not in the number; no real Apple GPU, no iPhone, no Firefox.
 On GitHub's test Macs our viewer froze in Safari for about 15 seconds at a step or a jump. The change here makes
 Safari's drawing thread hand each finished picture to the screen as a ready-made image, instead of letting Safari read
 the drawing back, which is where Safari got stuck. With it, Safari never froze: the viewer's own check passed with every
-picture exact, and stepping, jumping and coming back from another tab showed each picture within about a second and a
+picture exact as drawn (what Safari puts on its screen cannot be read on these machines; our paint test reads the
+screen's picture on both paths in Chrome's engine instead), and stepping, jumping and coming back from another tab showed each picture within about a second and a
 half, on both test Macs and both connections. In Chrome the same change made each picture take about 2 to 3
 thousandths of a second longer to draw on these machines, a cost so small the test machines can only just see it. So the
 change is built for Safari and every iPhone browser only; other browsers draw as before. If you prefer one path for all
