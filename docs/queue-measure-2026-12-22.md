@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-PLAY-TIME done | blind, §Reviews; not merged | 12-28 20:00 |
 | VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
 | VIEW-MEMORY-BY-DEVICE-REVIEW | 12-24 02:16 | VIEW-MEMORY-BY-DEVICE done | blind, §Reviews; not merged | 12-26 12:00 |
+| VIEW-MEMORY-REPORT (VIEW-MEMORY-BY-DEVICE, 12-24) | 12-24 05:10 | VIEW-MEMORY-BY-DEVICE-REVIEW done | `claude/view-memory-report` from `claude/release-v0`, a draft PR | 12-27 12:00 |
+| VIEW-MEMORY-REPORT-REVIEW | 12-24 05:10 | VIEW-MEMORY-REPORT done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELEASE-GATHER-6 (the coordinating session, 12-24) | 12-24 09:30 | RELEASE-GATHER-5-REVIEW done | `claude/release-gather-6`, a draft PR into `claude/release-v0` | 12-24 16:00 |
 | RELEASE-GATHER-6-REVIEW | 12-24 09:30 | RELEASE-GATHER-6 done | blind, §Reviews; not merged | 12-24 16:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
@@ -5889,6 +5891,18 @@ the shortest phone check, on several series, for the owner. (4) Forms, simplest 
 lines, what it cannot see, how it can go wrong (a window that shrinks and grows in turn). (5) What a visit's report should add so real devices answer it. A recommendation; a build only as an appended row.
 
 ### VIEW-MEMORY-BY-DEVICE-REVIEW
+
+Blind, §Reviews.
+
+### VIEW-MEMORY-REPORT (appended by VIEW-MEMORY-BY-DEVICE, 2026-12-24)
+
+*Plan.* Decides nothing; makes real devices answer `docs/client/evidence/memory-window-by-device.md` (on `claude/view-memory-by-device`) §5. Add to
+the load report: `navigator.deviceMemory` where offered, the memory window in frames and MiB, a decoded frame's bytes, `document.wasDiscarded`, and on
+Chrome at the load's end `measureUserAgentSpecificMemory()`'s total. Simplest form: fields read where the report is assembled, no new module, nothing
+stored. **Not** the `sessionStorage` flag of §5: the owner's choice against "no stored identifier". A test per field, each mutated; the report's page
+(`what-a-load-report-sends.md`) lists them. If the review of VIEW-MEMORY-BY-DEVICE finds the fields wrong, follow it.
+
+### VIEW-MEMORY-REPORT-REVIEW
 
 Blind, §Reviews.
 
