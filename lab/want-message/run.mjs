@@ -163,8 +163,9 @@ async function visit(arm, link, cell) {
   } finally {
     await browser.close();
   }
-  await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
+  // Before the relay goes, so the browser's close reaches the server and the session's tally is this visit's.
   row.written = await written(logFrom);
+  await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   return row;
