@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 11:26 UTC
-heartbeat: 2026-12-24 11:26 UTC
+heartbeat: 2026-12-24 11:28 UTC
 by: yczjY7NW
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 11:28 UTC: script on 58bc4e0bd exits 0 (3 swaps, only swapped lines); mutants: stale swap restored exit 1, kept target altered exit 1; page sentence matches websocket.rs:89; CI breaks-across-drops 51570932729 macOS build green at 5beca62fa, gate 51571582569 green at 58bc4e0bd. Next: scratch merge onto release-v0 + line-doc size, 798 mutants.py rerun, findings, done.
 2026-12-24 11:26 UTC: claimed. Next: the brief.
 
 ## Result
