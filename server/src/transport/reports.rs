@@ -16,7 +16,7 @@ use tracing::warn;
 /// The most bytes of one report's body; the page cuts its steps to fit: `MOST_BYTES` of client/viewer/telemetry.js.
 pub(crate) const MOST_BYTES: usize = 16 * 1024;
 /// The bytes a day's file may grow by, past which a report is answered 503 and not kept. deploy/README.md §Visit reports
-const DAY_CAP: u64 = 64 * 1024 * 1024;
+pub(crate) const DAY_CAP: u64 = 64 * 1024 * 1024;
 /// One report from an address each `EACH`, after a burst of `BURST`.
 const EACH: Duration = Duration::from_secs(30);
 const BURST: u32 = 5;
@@ -298,5 +298,35 @@ mod tests {
         assert_eq!(utc(at(951_782_399)).1, "2000-02-28T23:59:59Z");
         assert_eq!(utc(at(951_782_400)).0, "2000-02-29");
         assert_eq!(utc(at(4_107_542_400)).0, "2100-03-01");
+    }
+
+    /// **A report the writer has no room for is `Full`, not kept**: its queue holds `QUEUE` lines no thread writes.
+    #[test]
+    fn a_report_past_the_writers_queue_is_full() {
+        let (lines, _unwritten) = sync_channel(QUEUE);
+        let day = Mutex::new(Day { date: String::new(), bytes: 0 });
+        let dir = tempdir::Dir::new();
+        let reports = Reports(Arc::new(Inner { dir: dir.0.clone(), lines, due: Mutex::default(), day }));
+        for n in 0..QUEUE {
+            assert_eq!(reports.take(format!(r#"{{"schema":4,"n":{n}}}"#).as_bytes(), at(0)), Answer::Kept, "line {n}");
+        }
+        assert_eq!(reports.take(br#"{"schema":4}"#, at(0)), Answer::Full);
+    }
+
+    /// **Past `ADDRESSES` remembered, the idle are forgotten and an address in debt is not**, so a full map frees no
+    /// sender from its period.
+    #[test]
+    fn past_addresses_the_idle_are_forgotten_and_the_indebted_kept() {
+        let (reports, _dir) = reports();
+        let (t, late) = (Instant::now(), Instant::now() + EACH);
+        let indebted = IpAddr::from([192, 0, 2, 1]);
+        for _ in 0..BURST {
+            assert!(reports.in_rate(indebted, late));
+        }
+        for n in 1..ADDRESSES as u32 {
+            assert!(reports.in_rate(IpAddr::from((10 << 24 | n).to_be_bytes()), t));
+        }
+        assert!(!reports.in_rate(indebted, late), "the address in debt was forgotten");
+        assert_eq!(reports.0.due.lock().expect("rate lock").len(), 1, "the idle were not forgotten");
     }
 }

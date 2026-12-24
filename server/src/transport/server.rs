@@ -3201,4 +3201,47 @@ mod tests {
         })
         .await;
     }
+
+    /// Whether the listener on `port` lets go of a connection that sent `sent` and then stopped, by the handshake
+    /// deadline and a margin.
+    async fn let_go_after(port: u16, cert_pem: &Path, sent: &str) -> bool {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut tls = ws_tls(port, cert_pem).await;
+        tls.write_all(sent.as_bytes()).await.expect("write");
+        let mut answer = Vec::new();
+        tokio::time::timeout(websocket::HANDSHAKE + Duration::from_secs(3), tls.read_to_end(&mut answer)).await.is_ok()
+    }
+
+    /// **A report whose head or whose body stops short is let go at the handshake deadline**, as a silent peer is.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_report_cut_short_is_let_go_at_the_handshake_deadline() {
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(reports_dir(&fx)), ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            let head = format!("POST /id/visit-report HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n", fx.port);
+            let body = format!("{head}Content-Length: 100\r\n\r\n{{\"schema\":4");
+            let (head_cut, body_cut) = tokio::join!(let_go_after(fx.port, &fx.cert_pem, &head), let_go_after(fx.port, &fx.cert_pem, &body));
+            assert!(head_cut, "a head cut short was held past the deadline");
+            assert!(body_cut, "a body cut short was held past the deadline");
+        })
+        .await;
+    }
+
+    /// **Past the day's cap a report is answered 503**, its file as it was.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_report_past_the_days_cap_is_answered_503() {
+        let fx = Fixture::new(1);
+        let dir = reports_dir(&fx);
+        let now = time::OffsetDateTime::now_utc();
+        let today = dir.join(format!("visits-{:04}-{:02}-{:02}.log", now.year(), u8::from(now.month()), now.day()));
+        std::fs::File::create(&today).and_then(|f| f.set_len(crate::transport::reports::DAY_CAP)).expect("a full day's file");
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir), ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            assert_eq!(post(fx.port, &fx.cert_pem, "", br#"{"schema":4}"#).await, 503);
+        })
+        .await;
+        assert_eq!(std::fs::metadata(&today).expect("the day's file").len(), crate::transport::reports::DAY_CAP);
+    }
 }
