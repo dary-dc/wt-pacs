@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 11:51 UTC
-heartbeat: 2026-12-24 11:51 UTC
+heartbeat: 2026-12-24 11:56 UTC
 by: PGXx48De
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 11:56 UTC: 2026-12-24 12:12 UTC: show.py + show-ports.patch pushed; 18 rounds x 3 suites of the patched binary running into docs/queue/SWITCH-CLIENT-PORT-RACE/show-runs.tsv. Next: forced collision, then the server fix row + review appended, §7.4 note, PR 788 body, done.
 2026-12-24 11:51 UTC: 2026-12-24 12:00 UTC: claimed; series_server neither returns its bound address nor takes a socket (run_server -> Result<()>, build_endpoint binds itself), so options 1-2 need the server: showing the race (port log per serve, 3 suites at once) next, then the server fix row.
 2026-12-24 11:51 UTC: claimed. Next: the brief.
 
