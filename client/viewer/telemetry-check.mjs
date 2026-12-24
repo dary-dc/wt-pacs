@@ -128,8 +128,9 @@ if (a.who) {
     });
     for (let i = 0; i < 50 && posted.length === before; i++) await sleep(100);
     const [to, report] = posted.at(-1) ?? [];
-    say(posted.length === before + 1 && report.by === "address" && new URL(to).origin !== new URL(a.url).origin,
-      `?telemetry=1 hidden: sent at the hide to the server, not the page's host (${before} sends before it, the last to ${to})`);
+    const named = await tab.evaluate(async (series) => (await (await fetch(`/wt/${series}/dev-transport.json`)).json()).reports_url, a.series);
+    say(posted.length === before + 1 && report.by === "address" && to === named,
+      `?telemetry=1 hidden: sent at the hide to the reports_url the transport file names, ${named} (${before} sends before it, the last to ${to})`);
     await tab.context().close();
   } else {
     await tab.context().close();
