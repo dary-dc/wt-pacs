@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 09:36 UTC
-heartbeat: 2026-12-24 10:12 UTC
+heartbeat: 2026-12-24 10:14 UTC
 by: gnbrjdT7
-outputs: claude/release-gather-6 f177083f8, draft PR 816 into claude/release-v0
+outputs: claude/release-gather-6 f177083f8, draft PR 816 into claude/release-v0; GATHER-6-LEFT-OUT appended
 
 ## Plan
 
@@ -31,3 +31,12 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 2026-12-24 09:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Gathered over `claude/release-gather-5` `a4172890d`, smallest first, each `--no-ff` at its reviewed commit: 790, 791, 810, 800 (with 797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802. Tip `f177083f8`, draft PR 816 into `claude/release-v0`.
+Left out, each with why. The owner's choice: 785, 803 (BBR), 812, 763 (messages), 796 (Safari hand-off), 761, 771 (one downloader), 788, 753 (network change). Conflicts needing new code: 805 (its telemetry fields against 751's), 798 (schema 5, also 807's), 795 (19 files), 799 (`decodedCount` renamed, which 802's tests still call). The four: GATHER-6-LEFT-OUT and its review, appended. Reviewed before 02:00: 784, 786.
+Made here: 811×791 entrypoint joined (WS_URL kept, exact gone). PR 789's `deploy/BY-HAND.md` and `NEW-MACHINE.md` no longer name `EXACT_SERIES`. 813's page cites 806's file at its commit. Line docs taken from this branch, with release.md trimmed to 12 254 B. One code-adjacent fix: 797/800's `paint-worker.test.mjs` drove the handler 751 removed. It now calls `start` and `paint`, and 3 of 3 mutants are killed.
+Measured (a cloud container, loopback, behaviour only, no times): `cargo test -p series-server` 168 passed, `client/native` 17 passed, 38 client test files passed. The gate stops at prerequisites here (no WASM client). The scratch merge onto `claude/release-v0` is clean, and every line doc is within 12 288 B.
+CI at `f177083f8` (run 51560086261): `gate (product)` green, with the viewer check filling over WebTransport and over the WebSocket, 40/40 exact (a GitHub runner, headless Chromium, behaviour only). `gate (lab)` and `gate (native)` were green at `c7246d675`; only docs changed after it.
+Lines (`git diff --numstat` over `a4172890d`): product +551 −201, tests +346 −96, docs +1 758 −89, lab and CI +2 489 −281.
+Bytes for each byte needed against the release (*derived*, not measured here): only 802 touches what a browser reader is sent (a want set before a re-dial's wait). 802's evidence counted 1.00× the frames needed (one 64-frame cine, G 8 and G 1, loopback and one emulated link, headless Chromium). No new counted run: no WASM client or decoder vendor here, and CI's viewer check counts no bytes.
+For the owner: this branch adds fifteen reviewed fixes and pages on top of PR 789. A reader on a browser sees the same pictures, sent once. A lost graphics context at start now recovers. Hosts get a simpler deploy: one server for a pair, the TLS files read once, readers behind the tunnel counted separately, and the WebSocket allowed by the page's security policy on 443. The native viewer stops redialling while idle and closes its old connection. Four reviewed branches conflict with this batch and need a rebase first. Your decision: whether PR 816 follows PR 789 into the release.
