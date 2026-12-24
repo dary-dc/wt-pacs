@@ -1,0 +1,12 @@
+# full headless Chromium 159 (FULL=1)
+isolated true status frame 1 of 3 · client ts · delivery view · received 3, exact 3, not exact 0, no digest 0 · routes: htj2k 3 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · first picture 167 ms · fill 167 ms
+fill send {"schema":5,"memory":{"windowFrames":5242,"windowMiB":256,"frameBytes":51200,"tabBytes":null,"discarded":false},"memoryGB":16}
+direct [17862,5467975]
+hide send {"n":2,"memory":{"windowFrames":5242,"windowMiB":256,"frameBytes":51200,"tabBytes":5467975,"discarded":false},"bytes":1069}
+# Playwright headless shell
+isolated true status frame 1 of 3 · client ts · delivery view · received 3, exact 3, not exact 0, no digest 0 · routes: htj2k 3 · codec htj2k · renderer ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) (software) · first picture 190 ms · fill 190 ms
+fill send {"schema":5,"memory":{"windowFrames":5242,"windowMiB":256,"frameBytes":51200,"tabBytes":null,"discarded":false},"memoryGB":16}
+direct "SecurityError: Failed to execute 'measureUserAgentSpecificMemory' on 'Performance': performance.measureUserAgentSpecificMemory is not available."
+hide send {"n":2,"memory":{"windowFrames":5242,"windowMiB":256,"frameBytes":51200,"tabBytes":null,"discarded":false},"bytes":1071}
+# mutant: the ask after the fill removed (FULL=1)
+hide send {"n":2,"memory":{"windowFrames":5242,"windowMiB":256,"frameBytes":51200,"tabBytes":null,"discarded":false},"bytes":1066}

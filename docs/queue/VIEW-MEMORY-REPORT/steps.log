@@ -1,0 +1,390 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 503 files, 5257 links, 6287 backticked paths (423 named beside their commit or removal); 3 unresolved
+exit 1
+== scripts/check_personal_paths.sh
+no personal path
+exit 0
+== python3 deploy/visit_kept_test.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK
+exit 0
+== sh deploy/web-files_test.sh
+every module the prod and dev web images' files name is in them; prod carries no lab/, dev exactly the nine
+exit 0
+== python3 server/dev-server.test.py
+./usr/local/lib/python3.13/contextlib.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  next(self.gen)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 51790)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/wt-pacs/server/dev-server.py", line 54, in __init__
+    super().__init__(*args, directory=str(ROOT), **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/server.py", line 687, in __init__
+    super().__init__(*args, **kwargs)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 419, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1372, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/ssl.py", line 1191, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ssl.SSLError: [SSL: HTTP_REQUEST] http request (_ssl.c:2663)
+----------------------------------------
+/usr/local/lib/python3.13/contextlib.py:148: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  next(self.gen)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+................
+----------------------------------------------------------------------
+Ran 18 tests in 1.359s
+
+OK
+exit 0
+== node client/contract/run.mjs
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+
+contract: -3/0 checks passed across 3 implementations; 0 not applicable
+exit 1
+== node client/decode/av1.test.mjs
+av1 payload reader: 134 ok
+exit 0
+== node client/decode/decoder.test.mjs
+decoder frame buffer: ok
+exit 0
+== node client/decode/htj2k.test.mjs
+decoder range pass: ok
+exit 0
+== node client/decode/wasm-glue.test.mjs
+decoder manifest check: ok
+exit 0
+== node client/decode/xxh3.test.mjs
+the frame check's hasher: ok
+exit 0
+== node client/paint/voi.test.mjs
+voi: 15/15 passed
+exit 0
+== node client/telemetry/test/run.mjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/home/user/wt-pacs/client/telemetry/test/run.mjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+exit 1
+== node client/telemetry/test/session.mjs
+node:internal/modules/cjs/loader:1433
+  throw err;
+  ^
+
+Error: Cannot find module '/home/user/wt-pacs/client/telemetry/test/session.mjs'
+    at Function._resolveFilename (node:internal/modules/cjs/loader:1430:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1040:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1045:22)
+    at Function._load (node:internal/modules/cjs/loader:1216:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: []
+}
+
+Node.js v22.24.0
+exit 1
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache: ok
+exit 0
+== node client/transport/downloader.test.mjs
+(node:15765) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok
+exit 0
+== node client/transport/ts/test/run.mjs
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+ok: reset WebSocket: the whole frame before the cut is delivered (0)
+ok: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=true)
+all tests passed
+exit 0
+== node client/view/clock.test.mjs
+clock: 3/3 passed
+exit 0
+== node client/view/controller.test.mjs
+controller: 83/83 passed
+exit 0
+== node client/view/depth-cut.test.mjs
+depth-cut: ok
+exit 0
+== node client/view/presets.test.mjs
+TAP version 13
+# Subtest: a link names its preset, else the default
+ok 1 - a link names its preset, else the default
+  ---
+  duration_ms: 0.984351
+  type: 'test'
+  ...
+# Subtest: a retired link name, or an unknown preset, is refused
+ok 2 - a retired link name, or an unknown preset, is refused
+  ---
+  duration_ms: 1.01066
+  type: 'test'
+  ...
+# Subtest: the device's choice is kept, under the link's
+ok 3 - the device's choice is kept, under the link's
+  ---
+  duration_ms: 0.465179
+  type: 'test'
+  ...
+# Subtest: the presets in order of data used
+ok 4 - the presets in order of data used
+  ---
+  duration_ms: 1.130317
+  type: 'test'
+  ...
+# Subtest: every preset cuts the one order
+ok 5 - every preset cuts the one order
+  ---
+  duration_ms: 43.350243
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58.980162
+exit 0
+== node client/view/view-worker.test.mjs
+view worker: 4/4 passed
+exit 0
+== node client/view/view.test.mjs
+view: 17/17 passed
+exit 0
+== node client/view/window.test.mjs
+ok a pass over a series in groups puts each frame on the wire once
+ok a sawtooth across a group boundary fetches no group twice
+ok rocking over any adjacent pair fetches no frame twice
+ok a backward pass wants the group behind G − 1 steps ahead of its last frame
+ok a group in flight when the want moves is not asked again from its keyframe
+ok a group still decoding when the want moves is not asked again from its keyframe
+ok a decoder owed the rest of a wanted group takes no keyframe meanwhile
+exit 0
+== node client/viewer/dial-link.test.mjs
+dial-link: ok
+exit 0
+== node client/viewer/fullscreen.test.mjs
+fullscreen: ok
+exit 0
+== node client/viewer/list.test.mjs
+list: ok
+exit 0
+== node client/viewer/one-port.test.mjs
+one-port: ok
+exit 0
+== node client/viewer/pair-source.test.mjs
+pair-source: ok
+exit 0
+== node client/viewer/pair.test.mjs
+known gap: pairOf admits a coded UID with ~ — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TON~x0" — a series id)
+known gap: pairOf admits <Study>/<Series> — pairOf's /^[\w.-]+$/ is not the serving grammar (refused: exactSeries "TOMG/TON~x0" — a series id)
+pair: ok
+exit 0
+== node client/viewer/screen.test.mjs
+screen: ok
+exit 0
+== node client/viewer/slider.test.mjs
+slider: ok
+exit 0
+== node client/viewer/strip.test.mjs
+strip: ok
+exit 0
+== node client/viewer/telemetry.test.mjs
+TAP version 13
+# Subtest: the address turns it on by telemetry=1 alone
+ok 1 - the address turns it on by telemetry=1 alone
+  ---
+  duration_ms: 1.958594
+  type: 'test'
+  ...
+# Subtest: the choice is off until made, kept, and unchosen where storage throws
+ok 2 - the choice is off until made, kept, and unchosen where storage throws
+  ---
+  duration_ms: 0.388946
+  type: 'test'
+  ...
+# Subtest: a yes kept from the words without the steps is asked again, a no stands
+ok 3 - a yes kept from the words without the steps is asked again, a no stands
+  ---
+  duration_ms: 0.15115
+  type: 'test'
+  ...
+# Subtest: a visit is from a user, the team or an automated run
+ok 4 - a visit is from a user, the team or an automated run
+  ---
+  duration_ms: 0.850603
+  type: 'test'
+  ...
+# Subtest: the steps record when, which frame and the wait for its picture
+ok 5 - the steps record when, which frame and the wait for its picture
+  ---
+  duration_ms: 0.331154
+  type: 'test'
+  ...
+# Subtest: cine's paint of a step's frame does not close the step
+ok 6 - cine's paint of a step's frame does not close the step
+  ---
+  duration_ms: 0.202682
+  type: 'test'
+  ...
+# Subtest: steps past MOST_STEPS are counted, not kept
+ok 7 - steps past MOST_STEPS are counted, not kept
+  ---
+  duration_ms: 2.011598
+  type: 'test'
+  ...
+# Subtest: the host offers reports by a 204 alone
+ok 8 - the host offers reports by a 204 alone
+  ---
+  duration_ms: 0.276311
+  type: 'test'
+  ...
+# Subtest: errors leave as codes, never their text
+ok 9 - errors leave as codes, never their text
+  ---
+  duration_ms: 0.395219
+  type: 'test'
+  ...
+# Subtest: the device is told by kind, never by its strings
+ok 10 - the device is told by kind, never by its strings
+  ---
+  duration_ms: 0.980355
+  type: 'test'
+  ...
+# Subtest: the report holds the ADR's fields and no other
+ok 11 - the report holds the ADR's fields and no other
+  ---
+  duration_ms: 0.731043
+  type: 'test'
+  ...
+# Subtest: memory the page cannot know is null
+ok 12 - memory the page cannot know is null
+  ---
+  duration_ms: 0.204213
+  type: 'test'
+  ...
+# Subtest: the tab's memory is the browser's count or null
+ok 13 - the tab's memory is the browser's count or null
+  ---
+  duration_ms: 0.215508
+  type: 'test'
+  ...
+# Subtest: the first picture and the first exact picture are stamped apart
+ok 14 - the first picture and the first exact picture are stamped apart
+  ---
+  duration_ms: 0.087124
+  type: 'test'
+  ...
+# Subtest: link counters a browser does not keep are null
+ok 15 - link counters a browser does not keep are null
+  ---
+  duration_ms: 0.109193
+  type: 'test'
+  ...
+# Subtest: a report holds at most MOST_BYTES, saying how many steps it left out
+ok 16 - a report holds at most MOST_BYTES, saying how many steps it left out
+  ---
+  duration_ms: 4.023388
+  type: 'test'
+  ...
+# Subtest: a report is sent as one text body to the endpoint
+ok 17 - a report is sent as one text body to the endpoint
+  ---
+  duration_ms: 0.145824
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23.214642
+exit 0
+== node client/viewer/touch.test.mjs
+touch: ok
+exit 0
+== node client/viewer/viewer-names.test.mjs
+viewer names: levers, options and headTransport bound once each
+exit 0
