@@ -34,6 +34,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run;
   measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.73 × its processor, Chrome the same;
   its blind review next.
+* **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md),
+  theory on the run's per-process rows and the code: the gap is the second engine, not the decoders; three defects of the
+  run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`; its blind review next.
 
 ## Owed
 
