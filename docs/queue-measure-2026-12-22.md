@@ -70,6 +70,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | VIEW-MEMORY-REPORT-REVIEW | 12-24 05:10 | VIEW-MEMORY-REPORT done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELEASE-GATHER-6 (the coordinating session, 12-24) | 12-24 09:30 | RELEASE-GATHER-5-REVIEW done | `claude/release-gather-6`, a draft PR into `claude/release-v0` | 12-24 16:00 |
 | RELEASE-GATHER-6-REVIEW | 12-24 09:30 | RELEASE-GATHER-6 done | blind, §Reviews; not merged | 12-24 16:00 |
+| GATHER-6-LEFT-OUT (appended by RELEASE-GATHER-6, 12-24) | 12-24 11:30 | — | `claude/release-gather-6` merged into each of `claude/lab-stamps-out`, `claude/visit-records-switches`, `claude/reports-in-server-build`, `claude/nearby-strip-design`; PRs 805, 798, 795, 799 updated | 12-26 12:00 |
+| GATHER-6-LEFT-OUT-REVIEW | 12-24 11:30 | GATHER-6-LEFT-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" for each | 12-26 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -6371,6 +6373,16 @@ open. A conflict that asks for a choice of behaviour leaves its branch out. Then
 ### RELEASE-GATHER-6-REVIEW
 
 Blind, §Reviews.
+
+### GATHER-6-LEFT-OUT (appended by RELEASE-GATHER-6, 2026-12-24)
+
+*Found:* four branches reviewed "ready to merge" conflict with `claude/release-gather-6` (PR 816) in code, so RELEASE-GATHER-6 left them out (its Result): 805's
+telemetry fields `mediaReads`, `boot` against 751's `resumedAt`, `recycledAt` in `consumer.js`, `downloader.js`, `controller.js`, their tests and
+`lab/downloader-cost/page.js`; 798's report fields against 807's (both call it schema 5); 795 in 19 files against 811, 791, 807, 804; 799's
+`decodedCount` renamed `windowOf`, which 802's new tests call. *Decides:* whether each can follow PR 816 as reviewed. *Plan, simplest first.* For each,
+in its own branch, `claude/release-gather-6` merged in (no rebase, no force-push), both sides kept: the union of fields; one schema number for 798 and 807's
+fields together, the next one; 795's report receiver with 811's single server; 802's tests on `windowOf`. A conflict that asks a choice of behaviour stops that
+branch, named. *Checked by:* each branch's own tests and its review's mutants redone on the merged tree; CI's gate at each tip. Then a later gather takes them.
 
 ### TO-DECIDE-12-24 (the coordinating session, 2026-12-24)
 
