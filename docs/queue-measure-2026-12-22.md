@@ -54,6 +54,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 08:00 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
+| CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| CHECK-WINDOWED-SERIES-FIX-REVIEW | 12-24 00:40 | CHECK-WINDOWED-SERIES-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | ONE-DOWNLOADER-RECOUNT (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/one-downloader-trial`, PR 771 updated | 12-27 12:00 |
 | ONE-DOWNLOADER-RECOUNT-REVIEW | 12-23 23:48 | ONE-DOWNLOADER-RECOUNT done | blind, §Reviews | 12-28 12:00 |
 | BBR-START-FOR-RELEASE (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/bbr-start-for-release`, a draft PR into `claude/release-v0` | 12-27 12:00 |
@@ -5253,6 +5255,23 @@ five lines. Not merged. If PR 770 is refused, say what of this stands without it
 ### RELEASE-GATHER-4-REVIEW
 
 Blind, §Reviews. Each parent's diff against the merge: nothing lost, nothing added beside the conflicts' answers.
+
+### CHECK-WINDOWED-SERIES-FIX (appended by RELEASE-GATHER-4, 2026-12-24)
+
+*Found:* PR 773 (`claude/check-windowed-series` `b60715f14`) changes `client/viewer/check.mjs`'s summary to
+`<name>, client <c>, <preset>: <received>/<fill> of <n> received`; `scripts/stacks_end_to_end.sh` still greps
+`client ts: $n/$n received, $n exact,`, so the gate's product part is red on it (CI on `claude/release-gather-4` `b0faea90a`:
+`usb_cine: not its 64 pinned frames received and exact`). Left out of RELEASE-GATHER-4 by its rule. *Decides:* what the
+stacks check proves under the windowed default. *Plan, simplest first.* (1) The script reads the new line and claims the
+window exact (one grep; its header and `docs/FIXTURES.md` §Stacks end to end say "the window", not "every frame"). (2) The
+script runs `--preset whole-series` and claims every frame on the device, the window exact. Ruled out by: what `judge`
+already enforces for each; the DBT volume's frame count against its window. On 773's tip, one commit; the mutant: the old
+grep red, the new one green, a frame dropped in the window red. Checked by the gate's product part in CI on the row's branch.
+Then RELEASE-GATHER-5 or a later gather takes 773 with it.
+
+### CHECK-WINDOWED-SERIES-FIX-REVIEW
+
+Blind, §Reviews.
 
 ### ONE-DOWNLOADER-RECOUNT (the coordinating session, 2026-12-23)
 
