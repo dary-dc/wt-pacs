@@ -121,6 +121,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | BBR-START-FOR-RELEASE-FIX-REVIEW | 12-24 01:05 | BBR-START-FOR-RELEASE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:16 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
 | BBR-START-UNDER-BOUND-REVIEW | 12-24 02:16 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
+| BBR-START-UNDER-BOUND-FIX (appended by BBR-START-UNDER-BOUND-REVIEW, 12-24) | 12-24 04:50 | — | `loss_bound.rs` on `claude/bbr-bound-first-round`; §8 and the design line corrected on `claude/bbr-start-for-release` | 12-28 12:00 |
+| BBR-START-UNDER-BOUND-FIX-REVIEW | 12-24 04:50 | BBR-START-UNDER-BOUND-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | PATCH-APPLY-SILENT-FIX-REVIEW | 12-24 01:30 | PATCH-APPLY-SILENT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
@@ -5743,6 +5745,29 @@ byte needed per arm and cell, one line, and the first image's gain under the bou
 ### BBR-START-UNDER-BOUND-REVIEW
 
 Blind, §Reviews.
+
+### BBR-START-UNDER-BOUND-FIX (appended by BBR-START-UNDER-BOUND-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/BBR-START-UNDER-BOUND-REVIEW/findings.md` M1, M2): `loss_bound.rs` capped a FIX-B visit at its
+4-packet floor on one lost 46-byte packet in a 1 301-byte first round, reading `in_flight` from the previous ack batch
+(46 B against 196 956 B); `300-40-l1`'s losses arrive as ~11-packet bursts, not independent packets, so §8's mechanism, its
+"theory refuted", its "46 packets" and the design line's "17 % slower fill at 1 % loss" are wrong or unscoped; the bytes
+test's +0.026 sits in an interval of −0.17 to +0.29, so "not gone" is not shown. *Decides:* nothing about the clock patch
+(it waits for T1 by §7's rule either way); whether the bound's evidence for T1 is the bound's or its code's.
+*Plan, simplest first.* (1) The page and the line, no code: §8 corrected in place (`disk-access.md` §2's form) with the
+review's numbers (bursts, bytes, the bytes intervals), the design line rescoped ("under ~11-packet burst loss"; bytes
+undecided under the bound), the line doc. (2) The code, on `claude/bbr-bound-first-round` from `claude/release-v0`'s tip:
+the simplest form that stops one small loss before a full round from capping the window, read against BBRv3's draft
+(quoted verbatim in the bound's evidence page, dated): a round's loss judged only once the round carries real flight, and
+`in_flight` taken where the cap is set, not one batch late; the fix names what it removes, not one more flag. A unit test
+replaying the traced first round (one 46-byte loss in 1 301 B) that fails on today's code, mutated. (3) No rerun owed here:
+the bound's cost under burst loss, with the fixed code, is T1's. *Checked by:* the gate on both branches; the review's
+`recompute.py` and `bursts.py` reproduce the corrected numbers.
+
+### BBR-START-UNDER-BOUND-FIX-REVIEW
+
+Blind, §Reviews: the corrections against the rows (`bursts.py`, `recompute.py`), the test fails on the parent, the mutants
+redone, nothing outside `loss_bound.rs`, the page, the design line and the line doc changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT, 2026-12-24)
 
