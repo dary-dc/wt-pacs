@@ -4,6 +4,19 @@ heartbeat: 2026-12-24 11:49 UTC
 by: yonjfFZ3
 outputs: (none yet)
 
+## Plan
+
+Reviewing PR 788 at `9926a3b53` (`claude/native-shared-switch-parts`) against the brief of SWITCH-CLIENT-RECONNECT-SILENCE.
+1. Nothing else changed: `git diff b0aea33ac 9926a3b53` is the test's silence (`run.rs`), §7.3's m1, §7.4 and the line doc only.
+2. The cause: recompute §7.4's counts and the 301–352 ms from `triple-runs.tsv`; check the rule counted only real gaps
+   (a failure without a gap over 300 ms, or a gap over 300 ms after its silence, would point at the client).
+3. Rerun interleaved, my own seed (20261224): `before` = `b0aea33ac`, `after` = `9926a3b53`, both patched by the row's
+   `gap.py`, three suites of one arm at once, 18 rounds, the row's `runs.py` with the seed changed; rows to
+   `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW/rerun.tsv`. Refuted if after fails or before fails without a gap.
+4. Mutants redone on `9926a3b53`: `twice` and `up` by the row's `mut.py`, 3 runs each, the test alone.
+5. Simpler form: the test at the product's constant against a lab number or no silence; whether the doc says what it stops checking.
+Ends "ready to merge: claude/native-shared-switch-parts, 9926a3b53" or fix rows.
+
 ## Resume
 
 2026-12-24 11:49 UTC: claimed. Next: the brief.
