@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -36,8 +36,8 @@ Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | SAFARI-DRAWS-RELEASE (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/safari-draws-release`, rows and a verdict; no product change | 12-24 12:00 |
 | SAFARI-DRAWS-RELEASE-REVIEW | 12-24 00:14 | SAFARI-DRAWS-RELEASE done | blind, §Reviews; not merged | 12-24 16:00 |
-| PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 12-24) | 12-24 02:20 | — | `claude/painter-start-lost`, a draft PR into `claude/release-v0` | 12-25 12:00 |
-| PAINTER-START-LOST-REVIEW | 12-24 02:20 | PAINTER-START-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-25 18:00 |
+| PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 12-24) | 12-24 02:16 | — | `claude/painter-start-lost`, a draft PR into `claude/release-v0` | 12-25 12:00 |
+| PAINTER-START-LOST-REVIEW | 12-24 02:16 | PAINTER-START-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-25 18:00 |
 | REPORTS-IN-SERVER-DESIGN (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/reports-in-server`, the ADR proposed, a draft PR | 12-24 12:00 |
 | REPORTS-IN-SERVER-DESIGN-REVIEW | 12-24 00:14 | REPORTS-IN-SERVER-DESIGN done | blind, §Reviews; not merged | 12-24 16:00 |
 | MAIN-BY-PR-BUILD (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/main-by-pr`, a draft PR into `claude/release-v0` | 12-25 12:00 |
@@ -52,6 +52,13 @@ Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-5-REVIEW | 12-24 00:14 | RELEASE-GATHER-5 done | blind, §Reviews; not merged | 12-26 20:00 |
 | REPORTS-IN-SERVER-BUILD (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/reports-in-server-build`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | REPORTS-IN-SERVER-BUILD-REVIEW | 12-24 02:00 | REPORTS-IN-SERVER-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
+| NEARBY-STRIP-AGAINST-DESIGN (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/nearby-strip-design`, a draft PR into `claude/release-v0` | 12-25 20:00 |
+| NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
+| VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
+| VIEW-MEMORY-BY-DEVICE-REVIEW | 12-24 02:16 | VIEW-MEMORY-BY-DEVICE done | blind, §Reviews; not merged | 12-26 12:00 |
+| RELEASE-GATHER-6 (the coordinating session, 12-24) | 12-24 09:30 | RELEASE-GATHER-5-REVIEW done | `claude/release-gather-6`, a draft PR into `claude/release-v0` | 12-24 16:00 |
+| RELEASE-GATHER-6-REVIEW | 12-24 09:30 | RELEASE-GATHER-6 done | blind, §Reviews; not merged | 12-24 16:00 |
+| TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
 | APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
@@ -66,10 +73,10 @@ Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the re
 | VISIT-RECORDS-SWITCHES-REVIEW | 12-24 02:00 | VISIT-RECORDS-SWITCHES done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 02:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
-| WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 04:15 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
-| WANT-MESSAGE-TRIAL-REVIEW | 12-24 04:15 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
-| SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 04:15 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
-| SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 04:15 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
+| WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
+| WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 02:16 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
+| SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 02:16 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -80,8 +87,8 @@ Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the re
 | BBR-START-FOR-RELEASE-REVIEW | 12-23 23:48 | BBR-START-FOR-RELEASE done | blind, §Reviews; not merged | 12-28 12:00 |
 | BBR-START-FOR-RELEASE-FIX (found by BBR-START-FOR-RELEASE-REVIEW, 12-24) | 12-24 01:05 | — | `claude/bbr-start-for-release`, PR 785 updated | 12-27 12:00 |
 | BBR-START-FOR-RELEASE-FIX-REVIEW | 12-24 01:05 | BBR-START-FOR-RELEASE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:45 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
-| BBR-START-UNDER-BOUND-REVIEW | 12-24 02:45 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
+| BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:16 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
+| BBR-START-UNDER-BOUND-REVIEW | 12-24 02:16 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
 | PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | PATCH-APPLY-SILENT-FIX-REVIEW | 12-24 01:30 | PATCH-APPLY-SILENT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
@@ -576,7 +583,7 @@ Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the re
 | SAFARI-PAINT-HOLD-FIX-REVIEW | 12-23 08:30 | SAFARI-PAINT-HOLD-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SAFARI-STEPPING-STALL-FIX | 12-23 08:40 | SAFARI-STEPPING-STALL-REVIEW done | `claude/safari-stepping-stall`: B1, the thread held and its end corrected from the rows; m1–m3; no run | 12-27 12:00 |
 | SAFARI-STEPPING-STALL-FIX-REVIEW | 12-23 08:40 | SAFARI-STEPPING-STALL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23: an `ImageBitmap` hand-off freed Safari's thread on a stand-in; **held** for the owner's Mac or iPhone check: proposed, not built) | 12-23 10:30 | — | `claude/safari-bitmap-handoff` from `claude/safari-paint-hold`; draft PR | 12-29 12:00 |
+| SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23: an `ImageBitmap` hand-off freed Safari's thread on a stand-in; released 12-24, a draft only) | 12-23 10:30 | — | `claude/safari-bitmap-handoff` from `claude/safari-paint-hold`; draft PR | 12-29 12:00 |
 | SAFARI-BITMAP-HANDOFF-REVIEW | 12-23 10:30 | SAFARI-BITMAP-HANDOFF done | blind, §Reviews; not merged | 12-29 18:00 |
 | SAFARI-PAINT-HOLD-FIX-2 (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30: blocker B1; M1, M2, m1–m3) | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-REVIEW done | `claude/safari-paint-hold`: a restored context stepped again, pre-registered and run; the view worker's restore tested; the page's readings corrected from its rows; PR 731 updated | 12-28 12:00 |
 | SAFARI-PAINT-HOLD-FIX-2-REVIEW | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
@@ -4263,7 +4270,13 @@ throttle, `ARCHITECTURE.md` §Re-dial and re-issue, or two handshakes at the ser
 network-change event the lab's `networkChange` options act on (rules it out: no event on a loopback alias; a phone row's).
 Its fix row and review appended if (2) is chosen. The re-ask of left frames (0.01–0.02 s here) is read in the same rows.
 
-### SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30; held)
+### SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30; released 12-24)
+
+*Released 2026-12-24 by the coordinating session, as a draft to be judged:* no Apple device is at hand, and SAFARI-DRAWS-RELEASE saw the release hold its paint 13 to 17 s at 31 of
+72 reader points on the runners. Start at `claude/release-v0`'s tip and merge `claude/safari-paint-hold` in for its rig if the release lacks it. **Two forms compared first, on one
+page, simplest first:** the hand-off for every browser (one path), and for Safari only (two paths, a reason needed). Read against the product's viewer on SAFARI-DRAWS-RELEASE's own
+rig as well as the stand-in: every reader point it lists, before and after, interleaved; Chrome's cost a frame at the window's largest frame and in a cine. The Result says whether the
+context restore built for the hold can go. Not merged: the owner chooses. The hold's text below is history.
 
 *Plan.* `docs/client/evidence/where-safari-holds-the-asks.md` §10–§11 (on `claude/safari-paint-hold`, PR 731). Held until
 the owner's steps on a real Mac or iPhone (`?preset=on-demand`, the right arrow a few times): every step painted there
@@ -5729,3 +5742,57 @@ would be enough. End with what value of the unknown would change the order. No c
 ### SWITCHES-HOW-OFTEN-REVIEW
 
 Blind, §Reviews.
+
+### NEARBY-STRIP-AGAINST-DESIGN (the coordinating session, 2026-12-24)
+
+*The owner, 12-24:* what *nearby* holds in memory, seen with `?strip=1`, does not follow what was designed. *Decides:* the window's rule at its edges and what keeps the
+frames ahead decoded; its fix. *Known (measured, one run each, the release `f893d7743` in Chromium with software graphics; the strip's cells read beside the frames
+`want()` names):* with 16 frames of a 64-frame ultrasound cine (`g` 1), 20 quick steps, a turn, End and Home all ended with exactly the window wanted; during a
+play 2 to 4 of the 16 were owed. With a 50-frame tomosynthesis series at `g` 8 (window 15, so two groups): (a) **at the series' end** the last group is 2 frames,
+so two groups are 10, not 16, and 6 far frames of an earlier place (10 to 15) stay held in their stead; (b) **a play outran the decoded frames**: at frame 19 the window held 1 to 16,
+the frame shown was not held and 15 of the 16 wanted were owed, all in the device's cache; after 20 steps at 100 ms the window was 13 frames behind, right again within 1.5 s of rest;
+(c) by design, **on a group's first frame nothing behind it is held**, and on its last frame only 8 are ahead: never the 3 ahead for 1 behind that the design promises. *Plan, simplest first.*
+Write the rule a reader is promised (how many ready ahead and behind, at every place, `g` 1 and `g` 8), then print it beside what is held at every frame, both directions, at every window
+size from 4 to the series, in a node test: each mismatch named fault or design. For (b): where the time goes (cache read, hand-over, decode, the ack, the order in which owed groups are
+asked), on a machine whose decode is faster than the play; frames already behind the reader must not be decoded before those ahead. For (a) and (c): the window as the groups
+that fit by **frames**, not by a count of groups; whether a group may be held in part once decoded (it is let go whole today only so that it is not fetched twice, and with the device's
+cache a second fetch costs a decode, not the link). One rule for `g` 1 and `g` 8 is worth more than two. Each fault: a failing test, the simplest fix, the strip after it. NEARBY-SMALL-WINDOW runs beside this
+row and owns transports, *lossless* and lost frames: read its branch, take nothing of its scope, use its window option if it is there.
+
+### NEARBY-STRIP-AGAINST-DESIGN-REVIEW
+
+Blind, §Reviews.
+
+### VIEW-MEMORY-BY-DEVICE (the coordinating session, 2026-12-24)
+
+*The owner, 12-24:* why is the window's memory fixed at 256 MiB, and not dynamic, by what is available and all else that runs, other apps in the background and our own work, which
+can get heavy; is there an investigation, is there data? *Known:* the number is **assumed**, not measured (`docs/client/evidence/what-a-view-asks-for.md`, *M, the budget*); `navigator.deviceMemory` was named
+as an input and never built; that page says a frame let go is freed only at a collection, so the tab's real memory was not bounded by it: check whether that still holds. *Decides:* fixed, fixed by device
+class, or adapting while it runs, in the browser and in an app. *Plan.* (1) **What can be known**, official sources quoted, per browser (Chrome on a computer and Android, Safari on the two latest iOS versions, Firefox): the device's
+memory; memory free now; a pressure signal; a tab's own use; what the browser does to a tab over its limit, and what the page can see before and after. The same for an app: iOS's
+available memory and its warning, Android's trim levels, a web view inside an app. (2) **Where our memory goes**, counted on the product: decoded frames, frames in decode, the decoders'
+WASM heaps, the GPU's copies, the cache's buffers, one downloader against two; at rest, in a play, after a jump; so that the budget is the whole tab's and not only the store's. (3) **Data**:
+the product in Chromium under memory limits of 512 MiB, 1, 2 and 4 GiB with a load beside it, windows of 64 MiB to 1 GiB, the largest tomosynthesis series: the tab's real memory, a failure and what the reader sees, and the wait on a scroll and a
+jump at each window, so what more memory buys is known (the coded frames are already on the device: how much is a decoded frame worth against decoding it in time?). A container's limit is not a phone's: say so, and write
+the shortest phone check, on several series, for the owner. (4) Forms, simplest first: the constant; by device class; shrink when an allocation fails, when the tab is hidden or when the system warns, grow back slowly. For each:
+lines, what it cannot see, how it can go wrong (a window that shrinks and grows in turn). (5) What a visit's report should add so real devices answer it. A recommendation; a build only as an appended row.
+
+### VIEW-MEMORY-BY-DEVICE-REVIEW
+
+Blind, §Reviews.
+
+### RELEASE-GATHER-6 (the coordinating session, 2026-12-24)
+
+*Decides:* the next batch, for one word from the owner. From `claude/release-gather-5`'s reviewed tip (or `claude/release-v0`'s if that is merged): every branch whose review ended "ready to merge" since 12-24 02:00 UTC with base
+`claude/release-v0`, smallest first. **Left out, named with why:** anything that waits for a choice by the owner (one downloader, the BBR start patch, the messages trial, the Safari hand-off, the network-change work), anything with a finding
+open. A conflict that asks for a choice of behaviour leaves its branch out. Then the whole gate, the viewer check over both transports, and bytes for each byte needed against the release. The PR's body is a table: what a reader or a host notices, lines out and in. Not merged.
+
+### RELEASE-GATHER-6-REVIEW
+
+Blind, §Reviews.
+
+### TO-DECIDE-12-24 (the coordinating session, 2026-12-24)
+
+One page for the owner to review, accept and continue: `docs/queue/TO-DECIDE-12-24.md`. Read every status file changed since 12-24 02:00 UTC. In plain words, most useful first, at most two screens: **(1) decisions**, each with
+what it changes for a reader or for us, the numbers with their limits, the recommendation and its cost, the full address of its PR, and the words that say yes; **(2) done and needing nothing**, a line each; **(3) blocked or
+still running**, a line each with why. What disagrees between two rows is said. No new claim, nothing about hosts, people or dates of meetings. No review row.
