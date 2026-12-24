@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 22:25 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -100,6 +100,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
 | NATIVE-KEEP-ALIVE-ARM-REVIEW (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24) | 12-24 21:20 | NATIVE-KEEP-ALIVE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-KEEP-ALIVE-ARM-FIX (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24: what the keep-alive buys, and which arm N runs with it) | 12-24 22:25 | — | `claude/native-keep-alive-arm` (PR 834): §5.3 corrected, §1.6's emulated C0 cell run, N's keep-alive arm chosen by it | 12-28 12:00 |
+| NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24) | 12-24 22:25 | NATIVE-KEEP-ALIVE-ARM-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
 | ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
@@ -7056,6 +7058,16 @@ Blind, §Reviews. Attack first whether arm `F` on the phone is the code `first-v
 ### NATIVE-KEEP-ALIVE-ARM-REVIEW
 
 Blind, §Reviews. Attack first whether `E-os-ka` differs from `E-os` by the keep-alive alone, and whether the interval's reason holds against the server's idle timeout.
+
+### NATIVE-KEEP-ALIVE-ARM-FIX (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/NATIVE-KEEP-ALIVE-ARM-REVIEW/findings.md`): M1, quinn-proto 0.11.19 arms the keep-alive only on a packet received and fires it once, so `native-migration.md` §5.3's "bounds the quiet after a change … to about 1.5 s before a packet leaves on the new path" is wrong; M2, the keep-alive's own cell (`quic-part-levers.md` §1.6: C0 with a keep-alive on a fill at Wi-Fi lost, emulated, against C0 and E-err) has never run, while N's arm `E-os-ka` is predicted from source to tie `E-os` at 1.2 GB. *Decides:* which keep-alive arm N runs, if any.
+*Plan, simplest first.* (1) §5.3's sentence corrected in place with the findings' source lines (M1); the prediction kept. (2) §1.6's emulated cell as §1.6 writes it, on this branch's build: its page (the decision, each outcome, predictions and what refutes them) pushed before the first counted run; C0, C0 with `--keep-alive-ms 1500` and E-err interleaved in a seeded order on `lab/switch-client/emulate.sh`, behaviour and order only, no time quoted as a phone's. (3) By its outcome: if C0 with the keep-alive survives the fill where C0 dies, N's keep-alive arm becomes `C0-ka` (C0 and the flag, unbound as C0) in place of `E-os-ka`, held to C0 but the flag by `phone_test.py`, mutated; if not, `E-os-ka` is dropped from Sitting 3's `--arms` (1.2 GB and about 48 min less) unless the page names what it would still decide. PHONE-PLAN-NATIVE B3 and PHONE-SHORT-SITTING §Sitting 3 corrected in place to match. (4) m1–m3 a clause each: the split doc comment in `run.rs`, the fake adb's `state.json` written by `os.replace`, the pace check's round trip.
+*Checked by:* the emulated rows committed with their page's commit cited; the tests mutated; the line-doc size step on the merged tree. Ends with the plain-prose explanation for the owner.
+
+### NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW
+
+Blind, §Reviews. Attack first whether the emulated cell is §1.6's as written, and whether N's arm follows from its rows.
 
 ### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
