@@ -827,6 +827,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 12-24) | 12-24 10:35 | SWITCH-CLIENT-RECONNECT-SILENCE done | blind, §Reviews; not merged | 12-29 16:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24: the slow-link relay still drops 85–96 datagrams a run; the test failed 1 of 12 at the fix) | 12-24 08:15 | SWITCH-CLIENT-REASK-FLAKE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
+| SWITCH-CLIENT-PORT-RACE (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 12-24: the lab tests' server takes a port a probe freed; another server's certificate met) | 12-24 11:20 | SWITCH-CLIENT-RECONNECT-SILENCE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
+| SWITCH-CLIENT-PORT-RACE-REVIEW (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 12-24) | 12-24 11:20 | SWITCH-CLIENT-PORT-RACE done | blind, §Reviews; not merged | 12-29 20:00 |
 | VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 
@@ -5671,6 +5673,24 @@ mutated back. No phone.
 
 Blind, §Reviews: the dropping socket shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge:
 branch, commit" or fix rows.
+
+### SWITCH-CLIENT-PORT-RACE (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 2026-12-24)
+
+*Plan.* `lab/switch-client`'s `a_dark_path_changes_once_per_silence` failed 2 of 180 suites run two or three at once
+(`docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/gaps-runs.tsv` round 6 before, "invalid peer certificate: UnknownIssuer";
+`triple-runs.tsv` round 10 after, "run: handshake ... timed out", `run.rs:708`). `run.rs` `serve` binds a probe
+`UdpSocket` to port 0, drops it, and the server binds that number later, so another suite's server or relay can take it
+(*derived*, not shown). Show it first: the failing run's port against the other suites' (print each `serve`'s port and
+the process), or a forced collision. Simplest form, simplest first: the server bound on port 0 with its address read
+back, if `series_server` gives it; the probe socket handed to the server; else a fix row naming what the server lacks.
+It removes the probe. Checked by: three suites of one arm at once, 18 rounds, before and after interleaved
+(`SWITCH-CLIENT-RECONNECT-SILENCE/runs.py BIN OUT 1 3`), the counts in `shared-switch-parts.md` §7.4; the fix mutated
+back. No phone.
+
+### SWITCH-CLIENT-PORT-RACE-REVIEW (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 2026-12-24)
+
+Blind, §Reviews: the race shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
 
