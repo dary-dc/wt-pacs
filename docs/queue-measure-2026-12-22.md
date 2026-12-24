@@ -48,6 +48,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-REVIEW | 12-24 15:30 | RECONNECT-CASES-HOW-OFTEN done | blind, §Reviews; not merged | 12-28 12:00 |
+| RECONNECT-CASES-HOW-OFTEN-FIX | 12-24 16:30 | RECONNECT-CASES-HOW-OFTEN-REVIEW done | `claude/reconnect-cases`, PR 821 updated | 12-27 12:00 |
+| RECONNECT-CASES-HOW-OFTEN-FIX-REVIEW | 12-24 16:30 | RECONNECT-CASES-HOW-OFTEN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | REPORT-ASKS-AGAIN (the coordinating session, 12-24: the owner's yes to new words and asking everyone again) | 12-24 15:30 | — | `claude/visit-records-switches`, PR 798 updated | 12-27 12:00 |
 | REPORT-ASKS-AGAIN-REVIEW | 12-24 15:30 | REPORT-ASKS-AGAIN done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | MEMORY-BUDGET-FROM-DEVICE (the coordinating session, 12-24: the owner wants the frames' memory to follow what the device has free) | 12-24 15:30 | — | `claude/memory-budget-from-device` from `claude/release-v0`, a design and a draft PR into it | 12-27 12:00 |
@@ -6410,6 +6412,20 @@ owner's to run it on. End with the cases ranked by seconds lost an hour, which o
 ### RECONNECT-CASES-HOW-OFTEN-REVIEW
 
 Blind, §Reviews.
+
+### RECONNECT-CASES-HOW-OFTEN-FIX
+
+*Plan.* From `docs/queue/RECONNECT-CASES-HOW-OFTEN-REVIEW/findings.md`. Decided: B1, corrected in place on
+`claude/reconnect-cases`: [Y24] gives medians for three of four kinds (179 of 225), so the pause rate past 30 s is 2.1 to 5.2
+an hour (*derived*), not 2.6 to 5.2, in the answer, §1's table, the owner's paragraph ("many", not "most") and
+`docs/native/design.md` Open 2's line; the seconds-an-hour bound and the ranking unchanged. m1 to m4 ride along (the screen
+lock's split of the pause, two test assertions each mutated, the populations of rank 1, the latest OS versions if cheap).
+Simplest form: the sentences and two test lines; nothing else. Checked by: each changed number against [Y24]'s words; the
+mutants m2 names killed; CI's gate on the branch.
+
+### RECONNECT-CASES-HOW-OFTEN-FIX-REVIEW
+
+Blind, §Reviews: B1 closed, m1 to m4 taken or said why not, nothing else changed; not merged.
 
 ### REPORT-ASKS-AGAIN (the coordinating session, 2026-12-24)
 
