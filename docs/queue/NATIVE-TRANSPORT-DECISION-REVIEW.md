@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 20:37 UTC
-heartbeat: 2026-12-24 20:38 UTC
+heartbeat: 2026-12-24 20:41 UTC
 by: NLo5a6i1
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "not merged" with findings in docs/queue/NATIVE-TRANSPORT-DECISION-REVIEW/f
 
 ## Resume
 
+2026-12-24 20:41 UTC: 21:05 sources refetched (BCD d5cfd1af411c, Chromium 829f8af76ce4/a6efb8f6292c, SIGCOMM e0e622044a20): verbatim; numbers traced; merged tree line docs + links pass. Drafting B1 (iOS page kept not 'every line': ios-shell i1, guard relaxed, no threads) and B2 (noticing on Android: Chrome's change + the client's dial-on-change arm; S<=0.2 s NC §8). Next: findings.md, fix rows.
 2026-12-24 20:38 UTC: 20:45 plan pushed 22332bad5; decision.md read (985f1eb9a). Next: trace numbers and quotes to the evidence pages, attack the iPhone claim and migration-vs-early credits.
 2026-12-24 20:37 UTC: claimed. Next: the brief.
 
