@@ -1,0 +1,13 @@
+At b0aea33ac, one cloud container (4 CPUs, debug), the test alone, each mutant by the row's mut.py on client/native/src/redial.rs; changes = the log's 'change None silence' lines in the failure message.
+dialling 1 test result: FAILED changes=6
+dialling 2 test result: FAILED changes=6
+dialling 3 test result: FAILED changes=6
+up 1 test result: FAILED changes=6
+up 2 test result: FAILED changes=6
+up 3 test result: FAILED changes=6
+never 1 test result: FAILED changes=0
+never 2 test result: FAILED changes=0
+never 3 test result: FAILED changes=0
+unmutated 1 test result: ok
+unmutated 2 test result: ok
+unmutated 3 test result: ok

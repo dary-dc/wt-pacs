@@ -821,6 +821,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24) | 12-24 07:40 | SWITCH-CLIENT-REASK-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
 | SWITCH-CLIENT-LOADED-SILENCE (appended by SWITCH-CLIENT-REASK-FLAKE, 12-24: a lab test counting two silences under load) | 12-24 09:10 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 12:00 |
 | SWITCH-CLIENT-LOADED-SILENCE-REVIEW (appended by SWITCH-CLIENT-REASK-FLAKE, 12-24) | 12-24 09:10 | SWITCH-CLIENT-LOADED-SILENCE done | blind, §Reviews; not merged | 12-29 12:00 |
+| SWITCH-CLIENT-RECONNECT-SILENCE (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 12-24: the forced reconnect test's third connection from a 300 ms silence, no relay) | 12-24 10:35 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 20:00 |
+| SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 12-24) | 12-24 10:35 | SWITCH-CLIENT-RECONNECT-SILENCE done | blind, §Reviews; not merged | 12-29 16:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24: the slow-link relay still drops 85–96 datagrams a run; the test failed 1 of 12 at the fix) | 12-24 08:15 | SWITCH-CLIENT-REASK-FLAKE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
 
@@ -5626,6 +5628,26 @@ before and 1 of 18 after in `reask-runs.tsv`, and 0 of 18 before and 1 of 18 aft
 `docs/queue/SWITCH-CLIENT-REASK-FLAKE-REVIEW/reask-rerun.tsv`, unexplained; catch its message and say which side it is.
 
 ### SWITCH-CLIENT-LOADED-SILENCE-REVIEW (appended by SWITCH-CLIENT-REASK-FLAKE, 2026-12-24)
+
+Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
+
+### SWITCH-CLIENT-RECONNECT-SILENCE (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 2026-12-24)
+
+*Plan.* `lab/switch-client`'s `run::tests::the_native_reconnect_is_answered_what_it_owed` fails (`run.rs:905`, `end ...
+conns=3`, not 2) 4 of 36 before and 1 of 36 after in `docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/gaps-rerun.tsv` (two
+suites of one arm at once, one 4-CPU cloud container): 1.3–2.8 s after conn=1's handshake a `change silence` dials a third
+connection. The test dials the server directly (`Then::Force`, no relay) and runs under the lab's default `--silence-ms
+300`, not the product's 3 s (`client/native/src/redial.rs` `SILENCE`). Find the cause first, from the rows the assertion
+now prints: a real read gap past 300 ms on the loaded loopback (the fixture; §7.2's open client-socket drops) or the client
+counting a silence it should not (the client). Simplest form: the test given the silence it does not test (the product's
+3 s), saying what it then no longer checks; a fix row of its own if the client. Checked by: the review's gaps mode (the
+row's `runs.py`, the reconnect test's longest wait after conn=1's handshake added as `gap.py` adds the silence test's),
+18 rounds before and after interleaved, the counts in `shared-switch-parts.md` §7; the fixed test mutated against its claim
+(a forced change dialling twice). Also the review's minors m1 (§7.3's RcvbufErrors range, 7 684–65 487 by `cpu-runs.tsv`)
+and m2 (the row's source times) in `docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/findings.md`. No phone.
+
+### SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 2026-12-24)
 
 Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
 commit" or fix rows.
