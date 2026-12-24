@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (a change with a frame on the wire). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -30,8 +30,14 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 
+* **A change with a frame on the wire** (2026-12-24): [`../app/evidence/change-with-frame-on-wire.md`](../app/evidence/change-with-frame-on-wire.md),
+  `claude/app-change-frame-owed` from `claude/app-options`, a draft PR into it; the port loses the frame at Wi-Fi's
+  loss (not asked again; the bytes after the loss not measured: the 1.000 was the emulator's NAT, retracted 12-24), Compose
+  sends 1.37–1.49× the bytes, the WebView's HTTP/3 carries on; a fix for each queued; reviewed, corrected in place, its
+  review next.
+
 ## Owed
 
-* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
+* The page's own WebTransport in each web view (queued); the two fixes from the frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.
