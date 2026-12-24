@@ -36,6 +36,8 @@ Starter woken: 2026-12-24 02:03 UTC (a push that changes this line starts the re
 | --- | --- | --- | --- | --- |
 | SAFARI-DRAWS-RELEASE (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/safari-draws-release`, rows and a verdict; no product change | 12-24 12:00 |
 | SAFARI-DRAWS-RELEASE-REVIEW | 12-24 00:14 | SAFARI-DRAWS-RELEASE done | blind, §Reviews; not merged | 12-24 16:00 |
+| PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 12-24) | 12-24 02:20 | — | `claude/painter-start-lost`, a draft PR into `claude/release-v0` | 12-25 12:00 |
+| PAINTER-START-LOST-REVIEW | 12-24 02:20 | PAINTER-START-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-25 18:00 |
 | REPORTS-IN-SERVER-DESIGN (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/reports-in-server`, the ADR proposed, a draft PR | 12-24 12:00 |
 | REPORTS-IN-SERVER-DESIGN-REVIEW | 12-24 00:14 | REPORTS-IN-SERVER-DESIGN done | blind, §Reviews; not merged | 12-24 16:00 |
 | MAIN-BY-PR-BUILD (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/main-by-pr`, a draft PR into `claude/release-v0` | 12-25 12:00 |
@@ -5378,6 +5380,21 @@ tab. Named by version: 26.0 to 26.3 if a runner has one, else say none does. *Ou
 Safari; a failure is traced to the release or to the fixture (the runners' virtual GPU) before it is called a fault. Not a phone.
 
 ### SAFARI-DRAWS-RELEASE-REVIEW
+
+Blind, §Reviews.
+
+### PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 2026-12-24)
+
+*Seen* (`docs/client/evidence/safari-draws-the-release.md` §4 on `claude/safari-draws-release`, run 51476198867,
+`macos-15-intel`): Safari's context was lost before the first paint, and the page named its renderer "Spread syntax
+requires ...iterable not be null or undefined": `start` in `client/paint/paint-worker.js` reads `MAX_VIEWPORT_DIMS` from a
+context already lost, which answers null. *Decides:* nothing; the reader is told the true reason. *Plan, simplest first.*
+(1) `start` names the loss as `paint` does when the context it got is already lost (`gl.isContextLost()`), the same
+words, no new path; (2) only if (1) cannot hold, the limits read lazily at the first paint. The test: a stub context
+whose `isContextLost()` is true and whose `getParameter` answers null; the page's error names the lost context; mutated
+by removing the check. Nothing on a runner; behaviour unchanged where the context lives.
+
+### PAINTER-START-LOST-REVIEW
 
 Blind, §Reviews.
 
