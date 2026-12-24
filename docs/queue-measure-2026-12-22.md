@@ -66,6 +66,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-NOW-REVIEW (**held** with it) | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:15 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
+| APP-FEATURES-BY-ROUTE-FIX-REVIEW (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24) | 12-24 23:15 | APP-FEATURES-BY-ROUTE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
@@ -7326,6 +7328,15 @@ canvas, screen refresh rate, pinch and pointer events, full screen, wake lock, t
 ### APP-FEATURES-BY-ROUTE-REVIEW
 
 Blind, §Reviews. Attack first the needs missing from the list (read the code for them) and each cell that rules out a route.
+
+### APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/APP-FEATURES-BY-ROUTE-REVIEW/findings.md`: B1 (`Promise.withResolvers`, called at the viewer's start, needs WebView 119; §2's floor of 109 is wrong; five more built-ins absent from §1), B2 (n2 on WebKit: Safari loses the view worker's WebGL2 context on every runner round, the hand-off is proposed and not built, a device's answer not known; the context-loss need missing), M1 (`prefer-software` left out of n6, n7), m1 to m4. *Decides:* that the page's floor and its list of cells that could change the decision are true.
+*Plan, simplest first.* Correct the page in place on `claude/app-features-by-route`, each change dated and labelled: (1) B1: §2 and §In short give the floor from the built-ins the code calls, each with its file and MDN first version (rows added to `bcd.py`, `bcd.txt` regenerated from 8.1.14); (2) B2: n2's I-net and I-app cells "partly" with the two runner pages and VS cited, the case added to §In short and §6, the need "WebGL2 context lost and restored on an `OffscreenCanvas`" added to §1 and §3; (3) M1 in n6, n7 and §6 item 1; (4) m1 to m4 and `docs/app/README.md`'s line. Nothing else changes. *Checked by:* each change against the finding it closes; `bcd.txt` recomputed. Ends with the plain-prose explanation for the owner.
+
+### APP-FEATURES-BY-ROUTE-FIX-REVIEW
+
+Blind, §Reviews. Attack first whether the floor now follows from every built-in the product's files call, and whether B2's cell names what a device must answer.
 
 ### APP-FEATURES-PROBE (the coordinating session, 2026-12-24)
 
