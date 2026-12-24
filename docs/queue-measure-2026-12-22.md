@@ -80,6 +80,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | MIGRATION-WHOLE-ACCOUNT-FIX-REVIEW | 12-24 23:18 | MIGRATION-WHOLE-ACCOUNT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SAFARI-MIGRATION-OFFICIAL (the coordinating session, 12-24: the owner wants official words, not our reading of the code) | 12-24 22:30 | — | `claude/safari-migration-official` from `claude/release-v0`; a section of `docs/transport/evidence/apple-network-change.md`, a draft PR into it | 12-26 20:00 |
 | SAFARI-MIGRATION-OFFICIAL-REVIEW | 12-24 22:30 | SAFARI-MIGRATION-OFFICIAL done | blind, §Reviews; not merged | 12-27 12:00 |
+| SAFARI-MIGRATION-OFFICIAL-FIX (appended by SAFARI-MIGRATION-OFFICIAL-REVIEW, 12-24: B1 three forum threads on WKWebView and multipath unread, the verdict worded wider than its search; m1–m4) | 12-24 23:55 | SAFARI-MIGRATION-OFFICIAL-REVIEW done | `claude/safari-migration-official`, §6 corrected in place, PR 843 updated | 12-27 12:00 |
+| SAFARI-MIGRATION-OFFICIAL-FIX-REVIEW (appended by SAFARI-MIGRATION-OFFICIAL-REVIEW, 12-24) | 12-24 23:55 | SAFARI-MIGRATION-OFFICIAL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
 | NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
 | MESSAGES-BY-METRICS (the coordinating session, 12-24: the owner's ordered list, and our own metrics for the wire protocol) | 12-24 20:00 | — | `claude/messages-by-metrics` from `claude/release-v0` with `claude/ideal-protocol` and `claude/want-message-trial` merged in; a page and a draft PR into `claude/ideal-protocol` | 12-26 12:00 |
@@ -7442,6 +7444,16 @@ Blind, §Reviews: B1–B3 and m1–m4 closed or answered, each with its line rea
 ### SAFARI-MIGRATION-OFFICIAL-REVIEW
 
 Blind, §Reviews. Refetch every quote.
+
+### SAFARI-MIGRATION-OFFICIAL-FIX (appended by SAFARI-MIGRATION-OFFICIAL-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/SAFARI-MIGRATION-OFFICIAL-REVIEW/findings.md`. Every quote of §6 refetched verbatim; B1: Apple forum threads 794613, 795547, 795553 (WKWebView against `NSURLSession` with multipath; one bare "No." of unknown author) are outside the QUIC tag §6 searched and unread (a verification page), while design.md and the plain prose say "none". *Decides:* how wide the "no vendor word" verdict may be worded.
+*Plan, simplest first.* (1) Try the three threads once by the fetch tool; whatever answers, quote it verbatim with its author's badge (Apple engineer, DTS, or a developer); never get past a verification page another way. (2) Unread: add them to §6's table as "found by search, not read: a verification page", with what the search showed, and scope §6's answer, design.md's clause and the plain prose to what was read ("none found in what could be read"). (3) The owner's line: the threads open in a person's browser; whether the "No." is Apple's decides if a WebKit-engine sentence exists. (4) m1: restore the T8 study links within the line doc's size by cutting elsewhere; m3: bug 247943 as a row of §6's table (WebSocket, T6); m4: name the WWDC years read and found empty. m2 needs nothing (no CI on this branch; the docs steps run by hand on a scratch merge).
+*Checked by:* every new quote refetched; the scratch merge onto `claude/release-v0` passes comment budget, line-doc size and links with the base's 3 unresolved only. Ends with the plain-prose explanation for the owner.
+
+### SAFARI-MIGRATION-OFFICIAL-FIX-REVIEW (appended by SAFARI-MIGRATION-OFFICIAL-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 closed (each new quote refetched, the scope of every "none" matches what was read), m1, m3, m4 closed, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 2026-12-24)
 
