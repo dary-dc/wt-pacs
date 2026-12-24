@@ -60,8 +60,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
 | NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
 | NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-PLAY-TIME done | blind, §Reviews; not merged | 12-28 20:00 |
-| NEARBY-PLAY-TIME-FIX (appended by NEARBY-PLAY-TIME-REVIEW, 12-24: B1 P3 redefined on seen data, B2 the release's G 1 lateness misattributed; M1, M2) | 12-24 06:00 | — | `claude/nearby-play-time`; page, rows; PR 809 updated | 12-27 20:00 |
-| NEARBY-PLAY-TIME-FIX-REVIEW (appended by NEARBY-PLAY-TIME-REVIEW, 12-24) | 12-24 06:00 | NEARBY-PLAY-TIME-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| NEARBY-PLAY-TIME-FIX (appended by NEARBY-PLAY-TIME-REVIEW, 12-24: B1 P3 redefined on seen data, B2 the release's G 1 lateness misattributed; M1, M2) | 12-24 05:33 | — | `claude/nearby-play-time`; page, rows; PR 809 updated | 12-27 20:00 |
+| NEARBY-PLAY-TIME-FIX-REVIEW (appended by NEARBY-PLAY-TIME-REVIEW, 12-24) | 12-24 05:33 | NEARBY-PLAY-TIME-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-FIX (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24: B1 the promise relaxed after the fix, "every place matches" against it; M1 a test re-recorded from the fix) | 12-24 03:15 | — | `claude/nearby-strip-design`, PR 799 updated | 12-26 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-FIX-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24) | 12-24 03:15 | NEARBY-STRIP-AGAINST-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
