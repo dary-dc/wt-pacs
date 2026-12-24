@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:07 UTC
-heartbeat: 2026-12-24 22:07 UTC
+heartbeat: 2026-12-24 22:09 UTC
 by: sm3X3Vis
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" (not merged) or fix rows; findings in `doc
 
 ## Resume
 
+2026-12-24 22:09 UTC: 22:25 UTC: claims recounted at a241c0f99; found B1 (recycle shared with networkChange "recycle"), M1-M3 (lab users unnamed). Next: diff 1210eabca..08b7191b8, line-doc size on merge into claude/app-options, findings.md, fix rows.
 2026-12-24 22:07 UTC: claimed. Next: the brief.
 
 ## Result
