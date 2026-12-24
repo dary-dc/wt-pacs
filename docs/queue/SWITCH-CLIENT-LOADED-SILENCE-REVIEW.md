@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 10:11 UTC
-heartbeat: 2026-12-24 10:35 UTC
+heartbeat: 2026-12-24 10:38 UTC
 by: zJMA58RK
-outputs: claude/release-loaded-silence-review (CI gate on b0aea33ac, run 51563473862)
+outputs: claude/native-shared-switch-parts b0aea33ac ready to merge (PR 788); CI gate run 51563473862 on claude/release-loaded-silence-review; fix row SWITCH-CLIENT-RECONNECT-SILENCE
 
 ## Plan
 
@@ -26,3 +26,11 @@ and whether PR 788's new commits change nothing outside the brief. Checks, simpl
 2026-12-24 10:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. Ready to merge: `claude/native-shared-switch-parts`, `b0aea33ac` (PR 788). Nothing else changed: `514a913b5` touches only test messages in `run.rs`'s `mod tests`, `b0aea33ac` only §7.3 and the line doc; clean on `claude/native-nearby-depth`; CI gate on the tip green (run 51563473862, via `claude/release-loaded-silence-review`).
+Cause shown (*measured*): the dark test's relay is the relay `778ede970`/`6eabff2de` fixed; the client arms its silence only with a session open. The row's rows recompute (4 of 36 over 300 ms = its 4 failures). Rerun, seed 20261225, one 4-CPU cloud container, debug, loopback, two suites of one arm at once, 18 rounds: before `49d5e43e4` longest wait after the new handshake 25–433 ms (median 250), 9 of 36 over 300 ms = the 9 failures; after `b0aea33ac` 10–52 ms (median 23), 0 of 36. Mutants redone: 3 of 3 each fail, unmutated pass.
+M1 (*measured*): `the_native_reconnect_is_answered_what_it_owed` caught, 4 of 36 before and 1 of 36 after: a 300 ms silence dials a third connection 1.3–2.8 s after the forced reconnect, on a direct path with no relay, so the relay fix does not reach it; fixture side derived, not shown. Fix row SWITCH-CLIENT-RECONNECT-SILENCE and its review appended.
+m1: §7.3's before RcvbufErrors read 7 684–65 487 by `cpu-runs.tsv`, not 55 051–. m2: the row's source times (11:15–11:50 UTC) postdate its pushes. Both handed to the fix row.
+Line doc not touched: `docs/lines/native.md` lives on the reviewed branch, not this row's; the fix row updates it.
+Raw rows and findings: `docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/` on `claude/work-ledger`.
+For the owner: the earlier explanation holds. The test's second silence came from the lab's own stand-in network losing packets on a busy computer, and this morning's fix removed it (9 failures in 36 before, none after, on a fresh run). A second lab test still trips occasionally for a similar reason but without that stand-in network; a follow-up row will look into it. The product is unchanged and you have nothing to decide.
