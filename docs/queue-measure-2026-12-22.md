@@ -97,6 +97,10 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | VISIT-RECORDS-SWITCHES-FIX-REVIEW (appended by VISIT-RECORDS-SWITCHES-REVIEW, 12-24) | 12-24 04:30 | VISIT-RECORDS-SWITCHES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 02:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
+| TRUNCATED-FRAME-OWED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/truncated-frame-owed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| TRUNCATED-FRAME-OWED-REVIEW | 12-24 05:20 | TRUNCATED-FRAME-OWED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
+| OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/old-session-closed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 02:16 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
@@ -5593,6 +5597,40 @@ with no web view, one Rust session under all three). Each: the frame arrives exa
 again. Behaviour, no ranking by an emulator's times. The table's cells then moved in place. iOS: said not possible on a simulator, once.
 
 ### APP-CHANGE-WITH-FRAME-OWED-REVIEW
+
+Blind, §Reviews.
+
+### TRUNCATED-FRAME-OWED (appended by APP-CHANGE-WITH-FRAME-OWED, 2026-12-24)
+
+*From* `docs/app/evidence/change-with-frame-on-wire.md` §The port on `claude/app-change-frame-owed` (PR 806): at Wi-Fi's loss,
+6 of 6, the frame on the wire ended `truncated: 262136 of 1262421 bytes` when the link died, and the downloader failed it
+(`client/transport/downloader.js:546`, `lost(...)` false, then `fail`) instead of owing it to the re-dial; not asked again,
+the view black. *Plan.* The simplest form: a stream that ends short is the session's loss when the session goes with it, so
+the frame is owed as `aDeadSessionNamesWhatItOwed` owes it; a short stream on a live session stays a failure
+(`docs/CLIENTS.md` §A truncated frame is a failure, unchanged for it). Options, simplest first: (a) the catch waits on the
+session's `closed` for a bound before choosing `fail`; (b) the session rejects an ask whose stream ended with the session
+itself as the loss it is. Ruled out: a new wire field. Say whether the native client (`client/native`) has the same path,
+from its code. *Checked by:* a downloader rig test, a stream ended short then the session closed: the frame asked again on the
+next session, delivered once (mutated: the old path back fails it); the existing truncation clauses still pass; the gate; the
+port's change visit rerun with `lab/app-change-frame/shell_change.sh` on the fixed tree, 6 pairs: slice 20 painted exact.
+
+### TRUNCATED-FRAME-OWED-REVIEW
+
+Blind, §Reviews.
+
+### OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 2026-12-24)
+
+*From* `docs/app/evidence/change-with-frame-on-wire.md` §Compose on `claude/app-change-frame-owed` (PR 806): with frames on
+the wire, the fill exact but 1.37–1.49 bytes sent for each byte needed, the excess after Wi-Fi's return; *theory from the
+code*: `sessions` (`lab/compose-app/core/src/lib.rs:333`, the same in `lab/rn-app` and `lab/flutter-app`) aborts the old
+downloader 2 s after the new session asks again, never closing the old connection, which the server goes on filling.
+*Plan.* The simplest form: the old connection closed (an application close) when its downloader stops, in the one loop the
+three trials copy; nothing added. Confirm the cause first by the server's per-connection bytes, else stop and say what sends
+them. Also say, from the rows, whether an idle session's end and re-dial every ~30 s (the plain twins) is wanted. *Checked
+by:* a core test that a network word leaves one connection open after the grace (mutated: no close fails it); Compose's
+change pairs rerun with `lab/app-change-frame/compose_change.sh`, 3 pairs: change ÷ twin at most 1.06; the gate.
+
+### OLD-SESSION-CLOSED-REVIEW
 
 Blind, §Reviews.
 
