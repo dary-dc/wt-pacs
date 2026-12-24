@@ -422,10 +422,10 @@ probes 5 s apart. A peer that answers neither the server's data nor a probe for 
 session's read or write, whether the server was writing to it or not (*theory*, Linux's
 `tcp_timer.c`: the retransmission timer and the keep-alive timer both end the connection on the
 user timeout; *measured*, 16 of 16 vanished peers dropped in 30.7–31.0 s, 6 of 6 rounds, one CI runner,
-`docs/server/evidence/load-by-transport.md` §7.1 on `claude/ws-dead-reader-run`), and the session ends as any failed read does, a WARN; a live tab's kernel answers
+`docs/server/evidence/load-by-transport.md` §7.1 at bd9fa1ced on `claude/ws-dead-reader-run`), and the session ends as any failed read does, a WARN; a live tab's kernel answers
 the probes, so an idle page keeps its session, as on QUIC. Before the user timeout, a peer that
 vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
-default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 on
+default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 at a5e352555 on
 `claude/native-load-run`). Tests read the options back (`an_accepted_socket_probes_a_silent_peer`,
 `an_accepted_websocket_socket_carries_the_user_timeout`); the banner prints the listener's as
 `ws_user_timeout_ms=`. Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
