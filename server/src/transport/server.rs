@@ -550,6 +550,8 @@ pub(super) async fn forward(msg: Result<Option<FodMsg>>, tx: &mpsc::Sender<Comma
         Ok(Some(FodMsg::RequestFrame { frame })) => Command::Frame(frame),
         Ok(Some(FodMsg::StreamFrames { from, to })) => Command::Fill { from, to },
         Ok(Some(FodMsg::EndStream)) => Command::EndStream,
+        #[cfg(feature = "lab-levers")]
+        Ok(Some(FodMsg::Want { order })) => Command::Want(order),
         Ok(Some(FodMsg::FrameError { .. })) => return ControlFlow::Continue(()),
         Ok(None) => Command::EndSession,
         Err(err) => Command::Failed(err),

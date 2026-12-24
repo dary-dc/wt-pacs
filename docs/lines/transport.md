@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (#750 gathered; #763); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (#750 gathered; #763; the want, its re-check); 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -58,9 +58,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T3** how an ask waits behind a fill: why PR 473 ran slower against its floor, then the send cap against ranked
   streams, interleaved; a wire change is the owner's. The relay. The cap also cut a session's memory through the relay; on a fast link unmeasured (PR 631).
 * **T4** the window's kept part on by default: after T3. The relay, then a phone.
-* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`,
-  outside the release). *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; not decided
-  by the protocol's rule; provisional on reading B, which the owner has not chosen.
+* **T5** the exact frame on its own session (A) or first in the view's (C): raced 2026-12-06 (`claude/exact-race-run:lab/exact-race/README.md`).
+  *Measured*, one cloud host, `dbts_b1`: C about half A's first press during a download; undecided by the protocol's
+  rule, provisional on B, the owner's.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
 * **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
@@ -81,8 +81,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
   an iPhone; the owner's call on macOS 15: a recycle after fewer than 7 frames, or the WebSocket.
-* **T10** the open path (the dial before the metadata, the viewer's code fetched from the list): in the release since
-  PR 494's branch was merged; the owner's call on the data cost on a metered link.
+* **T10** the open path (the dial before the metadata, the code fetched from the list): in the release (PR 494); the owner's call on the data cost on a metered link.
 * **T11** which delivery on which link (crossovers at 77, 97, 357 Mbit/s, **derived**): real links.
 * **Gaps** owned by none: no phone on a real link against the host; no client telemetry of RTT or loss
   ([`../adr/telemetry-in-production.md`](../adr/telemetry-in-production.md)); ports 4433/4434 against UDP 443; cellular
@@ -90,10 +89,11 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frame pauses the background download** (the owner, 2026-12-03): an off switch on `claude/exact-levers` only.
 * **The transport stacks compared** (PR 403): H3 and H2 `fetch` answer an ask during a fill faster than WebTransport's
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
-* **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
-  behind, all of it pacing; W's frame 0 behind every frame's first packet
+* **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
+* **The want on the wire** (PR 763's C, lab key, PR 812): client +50/−142, server +41/−117; C lost to its build, at
+  its best 1.00–1.01 × bytes in A+'s time (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
+* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).

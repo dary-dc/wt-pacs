@@ -94,6 +94,8 @@ class WireBuffers {
 export abstract class FrameSession {
   private waiters = new Map<number, Waiter>();
   private fill: Fill | null = null;
+  /** Lab only: frames whose head is read and whose body is not. docs/transport/evidence/want-on-the-wire.md */
+  readonly arriving = new Set<number>();
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   private lastByteAt = 0;
   private reads = 0;
@@ -168,6 +170,7 @@ export abstract class FrameSession {
   }
 
   private takeWaiter(frameIndex: number): Waiter | undefined {
+    this.arriving.delete(frameIndex);
     const w = this.waiters.get(frameIndex);
     if (w) {
       clearTimeout(w.timer);
@@ -191,6 +194,7 @@ export abstract class FrameSession {
       this.reads += 1;
     };
     const onHead = (index: number) => {
+      this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -272,11 +276,29 @@ export abstract class FrameSession {
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
   ): number {
-    const askMs = performance.now();
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+
+  private arm(pending: Set<number>, onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void): number {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+
+  /** Lab only: the frames of `order`'s inclusive ranges, pushed as a fill is; replaces the last. docs/transport/evidence/want-on-the-wire.md */
+  want(
+    order: [number, number][],
+    onFrame: (f: FrameResult) => void,
+    onError: (frameIndex: number, reason: string) => void = () => {},
+  ) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = new Set<number>();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {});
   }
 
   async endStream() {

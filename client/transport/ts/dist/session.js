@@ -57,6 +57,8 @@ var WireBuffers = class {
 var FrameSession = class {
   waiters = /* @__PURE__ */ new Map();
   fill = null;
+  /** Lab only: frames whose head is read and whose body is not. docs/transport/evidence/want-on-the-wire.md */
+  arriving = /* @__PURE__ */ new Set();
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
@@ -118,6 +120,7 @@ var FrameSession = class {
     else if (owed) this.fill?.onError(frameIndex, reason);
   }
   takeWaiter(frameIndex) {
+    this.arriving.delete(frameIndex);
     const w = this.waiters.get(frameIndex);
     if (w) {
       clearTimeout(w.timer);
@@ -138,6 +141,7 @@ var FrameSession = class {
       this.reads += 1;
     };
     const onHead = (index) => {
+      this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
       } catch (e) {
@@ -205,11 +209,25 @@ var FrameSession = class {
     return askMs;
   }
   armFill(from, to, onFrame, onError) {
-    const askMs = performance.now();
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+  arm(pending, onFrame, onError) {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+  /** Lab only: the frames of `order`'s inclusive ranges, pushed as a fill is; replaces the last. docs/transport/evidence/want-on-the-wire.md */
+  want(order, onFrame, onError = () => {
+  }) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = /* @__PURE__ */ new Set();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    for (const i of this.arriving) if (this.fill?.pending.has(i)) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {
+    });
   }
   async endStream() {
     this.fill = null;

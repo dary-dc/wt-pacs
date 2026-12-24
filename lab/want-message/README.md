@@ -1,0 +1,24 @@
+# The want on the wire, against today's messages
+
+[`docs/transport/evidence/want-on-the-wire.md`](../../docs/transport/evidence/want-on-the-wire.md): the far jump's rig
+([`../far-jump/`](../far-jump/README.md)) with two links, one series, and the server's tally of what it wrote. Nothing
+here is proposed for the product.
+
+| file | what |
+| --- | --- |
+| `series.mjs` | the fixture: `dbts_b1`'s 50 exact frame sizes as padded 16×16 HTJ2K codestreams, its metadata `dbts_b1`'s size |
+| `run.mjs` | the visits, arms interleaved by `lab/order.mjs`; one row a visit; an arm ending in `+` reaches a server with the addendum's send window |
+| `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
+| `rows/` | the rows, committed as they land |
+
+```bash
+cargo build --release -p series-server -p pack-series --features series-server/lab-levers
+./server/scripts/gen_dev_cert.sh --if-needed
+node lab/want-message/series.mjs /tmp/wm && target/release/pack-series --metadata /tmp/wm/metadata.json \
+  --frames /tmp/wm/frames --output /tmp/wm/series.sbnd
+BASE=$PWD DIR=/tmp/wm RUNS=4 OUT=lab/want-message/rows/counted.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
+python3 lab/want-message/summary.py lab/want-message/rows/counted.jsonl
+# the addendum, C at its best:
+BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=A,C,C+,A+ CELLS=RETURN,SCROLL OUT=lab/want-message/rows/best.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
+python3 lab/want-message/summary.py lab/want-message/rows/best.jsonl
+```
