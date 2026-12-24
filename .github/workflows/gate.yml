@@ -38,6 +38,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - run: exit 1
       - id: parts
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
