@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 10:11 UTC
-heartbeat: 2026-12-24 10:33 UTC
+heartbeat: 2026-12-24 10:35 UTC
 by: zJMA58RK
 outputs: claude/release-loaded-silence-review (CI gate on b0aea33ac, run 51563473862)
 
@@ -18,6 +18,7 @@ and whether PR 788's new commits change nothing outside the brief. Checks, simpl
 
 ## Resume
 
+2026-12-24 10:35 UTC: findings.md pushed (M1 reconnect test caught, m1, m2), mutants 3/3 each, SWITCH-CLIENT-RECONNECT-SILENCE + review appended. Next: CI run 51563473862's product job, then done.
 2026-12-24 10:33 UTC: gaps-rerun.tsv pushed: before 9/36 over 300 ms = the 9 silence-test failures, after 0/36 (10-52 ms); the_native_reconnect_is_answered_what_it_owed caught 4/36 before 1/36 after: a 300 ms silence dials conn=2 1.3-2.8 s after the forced reconnect, direct path, no relay (M1). Next: 3 mutants at the tip, CI run 51563473862, findings, fix row.
 2026-12-24 10:15 UTC: gaps rerun running (gaps-rerun.tsv in the review dir; bg). CI gate on the tip: own branch claude/release-loaded-silence-review at b0aea33ac, run 51563473862. Next: mutants at the tip after the runs, findings.
 2026-12-24 10:14 UTC: Built before (49d5e43e4 + 514a913b5's messages + gap.py) and after (b0aea33ac + gap.py) in scratch. Running gaps 18 rounds: python3 -I docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/runs.py <scratch>/bins gaps gaps-rerun.tsv. Next: commit tsv, 3 mutants at the tip, gate, findings.
