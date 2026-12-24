@@ -1,0 +1,46 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand (prerequisites stop the gate here: no wasm-pack, nothing installed)
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 505 files, 5264 links, 6298 backticked paths (423 named beside their commit or removal); 3 unresolved
+exit 1
+== bash client/transport/ts/build.sh
+⚡ Done in 6ms
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+exit 0
+== bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo pinned'
+pinned
+exit 0
+== node client/transport/ts/test/run.mjs
+ok: want: the frame left out of the next want is still delivered to it (0)
+all tests passed
+exit 0
+== bash client/transport/ts/product_test.sh
+⚡ Done in 4ms
+ok: build.sh --product writes dist/session.js and dist/ws-session.js alone
+exit 0
+== node client/transport/downloader.test.mjs
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wai
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follo
+exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room,
+exit 0
+== node client/view/controller.test.mjs
+controller: 82/82 passed
+exit 0
+== bash -c 'cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../contract/tsconfig.json && echo typed'
+typed
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); (( n > 12288 )) && echo OVER $f $n; done; echo sizes checked'
+sizes checked
+exit 0
