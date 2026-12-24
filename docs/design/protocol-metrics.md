@@ -11,6 +11,7 @@ the ideal one; a design is not judged by the faults of one build of it. Written 
 repeat; the build it cites is [`../transport/evidence/want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md).
 *Corrected in place 2026-12-24 after a blind review:* the observable the first recommendation said was missing exists
 (§3.1), metric 2 is now scored by a cell's slowest step (§1), and the cap is kept apart from the refill threshold (§3.3).
+§7 (2026-12-24, at the owner's ask) judges the list of indexes and the list of ranges apart.
 Every measured number here is from one 4-core cloud container, headless Chromium, `dbts_b1`'s sizes as padded
 codestreams, medians of 4 visits a cell, a userspace relay at r40 and r150: a function of that rig, not a phone's.
 
@@ -348,6 +349,126 @@ pre-registered before its first counted row. I is refuted by any of: x over 1.05
 over the best other arm's by more than 10 %, or any step over 3 s where that arm has none; the sum of a cell's steps
 over A at its best's by more than 10 %; any frame owed and never landed; messages up over A's on RETURN. The build is
 its own row, after the owner reads this.
+
+## 7 · The list of indexes and the list of ranges, apart
+
+*Asked by the owner on 2026-12-24:* an ordered list of indexes is not a list of ranges, each to be judged on its own; the
+message count did not make sense, since a list batches; for a long series, a range and a new list once everything has
+arrived. *Decides:* the form of the one message, if the list is built. Theory on §1's metrics, none re-weighted; the
+counts are from [`lab/want-message/forms.mjs`](../../lab/want-message/forms.mjs) over the product's `wantOrder` and
+`decodedCount` (node 22, 2026-12-24; derived, nothing run on a link). Its `--check` replays the trial's RETURN path and
+gets the list's 27 messages that were measured.
+
+**7.1 Three forms, each at its best.** *I*, every frame an index. *R*, ranges in the exact order, a lone frame written as
+an index (the ideal's `e`, §6). *W*, the decoded window (the preset's frames to decode, at most the memory window) in the
+exact order as R writes it, then the rest as at most two ranges, ahead and behind. Under *nearby*, the product's default,
+the want **is** the window (`Controller#parts`, read), so the three are the same list; they part only under a keep part
+(*wider*, *whole series*) or a window over 1 024 frames. A whole-series want, the reader at the series' middle (derived):
+
+| frames N | group | reader | window | I: entries, B up | R: entries, B up | W: entries, B up |
+| --- | --- | --- | --- | --- | --- | --- |
+| 300 | 1 | still | 15 | 300, 1 113 | 298, 1 117 | 16, 103 |
+| 300 | 1 | moving | 15 | 300, 1 113 | 102, 734 | 10, 97 |
+| 300 | 8 | still | 15 | 300, 1 113 | 39, 379 | 5, 65 |
+| 2 000 | 1 | still | 15 | **2 000, over the cap**, 8 913 | **1 998, over the cap**, 8 917 | 16, 113 |
+| 2 000 | 1 | still | 512 | **2 000, over the cap**, 8 913 | **1 998, over the cap**, 8 917 | 513, 2 350 |
+| 2 000 | 1 | moving | 512 | **2 000, over the cap**, 8 913 | 668, 5 371 | 259, 2 096 |
+| 2 000 | 8 | still | 512 | **2 000, over the cap**, 8 913 | 250, 2 745 | 66, 747 |
+
+The window of 15 is the trial's (256 MiB of 17 MB decoded frames); 512 is a series of 0.5 MB decoded frames (*assumed*).
+The other cells, N 50 and 1 000 and windows of 64, are in the script's output. Per form:
+
+* *What the server can read ahead:* the same for all three, every frame the want names (metric 11). W's rest is two
+  ascending or descending runs of the series, which a disk stored in frame order reads as two runs (theory).
+* *What order is lost:* none in I and R. W keeps the exact order inside the window and sends the frames past it all
+  ahead before any behind, where the exact order alternates sides (still) or takes one behind for three ahead (moving).
+  The reader never waits on it at a gesture, since every gesture sends a new list with the new window first. What
+  differs is what is already kept when the reader later moves past the window: after F frames kept past it, the exact
+  order holds about F/2 behind (still) or F/4 (moving), W none until the ahead side is done (derived).
+* *The refill each needs:* I past 1 024 frames, R past 1 024 entries (still, groups of 1: 1 026 frames; moving: about
+  3 070); W never, its entries are at most the window's plus two, under the cap for any window to 1 022 frames.
+* *What a newcomer learns:* I, one rule (an ordered list replaces the last, at most 1 024 entries, refused with an answer
+  past it). R, one more: an entry may be a range, either direction. W adds nothing for the server: it is an R list the
+  page writes in a given way.
+
+So R is never longer than I (a lone frame is the same index), and W is R written by the page so that no series outgrows
+the cap: one message form, R, with W as the page's rule under a keep part (derived; the order lost past the window is
+its cost).
+
+**7.2 The refill, in bytes.** A list that ends before what is wanted leaves the link idle from its last byte until the
+next list's first frame: a round trip and the page's turn. Sent instead once what it names and has not landed is under
+T + the next frame's bytes, T = rate × (RTT + 16 ms) (§3.3), the link does not idle (theory). *Waiting for everything*,
+the owner's form, costs that idle once a list: (RTT + turn) ÷ (the list's bytes ÷ rate + RTT + turn). For a list cut at
+1 024 frames of 50 kB (*assumed*): 0.8 % of the link at r150, 4.9 % at the worst pairing (309 Mbit/s, 52 ms); at
+463 kB frames 0.6 % there (derived). The byte rule's own worst case is T's estimate: under load the round trip is far
+longer (cellular p50 825 ms, link-conditions.md), so the threshold must use the loaded round trip, 10.8 MB at 103 Mbit/s
+(derived). Under W no list is ever cut, so neither rule is needed; under *nearby* a list ending means everything wanted
+has landed.
+
+**7.3 The message count, explained.** The trial's frames were single (groups of 1, 2.15 MB) and the reader stepped one
+frame at a time once the last was shown, so each step came after its frame landed, about a second apart, and each step
+added one frame to the window's far side: one frame to name, nothing to batch, one message in any form. The list as
+built sent one on every change of the window: steps 5 to 30 each add a frame (26) and the turn back to 3 changes it
+again, 27 (derived, the script's `--check`; measured 27). Today's sends an ask only for a frame it fetches, merges an
+ascending head into a run while no ask is owed, and sends nothing for frames owed already (read): 20 (measured). The
+counts for real gestures, s steps forward inside one round trip from rest (nothing lands meanwhile), a series of 300,
+under today's (asks and runs, `serveWant` simplified), a list sent on every change, and a list sent only when its head (the
+first K frames not landed, §3.3) changes or its refill threshold is crossed (derived):
+
+| group | window | K | s = 1 | 2 | 5 | 10 | 20 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 15 | 2 (2.15 MB at r150) | 1 · 1 · 1 | 2 · 2 · 2 | 5 · 5 · **3** | 10 · 10 · **3** | 19 · 20 · **11** |
+| 1 | 64 | 2 | 1 · 1 · 1 | 2 · 2 · 2 | 5 · 5 · **3** | 10 · 10 · **3** | 20 · 20 · **3** |
+| 1 | 64 | 10 (50 kB at r150) | 1 · 1 · 1 | 2 · 2 · 2 | 5 · 5 · 5 | 10 · 10 · 10 | 20 · 20 · **11** |
+| 8 | 15 | 2 | 0 · 0 · 0 | 1 · 1 · 1 | 1 · 1 · 1 | 2 · 2 · 2 | 21 · 12 · 11 |
+| 8 | 64 | 2 | 0 · 0 · 0 | 1 · 1 · 1 | 1 · 1 · 1 | 2 · 2 · 2 | 2 · 3 · 2 |
+
+Each cell is today's · on every change · on head or refill. So a list sent on every change sends what today's does: one
+message for each frame the window gains in groups of 1, one for each group in groups of 8. **A list batches only under
+the head rule, and only when the reader moves more than K frames inside a round trip**; at 20 steps with a window of 15
+the reader outruns the window and every form sends nearly a message a step. The ideal of §6 sends on its head *or its
+set*; for "fewer asks up" to hold, the set part must wait for the refill threshold, the rule this table's last column
+counts (theory). The forms do not change the count: I, R and W are one message each time.
+
+**7.4 Today's own pace problem.** On r150, unheld, today's messages land frames **in fours**: in each of the 16 visits of
+A on RETURN and SCROLL, a step of 1.5–3.4 s (58 with three steps after them) is followed by three whose longest is a median 314 ms (at most
+1.47 s): round 3's RETURN from frame 15 is 2 421, 105, 263, 210 · 2 784, 5, 4, 4 · 3 059, 185, 176, 210 ms (measured, the
+trial's `best.jsonl` and `counted.jsonl`). Four frames are 8.6 MB, 3.44 s of a 20 Mbit/s link (derived), so the slow
+step's frame landed with the three after it: it waited for about three other frames' bytes (2.6 s, derived), and those three frames were among the four asks owed. Held (A+), the same steps land one by one, 0.4–1.2 s
+but for two of 1.5–1.6 s in 16 visits; on r40 unheld, about 0.79 s one by one (measured).
+
+What the code says (read): the server writes frames one at a time (`Media::send` awaits each write), each ask ranked
+strictly below the one before (`take_ask_priority`), and quinn takes "the stream of the highest priority that currently has
+pending data" (quinn-proto 0.11.19, `write_stream_frames`, read 2026-12-24); `set_priority` changes a queued stream's rank
+from its next packet only, one packet late. By rank alone, four asks land one after another, about 0.86 s apart. **So
+what interleaved them is not in the code read:** the rows do not separate it (theory, each a candidate): losses at the
+relay's 170-packet queue, whose recovery keeps the reader's frame open while later frames' bytes go, longer on 150 ms;
+the browser's per-stream flow control at 150 ms; an ask ending a run whose frames already sit in quinn's buffer at fill
+rank. Held, the window (1.75 MB) is under one frame (2.15 MB), so no two frames are ever in quinn at once and none can
+share the link, which fits A+'s steady steps (theory). What decides it: the page's landing time for each frame and the
+server's `session path` line (lost packets, congestion events), on A unheld at r150. The list, unheld, writes frames the
+same way and would meet the same cause.
+
+**7.5 What §6's trial must then hold.** Beside its cells: a **groups-of-8** cell (R's entries fall to about N/8 and a
+gesture to one message a group; the table above predicts the same counts for today's and the list); a cell of **several
+frames a gesture**, the reader stepping without waiting for the paint, five steps inside a round trip at r150 (the table
+predicts today's 5, the list on head 3 at K 2); the **small-frame** cell already named (50 kB at r150: K 10, so the head
+rule batches nothing up to ten steps); and on every visit the page's landing time of each frame and the server's
+`session path` line, so 7.4's fours are explained or ruled out per arm.
+
+*For the owner, in plain words.* A list of frame numbers and a list of ranges are the same list written two ways; ranges
+are never longer, and a lone frame is written as its number. Where they differ is a long series kept ahead of the reader:
+standing still in the middle of 2 000 frames, the exact order alternates sides, so almost every range is one frame and
+the list outgrows its 1 024-entry limit. The suggested form, the frames on screen in their exact order and then
+everything else as one range ahead and one behind, never outgrows the limit, at the price of filling all of one side
+before the other once the screen's frames are in. It needs nothing new on the server. Your idea of sending the next list
+once everything has arrived costs under 5 % of the link even with small frames on a fast phone link, once per thousand
+frames; with the suggested form it is never needed. The message count was the same for both designs in the trial because
+each step there needed exactly one new frame: there was nothing to batch. A list batches only if the reader moves several
+frames within one round trip and the page then holds back changes that lie beyond what the server will send next. Last,
+today's messages have their own slow step on the slow link: frames arrive four at a time, so the step the reader waits on
+takes about three frames' time more. The code we read says they should arrive one by one; the cause is not yet known, and
+the trial should record what is needed to find it.
 
 ## Advocate for today's messages
 
