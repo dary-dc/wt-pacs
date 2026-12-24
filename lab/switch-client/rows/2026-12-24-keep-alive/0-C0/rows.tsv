@@ -1,0 +1,91 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=356718345338
+2039	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=0.0.0.0
+9413	fill	0	-	conn=0
+9359	handshake	-	-	conn=0 1rtt
+6742	answered	-	-	socket=0
+15473	first_byte	0	-	-
+17255	half	0	132178	-
+17988	last_byte	0	262152	-
+18273	first_byte	1	-	-
+20439	half	1	140790	-
+22201	last_byte	1	262152	-
+23002	first_byte	2	-	-
+23154	half	2	131080	-
+28272	last_byte	2	262152	-
+28634	netlink	-	-	del_addr
+28661	netlink	-	-	del_route
+28663	netlink	-	-	del_route
+28665	netlink	-	-	del_route
+29994	send_error	-	-	socket=0 Network is unreachable (os error 101)
+30387	send_error	-	-	socket=0 Network is unreachable (os error 101)
+30534	first_byte	4	-	-
+30660	first_byte	3	-	-
+33700	netlink	-	-	new_link
+33700	change	-	-	os src=10.1.0.2->10.2.0.2
+33700	in_flight	-	-	3:52606,4:34074
+33747	netlink	-	-	new_route
+1001240	cpu	-	-	us=75611
+2000921	cpu	-	-	us=38932
+3001076	cpu	-	-	us=42433
+4001637	cpu	-	-	us=40923
+5001491	cpu	-	-	us=41817
+6001224	cpu	-	-	us=41627
+7001872	cpu	-	-	us=40285
+8001861	cpu	-	-	us=43787
+9001102	cpu	-	-	us=43156
+10001911	cpu	-	-	us=43719
+11001776	cpu	-	-	us=43915
+12001530	cpu	-	-	us=43827
+13001422	cpu	-	-	us=42788
+14001651	cpu	-	-	us=46320
+15000882	cpu	-	-	us=45600
+16000974	cpu	-	-	us=46265
+17000896	cpu	-	-	us=47282
+18001133	cpu	-	-	us=46913
+19001269	cpu	-	-	us=46123
+20001240	cpu	-	-	us=46803
+21001136	cpu	-	-	us=45735
+22001739	cpu	-	-	us=44950
+23001234	cpu	-	-	us=44019
+24000925	cpu	-	-	us=43873
+25001217	cpu	-	-	us=45605
+26001793	cpu	-	-	us=45961
+27000994	cpu	-	-	us=45071
+28001616	cpu	-	-	us=42404
+29001814	cpu	-	-	us=43838
+30001305	cpu	-	-	us=44948
+30029053	closed	-	-	conn=0 timed out
+30029216	broken	3	52614	conn=0 connection lost
+30029393	broken	4	34082	conn=0 connection lost
+31001451	cpu	-	-	us=46654
+32001833	cpu	-	-	us=45001
+33001422	cpu	-	-	us=45355
+34000985	cpu	-	-	us=43479
+35001171	cpu	-	-	us=45326
+36001229	cpu	-	-	us=45478
+37001076	cpu	-	-	us=45456
+38001732	cpu	-	-	us=44273
+39001219	cpu	-	-	us=42207
+40001242	cpu	-	-	us=42769
+41001752	cpu	-	-	us=41425
+42001863	cpu	-	-	us=43018
+43001384	cpu	-	-	us=43211
+44001727	cpu	-	-	us=43932
+45000945	cpu	-	-	us=42870
+46001887	cpu	-	-	us=43141
+47000994	cpu	-	-	us=44635
+48001638	cpu	-	-	us=43861
+49001153	cpu	-	-	us=44562
+50001484	cpu	-	-	us=44594
+51001396	cpu	-	-	us=44584
+52001562	cpu	-	-	us=44274
+53001094	cpu	-	-	us=45796
+54001576	cpu	-	-	us=45193
+55001777	cpu	-	-	us=44249
+56001231	cpu	-	-	us=43706
+57001766	cpu	-	-	us=42150
+58001816	cpu	-	-	us=44109
+59001144	cpu	-	-	us=45006
+60001116	cpu	-	-	us=45150
+60011831	end	-	-	timeout twice=0 udp_rx=1079993 pings=4 conns=1
