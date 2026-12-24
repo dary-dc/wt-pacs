@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the first version's design, its protocol's fix and its emulated trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-24 (the shared switch parts, their fix, the lab suite under load), 2026-12-23 (the first version's design, its protocol's fix and its emulated trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -32,6 +32,12 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   *Nearby*'s depth (`claude/native-nearby-depth`, from the fix's tip, draft PR 778 into the trial's branch;
   [`nearby-depth.md`](../native/evidence/nearby-depth.md)): the floor is 2 ahead at a 0.94 s pace, below *nearby*'s
   memory window, nothing to build. Its blind review next.
+  The seven parts both orders share, the plain reconnect, in `client/native` (`claude/native-shared-switch-parts`, from
+  *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
+  cells on it as the harness's reconnect, every frame exact. Its review's fix (2026-12-24): the tries as the browser's
+  (§6), the lab's relays (§7; the slow-link relay's drops, 0 loaded since `496d2799b`, §7.5; the native silence test's second silence was those drops, §7.3; the reconnect test's third dial a 300 ms silence under load, now 3 s, §7.4; its port race the server's fix); CI's gate on
+  `claude/release-native-shared-switch-parts`.
+  The fixes' blind reviews next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator

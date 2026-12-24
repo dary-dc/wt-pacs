@@ -1,0 +1,77 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=1205299178672
+560	dial	-	-	conn=0 socket=0 src=10.2.0.2
+937551	due	0	-	-
+1797	ask	0	-	conn=0
+82942	handshake	-	-	conn=0 1rtt
+172762	first_byte	0	-	-
+296445	half	0	308530	-
+422935	last_byte	0	607240	conn=0 exact=true
+1874551	due	1	-	-
+939319	ask	1	-	conn=0
+1026286	first_byte	1	-	-
+1151668	half	1	312321	-
+1275899	last_byte	1	607240	conn=0 exact=true
+2811551	due	2	-	-
+1876050	ask	2	-	conn=0
+1965196	first_byte	2	-	-
+2084629	half	2	303818	-
+2212397	last_byte	2	607240	conn=0 exact=true
+3748551	due	3	-	-
+2812872	ask	3	-	conn=0
+2905273	first_byte	3	-	-
+3023064	half	3	306647	-
+3149505	last_byte	3	607240	conn=0 exact=true
+4685551	due	4	-	-
+3750226	ask	4	-	conn=0
+3845727	first_byte	4	-	-
+3960878	half	4	308066	-
+4043906	netlink	-	-	new_addr
+4043913	netlink	-	-	new_route
+4043914	netlink	-	-	new_route
+4044034	change	-	-	os src=10.2.0.2->10.1.0.2
+4044042	in_flight	-	-	4:501042
+4044047	dial	-	-	conn=1 socket=1 src=10.1.0.2
+4043914	netlink	-	-	new_route
+4043968	netlink	-	-	new_route
+4043972	netlink	-	-	new_route
+5622551	due	5	-	-
+4686383	ask	5	-	conn=1
+5126992	handshake	-	-	conn=1 1rtt
+5217273	first_byte	4	-	-
+5469353	last_byte	4	607240	conn=1 exact=true
+5469388	first_byte	5	-	-
+5596369	half	5	304624	-
+6559551	due	6	-	-
+5624079	ask	6	-	conn=1
+5724092	last_byte	5	607240	conn=1 exact=true
+5730684	first_byte	6	-	-
+5856867	half	6	313467	-
+5980719	last_byte	6	607240	conn=1 exact=true
+6057455	netlink	-	-	del_route
+7496551	due	7	-	-
+6561232	ask	7	-	conn=1
+6654262	first_byte	7	-	-
+6771761	half	7	308075	-
+6897975	last_byte	7	607240	conn=1 exact=true
+8433551	due	8	-	-
+7497432	ask	8	-	conn=1
+7592876	first_byte	8	-	-
+7707471	half	8	306647	-
+7834005	last_byte	8	607240	conn=1 exact=true
+9370551	due	9	-	-
+8434802	ask	9	-	conn=1
+8530217	first_byte	9	-	-
+8653097	half	9	326522	-
+8771301	last_byte	9	607240	conn=1 exact=true
+10307551	due	10	-	-
+9371900	ask	10	-	conn=1
+9467537	first_byte	10	-	-
+9592895	half	10	332189	-
+9708797	last_byte	10	607240	conn=1 exact=true
+11244551	due	11	-	-
+10309113	ask	11	-	conn=1
+10404400	first_byte	11	-	-
+10519687	half	11	308076	-
+10645700	last_byte	11	607240	conn=1 exact=true
+10645991	end	-	-	done twice=0 conns=2

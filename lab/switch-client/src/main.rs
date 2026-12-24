@@ -1,8 +1,7 @@
 //! Asks a series' frames over raw QUIC and, when the network changes, reconnects or migrates; one row per event.
 //! `lab/switch-client/README.md`.
 
-mod netlink;
-mod path;
+mod native;
 mod reader;
 mod rows;
 mod run;
@@ -22,14 +21,15 @@ pub enum Mode {
     Migrate,
     /// Nothing done on a change: one connection on an unbound socket, which the OS routes per datagram.
     None,
+    /// The native client's plain reconnect, `native_client::redial`: its own silence rule, tries and return check.
+    Native,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
 pub enum Trigger {
     /// The OS's word: an rtnetlink message after which the route to the server leaves from another address.
     Os,
-    /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a
-    /// failed send or write.
+    /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a failed send or write.
     Stall,
 }
 
@@ -71,6 +71,9 @@ pub struct Args {
     /// `A-B`, both included.
     #[arg(long, value_parser = frames)]
     pub frames: (u32, u32),
+    /// Native only: each frame compared with this series bundle's, its `last_byte` row noting `exact=`.
+    #[arg(long)]
+    pub bundle: Option<std::path::PathBuf>,
     /// The rows' file; standard output when absent.
     #[arg(long)]
     pub rows: Option<std::path::PathBuf>,
@@ -78,10 +81,10 @@ pub struct Args {
     pub timeout_s: u64,
     /// Android: the netId the first socket is bound to, by `android_setsocknetwork`; else the default network's.
     #[arg(long)]
-    pub network: Option<path::NetId>,
+    pub network: Option<native_client::path::NetId>,
     /// Android: a network up beside the default (mobile kept up), moved to while the default has no route.
     #[arg(long)]
-    pub standby: Option<path::NetId>,
+    pub standby: Option<native_client::path::NetId>,
     /// `MS=CMD`, `first_byte:F=CMD` or `half:F=CMD`: `sh -c CMD` at MS ms on the rows' clock, at frame F's first byte,
     /// or once half of frame F has arrived; repeatable.
     #[arg(long, value_parser = switch)]
@@ -144,7 +147,7 @@ fn main() -> Result<()> {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         let netlink = signals.clone();
         let (seen, mut kinds) = tokio::sync::mpsc::unbounded_channel();
-        match netlink::watch(seen) {
+        match native_client::netlink::watch(seen) {
             Ok(()) => drop(tokio::spawn(async move {
                 while let Some((at, kind)) = kinds.recv().await {
                     let _ = netlink.send(run::Signal::Netlink(at, kind));

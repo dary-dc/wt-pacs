@@ -27,6 +27,7 @@ bytes = { workspace = true }
 clap = { version = "4", features = ["derive"] }
 fod = { path = "../../common/fod" }
 frame-envelope = { path = "../../common/frame-envelope" }
+libc = "0.2"
 serde_json = { workspace = true }
 series-bundle = { path = "../../common/series-bundle" }
 tokio = { workspace = true }

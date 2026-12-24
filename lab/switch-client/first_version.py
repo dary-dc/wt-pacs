@@ -3,10 +3,11 @@
 20 Mbit/s, the three arms in a seeded order per round, one directory of rows per run.
 
   first_version.py OUT --seed N [--cells W-read,B-dead] [--rounds 12] [--bin DIR] [--servers A=DIR,B=DIR] [--depths 1,2]
-                   [--trace] [--no-netem]
+                   [--arms reconnect,make-before-break,move] [--trace] [--no-netem]
   --servers    each round runs every arm against each named series-server build, all in one seeded order; a server's
                runs go under OUT/NAME, read by first_version_rows.py OUT/NAME
   --depths     the same for the reader's frames ahead (`--ahead`): a depth's runs go under OUT/kK (OUT/NAME-kK with --servers)
+  --arms       the arms run, the first three by default; `native` is client/native's reconnect, each frame checked
   --trace      the server's controller trace (a telemetry build) and the client's mobile link captured, per run
   --no-netem   the links unshaped, for a kernel without sch_netem (a dry run: no wait from it is read)
 
@@ -38,6 +39,7 @@ ARMS = {
     "reconnect": ["--mode", "plain-reconnect"],
     "make-before-break": ["--mode", "reconnect"],
     "move": ["--mode", "migrate"],
+    "native": ["--mode", "native", "--silence-ms", "3000"],  # the native client's own reconnect and its silence
 }
 READ = ["--ask", "pace", "--pace-ms", "937", "--ahead", "1", "--frames", "0-11"]
 JUMPER = ["--ask", "pace", "--pace-ms", "937", "--ahead", "1", "--frames", f"0-{JUMP[1] + 3}", "--jump", "%d:%d" % JUMP]
@@ -173,10 +175,11 @@ def run(bench, d, cell, arm, phi_s, server_bin=None, trace=False, ahead=None):
         pass
     rows = d / "rows.tsv"
     half = ["--switch", f"half:{JUMP[1]}=kill -USR1 {os.getpid()}"] if moment == "half" else []
+    checked = ["--bundle", str(bench.series / "s.sbnd")] if arm == "native" else []
     client = subprocess.Popen(
         ["ip", "netns", "exec", "sw-cli", str(bench.bin / "switch-client"), "--url", f"https://{emulated.SERVER}:4433/",
          "--cert-sha256", bench.cert_hash(), "--rows", str(rows), "--timeout-s", "60", "--trigger", "os",
-         *ARMS[arm], *reader, *half],
+         *ARMS[arm], *checked, *reader, *half],
         stdout=subprocess.DEVNULL, stderr=open(d / "client.log", "w"))
     try:
         with open(d / "switch.tsv", "w") as log:
@@ -204,6 +207,7 @@ def main():
     p.add_argument("--bin", type=Path, default=Path(__file__).resolve().parents[2] / "target/release")
     p.add_argument("--servers", default="")
     p.add_argument("--depths", default="")
+    p.add_argument("--arms", default="reconnect,make-before-break,move")
     p.add_argument("--trace", action="store_true")
     p.add_argument("--no-netem", action="store_true")
     a = p.parse_args()
@@ -231,7 +235,7 @@ def main():
             orders[name] = open(a.out / name / cell / "order.tsv", "a")
             orders[name].write(f"# seed {a.seed} cell {cell} generator {a.seed * 100 + n}\n")
         for r in range(a.rounds):
-            runs = [(arm, name) for arm in ARMS for name in servers]
+            runs = [(arm, name) for arm in a.arms.split(",") for name in servers]
             rng.shuffle(runs)
             phi_s = rng.uniform(lo, hi)
             for arm, name in runs:

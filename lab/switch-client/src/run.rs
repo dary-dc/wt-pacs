@@ -1,6 +1,6 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
+use native_client::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
 use crate::reader::Reader;
 use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
@@ -76,6 +76,9 @@ struct Run<'a> {
 }
 
 pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Signal>) -> Result<()> {
+    if args.mode == Mode::Native {
+        return crate::native::run(args, rows, signals).await;
+    }
     let authority = args.url.strip_prefix("https://").context("the URL is not https://")?.trim_end_matches('/');
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
@@ -318,27 +321,8 @@ impl Run<'_> {
         self.quiet_since = Instant::now();
     }
 
-    /// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
     fn fire(&mut self, due: impl Fn(&When) -> bool) {
-        let (now, later): (Vec<Switch>, _) = std::mem::take(&mut self.switches).into_iter().partition(|s| due(&s.when));
-        self.switches = later;
-        for switch in now {
-            let frame = match switch.when {
-                When::FirstByte(frame) | When::Half(frame) => Some(frame),
-                When::At(_) => None,
-            };
-            self.rows.row(Instant::now(), "switch", frame, None, &switch.command);
-            let exited = self.switched.clone();
-            let mut command = tokio::process::Command::new("sh");
-            command.arg("-c").arg(&switch.command).stdin(std::process::Stdio::null());
-            tokio::spawn(async move {
-                let note = match command.output().await {
-                    Ok(out) => format!("{} {}{}", out.status, String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)),
-                    Err(err) => err.to_string(),
-                };
-                let _ = exited.send((Instant::now(), note.split_whitespace().collect::<Vec<_>>().join(" ")));
-            });
-        }
+        fire(&mut self.switches, &mut self.rows, &self.switched, due);
     }
 
     /// `self.path` moves only once the session is on the new socket, so a failed dial is retried on the next
@@ -489,6 +473,29 @@ async fn cpu_each_second(start: Instant, out: UnboundedSender<(Instant, Duration
     }
 }
 
+/// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
+pub fn fire(switches: &mut Vec<Switch>, rows: &mut Rows, exited: &UnboundedSender<(Instant, String)>, due: impl Fn(&When) -> bool) {
+    let (now, later): (Vec<Switch>, _) = std::mem::take(switches).into_iter().partition(|s| due(&s.when));
+    *switches = later;
+    for switch in now {
+        let frame = match switch.when {
+            When::FirstByte(frame) | When::Half(frame) => Some(frame),
+            When::At(_) => None,
+        };
+        rows.row(Instant::now(), "switch", frame, None, &switch.command);
+        let exited = exited.clone();
+        let mut command = tokio::process::Command::new("sh");
+        command.arg("-c").arg(&switch.command).stdin(std::process::Stdio::null());
+        tokio::spawn(async move {
+            let note = match command.output().await {
+                Ok(out) => format!("{} {}{}", out.status, String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)),
+                Err(err) => err.to_string(),
+            };
+            let _ = exited.send((Instant::now(), note.split_whitespace().collect::<Vec<_>>().join(" ")));
+        });
+    }
+}
+
 /// Where a change moves to: the default path, or while that has no route, the standby network's.
 fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: Option<NetId>) -> std::io::Result<Path> {
     match (route(None), standby) {
@@ -501,6 +508,7 @@ fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: 
 mod tests {
     use super::*;
     use clap::Parser;
+    use std::os::fd::AsRawFd;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
     use std::sync::Mutex;
 
@@ -511,7 +519,7 @@ mod tests {
     }
 
     /// A loopback server with `--raw-quic` on a series of `count` frames of `len` bytes; its address and pin.
-    async fn serve(count: u32, len: usize) -> (SocketAddr, String) {
+    async fn serve(count: u32, len: usize) -> (SocketAddr, String, std::path::PathBuf) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         static RUNS: AtomicU32 = AtomicU32::new(0);
         let run = RUNS.fetch_add(1, Ordering::Relaxed);
@@ -526,6 +534,7 @@ mod tests {
         identity.certificate_chain().store_pemfile(&cert).await.unwrap();
         identity.private_key().store_secret_pemfile(&key).await.unwrap();
         let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).unwrap().port();
+        let bundle = series.clone();
         let [cert, key, series] = [cert, key, series].map(|p| p.display().to_string());
         let port_arg = port.to_string();
         let args = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
@@ -533,33 +542,55 @@ mod tests {
         tokio::spawn(series_server::run_server(config, std::future::pending()));
         let hash = identity.certificate_chain().as_slice()[0].hash();
         let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
-        (([127, 0, 0, 1], port).into(), hex)
+        (([127, 0, 0, 1], port).into(), hex, bundle)
     }
 
-    /// A UDP relay to `server` that drops every datagram either way while `dark` is set and, if `slow`, waits 1 ms
-    /// after each datagram toward the client (about 1 MB/s); the address to dial.
+    /// A UDP relay to `server` that drops every datagram either way while `dark` is set or, if `slow`, queues each
+    /// datagram toward the client and sends one a millisecond (about 1 MB/s); the address to dial. The server's
+    /// datagrams are read on a thread of their own, from a 4 MiB socket buffer that holds them while a loaded host
+    /// deschedules that thread; a refusal read before the server listens ends nothing.
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        let far = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        far.connect(server).await.unwrap();
+        let far = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        far.connect(server).unwrap();
+        four_mib_receive_buffer(&far);
+        let (to_relay, mut from_server) = unbounded_channel();
+        let reader = far.try_clone().unwrap();
+        std::thread::spawn(move || {
+            let mut down = vec![0u8; 1 << 16];
+            loop {
+                if let Ok(n) = reader.recv(&mut down) {
+                    if to_relay.send(down[..n].to_vec()).is_err() {
+                        return;
+                    }
+                }
+            }
+        });
         let addr = near.local_addr().unwrap();
         tokio::spawn(async move {
-            let (mut up, mut down) = (vec![0u8; 1 << 16], vec![0u8; 1 << 16]);
+            let mut up = vec![0u8; 1 << 16];
             let mut client = None;
+            let mut queue = std::collections::VecDeque::new();
+            let mut pace = tokio::time::interval(Duration::from_millis(1));
+            pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
             loop {
                 tokio::select! {
                     Ok((n, from)) = near.recv_from(&mut up) => {
                         client = Some(from);
                         if !dark.load(Ordering::Relaxed) {
-                            let _ = far.send(&up[..n]).await;
+                            let _ = far.send(&up[..n]);
                         }
                     }
-                    Ok(n) = far.recv(&mut down) => {
-                        if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
-                            let _ = near.send_to(&down[..n], to).await;
-                        }
+                    Some(datagram) = from_server.recv() => {
                         if slow {
-                            tokio::time::sleep(Duration::from_millis(1)).await;
+                            queue.push_back(datagram);
+                        } else if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
+                            let _ = near.send_to(&datagram, to).await;
+                        }
+                    }
+                    _ = pace.tick(), if !queue.is_empty() => {
+                        if let (Some(to), Some(datagram)) = (client, queue.pop_front()) {
+                            let _ = near.send_to(&datagram, to).await;
                         }
                     }
                 }
@@ -568,8 +599,20 @@ mod tests {
         addr
     }
 
+    /// Capped by `net.core.rmem_max`: docs/native/evidence/shared-switch-parts.md §7.5.
+    fn four_mib_receive_buffer(socket: &std::net::UdpSocket) {
+        let len: libc::c_int = 4 << 20;
+        // SAFETY: the descriptor is open while `socket` is borrowed, and `len` outlives the call.
+        let set = unsafe {
+            let at = (&len as *const libc::c_int).cast();
+            libc::setsockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_RCVBUF, at, size_of_val(&len) as libc::socklen_t)
+        };
+        assert_eq!(set, 0, "{}", std::io::Error::last_os_error());
+    }
+
     /// A UDP relay to `server`, one upstream socket per client socket, that drops each datagram of every client socket
     /// after the first for `hold` from its first datagram: a second connection's handshake waits for its probe timer.
+    /// A refusal read before the server listens ends nothing.
     async fn held_relay(server: SocketAddr, hold: Duration) -> SocketAddr {
         let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
         let addr = near.local_addr().unwrap();
@@ -583,8 +626,10 @@ mod tests {
                     let (down, near) = (far.clone(), near.clone());
                     tokio::spawn(async move {
                         let mut buf = vec![0u8; 1 << 16];
-                        while let Ok(n) = down.recv(&mut buf).await {
-                            let _ = near.send_to(&buf[..n], from).await;
+                        loop {
+                            if let Ok(n) = down.recv(&mut buf).await {
+                                let _ = near.send_to(&buf[..n], from).await;
+                            }
                         }
                     });
                     ups.push((from, far, Instant::now()));
@@ -634,7 +679,7 @@ mod tests {
     /// The client run with `flags` against a loopback server of `count` frames of `len` bytes, doing `then` once
     /// the first frame is whole; the rows in the order written. The run must end `Ok` within 20 s.
     async fn rows_of(count: u32, len: usize, flags: &[&str], then: Then) -> Vec<Row> {
-        let (server, cert_sha256) = serve(count, len).await;
+        let (server, cert_sha256, series) = serve(count, len).await;
         let dark = Arc::new(AtomicBool::new(false));
         let dialled = match then {
             Then::Dark(_) => relay(server, dark.clone(), false).await,
@@ -644,7 +689,9 @@ mod tests {
         };
         let url = format!("https://{dialled}/");
         let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--timeout-s", "20"];
-        let args = crate::Args::parse_from([&line[..], flags].concat());
+        let bundle = series.display().to_string();
+        let flags = flags.iter().map(|f| if *f == "BUNDLE" { &bundle[..] } else { f });
+        let args = crate::Args::parse_from(line.into_iter().chain(flags));
         let out = Shared::default();
         let (signals, watch) = unbounded_channel();
         let seen = out.clone();
@@ -679,6 +726,12 @@ mod tests {
 
     fn count(rows: &[Row], event: &str, note: &str) -> usize {
         rows.iter().filter(|r| r.event == event && r.note.contains(note)).count()
+    }
+
+    /// The rows but the per-byte ones, one a line, for an assertion's message.
+    fn log(rows: &[Row]) -> String {
+        let kept = rows.iter().filter(|r| !["first_byte", "half", "last_byte", "cpu"].contains(&&r.event[..]));
+        kept.map(|r| format!("{} {} {:?} {}\n", r.t, r.event, r.frame, r.note)).collect()
     }
 
     fn the(rows: &[Row], event: &str, note: &str) -> usize {
@@ -850,6 +903,32 @@ mod tests {
         assert!((2..=10).contains(&changes), "{changes} changes");
         assert_eq!(count(&rows, "last_byte", ""), 40);
         assert_eq!(count(&rows, "end", "done twice=0 "), 1);
+    }
+
+    /// The native client's reconnect mid-pace, under the product's silence, dials one new connection and is answered
+    /// there every frame it still owed; every frame arrives whole, once.
+    #[tokio::test]
+    async fn the_native_reconnect_is_answered_what_it_owed() {
+        let silence = native_client::redial::SILENCE.as_millis().to_string();
+        let flags = ["--mode", "native", "--silence-ms", &silence, "--ask", "pace", "--pace-ms", "2", "--frames", "0-199", "--bundle", "BUNDLE"];
+        let rows = rows_of(200, 64 << 10, &flags, Then::Force).await;
+        let handshake = the(&rows, "handshake", "conn=1");
+        assert_eq!(count(&rows, "dial", "conn=1"), 1, "{}", log(&rows));
+        assert!(rows[handshake..].iter().any(|r| r.event == "last_byte"));
+        assert_eq!(count(&rows, "last_byte", "exact=true"), 200, "{}", log(&rows));
+        assert_eq!(count(&rows, "end", "done twice=0 conns=2"), 1, "{}", log(&rows));
+    }
+
+    /// A dark path under the native client's silence rule is one change, with the old connection dropped: no
+    /// silence is counted while the new one dials, and once the path is back every frame arrives, each the bundle's.
+    #[tokio::test]
+    async fn a_native_silence_dials_once_with_the_old_dropped() {
+        let flags = ["--mode", "native", "--silence-ms", "300", "--ask", "fill", "--frames", "0-39", "--bundle", "BUNDLE"];
+        let rows = rows_of(40, 256 << 10, &flags, Then::Dark(Duration::from_millis(1000))).await;
+        assert_eq!(count(&rows, "change", "silence"), 1, "{}", log(&rows));
+        assert_eq!(count(&rows, "handshake", ""), 2);
+        assert_eq!(count(&rows, "last_byte", "exact=true"), 40);
+        assert_eq!(count(&rows, "end", "done"), 1);
     }
 
     /// A refused frame ends: it is asked once, and the run ends `done`; a refused fill ends its whole range.

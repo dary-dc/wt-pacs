@@ -1,0 +1,72 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=992695270030
+417	dial	-	-	conn=0 socket=0 src=10.2.0.2 bound=10.2.0.2
+82692	handshake	-	-	conn=0 1rtt
+82245	answered	-	-	socket=0
+1019706	due	0	-	-
+83785	ask	0	-	conn=0
+172581	first_byte	0	-	-
+295199	half	0	306196	-
+422603	last_byte	0	607240	-
+1000797	cpu	-	-	us=10858
+1956706	due	1	-	-
+1020703	ask	1	-	conn=0
+1107564	first_byte	1	-	-
+1233103	half	1	312322	-
+1357321	last_byte	1	607240	-
+2893706	due	2	-	-
+1957875	ask	2	-	conn=0
+2000570	cpu	-	-	us=8409
+2050177	first_byte	2	-	-
+2168961	half	2	309484	-
+2294375	last_byte	2	607240	-
+3830706	due	3	-	-
+2894852	ask	3	-	conn=0
+2984765	first_byte	3	-	-
+3000711	cpu	-	-	us=8225
+3111242	half	3	322255	-
+3231382	last_byte	3	607240	-
+3231382	jump	32	-	from=3
+3231382	due	32	-	-
+3232504	ask	32	-	conn=0
+3327724	first_byte	32	-	-
+3448969	half	32	322254	-
+3449020	switch	32	-	kill -USR1 4886
+3449954	switch_exit	-	-	exit status: 0
+3452083	netlink	-	-	new_addr
+3452083	change	-	-	os src=10.2.0.2->10.1.0.2
+3452083	in_flight	-	-	32:322246
+3452229	dial	-	-	conn=1 socket=1
+3534068	ask	32	-	conn=1
+3452089	netlink	-	-	new_route
+3452237	closed	-	-	conn=0 closed
+3452090	netlink	-	-	new_route
+3452240	broken	32	322254	conn=0 connection lost
+3532511	answered	-	-	socket=1
+3452091	netlink	-	-	new_route
+3534052	handshake	-	-	conn=1 1rtt
+3452139	netlink	-	-	new_route
+3452142	netlink	-	-	new_route
+3623793	first_byte	32	-	-
+3747555	half	32	309034	-
+3873768	last_byte	32	607240	-
+4000336	cpu	-	-	us=11433
+5105382	due	33	-	-
+4170071	ask	33	-	conn=1
+4259997	first_byte	33	-	-
+4379441	half	33	305227	-
+4506610	last_byte	33	607240	-
+5000415	cpu	-	-	us=7459
+6042382	due	34	-	-
+5106848	ask	34	-	conn=1
+5197105	first_byte	34	-	-
+5317143	half	34	308065	-
+5443140	last_byte	34	607240	-
+5454127	netlink	-	-	del_route
+6000775	cpu	-	-	us=6352
+6979382	due	35	-	-
+6043512	ask	35	-	conn=1
+6132621	first_byte	35	-	-
+6258657	half	35	319417	-
+6380009	last_byte	35	607240	-
+6380046	end	-	-	done twice=322254 udp_rx=5501775 conns=2

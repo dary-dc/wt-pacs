@@ -1,0 +1,169 @@
+cell	round	arm	phi_s	d_rt_s	ready_s	late_n	late_s	jump_wait_s	half_f	dx_s	lost_s	end
+B-dead	0	reconnect	0.0571	0.0009	1.0834	1	0.5496			0.0000		done
+B-dead	0	native	0.0566	0.0010	1.0838	1	0.5459			0.0000		done
+B-dead	1	reconnect	0.0867	0.0008	1.0838	1	0.5760			0.0000		done
+B-dead	1	native	0.0869	0.0010	1.0841	1	0.5768			0.0000		done
+B-dead	2	reconnect	0.2587	0.0008	1.0839	2	0.8131			0.1652		done
+B-dead	2	native	0.2588	0.0010	1.0837	2	0.8185			0.1635		done
+B-dead	3	native	0.0802	0.0011	1.0829	1	0.5688			0.0000		done
+B-dead	3	reconnect	0.0802	0.0008	1.0833	1	0.5686			0.0000		done
+B-dead	4	reconnect	0.1764	0.0008	1.0841	1	0.6651			0.0841		done
+B-dead	4	native	0.1762	0.0009	1.0828	1	0.6633			0.0829		done
+B-dead	5	reconnect	0.2987	0.0008	1.0840	2	0.8959			0.2055		done
+B-dead	5	native	0.2984	0.0009	1.0826	2	0.8938			0.1998		done
+B-dead	6	reconnect	0.2223	0.0010	1.0848	2	0.7435			0.1351		done
+B-dead	6	native	0.2218	0.0009	1.0839	2	0.7412			0.1306		done
+B-dead	7	native	0.2929	0.0009	1.0839	2	0.8853			0.2004		done
+B-dead	7	reconnect	0.2929	0.0008	1.0837	2	0.8821			0.1993		done
+B-dead	8	reconnect	0.0620	0.0008	1.0843	1	0.5522			0.0000		done
+B-dead	8	native	0.0621	0.0011	1.0835	1	0.5523			0.0000		done
+B-dead	9	reconnect	0.0135	0.0008	1.0842	1	0.5052			0.0000		done
+B-dead	9	native	0.0135	0.0010	1.0833	1	0.5023			0.0000		done
+B-dead	10	native	0.2239	0.0009	1.0838	2	0.7445			0.1334		done
+B-dead	10	reconnect	0.2238	0.0008	1.0835	2	0.7485			0.1340		done
+B-dead	11	native	0.2824	0.0009	1.0838	2	0.8628			0.1851		done
+B-dead	11	reconnect	0.2826	0.0008	1.0840	2	0.8627			0.1896		done
+B-jump	0	reconnect		0.0008	0.0828	0	0	0.6420	0.5283	0.1283		done
+B-jump	0	native		0.0010	0.0833	0	0	0.6361	0.5027	0.1221		done
+B-jump	1	native		0.0010	0.0830	0	0	0.6382	0.5143	0.1249		done
+B-jump	1	reconnect		0.0011	0.0831	0	0	0.6433	0.5307	0.1289		done
+B-jump	2	reconnect		0.0008	0.0829	0	0	0.6438	0.5354	0.1300		done
+B-jump	2	native		0.0010	0.0829	0	0	0.6439	0.5354	0.1300		done
+B-jump	3	native		0.0011	0.0829	0	0	0.6341	0.5003	0.1215		done
+B-jump	3	reconnect		0.0009	0.0829	0	0	0.6374	0.5097	0.1238		done
+B-jump	4	reconnect		0.0009	0.0829	0	0	0.6418	0.5283	0.1283		done
+B-jump	4	native		0.0010	0.0828	0	0	0.6438	0.5330	0.1295		done
+B-jump	5	reconnect		0.0009	0.0828	0	0	0.6377	0.5120	0.1244		done
+B-jump	5	native		0.0010	0.0827	0	0	0.6444	0.5377	0.1306		done
+B-jump	6	reconnect		0.0008	0.0827	0	0	0.6399	0.5213	0.1266		done
+B-jump	6	native		0.0010	0.0827	0	0	0.6434	0.5354	0.1300		done
+B-jump	7	native		0.0010	0.0829	0	0	0.6422	0.5330	0.1295		done
+B-jump	7	reconnect		0.0009	0.0828	0	0	0.6424	0.5307	0.1289		done
+B-jump	8	reconnect		0.0009	0.0828	0	0	0.6450	0.5400	0.1312		done
+B-jump	8	native		0.0010	0.0833	0	0	0.6379	0.5143	0.1249		done
+B-jump	9	reconnect		0.0009	0.0828	0	0	0.6390	0.5167	0.1255		done
+B-jump	9	native		0.0010	0.0830	0	0	0.6423	0.5307	0.1289		done
+B-jump	10	native		0.0012	0.0833	0	0	0.6393	0.5167	0.1255		done
+B-jump	10	reconnect		0.0009	0.0827	0	0	0.6385	0.5167	0.1255		done
+B-jump	11	reconnect		0.0009	0.0828	0	0	0.6385	0.5143	0.1249		done
+B-jump	11	native		0.0010	0.0831	0	0	0.6377	0.5143	0.1249		done
+B-read	0	native	0.4535	0.0011	0.0833	0	0			0.0000		done
+B-read	0	reconnect	0.4533	0.0010	0.0829	0	0			0.0000		done
+B-read	1	reconnect	0.1086	0.0009	0.0828	0	0			0.0222		done
+B-read	1	native	0.1087	0.0011	0.0831	0	0			0.0205		done
+B-read	2	reconnect	0.5522	0.0009	0.0830	0	0			0.0000		done
+B-read	2	native	0.5521	0.0011	0.0830	0	0			0.0000		done
+B-read	3	reconnect	0.4352	0.0010	0.0830	0	0			0.0000		done
+B-read	3	native	0.4352	0.0011	0.0831	0	0			0.0000		done
+B-read	4	reconnect	0.1691	0.0009	0.0829	0	0			0.0784		done
+B-read	4	native	0.1690	0.0013	0.0833	0	0			0.0755		done
+B-read	5	native	0.5896	0.0011	0.0829	0	0			0.0000		done
+B-read	5	reconnect	0.5897	0.0010	0.0831	0	0			0.0000		done
+B-read	6	native	0.4710	0.0011	0.0830	0	0			0.0000		done
+B-read	6	reconnect	0.4709	0.0009	0.0830	0	0			0.0000		done
+B-read	7	native	0.2991	0.0011	0.0831	0	0			0.1987		done
+B-read	7	reconnect	0.2992	0.0010	0.0830	0	0			0.2067		done
+B-read	8	native	0.0822	0.0011	0.0829	0	0			0.0000		done
+B-read	8	reconnect	0.0821	0.0010	0.0832	0	0			0.0000		done
+B-read	9	native	0.8976	0.0011	0.0834	0	0			0.0000		done
+B-read	9	reconnect	0.8976	0.0012	0.0831	0	0			0.0000		done
+B-read	10	native	0.3515	0.0010	0.0829	0	0			0.0000		done
+B-read	10	reconnect	0.3515	0.0010	0.0831	0	0			0.0000		done
+B-read	11	reconnect	0.5859	0.0009	0.0830	0	0			0.0000		done
+B-read	11	native	0.5859	0.0011	0.0832	0	0			0.0000		done
+W-early	0	native		0.0019	0.2863	0	0			0.2294		done
+W-early	0	reconnect		0.0018	0.2858	0	0			0.2296		done
+W-early	1	reconnect		0.0017	0.2857	0	0			0.2349		done
+W-early	1	native		0.0017	0.2861	0	0			0.2319		done
+W-early	2	native		0.0017	0.2857	0	0			0.2300		done
+W-early	2	reconnect		0.0017	0.2856	0	0			0.2343		done
+W-early	3	reconnect		0.0015	0.2855	0	0			0.2310		done
+W-early	3	native		0.0018	0.2861	0	0			0.2327		done
+W-early	4	native		0.0017	0.2862	0	0			0.2328		done
+W-early	4	reconnect		0.0016	0.2856	0	0			0.2334		done
+W-early	5	reconnect		0.0015	0.2856	0	0			0.2312		done
+W-early	5	native		0.0016	0.2858	0	0			0.2321		done
+W-early	6	reconnect		0.0015	0.2854	0	0			0.2322		done
+W-early	6	native		0.0019	0.2864	0	0			0.2291		done
+W-early	7	native		0.0017	0.2860	0	0			0.2296		done
+W-early	7	reconnect		0.0015	0.2853	0	0			0.2301		done
+W-early	8	reconnect		0.0019	0.2859	0	0			0.2277		done
+W-early	8	native		0.0017	0.2862	0	0			0.2296		done
+W-early	9	native		0.0017	0.2857	0	0			0.2324		done
+W-early	9	reconnect		0.0015	0.2856	0	0			0.2240		done
+W-early	10	native		0.0017	0.2860	0	0			0.2289		done
+W-early	10	reconnect		0.0014	0.2853	0	0			0.2304		done
+W-early	11	reconnect		0.0017	0.2857	0	0			0.2347		done
+W-early	11	native		0.0017	0.2861	0	0			0.2351		done
+W-jump	0	native		0.0018	0.2856	0	0	0.8448	0.5354	0.1300		done
+W-jump	0	reconnect		0.0013	0.2850	0	0	0.8410	0.5190	0.1261		done
+W-jump	1	native		0.0020	0.2858	0	0	0.8411	0.5190	0.1261		done
+W-jump	1	reconnect		0.0017	0.2855	0	0	0.8418	0.5237	0.1272		done
+W-jump	2	reconnect		0.0017	0.2854	0	0	0.8386	0.5097	0.1238		done
+W-jump	2	native		0.0018	0.2857	0	0	0.8459	0.5330	0.1295		done
+W-jump	3	reconnect		0.0016	0.2852	0	0	0.8392	0.5120	0.1244		done
+W-jump	3	native		0.0016	0.2856	0	0	0.8437	0.5284	0.1283		done
+W-jump	4	reconnect		0.0016	0.2855	0	0	0.8399	0.5167	0.1255		done
+W-jump	4	native		0.0017	0.2858	0	0	0.8458	0.5354	0.1300		done
+W-jump	5	reconnect		0.0015	0.2854	0	0	0.8382	0.5097	0.1238		done
+W-jump	5	native		0.0019	0.2865	0	0	0.8380	0.5050	0.1227		done
+W-jump	6	native		0.0019	0.2861	0	0	0.8381	0.5050	0.1227		done
+W-jump	6	reconnect		0.0016	0.2855	0	0	0.8448	0.5354	0.1300		done
+W-jump	7	reconnect		0.0016	0.2855	0	0	0.8393	0.5120	0.1244		done
+W-jump	7	native		0.0017	0.2854	0	0	0.8400	0.5213	0.1266		done
+W-jump	8	reconnect		0.0016	0.2856	0	0	0.8456	0.5354	0.1300		done
+W-jump	8	native		0.0017	0.2858	0	0	0.8443	0.5330	0.1295		done
+W-jump	9	reconnect		0.0014	0.2853	0	0	0.8403	0.5213	0.1266		done
+W-jump	9	native		0.0018	0.2857	0	0	0.8419	0.5213	0.1266		done
+W-jump	10	native		0.0017	0.2857	0	0	0.8379	0.5097	0.1238		done
+W-jump	10	reconnect		0.0014	0.2853	0	0	0.8392	0.5143	0.1249		done
+W-jump	11	reconnect		0.0017	0.2855	0	0	0.8369	0.5026	0.1221		done
+W-jump	11	native		0.0017	0.2853	0	0	0.8364	0.5026	0.1221		done
+W-read	0	reconnect	0.6495	0.0018	0.2859	0	0			0.0000		done
+W-read	0	native	0.6495	0.0019	0.2859	0	0			0.0000		done
+W-read	1	native	0.7396	0.0018	0.2865	0	0			0.0000		done
+W-read	1	reconnect	0.7396	0.0015	0.2857	0	0			0.0000		done
+W-read	2	native	0.0471	0.0017	0.2858	0	0			0.0000		done
+W-read	2	reconnect	0.0471	0.0016	0.2857	0	0			0.0000		done
+W-read	3	reconnect	0.7075	0.0015	0.2857	0	0			0.0000		done
+W-read	3	native	0.7076	0.0018	0.2860	0	0			0.0000		done
+W-read	4	native	0.2019	0.0018	0.2862	0	0			0.1130		done
+W-read	4	reconnect	0.2018	0.0016	0.2856	0	0			0.1085		done
+W-read	5	native	0.3488	0.0018	0.2861	0	0			0.0000		done
+W-read	5	reconnect	0.3488	0.0015	0.2858	0	0			0.0000		done
+W-read	6	native	0.0913	0.0016	0.2861	0	0			0.0000		done
+W-read	6	reconnect	0.0913	0.0017	0.2855	0	0			0.0102		done
+W-read	7	native	0.1446	0.0019	0.2863	0	0			0.0591		done
+W-read	7	reconnect	0.1446	0.0017	0.2860	0	0			0.0608		done
+W-read	8	native	0.2064	0.0018	0.2865	0	0			0.1204		done
+W-read	8	reconnect	0.2064	0.0017	0.2857	0	0			0.1204		done
+W-read	9	reconnect	0.0082	0.0016	0.2856	0	0			0.0000		done
+W-read	9	native	0.0083	0.0018	0.2859	0	0			0.0000		done
+W-read	10	native	0.7432	0.0017	0.2862	0	0			0.0000		done
+W-read	10	reconnect	0.7432	0.0016	0.2860	0	0			0.0000		done
+W-read	11	reconnect	0.9218	0.0017	0.2860	0	0			0.0000		done
+W-read	11	native	0.9217	0.0019	0.2864	0	0			0.0000		done
+W-read-edge	0	reconnect	0.3189	0.0016	0.2857	1	0.0083			0.2237		done
+W-read-edge	0	native	0.3189	0.0017	0.2860	1	0.0095			0.2271		done
+W-read-edge	1	native	0.3494	0.0017	0.2862	0	0			0.0000		done
+W-read-edge	1	reconnect	0.3494	0.0017	0.2858	0	0			0.0000		done
+W-read-edge	2	native	0.3031	0.0017	0.2861	0	0			0.2072		done
+W-read-edge	2	reconnect	0.3031	0.0016	0.2855	0	0			0.2123		done
+W-read-edge	3	native	0.3436	0.0019	0.2863	0	0			0.0000		done
+W-read-edge	3	reconnect	0.3436	0.0016	0.2858	0	0			0.0000		done
+W-read-edge	4	reconnect	0.3129	0.0017	0.2860	1	0.0020			0.2209		done
+W-read-edge	4	native	0.3129	0.0019	0.2864	1	0.0040			0.2203		done
+W-read-edge	5	native	0.3487	0.0019	0.2861	0	0			0.0000		done
+W-read-edge	5	reconnect	0.3487	0.0016	0.2854	0	0			0.0000		done
+W-read-edge	6	reconnect	0.3336	0.0016	0.2857	1	0.0231			0.2350		done
+W-read-edge	6	native	0.3336	0.0019	0.2863	1	0.0246			0.2339		done
+W-read-edge	7	native	0.3023	0.0019	0.2863	0	0			0.2038		done
+W-read-edge	7	reconnect	0.3023	0.0017	0.2858	0	0			0.2095		done
+W-read-edge	8	native	0.3066	0.0018	0.2861	0	0			0.2129		done
+W-read-edge	8	reconnect	0.3066	0.0016	0.2857	0	0			0.2084		done
+W-read-edge	9	native	0.3206	0.0017	0.2860	1	0.0106			0.2265		done
+W-read-edge	9	reconnect	0.3206	0.0016	0.2856	1	0.0094			0.2220		done
+W-read-edge	10	native	0.2918	0.0018	0.2862	0	0			0.1981		done
+W-read-edge	10	reconnect	0.2918	0.0017	0.2859	0	0			0.1976		done
+W-read-edge	11	native	0.3385	0.0017	0.2859	0	0			0.0000		done
+W-read-edge	11	reconnect	0.3385	0.0015	0.2857	0	0			0.0000		done

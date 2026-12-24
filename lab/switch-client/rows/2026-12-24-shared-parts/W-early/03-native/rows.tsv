@@ -1,0 +1,65 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=1358764108124
+552	dial	-	-	conn=0 socket=0 src=10.1.0.2
+3748542	due	0	-	-
+1793	ask	0	-	conn=0
+3748542	due	1	-	-
+1801	ask	1	-	conn=0
+3748542	due	2	-	-
+1808	ask	2	-	conn=0
+3748542	due	3	-	-
+1815	ask	3	-	conn=0
+83003	handshake	-	-	conn=0 1rtt
+173670	first_byte	0	-	-
+297318	half	0	308531	-
+426486	last_byte	0	607240	conn=0 exact=true
+426516	first_byte	1	-	-
+556869	half	1	313925	-
+681115	last_byte	1	607240	conn=0 exact=true
+681177	first_byte	2	-	-
+813974	half	2	314085	-
+927997	netlink	-	-	del_addr
+928005	netlink	-	-	del_route
+928006	netlink	-	-	del_route
+928008	netlink	-	-	del_route
+4685542	due	4	-	-
+938829	ask	4	-	conn=0
+1130101	netlink	-	-	new_route
+1130273	change	-	-	os src=10.1.0.2->10.2.0.2
+1130281	in_flight	-	-	2:581740
+1130286	dial	-	-	conn=1 socket=1 src=10.2.0.2
+1212667	handshake	-	-	conn=1 1rtt
+1302698	first_byte	2	-	-
+1556184	last_byte	2	607240	conn=1 exact=true
+1556278	first_byte	3	-	-
+1682575	half	3	306108	-
+1813359	last_byte	3	607240	conn=1 exact=true
+1813422	first_byte	4	-	-
+5622542	due	5	-	-
+1875510	ask	5	-	conn=1
+1941211	half	4	310239	-
+2066441	last_byte	4	607240	conn=1 exact=true
+2072572	first_byte	5	-	-
+2197136	half	5	309750	-
+2322374	last_byte	5	607240	conn=1 exact=true
+6559542	due	6	-	-
+2812178	ask	6	-	conn=1
+2905510	first_byte	6	-	-
+3022521	half	6	308066	-
+3148651	last_byte	6	607240	conn=1 exact=true
+7496542	due	7	-	-
+3749696	ask	7	-	conn=1
+3845068	first_byte	7	-	-
+3969223	half	7	329351	-
+4086252	last_byte	7	607240	conn=1 exact=true
+8433542	due	8	-	-
+4687000	ask	8	-	conn=1
+4782227	first_byte	8	-	-
+4908931	half	8	335027	-
+5023868	last_byte	8	607240	conn=1 exact=true
+9370542	due	9	-	-
+5623530	ask	9	-	conn=1
+5719163	first_byte	9	-	-
+5834919	half	9	309493	-
+5960390	last_byte	9	607240	conn=1 exact=true
+5960609	end	-	-	done twice=0 conns=2
