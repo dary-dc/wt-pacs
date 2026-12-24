@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 01:24 UTC
-heartbeat: 2026-12-24 01:28 UTC
+heartbeat: 2026-12-24 01:37 UTC
 by: 7sPfydgy
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews, code) of PR 788, `claude/native-shared-switch-parts` 18
 
 ## Resume
 
+2026-12-24 01:37 UTC: mutants redone: 8 of the row's kinds killed, 3 of mine survive (a frame restarting the tries, moved resetting them, a refused fill's range); lab suite at the tip failed 6 of 8 runs here, the base 0 of 3, interleaved: more rounds running (task bi2civhxb); no CI gate ran on this branch. Next: findings.md, fix rows
 2026-12-24 01:28 UTC: B1 shown (silent accepted sessions spend no try: 13 sessions, never GaveUp; test in scratch), M2 shown (a failed bind leaves nothing to dial again); rows recomputed: summary identical, 888/888 exact, 84/84 done; page 7e5463048 in the run's push. Next: mutants redone, lab tests, findings
 2026-12-24 01:26 UTC: client/native lib tests green here (26, 1 ignored) at 1847dba7b in /tmp/rv; reading redial.rs: a candidate blocker (silent accepted sessions spend no try: the browser's 2026-10-03 defect again), test to demonstrate it next; then mutants, rows recomputed
 2026-12-24 01:24 UTC: claimed. Next: the brief.
