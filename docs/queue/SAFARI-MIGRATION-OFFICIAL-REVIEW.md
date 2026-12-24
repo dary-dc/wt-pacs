@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:19 UTC
-heartbeat: 2026-12-24 23:19 UTC
+heartbeat: 2026-12-24 23:20 UTC
 by: SxYnFpHL
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows (FIX and its REVIEW) appended 
 
 ## Resume
 
+2026-12-24 23:20 UTC: 2026-12-24 23:24 UTC: plan pushed; read PR 843's diff (§6, design.md line, line doc). Next: refetch every §6 quote (WWDC21 10094, WWDC22 10078, WWDC25 250, tech talk 111378, MultipathServiceType page, Safari 26.4 notes, WebKit bug 300124, chromestatus), then links/budget on a scratch merge, CI run.
 2026-12-24 23:19 UTC: claimed. Next: the brief.
 
 ## Result
