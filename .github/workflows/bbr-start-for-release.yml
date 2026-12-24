@@ -18,7 +18,7 @@ env:
   PLAYWRIGHT_VERSION: 1.56.1
   CARGO_TERM_COLOR: never
   REL: f893d7743
-  FIX: 7a6792efc
+  FIX: 672cece23
 
 jobs:
   plan:
