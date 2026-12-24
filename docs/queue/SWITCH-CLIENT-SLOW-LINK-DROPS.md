@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 08:51 UTC
-heartbeat: 2026-12-24 09:27 UTC
+heartbeat: 2026-12-24 09:45 UTC
 by: 7RgG22pK
-outputs: claude/native-shared-switch-parts, f35462251, PR 788; gate run 51555370133
+outputs: claude/native-shared-switch-parts, f35462251, PR 788; gate run 51555370133 green
 
 ## Resume
 
@@ -15,3 +15,10 @@ outputs: claude/native-shared-switch-parts, f35462251, PR 788; gate run 51555370
 2026-12-24 08:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Located (*measured*, `/proc/net/udp` per-socket drops polled each ms): all of the slow-link relay's 85–95 drops a run are on its socket from the server, which a task on the test's one runtime thread read while that thread also ran client and server; 0 on the other sockets. A fixture, not a product socket.
+Fixed in the fixture (`778ede970`, `6eabff2de` on `claude/native-shared-switch-parts`, PR 788): a thread of its own reads that socket, skipping a refusal read before the server listens (the first form ended on one: whole suite failed 2 of 2, `run: handshake`). Client unchanged.
+Before `49d5e43e4` / after `6eabff2de`, seeded interleave (20261224), one cloud container (4 CPUs, debug, loopback, rmem_default 212 992): test alone 10 runs each, drops 85–95 every run / 0 every run, failed 0/10 both; whole suite 18 rounds, the test failed 0/18 / 1/18 (a change counted with no relay drop, under the suite's load, cause not located); kernel RcvbufErrors a suite run 148 159–225 220 / 41 288–87 000. The before arm is the relay mutated back (drops in 10 of 10).
+The suite's remaining drops are the client's socket (12 645 in one direct test alone, 0 on the server's): tests that read 40 MB at loopback speed from a server on the client's own thread. No fix row: they need a sender on the client's own thread at loopback speed; whether a phone's client socket drops at its link's speed is not measured. The test's 1 of 18 under load is a lab test's flake (no reader, server or network pays for it; not in the gate; before 1 of 25, after 1 of 24 over both passes), so no row either.
+`shared-switch-parts.md` §7 corrected in place ("losing none", "0 of 18") and §7.2 added; line doc updated. Raw rows: `docs/queue/SWITCH-CLIENT-SLOW-LINK-DROPS/` (ledger `2f70b573f`; a first pass's rows 8–18 lost to a rebase under the open file, rerun whole). Local gate stops at prerequisites (no WASM pkg); CI gate run 51555370133 on `f35462251` green (parts, lab, product, deploy).
+For the owner: a lab test's stand-in slow network was itself losing packets because the program it ran in was busy; it now never misses one. The test still fails about once in 18 full runs under load for another reason, not yet found. Nothing in the product changed; no decision asked.
