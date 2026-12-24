@@ -28,6 +28,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
+Safari holds 15 s per 2 paints (PRs 726, 731, 742, [`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): the worker's hand-off on `claude/safari-bitmap-handoff`.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
