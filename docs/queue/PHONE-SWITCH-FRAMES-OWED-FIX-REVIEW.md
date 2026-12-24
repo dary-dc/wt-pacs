@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 23:17 UTC
-heartbeat: 2026-12-24 23:17 UTC
+heartbeat: 2026-12-24 23:23 UTC
 by: LQThZLTv
-outputs: (none yet)
+outputs: docs/queue/PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW/findings.md on claude/work-ledger; PR 827 not merged
 
 ## Plan
 
@@ -17,3 +17,13 @@ Decided: whether `claude/phone-switch-frames-owed` `f84ca683c` (PR 827) closes P
 2026-12-24 23:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `claude/phone-switch-frames-owed` `f84ca683c` (PR 827): not ready to merge. Findings in `docs/queue/PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW/findings.md`.
+* Attack 1: a valid round cannot have had every owed frame whole on the phone at the loss, under the page's one named residue assumption (theory); derived from `arrived`, `addToFill`/`record` and the eager stream read.
+* Attack 2: the clock join holds to the check's spread for the clocks it names; `ip`'s read lag errs to the safe side.
+* B1: rule 5 voids any round where a frame lands in the 0.4–0.65 s around the loss, so it drops fast recoveries, the outcome measured: valid rounds biased toward *pays*, and on the phone *nearby* may give none. Fix: valid iff `linkOwed(before) − (linkFrames(after) − linkFrames(before)) > 0`, no rate.
+* M1: an inverted loss interval (`lo > hi`, a clock step or a misrounded zone) passes as valid.
+* m1, m2: two of 19 mutants redone here survive; m3, m4 page wording.
+* Rerun: 63 + 16 tests pass, downloader suite ok; gate not run (no built WASM here). No line doc touched: a review pushes to no branch.
+Appended PHONE-SWITCH-FRAMES-OWED-FIX-2 and its review.
+For the owner: the test's timing is sound, but it throws away the tries where pictures came back quickly after Wi-Fi went, the very good result it looks for; the fix counts the pictures still missing a fifth of a second later instead.
