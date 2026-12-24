@@ -156,12 +156,17 @@ the device maker's; the page kept's own PSS against the phone's memory is report
 | no kill, between the two | above the emulator's, not far above: stated with its rounds; the route stands |
 | within 1.2 × on both (§The decision) | memory and processor drop out of the family choice |
 
-`dbts_b_max`'s ratios are reported; it decides through a kill only (no emulated baseline). A kill of Compose or of
+`dbts_b_max` decides through a kill only. *Amended 2026-12-24, after the emulator's dry run and before any phone run:*
+on it the arms do not do the same work. The page holds at most 256 MiB of decoded frames (`client/view/controller.js`
+`VIEW_MEMORY`), 9 of `dbts_b_max`'s 53 at 27.3 MB a frame (*derived*), and its check ends its fill there; Compose holds
+all 53 (PSS 1.55 GB at peak on the emulator against the page kept's 0.70 GB, *measured*, one round). So its ratios are
+reported as each arm's own work, never as a cost compared; the page's visit is exact when every frame of its window
+matched and its status gives the fill's end (`costs.py` `exact_page`). A kill of Compose or of
 Chrome is reported; Chrome killed where the page kept was not says the browser holds less than the app.
 
 **The kill rule** (`costs.py` `kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the
 arm, the system's `am_kill` of the arm's pid or package for any reason but a spare renderer let go (`isolated not
-needed`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never
+needed`) or the run's own stop (`stop …`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never
 voided, and stays out of the ratios. *Void*, reported and not counted: a visit not exact by digest (as above, a miss).
 
 **Predictions** (*theory*, this row's, before any phone run): P4, no kill of any arm on `dbts_a1`; on `dbts_b_max`

@@ -277,6 +277,10 @@ changes, each said:
 3. **One web view**: the phone's own, labelled `phone`; the snapshot arm is not run (a user build does not take
    another provider).
 4. Each row carries its visit's `start` and `end` on the laptop's clock, the relay's log's clock, for the void rule.
+5. **The return visit opens `?preset=on-demand`**, the preset `?fill=0` named: the release refuses `?fill`
+   ("error: refused: ?fill — ?preset= names the data usage: on-demand, nearby, wider, whole-series", *measured* in the
+   emulator's dry run below), so every return visit failed before it painted. The same preset, by its current name;
+   `ios/run.sh` alike.
 
 **Void** (the native phone plan's A1): a *first* or *return* visit whose window holds no relay session that carried a
 frame to the page (`sessions.py`), reported and not counted; *again* reads from the cache by design and is not voided
