@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:54 UTC
-heartbeat: 2026-12-24 21:54 UTC
+heartbeat: 2026-12-24 21:55 UTC
 by: 86Lg5ytt
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" (not merged) or blockers with fix rows app
 
 ## Resume
 
+2026-12-24 21:55 UTC: 2026-12-24 21:55 UTC: plan pushed 9707d7028; diff read (server, client); finding drafted: a re-dial's followTransportFile drops ?exact= (downloader.js:871), and the WebSocket session never reads it (websocket.rs:172). Next: show it in a scratch downloader test, rerun server tests, redo the mutants, recompute the rows. Worktree /tmp/claude-0/rev at 5ada02cb4.
 2026-12-24 21:54 UTC: claimed. Next: the brief.
 
 ## Result
