@@ -144,7 +144,7 @@ impl Session {
         self.connection.close(0u32.into(), b"done");
     }
 
-    async fn send(&mut self, msg: &FodMsg) -> Result<()> {
+    pub async fn send(&mut self, msg: &FodMsg) -> Result<()> {
         self.control.write_all(&encode_fod_msg(msg)?).await.context("write FoD")
     }
 }
