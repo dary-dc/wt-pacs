@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 00:44 UTC
-heartbeat: 2026-12-24 00:44 UTC
+heartbeat: 2026-12-24 00:47 UTC
 by: se3gGkcU
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 00:47 UTC: Checked: page 672cece23 precedes run bda926f58 and §1-4 unchanged after; rows recomputed (own script) match §5; both tests pass, unpatched fails the Startup test, clock-only mutant fails the window test (redone). Next: scope, arm at best, simpler form, docs/budget, findings, result.
 2026-12-24 00:44 UTC: claimed. Next: the brief.
 
 ## Result
