@@ -530,9 +530,22 @@ slope (≤ +73 ms over `bbr` at 4 %), and the deep-buffer fill's `flat` at 500 m
 
 *Built since (2026-10-09, queue row BB3):* `--congestion bbr-bound` (`server/src/transport/loss_bound.rs`), the first
 shape above, opt-in; the default unchanged. A round ends with the first acknowledgement of a packet sent after it
-began; its loss is the bytes quinn declared lost during it over those plus the bytes acknowledged, and its in-flight
-the last `on_end_acks` value. The run that decides it is fixed, before any data, in
-[`bb3-protocol.md`](bb3-protocol.md).
+began; its loss is the bytes quinn declared lost during it over those plus the bytes acknowledged. The run that decides
+it is fixed, before any data, in [`bb3-protocol.md`](bb3-protocol.md).
+*Corrected 2026-12-24:* this said the round's in-flight is "the last `on_end_acks` value"; quinn calls `on_ack` for each
+packet of a batch, then `on_end_acks`, then declares the batch's losses (quinn-proto 0.11.19 `connection/mod.rs`
+`on_ack_received`), so a round closed inside `on_ack` read the batch before's in-flight. In one traced visit
+(`evidence/bbr-clock-at-start.md` §8) that was 46 B against 196 956 B, and a first round of 1 301 B that lost one 46-byte
+packet (3.4 %) set the cap to its 4-packet floor. Since then a round closes only once it has delivered the window's floor
+(4 packets), and is judged at the end of the batch that closes it, with that batch's in-flight
+(`server/src/transport/loss_bound.rs`). This removes the stale in-flight and the verdict on a round too small to say the
+window was too high; it adds no constant. *Against the draft (draft-ietf-ccwg-bbr-07, 2026-11-18, read 2026-12-24),
+verbatim:* "IsInflightTooHigh(): return ((RS.lost > RS.tx_in_flight * BBR.LossThresh) || (RS.lost > 0 &&
+!C.has_selective_acks))", where "RS.tx_in_flight is the C.inflight value when the most recently ACKed packet was
+sent"; and in Startup, "The connection has been in fast recovery for at least one full packet-timed round trip", "There
+are at least BBR.StartupFullLossCnt=6 Fast Recovery loss events in that round trip", "to filter out noise from burst
+losses". The bound keeps its round's rate (above) rather than these; the floor is the nearest the trait allows to "a
+full round trip" before the first one is real. Its cost under burst loss with this code is not measured (T1).
 
 **Predictions for the bound as built**, per cost; *derived* from the rules above, or *not derived*:
 
