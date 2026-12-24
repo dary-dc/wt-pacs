@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:09 UTC
-heartbeat: 2026-12-24 22:16 UTC
+heartbeat: 2026-12-24 22:21 UTC
 by: pigmyDvp
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-24 22:21 UTC: 22:50 UTC: CI run 51673069305 SHA-256 recomputed (match), workflow pinned and scoped, line doc 12 234 B on the merged tree (= branch, base tip e57be3345). Findings: M1 keep-alive one-shot per receive-quiet (quinn-proto connection/mod.rs:1946,2003-2008), M2 §1.6's own cell C0-ka never run. Next: findings.md, fix rows appended, done
 2026-12-24 22:16 UTC: 22:35 UTC: read the diff and quinn-proto 0.11.19's keep-alive and idle source; 31 switch-client tests pass; PING test mutant killed; 4 phone_test mutants killed. Next: phone_test flake check (a_sigterm_with_wifi_off failed once of 4), CI run SHA, line-doc size on merged tree, findings.md
 2026-12-24 22:09 UTC: claimed. Next: the brief.
 
