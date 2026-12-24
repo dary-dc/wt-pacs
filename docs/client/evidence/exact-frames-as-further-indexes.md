@@ -477,6 +477,37 @@ blanks out; `git diff -U0 a7a7cad43 4ae66eb74 -- server`, read), **net +28**, th
 dial waiting for the pair costs the first picture about 0.1 s on LOSS: its fix is queued (the dial naming the exact series
 from the view's own metadata, with no fetch before it).
 
+## E's dial from the view's metadata (2026-12-24, pre-registered before its first counted visit)
+
+*Why:* §E from two files measured the page's dial waiting for the pair's two fetches, +104 [+93, +109] ms on LOSS's first
+picture against REL. *Decides:* whether naming the exact series on the dial from the view's own metadata removes that wait.
+*Built* on `claude/exact-own-file-dial` (from `5ada02cb4`), the simplest of the three forms: `?exact=` carries the view
+metadata's `exactSeries`, the stem of the exact file ingest writes beside the view (`ingest/from-parser/same.py:69`,
+`ingest/from-parser/src/main.rs:203`), and the server finds it in the view's own study folder under `--root`, by the coded-UID
+grammar alone (`SeriesName::beside`); the page's `await` on the pair before the dial is gone, and with it the dial's read of
+the exact transport file. *Read in ingest first:* the form is not ruled out, since an exact series written at its tree name
+`<Study>/<Series>.sbnd` has a coded stem; but no ingest path writes a pair into a tree today (the receiver places one
+`<S>/series.sbnd` per package, and the view's own name `<stem>-q8-g8` is no coded UID), so the lab names both files.
+
+* **The tree**: `claude/exact-own-file-dial` with `lab/one-bundle/log.patch`, built `--features lab-levers`; `dbts_b1-q8-g8`
+  and `dbts_b1` coded here by `scripts/demo-series.sh`, hard-linked under a `--root` as `DBTS/VIEW` and `DBTS/EXAC`; the page's
+  metadata is the view's with `exactSeries` `EXAC`, its name there (`run.mjs`), for both arms.
+* **Arms**, alternating (`lab/order.mjs` over two): **REL** and **EF** (two files, `?exact=EXAC`, `oneDownloader`); cell nearby
+  **X**; forms **LOSS** and **CLEAN**; the rig of §The trial, every reading of it.
+* **Rounds**: 12 of each form; then, form by form, 12 more while EF's first-picture interval against REL is wider than twice
+  its margin, up to 48.
+* **The rule**: `lab/one-bundle/rule.py`, `ARM=EF REF=REL FIRST=REL`, the first picture (X) ruled: EF ties REL if the upper end
+  of its 95 % round-paired interval is under the margin, 10 % of REL's median. That margin passed the waiting build (154 ms on
+  LOSS), so the fix is read by a second, sharper line set here: **the wait is removed if the upper end on LOSS is under +50 ms**,
+  half the wait measured. The press and the bytes against REL are reported by the same script, not ruled (§E from two files
+  ruled them against E).
+* *Prediction* (theory): EF's first picture ties REL on both forms and its LOSS Δ comes near the recount's E, which dialled at
+  once (−1 [−5, +2]). *Refuted by* the upper end on LOSS at +50 ms or more.
+* *Leads to*: removed, E's two files dial as one bundle did and the form stands; not removed, the first picture is traced before
+  any other form is built.
+* *A smoke, not counted*, before the count: one CLEAN visit of EF with the pair's two fetches held 3 s (`HOLD_PAIR_MS=3000`) on
+  this branch and on `5ada02cb4`; predicted: the first picture under 3 s here, over 3 s there.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
