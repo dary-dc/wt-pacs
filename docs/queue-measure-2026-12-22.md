@@ -7118,6 +7118,11 @@ comes back 0–0.3 ms after the change, so C0 lived in 16 of 20 (its owed ACK le
 arm by its pre-registered table; in the 4 C0-ka runs its own traffic did not move, the keep-alive moved it at 1.50–1.51 s,
 and every C0 not moved by itself died (read after the run). *Decides:* whether N gets `C0-ka` (C0 and `--keep-alive-ms
 1500`, unbound as C0), the decision page's item 2 "against migration with a keep-alive".
+*Amended by NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW (12-24, its M1, `docs/queue/NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW/findings.md`):* the page's
+reason, the route back later in the netem emulation, is contradicted by that emulation's `lost-0` rows (route back at once,
+C0's fill dead in 38 of 40). First correct that sentence of `client-keep-alive.md` in place; then choose, before the page,
+between this knob and the simpler form, §1.6's three arms on `emulated.py`'s `lost-0` fill (one `ARMS` entry, a runner
+with netem by *CI machines*), where C0 already dies; the knob only if a source shows the route's timing is the cause.
 *Plan, simplest first.* (1) One knob on `emulate.sh`, the route via b added a stated delay after a's address goes (above
 quinn's 25 ms ACK delay and a round trip; its value with its reason), default 0 so no other cell changes. (2) Its page
 pre-registered and pushed before the first counted run: the same three arms, 20 rounds, a seeded order, the same
