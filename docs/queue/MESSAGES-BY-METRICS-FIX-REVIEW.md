@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:11 UTC
-heartbeat: 2026-12-24 22:12 UTC
+heartbeat: 2026-12-24 22:14 UTC
 by: 2wDMGes3
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended. Nothing run beyond c
 
 ## Resume
 
+2026-12-24 22:14 UTC: 2026-12-24 22:35 UTC: rows' slowest steps, sums, K/T table, wantOrder counts (1 998, 1 026, 2/3 lists) recomputed: hold; quinn 0.11.11 stopped() quote verbatim; found: the skip-as-open rescue is the stall path, which moves to WebSocket (downloader.js lost); recommendation's theory claim contradicts §3.2; next: line-doc size on merged tree, findings, fix rows
 2026-12-24 22:12 UTC: 2026-12-24 22:20 UTC: read the findings, the page at 26fc4090f; next: quinn stopped() and link.rs, downloader stallMs/again, the rows' slowest steps, wantOrder counts by a scratch script
 2026-12-24 22:11 UTC: claimed. Next: the brief.
 
