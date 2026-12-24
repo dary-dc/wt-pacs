@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:27 UTC
-heartbeat: 2026-12-24 21:08 UTC
+heartbeat: 2026-12-24 21:12 UTC
 by: GDBfhEJW
-outputs: claude/exact-own-file ca2ff97ff
+outputs: claude/exact-own-file 49b137e2b
 
 ## Resume
 
+2026-12-24 21:12 UTC: gate running on 49b137e2b (after building the WASM client and fetching the decoder vendor and xxh3, the gate's prerequisites); line doc trimmed. Fix row EXACT-OWN-FILE-DIAL-FIX and its review drafted in the ledger tree, not yet pushed. Next: gate result, PR, push the fix rows, done.
 2026-12-24 21:08 UTC: result pushed ca2ff97ff (EF ties E; first picture +0.1 s on LOSS from the dial waiting for the pair). Next: the gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/EXACT-OWN-FILE-BUILD/gate.log), the line-doc size step on the merged tree, the PR into claude/one-downloader-trial, the fix row and its review, done.
 2026-12-24 21:01 UTC: LOSS rounds 12-47 running (FORMS=LOSS bash /tmp/claude-0/s/count.sh 12 36); rows pushed as they land.
 2026-12-24 20:51 UTC: 12 rounds pushed (lab/one-bundle/rows/files-1224.jsonl): CLEAN decided at 12 (EF ties E); LOSS running to 48: FORMS=LOSS bash /tmp/claude-0/s/count.sh 12 36. Then the rule, the result section, the line doc, the gate, the PR.
