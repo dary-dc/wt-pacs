@@ -76,6 +76,14 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-24, 02:15 UTC (PR 782 merged; the owner's thirteen points queued)
+
+**Start here; it replaces the sections below where they differ.**
+* **Release:** `claude/release-v0` = `8d8f81d40` (PR 782, merged at the owner's word, 01:59 UTC). The deploy session tries it on the lab host; the owner updates other hosts by hand after SAFARI-DRAWS-RELEASE and their word. `main` is still `65cebb8e4` and moves **by a PR**, after MAIN-BY-PR-CHECKS-FIX and the ruleset in PR 784. Releases gather in batches: RELEASE-GATHER-5 is the next.
+* **The owner, 12-24:** the report endpoint in the server: yes (REPORTS-IN-SERVER-BUILD). *nearby* does not work correctly with little memory: they show it with the window made small (NEARBY-SMALL-WINDOW). One downloader with the exact frames **in their own file**, not one custom container (EXACT-IN-ITS-OWN-FILE). Messages: a frame asked again is always sent again; the list must be complete (MESSAGES-COMPLETE, before WANT-MESSAGE-TRIAL). How often the switch cases happen decides whether moving is worth it, and the order (SWITCHES-HOW-OFTEN, VISIT-RECORDS-SWITCHES). App routes judged on efficiency, reuse, risk, maintainers, security (APP-ROUTES-JUDGED).
+* **Open with the owner:** reconnect or move first; the clock-at-start patch (first image about 0.2 s sooner, more bytes: BBR-START-UNDER-BOUND); the messages; two rules for `CLAUDE.md` (an option set aside names its goal and what brings it back; a new goal starts its survey from zero).
+* **Next for the coordinator:** put BY-HAND-NO-INNER back to ready once `image.yml` is green at `8d8f81d40`; after these rows, the team's page on messages, switch cases and app routes.
+
 ## Resume 2026-12-23, 19:01 UTC (a deploy done by hand; the next release gathered)
 
 **Start here; it replaces §12:50 below where they differ.**
