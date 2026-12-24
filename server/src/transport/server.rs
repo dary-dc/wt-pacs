@@ -176,7 +176,6 @@ pub(super) struct Sessions {
     pub(super) stall: Option<u64>,
     pub(super) cwnd_follows: bool,
     pub(super) fill_resumes: bool,
-    pub(super) exact_from: Option<u32>,
     #[cfg(feature = "telemetry")]
     taps: Arc<dyn Fn() -> Option<Tap> + Send + Sync>,
 }
@@ -198,7 +197,6 @@ impl Sessions {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            exact_from: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(Tap::for_session),
         };
@@ -212,8 +210,8 @@ impl Sessions {
         self.cwnd_follows.then(|| 2 * largest_frame(store))
     }
 
-    pub(super) fn pipeline(&self, store: Arc<FrameStore>, link: Link) -> ProductPipeline {
-        ProductPipeline::new(store, link, self.read_mode, self.advise_tile_names)
+    pub(super) fn pipeline(&self, store: Arc<FrameStore>, exact: Option<Arc<FrameStore>>, link: Link) -> ProductPipeline {
+        ProductPipeline::new(store, link, self.read_mode, self.advise_tile_names).with_exact(exact)
     }
 
     /// The store a session dialled at `url` (path and query) reads; under `--series` the path is not read.
@@ -227,6 +225,14 @@ impl Sessions {
         let digest = query(url, "digest").map(str::to_owned);
         let found = tokio::task::spawn_blocking(move || tree.find(&name, digest.as_deref())).await;
         found.unwrap_or(Err(SeriesRefusal::Busy))
+    }
+
+    /// The exact series `?exact=` names under `--root`, found as the view is; none, or not found, serves the view alone.
+    pub(super) async fn exact_for(&self, url: &str) -> Option<Arc<FrameStore>> {
+        let Series::Tree(tree) = &self.series else { return None };
+        let name = SeriesName::parse(query(url, "exact")?)?;
+        let tree = Arc::clone(tree);
+        tokio::task::spawn_blocking(move || tree.find(&name, None).ok()).await.ok().flatten()
     }
 
     /// One session, whatever carries it: `opening` first, then each ask `read` forwards, until
@@ -247,11 +253,11 @@ impl Sessions {
         let reader = tokio::spawn(read(tx));
         #[cfg(feature = "telemetry")]
         let result = match (self.taps)() {
-            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, self.fill_resumes, self.exact_from).await,
-            None => drive(&mut product, &mut asks, self.fill_resumes, self.exact_from).await,
+            Some(tap) => drive(&mut RecordedPipeline::new(product, tap), &mut asks, self.fill_resumes).await,
+            None => drive(&mut product, &mut asks, self.fill_resumes).await,
         };
         #[cfg(not(feature = "telemetry"))]
-        let result = drive(&mut product, &mut asks, self.fill_resumes, self.exact_from).await;
+        let result = drive(&mut product, &mut asks, self.fill_resumes).await;
         reader.abort();
         let _ = reader.await;
         result
@@ -346,6 +352,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     }
     let url = session_request.path().to_owned();
     let found = sessions.store_for(&url).await;
+    let exact = sessions.exact_for(&url).await;
     let connection = session_request.accept().await.context("accept session")?;
     let store = match found {
         Ok(store) => store,
@@ -364,7 +371,8 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
 
     let session = || QuicSession::WebTransport(connection.clone());
     let ahead = sessions.cwnd_ahead(&store);
-    let link = |control| Link::quic(session(), control, sessions.stall, ahead, sessions.exact_from);
+    let exact_from = exact.as_ref().map(|_| store.frame_count());
+    let link = |control| Link::quic(session(), control, sessions.stall, ahead, exact_from);
     let result = async {
         match opening {
             Some(ask) => {
@@ -376,13 +384,13 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
                     ctl_tx.send(QuicSend::WebTransport(send)).ok();
                     while read_asks(&mut recv, &tx).await.is_continue() {}
                 };
-                sessions.serve(sessions.pipeline(store, link), Some(ask), read).await
+                sessions.serve(sessions.pipeline(store, exact, link), Some(ask), read).await
             }
             None => {
                 let (send, mut recv) = connection.accept_bi().await.context("accept control bidi")?;
                 let link = link(ControlStream::Open(QuicSend::WebTransport(send)));
                 let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
-                sessions.serve(sessions.pipeline(store, link), None, read).await
+                sessions.serve(sessions.pipeline(store, exact, link), None, read).await
             }
         }
     }
@@ -405,9 +413,9 @@ async fn serve_raw(connection: &quinn::Connection, sessions: &Sessions) -> Resul
     let session = QuicSession::Raw(connection.clone());
     let control = ControlStream::Open(QuicSend::Raw(send));
     let ahead = sessions.cwnd_ahead(&store);
-    let link = Link::quic(session, control, sessions.stall, ahead, sessions.exact_from);
+    let link = Link::quic(session, control, sessions.stall, ahead, None);
     let read = |tx| async move { while read_asks(&mut recv, &tx).await.is_continue() {} };
-    sessions.serve(sessions.pipeline(store, link), None, read).await
+    sessions.serve(sessions.pipeline(store, None, link), None, read).await
 }
 
 /// However a session ended, its path is reported and a goodbye is not an error.
@@ -499,9 +507,8 @@ pub(super) async fn drive<P: FramePipeline>(
     pipeline: &mut P,
     asks: &mut mpsc::Receiver<Command>,
     fill_resumes: bool,
-    exact_from: Option<u32>,
 ) -> Result<()> {
-    let result = steps(pipeline, asks, fill_resumes, exact_from).await;
+    let result = steps(pipeline, asks, fill_resumes).await;
     pipeline.finish().await;
     result
 }
@@ -510,9 +517,10 @@ async fn steps<P: FramePipeline>(
     pipeline: &mut P,
     asks: &mut mpsc::Receiver<Command>,
     fill_resumes: bool,
-    exact_from: Option<u32>,
 ) -> Result<()> {
-    let mut plan = Planner::new(pipeline.store().frame_count()).fill_resumes(fill_resumes).exact_from(exact_from);
+    let n = pipeline.store().frame_count();
+    let exact = pipeline.exact_frames();
+    let mut plan = Planner::new(n + exact.unwrap_or(0)).fill_resumes(fill_resumes).exact_from(exact.map(|_| n));
     loop {
         match plan.next(|| asks.try_recv().ok())? {
             Step::Serve { frame, next } => pipeline.serve(frame, &next).await?,
@@ -633,7 +641,22 @@ mod tests {
         fn rooted(&self) -> ServeConfig {
             ServeConfig { series_path: None, root: Some(self.root()), opening_ask: true, ..self.config() }
         }
+
+        /// Under `--root`, `TOMG/TOMG` this fixture's `n` view frames and `TOMG/EXAC` `m` exact ones, its entry `i`
+        /// holding `pattern(n + i)`: what a one bundle of `n + m` would serve.
+        fn paired(&self, m: u32) -> ServeConfig {
+            let root = self.root();
+            let n = FrameStore::open(&self.series).expect("the view").frame_count();
+            let bodies: Vec<Vec<u8>> = (n..n + m).map(pattern).collect();
+            let refs: Vec<&[u8]> = bodies.iter().map(Vec::as_slice).collect();
+            series_bundle::write_bundle(&root.join("TOMG/EXAC.sbnd"), format!("{{\"frameCount\":{m}}}").as_bytes(), &refs)
+                .expect("write the exact series");
+            ServeConfig { series_path: None, root: Some(root), ..self.config() }
+        }
     }
+
+    /// The view's series with its exact one named, as the page dials it under `oneDownloader`.
+    const PAIRED: &str = "TOMG/TOMG?exact=/TOMG/EXAC";
 
     /// Each refusal under `--root`, as `(URL path and query, code, reason)`: docs/WIRE.md §Refusing a series.
     const REFUSED: [(&str, u32, &str); 4] = [
@@ -705,7 +728,7 @@ mod tests {
         for ask in [Command::Frame(0), Command::Frame(2), Command::Frame(3), Command::EndSession] {
             tx.try_send(ask).expect("queue ask");
         }
-        drive(&mut rec, &mut rx, false, None).await.expect("drive");
+        drive(&mut rec, &mut rx, false).await.expect("drive");
         let tiles = |names: &[u32]| Next::Tiles(names.to_vec());
         assert_eq!(
             rec.seen,
@@ -727,7 +750,7 @@ mod tests {
         .expect("queue fill");
         tx.try_send(Command::EndSession).expect("queue end");
         drop(tx);
-        drive(&mut rec, &mut rx, false, None).await.expect("drive fill");
+        drive(&mut rec, &mut rx, false).await.expect("drive fill");
         assert_eq!(rec.fills, 0, "a fill cancelled by EndSession was counted");
 
         let mut rec = LoopRecorder {
@@ -743,7 +766,7 @@ mod tests {
         })
         .expect("queue fill");
         drop(tx);
-        drive(&mut rec, &mut rx, false, None).await.expect("drive fill");
+        drive(&mut rec, &mut rx, false).await.expect("drive fill");
         let fill = |after, first| Next::Fill { after, first };
         assert_eq!(
             rec.seen,
@@ -763,7 +786,7 @@ mod tests {
         let (tx, mut rx) = mpsc::channel(ASKS_AHEAD);
         tx.try_send(Command::Frame(0)).expect("queue ask");
         tx.try_send(Command::Failed(anyhow!("a malformed message"))).expect("queue failure");
-        assert!(drive(&mut rec, &mut rx, false, None).await.is_err(), "the failure was swallowed");
+        assert!(drive(&mut rec, &mut rx, false).await.is_err(), "the failure was swallowed");
         assert!(rec.drained, "a session that ended in error skipped the finishes' grace");
     }
 
@@ -817,7 +840,6 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            exact_from: None,
             #[cfg(feature = "telemetry")]
             taps: Arc::new(|| None),
         }
@@ -1950,7 +1972,6 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            exact_from: None,
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
         };
         let config = fx.config();
@@ -2082,7 +2103,6 @@ mod tests {
             stall: None,
             cwnd_follows: false,
             fill_resumes: false,
-            exact_from: None,
             taps: Arc::new(|| None),
         };
         let config = fx.config();
@@ -2298,20 +2318,18 @@ mod tests {
         server.abort();
     }
 
-    /// Under `--exact-from`, an exact ask's write does not hold the session: with the exact frame's write held by a
+    /// With an exact file, an exact ask's write does not hold the session: with the exact frame's write held by a
     /// client that never reads its stream, a view ask made after it still arrives whole.
-    #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn under_exact_from_a_view_ask_arrives_while_an_exact_write_is_held() {
-        let fx = Fixture::new(8);
-        let lab = LabLevers { exact_from: Some(4), ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
+    async fn with_an_exact_file_a_view_ask_arrives_while_an_exact_write_is_held() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(4)));
         until_bound(fx.port, Duration::from_secs(5)).await;
         let mut config = pinned(fx.cert_hash);
         let mut transport = wtransport::quinn::TransportConfig::default();
         transport.stream_receive_window(wtransport::quinn::VarInt::from_u32(16 * 1024));
         config.quic_config_mut().transport_config(Arc::new(transport));
-        let connection = client(config).connect(format!("https://127.0.0.1:{}/", fx.port)).await.expect("session");
+        let connection = client(config).connect(format!("https://127.0.0.1:{}/{PAIRED}", fx.port)).await.expect("session");
         let (mut control, _recv) = open_control(&connection).await;
 
         write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 5 }).await.expect("exact ask");
@@ -2326,16 +2344,14 @@ mod tests {
         server.abort();
     }
 
-    /// Under `--exact-from`, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
+    /// With an exact file, a view ask made while exact frames wait unsent in quinn ends before the last of them: its stream's
     /// header, queued at 0 before its rank is set, is not held under the exact band. The server's datagrams are dropped
     /// while the asks are made, so the exact frames are still queued when the view ask is read.
-    #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn under_exact_from_a_view_ask_is_not_held_behind_exact_frames_queued() {
+    async fn with_an_exact_file_a_view_ask_is_not_held_behind_exact_frames_queued() {
         let (view, exact) = (1u32, 8u32..16);
-        let fx = Fixture::new(16);
-        let lab = LabLevers { exact_from: Some(8), ..LabLevers::default() };
-        let server = tokio::spawn(run_server(ServeConfig { lab, ..fx.config() }));
+        let fx = Fixture::new(8);
+        let server = tokio::spawn(run_server(fx.paired(8)));
         until_bound(fx.port, Duration::from_secs(5)).await;
 
         let front = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("relay"));
@@ -2362,7 +2378,7 @@ mod tests {
             }
         });
 
-        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/")).await.expect("session");
+        let connection = client(pinned(fx.cert_hash)).connect(format!("https://{relay}/{PAIRED}")).await.expect("session");
         let (mut control, _recv) = open_control(&connection).await;
         dark.store(true, std::sync::atomic::Ordering::Relaxed);
         for frame in exact.clone() {
@@ -2387,6 +2403,44 @@ mod tests {
         assert_ne!(order.last(), Some(&view), "the view ask ended after every exact frame queued before it: {order:?}");
         relaying.abort();
         server.abort();
+    }
+
+    /// **An ask `≥ N` reads the exact file at `i − N`, and an ask under `N` the view's**: entry `N + i` comes back as the
+    /// exact file's entry `i`, so a session served from two files sees the indexes one bundle would give it.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn with_an_exact_file_an_exact_ask_reads_the_exact_file() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(3)));
+        against(server, async {
+            let connection = dial(fx.port, fx.cert_hash, PAIRED).await;
+            let (mut control, _recv) = open_control(&connection).await;
+            for frame in [6, 1, 4] {
+                write_fod_msg(&mut control, &FodMsg::RequestFrame { frame }).await.expect("ask");
+                let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+                let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+                assert_eq!((idx, body == pattern(frame)), (frame, true), "entry {frame} did not come from its file");
+            }
+        })
+        .await;
+    }
+
+    /// **An exact file named but missing serves the view and refuses each ask `≥ N`**, as out of range.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_exact_file_missing_serves_the_view_and_refuses_exact_asks() {
+        let fx = Fixture::new(4);
+        let server = tokio::spawn(run_server(fx.paired(4)));
+        against(server, async {
+            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?exact=/TOMG/NONE").await;
+            let (mut control, mut recv) = open_control(&connection).await;
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 2 }).await.expect("view ask");
+            let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");
+            let (idx, body) = tokio::time::timeout(Duration::from_secs(5), read_envelope(&mut media)).await.expect("no frame");
+            assert_eq!((idx, body == pattern(2)), (2, true), "the view was not served");
+            write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 4 }).await.expect("exact ask");
+            let refusal = tokio::time::timeout(Duration::from_secs(5), read_fod_msg(&mut recv)).await.expect("no refusal").expect("refusal");
+            assert!(matches!(refusal, Some(FodMsg::FrameError { frame_index: 4, .. })), "the exact ask got {refusal:?}");
+        })
+        .await;
     }
 
     /// The server's SETTINGS leave with its handshake flight: a client that loses everything it

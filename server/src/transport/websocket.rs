@@ -169,7 +169,7 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
         }
     };
     let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
-    let product = sessions.pipeline(store, Link::WebSocket(WsWriter(sink)));
+    let product = sessions.pipeline(store, None, Link::WebSocket(WsWriter(sink)));
     let closed = Arc::new(AtomicBool::new(false));
     let saw_close = Arc::clone(&closed);
     let read = |tx| async move {
