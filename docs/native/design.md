@@ -32,6 +32,8 @@ built, paused (client/native)                            the open choice (eviden
   served by the WebTransport path's code ([`../WIRE.md`](../WIRE.md) §The raw QUIC mapping).
 * Nothing in either client needs its connection to survive a network change: a re-dial loses time and a half-received
   frame's bytes, nothing else (*NC* §1, source).
+* A dropped `Session` closes its connection: the server sends what a session asked to its end, so a connection left open
+  after a re-dial is filled twice ([`evidence/old-connection-after-change.md`](evidence/old-connection-after-change.md), 1.44–1.80× to 1.01×, one emulator).
 * No browser moves a WebTransport session; the page's session is re-dialled on every platform (*CM* §6.4, source code).
 * A move keeps the server's address: across an address family every client reconnects (RFC 9000 §9).
 * A loopback relay listens on the address the page dials, by number: Android's `InetAddress.getLoopbackAddress()` is `::1`,
