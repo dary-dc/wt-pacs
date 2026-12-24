@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 15:24 UTC
-heartbeat: 2026-12-24 15:24 UTC
+heartbeat: 2026-12-24 15:28 UTC
 by: qmJiT1eS
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 15:28 UTC: diff read (run.rs relay() + docs only; relay() also serves the dark relays); counts recomputed (mech: 3 other-test failures unnamed vs §7.5's 'no other test failed'); mutant 3/3 redone. Running chain.sh from 15:28: runs.py 1 3 (scratchpad count-runs.tsv, ~25 min) then mech.py 20 rounds (mech-runs.tsv, ~28 min); copy rows to docs/queue/SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW/ as they land
 2026-12-24 15:24 UTC: claimed. Next: the brief.
 
 ## Result
