@@ -98,14 +98,16 @@ canvas screenshot was black from the first picture on, though the number read `1
 The run is the first on a commit holding §2's probe and P5 (`74fd07546`); GitHub cancelled that commit's own run while it
 was still pending, before any job ran, when the next push queued (`9a9421433`, the setup rows only). Raw rows:
 [`lab/safari-draws/rows/counted/`](../../../lab/safari-draws/rows/counted/), a line an arm from `lab/safari-draws/summary.py`.
-`macos-15-intel`'s first attempt stopped before the release was built (Homebrew's download of coreutils timed out).
+`macos-15-intel`'s first attempt stopped before the release was built (Homebrew's download of coreutils timed out); its
+rerun (attempt 2 of the same run, on the same commit) is the one counted.
 
 | image | macOS | Safari | Chrome |
 |---|---|---|---|
 | `macos-26` | 26.7.3 | 27.2 | 159.0.8154.59 |
 | `macos-15` | 15.8.3 | 27.2 | 159.0.8154.59 |
+| `macos-15-intel` | 15.8.3 (x86_64) | 27.2 | 159.0.8154.59 |
 
-On both images, 3 rounds an arm:
+On `macos-26` and `macos-15`, 3 rounds an arm:
 
 | arm | passed | how the failures went |
 |---|---|---|
@@ -120,13 +122,25 @@ over both transports. Waits after the key press (*derived*: the time between poi
 runners' behaviour only, no reader's time): 31 of Safari's 72 points after the first waited 13.1–16.9 s, every step to
 frame 3 (12 of 12), every jump (12 of 12) and 7 of 12 returns; Chrome's 36 waited none over 10 s.
 
-* **P1** holds: Chrome passed every round of its three arms on both images.
+**`macos-15-intel` is void.** Its Chrome control failed every round: "WebGL2 is not available" on the page and in the
+worker, the probe's two WebGL2 canvases 0.0 % drawn, its 2D canvas 100 %. Safari there lost its context before the first
+paint, every round of every arm, and the renderer's name read "Spread syntax requires ...iterable not be null or
+undefined": the painter's start reads `MAX_VIEWPORT_DIMS` from a context already lost, which answers null
+(`client/paint/paint-worker.js` `start`; *derived*). Every fill was still received and exact.
+
+* **P1** holds on `macos-26` and `macos-15`: Chrome passed every round of its three arms. Refuted on `macos-15-intel`,
+  which has no WebGL2 for either browser: that image decides nothing.
 * **P2** holds from the status line, not from the check: every fill received and exact over both transports; the check
   itself stopped at the loss each time, so its readbacks never ran.
 * **P3** holds: no Safari round passed; the loss came at point 3 or 4, after a wait of about 15 s, on both transports.
-* **P5** is refuted: Safari's WebDriver screenshot shows no canvas, even one drawn by 2D on the page. The screen rule is
+* **P5** is refuted: on the two Apple-silicon images Safari's WebDriver screenshot shows no canvas, even one drawn by 2D
+  on the page (on `macos-15-intel` it shows the 2D one). The screen rule is
   void for Safari, and "drawn" is read from the number alone: the view worker reported each frame shown.
-* **P4** holds on these two images: neither holds Safari 26.0–26.3; `macos-14` is refused.
+* **P4** holds: no image holds Safari 26.0–26.3, all three 27.2; `macos-14` is refused.
+
+**Its action** (the queue's same-day rule): the hold's fix is the bitmap hand-off, already a row held for the owner's
+real-device check, so none is added for it; the painter's start on a lost context names the wrong error, and gets a fix
+row of its own.
 
 ## 5. Verdict, with its scope
 
@@ -139,7 +153,7 @@ the same), not something the release added, and not the transport.
 It is not called a fault for readers: whether a real Apple GPU holds is not decided by any runner, and nothing here ran
 on one. The only fix found, that page's §11 bitmap hand-off, is not in the release.
 
-Scope: two GitHub macOS images (virtual GPUs), one Safari version (27.2), loopback, 80 copies of one 38 KB 16-bit grey
+Scope: two GitHub macOS images (Apple-silicon virtual GPUs; the Intel image void, no WebGL2), one Safari version (27.2), loopback, 80 copies of one 38 KB 16-bit grey
 frame, the default preset, 3 rounds an arm an image; the screen unreadable in Safari; no Safari 26.0–26.3, no iPhone.
 
 ## 6. For the owner
