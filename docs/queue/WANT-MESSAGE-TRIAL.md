@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 04:00 UTC
-heartbeat: 2026-12-24 05:53 UTC
+heartbeat: 2026-12-24 06:00 UTC
 by: EX7NUdLr
-outputs: claude/want-message-trial 49e93dc41
+outputs: claude/want-message-trial 35fa2d651, PR 812 (draft)
 
 ## Resume
 
@@ -19,3 +19,12 @@ outputs: claude/want-message-trial 49e93dc41
 2026-12-24 04:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the messages proposal's C (one `want` the server walks, no memory that skips, `request_frame` kept) built under a lab key (server `lab-levers`, client `wantOnWire`) on `claude/want-message-trial`, draft PR 812 into `claude/release-v0`; page `docs/transport/evidence/want-on-the-wire.md`, protocol and margins pushed at 78d35d62e before the count.
+Count (non-blank lines, product code): client +46 / −142 (§5: +25 / −130; over the 37 margin on what it adds), server +41 / −117 (§5: +50 / −90; within). Not built: the opening want on the dial, the wider preset's keep part, the WASM and native clients.
+Measured (48 visits, 4 rounds, interleaved, none failed): on RETURN and SCROLL C wrote 1.46–1.55 × the bytes of the distinct frames written (A 1.000), 16–27 frames twice a visit, and took 1.8–2.1 × as long; JUMP 1.00 both, waits overlapping; messages up tens of bytes either way (C 27 vs A 20 on RETURN, 35 both on SCROLL).
+Refuted: §7's bound (one round trip's bytes, 1.05 / 1.17); the send window, not the round trip, holds what C re-sends. Confirmed: §7's withdrawal of C.
+Fixtures and limits: 50 frames at `dbts_b1`'s exact sizes as padded 16×16 HTJ2K (trivial decode, groups of one), metadata at 2560×3328 so the window is 15; the userspace relay at 20 Mbit/s, 40 and 150 ms, no loss; headless Chromium in one 4-core cloud container, times between interleaved arms only; nearby preset only. Two earlier starts set aside (server tallies read a visit late), named on the page.
+Gate: stops at its prerequisites here (no wasm-pack; nothing installed); the server, fod, client unit, type-check, comment and link steps run by hand and pass (gate log on the ledger). PR 771 not chosen, so the one-downloader paragraph is not owed.
+Nothing to fix in the product: the waste is C's, behind its key; today's messages stay.
+In plain words: built for real, the one-message idea is about as small as promised in the server and a little bigger in the browser, but because the server keeps no record of what it sent, every move of the reader re-sends images already on their way: a scroll sent half as much data again and took twice as long. The proposal was right to withdraw it.
