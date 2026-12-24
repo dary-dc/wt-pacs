@@ -121,8 +121,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | BBR-START-FOR-RELEASE-FIX-REVIEW | 12-24 01:05 | BBR-START-FOR-RELEASE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:16 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
 | BBR-START-UNDER-BOUND-REVIEW | 12-24 02:16 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
-| BBR-START-UNDER-BOUND-FIX (appended by BBR-START-UNDER-BOUND-REVIEW, 12-24) | 12-24 04:50 | — | `loss_bound.rs` on `claude/bbr-bound-first-round`; §8 and the design line corrected on `claude/bbr-start-for-release` | 12-28 12:00 |
-| BBR-START-UNDER-BOUND-FIX-REVIEW | 12-24 04:50 | BBR-START-UNDER-BOUND-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| BBR-START-UNDER-BOUND-FIX (appended by BBR-START-UNDER-BOUND-REVIEW, 12-24) | 12-24 04:18 | — | `loss_bound.rs` on `claude/bbr-bound-first-round`; §8 and the design line corrected on `claude/bbr-start-for-release` | 12-28 12:00 |
+| BBR-START-UNDER-BOUND-FIX-REVIEW | 12-24 04:18 | BBR-START-UNDER-BOUND-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | PATCH-APPLY-SILENT-FIX-REVIEW | 12-24 01:30 | PATCH-APPLY-SILENT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
