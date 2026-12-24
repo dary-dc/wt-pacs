@@ -44,8 +44,9 @@ aimed at, not before it:
   then; each row gives the loss after frame 8's step.
 
 **The loss's own time.** The driver logs the phone's network events beside the rows (`lab/devices/phone_net.py`:
-`ip -timestamp monitor link address route` and a clock check every 10 s). The loss is the first removal of an address on
-`wlan0` received after the `disable` was issued. Its `ip` stamp is the phone's wall clock in local time (the zone taken
+`ip -timestamp monitor link address route` and a clock check every 10 s). The loss runs from the first removal of an address on
+`wlan0` received after the `disable` was issued to the last received within 1 s of it: the emulator removed its IPv6
+addresses 35–103 ms before its IPv4 one (§7, run 3), and which family the session rode is not in the rows. Its `ip` stamp is the phone's wall clock in local time (the zone taken
 from its receipt here, rounded to 15 minutes); the nearest clock check puts it on this host's clock to within that
 check's spread (the phone's `date` read between two host reads); it is capped by its receipt on this host. The row's
 `loss.hostMs` is that interval. *Theory, not measured*: `ip` stamps a message when it reads it, so the kernel's removal
@@ -163,15 +164,32 @@ ask is a single frame in these series (no groups), so on the emulator's link it 
 *on demand* round in this form is not shown on the emulator; on the phone's series its group of 8 is the case §4
 derives near the rule's edge. The commands took 38–184 ms here, not the phone's.
 
+**Run 3** (2026-12-24, run 51678244052, commit `6f0446303`, §3's amended form; its loss the first removal alone, then
+re-read here with the span from the first to the last within 1 s, which `1cc626e17` makes the rule): 8 opens, none
+failed (`raw/frames-owed-at-a-network-loss/emulator-3/`, the phone's events beside the rows). Both reads give the same
+verdicts.
+
+| arm, series | void by the rule | valid | in the rows |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame owed* | 0 | all 24 frames in before the loss |
+| *nearby*, `ramp` | 0 | 2 of 2 | 153–155 of 160 owed at the last poll before the loss; no bytes for at least 2.8 s after it; no step over 100 ms or unpainted across it |
+| *on demand*, `small` | 2 of 2, *no frame owed* | 0 | frame 8 in before the loss |
+| *on demand*, `ramp` | 2 of 2, *no frame owed* | 0 | frame 8 (one frame, no groups) in before the loss |
+
+What it shows: `ip monitor` is allowed to `adb shell` on this image and every round found its loss; the polls ran about
+every 122 ms, each 32–75 ms long; the rule's two polls either side of the loss, the bytes' plateau and the void reasons
+on their own rounds; the emulator's address removals came 147–278 ms after the command returned. The phone's own policy
+on `ip monitor`, its address order and its link's behaviour are not shown by it. No time here is a phone's.
+
 ## For the owner, in plain words
 
 The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
 had already downloaded before Wi-Fi went, so the test asked nothing of the network. This cell turns Wi-Fi off while
-frames are still on their way, and checks each try: at the moment of the loss the page now reports how many frames it
-is still waiting for, and a try where nothing was owed, or where what was owed could have arrived anyway, is thrown out
-by a rule written down before any phone run. Building it showed that the phone's Wi-Fi goes about a third of a second
-after the command returns, so the command is now given at the moment the test aims at, not after it. On the emulator
-the rule kept the tries that had frames owed and threw out the others, as it should; it times nothing. The phone sitting
-runs it: about 55 minutes and at most 0.65 GB of mobile data. For *on demand* the phone may give fewer than ten valid
-tries, because its 3.7 MB group can almost arrive in the third of a second before Wi-Fi really goes; the result will say
-so rather than force a verdict.
+frames are still on their way and checks each try against a rule written down before any phone run. Its first version
+guessed when Wi-Fi really went and how fast the remaining frames could still arrive, and the review showed the guess
+could keep a try in which everything had in fact arrived. Now the phone itself says when its Wi-Fi addresses went, the
+page is asked ten times a second how many frames it is still waiting for, and a try counts only if the page received
+nothing from just before Wi-Fi went until a fifth of a second after: then the frames it was waiting for were truly still
+owed. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
+nothing owed were thrown out. It times nothing. The phone sitting runs it: about 55 minutes and at most 0.65 GB of
+mobile data; if the phone refuses to show its network events, every try is thrown out and the result says so.
