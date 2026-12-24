@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-24 04:34 UTC
-heartbeat: 2026-12-24 05:25 UTC
+heartbeat: 2026-12-24 05:42 UTC
 by: shHVMdzD
 outputs: claude/visit-records-switches, 11a9709bf, PR 798
 
@@ -17,3 +17,10 @@ outputs: claude/visit-records-switches, 11a9709bf, PR 798
 2026-12-24 04:34 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: B1 is closed. Only the view's downloader reports its ends: `onEnded` is dropped from `connectExact` (code removed, no field), and ADR §8 says the exact series' session is not recorded and why. Branch `claude/visit-records-switches` at `11a9709bf`, draft PR 798 updated.
+Checked: a new `view-worker.test.mjs` test ends a pair's two sessions on one drop and expects one break; with the exact client's `onEnded` restored it fails (2 !== 1). The other touched tests are green by hand (downloader, consumer, telemetry, view).
+On the page (*measured*, behaviour, `breaks-by-cause.md` §7). Linux headless Chromium 159, both servers stopped, arms interleaved: fix one break 3 of 3, mutant two 3 of 3. macOS Chrome 159 across a removed address (`breaks-pair-drop.yml`): run 51515833505 at G 8 gave no break, because the view asked nothing during the cut (the rig's fault; rows kept). Run 51516668722 at G 1 gave one `closed`, owed, its wait matching the rig's paint. That round did not show the exact session meeting the drop. Fixtures: synthetic AV1 frames and one grey HTJ2K frame, loopback, one container, one runner, one round on it.
+m1: the `!resuming` guard in `lost()` is dropped; the per-session dedupe covers it. m2: the size in `MOST_BREAKS`'s comment is corrected. m3: ADR §8 says code 0 also means "no code". m4: `view.js` lists `ended`. m5: the line doc is updated.
+Found and fixed: VISIT-RECORDS-SWITCHES's ADR link failed the gate's `check_links.py` (CI run 51512496308). CI's gate on `claude/release-visit-records-switches` is green: run 51514416461 at `55c1e2ff1` (product, lab, deploy) and run 51517491853 at the tip (product, deploy; this tip's parts skipped lab). The local gate stops at its prerequisite, the WASM client (`docs/queue/VISIT-RECORDS-SWITCHES-FIX/gate.log`).
+For the owner, in plain words: a series shown at optimal quality talks to two servers. When the connection dropped, each one wrote its own line in the report, so one drop counted as two. Now only the main one writes, so one drop is one line. A drop that only the lossless side meets, while the person still sees a picture, leaves no line. Nothing here needs your decision.
