@@ -141,6 +141,29 @@ test still fails (2 of 2). The second test's failures are older than the change 
 `scripts/gate.sh`, which runs other lab crates' tests and this crate's row checks only. Raw rows:
 `docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv` on `claude/work-ledger` at `a0d249fec`.
 
+### 7.1 The make-before-break test (*measured*, 2026-12-24)
+
+`the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials` failed with `run: handshake: timed out` after
+30 s: the first connection's handshake, not the second's. The cause is its fixture. `serve` returns before the server
+listens; the test's held relay forwards the first Initial, the kernel answers port unreachable, and the relay's task
+toward the client read that refusal as an error and ended, so nothing reached the client again. The other relay skips
+such an error; the direct tests' client retransmits. Shown: the server started 50 ms late fails the test 1 of 1 before
+the fix and passes 3 of 3 after it. Fixed in the fixture at `223527ed5`: the relay's task skips a failed read. The client
+is not changed. The test still fails with the make-before-break arm off, with the dial awaited in the run's loop, and with
+the relay holding nothing. Whole suite, 18 rounds, before `14cbe3380` and after `223527ed5` in a seeded order (seed
+20261224), each alone and then both at once, one cloud container (4 CPUs, debug build):
+
+| arm | alone: this test failed | both at once: this test failed |
+| --- | --- | --- |
+| before | 3 of 18 | 6 of 18 |
+| after | 0 of 18 | 0 of 18 |
+
+With both suites at once, `a_native_silence_dials_once_with_the_old_dropped` failed 9 of 18 in each arm (two silence
+changes, not one). It is older than this fix and has its own row. `a_frame_slower_than_the_silence_is_no_change` failed 2
+of 18 alone after the fix and 1 of 18 at once before it. Raw rows: `docs/queue/SWITCH-CLIENT-REASK-FLAKE/reask-runs.tsv`
+on `claude/work-ledger` at `280ea4fad`. `cargo test -p switch-client` is not in `scripts/gate.sh`. It should stay out until the
+silence test holds under load, because a gate that fails on unrelated runs is ignored.
+
 ## For the owner, in plain words
 
 The parts every version of the native client needs to survive a network change, whichever order is chosen later, are now
