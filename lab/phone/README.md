@@ -189,12 +189,14 @@ fill; the walk of 20 frames ended before 20 s, so one switch is listed. It check
 ### Cell O: the reader with frames still owed at the loss
 
 Cell S with the loss placed inside a transfer, pre-registered in `docs/client/evidence/frames-owed-at-a-network-loss.md`:
-*nearby*'s `disable` as its walk starts, without waiting for the fill; *on-demand*'s as frame 8 is asked, so the loss,
-about 0.31 s after the command returns on the phone, falls inside that ask. A second DevTools connection waits for that
-moment, issues `disable`, and once it returns reads the report's `view` (`atLoss`, with `readFrom` and `readTo`, s from
-the steps' start); `enable` follows 12 s after `disable`. `--read` leaves
-void rounds out of the measures and gives the page's rule: valid and void opens by reason, *nearby*'s verdict from 10
-valid, *on demand*'s longest wait across the loss. The run stops once each arm has 10 valid opens.
+*nearby*'s `disable` at the first picture, without waiting for the fill; *on-demand*'s as frame 8 is asked. A second
+DevTools connection waits for that moment, polls the report's `view` once, issues `disable`, and polls again about every
+100 ms until `enable`, 12 s after `disable` (`polls`, each with `hostMs`, this host's ms before and after it; `switches`
+in the same ms). The run logs the phone's network events beside the rows (`rows-o-phone-net.jsonl`,
+[`../devices/README.md`](../devices/README.md) §The phone's network log); each row's `loss` is Wi-Fi's first address
+removal after the `disable` there, on this host's clock. `--read` leaves void rounds out of the measures and gives the
+page's rule: valid and void opens by reason, *nearby*'s verdict from 10 valid, *on demand*'s longest wait across the
+loss. The run stops once each arm has 10 valid opens.
 
 ```bash
 python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi

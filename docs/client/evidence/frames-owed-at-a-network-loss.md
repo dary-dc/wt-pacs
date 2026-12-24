@@ -26,40 +26,72 @@ Cell O, two arms by the product's presets (`?preset=`), each open wiped, its cac
 one every 937 ms (`f937`), the walk starting at the first picture in both arms (no wait for a fill). The driver issues
 `svc wifi disable` once, and `enable` 12 s after it (as cell S's 8 s and 20 s).
 
-**Where the loss falls.** Wi-Fi's address goes about 0.31 s *after* the command returns (cell S's rows, *derived*), and
-the command takes its own time (each row gives it, `switches`). A command issued at frame 8's ask + 0.1 s therefore puts
-the loss about 0.6 s or more after the ask, when at 44.2 Mbit/s the 3.7 MB group is nearly in (it takes at least 0.67 s,
-*derived*): most rounds would be void. So the command is issued no later than the moment the loss is aimed at:
+*Amended 2026-12-24 23:10, before any counted run, at the blind review of the first form* (its findings B1, B2 and m1
+on the work ledger): the first form read the view once after the command returned, took the loss as that
+return + 0.31 s, and let a round's owed bytes land at the faster of its own rate and 44.2 Mbit/s (rule 5 below as it
+stood, `eff81710d`). That rule was **an estimate, not a bound, and erred toward valid**: the link's own per-frame rate in
+cell S's rows ran up to 48.0 Mbit/s, 0.31 s was one switch, and a partly arrived frame counted whole (*derived* there).
+The form below replaces it; the earlier one is in git at `eff81710d`.
 
-* ***nearby***: the command as the walk starts (the first step after the first picture). On `dbts_b1-q8-g8` (23.2 MB;
-  its window about two groups of 8, about 7.4 MB) the window cannot have arrived by `t` ≤ 0.67 s at the fastest rate this
-  phone has shown, 44.2 Mbit/s (window bytes ≥ 2 × 44.2 Mbit/s × `t`, *derived*); the whole series cannot be held before
-  4.2 s. The read's moment after the first picture is in each row (`atLoss.afterFirstPictureMs`).
-* ***on demand***: the command as frame 8 is asked, so the loss falls at least 0.31 s into the ask, whatever the
-  command's own time, inside its group's transfer if the group is not in by then. A command issued before the ask (as
-  first written here, 0.5 s before) loses Wi-Fi before the ask wherever the command is fast: the emulator's took 20 ms
-  (§7). The row gives Wi-Fi off after frame 8's step and the command's own time.
+**Where the loss falls.** Wi-Fi's address goes about 0.31 s *after* the command returns in cell S's one timed switch
+(*derived*), and the command takes its own time (each row gives it). So the command is issued at the moment the loss is
+aimed at, not before it:
 
-**The check in the rows.** Once the command has returned, on a DevTools connection of its own, the driver reads the report's `view` (`atLoss`; `readFrom`, `readTo`): `window` (the frames wanted), `linkFrames` (the frames arrived), `bytes`, and **`view.linkOwed`**, added for this
-cell: the frames asked of the link whose bytes have not come (`docs/adr/telemetry-in-production.md` §8). The report had
-no count of frames on the way (its `held` counts frames decoded into the store, and on demand its `window` is one frame),
-so `linkOwed` is the smallest client field that gives it. Cell S's "steps painted after Wi-Fi off", which counts steps
-and not frames, is not given for this cell.
+* ***nearby***: the command at the first picture, polled every 20 ms on the driver's second DevTools connection. On
+  `dbts_b1-q8-g8` (23.2 MB; its window about two groups of 8, about 7.4 MB) the window was whole 0.73–0.94 s after the
+  first picture in cell S's rows (*derived* there, by the native plan's review); each row gives the loss after the first picture.
+* ***on demand***: the command as frame 8 is asked, so the loss falls inside that ask's group if the group is not in by
+  then; each row gives the loss after frame 8's step.
+
+**The loss's own time.** The driver logs the phone's network events beside the rows (`lab/devices/phone_net.py`:
+`ip -timestamp monitor link address route` and a clock check every 10 s). The loss is the first removal of an address on
+`wlan0` received after the `disable` was issued. Its `ip` stamp is the phone's wall clock in local time (the zone taken
+from its receipt here, rounded to 15 minutes); the nearest clock check puts it on this host's clock to within that
+check's spread (the phone's `date` read between two host reads); it is capped by its receipt on this host. The row's
+`loss.hostMs` is that interval. *Theory, not measured*: `ip` stamps a message when it reads it, so the kernel's removal
+can come a read's lag before the stamp; the lag is not bounded here, and a lag past the clock check's half spread moves
+the loss's earliest later than the truth.
+
+**The check in the rows.** From just before the command until the `enable`, the driver reads the report's `view` about
+every 100 ms on its second connection (`polls`, each bracketed by this host's ms): `bytes` (the coded bytes of frames
+whose last byte has come), `linkFrames`, **`view.linkOwed`** (the frames asked of the link whose bytes have not come,
+added for this cell, `docs/adr/telemetry-in-production.md` §8), `window`, `decodedAhead` (the margin held ahead of the
+hand). The report had no count of frames on the way (`held` counts frames decoded into the store, and on demand's
+`window` is one frame), so `linkOwed` is the smallest client field that gives it. On the steps' clock the loss is the
+interval's middle less the page's clock from the poll read in the least time; its error is the interval's half width
+plus that poll's half time, given in each row. Each row also gives the bytes' return (the first poll whose `bytes`
+exceeds the last poll's before the loss, at most that poll's end after the loss's earliest) and how long, at least, no
+bytes came after the loss. Cell S's "steps painted after Wi-Fi off", which counts steps and not frames, is not given.
 
 ## 3. The void rule
 
 A round is **void**, and left out of every measure and of the verdict, when:
 
-1. the loss did not happen (no read, or no `disable`);
-2. the read holds no `linkOwed`, `linkFrames`, `bytes` or `at`;
-3. **no frame was owed** at the read (`linkOwed` 0);
-4. *nearby* only: its window had arrived at its own rate (`window` ≤ `linkFrames`);
-5. **what was owed could have come before Wi-Fi went**: the owed bytes (`linkOwed` × `bytes` ÷ `linkFrames`) at the
-   faster of the open's own rate (`bytes` ÷ `at`) and 44.2 Mbit/s fit in the time from the read's start to Wi-Fi's
-   address going, taken as the command's return plus 0.31 s. A read after that moment can only undercount what was owed
-   (a frame may come over the new network), so rules 3 and 5 then err toward void.
+1. the loss did not happen (no `disable`, or no poll);
+2. the phone's events hold no time of the loss (no `wlan0` address removal after the command, no stamp, or no clock
+   check: an `ip monitor` refused by the phone voids every round, and the log's own row says so);
+3. no poll read the view surely before the loss (ending at or before its earliest) or surely **0.2 s** after it
+   (starting at or after its latest + 0.2 s);
+4. either poll holds no `bytes` or `linkOwed`;
+5. **bytes came across the loss**: the second poll's `bytes` exceeds the first's;
+6. **no frame was owed** at the first poll (`linkOwed` 0).
 
-Rule 5 is stricter than the brief's "own fill rate": it voids every round the open's own rate voids, and more.
+*Why rule 5 bounds* (*derived* from the fields' definitions): `bytes` only grows, so a valid round's page received no
+frame's last byte from before the loss's earliest until 0.2 s after its latest; the `linkOwed` frames of the first poll
+were therefore not whole in the page when Wi-Fi went. They could still have been whole **on the phone** only if Chrome
+held their last bytes, in its sockets or its network process, for over 0.2 s plus the loss's error without handing them
+to the downloader, which reads them in a worker as they come. That residue is the rule's named assumption (*theory*, not
+measured): 0.2 s is two polls, and each row gives how long, at least, no bytes came after the loss, so a reader sees the
+margin the round had over it. No rate enters the rule: `FASTEST_FILL`, the 0.31 s lag and the single read are gone.
+
+*What it does to the arms* (*derived*): a round is valid only where the old path had stopped handing over frames by the
+last poll before the loss. At 44.2–48.0 Mbit/s a 0.46 MB frame of `dbts_b1-q8-g8` completes every 77–84 ms, so a link
+still carrying the group until its address goes completes a frame inside the 0.2 s after it and voids the round. Whether
+the radio stops carrying before the address goes (*theory*: `svc wifi disable` disconnects first) is what the rows show;
+on demand's 3.7 MB group needs 0.62–0.67 s at those rates, so with a command and a lag of 0.31 s or more its group is not
+in at the loss, and its valid rounds no longer depend on a rate's bound, as the first form's near-edge estimate (1.8 MB
+owed against 1.7 MB allowed) did. If either arm gives fewer than 10 valid rounds in 14 pairs, the result says so by
+reason and gives the valid ones as they are, without a verdict.
 
 ## 4. The rule and the run
 
@@ -69,9 +101,8 @@ Rule 5 is stricter than the brief's "own fill rate": it voids every round the op
 * ***on demand***: the longest wait across the loss and how many opens left a step unpainted, valid opens only.
 * Opens run in pairs, the arms' order shuffled by seed `20261224-owed`, until **10 valid opens an arm or 14 pairs**
   (`--pairs 14`; the driver stops at a pair's start once each arm has 10 valid). Misses and voids are reported by reason.
-* *On demand* sits near the void rule's edge (*derived*): with a 0.3 s command and a group arriving at 44.2 Mbit/s,
-  about 1.8 MB of the 3.7 MB group is owed at the read against the 1.7 MB the rule lets land in 0.31 s. If fewer than
-  10 of its opens are valid in 14 pairs, the result says so and gives the valid ones as they are, without a verdict.
+* Fewer than 10 valid opens in an arm after 14 pairs: the result gives the voids by reason and the valid ones as they
+  are, without a verdict (§3, *what it does to the arms*).
 * Mobile data: at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*; `--most-mb 650`).
 
 ```bash
@@ -100,7 +131,7 @@ Android emulator shows behaviour only: no time from it is a phone's (§7).
 `.github/workflows/frames-owed-on-android.yml` runs cell O in the emulator's Chrome (Android 16 `google_apis` x86_64
 image, Chrome 133, 4 GiB) on a GitHub runner against the commit's own images, two pairs on two synthetic HTJ2K series:
 `ramp` (160 frames of 1024², lossless) and `small` (24 frames of 128²). Its first step runs the tests and requires a
-mutant of the void rule (`owed == 0` never void) to fail them. **Behaviour only: no time here is a phone's.**
+mutant of the void rule to fail them (run 1 and run 2: `owed == 0` never void; from §3's amendment: rule 5 dropped). **Behaviour only: no time here is a phone's.**
 
 **Run 1** (2026-12-24, run 51666156095, commit `a7fa4083d`, on demand's command 0.5 s before frame 8's ask): 8 opens,
 none failed (`raw/frames-owed-at-a-network-loss/emulator-1/`).
