@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 10:11 UTC
-heartbeat: 2026-12-24 10:11 UTC
+heartbeat: 2026-12-24 10:12 UTC
 by: zJMA58RK
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ and whether PR 788's new commits change nothing outside the brief. Checks, simpl
 
 ## Resume
 
+2026-12-24 10:12 UTC: Read: the row's commits 514a913b5 (test messages only) and b0aea33ac (docs); raw rows recomputed (cpu before drops 7684-65487, not 55051-65487: m1). Next: build before 49d5e43e4+514a913b5 diff and after b0aea33ac, both with gap.py, run the row's runs.py gaps mode (seed changed) into docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/
 2026-12-24 10:11 UTC: claimed. Next: the brief.
 
 ## Result
