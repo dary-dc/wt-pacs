@@ -48,15 +48,16 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
+| #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
-| #367 | the demo tip into `claude/core` |
+| #367 | demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #502 | modules revalidated on every open: dropped from V0 by the owner 12-15, left open |
-| #382 | the unified branch's review record |
-| #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the client load report, superseded by the visit report |
+| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
+| #382 | unified branch's review record |
+| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #370 | the load report, superseded by the visit report |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
-| #369 | a separate proposal, kept out of the unified branch |
+| #369 | a proposal kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |

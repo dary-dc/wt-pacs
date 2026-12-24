@@ -17,10 +17,11 @@ let downloader = null;
 let lastPainted = null;
 let progress = null;
 let latest = null;
-/** A lab's settle (client/paint/paint-worker.js), loaded before the first paint, and the viewer check's module; none in the product. */
+/** A lab's settle (client/paint/paint-worker.js), loaded before the first paint, the viewer check's module, and whether it reads the cine's paints; none in the product. */
 let settle;
 let settling;
 let checks;
+let logCine = false;
 let cine = null;
 /** Resolves once the paint module holds its WebGL2 context, made once the dial has gone: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*. */
 const gl = Promise.withResolvers();
@@ -54,6 +55,7 @@ function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   controller = new Controller({ meta, decode, keepMs, paint, emit, size });
   settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
+  logCine = Boolean(lab.logCine);
   gl.canvas = canvas;
 }
 
@@ -104,7 +106,7 @@ async function connectExact({ port, url, certHash, opts }) {
 async function play({ fps, t0, source }) {
   const cue = pause();
   const { Cine } = await import("./clock.js");
-  if (cue === cues) cine = new Cine({ fps, t0, source, show: (i) => controller.show(i) });
+  if (cue === cues) cine = new Cine({ fps, t0, source, show: (i) => controller.show(i), log: logCine ? [] : null });
 }
 
 function pause() {
