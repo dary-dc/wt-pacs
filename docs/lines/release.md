@@ -1,10 +1,10 @@
 # Release
 
-Last verified 2026-12-23 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
-the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23). §V0 and PR 509's
+the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23); PR 644 and #623/#624 at `7f68cfe65`. §V0 and PR 509's
 body by RELEASE-SUMMARY (its status file on `claude/work-ledger`).
 
 ## Plan
@@ -84,7 +84,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **The images' pushes** retried on `unknown blob` (PR 644, merged 2026-12-22).
+* **A crate's patch applied in its own repository** (`claude/patch-apply-silent-fix`, 12-24): under `target/`, `git apply`
+  skipped a `diff --git` patch, exit 0; `scripts/patch_crate_test.sh`. Draft.
 * **The reviewed fixes gathered** (#679, 2026-12-22), with #699: in this branch; the list and its Out in
   `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
@@ -105,7 +106,6 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | PR | what | state |
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
-| #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | reviewed; in this branch with #699 (2026-12-23) |
 | — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
 | #699 | two server tests the WebTransport test client made flaky; the deploy check's list-page read (`claude/flaky-checks-fix`) | in this branch (2026-12-23) |
