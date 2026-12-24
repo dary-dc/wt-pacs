@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 16:15 UTC
-heartbeat: 2026-12-24 16:15 UTC
+heartbeat: 2026-12-24 16:17 UTC
 by: fzf5vso5
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ naming any step this container cannot run. Ends "ready to merge: branch, commit"
 
 ## Resume
 
+2026-12-24 16:17 UTC: 16:24 Test reruns: passes on 108296801, fails on release downloader (13x 48-63, groups of 8, both dials); mutant no-issueFill fails; mutant unconditional issueFill survives the suite (pre-existing condition, minor). Next: measurement recompute, gate on merged tree in scratch worktree /tmp/wt-merge.
 2026-12-24 16:15 UTC: claimed. Next: the brief.
 
 ## Result
