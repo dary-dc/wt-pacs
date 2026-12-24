@@ -62,6 +62,16 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST-REVIEW | 12-24 20:40 | APP-SHELL-PHONE-FIRST done | blind, §Reviews | 12-28 12:00 |
+| PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 12-24: cell S's *nearby* 10 of 10 is not valid for a fill in flight) | 12-24 21:10 | — | `claude/phone-switch-frames-owed` from `claude/release-v0`: the cell, its pre-registered page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
+| PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 21:10 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
+| APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 21:10 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
+| APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 21:10 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
+| APP-SHELL-PHONE-CELL (appended by PHONE-PLAN-NATIVE, 12-24: the viewer shell and the app's cost have run on an emulator only) | 12-24 21:10 | — | `claude/app-shell-phone-cell` from `claude/app-client-cost` with `claude/release-v0` merged: the phone's commands, the APKs from CI; draft PR into `claude/release-v0` | 12-28 12:00 |
+| APP-SHELL-PHONE-CELL-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 21:10 | APP-SHELL-PHONE-CELL done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 21:10 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
+| NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 21:10 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
+| ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 21:10 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
+| ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 21:10 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-REVIEW | 12-24 15:30 | RECONNECT-CASES-HOW-OFTEN done | blind, §Reviews; not merged | 12-28 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-FIX | 12-24 16:30 | RECONNECT-CASES-HOW-OFTEN-REVIEW done | `claude/reconnect-cases`, PR 821 updated | 12-27 12:00 |
@@ -6839,3 +6849,53 @@ Blind, §Reviews. Read as a new agent would: from `README.md` and `CLAUDE.md` on
 ### APP-SHELL-PHONE-FIRST-REVIEW
 
 Blind, §Reviews: every quote at its source; any shell ranked below its best once desktop is dropped.
+
+### PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 2026-12-24)
+
+*Found:* cell S's *nearby* verdict ("10 of 10: longest wait 16–21 ms, none unpainted") is not valid for a fill in flight: in nine of ten opens the series had most likely all arrived before the loss (`docs/queue/PHONE-SITTING-1-READ/read.md` §2 a). *Decides:* whether the default reader rides out a loss with frames still owed, and what *on demand* pays for an ask in flight at the loss (§2 b). The design is `docs/queue/PHONE-PLAN-NATIVE/page.md` §B1.
+*Plan, simplest first.* (1) In `lab/phone/viewer_cells.py`, one new cell beside S (S kept as run): the switch timed from the first picture (*nearby*, `t` ≤ 0.67 s on `dbts_b1-q8-g8`, from window bytes ≥ 2 × 44.2 Mbit/s × `t`) and from frame 8's ask + 0.1 s (*on demand*); the report's `view` read once at the `svc wifi disable` command, giving the frames wanted and the frames held; a round with no frame owed, or whose own fill rate puts its window's arrival before `t`, marked void in the rows and in `--read`. If the report holds no per-frame arrival at that moment, say so and add the smallest client field that gives it, nothing more. What it removes: the "frames held" of `across_switch`, which counts painted steps, not frames (§2 a), for this cell. (2) The page, `docs/client/evidence/` beside cell S's, pre-registered and pushed before any counted run: decision, outcomes, predictions, the void rule, until 10 valid per arm or 14 pairs, 0.65 GB upper. (3) A behaviour run on the Android emulator (a new workflow file, this file's §CI machines) showing a void round and a valid one, and a mutant of the void rule failing the test.
+*Checked by:* the void rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SWITCH-FRAMES-OWED-REVIEW
+
+Blind, §Reviews. Attack first whether a round the rule calls valid can still have had every wanted frame on the phone at the loss.
+
+### APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 2026-12-24)
+
+*Found:* `docs/native/evidence/first-version.md` §1–2 (on `claude/native-shared-switch-parts`) sets the native nearby depth by `D_os`, the time an app's network callback comes after the OS's default moves, and has "no row" for it: `k = 1` while `D_os` < 0.19 s, `k = 2` above. *Decides:* `k` for the first version on Android.
+*Plan, simplest first.* (1) The smallest Android app that logs `onAvailable`, `onLost` and the capabilities change of the default-network callback and of a Wi-Fi callback, with `SystemClock.elapsedRealtimeNanos`, in a foreground service, beside the OS's address and route events (`ip monitor` through adb, as `phone_net.py` reads them) on the same clock; the existing `lab/viewer-shell` or probe app if adding it there is fewer lines. (2) A reader that gives `D_os` per switch and marks void a switch with no OS event or with the app neither in front nor in its service. (3) Its page (what it decides, outcomes, void rule) pushed before any run; a behaviour run on the emulator (§CI machines). On the phone it runs beside PHONE-PLAN-NATIVE §B1's switches, no minutes of its own. iPhone: name what stays unknown.
+*Checked by:* the reader tested on hand-made lines, mutated. Ends with the plain-prose explanation for the owner.
+
+### APP-NETWORK-CALLBACK-TIMES-REVIEW
+
+Blind, §Reviews. Attack first whether the two clocks are the same clock.
+
+### APP-SHELL-PHONE-CELL (appended by PHONE-PLAN-NATIVE, 2026-12-24)
+
+*Found:* the product's viewer in an app shell (`docs/native/evidence/viewer-in-app-shell.md`) and the app's memory and processor against Compose and Chrome (APP-CLIENT-COST-EMULATED, `claude/app-client-cost` `10d5d65d8`, blocked at its PR, unreviewed) ran on an emulator only; the first says "a real phone should be checked". *Decides:* PHONE-PLAN-NATIVE §A1, §A3 and §A4's WebView arm.
+*Plan, simplest first.* (1) The arm64 APKs of both from CI (a new workflow file on this branch, §CI machines), SHA-256 given. (2) The commands for a phone over adb, each protocol run as written with the phone in place of the emulator, the frames from the lab host's `series-server --raw-quic` through `lab/loopback-relay` where *VS* says so; no protocol rewritten, a step the phone changes said as such. (3) One arm more: `middle-phone-bench` cell 1's static form loaded in the shell's WebView beside Chrome, interleaved, with its own short pre-registration pushed first. (4) The void rules: a visit not exact by digest, frames not through the relay, a sample past a kill. Behaviour run once on the emulator. Since APP-CLIENT-COST-EMULATED is unreviewed, say which of its claims this row leans on.
+*Checked by:* the phone's commands dry-run against the emulator; nothing timed quoted. Ends with the plain-prose explanation for the owner.
+
+### APP-SHELL-PHONE-CELL-REVIEW
+
+Blind, §Reviews. Attack first any step where the phone's run would differ from the protocol as pushed.
+
+### NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
+
+*Found:* sitting N's reconnect arm `D1` (`lab/switch-client/phone.py`) is a plain reconnect on the OS's signal; the first version that would ship also keeps the old connection until the new is ready at Wi-Fi's return (`first-version.md`, on `claude/native-shared-switch-parts`). *Decides:* that N tests what would be built (PHONE-PLAN-NATIVE §B3).
+*Plan, simplest first.* (1) Arm `F` in `phone.py`, the first version's flags on the switch client as `first_version.py` runs them in emulation; whether `F` replaces `D1` or sits beside it argued from the code (the page proposes in place, the same 2.4 GB). (2) The aarch64 client from CI with its SHA-256. (3) `phone_rows.py` (PR 745) reads `F`'s rows, tested on hand-made rows. (4) The short-sitting page §Sitting 3's commands with `--arms F,E-os`, run once against the fake adb.
+*Checked by:* tests mutated; emulation behaviour only. Ends with the plain-prose explanation for the owner.
+
+### NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW
+
+Blind, §Reviews. Attack first whether arm `F` on the phone is the code `first-version.md` §5 ran.
+
+### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
+
+*Found:* 0-RTT cannot be tried in N: the server refuses it today (NATIVE-TRANSPORT-DECISION's brief, (3)). *Decides:* whether N gets a 0-RTT arm.
+*Plan, simplest first.* (1) Read `docs/app/decision.md` §3 as its review leaves it. If it gives 0-RTT no value left once the connection migrates, or a replay risk not answered, end done with that reason and build nothing (the likely outcome, theory). (2) Else, the smallest server change that accepts 0-RTT for a session's reads only and a client arm `F-0rtt` in `phone.py`, each tested and mutated, behind nothing but the arm; what it removes stated. N's page gets the arm before its run.
+*Checked by:* the reason quoted from the decision page, or the tests. Ends with the plain-prose explanation for the owner.
+
+### ZERO-RTT-ARM-REVIEW
+
+Blind, §Reviews. Attack first any replay the server change admits.
