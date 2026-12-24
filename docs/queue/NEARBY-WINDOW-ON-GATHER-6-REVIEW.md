@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 11:06 UTC
-heartbeat: 2026-12-24 11:09 UTC
+heartbeat: 2026-12-24 11:10 UTC
 by: DpX27J4j
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 11:10 UTC: Fix f04c01ae3 undone on d55cf7c38: re-dial test fails (24 x12), restored passes; mutants MA-MH running in scratch copies; instrumented census x3 running; next: CI run, line-doc size, findings
 2026-12-24 11:09 UTC: Merge d44a54212 read (only the 3 conflicted files differ from git's own merge; both sides kept); fix f04c01ae3 read; all 10 view/transport tests green on d55cf7c38; next: census drain c8ce0b9fe, mutants
 2026-12-24 11:06 UTC: claimed. Next: the brief.
 
