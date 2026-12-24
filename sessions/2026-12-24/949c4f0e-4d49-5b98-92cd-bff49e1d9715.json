@@ -1,0 +1,28 @@
+{
+ "input": 69,
+ "read": 2643628,
+ "w5m": 0,
+ "w1h": 72660,
+ "out": 19139,
+ "requests": 35,
+ "side_requests": 0,
+ "start_load": 44245,
+ "peak_context": 102071,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 1.4931,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T13:03:12.436Z",
+ "through": "2026-12-24T13:07:14.082Z",
+ "session_id": "949c4f0e-4d49-5b98-92cd-bff49e1d9715",
+ "line": "usage: 35 requests (0 subagent), read 2644k, write 0 5m + 73k 1h, input 69, output 19k, start load 44k, peak context 102k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$1.49 at list price, claude-opus-5-5, through 2026-12-24 13:07 UTC",
+ "branch": "claude/one-downloader-trial",
+ "remote_session": "cse_01BSzJmzzNuvERq6zfBm3FfT",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
