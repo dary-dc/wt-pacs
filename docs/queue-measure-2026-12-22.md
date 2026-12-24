@@ -813,6 +813,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24) | 12-24 01:44 | NATIVE-SHARED-SWITCH-PARTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SWITCH-CLIENT-REASK-FLAKE (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24: a lab test failing 3–5 of 18 runs before and after the change) | 12-24 07:40 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 12:00 |
 | SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24) | 12-24 07:40 | SWITCH-CLIENT-REASK-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
+| SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24: the slow-link relay still drops 85–96 datagrams a run; the test failed 1 of 12 at the fix) | 12-24 08:15 | SWITCH-CLIENT-REASK-FLAKE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
+| SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
 
 ## The phone: one sitting
 
@@ -5599,6 +5601,22 @@ said in one line. No phone.
 
 Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
 commit" or fix rows.
+
+### SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW/findings.md` M1: `lab/switch-client`'s
+`a_frame_slower_than_the_silence_is_no_change` alone still raises the kernel's UDP `RcvbufErrors` by 85–96 a run at
+`14cbe3380` (450–504 before the relay's fix), and failed 1 of 12 whole-suite runs there. First find which socket drops
+them (the relay's two, the client's, the server's: `ss -uam` drop counters or `SO_RXQ_OVFL` per socket). Simplest form:
+the fixture fixed if it is the fixture (a larger receive buffer or a reader that never waits); a fix row of its own if
+it is a product's socket. Correct `shared-switch-parts.md` §7 in place ("losing none", "0 of 18"). Checked by: the test
+alone with the counter, and the whole suite 18 runs, before and after interleaved, the counts in §7; the fixed relay
+mutated back. No phone.
+
+### SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 2026-12-24)
+
+Blind, §Reviews: the dropping socket shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge:
+branch, commit" or fix rows.
 
 ### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
 

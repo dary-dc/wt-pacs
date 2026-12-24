@@ -1,0 +1,15 @@
+killed	a dial while owed spends no try	
+killed	the give-up one dial late	
+killed	the give-up one dial early	
+killed	a dial with nothing owed spends a try	
+killed	a frame does not restart the count	
+killed	the give-up does not restart the count	
+SURVIVED	the give-up keeps the fill	
+killed	a session opening keeps the deadline	
+killed	every failure doubles the deadline	
+killed	no failure doubles the deadline	
+killed	no 120 s cap	
+killed	the retry a second from the failure	
+killed	a failed bind sets no retry	
+SURVIVED	the dial uses the first deadline always	
+SURVIVED	dialled_at never set	

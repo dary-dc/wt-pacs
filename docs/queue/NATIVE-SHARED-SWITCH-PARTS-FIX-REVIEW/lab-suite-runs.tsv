@@ -1,0 +1,37 @@
+round	arm	result	rcvbuf_errors	failed tests
+1	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	109719	
+1	change 1847dba7b	test result: FAILED. 29 passed; 1 failed	196612	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+1	tip 14cbe3380	test result: FAILED. 29 passed; 1 failed	197757	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+2	tip 14cbe3380	test result: ok. 30 passed; 0 failed	140111	
+2	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	130325	
+2	change 1847dba7b	test result: ok. 30 passed; 0 failed	223291	
+3	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	146986	
+3	change 1847dba7b	test result: ok. 30 passed; 0 failed	226455	
+3	tip 14cbe3380	test result: ok. 30 passed; 0 failed	237407	
+4	change 1847dba7b	test result: FAILED. 29 passed; 1 failed	182051	run::tests::a_frame_slower_than_the_silence_is_no_change
+4	tip 14cbe3380	test result: ok. 30 passed; 0 failed	141820	
+4	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	119785	
+5	change 1847dba7b	test result: ok. 30 passed; 0 failed	178668	
+5	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	121294	
+5	tip 14cbe3380	test result: ok. 30 passed; 0 failed	159097	
+6	change 1847dba7b	test result: FAILED. 29 passed; 1 failed	195679	run::tests::a_frame_slower_than_the_silence_is_no_change
+6	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	120899	
+6	tip 14cbe3380	test result: ok. 30 passed; 0 failed	161105	
+7	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	134524	
+7	change 1847dba7b	test result: ok. 30 passed; 0 failed	239161	
+7	tip 14cbe3380	test result: ok. 30 passed; 0 failed	172666	
+8	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	155885	
+8	tip 14cbe3380	test result: FAILED. 29 passed; 1 failed	219120	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+8	change 1847dba7b	test result: FAILED. 28 passed; 2 failed	221691	run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+9	change 1847dba7b	test result: ok. 30 passed; 0 failed	187178	
+9	tip 14cbe3380	test result: FAILED. 29 passed; 1 failed	183659	run::tests::a_frame_slower_than_the_silence_is_no_change
+9	before 2f8e2b6ad	test result: FAILED. 31 passed; 2 failed	103636	run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+10	change 1847dba7b	test result: FAILED. 29 passed; 1 failed	223648	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+10	tip 14cbe3380	test result: ok. 30 passed; 0 failed	148221	
+10	before 2f8e2b6ad	test result: ok. 33 passed; 0 failed	150071	
+11	tip 14cbe3380	test result: ok. 30 passed; 0 failed	186911	
+11	before 2f8e2b6ad	test result: FAILED. 31 passed; 2 failed	136946	run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+11	change 1847dba7b	test result: FAILED. 28 passed; 2 failed	194947	run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+12	change 1847dba7b	test result: ok. 30 passed; 0 failed	149611	
+12	before 2f8e2b6ad	test result: FAILED. 32 passed; 1 failed	108546	run::tests::a_frame_slower_than_the_silence_is_no_change
+12	tip 14cbe3380	test result: FAILED. 29 passed; 1 failed	175780	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
