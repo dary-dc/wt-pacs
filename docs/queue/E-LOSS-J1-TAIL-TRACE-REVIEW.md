@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 12:32 UTC
-heartbeat: 2026-12-24 12:32 UTC
+heartbeat: 2026-12-24 12:36 UTC
 by: Puam4uEU
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Output: `docs/queue/E-LOSS-J1-TAIL-TRACE-REVIEW/findings.md`, ending "ready to m
 
 ## Resume
 
+2026-12-24 12:36 UTC: rows recomputed (tail.py byte for byte), order ok; found B1 (brief's M1/M2 correction not applied), M1 (cwnd built before the press, not by the exact frame), M2 (PRS losses are its view connection's). Next: findings.md + press.py in docs/queue/E-LOSS-J1-TAIL-TRACE-REVIEW/, fix rows appended, done
 2026-12-24 12:32 UTC: claimed. Next: the brief.
 
 ## Result
