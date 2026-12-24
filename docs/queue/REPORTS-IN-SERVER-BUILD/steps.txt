@@ -1,0 +1,16 @@
+# The gate's steps run one by one at 700df0a17, 2026-12-24, this cloud container. scripts/gate.sh --quick stopped at its prerequisites
+# (gate.log: no client/transport/wasm/pkg, no wasm32 target here; nothing installed), so these were run by hand.
+ok   repo: comment budget
+ok   repo: line docs within 12 288 bytes (checked again after the line doc's edit)
+ok   repo: links: 3 unresolved, the same 3 as before this branch (docs/av1/queue.md:180, docs/cloud-queue.md:9, :230)
+ok   repo: no personal path
+ok   server: cargo test -p series-server (default features), and --features telemetry (178 lib tests, 4 ignored)
+ok   server: cargo check --no-default-features, --features cert-compression, --features lab-levers,lab-frame-cache (all targets)
+ok   deploy: server_start_test.sh, deploy_test.sh, host-setup_test.sh, renew_test.sh, compose_test.py (docker compose v5.8.1 config), entrypoint_test.sh, web-files_test.sh
+ok   dev host: server/dev-server.test.py
+ok   client: client/transport/ts/build.sh; node --test client/viewer/*.test.mjs
+ok   client: client/viewer/series-check.mjs (both telemetry checks), client/viewer/fallback-check.mjs, lab/visit-report/check.mjs
+part client/contract/run_wire.sh: refusals (ts) 64/64, refusals (ws) 64/64, ask-during-fill ts, downloader, ws, downloader-ws 3/3 each;
+     the WASM client's parts fail to load its unbuilt pkg (environment, not this change)
+not run: the decoders' rebuild and absence checks (docker daemon absent), nginx's equivalence check (no nginx), perf counts, the lab and native parts
+not run in CI: gate.yml runs on claude/release-* pushes and PRs into main only
