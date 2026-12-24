@@ -20,17 +20,11 @@ impl Cache {
     /// `series` and `version` are the key with the frame's index, never a digest; each is one path component.
     pub fn open(root: impl Into<PathBuf>, series: &str, version: &str) -> Result<Self> {
         for part in [series, version] {
-            ensure!(
-                !part.is_empty() && part != "." && part != ".." && !part.contains(['/', '\\']),
-                "{part:?} is not a cache key"
-            );
+            ensure!(!part.is_empty() && part != "." && part != ".." && !part.contains(['/', '\\']), "{part:?} is not a cache key");
         }
         let dir = root.into().join(series).join(version);
         fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
-        Ok(Self {
-            dir,
-            slow: Duration::ZERO,
-        })
+        Ok(Self { dir, slow: Duration::ZERO })
     }
 
     /// The lab's lever: every write waits `by` before it starts.
@@ -49,11 +43,7 @@ impl Cache {
         }
         std::thread::sleep(self.slow);
         // Unique to this write, so a concurrent writer of the same frame never shares or renames it.
-        let part = format!(
-            "{index}.{}.{}.part",
-            std::process::id(),
-            WRITES.fetch_add(1, Ordering::Relaxed)
-        );
+        let part = format!("{index}.{}.{}.part", std::process::id(), WRITES.fetch_add(1, Ordering::Relaxed));
         let (part, path) = (self.dir.join(part), self.dir.join(index.to_string()));
         let mut file = File::create(&part)?;
         file.write_all(coded)?;
@@ -106,10 +96,7 @@ mod tests {
         assert!(cache.put(0, &frame(0, 4096), &Exact::True).unwrap());
         assert!(!cache.put(1, &frame(1, 4096), &Exact::False).unwrap());
         assert!(!cache.put(2, &frame(2, 4096), &Exact::Unchecked).unwrap());
-        assert_eq!(
-            cache.get(0, same(frame(0, 4096))).unwrap(),
-            Some(frame(0, 4096))
-        );
+        assert_eq!(cache.get(0, same(frame(0, 4096))).unwrap(), Some(frame(0, 4096)));
         assert_eq!(cache.get(1, same(frame(1, 4096))).unwrap(), None);
         assert_eq!(cache.get(2, same(frame(2, 4096))).unwrap(), None);
         assert_eq!(cache.get(3, same(frame(3, 4096))).unwrap(), None);
@@ -129,10 +116,7 @@ mod tests {
         assert_eq!(cache.get(7, same(frame(7, 4096))).unwrap(), None);
         assert!(!path.exists());
         cache.put(7, &frame(7, 4096), &Exact::True).unwrap();
-        assert_eq!(
-            cache.get(7, same(frame(7, 4096))).unwrap(),
-            Some(frame(7, 4096))
-        );
+        assert_eq!(cache.get(7, same(frame(7, 4096))).unwrap(), Some(frame(7, 4096)));
     }
 
     /// The key is series, version and index: another version or series of the same index is absent, and a key
@@ -140,24 +124,9 @@ mod tests {
     #[test]
     fn the_key_is_series_version_and_index() {
         let root = scratch("key");
-        Cache::open(&root, "series", "v1")
-            .unwrap()
-            .put(0, &frame(0, 64), &Exact::True)
-            .unwrap();
-        assert_eq!(
-            Cache::open(&root, "series", "v2")
-                .unwrap()
-                .get(0, same(frame(0, 64)))
-                .unwrap(),
-            None
-        );
-        assert_eq!(
-            Cache::open(&root, "other", "v1")
-                .unwrap()
-                .get(0, same(frame(0, 64)))
-                .unwrap(),
-            None
-        );
+        Cache::open(&root, "series", "v1").unwrap().put(0, &frame(0, 64), &Exact::True).unwrap();
+        assert_eq!(Cache::open(&root, "series", "v2").unwrap().get(0, same(frame(0, 64))).unwrap(), None);
+        assert_eq!(Cache::open(&root, "other", "v1").unwrap().get(0, same(frame(0, 64))).unwrap(), None);
         for bad in ["", ".", "..", "a/b", "a\\b"] {
             assert!(Cache::open(&root, bad, "v1").is_err(), "{bad:?}");
             assert!(Cache::open(&root, "series", bad).is_err(), "{bad:?}");
@@ -173,19 +142,11 @@ mod tests {
         for _ in 0..50 {
             std::thread::scope(|s| {
                 for _ in 0..2 {
-                    s.spawn(|| {
-                        Cache::open(&root, "series", "v1")
-                            .unwrap()
-                            .put(5, &coded, &Exact::True)
-                            .unwrap()
-                    });
+                    s.spawn(|| Cache::open(&root, "series", "v1").unwrap().put(5, &coded, &Exact::True).unwrap());
                 }
             });
             let cache = Cache::open(&root, "series", "v1").unwrap();
-            assert_eq!(
-                cache.get(5, same(coded.clone())).unwrap(),
-                Some(coded.clone())
-            );
+            assert_eq!(cache.get(5, same(coded.clone())).unwrap(), Some(coded.clone()));
         }
     }
 
@@ -196,25 +157,16 @@ mod tests {
     #[test]
     #[ignore]
     fn kill_child_writes_frames() {
-        let Some(root) = std::env::var_os("NATIVE_CACHE_KILL_ROOT") else {
-            return;
-        };
+        let Some(root) = std::env::var_os("NATIVE_CACHE_KILL_ROOT") else { return };
         let cache = Cache::open(root, "series", "v1").unwrap();
         for index in 0..FRAMES {
-            cache
-                .put(index, &frame(index, FRAME_LEN), &Exact::True)
-                .unwrap();
+            cache.put(index, &frame(index, FRAME_LEN), &Exact::True).unwrap();
         }
     }
 
     fn writer(root: &std::path::Path) -> std::process::Child {
         std::process::Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "cache::tests::kill_child_writes_frames",
-                "--ignored",
-                "--quiet",
-            ])
+            .args(["--exact", "cache::tests::kill_child_writes_frames", "--ignored", "--quiet"])
             .env("NATIVE_CACHE_KILL_ROOT", root)
             .stdout(std::process::Stdio::null())
             .spawn()
@@ -226,10 +178,7 @@ mod tests {
     /// 20); after each kill every frame is absent or passes its check. Power loss is not tested.
     #[test]
     fn a_killed_writer_leaves_each_frame_absent_or_whole() {
-        let kills: u32 = std::env::var("NATIVE_CACHE_KILLS")
-            .ok()
-            .and_then(|k| k.parse().ok())
-            .unwrap_or(20);
+        let kills: u32 = std::env::var("NATIVE_CACHE_KILLS").ok().and_then(|k| k.parse().ok()).unwrap_or(20);
         let root = scratch("kill");
         let start = Instant::now();
         assert!(writer(&root).wait().unwrap().success());
@@ -248,20 +197,14 @@ mod tests {
             let cache = Cache::open(&root, "series", "v1").unwrap();
             for index in 0..FRAMES {
                 let stored = root.join("series/v1").join(index.to_string()).exists();
-                match (
-                    stored,
-                    cache.get(index, same(frame(index, FRAME_LEN))).unwrap(),
-                ) {
+                match (stored, cache.get(index, same(frame(index, FRAME_LEN))).unwrap()) {
                     (false, _) => absent += 1,
                     (true, Some(_)) => whole += 1,
                     (true, None) => torn += 1,
                 }
             }
         }
-        println!(
-            "kills={kills} whole_run_ms={} whole={whole} absent={absent} torn={torn}",
-            whole_run.as_millis()
-        );
+        println!("kills={kills} whole_run_ms={} whole={whole} absent={absent} torn={torn}", whole_run.as_millis());
         assert_eq!(torn, 0);
     }
 }

@@ -10,15 +10,8 @@ fn main() {
         .map(PathBuf::from)
         .unwrap_or_else(|_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../ingest/.build"));
     let path = build.join("payload");
-    assert!(
-        path.join("libdecode.so").exists(),
-        "no libdecode.so in {} — ingest/tools.sh",
-        path.display()
-    );
-    println!(
-        "cargo:rerun-if-changed={}",
-        path.join("libdecode.so").display()
-    );
+    assert!(path.join("libdecode.so").exists(), "no libdecode.so in {} — ingest/tools.sh", path.display());
+    println!("cargo:rerun-if-changed={}", path.join("libdecode.so").display());
     println!("cargo:rustc-link-search=native={}", path.display());
     println!("cargo:rustc-link-lib=dylib=decode");
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", path.display());

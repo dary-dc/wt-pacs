@@ -43,9 +43,7 @@ impl Screen {
                 None if components == 3 => Photometric::Rgb,
                 None => Photometric::Monochrome2,
             },
-            window: m["window"]["center"][0]
-                .as_f64()
-                .zip(m["window"]["width"][0].as_f64()),
+            window: m["window"]["center"][0].as_f64().zip(m["window"]["width"][0].as_f64()),
         };
         let (frames, rx) = mpsc::channel::<Vec<u8>>();
         let (tx, painted) = mpsc::channel();
@@ -64,17 +62,11 @@ impl Screen {
             }
         });
         let renderer = ready.recv().context("the painter thread ended")??;
-        Ok(Self {
-            frames,
-            painted,
-            renderer,
-        })
+        Ok(Self { frames, painted, renderer })
     }
 
     pub fn paint(&self, samples: Vec<u8>) -> Result<()> {
-        self.frames
-            .send(samples)
-            .context("the painter thread ended")
+        self.frames.send(samples).context("the painter thread ended")
     }
 
     /// When the oldest paint not yet waited on finished.
@@ -84,59 +76,23 @@ impl Screen {
 }
 
 fn paint(painter: &Painter, s: &Shape, pixels: &[u8], width: u32, height: u32) -> Result<Vec<u8>> {
-    let frame = Frame {
-        pixels,
-        width: s.width,
-        height: s.height,
-        bits: s.bits,
-        components: s.components,
-        signed: s.signed,
-    };
+    let frame = Frame { pixels, width: s.width, height: s.height, bits: s.bits, components: s.components, signed: s.signed };
     let (center, window) = s.window.unwrap_or_else(|| {
         let (lo, hi) = range(&frame);
         ((lo + hi) / 2.0, (hi - lo).abs() + 1.0)
     });
-    let voi = Some(Voi {
-        center,
-        width: window.max(1.0),
-        function: Function::Linear,
-    });
-    let view = View {
-        fit: true,
-        zoom: 1.0,
-        pan_x: 0.0,
-        pan_y: 0.0,
-        rotate: 0,
-        flip_h: false,
-        flip_v: false,
-    };
-    let display = Display {
-        photometric: s.photometric,
-        invert: false,
-        slope: 1.0,
-        intercept: 0.0,
-        voi,
-        view,
-    };
+    let voi = Some(Voi { center, width: window.max(1.0), function: Function::Linear });
+    let view = View { fit: true, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false };
+    let display = Display { photometric: s.photometric, invert: false, slope: 1.0, intercept: 0.0, voi, view };
     painter.paint(&frame, &display, width, height, 1.0)
 }
 
 fn range(f: &Frame) -> (f64, f64) {
     let samples: Box<dyn Iterator<Item = f64>> = match (f.bits > 8, f.signed) {
-        (true, true) => Box::new(
-            f.pixels
-                .chunks_exact(2)
-                .map(|b| i16::from_le_bytes([b[0], b[1]]) as f64),
-        ),
-        (true, false) => Box::new(
-            f.pixels
-                .chunks_exact(2)
-                .map(|b| u16::from_le_bytes([b[0], b[1]]) as f64),
-        ),
+        (true, true) => Box::new(f.pixels.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f64)),
+        (true, false) => Box::new(f.pixels.chunks_exact(2).map(|b| u16::from_le_bytes([b[0], b[1]]) as f64)),
         (false, true) => Box::new(f.pixels.iter().map(|&b| b as i8 as f64)),
         (false, false) => Box::new(f.pixels.iter().map(|&b| b as f64)),
     };
-    samples.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| {
-        (lo.min(v), hi.max(v))
-    })
+    samples.fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), v| (lo.min(v), hi.max(v)))
 }

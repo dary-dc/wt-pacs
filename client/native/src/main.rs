@@ -57,8 +57,7 @@ struct Args {
 async fn main() -> Result<()> {
     let args = Args::parse();
     let hash = cert_hash(&args.cert_sha256)?;
-    let bundle = std::fs::File::open(&args.bundle)
-        .with_context(|| format!("open {}", args.bundle.display()))?;
+    let bundle = std::fs::File::open(&args.bundle).with_context(|| format!("open {}", args.bundle.display()))?;
     let layout = series_bundle::read_layout(&bundle)?;
     let digests = digests(&layout.metadata)?;
     let fill = match &args.fill {
@@ -72,38 +71,22 @@ async fn main() -> Result<()> {
         Some((from, to)) => (from..=to).collect(),
         None => args.ask.clone(),
     };
-    ensure!(
-        cfg!(feature = "decode") || args.cache.is_none(),
-        "--cache needs the decode feature to check what it holds"
-    );
+    ensure!(cfg!(feature = "decode") || args.cache.is_none(), "--cache needs the decode feature to check what it holds");
     let cache = match &args.cache {
-        Some(root) => Some(Cache::open(
-            root,
-            args.series.as_deref().unwrap_or_default(),
-            args.version.as_deref().unwrap_or_default(),
-        )?),
+        Some(root) => Some(Cache::open(root, args.series.as_deref().unwrap_or_default(), args.version.as_deref().unwrap_or_default())?),
         None => None,
     };
-    let windows = Windows {
-        stream: args.stream_window,
-        connection: args.connection_window,
-    };
+    let windows = Windows { stream: args.stream_window, connection: args.connection_window };
     #[cfg(feature = "paint")]
     let screen = match &args.paint {
         Some(size) => {
             let (w, h) = size.split_once('x').context("--paint is WxH")?;
-            Some(screen::Screen::open(
-                &layout.metadata,
-                w.parse()?,
-                h.parse()?,
-            )?)
+            Some(screen::Screen::open(&layout.metadata, w.parse()?, h.parse()?)?)
         }
         None => None,
     };
     #[cfg(feature = "paint")]
-    let painter = screen.as_ref().map_or("none".into(), |s| {
-        format!("{} at {}", s.renderer, args.paint.as_deref().unwrap_or(""))
-    });
+    let painter = screen.as_ref().map_or("none".into(), |s| format!("{} at {}", s.renderer, args.paint.as_deref().unwrap_or("")));
     #[cfg(not(feature = "paint"))]
     let painter = "none (built without the paint feature)";
     println!(
@@ -124,37 +107,19 @@ async fn main() -> Result<()> {
     let mut decoder = native_client::decode::Decoder::new(&layout.metadata)?;
     #[cfg(not(feature = "decode"))]
     let mut decoder = ();
-    let digest = |index: u32| {
-        digests
-            .as_ref()
-            .and_then(|d| d.get(index as usize).copied())
-    };
+    let digest = |index: u32| digests.as_ref().and_then(|d| d.get(index as usize).copied());
     let dialed = Instant::now();
     let mut frames: Vec<(u32, Bytes, Instant, &str, String, Exact, Vec<u8>)> = Vec::new();
     if let Some(cache) = &cache {
         for &index in &owed {
             let hit = cache.get(index, |coded| {
                 let (checked, exact, samples) = check(&mut decoder, coded, digest(index));
-                (exact == Exact::True).then(|| {
-                    (
-                        index,
-                        coded.to_vec().into(),
-                        Instant::now(),
-                        "cache",
-                        checked,
-                        exact,
-                        samples,
-                    )
-                })
+                (exact == Exact::True).then(|| (index, coded.to_vec().into(), Instant::now(), "cache", checked, exact, samples))
             })?;
             frames.extend(hit);
         }
     }
-    let missing: Vec<u32> = owed
-        .iter()
-        .copied()
-        .filter(|f| !frames.iter().any(|hit| hit.0 == *f))
-        .collect();
+    let missing: Vec<u32> = owed.iter().copied().filter(|f| !frames.iter().any(|hit| hit.0 == *f)).collect();
     let mut turns = missing.clone().into_iter();
     let mut session = None;
     let mut start = dialed;
@@ -177,13 +142,7 @@ async fn main() -> Result<()> {
     while !owed.is_empty() {
         let (index, body, at, source, checked, exact, samples) = match frames.pop() {
             Some(hit) => hit,
-            None => match session
-                .as_mut()
-                .context("frames owed and no session")?
-                .next()
-                .await
-                .context("the session ended with frames owed")??
-            {
+            None => match session.as_mut().context("frames owed and no session")?.next().await.context("the session ended with frames owed")?? {
                 Event::Frame { index, body, at } => {
                     let (checked, exact, samples) = check(&mut decoder, &body, digest(index));
                     if let Some(cache) = &cache {
@@ -199,18 +158,11 @@ async fn main() -> Result<()> {
                 }
             },
         };
-        let entry = layout
-            .index
-            .get(index as usize)
-            .context("a frame outside the bundle")?;
+        let entry = layout.index.get(index as usize).context("a frame outside the bundle")?;
         let mut want = vec![0; entry.1 as usize];
         bundle.read_exact_at(&mut want, entry.0)?;
         let identical = *body == want;
-        let was_owed = owed
-            .iter()
-            .position(|&f| f == index)
-            .map(|i| owed.swap_remove(i))
-            .is_some();
+        let was_owed = owed.iter().position(|&f| f == index).map(|i| owed.swap_remove(i)).is_some();
         last = Instant::now();
         failed += usize::from(!identical || !was_owed || exact == Exact::False);
         bytes += body.len();
@@ -220,27 +172,16 @@ async fn main() -> Result<()> {
             row += &format!(" ask_ms={:.3}", (last - asked).as_secs_f64() * 1e3);
         }
         #[cfg(feature = "paint")]
-        if let Some(screen) = screen
-            .as_ref()
-            .filter(|_| exact == Exact::True && (args.in_turn || shown == Some(index)))
-        {
+        if let Some(screen) = screen.as_ref().filter(|_| exact == Exact::True && (args.in_turn || shown == Some(index))) {
             screen.paint(samples)?;
             if args.in_turn {
-                row += &format!(
-                    " painted_ms={:.3}",
-                    (screen.painted()? - asked).as_secs_f64() * 1e3
-                );
+                row += &format!(" painted_ms={:.3}", (screen.painted()? - asked).as_secs_f64() * 1e3);
             }
         }
         #[cfg(not(feature = "paint"))]
         let _ = (samples, shown);
         println!("{row}");
-        if let (Some(session), Some(next)) = (
-            session
-                .as_mut()
-                .filter(|_| args.in_turn && source == "server"),
-            turns.next(),
-        ) {
+        if let (Some(session), Some(next)) = (session.as_mut().filter(|_| args.in_turn && source == "server"), turns.next()) {
             asked = Instant::now();
             session.ask(next).await?;
         }
@@ -248,11 +189,7 @@ async fn main() -> Result<()> {
     let ms = |t: Instant| (t - start).as_secs_f64() * 1e3;
     #[cfg(feature = "paint")]
     if let Some(screen) = screen.as_ref().filter(|_| !args.in_turn && failed == 0) {
-        println!(
-            "shown frame={} painted_from_dial_ms={:.3}",
-            shown.unwrap_or(0),
-            (screen.painted()? - dialed).as_secs_f64() * 1e3
-        );
+        println!("shown frame={} painted_from_dial_ms={:.3}", shown.unwrap_or(0), (screen.painted()? - dialed).as_secs_f64() * 1e3);
     }
     println!(
         "total bytes={bytes} ms={:.3} dial_ms={:.3} from_dial_ms={:.3} failed={failed}",
@@ -284,29 +221,14 @@ fn check(_: &mut (), _: &[u8], _: Option<u64>) -> (String, Exact, Vec<u8>) {
 
 /// The decode timed alone, then its samples against the frame's digest; a frame that does not decode is `false`.
 #[cfg(feature = "decode")]
-fn check(
-    decoder: &mut native_client::decode::Decoder,
-    body: &[u8],
-    digest: Option<u64>,
-) -> (String, Exact, Vec<u8>) {
+fn check(decoder: &mut native_client::decode::Decoder, body: &[u8], digest: Option<u64>) -> (String, Exact, Vec<u8>) {
     let start = Instant::now();
     match decoder.decode(body) {
         Ok(samples) => {
             let ms = start.elapsed().as_secs_f64() * 1e3;
             let exact = native_client::verify::exact(&samples, digest);
-            (
-                format!(
-                    "decode_ms={ms:.3} exact={}",
-                    format!("{exact:?}").to_lowercase()
-                ),
-                exact,
-                samples,
-            )
+            (format!("decode_ms={ms:.3} exact={}", format!("{exact:?}").to_lowercase()), exact, samples)
         }
-        Err(err) => (
-            format!("exact=false reason={err:#}"),
-            Exact::False,
-            Vec::new(),
-        ),
+        Err(err) => (format!("exact=false reason={err:#}"), Exact::False, Vec::new()),
     }
 }

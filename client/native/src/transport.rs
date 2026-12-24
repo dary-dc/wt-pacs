@@ -24,24 +24,14 @@ pub struct Windows {
 
 impl Default for Windows {
     fn default() -> Self {
-        Self {
-            stream: 6 << 20,
-            connection: 15 << 20,
-        }
+        Self { stream: 6 << 20, connection: 15 << 20 }
     }
 }
 
 pub enum Event {
     /// `at` is when the envelope's last byte was read.
-    Frame {
-        index: u32,
-        body: Bytes,
-        at: Instant,
-    },
-    Refused {
-        frame: u32,
-        reason: String,
-    },
+    Frame { index: u32, body: Bytes, at: Instant },
+    Refused { frame: u32, reason: String },
 }
 
 pub struct Session {
@@ -73,14 +63,8 @@ pub struct Dialer {
 
 /// The server's `cert_sha256=`, 64 hex digits.
 pub fn cert_hash(hex: &str) -> Result<[u8; 32]> {
-    let bytes = (0..32).map(|i| {
-        hex.get(2 * i..2 * i + 2)
-            .and_then(|b| u8::from_str_radix(b, 16).ok())
-    });
-    bytes
-        .collect::<Option<Vec<u8>>>()
-        .and_then(|h| h.try_into().ok())
-        .context("--cert-sha256 is not 64 hex digits")
+    let bytes = (0..32).map(|i| hex.get(2 * i..2 * i + 2).and_then(|b| u8::from_str_radix(b, 16).ok()));
+    bytes.collect::<Option<Vec<u8>>>().and_then(|h| h.try_into().ok()).context("--cert-sha256 is not 64 hex digits")
 }
 
 /// `url` is `https://host:port/`, as the server's banner prints it.
@@ -90,65 +74,29 @@ pub async fn dial(url: &str, cert_sha256: [u8; 32], windows: &Windows) -> Result
 
 /// As `dial`, but a stream's reader stops once `held` events wait unread, so a slow consumer reaches the wire as
 /// flow control.
-pub async fn dial_bounded(
-    url: &str,
-    cert_sha256: [u8; 32],
-    windows: &Windows,
-    held: usize,
-) -> Result<Session> {
+pub async fn dial_bounded(url: &str, cert_sha256: [u8; 32], windows: &Windows, held: usize) -> Result<Session> {
     connect(url, cert_sha256, windows, ALPN, held).await
 }
 
-async fn connect(
-    url: &str,
-    cert_sha256: [u8; 32],
-    windows: &Windows,
-    alpn: &[u8],
-    held: usize,
-) -> Result<Session> {
+async fn connect(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8], held: usize) -> Result<Session> {
     let dialer = Dialer::new(url, cert_sha256, windows, alpn, held).await?;
     dialer.open(&dialer.endpoint()?).await
 }
 
 impl Dialer {
-    pub async fn new(
-        url: &str,
-        cert_sha256: [u8; 32],
-        windows: &Windows,
-        alpn: &[u8],
-        held: usize,
-    ) -> Result<Self> {
-        let authority = url
-            .strip_prefix("https://")
-            .context("the URL is not https://")?
-            .trim_end_matches('/');
-        let server = tokio::net::lookup_host(authority)
-            .await?
-            .next()
-            .context("no address for the URL")?;
-        let host = authority
-            .rsplit_once(':')
-            .map_or(authority, |(host, _)| host)
-            .trim_matches(['[', ']'])
-            .to_string();
+    pub async fn new(url: &str, cert_sha256: [u8; 32], windows: &Windows, alpn: &[u8], held: usize) -> Result<Self> {
+        let authority = url.strip_prefix("https://").context("the URL is not https://")?.trim_end_matches('/');
+        let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
+        let host = authority.rsplit_once(':').map_or(authority, |(host, _)| host).trim_matches(['[', ']']).to_string();
         let pin = ServerHashVerification::new([Sha256Digest::new(cert_sha256)]);
-        let mut tls =
-            build_default_tls_config(Arc::new(RootCertStore::empty()), Some(Arc::new(pin)));
+        let mut tls = build_default_tls_config(Arc::new(RootCertStore::empty()), Some(Arc::new(pin)));
         tls.alpn_protocols = vec![alpn.to_vec()];
         let mut transport = quinn::TransportConfig::default();
         transport.stream_receive_window(quinn::VarInt::from_u64(windows.stream)?);
         transport.receive_window(quinn::VarInt::from_u64(windows.connection)?);
-        let mut config = quinn::ClientConfig::new(Arc::new(
-            quinn::crypto::rustls::QuicClientConfig::try_from(tls)?,
-        ));
+        let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
         config.transport_config(Arc::new(transport));
-        Ok(Self {
-            config,
-            server,
-            host,
-            held,
-            on_read: None,
-        })
+        Ok(Self { config, server, host, held, on_read: None })
     }
 
     pub fn on_read(mut self, on_read: OnRead) -> Self {
@@ -158,14 +106,7 @@ impl Dialer {
 
     /// An endpoint on an unbound socket of the server's family.
     pub fn endpoint(&self) -> Result<quinn::Endpoint> {
-        Ok(quinn::Endpoint::client(
-            if self.server.is_ipv6() {
-                "[::]:0"
-            } else {
-                "0.0.0.0:0"
-            }
-            .parse()?,
-        )?)
+        Ok(quinn::Endpoint::client(if self.server.is_ipv6() { "[::]:0" } else { "0.0.0.0:0" }.parse()?)?)
     }
 
     /// A session on `endpoint`, wherever that is bound now.
@@ -176,12 +117,7 @@ impl Dialer {
         let (tx, events) = mpsc::channel(self.held);
         tokio::spawn(refusals(recv, tx.clone()));
         tokio::spawn(media(connection.clone(), tx, self.on_read.clone()));
-        Ok(Session {
-            _endpoint: endpoint.clone(),
-            connection,
-            control,
-            events,
-        })
+        Ok(Session { _endpoint: endpoint.clone(), connection, control, events })
     }
 }
 
@@ -191,11 +127,7 @@ impl Session {
     }
 
     pub async fn fill(&mut self, from: u32, to: u32) -> Result<()> {
-        self.send(&FodMsg::StreamFrames {
-            from: Some(from),
-            to: Some(to),
-        })
-        .await
+        self.send(&FodMsg::StreamFrames { from: Some(from), to: Some(to) }).await
     }
 
     /// `None` once the session has ended and every frame read has been handed on.
@@ -213,19 +145,12 @@ impl Session {
     }
 
     async fn send(&mut self, msg: &FodMsg) -> Result<()> {
-        self.control
-            .write_all(&encode_fod_msg(msg)?)
-            .await
-            .context("write FoD")
+        self.control.write_all(&encode_fod_msg(msg)?).await.context("write FoD")
     }
 }
 
 /// Every uni the server opens, each read on its own, so a frame waits on no other stream.
-async fn media(
-    connection: quinn::Connection,
-    tx: mpsc::Sender<Result<Event>>,
-    on_read: Option<OnRead>,
-) {
+async fn media(connection: quinn::Connection, tx: mpsc::Sender<Result<Event>>, on_read: Option<OnRead>) {
     while let Ok(mut uni) = connection.accept_uni().await {
         let (tx, on_read) = (tx.clone(), on_read.clone());
         tokio::spawn(async move {
@@ -234,11 +159,7 @@ async fn media(
                 let event = match read_envelope(&mut uni, &on_read).await {
                     Ok(Some((index, body))) => {
                         crate::count::touch(index);
-                        Ok(Event::Frame {
-                            index,
-                            body,
-                            at: Instant::now(),
-                        })
+                        Ok(Event::Frame { index, body, at: Instant::now() })
                     }
                     Ok(None) => return,
                     Err(err) => Err(err),
@@ -256,13 +177,7 @@ async fn media(
 async fn refusals(mut recv: quinn::RecvStream, tx: mpsc::Sender<Result<Event>>) {
     loop {
         let event = match read_fod(&mut recv).await {
-            Ok(Some(FodMsg::FrameError {
-                frame_index,
-                reason,
-            })) => Ok(Event::Refused {
-                frame: frame_index,
-                reason,
-            }),
+            Ok(Some(FodMsg::FrameError { frame_index, reason })) => Ok(Event::Refused { frame: frame_index, reason }),
             Ok(Some(msg)) => Err(anyhow!("the server sent {msg:?} on the control stream")),
             Ok(None) => return,
             Err(err) => Err(err),
@@ -275,10 +190,7 @@ async fn refusals(mut recv: quinn::RecvStream, tx: mpsc::Sender<Result<Event>>) 
 }
 
 /// `None` when the stream ended between envelopes; an end inside one names its frame. `docs/CLIENTS.md` §A truncated frame is a failure.
-async fn read_envelope(
-    stream: &mut (impl AsyncRead + Unpin),
-    on_read: &impl Fn(Read),
-) -> Result<Option<(u32, Bytes)>> {
+async fn read_envelope(stream: &mut (impl AsyncRead + Unpin), on_read: &impl Fn(Read)) -> Result<Option<(u32, Bytes)>> {
     let mut head = [0u8; FRAME_HEAD_LEN];
     match read_up_to(stream, &mut head, |_| {}).await? {
         0 => return Ok(None),
@@ -289,21 +201,11 @@ async fn read_envelope(
     let index = u32::from_be_bytes(head[4..].try_into()?);
     let mut body = vec![0u8; len - INDEX_LEN];
     let total = (FRAME_HEAD_LEN + body.len()) as u64;
-    let on_body = |n: usize| {
-        on_read(Read {
-            frame: index,
-            read: (FRAME_HEAD_LEN + n) as u64,
-            len: total,
-            at: Instant::now(),
-        })
-    };
+    let on_body = |n: usize| on_read(Read { frame: index, read: (FRAME_HEAD_LEN + n) as u64, len: total, at: Instant::now() });
     on_body(0);
     let n = read_up_to(stream, &mut body, on_body).await?;
     if n < body.len() {
-        bail!(
-            "frame {index} truncated: the stream ended after {n} of its {} bytes",
-            body.len()
-        );
+        bail!("frame {index} truncated: the stream ended after {n} of its {} bytes", body.len());
     }
     Ok(Some((index, body.into())))
 }
@@ -325,11 +227,7 @@ async fn read_fod(recv: &mut quinn::RecvStream) -> Result<Option<FodMsg>> {
 }
 
 /// How many bytes of `buf` were filled before the stream ended; `on_read` hears the count after each read.
-async fn read_up_to(
-    stream: &mut (impl AsyncRead + Unpin),
-    buf: &mut [u8],
-    on_read: impl Fn(usize),
-) -> Result<usize> {
+async fn read_up_to(stream: &mut (impl AsyncRead + Unpin), buf: &mut [u8], on_read: impl Fn(usize)) -> Result<usize> {
     let mut filled = 0;
     while filled < buf.len() {
         match stream.read(&mut buf[filled..]).await? {
@@ -349,10 +247,7 @@ pub(crate) mod tests {
     use std::path::{Path, PathBuf};
     use std::time::Duration;
 
-    const FIXTURE: &str = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd"
-    );
+    const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
 
     /// Envelopes then an end between them read whole and in order; an end inside the head or the
     /// codestream is an error, and inside the codestream it names the frame.
@@ -364,24 +259,13 @@ pub(crate) mod tests {
             wire.extend_from_slice(body);
         }
         let mut stream = &wire[..];
-        assert_eq!(
-            read_envelope(&mut stream, &|_| {}).await.unwrap(),
-            Some((7, Bytes::from_static(b"seven")))
-        );
-        assert_eq!(
-            read_envelope(&mut stream, &|_| {}).await.unwrap(),
-            Some((2, Bytes::new()))
-        );
+        assert_eq!(read_envelope(&mut stream, &|_| {}).await.unwrap(), Some((7, Bytes::from_static(b"seven"))));
+        assert_eq!(read_envelope(&mut stream, &|_| {}).await.unwrap(), Some((2, Bytes::new())));
         assert_eq!(read_envelope(&mut stream, &|_| {}).await.unwrap(), None);
 
-        let cut = read_envelope(&mut &wire[..FRAME_HEAD_LEN + 3], &|_| {})
-            .await
-            .expect_err("a cut codestream was taken");
+        let cut = read_envelope(&mut &wire[..FRAME_HEAD_LEN + 3], &|_| {}).await.expect_err("a cut codestream was taken");
         assert!(cut.to_string().contains("frame 7 truncated"), "{cut}");
-        assert!(
-            read_envelope(&mut &wire[..5], &|_| {}).await.is_err(),
-            "a cut head was taken"
-        );
+        assert!(read_envelope(&mut &wire[..5], &|_| {}).await.is_err(), "a cut head was taken");
     }
 
     /// The read hook hears an envelope's frame from its head on, its bytes read never falling and its last
@@ -393,8 +277,7 @@ pub(crate) mod tests {
         let heard = std::sync::Mutex::new(Vec::new());
         let on_read = |r: Read| heard.lock().unwrap().push((r.frame, r.read, r.len));
         let (mut near, mut far) = tokio::io::duplex(1 << 12);
-        let writer =
-            tokio::spawn(async move { tokio::io::AsyncWriteExt::write_all(&mut far, &wire).await });
+        let writer = tokio::spawn(async move { tokio::io::AsyncWriteExt::write_all(&mut far, &wire).await });
         assert!(read_envelope(&mut near, &on_read).await.unwrap().is_some());
         writer.await.unwrap().unwrap();
         let heard = heard.into_inner().unwrap();
@@ -414,35 +297,14 @@ pub(crate) mod tests {
     /// The server on `series`, on a loopback port, with a fresh certificate; its URL and pin.
     pub(crate) async fn serve(dir: &Path, series: &Path) -> (String, [u8; 32]) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
-        let identity =
-            wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
+        let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
-        identity
-            .certificate_chain()
-            .store_pemfile(&cert)
-            .await
-            .expect("cert.pem");
-        identity
-            .private_key()
-            .store_secret_pemfile(&key)
-            .await
-            .expect("key.pem");
-        let port = std::net::UdpSocket::bind("127.0.0.1:0")
-            .and_then(|s| s.local_addr())
-            .expect("free port")
-            .port();
+        identity.certificate_chain().store_pemfile(&cert).await.expect("cert.pem");
+        identity.private_key().store_secret_pemfile(&key).await.expect("key.pem");
+        let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
-        let args = [
-            "s",
-            "--series",
-            &series,
-            "--port",
-            &port.to_string(),
-            "--bind",
-            "127.0.0.1",
-            "--raw-quic",
-        ];
+        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
         let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat();
         let config = Server::parse_from(args).serve;
         tokio::spawn(series_server::run_server(config, std::future::pending()));
@@ -472,18 +334,7 @@ pub(crate) mod tests {
     /// order; and how many frames each brings.
     fn phases() -> [(FodMsg, usize); 4] {
         let ask = |frame| (FodMsg::RequestFrame { frame }, 1);
-        [
-            (
-                FodMsg::StreamFrames {
-                    from: Some(0),
-                    to: Some(2),
-                },
-                3,
-            ),
-            ask(2),
-            ask(0),
-            ask(1),
-        ]
+        [(FodMsg::StreamFrames { from: Some(0), to: Some(2) }, 3), ask(2), ask(0), ask(1)]
     }
 
     /// `(index, codestream)` in phase order; per-frame streams may land in any order within a fill.
@@ -501,22 +352,14 @@ pub(crate) mod tests {
             got.extend(phase);
         }
         session.ask(99).await.expect("ask");
-        let refused = tokio::time::timeout(Duration::from_secs(10), session.next())
-            .await
-            .expect("no refusal");
-        assert!(
-            matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))),
-            "an out-of-range ask was not refused by name"
-        );
+        let refused = tokio::time::timeout(Duration::from_secs(10), session.next()).await.expect("no refusal");
+        assert!(matches!(refused, Some(Ok(Event::Refused { frame: 99, .. }))), "an out-of-range ask was not refused by name");
         session.close();
         got
     }
 
     async fn next_frame(session: &mut Session) -> (u32, Vec<u8>) {
-        match tokio::time::timeout(Duration::from_secs(10), session.next())
-            .await
-            .expect("a frame stalled")
-        {
+        match tokio::time::timeout(Duration::from_secs(10), session.next()).await.expect("a frame stalled") {
             Some(Ok(Event::Frame { index, body, .. })) => (index, body.to_vec()),
             Some(Ok(Event::Refused { frame, reason })) => panic!("frame {frame} refused: {reason}"),
             Some(Err(err)) => panic!("{err:#}"),
@@ -533,18 +376,10 @@ pub(crate) mod tests {
             .build();
         let endpoint = Endpoint::client(config).expect("client");
         let connection = until_up(|| endpoint.connect(url)).await;
-        let (mut control, _recv) = connection
-            .open_bi()
-            .await
-            .expect("bi")
-            .await
-            .expect("bi ready");
+        let (mut control, _recv) = connection.open_bi().await.expect("bi").await.expect("bi ready");
         let (mut got, mut uni) = (Vec::new(), None);
         for (msg, frames) in phases() {
-            control
-                .write_all(&encode_fod_msg(&msg).unwrap())
-                .await
-                .expect("FoD");
+            control.write_all(&encode_fod_msg(&msg).unwrap()).await.expect("FoD");
             let mut phase = Vec::new();
             while phase.len() < frames {
                 let stream = match &mut uni {
@@ -563,13 +398,7 @@ pub(crate) mod tests {
         got
     }
 
-    pub(crate) async fn until_up<
-        T,
-        E: std::fmt::Debug,
-        F: std::future::Future<Output = Result<T, E>>,
-    >(
-        dial: impl Fn() -> F,
-    ) -> T {
+    pub(crate) async fn until_up<T, E: std::fmt::Debug, F: std::future::Future<Output = Result<T, E>>>(dial: impl Fn() -> F) -> T {
         for _ in 0..50 {
             match dial().await {
                 Ok(up) => return up,
@@ -591,17 +420,11 @@ pub(crate) mod tests {
         let native = native_frames(&url, hash).await;
         let webtransport = webtransport_frames(&url, hash).await;
         std::fs::remove_dir_all(&dir).ok();
-        assert_eq!(
-            native, webtransport,
-            "the native client got other bytes than WebTransport"
-        );
+        assert_eq!(native, webtransport, "the native client got other bytes than WebTransport");
         let order: Vec<u32> = native.iter().map(|(index, _)| *index).collect();
         assert_eq!(order, [0, 1, 2, 2, 0, 1], "not the frames asked");
         for (index, body) in &native {
-            assert_eq!(
-                body, &bundle[*index as usize],
-                "frame {index} is not the bundle's"
-            );
+            assert_eq!(body, &bundle[*index as usize], "frame {index} is not the bundle's");
         }
     }
 
@@ -613,15 +436,10 @@ pub(crate) mod tests {
         let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
         let windows = Windows::default();
         until_up(|| dial(&url, hash, &windows)).await.close();
-        let refused = connect(&url, hash, &windows, b"wt-pacs/0", 1)
-            .await
-            .err()
-            .expect("an unknown ALPN was served");
+        let refused = connect(&url, hash, &windows, b"wt-pacs/0", 1).await.err().expect("an unknown ALPN was served");
         std::fs::remove_dir_all(&dir).ok();
         let code = refused.chain().find_map(|e| match e.downcast_ref() {
-            Some(quinn::ConnectionError::ConnectionClosed(close)) => {
-                Some(u64::from(close.error_code))
-            }
+            Some(quinn::ConnectionError::ConnectionClosed(close)) => Some(u64::from(close.error_code)),
             _ => None,
         });
         assert_eq!(code, Some(0x178), "refused as {refused:#}");

@@ -22,15 +22,7 @@ fn main() -> Result<()> {
             signed: s["signed"].as_bool().context("signed")?,
         };
         let size = |k: &str| cell[k].as_u64().map(|v| v as u32).context("size");
-        let painted = display(&cell["display"]).and_then(|d| {
-            painter.paint(
-                &frame,
-                &d,
-                size("width")?,
-                size("height")?,
-                cell["dpr"].as_f64().context("dpr")?,
-            )
-        });
+        let painted = display(&cell["display"]).and_then(|d| painter.paint(&frame, &d, size("width")?, size("height")?, cell["dpr"].as_f64().context("dpr")?));
         match painted {
             Ok(rgba) => std::fs::write(out.join(format!("{i}.rgba")), rgba)?,
             Err(e) => std::fs::write(out.join(format!("{i}.error")), format!("{e:#}"))?,
@@ -43,11 +35,7 @@ fn main() -> Result<()> {
 fn display(d: &Value) -> Result<Display> {
     let num = |v: &Value, k: &str, or: f64| v.get(k).and_then(Value::as_f64).unwrap_or(or);
     let flag = |v: &Value, k: &str| v.get(k).and_then(Value::as_bool).unwrap_or(false);
-    let photometric = match d
-        .get("photometric")
-        .and_then(Value::as_str)
-        .unwrap_or("MONOCHROME2")
-    {
+    let photometric = match d.get("photometric").and_then(Value::as_str).unwrap_or("MONOCHROME2") {
         "MONOCHROME1" => Photometric::Monochrome1,
         "MONOCHROME2" => Photometric::Monochrome2,
         "RGB" => Photometric::Rgb,
@@ -58,17 +46,11 @@ fn display(d: &Value) -> Result<Display> {
         Some(v) => Some(Voi {
             center: num(v, "center", f64::NAN),
             width: num(v, "width", f64::NAN),
-            function: match v
-                .get("function")
-                .and_then(Value::as_str)
-                .unwrap_or("LINEAR")
-            {
+            function: match v.get("function").and_then(Value::as_str).unwrap_or("LINEAR") {
                 "LINEAR" => Function::Linear,
                 "LINEAR_EXACT" => Function::LinearExact,
                 "SIGMOID" => Function::Sigmoid,
-                f => anyhow::bail!(
-                    "VOI LUT function {f} is not one of LINEAR, LINEAR_EXACT, SIGMOID"
-                ),
+                f => anyhow::bail!("VOI LUT function {f} is not one of LINEAR, LINEAR_EXACT, SIGMOID"),
             },
         }),
     };

@@ -1,8 +1,8 @@
+#[cfg(feature = "decode")]
+pub mod decode;
 pub mod cache;
 pub mod clock;
 pub mod count;
-#[cfg(feature = "decode")]
-pub mod decode;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 pub mod netlink;
 #[cfg(feature = "paint")]

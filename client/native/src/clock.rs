@@ -14,18 +14,12 @@ pub struct Cine {
 
 impl Cine {
     pub fn new(hz: f64, count: usize, start: Instant) -> Self {
-        Self {
-            start,
-            period: Duration::from_secs_f64(1.0 / hz),
-            count: count.max(1),
-            last: None,
-        }
+        Self { start, period: Duration::from_secs_f64(1.0 / hz), count: count.max(1), last: None }
     }
 
     /// `n` of the frame due at `now`, its index, and how many due before it were passed over; `None` if already shown.
     pub fn tick(&mut self, now: Instant) -> Option<(u64, usize, u64)> {
-        let n = (now.saturating_duration_since(self.start).as_secs_f64()
-            / self.period.as_secs_f64()) as u64;
+        let n = (now.saturating_duration_since(self.start).as_secs_f64() / self.period.as_secs_f64()) as u64;
         let first = self.last.map_or(0, |l| l + 1);
         if n < first {
             return None;
@@ -58,11 +52,7 @@ pub struct Busy {
 
 impl Busy {
     pub fn new(start: Instant, every: Duration, block: Duration) -> Self {
-        Self {
-            next: start,
-            every,
-            block,
-        }
+        Self { next: start, every, block }
     }
 
     /// When a block is due, spins through it and returns true. Blocks keep their schedule: the next is due `every`
@@ -99,11 +89,7 @@ mod tests {
         let mut cine = Cine::new(10.0, 3, t0);
         assert_eq!(cine.tick(t0), Some((0, 0, 0)));
         assert_eq!(cine.tick(t0 + 250 * MS), Some((2, 2, 1)));
-        assert_eq!(
-            cine.tick(t0 + 290 * MS),
-            None,
-            "a frame due was shown twice"
-        );
+        assert_eq!(cine.tick(t0 + 290 * MS), None, "a frame due was shown twice");
         assert_eq!(cine.next(), t0 + 300 * MS);
         assert_eq!(cine.tick(t0 + 730 * MS), Some((7, 1, 4)));
         assert_eq!(cine.tick(t0 + 800 * MS), Some((8, 2, 0)));
@@ -130,10 +116,7 @@ mod tests {
         let late = t0 + 70 * MS;
         let before = Instant::now();
         assert!(busy.run(late));
-        assert!(
-            before.elapsed() >= 20 * MS,
-            "the block was shorter than its length"
-        );
+        assert!(before.elapsed() >= 20 * MS, "the block was shorter than its length");
         assert_eq!(busy.next(), t0 + 100 * MS);
     }
 }

@@ -19,11 +19,7 @@ pub fn digests(metadata: &str) -> Result<Option<Vec<u64>>> {
     }
     let frames = digests["frames"].as_array().context("digests.frames")?;
     let hex = |d: &Value| u64::from_str_radix(d.as_str()?, 16).ok();
-    frames
-        .iter()
-        .map(|d| hex(d).with_context(|| format!("digest {d}")))
-        .collect::<Result<_>>()
-        .map(Some)
+    frames.iter().map(|d| hex(d).with_context(|| format!("digest {d}"))).collect::<Result<_>>().map(Some)
 }
 
 /// `samples` as the decoder hands them on.
@@ -43,9 +39,7 @@ mod tests {
     /// paths, over the bytes `client/decode/xxh3.test.mjs` hashes.
     #[test]
     fn the_hash_is_pythons_xxh3_64() {
-        let data: Vec<u8> = (0..3 * 16384 + 4099u32)
-            .map(|i| (i.wrapping_mul(2654435761) >> 13) as u8)
-            .collect();
+        let data: Vec<u8> = (0..3 * 16384 + 4099u32).map(|i| (i.wrapping_mul(2654435761) >> 13) as u8).collect();
         for (len, want) in [
             (0, 0x2d06800538d394c2),
             (1, 0xc44bdff4074eecdb),
@@ -73,18 +67,8 @@ mod tests {
     fn digests_are_read_only_in_xxh3_64() {
         let read = |json: &str| digests(json).map_err(|e| e.to_string());
         let frames = r#""frames": ["750932eabd34755e", "0000000000000001"]"#;
-        assert_eq!(
-            read(&format!(
-                r#"{{"digests": {{"algorithm": "xxh3-64", {frames}}}}}"#
-            )),
-            Ok(Some(vec![0x750932eabd34755e, 1]))
-        );
-        assert_eq!(
-            read(&format!(
-                r#"{{"digests": {{"algorithm": "md5", {frames}}}}}"#
-            )),
-            Ok(None)
-        );
+        assert_eq!(read(&format!(r#"{{"digests": {{"algorithm": "xxh3-64", {frames}}}}}"#)), Ok(Some(vec![0x750932eabd34755e, 1])));
+        assert_eq!(read(&format!(r#"{{"digests": {{"algorithm": "md5", {frames}}}}}"#)), Ok(None));
         assert_eq!(read(r#"{"frameCount": 3}"#), Ok(None));
         assert!(read(r#"{"digests": {"algorithm": "xxh3-64", "frames": ["xyz"]}}"#).is_err());
     }
