@@ -1,6 +1,6 @@
 # Does a client keep-alive move C0's fill on Wi-Fi lost, where C0 already dies?
 
-*Pre-registered 2026-12-25 00:20 UTC, before the first counted run, by the session that runs it (it wrote neither the
+*Pre-registered 2026-12-24 23:56 UTC (`1da9f5afc`), before the first counted run, by the session that runs it (it wrote neither the
 switch client's flag nor the emulation). The rerun of [`client-keep-alive.md`](client-keep-alive.md)'s cell on the
 emulation where C0's fill died ([`migration-arms-emulated.md`](migration-arms-emulated.md)): that page's cell did not
 reproduce the case (C0 died in 4 of 20), and its reason, the route back sooner, is corrected there (both emulations add
