@@ -1,0 +1,28 @@
+{
+ "input": 162,
+ "read": 8581408,
+ "w5m": 0,
+ "w1h": 115055,
+ "out": 43787,
+ "requests": 84,
+ "side_requests": 0,
+ "start_load": 44242,
+ "peak_context": 144466,
+ "idle_over_5m": 6,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.5131,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T10:36:38.880Z",
+ "through": "2026-12-24T11:48:01.963Z",
+ "session_id": "c54bb4f8-bf39-503b-b465-9df96397829e",
+ "line": "usage: 84 requests (0 subagent), read 8581k, write 0 5m + 115k 1h, input 162, output 44k, start load 44k, peak context 144k, 0 misses (0 rewritten), 6 waits over 5 min, 0 compactions, ~$3.51 at list price, claude-opus-5-5, through 2026-12-24 11:48 UTC",
+ "branch": "claude/native-shared-switch-parts",
+ "remote_session": "cse_01BSzJmwAKrEduu2LpPLNPq8",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
