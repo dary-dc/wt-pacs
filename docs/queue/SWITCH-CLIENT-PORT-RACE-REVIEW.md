@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 12:14 UTC
-heartbeat: 2026-12-24 12:14 UTC
+heartbeat: 2026-12-24 12:15 UTC
 by: gFu4x27E
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 12:15 UTC: checked: row's diff 9926a3b53..a8119b19f is docs only (§7.4, line doc); show-runs.tsv recomputed (54 suites, 1242 servers, 0 bind fails, 37673 shared round 4, 4 slow-link fails); run_server binds inside (build_endpoint), takes no socket: confirmed. Next: forced collision rerun interleaved (server/socket/none x3, seeded order) from force-taken.patch at 9926a3b53 into docs/queue/SWITCH-CLIENT-PORT-RACE-REVIEW/forced-interleaved.txt
 2026-12-24 12:14 UTC: claimed. Next: the brief.
 
 ## Result
