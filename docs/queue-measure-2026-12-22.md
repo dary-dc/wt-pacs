@@ -77,7 +77,9 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | APP-CLIENT-COST-EMULATED-REVIEW | 12-24 02:20 | APP-CLIENT-COST-EMULATED done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
-| EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
+| EXACT-IN-ITS-OWN-FILE-FIX (appended by EXACT-IN-ITS-OWN-FILE-REVIEW, 12-24) | 12-24 03:40 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/one-downloader-design`, PR 761 updated | 12-26 20:00 |
+| EXACT-IN-ITS-OWN-FILE-FIX-REVIEW | 12-24 03:40 | EXACT-IN-ITS-OWN-FILE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-FIX-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
 | EXACT-OWN-FILE-BUILD-REVIEW (**held**: the owner's) | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -5792,6 +5794,23 @@ Correct the recommendation in place, saying what it was and why it changed. If t
 ### EXACT-IN-ITS-OWN-FILE-REVIEW
 
 Blind, §Reviews.
+
+### EXACT-IN-ITS-OWN-FILE-FIX (appended by EXACT-IN-ITS-OWN-FILE-REVIEW, 2026-12-24)
+
+*Decides:* what one downloader with the exact frames in their own file costs against today, so the owner's call on the
+held build rests on the whole count. *Plan* (`docs/queue/EXACT-IN-ITS-OWN-FILE-REVIEW/findings.md`). Docs only, on
+`claude/one-downloader-design`, in `one-downloader-design.md`, nothing built or run. (1) B1: §6.1 gains a net-against-today line for
+(a), (b) and (c) in §3's terms (removed: the instance's 30, `pairFetched` kept; added: E's 28 client and 31 server, then §6.1's
+own), the run-time parts beside it (workers, sessions, admission places, fetches at load); §3's E column filled from it; the
+page's decision answered under separate files in one sentence (simpler at run time, not in code, if the count says so); §For
+the owner states the net, not only the increment over E. (2) M1: §6.1's (b) column says it needs `--root`, and under
+`--series` names the exact file by (a)'s flag, with its count and what `?exact=` under `--series` does. (3) m1, m2: the
+container verdict labelled *proposed* as its page labels it; (c)'s case for the AV1 view's file is the packer and the
+parser, MP4's open being a tie. `design.md`'s line and the transport line doc follow if a number they carry moves.
+
+### EXACT-IN-ITS-OWN-FILE-FIX-REVIEW
+
+Blind, §Reviews: each count recomputed from §3 and §6.1, the `--series` case read in `server.rs`, nothing else changed.
 
 ### EXACT-OWN-FILE-BUILD (appended by EXACT-IN-ITS-OWN-FILE, 2026-12-24; held for the owner)
 
