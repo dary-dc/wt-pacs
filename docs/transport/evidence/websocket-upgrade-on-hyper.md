@@ -55,3 +55,6 @@ this container; nothing past it.
 two-sided. **Over** if p < 0.05 with B the slower *and* run 1's median rule also reads over; **within** otherwise. The first picture by
 run 1's rule. Everything else as run 1: the same binaries, script, fixture and host, **60 rounds**, rows
 `lab/reports-in-server/rows/ws-timed-1224-run2.tsv`.
+**The first attempt at run 2 stalled** at round 18 (53 rows, `ws-timed-1224-run2-stalled.tsv`, not read): B's server could not bind
+its TCP port, taken although its UDP one was free, and the script waited for it without end. The script now picks a port free for
+both and starts a server that exits again; run 2 was then run whole from round 1, nothing else changed.

@@ -37,11 +37,21 @@ times() { sed -n 's/.*fill \([0-9]*\) ms, first exact on screen \([0-9]*\) ms.*/
 run() {
   local arm=$1 round=$2 bin=$CARGO_TARGET_DIR/release/series-server port out
   [[ $arm == B ]] || bin=$PARENT
-  port=$(python3 -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
-  : >"$T/server.log"
-  "$bin" --port "$port" --bind 127.0.0.1 --series "$T/s.sbnd" --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" --websocket >"$T/server.log" 2>&1 &
-  SERVER=$!
-  until grep -q transport= "$T/server.log"; do sleep 0.05; done
+  # A port free for UDP and TCP alike, since the WebSocket binds the QUIC port's number; a server that exits is started again.
+  while :; do
+    port=$(python3 -c 'import socket
+while True:
+    u = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); u.bind(("127.0.0.1", 0)); p = u.getsockname()[1]
+    try:
+        socket.socket().bind(("127.0.0.1", p)); print(p); break
+    except OSError: pass')
+    : >"$T/server.log"
+    "$bin" --port "$port" --bind 127.0.0.1 --series "$T/s.sbnd" --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" --websocket >"$T/server.log" 2>&1 &
+    SERVER=$!
+    until grep -q transport= "$T/server.log" || ! kill -0 "$SERVER" 2>/dev/null; do sleep 0.05; done
+    grep -q transport= "$T/server.log" && break
+    echo "the $arm server did not start on $port: $(tail -n 1 "$T/server.log")" >&2
+  done
   printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s", "client": "ts"}\n' "$port" "$hash" >"$T/transport.json"
   out=$(node client/viewer/check.mjs --url "$PAGE" --decoder htj2k --client ws 2>&1 || true)
   # A run whose check failed anything, its page not on the WebSocket included, gives no times.
