@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-24 11:00 UTC
-heartbeat: 2026-12-24 11:08 UTC
+heartbeat: 2026-12-24 11:24 UTC
 by: MBAmEaPE
 outputs: claude/visit-records-switches 58bc4e0bd, PR 798
 
@@ -13,3 +13,10 @@ outputs: claude/visit-records-switches 58bc4e0bd, PR 798
 2026-12-24 11:00 UTC: claimed. Next: the brief.
 
 ## Result
+
+B1 is closed on `claude/visit-records-switches` at `58bc4e0bd` (PR 798 updated). `5beca62fa` drops the swap in `lab/safari-session/macos_build.py` for `user_timeout()`, which 816 removed. It also makes `safari-session.md` §The server on macOS name the listener's `TCP_USER_TIMEOUT` swap. `58bc4e0bd` puts the client line doc back within 12 288 bytes (12 282).
+Checked: the script exits 0 on the tip ("3 Linux-only calls replaced"), and `git diff --stat` shows only the swapped lines in frame_store.rs and websocket.rs. Server `cargo test` and 798's tests are green (downloader, consumer, view-worker, controller, telemetry, window, visit_kept, dev-server, budget). The review's 8 mutants were redone on the tip and all 8 were killed (`docs/queue/VISIT-RECORDS-MACOS-BUILD/mutants.py`).
+CI: the push matched `breaks-across-drops`' paths, not `breaks-pair-drop`'s, which do not include the script. Run 51570932729 passed the macOS build step and ended green. That is behaviour only, and no row from it is quoted. The gate on the `claude/release-g6-left-out-798` mirror failed at `5beca62fa` (run 51571015748) only on the line doc's size. At `58bc4e0bd` (run 51571582569) it is green. A scratch merge onto `claude/release-v0` is clean, with every line doc within size.
+Not run here: the local gate, which stops at its WASM prerequisite (`gate.log`). CI's gate was read instead.
+Fixtures: a cloud container (Rust, Node, Python), no WASM build, no browser, no macOS compiler; GitHub's macOS runner for the build step. Nothing timed.
+In plain words: a lab script that lets the server build on Mac test machines still tried to replace a line of code that another change had already removed, so the Mac test jobs on this branch could not start. That one stale entry is gone, the Mac build passes again on GitHub's machines, and nothing in the product changed. The review row is next.
