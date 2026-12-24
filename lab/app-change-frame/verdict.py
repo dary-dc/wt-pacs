@@ -56,7 +56,10 @@ def compose(out):
                           "sent": sent[d.name], "marks": {k: m["bytes"] for k, m in marks.items()}}))
     for a, b in zip(visits[::2], visits[1::2]):
         change, plain = (a, b) if a.name.endswith("change") else (b, a)
-        print(json.dumps({"pair": [a.name, b.name], "sent_per_needed": round(sent[change.name] / sent[plain.name], 3)}))
+        marks = {m["event"]: m["bytes"] for m in map(json.loads, open(change / "changes.jsonl"))}
+        left = {e: marks[e] - marks["go"] for e in ("wifi-disabled", "wifi-enabled") if e in marks}
+        print(json.dumps({"pair": [a.name, b.name], "sent_per_needed": round(sent[change.name] / sent[plain.name], 3),
+                          "on_wire": {e: ON_WIRE <= n < sent[plain.name] for e, n in left.items()}}))
 
 
 if __name__ == "__main__":
