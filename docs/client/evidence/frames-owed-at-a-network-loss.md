@@ -53,7 +53,7 @@ check's spread (the phone's `date` read between two host reads); it is capped by
 can come a read's lag before the stamp; the lag is not bounded here, and a lag past the clock check's half spread moves
 the loss's earliest later than the truth. That puts the true removal **earlier** than the interval, the safe side for
 the rule (§3): a frame owed at a later moment was owed at an earlier one, and the residue has longer to drain (*derived*;
-amended 2026-12-25 at the fix review's m3). The loss also carries the clock checks either side of its removals (the last
+amended 2026-12-24 23:55 at the fix review's m3). The loss also carries the clock checks either side of its removals (the last
 ending before the first's receipt, the first starting after the last's): their offsets' distance and their half spreads
 summed (`loss.clocksApart`), for rule 3 below.
 
@@ -70,7 +70,7 @@ bytes came after the loss. Cell S's "steps painted after Wi-Fi off", which count
 
 ## 3. The void rule
 
-*Amended 2026-12-25 00:30, before any counted run, at the second blind review* (its findings B1, M1, m1 to m4 on the
+*Amended 2026-12-24 23:55, before any counted run, at the second blind review* (its findings B1, M1, m1 to m4 on the
 work ledger; the form it read is `f84ca683c`). That form voided a round when **bytes came across the loss** (any frame's
 last byte between the two polls below). With polls about 100 ms apart that asked for no frame for 0.4–0.65 s around the
 address removal, so it dropped the rounds whose new path delivered fast: a void reason that **follows the outcome** the
@@ -158,7 +158,7 @@ Android emulator shows behaviour only: no time from it is a phone's (§7).
 `.github/workflows/frames-owed-on-android.yml` runs cell O in the emulator's Chrome (Android 16 `google_apis` x86_64
 image, Chrome 133, 4 GiB) on a GitHub runner against the commit's own images, two pairs on two synthetic HTJ2K series:
 `ramp` (160 frames of 1024², lossless) and `small` (24 frames of 128²). Its first step runs the tests and requires a
-mutant of the void rule to fail them (run 1 and run 2: `owed == 0` never void; from §3's first amendment: rule 5 dropped; from its 2026-12-25 one: rule 6's bound dropped). **Behaviour only: no time here is a phone's.**
+mutant of the void rule to fail them (run 1 and run 2: `owed == 0` never void; from §3's first amendment: rule 5 dropped; from its 2026-12-24 23:55 one: rule 6's bound dropped). **Behaviour only: no time here is a phone's.**
 
 **Run 1** (2026-12-24, run 51666156095, commit `a7fa4083d`, on demand's command 0.5 s before frame 8's ask): 8 opens,
 none failed (`raw/frames-owed-at-a-network-loss/emulator-1/`).
@@ -220,11 +220,11 @@ on `ip monitor`, its address order and its link's behaviour are not shown by it.
 What it shows: *bytes came across the loss* on a round of its own. There the frames that came 336 ms after the loss's
 earliest came after the old path had stopped (flat from before the loss), so they most likely rode the new path: the
 rule voided a round whose new path delivered by the poll after the loss, an error toward void that follows the outcome
-(*derived* from its rows; §3's amendment of 2026-12-25 removes it; m4 of the second review corrected this row's times in
+(*derived* from its rows; §3's amendment of 2026-12-24 23:55 removes it; m4 of the second review corrected this row's times in
 place: "at 336 ms, inside the rule's 0.2 s" read the poll's start against the earliest, not the rule's bound). A valid *on demand* round is still not shown on the emulator (its series has no groups).
 No time here is a phone's.
 
-*Run 4 read again by §3 as amended 2026-12-25* (not rerun; its rows' losses recomputed from its phone's events by the
+*Run 4 read again by §3 as amended 2026-12-24 23:55* (not rerun; its rows' losses recomputed from its phone's events by the
 new `loss_at`, which adds the clock checks; `raw/frames-owed-at-a-network-loss/emulator-4/read-by-the-count-bound.txt`):
 the same eight loss spans; every round's clock checks agree (offsets 0.1–15.9 ms apart against 13.9–32.2 ms of half
 spreads summed).
