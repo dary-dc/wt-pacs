@@ -1,0 +1,53 @@
+scripts/gate.sh stops at its prerequisites here (no WASM client); gate.sh's repo and server steps run as it runs them
+== 5d1453d3a docs/lines/transport: the loss bound's first round fixed, not rerun (T
+-- comment budget
+comment budget ok
+exit 0
+-- line docs
+line docs checked
+-- links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 503 files, 5250 links, 6287 backticked paths (423 named beside their commit or removal); 3 unresolved
+OK
+-- cargo test default
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+      1 test result: ok. 166 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.54s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+-- cargo test telemetry
+      2 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+      1 test result: ok. 172 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.55s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.81s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+-- check no io_uring
+0
+-- check cert-compression
+0
+== 8d8f81d40 Merge claude/release-gather-4 into claude/release-v0 (#782, holds 770)
+-- comment budget
+comment budget ok
+exit 0
+-- line docs
+line docs checked
+-- links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 503 files, 5256 links, 6286 backticked paths (423 named beside their commit or removal); 3 unresolved
+OK
+== 6cf1d9535 docs/transport: bbr-clock-at-start §8 corrected in place: the bound's
+-- comment budget
+comment budget ok
+exit 0
+-- line docs
+line docs checked
+-- links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 502 files, 5223 links, 6265 backticked paths (414 named beside their commit or removal); 3 unresolved
+OK
