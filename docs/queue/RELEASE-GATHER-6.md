@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 09:36 UTC
-heartbeat: 2026-12-24 09:36 UTC
+heartbeat: 2026-12-24 09:39 UTC
 by: gnbrjdT7
-outputs: (none yet)
+outputs: claude/release-gather-6 69eaba054, PR not yet
 
 ## Plan
 
@@ -18,6 +18,7 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 
 ## Resume
 
+2026-12-24 09:39 UTC: merged on claude/release-gather-6 69eaba054: 790 791 810 800 807 804 792 808 811 (811 conflict with 791 resolved: WS_URL kept, exact gone); 805 left out (code conflict with 751's telemetry). Next: 813 787 801 814 815 802 798 795 799 via scratchpad m.sh, then BY-HAND/NEW-MACHINE EXACT_SERIES lines, line docs, gate, CI, PR
 2026-12-24 09:36 UTC: claimed. Next: the brief.
 
 ## Result
