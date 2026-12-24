@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 15:11 UTC
-heartbeat: 2026-12-24 15:11 UTC
+heartbeat: 2026-12-24 15:13 UTC
 by: EPMJsFQG
-outputs: (none yet)
+outputs: claude/release-by-hand-reports-fix-review e3654ac54
 
 ## Plan
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-24 15:13 UTC: diff scope ok (server-alone.md:230 + line doc); check_links clean on merge e3654ac54 (074686030 onto 6280cb2bf), mutant (phrase dropped) flagged; run 51607013910 green on 8a184d6ea; release.md 12 349 bytes on e3654ac54, over 12 288; mirror pushed to claude/release-by-hand-reports-fix-review. Next: read its gate run (gh api repos/dary-dc/wt-pacs/actions/runs?head_sha=...), findings, result
 2026-12-24 15:11 UTC: claimed. Next: the brief.
 
 ## Result
