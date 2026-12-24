@@ -1,0 +1,28 @@
+{
+ "input": 192,
+ "read": 14743242,
+ "w5m": 0,
+ "w1h": 186715,
+ "out": 87245,
+ "requests": 101,
+ "side_requests": 0,
+ "start_load": 44242,
+ "peak_context": 216126,
+ "idle_over_5m": 4,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 6.188,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T22:17:03.577Z",
+ "through": "2026-12-24T23:10:50.114Z",
+ "session_id": "63513084-8cc1-544e-a7de-d84927a598cd",
+ "line": "usage: 101 requests (0 subagent), read 14743k, write 0 5m + 187k 1h, input 192, output 87k, start load 44k, peak context 216k, 0 misses (0 rewritten), 4 waits over 5 min, 0 compactions, ~$6.19 at list price, claude-opus-5-5, through 2026-12-24 23:10 UTC",
+ "branch": "claude/phone-switch-frames-owed",
+ "remote_session": "cse_01BSzJmwNPtGeeL8LAjRSf99",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
