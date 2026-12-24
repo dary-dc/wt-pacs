@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:45 UTC
-heartbeat: 2026-12-24 21:24 UTC
+heartbeat: 2026-12-24 21:34 UTC
 by: XvgBPSd7
 outputs: claude/phone-switch-frames-owed, PR 827
 
 ## Resume
 
+2026-12-24 21:34 UTC: waiting on emulator run 51669513662 (b7c976153); next: its rows to raw/frames-owed-at-a-network-loss/emulator-2, page §7, PR body, done
 2026-12-24 21:24 UTC: b7c976153 on demand's loss at frame 8's ask (run 1 showed the emulator's 20 ms command lost Wi-Fi before the ask); run 1 rows committed; next: emulator run 2 on b7c976153, its rows to raw/.../emulator-2, page §7, done
 2026-12-24 21:13 UTC: waiting on emulator run 51666156095 (images building); next: rows into docs/client/evidence/raw/frames-owed-at-a-network-loss/, page §7, done
 2026-12-24 21:03 UTC: f72fc0a72 line doc; PR 827 draft; waiting on emulator run 51666156095; next: rows into docs/client/evidence/raw/frames-owed-at-a-network-loss/, page §7, done
