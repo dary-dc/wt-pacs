@@ -227,7 +227,7 @@ server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
 ## Reports kept by the server (2026-12-24)
 
 **Decides:** where a by-hand host keeps visit reports, now that the web image has no receiver. **Found:** on the release
-build's tip the page still rendered `deploy/nginx/visit-report.conf`, which the image no longer holds, and checked `GET
+build's tip the page still rendered `deploy/nginx/visit-report.conf`, which the image no longer holds (removed by PR 795), and checked `GET
 /visit-report`, which no site answers. **Changed** (the simplest form, as compose does it): the server's container gets
 `VISIT_REPORTS` and `/var/lib/wt-pacs-reports` at `/reports` (uid 10001, `0700`), so `server-start.sh` passes `--reports`
 and names `reports_url` in each transport file; the site loses its receiver, its inner listen and the `INNER` setting,
