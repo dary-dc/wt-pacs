@@ -118,7 +118,10 @@ visit() {
     adb shell "run-as $COMPOSE mkdir -p files"
     adb shell "run-as $COMPOSE sh -c 'cat > files/visit.json'" <"$OUT/compose/visit.json"
   fi
-  rm -f "$dir/stop"
+  rm -f "$dir/stop" "$dir/before.jsonl"
+  touch "$dir/before-stop"
+  # shellcheck disable=SC2086
+  python3 -I "$HERE/sample.py" "$dir/before.jsonl" "$dir/before-stop" $prefixes
   # shellcheck disable=SC2086
   python3 -I "$HERE/sample.py" "$dir/samples.jsonl" "$dir/stop" $prefixes &
   local sampler=$!

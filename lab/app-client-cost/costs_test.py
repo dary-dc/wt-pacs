@@ -1,6 +1,10 @@
 import unittest
 
-from costs import cost, exact_page, ratios
+import json
+import tempfile
+from pathlib import Path
+
+from costs import before_launch, cost, exact_page, ratios
 from sample import processes, ticks
 
 
@@ -19,15 +23,29 @@ class Sample(unittest.TestCase):
 
 
 class Cost(unittest.TestCase):
-    def test_peak_after_and_ticks_less_the_first_sample(self):
-        """Peak is the largest sum, after the last; a pid in the first sample counts only its ticks since."""
+    def test_peak_after_and_ticks_less_before_the_launch(self):
+        """Peak is the largest sum, after the last; a pid running before the launch counts only its ticks since, any other from zero."""
         samples = [
             {"procs": [{"name": "a", "pid": 1, "pss_kb": 100, "ticks": 50}]},
             {"procs": [{"name": "a", "pid": 1, "pss_kb": 300, "ticks": 80}, {"name": "b", "pid": 2, "pss_kb": 200, "ticks": 20}]},
             {"procs": [{"name": "a", "pid": 1, "pss_kb": 150, "ticks": 90}]},
         ]
-        got = cost(samples)
+        got = cost(samples, {1: 50})
         self.assertEqual((got["peak_kb"], got["after_kb"], got["cpu_ticks"]), (500, 150, 60))
+        self.assertEqual(cost(samples, {})["cpu_ticks"], 110)
+
+    def test_a_launch_caught_by_the_first_sample_keeps_its_ticks(self):
+        """Without a pre-launch sample, the arm's own package counts from zero and the provider's processes from the first sample."""
+        samples = [
+            {"procs": [{"name": "net.wtpacs.composeapp", "pid": 7, "pss_kb": 1, "ticks": 207},
+                       {"name": "com.google.android.webview:webview_service", "pid": 3, "pss_kb": 1, "ticks": 6}]},
+            {"procs": [{"name": "net.wtpacs.composeapp", "pid": 7, "pss_kb": 1, "ticks": 450},
+                       {"name": "com.google.android.webview:webview_service", "pid": 3, "pss_kb": 1, "ticks": 9}]},
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(before_launch(Path(d), "compose", samples), {3: 6})
+            (Path(d) / "before.jsonl").write_text(json.dumps({"procs": [{"name": "x", "pid": 3, "pss_kb": 1, "ticks": 5}]}) + "\n")
+            self.assertEqual(before_launch(Path(d), "compose", samples), {3: 5})
 
     def test_exact_page_needs_every_frame_exact(self):
         """A page result is exact only when every frame arrived and matched, with no error."""
