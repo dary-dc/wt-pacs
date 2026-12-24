@@ -50,5 +50,5 @@ browser, no macOS compiler, so the full gate was not run here and CI's gate runs
 * **m1.** `DownloaderClient.connect()` forwards `onEnded`, which no product caller passes since the exact series stopped (B1 of the earlier
   review); no test covers it. Either a test or `onEnded` on `join` only.
 * **m2.** 805 and 798 together onto `release-v0` + 816 conflict in text only: `downloader.test.mjs`'s closing summary line and
-  `docs/lines/client.md` (12 493 bytes on the 805 side of that merge). The gather that takes both resolves and trims.
+  `docs/lines/client.md` (12 493 bytes with both in). The gather that takes both resolves and trims.
 * **m3.** `macos_build.py` writes each file as it goes, so a failing swap leaves the earlier ones applied. Harmless on a CI runner.
