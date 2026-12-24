@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 06:28 UTC
-heartbeat: 2026-12-24 07:22 UTC
+heartbeat: 2026-12-24 07:23 UTC
 by: VL2mQFNV
-outputs: claude/idle-session-redial, 144119210
+outputs: claude/idle-session-redial, 04ade207c, PR 814
 
 ## Resume
 
@@ -15,3 +15,12 @@ outputs: claude/idle-session-redial, 144119210
 2026-12-24 06:28 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Branch `claude/idle-session-redial` at `04ade207c`, draft PR 814 into `claude/release-v0`.
+* Fix (a): the three trial cores' identical session loops are one, `native_client::view::sessions`; after a session ends it dials again only once the want (frames not held) is not empty. 212 lines out, 126 in.
+* Check: `view::tests::an_idle_viewer_dials_no_new_session` (server idle 300 ms; one session through three idle timeouts; next ask answered on one dial); mutated to the old loop it fails. 15/15 and 40/40 green locally; one earlier `decode:: view::` run hung at 06:36 and was not reproduced in 55 runs (which test unknown).
+* Measured (protocol pushed first at `cb8205506`; run 51528024948 at `144119210`; one Android 36 emulator, Compose, loopback, behaviour only): a vs b (a + quinn keep-alive 10 s), 12 visits interleaved, seeded. Next ask after 60 s idle: a median 151.6 ms, b 176.7 ms, read to the visit's 50 ms poll: a tie, so a (simpler) wins. a: 2 sessions a visit, none dialled while idle; b: 1, never ended. Datagrams a visit b/a 1.00x.
+* Compose's 3 plain visits rerun on a: one session each (47 800-47 914 datagrams, all 56 frames), no "accept control bidi: timed out" connection; PR 813's twins had four each.
+* Gate: parts native and lab green here; product part not run (no wasm-pack in the container; not installed by rule).
+* Docs: `docs/native/evidence/idle-session-redial.md` (protocol, rows, verdict), `docs/native/design.md` §Decided, `docs/lines/native.md`.
+For the owner: the app no longer reconnects every 30 s while nobody is asking for images; it reconnects when the reader next asks. Keeping one connection alive instead was no faster on the emulator. On a phone the first image after a long pause may wait one extra round trip: not measured.
