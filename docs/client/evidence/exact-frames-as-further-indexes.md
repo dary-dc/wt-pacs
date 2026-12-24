@@ -276,18 +276,66 @@ choice between one downloader (E) and two with the pause (PR, PRS). The protocol
 * *Leads to*: the outcome table of §The decision. E against PRS goes to the owner as a table, with the code each adds and
   removes once the pause is gone.
 
+### The recount's result (measured 2026-12-24 00:07 to 01:56 UTC, after its pre-registration `12ff58838`, 00:07:08)
+
+1 152 visits on the tree above: 24 rounds of DEEP18 and LTE, 48 of LOSS and CLEAN; **no error, 6 void** (the link relay's
+self-timing; REL 5, PR 1). Rows [`recount-1224.jsonl`](../../../lab/one-bundle/rows/recount-1224.jsonl); the rule
+[`recount-1224-rule.txt`](../../../lab/one-bundle/rows/recount-1224-rule.txt) (at 24 rounds: `recount-1224-rule-24.txt`);
+reported, PRS against PR and E against PRS (`recount-1224-rule-PRS-vs-PR.txt`, `-E-vs-PRS.txt`); summaries against REL, PR
+and PRS (`recount-1224-vs-*.txt`). Figures as §Results: E's round-paired median Δ in ms, its 95 % interval, n.
+
+| form | the press (X), E against PR | J1 (XJ), E against PR | the first picture, E against REL | link bytes (X), E against PR | the rule |
+| --- | --- | --- | --- | --- | --- |
+| DEEP18 | −157 [−191, −129], n 24; margin 141 | −67 [−100, −31], n 24; margin 81 | +1 [−10, +8], n 48 | −0.80 MB [−0.83, −0.77] | **E passes** (at 24) |
+| LTE | −77 [−108, −58], n 24; margin 60 | −45 [−74, +18], n 24; margin 49 | −6 [−23, +3], n 47 | −6 kB [−474, −5] | **E passes** (at 24) |
+| CLEAN | −46 [−77, −24], n 48; margin 36 | −33 [−53, −6], n 48; margin 35 | 0 [−7, +8], n 94 | −5 kB [−7, −4] | **E passes** (at 48) |
+| LOSS | −20 [−70, +116], n 48; margin 123 | −199 [−293, +165], n 47; margin 111; width 458 | −1 [−5, +2], n 94 | −0.61 MB [−0.68, +1.43] | **not decided**, as named before the count: J1's interval over twice its margin at 48 (at 24 the rule read the press over its margin, +158) |
+
+**The predictions:** the press ties or beats PR on every decided form, faster than at the trial's build on DEEP18 (−157
+against −126): the review's M1 lengthening is not seen. J1 ties or beats PR: **held** on DEEP18, LTE and CLEAN. The first
+picture ties REL on every form. Nothing refuted. **E's J1 on LOSS has a tail** (measured): of its 48 visits about a third at
+1.4-1.8 s, the rest 0.62-0.98 s, where PRS's lie at 0.67-1.12 s; not traced (its trace row is appended).
+
+**E against PRS** (reported, the rule's margins, 10 % of PRS's median): the press E faster on every form (DEEP18 −173
+[−256, −143], LTE −86 [−117, −67], CLEAN −31 [−76, −14], LOSS −58 [−100, +40]); J1 ties PRS on DEEP18 (−6 [−28, +56]),
+LTE (−21 [−61, +3]) and CLEAN (+7 [−4, +24], margin 30), and is slower on LOSS (+94 [+36, +320], margin 74, wide). **PRS
+against PR** (reported): J1 faster on every form (DEEP18 −59, LTE −39, CLEAN −39, LOSS −292 ms), the press tied but on LTE,
+where at 24 rounds its interval is wide (+34 [−42, +66], margin 60).
+
+**For the owner's choice** (medians by arm; bytes as sent for each byte needed, X with the fill done, over this run's REL
+median on CLEAN X, 9 669 784 B, derived; XJ is not quoted, its visit ending at J1's paint; CPU the visit's servers', s;
+code lines as each would ship, the lab keys and readings gone, tests, comments and blank lines out, read):
+
+| | the press, ms (DEEP18 / LTE / LOSS / CLEAN) | J1, ms | the first picture | bytes, X | CPU, X | client code | server code |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| REL | 2 151 / 601 / 2 618 / 337 | 1 033 / 503 / 1 351 / 329 | 1 782 / 1 456 / 1 605 / 480 | 1.00 / 1.05 / 1.52 / 1.00 | 0.13 / 0.10 / 0.30 / 0.08 | — | — |
+| PR | 1 407 / 597 / 1 230 / 359 | 808 / 493 / 1 113 / 346 | the release's | 1.08 / 1.05 / 1.08 / 1.00 | 0.13 / 0.10 / 0.15 / 0.08 | +54 −4 (the pause) | 0 |
+| PRS | 1 411 / 594 / 1 254 / 336 | 744 / 487 / 743 / 299 | the release's | 1.08 / 1.05 / 1.11 / 1.00 | 0.13 / 0.10 / 0.16 / 0.08 | PR's and +33 −3 (the cancel) | 0 |
+| E | **1 244 / 504 / 1 173 / 304** | 735 / 449 / 841 / 313 | the release's | **1.00 / 1.05 / 1.02 / 1.00** | 0.11 / 0.10 / 0.15 / 0.07 | removes 53 (the second instance 30, `pairFetched` 14, call sites 9), adds 39 −2 as built | adds 94 −20 as built, of which about 20 the trial's readings; ingest about 12 (theory) |
+
+The code: `git diff -U0` from `524e57ed0` (PR's pause), `914ea66f1..3c720971d` (PRS's cancel) and `d9e6158a4..914ea66f1`
+(E with its fix), each over `client` and `server` before `mod tests {`; E's removals are `one-downloader-design.md` §3's,
+read there. PR's +54 here is the page's +68 with comments and blanks out. The 0.46 MB sent twice on LTE in every arm is
+the release's opening run, whose fix is queued; PR and PRS send 4.2-4.6 MB twice a press on LOSS and DEEP18, E nothing.
+
+*Scope:* one 4-vCPU cloud container, headless Chromium, software decode, the link relay, `dbts_b1`; this container's times
+between interleaved arms, a mechanism's, never a reader's wait; no phone, radio or lab host. **Verdict, by U:§5's rule:**
+E passes every ruled reading on DEEP18, LTE and CLEAN on one build; LOSS is not decided. By the outcome table E goes to
+the owner as the product's design, now with the press, the first picture and the bytes measured at the fix.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
 the product's own client and server under lab switches: the lossless frames served as extra frame numbers of the view's own
-series, on one connection, ranked below the reader's own requests and above the background fill. It did well on most counts:
-the lossless frame came as fast as with today's pause, or faster; the first picture was the same; nothing was sent twice; the
-server did no more work. A jump made just after pressing *Lossless* first came later than with the pause, and the trial gave
-that as the reason two downloaders stay. Traced, it was a flaw in how the trial was built, not in having one connection: the
-server announces each new image with a few bytes that it queued below the lossless image, so the jump's images could not start
-until the lossless one had gone. Fixed, the jump came faster than with the pause on both links the rule decides (by about a
-tenth of a second on the slow, deep-buffered link and a fifteenth on the LTE-like one). By the rule set before the run, one
-downloader now passes on those two links and goes to you as the product's design; the other readings were measured before the
-fix, which in theory does not touch them, and two other links stay undecided. Your decision: adopt one downloader, or first
-have those readings and the two links measured again on the fixed build. Separately, the run found that today's release
-sometimes sends one image twice at the start on the LTE-like link; a fix is queued.
+series, on one connection, below the reader's own requests and above the background fill. A first trial's slow jump after
+pressing *Lossless* was traced to how the trial was built and fixed. Measured again on the fixed build, side by side with
+today's release, the pause (two downloaders) and the pause that also cancels the lossless transfer when you leave the slice:
+one downloader gives the lossless frame sooner than either pause on the three links decided (by 0.03 to 0.17 s) and no
+later on the lossy one, a jump just after the
+press as fast as the better pause on three links, the same first picture, nothing sent twice where both pauses send 4 to 5 MB
+twice, and no more server work. It passes on the slow, LTE-like and clean links by the rule set before the run. On the
+lossy link it is not decided: about a third of its jumps there took 1.4 to 1.8 s, where the cancelling pause stayed under
+1.2 s; that tail is not explained yet and a trace is queued. In code, one downloader removes the second downloader (about 53
+client lines) and adds about 40 client and 75 server lines; the pauses add 54 client lines, 87 with the cancel. Your decision:
+adopt one downloader, or keep two with the cancelling pause; the lossy link's tail is the one reading that favours the
+pause.
