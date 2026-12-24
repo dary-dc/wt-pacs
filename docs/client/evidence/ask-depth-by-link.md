@@ -98,3 +98,43 @@ large frames are owed is not measured.
 pre-registered rule the depth by the link ships: on 50 kB frames at 150 ms it cuts the window's refill after a jump by a
 quarter, and it ties wherever 4 already filled the link. Its estimator is not yet right on large frames, where it
 should stay at 4 and reached 16; its fix is owed before this merges.
+
+## Rerun: the estimator fixed (pre-registered 2026-12-25, by the fixing session, before its first counted run)
+
+**The fix (575b09006).** *Derived from the code and the rows above:* the ask sent "with nothing owed" leaves in the same
+turn as the D − 1 asks after it, and asks share the link, so its trip on 2.1 MB frames held four of them:
+0.15 + 4 × 0.84 = 3.5 s, the trip measured. Frames sharing the link end together, so arrival gaps run short. Now:
+
+* **`Tf`**: the median of the last 8 gaps between frames of one run, which comes down one stream and has the link to
+  itself; a run shared with asks gives longer gaps, so a shallower depth.
+* **`RTT`**: the shortest wait from an ask to its frame's head (its first bytes), which no frame's size and no sharing
+  lengthens.
+* `D = ⌈0.95 (1 + RTT/Tf)⌉` within [4, 16], 4 until 8 gaps and one head are timed; the arrival gaps and the idle ask's
+  trip are gone. Tests: `bigFramesSharingTheLinkKeepFour` (2 MB frames, asks sharing the link and ending together; the
+  replaced estimator gives 16 and fails it) and `theAskDepthStopsAtTheServersSixteen` (the clamp at 64 fails it).
+
+**Decision.** Whether this estimator replaces the replaced one in PR 839. Outcomes:
+
+| outcome | leads to |
+| --- | --- |
+| small r150 DOWN's wait at L ≤ 0.80 of A4's, big's depth ≤ 5 at every reading, no cell's wait at L over 1.10 of A4's | the fix stands: PR 839 goes to its fix review |
+| small r150 DOWN at L > 0.80 of A4 | ruled out (the brief's rule): the gain is lost, the next option (the ADR's damping) is tried |
+| big's depth > 5 at any reading | ruled out: the next option |
+| a cell's wait at L over 1.10 of A4's | a fix row named from the rows |
+
+**Rig.** As above, at `claude/ask-depth-by-link-metrics` `42dd24cdb` (this fix in the rig's downloader, a `SCROLL-JUMP`
+cell, `summary.py --all`). Arms `A4` and `L`, interleaved by `lab/order.mjs`, 4 rounds, link `r150` only.
+
+**Cells.** *small*: `DOWN`. *big*: `DOWN`, `SCROLL`, and `SCROLL-JUMP`: 3 s after the opening fill, up 16 frames one
+each 100 ms after it is shown, then the jump to the last frame; its wait is the jump's step: what a reader pays while
+the depth's frames are owed (asks are served in order and none is withdrawn).
+
+**Predictions (derived).** small r150: `Tf` 20 ms (50 kB at 20 Mbit/s), RTT 150 ms, D = ⌈0.95 × 8.5⌉ = 9; DOWN
+**L/A4 ≈ 0.75**, as measured above. big r150: `Tf` ≈ 860 ms, D = ⌈0.95 × 1.17⌉ = 2, so **4** at every reading; DOWN,
+SCROLL and SCROLL-JUMP **tie** (0.90–1.10). The SCROLL-JUMP's step: between one frame's trip, about 1.0 s, and four
+owed frames before it, about 4.4 s, on both arms. Bytes the server wrote for each byte the downloader took (`x taken`):
+the same on both arms in each cell, big DOWN about 1.07–1.13 as above.
+
+**Readings and misses.** The depth from the telemetry before the gesture and at the visit's end (two readings, not its
+peak). Every visit reported; medians over all rows and over the non-`VOID` ones; a verdict that differs between the two
+is given as not decided.
