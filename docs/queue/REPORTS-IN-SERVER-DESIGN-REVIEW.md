@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 00:36 UTC
-heartbeat: 2026-12-24 00:36 UTC
+heartbeat: 2026-12-24 00:38 UTC
 by: KQj6fTc2
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 00:38 UTC: 00:55 sources checked verbatim (Beacon, Fetch §2.4, HTML unloading: all match); counts read (visit-report.conf 20, tests 25+39, template 18 not 17); finding B1 drafted: option (3) not at its best (the host-mode hop priced as absent, README H2/H3); next: rebuild and rerun the sketch in /tmp/claude-0/rs/lab/reports-in-server, a mutant
 2026-12-24 00:36 UTC: claimed. Next: the brief.
 
 ## Result
