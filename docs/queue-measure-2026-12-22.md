@@ -58,6 +58,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
 | DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
+| APP-SHELL-PHONE-FIRST-REVIEW | 12-24 20:40 | APP-SHELL-PHONE-FIRST done | blind, §Reviews | 12-28 12:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-REVIEW | 12-24 15:30 | RECONNECT-CASES-HOW-OFTEN done | blind, §Reviews; not merged | 12-28 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-FIX | 12-24 16:30 | RECONNECT-CASES-HOW-OFTEN-REVIEW done | `claude/reconnect-cases`, PR 821 updated | 12-27 12:00 |
@@ -6816,3 +6818,13 @@ and may fall now: reopen none here, append a row for one that could change the n
 ### DOCS-MOBILE-FIRST-REVIEW
 
 Blind, §Reviews. Read as a new agent would: from `README.md` and `CLAUDE.md` only, say which platform comes first.
+
+### APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 2026-12-24)
+
+*Found:* `docs/native/evidence/app-shell-options.md` recommends Tauri 2 as "the only shell found whose official pages name both phones and computers", ranking Capacitor and the system WebViews used directly below it for naming no desktop; with phones first (`docs/ARCHITECTURE.md` §The product, PR 824) that reason weighs less, and the shell carries the direction under study.
+*Plan, simplest first.* (1) Re-read the page's comparison with phones first, every claim at its source pin: which ranking holds once desktop is not a criterion, Tauri 2 against Capacitor against the system WebViews directly (Android WebView, WKWebView), on what each needs for the page's isolation, the local link, the QUIC part's language and binding, iOS's update rule and the app's size; nothing measured, theory and sourced labelled. (2) The outcomes: Tauri 2 stays (say what now carries it), or another shell leads (say what would confirm it on a phone, and append that row and its review). Reopen nothing else.
+*Checked by:* each quote found at its source; the page's verdict states its scope (no phone run). Ends with the plain-prose explanation for the owner.
+
+### APP-SHELL-PHONE-FIRST-REVIEW
+
+Blind, §Reviews: every quote at its source; any shell ranked below its best once desktop is dropped.
