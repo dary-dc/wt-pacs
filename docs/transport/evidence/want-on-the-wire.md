@@ -88,7 +88,7 @@ pass-through; the server's written tally, +28) are neither.
 | --- | --- | --- | --- | --- |
 | **client** | **46**: `sendWant` 16 and `ranges` 10 (`downloader.js`), three switches on the key 3; `want` 12 and the fill's arming split +3 (`frame-session.ts`); the message type 1; the lab key 1 | **142**: `serveWant`'s runs and asks 25, `fillHandlers` 26, `ask`'s hold and release 11, `forgetEnded` 10, `issueFill` 9, `addToFill` 7, `nextRun` 6, `runEnd` 6, `waitedOn` 5, `owes` 1, the state `asksInFlight`, `runs`, `ended` 5, the opening run in `connect` 5, three calls 3; `fillFrames` 17 and `endStream` 4 (`frame-session.ts`); two message types | +25, −130 | added ≤ 37: **over** (46); would go ≥ 87: within |
 | **server** | **41**: the walk and its range 20, `Command::Want`, the walk's state, its call and the `want` arm 14 (`planner.rs`); the message 5 (`fod`); its reading 2 (`server.rs`) | **117**: `planner.rs` 88 (`Fill` and its impl 27, `fill_step` 15, `fill_range` 12, the list's handling in `next` 19, the lab lever `fill_resumes` and the fill's state 11, the `Fill` and `EndStream` commands and `Next::Fill` 4); the opening list, the messages read and the lever 11 (`server.rs`); `--fill-resumes-after-asks` 9 (`lab_levers.rs`); `StreamFrames`, `EndStream`, `EndSession` 9 (`fod`) | +50, −90 | added ≤ 75: within; would go ≥ 60: within |
-| tests | 6 new (5 of the walk, 1 of the message), 67 lines; each mutated and seen to fail | 12 of `planner.rs`'s 25 tests name a list; 15 lines of `downloader.test.mjs` name `fillFrames`, `stream_frames` or `end_stream` | about 8 planner tests | |
+| tests | 6 new (5 of the walk, 1 of the message), 67 lines; each mutated and seen to fail | 12 of `planner.rs`'s 21 tests at `8d8f81d40` built with `lab-levers` (16 without) name a list; 15 lines of `downloader.test.mjs` name `fillFrames`, `stream_frames` or `end_stream` | about 8 planner tests | |
 
 Of the client's 46, the three switches and the key (4) would not be in a product C; 42 is still over 37. **Not built,
 so not in the 46** (*read*): the opening want riding the dial (C here sends its first want after the session opens,
@@ -104,7 +104,7 @@ read every frame by name, as it does here (the tile reader); whether it should i
 timing check). Two earlier starts were stopped and their rows set aside, not counted: the server's tally of a session
 was read before that session had ended, so it was another visit's (the rig now reads it before the relay goes, up to
 90 s). Medians of 4 (*measured*; [`lab/want-message/rows/counted.jsonl`](../../../lab/want-message/rows/counted.jsonl),
-`python3 lab/want-message/summary.py`):
+`python3 lab/want-message/summary.py lab/want-message/rows/counted.jsonl`):
 
 | link | cell | arm | wait, ms | slowest step, ms | messages up | bytes up | x |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -127,12 +127,14 @@ visit wrote 16–18 frames twice and a SCROLL visit 25–27; in A none, in any c
 
 **Against the predictions.** x on JUMP 1.00 in both: holds. A's x on RETURN and SCROLL at most 1.05: holds (1.000).
 **C's x within the page's bound (1.05 at r40, 1.17 at r150): refuted**, 1.46–1.55 in every visit on both links,
-the same on both: what C writes again is not a round trip's bytes but what the transport holds written and unsent
-(*theory*, the protocol's alternative: Chromium's credit, a few frames of 2.15 MB). The JUMP tie within ±10 %:
+the same on both: what C writes again is not a round trip's bytes. The rows show it in bursts (*measured*): 66 of
+C's 640 steps on RETURN and SCROLL took over 3 s (3.0–6.9 s; A's 10, all at r150, 3.0–3.4 s), and a visit's bytes
+written twice over its steps over 3 s is 9.4–13.1 MB, about 5 frames, at both RTTs alike. What holds those frames
+written, the server's send window (quinn's 10 MB) or Chromium's credit (about 6 MiB, `link-conditions.md` §9), is
+not separated by these rows; the addendum's rerun bounds the first. The JUMP tie within ±10 %:
 holds at r40 (C/A 0.62 on medians of a bimodal 899 ms or 2–2.8 s in both arms), misses at r150 (1.11; ranges
 overlap, 3 252–4 248 against 3 444–3 557). C not faster on RETURN and SCROLL: holds, it took twice as long (C/A
-2.0–2.1 and 1.84–1.86): each step's new want re-sent the frames on their way, and the next frame waited behind them
-(slowest step 5.3–5.6 s against 0.85–3.3 s). Messages: C sent one on JUMP (holds), but A sent 6 and 8 up to a second
+2.0–2.1 and 1.84–1.86), its slowest step 5.3–5.6 s against A's 0.85–3.3 s. Messages: C sent one on JUMP (holds), but A sent 6 and 8 up to a second
 after the jump, not 8 or more (refuted at r40: the rest of the window's asks go later); on RETURN C sent more than A
 (27 against 20), on SCROLL the same (35), so C's one message a gesture is one message a step when the window moves.
 Bytes up: tens of bytes a message in both (C's want 35 B here, with a few ranges; A's ask 37 B), under 1.3 kB a
