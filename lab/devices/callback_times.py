@@ -19,6 +19,8 @@ MATCH_S = 10.0
 LOSS_BEFORE_S = 5.0
 # The most the app's wall-minus-boot offset may move between its rows around a switch, in ms.
 STEP_MS = 5.0
+# The most a `clock` row's logcat stamp may come after its `wall_ms` on one clock, in ms.
+JOIN_MS = 5.0
 K_LIMITS_S = ((1, 0.19), (2, 1.1))
 
 
@@ -51,7 +53,7 @@ def events(rows):
                 app = json.loads(line.split(APP_TAG, 1)[1])
             except ValueError:
                 continue
-            out.append((app["wall_ms"], "app", app))
+            out.append((app["wall_ms"], "app", {**app, "log_ms": r["phone_ms"]}))
         elif r.get("source") == "logcat" and SWITCH in line and "phone_ms" in r:
             out.append((r["phone_ms"], "switch", {"to": netid(line)}))
         elif r.get("source") == "ip" and "line" in r:
@@ -104,15 +106,23 @@ def away_from_wifi(cb):
 def switches(evs):
     """One row per OS switch, then one void row per default onAvailable that neither a switch nor a registration explains."""
     apps = [(t, e) for t, k, e in evs if k == "app"]
-    moves = [(t, e["to"]) for t, k, e in evs if k == "switch"]
-    moves = [m for i, m in enumerate(moves) if i == 0 or m[1] != moves[i - 1][1]]
+    moves, second = [], {}
+    for t, to in ((t, e["to"]) for t, k, e in evs if k == "switch"):
+        if moves and moves[-1][1] == to:
+            second.setdefault(moves[-1][0], t)
+        else:
+            moves.append((t, to))
+    joined = clocks_joined(apps)
     losses = [t for t, k, _ in evs if k == "loss"]
     rows, used = [], registrations(apps)
     for i, (at, to) in enumerate(moves):
         until = min(moves[i + 1][0] if i + 1 < len(moves) else float("inf"), at + MATCH_S * 1000)
         restart = next((t for t, a in apps if at < t < until and a["event"] == "service.start"), until)
-        cb = next(((t, a) for t, a in apps if at <= t < restart and heard(a, to)), None)
+        since = max(at - LOSS_BEFORE_S * 1000, moves[i - 1][0] if i else float("-inf")) if to is None else at
+        cb = next(((t, a) for t, a in apps if since <= t < restart and heard(a, to)), None)
         row = {"at_ms": at, "to": to, "heard": cb is not None}
+        if at in second:
+            row["second_line_s"] = round((second[at] - at) / 1000, 4)
         if cb:
             used.add(id(cb[1]))
             row["d_os_s"] = round((cb[0] - at) / 1000, 4)
@@ -124,12 +134,17 @@ def switches(evs):
             wifi = next((t for t, a in apps if at - LOSS_BEFORE_S * 1000 <= t < until and a["event"] == "wifi.lost"), None)
             if wifi is not None:
                 row["wifi_lost_s"] = round((wifi - at) / 1000, 4)
-        row["void"] = void(apps, at, cb)
+        row["void"] = void(apps, at, cb) if joined else "the log's clock is not the app's wall clock"
         rows.append(row)
     for t, a in apps:
         if a["event"] == "default.available" and id(a) not in used:
             rows.append({"at_ms": t, "to": a["net"], "heard": True, "void": "no OS event"})
     return rows
+
+
+def clocks_joined(apps):
+    """Whether every `clock` row was stamped by logcat 0 to JOIN_MS after the app read its wall clock."""
+    return all(0 <= a["log_ms"] - a["wall_ms"] <= JOIN_MS for _, a in apps if a["event"] == "clock")
 
 
 def void(apps, at, cb):
