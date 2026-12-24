@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 23:55 UTC
-heartbeat: 2026-12-24 00:08 UTC
+heartbeat: 2026-12-24 00:10 UTC
 by: mWbLG2hJ
-outputs: claude/release-gather-4, ecb34a5f1
+outputs: claude/release-gather-4 f220283cf; claude/release-gather-4-run
 
 ## Resume
 
+2026-12-24 00:10 UTC: local: 774/switch mutants red 5/5, 779 test green and its mutant red; check run pushed: claude/release-gather-4-run (workflow release-gather-4-run.yml, both paths' vanished reader, 2 rounds); next: read CI on f220283cf and on the run branch, then PR
 2026-12-24 00:08 UTC: line docs trimmed f220283cf (CI's gate was red only on their size); CI rerunning on push; next: 779 test + mutant (cargo), 772 receiver, PR
 2026-12-24 00:05 UTC: node mutants of 774 and the switch fix all red (5 of 5); next: cargo test the server and 779's mutant, then 772's receiver, PR
 2026-12-23 23:57 UTC: merges pushed ecb34a5f1; local gate stops at the missing WASM build (no wasm-pack; not installed); CI gate running on the push; next: mutants of 774/gather-3 (node), 779 (cargo), 772 receiver, then PR
