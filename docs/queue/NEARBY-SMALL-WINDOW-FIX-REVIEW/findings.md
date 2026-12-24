@@ -31,7 +31,7 @@ v22.24.0 in one cloud container; the Chromium runs were not repeated (no WASM bu
   50 ms, 13 of 126 unpainted, slowest 168 ms; W 16 slowest 37 ms) and loopback's 0 of 126 and 18 ms hold.
 * **Nothing outside the brief changed**: `downloader.js`, `window.test.mjs`, the evidence page, `order.py`,
   `serve.sh` (one more host, 8768), the rows, one design line and the line doc. Line docs all within 12 288 bytes.
-* **CI's gate** on `a5f5c27ee`, pushed as `claude/release-nearby-small-window-fix-review` (§Merges): GATE_RESULT.
+* **CI's gate** on `a5f5c27ee`, pushed as `claude/release-nearby-small-window-fix-review` (§Merges): run 51512297573, every job green (parts, product, lab, native, deploy). The container's own gate stops at its WASM prerequisite (`gate.log` here).
 
 ## Minor (none blocks)
 
