@@ -642,7 +642,10 @@ and off. Built on `claude/reports-in-server-build`; nothing deployed. Marks as a
   the start scripts +14; deploy +16 (`compose.web-host.yml` 12, `deploy.sh` 4); the page −4; the dev host's receiver −29. Tests: the
   server's +233 (`reports.rs` 135, `server.rs` +98); nginx's −96 (`visit_kept_test.py`, `receiver.sh`) against −64 (10.3 left out
   `receiver.sh`); the dev host's −38, the page's −10, deploy's +43.
-* **Owed:** the WebSocket's first picture and fill timed interleaved against the parent, the upgrade's code having moved (10.4 step 1;
-  not run here); `WEB_HOST_NETWORK=1` and the change-over on a host; with `WT_PORT=443` the page's `connect-src` must name `:4433`
+* **The upgrade on hyper, timed (measured, 10.4 step 1):** the WebSocket's first picture and fill against the parent's server,
+  interleaved, within the noise floor on both over 60 rounds, after a first run of 18 whose median rule read over on the fill from the
+  mix of two modes ([`../transport/evidence/websocket-upgrade-on-hyper.md`](../transport/evidence/websocket-upgrade-on-hyper.md); loopback,
+  tiny frames, this container).
+* **Owed:** `WEB_HOST_NETWORK=1` and the change-over on a host; with `WT_PORT=443` the page's `connect-src` must name `:4433`
   for the beacon as for the WebSocket (its own row).
 

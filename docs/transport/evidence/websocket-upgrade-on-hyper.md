@@ -58,3 +58,20 @@ run 1's rule. Everything else as run 1: the same binaries, script, fixture and h
 **The first attempt at run 2 stalled** at round 18 (53 rows, `ws-timed-1224-run2-stalled.tsv`, not read): B's server could not bind
 its TCP port, taken although its UDP one was free, and the script waited for it without end. The script now picks a port free for
 both and starts a server that exits again; run 2 was then run whole from round 1, nothing else changed.
+
+## Run 2, 2026-12-24 (at `47737e5ae`; rows `lab/reports-in-server/rows/ws-timed-1224-run2.tsv`)
+
+180 runs, none VOID. **Measured**, ms, median (interquartile range), and the fills over 260 ms:
+
+| arm | fill | over 260 ms | first exact picture |
+| --- | --- | --- | --- |
+| A, the parent | 274.0 (236–316) | 34 of 60 | 234.0 (216–255) |
+| A2, the parent again | 288.0 (250–321) | 40 of 60 | 235.5 (224–249) |
+| B, on hyper | 269.5 (243–314) | 33 of 60 | 234.0 (220–252) |
+
+**Verdict: within, on both.** B's share of slow fills, 33 of 60, against 74 of 120 for the parent's two arms: Fisher's exact test
+p = 0.42 (*derived* from the rows); B's fill median 4.5 ms under A's, its first picture equal to A's, inside the floors (14 ms on
+the fill, 1.5 ms on the first picture). The two modes of run 1 are less clean here (fills 194–386 ms, spread through). **The
+listener on hyper ships.** Run 1's over on the fill was its medians reading the mix of two modes; its rows stay as they are.
+**Scope:** the WebSocket over loopback in this container, a 60-frame series of tiny frames, headless Chromium on SwiftShader, one
+page at a time; a real link's RTT, a phone, many readers at once and nginx's tunnel are not measured.

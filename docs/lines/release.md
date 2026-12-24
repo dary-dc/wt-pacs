@@ -84,7 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; owed: the WebSocket timed, a host run.
+* **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; a host run owed.
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits,
   some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
