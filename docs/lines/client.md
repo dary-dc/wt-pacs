@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -28,6 +28,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
+12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (draft): [`nearby-window.md`](../client/evidence/nearby-window.md) §4 owed.
+
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
@@ -52,7 +54,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #502 | modules revalidated on every open: dropped from V0 by the owner 12-15, left open |
 | #382 | the unified branch's review record |
 | #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the client load report, superseded by the visit report |
+| #370 | the client load report, superseded |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
 | #369 | a separate proposal, kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
@@ -60,7 +62,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
+| #481, #483, #438, #393, #384, #387, #392 | each in the release by another merge |
 | #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs

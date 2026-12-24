@@ -2,7 +2,7 @@
 
 **Question** (the owner, 2026-12-24): what *nearby* holds in memory, seen with `?strip=1`, does not follow what was
 designed. **Decides:** the window's rule at its edges, what keeps the frames ahead decoded, and its fix. Written by the
-row that built the fix, 2026-12-24; nothing here was pre-registered, and every number is *derived* (node 22, the real
+session that built the fix, 2026-12-24; nothing here was pre-registered, and every number is *derived* (node 22, the real
 controller, store and downloader over `client/view/window.test.mjs`'s stand-in transport and decoders), none *measured*.
 
 ## 1 · The promise
@@ -29,9 +29,9 @@ At g 1 every place matches. At g 8, of 4 794 places:
 | mismatch | places | what | named |
 | --- | ---: | --- | --- |
 | over | 1 224 | W < 16: the store's floor of two groups holds 16 (W 4: 12 frames past the window) | design, against the memory window |
-| split | 1 582 | the window counted in groups: on a group's first frame nothing behind, on its last 8 ahead (W 15) | design (the brief's (c)) |
+| split | 1 582 | the window counted in groups: on a group's first frame nothing behind, on its last 8 ahead (W 15) | design (the question's (c)) |
 | short | 394 | W 17–23: two groups, 16 frames; W 49–50: frames 48, 49 never wanted (the latent fault `design.md` named) | fault |
-| strays | 48 | at the series' end the last group is 2 frames, so the window is 10; 6 frames of the place before stay held | fault (the brief's (a)) |
+| strays | 48 | at the series' end the last group is 2 frames, so the window is 10; 6 frames of the place before stay held | fault (the question's (a)) |
 
 The strip at End after Home, W 15, g 8 (`3` held): release `00000000003333330000000000000000000000003333333333` (10 to 15
 and 40 to 49), the fix `00000000000000000000000000000000000333333333333333` (35 to 49).
@@ -63,7 +63,7 @@ g frames it lets go, once a pass: at W 15, frame 32 at frame 47 (*derived*; `win
 round up always; round up past the reader's next frame; round up to a short window; rounded after a one-step turn; the
 want decoded to the group's end; the fill to the group's end; the store's floor of two groups back.
 
-## 3 · A play outrunning the decoded frames (the brief's (b))
+## 3 · A play outrunning the decoded frames (the question's (b))
 
 **Stand-in** (`lab/nearby-window/play.mjs`, rows [`raw/nearby-window/play.jsonl`](raw/nearby-window/play.jsonl)): frames
 1 to 39 at 100 ms a step, W 15, g 8 and g 1, each decode a timer of 10 to 400 ms, two outstanding a decoder, the wire
@@ -81,9 +81,8 @@ Where the time goes on the product is **owed**, on a machine whose decode outpac
 ## 4 · Owed
 
 * The product's play, timed per frame (cache read, hand-over, decode, ack, paint, and the order owed groups are asked),
-  `?strip=1` with `?held=15`, a 50-frame tomosynthesis series at g 8; the appended row `NEARBY-PLAY-TIME` on
-  `claude/work-ledger`.
-* The strip in the viewer after the fix (this row's strip is the node stand-in's `strip()`, the same function the page reads).
+  `?strip=1` with `?held=15`, a 50-frame tomosynthesis series at g 8, a row appended to the work ledger.
+* The strip in the viewer after the fix (here the strip is the node stand-in's `strip()`, the same function the page reads).
 
 ## Limits
 
