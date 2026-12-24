@@ -103,7 +103,7 @@ built file the lines past each are shifted (*corrected 2026-12-22*: it named `:2
   (`server/src/transport/server.rs:279–283`), so an IPv4 client's address arrives as an IPv4-mapped IPv6 address:
   quinn-udp decodes an `AF_INET6` source as `SocketAddr::V6` (`quinn-udp/src/unix.rs:781–785`), and no `to_canonical`
   appears in the three crates. `remote.is_ipv4()` is then false, so **a port-only NAT rebinding resets the RTT and the
-  window too** (*source* for each line; the consequence *theory*, checked by I2).
+  window too** (*source* for each line; the consequence *theory*, checked by I2; *corrected 2026-12-24*: since 2026-12-21 the server patches quinn-proto to compare the addresses canonical, so an IPv4 client's port-only change keeps the window and RTT on the dual-stack bind (*measured*, loopback and a real `[::]` socket, [`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md)); an IPv6 client's still resets).
 * **Before validation the server sends one datagram.** The new path starts with nothing sent or received
   (`paths.rs:84–85`, `:127–128`); the server may send only while "`self.total_recvd * 3 < self.total_sent +
   bytes_to_send`" is false (`anti_amplification_blocked`, `paths.rs:160`), with one full-MTU datagram allowed on any
@@ -235,7 +235,7 @@ chose, so they wait `S_b`.
 | Wi-Fi lost (to mobile) | `S + next send − a + [2R, 3R] + X(F)` | `S_b + D_os − a + 2R + X(F)` | `S_b + D_os − a + [2R, 3R] + X(f)` | `max(S_b, D_err or D_sil) − a + [2R, 3R] + X(f)` |
 | mobile to Wi-Fi (old path alive for `L`) | nothing until the default moves; then as Wi-Fi lost with `S` → 0, the in-flight answers restarted from a reset window | make-before-break: in-flight answers finish on the old connection; new asks `2R_w + X(F)` on Wi-Fi once dialled, before `L` ends: **no wait beyond the new path's `R_w + X(F)`** | in-flight answers move to Wi-Fi at a reset window: `[2R_w, 3R_w] + X(f)` for them | the old path does not fail before `L`: E-err does nothing until then, then as Wi-Fi lost with `S` → 0 |
 | Wi-Fi fading | the OS's move, then as Wi-Fi lost; losses before | as Wi-Fi lost, `D_os` the OS's decision | as D1 | `D_sil` decides: the only arm that can act before the OS |
-| a carrier NAT rebinding | passive migration, **all arms alike**: `[2R, 3R] + X(f)`, the window kept only for IPv4 with the same IP on a server bound to an IPv4 address; reset on the default dual-stack bind (§2) | the same (no OS signal: D1 does nothing) | the same | the same |
+| a carrier NAT rebinding | passive migration, **all arms alike**: `[2R, 3R] + X(f)`, the window kept only for IPv4 with the same IP on a server bound to an IPv4 address; reset on the default dual-stack bind (§2; *corrected 2026-12-24*: kept there too for IPv4 since 2026-12-21, port-only-change.md) | the same (no OS signal: D1 does nothing) | the same | the same |
 | the device's address renewed by the carrier | as C0 for Wi-Fi lost with `S` → 0 | `D_rt` (an address event; no Android callback sourced) `+ 2R + X(F)` | `D_rt + [2R, 3R] + X(f)` | `D_err + [2R, 3R] + X(f)` |
 | IPv4 ↔ IPv6 | dies unless the OS translates (464XLAT, *theory*) | dials the server's other family, if it has one | **impossible**: the server's address cannot change (RFC 9000 §9) | impossible |
 | VPN on | as mobile to Wi-Fi, + the tunnel's UDP (network-change §2) | as mobile to Wi-Fi | as mobile to Wi-Fi | as mobile to Wi-Fi |

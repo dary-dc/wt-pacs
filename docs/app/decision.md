@@ -26,10 +26,16 @@ that dial is fast, an Android app gains under a second by this page's own number
 handshake of 0.20 to 0.57 seconds), plus the choice of network, which nothing here prices; seconds only if the dial is
 slow. Safari tells the page nothing, so on an iPhone an app gains the browser's noticing too: the whole wait less what
 the app's own reconnect still takes (one round trip and the picture in flight sent again). Moving
-the same connection to the new network ("migration"), the feature that started this line, is worth much less than it
-sounds: after a move the server may send only one small packet until the phone proves its new address, which takes
-about as long as a new connection, and the server restarts its speed estimate anyway. Its one real gain is a big
-picture half downloaded at the switch, which a move does not send again. 0-RTT, the fast reconnect, needs a server
+the same connection to the new network ("migration"), the feature that started this line, keeps everything at the
+switch: the server's list of asks, what it has read ahead and half sent, the reader's place on a crowded server, and a
+picture half downloaded. A new connection loses all of that and rebuilds it: a round trip to ask again, the half
+picture sent again whole, and a second place on the server, since the old one keeps its place for 30 seconds; a
+crowded server makes it prove its address first, one more round trip, and a full one refuses it, which a move can
+never meet. A move's price: until the phone proves its new address the server sends one small packet, about a round
+trip, and on a new network the server restarts its speed estimate, as it does for a new connection. When only the
+phone's port changes (its carrier's doing, not a move), every QUIC client survives already, the browser included, and
+since 2026-12-21 our server keeps an IPv4 phone's speed across it; native adds nothing there. What rebuilding costs on
+a phone, and how often a full server or a changed series would refuse it, is not measured (§1's table). 0-RTT, the fast reconnect, needs a server
 change and saves at most a tenth of a second on a quiet server.
 
 On Android, keeping our page inside the app keeps every line of today's client, and the page goes back to the
@@ -55,19 +61,19 @@ is fast, Android's own gain is under 0.8 seconds and the choice of network, and 
 place to build and try the network part's Rust, shared with the iPhone, with a phone in hand: the gain it is built for
 is then the iPhone's. Decide iOS only
 once an iPhone is at hand: the page's memory, decode time and paint there, and a network change; until then iOS is
-undecided. Do not build migration first: build noticing, mobile held up with a ready connection, and a keep-alive, and
-measure migration against them on the phone. Check once that the page's WebSocket still serves a network that blocks
+undecided. Build noticing, mobile held up with a ready connection, and a keep-alive first, and measure migration against them on
+the phone: a move keeps the state a reconnect rebuilds, but no cost of rebuilding is priced on a phone yet (§1). Check once that the page's WebSocket still serves a network that blocks
 UDP from inside the app.
 
 ## The table
 
 | step | recommendation | how sure | the cheapest thing that would change it |
 | --- | --- | --- | --- |
-| 1 Why native | yes, for mobile held up with a connection ready on it, the choice of network, and noticing where the browser has no signal (iOS); on Android noticing gains only the page's dial's delay, and with that dial fast Android's whole gain is under about 0.8 s (*derived*, §1) and the choice of network; migration is not the reason | medium: every gain is theory; only the browser's wait is measured, on one phone | Android: the page's dial on `change` (`cfg.networkChange`) timed on the phone, no build: slow, Android is built for its own gain; fast, it is built as where the shared part is tried, for the iPhone's gain; both: the phone sitting of `native-migration.md` §5.3, where the browser with frames held ahead may already hide the switch |
+| 1 Why native | yes, for mobile held up with a connection ready on it, the choice of network, and noticing where the browser has no signal (iOS); on Android noticing gains only the page's dial's delay, and with that dial fast Android's whole gain is under about 0.8 s (*derived*, §1) and the choice of network; migration not first: it keeps what a reconnect rebuilds (the asks, one `R`; the half frame; a second admission place, which a full server refuses), at one datagram until validated and a restarted window on a new network, none of it priced on a phone (§1, *corrected 2026-12-24*: said "migration is not the reason") | medium: every gain is theory; only the browser's wait is measured, on one phone | Android: the page's dial on `change` (`cfg.networkChange`) timed on the phone, no build: slow, Android is built for its own gain; fast, it is built as where the shared part is tried, for the iPhone's gain; both: the phone sitting of `native-migration.md` §5.3, where the browser with frames held ahead may already hide the switch |
 | 2 What is ours | the part watches the OS, binds its sockets, sends first after a change (a keep-alive or an ask); QUIC does the rest | high on the source, low on the phone | a quinn client on a phone that moves by itself on a lost path |
 | 3 0-RTT | not now, *provisional* at the open: at a reconnect worth 0 to one `R` on a quiet server, and migration and a ready connection leave it little; at the open on an address used before, one `R` for any frame, unweighed; needs three server changes and a client that keeps its ticket and token (*corrected 2026-12-24*: said "two server changes" and left the open out) | high at a reconnect (source and arithmetic); low at the open, whose wait on a phone and how often its address repeats are not measured | the open's wait on a phone split into handshake and transfer, on a network it used before; a crowded server, where it saves one `R` for every frame size |
 | 4 Where native stops | Android: the network only, the page kept; iOS: the same, the page on one thread for good, **if** an iPhone runs it at an acceptable memory, decode time and paint, else decide again; undecided until an iPhone is at hand | Android medium, iOS low | the page in a WKWebView on one iPhone: peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze |
-| 5 What we lose | accepted for phones; no browser product on computers either (their answer is its own question); a network that blocks UDP is no loss, one check | medium | a reviewer's reading of App Store 4.2 or 2.5.2 for our shell |
+| 5 What we lose | accept for phones; no browser product on computers either (their answer is its own question); a network that blocks UDP is no loss, one check | medium | a reviewer's reading of App Store 4.2 or 2.5.2 for our shell |
 | 6 The way back | keep the part behind the page's existing carrier, so the browser's WebTransport returns by configuration | medium | a migration symbol in Chromium's WebTransport client or a path handler in WebKit's |
 | 7 What native removes | little by itself: the browser's pieces are the way back; what is dead everywhere goes now (`--opening-ask`, `frame:N`, the recycle's byte trigger and its lab switch; `recycle()` stays for the network change's `"recycle"` arm and `end_stream` for the wake before *Lossless*, each asked by a run still owed: corrected 2026-12-24), the ask's address text defined once in `common/fod` and carried on raw QUIC as the first message | high on the code read, a list with no build | the owner closing the way back, which frees the HTTP/3 layer |
 
@@ -89,16 +95,50 @@ Each benefit apart; *WA* is [`ways-into-an-app.md`](evidence/ways-into-an-app.md
 | **both networks at once** | multipath QUIC's backup path (RFC 10069); Multipath TCP on iOS for the WebSocket leg | quinn: no, its fork `noq` (*NM* §2); iOS MPTCP with the server's support (*source*, *WA* §5.12); Android's kernel built without MPTCP (*source*, candidate-discovery) | a fork, or MPTCP on the server's socket | none |
 | **memory signals** | the room left and a warning before a kill | iOS `os_proc_available_memory`, Android `onTrimMemory` (*source*, [`memory-that-follows-the-device.md`](https://github.com/dary-dc/wt-pacs/blob/claude/memory-budget-from-device/docs/native/evidence/memory-that-follows-the-device.md) §1) | the native client's rule, a design | none: a tab is killed with nothing seen (*measured*, 33 of 33 in one container, there) |
 
-**What migration gives that a connection opened early does not** (*theory*, from *NM* §2 and §4): only `X(F) − X(f)`,
-the part of a half-received frame already landed. The rest is shared or lost: the asks still owed are re-sent by a
-re-dial in one `R` that a move also spends on its first ask; the server's place (its queue for the session) is kept by
-a move but rebuilt by one ask list; **the congestion window is not kept**: a new client address resets it on our
-server (RFC 9000 §9.4; every move on the default dual-stack bind, port-only included, *source*, *NM* §2); **no new
-handshake** is true, but before the new path validates the server sends one datagram, so a frame waits about as long
-as a handshake (*NM* §1, *derived* from quinn-proto 0.11.19); a path probed before the move (RFC 9000 §9.1) would
-remove that wait, but quinn 0.11 probes nothing first (*source*, *NM* §2). A connection held ready on mobile skips `S`'s attach and
-the handshake both (*theory*). On Wi-Fi back, make-before-break paid 17–25 ms for the frame in flight on the emulated
-link (*measured*, behaviour only, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)).
+**What each way across a change keeps** (*corrected 2026-12-24*: this paragraph said the only thing migration adds is
+a half-received frame, and that a port-only change resets the window on our server. The second was wrong since
+2026-12-21, and the first left out the state on the server and on the wire.) The columns: (a) a **port-only change**, a
+carrier's NAT rebinding, the phone not moving; (b) a **move** to another network (migration, native only); (c) a
+**reconnect**, a new connection after the old one dies, as the browser does today; (d) a connection **opened early** on
+the new network, the old still alive (Wi-Fi back); (e) one **held ready** on mobile before the change. *Kept*: the same
+state goes on; *lost*: gone, rebuilt as the last column says; *restarted*: kept, from its initial value. *Theory* from
+the line or the RFC sentence named, unless labelled.
+
+| what exists at the change | (a) port only | (b) move | (c) reconnect | (d) opened early | (e) held ready | rebuilding it: round trips, bytes, code; what fails only then |
+| --- | --- | --- | --- | --- | --- | --- |
+| **server:** the session's asks held, up to `ASKS_AHEAD` 8 (`planner.rs`) | kept | kept | lost | lost | lost | the client asks again, one `R` once the new session is ready (`downloader.js`, [*NC*](../transport/evidence/network-change.md) §2); the code exists in the shipped client |
+| **server:** frames read ahead, one for a fill, up to `TILE_SLOTS` 4 for tiles (`pipeline.rs`, `read_path.rs`) | kept | kept | lost | lost | lost | read again from the store; not priced |
+| **server:** the bytes in the send buffer (quinn's `send_window`, 8 × 1 250 000 B by default, quinn-proto 0.11.19 `TransportConfig::default`) and the streams half sent | kept; what the old path lost QUIC sends again on the new one (RFC 9000 §13.3) | kept, the same | lost | lost, unless the old path finishes the frame in flight (17–25 ms, *measured*, behaviour only, [`migration-arms-emulated.md`](../native/evidence/migration-arms-emulated.md)) | lost | the frame sent again whole, `X(F)` against `X(f)`: the half already received crosses the link twice (*derived*); no row has a frame crossing a switch on a phone: not priced |
+| **server:** the admission place, keyed by the address it came from (`admission.rs`; 256 in all, 16 an address, both guesses, [`WIRE.md`](../WIRE.md) §How many sessions a server admits) | kept | kept, counted under the old address | a second place: the old session's close cannot reach the server, so it holds its place to the idle timeout, 30 s (quinn's `max_idle_timeout` default) | a second place, taken before the change | a second place for each reader at all times: at the 256 bound, half the readers (*derived*) | crowded (half a bound taken), the new dial is answered with a Retry, one more `R`; at a bound it is refused (`CONNECTION_REFUSED`): **a full server refuses a reader it was serving**, the one failure a move cannot have |
+| **server:** the sign-in | none: no session carries a credential (`server/src`) | — | — | — | — | if one is added, a single-use or short-lived credential in the URL would refuse the re-dial ([*NC*](../transport/evidence/network-change.md) §2); not built, not priced |
+| **server:** the series the session opened, its `?digest=` checked at the open | kept | kept | re-found and re-checked | re-checked | checked at its own open, perhaps long before | a lookup, not priced; a series changed since is refused `series changed` and the reader fetches the metadata and dials again (`WIRE.md` row 3): **a changed file shows only when rebuilding** |
+| **server:** the congestion window, the RTT estimate, the path's MTU | **kept** for an IPv4 client (since 2026-12-21, patched `migrate()`, *measured* 5 of 5 on loopback and on a real `[::]` socket, [`port-only-change.md`](../transport/evidence/port-only-change.md)); restarted for an IPv6 client, quinn's choice, which RFC 9000 §9.4 allows | restarted: "MUST immediately reset the congestion controller and round-trip time estimator" (RFC 9000 §9.4); quinn's `PathData::new` also starts MTU discovery again (`PathData::from_previous`, used only for an IPv4 port-only change, keeps it) | restarted | restarted; warm only by what it carries before the change | restarted; idle, warmed by nothing but its keep-alive (*theory*) | slow start from the initial window (12 000 B under Cubic, *measured* there) and the initial RTT, 333 ms; on a phone's link: not priced |
+| **wire:** packets sent and not received | sent again by QUIC on the new path | the same | lost | lost, unless the old path delivers them | lost | as the half-sent row |
+| **wire:** asks sent and not answered | stay on their streams; the answers come on the new path | the same | lost | lost | lost | as the first row, one `R` |
+| **client:** streams half received | kept | kept | lost | lost, unless the old path finishes | lost | as the half-sent row |
+| **client:** tickets (a TLS ticket, an address token) | unused | unused | used only for 0-RTT, which our server refuses (§3) | the same | the same | §3: at a reconnect 0-RTT is worth 0 to one `R` |
+| **client:** what it is owed, the frames it asked | kept | kept | kept: the downloader holds the list | kept | kept | the list every re-ask is made from |
+| **the wait before data flows again** | about one `R`: until the new address is validated the server sends at most three times what it received, which quinn lets be one full datagram ([*NM*](../native/evidence/native-migration.md) §2); a port-only change *measured* 44–49 ms on a lab relay, not a phone | `S` + about one `R`, the same rule | the browser's `T + 2.1R`, then `R` for the asks, and `2R`–`3R` for the transport file fetched before every re-dial (*NC* §2), plus one `R` for a Retry when crowded | none for a new ask; the handshake was paid before | `S` and the handshake saved, `R` for the asks | |
+| **code** | none: passive, every QUIC client | the native part's move (the lab's switch client holds three modes in 1 560 lines of Rust, *counted*) | none new: the shipped downloader re-dials and re-asks | a second session object, the OS's network binding (*theory*) | the same, and the keep-alive | |
+
+**How often a port-only change comes, and whose gain it is.** No rate is sourced or measured: a NAT binding "can expire
+after just thirty seconds of inactivity" (*source*, RFC 9308 §3.2, quoted in
+[`network-change-ranking.md`](../transport/evidence/network-change-ranking.md) §2), and with the product's session open
+Chromium pings every 15 s (*measured*, headless Chromium 141 on loopback,
+[`transport-idle-sessions.md`](../adr/transport-idle-sessions.md) §What a real Chromium does), which keeps such a binding (*theory*); a phone's public
+address changing within minutes (S8 there) is not split into port-only and new-address changes. Every QUIC client,
+the browser's WebTransport included, already survives a port-only change by passive migration
+([`connection-migration.md`](../transport/evidence/connection-migration.md) §5, lab relay), and our server now keeps an
+IPv4 client's window across it: **none of column (a) is native's gain.**
+
+**So, in balance** (*theory*). A move keeps everything on the server, the wire and the client, and needs nothing
+rebuilt: no second admission place, no refusal by a full server, no re-ask, no re-check of the series, no frame sent
+twice. Its price is one datagram until the new path is validated (about one `R`; a path probed before the move, RFC
+9000 §9.1, would remove it, but quinn 0.11 probes nothing first, *source*, *NM* §2) and, on a new network, a window,
+RTT and MTU that restart as a reconnect's do. A reconnect, opened early or held ready or not, rebuilds the asks in one
+`R` and the half frame in `X(F) − X(f)`, and it can fail where a move cannot: on a full server, on a changed series, on
+a credential if one is ever added. A connection held ready skips `S`'s attach and the handshake both, and costs every
+reader a second admission place all the time. None of the rebuilding's costs or failures is priced on a phone.
 
 * **Noticing, per platform, net of the browser's.** On Android the page already hears `change`, and the shipped
   downloader holds a dial on it, off unless asked (`client/transport/downloader.js` `networkChanged`, `cfg.networkChange`
@@ -151,7 +191,7 @@ link (*measured*, behaviour only, [`migration-arms-emulated.md`](../native/evide
   radio and server state on a network nobody asked to use; a request in flight is what a user would see break.
   WebTransport is not in this path at all: its client builds its socket once (connection-migration §2).
 * **Pros.** The move itself is the stack's, already in quinn and our server; ours is small.
-* **Cons.** The first packet is easy to forget (the 78 of 80); every move resets the server's window (§1).
+* **Cons.** The first packet is easy to forget (the 78 of 80); a move to a new network resets the server's window, RTT and MTU; a port-only change keeps an IPv4 client's (§1, *corrected 2026-12-24*: said every move resets it).
 * **Refuted if** a quinn client on a phone moves by itself on a lost path with no ask or keep-alive (the route alone
   carrying it), which the emulated run did not show: its client with no keep-alive moved at its next ask only, and in a fill never
   (78 of 80, there).
@@ -377,6 +417,7 @@ becomes a rewrite. It is the right answer on iOS if the iPhone sitting refutes �
 | Langley et al., "The QUIC Transport Protocol: Design and Internet-Scale Deployment", SIGCOMM 2017 | static.googleusercontent.com, research.google.com `pubs/archive/46403.pdf` | `e0e622044a20` |
 | WebKit, "Tracking Prevention in WebKit" | `https://webkit.org/tracking-prevention/`, and its bug 185697 ("Implement Network Information API", status NEW, reported 2018-05-16) | `bf1b8606feb2` |
 | Apple, WWDC22 session 10078 "Reduce networking delays for a more responsive app": "To opt in, set the multipathServiceType property to .handover on your URLSession configuration, or on your NWParameters." | `https://developer.apple.com/videos/play/wwdc2022/10078/` | `6fddcaa76327` |
+| quinn-proto 0.11.19 (unpatched), `src/config/transport.rs` `TransportConfig::default` (`max_idle_timeout: Some(VarInt(30_000))`, `send_window: (8 * STREAM_RWND).into()`, `STREAM_RWND` 1 250 000 B), `src/connection/mod.rs` `migrate()`, `src/connection/paths.rs` `PathData::from_previous` (`mtud: prev.mtud.clone()`) | `static.crates.io/crates/quinn-proto/quinn-proto-0.11.19.crate` | `0e750cca55fe` |
 
 ## Fixtures and limits
 
