@@ -346,7 +346,7 @@ async function pairFetched(meta) {
 /** The view joins the early dial, or starts its downloader and dials now; a failure is shown and stops the page. */
 async function connectView() {
   try {
-    if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+    if (dialled) await view.join(dialled, issuedAt);
     else {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
       // A lab harness slows the CPU from here: lab/viewer/levers.js.

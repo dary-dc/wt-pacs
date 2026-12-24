@@ -44,5 +44,5 @@ const arrivedAt = at();
 // The worker's last reads can reach this channel after the frame reached the page.
 await new Promise((ok) => setTimeout(ok, 300));
 measuring = false;
-globalThis.__fillCut = { askedAt, cutAt, arrivedAt, failed, wireBytes: WIRE_BYTES, events, resumedAt: client.stats().resumedAt };
+globalThis.__fillCut = { askedAt, cutAt, arrivedAt, failed, wireBytes: WIRE_BYTES, events, resumedAt: (await client.telemetry()).resumedAt };
 client.close();

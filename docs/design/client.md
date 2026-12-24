@@ -19,7 +19,7 @@ current slice from the exact series, from then on: there is no way back to the v
 `play(fps)` and `pause()` (cine), and `telemetry()` and `strip()` (the live numbers and the strip, `?telemetry=1` and
 `?strip=1`). To start it: `View.boot()` (the view worker's script loads while the page fetches the metadata),
 `new View(booted, canvas, …)`, `connect(…)` (the page starts the downloader and dials, the first want riding the
-start), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
+start; or `View.dial(…)` before the view exists and `join(dialled, issuedAt)` once it does), and `connectExact(…)` for a pair's exact series; `close()` ends it. It answers with events: `renderer`,
 `progress`, `shown`, `withheld`, `waiting` (a slice shown exact whose frame is asked again) and `failed {scope:
 frame | series | worker}`. A lab's own calls, none in the product: `ledger`, `check`, `cine`, `tick`.
 Nothing else of the client is the app's: not the transport, the decoders, the window or the cache.

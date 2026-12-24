@@ -66,7 +66,7 @@ async function decode(m, next) {
     stamps.decodeEnd = now();
     toConsumer.postMessage(picture(m, r, stamps), transferOf(r.pixels));
     // The wire buffer goes back to the transport's ring, where the next frame is read into it.
-    postMessage({ kind: "done", index: m.index, exact: r.exact, byteCount: r.byteCount, buffer: m.bytes.buffer }, [m.bytes.buffer]);
+    postMessage({ kind: "done", index: m.index, exact: r.exact, buffer: m.bytes.buffer }, [m.bytes.buffer]);
   } catch (err) {
     const reason = String(err?.message ?? err);
     postMessage({ kind: "failed", index: m.index, reason, buffer: m.bytes.buffer }, [m.bytes.buffer]);

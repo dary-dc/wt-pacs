@@ -27,6 +27,8 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
+2026-12-23: #684 (unread page messages trimmed) on the 12-23 gather, #751: reviewed, no blocker, ready to merge.
+Overlaps #637 on `paint-worker.js` and `web-files.sh`.
 
 **Known, not carried by a row:**
 

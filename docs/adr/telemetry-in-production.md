@@ -31,7 +31,7 @@ row 264, `de81c89` (R), and back to [`client/telemetry/`](../../client/telemetry
 | fill end, every frame here | `fillMs`, same file |
 | per frame: ask, last byte, dispatched, decode start and end | `stamps`, `client/transport/downloader.js` and `client/decode/decoder.js` |
 | frames checked, by decoder path: exact, not, unchecked; the rescued (`mismatchOn`) | `stats().exact`, `client/transport/consumer.js`; `seen`, `viewer.js` |
-| resumes, recycles | `stats().resumedAt`, `recycledAt` |
+| resumes, recycles | `telemetry()`'s `resumedAt`, `recycledAt` (`stats()` until 2026-12-22) |
 | errors | `errors`, `viewer.js`, as free text |
 | the dial | **not stamped**: the downloader's `started` resolves the consumer's ready promise and no time is kept |
 
