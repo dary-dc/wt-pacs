@@ -22,11 +22,8 @@ let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
 
 let session = null;
-/**
- * A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. `askDepth`, a want's D_min:
- * docs/adr/client-window-depth.md
- */
-let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true, askDepth: 4 };
+/** A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. */
+let cfg = { decoders: Math.min(3, navigator.hardwareConcurrency || 3), decode: true, perDecoder: 2, survival: true };
 /** ms, and how many re-dials. `cfg.survival` as an object overrides them; `false` turns all but `decodeMs` off. */
 // A decode deadline firing `frozenMs` late found this thread stopped (a hidden page): docs/reviews/hidden-page-decode.md
 const deadlines = { stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000, decodeMs: 10_000, frozenMs: 1000 };
@@ -111,6 +108,17 @@ const tally = (msg) => {
   sent.messages += 1;
   sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
 };
+/** The link's round trip, ms: the shortest wait of an ask sent onto an idle link, less its frame's time at `goodput`. */
+let rttMs = Infinity;
+let askedAlone = null;
+
+/** A want's D_min, frames: the lab's `askDepth`, else docs/adr/client-window-depth.md's by the link, within [4, the server's 16 commands]. */
+function askDepth() {
+  if (cfg.askDepth) return cfg.askDepth;
+  if (!goodput || rttMs === Infinity) return 4;
+  const frameMs = arrivals.bytes / arrivals.frames / goodput;
+  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + rttMs / frameMs))));
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -325,6 +333,7 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
+  if (index === askedAlone && goodput) rttMs = Math.min(rttMs, lastByteAt - rec.stamps.ask - frame.bytes.length / goodput);
   rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }
@@ -443,7 +452,7 @@ function serveKept() {
   for (const i of [...queue.ask, ...queue.fill]) if (!near.has(i) && !groupNear(i, near) && !begun(i) && unqueue(i)) left.add(i);
   if (left.size) order = new Set([...decodeAt.keys()].filter((i) => order.has(i) || left.has(i)));
   next.forEach((i, at) => {
-    const priority = at < cfg.askDepth ? "ask" : "fill";
+    const priority = at < askDepth() ? "ask" : "fill";
     if (fromCache(i, priority)) records.get(i).forWant = true;
     else if (records.get(i)?.forWant) records.get(i).priority = priority;
   });
@@ -507,12 +516,13 @@ function serveWant() {
   runEnd(head, (i) => i === unsent[inRun] && ++inRun);
   // Before the session opens, a want the run covers whole rides the dial however short: docs/client/evidence/frame-store-owner.md §3, *Proposed: the page dials*
   const whole = !session && inRun === unsent.length;
-  if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= cfg.askDepth || whole)) {
+  if (owed === 0 && ended.size === 0 && unsent[0] === head && (inRun >= askDepth() || whole)) {
     addToFill(unsent.slice(0, inRun), now());
     return void issueFill();
   }
   if (!session || session.stats().closed) return;
-  for (const i of unsent.slice(0, Math.max(0, cfg.askDepth - owed))) {
+  if (owed === 0 && ended.size === 0 && wanted.size === 0) askedAlone = unsent[0];
+  for (const i of unsent.slice(0, Math.max(0, askDepth() - owed))) {
     record(i, "ask", now());
     ask(i, session);
   }
@@ -1131,7 +1141,7 @@ async function command(e) {
       return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt], sent: { ...sent } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, askDepth: askDepth(), resumedAt: [...resumedAt], recycledAt: [...recycledAt], sent: { ...sent } });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
