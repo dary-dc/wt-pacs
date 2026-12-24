@@ -1,0 +1,6 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== 2026-12-24T03:24:57Z the gate stopped at its prerequisites: client/transport/wasm/pkg is not built and this container has no wasm32 target or wasm-pack (not installed: the worker's procedure step 6). CI's gate does not run on this branch or on a PR into claude/release-v0 (gate.yml's branches). Run by hand at 2ef69c294 instead, each ok:
+scripts/comment_budget.sh; node client/view/{controller,view-worker,view,presets,window}.test.mjs; node lab/viewer/levers.test.mjs; node client/viewer/crafted.mjs (11 refused, ?held among them); every docs/lines/*.md within 12 288 bytes.
