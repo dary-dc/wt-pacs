@@ -24,7 +24,7 @@ Fixtures: a cloud container, loopback only, the `us_cine_smoke` series; behaviou
   in the future and reads no simpler. No simpler form found.
 * Line doc on the merged tree: `docs/lines/native.md` 11 543 bytes, under 12 288. Comment budget ok.
 * CI: no gate had run on `7145fc00b` (a PR into `claude/release-v0` runs none; the author's "CI's gate on the PR covers
-  both" did not hold). Pushed as `claude/release-server-bound-address` per §Merges; the gate's run is read below.
+  both" did not hold). Pushed as `claude/release-server-bound-address` per §Merges: gate run 51594217656 green on `7145fc00b`, every job (parts, deploy, gate native, product, lab), product and browser steps included.
 
 ## Minors (no fix row)
 
