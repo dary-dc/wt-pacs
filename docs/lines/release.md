@@ -99,7 +99,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **`main` by a PR**: built 12-24 (PR 578's design, (b)), [evidence §8](../deploy/evidence/main-by-pr.md). Reviewed 12-24, no blocker, ready to merge at `42aa9472b` (the merged tree's CI gate green on `claude/release-main-by-pr-review`); owed: the required-checks fix (MAIN-BY-PR-CHECKS-FIX) before the ruleset, the owner's.
+* **`main` by a PR**: built 12-24 (PR 578's design, (b)), [evidence §8](../deploy/evidence/main-by-pr.md). Reviewed 12-24, ready; owed: a checks fix.
 
 ## PRs
 
