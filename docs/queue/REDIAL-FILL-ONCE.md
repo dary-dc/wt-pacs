@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 15:36 UTC
-heartbeat: 2026-12-24 16:05 UTC
+heartbeat: 2026-12-24 16:09 UTC
 by: n1AFrUyh
-outputs: claude/redial-fill-once 462e0f0d6
+outputs: claude/redial-fill-once da54da925
 
 ## Resume
 
+2026-12-24 16:09 UTC: Counted 1224: REL median 1.292x [1.125,1.750], FIX 1.062x [1.000,1.292] -> pre-registered outcome 3 (FIX>1.02). Diagnostic 99 (wire frames): FIX 0 frames twice in 4, its extra = frames 40-47 of the run the step left; REL 4 of 4 repeat. Next: Results in evidence page, design.md line, line doc, gate, draft PR.
 2026-12-24 16:05 UTC: Counted run started at protocol 462e0f0d6 (+ dfabd2a27, a failure reason in rows): lab/redial-fill-once/cells.sh lab/redial-fill-once/rows/rows-1224.jsonl 10 1224 (resumes by seed). Uncounted pilot: REL 1.083x, FIX 1.000x. Next: summary.py, Results in the evidence page, design.md line, gate, draft PR into claude/release-v0.
 2026-12-24 16:00 UTC: Protocol pushed 462e0f0d6 (docs/client/evidence/a-run-waiting-on-a-dial.md, lab/redial-fill-once). Next: series-server release build (running), uncounted pilot, then lab/redial-fill-once/cells.sh rows.jsonl 10 1224 ; summary.py.
 2026-12-24 15:58 UTC: Test 7c14a4e83 + fix 25b868ea5 pushed on claude/redial-fill-once. Building series-server to measure bytes sent per byte needed REL vs FIX in Chromium over the real server (lab/redial-fill-once, adapted from lab/fill-cut); protocol page docs/client/evidence/a-run-waiting-on-a-dial.md pushed before counted runs.
