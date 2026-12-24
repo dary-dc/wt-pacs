@@ -1,0 +1,16 @@
+# 2026-12-24, at 6eabff2de, one cloud container (4 CPUs). Each socket's most drops in /proc/net/udp, polled every ms.
+# python3 -I suitesocks.py /tmp/wt-after/lab /tmp/tgt-lab-tip   (the whole suite once)
+ok=True rcvbuf_errors=60567 sockets=80 dropping=29 sum=60567
+127.0.0.1:42988	0.0.0.0:0	13408
+127.0.0.1:43171	0.0.0.0:0	8101
+127.0.0.1:50278	0.0.0.0:0	6480
+0.0.0.0:50485	0.0.0.0:0	3927
+127.0.0.1:38247	0.0.0.0:0	3764
+127.0.0.1:42258	0.0.0.0:0	3698
+127.0.0.1:55448	0.0.0.0:0	3696
+127.0.0.1:59467	0.0.0.0:0	3670
+# python3 -I onesocks.py /tmp/wt-after/lab /tmp/tgt-lab-tip run::tests::none_leaves_the_connection_on_its_unbound_socket
+# (the client's socket is bound to 0.0.0.0 in that test; the server's to 127.0.0.1)
+ok=True rcvbuf_errors=12645 sockets=2 dropping=1 sum=12645
+0.0.0.0:33777	0.0.0.0:0	12645
+127.0.0.1:36102	0.0.0.0:0	0
