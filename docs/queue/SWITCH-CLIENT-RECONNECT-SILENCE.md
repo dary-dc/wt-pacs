@@ -1,6 +1,6 @@
-state: started
+state: done
 started: 2026-12-24 10:37 UTC
-heartbeat: 2026-12-24 11:40 UTC
+heartbeat: 2026-12-24 11:47 UTC
 by: LpPLNPq8
 outputs: claude/native-shared-switch-parts, 9926a3b53, PR 788
 
@@ -17,3 +17,18 @@ outputs: claude/native-shared-switch-parts, 9926a3b53, PR 788
 2026-12-24 10:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Cause: the fixture (*measured*). `the_native_reconnect_is_answered_what_it_owed` dials the server straight but ran
+under the lab's 300 ms silence; on a loaded container the client's reads paused past it and the rule rightly counted a
+silence. Three suites of one arm at once, 18 rounds interleaved (seed 20261226, one 4-CPU cloud container, debug,
+loopback): before `b0aea33ac` 12 of 54 failed, each with 301–352 ms without a media row before its silence, longest wait
+23–395 ms (13 over 300 ms); after `bf295642b` (the test at `native_client::redial::SILENCE`, 3 s) 0 of 54, 19–383 ms (7
+over). Two suites at once did not reach the load here: 0 of 36 each arm, waits to 285 ms. Mutants: a forced change
+dialling twice fails it 3 of 3; a new session not restarting the silence now passes it (the silence test still fails it
+3 of 3). `shared-switch-parts.md` §7.4; m1 fixed (`ca3a8a838`), m2 corrected in place on the ledger. Found: the tests'
+server takes a port a probe freed, `a_dark_path_changes_once_per_silence` met another server's certificate once
+(*derived*): SWITCH-CLIENT-PORT-RACE and its review appended. `cargo test -p switch-client` stays out of the gate until
+that and the slow-link drops are fixed. Gate `--quick --no-browser --parts lab,native` green; CI gate run 51574417642 green (`claude/release-reconnect-silence`, `9926a3b53`).
+Raw rows: `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/`.
+For the owner: a lab test of the native client sometimes opened one connection too many when the computer was busy. The
+test used a 300 ms patience the product does not have; given the product's 3 s it stopped failing. No product change; no decision asked.
