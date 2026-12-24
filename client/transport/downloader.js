@@ -525,20 +525,19 @@ function sendWant(wire) {
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
   for (const i of wire) wanted.add(i);
   const ep = epoch;
-  const order = ranges(wire);
+  const order = ranges(wire.filter((i) => !session.arriving.has(i)));
   session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
   tally({ op: "want", order });
   wantSent = { session, frames: wire };
   watch();
 }
 
-/** `frames` as inclusive ranges, each a run of neighbours in one direction. */
+/** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
 function ranges(frames) {
   const out = [];
   for (const i of frames) {
     const r = out.at(-1);
-    const dir = r ? Math.sign(r[1] - r[0]) : 0;
-    if (r && Math.abs(i - r[1]) === 1 && (dir === 0 || dir === i - r[1])) r[1] = i;
+    if (r && Math.abs(i - r[1]) === 1) r[1] = i;
     else out.push([i, i]);
   }
   return out;

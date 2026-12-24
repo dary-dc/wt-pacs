@@ -147,7 +147,27 @@ async function aResetWebSocketIsClosedWhenItsCutFrameIsNamed() {
   assert(cut.length === 1 && cut[0].startsWith("1 truncated: 10 of 100 bytes") && cut[0].endsWith("closed=true"), `reset WebSocket: the cut frame is named with the session closed (${cut})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed]) {
+/** Lab `want`: a frame whose head is read is `arriving` until its body is, and a later want that leaves it out
+ *  still takes it when it lands. */
+async function aFrameArrivingIsKeptOwedByTheNextWant() {
+  (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
+  const session = await WebSocketSession.connect("https://stub/", HASH);
+  const delivered: number[] = [];
+  session.want([[0, 1]], () => {});
+  const socket = FakeWebSocket.last;
+  const head = new DataView(new ArrayBuffer(8));
+  head.setUint32(0, 4 + 8, false);
+  socket.onmessage!({ data: Uint8Array.from([...new Uint8Array(head.buffer), 1, 2]).buffer });
+  await new Promise((r) => setTimeout(r, 20));
+  const during = session.arriving.has(0);
+  session.want([[1, 1]], (f) => delivered.push(f.frameIndex));
+  socket.onmessage!({ data: new Uint8Array(6).buffer });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(during && !session.arriving.has(0), `want: frame 0 arriving after its head (${during}), not after its body`);
+  assert(delivered.join() === "0", `want: the frame left out of the next want is still delivered to it (${delivered})`);
+}
+
+for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);
