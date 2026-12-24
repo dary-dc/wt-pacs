@@ -718,8 +718,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | NATIVE-LOAD-RUN-FIX-REVIEW (appended by NATIVE-LOAD-RUN-REVIEW, 12-23) | 12-23 21:45 | NATIVE-LOAD-RUN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
-| REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 01:10 | — | `claude/reports-in-server`, §10 corrected in place, PR 783 | 12-25 12:00 |
-| REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 01:10 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
+| REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | — | `claude/reports-in-server`, §10 corrected in place, PR 783 | 12-25 12:00 |
+| REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 
 ## The phone: one sitting
 
