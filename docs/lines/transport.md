@@ -103,7 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #792 | behind nginx's tunnel a WebSocket counted by its reader's address | draft, in review |
+| #792 | behind nginx's tunnel a WebSocket counted by its reader | draft; review's m1, n1 fixed |
 | #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
