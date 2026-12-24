@@ -4,6 +4,16 @@ heartbeat: 2026-12-24 23:15 UTC
 by: 1s2vcMYA
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 838's fix (`claude/app-features-by-route` b24ed4d32, a1f558f34) closes B1, B2, M1, m1-m4 and changes nothing else.
+(1) The floor: list every built-in the product's files (`client/`, not lab) call from their source at the fix's base, look each up in
+MDN BCD 8.1.14 (Android WebView and Safari iOS first versions), and check the page's floor is the max and n35 lists them all.
+(2) B2: n2's I-net and I-app cells and §6 item 11 name what a device must answer (the observable, the pass/fail).
+(3) M1, m1-m4, C4: each against the finding; `bcd.txt` regenerated from `bcd.py` and diffed.
+(4) `git diff` of the fix against its parent: nothing outside the brief. Line-doc size on the merge onto `claude/app-options`.
+Ends "ready to merge: branch, commit" or fix rows. Reading only; no merge (brief: not merged).
+
 ## Resume
 
 2026-12-24 23:15 UTC: claimed. Next: the brief.
