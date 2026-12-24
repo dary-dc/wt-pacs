@@ -109,8 +109,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | IDLE-SESSION-REDIAL (appended by OLD-SESSION-CLOSED, 12-24) | 12-24 06:25 | — | `claude/idle-session-redial`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | IDLE-SESSION-REDIAL-REVIEW | 12-24 06:25 | IDLE-SESSION-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
-| WINDOW-IDLE-SESSION (appended by IDLE-SESSION-REDIAL-REVIEW, 12-24) | 12-24 07:45 | — | `claude/window-idle-session`, a draft PR into `claude/release-v0` | 12-29 12:00 |
-| WINDOW-IDLE-SESSION-REVIEW | 12-24 07:45 | WINDOW-IDLE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 18:00 |
+| WINDOW-IDLE-SESSION (appended by IDLE-SESSION-REDIAL-REVIEW, 12-24) | 12-24 07:30 | — | `claude/window-idle-session`, a draft PR into `claude/release-v0` | 12-29 12:00 |
+| WINDOW-IDLE-SESSION-REVIEW | 12-24 07:30 | WINDOW-IDLE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 18:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | WANT-MESSAGE-TRIAL-FIX (appended by WANT-MESSAGE-TRIAL-REVIEW, 12-24: B1 C's re-sends are the server's bytes ahead and the want naming frames on their way, C not at its best; M1) | 12-24 06:20 | — | `claude/want-message-trial`; page, rows; PR 812 updated | 12-28 20:00 |
