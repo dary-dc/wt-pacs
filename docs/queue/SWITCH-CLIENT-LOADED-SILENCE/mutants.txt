@@ -1,0 +1,7 @@
+2026-12-24 11:50 UTC, at 6eabff2de plus the assertion messages, one cloud container (4 CPUs, debug build), the test alone:
+cargo test -q -p switch-client -- run::tests::a_native_silence_dials_once_with_the_old_dropped --exact, 3 runs each,
+each mutant applied to client/native/src/redial.rs by mut.py.
+dialling (the silence armed while no session is open, i.e. while dialling): 3 of 3 failed, 6 silence changes, not 1
+up (an opened session does not restart the silence, `heard` and the owed asks' times kept): 3 of 3 failed, 6, not 1
+never (a silence redials nothing): 3 of 3 failed, 0, not 1
+The fixture mutated back (the relay's server socket read on the runtime thread) is the before arm at 49d5e43e4: gaps-runs.tsv.
