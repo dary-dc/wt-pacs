@@ -813,6 +813,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24) | 12-24 01:44 | NATIVE-SHARED-SWITCH-PARTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SWITCH-CLIENT-REASK-FLAKE (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24: a lab test failing 3–5 of 18 runs before and after the change) | 12-24 07:40 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 12:00 |
 | SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24) | 12-24 07:40 | SWITCH-CLIENT-REASK-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
+| SWITCH-CLIENT-LOADED-SILENCE (appended by SWITCH-CLIENT-REASK-FLAKE, 12-24: a lab test counting two silences under load) | 12-24 09:10 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 12:00 |
+| SWITCH-CLIENT-LOADED-SILENCE-REVIEW (appended by SWITCH-CLIENT-REASK-FLAKE, 12-24) | 12-24 09:10 | SWITCH-CLIENT-LOADED-SILENCE done | blind, §Reviews; not merged | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24: the slow-link relay still drops 85–96 datagrams a run; the test failed 1 of 12 at the fix) | 12-24 08:15 | SWITCH-CLIENT-REASK-FLAKE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
 
@@ -5598,6 +5600,23 @@ mutated against the claim it makes. Whether `cargo test -p switch-client` belong
 said in one line. No phone.
 
 ### SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 2026-12-24)
+
+Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
+
+### SWITCH-CLIENT-LOADED-SILENCE (appended by SWITCH-CLIENT-REASK-FLAKE, 2026-12-24)
+
+*Plan.* `lab/switch-client`'s `run::tests::a_native_silence_dials_once_with_the_old_dropped` fails
+(`count(change, silence)` 2, not 1, `run.rs:894`) 9 of 18 rounds in each arm when two whole suites run at once on one 4-CPU
+cloud container, 0 of 36 alone (`docs/queue/SWITCH-CLIENT-REASK-FLAKE/reask-runs.tsv`, before `14cbe3380`, after
+`223527ed5`); `a_frame_slower_than_the_silence_is_no_change` failed 3 of 72. Find the cause first: the test's 300 ms
+silence against a starved runtime (the fixture), or the native client counting a second silence while it redials or
+once the path is back (the client). Simplest form: the fixture made to hold under load if it is the fixture (say what it
+then no longer checks); a fix row of its own if the client. Checked by: the suite 18 rounds alone and paired, before and
+after interleaved, the counts in `shared-switch-parts.md` §7; the fixed test mutated against its claim. Then say in one
+line whether `cargo test -p switch-client` joins `scripts/gate.sh`. No phone.
+
+### SWITCH-CLIENT-LOADED-SILENCE-REVIEW (appended by SWITCH-CLIENT-REASK-FLAKE, 2026-12-24)
 
 Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
 commit" or fix rows.
