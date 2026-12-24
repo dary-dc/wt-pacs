@@ -1,6 +1,6 @@
 # ADR: client telemetry in production, the visit report
 
-**Status:** proposed 2026-10-24; **built 2026-12-03 as the visit report** (§8), by the user's choice in place of sampling; **§10 proposes 2026-12-24 that the server, not nginx, receive and keep it**
+**Status:** proposed 2026-10-24; **built 2026-12-03 as the visit report** (§8), by the user's choice in place of sampling; **received and kept by the server, not nginx, since 2026-12-24** (§10, the owner's yes; built §10.7)
 (the owner, 2026-12-03: "for a user who turned it on, a report of the visit goes to the server and is kept there; a small
 button lets the user download their report; nobody is shown it unasked"), on `claude/visit-report`; **one thing in one step 2026-12-06**
 (§8: the live panel and the report are *telemetry*, `?telemetry=1` turns both on with no question) ·
@@ -134,6 +134,8 @@ can ignore. The viewer's CSP already allows it: `connect-src 'self'` covers both
 **Switching later:** one call site; (c) can replace the hide handler where it ships without changing the receiver.
 
 ## 4 · Who receives it, and where it is kept
+
+*Superseded 2026-12-24 by §10: the server receives and keeps the report; nginx's receiver below is removed (§10.7).*
 
 *Built 2026-12-03 as recommended, (a)*, in `deploy/nginx/visit-report.conf`, which the entrypoint adds unless `VISIT_REPORTS=0` (*corrected 2026-12-18*: was under `VISIT_REPORTS=1`, off by default)
 (`deploy/README.md` §Visit reports). Checked through the template's nginx (`lab/visit-report/check.mjs`): the `proxy_pass` does
@@ -427,7 +429,7 @@ Not measured: delivery by how a page ends (§5's table: tab closed, bfcache, a p
 receiver's CPU at a burst (REPORT-VERDICT-2 measured NGINX at 1.31–1.45 % of a core at 100 a second, `claude/report-arms`,
 with its own fixtures).
 
-## 10 · Where a report is received and kept: the server's own door (proposed 2026-12-24, nothing built)
+## 10 · Where a report is received and kept: the server's own door (proposed 2026-12-24; the owner's yes 2026-12-24; built §10.7)
 
 **The owner, 2026-12-24:** nginx should serve files only, and user data be received and controlled by our server; is an endpoint of
 the server's the right shape? **Decides:** where a visit report is received and kept. §4 is judged again here from zero, against that
@@ -604,3 +606,43 @@ network that passes only 443 is a second, separate choice, because the server's 
 Both carry the tunnel's one address (10.1 (3)), (a) in published mode and (b) in both, as the WebSocket does today; its fix row is in
 the queue.
 *Owner:* move the report's door into the server as 10.4 says, yes or no; and if yes, (a) or (b)?
+
+### 10.7 As built (2026-12-24)
+
+**The owner, 2026-12-24:** yes to §10's design; the pass-through on 443 an option of the host's `deploy/.env`, described in the guide
+and off. Built on `claude/reports-in-server-build`; nothing deployed. Marks as above.
+
+* **Server.** `websocket.rs` serves each TCP connection with hyper's HTTP/1.1: a request with an `Upgrade` header is the WebSocket,
+  answered by tungstenite's `create_response_with_body` (its checks, §10.2) and handed to `from_raw_socket` with `MAX_FOD_LEN`; any
+  other `POST` is a report under `--reports <dir>` (needs `--websocket`), else 404. The origin rule is the session's; one deadline,
+  `HANDSHAKE`, bounds the TLS accept, the request's head (hyper's `header_read_timeout`) and a report's body; a report's answer carries
+  `Connection: close`, so its admission place lasts its request. `reports.rs`: the typed check (a JSON object, `schema` 1 to 4, `from`
+  absent, `user` or `team`), the rate (one each 30 s after a burst of 5, by `client_of`, every request counted), the day's cap (64 MiB,
+  counting what the file held at the start), a queue of 64 to one thread that appends to `visits-<UTC date>.log`. The line keeps the
+  body whole, as sent, as `report`; `at` is the UTC second with `Z`.
+* **Start and page.** `server-start.sh` passes `--reports /reports` and writes `reports_url` (`WS_URL`'s host and `/id/visit-report`
+  when set, else `WT_URL` and `/visit-report`) when `VISIT_REPORTS` is unset, empty or 1 and the certificate is supplied;
+  `series-root.sh` writes it into every series' file. The variable keeps nginx's name so a host's `VISIT_REPORTS=0` keeps meaning off.
+  The list and the viewer offer telemetry where `reports_url` is named and beacon there; `offered`, `ENDPOINT` and the `GET` are gone.
+* **Deploy.** The `visit-reports` volume moves to the server at `/reports`; `deploy.sh` hands its folder (not `visits.log`) to uid 10001
+  before each start. nginx's receiver is removed (10.3's list), its test files with it; `entrypoint_test.sh` now checks `TLS_ADDR`. **(b) as
+  an option:** `WEB_HOST_NETWORK=1` in `deploy/.env` adds `compose.web-host.yml` (web on the host's network, `ports: !reset []`,
+  `WS_UPSTREAM` and `TLS_ADDR` from `PUBLISH_ADDR`, the server's `WS_URL` `wss://DOMAIN/`): H2 of 10.1 (3). Not run on a host.
+* **Checked (measured, behaviour only, this cloud container, loopback, Node 22, Playwright's headless Chromium):** 6 unit tests of
+  `reports.rs` and 2 of the listener over TLS (kept by its own address and through the tunnel's `Connection: upgrade`; 404 without
+  `--reports`; 403, 413, 429; the WebSocket on the same listener); the server's 164 tests before it passing, unchanged but for the helper's call. 13
+  mutants of the server's new code, each caught by a named test; 4 of the page's, each caught by the browser checks
+  (`claude/work-ledger:docs/queue/REPORTS-IN-SERVER-BUILD/`). `lab/visit-report/check.mjs`, rewritten against the server, end to end
+  (`lab/visit-report/rows/check-1224-in-server.txt`): the widest kept line 32 795 bytes; a burst from one address cut at 5 of 40, the
+  admission bound closing 24 before TLS; two each from 60 addresses all kept, since no host-wide rate remains, the day's cap bounding
+  the disk. `client/viewer/series-check.mjs`'s telemetry check, kept and not.
+* **Lines (physical, `git diff --numstat`, against 10.3's count):** the server's product code +257 (`reports.rs` 177, the
+  listener in hyper's form +70 net, the flag and its plumbing 10) against about +130 estimated: the civil date, the writer's thread and the types were not in the
+  estimate; nginx and its entrypoint −41 net (the template −21, the receiver −19, the entrypoint −3 with `TLS_ADDR`'s +3) against −44;
+  the start scripts +14; deploy +16 (`compose.web-host.yml` 12, `deploy.sh` 4); the page −4; the dev host's receiver −29. Tests: the
+  server's +233 (`reports.rs` 135, `server.rs` +98); nginx's −96 (`visit_kept_test.py`, `receiver.sh`) against −64 (10.3 left out
+  `receiver.sh`); the dev host's −38, the page's −10, deploy's +43.
+* **Owed:** the WebSocket's first picture and fill timed interleaved against the parent, the upgrade's code having moved (10.4 step 1;
+  not run here); `WEB_HOST_NETWORK=1` and the change-over on a host; with `WT_PORT=443` the page's `connect-src` must name `:4433`
+  for the beacon as for the WebSocket (its own row).
+
