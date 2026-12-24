@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, MOST_STEPS, offered, reportOf, send, shownAt, stepsOf } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, MOST_STEPS, offered, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -138,6 +138,7 @@ test("the device is told by kind, never by its strings", () => {
 });
 
 const page = {
+  memory: { windowFrames: 4096, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
   frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
   progress: { have: 300, total: 515, fillMs: null, seen: { exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } } },
   errors: ["frame 3: lossless: refused", "frame 9: lossless: refused", "connect: https://host.example:4433/ lost"],
@@ -157,7 +158,7 @@ test("the report holds the ADR's fields and no other", () => {
   steps.painted(1230, 1);
   const r = reportOf({ visit: "v", openedAt: 1000, at: 4000.4, sent: 1, page: { ...page, from: "team" }, telemetry, device: { engine: "chromium" }, steps });
   assert.deepEqual(r, {
-    schema: 4, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
+    schema: 5, from: "team", visit: "v", sent: 1, by: "address", openMs: 3000,
     series: { frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515 },
     firstPictureMs: 813, firstExactMs: 8040, fillMs: null, allViewableMs: 2900, allExactMs: null,
     frames: { received: 300, exact: 280, inexact: 1, unchecked: 19, routes: { "av1-webcodecs": 300 } },
@@ -167,6 +168,7 @@ test("the report holds the ADR's fields and no other", () => {
       downloadMs: 21.5, decodeMs: { view: 3.2, level: null, exact: 41.7 }, paintMs: 1.1, bytes: 12_345_678, linkFrames: 300, rttMs: 31,
       packetsLost: 2, packetsSent: 9000 },
     device: { engine: "chromium" },
+    memory: { windowFrames: 4096, windowMiB: 256, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
     steps: [[200, 1, 30]],
     stepsLeftOut: 0,
   });
@@ -174,6 +176,24 @@ test("the report holds the ADR's fields and no other", () => {
   const early = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page, telemetry: null, device: null });
   assert.deepEqual([early.view, early.allViewableMs, early.allExactMs, early.steps, early.stepsLeftOut], [null, null, null, [], 0]);
   assert.doesNotMatch(JSON.stringify(r), /host\.example|https?:/);
+});
+
+/** Memory a browser does not say, and a window no frame size bounds, are null, not zero or Infinity; a discarded tab says so. */
+test("memory the page cannot know is null", () => {
+  const unknown = { memory: { windowFrames: Infinity, frameBytes: NaN, tabBytes: null, discarded: undefined } };
+  const r = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, ...unknown }, telemetry: null, device: null });
+  assert.deepEqual(r.memory, { windowFrames: null, windowMiB: null, frameBytes: null, tabBytes: null, discarded: null });
+  const back = reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, memory: { ...page.memory, discarded: true } }, telemetry: null, device: null });
+  assert.equal(back.memory.discarded, true);
+  assert.deepEqual(reportOf({ visit: "v", openedAt: 0, at: 1, sent: 0, page: { ...page, memory: undefined }, telemetry: null, device: null }).memory.tabBytes, null);
+});
+
+/** The tab's memory is Chrome's count where it gives one, and null where the call is missing, throws or rejects (a page not cross-origin isolated). */
+test("the tab's memory is the browser's count or null", async () => {
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: async () => ({ bytes: 123_456_789, breakdown: [] }) }), 123_456_789);
+  assert.equal(await tabBytes({}), null);
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: () => { throw new DOMException("not isolated", "SecurityError"); } }), null);
+  assert.equal(await tabBytes({ measureUserAgentSpecificMemory: () => Promise.reject(new Error("no")) }), null);
 });
 
 /** The first picture is the first painted, whatever it is; the first exact picture is the first exact frame's, a resolution preview's or a view's never. */
