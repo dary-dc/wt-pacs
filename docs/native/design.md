@@ -49,7 +49,7 @@ their reviewed commits, none merged yet.
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
-| a session that ends is dialled again only when the want is not empty, no keep-alive: an idle viewer holds no session | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
+| a session that ends is dialled again only when the want is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
