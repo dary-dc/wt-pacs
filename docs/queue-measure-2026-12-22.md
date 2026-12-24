@@ -951,6 +951,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IOS-PAGE-THREADS-RUN-REVIEW (appended by IOS-PAGE-THREADS, 12-24) | 12-24 23:50 | IOS-PAGE-THREADS-RUN done | blind, §Reviews; not merged | 12-29 18:00 |
 | ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24: a series-server test fails at its boundary on `5ada02cb4` too) | 12-24 23:20 | — | `claude/ask-ahead-test-timing` from `claude/exact-own-file`, draft PR into it | 12-29 12:00 |
 | ASK-AHEAD-TEST-TIMING-REVIEW (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24) | 12-24 23:20 | ASK-AHEAD-TEST-TIMING done | blind, §Reviews; not merged | 12-29 20:00 |
+| IOS-PAGE-THREADS-FIX (appended by IOS-PAGE-THREADS-REVIEW, 12-24: W3 ruled out without a hard constraint; a text carrier exists) | 12-24 23:20 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-fix` from `claude/ios-page-threads` `73dbc3542`, a draft PR into `claude/ios-page-threads` | 12-27 12:00 |
+| IOS-PAGE-THREADS-FIX-REVIEW (appended by IOS-PAGE-THREADS-REVIEW, 12-24) | 12-24 23:20 | IOS-PAGE-THREADS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -7369,6 +7371,22 @@ Blind, §Reviews. Attack first the claim that a way is impossible.
 ### IOS-PAGE-THREADS-RUN-REVIEW
 
 Blind, §Reviews: the protocol pushed before the first counted row, the WebKit build of each runtime read and not inferred, W2 and W4 read against their predictions.
+
+### IOS-PAGE-THREADS-FIX (appended by IOS-PAGE-THREADS-REVIEW, 2026-12-24)
+
+*From* `docs/queue/IOS-PAGE-THREADS-REVIEW/findings.md` B1. *Decides:* nothing new; corrects one elimination.
+*Plan, simplest first.* (1) In `docs/native/evidence/ios-shell.md` §Why the app's page shares no memory, W3's row: the
+text carrier (`evaluateJavaScript`/`callAsyncJavaScript` arguments, a script message's reply: a `String`, 7625
+`Source/WebKit/Shared/JavaScriptEvaluationResult.h:64-73`, quoted) makes W3 "standing on theory, dominated by W4 while
+W4 holds; its copies and base64's 4/3 on the IPC hop not measured". (2) The ways-standing paragraph and the plain-words
+paragraph follow; "W4 refuted → W3 with a text carrier is the https page's remaining way" added where the run is named.
+(3) m1 of the findings in the same commit if one line ("at 4×", the HTJ2K lab pool). Nothing else changes; no new arm.
+*Checked by:* the diff touches only those lines; the line-doc size step on a scratch merge. If IOS-PAGE-THREADS-RUN
+has pushed its protocol, name the corrected outcome in this row's Result for that run's review.
+
+### IOS-PAGE-THREADS-FIX-REVIEW (appended by IOS-PAGE-THREADS-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 closed against the quoted source, nothing else changed.
 
 ### MIGRATION-WHOLE-ACCOUNT (the coordinating session, 2026-12-24)
 
