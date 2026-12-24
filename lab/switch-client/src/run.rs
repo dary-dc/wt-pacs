@@ -518,7 +518,7 @@ mod tests {
     }
 
     /// A loopback server with `--raw-quic` on a series of `count` frames of `len` bytes; its address and pin.
-    async fn serve(count: u32, len: usize) -> (SocketAddr, String) {
+    async fn serve(count: u32, len: usize) -> (SocketAddr, String, std::path::PathBuf) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         static RUNS: AtomicU32 = AtomicU32::new(0);
         let run = RUNS.fetch_add(1, Ordering::Relaxed);
@@ -533,6 +533,7 @@ mod tests {
         identity.certificate_chain().store_pemfile(&cert).await.unwrap();
         identity.private_key().store_secret_pemfile(&key).await.unwrap();
         let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).unwrap().port();
+        let bundle = series.clone();
         let [cert, key, series] = [cert, key, series].map(|p| p.display().to_string());
         let port_arg = port.to_string();
         let args = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
@@ -540,7 +541,7 @@ mod tests {
         tokio::spawn(series_server::run_server(config, std::future::pending()));
         let hash = identity.certificate_chain().as_slice()[0].hash();
         let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
-        (([127, 0, 0, 1], port).into(), hex)
+        (([127, 0, 0, 1], port).into(), hex, bundle)
     }
 
     /// A UDP relay to `server` that drops every datagram either way while `dark` is set and, if `slow`, waits 1 ms
@@ -641,7 +642,7 @@ mod tests {
     /// The client run with `flags` against a loopback server of `count` frames of `len` bytes, doing `then` once
     /// the first frame is whole; the rows in the order written. The run must end `Ok` within 20 s.
     async fn rows_of(count: u32, len: usize, flags: &[&str], then: Then) -> Vec<Row> {
-        let (server, cert_sha256) = serve(count, len).await;
+        let (server, cert_sha256, series) = serve(count, len).await;
         let dark = Arc::new(AtomicBool::new(false));
         let dialled = match then {
             Then::Dark(_) => relay(server, dark.clone(), false).await,
@@ -651,7 +652,9 @@ mod tests {
         };
         let url = format!("https://{dialled}/");
         let line = ["s", "--url", &url, "--cert-sha256", &cert_sha256, "--timeout-s", "20"];
-        let args = crate::Args::parse_from([&line[..], flags].concat());
+        let bundle = series.display().to_string();
+        let flags = flags.iter().map(|f| if *f == "BUNDLE" { &bundle[..] } else { f });
+        let args = crate::Args::parse_from(line.into_iter().chain(flags));
         let out = Shared::default();
         let (signals, watch) = unbounded_channel();
         let seen = out.clone();
@@ -857,6 +860,31 @@ mod tests {
         assert!((2..=10).contains(&changes), "{changes} changes");
         assert_eq!(count(&rows, "last_byte", ""), 40);
         assert_eq!(count(&rows, "end", "done twice=0 "), 1);
+    }
+
+    /// The native client's reconnect mid-pace dials one new connection and is answered there every frame it still
+    /// owed; every frame arrives whole, once.
+    #[tokio::test]
+    async fn the_native_reconnect_is_answered_what_it_owed() {
+        let flags = ["--mode", "native", "--ask", "pace", "--pace-ms", "2", "--frames", "0-199", "--bundle", "BUNDLE"];
+        let rows = rows_of(200, 64 << 10, &flags, Then::Force).await;
+        let handshake = the(&rows, "handshake", "conn=1");
+        assert_eq!(count(&rows, "dial", "conn=1"), 1);
+        assert!(rows[handshake..].iter().any(|r| r.event == "last_byte"));
+        assert_eq!(count(&rows, "last_byte", "exact=true"), 200);
+        assert_eq!(count(&rows, "end", "done twice=0 conns=2"), 1);
+    }
+
+    /// A dark path under the native client's silence rule is one change, with the old connection dropped: no
+    /// silence is counted while the new one dials, and once the path is back every frame arrives, each the bundle's.
+    #[tokio::test]
+    async fn a_native_silence_dials_once_with_the_old_dropped() {
+        let flags = ["--mode", "native", "--silence-ms", "300", "--ask", "fill", "--frames", "0-39", "--bundle", "BUNDLE"];
+        let rows = rows_of(40, 256 << 10, &flags, Then::Dark(Duration::from_millis(1000))).await;
+        assert_eq!(count(&rows, "change", "silence"), 1);
+        assert_eq!(count(&rows, "handshake", ""), 2);
+        assert_eq!(count(&rows, "last_byte", "exact=true"), 40);
+        assert_eq!(count(&rows, "end", "done"), 1);
     }
 
     /// A refused frame ends: it is asked once, and the run ends `done`; a refused fill ends its whole range.
