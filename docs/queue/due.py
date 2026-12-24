@@ -33,7 +33,7 @@ def waits(cells, states):
         pass
     if " or " in cells[1]:
         return False  # alternatives: not read here
-    return any(states(n) not in ("done", "check") for n in re.findall(r"\b([A-Z][A-Z0-9]+(?:-[A-Z0-9]+)+) done\b", cells[1]))
+    return any(states(n) not in ("done", "check") for n in re.findall(r"\b([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+) done\b", cells[1]))
 out, failed = [], False
 try:
     listing = show("docs/lines/coordination.md").split("## Queue files")[1].split("\n## ")[0]

@@ -77,6 +77,14 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-24, 12:35 UTC (the night's rows read; the owner's decisions are what is left)
+
+**Start here; it replaces §02:15 below where they differ.**
+* **Nothing merged yet:** `claude/release-v0` is still `8d8f81d40`. The decisions are in `docs/queue/TO-DECIDE-12-24.md`. Since that page: PR 795 (`6280cb2bf`), PR 798 (`58bc4e0bd`) and PR 788 (`a8119b19f`) passed review.
+* **The next batch, after PR 789 and PR 816:** PRs 805, 799, 798 and 795 already hold 816's tree; 798 conflicts with 805 and with 795, and 796 with 816 and all four in `paint-worker.js`, so the approved ones go through one gathering row, not one by one.
+* **Repaired:** `due.py` never offered E-LOSS-J1-TAIL-TRACE-REVIEW (a one-letter first part of a name was not read); PR 771's choice rests on that review.
+* **Blocked:** APP-CLIENT-COST-EMULATED: its draft PR was refused to the worker; the owner's word opens it.
+
 ## Resume 2026-12-24, 02:15 UTC (PR 782 merged; the owner's thirteen points queued)
 
 **Start here; it replaces the sections below where they differ.**

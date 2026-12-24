@@ -47,7 +47,7 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT) | 12-24 01:59 | — | `claude/one-downloader-trial`, PR 771 updated: the trace on the page | 12-27 12:00 |
-| E-LOSS-J1-TAIL-TRACE-REVIEW | 12-24 01:59 | E-LOSS-J1-TAIL-TRACE done | blind, §Reviews; not merged | 12-28 12:00 |
+| E-LOSS-J1-TAIL-TRACE-REVIEW (ready since 02:28, hidden until 12-24 12:35: `due.py` misread a name whose first part is one letter) | 12-24 01:59 | E-LOSS-J1-TAIL-TRACE done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/native-shared-switch-parts`, a draft PR | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
