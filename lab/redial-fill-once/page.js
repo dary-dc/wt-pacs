@@ -14,7 +14,7 @@ const dials = [];
 new BroadcastChannel("fill-cut").onmessage = ({ data }) => (data.kind === "read" ? reads : dials).push(data);
 const posted = [];
 const worker = new Worker(`/lab/redial-fill-once/worker-${q.get("arm")}.js`, { type: "module" });
-worker.onmessage = ({ data }) => posted.push({ kind: data.kind, index: data.index, at: at() });
+worker.onmessage = ({ data }) => posted.push({ kind: data.kind, index: data.index, reason: data.reason, at: at() });
 const until = async (ok, ms) => { for (const end = at() + ms; !ok() && at() < end; ) await sleep(10); return ok(); };
 const got = (i) => posted.some((m) => m.kind === "frame" && m.index === i);
 
@@ -46,6 +46,7 @@ const frames = posted.filter((m) => m.kind === "frame" && after(m)).map((m) => m
 globalThis.__redial = {
   served,
   failed: posted.filter((m) => m.kind === "failed").length,
+  firstFailure: posted.find((m) => m.kind === "failed")?.reason ?? null,
   dialsAfter: dials.filter((d) => d.kind === "dial" && after(d)).length,
   readBytes: reads.filter(after).reduce((s, r) => s + r.bytes, 0),
   neededBytes: new Set(frames).size * (FRAME_BYTES + 8),
