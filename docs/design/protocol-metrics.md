@@ -27,8 +27,8 @@ What the build showed: the list sends each frame once and is as fast as today's 
 **but it was built only with the server held back from running far ahead**. Today's messages sent each frame once with
 no hold. On the slower test link the two trade: unheld, today's messages finished the scroll's steps sooner (26.8 s in
 all against the held list's 32.2 s), but their slowest step was longer (3.1 s against 1.8 s; on the return 2.7 s against
-1.2 s), and held back the same way they matched the list (measured, §1's metric 2). So the hold hurts the sum and helps
-the step the reader waits on, for both designs. The hold is costly for the list (the QUIC library counts bytes already
+1.2 s), and held back the same way they matched the list (measured, §1's metric 2). So on r150 the hold helps the step
+the reader waits on, for both designs, and on the scroll costs the sum. The hold is costly for the list (the QUIC library counts bytes already
 delivered against it, and a held-back sender stops growing its congestion window: §3.2, theory), and the list can do
 without it: the server already learns, for each frame's stream, when the page's QUIC has acknowledged all of it (§3.1),
 so a frame named again while unacknowledged need not be written again. That design is not built.
@@ -54,7 +54,8 @@ sends a new list only when what the server will send next changes, which theory 
 The deciding metrics are §1's 1–6; the table has rows for 2 to 6 (metric 1 ties: every candidate's opening rides the
 address). **The recommendation, corrected after the review, provisional until §6's trial:** no candidate meets every
 deciding metric on today's evidence. Unheld, today's messages send each frame once but leave r150's slowest steps at
-2.7–3.1 s; held, both designs bring them to 1.2–1.8 s and lengthen the sum. Today's messages at their best (`askDepth`
+2.7–3.1 s; held, both designs bring them to 1.2–1.8 s and lengthen the sum on three cells of four (up to
+14 % for A and 20 % for the list, r150's SCROLL; r150's RETURN within 1 %). Today's messages at their best (`askDepth`
 set by the link, the ADR's D_min; `fill_ended`, PR 667) stay what runs; the list without the hold, on `stopped()`
 (§3.1), is now buildable and is the one candidate theory gives both the held step and the unheld x; §6's trial, with an
 arm of A held, decides between them.
@@ -266,7 +267,7 @@ So on the fixtures measured here (frames of 0.46–2.2 MB) the limit costs nothi
 links it halves the fill or worse (derived; no small-frame fixture has been run). *Corrected (the advocate):* the fix is
 inside A and already decided in principle: `askDepth` = D_min by the link (`docs/adr/client-window-depth.md`, §3.3's
 last column), no new message, the server unchanged (asks past its 8 in hand wait in its channel and the control
-stream's flow control, read). Its fix row is appended to the queue (ASK-DEPTH-BY-LINK).
+stream's flow control, read). Its fix is queued as its own work.
 
 ## 5 · What the build already said
 
