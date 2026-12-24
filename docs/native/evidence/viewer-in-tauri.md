@@ -49,7 +49,8 @@ drive.js's steps read with `eval_with_callback`, written as *VS*'s shells write 
 
 ## The fixture, the visits and the passes
 
-*VS*'s, unchanged: `dbts_a1` (56 frames, HTJ2K), the iPhone 16 simulator on iOS 18.6 and 26.2 (`macos-15`), one x86_64
+*VS*'s, unchanged but for the return visit's page, `?preset=on-demand`, the release's name for *VS*'s `?fill=0` (setup
+run 2): `dbts_a1` (56 frames, HTJ2K), the iPhone 16 simulator on iOS 18.6 and 26.2 (`macos-15`), one x86_64
 Android 16 emulator (`google_apis`, `pixel_6`, SwiftShader) with its own WebView (*stock*) and Chromium snapshot 1779747's
 (*snapshot*); first, again, return; three rounds; `lab/viewer-shell/verdict.py` applies *VS*'s rules to the rows. On
 Android each round runs the two ways of serving in an order drawn from seed 1224 (`android/run.sh`); a way whose first
@@ -82,6 +83,17 @@ Beside them: one Tauri version; the mobile projects as Tauri's templates generat
 ## Setup runs (before the counted run)
 
 Setup runs fix the app and its build, never the passes or the rules above.
+
+1. `05f506879` (run 51672532983). Neither system reached the app: on macOS the release's `series-server` does not build
+   (`set_tcp_user_timeout`, Linux-only, `server/src/transport/websocket.rs`); on Android `serve.sh` packs
+   `client/transport/ts/dist/app-session.js`, which the release does not build. Fixed at `f3e0b3528`: `macos_build.py`
+   replaces that call for the macOS job as it does two others, and `serve.sh` packs `app-session.js` only where it exists.
+2. `f3e0b3528` (run 51674206271). Android: Tauri refuses version `0.0.0` for an Android package; `0.1.0` at `60657cbec`.
+   **iOS: the Tauri app built, launched and ran every visit on both runtimes**; first frame and fill 3 of 3 on each,
+   second visit 0 of 3 on 18.6 (`createWritable` `"undefined"`) and 3 of 3 on 26.2, as *VS*; every return visit refused
+   by the release's page: "refused: ?fill — ?preset= names the data usage: on-demand, nearby, wider, whole-series".
+   *VS*'s `?fill=0` is the on-demand preset, which the release names `?preset=on-demand`; the return visit asks that
+   from `790fbd891`, the passes unchanged. The background and the return reached the driver (`background`, `active`).
 
 ## Sources
 
