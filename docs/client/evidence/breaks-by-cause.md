@@ -118,6 +118,16 @@ session, and the exact session, which met the drop at the second press, is no lo
 no reader was owed one: the record holds as ADR §8 words it. The rig changed to G 1, so the steps ask through the cut as §2's do; rerun
 below. Rows: [`run-51515833505/`](../../../lab/redial-after-drop/rows/breaks-pair/run-51515833505/).
 
+*Run 51516668722* (`3133e2ae0`, the same runner image and Chrome), the view at G 1: **right**, one `closed`, no code, +0.11 s after
+the cut, owed, its wait 4 182 ms against the rig's paint at 4.29 s; no second break. The exact series' server logged one ask, the first
+press's, and its session lived to the run's end, so this round does not show the exact session meeting the drop: it shows a pair's drop
+read as §4's are, and the one-against-two is the Linux run's above. Rows: [`run-51516668722/`](../../../lab/redial-after-drop/rows/breaks-pair/run-51516668722/).
+
+*Verdict, with its scope.* One drop is one break on a pair: the mutant's second break, 3 of 3 on Linux headless Chromium with both
+servers stopped, is gone with the fix, 3 of 3; on macOS Chrome across a removed address, one round, one break. A drop that only the
+exact session meets (the view idle, the reader waiting on a lossless frame with the view's picture on screen) now leaves no break, as
+ADR §8 says. One container, one runner, one round there; synthetic frames; loopback.
+
 ## Fixtures and limits
 
 One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network; and one
