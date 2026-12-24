@@ -1,4 +1,4 @@
-state: started
+state: done
 started: 2026-12-23 23:56 UTC
 heartbeat: 2026-12-24 01:59 UTC
 by: WuyLBA2y
@@ -17,3 +17,13 @@ outputs: claude/one-downloader-trial 84c71627d, PR 771
 2026-12-23 23:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/one-downloader-trial` `84c71627d` (draft PR 771 updated); the page is `docs/client/evidence/exact-frames-as-further-indexes.md` §The recount on the fixed build. It was pre-registered at `12ff58838` (00:07:08 UTC), before the first counted visit (00:07:23).
+Tree: `claude/pr-stop-on-leave` `3c720971d` with E's fix and PRS, plus `log.patch`. REL, PR, PRS and E were interleaved. 1 152 visits, 6 void, no error.
+LOSS and CLEAN rounds came from the rows' spread (`rounds.py`, derived). CLEAN's cap was 108. LOSS's press could not be decided in a day of runner time (bimodal), so LOSS was named not decided before the count.
+Measured, E against PR by the page's rule: E passes on DEEP18 and LTE at 24 rounds and on CLEAN at 48. Its press is faster than PR's on every decided form, by 46 to 157 ms. J1 ties PR or is faster. The first picture ties REL. Bytes as sent per byte needed on X: E 1.00/1.05/1.02/1.00 against PR 1.08/1.05/1.08/1.00. CPU is the same or less. LOSS is not decided: J1's interval is 458 ms wide at 48 rounds.
+E against PRS (reported): E's press is faster on every form. J1 ties on DEEP18, LTE and CLEAN and is slower on LOSS (+94 [+36, +320]). About a third of E's LOSS jumps take 1.4 to 1.8 s. Not traced: E-LOSS-J1-TAIL-TRACE and its review are appended.
+Code (read): E removes 53 client lines and adds about 39 client and 75 server lines. PR adds 54 client lines, and PRS adds 33 more on top of that.
+Fixtures: one 4-vCPU container, headless Chromium, software decode, the link relay, `dbts_b1`. These are this container's times between interleaved arms, never a reader's wait. No phone.
+Gate: `gate.sh --quick` stops at its prerequisites (no WASM client). The comment budget and the line-doc size pass. No product code changed.
+For the owner: on the fixed build, one downloader is as fast as the best pause or faster on three links. It sends nothing twice and needs less code. On the lossy link it is undecided because of a slow tail in a third of its jumps. Your choice is E or PRS, and the lossy tail is the one reading that favours PRS.
