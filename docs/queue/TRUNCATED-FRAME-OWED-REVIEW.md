@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:59 UTC
-heartbeat: 2026-12-24 05:59 UTC
+heartbeat: 2026-12-24 06:02 UTC
 by: WpXAVErv
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ or fix rows with their reviews.
 
 ## Resume
 
+2026-12-24 06:02 UTC: Claims rerun: downloader test passes, 3 downloader mutants fail it; clause passes ts and ws (wasm not built here), ws markClosed removed fails it, a ts markClosed on a cut fails it. Next: port branch 6204ea562 diff, run 51518750435 rows recomputed, native claim, type-check, merge onto release-v0 + gate --quick.
 2026-12-24 05:59 UTC: claimed. Next: the brief.
 
 ## Result
