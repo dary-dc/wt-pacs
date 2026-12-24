@@ -52,6 +52,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | REPORT-ASKS-AGAIN-REVIEW | 12-24 15:30 | REPORT-ASKS-AGAIN done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | MEMORY-BUDGET-FROM-DEVICE (the coordinating session, 12-24: the owner wants the frames' memory to follow what the device has free) | 12-24 15:30 | — | `claude/memory-budget-from-device` from `claude/release-v0`, a design and a draft PR into it | 12-27 12:00 |
 | MEMORY-BUDGET-FROM-DEVICE-REVIEW | 12-24 15:30 | MEMORY-BUDGET-FROM-DEVICE done | blind, §Reviews; not merged | 12-28 12:00 |
+| MEMORY-BUDGET-FROM-DEVICE-FIX (MEMORY-BUDGET-FROM-DEVICE-REVIEW, 12-24: B1) | 12-24 16:00 | MEMORY-BUDGET-FROM-DEVICE-REVIEW done | `claude/memory-budget-from-device`, PR 820 updated | 12-28 12:00 |
+| MEMORY-BUDGET-FROM-DEVICE-FIX-REVIEW | 12-24 16:00 | MEMORY-BUDGET-FROM-DEVICE-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | REDIAL-FILL-ONCE (the coordinating session, 12-24: taken alone from PR 799, which is not adopted) | 12-24 15:30 | — | `claude/redial-fill-once` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | REDIAL-FILL-ONCE-REVIEW | 12-24 15:30 | REDIAL-FILL-ONCE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT) | 12-24 01:59 | — | `claude/one-downloader-trial`, PR 771 updated: the trace on the page | 12-27 12:00 |
@@ -6437,6 +6439,22 @@ applications. Written so a reader who knows none of this can follow it.
 ### MEMORY-BUDGET-FROM-DEVICE-REVIEW
 
 Blind, §Reviews.
+
+### MEMORY-BUDGET-FROM-DEVICE-FIX (MEMORY-BUDGET-FROM-DEVICE-REVIEW, 2026-12-24)
+
+*Plan.* Decides: the evidence page's count of our own use, which the rule budgets against. B1 of
+`docs/queue/MEMORY-BUDGET-FROM-DEVICE-REVIEW/findings.md`: (a) the AV1 path's second `Vec<i32>` (`decode.rs` `payload`, 4P per
+AV1 decoder while it decodes) goes into §2's table and §3's `U` and floor; (b) the floor's sum recomputed from §2's own terms
+(the review finds 374 MiB plus a coded frame, not about 340, plus 4P for one AV1 decoder); (c) coded frames K + N, not K. Then
+"about 400 MiB", "a sixth", `docs/native/design.md` Open 6 and the page's §7 rechecked and moved with them. Simplest form: the
+page names the copy as a waste the rule's build removes (mapped straight into `narrow`, as the HTJ2K path does), beside the
+scratch in "What it removes"; no code (the native path is paused, the owner, 2026-11-15). The minors m1 to m4 may be taken in the
+same commit if each is a line. Checked by recomputing every number on the page from the code at the branch tip; line doc
+updated; check_links unchanged from base.
+
+### MEMORY-BUDGET-FROM-DEVICE-FIX-REVIEW
+
+Blind, §Reviews: B1 closed, each number recomputed, nothing else changed.
 
 ### REDIAL-FILL-ONCE (the coordinating session, 2026-12-24)
 
