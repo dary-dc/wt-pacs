@@ -1,0 +1,14 @@
+round	arm	ok	rcvbuf_errors	seconds	failed	why
+1	after 6eabff2de	True	75921	16.0	-	-
+1	before 49d5e43e4	True	196343	18.1	-	-
+2	after 6eabff2de	True	64549	16.3	-	-
+2	before 49d5e43e4	False	240310	19.7	run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:934:9: assertion `left == right` failed
+3	before 49d5e43e4	True	210356	15.9	-	-
+3	after 6eabff2de	True	45074	14.8	-	-
+4	before 49d5e43e4	True	188672	16.9	-	-
+4	after 6eabff2de	True	70301	18.4	-	-
+5	after 6eabff2de	True	57476	15.6	-	-
+5	before 49d5e43e4	True	184610	16.0	-	-
+6	after 6eabff2de	True	48755	13.9	-	-
+6	before 49d5e43e4	True	200098	19.5	-	-
+7	after 6eabff2de	True	69056	16.9	-	-
