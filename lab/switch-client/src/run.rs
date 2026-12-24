@@ -1,6 +1,6 @@
 //! The run: one endpoint, a session on it, and on each change a move of the session, a new one, or nothing.
 
-use crate::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
+use native_client::path::{bind, route, still_assigned, unspecified, NetId, Path, SocketEvent};
 use crate::reader::Reader;
 use crate::rows::{Cpu, Frames, Rows};
 use crate::wire::{self, Net, Session};
