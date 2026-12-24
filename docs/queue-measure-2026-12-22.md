@@ -109,8 +109,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | LAB-STAMPS-OUT-REVIEW | 12-24 04:35 | LAB-STAMPS-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | TLS-READ-ONCE (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 12-24) | 12-24 04:35 | — | `claude/tls-read-once`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | TLS-READ-ONCE-REVIEW | 12-24 04:35 | TLS-READ-ONCE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
-| ONE-SERVER-PAIR (appended by SIMPLIFY-SEARCH-12-24-FIX-REVIEW, 12-24) | 12-24 05:05 | — | `claude/one-server-pair`, a draft PR into `claude/release-v0` | 12-28 12:00 |
-| ONE-SERVER-PAIR-REVIEW | 12-24 05:05 | ONE-SERVER-PAIR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| ONE-SERVER-PAIR (appended by SIMPLIFY-SEARCH-12-24-FIX-REVIEW, 12-24) | 12-24 04:55 | — | `claude/one-server-pair`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| ONE-SERVER-PAIR-REVIEW | 12-24 04:55 | ONE-SERVER-PAIR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
