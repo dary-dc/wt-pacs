@@ -11,7 +11,8 @@ const at = () => performance.timeOrigin + performance.now();
 
 const reads = [];
 const dials = [];
-new BroadcastChannel("fill-cut").onmessage = ({ data }) => (data.kind === "read" ? reads : dials).push(data);
+const wire = [];
+new BroadcastChannel("fill-cut").onmessage = ({ data }) => (({ read: reads, wire })[data.kind] ?? dials).push(data);
 const posted = [];
 const worker = new Worker(`/lab/redial-fill-once/worker-${q.get("arm")}.js`, { type: "module" });
 worker.onmessage = ({ data }) => posted.push({ kind: data.kind, index: data.index, reason: data.reason, at: at() });
@@ -51,5 +52,6 @@ globalThis.__redial = {
   readBytes: reads.filter(after).reduce((s, r) => s + r.bytes, 0),
   neededBytes: new Set(frames).size * (FRAME_BYTES + 8),
   frames,
+  wire: wire.filter(after).map((w) => w.index),
 };
 worker.terminate();
