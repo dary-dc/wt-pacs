@@ -172,6 +172,22 @@ mod tests {
         }
     }
 
+    /// A new connection's BBR stays in Startup through its first acknowledgements and enters ProbeRtt only once its
+    /// min-RTT filter's 10 s window has passed since the connection's start. docs/transport/evidence/bbr-clock-at-start.md.
+    #[test]
+    fn a_new_bbr_enters_probe_rtt_ten_seconds_after_the_start_not_at_its_first_ack() {
+        let mode = |at: Duration| {
+            let now = std::time::Instant::now();
+            let mut bbr = Congestion::Bbr.factory(None).build(now, 1200);
+            bbr.on_sent(now, 1200, 0);
+            bbr.on_end_acks(now + at, 1200, false, Some(0));
+            let debug = format!("{:?}", bbr.into_any().downcast::<wtransport::quinn::congestion::Bbr>().unwrap());
+            debug.split("mode: ").nth(1).unwrap().split(',').next().unwrap().to_string()
+        };
+        assert_eq!(mode(Duration::from_millis(5)), "Startup");
+        assert_eq!(mode(Duration::from_millis(10_005)), "ProbeRtt");
+    }
+
     #[test]
     fn default_tuning_builds() {
         TransportTuning::default().to_transport_config().expect("builds");

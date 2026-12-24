@@ -1,6 +1,7 @@
 # crates.io quinn-proto 0.11.19's manifest without dev-dependencies and metadata; the source is
 # that crate with patches/quinn-proto-0.11.19-probe-every-space.patch (docs/ARCHITECTURE.md
 # §What early SETTINGS cost) and -port-only-mapped.patch (docs/transport/evidence/port-only-change.md)
+# and -bbr-clock-at-start.patch (docs/transport/evidence/bbr-clock-at-start.md)
 
 [package]
 edition = "2021"
