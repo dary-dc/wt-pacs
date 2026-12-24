@@ -262,6 +262,7 @@ the reverse would need a migration of every deployment.
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
+| the breaks (schema 5) under the words a *Send* agreed to, which name "times, counts, how you moved through the slices and the browser's kind": a break adds when the connection ended or changed, why as the page saw it, and the connection's type (`wifi`, `cellular`…); ask everyone again under new words and a new key, or not | not asked again: the choice and its key unchanged (2026-12-24) |
 
 ## 8 · Telemetry, as built (2026-12-03; one step 2026-12-06)
 
