@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 00:33 UTC
-heartbeat: 2026-12-24 00:33 UTC
+heartbeat: 2026-12-24 00:35 UTC
 by: aYdwQS8Q
-outputs: (none yet)
+outputs: claude/release-main-by-pr-review, 367b67589
 
 ## Plan
 Decides: whether PR 784 (claude/main-by-pr 42aa9472b) is ready to merge into claude/release-v0, by §Reviews (code).
@@ -14,6 +14,7 @@ Decides: whether PR 784 (claude/main-by-pr 42aa9472b) is ready to merge into cla
 
 ## Resume
 
+2026-12-24 00:35 UTC: 2026-12-24 00:35 UTC: test reruns green at the merged tree; 9 mutants (5 redone + 4 own), 8 killed, 1 equivalent (rev-parse peel); 8 required-check names match CI's on release-v0 f893d7743; merge pushed to claude/release-main-by-pr-review 367b67589 for CI's gate. Next: local gate --quick --brief, read CI gate run on 367b67589, write findings
 2026-12-24 00:33 UTC: claimed. Next: the brief.
 
 ## Result
