@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:17 UTC
-heartbeat: 2026-12-24 21:17 UTC
+heartbeat: 2026-12-24 21:20 UTC
 by: Ed6bKpw2
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ decision page says. Checked by: the quotes and code lines cited with paths. Ends
 
 ## Resume
 
+2026-12-24 21:20 UTC: 21:40 UTC: quotes at 985f1eb9a and d90d0e217 found verbatim; refusal today confirmed in rustls 0.23.46/wtransport 0.7.2 defaults; replay on a fill read in quinn-proto 0.11.19. Next: N's direction on the decision page, then findings.
 2026-12-24 21:17 UTC: claimed. Next: the brief.
 
 ## Result
