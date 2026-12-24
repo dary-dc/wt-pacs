@@ -136,7 +136,7 @@ pub async fn download(
     mut session: Session,
     mut want: watch::Receiver<Vec<u32>>,
     jobs: mpsc::Sender<Sent<Job>>,
-    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
+    done: &mut mpsc::UnboundedReceiver<Sent<Done>>,
     cache: Option<Arc<Cache>>,
     depth: usize,
 ) -> Result<()> {
@@ -184,21 +184,30 @@ pub async fn download(
     }
 }
 
-/// The window's downloader: `download` on one session at a time, each read at most `held` events ahead. Ends when the
-/// view drops `want`.
+/// The window's downloader: `download` on one session at a time, each read at most `held` events ahead; a session that
+/// ends is dialled again only once the want is not empty, as in `sessions`. Ends when the view drops `want`.
 #[allow(clippy::too_many_arguments)]
 pub async fn redialling(
     url: &str,
     hash: [u8; 32],
     held: usize,
-    want: watch::Receiver<Vec<u32>>,
+    mut want: watch::Receiver<Vec<u32>>,
     jobs: mpsc::Sender<Sent<Job>>,
-    done: mpsc::UnboundedReceiver<Sent<Done>>,
+    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
     cache: Option<Arc<Cache>>,
     depth: usize,
 ) -> Result<()> {
-    let session = dial_bounded(url, hash, &Windows::default(), held).await?;
-    download(session, want, jobs, done, cache, depth).await
+    loop {
+        let session = dial_bounded(url, hash, &Windows::default(), held).await?;
+        match download(session, want.clone(), jobs.clone(), &mut done, cache.clone(), depth).await {
+            Ok(()) => return Ok(()),
+            Err(e) if jobs.is_closed() => return Err(e),
+            Err(e) => println!("ended scope=session reason={e:#}"),
+        }
+        if want.wait_for(|w| !w.is_empty()).await.is_err() {
+            return Ok(());
+        }
+    }
 }
 
 /// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
@@ -241,9 +250,10 @@ pub async fn sessions(
         let thread = std::thread::current().name().unwrap_or("unnamed").to_owned();
         let _ = events.send(json!({ "dial": dials, "cause": cause, "ok": true, "at": at(), "thread": thread }));
         dials += 1;
-        let (tx, rx) = mpsc::unbounded_channel();
+        let (tx, mut rx) = mpsc::unbounded_channel();
         *current.lock().unwrap() = Some(tx);
-        let mut task = tokio::spawn(download(session, want.clone(), jobs.clone(), rx, None, DEPTH));
+        let (w, j) = (want.clone(), jobs.clone());
+        let mut task = tokio::spawn(async move { download(session, w, j, &mut rx, None, DEPTH).await });
         tokio::select! {
             ended = &mut task => {
                 let why = match ended { Ok(Ok(())) => "closed".to_owned(), Ok(Err(e)) => format!("{e:#}"), Err(e) => e.to_string() };
@@ -592,10 +602,10 @@ mod tests {
         let session = until_up(|| dial_bounded(&url, hash, &windows, 1)).await;
         let (jobs, queued) = mpsc::channel(2);
         let (decoded, mut received) = mpsc::channel(2);
-        let (done, finished) = mpsc::unbounded_channel();
+        let (done, mut finished) = mpsc::unbounded_channel();
         decoders(3, &metadata, digests(&metadata), None, queued, decoded, done).unwrap();
         let (want, wanted) = watch::channel((0..12).collect());
-        let downloader = tokio::spawn(download(session, wanted, jobs, finished, None, 4));
+        let downloader = tokio::spawn(async move { download(session, wanted, jobs, &mut finished, None, 4).await });
         let mut store = Store::new(usize::MAX);
         for _ in 0..12 {
             let f = tokio::time::timeout(Duration::from_secs(10), received.recv()).await.expect("a frame stalled").unwrap().received("decoded");
