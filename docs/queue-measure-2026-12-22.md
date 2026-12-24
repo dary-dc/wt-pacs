@@ -109,6 +109,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | IDLE-SESSION-REDIAL (appended by OLD-SESSION-CLOSED, 12-24) | 12-24 06:25 | — | `claude/idle-session-redial`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | IDLE-SESSION-REDIAL-REVIEW | 12-24 06:25 | IDLE-SESSION-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| WINDOW-IDLE-SESSION (appended by IDLE-SESSION-REDIAL-REVIEW, 12-24) | 12-24 07:45 | — | `claude/window-idle-session`, a draft PR into `claude/release-v0` | 12-29 12:00 |
+| WINDOW-IDLE-SESSION-REVIEW | 12-24 07:45 | WINDOW-IDLE-SESSION done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 18:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | WANT-MESSAGE-TRIAL-FIX (appended by WANT-MESSAGE-TRIAL-REVIEW, 12-24: B1 C's re-sends are the server's bytes ahead and the want naming frames on their way, C not at its best; M1) | 12-24 06:20 | — | `claude/want-message-trial`; page, rows; PR 812 updated | 12-28 20:00 |
@@ -5730,6 +5732,23 @@ the old loop fails it) and the next ask is answered; Compose's plain visits reru
 `sessions.py`: no "accept control bidi: timed out" session; the gate.
 
 ### IDLE-SESSION-REDIAL-REVIEW
+
+Blind, §Reviews.
+
+### WINDOW-IDLE-SESSION (appended by IDLE-SESSION-REDIAL-REVIEW, 2026-12-24)
+
+*From* `docs/queue/IDLE-SESSION-REDIAL-REVIEW/findings.md` §Outside the brief: the desktop window (`client/native/src/window.rs`)
+runs `download` on one session from `dial_bounded(.., 1)` in `on_thread`, which ends the process on an error; after the server's
+idle timeout `download` returns `Err("connection lost: timed out")` (measured in a scratch test), so by reading the window exits
+about 30 s after its reader last asked. *Plan, simplest first.* First confirm it: a `native-client` test (window feature off if it
+can be) that a viewer idle through the server's idle timeout (`--max-idle-timeout-ms 300`) is still answered on its next ask;
+it fails on today's window path. Then (a) the window's downloader dials again on a session's end once the want is not empty, by
+reusing `view::sessions` (from `claude/idle-session-redial`, PR 814, start from that branch) if it can take the window's cache and
+asks for fewer lines than a loop of its own; (b) otherwise that loop in `window.rs`. A flag or a keep-alive is not the fix (§Rules
+of this file, a fix by its design). Not confirmed: end `done` saying so, nothing changed. *Checked by:* the test, mutated to one
+session it fails; the gate's native part.
+
+### WINDOW-IDLE-SESSION-REVIEW
 
 Blind, §Reviews.
 
