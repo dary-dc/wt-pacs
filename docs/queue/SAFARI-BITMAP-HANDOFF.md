@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:19 UTC
-heartbeat: 2026-12-24 03:47 UTC
+heartbeat: 2026-12-24 03:50 UTC
 by: h45S5hXB
 outputs: claude/safari-bitmap-handoff, 15d33bb84, PR 796
 
 ## Resume
 
+2026-12-24 03:50 UTC: 723bd80ca: where.txt path cut (personal-path check); gate log pushed (stops at WASM). B's run 51503392105 in progress (51503834405 cancelled). Next: rows to lab/safari-draws/rows/handoff-b/, §7 result, §8 verdict, design.md, done.
 2026-12-24 03:47 UTC: 15d33bb84: form B (WebKit alone) built, §6 re-check broke the bound again (+2 ms step, +3 ms cine), §7 pre-registered; run 51503392105 queued. Next: rows to lab/safari-draws/rows/handoff-b/, §7 result, §8 verdict + restore answer + owner text, design.md Open entry, gate, PR 796 body, done.
 2026-12-24 03:37 UTC: 82eddc317: README and line docs (within size). Re-check run 51501814180 in progress. Next: its rows to lab/safari-draws/rows/handoff-cost/, §6 result, §7 verdict, design.md Open entry, gate, done.
 2026-12-24 03:36 UTC: 6661f596d: §5 counted run 51497424167 (Safari freed: checks 12/12, 0 of 72 waits; Chrome cine +3.7-4.1 ms, two modes in both trees); §6 re-check pre-registered, run 51501814180 in progress. Next: §6 results, §7 verdict, design.md, line doc, PR 796 body, done.
