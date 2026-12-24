@@ -948,6 +948,8 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | --- | --- |
 | the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
 | native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done |
+| PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
+| PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
@@ -7322,3 +7324,13 @@ Blind, §Reviews. Attack first each "lost" and each "kept": show the line of cod
 ### SAFARI-MIGRATION-OFFICIAL-REVIEW
 
 Blind, §Reviews. Refetch every quote.
+
+### PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 2026-12-24)
+
+*Found:* `docs/design/protocol-metrics.md` §7.4 on `claude/messages-by-metrics`: on r150, unheld, A's frames land in fours (58 steps of 1.5–3.4 s, each followed by three of a median 314 ms; measured, `lab/want-message/rows/`), while the server writes asks one at a time at strictly falling ranks and quinn sends the highest-ranked stream with data first (read): by rank they would land one by one. Held (A+) and on r40 they do. A reader waits about three frames' time more at every fourth step. *Decides:* whether the cause is ours (the server's writes, the page's runs and asks) and what the fix is, or the rig's (the relay's queue, the browser), and so whether the list, unheld, inherits it.
+*Plan, simplest first.* (1) Add to `lab/want-message/run.mjs`, lab code only, each frame's landing time in the page and the server's `session path` line (lost packets, congestion events) and each frame's first and last write in the server's log, if a lab lever already logs it (read first; no product change). (2) Pre-register in the evidence page before the first counted row: the three candidates of §7.4 (losses at the relay's 170-packet queue; the browser's per-stream flow control; an ask ending a run whose frames sit in quinn at fill rank), what each predicts in those three observables, and what refutes each. (3) Run A unheld and A+ on r150 RETURN, 4 rounds interleaved by `lab/order.mjs`, the trial's rig as written; A on r40 as the control. (4) The verdict with its scope; if the cause is the product's, append its fix row and review (the simplest form that gives one-by-one landing, and what it removes); if the rig's, say what of the trial's r150 numbers stands.
+*Checked by:* the fours reproduced in the new rows before any cause is named; each candidate's prediction checked against them. Ends with the plain-prose explanation for the owner.
+
+### PACE-IN-FOURS-REVIEW
+
+Blind, §Reviews: the protocol pushed before the first counted row, the fours reproduced, each candidate's refutation read against the rows.
