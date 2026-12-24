@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:52 UTC
-heartbeat: 2026-12-24 21:27 UTC
+heartbeat: 2026-12-24 21:57 UTC
 by: URepGVHh
-outputs: claude/app-shell-phone-cell a1f0fc3cb
+outputs: claude/app-shell-phone-cell c34a2fc01
 
 ## Resume
 
+2026-12-24 21:57 UTC: c34a2fc01: serve.sh fix (app-session.js absent on release-v0); waiting on run 51674105573
 2026-12-24 21:27 UTC: a1f0fc3cb: bench ref fixed (full hash); waiting on run 51669902621
 2026-12-24 21:13 UTC: waiting on run 51667212822 (series job building dbts_a1/b1/b_max); then the android job: kit + dry runs. Resume: gh api repos/dary-dc/wt-pacs/actions/runs/51667212822/jobs; read artifact dry-run; fill the three §Dry run sections
 2026-12-24 21:07 UTC: 3c75198e7: phone sections + pre-registrations pushed (viewer-in-app-shell.md, client-cost-emulated.md §On a phone, decoders-in-app-shell.md). Next: wait for the app-shell-phone-cell run on this commit, read dry-run artifact, fix, fill §Dry run sections
