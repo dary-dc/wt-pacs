@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (BBR's clock at the start; the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -69,10 +69,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
-  protocol. Its studies: [`connection-migration.md`](../transport/evidence/connection-migration.md) §6,
-  [`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), [`network-change.md`](../transport/evidence/network-change.md),
-  [`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md), [`network-change-ranking.md`](../transport/evidence/network-change-ranking.md),
-  the emulator's ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), [`http3-switch.md`](../transport/evidence/http3-switch.md)).
+  protocol. Its studies: the design's §The questions by number, T8.
   Owed: the handover cell's phone run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
@@ -93,6 +90,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Gathered** (2026-12-22): the lab's tools and studies in the release (#623, #624); the 12-22 fixes and studies on
   `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
 
+* **BBR's clock at the start** (2026-12-24, draft PR into the release): #744's and #775's patches as one, both tests; against
+  the release, first image ~200 ms sooner, more bytes sent: not recommended as is
+  ([`../transport/evidence/bbr-clock-at-start.md`](../transport/evidence/bbr-clock-at-start.md) §5). Owed: the cells under `bbr-bound`.
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 
