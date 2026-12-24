@@ -84,9 +84,9 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **Reports received by the server**, building: ADR telemetry §10 (PR 783), the owner's yes 12-24; `claude/reports-in-server-build`.
-* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
-  (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
+* **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; owed: the WebSocket timed, a host run.
+* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits,
+  some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
@@ -95,11 +95,11 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
   by-hand's `INNER` goes once 772's image is out.
 
-* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
-  is owed; the deploy agent not installed.
+* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; owed: a phone over
+  cellular, the deploy agent.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
-  absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
+  absent hunks are listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
 
