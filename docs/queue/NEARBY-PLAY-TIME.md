@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:33 UTC
-heartbeat: 2026-12-24 05:06 UTC
+heartbeat: 2026-12-24 05:25 UTC
 by: VuZJvVTZ
-outputs: claude/nearby-play-time, a319aa9a8
+outputs: claude/nearby-play-time, 748d8c35f
 
 ## Resume
 
+2026-12-24 05:25 UTC: result pushed at 748d8c35f: decode-bound (outcome A), no fault; next: gate --quick --brief, scratch merge size check, draft PR into claude/nearby-strip-design, done
 2026-12-24 05:06 UTC: campaign running, 35 of 64 runs landed (rows.jsonl uncommitted while it appends); next: summary, result, design.md line, line doc
 2026-12-24 04:56 UTC: campaign running (64 runs, 17 landed and pushed at a319aa9a8); if stalled: restart serve.sh then campaign.sh into a new rows file for the rounds missing; next: summary, result section, design.md line, line doc
 2026-12-24 04:56 UTC: campaign running (64 runs, 17 landed and pushed at a319aa9a8); if stalled: restart serve.sh then campaign.sh into a new rows file for the rounds missing; next: summary, result section, design.md line, line doc
