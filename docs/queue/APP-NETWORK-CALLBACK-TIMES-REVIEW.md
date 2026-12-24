@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:37 UTC
-heartbeat: 2026-12-24 21:37 UTC
+heartbeat: 2026-12-24 21:40 UTC
 by: z1pexymc
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 21:40 UTC: 21:58 UTC: clocks read (liblog main and A12: CLOCK_REALTIME; A11 and older: by persist/ro.logd.timestamp, could be monotonic); emulator rows: 111 clock rows logcat-minus-wall 0-1 ms; pre-registration and counts checked. Next: mutants by hand, a monotonic-stamp sitting through the reader, findings.md in docs/queue/APP-NETWORK-CALLBACK-TIMES-REVIEW/
 2026-12-24 21:37 UTC: claimed. Next: the brief.
 
 ## Result
