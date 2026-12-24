@@ -88,10 +88,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The want on the wire** (PR 763's C, under a lab key, draft PR 812): client +46/−142, server +41/−117; as first built
-  1.46–1.55 × bytes on a moving window, but C lost to its build: with the arriving frames left out and the send
-  window bounded (C+, +5 client lines) 1.000–1.010 ×, A+'s time (**measured**, the relay;
-  [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)). Next: the team's choice of messages.
+* **The want on the wire** (PR 763's C, lab key, PR 812): client +50/−142, server +41/−117; C lost to its build, at
+  its best 1.00–1.01 × bytes in A+'s time (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
 * **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
