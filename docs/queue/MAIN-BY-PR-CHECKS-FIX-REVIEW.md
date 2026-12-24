@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 02:56 UTC
-heartbeat: 2026-12-24 02:58 UTC
+heartbeat: 2026-12-24 02:59 UTC
 by: HXJSYPen
 outputs: claude/release-main-by-pr-checks-review (scratch runs)
 
@@ -19,6 +19,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 02:59 UTC: Run C 51496124252 (b1d647bfb, parts exit 1): gate skipped, gate-passed failure as expected. Runs A 51496084265, B 51496108113 (product leg only) in progress. Merged tree line doc 12286 bytes; links 3 unresolved same as parent. Next: read A and B, write findings in docs/queue/MAIN-BY-PR-CHECKS-FIX-REVIEW/findings.md, done.
 2026-12-24 02:58 UTC: Claims 1 rerun: runs 51484885518, 51487864040, 51488012578 read as the fix states; trees equal. Pushed scratch claude/release-main-by-pr-checks-review: A bda765e12 (all legs), B f35efdad2 (docs only), C b1d647bfb (parts exit 1). Next: read their runs (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/release-main-by-pr-checks-review), then findings, line-doc check, done.
 2026-12-24 02:56 UTC: claimed. Next: the brief.
 
