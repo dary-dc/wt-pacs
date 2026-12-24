@@ -13,11 +13,14 @@ REPS=${REPS:-3} DEADLINE=${DEADLINE:-3600} ORDER=${ORDER:-chrome webview chrome}
 
 python3 -I "$HERE/bench_host.py" "$BENCH" "$PORT" >"$OUT/bench-host.out" 2>"$OUT/bench-host.log" &
 HOST=$!
-trap 'kill "$HOST" 2>/dev/null || true; adb reverse --remove "tcp:$PORT" || true; adb shell svc power stayon false || true' EXIT
+trap 'kill "$HOST" 2>/dev/null || true; adb reverse --remove "tcp:$PORT" || true; adb shell svc power stayon false || true
+  adb shell am clear-debug-app || true' EXIT
 until grep -q '^port=' "$OUT/bench-host.out"; do kill -0 "$HOST" || { cat "$OUT/bench-host.log"; exit 1; }; sleep 0.2; done
 adb reverse "tcp:$PORT" "tcp:$PORT"
 if [[ -n ${APK:-} ]]; then adb install -r "$APK" >/dev/null; fi
 adb shell svc power stayon true
+adb shell "echo '_ --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
+adb shell am set-debug-app --persistent "$CHROME"
 {
   adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package'
   adb shell dumpsys package "$CHROME" | grep -m1 versionName

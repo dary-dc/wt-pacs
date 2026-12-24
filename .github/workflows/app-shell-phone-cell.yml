@@ -1,0 +1,265 @@
+# The phone's kit for the page inside an app: the shell's, the page kept's and Compose's APKs (Compose for arm64-v8a
+# and x86_64), the series they were built for, their SHA-256; then the phone's commands run once on an emulator.
+# Behaviour only. docs/native/evidence/viewer-in-app-shell.md §On a phone, docs/app/evidence/client-cost-emulated.md
+# §On a phone, docs/native/evidence/decoders-in-app-shell.md
+name: app-shell-phone-cell
+
+on:
+  push:
+    branches: [claude/app-shell-phone-cell]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-shell-phone-cell-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  KEPT_REF: 63d2333c882059522e7ead0a3fce6481aa0ff9ab
+  COMPOSE_REF: 91cd4ac4ea234e13096a524af6762fb366209ed3
+  BENCH_REF: c73669770ba3be88cea2b9d8f48a91a2fc56d4f9
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: dbts_a1, dbts_b1 and dbts_b_max as scripts/demo-series.sh makes them
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1 dbts_b1 dbts_b_max
+          ls -l demo/*.sbnd
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+            demo/dbts_b_max.sbnd
+            demo/dbts_b_max.metadata.json
+            demo/dbts_b1.sbnd
+            demo/dbts_b1.metadata.json
+            demo/dbts_b1-q8-g8.sbnd
+            demo/dbts_b1-q8-g8.metadata.json
+
+  android:
+    needs: series
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      NDK_VERSION: 27.1.12297006
+      GRADLE_DIST: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.KEPT_REF }}
+          path: kept
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.COMPOSE_REF }}
+          path: compose
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.BENCH_REF }}
+          path: bench
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: Room for three Rust trees beside the SDK
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h / | tail -1
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, NDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "platforms;android-37.0" "build-tools;36.0.0" \
+            "build-tools;35.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd phone -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The shell's and the page kept's servers, relays and transports
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add x86_64-linux-android aarch64-linux-android
+          for tree in . kept; do
+            (cd "$tree" && cargo build -q --release -p series-server && (cd lab && cargo build -q --release -p loopback-relay) \
+              && bash client/transport/ts/build.sh --product)
+          done
+      - name: Compose's server, and its decoders and core for x86_64 and arm64-v8a
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q meson
+          cd compose
+          cargo build -q --release -p series-server
+          # The same script for arm64-v8a: its x86_64 target names replaced, the host's prebuilt toolchain kept.
+          sed -e 's/x86_64-linux-android24/aarch64-linux-android24/g' -e 's/ANDROID_ABI=x86_64/ANDROID_ABI=arm64-v8a/' \
+            -e "s/^cpu_family = 'x86_64'/cpu_family = 'aarch64'/" -e "s/^cpu = 'x86_64'/cpu = 'aarch64'/" \
+            lab/compose-app/core/decoders.sh > lab/compose-app/core/decoders-arm64.sh
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          for abi in x86_64:x86_64 arm64-v8a:aarch64; do
+            dir=${abi%%:*} arch=${abi##*:} triple=${abi##*:}-linux-android
+            script=lab/compose-app/core/decoders.sh && [[ $arch == aarch64 ]] && script=lab/compose-app/core/decoders-arm64.sh
+            PATH="/tmp/venv/bin:$PATH" bash "$script" android "/tmp/decoders-$dir"
+            env_triple=${triple//-/_}
+            (cd lab && env "CC_$env_triple=$BIN/${triple}24-clang" "AR_$env_triple=$BIN/llvm-ar" \
+              "CARGO_TARGET_${env_triple^^}_LINKER=$BIN/${triple}24-clang" INGEST_BUILD="/tmp/decoders-$dir" \
+              cargo rustc -q --release -p compose-app-core --target "$triple" --crate-type cdylib)
+            LIBS=lab/compose-app/app/src/androidMain/jniLibs/$dir
+            mkdir -p "$LIBS" && cp "target/$triple/release/libcompose_app_core.so" "/tmp/decoders-$dir/payload/libdecode.so" "$LIBS/"
+          done
+          (cd lab && cargo run -q -p compose-app-bindgen -- generate --library ../target/x86_64-linux-android/release/libcompose_app_core.so \
+            --language kotlin --no-format --out-dir compose-app/app/build/generated/uniffi)
+          df -h / | tail -1
+      - name: Gradle
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The kit, each APK built as the emulator's run.sh builds it
+        run: |
+          mkdir -p kit
+          # tree, LINK, series, APK name: the site each shell bundles comes from serve.sh, as in run.sh.
+          for build in .:ws:dbts_a1:viewer-shell-dbts_a1 kept:port:dbts_a1:kept-dbts_a1 kept:port:dbts_b_max:kept-dbts_b_max; do
+            IFS=: read -r tree link series name <<< "$build"
+            ROOT="$(cd "$tree" && pwd)"
+            source "$ROOT/lab/viewer-shell/serve.sh"
+            LINK=$link serve "$PWD/demo/$series.sbnd" "$PWD/demo/$series.metadata.json" "/tmp/site-$name"
+            kill "${SERVED[@]}" && wait "${SERVED[@]}" 2>/dev/null || true
+            mkdir -p "/tmp/drive-$name" && cp "$ROOT/lab/viewer-shell/drive.js" "/tmp/drive-$name/"
+            (cd "$ROOT/lab/viewer-shell/android" && rm -rf app/build && SITE="$SITE" DRIVE="/tmp/drive-$name" $GRADLE assembleDebug)
+            cp "$ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" "kit/$name.apk"
+          done
+          (cd compose/lab/compose-app && $GRADLE assembleRelease)
+          cp compose/lab/compose-app/app/build/outputs/apk/release/app-release.apk kit/compose.apk
+          unzip -l kit/compose.apk | grep -E 'lib/.*\.so' | tee kit/compose-libs.txt
+          cp demo/*.sbnd demo/*.metadata.json kit/
+          (cd kit && sha256sum ./* | tee SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-kit
+          path: kit/
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          emulator -version 2> /dev/null | head -1 >> out/device.txt || true
+          adb shell whoami >> out/device.txt
+      - name: Dry run, the viewer in the shell, one round
+        run: |
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
+          APK=kit/viewer-shell-dbts_a1.apk ROUNDS=1 OUT=out/vs lab/viewer-shell/android/run.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json stock
+          python3 lab/viewer-shell/verdict.py out/vs/rows.jsonl | tee out/vs/verdict.txt
+      - name: Dry run, the app's cost on dbts_a1, one round
+        if: always()
+        run: |
+          python3 -B lab/app-client-cost/costs_test.py
+          sleep 5
+          KEPT_APK=kit/kept-dbts_a1.apk ROUNDS=1 OUT=out/cost-dbts_a1 \
+            lab/app-client-cost/run.sh kept compose demo/dbts_a1.sbnd demo/dbts_a1.metadata.json kit/compose.apk
+      - name: Dry run, the app's cost on dbts_b_max, one round
+        if: always()
+        run: |
+          sleep 5
+          KEPT_APK=kit/kept-dbts_b_max.apk ROUNDS=1 OUT=out/cost-dbts_b_max \
+            lab/app-client-cost/run.sh kept compose demo/dbts_b_max.sbnd demo/dbts_b_max.metadata.json kit/compose.apk
+      - name: Dry run, the decoders' bench in Chrome and the stock WebView
+        if: always()
+        run: |
+          (cd bench && lab/devices/make_static_bench.sh /tmp/bench "$GITHUB_WORKSPACE/demo/dbts_b1.sbnd" "$GITHUB_WORKSPACE/demo/dbts_b1-q8-g8.sbnd")
+          APK=kit/viewer-shell-dbts_a1.apk REPS=1 OUT=out/bench-stock lab/viewer-shell/android/bench.sh /tmp/bench
+      - name: Dry run, the decoders' bench in the snapshot's WebView, the provider
+        if: always()
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp && rm chromium.zip
+          adb install -r /tmp/SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          ORDER=webview REPS=1 OUT=out/bench-snapshot lab/viewer-shell/android/bench.sh /tmp/bench
+      - if: always()
+        run: |
+          for d in out/cost-*; do
+            (cd compose && node lab/compose-app/verdict.mjs "../$d/compose" android) > "$d/compose-verdict.jsonl" || true
+            python3 -I lab/app-client-cost/costs.py "$d" > "$d/rows.jsonl" 2> "$d/verdict.json" || true
+            cat "$d/verdict.json" || true
+          done
+          cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dry-run
+          path: |
+            out/*.txt
+            out/emulator.log
+            out/vs/rows.jsonl
+            out/vs/verdict.txt
+            out/vs/host-*/*.log
+            out/cost-*/rows.jsonl
+            out/cost-*/verdict.json
+            out/cost-*/compose-verdict.jsonl
+            out/cost-*/device-arms.txt
+            out/cost-*/*-*/samples.jsonl
+            out/cost-*/*-*/visit.json
+            out/cost-*/*-*/events.txt
+            out/cost-*/host-*/*.log
+            out/bench-*/*.json
+            out/bench-*/*.txt
+            out/bench-*/*.log
