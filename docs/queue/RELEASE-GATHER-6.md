@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 09:36 UTC
-heartbeat: 2026-12-24 09:47 UTC
+heartbeat: 2026-12-24 09:52 UTC
 by: gnbrjdT7
-outputs: claude/release-gather-6 42ad3aee3, PR not yet
+outputs: claude/release-gather-6 0b19ac6b9, PR not yet
 
 ## Plan
 
@@ -18,6 +18,7 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 
 ## Resume
 
+2026-12-24 09:52 UTC: 0b19ac6b9: CI product at c7246d675 red on check_links only (813's page cited 806's file); fixed. Next: CI at this commit, PR (body drafted in session scratch), line doc, done
 2026-12-24 09:47 UTC: c7246d675: cargo test series-server 168 ok, native 17 ok, client tests 38 files ok after the paint-worker port; scratch merge onto release-v0 clean, line docs within size; bytes: derived from the diff (send path touched only by 802's want-before-wait, measured 1.00x in its evidence), no new run. Waiting on CI run 51558310241; then PR, line doc, done
 2026-12-24 09:44 UTC: c7246d675: paint-worker test ported (751 x 797/800), 3 mutants killed; client tests 38 files green but that one before the port; gate stops at prerequisites (no WASM build). Next: cargo test, CI read, scratch merge onto release-v0, bytes, PR
 2026-12-24 09:40 UTC: 42ad3aee3 pushed: merges, deploy docs fix, release line doc trimmed. Next: gate --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-6/gate.log, cargo test, client tests, CI read, scratch merge onto release-v0, PR
