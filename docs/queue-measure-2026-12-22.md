@@ -62,6 +62,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST-REVIEW | 12-24 20:40 | APP-SHELL-PHONE-FIRST done | blind, §Reviews | 12-28 12:00 |
+| APP-SHELL-TAURI-ARM (appended by APP-SHELL-PHONE-FIRST, 12-24) | 12-24 21:10 | APP-SHELL-PHONE-FIRST-REVIEW done | `claude/app-shell-tauri-arm`, a protocol, rows and a verdict; no product change | 12-29 12:00 |
+| APP-SHELL-TAURI-ARM-REVIEW | 12-24 21:10 | APP-SHELL-TAURI-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 12-24: cell S's *nearby* 10 of 10 is not valid for a fill in flight) | 12-24 20:35 | — | `claude/phone-switch-frames-owed` from `claude/release-v0`: the cell, its pre-registered page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
@@ -6853,6 +6855,16 @@ Blind, §Reviews. Read as a new agent would: from `README.md` and `CLAUDE.md` on
 ### APP-SHELL-PHONE-FIRST-REVIEW
 
 Blind, §Reviews: every quote at its source; any shell ranked below its best once desktop is dropped.
+
+### APP-SHELL-TAURI-ARM (appended by APP-SHELL-PHONE-FIRST, 2026-12-24)
+
+*Found:* `docs/queue/APP-SHELL-PHONE-FIRST/page.md` (ledger `0abbe678b`) ranks the system WebViews used directly above Tauri 2 for phones on reading alone: Tauri's header list has no `Document-Isolation-Policy`, and on Android it serves every request through `shouldInterceptRequest`, where `viewer-in-app-shell.md` setup run 5 could not start the decoders. No Tauri build has run, so Tauri may be losing to its absence (`CLAUDE.md` §Measurement).
+*Plan, simplest first.* (1) A best-effort Tauri 2 app holding the product's viewer page exactly as `lab/viewer-shell` does (guard relaxed, the same relay), written to pass, on the same CI fixtures as `viewer-in-app-shell.md` (the iOS 26.2 simulator, the x86_64 Android 16 emulator with its two WebViews); behaviour only. (2) Pre-register before the first counted run, from that page's passes and verdict rules unchanged: Android on Tauri's default protocol, then with the page served by the localhost plugin or a protocol of ours; on Android the allowlist from a Kotlin plugin and the header from our protocol (`AS` §9.4 I1's checks); iOS on Tauri's scheme. (3) Count the app code each shell needs beside the shared relay, Tauri against `lab/viewer-shell`. The predictions and what refutes them are the page's §3.
+*Checked by:* the protocol's commit before the counted run; the rows and `verdict.py` as written; the Result names which shell leads and states the QUIC-part decision (`quic.md` §5 item 1) it still waits on. Ends with the plain-prose explanation for the owner.
+
+### APP-SHELL-TAURI-ARM-REVIEW
+
+Blind, §Reviews: whether the Tauri arm is its best effort (a failure Tauri's docs or wry's source show a way round), and whether any emulator or simulator time is quoted as a phone's.
 
 ### PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
