@@ -21,7 +21,7 @@ const LINKS = {
   r150: ["--delay-ms", "75", "--rate-kbit", "20000", "--queue-pkts", "170"],
 };
 // The send window, in bytes, an arm with `+` is served with on each link: the addendum's.
-const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 437500}');
+const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
 const ARMS = { A: "", C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
 const UNITS = (env.ARMS || "A,C").split(",");
