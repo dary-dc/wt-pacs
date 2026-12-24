@@ -1,0 +1,11 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== Thu Dec 24 23:14:16 UTC 2026 docs steps of scripts/gate.sh run by hand: its prerequisites step stops on client/transport/wasm/pkg/transport_wasm_bg.wasm missing in this container (no build here)
+comment budget ok
+line docs checked
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 522 files, 5332 links, 6497 backticked paths (439 named beside their commit or removal); 3 unresolved
+no personal path
+check_links: the same 3 unresolved on claude/release-v0 2b7610d05 itself (docs/av1/queue.md, docs/cloud-queue.md x2): not this branch's
