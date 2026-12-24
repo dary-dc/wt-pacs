@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 15:24 UTC
-heartbeat: 2026-12-24 15:39 UTC
+heartbeat: 2026-12-24 15:48 UTC
 by: qmJiT1eS
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 15:48 UTC: counted rerun done 15:48: slow-link test before 0/54, after 0/54 (inconclusive by the protocol); one other failure after (a_dark_path_changes_once_per_silence, handshake timed out, seen before the fix in RECONNECT-SILENCE gaps-runs). mech.py running from 15:48 (~28 min, scratchpad mech-runs.tsv); then rows in, verdict
 2026-12-24 15:39 UTC: counted rows so far pushed (count-runs.tsv); chain.sh still running (runs.py then mech.py, scratchpad); CI 51610140241 green on e7f5e5df7 read; merged onto claude/native-nearby-depth in scratch: line docs within 12 288
 2026-12-24 15:28 UTC: diff read (run.rs relay() + docs only; relay() also serves the dark relays); counts recomputed (mech: 3 other-test failures unnamed vs §7.5's 'no other test failed'); mutant 3/3 redone. Running chain.sh from 15:28: runs.py 1 3 (scratchpad count-runs.tsv, ~25 min) then mech.py 20 rounds (mech-runs.tsv, ~28 min); copy rows to docs/queue/SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW/ as they land
 2026-12-24 15:24 UTC: claimed. Next: the brief.
