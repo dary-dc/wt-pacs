@@ -58,6 +58,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | REPORT-APPLE-DEVICES-REVIEW | 12-24 21:00 | REPORT-APPLE-DEVICES done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-PLAN-NATIVE (the coordinating session, 12-24: long sittings are possible now, and the direction changed) | 12-24 20:00 | — | `docs/queue/PHONE-PLAN-NATIVE/page.md` on the ledger | 12-25 12:00 |
 | PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
+| PHONE-PLAN-NATIVE-FIX (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24: B1 the repaired cell repeats cell S's fault; B2 A3 has no bound) | 12-24 20:55 | PHONE-PLAN-NATIVE-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 12:00 |
+| PHONE-PLAN-NATIVE-FIX-REVIEW (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24) | 12-24 20:55 | PHONE-PLAN-NATIVE-FIX done | blind, §Reviews | 12-26 20:00 |
 | DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
@@ -6836,6 +6838,16 @@ uses a series that cannot have finished at the loss, by its size and the link's 
 
 Blind, §Reviews. Attack first whether each cell can show what it says it decides.
 
+### PHONE-PLAN-NATIVE-FIX (appended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/PHONE-PLAN-NATIVE-REVIEW/findings.md`: B1 (at `t` ≤ 0.67 s from the first picture the 10-frame window had arrived before the loss in 9 of 10 of cell S's opens, 0.73–0.94 s after the first picture plus the 0.31 s the link outlives the command; and the check is read at the command, not the loss), B2 (A3 has no bound that rules a route out, voids a kill, and runs one series), M1 to M5, m1 to m4. *Decides:* that every cell of the page can show what it says it decides.
+*Plan, simplest first.* Correct the page in place, each change dated and labelled: (1) §B1 as the findings' B1 form (disable at the first picture; `view` polled about every 100 ms into the row; the void read at Wi-Fi's address removal; the `2 × r_max × t` rule removed) and M1 (the recovery, first rise of `view.bytes` after the loss, and the margin per round); (2) §A3 with a phone decision table whose bound the decision page (`docs/app/decision.md` §4 on `claude/native-transport-decision`) will act on, a kill counted as the refuting outcome, the fixture a study's series; (3) M2, M3 (`F` beside `D1`, or the rule re-registered, the GB recomputed), M4 (§From the decision page filled: each of its five items placed or dropped with its reason), M5 (V's decision or its drop), m1–m4. Rewrite no protocol of another page.
+*Checked by:* each change against the finding it closes; every total recomputed. Ends with the plain-prose explanation for the owner.
+
+### PHONE-PLAN-NATIVE-FIX-REVIEW
+
+Blind, §Reviews. Attack first whether B1's corrected cell can still count a round with every wanted frame on the phone at the loss.
+
 ### DOCS-MOBILE-FIRST (the coordinating session, 2026-12-24)
 
 *Found:* an agent reading our pages learns "computers first and phones last" (`docs/lines/native.md` §Goal), "fails 'desktop first'" (`docs/native/README.md`), "desktop first" (`docs/native/quic.md`), and no page says the product's rule, which is phones first. *Plan, simplest first.* (1) State it once, in `docs/ARCHITECTURE.md` §The product: phones first, computers second; the direction under study (the network
@@ -6872,6 +6884,8 @@ Blind, §Reviews: whether the Tauri arm is its best effort (a failure Tauri's do
 *Plan, simplest first.* (1) In `lab/phone/viewer_cells.py`, one new cell beside S (S kept as run): the switch timed from the first picture (*nearby*, `t` ≤ 0.67 s on `dbts_b1-q8-g8`, from window bytes ≥ 2 × 44.2 Mbit/s × `t`) and from frame 8's ask + 0.1 s (*on demand*); the report's `view` read once at the `svc wifi disable` command, giving the frames wanted and the frames held; a round with no frame owed, or whose own fill rate puts its window's arrival before `t`, marked void in the rows and in `--read`. If the report holds no per-frame arrival at that moment, say so and add the smallest client field that gives it, nothing more. What it removes: the "frames held" of `across_switch`, which counts painted steps, not frames (§2 a), for this cell. (2) The page, `docs/client/evidence/` beside cell S's, pre-registered and pushed before any counted run: decision, outcomes, predictions, the void rule, until 10 valid per arm or 14 pairs, 0.65 GB upper. (3) A behaviour run on the Android emulator (a new workflow file, this file's §CI machines) showing a void round and a valid one, and a mutant of the void rule failing the test.
 *Checked by:* the void rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
 
+*Amended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24 20:55, before this row's build:* its findings B1 and M1 replace the timing and the check above. *Nearby*'s disable issued at the first picture, not at `t` ≤ 0.67 s (in cell S's rows the window was whole 0.73–0.94 s after the first picture and Wi-Fi's address goes 0.31 s after the command returns); the report's `view` polled about every 100 ms into the row; the void read at Wi-Fi's address removal in the phone's events, not at the command; the browser's recovery (first rise of `view.bytes` after the loss) and the margin held at the loss in each row. The `2 × r_max × t` rule goes.
+
 ### PHONE-SWITCH-FRAMES-OWED-REVIEW
 
 Blind, §Reviews. Attack first whether a round the rule calls valid can still have had every wanted frame on the phone at the loss.
@@ -6892,6 +6906,8 @@ Blind, §Reviews. Attack first whether the two clocks are the same clock.
 *Plan, simplest first.* (1) The arm64 APKs of both from CI (a new workflow file on this branch, §CI machines), SHA-256 given. (2) The commands for a phone over adb, each protocol run as written with the phone in place of the emulator, the frames from the lab host's `series-server --raw-quic` through `lab/loopback-relay` where `viewer-in-app-shell.md` says so; no protocol rewritten, a step the phone changes said as such. (3) One arm more: `middle-phone-bench` cell 1's static form loaded in the shell's WebView beside Chrome, interleaved, with its own short pre-registration pushed first. (4) The void rules: a visit not exact by digest, frames not through the relay, a sample past a kill. Behaviour run once on the emulator. Since APP-CLIENT-COST-EMULATED is unreviewed, say which of its claims this row leans on.
 *Checked by:* the phone's commands dry-run against the emulator; nothing timed quoted. Ends with the plain-prose explanation for the owner.
 
+*Amended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24 20:55:* its findings B2 and M2. The memory and processor run gets a phone decision table pushed before it runs, with the bound `docs/app/decision.md` §4 would act on; a kill of the page is counted as the refuting outcome, not voided; the fixture a study's series, named with its limit. In the WebView arm a false `crossOriginIsolated` is reported as a result with the WebView's version, not a void.
+
 ### APP-SHELL-PHONE-CELL-REVIEW
 
 Blind, §Reviews. Attack first any step where the phone's run would differ from the protocol as pushed.
@@ -6901,6 +6917,8 @@ Blind, §Reviews. Attack first any step where the phone's run would differ from 
 *Found:* sitting N's reconnect arm `D1` (`lab/switch-client/phone.py`) is a plain reconnect on the OS's signal; the first version that would ship also keeps the old connection until the new is ready at Wi-Fi's return (`first-version.md`, on `claude/native-shared-switch-parts`). *Decides:* that N tests what would be built (PHONE-PLAN-NATIVE §B3).
 *Plan, simplest first.* (1) Arm `F` in `phone.py`, the first version's flags on the switch client as `first_version.py` runs them in emulation; whether `F` replaces `D1` or sits beside it argued from the code (the page proposes in place, the same 2.4 GB). (2) The aarch64 client from CI with its SHA-256. (3) `phone_rows.py` (PR 745) reads `F`'s rows, tested on hand-made rows. (4) The short-sitting page §Sitting 3's commands with `--arms F,E-os`, run once against the fake adb.
 *Checked by:* tests mutated; emulation behaviour only. Ends with the plain-prose explanation for the owner.
+
+*Amended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24 20:55:* its finding M3. `F` in place of `D1` changes `native-migration.md` §5.3's Wi-Fi-appears rule (E-os − D1) into a comparison no page pre-registered: `F` sits beside `D1`, or the rule is re-registered before the run, said in the row's page.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW
 
