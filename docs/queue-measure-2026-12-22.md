@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
 | PHONE-PLAN-NATIVE-FIX (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24: B1 the repaired cell repeats cell S's fault; B2 A3 has no bound) | 12-24 20:55 | PHONE-PLAN-NATIVE-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 12:00 |
 | PHONE-PLAN-NATIVE-FIX-REVIEW (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24) | 12-24 20:55 | PHONE-PLAN-NATIVE-FIX done | blind, §Reviews | 12-26 20:00 |
+| PHONE-PLAN-NATIVE-FIX-2 (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24: B1 the void rule reads frames decoded, not arrived) | 12-24 21:20 | PHONE-PLAN-NATIVE-FIX-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 20:00 |
+| PHONE-PLAN-NATIVE-FIX-2-REVIEW (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24) | 12-24 21:20 | PHONE-PLAN-NATIVE-FIX-2 done | blind, §Reviews | 12-27 12:00 |
 | DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
@@ -6851,6 +6853,15 @@ Blind, §Reviews. Attack first whether each cell can show what it says it decide
 ### PHONE-PLAN-NATIVE-FIX-REVIEW
 
 Blind, §Reviews. Attack first whether B1's corrected cell can still count a round with every wanted frame on the phone at the loss.
+
+### PHONE-PLAN-NATIVE-FIX-2 (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/PHONE-PLAN-NATIVE-FIX-REVIEW/findings.md`: B1 (B1's void rule `held = window` reads frames decoded into the store, not arrived, so a round with the whole window on the phone and a frame still decoding counts; "inside the 0.73 s" is the fill decoded, `fillView.at`; the poll gap and the clock join unnamed; and the page restates a design other than the one PHONE-SWITCH-FRAMES-OWED pushed at `4a952a94b`), M1 (the margin counts decoded frames), m1–m3. *Decides:* that B1 names one design for its cell and that it cannot count a round with every wanted frame on the phone at the loss.
+*Plan, simplest first.* Correct the page in place, dated and labelled: (1) B1 points at the pre-registration (`4a952a94b` §2–3, or its later pushed commit) as the cell's design, keeps its *Decides*, outcomes and the recovery and margin to report, drops its own void rule and timing, and lists for PHONE-SWITCH-FRAMES-OWED-REVIEW each point where the first review's B1 form differs; "inside the 0.73 s" restated as the decode's time; (2) M1, the margin from frames arrived, or labelled decoded only; (3) m1, m2. Rewrite no protocol of another page. *Checked by:* each change against its finding; every total recomputed. Ends with the plain-prose explanation for the owner.
+
+### PHONE-PLAN-NATIVE-FIX-2-REVIEW
+
+Blind, §Reviews. Attack first whether B1, as now written, names one design and whether that design can count a round with the window arrived at the loss.
 
 ### DOCS-MOBILE-FIRST (the coordinating session, 2026-12-24)
 
