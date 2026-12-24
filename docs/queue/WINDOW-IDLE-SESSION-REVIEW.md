@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 07:59 UTC
-heartbeat: 2026-12-24 07:59 UTC
+heartbeat: 2026-12-24 08:00 UTC
 by: cBLQgpRf
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 08:00 UTC: plan pushed; diff read (view.rs redialling, window.rs one line, branch-only workflow, docs). Next: cargo test -p native-client the_windows_downloader in worktree /tmp/rv (origin/claude/window-idle-session), then mutants.
 2026-12-24 07:59 UTC: claimed. Next: the brief.
 
 ## Result
