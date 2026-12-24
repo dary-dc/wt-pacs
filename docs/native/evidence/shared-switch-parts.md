@@ -1,6 +1,6 @@
 # What do both orders of the native client's switch share, and does it switch as the harness's reconnect does once built in `client/native`?
 
-*2026-12-24. Follows [`switch-cases.md`](switch-cases.md) (on `claude/switch-cases`) §4, which counts seven parts every
+*2026-12-24. Follows `switch-cases.md` (on `claude/switch-cases`, `6bf157237`) §4, which counts seven parts every
 version needs, and [`first-version-trial.md`](first-version-trial.md), whose cells and server this check reruns.
 Emulation only: behaviour, and differences between arms interleaved on one runner, never a phone's times. Sections 1–2
 are **pushed before the first counted run**.*
@@ -47,7 +47,7 @@ with the BBR fix of its §6), the two arms in a seeded order per round; read by 
 (late frames' summed lateness, or the jump's wait in the jump cells, paired by round). One GitHub runner, the workflow
 `native-shared-switch-parts.yml` on this branch.
 
-*SC*: [`switch-cases.md`](switch-cases.md) at `claude/switch-cases`.
+*SC*: `switch-cases.md` at `claude/switch-cases`, `6bf157237`.
 
 ## 3. What each order adds on top, in lines (*derived*, counted 2026-12-24)
 
@@ -139,7 +139,7 @@ interleaved, one cloud container (4 CPUs, `rmem_default` 212 992):
 The review's 7 of 12 against 0 of 7 was chance; both arms fail it. With the read hook's silence restart removed the fixed
 test still fails (2 of 2). The second test's failures are older than the change and unchanged by it. Neither is in
 `scripts/gate.sh`, which runs other lab crates' tests and this crate's row checks only. Raw rows:
-`docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv` on `claude/work-ledger`.
+`docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv` on `claude/work-ledger` at `a0d249fec`.
 
 ## For the owner, in plain words
 
