@@ -27,8 +27,9 @@ serve() {
   SITE="$out/site"
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
-      | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
-      && echo client/transport/ts/dist/app-session.js; } \
+      | grep -vE '^client/(contract|native)/|\.test\.'
+    # app-session.js only where the `app` client is built (viewer-without-socket.md); the release has none.
+    for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
   local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
