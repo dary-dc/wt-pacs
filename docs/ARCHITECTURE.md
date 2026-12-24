@@ -45,14 +45,12 @@ flowchart LR
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
     read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on a uni stream of its own, asks ranked first"]
   end
-  srvx["series-server :4434, the exact HTJ2K series (a second process)"]
   disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
-  disk --> srvx
   ws["--websocket: the same bytes over TLS on the same TCP port (off by default)"] -.-> srv
 ```
 
-The two series of a pair are **two independent `series-server` processes** (`deploy/compose.yml`: `server` on 4433,
-`exact` on 4434); only the metadata's `exactSeries` links them, and the page's `checkPair` refuses a pair not of the
+The two series of a pair are **two series of one `--root` server** (`EVERY_SERIES`, `deploy/README.md` §Several
+series), each named by its own transport file; only the metadata's `exactSeries` links them, and the page's `checkPair` refuses a pair not of the
 same source. The server sends no manifest: the page fetches the metadata from the static host. Streams only, no
 datagrams; a frame is copied once, page cache into a pooled buffer, which quinn holds until acknowledged (WIRE §The
 send path). No measured cost of the read path or the receiver's steps is in these documents.
@@ -399,8 +397,8 @@ At `1fdb51eb`, checked again at `9be698166` and at `abc59e2c7` (2026-12-06, rows
 | 3 | *(closed by PR 458)* `design.md` §Rules: "the cache stores only frames checked `true`"; glossary *client cache* | `design.md` §Rules and the glossary's *cache* now describe the downloader's cache of coded bytes, view frames included |
 | 4 | *(closed 2026-12-06: `design.md` marks the rule decided and not built)* `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`), the slot freed at the decoder's `done`; the store's ack only ends the downloader's record |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
-| 6 | WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
-| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
+| 6 | *(closed 2026-12-22: `end_session` retired, refused by name)* WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
+| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two sessions, one per series (one server since the deploy's pair is served under `--root`); the pair exists only in the metadata and the page's check |
 | 8 | *(corrected 2026-12-06)* §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
 ## The product
@@ -499,15 +497,13 @@ leaving 10 in and 11 out; the 2026-12-06 table listed 12 + 12.
 | `started` | — | the first dial is done: `connect` resolves |
 | `pixel-port` | a `MessagePort`, the decoder's id | each decoder spawned: its frames come on that port |
 | `frame` (from a decoder, on its pixel port) | index, pixels (an `ArrayBuffer`, transferred), width, height, bits, components, signed, min, max, byte count, route, refusal, exact, reason, mismatchOn, wire bytes, stamps | each frame decoded |
-| `frame` (from the downloader) | index, the coded bytes as `pixels`, wire bytes, stamps, `decoded: false` | only under `decode: false`, a lab's |
+| `frame` (from the downloader) | index, the coded bytes as `pixels`, wire bytes, stamps | only under `decode: false`, a lab's |
 | `failed` | index (−1: the start or the series), reason, `lost` | a frame refused, failed, or lost with the session |
 | `kept` | the indices the cache holds | once the cache is open, before the first want |
 | `cached` | index, `ahead`, `kept`, `waitingPeak` | each frame written to the cache |
 | `uncached` | index | a kept frame whose read or decode failed: it goes to the wire |
-| `telemetry` | the session's counters (`link`), `arrivals` | the answer to `telemetry` |
-| `resumed` | — | a re-dial after a lost session succeeded |
-| `recycled` | — | a session swapped for its replacement before a byte budget |
-| `closed` | reason | the answer to `close` |
+| `telemetry` | the session's counters (`link`), `arrivals`, `resumedAt` and `recycledAt` (epoch ms of each resume and recycle) | the answer to `telemetry` |
+| `closed` | — : the consumer names the reason | the answer to `close` |
 
 Between the page and the view worker (`view.js`, `view-worker.js` `INTENTS` and `CALLS`): **intents**, posted and
 not answered, `start {canvas, meta, decode, keepMs, size}` (a data usage preset's two numbers, `client/view/presets.js`), `show {i}`, `exact`, `display`, `size`, `play {fps,
@@ -1485,7 +1481,7 @@ page's own name at UDP 443 takes a round trip off the dial, as the hint does.
 
 ### The opening ask
 
-**The ask in the session URL**, `?ask=frame:42` or `?ask=fill:0-486`. `SessionRequest::path()` is
+**The ask in the session URL**, `?ask=fill:0-486` (`?ask=frame:42` too, until 2026-12-22: `WIRE.md` §The opening ask). `SessionRequest::path()` is
 readable before `accept()`, so the server opens the media stream behind its own accept while the client
 is still opening its control stream; no crate patch. The control stream is unchanged and owns every
 later ask; a session with no URL ask behaves as before. The URL is untrusted: the series resolves against
@@ -1710,7 +1706,7 @@ the fill's remainder as a run, any outstanding ask again. Frames delivered, deco
 decoder are untouched: **nothing that arrived is re-fetched or re-decoded**, which is why resumption
 sits behind the records rather than behind a session-level retry. **A resume is the same request**: a session
 **epoch** private to the worker fences the dead session's callbacks, and the page learns only when each
-resume happened, as `stats().resumedAt`.
+resume happened, as `telemetry()`'s `resumedAt`.
 
 Deadlines `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`; `survival: false` turns it off,
 an object overrides them; nothing runs when nothing dies. **`tries` bounds the re-dials since a frame

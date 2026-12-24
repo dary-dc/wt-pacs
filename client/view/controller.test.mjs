@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, decodedCount, wantOrder } from "./controller.js";
+import { asPainted, Controller, decodedBytes, decodedCount, memoryWindow, wantOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -35,6 +35,16 @@ function rig({ frames = 4, held = [], decode = Infinity, budget, wants, paint, l
   if (wants) c.store.downloader = { want: (misses) => wants.push(misses.join()) };
   return { c, painted, calls, events };
 }
+
+/** A decoded frame is one byte a sample at 8 bits or in colour, else two; the window is the whole frames of 256 MiB, unbounded with no size. */
+test("a decoded frame's bytes size the memory window", () => {
+  assert.equal(decodedBytes({ width: 2457, height: 1890, bitsStored: 10 }), 2457 * 1890 * 2);
+  assert.equal(decodedBytes({ width: 640, height: 480, bitsStored: 8 }), 640 * 480);
+  assert.equal(decodedBytes({ width: 640, height: 480, channels: 3, bitsStored: 8 }), 640 * 480 * 3);
+  assert.equal(memoryWindow({ width: 2457, height: 1890, bitsStored: 10 }), Math.floor(2 ** 28 / (2457 * 1890 * 2)));
+  assert.ok(Number.isNaN(decodedBytes({ bitsStored: 16 })));
+  assert.equal(memoryWindow({ bitsStored: 16 }), Infinity);
+});
 
 /** A window change paints the current frame again from the same frame object: nothing moves, nothing is asked. */
 test("a window change repaints the same frame with the new window", async () => {
@@ -445,17 +455,18 @@ test("a frame checked true is stored and painted", async () => {
   assert.equal(events.filter(([t]) => t === "withheld").length, 0);
 });
 
-/** The ledger hands a lab harness the fill's time once every frame is here and none before, each frame's decode end, and the downloader's reads and start stamps from its telemetry reply. */
-test("the ledger carries the fill's time and the downloader's media reads and start", async () => {
+/** The ledger hands a lab harness the fill's time once every frame is here and none before, each frame's decode end, and the downloader's reads, start stamps and resumes from its telemetry reply. */
+test("the ledger carries the fill's time and the downloader's media reads, start and resumes", async () => {
   const { c } = rig({ frames: 2 });
-  c.client.stats = () => ({ resumedAt: [] });
-  c.client.telemetry = async () => ({ mediaReads: 21, boot: { dial: 3 } });
+  c.client.stats = () => ({});
+  c.client.telemetry = async () => ({ mediaReads: 21, boot: { dial: 3 }, resumedAt: [5] });
   c.issuedAt = performance.timeOrigin + performance.now() - 40;
   const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, decodeEnd: 50 + i } } });
   take(0);
   assert.equal((await c.ledger()).fillMs, null);
   take(1);
-  const { fillMs, frames, mediaReads, boot } = await c.ledger();
+  const { fillMs, frames, stats, mediaReads, boot } = await c.ledger();
+  assert.deepEqual(stats.resumedAt, [5]);
   assert.ok(fillMs >= 40 && fillMs < 1000, `fill ${fillMs} ms`);
   assert.equal(mediaReads, 21);
   assert.deepEqual(boot, { dial: 3 });
@@ -465,8 +476,8 @@ test("the ledger carries the fill's time and the downloader's media reads and st
 /** A lab's `flip` changes one sample before the digest, so a check that compares digests must fail; the frame held is untouched. */
 test("the ledger's flip changes the digest, not the frame", async () => {
   const { c } = rig({ frames: 1, held: [0] });
-  c.client.stats = () => ({ resumedAt: [] });
-  c.client.telemetry = async () => ({});
+  c.client.stats = () => ({});
+  c.client.telemetry = async () => ({ resumedAt: [] });
   const [plain] = (await c.ledger()).frames;
   const [flipped] = (await c.ledger({ flip: true })).frames;
   const [again] = (await c.ledger()).frames;

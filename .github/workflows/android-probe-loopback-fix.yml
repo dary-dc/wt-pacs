@@ -1,0 +1,119 @@
+# The app shell probe's two APKs built, their checksums kept, and every load run on an Android 16 emulator by a tap at
+# each button's place; behaviour only, no time from it is a phone's. lab/devices/app-shell-probe/README.md §Emulator
+name: android-probe-loopback-fix
+
+on:
+  push:
+    branches: [claude/probe-loopback-fix]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-probe-loopback-fix-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  IMAGE: system-images;android-36;google_apis;x86_64
+  GRADLE: gradle-8.14.3
+  TYPED_URL: https://10.0.2.2:8460/dip/index.html
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: One Android user home for avdmanager and the emulator
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+      - name: SDK, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n probe -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+          emulator -accel-check | tail -2
+      - name: Build both APKs and the unit tests
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleDebug testCleartextAllowedDebugUnitTest
+          mkdir -p ../../../out/apks && cp app/build/outputs/apk/*/debug/*.apk ../../../out/apks/
+          (cd ../../../out/apks && sha256sum *.apk | tee SHA256SUMS)
+          { java -version 2>&1 | head -1; "/tmp/$GRADLE/bin/gradle" --version | grep -E '^Gradle'; } | tee ../../../out/apks/toolchain.txt
+      - name: The listener test fails on a listener at ::1, Android's loopback address
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          F=app/src/main/kotlin/net/wtpacs/appshellprobe/EchoServer.kt
+          sed -i 's/InetAddress.getByName(HOST)/InetAddress.getByName("::1")/' "$F" && grep -q '"::1"' "$F"
+          if "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle testCleartextAllowedDebugUnitTest --tests '*listensWhereThePageDials'; then
+            echo "the mutant passed" && exit 1
+          fi
+          grep -A1 'name="listensWhereThePageDials"' app/build/test-results/testCleartextAllowedDebugUnitTest/*.xml | tee ../../../out/apks/mutant.txt | grep -q '<failure'
+          git checkout -- "$F"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+      - name: Install the probe, serve the typed URL's page
+        run: |
+          D=lab/devices/app-shell-probe
+          adb install -r out/apks/app-cleartextAllowed-debug.apk
+          adb install -r out/apks/app-cleartextDefault-debug.apk
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=10.0.2.2 -addext subjectAltName=IP:10.0.2.2 \
+            -keyout /tmp/key.pem -out /tmp/cert.pem 2> /dev/null
+          nohup python3 "$D/serve.py" --bind 0.0.0.0 --port 8460 --cert /tmp/cert.pem --key /tmp/key.pem > serve.log 2>&1 &
+          sleep 2 && curl -sk -o /dev/null -w '%{http_code}\n' "https://127.0.0.1:8460/dip/index.html"
+      - name: The image's own WebView
+        run: |
+          mkdir -p out/stock
+          { for p in ro.build.fingerprint ro.build.version.sdk ro.debuggable; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          adb shell dumpsys webviewupdate > out/stock/webviewupdate.txt
+          python3 lab/devices/app-shell-probe/emulator_run.py out/stock --typed-url "$TYPED_URL" || echo "stock: a load failed"
+      - name: The rows exist
+        run: |
+          python3 -c "import json, sys; d = json.load(open('out/stock/loads.json')); print(d); sys.exit(any(v != 'row' for v in d.values()))"
+      - if: always()
+        run: |
+          mkdir -p out && cp emulator.log serve.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d -b all > out/logcat-all.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: probe-loopback-fix
+          path: out/

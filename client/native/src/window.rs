@@ -9,9 +9,9 @@ use native_client::clock::{Busy, Cine};
 use native_client::count::{self, Sent};
 use native_client::decode::Decoder;
 use native_client::paint::{Display, Frame, Function, Painter, Photometric, View, Voi};
-use native_client::transport::{cert_hash, dial, dial_bounded, Event, Windows};
+use native_client::transport::{cert_hash, dial, Event, Windows};
 use native_client::verify::{digests, exact, Exact};
-use native_client::view::{decoders, download, Decoded, Store};
+use native_client::view::{decoders, redialling, Decoded, Store};
 use serde_json::{json, Value};
 use std::future::Future;
 use std::path::PathBuf;
@@ -412,10 +412,7 @@ impl App {
         let cine = a.cine_hz.map(|hz| Cine::new(hz, s.count, Instant::now()));
         let view = Viewer { gpu, series: s.clone(), look: self.look, store: Store::new(a.budget), frame_bytes, want, notes: self.proxy.clone(), cine };
         let (url, hash, asks) = (a.url.clone(), cert_hash(&a.cert_sha256)?, a.asks);
-        let downloading = async move {
-            let session = dial_bounded(&url, hash, &Windows::default(), 1).await?;
-            download(session, wanted, jobs, finished, cache, asks).await
-        };
+        let downloading = async move { redialling(&url, hash, 1, wanted, jobs, finished, cache, asks).await };
         let viewing = view.run(inbox, frames);
         match a.paint_thread {
             PaintThread::Core => on_thread("core", async { tokio::try_join!(downloading, viewing).map(|_| ()) })?,

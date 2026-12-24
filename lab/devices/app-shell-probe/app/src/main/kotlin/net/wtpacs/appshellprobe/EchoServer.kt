@@ -13,9 +13,9 @@ import kotlin.concurrent.thread
 
 /** A WebSocket echo on the loopback interface (RFC 6455): every message comes back with its own opcode, but a text [Ask], answered with binary frames. */
 class EchoServer(private val stamps: Stamps = Stamps()) : AutoCloseable {
-    // Android's getLoopbackAddress() is ::1, which the page's ws://127.0.0.1 never reaches.
-    private val listener = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
+    private val listener = ServerSocket(0, 8, InetAddress.getByName(HOST))
     val port: Int get() = listener.localPort
+    val url: String get() = "ws://$HOST:$port/"
 
     init {
         thread(isDaemon = true, name = "echo-accept") {
@@ -110,6 +110,8 @@ class EchoServer(private val stamps: Stamps = Stamps()) : AutoCloseable {
     }
 
     companion object {
+        /** By number: Android's `InetAddress.getLoopbackAddress()` is `::1`, which `ws://127.0.0.1` never reaches. */
+        const val HOST = "127.0.0.1"
         private const val OP_CONTINUATION = 0x0
         private const val OP_TEXT = 0x1
         private const val OP_BINARY = 0x2

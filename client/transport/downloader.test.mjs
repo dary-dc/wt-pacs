@@ -5,6 +5,11 @@ globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
+/** The downloader's answer to `telemetry`, asked now. */
+async function telemetryReply() {
+  await onmessage({ data: { kind: "telemetry" } });
+  return posted.findLast((m) => m.kind === "telemetry");
+}
 let made = 0;
 globalThis.Worker = class {
   constructor() {
@@ -66,8 +71,50 @@ async function aTimedOutAskIsResumed() {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
   check(!posted.some((m) => m.kind === "failed"), `a timed-out ask is not failed (${posted.find((m) => m.kind === "failed")?.reason})`);
   check(dials === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `it is asked again on a new session (${dials} dials)`);
+  const { resumedAt } = await telemetryReply();
+  check(resumedAt?.length === 1 && resumedAt[0] > performance.timeOrigin, `the telemetry reply stamps the resume, epoch ms (${resumedAt})`);
 }
 await aTimedOutAskIsResumed();
+
+/** An ask whose stream a session's end cut short is owed to the re-dial, asked once on the next session and delivered once;
+ *  the same cut on a session still live fails the frame. Mutants: the catch failing every cut; any rejection proving a loss. */
+async function aCutAtTheSessionsEndIsAskedAgain() {
+  for (const [name, closedAtCut] of [["cut-closed", true], ["cut-live", false]]) {
+    let dials = 0;
+    const asked = [];
+    globalThis.fakeTransport = {
+      connect: async () => {
+        const dial = ++dials;
+        let closed = null;
+        return {
+          requestFrame: (i) => {
+            asked.push(`${dial}:${i}`);
+            if (dial > 1) return Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} });
+            if (closedAtCut) closed = "session closed (code 1006)";
+            return Promise.reject(new Error(`frame ${i} unavailable: truncated: 2 of 4 bytes`));
+          },
+          stats: () => ({ closed, lastByteAt: performance.now() }),
+          fillFrames() {},
+          endStream: async () => {},
+          close() {},
+        };
+      },
+    };
+    const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // ${name}`;
+    posted.length = 0;
+    await import(`./downloader.js?${name}`);
+    await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 } } } });
+    await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+    await onmessage({ data: { kind: "ask", index: 0 } });
+    for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame" || m.kind === "failed"); n++) await new Promise((r) => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 20));
+    const frames = posted.filter((m) => m.kind === "frame" && m.index === 0).length;
+    const failed = posted.filter((m) => m.kind === "failed" && m.index === 0);
+    if (closedAtCut) check(failed.length === 0 && frames === 1 && asked.join() === "1:0,2:0", `a cut at the session's end: asked ${asked}, delivered ${frames}, failed ${failed.length}`);
+    else check(failed.length === 1 && /truncated/.test(failed[0].reason) && frames === 0 && dials === 1, `a cut on a live session fails: asked ${asked}, failed ${failed.map((m) => m.reason)}`);
+  }
+}
+await aCutAtTheSessionsEndIsAskedAgain();
 
 /** An ask whose session is lost and whose re-dials all fail is failed as lost, so the view asks it again while it wants it. */
 async function aRedialThatFailsIsLost() {
@@ -2378,7 +2425,8 @@ async function aChangeRecyclesBeforeClosing() {
   w.change();
   for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await new Promise((r) => setTimeout(r, 10));
   check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2", `the first session closed after the second was dialled (${JSON.stringify(w.closedAt)})`);
-  check(posted.some((m) => m.kind === "recycled"), "the consumer hears the recycle");
+  const { recycledAt } = await telemetryReply();
+  check(recycledAt?.length === 1, `the telemetry reply stamps the recycle (${recycledAt})`);
 }
 await aChangeRecyclesBeforeClosing();
 
@@ -2387,7 +2435,7 @@ async function onlineRecycles() {
   const w = await changeWorld("online-recycle", { networkChange: "recycle" }, async () => alive(true));
   w.fire("online");
   for (let n = 0; n < 50 && w.closedAt.length === 0; n++) await waitMs(10);
-  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && posted.some((m) => m.kind === "recycled"), `online recycled the session (${JSON.stringify(w.closedAt)})`);
+  check(w.dials.length === 2 && w.closedAt[0]?.join() === "1,2" && (await telemetryReply()).recycledAt?.length === 1, `online recycled the session (${JSON.stringify(w.closedAt)})`);
 }
 await onlineRecycles();
 

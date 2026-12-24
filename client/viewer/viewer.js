@@ -1,7 +1,7 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, openingWant } from "/client/view/controller.js";
+import { decodedBytes, FIT, memoryWindow, openingWant } from "/client/view/controller.js";
 import { presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
@@ -10,7 +10,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, fromOf, offered, reportOf, send, shownAt, softwareRenderer, stepsOf } from "/client/viewer/telemetry.js";
+import { byAddress, choice, choose, deviceOf, download, fromOf, offered, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -93,14 +93,14 @@ let view = null;
 /** Set once the exact series is connected: the lossless button shows only then. */
 let exactConnected = false;
 const openedAt = now();
-const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
+const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, tabBytes: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 hooks?.arm(() => ({ received: progress.have, errors }));
 watchRoom();
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
 // A browser may end a left page's sessions only at the idle timeout, and a page restored from the back-forward cache has
 // none: docs/transport/evidence/admission.md §2026-12-22.
 addEventListener("pagehide", () => view.close());
@@ -214,7 +214,8 @@ addEventListener("resize", () => view.resize(size()));
 function report() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name,
     fillFrames: preset.decode === 1 ? null : progress.total, from: visit.from, by: visit.by, firstPictureMs: visit.firstPictureMs,
-    firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
+    firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses,
+    memory: { windowFrames: memoryWindow(meta), frameBytes: decodedBytes(meta), tabBytes: visit.tabBytes, discarded: document.wasDiscarded } };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps });
 }
@@ -237,6 +238,8 @@ function sending(on, by = "user") {
 async function sendFilled() {
   if (!visit.filled || !visit.sending || visit.fillSent) return;
   visit.fillSent = true;
+  // Asked at rest, never at a hide: it resolves at a garbage collection, after that hide's beacon is gone.
+  tabBytes().then((b) => (visit.tabBytes = b));
   visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
   sendNow();
 }
@@ -305,7 +308,7 @@ async function startOf(m, url, file, levels) {
     keepMs: preset.keepMs,
     ...forDownloader,
     decoder,
-    firstWant: openingWant(n, preset, memoryWindow(m), m.lossy?.g),
+    firstWant: openingWant(n, preset, levers.held ?? memoryWindow(m), m.lossy?.g),
   };
 }
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
@@ -346,7 +349,7 @@ async function pairFetched(meta) {
 /** The view joins the early dial, or starts its downloader and dials now; a failure is shown and stops the page. */
 async function connectView() {
   try {
-    if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+    if (dialled) await view.join(dialled, issuedAt);
     else {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
       // A lab harness slows the CPU from here: lab/viewer/levers.js.

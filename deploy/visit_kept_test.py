@@ -20,17 +20,19 @@ def visit_kept(source: str) -> str:
 
 
 class VisitKept(unittest.TestCase):
-    def test_reports_of_schemas_1_to_4_kept(self):
-        """A report of schema 1 to 4 answered 204 is kept; schema 5, another answer, a GET or a control byte is not."""
-        for schema in (1, 2, 3, 4):
+    def test_reports_of_schemas_1_to_5_kept(self):
+        """A report of schema 1 to 5 answered 204 is kept; schema 6, another answer, a GET or a control byte is not."""
+        for schema in (1, 2, 3, 4, 5):
             self.assertEqual(visit_kept('POST 204|{"schema":%d,"visit":"v"}' % schema), "1", schema)
-        for source in ('POST 204|{"schema":5,"visit":"v"}', 'POST 429|{"schema":4,"visit":"v"}', 'GET 204|{"schema":4,"visit":"v"}',
+        for source in ('POST 204|{"schema":6,"visit":"v"}', 'POST 429|{"schema":4,"visit":"v"}', 'GET 204|{"schema":4,"visit":"v"}',
                        'POST 204|{"schema":4,"visit":"\x01"}', 'POST 204|{"visit":"v","schema":4}'):
             self.assertEqual(visit_kept(source), "0", source)
 
     def test_an_automated_visit_is_not_kept_a_teams_is(self):
-        """Schema 4 says who the visit is from, right after the schema: an automated run's is not kept, a user's and the team's are."""
+        """Schemas 4 and 5 say who the visit is from, right after the schema: an automated run's is not kept, a user's and the team's are."""
         self.assertEqual(visit_kept('POST 204|{"schema":4,"from":"automated","visit":"v"}'), "0")
+        self.assertEqual(visit_kept('POST 204|{"schema":5,"from":"automated","visit":"v"}'), "0")
+        self.assertEqual(visit_kept('POST 204|{"schema":5,"from":"user","visit":"v"}'), "1")
         self.assertEqual(visit_kept('POST 204|{"schema":4,"from":"team","visit":"v"}'), "1")
         self.assertEqual(visit_kept('POST 204|{"schema":4,"from":"user","visit":"v","note":"\\"from\\":\\"automated\\","}'), "1")
 

@@ -90,7 +90,10 @@ async function downloaderVariant(cfg, decode) {
       c.want(Array.from({ length: FILL }, (_, i) => i));
     },
     ask: async (i) => (await c.requestFrame(i)).bytes,
-    stats: async () => ({ ...c.stats(), mediaReads: (await c.telemetry()).mediaReads }),
+    stats: async () => {
+      const { resumedAt, mediaReads } = await c.telemetry();
+      return { ...c.stats(), resumedAt, mediaReads };
+    },
     close: () => c.close(),
   };
 }

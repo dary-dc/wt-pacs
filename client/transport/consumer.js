@@ -3,10 +3,9 @@
  * without a round trip, and takes asked frames at once and fill frames at background priority.
  * docs/ARCHITECTURE.md §The consumer
  */
-import { now } from "../view/clock.js";
-
 /** How long a closed client waits for the downloader's answer before ending it anyway. */
 export const CLOSE_DEADLINE_MS = 1_000;
+const CLOSED = "closed by the consumer";
 /** What `opts.decoder.codec` may name; absent is HTJ2K. docs/av1/adr-unit.md §1 */
 const CODECS = ["htj2k", "av1"];
 
@@ -18,8 +17,6 @@ export const PRODUCT_KEYS = {
   fallback: "URL of the WebSocket's TransportSession module, dialled when WebTransport cannot reach the server",
   decoder: "the decoder's own options, handed to each decoder whole",
   decoders: "decoder workers",
-  perDecoder: "frames outstanding on one decoder",
-  askDepth: "frames of a want asked at once",
   digests: "xxh3-64 hex per frame index, null where a frame has none",
   groupLength: "frames per coded group",
   frameCount: "frames in the series",
@@ -40,6 +37,8 @@ export const LAB_KEYS = {
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
+  perDecoder: "frames outstanding on one decoder",
+  askDepth: "frames of a want asked at once",
 };
 
 export class DownloaderClient {
@@ -53,10 +52,8 @@ export class DownloaderClient {
   #rejectReady;
   #started = false;
   #telemetry = [];
-  #resumedAt = [];
   /** Frames the downloader's cache took, kept ahead or after their decode, and the most bytes that waited for a write. */
   #cached = { ahead: 0, decoded: 0, waitingPeak: 0 };
-  #recycledAt = [];
   #overWebSocket = false;
   /** The frames the downloader's cache holds, by index, as it tells them: those an earlier visit left, then each kept or dropped. */
   kept = new Set();
@@ -81,13 +78,22 @@ export class DownloaderClient {
     });
   }
 
-  /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
+  /** Every option but the page's own goes to the downloader, so must survive structured clone. */
   static async connect(url, certHash, opts) {
-    const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
+    const { onFrame, onError, port, heldAcks, ...rest } = opts;
     const config = configOf(rest);
-    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
+    return DownloaderClient.#open({ onFrame, onError, port, heldAcks }, () => startAndDial(port, url, certHash, config));
+  }
+
+  /** A downloader the page already started and dialled (`View.dial`): docs/client/evidence/frame-store-owner.md §3. */
+  static join(opts) {
+    return DownloaderClient.#open(opts, () => {});
+  }
+
+  static async #open(opts, dial) {
+    const c = new DownloaderClient(opts);
     try {
-      if (!dialled) await startAndDial(c.#worker, url, certHash, config);
+      await dial();
       await c.#ready;
     } catch (e) {
       // No client comes back to close, so what it started ends here.
@@ -114,8 +120,6 @@ export class DownloaderClient {
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
-    if (m.kind === "resumed") return void this.#resumedAt.push(now());
-    if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "carrier") return void (this.#overWebSocket = m.overWebSocket);
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
@@ -124,7 +128,7 @@ export class DownloaderClient {
       if (m.index < 0) return;
       return void this.#failOne(m.index, m.reason, m.lost === true);
     }
-    if (m.kind === "closed") return void this.#end(m.reason);
+    if (m.kind === "closed") return void this.#end(CLOSED);
   }
 
   #cache({ index, ahead, kept, waitingPeak }) {
@@ -199,10 +203,10 @@ export class DownloaderClient {
   }
 
   stats() {
-    return { closed: this.#closedReason, inFlight: this.#waiters.size, resumedAt: [...this.#resumedAt], recycledAt: [...this.#recycledAt], overWebSocket: this.#overWebSocket, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
+    return { closed: this.#closedReason, inFlight: this.#waiters.size, overWebSocket: this.#overWebSocket, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
-  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `mediaReads`, the downloader's start stamps `boot`, and `cached`. */
+  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `mediaReads`, `resumedAt` and `recycledAt` (epoch ms; null once closed), the downloader's start stamps `boot`, and `cached`. */
   telemetry() {
     if (this.#closedReason) return Promise.resolve(this.#ended());
     const answer = new Promise((r) => this.#telemetry.push(r));
@@ -211,13 +215,13 @@ export class DownloaderClient {
   }
 
   #ended() {
-    return { link: null, arrivals: null, mediaReads: null, boot: null, cached: { ...this.#cached } };
+    return { link: null, arrivals: null, mediaReads: null, boot: null, resumedAt: null, recycledAt: null, cached: { ...this.#cached } };
   }
 
   close() {
-    this.#closedReason ??= "closed by the consumer";
+    this.#closedReason ??= CLOSED;
     this.#worker.postMessage({ kind: "close" });
-    this.#ending ??= setTimeout(() => this.#end("closed by the consumer"), CLOSE_DEADLINE_MS);
+    this.#ending ??= setTimeout(() => this.#end(CLOSED), CLOSE_DEADLINE_MS);
   }
 
   /** Nested workers end with the worker that started them, so this ends the decoders too; a port's worker is the page's to end. */
