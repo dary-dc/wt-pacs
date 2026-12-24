@@ -1021,15 +1021,13 @@ async function connect() {
     const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
-    return opening;
+    if (!opening) issueFill();
   })();
-  let opening = null;
   try {
-    opening = await dialling;
+    await dialling;
   } finally {
     dialling = null;
   }
-  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
