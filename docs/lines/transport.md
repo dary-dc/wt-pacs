@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (#804); 2026-12-23 (#779, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -69,12 +69,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
-  at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
+  at 10 Mbit/s or 80 ms, so open for a design ([evidence](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
   protocol. Its studies: [`connection-migration.md`](../transport/evidence/connection-migration.md) §6,
   [`migration-mechanics.md`](../transport/evidence/migration-mechanics.md), [`network-change.md`](../transport/evidence/network-change.md),
   [`reconnect-0rtt.md`](../transport/evidence/reconnect-0rtt.md), [`network-change-ranking.md`](../transport/evidence/network-change-ranking.md),
-  the emulator's ([`emulator-network-switch.md`](../transport/evidence/emulator-network-switch.md), [`http3-switch.md`](../transport/evidence/http3-switch.md)).
+  the emulator's ([emulator](../transport/evidence/emulator-network-switch.md), [HTTP/3](../transport/evidence/http3-switch.md)).
   Owed: the handover cell's phone run; network-change.md §6's five measurements, the owner's; the cell's re-dial-over-move test case at 3 800, not 4 000.
 * **T9** WebKit: macOS 15's Safari stalls after 7 frames a session, waiting for stream credit (**measured** on two macOS
   runners, #607; [`../transport/evidence/safari-session.md`](../transport/evidence/safari-session.md)). Owed: the stall on
@@ -90,10 +90,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
-  ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
+  ([evidence](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
-* **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
+* **The stall at a reading pace** (#668, reviewed, gathered in #679): [evidence](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 
 ## PRs
@@ -104,6 +104,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
 | #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
+| #804 | the TLS files read once; one bind helper for QUIC and TCP (`claude/tls-read-once`) | draft; review owed |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
 ## Owed runs
