@@ -1,0 +1,10 @@
+CLEAN xMs vs REL: n 12 ref median 304 Δ -15 [-56, -1] margin 30 width 55 pass
+CLEAN jumpMs vs REL: n 0
+CLEAN firstShown vs REL: n 12 ref median 436 Δ 8 [-26, 26] margin 44 width 52 pass
+CLEAN linkBytes vs REL: n 12 ref median 9669299 Δ -3816 [-4935, -2434] pass
+CLEAN: short of 8 pairs; kept 36 of 36
+LOSS xMs vs REL: n 46 ref median 2648 Δ -1423 [-1462, -1122] margin 265 width 340 pass
+LOSS jumpMs vs REL: n 0
+LOSS firstShown vs REL: n 46 ref median 1542 Δ 104 [93, 109] margin 154 width 16 pass
+LOSS linkBytes vs REL: n 46 ref median 14746228 Δ -3578350 [-4522423, -3037232] pass
+LOSS: short of 8 pairs; kept 142 of 144

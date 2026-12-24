@@ -35,9 +35,6 @@ pub struct LabLevers {
     /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
     #[arg(long, default_value_t = false)]
     pub fill_resumes_after_asks: bool,
-    /// Lab only: entries N.. of the bundle are the view's exact frames. docs/client/evidence/exact-frames-as-further-indexes.md
-    #[arg(long, value_name = "N")]
-    pub exact_from: Option<u32>,
 }
 
 impl Default for LabLevers {
@@ -51,7 +48,6 @@ impl Default for LabLevers {
             reply_repeated_initial: false,
             advise_tile_names: false,
             fill_resumes_after_asks: false,
-            exact_from: None,
         }
     }
 }
@@ -72,7 +68,6 @@ impl LabLevers {
         sessions.advise_tile_names = self.advise_tile_names;
         sessions.stall = self.stall_after_bytes;
         sessions.fill_resumes = self.fill_resumes_after_asks;
-        sessions.exact_from = self.exact_from;
         sessions
     }
 
@@ -104,9 +99,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.fill_resumes_after_asks {
         warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
-    }
-    if let Some(n) = lab.exact_from {
-        warn!(n, "--exact-from: entries from n are exact frames, asked in their own band; a lab flag, not a deployment one");
     }
     config.tuning.segmentation_offload = lab.segmentation_offload;
     config.tuning.reply_repeated_initial |= lab.reply_repeated_initial;

@@ -346,8 +346,9 @@ async function connectView() {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
       await levers.started?.();
+      const url = options.oneDownloader ? await withExact(transport.wt_url) : transport.wt_url;
       issuedAt = boot.connect = now();
-      await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
+      await view.connect(url, transport.cert_sha256, opts, issuedAt);
     }
   } catch (e) {
     dialled?.downloader?.terminate();
@@ -355,6 +356,10 @@ async function connectView() {
     hooks?.failed(String(e.message));
     throw e;
   }
+}
+/** Lab key `oneDownloader`: the view's session names the exact series' file by its path, `?exact=`; with no pair it dials the view alone. */
+function withExact(url) {
+  return pairing.then((p) => (p ? `${url}${url.includes("?") ? "&" : "?"}exact=${new URL(p.transport.wt_url).pathname}` : url), () => url);
 }
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact(pair) {

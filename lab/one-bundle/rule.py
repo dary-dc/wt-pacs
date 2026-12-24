@@ -4,6 +4,7 @@ whether the form is decided, or needs rounds (an interval against PR wider than 
 
     python3 lab/one-bundle/rule.py rows.jsonl [more.jsonl ...]
     ARM=PRS REF=E python3 lab/one-bundle/rule.py rows.jsonl   # another arm, against another arm in PR's place
+    FIRST=E ...                                                # the first picture against another arm than REL
 """
 import json
 import os
@@ -12,9 +13,9 @@ import statistics
 import sys
 
 BOOT = 10000
-ARM, REF = os.environ.get("ARM", "E"), os.environ.get("REF", "PR")
+ARM, REF, FIRST = os.environ.get("ARM", "E"), os.environ.get("REF", "PR"), os.environ.get("FIRST", "REL")
 # (reading, cells pooled, reference, ruled against a margin); link bytes: not above the reference beyond the interval.
-RULED = [("xMs", ("X",), REF, True), ("jumpMs", ("XJ",), REF, True), ("firstShown", ("X", "XJ"), "REL", True),
+RULED = [("xMs", ("X",), REF, True), ("jumpMs", ("XJ",), REF, True), ("firstShown", ("X", "XJ"), FIRST, True),
          ("linkBytes", ("X",), REF, False)]
 
 

@@ -19,6 +19,11 @@ use frame_envelope::INDEX_LEN;
 pub(crate) trait FramePipeline: Send {
     fn store(&self) -> &Arc<FrameStore>;
 
+    /// The exact file's frame count `M`, asked as entries `N..N + M` after the view's `N`; `None` without one.
+    fn exact_frames(&self) -> Option<u32> {
+        None
+    }
+
     /// `frame` and `next` come from the planner, which has already refused anything out of range.
     async fn serve(&mut self, frame: u32, next: &Next) -> Result<()> {
         let body = self.read(frame, next).await?;
@@ -39,6 +44,7 @@ pub(crate) trait FramePipeline: Send {
 
 pub(crate) struct ProductPipeline {
     store: Arc<FrameStore>,
+    exact: Option<ExactFile>,
     link: Link,
     /// Built on the first frame of its kind, so a session pays for neither reader it
     /// does not use. `docs/adr/disk-access.md`.
@@ -52,10 +58,17 @@ pub(crate) struct ProductPipeline {
     lab_session: u64,
 }
 
+/// The exact series' own file, read through a reader of its own. `docs/client/evidence/one-downloader-design.md` §6
+struct ExactFile {
+    store: Arc<FrameStore>,
+    reader: Option<TileReader>,
+}
+
 impl ProductPipeline {
     pub(crate) fn new(store: Arc<FrameStore>, link: Link, mode: ReadMode, advise_past_slots: bool) -> Self {
         Self {
             store,
+            exact: None,
             link,
             fill: None,
             tile: None,
@@ -66,13 +79,19 @@ impl ProductPipeline {
             lab_session: crate::media::lab_frame_cache::session(),
         }
     }
+
+    pub(crate) fn with_exact(mut self, exact: Option<Arc<FrameStore>>) -> Self {
+        self.exact = exact.map(|store| ExactFile { store, reader: None });
+        self
+    }
 }
 
-/// The spans the read path starts on: the planner's names, through the series' index.
-fn ahead(store: &FrameStore, next: &Next) -> Vec<FrameSpan> {
+/// The spans the read path starts on: the planner's names that are entries `from..` of `store`, through its index.
+fn ahead(store: &FrameStore, from: u32, next: &Next) -> Vec<FrameSpan> {
+    let span = |f: &u32| f.checked_sub(from).filter(|&i| i < store.frame_count()).map(|i| store.frame_span(i));
     match next {
-        Next::Fill { after, .. } => after.iter().map(|&f| store.frame_span(f)).collect(),
-        Next::Tiles(names) => names.iter().map(|&f| store.frame_span(f)).collect(),
+        Next::Fill { after, .. } => after.iter().filter_map(span).collect(),
+        Next::Tiles(names) => names.iter().filter_map(span).collect(),
     }
 }
 
@@ -81,9 +100,16 @@ impl FramePipeline for ProductPipeline {
         &self.store
     }
 
+    fn exact_frames(&self) -> Option<u32> {
+        self.exact.as_ref().map(|exact| exact.store.frame_count())
+    }
+
     #[cfg(feature = "lab-frame-cache")]
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
         use crate::media::lab_frame_cache as cache;
+        if frame >= self.store.frame_count() {
+            return self.read_store(frame, next).await;
+        }
         if let Some(bytes) = cache::get(frame) {
             return Ok(bytes);
         }
@@ -119,9 +145,15 @@ impl FramePipeline for ProductPipeline {
 
 impl ProductPipeline {
     async fn read_store(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
-        let Self { store, fill, tile, mode: read_mode, advise_past_slots, fills, .. } = self;
+        let Self { store, exact, fill, tile, mode: read_mode, advise_past_slots, fills, .. } = self;
+        let n = store.frame_count();
+        if let Some(ExactFile { store, reader }) = exact.as_mut().filter(|_| frame >= n) {
+            let ahead = ahead(store, n, next);
+            let reader = reader.get_or_insert_with(|| TileReader::new(*read_mode, Arc::clone(store), TILE_SLOTS));
+            return reader.read(store.frame_span(frame - n), &ahead).await;
+        }
         let span = store.frame_span(frame);
-        let ahead = ahead(store, next);
+        let ahead = ahead(store, 0, next);
         match next {
             Next::Fill { first, .. } => {
                 *fills += u64::from(*first);
@@ -190,6 +222,10 @@ impl<P: FramePipeline> RecordedPipeline<P> {
 impl<P: FramePipeline> FramePipeline for RecordedPipeline<P> {
     fn store(&self) -> &Arc<FrameStore> {
         self.inner.store()
+    }
+
+    fn exact_frames(&self) -> Option<u32> {
+        self.inner.exact_frames()
     }
 
     async fn read(&mut self, frame: u32, next: &Next) -> Result<Bytes> {
@@ -283,10 +319,10 @@ mod tests {
         let (path, rec) = recorder("seam", 4);
         let store = &rec.store;
         let want: Vec<FrameSpan> = [1u32, 2, 3].iter().map(|&f| store.frame_span(f)).collect();
-        assert_eq!(ahead(store, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
+        assert_eq!(ahead(store, 0, &Next::Tiles(vec![1, 2, 3])), want, "the planner's names did not reach the read path");
         let fill = Next::Fill { after: Some(3), first: true };
-        assert_eq!(ahead(store, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
-        assert_eq!(ahead(store, &Next::Fill { after: None, first: false }), vec![]);
+        assert_eq!(ahead(store, 0, &fill), vec![store.frame_span(3)], "a fill's next frame was lost");
+        assert_eq!(ahead(store, 0, &Next::Fill { after: None, first: false }), vec![]);
         let _ = std::fs::remove_file(&path);
     }
 
@@ -334,7 +370,7 @@ mod tests {
         asks_tx.try_send(Command::Frame(99)).expect("queue ask");
         drop(asks_tx);
         let rt = tokio::runtime::Builder::new_current_thread().build().expect("rt");
-        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, false, None)).expect("drive");
+        rt.block_on(crate::transport::server::drive(&mut recorded, &mut asks, false)).expect("drive");
         drop(recorded);
 
         let records: Vec<Record> = rows.try_iter().flatten().collect();

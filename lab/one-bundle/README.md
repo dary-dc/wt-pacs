@@ -8,6 +8,8 @@ rather than paired at the server's open: the wire, the planner, the ranks and th
 * `one-bundle.mjs`: `<view>.sbnd`'s N entries, then its exact series' N, as `<exact>-one.sbnd`.
 * The server's lab flag `--exact-from N` (`lab-levers`): a fill with no end stops at N − 1; an ask `≥ N` keeps the fill, ranks
   under the view's asks and over the fill, and its write leaves the session's loop.
+* Since `claude/exact-own-file` the server has no `--exact-from`: the exact series stays in its own file, named by the session's
+  `?exact=` under `--root` (arm `EF` of `run.mjs`); arm `E` takes `SERVER_BIN_ONE`, a build of `a7a7cad43` or earlier.
 * The page's lab key `oneDownloader`: the exact frames asked as `N + i` on the view's downloader, one OpenJPH decoder of their own.
 * `log.patch`: the lines `lab/ranked-deep-cause/session.mjs` reads, on this tree (that directory's patch no longer applies).
 * `rule.py`: §5's rule, form by form.

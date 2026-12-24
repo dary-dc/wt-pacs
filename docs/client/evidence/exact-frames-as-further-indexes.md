@@ -410,6 +410,73 @@ goes into the release is the controller's question (`bbr-bound` is an arm of its
 against PRS follows that choice. Two visits of 60 under `bbr` had the press's and the jump's asks reach the server 0.9 to 1.3
 s late, in E and in ES: the asks' path on this form, seen once in PRS (+0.16 s); not traced further.
 
+## E from two files (2026-12-24, pre-registered before its first counted visit)
+
+*Why:* the owner asked for the exact frames to stay in their own file (`one-downloader-design.md` §6 on
+`claude/one-downloader-design`, form (b)). *Decides:* whether E read from the two files ingest writes keeps E's verdict, at
+about 28 server lines. *Built* on `claude/exact-own-file` (from `a7a7cad43`): the view's session names the exact series' file
+by its path, `?exact=/<Study>/<Series>`, found under `--root` as the view is; an entry `≥ N` is read from that file at `i − N`
+through a reader of its own; N is the view's frame count, so `--exact-from` is gone; the planner counts N + M; a file named but
+missing serves the view and refuses each ask `≥ N`. The page, under `oneDownloader` only, adds `?exact=` from the exact
+transport file it already fetches, so **its dial waits for the pair's two fetches** (theory: one round trip of the page's
+host after the view's metadata); with no pair it dials the view alone.
+
+* **The tree**: `claude/exact-own-file` with `lab/one-bundle/log.patch`, built `--features lab-levers`; arm E's server the
+  build of `a7a7cad43` with the same patch (it alone still has `--exact-from`). Both arms run this branch's client.
+  `dbts_b1-q8-g8` and `dbts_b1` coded here by `scripts/demo-series.sh` (23 206 924 and 107 407 602 B of frames, the figures
+  of §Fixtures and limits); the one bundle `dbts_b1-one` of both for E; for EF the two files hard-linked under a `--root` as
+  `DBTS/VIEW` and `DBTS/EXAC`.
+* **Arms**, Williams order over three (`lab/order.mjs`): **REL**, **E** (one bundle, `--exact-from 50`), **EF** (two files,
+  `?exact=`, `--root`); cell nearby **X** only; forms **LOSS** and **CLEAN**; the rig of §The trial (`lab/exact-pauses/run.mjs`,
+  arm `EF` added), every reading of it.
+* **Rounds**: 12 of each; then, form by form, 12 more while EF's press interval against E is wider than twice its margin, up
+  to 48. **LOSS's press is named not decided before the count**, as the recount named it (E's press there is bimodal, and so
+  are both arms here; theory): LOSS runs to 48 for its readings, ruled as written and reported.
+* **The rule**: `lab/one-bundle/rule.py`, `ARM=EF REF=E FIRST=E`: the margin 10 % of E's median; EF ties E if the upper end of
+  its 95 % round-paired interval is under the margin on the press and on the first picture (read over X alone), and its link
+  bytes are not above E's beyond their interval. Reported by the same script: E and EF against REL (`FIRST=REL`), for the
+  first picture's cost of the dial waiting for the pair.
+* *Predictions* (theory): EF ties E on the press, the first picture and the bytes on both forms: the same frames, ranks and
+  wire, the second file opened at the session's start (under 1 ms) and an exact frame read through its own reader from the page
+  cache. E and EF's first picture against REL later by about the pair's fetches (on CLEAN a few ms; on LOSS one round trip
+  of the link, about 40 ms, within REL's margin). *Refuted by* EF failing a ruled reading on a decided form.
+* *Leads to*: a tie keeps E's verdict for the two files, and (b) is the form E ships in; EF losing is traced before any choice.
+* A smoke run before this section (one round of CLEAN, not counted): every arm completes; EF's session read entry 50 from the
+  exact file.
+
+### E from two files: the result (measured 2026-12-24 20:40 to 21:06 UTC, after its pre-registration `d94d25f07`, 20:40:44)
+
+180 visits on the tree above: 12 rounds of CLEAN (decided at 12: the press's interval 10 ms wide against a margin of 29), 48 of
+LOSS; **no error, 2 void** (the link relay's self-timing; REL 1, E 1). Rows [`files-1224.jsonl`](../../../lab/one-bundle/rows/files-1224.jsonl);
+the rule [`files-1224-rule.txt`](../../../lab/one-bundle/rows/files-1224-rule.txt) (`ARM=EF REF=E FIRST=E`); against REL
+`files-1224-E-vs-REL.txt` and `-EF-vs-REL.txt`. EF's round-paired median Δ against E in ms, its 95 % interval, n (*measured*):
+
+| form | the press (X) | the first picture (X) | link bytes (X) | the rule |
+| --- | --- | --- | --- | --- |
+| CLEAN | +1 [−2, +8], n 12; margin 29 | −4 [−16, +22], n 12; margin 44 | −0.5 kB [−4.0, +1.4] | **EF ties E** |
+| LOSS | −5 [−55, +43], n 47; margin 119 | −5 [−11, +5], n 47; margin 164 | −18 kB [−229, +340] | named **not decided** before the count; every ruled reading within its margin at 48 (reported) |
+
+Medians by arm (press / first picture, ms; bytes as sent for each byte needed, over the recount's REL median on CLEAN X,
+9 669 784 B, derived; CPU the visit's servers', s): CLEAN REL 304 / 436, 1.00, 0.07; E 293 / 442, 1.00, 0.07; EF 294 / 438,
+1.00, 0.07. LOSS REL 2 648 / 1 543, 1.52, 0.23; E 1 189 / 1 644, 1.03, 0.11; EF 1 195 / 1 638, 1.01, 0.12. LOSS's press stays
+bimodal in both arms (over 1.3 s: E 17 of 47, EF 19 of 48).
+
+**The predictions:** EF ties E on the press, the first picture and the bytes: **held** on CLEAN, and within every margin on
+LOSS. LOSS's press, named not decided, came within twice its margin (97 ms wide against 238): the paired E − EF spread is
+narrower than E − PR's, from which the recount derived its rounds. **The first picture against REL is refuted in size:**
+on LOSS E and EF are +104 [+93, +109] and +102 [+90, +106] ms behind REL (margin 154; n 46, 47), not about 40; on CLEAN +8
+and +2, inside the interval. The recount's E, dialling without `?exact=`, tied REL there (−1 [−5, +2]): the ~0.1 s is this
+build's page waiting for the pair's two fetches before it dials, over the impaired link (about 2.5 of its 40 ms round trips,
+derived), and it is the page's, not the two files': E pays it as EF does, both running this client.
+
+*Scope:* one 4-vCPU cloud container, headless Chromium, software decode, the link relay, `dbts_b1`; this container's times
+between interleaved arms, never a reader's wait; no phone, radio or lab host; QUIC only; no re-dial (a re-dial reads the
+transport file, which carries no `?exact=`, so it would dial the view alone). **Verdict:** E read from the two files ingest
+writes keeps E's verdict on CLEAN, and on LOSS nothing moved; the server adds +57 −29 lines before `mod tests {` (comments and
+blanks out; `git diff -U0 a7a7cad43 4ae66eb74 -- server`, read), **net +28**, the design's estimate; the client +6 −1. The page's
+dial waiting for the pair costs the first picture about 0.1 s on LOSS: its fix is queued (the dial naming the exact series
+from the view's own metadata, with no fetch before it).
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
@@ -430,3 +497,9 @@ the jump ties the pause (0.69 s against 0.68 s, uncounted). In code, one downloa
 client lines) and adds about 40 client and 75 server lines; the pauses add 54 client lines, 87 with the cancel. Your decision:
 adopt one downloader, or keep two with the cancelling pause; the lossy link's tail favours the pause only under today's
 controller, and goes with the loss bound.
+
+*Added 2026-12-24.* As you asked, the lossless frames now stay in their own file, as ingest writes them, and the one
+downloader asks the server for them by naming that file when it connects. Measured side by side with the one-file build,
+it is as fast for the lossless frame and the first picture and sends the same bytes, on the clean link and the lossy one,
+for about 28 more server lines. One cost was found and is queued to fix: this build's page waits for the lossless series'
+details before it connects, which on the lossy link delays the first picture by about 0.1 s.
