@@ -1,12 +1,15 @@
 """The release's viewer in Safari and Chrome by their WebDriver, arms interleaved: the page's own check, then a reader's
-steps, jump and return from another tab. docs/client/evidence/safari-draws-the-release.md §2"""
+steps, jump and return from another tab; with --after, each arm on the release and on its bitmap hand-off, the hand-off
+stand-in and Chrome's paint cost beside them. docs/client/evidence/safari-draws-the-release.md §2, bitmap-hand-off.md §3"""
 import argparse
 import base64
+import http.server
 import json
 import os
 import random
 import struct
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -16,10 +19,22 @@ from pathlib import Path
 
 DRIVERS = {"chrome": 4444, "safari": 4445}
 PAGES = {"chrome-wt": "http://127.0.0.1:8765", "safari-wt": "http://127.0.0.1:8766", "safari-ws": "http://127.0.0.1:8767"}
+# The hand-off's tree: the same pages, ten ports on (run.sh).
+AFTER = {k: v[:-2] + str(int(v[-2:]) + 10) for k, v in PAGES.items()}
+COLLECTOR = 8780
 PROBE = "http://127.0.0.1:8768/probe.html"
 PROBE_CANVASES = ("two-d", "gl", "worker-gl")
 CLIENT = {"chrome-wt": "ts", "safari-wt": "ts", "safari-ws": "ws"}
 ARMS = [f"{page}-{part}" for page in ("safari-wt", "safari-ws", "chrome-wt") for part in ("check", "reader")] + ["safari-probe", "chrome-probe"]
+TREES = ("before", "after")
+HANDOFF_ARMS = [f"{page}-{part}-{tree}" for page in ("safari-wt", "safari-ws", "chrome-wt") for part in ("check", "reader") for tree in TREES] + [
+    f"{page}-{part}-{tree}" for page, part in (("safari-wt", "standin"), ("chrome-wt", "standin"), ("chrome-wt", "cost")) for tree in TREES]
+STANDIN_STEPS = 7
+STANDIN_STEP_MS = 500
+STANDIN_WATCH_S = 30
+COST_STEPS = 20
+COST_STEP_S = 0.5
+COST_CINE_S = 5
 SHOWN_WAIT_S = 45
 CHECK_WAIT_S = 180
 STEP_EVERY_S = 2
@@ -116,9 +131,9 @@ class Tab:
         self.do("DELETE", "")
 
 
-def check_part(tab, page, frames):
+def check_part(tab, page, frames, base):
     """The viewer's own check (lab/viewer/check-page.js), judged as client/viewer/check.mjs's judge reads its result."""
-    tab.do("POST", "/url", {"url": f"{PAGES[page]}/?check=1"})
+    tab.do("POST", "/url", {"url": f"{base}/?check=1"})
     deadline = time.monotonic() + CHECK_WAIT_S
     while (r := tab.run("return globalThis.__viewerResult ?? null")) is None:
         if time.monotonic() > deadline:
@@ -183,10 +198,10 @@ def point(tab, name, frame, frames, out, stem, opened):
     return row
 
 
-def reader_part(tab, page, frames, out, stem):
+def reader_part(tab, page, frames, out, stem, base):
     """docs/client/evidence/safari-draws-the-release.md §2, the reader part's four points."""
     opened = int(time.time() * 1000)
-    tab.do("POST", "/url", {"url": f"{PAGES[page]}/"})
+    tab.do("POST", "/url", {"url": f"{base}/"})
     points = [point(tab, "first", 1, frames, out, stem, opened)]
     for k in (2, 3, 4):
         time.sleep(STEP_EVERY_S)
@@ -208,6 +223,71 @@ def reader_part(tab, page, frames, out, stem):
     return {"fails": [f"{p['point']}: {f}" for p in points for f in p["fails"]], "points": points}
 
 
+def standin_part(tab, base):
+    """lab/redial-after-drop/handoff.py's round on its `transferred` arm, the paint module served by this tree."""
+    tab.do("POST", "/url", {"url": f"{base}/lab/redial-after-drop/handoff.html?arm=transferred"})
+    deadline = time.monotonic() + 30
+    while not tab.run("return !!globalThis.handoff?.events.some((e) => e.kind === 'ready')"):
+        if time.monotonic() > deadline:
+            return {"fails": ["the worker not ready in 30 s"]}
+        time.sleep(0.1)
+    tab.run("globalThis.paint(0)")
+    time.sleep(1)
+    t0 = int(time.time() * 1000)
+    for i in range(1, STANDIN_STEPS + 1):
+        tab.run("globalThis.paint(arguments[0])", i)
+        time.sleep(STANDIN_STEP_MS / 1000)
+    time.sleep(STANDIN_WATCH_S)
+    closed = int(time.time() * 1000)
+    page = tab.run("return globalThis.handoff")
+    events = page["events"]
+    painted = [next((e["at"] - t0 for e in events if e["kind"] == "painted" and e.get("i") == i and not e.get("error")), None) for i in range(STANDIN_STEPS + 1)]
+    got = [t0] + sorted(b["got"] for b in page["beats"] if "call" not in b and b["got"] >= t0) + [closed]
+    silence = max(b - x for x, b in zip(got, got[1:]))
+    lost = [e["at"] - t0 for e in events if e["kind"] == "lost"]
+    fails = ([f"{painted[1:].count(None)} of {STANDIN_STEPS} steps not painted"] if None in painted[1:] else []) + \
+        ([f"the worker silent {silence / 1000:.2f} s"] if silence > 2000 else []) + (["context was lost"] if lost else [])
+    return {"fails": fails, "painted": painted, "silenceMs": silence, "lostMs": lost, "errors": [e["error"] for e in events if e.get("error")]}
+
+
+class Collector(http.server.BaseHTTPRequestHandler):
+    """The page's `?post` reports (lab/viewer/levers.js), kept by path."""
+    got = {}
+
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        Collector.got[self.path.strip("/")] = json.loads(body) if body else True
+        self.send_response(200)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.end_headers()
+
+    def log_message(self, *_):
+        pass
+
+
+def posted(tab, url, wait_s):
+    Collector.got.clear()
+    tab.do("POST", "/url", {"url": url})
+    deadline = time.monotonic() + wait_s
+    while "result" not in Collector.got and time.monotonic() < deadline:
+        time.sleep(0.2)
+    return Collector.got.get("result")
+
+
+def cost_part(tab, base):
+    """Chrome's paint a frame, at the window's largest canvas: steps on demand, each its decode-to-drawn; then a cine's paints."""
+    tab.do("POST", "/window/maximize", {})
+    post = f"&post=http://127.0.0.1:{COLLECTOR}/"
+    size = tab.do("GET", "/window/rect")
+    steps = posted(tab, f"{base}/?preset=on-demand&after={COST_STEPS}{post}", 120)
+    cine = posted(tab, f"{base}/?cine={COST_CINE_S}{post}", 120)
+    fails = [f"{name}: {'no result' if r is None else r.get('error')}" for name, r in (("steps", steps), ("cine", cine)) if r is None or r.get("error")]
+    canvas = tab.run("const c = document.getElementById('view'); return [c.width, c.height, devicePixelRatio];")
+    return {"fails": fails, "window": size, "canvas": canvas,
+            "steps": [s["screen"] for s in (steps or {}).get("after", [])],
+            "cine": [round(d["end"] - d["start"], 3) for d in ((cine or {}).get("cine") or {}).get("draws", [])]}
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
@@ -215,8 +295,12 @@ def main():
     p.add_argument("--frames", type=int, default=80)
     p.add_argument("--rounds", type=int, default=3)
     p.add_argument("--seed", type=int, default=1224)
-    p.add_argument("--arms", default=",".join(ARMS))
+    p.add_argument("--arms", default=None)
+    p.add_argument("--after", action="store_true", help="each arm on the release and on its hand-off: run.sh's AFTER")
     a = p.parse_args()
+    a.arms = a.arms or ",".join(HANDOFF_ARMS if a.after else ARMS)
+    if a.after:
+        threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", COLLECTOR), Collector).serve_forever, daemon=True).start()
     order = [(arm, r) for r in range(a.rounds) for arm in a.arms.split(",")]
     random.Random(a.seed).shuffle(order)
     drivers = [subprocess.Popen(driver_command(b)) for b in DRIVERS]
@@ -224,15 +308,19 @@ def main():
         time.sleep(3)
         with (a.out / "rows.jsonl").open("a") as rows:
             for k, (arm, r) in enumerate(order):
-                page, part = arm.rsplit("-", 1) if arm.count("-") == 2 else (arm, "probe")
+                tree = arm.rsplit("-", 1)[1] if arm.endswith(TREES) else "before"
+                bare = arm.removesuffix(f"-{tree}")
+                page, part = bare.rsplit("-", 1) if bare.count("-") == 2 else (bare, "probe")
+                base = (AFTER if tree == "after" else PAGES).get(page)
                 row = {"order": k, "round": r, "arm": arm}
                 try:
                     tab = Tab(page.split("-")[0], a.spki)
                     row["version"] = tab.version
                     try:
                         stem = a.out / f"round-{k}-{arm}"
-                        row.update(check_part(tab, page, a.frames) if part == "check" else probe_part(tab, a.out, stem.name) if part == "probe"
-                                   else reader_part(tab, page, a.frames, a.out, stem.name))
+                        row.update(check_part(tab, page, a.frames, base) if part == "check" else probe_part(tab, a.out, stem.name) if part == "probe"
+                                   else standin_part(tab, base) if part == "standin" else cost_part(tab, base) if part == "cost"
+                                   else reader_part(tab, page, a.frames, a.out, stem.name, base))
                     finally:
                         tab.close()
                 except Exception as e:  # a driver failure is a row too, never a lost round

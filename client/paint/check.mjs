@@ -174,7 +174,8 @@ let placeOffset = 0;
     "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
     "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],
     "a frame at the limit refused": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width >= largest || frame.height >= largest) {"]],
-    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    throw", "    throw"]],
+    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    show();\n    throw", "    show();\n    throw"]],
+    "the cleared canvas not handed off": [["    show();\n    throw", "    throw"]],
     "the viewport's bound dropped": [["Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))", "gl.getParameter(gl.MAX_TEXTURE_SIZE)"]],
   };
   for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
@@ -184,6 +185,7 @@ let placeOffset = 0;
   const TABLE_MUTANTS = {
     "the table's key without bits": [["frame.cutShift, frame.bits, frame.signed", "frame.cutShift, frame.signed"]],
     "the table's key without sign": [["frame.bits, frame.signed, frame.components", "frame.bits, frame.components"]],
+    "the paint not handed off": [["  if (!read && settle) await settle(gl);\n  show();", "  if (!read && settle) await settle(gl);"]],
     "the kept frame texture not bound": [["if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, source);", "if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, tableTex);"]],
   };
   for (const [name, edits] of Object.entries(TABLE_MUTANTS)) {

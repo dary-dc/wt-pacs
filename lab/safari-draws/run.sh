@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The release opened in Safari and Chrome on one macOS runner: docs/client/evidence/safari-draws-the-release.md §2.
 # $1: the release's tree, already built (target/release, the TS client, the decoders). Writes lab/safari-draws/run/.
+# AFTER, if set: a second tree whose pages are served ten ports on (draws.py --after): docs/client/evidence/bitmap-hand-off.md §3.
 set -euo pipefail
 RELEASE="$(cd "$1" && pwd)"
 shift
@@ -19,6 +20,7 @@ command -v brew >/dev/null && [[ -x "$(brew --prefix openssl@3 2>/dev/null)/bin/
   echo "Safari $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"
   echo "Chrome $(defaults read '/Applications/Google Chrome.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "release $(git -C "$RELEASE" rev-parse HEAD)"
+  [[ -n "${AFTER:-}" ]] && echo "after $AFTER: $(cat "$AFTER/TREE" 2>/dev/null)"
   uname -m
 } > "$RUN/where.txt" 2>&1
 cat "$RUN/where.txt"
@@ -53,17 +55,22 @@ echo "{\"wt_url\": \"https://$ADDR:4433/\", \"cert_sha256\": \"$HASH\", \"client
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transport-safari.json"
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"ws_url\": \"wss://127.0.0.1:4433/\", \"client\": \"ws\"}" > "$RUN/transport-ws.json"
 "$BIN/series-server" --port 4433 --bind 0.0.0.0 --websocket \
-  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --series "$RUN/series.sbnd" \
+  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 \
+  --allow-origin http://127.0.0.1:8775 --allow-origin http://127.0.0.1:8776 --allow-origin http://127.0.0.1:8777 --series "$RUN/series.sbnd" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 PIDS=$!
 for page in 8765:chrome 8766:safari 8767:ws; do
   python3 "$RELEASE/server/dev-server.py" --port "${page%:*}" --metadata "$RUN/metadata.json" --transport "$RUN/transport-${page#*:}.json" > "$RUN/page-${page#*:}.log" 2>&1 &
   PIDS="$PIDS $!"
+  if [[ -n "${AFTER:-}" ]]; then
+    python3 "$AFTER/server/dev-server.py" --port "$((${page%:*} + 10))" --metadata "$RUN/metadata.json" --transport "$RUN/transport-${page#*:}.json" > "$RUN/page-${page#*:}-after.log" 2>&1 &
+    PIDS="$PIDS $!"
+  fi
 done
 python3 -m http.server 8768 --bind 127.0.0.1 --directory "$HERE" > "$RUN/page-probe.log" 2>&1 &
 PIDS="$PIDS $!"
 trap 'kill $PIDS 2>/dev/null || true' EXIT
-for port in 8765 8766 8767 8768; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
+for port in 8765 8766 8767 8768 ${AFTER:+8775 8776 8777}; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 
 sudo safaridriver --enable
-python3 "$HERE/draws.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" "$@"
+python3 "$HERE/draws.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" ${AFTER:+--after} "$@"
