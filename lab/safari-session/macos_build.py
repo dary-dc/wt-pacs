@@ -23,9 +23,6 @@ SWAPS = [
      """        let _ = (offset, len);"""),
     ("transport/websocket.rs", """    SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;""",
      """    let _ = USER_TIMEOUT;"""),
-    ("transport/websocket.rs", """    SockRef::from(listener).tcp_user_timeout().ok().flatten()""",
-     """    let _ = listener;
-    None"""),
 ]
 
 for name, old, new in SWAPS:
