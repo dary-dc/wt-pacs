@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 00:33 UTC
-heartbeat: 2026-12-24 00:46 UTC
+heartbeat: 2026-12-24 00:57 UTC
 by: aYdwQS8Q
 outputs: claude/release-main-by-pr-review, 367b67589
 
@@ -14,6 +14,7 @@ Decides: whether PR 784 (claude/main-by-pr 42aa9472b) is ready to merge into cla
 
 ## Resume
 
+2026-12-24 00:57 UTC: 2026-12-24 00:57 UTC: findings.md pushed (no blocker; M1 required checks vs dynamic matrix, fix row MAIN-BY-PR-CHECKS-FIX + review appended at b33ea517c); waiting CI gate run 51474358051 gate (product). Next: put its result in findings RESULT_LINE, done
 2026-12-24 00:46 UTC: 2026-12-24 00:46 UTC: local deploy tests, comment budget, line-doc size pass on the merged tree (gate --quick stops at prerequisites: no WASM build); CI gate run 51474358051 on 367b67589 in progress. Next: read it, write findings.md, done
 2026-12-24 00:35 UTC: 2026-12-24 00:35 UTC: test reruns green at the merged tree; 9 mutants (5 redone + 4 own), 8 killed, 1 equivalent (rev-parse peel); 8 required-check names match CI's on release-v0 f893d7743; merge pushed to claude/release-main-by-pr-review 367b67589 for CI's gate. Next: local gate --quick --brief, read CI gate run on 367b67589, write findings
 2026-12-24 00:33 UTC: claimed. Next: the brief.
