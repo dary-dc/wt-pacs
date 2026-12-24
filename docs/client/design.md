@@ -173,6 +173,13 @@ laptop, home Wi-Fi). The largest fixture is `dbts_b1`, 107 MB exact, while large
 verdict here reaches a multi-gigabyte series. Transport itself (HTJ2K alone against TCP-based
 stacks, WebSocket included) is another subject (the owner, 2026-11-14).
 
+**The memory window by device** (the owner, 2026-12-24). Options: the constant 256 MiB; by device class (`deviceMemory`,
+Chrome only); shrinking when hidden, on a failed allocation or on a system warning. *So far:* a page sees no free memory and no
+warning in any browser (*sources*); *measured* in one container on `dbts_b_max` (26 MiB frames): the tab is about 430 MiB plus
+the window, a cine 130–330 more, and a tab short of memory is killed with nothing seen first (33 of 33); a window past 9 frames
+bought only near returns. *Recommended, provisional:* keep the constant, add the report's memory fields, decide the class on
+the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
+
 **One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
 downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
 session naming the series, the second session opened on the first press. *So far, theory:* only one session changes what
