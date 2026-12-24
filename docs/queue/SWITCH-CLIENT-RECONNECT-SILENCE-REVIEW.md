@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 11:49 UTC
-heartbeat: 2026-12-24 12:13 UTC
+heartbeat: 2026-12-24 12:20 UTC
 by: yonjfFZ3
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Ends "ready to merge: claude/native-shared-switch-parts, 9926a3b53" or fix rows.
 
 ## Resume
 
+2026-12-24 12:20 UTC: rerun.tsv 18 rounds pushed (6bb584056): before 24/54 failed, each RGAP>300 ms; after 0/54, gaps to 571 ms. Next: mutants twice/up on 9926a3b53 (clean worktree, mut.py), 3 runs each; findings.
 2026-12-24 12:13 UTC: rerun.tsv rows to date pushed; runs.py running in bg; next: mutants, findings.
 2026-12-24 12:13 UTC: rerun.tsv rows to date pushed; runs.py running in bg; next: mutants, findings.
 2026-12-24 12:03 UTC: rerun.tsv rounds 1-6 pushed (before failing with RQUIET >300 ms, after 0). runs.py running in bg; if lost: runs.py BIN rerun.tsv <next round> 3 with bins rebuilt per NOTES.md. Next: mutants, findings.
