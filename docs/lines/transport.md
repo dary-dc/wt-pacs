@@ -1,10 +1,9 @@
 # Transport
 
 Last verified 2026-12-24 (#750, #763, #812, #826); 2026-12-23 (#779, #781); 2026-12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
-2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
-71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
-[`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
-T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
+2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
+[`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
+T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
 **measured**, **derived**, **theory**.
 
 ## Plan
@@ -68,8 +67,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics, the ideal a list as ranges, unheld on `stopped()`; its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
-  Indexes and ranges apart (§7): one form, ranges, the window exact and the rest as two ranges under a keep part; today's
-  frames land in fours on r150 unheld, cause not in the code read, its diagnosis owed (§7.4).
+  §7: one form, ranges (the window exact, the rest two ranges); today's frames land in fours on r150, cause owed.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
