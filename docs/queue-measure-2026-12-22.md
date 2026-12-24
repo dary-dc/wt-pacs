@@ -54,6 +54,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | REPORTS-IN-SERVER-BUILD-REVIEW | 12-24 02:00 | REPORTS-IN-SERVER-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
 | NEARBY-STRIP-AGAINST-DESIGN (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/nearby-strip-design`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
+| NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
+| NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-PLAY-TIME done | blind, §Reviews; not merged | 12-28 20:00 |
 | VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
 | VIEW-MEMORY-BY-DEVICE-REVIEW | 12-24 02:16 | VIEW-MEMORY-BY-DEVICE done | blind, §Reviews; not merged | 12-26 12:00 |
 | RELEASE-GATHER-6 (the coordinating session, 12-24) | 12-24 09:30 | RELEASE-GATHER-5-REVIEW done | `claude/release-gather-6`, a draft PR into `claude/release-v0` | 12-24 16:00 |
@@ -5818,6 +5820,22 @@ cache a second fetch costs a decode, not the link). One rule for `g` 1 and `g` 8
 row and owns transports, *lossless* and lost frames: read its branch, take nothing of its scope, use its window option if it is there.
 
 ### NEARBY-STRIP-AGAINST-DESIGN-REVIEW
+
+Blind, §Reviews.
+
+### NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 2026-12-24)
+
+*Decides:* whether a play under *nearby* that outruns the decoded frames (the owner's (b): at frame 19 the window held 1 to 16, 15 of 16 owed, all in the device's
+cache) is decode-bound, so nothing in the order is to fix and the answer is the window or the decoders, or a fault in the order, the hand-over or the ack, so it
+gets its fix row. *Known (derived, `docs/client/evidence/nearby-window.md` §3 on `claude/nearby-strip-design`):* in the node stand-in (no cache, no hand-over, no
+paint) no step's frame went unheld and none was decoded behind the reader whenever the decoders' rate beat the play's; below it, the reader outran by the same on the
+release and the fix. *Plan, simplest first.* (1) Write the page's decision, outcomes and predictions and push it before the first counted run. (2) On the product in
+Chromium (the viewer, `?preset=nearby&held=15&strip=1&telemetry=1`, a 50-frame tomosynthesis series at g 8 and its g 1), every frame of the device's cache, a play at
+100 and 200 ms a step, the release and this branch interleaved in a seeded order: per frame, the cache read, the hand-over, the decode, the ack, the paint, and the
+order owed groups are asked, from the downloader's and the controller's own stamps. (3) First, the decode rate alone on the same machine: a cell whose decode does not beat
+the play says so and times nothing past it. A fault: a failing test, the simplest fix, the strip after it.
+
+### NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 2026-12-24)
 
 Blind, §Reviews.
 
