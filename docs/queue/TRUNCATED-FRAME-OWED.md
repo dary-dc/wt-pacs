@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 05:23 UTC
-heartbeat: 2026-12-24 05:34 UTC
+heartbeat: 2026-12-24 05:35 UTC
 by: s3ZiR2hP
-outputs: claude/truncated-frame-owed a1e52e232; claude/truncated-frame-owed-port 6204ea562; claude/truncated-frame-owed-run e627d6271 (run 51518750435)
+outputs: claude/truncated-frame-owed 915c790df PR 810; claude/truncated-frame-owed-port 6204ea562; claude/truncated-frame-owed-run e627d6271 (run 51518750435)
 
 ## Resume
 
+2026-12-24 05:35 UTC: Draft PR 810 (claude/truncated-frame-owed 915c790df into claude/release-v0); gate --quick stops at prerequisites (no WASM build/wasm-pack) — named. Waiting on run 51518750435; then download artifact change-frame-port-fixed into claude/truncated-frame-owed-run docs/app/evidence/change-with-frame-on-wire/run-51518750435-e627d6271/port/, verdict.py port, dated section.
 2026-12-24 05:34 UTC: Rerun pushed: claude/truncated-frame-owed-run e627d6271, run 51518750435 (app-change-frame-fixed, port 6 pairs, PORT_TREE 6204ea562). Next: gate on claude/truncated-frame-owed (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/TRUNCATED-FRAME-OWED/gate.log), draft PR into claude/release-v0; then wait on the run (gh api repos/dary-dc/wt-pacs/actions/runs/51518750435), download artifact change-frame-port-fixed, verdict.py port, evidence section.
 2026-12-24 05:33 UTC: Port tree fixed: claude/truncated-frame-owed-port 6204ea562 (63d2333c8 + 1d6f2eec4 + app-session markClosed + clause; clause fails app-port/app-scheme without the line). Next: rerun branch claude/truncated-frame-owed-run off origin/claude/app-change-frame-owed, new workflow, port job only, PORT_TREE=6204ea562.
 2026-12-24 05:30 UTC: a1e52e232 on claude/truncated-frame-owed: clause aCutIsTheSessionsLossOnlyAtItsEnd + downloader test aCutAtTheSessionsEndIsAskedAgain (both mutated) + CLIENTS.md. Next: port tree fix branch claude/truncated-frame-owed-port from 63d2333c8 (markClosed + app-session), then rerun branch claude/truncated-frame-owed-run off claude/app-change-frame-owed with PORT_TREE set.
