@@ -103,7 +103,10 @@ resolved by hand, leave a tree no release commit has.
 On the ruleset `main`: drop `update` (Restrict updates); add **Require a pull request before merging** with 0 approvals
 (the PRs are opened under the owner's own account, and "Pull request authors cannot approve their own pull requests",
 so 1 approval would block every merge; the PR is still the review's record); add **Require status checks** naming the
-gate's jobs (`gate`, `deploy` in `gate.yml`) and, under (b), `image.yml`'s jobs (else a merge before the release's own
+gate's `gate-passed` and `deploy` (`gate.yml`), not its legs: `scripts/gate-parts.sh` makes `gate (lab)` and `gate (native)` only
+when the change touches their paths, and of a check not run GitHub's *Troubleshooting required status checks* (fetched
+2026-12-24) says "Associated checks stay in a "Pending" state and block merging"; `gate-passed` needs every leg made and fails
+unless each succeeded (§9), and, under (b), `image.yml`'s jobs (else a merge before the release's own
 image run ends leaves the copy nothing to copy; the alternative is a copy job that waits for that run); require the
 merge type **merge** ("Optionally, you can require a merge type of merge, squash, or rebase", §2), because a squash or
 rebase leaves `main` off the release's history and the next release's PR conflicts (§3); keep `deletion` and `non_fast_forward`. The admin bypass: from **Always allow** to **For pull requests only**, so a
@@ -221,3 +224,21 @@ still owed and is the owner's, since it changes a ruleset.
 few seconds of copying index entries, never a rebuild. If `main` holds anything the release does not, or an image is
 missing, it fails, says which, and names nothing, so `deploy.sh` refuses `main`'s commit as it does today. What is left is your
 click on the ruleset: the settings are in the PR's body.
+
+## 9 · One required check for the gate, 2026-12-24
+
+**Question.** Can the ruleset require the gate when its legs vary with the change? `gate (lab)` and `gate (native)` are
+made only when the diff touches their paths (`scripts/gate-parts.sh`). **Source** (*Troubleshooting required status
+checks*, `docs.github.com/api/article/body`, fetched 2026-12-24 by the release's review): "A workflow is skipped by path
+filtering, branch filtering, or a commit message | Associated checks stay in a "Pending" state and block merging | Avoid
+requiring workflows that can be skipped." **Theory**: a leg never made is that case, so requiring `gate (lab)` waits on a
+PR that touches no lab path, and an unlisted `gate (native)` can fail and the PR still merge.
+
+**Built.** `gate-passed` in `gate.yml`: `needs: [parts, gate]`, `if: always()`, exit 0 only when both results are
+`success` (a matrix job's result is `failure` when any leg failed). It is always made, so it is the one name the ruleset
+lists for the gate (§4).
+
+**Protocol** (written before the runs): two pushes of `claude/release-main-by-pr-checks`. (1) The job as built: every
+leg made (a new branch has no push before, so all three parts), expect each leg and `gate-passed` `success`. (2) The
+`native` leg failed on purpose by a first step `exit 1`, then reverted: expect `gate (native)` `failure`, the other legs
+`success`, `gate-passed` `failure`. Either expectation missed refutes the job.
