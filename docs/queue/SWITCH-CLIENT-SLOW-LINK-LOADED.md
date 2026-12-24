@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 13:07 UTC
-heartbeat: 2026-12-24 14:33 UTC
+heartbeat: 2026-12-24 14:53 UTC
 by: Qgif1q6V
 outputs: claude/native-shared-switch-parts 496d2799b, PR 788
 
 ## Resume
 
+2026-12-24 14:53 UTC: mechanism run ~16/20 rounds: after 0 drops in 45 suites, before drops in 8 of 48; still running
 2026-12-24 14:33 UTC: counted: before 1/54, after 0/54 (inconclusive alone); mechanism run e3b62b310 started 14:40: mech.py lab/target/bins scratchpad/mech-runs.tsv (~25 min); then mutation, docs
 2026-12-24 14:29 UTC: slow-runs to round 14 pushed (1 before failure); rerun still going
 2026-12-24 14:19 UTC: rounds 1-7 pushed; rounds 8-18 rerunning into the scratchpad's slow-runs.tsv from 14:20 (runs.py ... 8 3), ~25 min; then copy in, mutation, docs
