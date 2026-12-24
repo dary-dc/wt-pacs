@@ -63,6 +63,7 @@ class MainActivity : Activity() {
             addView(url)
             addView(button("Page from this URL") { open(url.text.toString().trim(), "url") })
         })
+        intent.getStringExtra("url")?.let { open(it, "intent") }
     }
 
     /** Inside the system bars: from targetSdk 35 a window is drawn edge to edge, under them. */

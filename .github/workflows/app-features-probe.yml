@@ -1,0 +1,158 @@
+# The features probe on an Android 16 emulator (two WebViews, Chrome as control) and on iOS 26 and 27 simulators
+# (Safari as control); behaviour only, nothing from it is a phone's time. docs/app/evidence/features-by-route/probe.md
+name: app-features-probe
+
+on:
+  push:
+    branches: [claude/app-features-by-route]
+    paths: [lab/devices/features-probe/**, .github/workflows/app-features-probe.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-features-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      GRADLE: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+      F: lab/devices/features-probe
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+      - name: SDK, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n probe -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd probe -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The app shell probe with the features page in its assets
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          ../features-probe/page.sh page/features
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleCleartextAllowedDebug
+          mkdir -p ../../../out && cp app/build/outputs/apk/cleartextAllowed/debug/*.apk ../../../out/probe.apk
+          sha256sum ../../../out/probe.apk | tee ../../../out/apk.sha256
+      - name: The snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee out/webview-apk.sha256
+      - name: Servers, certificates and the runner's Chrome as a control
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aioquic==1.2.0
+          "$F/certs.sh" out/certs && "$F/page.sh" out/page && : > out/rows.jsonl
+          nohup python3 -I "$F/serve.py" out/page out/certs/leaf.pem out/certs/leaf.key 8443 out/rows.jsonl > out/serve.log 2>&1 &
+          nohup /tmp/venv/bin/python "$F/wt_server.py" out/certs/leaf.pem out/certs/leaf.key 8444 > out/wt.log 2>&1 &
+          sleep 3
+          google-chrome --version | tee out/chrome-desktop.txt
+          "$F/desktop.sh" google-chrome out "$(cat out/certs/hash.txt)"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          { for p in ro.build.fingerprint ro.build.version.sdk ro.debuggable; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+          adb shell pm list packages | grep -i -E 'chrome|webview' | tee out/packages.txt
+          adb install -r out/probe.apk
+      - name: The image's own WebView
+        run: |
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/stock-webview.txt
+          CHROME=1 "$F/android.sh" stock out "$(cat out/certs/hash.txt)"
+      - name: The snapshot's WebView, made the provider
+        if: always()
+        run: |
+          adb install -r /tmp/SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/snapshot-webview.txt
+          grep -q "(com.android.webview" out/snapshot-webview.txt || { echo "the snapshot is not the provider"; exit 1; }
+          "$F/android.sh" snapshot out "$(cat out/certs/hash.txt)"
+      - if: always()
+        run: |
+          python3 -I "$F/verdict.py" out/rows.jsonl | tee out/verdict.md || true
+          cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: features-android
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.md
+            out/*.log
+            out/*.sha256
+            out/*.png
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The newest Xcode, its runtimes
+        run: |
+          mkdir -p out
+          ls -d /Applications/Xcode*.app | tee out/xcodes.txt
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
+          pick() { xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-$1-[0-9-]*" | sort -V | tail -1 | sed 's/.*SimRuntime\.//'; }
+          R26=$(pick 26); R27=$(pick 27)
+          if [[ -z $R27 ]]; then xcodebuild -downloadPlatform iOS 2>&1 | tail -3 || true; R27=$(pick 27); fi
+          echo "RUNTIMES=$R26 $R27" | tee -a "$GITHUB_ENV" out/runtimes.txt
+      - name: aioquic, the hosts entry
+        run: |
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aioquic==1.2.0
+          echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') probe-host.test" | sudo tee -a /etc/hosts
+      - name: Every iOS route, three rounds
+        run: PATH="/tmp/venv/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios.sh $RUNTIMES
+      - if: always()
+        run: python3 -I lab/devices/features-probe/verdict.py out/rows.jsonl $(ls out/native.jsonl 2>/dev/null) | tee out/verdict.md || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: features-ios
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.md
+            out/*.png
