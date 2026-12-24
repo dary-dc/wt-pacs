@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 06:06 UTC
-heartbeat: 2026-12-24 06:06 UTC
+heartbeat: 2026-12-24 06:08 UTC
 by: ajn7TvQ8
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends: closed or not per finding, fix rows if any; not merged.
 
 ## Resume
 
+2026-12-24 06:08 UTC: 06:20 diff read; summary.py reproduces both tables; summary_test 3 OK, 7 of 8 mutants killed (setdefault equivalent on rows); next: addendum order of commits, Fisher p, B1 frames, M1 wants, findings
 2026-12-24 06:06 UTC: claimed. Next: the brief.
 
 ## Result
