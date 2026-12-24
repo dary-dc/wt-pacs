@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-24 (when an app hears a network change), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -19,9 +19,10 @@ only where it beats the browser on a measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **When an app hears a network change** (2026-12-24, `claude/app-network-callback-times`): a logging app, `D_os`'s
-  reader and the page, pre-registered: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md);
-  the emulator's behaviour run in CI; the phone's run rides the planned network-change sitting's switches.
+* **When an app hears a network change** (2026-12-24, `claude/app-network-callback-times`, draft PR into
+  `claude/release-v0`): a logging app, `D_os`'s reader and the page, pre-registered before the emulator's behaviour
+  run: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md). Owed: the phone's
+  run, beside the planned network-change sitting's switches.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
