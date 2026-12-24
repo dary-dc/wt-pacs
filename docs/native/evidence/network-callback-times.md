@@ -119,6 +119,9 @@ the reader's [`switches.jsonl`](network-callback-times/switches.jsonl) and [`sum
   the new default. `first-version.md` §1 has this as theory ("`onLost(Wi-Fi)` … can come before any `onAvailable`");
   here it is seen, on a clean disable only. Whether a phone's abrupt loss orders the same is the phone's run.
 
+The workflow ran again at `c66b292ba` with the final reader (run 51667972224): the same counts, 24 switches, front and
+service 8 each valid, neither 8 void and unheard; its rows are the artifact's, not committed.
+
 No time from this run is a phone's: the reader prints a `k` for these rows, and it is not the first version's.
 
 ## Fixtures and limits
