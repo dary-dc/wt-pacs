@@ -23,12 +23,12 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 ## In flight
 
-12-23: the reviewed client fixes (§PRs) are in `claude/release-v0` (#679, merged). Branches outside `claude/release-v0` wait on the owner: the two
+12-23: the reviewed client fixes (§PRs) are in `claude/release-v0` (#679). Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
-12-24: the report's breaks, schema 5: draft PR 798, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
+12-24: the report's breaks, schema 5: PR 798, fixed for a pair; [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
 
 **Known, not carried by a row:**
 
@@ -38,7 +38,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty since the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
 * Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
   `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing only in depth read alike).
 * The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
