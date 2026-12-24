@@ -64,7 +64,7 @@ transferred WebGL canvas holds the worker about 15 s: there it draws into a WebG
 paint, a null frame's and a refusal's included, ends by handing the drawing buffer to the transferred canvas as an
 `ImageBitmap` (its `bitmaprenderer` context). Elsewhere that hand-off costs Chrome about 2–3 ms a paint, so it is
 WebKit's alone ([`bitmap-hand-off.md`](../../docs/client/evidence/bitmap-hand-off.md)). A readback reads the buffer
-before any hand-off. The limit, table and restore probes run on both paths.
+before any hand-off. The cells and the limit, table and restore probes run on both paths.
 
 **A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
 `MAX_TEXTURE_SIZE` nor `MAX_VIEWPORT_DIMS` (WebGL2 promises a texture of 2048, and "If width, height, or depth exceed the
@@ -93,7 +93,9 @@ negative intercept, a signed 16-bit input, MONOCHROME1 with and without invert, 
 
 **The painter against `reference.js`** (`check.mjs`). The reference computes the same contract
 separately: its own placement, mapping each device pixel back to the source, its own float64
-bilinear, and its own call for the table.
+bilinear, and its own call for the table. Each cell is painted on both paths and read from what the canvas shows
+(`createImageBitmap` of it), a canvas at another size than the paint's failing the cell (since 2026-12-24; before, on
+the transferred canvas alone, read from the drawing buffer).
 
 * **Frames.** From `lab/scripts/gen_frame_pnm.py`, checked against its `.sha256`: 8-bit grey 64², 8-bit
   RGB 61×40 (odd width), 16-bit 80×48 (not square), signed 12-bit CT 64², and signed 8-bit 64² (since 2026-11-10; not
@@ -126,6 +128,7 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared, or not handed off, on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the hand-off for every engine; Chromium taken for WebKit | the engine probe (`engines()` in `check.html`, seven browsers' user agents) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
+| the transferred canvas not resized | every exact cell on the hand-off path ("shown at 300 × 150, painted at 100 × 72"); on the transferred canvas the two are one |
 | the table's key without bits; without sign; the kept frame texture not bound before its upload; the paint not handed off | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry, read from the shown canvas) |
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the

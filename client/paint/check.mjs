@@ -55,7 +55,7 @@ async function run(dpr, all, patches = {}, probe = "check", handOff = false) {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = probe === "check" ? await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]) : await page.evaluate(([p, h]) => globalThis[p](h), [probe, handOff]);
+  const r = probe === "check" ? await page.evaluate(([c, css, h]) => globalThis.check(c, css, h), [all, CSS, handOff]) : await page.evaluate(([p, h]) => globalThis[p](h), [probe, handOff]);
   await context.close();
   return r;
 }
@@ -94,9 +94,9 @@ function overRestore(r) {
 const PATHS = { "the transferred canvas": false, "the bitmap hand-off": true };
 
 /** A mutant is caught when either path's probe judges it wrong. */
-async function caught(probe, judge, edits) {
+async function caught(probe, judge, edits, cells = []) {
   for (const [path, handOff] of Object.entries(PATHS)) {
-    const wrong = judge(await run(1, [], { "paint-worker.js": edits }, probe, handOff));
+    const wrong = judge(await run(1, cells, { "paint-worker.js": edits }, probe, handOff));
     if (wrong.length) return `caught on ${path}, ${wrong[0]}`;
   }
   return "not caught";
@@ -105,9 +105,9 @@ async function caught(probe, judge, edits) {
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
   let bad = 0;
-  for (const dpr of [1, 2]) {
-    const { renderer, out } = await run(dpr, want);
-    console.log(`renderer ${renderer}, DPR ${dpr}`);
+  for (const [path, handOff] of Object.entries(PATHS)) for (const dpr of [1, 2]) {
+    const { renderer, out } = await run(dpr, want, {}, "check", handOff);
+    console.log(`renderer ${renderer}, ${path}, DPR ${dpr}`);
     for (const r of out) {
       const failed = r.error || (r.exact && r.worst > 0);
       bad += failed ? 1 : 0;
@@ -188,6 +188,9 @@ let placeOffset = 0;
     console.log(`${name}: ${exactCaught.length ? `caught by ${exactCaught.length} exact cells, e.g. ${exactCaught[0]}` : "no exact cell catches it"}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
   }
+  const unequal = ({ out }) => out.filter((r) => r.exact && (r.error || r.worst > 0)).map((r) => `${r.name}: ${r.error ?? `max |Δ| ${r.worst}`}`);
+  const resized = [["for (const c of [canvas, screen]) {", "for (const c of [canvas]) {"]];
+  console.log(`the transferred canvas not resized: ${await caught("check", unequal, resized, ALL.filter((c) => c.exact))}`);
   const LIMIT_MUTANTS = {
     "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
     "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],

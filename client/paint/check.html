@@ -20,29 +20,34 @@ async function frame(set, spec) {
   return frames.get(set);
 }
 
-let painter = null;
-let canvas = null;
-function fresh(css) {
-  painter?.close();
-  canvas?.remove();
-  canvas = document.createElement("canvas");
-  canvas.style.width = `${css.w}px`;
-  canvas.style.height = `${css.h}px`;
-  document.body.append(canvas);
-  painter = new Painter(canvas);
-  return painter.renderer;
-}
+/** What `canvas` shows, RGBA rows top-down; a canvas not at the paint's size is wrong whatever its picture. */
+const shown = async (canvas, width, height) => {
+  if (canvas.width !== width || canvas.height !== height) throw new Error(`shown at ${canvas.width} × ${canvas.height}, painted at ${width} × ${height}`);
+  const c = new OffscreenCanvas(width, height).getContext("2d");
+  c.drawImage(await createImageBitmap(canvas), 0, 0);
+  return c.getImageData(0, 0, width, height).data;
+};
 
-/** Each cell painted and read back, against the reference: the largest |Δ| and how many samples differ. */
-globalThis.check = async (cells, css) => {
-  const renderer = await fresh(css);
+/**
+ * Each cell painted on the path `handOff` chooses and read from what the canvas shows, against the reference: the
+ * largest |Δ| and how many samples differ.
+ */
+globalThis.check = async (cells, css, handOff) => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(300, 150);
+  const renderer = start(canvas, () => {}, undefined, handOff);
+  const dpr = devicePixelRatio;
+  const width = Math.round(css.w * dpr);
+  const height = Math.round(css.h * dpr);
   const out = [];
+  let last = null;
   for (const cell of cells) {
     const { f, samples } = await frame(cell.set, cell.spec);
     try {
-      const { pixels } = await painter.paint(f, cell.display, { read: true });
-      const dpr = devicePixelRatio;
-      const ref = paintReference({ ...f, samples }, cell.display, Math.round(css.w * dpr), Math.round(css.h * dpr), dpr);
+      await paint({ frame: f, same: f === last, display: cell.display, width, height, dpr });
+      last = f;
+      const pixels = await shown(canvas, width, height);
+      const ref = paintReference({ ...f, samples }, cell.display, width, height, dpr);
       let worst = 0;
       let differ = 0;
       for (let i = 0; i < ref.length; i++) {
