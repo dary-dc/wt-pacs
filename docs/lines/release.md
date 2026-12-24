@@ -84,6 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
+* **Safari on the release** (12-24, draft PR 787): a real Mac or iPhone check owed first ([`evidence`](../client/evidence/safari-draws-the-release.md) §6).
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
@@ -99,8 +100,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
-* **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+* **The pair's contract T3**: the Rust ingest writes the pair, so T3 against `ingest.py` may never run; moving it is
+  open (2026-12-01).
 
 ## PRs
 

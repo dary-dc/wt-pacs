@@ -337,7 +337,9 @@ process, idle, never answers, until WebKit kills that process as unresponsive (*
 the source's timeout, *theory*, §14). The painter repaints once the context is restored, and the restored context holds again at its next
 paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
 canvas did, on the stand-in, whether the page shows it (6 of 6) or the worker puts it on the transferred canvas (4 of 4;
-[`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md) §8–§17). *Open:* whether a real Apple GPU holds (its GPU process is idle, not slow: more plausible, not shown); the bitmap
+[`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md) §8–§17). The release at `b0faea90a` does the same in Safari 27.2 on both images, over both transports: every frame
+exact, a wait of about 15 s at the second step, at a jump and at most returns (*measured*,
+[`safari-draws-the-release.md`](evidence/safari-draws-the-release.md) §4). *Open:* whether a real Apple GPU holds (its GPU process is idle, not slow: more plausible, not shown); the bitmap
 hand-off in the worker (§11 as corrected by §17, proposed), owed on these runners.
 *Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
 
