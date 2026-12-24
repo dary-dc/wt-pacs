@@ -143,19 +143,26 @@ visit, against 50–160 MB written.
 **Verdict** (scope: this fixture, the two relay links, headless Chromium in one 4-core cloud container, the *nearby*
 preset). On the count, C is as small as §5 says in the server (+41, −117) and in what it removes from the client
 (−142), but not in what it adds to the client (+46 against at most 37), and it leaves unbuilt the opening want, the
-*wider* preset's keep part and the WASM and native clients. On the wire, the second outcome: C without a memory
-that skips writes about half as many bytes again on every moving window, and doubles a scroll's wait; §7's withdrawal
-holds by measurement, and its bound was too low. Nothing in the product changes: C is lab-only behind its key and
-feature.
+*wider* preset's keep part and the WASM and native clients. On the wire, C as first built writes about half as many
+bytes again on every moving window and doubles a scroll's wait. *Corrected 2026-12-24 by the addendum below:* that
+was C's build, not its design. With the server's bytes ahead bounded and the frames already arriving left out of the
+want (C+, 5 lines more in the client, none in the server), C wrote 1.000–1.010 × the bytes needed (medians; 3 frames
+twice in 16 visits) and took A+'s time, within §7's bound in every cell: **the first outcome, and C lost to its
+build; §7's withdrawal does not hold for C at its best.** Its cost is the send window's: on r150's scroll, today's
+messages under the same window are 14 % slower than at quinn's 10 MB, and so is C+. Nothing in the product changes:
+C and C+ are lab-only behind their key and feature.
 
 **For the owner, in plain words.** We built the proposal's "send the whole want in one message" idea for real, behind
 a switch nobody else sees, and measured it against what ships. In code it is roughly what the proposal said: it would
 delete about 140 lines from the browser's downloader and about 120 from the server, while adding about 45 and 40 —
-somewhat more on the browser side than promised, with some pieces still unbuilt. On the network it is clearly worse:
-because the server keeps no record of what it already sent, each time the reader moves, the server sends again the
-images that were already on their way. Scrolling through a study sent about one and a half times the data and took
-about twice as long as today's messages. A jump at rest was the same either way. So the proposal was right to withdraw
-this idea, and today's messages stay.
+somewhat more on the browser side than promised, with some pieces still unbuilt. Our first build was clearly worse on
+the network: each time the reader moved, the server sent again the images already on their way, so a scroll sent
+about one and a half times the data and took about twice as long. That turned out to be our build, not the idea: when
+the browser leaves out of each message the images already arriving, and the server is kept from running far ahead
+of what the network carries, the idea sent each image once (at most 1 % extra) and was as fast as today's messages
+under the same server setting, which costs about a seventh more time on the slower link's scroll. So the proposal's
+reason for withdrawing the idea does not hold; whether to adopt it is the team's choice, on its code and on that
+setting's cost. Today's messages stay until then.
 
 ## Addendum: C at its best (pre-registered 2026-12-24, by the session that runs it, before its runs)
 
@@ -209,3 +216,61 @@ same relay.
 **Verdict rule (the brief's).** C+'s x within §7's bound in every cell's median (1.05 on r40, 1.17 on r150): C lost to
 its build, and the verdict and plain words above change to say so. Over it in any cell: §7's withdrawal stands, with C
 at its best. Reported as above: x, waits, steps over 3 s, messages up; the count of the lines C+ adds over C.
+
+### Results (2026-12-24, the rows at `259c87c85`)
+
+64 visits, 4 rounds, at `6a8288600` (client) on the server build of the run above, interleaved; none failed, none VOID.
+A first start was cut by the session after 22 visits: its round 0 is kept (the order of a round does not depend on
+the rounds before it), round 1's six visits are set aside in
+[`best-cut.jsonl`](../../../lab/want-message/rows/best-cut.jsonl), and rounds 1 to 3 ran again. Medians of 4
+(*measured*; [`best.jsonl`](../../../lab/want-message/rows/best.jsonl),
+`python3 lab/want-message/summary.py lab/want-message/rows/best.jsonl`); window 162 500 B on r40, 1 750 000 B on r150:
+
+| link | cell | arm | wait, ms | slowest step, ms | steps over 3 s | messages up | x |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 | RETURN | A | 12 118 | 1 160 | 0 | 20 | 1.000 |
+| r40 | RETURN | A+ | 12 808 | 992 | 0 | 20 | 1.000 |
+| r40 | RETURN | C | 25 594 | 5 360 | 3 | 27 | 1.461 (1.461–1.534) |
+| r40 | RETURN | **C+** | 12 811 | 995 | 0 | 27 | **1.000** (1.000–1.000) |
+| r40 | SCROLL | A | 26 518 | 856 | 0 | 35 | 1.000 |
+| r40 | SCROLL | A+ | 27 308 | 990 | 0 | 35 | 1.000 |
+| r40 | SCROLL | C | 49 196 | 5 524 | 5 | 35 | 1.515 (1.505–1.526) |
+| r40 | SCROLL | **C+** | 27 319 | 996 | 0 | 35 | **1.000** (1.000–1.000) |
+| r150 | RETURN | A | 14 150 | 2 734 | 0 | 20 | 1.000 |
+| r150 | RETURN | A+ | 14 006 | 1 178 | 0 | 20 | 1.000 |
+| r150 | RETURN | C | 27 372 | 5 177 | 3 | 27 | 1.476 (1.421–1.576) |
+| r150 | RETURN | **C+** | 14 053 | 1 157 | 0 | 27 | **1.000** (1.000–1.032) |
+| r150 | SCROLL | A | 26 792 | 3 114 | 2 | 35 | 1.000 |
+| r150 | SCROLL | A+ | 30 670 | 1 230 | 0 | 35 | 1.000 |
+| r150 | SCROLL | C | 49 394 | 5 648 | 5 | 35 | 1.515 (1.484–1.526) |
+| r150 | SCROLL | **C+** | 32 202 | 1 796 | 0 | 35 | **1.010** (1.000–1.020) |
+
+C+ wrote 3 frames twice in its 16 visits, all on r150 (2.2 MB each); C wrote 15–26 a visit, as in the first run.
+
+**Against the predictions.** C+'s x within 1.10 on r40: holds (1.000). On r150 the amended prediction (up to about
+1.90, likely over 1.17) is refuted on the good side: 1.000 and 1.010. By the theory a frame's head waited written
+behind the current frame under a 1.75 MB window, and a want then named it again; the rows show almost none, so either
+the heads went out sooner than the theory said or the arriving set caught them. The two changes ran together, so
+these rows do not say which did the work. A+ within ±10 % of A: holds on three cells (0.99–1.06), refuted on r150's
+SCROLL (1.145): there the window costs time of its own, and C+ is read against A+. C+ within ±10 % of A+: holds
+(1.000–1.050), with no step over 3 s in any cell (A+ none either). Messages up: C+ as C (27 and 35), holds.
+
+**The count of C+ over C** (non-blank lines, product code): +5 in the client's session (`arriving`, its two updates,
+the fill's frames kept owed in `want`), one line changed in the downloader (the ranges left without the arriving
+frames under `"lessArriving"`), none in the server; `ranges` lost one line, its direction check, which distinct frames
+never reach. So C at its best adds 50 lines to the client (46 + 5 − 1) against §5's 25 and the margin's 37, and the same 41 to the
+server.
+
+**Verdict** (scope: as the run above; the window is a lab lever set per link by one calibration visit each, not a
+product setting). C+'s x is within §7's bound in every cell's median: by the brief's rule, **C lost to its build**,
+and the verdict and plain words above are corrected in place. Today's messages lost nothing here either: C+ ties A+
+on every measure and A without the lever on three of four cells. What C at its best needs that the product lacks is a
+send window near a round trip's bytes, which costs r150's scroll 14 % here, and why r150 needs four times its BDP is
+not known.
+
+**For the owner, in plain words.** The first build of the one-message idea wasted data, but the fault was in how we
+built it, not in the idea. Fixed in two small ways, it sent each image once and was as fast as today's messages
+under the same server setting. That setting, which keeps the server from running ahead, slowed the slower link's
+scroll by about a seventh for both. Nothing changes in the product; the team now chooses between the two message
+designs on their code and that setting, not on wasted data.
+
