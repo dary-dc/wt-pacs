@@ -9,7 +9,7 @@
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
 //   --without-webtransport: under --url, the page opened with `WebTransport` deleted, as Safari before 26.4 has none
-//   --telemetry-choice keep|send: the host offers reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
+//   --telemetry-choice keep|send: the server keeps reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
 //   ... --url http://host/ --restart CMD   (on demand; CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
@@ -56,8 +56,12 @@ function metadataOf(sbnd) {
   return JSON.parse(b.subarray(16 + 12 * b.readUInt32LE(12), 16 + 12 * b.readUInt32LE(12) + b.readUInt32LE(8)).toString());
 }
 
-/** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged. */
+/** The certificates a beacon to a server keeping reports must trust, by their keys' SPKI hashes. */
+const trusted = [];
+/** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged;
+ *  under --telemetry-choice keep|send the server keeps reports and the transport file names them. */
 async function host(sbnd, name, perAddress = 64) {
+  const reports = /keep|send/.test(arg("--telemetry-choice"));
   const key = `${T}/${name}-key.pem`;
   const cert = `${T}/${name}-cert.pem`;
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
@@ -67,13 +71,16 @@ async function host(sbnd, name, perAddress = 64) {
   const port = await freeUdpPort();
   // Every page dials from one address, and a closed page's session can stay counted: docs/transport/evidence/admission.md §2026-12-16.
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress)], { stdio: ["ignore", "pipe", "inherit"] });
+    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress), ...(reports ? ["--websocket", "--reports", T] : [])],
+    { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
-  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
+  const kept = reports ? { reports_url: `https://127.0.0.1:${port}/visit-report` } : {};
+  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT, ...kept }));
+  if (reports) trusted.push(execFileSync("openssl", ["dgst", "-sha256", "-binary"], { input: execFileSync("openssl", ["pkey", "-pubin", "-outform", "DER"], { input: execFileSync("openssl", ["x509", "-in", cert, "-pubkey", "-noout"]) }) }).toString("base64"));
   const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
-    "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--telemetry-choice")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
+    "--transport", `${T}/${name}-transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
   const requests = [];
@@ -99,7 +106,7 @@ const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead.
  *  CHROME_ARGS: flags for a host whose certificate no CA signed, e.g. --ignore-certificate-errors-spki-list=…. */
 async function chromium() {
-  const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
+  const args = [...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean), ...(trusted.length ? [`--ignore-certificate-errors-spki-list=${trusted.join(",")}`] : [])];
   const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--telemetry-choice");

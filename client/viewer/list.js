@@ -3,7 +3,6 @@ import { dialFields } from "./dial-link.js";
 import { checkPair, deliveryOf, pairOf } from "./pair.js";
 import { choosePreset, chosen, DEFAULT_PRESET, PRESETS } from "../view/presets.js";
 import { withExtras } from "./screen.js";
-import { offered } from "./telemetry.js";
 
 const json = (u) => fetch(u).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${u} answered ${r.status}`))));
 /** A series' link; an AV1 view's dials at once where its host's port is known: viewer/dial-link.js. */
@@ -103,7 +102,8 @@ const linkOr = ({ text, href }, q) => (href ? Object.assign(document.createEleme
 const body = globalThis.document?.getElementById("series");
 if (body) {
   try {
-    const [ids, port] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").then(dialPort, () => undefined)]);
+    const [ids, transport] = await Promise.all([json("/series/index.json"), json("/wt/dev-transport.json").catch(() => ({}))]);
+    const port = dialPort(transport);
     const metas = await Promise.all(ids.map((id) => json(`/series/${encodeURIComponent(id)}/metadata`)));
     const rows = rowsOf(ids, metas, port);
     const draw = (q) => body.replaceChildren(...rows.map((row) => {
@@ -129,7 +129,8 @@ if (body) {
       draw(chosen);
     };
     extras.hidden = false;
-    offered().then((kept) => (document.getElementById("telemetry").hidden = !kept));
+    // Offered where the transport file names where reports are kept: docs/adr/telemetry-in-production.md §10.
+    document.getElementById("telemetry").hidden = !transport.reports_url;
     draw(q);
     for (const u of codeOf(metas)) fetch(u, { priority: "low" }).then((r) => r.arrayBuffer()).catch(() => {});
   } catch (e) {
