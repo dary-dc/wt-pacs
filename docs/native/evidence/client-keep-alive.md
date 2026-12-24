@@ -68,8 +68,12 @@ not read per second; the server and the client each held under one core (`cpu` r
 * **Why C0 mostly lived** (*theory*, from the rows' order): here the route via b comes back 0–0.3 ms after the change, while
   an ACK the client owes for the packets it read before a's address went is still waiting (quinn's ACK delay), so that
   ACK leaves from b, the server sees b's address, and C0 moves without a keep-alive. The rows log failed sends only, so
-  which packet carried the move is not read. The earlier netem emulation, where C0 died in 78 of 80, had the route back
-  later (*NM* §5.2, delays of 20 and 40 ms each way).
+  which packet carried the move is not read. *Corrected 2026-12-24:* this said the earlier netem emulation, where C0 died
+  in 78 of 80, had the route back later. It did not: `emulated.py` adds the default via `cell` at once after Wi-Fi's
+  address goes at `S_emul` 0 (*source*), and C0's fill died there in 38 of 40 (*measured*, `migration-arms-emulated.md`);
+  its 20 and 40 ms are the links' one-way delays, not the route's return. So the route's timing does not set the two
+  emulations apart; netem's delay and rate, the router or the per-network tables may (*theory*, untested). The cell is
+  rerun on that emulation: [`client-keep-alive-netem.md`](client-keep-alive-netem.md).
 * **What the keep-alive did** (*measured*, read after the run, not pre-registered): in the 4 C0-ka runs where one
   PING more left (`pings=5`), the fill resumed 1.50–1.51 s after the change, the interval to the millisecond plus the
   server's answer; in the 16 others C0-ka moved as C0 did. Every C0 that did not move by itself died.
@@ -79,4 +83,5 @@ was written for, so no arm is chosen from it, and `E-os-ka` leaves Sitting 3's `
 from source, *NM* §5.3). *Scope:* this emulation (two namespaces, no shaping, the route back at once, quinn-proto
 0.11.19 as patched, the server's defaults, debug builds, a synthetic series), not a phone and not a radio. Read after
 the fact, the 4 runs in which C0-ka's own traffic did not move it are the case §1.6 means, and the keep-alive moved
-all 4 at its interval; a cell with the route back later than the ACK delay would make every round that case.
+all 4 at its interval. (*Corrected 2026-12-24:* this ended "a cell with the route back later than the ACK delay would
+make every round that case", on the reason corrected above; the rerun uses the emulation where C0 already dies.)
