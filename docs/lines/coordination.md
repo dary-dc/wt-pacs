@@ -83,15 +83,16 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 ## Resume 2026-12-24, 20:30 UTC (phones first; the native decision and the messages written out, theory first)
 
 **Start here; it replaces the sections below where they differ.**
-* **Release:** `claude/release-v0` = `c5089e005`: PRs 789, 816 and 795 (with 818) merged at the owner's word; CI's gate and image green there. No host is updated.
+* **Release:** `claude/release-v0` = `2b7610d05`: PRs 820, 821, 822 and 824 merged at the owner's word (22:35), after 789, 816 and 795 (with 818). No host is updated.
 * **Phones first, computers second (the owner, 12-24).** Several pages still say the opposite: DOCS-MOBILE-FIRST. The iPhone may be the most common phone: READERS-DEVICES.
 * **The direction under study (the owner, 12-24, open to change):** the network part native; our page kept for the asking, the decoders and the paint, so that WebTransport can return when Safari and Chromium migrate it; no second transport for a reader with only a browser. Written out with its pros and cons: NATIVE-TRANSPORT-DECISION. Migration's benefits and noticing a change are kept apart.
 * **Messages:** the owner proposes one ordered, capped list of frames a gesture, each replacing the last, the server keeping it as its queue. MESSAGES-BY-METRICS sets our metrics first, then judges it against today's and the built C+. `fill_ended` (PR 667) is off.
 * **First pages back (21:15), all theory:** PR 823 (the decision; two blockers, its fix queued), PR 826 (the messages; three blockers, its fix queued), PR 825 (the readers' devices, under review), PR 824 (phones first; reviewed, ready). The phone plan's review found its new network cell would drop Wi-Fi too late; its fix is queued.
 * **Added at the owner's word (21:15):** MESSAGES-LIST-OR-RANGES, APP-RESOURCES-THEORY, APP-ON-COMPUTERS (no browser there either), SIMPLIFY-AT-NATIVE. A network that blocks UDP is not a cost of native: the page's WebSocket fallback goes with the page.
+* **Queued 22:30 at the owner's word:** APP-FEATURES-BY-ROUTE (every need of our web app against every app route; **it may decide the route**) and its probe, IOS-PAGE-THREADS, MIGRATION-WHOLE-ACCOUNT, SAFARI-MIGRATION-OFFICIAL. **Correction:** a port-only change keeps the server's speed since 12-21 (our patch); PR 823 says the opposite until its fix.
 * **The phone:** long sittings are possible; *nearby*'s 10 of 10 across a Wi-Fi loss is not valid for a fill in flight. PHONE-PLAN-NATIVE reorders the sheet.
 * **Nearby stays as released** (PR 799 not adopted). **The rule:** such a change is adopted only for a clear gain to the reader on real gestures that are not rare.
-* **Ready to merge, waiting for the owner's word:** PR 820 (`83db7ad05`), PR 821 (`8caa3aae8`), PR 822 (`108296801`). Not answered: PRs 796, 803, 805; the draft PR of `claude/app-client-cost`; `docs/queue/TO-DECIDE-12-24.md`.
+* **Ready to merge, waiting for the owner's word:** PR 825 (`f10a295e8`, the readers' devices). Not answered: PRs 796, 803, 805; the draft PR of `claude/app-client-cost`; SIMPLIFY-NOW (held); `docs/queue/TO-DECIDE-12-24.md`.
 * **Blocked:** REPORT-ASKS-AGAIN (PR 798), on CI's gate alone: the worker's push of a `claude/release-*` mirror was refused; the owner is asked.
 * **EXACT-OWN-FILE-BUILD** was due since 15:30 and never started (`scripts/start-worker-ready.py` on `main` does not read a name whose first part is one letter); fired by hand. The next gather carries the fix.
 

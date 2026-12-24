@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 22:25 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -64,6 +64,16 @@ Starter woken: 2026-12-24 22:25 UTC (a push that changes this line starts the re
 | SIMPLIFY-AT-NATIVE-FIX-REVIEW | 12-24 22:35 | SIMPLIFY-AT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-NOW (**held**: the owner's yes to the removals; appended by SIMPLIFY-AT-NATIVE, 12-24: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-NOW-REVIEW (**held** with it) | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
+| APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
+| APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
+| APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
+| IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
+| IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
+| MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
+| MIGRATION-WHOLE-ACCOUNT-REVIEW | 12-24 22:30 | MIGRATION-WHOLE-ACCOUNT done | blind, §Reviews; not merged | 12-27 12:00 |
+| SAFARI-MIGRATION-OFFICIAL (the coordinating session, 12-24: the owner wants official words, not our reading of the code) | 12-24 22:30 | — | `claude/safari-migration-official` from `claude/release-v0`; a section of `docs/transport/evidence/apple-network-change.md`, a draft PR into it | 12-26 20:00 |
+| SAFARI-MIGRATION-OFFICIAL-REVIEW | 12-24 22:30 | SAFARI-MIGRATION-OFFICIAL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
 | NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
 | MESSAGES-BY-METRICS (the coordinating session, 12-24: the owner's ordered list, and our own metrics for the wire protocol) | 12-24 20:00 | — | `claude/messages-by-metrics` from `claude/release-v0` with `claude/ideal-protocol` and `claude/want-message-trial` merged in; a page and a draft PR into `claude/ideal-protocol` | 12-26 12:00 |
@@ -7261,3 +7271,54 @@ Blind, §Reviews: quotes at their pins, the token's validity per address read in
 ### APP-RESOURCES-THEORY-FIX-REVIEW
 
 Blind, §Reviews: B1, M1–M3 and m1–m5 closed or answered, every changed number recomputed from the run's rows, the coded size found in the bundle the run served, nothing else in the page changed.
+
+### APP-FEATURES-BY-ROUTE (the coordinating session, 2026-12-24)
+
+*The owner:* every single thing our web app needs should have been searched for in every app route, to see which support it; it bears directly on the decision. *Found:* parts exist (`ways-into-an-app.md` §3 our modules and the browser features they use, and its frames; `app-shell-options.md` §2, on isolation mostly; `docs/decode/engines.md` by browser), no page crosses all the needs with all the routes. *Decides:* which routes can carry the product, and what each would lose. *Plan.*
+(1) **The needs, from the code at the release's tip,** each with its file, whether the product needs it today, only a lab does, or a wanted next step does, and what happens without it: module workers, `OffscreenCanvas` in a worker, WebGL2 and `R16UI` textures, WebAssembly and its SIMD, a decoder on several threads (shared memory, isolation), WebCodecs by codec and in a worker (AV1 on hardware by chip), the origin's private file system and its quota and eviction, streams, transferable buffers, `WebTransport` and `WebSocket`, memory for one page and what happens at the limit, `navigator.connection`, `online`, page visibility and what is frozen in the background, timers in a worker, storage of the preset, high bit depth and wide colour on the
+canvas, screen refresh rate, pinch and pointer events, full screen, wake lock, the report sent when the page closes, sign-in and cookies, links that open the app. Add what the code shows and this list lacks.
+(2) **The routes:** the page kept, split by how it is served (the app's scheme; a server on the phone's loopback; our server over https) and by the link to the native part (loopback socket, scheme, message port, shared memory), on Android WebView and WKWebView; a Trusted Web Activity; Tauri, Capacitor; React Native, Flutter, Compose, .NET MAUI, full Rust, for which a need reads "the native counterpart"; Electron and the browsers of today as controls. iOS 26 and 27, Android WebView current and the oldest we would take.
+(3) **Each cell:** yes, no, partly or not known; its source (the platform's own page quoted, a run of ours named, or theory); what it costs to do without. Not known is a result: list them, they are the probe's cases. (4) At the top, half a page in plain words: the needs that rule a route out, the pairs of needs that cannot be had together, the cells that would change the decision. *Checked by:* every "no" and every cell that rules out a route has an official source or a run. Theory and reading only.
+
+### APP-FEATURES-BY-ROUTE-REVIEW
+
+Blind, §Reviews. Attack first the needs missing from the list (read the code for them) and each cell that rules out a route.
+
+### APP-FEATURES-PROBE (the coordinating session, 2026-12-24)
+
+*Decides:* the not-known cells of APP-FEATURES-BY-ROUTE that an emulator or a simulator can answer. *Plan.* One page that tests each need by using it (not by looking for its name) and reports a row; run in each route that can be built with what `lab/devices/` already has (the Android and iOS shell probes first), on the current Android emulator and WebView and on iOS 26 and 27 simulators, in the CI jobs those probes use, with today's Chrome and Safari there as controls; three rounds. Behaviour only: no speed, no memory limit, no hardware decoder is concluded from it, and each such cell stays "owed on a device". The same page is kept for the phone sitting (PHONE-PLAN-NATIVE's app cell), one tap to run. Pre-registered from the matrix, each cell with what the page expects.
+
+### APP-FEATURES-PROBE-REVIEW
+
+Blind, §Reviews.
+
+### IOS-PAGE-THREADS (the coordinating session, 2026-12-24)
+
+*The owner:* find out why, and whether it is possible at all. *Found* (measured, iOS 18.6 and 26.2 simulators, `ios-shell.md`): a page the app serves on its own scheme is never cross-origin isolated, and a shared WebAssembly memory cannot be posted to a worker; a page from an https server is isolated, but cannot open the loopback WebSocket. The cause was "not traced". *State the scope first:* the product today decodes with up to three workers of one thread each, which needs none of this; what is lost is one frame decoded by several threads. *Decides:* whether that is lost for good on iPhones, and which way of serving the page keeps both.
+*Plan.* (1) **Why:** trace in WebKit's source, at the pinned release, where isolation is decided for a scheme handler's response and what a shared memory's post checks; quote the lines; look for the official word (WebKit's bugs and commit messages, Apple's documentation and forum answers by its engineers). (2) **Every way to have both, in theory, with what each would need:** the page served by a small http server inside the app on the phone's loopback (is `http://127.0.0.1` a secure context for WebKit, does it isolate with the two headers, does iOS suspend it in the background); the page from our https server with the frames carried by the scheme or by binary messages in place of the socket; `wss://` on loopback with a certificate the app accepts; `Document-Isolation-Policy` or any newer
+header in WebKit; a decoder on native threads outside the page; anything the source shows. For each: does Apple's store rule allow it, what else it breaks (storage's origin, the updates). (3) **What it is worth:** from `docs/decode/README.md` §Threads and the hardware view, how much one frame on several threads would save against three workers side by side, on which frames. (4) The one to three ways theory leaves standing go to a run on the iOS 26 and 27 simulators with the probe that exists: append that row and its review, pre-registered.
+
+### IOS-PAGE-THREADS-REVIEW
+
+Blind, §Reviews. Attack first the claim that a way is impossible.
+
+### MIGRATION-WHOLE-ACCOUNT (the coordinating session, 2026-12-24)
+
+*The owner:* rebuilding with a message is good, but not as good: after a reconnect everything on the server and on the wire belongs to another connection and is lost; a port change keeps the speed; the place on the server is kept. *Found:* `decision.md` §1 says the only thing migration adds is a half-received frame, and that a port-only change resets the window on our server. **The second is wrong:** since 2026-12-21 a patch keeps the window and RTT for an IPv4 client's port-only change on the dual-stack socket, measured on loopback and on a real `[::]` socket (`docs/transport/evidence/port-only-change.md`, `patches/quinn-proto-0.11.19-port-only-mapped.patch`); only an IPv6 client's still resets. *Decides:* how much weight migration has in the native decision.
+*Plan.* Replace that paragraph by one table, theory first, each line priced where a number exists and named "not priced" where none does. **What exists at the moment of the change**, on the server (the queue, frames read ahead, the bytes in the send buffer, the streams half sent, the admission place and its limit an address, the session's sign-in, the window and RTT, the reader's place in a crowded server), on the wire (packets sent and not received, asks sent and not answered), on the client (streams half received, tickets, what it is owed). For each: kept, lost or restarted by (a) a port-only change, (b) a move to another network, (c) a reconnect, (d) a connection opened early, (e) one held ready; what rebuilding it costs in round trips, bytes and lines of code; and which failures only
+appear when rebuilding (a server that refuses the new session because it is full, a sign-in that expired, a file that changed). Say how often a port-only change comes (`network-change.md`, `connection-migration.md`), that every QUIC client, the browser's WebTransport included, already survives it, and what of the gain is therefore not native's. Then restate §1's conclusion, the table's row 1 and the plain words in balance: migration keeps everything and needs nothing rebuilt; its price is one datagram until the path is validated and a window that restarts on a new network. Correct in place, dated. Remove from the page any verdict written as the owner's: it holds recommendations, the owner decides.
+Also correct `docs/native/evidence/migrating-client.md` and `candidate-discovery.md` where they still say the port-only change resets it: name them in the Result for the release, do not push to it.
+
+### MIGRATION-WHOLE-ACCOUNT-REVIEW
+
+Blind, §Reviews. Attack first each "lost" and each "kept": show the line of code or the RFC sentence.
+
+### SAFARI-MIGRATION-OFFICIAL (the coordinating session, 2026-12-24)
+
+*The owner:* an official word is much better than having read the code. *Found so far* (12-24): Apple says apps must opt in to migration ("To opt in, set the multipathServiceType property to .handover", WWDC22 session 10078); WebKit's announcement of Safari 26.4 (https://webkit.org/blog/17862/webkit-features-for-safari-26-4/) lists WebTransport and says nothing of migration; a search of WebKit's public bugs for the words returned none; no sentence was found, for or against. *Decides:* whether our claim can be quoted or stays a reading. *Plan.*
+(1) Search, each place named with what it returned: Apple's documentation of Network.framework, `URLSession`, WebKit's networking and Safari's release notes since 26.4, betas of 27 included; WWDC sessions' transcripts since 2020 on QUIC, HTTP/3 and WebTransport; the Apple Developer Forums, answers by Apple's engineers; WebKit's bugs, commit messages and `standards-positions`; the IETF's QUIC and WebTransport lists and minutes, and the W3C group's, for what Apple's or Google's people said; interoperability results. The same for Chromium's WebTransport (its bug tracker, design documents, blink-dev), since one official word there is as useful. (2) Quote what is found, dated, for HTTP/3 and WebTransport apart. (3) If nothing: say so plainly, keep "read from WebKit's source, seen on macOS", and
+**write the question, ready to post**, for WebKit's bug tracker or Apple's forum: short, neutral, naming no product or person. The owner posts it, or not: this row posts nothing anywhere.
+
+### SAFARI-MIGRATION-OFFICIAL-REVIEW
+
+Blind, §Reviews. Refetch every quote.
