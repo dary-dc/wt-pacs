@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:41 UTC
-heartbeat: 2026-12-24 22:42 UTC
+heartbeat: 2026-12-24 22:45 UTC
 by: btvLgKp8
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Ends "ready to merge: branch, commit" per PR, or fix rows appended with their re
 
 ## Resume
 
+2026-12-24 22:45 UTC: findings pushed (docs/queue/APP-COST-PARITY-FIX-REVIEW/findings.md): no blocker, ready to merge both; next: done
 2026-12-24 22:42 UTC: re-derivation from raw samples matches (K/C 1.707 1.649-1.802, B/C 1.73, B/K 1.013), scratch script only; next: tests, mutants, D2/D3 read, write findings
 2026-12-24 22:41 UTC: claimed. Next: the brief.
 
