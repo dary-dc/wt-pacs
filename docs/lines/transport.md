@@ -67,7 +67,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics, the ideal a list as ranges with no send-window hold, its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), theory).
+  by our metrics, the ideal a list as ranges with no send-window hold, its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
