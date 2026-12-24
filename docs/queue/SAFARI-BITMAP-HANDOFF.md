@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:19 UTC
-heartbeat: 2026-12-24 03:07 UTC
+heartbeat: 2026-12-24 03:08 UTC
 by: h45S5hXB
 outputs: claude/safari-bitmap-handoff, e102c72a3, PR 796
 
 ## Resume
 
+2026-12-24 03:08 UTC: Counted run 51497424167 at 9ff9ffed7 in progress; 51497631495 (a summary script's push) cancelled. Setup: Safari after 0 of 72 points over 10 s (before 31), Chrome cine paint median +7 to +15 ms after (bound broken: form B per §1). Next: rows, §5-§6, form B commit.
 2026-12-24 03:07 UTC: Setup run 51492605436 rows committed (check arms void: KeyError fill, fixed 9ff9ffed7). Counted run 51497424167 at 9ff9ffed7 in progress. Setup shows Safari after: no loss, stand-in 6/6; Chrome cine paint ~+12 ms after. Next: rows to lab/safari-draws/rows/handoff/, §5-§6.
 2026-12-24 02:56 UTC: 718c03b3f pushed: two redundant clears removed (spec quoted in §2), mutants run locally (both new caught). Run 51492605436 (bd50164bd) counted; a second run at 718c03b3f queued as confirmation. Next: rows, §5-§6, design.md, line doc.
 2026-12-24 02:41 UTC: Draft PR 796 into claude/release-v0. Run 51492605436 at bd50164bd in progress; check.mjs mutate running locally to /tmp/claude-0/mutate.log. Next: rows, §5-§6.
