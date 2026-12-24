@@ -1,0 +1,29 @@
+page: Failed to load resource: the server responded with a status of 404 (Not Found)
+NEAREST for LINEAR: no exact cell catches it; moves 25 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 26, differ 2202 → 9621)
+the quad moved by 1/512 px: no exact cell catches it
+the window after the filter: no exact cell catches it; moves 10 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 8, differ 2202 → 6393)
+the signed offset dropped: caught by 30 exact cells, e.g. ct12s identity 1:1; moves 10 fractional cells, e.g. ct12s pan 0.3,0.6 (|Δ| 4 → 255, differ 3987 → 9786)
+rounding turned the other way: no exact cell catches it
+MONOCHROME1 not inverted: no exact cell catches it
+LINEAR and LINEAR_EXACT swapped: no exact cell catches it; moves 14 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 2, differ 2202 → 2115)
+the −0.5 of LINEAR dropped: no exact cell catches it; moves 12 fractional cells, e.g. grey8 pan 0.3,0.6 (|Δ| 1 → 2, differ 2202 → 2145)
+the transferred canvas not resized: caught on the bitmap hand-off, grey8 identity 1:1: shown at 300 × 150, painted at 100 × 72
+no limit: caught on the transferred canvas, 8193 × 1 not refused by name: {"painted":true,"centre":0}
+the height not bounded: caught on the transferred canvas, 1 × 8193 not refused
+a frame at the limit refused: caught on the transferred canvas, 8192 × 1, at the limit, refused: a 8192 × 1 frame is over this GPU's largest texture, 8192 pixels a side
+the canvas not cleared: caught on the transferred canvas, the frame before the refused one still shown (centre 255)
+the cleared canvas not handed off: caught on the bitmap hand-off, the frame before the refused one still shown (centre 255)
+the viewport's bound dropped: not caught
+the table's key without bits: caught on the transferred canvas, 12-bit unsigned after 8-bit: 0, its table gives 230
+the table's key without sign: caught on the transferred canvas, 12-bit signed after unsigned: 255, its table gives 102
+the paint not handed off: caught on the bitmap hand-off, 8-bit unsigned: 0, its table gives 179
+the kept frame texture not bound: caught on the transferred canvas, another 12-bit frame: 230, its table gives 153
+the lost flag kept: caught on the transferred canvas, the same frame not painted white after the restore: {"painted":false,"reason":"the WebGL2 context was lost"}
+the lost context's textures kept: caught on the transferred canvas, the same frame not painted white after the restore: {"painted":false,"reason":"Cannot destructure property 'width' of 'frame' as it is null."}
+the lost context's programs kept: caught on the transferred canvas, the same frame not painted white after the restore: {"painted":true,"centre":0}
+the kept frame's size and table kept across a loss: caught on the transferred canvas, the same frame not painted white after the restore: {"painted":true,"centre":0}
+the restore not told: caught on the transferred canvas, the restore not told
+the row alignment set on the first start only: caught on the transferred canvas, the same frame not painted white after the restore: {"painted":true,"centre":0}
+the hand-off for every engine: caught, misread for Chrome on a Mac
+Chromium taken for WebKit: caught, misread for Chrome on a Mac
+
