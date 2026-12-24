@@ -26,6 +26,8 @@ adb shell am set-debug-app --persistent "$CHROME"
   adb shell dumpsys package "$CHROME" | grep -m1 versionName
 } | tee "$OUT/bench-versions.txt"
 
+battery() { adb shell dumpsys battery | grep -E '^ *(status|level|temperature):' | tr -d '\r' | sed "s/^ */$1 /"; }
+
 k=0
 for arm in $ORDER; do
   k=$((k + 1))
@@ -33,6 +35,7 @@ for arm in $ORDER; do
   page="/lab/devices/static-bench.html?run=1&reps=$REPS&load=$nonce"
   adb shell am force-stop "$CHROME"
   adb shell am force-stop "$PKG"
+  battery before >"$OUT/$k-$arm-battery.txt"
   case $arm in
     chrome)
       adb shell "am start -a android.intent.action.VIEW -d 'http://127.0.0.1:$PORT$page' -n $CHROME/com.google.android.apps.chrome.Main" >/dev/null
@@ -44,6 +47,7 @@ for arm in $ORDER; do
   adb forward "tcp:$DEVTOOLS" "localabstract:$socket" >/dev/null
   python3 -I "$HERE/bench.py" "$ROOT" "$DEVTOOLS" "$nonce" "$DEADLINE" >"$OUT/$k-$arm.json"
   adb forward --remove "tcp:$DEVTOOLS"
+  battery after >>"$OUT/$k-$arm-battery.txt"
   adb shell am force-stop "$([[ $arm == chrome ]] && echo "$CHROME" || echo "$PKG")"
   echo "load $k $arm: $(head -c 200 "$OUT/$k-$arm.json")"
 done
