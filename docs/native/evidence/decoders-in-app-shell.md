@@ -53,7 +53,7 @@ The 10 % band and the saturation rule are cell 1's own (`lab/devices/README.md` 
 # the laptop, this branch at the cell's commit, the kit downloaded and checked (viewer-in-app-shell.md §On a phone);
 # the phone on USB, cool, Wi-Fi on, screen unlocked; Chrome past its first run
 git worktree add ../bench c73669770373fe1b8da0f3548af1329e0bd24d06
-(cd ../bench && lab/devices/make_static_bench.sh /tmp/bench "$PWD/../wt-pacs/kit/dbts_b1.sbnd" "$PWD/../wt-pacs/kit/dbts_b1-q8-g8.sbnd")
+(cd ../bench && lab/devices/make_static_bench.sh /tmp/bench "$OLDPWD/kit/dbts_b1.sbnd" "$OLDPWD/kit/dbts_b1-q8-g8.sbnd")
 APK=kit/viewer-shell-dbts_a1.apk OUT=phone/bench lab/viewer-shell/android/bench.sh /tmp/bench
 python3 -I lab/viewer-shell/android/bench_read.py phone/bench
 ```
