@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:25 UTC
-heartbeat: 2026-12-24 00:49 UTC
+heartbeat: 2026-12-24 00:52 UTC
 by: YwvGVS2C
 outputs: claude/native-shared-switch-parts
 
 ## Resume
 
+2026-12-24 00:52 UTC: 91f3cd77a: §3 lines on top written; run 51476455108 running; local gate: full gate refused at its prerequisites (no WASM build here), --quick --no-browser --parts lab,native running. Next: read the run's artifact into §4, design.md line, line doc, draft PR into claude/native-nearby-depth
 2026-12-24 00:49 UTC: 515e78ed0: page pushed at 7e5463048, check run 51476455108 asked (native-shared-switch-parts.yml). Meanwhile: lines on top counted, line doc, design.md; then read the run: gh api repos/dary-dc/wt-pacs/actions/runs/51476455108
 2026-12-24 00:47 UTC: cfdfa4ad9: lab --mode native tested (2 tests, 4 mutations killed, rerun after a stale-build fault in the mutation script). Next: first_version.py arm native, a workflow on this branch for the trial's cells
 2026-12-24 00:43 UTC: cfdfa4ad9: lab --mode native tested (2 tests, 4 mutations killed). Next: first_version.py arm native, a workflow on this branch for the trial's cells, reconnect vs native interleaved
