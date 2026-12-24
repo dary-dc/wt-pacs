@@ -1,0 +1,7 @@
+# Apple's iOS 27 security notes, fetched 2026-12-24 UTC from support.apple.com/en-us/<id>; CVE ids counted in the page
+# text, and those under a component heading starting "WebKit" (a script's reading of the text, approximate).
+150281 iOS 27.3.1  CVE mentions 3    under WebKit 1
+150141 iOS 27.3    CVE mentions 137  under WebKit 27
+149715 iOS 27.2.1  CVE mentions 9    under WebKit 0
+149230 iOS 27.2    CVE mentions 207  under WebKit 31
+149034 iOS 27      CVE mentions 163  under WebKit 9
