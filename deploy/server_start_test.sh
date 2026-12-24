@@ -75,5 +75,6 @@ check "$(service "$ROOT/deploy/compose.yml" web | grep -c 'WS_UPSTREAM: "server:
 check "$(service "$ROOT/deploy/compose.host.yml" server | grep -c 'WS_URL: "${WS_URL:-}"')" "1" \
   "compose.host.yml: only deploy/.env's WS_URL, set by WT_PORT=443 to the server's own TCP 4433, else no ws_url"
 check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_UPSTREAM: ""')" "1" "compose.host.yml: no tunnel to a server off web's network"
+check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_URL: "${WS_URL:-}"')" "1" "compose.host.yml: web is given WS_URL, so its CSP names that origin"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"

@@ -302,7 +302,7 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
   `WS_UPSTREAM` is emptied and `WS_URL` is `deploy/.env`'s, empty but with `WT_PORT=443` (§The transport on UDP 443).
-  web is given `WS_URL` too, and `entrypoint.sh` adds its origin to the page's `connect-src`, which `WT_URL` on 443
+  web is given `WS_URL` too (a name: an IPv6 literal is refused), and `entrypoint.sh` adds its origin to the page's `connect-src`, which `WT_URL` on 443
   alone would not name (`wss://$DOMAIN:4433`), so a `?client=ws` dial is not refused there. web, published from Docker's bridge, cannot reach a server bound on the host's
   `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
   is built (H2 and H3 of that §Correction). The gate's deploy job runs published mode only.
