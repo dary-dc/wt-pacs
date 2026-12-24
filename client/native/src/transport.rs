@@ -107,6 +107,13 @@ impl Session {
     }
 }
 
+/// `media` holds a clone of the connection, so without this a dropped session goes on being sent what it asked.
+impl Drop for Session {
+    fn drop(&mut self) {
+        self.close();
+    }
+}
+
 /// Every uni the server opens, each read on its own, so a frame waits on no other stream.
 async fn media(connection: quinn::Connection, tx: mpsc::Sender<Result<Event>>) {
     while let Ok(mut uni) = connection.accept_uni().await {
@@ -359,6 +366,26 @@ pub(crate) mod tests {
         for (index, body) in &native {
             assert_eq!(body, &bundle[*index as usize], "frame {index} is not the bundle's");
         }
+    }
+
+    /// **A session dropped mid-fill closes its connection, and only its own.** As the trial apps hand over at a
+    /// network change: a second session dialled, the first one's task aborted while the server fills it; the first
+    /// connection is closed by the client within 5 s, the second stays open.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_dropped_session_closes_its_connection() {
+        let dir = temp_dir("dropped");
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
+        let windows = Windows::default();
+        let mut old = until_up(|| dial(&url, hash, &windows)).await;
+        old.fill(0, 2).await.expect("fill");
+        next_frame(&mut old).await;
+        let (old_connection, new) = (old.connection.clone(), until_up(|| dial(&url, hash, &windows)).await);
+        let task = tokio::spawn(async move { let _old = old; std::future::pending::<()>().await });
+        task.abort();
+        let closed = tokio::time::timeout(Duration::from_secs(5), old_connection.closed()).await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert!(matches!(closed, Ok(quinn::ConnectionError::LocallyClosed)), "the old connection was left open: {closed:?}");
+        assert!(new.connection.close_reason().is_none(), "the new connection was closed too");
     }
 
     /// A client offering an ALPN the server does not is refused in the handshake with
