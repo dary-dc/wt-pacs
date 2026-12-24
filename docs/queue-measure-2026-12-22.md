@@ -52,6 +52,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | MESSAGES-LIST-OR-RANGES-REVIEW | 12-24 21:15 | MESSAGES-LIST-OR-RANGES done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-RESOURCES-THEORY (the coordinating session, 12-24: the owner asks for the resources of each app route, in theory) | 12-24 21:15 | — | `claude/app-resources-theory` from `claude/release-v0` with `claude/app-options` and `claude/app-client-cost` merged in; `docs/app/evidence/resources-by-route.md`, a draft PR into `claude/app-options` | 12-27 12:00 |
 | APP-RESOURCES-THEORY-REVIEW | 12-24 21:15 | APP-RESOURCES-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
+| APP-COST-PARITY-FIX (appended by APP-RESOURCES-THEORY, 12-24: D1 ticks lose a launch caught by the first sample; D2 K's QUIC is on the runner; D3 the trial's store is unbounded) | 12-24 22:30 | — | `claude/app-cost-parity-fix` from `claude/app-client-cost`, a draft PR into it | 12-29 12:00 |
+| APP-COST-PARITY-FIX-REVIEW | 12-24 22:30 | APP-COST-PARITY-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | APP-ON-COMPUTERS (the coordinating session, 12-24: with no product for a browser alone, how a reader on a computer is served) | 12-24 21:15 | — | `claude/app-on-computers` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/app-on-computers.md`, a draft PR into `claude/app-options` | 12-27 12:00 |
 | APP-ON-COMPUTERS-REVIEW | 12-24 21:15 | APP-ON-COMPUTERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-AT-NATIVE (the coordinating session, 12-24: what can be removed once the network part is native) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, a section of `docs/app/decision.md`, PR 823 updated | 12-27 12:00 |
@@ -7065,6 +7067,15 @@ At the top, half a page in plain words. *Checked by:* the parts sum to the emula
 ### APP-RESOURCES-THEORY-REVIEW
 
 Blind, §Reviews. Attack first the parts with no source.
+
+### APP-COST-PARITY-FIX (appended by APP-RESOURCES-THEORY, 2026-12-24)
+
+*Found* (`docs/app/evidence/resources-by-route.md` §Defects on `claude/app-resources-theory`): D1 `lab/app-client-cost/costs.py` subtracts every pid's ticks in the first sample, so a cold-started app already in it loses its launch (Compose rounds 1 and 5, Chrome round 2): C's "two values"; re-derived from the committed samples K ÷ C is 1.71 × (1.65–1.80), not 1.73 × (1.65–3.56). D2 `client-cost-emulated.md` §The arms says K uses "the app's QUIC"; `serve.sh` runs QUIC in `loopback-relay` on the runner, so K's processes pay neither QUIC nor TLS. D3 the Compose trial's `Store::new(frame_bytes * count)` holds the whole series where the page holds 256 MiB, so a series past 256 MiB compares budgets.
+*Plan, simplest first.* (1) `costs.py`: ticks counted from zero for every pid absent from a sample taken before the launch, the provider's persistent processes as now; its test mutated. (2) The page's ratios re-derived from the committed rows (no rerun), its §The arms corrected in place with the date, D1 explained in §Results. (3) The trial's store bounded at the page's 256 MiB (one line, the constant named after `VIEW_MEMORY`), on `claude/app-trial-compose` by a draft PR there if that branch is the cell's, else noted for the phone cell; it removes the series-sized store. Nothing run on a phone. *Checked by:* the re-derived ratios match the resources page's within rounding; the mutated test fails.
+
+### APP-COST-PARITY-FIX-REVIEW
+
+Blind, §Reviews. Check the re-derivation from the raw samples first.
 
 ### APP-ON-COMPUTERS (the coordinating session, 2026-12-24)
 
