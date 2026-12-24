@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 13:20 UTC
-heartbeat: 2026-12-24 13:55 UTC
+heartbeat: 2026-12-24 14:00 UTC
 by: 2bKsTQtB
-outputs: (none yet)
+outputs: ready to merge: claude/server-bound-address 7145fc00b (PR 817); gate run 51594217656 on claude/release-server-bound-address
 
 ## Plan
 
@@ -27,3 +27,13 @@ Decided by the brief: a blind review of PR 817 (`claude/server-bound-address` 71
 2026-12-24 13:20 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: `claude/server-bound-address`, `7145fc00b` (PR 817, into `claude/release-v0`).
+Form: `BoundServer::bind` / `local_addr` / `serve`, with `run_server` = bind then serve; no simpler form found (a free function returning the address and a future carries the same state). Nothing outside the brief changed.
+Measured (behaviour only, loopback, cloud container, `us_cine_smoke`): series-server, native-client 17 and switch-client 25 tests pass. Three mutants redone and killed: the address read back as the asked port 0, the WebSocket on the asked port (the new test fails), the banner naming the asked port (all 5 probe.rs tests fail; the author recorded 3).
+`main.rs` unchanged in behaviour: the binary's banner at a fixed port, base against PR, with and without `--websocket`, is identical but for timestamps. With `--port 0 --websocket`, TCP takes the QUIC endpoint's port and both URLs name it.
+Probes: both in-process ones are gone; the server's own fixture's are SERVER-TEST-PORTS's, already queued.
+CI: no gate had run on the PR's commit (a PR into `claude/release-v0` gets none), so it was pushed as `claude/release-server-bound-address` per §Merges: gate run 51594217656 is green in every job. Line doc 11 543 bytes on the merged tree.
+Minors (no fix row): m1 `server/README.md`'s flow still names only `run_server`; m2 two doc comments repeat one sentence. `docs/queue/SERVER-BOUND-ADDRESS-REVIEW/findings.md`.
+No line doc changed: a review adds no commit to the branch under review.
+For the owner, in plain words: the change lets a test start the server on any free port and ask it which one it got, instead of guessing a free port and hoping. I checked that running the server for real prints and does exactly what it did before, that the tests catch the change being broken on purpose, and that the full automatic check passes. It is ready for you to merge.
