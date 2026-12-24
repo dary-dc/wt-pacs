@@ -74,3 +74,18 @@ counted); **exact, once** (painted, `not exact` unchanged, `received` up by one)
 **bytes** (the ask's bytes in the change visit ÷ the same ask's in its twin, both IP-level, so the ratio is bytes sent
 for each byte needed; for Compose the visit's). A setup run (`[setup]`, one pair per way) checks the drivers first; its
 rows are kept apart and not counted.
+
+## HTTP/3 in the WebView, read from its rows (measured 2026-12-23, read 2026-12-24)
+
+Run `51294237620` at `12065d4d1` (*viewer-without-socket*'s rows, `h3-stock/` and `h3-snapshot/`): the stand-in page
+`fetch-fill` in the shell's WebView, 60 frames of 100 KiB random bytes as one range `GET` of 6 144 000 bytes, the lab
+door pacing its chunks 500 ms apart, so the body is on the wire for the whole fill; Wi-Fi off, then on, 12 s apart.
+
+| WebView | changes | a request open at the change | moved | frames whose SHA-256 differs | `GET`s asked again |
+| --- | --- | --- | --- | --- | --- |
+| stock 133 | 20 | 20 | 20 | 0 of 600 | 0 |
+| snapshot 162 | 20 | 20 | 20 | 0 of 600 | 0 |
+
+Every fill one request, 60 of 60 frames whole; the longest silence across a change 1.0–2.1 s, two of the door's
+500 ms paces and the move. Nothing was asked again; what QUIC itself retransmitted is not counted (no byte counter on
+that run). What it lacks: not the product's viewer, and random bytes, not frames a decoder reads.
