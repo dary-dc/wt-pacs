@@ -24,6 +24,8 @@ uniffi::setup_scaffolding!();
 /// Asks on the wire at once, as the product's downloader keeps them.
 const DEPTH: usize = 8;
 const RETRY: Duration = Duration::from_millis(500);
+/// Bytes of decoded frames held, as the page's `VIEW_MEMORY` (client/view/controller.js).
+const VIEW_MEMORY: usize = 256 << 20;
 
 #[derive(Debug, uniffi::Error)]
 pub enum CoreError {
@@ -110,7 +112,7 @@ pub fn open(url: String, cert_sha256: String, metadata: String, files: String) -
     let count = n("frameCount")?;
     let frame_bytes = (shape.width * shape.height * shape.components) as usize * if shape.bits > 8 { 2 } else { 1 };
     let plan = Plan {
-        store: Store::new(frame_bytes * count as usize),
+        store: Store::new(VIEW_MEMORY),
         current: 0,
         reach: 0,
         count,
