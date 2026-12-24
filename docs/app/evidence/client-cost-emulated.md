@@ -131,6 +131,82 @@ Raw rows: [`client-cost-emulated/run-51510052099-4faf52b55/`](client-cost-emulat
 (`rows.jsonl`, `verdict.json`, `compose-verdict.jsonl`, the devices, each visit's samples and result); screenshots and
 logs stay in the run's artifact.
 
+## On a phone: the decision table and the commands (pre-registered 2026-12-24, before any phone run)
+
+*Written by the row that builds the phone's commands, which runs nothing on a phone, from the native phone plan's A3
+and its review's B2.* The arms, the visit, what is read and the order above, **as written**, with a phone in place of
+the emulator; times are this phone's. **This section reads on the emulator's results above, which are not yet
+reviewed**: the bounds below lean on three of their numbers (the page kept ÷ Compose 1.98 × at peak, worst round 2.12;
+1.73 × processor, worst 3.56), and move with them if their review moves them.
+
+**The fixtures.** `dbts_a1` as above, 7 rounds, so the phone's ratios stand beside the emulator's; and **`dbts_b_max`**,
+the largest demo series by decoded samples (53 × 3328 × 4096, 1.44 GB at two bytes a sample, *derived*), 3 rounds, so
+a study's peak is tried. *Limit:* one view of one study, not a study's views opened in turn.
+
+**The decision on the phone.** The bound is the ratio the decision page names ("the phone's memory ratio is far
+above the emulator's", `docs/app/decision.md` §4 on `claude/native-transport-decision`), made a number: **far above is
+1.5 × the emulator's median**, the margin P1 used for "heavy". A ratio between arms on one phone needs no threshold of
+the device maker's; the page kept's own PSS against the phone's memory is reported beside it, deciding nothing.
+
+| outcome on the phone | leads to |
+| --- | --- |
+| **a kill** of the page kept, on either series, in any visit (rule below) | **refuting**: the page kept does not hold that series on this phone; on Android the decision page weighs a native paint (§4's "kills … the page kept at a study's peak") |
+| no kill, and on `dbts_a1` the page kept ÷ Compose at peak ≥ **2.97 ×** (1.5 × 1.98) or processor ≥ **2.60 ×** (1.5 × 1.73), median of the counted rounds | **refuting**, the same |
+| no kill, and both medians at or below the emulator's worst round (2.12 ×, 3.56 ×) | **as emulated**: the route stands on memory on Android; the cost stays the family's, §Open 5's choice |
+| no kill, between the two | above the emulator's, not far above: stated with its rounds; the route stands |
+| within 1.2 × on both (§The decision) | memory and processor drop out of the family choice |
+
+`dbts_b_max`'s ratios are reported; it decides through a kill only (no emulated baseline). A kill of Compose or of
+Chrome is reported; Chrome killed where the page kept was not says the browser holds less than the app.
+
+**The kill rule** (`costs.py` `kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the
+arm, the system's `am_kill` of the arm's pid or package for any reason but a spare renderer let go (`isolated not
+needed`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never
+voided, and stays out of the ratios. *Void*, reported and not counted: a visit not exact by digest (as above, a miss).
+
+**Predictions** (*theory*, this row's, before any phone run): P4, no kill of any arm on `dbts_a1`; on `dbts_b_max`
+not predicted (whether the page holds every decoded frame at once is not checked here). P5, the page kept ÷ Compose
+on `dbts_a1` at or below the emulator's median on memory (the phone paints on its GPU, the emulator in software in the
+renderer) and on processor; refuted if above the emulator's worst round.
+
+**What the phone changes**, each said:
+
+1. **The page kept is the kit's** `kept-dbts_a1.apk` and `kept-dbts_b_max.apk` (`KEPT_APK=`), built in CI by the steps
+   `run.sh` runs at `63d2333c8`; Compose's is the kit's `compose.apk`, built at `91cd4ac4e` for **arm64-v8a** (and
+   x86_64, for the dry run) by its own `decoders.sh` with its four x86_64 target names replaced; SHA-256 in the kit.
+2. **No `adb root`**: a phone's build refuses it; every read here is the shell user's (`dumpsys meminfo`, `/proc/<pid>/stat`,
+   `run-as` of the two debuggable apps), which the emulator's dry run checks unrooted.
+3. **Where the frames go.** The page kept's frames come through the relay over `adb reverse` (USB), as on the emulator;
+   Chrome's and Compose's QUIC cannot cross `adb reverse` (TCP only), so they reach the laptop on the Wi-Fi at `ADDR`,
+   the address both servers' certificates name, where the emulator used `10.0.2.2`. The network's work falls in the
+   same processes as on the emulator (*theory*); the visit's wall time differs between arms and is not compared.
+4. **Chrome is cleared every visit** (`pm clear`, as written): `CHROME=` names the package, and on a phone whose Chrome
+   holds anything to keep it is a channel installed for the sitting (`com.chrome.beta`), its version recorded beside
+   the WebView's; a version apart from the WebView's is said with B ÷ K.
+5. The run sets `hide_error_dialogs` and Chrome's debug app, and clears both at its end.
+
+```bash
+# the laptop, this branch at the cell's commit, the kit downloaded and checked (viewer-in-app-shell.md §On a phone)
+git worktree add ../kept 63d2333c882059522e7ead0a3fce6481aa0ff9ab
+(cd ../kept && cargo build --release -p series-server && (cd lab && cargo build --release -p loopback-relay) \
+  && bash client/transport/ts/build.sh --product)
+git worktree add ../compose 91cd4ac4ea234e13096a524af6762fb366209ed3
+(cd ../compose && cargo build --release -p series-server)
+export ADDR=<the laptop on the phone's Wi-Fi> CHROME=com.chrome.beta   # UDP 4434 and 4435 open to the phone
+for s in dbts_a1:7 dbts_b_max:3; do
+  KEPT_APK=kit/kept-${s%:*}.apk ROUNDS=${s#*:} OUT=phone/cost-${s%:*} \
+    lab/app-client-cost/run.sh ../kept ../compose kit/${s%:*}.sbnd kit/${s%:*}.metadata.json kit/compose.apk
+  (cd ../compose && node lab/compose-app/verdict.mjs "$OLDPWD/phone/cost-${s%:*}/compose" android) > phone/cost-${s%:*}/compose-verdict.jsonl
+  python3 -I lab/app-client-cost/costs.py phone/cost-${s%:*} > phone/cost-${s%:*}/rows.jsonl 2> phone/cost-${s%:*}/verdict.json
+done
+```
+
+About 70–90 minutes (*theory*: 21 visits of about 2 minutes, 9 of about 4). The emulator's dry run: below.
+
+### Dry run on the emulator
+
+Pending: the `app-shell-phone-cell` job's run, added here when it ends.
+
 ## For the owner, in plain words
 
 On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no

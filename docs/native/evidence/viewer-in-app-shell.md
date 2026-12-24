@@ -259,3 +259,42 @@ density is not a whole number, already recorded for it, not something the app ad
 check may drop its isolation requirement for app shells (the iOS shell needs it), and whether the cache should gain a
 path for iOS below 26 (`createSyncAccessHandle` in the downloader's worker, available since 15.2), or accept no cache
 there.
+
+## On a phone: the commands (2026-12-24)
+
+*Written by the row that builds them, before any phone run; nothing here has run on a phone.* §The visits and the
+passes, §The page and `verdict.py`'s rules run **as written**, the phone in place of the emulator. What the phone
+changes, each said:
+
+1. **The shell is the kit's**, not built at the sitting: `viewer-shell-dbts_a1.apk` from the `app-shell-phone-cell`
+   job, built by the steps `android/run.sh` runs (`serve.sh`'s site for `dbts_a1`, `LINK=ws`, `drive.js`), installed by
+   `APK=`. The shell has no native code, so the one APK serves arm64 and the emulator alike. Its SHA-256 and the
+   series it bundles are in the kit's `SHA256SUMS`; the laptop serves those same series files, so a visit's digests
+   are checked against the bytes the APK was built for.
+2. **The host is the laptop** the phone is on by USB: the release's `series-server --raw-quic` and `lab/loopback-relay`
+   on its loopback, the phone reaching the relay through `adb reverse`, as the emulator did. No lab host (the native
+   phone plan gives sitting A none).
+3. **One web view**: the phone's own, labelled `phone`; the snapshot arm is not run (a user build does not take
+   another provider).
+4. Each row carries its visit's `start` and `end` on the laptop's clock, the relay's log's clock, for the void rule.
+
+**Void** (the native phone plan's A1): a *first* or *return* visit whose window holds no relay session that carried a
+frame to the page (`sessions.py`), reported and not counted; *again* reads from the cache by design and is not voided
+so. A round with a void visit is run once more (`ROUNDS=1`, a new `OUT`); still void, that pass gives no verdict.
+
+```bash
+# the laptop, this branch at the cell's commit; the phone on USB, Wi-Fi on, mobile data off, screen unlocked
+gh run download RUN -R dary-dc/wt-pacs -n phone-kit -D kit && (cd kit && sha256sum -c SHA256SUMS)
+cargo build --release -p series-server && (cd lab && cargo build --release -p loopback-relay)
+bash client/transport/ts/build.sh --product
+adb shell dumpsys webviewupdate | grep -i 'current webview package' | tee phone-webview.txt
+APK=kit/viewer-shell-dbts_a1.apk OUT=phone/vs lab/viewer-shell/android/run.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+python3 lab/viewer-shell/verdict.py phone/vs/rows.jsonl
+python3 lab/viewer-shell/sessions.py phone/vs/rows.jsonl phone/vs/host-phone-ws/relay.log
+```
+
+About 30 minutes (*theory*, 9 visits). The emulator's dry run of these commands: §Dry run on the emulator.
+
+### Dry run on the emulator
+
+Pending: the `app-shell-phone-cell` job's run, added here when it ends.

@@ -77,9 +77,10 @@ change() {
 
 # One visit: check (the page's own check) or return (drive.js's steps, the app sent home and brought back between them).
 visit() {
-  local round=$1 name=$2 kind=$3 page=$4 result
+  local round=$1 name=$2 kind=$3 page=$4 result t0
   # The last visit's files go before the launch: the app's own removal can come after wait_for's first read.
   adb shell run-as "$PKG" rm -f files/check.json files/before.json files/return.json
+  t0=$(date +%s)
   start -S "$page" "$kind"
   if [[ $kind == check ]]; then
     result=$(wait_for check 420)
@@ -93,7 +94,8 @@ visit() {
     result=$(printf '{"before": %s, "return": %s}' "$before" "$(wait_for return 60)")
   fi
   adb shell am force-stop "$PKG"
-  printf '{"system": "android", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "result": %s}\n' "$LABEL" "$LINK" "$round" "$name" "$result" >>"$OUT/rows.jsonl"
+  printf '{"system": "android", "runtime": "%s", "link": "%s", "round": %s, "visit": "%s", "start": %s, "end": %s, "result": %s}\n' \
+    "$LABEL" "$LINK" "$round" "$name" "$t0" "$(date +%s)" "$result" >>"$OUT/rows.jsonl"
   echo "$LABEL $LINK round $round $name: $(head -c 200 <<<"$result")"
 }
 

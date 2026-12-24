@@ -28,7 +28,8 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
 } | tee "$OUT/device-arms.txt"
 
 PIDS=()
-trap 'kill "${PIDS[@]}" 2>/dev/null || true; adb reverse --remove-all || true; adb shell am clear-debug-app || true' EXIT
+trap 'kill "${PIDS[@]}" 2>/dev/null || true; adb reverse --remove-all || true; adb shell am clear-debug-app || true
+  adb shell settings delete global hide_error_dialogs || true' EXIT
 
 # K: the shell's host and app as lab/viewer-shell/android/run.sh makes them, LINK=messages.
 ROOT=$KEPT_ROOT
