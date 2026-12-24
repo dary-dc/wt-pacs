@@ -192,6 +192,58 @@ loss, the stand-in paints; Chrome's cost arms within §4's bound of before (B's 
 check, reader and stand-in pass. **Refuted** by a Safari after round that holds (then the engine was misread in Safari's
 worker) or by Chrome's after cost over the bound (then Chrome took the hand-off).
 
+**Result, run 51503392105** at `15d33bb84` (this section's own commit, pushed before the run), 2026-12-24 03:53–04:16
+UTC, 54 rounds an image, no void; *measured*, rows [`lab/safari-draws/rows/handoff-b/`](../../../lab/safari-draws/rows/handoff-b/).
+
+| arm, both images pooled | before | after (form B) |
+|---|---|---|
+| Safari check, both transports | 0 of 12, the loss | **12 of 12**, every readback worst \|Δ\| 0 |
+| Safari reader: points over 10 s; points with a lost context | 30 of 72, the longest 16.55 s; 55 of 84 | **0 of 72**, the longest 1.53 s; **0 of 84** |
+| Safari stand-in | 0 of 6, silent 15.29–15.52 s | **6 of 6**, silent 0.12 s |
+| Chrome check, reader, stand-in | 18 of 18 | 18 of 18 |
+| Chrome step `screen`, median of 60: `macos-15`; `macos-26` | 13.91; 12.90 ms | 13.11 (−0.80); 12.53 ms (−0.37) |
+| Chrome cine paint, median: `macos-15`; `macos-26` | 18.52; 21.53 ms | 21.28 (+2.76); 32.44 ms (+10.91) |
+
+* **Safari's predictions hold**: WebKit's engine was read in Safari's worker and took the hand-off; every Safari after
+  round read as §5's after.
+* **Chrome's steps hold** within the bound, as theory says for code that, in Chrome, is before's.
+* **Chrome's cine bound is broken, by code identical to before's in Chrome** (*derived*: `holdsAtRead` is false there,
+  so `start` takes the transferred canvas and `show` does nothing). Each round's cine median, before / after:
+  `macos-15` 19.8, 16.7, 24.3 / 23.0, 17.6, 22.3; `macos-26` 25.4, 18.0, 34.0 / 29.5, 33.5, 32.6. So at 3 rounds a tree
+  the cine paint's median moves by up to 11 ms with no change of code: the runners' between-round spread (16–37 ms a
+  round in every run here) is larger than §4's 1 ms cine bound. That reading also bounds §5's: its cine rise is not
+  the hand-off's by itself. §6's 10 rounds a tree saw the same +3 ms on both images and +2 ms a step, and it stands as
+  measured, but at the edge of what these runners resolve.
+
 ## 8. Verdict, with its scope
 
-*After §7's run.*
+**The bitmap hand-off frees the release in Safari on these runners**, measured in three runs (§5, §7, and the setup
+run), both transports, both images: every check exact, no reader wait over 10 s where before 28–31 of 72 points waited
+13–17 s, no context lost, the stand-in never held. **Its cost to Chrome is at most about 2 ms a step and 3 ms a cine
+paint** at a 1024-wide canvas (§6, 10 rounds a tree), at the edge of these runners' spread (§7). By the pre-registered
+bound that makes **form B**, WebKit alone, the built form at the branch's tip; form A, one path, is the branch's
+`82eddc317` paint module and costs readers in other browsers that much or nothing.
+
+**The context restore** (`webglcontextrestored` in `start`, the view worker's repaint) was built for the hold
+([`where-safari-holds-the-asks.md`](where-safari-holds-the-asks.md) §9); no after round of any run lost a context, so as
+far as these runners show it is no longer reached. It can go if it is kept for that cause alone: about ten lines and the
+restore probe's six mutants. A loss with another cause (a GPU reset, a phone putting the page away) is what WebGL's
+event is for, and nothing here measured one (*theory*).
+
+*Scope*: GitHub's `macos-15` and `macos-26` images, virtual GPUs, Safari 27.2 and Chrome 159; loopback; 80 copies of one
+38 KB 16-bit grey frame; Safari's screen not readable (its screenshot shows no canvas), so "shown" is the page's word;
+Chrome's cost at a 1024 × 455 and 1024 × 448 canvas, DPR 1, the fence settled before the hand-off, so the compositor's
+work after it is not in the number; no real Apple GPU, no iPhone, no Firefox.
+
+## 9. For the owner
+
+On GitHub's test Macs our viewer froze in Safari for about 15 seconds at a step or a jump. The change here makes
+Safari's drawing thread hand each finished picture to the screen as a ready-made image, instead of letting Safari read
+the drawing back, which is where Safari got stuck. With it, Safari never froze: the viewer's own check passed with every
+picture exact, and stepping, jumping and coming back from another tab showed each picture within about a second and a
+half, on both test Macs and both connections. In Chrome the same change made each picture take about 2 to 3
+thousandths of a second longer to draw on these machines, a cost so small the test machines can only just see it. So the
+change is built for Safari and every iPhone browser only; other browsers draw as before. If you prefer one path for all
+browsers at that small cost, the earlier commit on the branch is that version. The recovery we added for the freeze
+(redrawing after Safari reset its graphics) was never needed once the change was in; it can be removed unless you want
+it kept for other, rarer resets. Still owed: a real Mac or iPhone, which no test machine replaces.
