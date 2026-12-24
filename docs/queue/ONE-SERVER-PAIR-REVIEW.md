@@ -4,6 +4,17 @@ heartbeat: 2026-12-24 05:46 UTC
 by: gvcjFZAJ
 outputs: (none yet)
 
+## Plan
+
+Blind code review (§Reviews) of PR 811, `claude/one-server-pair` e9e576fbf, against ONE-SERVER-PAIR's brief and
+`docs/proposals/next-simplifications.md` §3 item 3 form (a) with SIMPLIFY-SEARCH-12-24-FIX-REVIEW n1–n3.
+1. Diff against its merge base with `claude/release-v0`: every removal the brief names, nothing outside it.
+2. Rerun the claims: compose_test, runner_test, arms/path-stats/server_start tests, comment budget, the `git grep`.
+3. Redo the mutants (exact back, pair accepted, --remove-orphans dropped, the path-stats branch).
+4. Readers left: any `exact`/`pair` reference the worker missed (docs, README, CI workflows, lab scripts).
+5. What could not run here (nginx, Docker): check_equivalence --local, R5's nginx arm; try what is possible, name the rest.
+6. The simpler form looked for. Ends "ready to merge: branch, commit" or fix rows appended with their review.
+
 ## Resume
 
 2026-12-24 05:46 UTC: claimed. Next: the brief.
