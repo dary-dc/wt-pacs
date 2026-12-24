@@ -4,6 +4,15 @@ heartbeat: 2026-12-24 00:36 UTC
 by: KQj6fTc2
 outputs: (none yet)
 
+## Plan
+Blind review (§Reviews) of PR 783, `claude/reports-in-server` 6654ffa76: ADR telemetry-in-production §10 and the sketch lab/reports-in-server.
+1. Each of the brief's asks answered in §10 (five options in one frame, the seven columns; each (1) sub-question; nginx/entrypoint counted; the switch; later data; a yes/no).
+2. Sources: quotes checked against Beacon, Fetch, HTML, WebTransport, CSP text as fetched; mislabelled theory/measured named.
+3. Counts recomputed from the tree (nginx/entrypoint/tests lines; today's handshake 29 vs 19); the sketch rebuilt and rerun, a mutant redone.
+4. Each option at its best: is any (esp. 3, 5) argued below its best; the simpler form looked for.
+5. Nothing outside the brief changed; line-doc size step on the merged scratch tree.
+Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-24 00:36 UTC: claimed. Next: the brief.
