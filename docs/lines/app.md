@@ -26,9 +26,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
 
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md), a row
-  per way and sub-option on what it keeps, its transport's server cost (NATIVE-LOAD-RUN), who maintains each
-  dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR 707; its blind
-  review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+  per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
+  maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
+  707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 
 ## Owed
 

@@ -6,6 +6,13 @@ def get(u, data=None):
     except Exception as e:
         return {"error": str(e)}
 q = urllib.parse.quote
+OURS = {"quinn":"0.11.11","quinn-proto":"0.11.19","rustls":"0.23.46","ring":"0.17.14","wtransport":"0.7.2","tokio":"1.53.3","wgpu":"30.0.1","winit":"0.30.13","jni":"0.22.4"}  # Cargo.lock, claude/release-v0 8d8f81d40
+if sys.argv[1] == "--ours":
+    osv = lambda name, **v: get("https://api.osv.dev/v1/query", {"package":{"name":name,"ecosystem":"crates.io"}, **v}).get("vulns", [])
+    row = lambda x: {"id": x["id"], "aliases": x.get("aliases", []), "published": x.get("published", "")[:10]}
+    out = {n: {"ours": v, "all": [row(x) for x in osv(n)], "open_at_ours": [row(x) for x in osv(n, version=v)]} for n, v in OURS.items()}
+    json.dump(out, open(sys.argv[2], "w"), indent=1)
+    sys.exit()
 pk = [("CARGO","quinn"),("CARGO","quinn-proto"),("CARGO","rustls"),("CARGO","ring"),("CARGO","wtransport"),("CARGO","wgpu"),("CARGO","winit"),("CARGO","uniffi"),("CARGO","jni"),("CARGO","tokio"),("CARGO","slint"),("CARGO","egui"),
 ("NPM","react-native"),("NPM","uniffi-bindgen-react-native"),("NPM","react-native-nitro-modules"),("NPM","expo"),("NPM","@capacitor/core"),
 ("PYPI","none")][:-1] + [("MAVEN","androidx.webkit:webkit"),("MAVEN","androidx.javascriptengine:javascriptengine"),("MAVEN","org.jetbrains.compose.runtime:runtime"),("MAVEN","net.java.dev.jna:jna"),("MAVEN","org.chromium.net:cronet-embedded"),("MAVEN","com.squareup.okhttp3:okhttp"),("NUGET","Microsoft.Maui.Controls")]

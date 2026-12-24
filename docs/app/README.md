@@ -53,8 +53,8 @@ no head start over the scheme and the port: none binds against the network on on
 every return (*WA* §5.13).
 
 Cost, upkeep and exposure, judged per way ([`evidence/routes-compared.md`](evidence/routes-compared.md)): the server's
-cost per transport is measured (any QUIC 6–13 × the WebSocket's processor time a MB, about twice its memory; runners,
-N ≤ 16), the phone's is not for any way; the page kept rests on web views updated outside our release, no web view
+cost per transport is measured (any QUIC 5.4–25.9 × the WebSocket's processor time a MB in its own process, the ceiling,
+and 1.1–9.3 × counting core 0's softirq, the other bound; about twice its memory; runners, N ≤ 16), the phone's is not for any way; the page kept rests on web views updated outside our release, no web view
 moves TLS and the decoders into our own process.
 
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
