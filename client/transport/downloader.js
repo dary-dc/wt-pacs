@@ -102,6 +102,12 @@ const regrouped = new Set();
 /** The latest run's coded bytes over its first frame to its last, in bytes per ms; and every frame arrived. */
 let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
+/** Control messages sent and their bytes, each with its 4 B length. */
+const sent = { messages: 0, bytes: 0 };
+const tally = (msg) => {
+  sent.messages += 1;
+  sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
+};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -479,6 +485,7 @@ function serveWant() {
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
+  if (cfg.wantOnWire) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
   const owed = owedAsks().length;
@@ -506,6 +513,34 @@ function serveWant() {
     record(i, "ask", now());
     ask(i, session);
   }
+}
+
+/** Lab key `wantOnWire`: the want's frames not held, in its order, as one `want` whenever they change but by landing. docs/transport/evidence/want-on-the-wire.md */
+let wantSent = { session: null, frames: [] };
+function sendWant(wire) {
+  if (!session || session.stats().closed) return;
+  const owed = wantSent.frames.filter((i) => wanted.has(i));
+  if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
+  for (const i of wanted) if (!wire.includes(i)) (wanted.delete(i), records.delete(i));
+  for (const i of wire) if (!records.has(i)) record(i, "fill", now());
+  for (const i of wire) wanted.add(i);
+  const ep = epoch;
+  const order = ranges(cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
+  tally({ op: "want", order });
+  wantSent = { session, frames: wire };
+  watch();
+}
+
+/** Distinct `frames` as inclusive ranges, each a run of neighbours, so in one direction. */
+function ranges(frames) {
+  const out = [];
+  for (const i of frames) {
+    const r = out.at(-1);
+    if (r && Math.abs(i - r[1]) === 1) r[1] = i;
+    else out.push([i, i]);
+  }
+  return out;
 }
 
 /** A later frame of its group in hand waits on it, and the server finishes every stream it wrote: docs/adr/stream-shape.md §Decode failures */
@@ -559,6 +594,7 @@ function requestOnce(s, index, onHead) {
   const held = onWire.get(index);
   if (held?.session === s) return held.promise;
   const promise = s.requestFrame(index, onHead);
+  tally({ op: "request_frame", frame: index });
   onWire.set(index, { session: s, promise });
   const forget = () => onWire.get(index)?.promise === promise && onWire.delete(index);
   promise.then(forget, forget);
@@ -622,11 +658,13 @@ function fillHandlers(from, to) {
 }
 
 function issueFill() {
+  if (cfg.wantOnWire) return void serveWant();
   if (asksInFlight > 0 || !session || session.stats().closed) return;
   const run = nextRun();
   if (!run) return;
   const { onFrame, onError } = fillHandlers(run.from, run.to);
   session.fillFrames(run.from, run.to, onFrame, onError);
+  tally({ op: "stream_frames", from: run.from, to: run.to });
   runs += 1;
   watch();
 }
@@ -1011,7 +1049,7 @@ async function connect() {
   dialling ??= (async () => {
     // The range is known here, so it rides the session URL and is served behind the accept
     // rather than a round trip later. docs/ARCHITECTURE.md
-    const run = nextRun();
+    const run = !cfg.wantOnWire && nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
     return opening;
@@ -1088,7 +1126,7 @@ async function command(e) {
       return void setWant(m.indices, m.decodeFirst);
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, sent: { ...sent } });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {

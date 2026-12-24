@@ -22,6 +22,10 @@ pub enum FodMsg {
     },
     EndStream,
     EndSession,
+    #[cfg(feature = "want")]
+    Want {
+        order: Vec<[u32; 2]>,
+    },
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -80,6 +84,14 @@ mod tests {
             check_fod_len(u32::MAX as usize).is_err(),
             "a 4 GB length prefix is refused"
         );
+    }
+
+    /// The want's body on the wire: ranges as two-number arrays.
+    #[cfg(feature = "want")]
+    #[test]
+    fn want_is_its_ranges_as_pairs() {
+        let msg = FodMsg::Want { order: vec![[3, 1], [4, 9]] };
+        assert_eq!(&encode_fod_msg(&msg).unwrap()[4..], br#"{"op":"want","order":[[3,1],[4,9]]}"#);
     }
 
     #[test]

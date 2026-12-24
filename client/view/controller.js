@@ -327,7 +327,7 @@ export class Controller {
 
   /** The telemetry: the window, the frames decoded in a row ahead of the reader and behind, in the reading direction, the cache, mean times in ms, the delivery's clock, the link's counters. */
   async telemetry() {
-    const { link, arrivals, cached } = await this.client.telemetry();
+    const { link, arrivals, cached, sent } = await this.client.telemetry();
     const step = this.#lastStep || 1;
     const held = (i) => i >= 0 && i < this.#n && (this.store.has(i) || this.store.has(this.#whole(i)));
     const inARow = (by) => {
@@ -338,7 +338,7 @@ export class Controller {
     const mean = ([ms, frames]) => (frames ? ms / frames : null);
     return {
       at: now(), have: this.#have(), total: this.#fillSize(), decodedAhead: inARow(step), decodedBehind: inARow(-step), cached, fromCache: this.#fromCache,
-      wireMs: mean(this.#times.wire), paintMs: mean(this.#times.paint), link, arrivals,
+      wireMs: mean(this.#times.wire), paintMs: mean(this.#times.paint), link, arrivals, sent,
       decodeMs: { view: mean(this.#times.view), level: mean(this.#times.level), exact: mean(this.#times.exact) },
       allViewableMs: this.allViewableMs, allExactMs: this.allExactMs,
     };
