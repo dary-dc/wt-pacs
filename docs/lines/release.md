@@ -48,8 +48,8 @@ that did not write it reviewed with no blocker open: `docs/queue/<ROW>.md` on `c
 | when | pieces | reviews |
 | --- | --- | --- |
 | 12-07 | the 12-04 and 12-07 releases (PR 494): the phone's screen and list, full screen, the lossless slice after an outage, the pair's check, the warm list, the dialling link; the front door (origin check, session bound, no plain-HTTP page, HSTS, renewal, health probe, dependency audit); a frame failing its check never painted, a lost one wanted again, a decoder's group hold; `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename | RELEASE-V0-GATHER-REVIEW and each branch's |
-| 12-09 to 12-12 | the lab host's tools and checks; the API page's typed configuration; ranked streams under `bbr` (PR 517, [`stream-shape.md`](../adr/stream-shape.md) §Adopted); the data usage presets; dev and prod images; a stop ends one stream (PR 527) | their reviews |
-| 12-16 | the element shelved (PR 536); the presets named (547); telemetry (544); admission and a CPU limit (545, 549); `linux/arm64` images (555, 557); `deploy/deploy.sh <commit>` (556); the early dial's downloader fix (546); the demo's credit (542); `main` merged in and PR 509's checks fixed (554, 559, 560, 540, 553); the known limits (561) | their reviews |
+| 12-09 to 12-12 | the lab host's tools and checks; the API page's typed config; ranked streams under `bbr` (PR 517, [`stream-shape.md`](../adr/stream-shape.md) §Adopted); the data usage presets; dev and prod images; a stop ends one stream (PR 527) | their reviews |
+| 12-16 | the element shelved (PR 536); the presets named (547); telemetry (544); admission and a CPU limit (545, 549); arm64 images (555, 557); `deploy/deploy.sh <commit>` (556); the early dial's downloader fix (546); the demo's credit (542); `main` merged in and PR 509's checks fixed (554, 559, 560, 540, 553); the known limits (561) | their reviews |
 
 * **The element, shelved** (the owner, 12-15): its code reverted (PR 536); under `?play=element-url` it still dialled
   a session it asked nothing of, so no comparison was fair ([`codecs.md`](codecs.md) §In flight).
@@ -110,10 +110,11 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
+| #760 | the strip check's stale read ([`strip-check-flake.md`](../reviews/strip-check-flake.md)) | draft into the gather |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
-| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 plain-HTTP deploy, endpoint origin, certificate renewal and endpoint admission into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
+| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 deploy fixes into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
 | #404, #406, #409 | `claude/agents-docs`, `claude/delivery` (rigs), `claude/phone-run` (the device round, [`client.md`](client.md) §In flight): outside the release, skipped by UNIFIED-SYNC-1124 | still open, drafts into `claude/unified`; the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
 
