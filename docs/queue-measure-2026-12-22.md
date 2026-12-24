@@ -729,6 +729,8 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
 | the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
+| WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
 min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fixes the order and where it may be cut in two.
@@ -5442,5 +5444,18 @@ messages nobody reads. Ranked by parts removed at run time first, lines second, 
 lines, its test, and what it would cost a reader. One page; nothing built.
 
 ### SIMPLIFY-SEARCH-12-24-REVIEW
+
+Blind, §Reviews.
+
+
+### WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 2026-12-24)
+
+*Found* (derived, not run; `docs/adr/telemetry-in-production.md` §10.2 on `claude/reports-in-server`): with `WT_PORT=443`, `host-setup.sh` writes
+`WT_URL=https://$DOMAIN/` and `WS_URL=wss://$DOMAIN:4433/`, and `deploy/nginx/entrypoint.sh` builds `connect-src` from `WT_URL` alone, so the
+page's `?client=ws` dial to `:4433` would be refused by its CSP. *Plan.* First show it: the template's nginx with those values, the page with
+`?client=ws`, the console's CSP refusal. Then the simplest form: the entrypoint adds `WS_URL`'s origin when web is given it (compose passes it),
+nothing else; its `entrypoint_test.sh` case, mutated. If it is not refused, the Result says why and nothing changes.
+
+### WS-CSP-PORT-443-REVIEW
 
 Blind, §Reviews.
