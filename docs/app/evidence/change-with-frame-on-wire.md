@@ -118,6 +118,33 @@ asked slice; the plain twin's kept here (pair 1) at the same
 moment still shows a picture. In some, the emulator's own *System UI
 isn't responding* dialog is over the view (the emulator's, not the app's).
 
+## The port rerun with its carrier fixed (measured 2026-12-24)
+
+Run `51518750435` at `e627d6271` (`claude/truncated-frame-owed-run`), the port's tree `6204ea562`: `63d2333c8` with the
+carrier marking its session closed before it reads the bytes already here (`app-session.ts`, one line, and
+`frame-session.ts`'s `markClosed` from `1d6f2eec4`). This is the same protocol, fixture, emulator image, WebView 133 and seeded order, with the
+bucket at 4 844 kbit/s. Rows: [`run-51518750435-e627d6271/port/`](change-with-frame-on-wire/run-51518750435-e627d6271/port/)
+(`verdict.jsonl` is `verdict.py port` on them). Every change was on the wire by the rule. No miss.
+
+| change | on the wire | painted | `received` up by one, `not exact` 0 | bytes sent for the ask ÷ the twin's |
+| --- | --- | --- | --- | --- |
+| Wi-Fi lost (slice 20) | 6 of 6 | **6 of 6**, 3 783–3 896 ms (twin: 1 718–1 772) | 6 of 6 | 1.969–2.001 |
+| Wi-Fi back (slice 40) | 6 of 6 | 6 of 6, 1 576–1 627 ms (twin: 1 615–1 632) | 6 of 6 | 1.000–1.001 |
+
+**At Wi-Fi's loss the frame is now owed and asked again** (measured): it is painted exact, once, in every change visit.
+The cut is the session's loss, the page re-dials through the port, and the frame comes on the new link. The same
+order on the shipped WebSocket carrier, and the contract clause every carrier now meets, are in `docs/CLIENTS.md`
+§A truncated frame is a failure (`claude/truncated-frame-owed`, PR 810). The screenshot 1 s after the change
+(`stock-2-change/slice20.png`) shows a picture where the first run's showed black. Only that one was looked at.
+
+**Bytes: 2.0 sent for each byte needed** (measured at the bucket). The frame went whole into the dead link, as in the
+first run (1.000), and then whole again on the re-dial. The protocol predicted at most 1 + the part sent before the
+change (about 1.2), so this refutes the bytes prediction. *Theory, not measured:* the first copy is the stand-in's.
+The relay on the host keeps writing into a TCP peer the emulator's adb forward holds open after the shell's socket
+died. The product's native part has no relay: its QUIC sender stops at its congestion window when no
+acknowledgement returns. The product's own excess at a link's loss is measured on the QUIC leg (Compose, below)
+and carried by its own row. Nothing in the client is to change for this figure.
+
 ## Compose, counted run (measured 2026-12-24)
 
 Run `51510111210` at `884774e2c`, 3 pairs in the seeded order, the bucket at 4 844 kbit/s. Rows:
