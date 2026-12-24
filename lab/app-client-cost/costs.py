@@ -43,10 +43,9 @@ def rows(out: Path):
             if line.startswith("{"):
                 v = json.loads(line)
                 verdicts[v.get("visit", "").split("-")[0]] = v.get("pass") is True
-    for d in sorted(out.glob("*-*"), key=lambda d: (int(d.name.split("-")[0]), d.name)):
+    visits = [d for d in out.glob("*-*") if d.name.partition("-")[0].isdigit() and d.name.partition("-")[2] in ARMS]
+    for d in sorted(visits, key=lambda d: (int(d.name.partition("-")[0]), d.name)):
         rnd, _, arm = d.name.partition("-")
-        if not rnd.isdigit() or arm not in ARMS:
-            continue
         samples = [json.loads(line) for line in (d / "samples.jsonl").read_text().splitlines() if line.startswith("{")]
         visit = json.loads((d / "visit.json").read_text())
         exact = verdicts.get(rnd, False) if arm == "compose" else exact_page(visit.get("result"))

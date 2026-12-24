@@ -16,7 +16,7 @@ PAGE="/client/viewer/index.html?check=1&deadline=300"
 
 adb root >/dev/null && adb wait-for-device
 adb shell settings put global hide_error_dialogs 1
-WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\(([a-z0-9_.]+)' | tr -d '(')
+WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
 {
   echo "webview=$WEBVIEW"
   echo "clk_tck=$(adb shell getconf CLK_TCK | tr -d '\r')"
