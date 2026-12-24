@@ -24,7 +24,7 @@ Blind review (§Reviews, code) of PR 784, `claude/main-by-pr` `42aa9472b`, again
   `f893d7743` (`gh api …/commits/f893d77…/check-runs`, 2026-12-24): `manifest`, `gate (product)`, `gate (lab)`, `deploy`,
   `image (ubuntu-24.04, amd64)`, `parts`, `image (ubuntu-24.04-arm, arm64)`, `server-tests-arm64`.
 * **The merged tree's gate** (owed by the build): `claude/release-v0` `f893d7743` + `claude/main-by-pr` `42aa9472b`, no
-  conflict, pushed as `claude/release-main-by-pr-review` `367b67589`; CI's gate run 51474358051 on it: RESULT_LINE.
+  conflict, pushed as `claude/release-main-by-pr-review` `367b67589`; CI's gate run 51474358051 on it: success, every job (`parts`, `gate (product)`, `gate (lab)`, `gate (native)`, `deploy`).
   `scripts/gate.sh --quick --brief` here stops at its prerequisites (no WASM client build in this container), as the build said.
 * **Simpler form looked for.** The script is 30 lines and one loop; `git rev-list` in place of `git log | awk` is the same
   length. (c), the lookup in `deploy.sh`, is the design's rejected option, not a simpler (b). None found.
@@ -61,3 +61,8 @@ name, rebuilding nothing, and refuses otherwise; every test was run again here a
 caught. One thing to change before you click the ruleset: the gate splits itself into parts that only run when their
 files changed, and GitHub waits forever for a required check that never runs, while an unlisted part can fail without
 stopping the merge. Either list fewer gate checks, or add one small "all gate parts passed" job and require that instead.
+
+## The line doc
+
+`docs/lines/release.md` is 12 264 bytes on the merged tree (limit 12 288); this review's line went on
+`claude/release-main-by-pr-review` `89a5432e4` by cutting the build's "Owed" clause, within the size. The gated commit stays `367b67589`.
