@@ -54,7 +54,7 @@ class MainActivity : Activity() {
         native.put("url", page).put("visit", visit).put("sdkInt", Build.VERSION.SDK_INT)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
-            .put("allowlist", allowlistOrigin())
+            .put("allowlist", allowlistOrigin(Uri.parse(page).let { "${it.scheme}://${it.authority}" }))
             .put("events", events)
         native.put("sharedMemoryOffered", WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_SHARED_ARRAY_BUFFER))
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
@@ -85,12 +85,12 @@ class MainActivity : Activity() {
     }
 
     /** The page's origin made cross-origin isolated where the WebView offers it, as app-shell-emulator.md's I1 did. */
-    private fun allowlistOrigin(): Any {
+    private fun allowlistOrigin(origin: String): Any {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.CROSS_ORIGIN_ISOLATED_ALLOWLIST)
         ) return "not supported"
         return runCatching {
-            WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(ORIGIN))
+            WebViewCompat.getProfile(webView).setCrossOriginIsolatedAllowlist(setOf(origin))
             JSONArray(WebViewCompat.getProfile(webView).crossOriginIsolatedAllowlist.toList())
         }.getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
     }
