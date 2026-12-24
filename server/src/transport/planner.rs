@@ -16,6 +16,9 @@ pub enum Command {
     EndStream,
     EndSession,
     Failed(anyhow::Error),
+    /// Lab only: inclusive ranges walked in order, replacing the last walk. docs/transport/evidence/want-on-the-wire.md
+    #[cfg(feature = "lab-levers")]
+    Want(Vec<[u32; 2]>),
 }
 
 /// The next thing to do. Decided without I/O, so it is tested with a `Vec`.
@@ -75,6 +78,9 @@ pub struct Planner {
     frames: u32,
     #[cfg(feature = "lab-levers")]
     fill_resumes: bool,
+    /// The want's ranges not yet walked; the front one's first end is the next frame.
+    #[cfg(feature = "lab-levers")]
+    walk: VecDeque<[u32; 2]>,
 }
 
 impl Planner {
@@ -85,6 +91,8 @@ impl Planner {
             frames,
             #[cfg(feature = "lab-levers")]
             fill_resumes: false,
+            #[cfg(feature = "lab-levers")]
+            walk: VecDeque::new(),
         }
     }
 
@@ -114,6 +122,10 @@ impl Planner {
                 if let Some(step) = self.fill_step() {
                     return Ok(step);
                 }
+                #[cfg(feature = "lab-levers")]
+                if let Some(step) = self.walk_step() {
+                    return Ok(step);
+                }
             }
             let Some(ask) = self.in_hand.pop_front() else { return Ok(Step::Wait) };
             #[cfg(feature = "lab-levers")]
@@ -127,6 +139,8 @@ impl Planner {
                 Command::EndSession => return Ok(Step::End),
                 Command::Failed(err) => return Err(err),
                 Command::EndStream => continue,
+                #[cfg(feature = "lab-levers")]
+                Command::Want(order) => self.walk = order.into(),
                 Command::Fill { from, to } => match fill_range(from, to, self.frames) {
                     Ok((frame, to)) => self.fill = Some(Fill::new(frame, to)),
                     Err(reason) => return Ok(Step::Refuse { frame: from.unwrap_or(0), reason }),
@@ -171,6 +185,28 @@ impl Planner {
     }
 }
 
+#[cfg(feature = "lab-levers")]
+impl Planner {
+    /// The walk's next frame, naming those after it; a range reaching past the series is refused whole.
+    fn walk_step(&mut self) -> Option<Step> {
+        let [from, to] = self.walk.pop_front()?;
+        if from.max(to) >= self.frames {
+            let reason = format!("want {from}..={to} outside the series ({})", self.frames);
+            return Some(Step::Refuse { frame: from.max(to), reason });
+        }
+        if from != to {
+            self.walk.push_front([if from < to { from + 1 } else { from - 1 }, to]);
+        }
+        let next = self.walk.iter().flat_map(|&[a, b]| range(a, b)).take(ASKS_AHEAD - 1).collect();
+        Some(Step::Serve { frame: from, next: Next::Tiles(next) })
+    }
+}
+
+#[cfg(feature = "lab-levers")]
+fn range(a: u32, b: u32) -> Box<dyn Iterator<Item = u32>> {
+    if a <= b { Box::new(a..=b) } else { Box::new((b..=a).rev()) }
+}
+
 pub fn frame_in_range(frame: u32, frames: u32) -> Result<(), String> {
     if frame < frames {
         Ok(())
@@ -198,6 +234,72 @@ mod tests {
 
     fn tiles(names: &[u32]) -> Next {
         Next::Tiles(names.to_vec())
+    }
+
+    /// The frames a planner serves until it waits, refusals as `None`.
+    #[cfg(feature = "lab-levers")]
+    fn served(plan: &mut Planner) -> Vec<Option<u32>> {
+        let mut out = Vec::new();
+        loop {
+            match plan.next(|| None).unwrap() {
+                Step::Serve { frame, .. } => out.push(Some(frame)),
+                Step::Refuse { .. } => out.push(None),
+                _ => return out,
+            }
+        }
+    }
+
+    /// A want's ranges are walked in order, a descending one downward, each frame naming those after it.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_want_walks_its_ranges_in_order() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Want(vec![[4, 4], [6, 5], [7, 8]]));
+        assert_eq!(plan.next(|| None).unwrap(), Step::Serve { frame: 4, next: tiles(&[6, 5, 7, 8]) });
+        assert_eq!(served(&mut plan), [6, 5, 7, 8].map(Some));
+    }
+
+    /// A want replaces the last walk, and a frame it names again is served again: the server skips nothing it sent.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_want_replaces_the_last_and_serves_again_what_it_names() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Want(vec![[0, 5]]));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 1, .. }));
+        plan.push(Command::Want(vec![[1, 2]]));
+        assert_eq!(served(&mut plan), [1, 2].map(Some));
+    }
+
+    /// An ask during a walk is served first and the walk goes on behind it.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn an_ask_during_a_walk_goes_first_and_the_walk_goes_on() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Want(vec![[0, 3]]));
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        plan.push(Command::Frame(9));
+        assert_eq!(served(&mut plan), [9, 1, 2, 3].map(Some));
+    }
+
+    /// A want ends a running fill.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_want_ends_a_running_fill() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Fill { from: Some(0), to: Some(9) });
+        assert!(matches!(plan.next(|| None).unwrap(), Step::Serve { frame: 0, .. }));
+        plan.push(Command::Want(vec![[5, 5]]));
+        assert_eq!(served(&mut plan), [Some(5)]);
+    }
+
+    /// A range reaching past the series is refused whole, once, and the walk goes on.
+    #[cfg(feature = "lab-levers")]
+    #[test]
+    fn a_range_past_the_series_is_refused_whole_and_the_walk_goes_on() {
+        let mut plan = Planner::new(10);
+        plan.push(Command::Want(vec![[8, 4_000_000_000], [2, 3]]));
+        assert_eq!(served(&mut plan), [None, Some(2), Some(3)]);
     }
 
     /// Two `RequestFrame`s in hand: the first is served with the second as upcoming.
