@@ -1,0 +1,23 @@
+fix              wifi:nearby              v1 exact_all            3/3
+fix              wifi:nearby              v1 fill_ended           3/3
+fix              wifi:nearby              v1 first_picture        3/3
+fix              wifi:nearby              v1 no_error             3/3
+fix              wifi:nearby              v1 over_webtransport    3/3
+fix              wifi:nearby              v1 scroll_end_painted   3/3
+fix              wifi:on-demand           v1 exact_all            3/3
+fix              wifi:on-demand           v1 first_picture        3/3
+fix              wifi:on-demand           v1 no_error             3/3
+fix              wifi:on-demand           v1 over_webtransport    3/3
+fix              wifi:on-demand           v1 scroll_end_painted   3/3
+release          wifi:nearby              v1 exact_all            3/3
+release          wifi:nearby              v1 fill_ended           3/3
+release          wifi:nearby              v1 first_picture        3/3
+release          wifi:nearby              v1 no_error             3/3
+release          wifi:nearby              v1 over_webtransport    2/3
+release          wifi:nearby              v1 scroll_end_painted   3/3
+release          wifi:on-demand           v1 exact_all            3/3
+release          wifi:on-demand           v1 first_picture        3/3
+release          wifi:on-demand           v1 no_error             3/3
+release          wifi:on-demand           v1 over_webtransport    3/3
+release          wifi:on-demand           v1 scroll_end_painted   3/3
+fail: round 2 release wifi:nearby visit 1 over_webtransport: frame 151 of 160 · client ts · delivery view · received 160, exact 160, not exact 0, no digest 0 · routes: htj2k 160 · codec htj2k · renderer Android Emulator O

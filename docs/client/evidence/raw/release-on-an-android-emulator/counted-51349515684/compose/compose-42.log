@@ -1,0 +1,29 @@
+web-1  | 2026/12/23 14:44:22 [warn] 1#1: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:57
+web-1  | nginx: [warn] duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/conf.d/default.conf:57
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: using the "epoll" event method
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: nginx/1.29.8
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: built by gcc 15.2.0 (Alpine 15.2.0) 
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: OS: Linux 7.0.0-1020-azure
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 65536:65536
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: start worker processes
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: start worker process 14
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: start worker process 15
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: start worker process 16
+web-1  | 2026/12/23 14:44:22 [notice] 1#1: start worker process 17
+web-1  | 172.18.0.1 - - [23/Dec/2026:14:44:25 +0000] "GET /?preset=wider HTTP/2.0" 200 3659 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36" "-"
+web-1     | 172.18.0.1 - - [23/Dec/2026:14:44:25 +0000] "GET /wt/dev-transport.json HTTP/2.0" 200 170 "https://127.0.0.1/?preset=wider" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36" "-"
+server-1  | wt_url=https://127.0.0.1:4433/
+server-1  | ws_url=wss://127.0.0.1:4433/
+server-1  | cert_sha256=7634928b74868fdf393a9fe3425e931c2ad3720e6c225c4bd9533b54a16ad31f
+server-1  | series=/studies/ramp.sbnd
+server-1  | frames=160
+server-1  | read_fast_path=preadv2
+server-1  | read_ring=available
+server-1  | bind=[::] dual-stack
+server-1  | transport=congestion=bbr
+server-1  | telemetry=absent
+server-1  | 2026-12-23T14:44:20.010381Z  INFO series_server::transport::banner: series-server ready (Media-complete) wt_url=https://127.0.0.1:4433/ series=/studies/ramp.sbnd
+server-1  | 2026-12-23T14:44:31.066797Z  INFO series_server::transport::pipeline: session reads hits=172 misses=0 miss_rate=0.0 fill_hits=37 fill_misses=0 tile_hits=135 tile_misses=0 named=2 in_flight=0 ring=false fills=1
+server-1  | 2026-12-23T14:44:31.067144Z  INFO series_server::transport::server: session path mtu=1452 rtt_us=2852 cwnd=478651 sent=77862 lost=613 congestion_events=61 datagrams_tx=77862 sendmsg=5237
+server-1  | 2026-12-23T14:44:31.067157Z  INFO series_server::transport::server: session closed by peer err=connection lost: closed
+web-1     | 172.18.0.1 - - [23/Dec/2026:14:44:25 +0000] "GET /visit-report HTTP/2.0" 404 548 "https://127.0.0.1/?preset=wider" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36" "-"
