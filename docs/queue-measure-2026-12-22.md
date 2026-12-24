@@ -48,6 +48,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT) | 12-24 01:59 | — | `claude/one-downloader-trial`, PR 771 updated: the trace on the page | 12-27 12:00 |
 | E-LOSS-J1-TAIL-TRACE-REVIEW (ready since 02:28, hidden until 12-24 12:35: `due.py` misread a name whose first part is one letter) | 12-24 01:59 | E-LOSS-J1-TAIL-TRACE done | blind, §Reviews; not merged | 12-28 12:00 |
+| E-LOSS-J1-TAIL-TRACE-FIX (appended by E-LOSS-J1-TAIL-TRACE-REVIEW, 12-24: B1 the brief's tail correction not applied; M1, M2) | 12-24 13:00 | — | `claude/one-downloader-trial`; the page; PR 771 updated | 12-27 12:00 |
+| E-LOSS-J1-TAIL-TRACE-FIX-REVIEW (appended by E-LOSS-J1-TAIL-TRACE-REVIEW, 12-24) | 12-24 13:00 | E-LOSS-J1-TAIL-TRACE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/native-shared-switch-parts`, a draft PR | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
@@ -6139,6 +6141,25 @@ sentences and §For the owner in place (with M2 there: LOSS's press not decided,
 ### E-LOSS-J1-TAIL-TRACE-REVIEW
 
 Blind, §Reviews.
+
+### E-LOSS-J1-TAIL-TRACE-FIX (appended by E-LOSS-J1-TAIL-TRACE-REVIEW, 2026-12-24)
+
+*Decides:* nothing new; the page's text made true to its rows. From `docs/queue/E-LOSS-J1-TAIL-TRACE-REVIEW/findings.md`.
+*Plan, simplest first,* on `claude/one-downloader-trial`, in place as `docs/adr/disk-access.md` §2 corrects: (B1) the tail
+split at 1.2 s, E 29 of 48 at 0.62-0.98 s and 19 of 48 at 1.23-2.23 s, PRS 48 of 48 at 0.67-1.16 s, in §The recount's
+result, §E's LOSS J1 tail traced's *Why* and §For the owner, and "no later on the lossy one" made "not decided" (the press
+−20 [−70, +116]); (M1) the mechanism sentences (§The check's result, §The verdict): the cwnd at the exact frame's write is
+already 0.44-0.98 MB in E's and ES's burst visits and PRS's view connection reaches 0.49-1.11 MB without the exact frame, so
+the overshoot is the controller's on the visit's earlier transfers, and under E the exact frame's 2 MB is sent at it on the
+jump's connection (theory where not read); `press.py` and `press.txt` beside the rows if quoted; (M2) PRS's loss counts
+named as its view connection's, its exact connection at most 40 over the jump; m1 the heading without the row name; n1 if
+one clause. `design.md`'s line only if it moves. Ruled out: any new run, any product code. Checked by: each corrected
+figure recomputed from the rows; the line-doc size on the tree merged onto `claude/one-connection-trial`.
+
+### E-LOSS-J1-TAIL-TRACE-FIX-REVIEW (appended by E-LOSS-J1-TAIL-TRACE-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1, M1, M2 closed against the findings, each figure recomputed from the rows, nothing else changed. Ends
+"ready to merge: branch, commit" or fix rows. Not merged.
 
 ### REPORTS-IN-SERVER-BUILD (the coordinating session, 2026-12-24)
 
