@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | APP-ON-COMPUTERS-REVIEW | 12-24 21:15 | APP-ON-COMPUTERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-AT-NATIVE (the coordinating session, 12-24: what can be removed once the network part is native) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, a section of `docs/app/decision.md`, PR 823 updated | 12-27 12:00 |
 | SIMPLIFY-AT-NATIVE-REVIEW | 12-24 21:15 | SIMPLIFY-AT-NATIVE done | blind, §Reviews; not merged | 12-28 12:00 |
+| SIMPLIFY-NOW (**held**: the owner's yes to the removals; appended by SIMPLIFY-AT-NATIVE, 12-24: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| SIMPLIFY-NOW-REVIEW (**held** with it) | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
 | NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
 | MESSAGES-BY-METRICS (the coordinating session, 12-24: the owner's ordered list, and our own metrics for the wire protocol) | 12-24 20:00 | — | `claude/messages-by-metrics` from `claude/release-v0` with `claude/ideal-protocol` and `claude/want-message-trial` merged in; a page and a draft PR into `claude/ideal-protocol` | 12-26 12:00 |
@@ -7161,6 +7163,15 @@ with: its lines on each side; what still uses it (the page's WebSocket fallback 
 ### SIMPLIFY-AT-NATIVE-REVIEW
 
 Blind, §Reviews.
+
+### SIMPLIFY-NOW (appended by SIMPLIFY-AT-NATIVE, 2026-12-24; held for the owner's yes)
+
+*Found* (`docs/app/decision.md` §7 on `claude/native-transport-decision` at `08b7191b8`): pieces no client uses, each a second way or a dead one: `end_stream` (no client sends it); the downloader's `recycleAtBytes` with `--stall-after-bytes` and the clause `aSessionNearItsBudgetIsReplaced` (no page sets it); `--opening-ask` (nothing passes `false`); `frame:N` in the server's address reader and in `lab/loopback-relay`'s, which still serves it after the server retired it; the address's `fill:A-B` read and written in four places.
+*Plan, simplest first.* (1) `end_stream` refused by name as `end_session` was (`docs/WIRE.md` §FoD messages, dated), the clients' `endStream()` and the planner's arm gone. (2) The recycle, its lever and clause gone; §Recycling before the stall corrected in place. (3) `--opening-ask` gone, the address read always. (4) `fill:A-B` parsed and printed once in `common/fod` beside `StreamFrames`, with a round-trip test; the server and the relay call it (the relay's `frame:N` gone), `wire.ts` its TypeScript copy. Each step its own commit, each new or changed test mutated. *Checked by:* `scripts/gate.sh` green, the docs that name each piece corrected in place, a line each in the PR of what it removes. Nothing on the address message for raw QUIC: that is native's.
+
+### SIMPLIFY-NOW-REVIEW
+
+Blind, §Reviews: nothing a client still sends removed; each mutation's failure seen.
 
 
 ### ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 2026-12-24)
