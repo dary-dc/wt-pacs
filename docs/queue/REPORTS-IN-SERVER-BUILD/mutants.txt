@@ -1,0 +1,34 @@
+# REPORTS-IN-SERVER-BUILD's mutants, 2026-12-24, on claude/reports-in-server-build, this cloud container; each applied alone, its tests run, the file restored.
+
+## Server: cargo test -q -p series-server --lib -- report utc (verdict: mutant: the tests that failed)
+caught: automated kept: a_report_is_refused_from_another_site_past_its_size_and_past_its_rate only_an_object_of_schema_1_to_4_from_no_automated_visit_is_kept
+caught: an array kept: only_an_object_of_schema_1_to_4_from_no_automated_visit_is_kept
+caught: schema 5 kept: only_an_object_of_schema_1_to_4_from_no_automated_visit_is_kept
+caught: no leap year shift: past_the_days_cap_a_report_is_full_and_the_next_day_starts_empty utc_names_the_civil_date_and_second
+caught: the day's file size not read: past_the_days_cap_a_report_is_full_and_the_next_day_starts_empty
+caught: one file for every day: a_new_utc_day_opens_a_new_file
+caught: no rate: a_report_is_refused_from_another_site_past_its_size_and_past_its_rate an_address_sends_a_burst_then_one_each_period
+caught: rate by address, not /64: an_address_sends_a_burst_then_one_each_period
+caught: the answer keeps its connection: a_report_is_kept_on_the_websockets_listener_only_under_reports a_report_is_refused_from_another_site_past_its_size_and_past_its_rate
+caught: no origin check: a_report_is_refused_from_another_site_past_its_size_and_past_its_rate
+caught: no size bound: a_report_is_refused_from_another_site_past_its_size_and_past_its_rate
+caught: a tunnelled POST taken for an upgrade: a_report_is_kept_on_the_websockets_listener_only_under_reports
+caught: a POST kept without --reports: a_report_is_kept_on_the_websockets_listener_only_under_reports
+
+## Start, deploy and nginx: the shell and Python tests named (verdict: mutant: the first failing check)
+KILLED web on the host's network never added (deploy_test.sh): WEB_HOST_NETWORK=1: web on the host's network too, compose.web-host.yml named in both calls (got '0 0', want '0 2')
+KILLED the reports' folder not handed to the server (deploy_test.sh): the reports' folder handed to the server, then started on the host's network ...
+KILLED reports kept on a minted certificate (server_start_test.sh): a minted certificate, which a beacon cannot pin: no reports_url, so the page offers none (got '1', want '0')
+KILLED VISIT_REPORTS=0 ignored (server_start_test.sh): VISIT_REPORTS=0: no reports_url, no --reports (got '1 /reports', ...)
+KILLED the report not through the tunnel (server_start_test.sh): WS_URL: the report goes where the WebSocket does, through nginx's /id/ (got 'https://127.0.0.1:4433/visit-report', ...)
+KILLED no reports_url for every series (server_start_test.sh): EVERY_SERIES and a supplied certificate: each series' file names the one reports_url ...
+KILLED web keeps the reports' volume (compose_test.py): test_the_server_mounts_the_reports_and_web_does_not
+KILLED web-host's tunnel to the bridge's name (compose_test.py): test_web_on_the_hosts_network
+KILLED TLS_ADDR ignored (entrypoint_test.sh): TLS_ADDR set, web on the host's network: 443 on that address alone (got 'listen 443', ...)
+KILLED TLS_ADDR unchecked (entrypoint_test.sh): TLS_ADDR not an address: the container refuses to start (got 'listen 0.0.0.0:80; root /:443', want 'refused')
+
+## Page: lab/visit-report/check.mjs or client/viewer/series-check.mjs, headless Chromium (verdict: mutant: the first failing checks)
+KILLED the viewer asks where no reports_url is named: FAIL: and its page shows no choice 
+KILLED the report beaconed to the page's own host: FAIL: pressed after the fill, its send goes at the press, the page still visible: 0 lines FAIL: and once more on leaving: 0 lines 
+KILLED the list offers telemetry where no reports_url is named: FAIL: the list offers no telemetry 
+KILLED ?telemetry=1 claims it sends where no reports_url is named: FAIL: and no box claims it sends 
