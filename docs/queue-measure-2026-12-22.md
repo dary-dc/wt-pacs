@@ -93,6 +93,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCHES-HOW-OFTEN-REVIEW | 12-24 02:00 | SWITCHES-HOW-OFTEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | VISIT-RECORDS-SWITCHES (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/visit-records-switches`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | VISIT-RECORDS-SWITCHES-REVIEW | 12-24 02:00 | VISIT-RECORDS-SWITCHES done | blind, §Reviews; not merged | 12-27 12:00 |
+| VISIT-RECORDS-SWITCHES-FIX (appended by VISIT-RECORDS-SWITCHES-REVIEW, 12-24) | 12-24 04:30 | — | `claude/visit-records-switches`, PR 798 updated | 12-27 12:00 |
+| VISIT-RECORDS-SWITCHES-FIX-REVIEW (appended by VISIT-RECORDS-SWITCHES-REVIEW, 12-24) | 12-24 04:30 | VISIT-RECORDS-SWITCHES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 02:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
@@ -5556,6 +5558,21 @@ is the owner's: say what changed in the words they agreed to.
 ### VISIT-RECORDS-SWITCHES-REVIEW
 
 Blind, §Reviews.
+
+### VISIT-RECORDS-SWITCHES-FIX (appended by VISIT-RECORDS-SWITCHES-REVIEW, 2026-12-24)
+
+*Plan, simplest first.* From `docs/queue/VISIT-RECORDS-SWITCHES-REVIEW/findings.md`. B1: a series with an optimal-quality pair runs two
+sessions and both post `ended`, so one drop is two breaks. Only the view's downloader reports its ends: drop `onEnded` from
+`connectExact` in `client/view/view-worker.js` (it removes code, adds no field); ADR §8 says the exact series' session is not recorded and
+why. A test that a pair's two sessions ending on one drop give one break, mutated (the exact client's `onEnded` restored must fail it);
+one round of `lab/redial-after-drop`'s drops on a lossy AV1 pair series, Chrome, `removed-3s`, its rows committed, behaviour only, added
+to `breaks-by-cause.md` as a dated section. m1 to m4 as the findings word them. Push the tip to a `claude/release-*` branch for CI's gate
+too; if refused, quote the refusal.
+
+### VISIT-RECORDS-SWITCHES-FIX-REVIEW
+
+Blind, §Reviews: B1 closed (the new test fails with the exact client's `onEnded` back), the pair round's rows what the page says,
+m1 to m4 handled, nothing else changed, CI's gate read where it ran. Ends "ready to merge: branch, commit" or fix rows.
 
 ### APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 2026-12-24)
 
