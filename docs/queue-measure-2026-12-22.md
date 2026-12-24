@@ -831,6 +831,10 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
 | SWITCH-CLIENT-PORT-RACE (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 12-24: the lab tests' server takes a port a probe freed; another server's certificate met) | 12-24 11:20 | SWITCH-CLIENT-RECONNECT-SILENCE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-PORT-RACE-REVIEW (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 12-24) | 12-24 11:20 | SWITCH-CLIENT-PORT-RACE done | blind, §Reviews; not merged | 12-29 20:00 |
+| SERVER-BOUND-ADDRESS (appended by SWITCH-CLIENT-PORT-RACE, 12-24: an in-process server cannot be bound on port 0 and its address read back, so tests probe a port and race) | 12-24 12:45 | — | `claude/server-bound-address` from `claude/release-v0`; draft PR | 12-29 12:00 |
+| SERVER-BOUND-ADDRESS-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SERVER-BOUND-ADDRESS done | blind, §Reviews; not merged | 12-29 20:00 |
+| SWITCH-CLIENT-SLOW-LINK-LOADED (appended by SWITCH-CLIENT-PORT-RACE, 12-24: the slow-link test counts a change under three suites at once, §7.2's open cause) | 12-24 12:45 | SWITCH-CLIENT-PORT-RACE-REVIEW done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
+| SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SWITCH-CLIENT-SLOW-LINK-LOADED done | blind, §Reviews; not merged | 12-29 20:00 |
 | VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 
@@ -5692,6 +5696,45 @@ back. No phone.
 ### SWITCH-CLIENT-PORT-RACE-REVIEW (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 2026-12-24)
 
 Blind, §Reviews: the race shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
+
+### SERVER-BOUND-ADDRESS (appended by SWITCH-CLIENT-PORT-RACE, 2026-12-24)
+
+*Plan.* `series_server::run_server` binds its endpoint inside and returns only when it stops, so an in-process caller
+cannot bind port 0 and read the address back; `lab/switch-client`'s `run.rs` `serve` and `client/native`'s
+`transport.rs` tests probe a port, drop it, and pass the number. SWITCH-CLIENT-PORT-RACE showed the race
+(`docs/queue/SWITCH-CLIENT-PORT-RACE/forced.txt`: the port taken by another server, `UnknownIssuer` 3 of 3; by a plain
+socket, the handshake timed out 3 of 3). Simplest form: the server bound before it serves, its address read back (one
+function that binds and returns the bound endpoint's address with a future that serves, or the same split however the
+code reads simplest; `main.rs` unchanged in behaviour), port 0 accepted. Removes both in-process probes. Say what
+`--websocket` binds when the port is 0 (the QUIC endpoint's port, or refused). `server/tests/probe.rs` runs the server
+as a child process: its probe stays unless the banner's line already names the bound port (say which). Structural:
+the PR proposes it in its body (`CLAUDE.md` §Code). Checked by: server tests and gate; `lab/switch-client` and
+`client/native` tests pass; a test that binds port 0 and dials the address read back, mutated (the address not
+read back fails it). No phone, no lab host.
+
+### SERVER-BOUND-ADDRESS-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 2026-12-24)
+
+Blind, §Reviews: the form the simplest that gives the address, `main.rs`'s behaviour unchanged, every in-process probe
+gone, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SWITCH-CLIENT-SLOW-LINK-LOADED (appended by SWITCH-CLIENT-PORT-RACE, 2026-12-24)
+
+*Plan.* `lab/switch-client`'s `a_frame_slower_than_the_silence_is_no_change` counts a change where there is none
+(`run.rs:955`, `count(change) == 0`) under three suites at once: 4 of 54 in
+`docs/queue/SWITCH-CLIENT-PORT-RACE/show-runs.tsv` (one arm, at `9926a3b53` with a port-printing patch), 4 of 108 in
+`SWITCH-CLIENT-RECONNECT-SILENCE/triple-runs.tsv`, 1 of 18 whole-suite runs in `shared-switch-parts.md` §7.2, where its
+cause is "not located". Find the cause first: a read gap past the lab's 300 ms silence on a starved runtime, as §7.3
+and §7.4 found for two other tests (the fixture; print the reader's longest wait between media reads as `gap.py` does),
+or the stall trigger counting a silence while bytes arrive (the client). Simplest form: the fixture held under load if
+it is the fixture, saying what the test then no longer checks; a fix row of its own if it is the client. Checked by:
+three suites of one arm at once, 18 rounds, before and after interleaved (`SWITCH-CLIENT-RECONNECT-SILENCE/runs.py BIN
+OUT 1 3`), the counts in `shared-switch-parts.md` §7.2 corrected in place; the fix mutated against the test's claim.
+No phone.
+
+### SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 2026-12-24)
+
+Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
 commit" or fix rows.
 
 ### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
