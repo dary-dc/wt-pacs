@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:49 UTC
-heartbeat: 2026-12-24 23:49 UTC
+heartbeat: 2026-12-24 23:52 UTC
 by: t4SvrwHn
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: whether PR 844 (`claude/app-shell-phone-cell` fa97dcebe) is ready to me
 
 ## Resume
 
+2026-12-24 23:52 UTC: B1 (A5 absent), B2 (other apps' WebView pids in the kept arm) drafted in findings.md; next: mutants of costs.py/bench_read.py, CI read, then fix rows
 2026-12-24 23:49 UTC: claimed. Next: the brief.
 
 ## Result
