@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 21:35 UTC
-heartbeat: 2026-12-24 22:48 UTC
+heartbeat: 2026-12-24 23:09 UTC
 by: qbALZiSJ
-outputs: claude/app-shell-tauri-arm ae097db6f
+outputs: claude/app-shell-tauri-arm 237c79112
 
 ## Resume
 
+2026-12-24 23:09 UTC: run 51681052805 (790fbd891): Android refused adb reverse (port in use), retried from 237c79112, queued; its iOS job running; next: read iOS rows, then Android of the next run
 2026-12-24 22:48 UTC: setup run 2: iOS Tauri app runs every visit (return refused ?fill=0, now ?preset=on-demand); setup run 4 at 790fbd891+; next: read its Android, then name the counted run
 2026-12-24 22:37 UTC: run 51674206271's iOS job running its visits (40 min in); run 3 at 60657cbec queued behind it; next: read both
 2026-12-24 22:18 UTC: setup run 3 queued at 60657cbec (version 0.1.0 for Android); run 51674206271's iOS job still running; next: read both
