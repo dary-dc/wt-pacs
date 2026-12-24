@@ -6,7 +6,7 @@ import { presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
 import { cacheOf, checkDial, dialOf } from "/client/viewer/dial-link.js";
-import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
+import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
@@ -346,7 +346,7 @@ async function connectView() {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
       await levers.started?.();
-      const url = options.oneDownloader ? await withExact(transport.wt_url) : transport.wt_url;
+      const url = options.oneDownloader ? withExact(transport.wt_url, meta) : transport.wt_url;
       issuedAt = boot.connect = now();
       await view.connect(url, transport.cert_sha256, opts, issuedAt);
     }
@@ -356,10 +356,6 @@ async function connectView() {
     hooks?.failed(String(e.message));
     throw e;
   }
-}
-/** Lab key `oneDownloader`: the view's session names the exact series' file by its path, `?exact=`; with no pair it dials the view alone. */
-function withExact(url) {
-  return pairing.then((p) => (p ? `${url}${url.includes("?") ? "&" : "?"}exact=${new URL(p.transport.wt_url).pathname}` : url), () => url);
 }
 /** The exact series on its own downloader: no fill, one decoder, a frame asked only when the reader asks it. */
 async function connectExact(pair) {

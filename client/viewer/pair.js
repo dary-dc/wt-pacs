@@ -17,6 +17,12 @@ export function pairOf(meta) {
   return { id, metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
 }
 
+/** Lab key `oneDownloader`: the view's dial names its exact series as its metadata does, `?exact=`, so nothing is fetched before it. */
+export function withExact(url, meta) {
+  const id = meta.exactSeries;
+  return typeof id === "string" ? `${url}${url.includes("?") ? "&" : "?"}exact=${encodeURIComponent(id)}` : url;
+}
+
 /** What the controller reads the exact frame through: the optimal-quality series' own. */
 const READ_AS = ["photometric", "rescale", "perFrame"];
 const wholeDigests = (frames, n) => Array.isArray(frames) && frames.length === n && frames.every((d) => /^[0-9a-f]{16}$/.test(d));
