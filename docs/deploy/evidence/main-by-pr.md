@@ -242,3 +242,18 @@ lists for the gate (§4).
 leg made (a new branch has no push before, so all three parts), expect each leg and `gate-passed` `success`. (2) The
 `native` leg failed on purpose by a first step `exit 1`, then reverted: expect `gate (native)` `failure`, the other legs
 `success`, `gate-passed` `failure`. Either expectation missed refutes the job.
+
+**Results, measured** (GitHub's `ubuntu-24.04` runners; the jobs' conclusions from `actions/runs/<id>/jobs`, the job's
+own log line quoted): run 51484885518 at `8b2e2e402`: `parts`, `gate (product)`, `gate (lab)`, `gate (native)`, `deploy`
+`success`; `gate-passed` "parts: success, gate: success", `success`. Run 51487864040 at `3c5473047` (`native` failed on
+purpose): `gate (native)` `failure`, `gate (product)`, `gate (lab)`, `parts`, `deploy` `success`; `gate-passed` "parts:
+success, gate: failure", exit 1, `failure`. Both as predicted. The failure was reverted at `2c51990a5`, whose tree is
+`8b2e2e402`'s.
+
+**Limits.** Only the all-legs case was run: a push that makes one or two legs was not, and that `needs.gate.result` is
+`success` when the matrix holds fewer legs is GitHub's rule, read, not shown. That a required check never made stays
+"Pending" is the source's, not tried here: it needs the ruleset, the owner's (§4).
+
+**In plain words.** The gate now ends in one small check, `gate-passed`, that passes only when every part of the gate
+that ran passed. Shown both ways on real runs: all parts green, it passed; one part broken on purpose, it failed. The
+ruleset should require it instead of the separate `gate (…)` parts, which come and go with the change.
