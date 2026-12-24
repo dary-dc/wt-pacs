@@ -105,8 +105,11 @@ should stay at 4 and reached 16; its fix is owed before this merges.
 turn as the D − 1 asks after it, and asks share the link, so its trip on 2.1 MB frames held four of them:
 0.15 + 4 × 0.84 = 3.5 s, the trip measured. Frames sharing the link end together, so arrival gaps run short. Now:
 
-* **`Tf`**: the median of the last 8 gaps between frames of one run, which comes down one stream and has the link to
-  itself; a run shared with asks gives longer gaps, so a shallower depth.
+* **`Tf`**: the second shortest of the last 8 gaps between frames of one run, which comes down one stream and has the
+  link to itself: the run's fastest, but for one frame read late with the next. A run shared with asks gives longer
+  gaps, so a shallower depth. *Amended after calibration, before the first counted run:* the median, first pre-registered,
+  gave depth 7 on small r150 (the opening run's last 8 gaps 19.7–29.3 ms, median 26.7: still ramping), and DOWN 0.80;
+  the second shortest gave 9 and 0.73.
 * **`RTT`**: the shortest wait from an ask to its frame's head (its first bytes), which no frame's size and no sharing
   lengthens.
 * `D = ⌈0.95 (1 + RTT/Tf)⌉` within [4, 16], 4 until 8 gaps and one head are timed; the arrival gaps and the idle ask's
@@ -134,6 +137,10 @@ the depth's frames are owed (asks are served in order and none is withdrawn).
 SCROLL and SCROLL-JUMP **tie** (0.90–1.10). The SCROLL-JUMP's step: between one frame's trip, about 1.0 s, and four
 owed frames before it, about 4.4 s, on both arms. Bytes the server wrote for each byte the downloader took (`x taken`):
 the same on both arms in each cell, big DOWN about 1.07–1.13 as above.
+
+**Calibration (not counted, 2026-12-24).** One pair small r150 DOWN at each statistic (above); big r150 at L, one visit
+each: DOWN depth 4 at both readings, 14 527 ms; SCROLL-JUMP depth 4, the jump 4 107 ms. Rows not kept (a debug build
+read the gaps).
 
 **Readings and misses.** The depth from the telemetry before the gesture and at the visit's end (two readings, not its
 peak). Every visit reported; medians over all rows and over the non-`VOID` ones; a verdict that differs between the two
