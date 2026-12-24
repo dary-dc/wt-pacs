@@ -1,10 +1,10 @@
-// Telemetry from the user's choice or the address to the line the host keeps, through the deploy's nginx template and the
-// viewer in headless Chromium; then the receiving end abused. Needs nginx on PATH and series-server built.
-//   NODE_PATH=$(npm root -g) node lab/visit-report/check.mjs     docs/adr/telemetry-in-production.md §8
+// Telemetry from the user's choice or the address to the line the server keeps, the page served by the static host and read
+// in headless Chromium; then the server's receiving end abused. Needs series-server and pack-series built (release).
+//   NODE_PATH=$(npm root -g) node lab/visit-report/check.mjs     docs/adr/telemetry-in-production.md §8, §10
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
-import { request } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { request } from "node:https";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,18 +12,19 @@ import { MOST_BYTES, SCHEMA } from "../../client/viewer/telemetry.js";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const BIN = path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release");
-const PAGE = "http://127.0.0.1:8765/";
 const T = mkdtempSync(path.join(tmpdir(), "visit-report-"));
 const children = [];
 process.on("exit", () => {
-  // nginx's workers outlive a killed master and keep the port.
-  for (const c of children) c.kill(c.nginx ? "SIGTERM" : "SIGKILL");
+  for (const c of children) c.kill("SIGKILL");
   rmSync(T, { recursive: true, force: true });
 });
 const failures = [];
 const say = (ok, why) => (ok ? console.log(`ok: ${why}`) : (failures.push(why), console.log(`FAIL: ${why}`)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const log = () => (existsSync(`${T}/reports/visits.log`) ? readFileSync(`${T}/reports/visits.log`, "utf8").split("\n").filter(Boolean) : []);
+const REPORTS = `${T}/reports`;
+/** Every kept line, the day files' in the order of their names. */
+const log = () => (existsSync(REPORTS) ? readdirSync(REPORTS).sort().flatMap((f) => readFileSync(`${REPORTS}/${f}`, "utf8").split("\n").filter(Boolean)) : []);
+const dayFile = () => `${REPORTS}/visits-${new Date().toISOString().slice(0, 10)}.log`;
 
 /** A series of `n` copies of the contract's grey frame, packed. */
 function series(n) {
@@ -37,51 +38,45 @@ function series(n) {
   execFileSync(`${BIN}/pack-series`, ["--metadata", `${T}/studies/grey.metadata.json`, "--frames", `${T}/frames`, "--output", `${T}/grey.sbnd`]);
 }
 
-async function serve() {
+const started = (child, re) => new Promise((resolve) => {
+  let seen = "";
+  child.stdout.on("data", (d) => {
+    seen += d;
+    const m = seen.match(re);
+    if (m) resolve(m);
+  });
+});
+execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", `${T}/key.pem`, "-out", `${T}/cert.pem`,
+  "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
+const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", `${T}/cert.pem`, "-outform", "DER"]) }).toString().split(" ")[0];
+/** The certificate's key, which Chromium is told to trust: a beacon cannot pin a hash. */
+const spki = execFileSync("openssl", ["dgst", "-sha256", "-binary"], { input: execFileSync("openssl", ["pkey", "-pubin", "-outform", "DER"], { input: execFileSync("openssl", ["x509", "-in", `${T}/cert.pem`, "-pubkey", "-noout"]) }) }).toString("base64");
+let server = null;
+let serverLog = "";
+/** The server on a fresh port, keeping reports unless `keep` is false, and the transport file the page reads naming it. */
+async function serve(keep = true) {
+  server?.kill("SIGKILL");
   const s = createSocket("udp4");
   await new Promise((r) => s.bind(0, "127.0.0.1", r));
   const { port } = s.address();
   await new Promise((r) => s.close(r));
-  execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", `${T}/key.pem`, "-out", `${T}/cert.pem`,
-    "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
-  const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", `${T}/cert.pem`, "-outform", "DER"]) })
-    .toString().split(" ")[0];
-  const server = spawn(`${BIN}/series-server`, ["--port", String(port), "--bind", "127.0.0.1", "--series", `${T}/grey.sbnd`, "--cert-pem", `${T}/cert.pem`,
-    "--key-pem", `${T}/key.pem`], { stdio: ["ignore", "pipe", "inherit"] });
+  mkdirSync(REPORTS, { recursive: true });
+  server = spawn(`${BIN}/series-server`, ["--port", String(port), "--bind", "127.0.0.1", "--series", `${T}/grey.sbnd`, "--cert-pem", `${T}/cert.pem`,
+    "--key-pem", `${T}/key.pem`, "--websocket", ...(keep ? ["--reports", REPORTS] : [])], { stdio: ["ignore", "pipe", "pipe"] });
+  server.stderr.on("data", (d) => (serverLog += d));
   children.push(server);
-  await new Promise((resolve) => server.stdout.on("data", (d) => /transport=/.test(d) && resolve()));
-  execFileSync("bash", [`${ROOT}/deploy/web-files.sh`, `${T}/srv`]);
-  // The image copies the built client bundles beside web-files.sh's list: deploy/Containerfile.
-  mkdirSync(`${T}/srv/client/transport/ts`);
-  execFileSync("cp", ["-r", `${ROOT}/client/transport/ts/dist`, `${T}/srv/client/transport/ts/dist`]);
-  mkdirSync(`${T}/srv/wt`);
-  writeFileSync(`${T}/srv/wt/dev-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts" }));
-  return { wt: `https://127.0.0.1:${port}/`, hash };
+  await started(server, /transport=/);
+  const reports = keep ? { reports_url: `https://127.0.0.1:${port}/visit-report` } : {};
+  writeFileSync(`${T}/transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: "ts", ...reports }));
+  return { wt: `https://127.0.0.1:${port}/`, receiver: reports.reports_url ?? `https://127.0.0.1:${port}/visit-report` };
 }
-
-/** The template rendered as deploy/nginx/entrypoint.sh renders it, its container paths moved under T, and nginx started on it. */
-async function nginx(offer, wt) {
-  for (const c of children.filter((c) => c.nginx && c.exitCode === null)) await new Promise((r) => (c.once("exit", r), c.kill("SIGTERM")));
-  const vars = { SERIES: "grey", HTTP_LISTEN: "8765", TLS_LISTEN: "", WEBSOCKET: "", MEDIA_SRC: "", ELEMENT: "", WT_ORIGINS: `${wt} ${wt.replace("https:", "wss:")}`,
-    VISIT_REPORT: offer ? readFileSync(`${ROOT}/deploy/nginx/visit-report.conf`, "utf8") : "" };
-  const conf = readFileSync(`${ROOT}/deploy/nginx/wt-pacs.conf.template`, "utf8").replace(/\$\{(\w+)\}/g, (m, k) => vars[k] ?? m)
-    .replaceAll("/srv/wt-pacs", `${T}/srv`).replaceAll("/studies/", `${T}/studies/`).replaceAll("/reports/", `${T}/reports/`);
-  mkdirSync(`${T}/reports`, { recursive: true });
-  mkdirSync(`${T}/tmp`, { recursive: true });
-  writeFileSync(`${T}/default.conf`, conf);
-  // The image's http block logs every request with its address; the report's location must not.
-  writeFileSync(`${T}/nginx.conf`, `user root; worker_processes 1; pid ${T}/nginx.pid; error_log ${T}/error.log;
-events {}
-http { access_log ${T}/access.log combined; client_body_temp_path ${T}/tmp; proxy_temp_path ${T}/tmp; include ${T}/default.conf; }\n`);
-  const n = spawn("nginx", ["-p", T, "-e", `${T}/error.log`, "-c", `${T}/nginx.conf`, "-g", "daemon off;"], { stdio: "inherit" });
-  n.nginx = true;
-  children.push(n);
-  for (let i = 0; i < 50; i++) {
-    if (await fetch(PAGE).then(() => true, () => false)) return;
-    await sleep(100);
-  }
-  throw new Error("nginx did not answer");
-}
+/** The static host, which serves the page and keeps no report: every path asked for logged. */
+const pageHost = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/studies/grey.metadata.json`,
+  "--transport", `${T}/transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"] });
+children.push(pageHost);
+const pagePort = started(pageHost, /port=(\d+)/);
+const asked = [];
+pageHost.stdout.on("data", (d) => asked.push(...String(d).split("\n").filter((l) => l.startsWith("GET "))));
 
 const visible = (tab, sel) => tab.locator(sel).isVisible();
 
@@ -109,9 +104,9 @@ async function leave(tab, expected) {
 
 const N = 24;
 series(N);
-const { wt, hash } = await serve();
-await nginx(true, wt);
-const browser = await createRequire(import.meta.url)("playwright").chromium.launch();
+let { wt, receiver } = await serve();
+const PAGE = `http://127.0.0.1:${(await pagePort)[1]}/`;
+const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ args: [`--ignore-certificate-errors-spki-list=${spki}`] });
 /** A person's browser: the receiver keeps no automated visit, which a browser WebDriver drives reports itself. */
 async function personal(options) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1, ...options });
@@ -121,7 +116,7 @@ async function personal(options) {
 const context = await personal({ acceptDownloads: true });
 
 let tab = await open(context);
-say(await visible(tab, "#ask"), "a host that keeps reports asks, once the first picture is up");
+say(await visible(tab, "#ask"), "a server that keeps reports, named by the transport file, asks once the first picture is up");
 say(!(await visible(tab, "#sending")), "the toggle waits for the choice");
 await leave(tab, 0);
 say(log().length === 0, `unchosen, a visit sends nothing: ${log().length} lines`);
@@ -172,50 +167,50 @@ say(log().length === sentBy3, `turned off and on again after the fill, it sends 
 await tab.locator("#sending input").uncheck();
 await leave(tab, sentBy3 + 1);
 say(log().length === sentBy3, `turned off, nothing more is sent: ${log().length - sentBy3} lines`);
-writeFileSync(`${T}/reports/visits.log`, `${lines[0]}\n`);
-const addressed = readFileSync(`${T}/access.log`, "utf8").split("\n").filter((l) => / \/visit-report[ ?]/.test(l));
-say(!addressed.length, `no report request reaches the address-keeping log: ${addressed.slice(0, 2)}`);
+// Truncated in place: the server's writer holds the day's file open, appending.
+writeFileSync(dayFile(), `${lines[0]}\n`);
+say(!asked.some((l) => l.includes("visit-report")), `no report, nor the old offer's GET, reaches the static host: ${asked.filter((l) => l.includes("visit")).slice(0, 2)}`);
 
-/** A POST to the receiver from loopback address `from`, with `origin` as its Origin header when given; resolves to its status. */
+/** A POST to the server's receiver from loopback address `from`, with `origin` as its Origin header when given; resolves to its status. */
 const post = (body, { origin, from = "127.0.0.1" } = {}) => new Promise((resolve, reject) => {
   const headers = { "content-type": "text/plain", ...(origin && { origin }) };
-  const r = request(`${PAGE}visit-report`, { method: "POST", headers, localAddress: from }, (res) => (res.resume(), resolve(res.statusCode)));
+  const r = request(receiver, { method: "POST", headers, localAddress: from, ca: readFileSync(`${T}/cert.pem`) }, (res) => (res.resume(), resolve(res.statusCode)));
   r.on("error", reject);
   r.end(body);
 });
 const aReport = (filler, schema = SCHEMA) => `{"schema":${schema},"a":"${filler}"}`;
-say((await post("x".repeat(MOST_BYTES + 1))) === 413, `a body over ${MOST_BYTES} bytes is refused`);
+say((await post("x".repeat(MOST_BYTES + 1), { from: "127.0.0.2" })) === 413, `a body over ${MOST_BYTES} bytes is refused`);
 say(log().length === 1, "and not kept");
-say((await post(aReport("\u0001".repeat(10)), { origin: "https://elsewhere.example" })) === 403 && log().length === 1,
+say((await post(aReport("x"), { origin: "https://elsewhere.example", from: "127.0.0.3" })) === 403 && log().length === 1,
   "a POST from another site's page is refused and not kept");
-say((await post(aReport("x"), { origin: "null" })) === 403, "an opaque Origin is refused");
-say((await post(aReport("\x01".repeat(4000)))) === 204 && log().length === 1, "a body holding a control byte is not kept");
-say((await post("not a report")) === 204 && log().length === 1, "a body that is not a report is not kept");
-say((await post(aReport('\\"}\\n{\\"forged\\":true'), { origin: PAGE.slice(0, -1) })) === 204 && log().length === 2
+say((await post(aReport("x"), { origin: "null", from: "127.0.0.3" })) === 403, "an opaque Origin is refused");
+say((await post(aReport("\x01".repeat(4000)), { from: "127.0.0.4" })) === 204 && log().length === 1, "a body holding a control byte, not JSON, is not kept");
+say((await post("not a report", { from: "127.0.0.4" })) === 204 && log().length === 1, "a body that is not a report is not kept");
+say((await post(aReport('\\"}\\n{\\"forged\\":true'), { origin: PAGE.slice(0, -1), from: "127.0.0.5" })) === 204 && (await arrived(2), log().length === 2)
   && JSON.parse(JSON.parse(log()[1]).report).a.includes('"forged"'), "a report from the page's own origin with quotes and backslashes stays one line, escaped");
-const worst = `{"schema":${SCHEMA},${'"'.repeat(MOST_BYTES - 13)}}`;
-// Its own address: the page's three sends above spent most of 127.0.0.1's burst.
-say((await post(worst, { from: "127.0.0.199" })) === 204 && log().length === 3, "the largest report the receiver keeps is kept");
+const worst = `{"schema":${SCHEMA},"a":"${'\\"'.repeat((MOST_BYTES - 20) / 2)}"}`;
+say((await post(worst, { from: "127.0.0.199" })) === 204 && (await arrived(3), log().length === 3), `the largest report the server keeps is kept: ${worst.length} bytes`);
 const widest = log()[2].length + 1;
 say(widest <= 2 * MOST_BYTES + 64, `and its line is at most twice the cap: ${widest} bytes`);
-say((await fetch(`${PAGE}visit-report`)).status === 204 && log().length === 3, "a GET offers and keeps nothing");
-say((await post(aReport("x", SCHEMA + 1), { from: "127.0.0.200" })) === 204 && log().length === 3, "a schema the page never wrote is not kept");
-say((await post(aReport("x", 1), { from: "127.0.0.201" })) === 204 && log().length === 4, "a schema 1 report, from a page loaded before the step, is kept");
-const statuses = await Promise.all(Array.from({ length: 40 }, () => post(aReport("x"))));
+say((await post(`{"a":1,"schema":${SCHEMA}}`, { from: "127.0.0.198" })) === 204 && (await arrived(4), log().length === 4), "a report whose fields come in another order is kept");
+say((await fetch(receiver.replace("https:", "http:")).then((r) => r.status, () => "refused")) === "refused", "the receiver answers no plain HTTP");
+say((await post(aReport("x", SCHEMA + 1), { from: "127.0.0.200" })) === 204 && log().length === 4, "a schema the page never wrote is not kept");
+say((await post(aReport("x", 1), { from: "127.0.0.201" })) === 204 && (await arrived(5), log().length === 5), "a schema 1 report, from a page loaded before the step, is kept");
+// Past 16 at once from one address the admission bound closes the connection before TLS: docs/WIRE.md §How many sessions a server admits.
+const statuses = await Promise.all(Array.from({ length: 40 }, () => post(aReport("x"), { from: "127.0.0.6" }).catch(() => "closed")));
+await sleep(500);
 const kept = statuses.filter((s) => s === 204).length;
-say(kept <= 6 && log().length === 4 + kept, `a burst from one address is cut: ${kept} of 40 kept`);
+say(kept === 5 && statuses.every((s) => [204, 429, "closed"].includes(s)) && log().length === 5 + kept,
+  `a burst from one address is cut at 5: ${kept} of 40 kept, ${statuses.filter((s) => s === 429).length} answered 429, ${statuses.filter((s) => s === "closed").length} closed by admission`);
 const before = log().length;
-const many = await Promise.all(Array.from({ length: 120 }, (_, i) => post(aReport("y"), { from: `127.0.0.${2 + (i % 60)}` })));
-const keptMany = log().length - before;
-say(many.filter((s) => s === 429).length > 0 && keptMany <= 30, `a burst from 60 addresses is cut by the host's rate: ${keptMany} of 120 kept`);
-await sleep(30000);
-const after = log().length;
-await Promise.all(Array.from({ length: 30 }, (_, i) => post(aReport("z"), { from: `127.0.0.${100 + i}` })));
-say(log().length - after <= 4, `30 s later, 30 more from new addresses: ${log().length - after} kept, the host's 6 a minute`);
-console.log(`the worst case a day, derived: 6 lines a minute of ${widest} bytes, ${(6 * 1440 * widest / 1e6).toFixed(1)} MB`);
+const many = await Promise.all(Array.from({ length: 120 }, (_, i) => post(aReport("y"), { from: `127.0.1.${2 + (i % 60)}` })));
+await arrived(before + 120);
+say(many.every((s) => s === 204) && log().length - before === 120, `two each from 60 addresses are each within its own burst: ${log().length - before} of 120 kept`);
+say(!["127.0.0.199", "127.0.0.6", "127.0.1.2"].some((a) => serverLog.includes(a)), "the server's log names no reporter's address");
+console.log(`the worst case a day: the day's cap, 64 MiB, ${Math.floor((64 << 20) / widest)} lines of ${widest} bytes`);
 
-// The address, in a context of its own: no choice kept there.
-await nginx(true, wt);
+// The address, in a context of its own: no choice kept there; a server started anew, its rates fresh.
+({ wt, receiver } = await serve());
 const fresh = await personal();
 const ahead = log().length;
 tab = await open(fresh, "?telemetry=1");
@@ -236,8 +231,8 @@ say(!(await visible(tab, "#telemetry")), "and shows no panel");
 await tab.close();
 await fresh.close();
 
-await nginx(false, wt);
-say((await fetch(`${PAGE}visit-report`)).status === 404, "a host at VISIT_REPORTS=0 answers 404");
+({ wt, receiver } = await serve(false));
+say((await post(aReport("x"), { from: "127.0.0.7" })) === 404, "a server with no --reports answers a report 404");
 tab = await open(context);
 say(!(await visible(tab, "#ask")) && !(await visible(tab, "#sending")), "and its page shows no choice");
 const [other] = await Promise.all([tab.waitForEvent("download"), tab.click("#report")]);

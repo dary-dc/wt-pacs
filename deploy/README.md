@@ -897,30 +897,49 @@ server passes.
 
 ## Visit reports
 
-Kept unless `VISIT_REPORTS=0` is set for the `web` service (unset, empty or `1` keep them; any other value stops the container
-at its start, naming it). Where kept, `GET /visit-report` answers 204, so the list offers its *telemetry* box and the page asks each
-user once whether to send telemetry, and each report a user chose to send (or a page opened with `?telemetry=1` sent, a lab run's) is
-one line of `/reports/visits.log` on the `visit-reports` volume, which outlives the container made anew. At `VISIT_REPORTS=0` the
-host answers 404 and the page offers telemetry nowhere: the list shows no box, the viewer no question, and `?telemetry=1` typed by
-hand shows its panel and no box that claims to send. A line: `{"at": "<ISO time>", "report": "<the report, as a JSON string>"}`, no address. What a report holds:
-[`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md) §8.
+The server keeps them; nginx only serves the page ([`../docs/adr/telemetry-in-production.md`](../docs/adr/telemetry-in-production.md)
+§10). Kept unless `VISIT_REPORTS=0` is set for the `server` service (unset, empty or `1` keep them; any other value stops the
+container at its start, naming it), and only on a certificate the browser trusts, one at `/supplied`: a beacon cannot pin a hash.
+Where kept, `server-start.sh` passes `--reports /reports` and writes `reports_url` into each transport file, so the list offers its
+*telemetry* box and the page asks each user once whether to send telemetry; each report a user chose to send (or a page opened with
+`?telemetry=1` sent, a lab run's) is one line of `/reports/visits-<UTC date>.log` on the `visit-reports` volume, which outlives the
+container made anew. With no `reports_url` the page offers telemetry nowhere: the list shows no box, the viewer no question, and
+`?telemetry=1` typed by hand shows its panel and no box that claims to send. A line: `{"at": "<UTC second>Z", "report": "<the report as
+sent, a JSON string>"}`, no address. What a report holds: the ADR's §8.
 
-What the receiver takes: a body of at most 16 KiB (a report without the reader's steps is about 1 KiB, a step about 15 bytes, and
-the page cuts its steps to fit), with no `Origin` or the page's own host's, at most 2 a minute from one address (a burst of 5) and
-**6 a minute in all** (a burst of 30). It keeps a body only if it starts `{"schema":1,` to `{"schema":6,`, holds no control byte, and
-does not start `{"schema":4,"from":"automated",`, `{"schema":5,"from":"automated",` or `{"schema":6,"from":"automated",` (a browser a WebDriver drives: a lab run's), so the line is at most twice the body
-(`escape=json` writes `"` and `\` as two bytes). **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of
-at most 32.8 kB, **about 283 MB** (derived from the limits; *corrected 2026-12-18*: about 71 MB at the 4 KiB body before schema 4,
-the widest line then measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB without steps, about
-150 MB with a thousand steps each (derived: 17 kB a line). The rates were left as they were: a visit sends at least twice, at the fill and at a hide.
+**Where the page sends it.** On the host's network (`deploy.sh`'s two files) to the server's own TCP 4433, `https://DOMAIN:4433/visit-report`;
+with `WT_PORT=443` to `https://DOMAIN:4433/id/visit-report`, where the WebSocket goes, which the page's `connect-src` names from
+`WS_URL` (§The WebSocket on 443). Published (`compose.yml` alone) through nginx's `/id/` tunnel on 443, which hands it on unread. A
+reader whose network lets only TCP 443 out sends nothing to 4433: on the host's network their report, a failed dial's included, is not
+received. **`WEB_HOST_NETWORK=1` in `deploy/.env`**, off unless set, gives them 443: `deploy.sh` adds `compose.web-host.yml`, which puts
+web on the host's network too, binding 443 on `PUBLISH_ADDR` (`TLS_ADDR`) and tunnelling `/id/` to the server's `PUBLISH_ADDR:4433`,
+and names the WebSocket and the report on `wss://DOMAIN/`; web then shares the host's network, its loopback included. ufw already
+allows TCP 443. Not run on a host (*derived*: nginx dials an address with no resolver, Docker's `127.0.0.11` being absent off the bridge).
+
+What the server takes (`server/src/transport/reports.rs`): a `POST` on any path of the WebSocket's listener, its body at most 16 KiB
+(a report without the reader's steps is about 1 KiB, a step about 15 bytes, and the page cuts its steps to fit), with no `Origin` or
+one of the page's own host (`--allow-origin` when listed), at most one each 30 s from one address after a burst of 5 (an IPv6 one by
+its /64), every request counted. It keeps a body only if it parses as a JSON object of `schema` 1 to 6 whose `from`, if any, is `user`
+or `team`, and answers 204 either way (413 too large, 403 another site, 429 too fast, 503 past the day's cap or a full queue).
+**The worst case a day is the cap, 64 MiB a file**, past which a report is answered 503 and not kept: about 2 000 lines at the widest,
+32.8 kB (measured, `lab/visit-report/rows/check-1224-in-server.txt`). A flood spends the day's cap, and the reports after it are lost
+that day. Behind nginx's tunnel (`compose.yml` alone, `--websocket-behind-proxy`) a report's address is the one nginx names in
+`X-Real-IP`, as the WebSocket's admission counts it, and a report naming none is answered 400. With `WEB_HOST_NETWORK=1` the server's
+TCP 4433 is on the host's address, where a reader could name any address it liked, so the flag is off and every tunnelled reader's
+report and WebSocket count as nginx's one address: the per-address rate and bound are host-wide there.
 
 ```bash
-docker compose exec web sh -c 'cat /reports/visits.log' | jq -r .report | jq .   # read
-docker compose exec web sh -c ': > /reports/visits.log'                         # empty
+docker compose exec server sh -c 'cat /reports/visits-*.log' | jq -r .report | jq .   # read
 ```
 
-Nothing removes a line: the log grows until the operator moves it, at most the worst case above a day. Where the reports go from
-here is being designed apart; nothing here trims, rotates or copies them.
+A day's file is closed at midnight UTC and never written again; nothing removes one. **`visits.log`**, nginx's before the change
+(lines of the same shape, `at` written `+00:00`), stays where it was, never opened by the server: read it with the day files.
+
+**Changing over a host that ran nginx's receiver:** `deploy.sh` with a commit of this change. It hands the volume's folder to the
+server's user (10001) before the start, the folder alone, so `visits.log` stays nginx's and the images before still write it on a
+rollback; the volume, its name and `VISIT_REPORTS` in `deploy/.env` carry over unchanged. A page loaded before it asked nginx with a
+`GET /visit-report`, now answered 404, so it offers nothing and sends nothing; one open across the restart that had already offered
+sends its next report to nginx, which answers 404, and that report is lost (*derived*).
 
 ## Open
 

@@ -22,6 +22,7 @@ check "$(field cert_sha256)" "$minted" "no certificate supplied: the minted one'
 check "$(field wt_url)" "https://h:4435/" "the transport file names the arm's URL"
 check "$(field client)" "ts" "no CLIENT: the transport file names the TypeScript client"
 check "$(grep -c ws_url "$T/run/dev-transport.json")" "0" "no WS_URL: no ws_url, so the WebSocket dials the transport's own host and port"
+check "$(grep -c reports_url "$T/run/dev-transport.json")" "0" "a minted certificate, which a beacon cannot pin: no reports_url, so the page offers none"
 check "$args" "after 9d --series /studies/us_cine_smoke.sbnd --cert-pem $T/certs/cert.pem --key-pem $T/certs/key.pem --port 4435" \
   "the server takes the minted certificate and the arm's flags, and restarts after RESTART_AFTER"
 check "$(readlink "$T/certs/serving.pem")" "$T/certs/cert.pem" "the probe's link names the minted certificate"
@@ -30,14 +31,24 @@ rm -f "$T/certs/cert.pem" "$T/certs/key.pem"
 mkdir -p "$T/supplied"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/supplied/key.pem" \
   -out "$T/supplied/cert.pem" -days 1 -nodes -subj /CN=h 2>/dev/null
-args="$(PATH="$T/bin:$PATH" CLIENT=wasm WS_URL=wss://h/ sh "$T/start.sh")"
+args="$(PATH="$T/bin:$PATH" sh "$T/start.sh")"
+check "$(grep -c reports_url "$T/run/dev-transport.json") ${args##* }" "0 $T/supplied/key.pem" \
+  "VISIT_REPORTS unset, as the exact server runs: no reports_url, no --reports"
+args="$(PATH="$T/bin:$PATH" CLIENT=wasm WS_URL=wss://h/ VISIT_REPORTS=1 sh "$T/start.sh")"
 check "$(field cert_sha256)" "" "a certificate supplied: no hash, so the browser verifies its chain"
 check "$(field ws_url)" "wss://h/id/" "WS_URL: one series' WebSocket under nginx's /id/"
 check "$(field client)" "wasm" "CLIENT=wasm: the transport file names it"
-check "$args" "after 0 --series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.pem --key-pem $T/supplied/key.pem" \
-  "the server takes the supplied certificate, with no timed restart"
+check "$args" "after 0 --series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.pem --key-pem $T/supplied/key.pem --reports /reports" \
+  "VISIT_REPORTS=1: the server takes the supplied certificate, with no timed restart, and keeps the visit reports"
+check "$(field reports_url)" "https://h/id/visit-report" "WS_URL: the report goes where the WebSocket does, through nginx's /id/"
 check "$(ls "$T/certs")" "serving.pem" "nothing minted"
 check "$(readlink "$T/certs/serving.pem")" "$T/supplied/cert.pem" "the probe's link names the supplied certificate"
+args="$(PATH="$T/bin:$PATH" WT_URL=https://h:4433/ VISIT_REPORTS=1 sh "$T/start.sh")"
+check "$(field reports_url)" "https://h:4433/visit-report" "no WS_URL: the report goes to the server's own TCP 4433"
+args="$(PATH="$T/bin:$PATH" VISIT_REPORTS=0 sh "$T/start.sh")"
+check "$(grep -c reports_url "$T/run/dev-transport.json") ${args##* }" "0 $T/supplied/key.pem" "VISIT_REPORTS=0: no reports_url, no --reports"
+check "$(PATH="$T/bin:$PATH" VISIT_REPORTS=yes sh "$T/start.sh" 2>&1 || true)" 'VISIT_REPORTS "yes" is neither 0 nor 1' \
+  "VISIT_REPORTS neither 0 nor 1: refused, and said"
 
 # EVERY_SERIES: one --root server over every series of /studies, the default transport file SERIES' own.
 rm -rf "$T/supplied" "$T/run"/* && mkdir -p "$T/studies"
@@ -52,6 +63,11 @@ check "$(cat "$T/run/index.json")" '["a1", "b2"]' "EVERY_SERIES: every series li
 check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')" "EVERY_SERIES: what an earlier start left is gone"
 # nginx reads the volume as another user: deploy/README.md §Several series.
 check "$(stat -c %a "$T/run/dev-transport.json")" "644" "EVERY_SERIES: the default transport file is readable by the web container"
+mkdir -p "$T/supplied" && cp "$T/certs/cert.pem" "$T/certs/key.pem" "$T/supplied/"
+args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 VISIT_REPORTS=1 SERIES=b2 WT_URL=https://h:4433/ sh "$T/every.sh")"
+check "$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' "$T/run/a1/dev-transport.json") ${args##* }" "https://h:4433/visit-report /reports" \
+  "EVERY_SERIES and a supplied certificate: each series' file names the one reports_url, and the root server keeps them"
+rm -rf "$T/supplied"
 args="$(PATH="$T/bin:$PATH" SERIES=b2 sh "$T/every.sh")"
 check "$(ls "$T/run")" "dev-transport.json" "one series again: the earlier start's series are gone"
 check "$(stat -c %a "$T/run/dev-transport.json")" "644" "one series: the transport file is readable by the web container"

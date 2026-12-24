@@ -1,5 +1,5 @@
 # Both halves, unattended. The browser reaches the page on 8765 (or 443 over TLS), the transport on UDP 4433 directly
-# (nginx has no QUIC upstream) and the WebSocket through nginx on 443. Variables: deploy/README.md.
+# (nginx has no QUIC upstream) and the WebSocket and the visit reports through nginx on 443. Variables: deploy/README.md.
 x-build: &build { context: .., dockerfile: deploy/Containerfile, args: { REGISTRY: "${REGISTRY:-docker.io/library}", SERVER_FEATURES: "${SERVER_FEATURES:-}", WEB_SET: "${WEB_SET:-product}", VIEWS: "${VIEWS:-view}" }, secrets: [build_ca] }
 services:
   server:
@@ -18,11 +18,13 @@ services:
       CLIENT: "${CLIENT:-ts}"
       EVERY_SERIES: "${EVERY_SERIES:-}"
       WS_URL: "${WS_URL:-wss://127.0.0.1/}"
+      VISIT_REPORTS: "${VISIT_REPORTS:-1}"
     command: ["--websocket", "--websocket-behind-proxy"]
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/run/wt-pacs:z"
       - "${TLS_DIR:-./no-tls}:/supplied:ro,z"
+      - "visit-reports:/reports:z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:4433:4433/udp"
     # At most SERVER_CPUS of the host's cores, a guess: deploy/README.md §Container settings.
@@ -40,13 +42,11 @@ services:
     environment:
       SERIES: "${SERIES:-us_cine_smoke}"
       WT_URL: "${WT_URL:-https://127.0.0.1:4433/}"
-      VISIT_REPORTS: "${VISIT_REPORTS:-1}"
       WS_UPSTREAM: "server:4433"
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/srv/wt-pacs/wt:ro,z"
       - "${TLS_DIR:-./no-tls}:/tls:ro,z"
-      - "visit-reports:/reports:z"
     ports:
       - "${PUBLISH_ADDR:-127.0.0.1}:8765:8765"
       - "${PUBLISH_ADDR:-127.0.0.1}:${TLS_PORT:-443}:443"

@@ -1,12 +1,10 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
 export const SCHEMA = 6;
-/** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, deploy/nginx/visit-report.conf. */
+/** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, server/src/transport/reports.rs. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
 export const MOST_STEPS = 2048;
-/** Where the host keeps reports: a GET answered 204 offers it, a POST is one report. The receiver's name: deploy/nginx/visit-report.conf */
-export const ENDPOINT = "/visit-report";
 const CHOICE = "wt-pacs.telemetry-steps";
 /** The choice under the words without the steps: its no stands, its yes is asked again. */
 const CHOICE_BEFORE_STEPS = "wt-pacs.telemetry";
@@ -99,9 +97,6 @@ const LINK_TYPES = ["bluetooth", "cellular", "ethernet", "mixed", "none", "other
 /** A connection's type as the report holds it: the Network Information API's word, `other` for any other, null where the browser has none. */
 export const linkTypeOf = (type) => (type === undefined ? null : LINK_TYPES.includes(type) ? type : "other");
 
-/** Whether this host keeps reports; asked once, after the first picture. */
-export const offered = (get = fetch) => get(ENDPOINT, { cache: "no-store" }).then((r) => r.status === 204, () => false);
-
 export const softwareRenderer = (name) => /swiftshader|llvmpipe|software|basic render/i.test(name);
 
 /** An error as a code, its words before the first colon: the rest can carry a URL. */
@@ -182,8 +177,8 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
   return report;
 }
 
-/** One safelisted text body, so no preflight; false where the browser refused it (its keepalive budget, 64 KiB). */
-export const send = (report, beacon = (url, body) => navigator.sendBeacon(url, body)) => beacon(ENDPOINT, JSON.stringify(report));
+/** One safelisted text body to the transport file's `reports_url`, so no preflight; false where the browser refused it (its keepalive budget, 64 KiB). */
+export const send = (report, url, beacon = (to, body) => navigator.sendBeacon(to, body)) => beacon(url, JSON.stringify(report));
 
 /** The report as a file the browser saves: indented JSON, nothing opened. */
 export function download(report, doc = document) {

@@ -1,5 +1,5 @@
 # The static host for the viewer, answering as server/dev-server.py does in development: deploy/README.md.
-# SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET are substituted at container start.
+# SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS and WEBSOCKET are substituted at container start.
 
 # A re-packed catalog or an edited page must not be read stale from a heuristic cache;
 # nginx's ETag and Last-Modified make each revalidation a 304.
@@ -9,31 +9,11 @@ map $sent_http_content_type $revalidate {
     default             "";
 }
 
-# Visit reports, VISIT_REPORTS: one JSON line each, the body escaped, no address kept: docs/adr/telemetry-in-production.md §4.
-log_format visit_report escape=json '{"at":"$time_iso8601","report":"$request_body"}';
-# Kept: a report, no control byte in it, so escape=json at most doubles it; a day's worst case, deploy/README.md §Visit reports.
-# The first regex that matches wins: an automated visit is not kept.
-map "$request_method $status|$request_body" $visit_kept {
-    "~^POST 204\|\{\"schema\":[4-6],\"from\":\"automated\","  0;
-    "~^POST 204\|\{\"schema\":[1-6],[^\x00-\x1f]*\}$"      1;
-    default                                             0;
-}
-# A POST with an Origin other than the page's own host is another site's.
-map "$http_origin|$http_host" $visit_foreign {
-    "~^\|"                       0;
-    "~^https?://([^|/]+)\|\1$"  0;
-    default                      1;
-}
 # HSTS on 443 alone, since RFC 6797 §7.2 forbids it over plain HTTP: deploy/README.md §Why each step.
 map $https $hsts {
     on       "max-age=31536000";
     default  "";
 }
-# Never connected to: proxy_pass reads a report's body into $request_body, then finds no live server: docs/adr/telemetry-in-production.md §4.
-upstream visit_report_body { server 127.0.0.1:9 down; }
-# Addresses are held in memory to limit their rate, never written.
-limit_req_zone $binary_remote_addr zone=visit_report_each:1m rate=2r/m;
-limit_req_zone $server_name        zone=visit_report_all:64k rate=6r/m;
 
 server {
     listen       ${HTTP_LISTEN};
@@ -99,7 +79,6 @@ server {
         alias /srv/wt-pacs/wt/index.json;
         default_type application/json;
     }
-${VISIT_REPORT}
 ${WEBSOCKET}
     location / { return 404; }
 }

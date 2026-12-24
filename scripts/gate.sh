@@ -121,13 +121,10 @@ if part product; then
   step "deploy: every module the web image's files name is in it"
   run 1 sh deploy/web-files_test.sh
 
-  step "deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value"
+  step "deploy: the web host listens on 443 of TLS_ADDR when set, of every address when not; WS_URL's origin joins connect-src; anything else refused"
   run 1 sh deploy/entrypoint_test.sh
 
-  step "deploy: the web host keeps a report of schema 1 to 5, never an automated visit's"
-  run 1 "$PYTHON" deploy/visit_kept_test.py
-
-  step "deploy: both servers serve the WebSocket under compose.yml, alone and with compose.host.yml, the pair's profile on"
+  step "deploy: the one server serves the WebSocket under compose.yml, alone and with compose.host.yml; only it keeps reports; it takes its reader from nginx only where nginx alone reaches it; web on the host's network"
   if docker compose version >/dev/null 2>&1; then
     run 1 "$PYTHON" deploy/compose_test.py
   else

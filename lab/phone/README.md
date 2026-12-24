@@ -150,7 +150,8 @@ pair by pair. Those are read from the rows.
 view from ffmpeg's libaom, its exact series from OpenJPH's `ojph_compress`, `OJPH_COMPRESS=`, and its level series),
 every server on loopback with a WebSocket, as one series and again as a host of several (`dev-server.py
 --series-dir`, the shape `deploy` takes with `EVERY_SERIES`), where it checks that the start without `--series` is
-refused. Both hosts offer visit reports (`--visit-reports`), and the run fails if any arrives. It checks the driver
+refused. Every series server keeps visit reports (`--reports`) and its transport file names `reports_url`, so both
+hosts offer them, and the run fails if any arrives. It checks the driver
 and its rows and times nothing: on so small a frame `delivery=level` falls back to the exact series, which the row's
 `report.series.delivery` says, and on loopback the fill ends before J's *filling* press lands, so that arm is not
 exercised as itself (its `presses[].filled` says so); no phone, `am start`, radio or deploy image was run.
