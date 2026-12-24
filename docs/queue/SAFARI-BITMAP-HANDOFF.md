@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:19 UTC
-heartbeat: 2026-12-24 03:28 UTC
+heartbeat: 2026-12-24 03:36 UTC
 by: h45S5hXB
-outputs: claude/safari-bitmap-handoff, e102c72a3, PR 796
+outputs: claude/safari-bitmap-handoff, 6661f596d, PR 796
 
 ## Resume
 
+2026-12-24 03:36 UTC: 6661f596d: §5 counted run 51497424167 (Safari freed: checks 12/12, 0 of 72 waits; Chrome cine +3.7-4.1 ms, two modes in both trees); §6 re-check pre-registered, run 51501814180 in progress. Next: §6 results, §7 verdict, design.md, line doc, PR 796 body, done.
 2026-12-24 03:28 UTC: Counted run 51497424167 at 9ff9ffed7 still in progress (03:40). Next: rows to lab/safari-draws/rows/handoff/, handoff_summary.py, §5-§6, form B commit.
 2026-12-24 03:08 UTC: Counted run 51497424167 at 9ff9ffed7 in progress; 51497631495 (a summary script's push) cancelled. Setup: Safari after 0 of 72 points over 10 s (before 31), Chrome cine paint median +7 to +15 ms after (bound broken: form B per §1). Next: rows, §5-§6, form B commit.
 2026-12-24 03:07 UTC: Setup run 51492605436 rows committed (check arms void: KeyError fill, fixed 9ff9ffed7). Counted run 51497424167 at 9ff9ffed7 in progress. Setup shows Safari after: no loss, stand-in 6/6; Chrome cine paint ~+12 ms after. Next: rows to lab/safari-draws/rows/handoff/, §5-§6.
