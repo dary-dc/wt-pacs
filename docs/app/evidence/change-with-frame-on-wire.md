@@ -117,3 +117,51 @@ asked (the visit moves on to slice 40).
 asked slice; the plain twin's kept here (pair 1) at the same
 moment still shows a picture. In some, the emulator's own *System UI
 isn't responding* dialog is over the view (the emulator's, not the app's).
+
+## Compose, counted run (measured 2026-12-24)
+
+Run `51510111210` at `884774e2c`, 3 pairs in the seeded order, the bucket at 4 844 kbit/s. Rows:
+[`run-51510111210-884774e2c/compose/`](change-with-frame-on-wire/run-51510111210-884774e2c/compose/) (`verdict.jsonl`
+is `verdict.py compose`). Wi-Fi went 0.10–0.28 MB into the fill and came back 12.6–12.7 MB into it, both well short of
+the twin's 70.1 MB: every change on the wire. No miss.
+
+| pair | change visit: fill exact | re-dials | bytes sent ÷ the twin's | fill, change ÷ twin |
+| --- | --- | --- | --- | --- |
+| 1 | 56 of 56, 0 not exact | one per change (2) | 1.467 | 170 s ÷ 119 s |
+| 2 | 56 of 56 | one per change (2) | 1.492 | 172 s ÷ 118 s |
+| 3 | 56 of 56 | one per change (2) | 1.368 | 158 s ÷ 118 s |
+
+The twins sent 70.1 MB each, 1.034 bytes for each byte of the series (67.8 MB): every frame once plus the headers.
+The setup run's one pair read 1.616.
+
+**Every frame arrives, exact; about 0.4 of the fill is sent a second time.** In the 20 s on cellular the leg carried
+12.6 MB, the bucket's whole rate, so the loss itself cost little that the bucket can show. The excess, 26–35 MB, comes
+after Wi-Fi's return. *Theory, from the core's code* (`lab/compose-app/core/src/lib.rs` `sessions`, at `91cd4ac4e`):
+at the system's word the new session is dialled and asks every owed frame again, while the old one's downloader is only
+dropped 2 s later and its connection is not closed; at Wi-Fi's return the old session is on cellular, still up, so the
+server goes on sending it what it was asked. At Wi-Fi's loss the old connection is dead and sends nothing further.
+
+**Meanwhile** (a screenshot 1 s after each change): frame 0 stays drawn, 6 of 6.
+
+**Beside the question**: each plain twin, idle after its fill, saw its session end and dialled again three times at
+~30 s intervals (148, 179, 209 s): the trial core keeps no idle session alive.
+
+## Verdict (scope: one emulator, the shapes above)
+
+| way | a change with a frame on the wire |
+| --- | --- |
+| the page kept with the port (c), and the part a and b share | Wi-Fi lost: **the frame is lost**, 6 of 6, its bytes paid; Wi-Fi back: exact, once, 1.001× |
+| the WebView's own HTTP/3 (e) | moved with the body on the wire, 40 of 40; nothing asked again (stand-in page) |
+| Compose (the ways with no web view) | exact 56 of 56 at both changes; **1.37–1.49× the bytes** |
+
+Two fixes follow, each with its review: the downloader owes a frame whose stream ended short when its link died; the
+Rust session closes the old connection once the new one has asked its frames again.
+
+## In plain words, for the owner
+
+We cut the emulated phone's Wi-Fi while a picture was half-way down the line, and gave it back the same way. Android's
+own web view using HTTP/3 just carried on. The app that keeps today's web page and fetches through a native part lost
+the half-sent picture when Wi-Fi went: the page called it a broken frame and never asked for it again, so the screen
+stayed black on that slice; the next one came fine. The app with no web page got every picture right but downloaded
+about 40% of the series twice when Wi-Fi came back, because it opened a new connection without closing the old one.
+Both are small, named fixes. None of this is a phone's timing; iOS cannot be tested this way on a simulator.
