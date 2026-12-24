@@ -6923,6 +6923,7 @@ Blind, §Reviews. Attack first whether the two clocks are the same clock.
 *Checked by:* the phone's commands dry-run against the emulator; nothing timed quoted. Ends with the plain-prose explanation for the owner.
 
 *Amended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24 20:55:* its findings B2 and M2. The memory and processor run gets a phone decision table pushed before it runs, with the bound `docs/app/decision.md` §4 would act on; a kill of the page is counted as the refuting outcome, not voided; the fixture a study's series, named with its limit. In the WebView arm a false `crossOriginIsolated` is reported as a result with the WebView's version, not a void.
+*Amended by PHONE-PLAN-NATIVE-FIX, 2026-12-24 21:20:* the page's §A3 holds the phone decision table (a kill counted as refuting; above 2.5 × Compose's peak PSS refutes "as the emulator"; 2.12 × or under stands), run on `dbts_a1` as written, then on the largest demo series named with its frames and bytes. One cell more, §A5 (the decision page's item 5): the shell's page with the server's UDP port dropped at the lab host for the cell, 5 visits, void when a QUIC session reached the server; say whether the shell lets the page fall back to its WebSocket at all. Past its build, its review appends the row for A5.
 
 ### APP-SHELL-PHONE-CELL-REVIEW
 
@@ -6935,6 +6936,7 @@ Blind, §Reviews. Attack first any step where the phone's run would differ from 
 *Checked by:* tests mutated; emulation behaviour only. Ends with the plain-prose explanation for the owner.
 
 *Amended by PHONE-PLAN-NATIVE-REVIEW, 2026-12-24 20:55:* its finding M3. `F` in place of `D1` changes `native-migration.md` §5.3's Wi-Fi-appears rule (E-os − D1) into a comparison no page pre-registered: `F` sits beside `D1`, or the rule is re-registered before the run, said in the row's page.
+*Amended by PHONE-PLAN-NATIVE-FIX, 2026-12-24 21:20:* `F` beside `D1` (the page's §B3: the rule is not re-registered). One arm more for the decision page's item 2: `E-os` with a QUIC keep-alive, its interval stated with its reason, reported beside `E-os` with no rule of its own. N's arm costs 1.2 GB (two arms at 2.4 GB, the 12-23 sheet §N), not the findings' 0.6. Past its build, its review appends the row for the keep-alive arm.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW
 
