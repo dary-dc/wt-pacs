@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 03:27 UTC
-heartbeat: 2026-12-24 03:27 UTC
+heartbeat: 2026-12-24 03:35 UTC
 by: 6RW5Kvxq
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Blind review (§Reviews) of claude/nearby-small-window 2ef69c294, PR 802; not me
 
 ## Resume
 
+2026-12-24 03:35 UTC: 2026-12-24 03:35 UTC: plan pushed; protocol-before-rows checked (7539788a2 02:31:57, first row 02:32:29); table recomputed from rows, matches; mutant 'old in-place harness' re-run: the new burst test PASSES on it (claim refuted, rerunning to confirm; one run hung); next: downloader mutant, findings file in docs/queue/NEARBY-SMALL-WINDOW-REVIEW/findings.md
 2026-12-24 03:27 UTC: claimed. Next: the brief.
 
 ## Result
