@@ -4,6 +4,19 @@ heartbeat: 2026-12-24 13:20 UTC
 by: 2bKsTQtB
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: a blind review of PR 817 (`claude/server-bound-address` 7145fc00b) against its brief and plan.
+1. Read the diff against its merge base with `claude/release-v0`; list every file touched, flag any outside the brief.
+2. Form: is `BoundServer::bind`/`local_addr`/`serve` the simplest split? Look for a simpler one (e.g. a free function
+   returning `(SocketAddr, impl Future)`); a blocker only if the simpler one is clearly simpler and removes code.
+3. `main.rs` behaviour: same flags, same banner bytes for a nonzero port, same exit; `run_server` = bind then serve.
+4. Probes: grep the branch for every bind-then-drop of a port (`TcpListener::bind`/`UdpSocket::bind` on `:0` then a number
+   passed on) in `client/native`, `lab/switch-client`, `server/tests/probe.rs`; the server's own fixture is SERVER-TEST-PORTS's.
+5. Rerun the claims: series-server, native-client and switch-client tests; redo the two port-0 mutants and the banner mutant.
+6. `--websocket` with port 0: read what TCP binds and check the claim. Line doc size on the merged scratch tree.
+7. CI's gate on the PR's head, read. Ends "ready to merge: branch, commit" or fix rows + review rows appended.
+
 ## Resume
 
 2026-12-24 13:20 UTC: claimed. Next: the brief.
