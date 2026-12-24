@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 02:03 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 02:16 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -5162,6 +5162,8 @@ the body left unread red. No host, no phone.
 Blind, §Reviews.
 
 ### BY-HAND-NO-INNER (appended by REPORTS-WITHOUT-LOOPBACK, 2026-12-23)
+
+*Put back 2026-12-24, 02:17 UTC:* PR 772 is in `claude/release-v0` at `8d8f81d40` (PR 782) and `image.yml` is green there; the earlier status file, blocked with no work done, is in the ledger's history. A rehearsal of the private guide on the lab host at this commit needed no changed command.
 
 *Found:* PR 772 keeps visit reports with no hop (`proxy_pass` to an upstream with no live server, ADR §4 corrected 2026-12-23), but
 `deploy/BY-HAND.md` renders the receiver from the published web image, so it keeps `INNER` and the site's plain listen on
