@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:20 UTC
-heartbeat: 2026-12-24 05:20 UTC
+heartbeat: 2026-12-24 05:25 UTC
 by: aSb5EwA6
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Output: docs/queue/APP-CHANGE-WITH-FRAME-OWED-REVIEW/findings.md; blockers appen
 
 ## Resume
 
+2026-12-24 05:25 UTC: Read and recomputed: page before run (8bbbe845c 04:05:58, counted run 51510111210 04:33:50), verdict.py reproduces both verdict.jsonl, HTTP/3 rows hold. Found M1 (port's 1.000x bytes paid is the emulator NAT buffering, outside fixture), m's. Next: findings.md, fix row + review appended, done.
 2026-12-24 05:20 UTC: claimed. Next: the brief.
 
 ## Result
