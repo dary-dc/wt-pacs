@@ -78,3 +78,15 @@ after an idle timeout is one round trip and more (*theory*) and could be measure
 nothing; now it reconnects only when the reader asks for an image it does not have. Keeping one connection alive
 instead was tried side by side on an emulator and was no faster there, so the simpler fix stays. On a real phone the
 first image after a long pause may wait one extra round trip; that is not measured.
+
+## The desktop window (2026-12-24, behaviour only)
+
+The window (`client/native/src/window.rs`, `--paint-thread view` and `core`) ran `download` on one session and ended
+the process on its error. *Measured* (behaviour, a CI runner, loopback, the server's idle timeout 300 ms):
+`view::tests::the_windows_downloader_answers_after_an_idle_timeout` on that path (`f37ce6283`, run 51538063968) fails
+with `Ok(Err(connection lost: timed out))` while the viewer is idle, so the window, *by reading*, exits about 30 s after
+its reader last asked. The fix is rule **a** in the window's downloader, `native_client::view::redialling`; on the fix
+(`6fa29e7f2`, run 51539102795) the test passes and the gate's native part is green with nothing skipped, the window
+under Xvfb with every paint thread among it. `sessions` was not reused: it would need the
+cache, the depth and the bounded read as three more parameters at its four callers, and it retries a failed dial where
+the window ends. No time from this is a reader's; the `ui` paint thread fills the series once and is unchanged.
