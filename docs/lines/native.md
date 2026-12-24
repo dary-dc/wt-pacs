@@ -19,7 +19,7 @@ only where it beats the browser on a measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **The cases only a reconnect serves** (2026-12-24, `claude/reconnect-cases`, draft PR into `claude/release-v0`):
+* **The cases only a reconnect serves** (2026-12-24, `claude/reconnect-cases`, draft PR 821 into `claude/release-v0`; its review's blocker fixed 12-24, the pause rate 2.1 to 5.2 an hour):
   [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md) and `lab/visit-report/pauses.py`;
   owed: the owner's run of the script on the deployment's visit reports.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
