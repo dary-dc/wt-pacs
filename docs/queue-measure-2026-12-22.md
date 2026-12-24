@@ -72,6 +72,10 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-6-REVIEW | 12-24 09:30 | RELEASE-GATHER-6 done | blind, §Reviews; not merged | 12-24 16:00 |
 | GATHER-6-LEFT-OUT (appended by RELEASE-GATHER-6, 12-24) | 12-24 09:56 | — | `claude/release-gather-6` merged into each of `claude/lab-stamps-out`, `claude/visit-records-switches`, `claude/reports-in-server-build`, `claude/nearby-strip-design`; PRs 805, 798, 795, 799 updated | 12-26 12:00 |
 | GATHER-6-LEFT-OUT-REVIEW | 12-24 09:56 | GATHER-6-LEFT-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" for each | 12-26 20:00 |
+| NEARBY-WINDOW-ON-GATHER-6 (appended by GATHER-6-LEFT-OUT, 12-24) | 12-24 10:25 | — | `claude/release-gather-6` merged into `claude/nearby-strip-design`, the re-dial's repeated fill fixed; PR 799 updated | 12-27 12:00 |
+| NEARBY-WINDOW-ON-GATHER-6-REVIEW | 12-24 10:25 | NEARBY-WINDOW-ON-GATHER-6 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
+| REPORTS-BEHIND-TUNNEL (appended by GATHER-6-LEFT-OUT, 12-24) | 12-24 10:25 | — | `claude/release-gather-6` merged into `claude/reports-in-server-build`, the report's address behind nginx's tunnel; PR 795 updated | 12-27 12:00 |
+| REPORTS-BEHIND-TUNNEL-REVIEW | 12-24 10:25 | REPORTS-BEHIND-TUNNEL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -6383,6 +6387,45 @@ telemetry fields `mediaReads`, `boot` against 751's `resumedAt`, `recycledAt` in
 in its own branch, `claude/release-gather-6` merged in (no rebase, no force-push), both sides kept: the union of fields; one schema number for 798 and 807's
 fields together, the next one; 795's report receiver with 811's single server; 802's tests on `windowOf`. A conflict that asks a choice of behaviour stops that
 branch, named. *Checked by:* each branch's own tests and its review's mutants redone on the merged tree; CI's gate at each tip. Then a later gather takes them.
+
+### NEARBY-WINDOW-ON-GATHER-6 (appended by GATHER-6-LEFT-OUT, 2026-12-24)
+
+*Found* (GATHER-6-LEFT-OUT): `claude/release-gather-6` `f177083f8` merged into `claude/nearby-strip-design` `abd422761` conflicts in text only (the
+import line of `controller.test.mjs`: the union `decodedBytes, memoryWindow, openingWant, wantOrder, windowOf`; design.md's *nearby* row; `client.md`),
+but on the merged tree `client/view/window.test.mjs` fails twice, each side alone green. (1) 802's "a want held by a re-dial asks no acknowledged
+frame again", W = 16: frame 24 on the wire 12 times. Read with a probe: `connect()` in `downloader.js` runs `if (!opening) issueFill()` once for each
+command that waited on the dial, so 12 wants held by one dial with no run riding it issue 24–27 twelve times, each ending the last; 799's want ending
+at its last index (`wholeGroups(…, true)`) is what leaves the dial without a run. Moved inside the shared `dialling` promise, that test passes (tried,
+not committed). (2) 799's census (the file's last test, "g 8 split" 1153 places) also finds g 1 split 2670, g 1 not-here 742, g 1 strays 640, g 8
+not-here 813, g 8 strays 727 places, with or without (1)'s change: the census was counted on the harness before 802's (each message its own task)
+and before its want set before the wait. *Decides:* whether 799's window in frames holds on the release's downloader. *Plan, simplest first.* Merge
+`claude/release-gather-6` in (no rebase, no force-push), the import union; fix (1) so a dial issues its fill once (what it removes: the per-caller
+issue); then rerun the census on the merged tree and name each new place's cause: the harness's message timing, so the expectation changes with
+the reason in the test's doc comment; or behaviour, so its fix in the simplest form, or a stop named for the owner. *Checked by:* window, controller,
+presets, view and downloader tests; 802's and 799's reviews' mutants redone; (1)'s test fails before the fix (as found); CI's gate on a
+`claude/release-*` mirror of the tip (the gate runs on push only there).
+
+### NEARBY-WINDOW-ON-GATHER-6-REVIEW
+
+Blind, §Reviews.
+
+### REPORTS-BEHIND-TUNNEL (appended by GATHER-6-LEFT-OUT, 2026-12-24)
+
+*Found* (GATHER-6-LEFT-OUT): merged into `claude/reports-in-server-build` `b2fd25117`, 19 files conflict. `server.rs`'s are fields only (both kept:
+`reports`, `websocket_behind_proxy`), but `websocket.rs` asks a choice. 816 (#792) has nginx tunnel every WebSocket on 443 to the server's listener,
+which takes a reader's admission place at the upgrade by `X-Real-IP` (`--websocket-behind-proxy`); 795 serves that listener on hyper, takes reports
+there with a rate per TCP peer, and removes nginx's receiver. Merged as is, behind the tunnel every report counts as nginx's one address (the flaw #792
+fixed for admission), and neither side says whether the page's `reports_url` goes through the tunnel or to 4433. *Decides:* where a report is received
+under the tunnel. *Plan, simplest first.* (a) The report rides the tunnel as the WebSocket does: under `--websocket-behind-proxy` the report's rate
+counts `X-Real-IP` (a report naming none refused 400, as a dial is), `reports_url` on the page's own origin; one address rule for both. (b) Reports
+straight to 4433: ruled out where only nginx reaches 4433, #792's condition. Merge `claude/release-gather-6` in (no rebase, no force-push), both sides
+kept elsewhere (compose without `exact` per 811, the entrypoint tests, the gate's lists, the docs). A choice past (a) stops for the owner, named.
+*Checked by:* `cargo test -p series-server`, 795's report tests and one new (behind the proxy, two readers' reports counted apart; fails before);
+795's review's mutants redone where the merge touched; the deploy tests; CI's gate on a `claude/release-*` mirror of the tip.
+
+### REPORTS-BEHIND-TUNNEL-REVIEW
+
+Blind, §Reviews.
 
 ### TO-DECIDE-12-24 (the coordinating session, 2026-12-24)
 
