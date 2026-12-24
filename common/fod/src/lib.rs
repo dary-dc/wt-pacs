@@ -22,7 +22,6 @@ pub enum FodMsg {
     },
     EndStream,
     EndSession,
-    /// Lab only: the frames wanted, in order, as inclusive ranges, descending when the first end is the larger; replaces the last.
     #[cfg(feature = "want")]
     Want {
         order: Vec<[u32; 2]>,
