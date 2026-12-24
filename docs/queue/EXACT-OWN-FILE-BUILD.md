@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 20:27 UTC
-heartbeat: 2026-12-24 21:40 UTC
+heartbeat: 2026-12-24 21:50 UTC
 by: GDBfhEJW
-outputs: claude/exact-own-file 5ada02cb4
+outputs: claude/exact-own-file 5ada02cb4, PR 833 (draft, into claude/one-downloader-trial); fix row EXACT-OWN-FILE-DIAL-FIX
 
 ## Resume
 
@@ -18,3 +18,12 @@ outputs: claude/exact-own-file 5ada02cb4
 2026-12-24 20:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Built on `claude/exact-own-file` (from `a7a7cad43`), draft PR #833 into `claude/one-downloader-trial`, not merged. Under `--root` the view's session names the exact series' file with `?exact=/<Study>/<Series>`. An entry `≥ N` is read from that file at `i − N` through a reader of its own, and N is the view's frame count, so `--exact-from` is removed. A missing file serves the view and refuses asks `≥ N`. Server net +28 lines (+57 −29); client +6 −1, under `oneDownloader` only. Each new test was mutated and failed.
+Measured (pre-registered `d94d25f07`; `lab/one-bundle/rows/files-1224.jsonl`; 180 visits, 0 errors, 2 void): EF (two files) against E (one bundle), the round-paired median Δ in ms.
+CLEAN: press +1 [−2, +8], first picture −4 [−16, +22]; EF ties E.
+LOSS, named not decided before the count: press −5 [−55, +43], first picture −5 [−11, +5], bytes the same; within every margin.
+Found: the page's dial now waits for the pair's fetches, so E's and EF's first picture on LOSS is +0.10 s behind REL. Fix row EXACT-OWN-FILE-DIAL-FIX and its review appended.
+Gate: it fails at check_links on three links already broken at `a7a7cad43`. The rest of the gate is OK with those links unlinked in the work tree only; both logs are in the status folder.
+Fixtures: `dbts_b1` and `dbts_b1-q8-g8`, coded here; one 4-vCPU container, headless Chromium, the link relay. These are container times between interleaved arms, never a reader's wait; no phone.
+For the owner: as you asked, the lossless frames now stay in their own file and the single downloader names that file when it connects. Measured, it is as fast as the one-file build and sends the same bytes, for about 28 more server lines. One delay to the first picture (about 0.1 s on the lossy link) was found and is queued to fix.
