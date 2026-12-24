@@ -809,6 +809,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | WS-TUNNEL-ONE-ADDRESS-FIX-REVIEW (appended by WS-TUNNEL-ONE-ADDRESS-REVIEW, 12-24) | 12-24 06:30 | WS-TUNNEL-ONE-ADDRESS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-FIX (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24: B1 a silent accepted session spends no try, re-dialled for ever; B2 the lab suite flaky at the change) | 12-24 01:44 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24) | 12-24 01:44 | NATIVE-SHARED-SWITCH-PARTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| SWITCH-CLIENT-REASK-FLAKE (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24: a lab test failing 3–5 of 18 runs before and after the change) | 12-24 07:40 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-28 12:00 |
+| SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 12-24) | 12-24 07:40 | SWITCH-CLIENT-REASK-FLAKE done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -5579,6 +5581,22 @@ unless the dial's path in them changes (say which). No phone.
 
 Blind, §Reviews: B1, B2, M1 to M3 and m1 each closed or said why not, the lab suite rerun tip and base interleaved, CI's gate read on
 the tip, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SWITCH-CLIENT-REASK-FLAKE (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 2026-12-24)
+
+*Plan.* `lab/switch-client`'s `run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials` fails
+("run: handshake") 5 of 18 whole-suite runs at `2f8e2b6ad`, 3 of 18 at `1847dba7b`, 4 of 18 at `eac1dd580` (one cloud
+container, `docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv`). Find the cause first, as that row found the
+slow-link test's (a relay dropping datagrams, `shared-switch-parts.md` §7): the test's fixture, or the client's dial under
+the make-before-break arm. Simplest form: the fixture fixed if it is the fixture; a fix row of its own if the client.
+Checked by: the suite 18 runs before and after, interleaved, the counts in `shared-switch-parts.md`; the fixed test
+mutated against the claim it makes. Whether `cargo test -p switch-client` belongs in `scripts/gate.sh` (it is not there)
+said in one line. No phone.
+
+### SWITCH-CLIENT-REASK-FLAKE-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX, 2026-12-24)
+
+Blind, §Reviews: the cause shown, the counts rerun interleaved, nothing else changed. Ends "ready to merge: branch,
+commit" or fix rows.
 
 ### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
 
