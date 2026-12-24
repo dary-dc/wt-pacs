@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (each way judged on cost, upkeep and exposure; the page's needs against every way). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -29,6 +29,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+* **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
+  33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
+  not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Its blind review next, then the probe.
 
 ## Owed
 
