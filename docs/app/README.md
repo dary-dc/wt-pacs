@@ -3,7 +3,8 @@
 A subproject started 2026-12-23 at the owner's word; documents and lab trials only so far: the reader's viewer in an app on
 Android and Apple devices, so that it goes on across a network change. It starts from zero and is not the October
 native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
-evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*). The work in flight:
+evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
+rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal
@@ -50,6 +51,11 @@ Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what 
 On iOS every way re-dials after a long absence: a suspended app's sockets may be taken (*WA* §5.12). The loopback has
 no head start over the scheme and the port: none binds against the network on one phone, and on iOS only it breaks at
 every return (*WA* §5.13).
+
+Cost, upkeep and exposure, judged per way ([`evidence/routes-compared.md`](evidence/routes-compared.md)): the server's
+cost per transport is measured (any QUIC 6–13 × the WebSocket's processor time a MB, about twice its memory; runners,
+N ≤ 16), the phone's is not for any way; the page kept rests on web views updated outside our release, no web view
+moves TLS and the decoders into our own process.
 
 Nothing is eliminated: each constraint found fixes where the work goes, not whether the way can be built (*WA* §The
 answer).

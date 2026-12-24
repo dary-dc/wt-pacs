@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-23 (every iPhone way listed from zero, §9). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -24,6 +24,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   shorter, the Rust bindings; read, not run; on `claude/app-options`, PR 707. Reviewed blind, three blockers; fixed
   2026-12-23 (every way's copies to App Store, five rows added, an advocate per finalist), its fix review next. Two
   trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
+
+* **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md), a row
+  per way and sub-option on what it keeps, its transport's server cost (NATIVE-LOAD-RUN), who maintains each
+  dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR 707; its blind
+  review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 
 ## Owed
 
