@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 10:11 UTC
-heartbeat: 2026-12-24 10:14 UTC
+heartbeat: 2026-12-24 10:15 UTC
 by: zJMA58RK
-outputs: (none yet)
+outputs: claude/release-loaded-silence-review (CI gate on b0aea33ac, run 51563473862)
 
 ## Plan
 
@@ -18,6 +18,7 @@ and whether PR 788's new commits change nothing outside the brief. Checks, simpl
 
 ## Resume
 
+2026-12-24 10:15 UTC: gaps rerun running (gaps-rerun.tsv in the review dir; bg). CI gate on the tip: own branch claude/release-loaded-silence-review at b0aea33ac, run 51563473862. Next: mutants at the tip after the runs, findings.
 2026-12-24 10:14 UTC: Built before (49d5e43e4 + 514a913b5's messages + gap.py) and after (b0aea33ac + gap.py) in scratch. Running gaps 18 rounds: python3 -I docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/runs.py <scratch>/bins gaps gaps-rerun.tsv. Next: commit tsv, 3 mutants at the tip, gate, findings.
 2026-12-24 10:12 UTC: Read: the row's commits 514a913b5 (test messages only) and b0aea33ac (docs); raw rows recomputed (cpu before drops 7684-65487, not 55051-65487: m1). Next: build before 49d5e43e4+514a913b5 diff and after b0aea33ac, both with gap.py, run the row's runs.py gaps mode (seed changed) into docs/queue/SWITCH-CLIENT-LOADED-SILENCE-REVIEW/
 2026-12-24 10:11 UTC: claimed. Next: the brief.
