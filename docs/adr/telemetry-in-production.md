@@ -31,7 +31,7 @@ row 264, `de81c89` (R), and back to [`client/telemetry/`](../../client/telemetry
 | fill end, every frame here | `fillMs`, same file |
 | per frame: ask, last byte, dispatched, decode start and end | `stamps`, `client/transport/downloader.js` and `client/decode/decoder.js` |
 | frames checked, by decoder path: exact, not, unchecked; the rescued (`mismatchOn`) | `stats().exact`, `client/transport/consumer.js`; `seen`, `viewer.js` |
-| resumes, recycles | `stats().resumedAt`, `recycledAt` |
+| resumes, recycles | `telemetry()`'s `resumedAt`, `recycledAt` (`stats()` until 2026-12-22) |
 | errors | `errors`, `viewer.js`, as free text |
 | the dial | **not stamped**: the downloader's `started` resolves the consumer's ready promise and no time is kept |
 
@@ -306,7 +306,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 4; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 5; a line of 4 (to 2026-12-24) has no `memory`; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
@@ -335,9 +335,13 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
 | `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
 | `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
-| `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory and link where the browser says |
+| `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory (`navigator.deviceMemory`) and link where the browser says |
 | `device.screen` | CSS px, ratio | the screen's size and density |
 | `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
+| `memory.windowFrames`, `.windowMiB` | frames, MiB | the memory window the view was sized to (`memoryWindow`, `client/view/controller.js`): its whole decoded frames, and their MiB; null where the metadata gives no frame size |
+| `memory.frameBytes` | bytes | one whole decoded frame of the series |
+| `memory.tabBytes` | bytes | the tab's memory as Chrome counts it (`performance.measureUserAgentSpecificMemory()`, a cross-origin isolated page only), asked once after the fill, at rest: it resolves at a garbage collection, up to about 20 s later, so the send at the fill and a hide before it resolves carry null; null on other browsers and in Playwright's headless shell, which has no such call (measured once by hand, 2026-12-24, a 3-frame synthetic series in headless Chromium 159: null at the fill's send, 5 467 975 at a hide 25 s later, resolved 17.9 s after the ask) |
+| `memory.discarded` | boolean | `document.wasDiscarded`: the browser discarded this tab before this load (Chromium only), null where not said |
 | `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
 
@@ -488,7 +492,9 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
   proxies the WebSocket in published mode, and H2 makes host mode the same. That is the owner's to say (10.6).
   **Its cost in both modes:** through the tunnel every request's peer is nginx (R: `websocket.rs:116` admits `peer.ip()`), so the
   per-address rate and the 16-an-address admission become host-wide: published mode's WebSocket already has this today (derived, not
-  run), and its fix row is appended to the queue.
+  run). *Corrected 2026-12-24*: under `--websocket-behind-proxy` (published mode) both count the reader nginx names in `X-Real-IP`
+  (`server.rs` test `behind_a_proxy_each_named_readers_reports_are_counted_apart`); host mode with web on the host's network keeps
+  the host-wide count (`deploy/README.md` §Visit reports).
 * **(4)** adds a process to run for a door the server can open in about a hundred lines; it is the answer only if reports must survive
   the server's restart cycle (`timeout $RESTART_AFTER`), which a beacon refused at a restart does not justify (I: a restart is seconds,
   and a minted-certificate host is not one that keeps reports, 10.2).
@@ -538,7 +544,7 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
   tunnel; the server takes a `POST` on any path (10.4 step 1), and the start names `/visit-report` so a log reads plainly.
   Absent, the page offers nothing: the `GET /visit-report` that asks (`offered`, `client/viewer/telemetry.js`, R) goes away, and so does
   the bar's wait on its answer (§8).
-* **Validation by type.** The body is parsed as JSON into a type: `schema` 1 to 4, `from` one of `user`/`team`/`automated` or absent,
+* **Validation by type.** The body is parsed as JSON into a type: `schema` 1 to 5, `from` one of `user`/`team`/`automated` or absent,
   a JSON object (absent is kept in any schema, as today's regex keeps it; the client always sends it, `telemetry.js:111`, R); an `automated` one is answered 204 and not kept. In place of two regular expressions that depend on the
   order of the first fields (R); the sketch kept a report whose fields came in another order, which today's regex drops (measured, the run).
   The line written is serialized by `serde_json`, so no control byte reaches the file (I). The line's shape stays `{"at", "report"}`.
@@ -616,7 +622,8 @@ and off. Built on `claude/reports-in-server-build`; nothing deployed. Marks as a
   answered by tungstenite's `create_response_with_body` (its checks, §10.2) and handed to `from_raw_socket` with `MAX_FOD_LEN`; any
   other `POST` is a report under `--reports <dir>` (needs `--websocket`), else 404. The origin rule is the session's; one deadline,
   `HANDSHAKE`, bounds the TLS accept, the request's head (hyper's `header_read_timeout`) and a report's body; a report's answer carries
-  `Connection: close`, so its admission place lasts its request. `reports.rs`: the typed check (a JSON object, `schema` 1 to 4, `from`
+  `Connection: close`, so its admission place lasts its request. Under `--websocket-behind-proxy` a request's reader is the address
+  in `X-Real-IP` (none: 400): an upgrade takes its admission place there, and a report's rate counts it. `reports.rs`: the typed check (a JSON object, `schema` 1 to 5, `from`
   absent, `user` or `team`), the rate (one each 30 s after a burst of 5, by `client_of`, every request counted), the day's cap (64 MiB,
   counting what the file held at the start), a queue of 64 to one thread that appends to `visits-<UTC date>.log`. The line keeps the
   body whole, as sent, as `report`; `at` is the UTC second with `Z`.

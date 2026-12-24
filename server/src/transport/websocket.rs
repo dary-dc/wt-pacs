@@ -2,20 +2,19 @@
 //! cannot reach. Binary messages, joined, are the shared uni stream's bytes; a text message is one
 //! FoD message's JSON. `docs/WIRE.md` §The WebSocket mapping.
 
+use crate::transport::admission::{Admission, Admitted};
 use crate::transport::link::Link;
 use crate::transport::reports::{self, Answer, Reports};
-use crate::transport::server::{forward, log_origin_refusal, log_series_refusal, parse_opening_ask, Sessions};
+use crate::transport::server::{bind_any, forward, log_origin_refusal, log_series_refusal, parse_opening_ask, unbound_socket, Sessions};
 use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
 use bytes::Bytes;
 use fod::{decode_fod_body, FodMsg};
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
-use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
-use socket2::{SockRef, TcpKeepalive};
-use std::net::{IpAddr, Ipv6Addr, SocketAddr};
-use std::path::Path;
+use socket2::{SockRef, TcpKeepalive, Type};
+use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -38,6 +37,7 @@ use tokio_tungstenite::tungstenite::protocol::{CloseFrame, Role, WebSocketConfig
 use tokio_tungstenite::tungstenite::{self, Message};
 use tokio_tungstenite::WebSocketStream;
 use tracing::{info, warn};
+use wtransport::Identity;
 
 type Socket = WebSocketStream<TokioIo<Upgraded>>;
 
@@ -87,34 +87,23 @@ impl WsWriter {
 }
 
 /// Binds TCP on the QUIC endpoint's port number, so a client derives one URL from the other.
-pub(crate) async fn bind(
-    ip: Option<IpAddr>,
-    port: u16,
-    cert_pem: &Path,
-    key_pem: &Path,
-) -> Result<(TcpListener, TlsAcceptor)> {
-    let any = SocketAddr::new(ip.unwrap_or(IpAddr::V6(Ipv6Addr::UNSPECIFIED)), port);
-    let listener = match TcpListener::bind(any).await {
-        Err(_) if ip.is_none() => TcpListener::bind(("0.0.0.0", port)).await,
-        bound => bound,
-    }
-    .with_context(|| format!("WebSocket listener on TCP port {port}"))?;
+pub(crate) fn bind(ip: Option<IpAddr>, port: u16, identity: &Identity) -> Result<(TcpListener, TlsAcceptor)> {
+    let (listener, _) = bind_any(ip, port, "WebSocket listener (TCP)", |addr, dual_stack| {
+        let socket = unbound_socket(addr, dual_stack, Type::STREAM)?;
+        socket.set_reuse_address(true)?;
+        socket.bind(&addr.into())?;
+        socket.listen(1024)?;
+        socket.set_nonblocking(true)?;
+        TcpListener::from_std(socket.into())
+    })?;
     // Every accepted socket inherits it: docs/WIRE.md §The WebSocket mapping.
     SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;
-    Ok((listener, tls_acceptor(cert_pem, key_pem)?))
+    Ok((listener, tls_acceptor(identity)?))
 }
 
-/// The timeout in force on the listener, for the banner.
-pub(crate) fn user_timeout(listener: &TcpListener) -> Option<Duration> {
-    SockRef::from(listener).tcp_user_timeout().ok().flatten()
-}
-
-fn tls_acceptor(cert_pem: &Path, key_pem: &Path) -> Result<TlsAcceptor> {
-    let chain = CertificateDer::pem_file_iter(cert_pem)
-        .and_then(|certs| certs.collect::<Result<Vec<_>, _>>())
-        .with_context(|| format!("certificates from {}", cert_pem.display()))?;
-    let key = PrivateKeyDer::from_pem_file(key_pem)
-        .with_context(|| format!("private key from {}", key_pem.display()))?;
+fn tls_acceptor(identity: &Identity) -> Result<TlsAcceptor> {
+    let chain = identity.certificate_chain().as_slice().iter().map(|cert| CertificateDer::from(cert.der().to_vec())).collect();
+    let key = PrivateKeyDer::try_from(identity.private_key().secret_der().to_vec()).map_err(anyhow::Error::msg)?;
     let mut config = rustls::ServerConfig::builder()
         .with_no_client_auth()
         .with_single_cert(chain, key)
@@ -133,9 +122,14 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
                 continue;
             }
         };
-        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            info!(%peer, "WebSocket session refused: the admission bound is reached");
-            continue;
+        let admitted = if sessions.websocket_behind_proxy {
+            None
+        } else {
+            let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+                info!(%peer, "WebSocket session refused: the admission bound is reached");
+                continue;
+            };
+            Some(admitted)
         };
         let (tls, sessions) = (tls.clone(), sessions.clone());
         tokio::spawn(async move {
@@ -173,17 +167,24 @@ pub(super) async fn connection(tcp: TcpStream, peer: IpAddr, tls: TlsAcceptor, s
         .with_upgrades()
         .await
         .context("WebSocket upgrade")?;
-    let Some((upgraded, url)) = upgrade.lock().expect("upgrade lock").take() else { return Ok(()) };
+    let Some((upgraded, url, _reader_place)) = upgrade.lock().expect("upgrade lock").take() else { return Ok(()) };
     let io = timeout_at(deadline, upgraded).await.context("WebSocket handshake deadline")?.context("WebSocket upgrade")?;
     let config = WebSocketConfig::default().max_message_size(Some(MAX_FOD_LEN)).max_frame_size(Some(MAX_FOD_LEN));
     let socket = WebSocketStream::from_raw_socket(TokioIo::new(io), Role::Server, Some(config)).await;
     session(socket, &url, sessions).await
 }
 
-type Upgrade = Mutex<Option<(OnUpgrade, String)>>;
+/// The upgrade, its URL, and behind a proxy the place its named reader holds for the session.
+type Upgrade = Mutex<Option<(OnUpgrade, String, Option<Admitted>)>>;
 
 async fn answer(mut request: Request<Incoming>, peer: IpAddr, deadline: Instant, sessions: &Sessions, upgrade: &Upgrade) -> Response<String> {
     let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
+    let reader = if sessions.websocket_behind_proxy {
+        let Some(reader) = named_reader(header("x-real-ip")) else { return status(StatusCode::BAD_REQUEST) };
+        reader
+    } else {
+        peer
+    };
     let (origin, host) = (header("origin"), header("host").unwrap_or_default());
     if !sessions.origins.admit(origin, host) {
         log_origin_refusal(origin, host);
@@ -191,19 +192,42 @@ async fn answer(mut request: Request<Incoming>, peer: IpAddr, deadline: Instant,
     }
     if request.headers().contains_key(UPGRADE) {
         let Ok(switching) = create_response_with_body(&request, String::new) else { return status(StatusCode::BAD_REQUEST) };
+        let place = if sessions.websocket_behind_proxy {
+            let Some(place) = admit(reader, &sessions.admission) else { return status(StatusCode::SERVICE_UNAVAILABLE) };
+            Some(place)
+        } else {
+            None
+        };
         let url = request.uri().to_string();
-        *upgrade.lock().expect("upgrade lock") = Some((hyper::upgrade::on(&mut request), url));
+        *upgrade.lock().expect("upgrade lock") = Some((hyper::upgrade::on(&mut request), url, place));
         return switching;
     }
     match (&sessions.reports, request.method()) {
-        (Some(reports), &Method::POST) => status(report(request, peer, deadline, reports).await),
+        (Some(reports), &Method::POST) => status(report(request, reader, deadline, reports).await),
         _ => status(StatusCode::NOT_FOUND),
     }
 }
 
+/// The reader a proxy names in `X-Real-IP`, the address admission and a report's rate count behind it.
+fn named_reader(named: Option<&str>) -> Option<IpAddr> {
+    let reader = named.and_then(|ip| ip.parse().ok());
+    if reader.is_none() {
+        info!(named, "WebSocket request refused: the proxy named no reader");
+    }
+    reader
+}
+
+fn admit(reader: IpAddr, admission: &Admission) -> Option<Admitted> {
+    let place = admission.admit(reader);
+    if place.is_none() {
+        info!(%reader, "WebSocket session refused: the admission bound is reached");
+    }
+    place
+}
+
 /// The page reads no answer: a report not kept is answered as one kept. docs/adr/telemetry-in-production.md §10
-async fn report(request: Request<Incoming>, peer: IpAddr, deadline: Instant, reports: &Reports) -> StatusCode {
-    if !reports.in_rate(peer, std::time::Instant::now()) {
+async fn report(request: Request<Incoming>, reader: IpAddr, deadline: Instant, reports: &Reports) -> StatusCode {
+    if !reports.in_rate(reader, std::time::Instant::now()) {
         return StatusCode::TOO_MANY_REQUESTS;
     }
     let body = match timeout_at(deadline, body_of(request.into_body())).await {

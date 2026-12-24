@@ -107,7 +107,7 @@ Then open in Chrome:
 - The viewer, the product's page: `http://127.0.0.1:8765/`. The smoke series' frames are placeholders and do not
   decode, so give it a series of your own (§The viewer on a DICOM series). `"client": "wasm"` in
   `client/dev-transport.json` loads it over the WASM client.
-- A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, on the port the static host
+- A cell over the downloader: `http://127.0.0.1:8765/lab/harness/cell.html?autorun=1`, on the port the static host
   prints; its last line is `run_end` with `delivered` equal to `asked`. `&transport=wasm` runs the WASM client.
   `&transport=ws` runs the WebSocket fallback, which needs the server started with `--websocket` and a Chrome
   that trusts the dev certificate, since a WebSocket cannot pin it by hash
@@ -117,11 +117,11 @@ Then open in Chrome:
   SPKI=$(openssl x509 -in server/dev-cert/cert.pem -pubkey -noout | openssl pkey -pubin -outform DER \
     | openssl dgst -sha256 -binary | base64)
   google-chrome --user-data-dir="$(mktemp -d)" --ignore-certificate-errors-spki-list="$SPKI" \
-    'http://127.0.0.1:8765/harness/cell.html?autorun=1&transport=ws'
+    'http://127.0.0.1:8765/lab/harness/cell.html?autorun=1&transport=ws'
   ```
 
   The query parameters are listed in `lab/harness/shell.js`.
-- The downloader's self-check, every decoded frame against its `.sha256`: `http://127.0.0.1:8765/harness/`.
+- The downloader's self-check, every decoded frame against its `.sha256`: `http://127.0.0.1:8765/lab/harness/`.
   It needs the decoder (§Prerequisites) and the server on the `decode_c512` series in place of the smoke one
   ([`docs/FIXTURES.md`](docs/FIXTURES.md)); the frames need cmake and a C++ compiler for OpenJPH's encoder:
 

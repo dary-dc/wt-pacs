@@ -79,17 +79,15 @@ server_stage() {
 }
 check "$(server_stage "$ROOT/deploy/Containerfile.prebuilt")" "$(server_stage "$ROOT/deploy/Containerfile")" \
   "Containerfile.prebuilt's server stage is Containerfile's, its binary staged rather than compiled"
-# The compose files: one certificate for the page and every server's sessions; on the host's network the exact server takes 4434.
+# The compose files: one certificate for the page and the server's sessions.
 service() { awk -v s="  $2:" '$0 == s { on = 1; next } on && /^ {0,2}[a-z]/ { exit } on' "$1"; }
-for s in server exact; do
-  check "$(service "$ROOT/deploy/compose.yml" $s | grep -c '"${TLS_DIR:-./no-tls}:/supplied:ro,z"')" "1" "compose: $s reads TLS_DIR at /supplied"
-done
-check "$(service "$ROOT/deploy/compose.host.yml" exact | grep -c '"--port", "4434"')" "1" "compose.host.yml: the exact server binds 4434 itself"
+check "$(service "$ROOT/deploy/compose.yml" server | grep -c '"${TLS_DIR:-./no-tls}:/supplied:ro,z"')" "1" "compose: server reads TLS_DIR at /supplied"
 # The WebSocket through nginx when published, the server's own TCP 4433 on the host's network: deploy/README.md §The WebSocket on 443.
 check "$(service "$ROOT/deploy/compose.yml" server | grep -c '4433/tcp')" "0" "compose: the server's TCP 4433 is not published"
 check "$(service "$ROOT/deploy/compose.yml" web | grep -c 'WS_UPSTREAM: "server:4433"')" "1" "compose: web tunnels /id/ to the server's listener"
 check "$(service "$ROOT/deploy/compose.host.yml" server | grep -c 'WS_URL: "${WS_URL:-}"')" "1" \
   "compose.host.yml: only deploy/.env's WS_URL, set by WT_PORT=443 to the server's own TCP 4433, else no ws_url"
 check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_UPSTREAM: ""')" "1" "compose.host.yml: no tunnel to a server off web's network"
+check "$(service "$ROOT/deploy/compose.host.yml" web | grep -c 'WS_URL: "${WS_URL:-}"')" "1" "compose.host.yml: web is given WS_URL, so its CSP names that origin"
 [ "$failed" = 0 ] && echo "all tests passed"
 exit "$failed"

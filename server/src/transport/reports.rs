@@ -122,12 +122,12 @@ impl Reports {
     }
 }
 
-/// The report as sent, when it is one to keep: a JSON object of schema 1 to 4, from no automated visit.
+/// The report as sent, when it is one to keep: a JSON object of schema 1 to 5, from no automated visit.
 fn wanted(body: &[u8]) -> Option<&str> {
     let text = std::str::from_utf8(body).ok()?;
     let value: serde_json::Value = serde_json::from_str(text).ok()?;
     let head = Head::deserialize(&value).ok()?;
-    let kept = value.is_object() && (1..=4).contains(&head.schema) && !matches!(head.from, Some(From::Automated));
+    let kept = value.is_object() && (1..=5).contains(&head.schema) && !matches!(head.from, Some(From::Automated));
     kept.then_some(text)
 }
 
@@ -226,18 +226,19 @@ mod tests {
         assert_eq!(lines.len(), 2, "a report's newline split its line");
     }
 
-    /// **Only a JSON object of schema 1 to 4, from no automated visit, is kept**; anything else is answered as
+    /// **Only a JSON object of schema 1 to 5, from no automated visit, is kept**; anything else is answered as
     /// taken and written nowhere, as the page reads no answer.
     #[test]
-    fn only_an_object_of_schema_1_to_4_from_no_automated_visit_is_kept() {
+    fn only_an_object_of_schema_1_to_5_from_no_automated_visit_is_kept() {
         let (reports, _dir) = reports();
-        for body in [r#"{"schema":1}"#, r#"{"schema":4,"from":"team"}"#, r#"{"from":"user","schema":3}"#] {
+        for body in [r#"{"schema":1}"#, r#"{"schema":4,"from":"team"}"#, r#"{"from":"user","schema":3}"#, r#"{"schema":5,"from":"user"}"#] {
             assert_eq!(reports.take(body.as_bytes(), at(0)), Answer::Kept, "{body}");
         }
-        let refused: [&[u8]; 9] = [
+        let refused: [&[u8]; 10] = [
             br#"{"schema":4,"from":"automated"}"#,
+            br#"{"schema":5,"from":"automated"}"#,
             br#"{"schema":1,"from":"automated"}"#,
-            br#"{"schema":5}"#,
+            br#"{"schema":6}"#,
             br#"{"schema":0}"#,
             br#"{"from":"user"}"#,
             br#"{"schema":4,"from":"robot"}"#,

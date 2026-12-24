@@ -426,6 +426,7 @@ before it is called not exact (`decoder.js` `checked`; [`docs/adr/exactness-in-p
 `DownloaderClient.connect(url, certHash, opts)` passes on only the keys `consumer.js` lists in `PRODUCT_KEYS` and
 `LAB_KEYS`, each with its unit, and refuses any other by name (`docs/design/api-v0.md` §5). `opts.want` is the first want's
 indices, sent in `start` so it does not wait for a round trip through the page. `lab/fill-at-start/` (removed; at `e0dd6d4fb`) prices it.
+`DownloaderClient.join({ port, … })` takes a downloader the page already started and dialled (`View.dial`) and posts it nothing.
 
 **Only the dial needs the URL.** `url` and `certHash` may each be a promise: the worker, the
 decoders and the transport import start at once and the dial waits alone. The opening fill rides
@@ -518,7 +519,7 @@ clock: the last byte the transport delivered. **No byte for `stallMs` while fram
 session is re-dialled, the wait doubling after each re-dial it caused, and exactly what the records
 still owe is issued on the new one — the fill's remainder as a run and any outstanding ask again, with
 nothing that arrived re-fetched and nothing re-decoded. A resume is the same request, so the page's waiters and records stay valid and the only thing it is
-told is when each resume happened, as `stats().resumedAt`. `survival: false` turns it off; an object overrides
+told is when each resume happened, as `telemetry()`'s `resumedAt` (`null`, with `recycledAt` and `arrivals`, once the client has closed). `survival: false` turns it off; an object overrides
 `{ stallMs: 3000, redialMs: 1000, tries: 6, dialMs: 5000 }`, where the tries start `redialMs` apart and `tries` counts the re-dials since a
 frame last arrived, so sessions that are accepted and never deliver end in the owed frames named. A dial whose `ready` has not settled by
 `dialMs` is closed and counts as a failed try, the first dial included. Given `transportFile`, the transport file's
@@ -554,7 +555,7 @@ reasons and what a cut costs today against built.
 **A session can be recycled before a byte budget runs out** — `recycleAtBytes: N`, off by default.
 Past three quarters of N delivered on one session, the next is dialled in the background; once it is
 ready the old one is closed and the records' remainder is issued on the new one, exactly as a resume
-issues it, and the page is told as `stats().recycledAt`. It is for WebKit's session that stalls after
+issues it, and the page is told as `telemetry()`'s `recycledAt`. It is for WebKit's session that stalls after
 16 MB; what it costs, and against what, is `docs/ARCHITECTURE.md` §Recycling before the stall.
 
 **A frame is transferred, not shared** — the default since 2026-12-03; `pixels: "shared"` is the lab's old arm.
@@ -582,7 +583,7 @@ reached now has one that fails on its mutant (`dispatch-rig.ts` unless named):
 | only a dial that never settles is retried at start | `aRefusedFirstDialFailsAtOnce` | a refusal is retried |
 | a command waits for a resumption under way | `aCommandDuringAResumeDialsNoSessionOfItsOwn` | dials beside it |
 | a second ask for one frame is refused | `aSecondAskForTheSameFrameIsRefused` | it replaces the first's waiter |
-| `stats().resumedAt`, `stats().recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
+| `telemetry()`'s `resumedAt`, `recycledAt` | `aDeadSessionIsResumedNotReported`, `aSessionNearItsBudgetIsReplaced` | never recorded |
 | `groupLength` a whole number ≥ 1; a page not cross-origin isolated starts | `consumer.test.mjs` | not checked; refused |
 
 Four were dead code and are gone: `promote()`'s guard on a frame already asked and its `pump()` (a
@@ -602,7 +603,7 @@ against the fixture's `.sha256`; `lab/harness/cell.html` runs a lab cell over an
 ./server/scripts/gen_dev_cert.sh
 cargo run --release -p series-server -- --port 4433 --series <series>.sbnd
 python3 server/dev-server.py --port 8765
-# then open http://127.0.0.1:8765/harness/ in a cross-origin-isolated context
+# then open http://127.0.0.1:8765/lab/harness/ in a cross-origin-isolated context
 ```
 
 **Cross-origin isolation is the lab's**: its `wait` clock blocks on a `SharedArrayBuffer`, and its `pixels: "shared"`
@@ -817,6 +818,7 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
   `?mutate=`) is a lab parameter too: the viewer check's modules, `lab/viewer/check-page.js` and `check-view.js`,
   load through `lab/viewer/hooks.js`, and the view worker imports the latter by the URL its `lab` setting names.
   `?check=cine` adds a 1.5 s cine to the check; `?cine=` is the lab's (N seconds after the fill, `lab/viewer/levers.js`).
+  `?held=N` holds a memory window of N frames in place of the 256 MiB one, so a small window can be seen on any device (2026-12-24).
   `?series=`, `?fill=`, `?overlay=`, `?telemetry=` and `?client=` (`ts`, `wasm` or `ws`, the WebSocket; [`docs/CLIENTS.md`](../docs/CLIENTS.md)
   §Choosing the client) are the page's own.
 * **Its policy.** The page and every script it loads carry a Content-Security-Policy ([`deploy/README.md`](../deploy/README.md)

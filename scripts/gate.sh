@@ -101,8 +101,9 @@ if part product; then
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 
-  step "quinn: the GSO patch of the default build still applies to crates.io quinn"
+  step "quinn: the GSO patch of the default build still applies to crates.io quinn, and a diff --git patch under target/"
   run 1 scripts/patch_crate.sh quinn --check
+  run 1 bash scripts/patch_crate_test.sh
 
   step "deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else"
   run 1 bash deploy/seccomp-uring.sh --check
@@ -120,10 +121,10 @@ if part product; then
   step "deploy: every module the web image's files name is in it"
   run 1 sh deploy/web-files_test.sh
 
-  step "deploy: the web host listens on 443 of TLS_ADDR when set, of every address when not, and refuses anything else"
+  step "deploy: the web host listens on 443 of TLS_ADDR when set, of every address when not; WS_URL's origin joins connect-src; anything else refused"
   run 1 sh deploy/entrypoint_test.sh
 
-  step "deploy: both servers serve the WebSocket under compose.yml, alone and with compose.host.yml, the pair's profile on; only the server keeps reports; web on the host's network"
+  step "deploy: the one server serves the WebSocket under compose.yml, alone and with compose.host.yml; only it keeps reports; it takes its reader from nginx only where nginx alone reaches it; web on the host's network"
   if docker compose version >/dev/null 2>&1; then
     run 1 "$PYTHON" deploy/compose_test.py
   else
@@ -172,6 +173,7 @@ if part product; then
   run 1 python3 server/dev-server.test.py
   run 1 bash server/scripts/gen_dev_cert_test.sh
   run 1 node client/paint/voi.test.mjs
+  run 1 node client/paint/paint-worker.test.mjs
   run 1 node client/view/controller.test.mjs
   run 1 node client/view/window.test.mjs
   run 1 node client/viewer/list.test.mjs
@@ -359,6 +361,8 @@ if part lab; then
 
   step "lab: the variant order and its predecessor split"
   run 1 node lab/order.test.mjs
+  step "lab: the downloader-cost row counts each resume, a result without them refused"
+  run 1 node lab/downloader-cost/row.test.mjs
 
   step "perf: each arm of the nightly's campaign, and the value a round it judges"
   run 1 node scripts/perf_campaign.test.mjs

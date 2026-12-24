@@ -9,9 +9,9 @@ mod gpu;
 use anyhow::{Context, Result};
 use native_client::count::Sent;
 use native_client::paint::Frame;
-use native_client::transport::{cert_hash, dial, Windows};
+use native_client::transport::cert_hash;
 use native_client::verify::{digests, Exact};
-use native_client::view::{decoders, download, Decoded, Done, Store};
+use native_client::view::{decoders, sessions, Decoded, Store, DEPTH};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -21,9 +21,6 @@ use tokio::sync::{mpsc, watch};
 
 uniffi::setup_scaffolding!();
 
-/// Asks on the wire at once, as the product's downloader keeps them.
-const DEPTH: usize = 8;
-const RETRY: Duration = Duration::from_millis(500);
 
 #[derive(Debug, uniffi::Error)]
 pub enum CoreError {
@@ -274,65 +271,4 @@ fn range(samples: &[u8], wide: bool, signed: bool) -> (i64, i64) {
         (false, true) => Box::new(samples.iter().map(|&b| b as i8 as i64)),
     };
     it.fold((i64::MAX, i64::MIN), |(lo, hi), s| (lo.min(s), hi.max(s)))
-}
-
-/// The downloader on one session at a time. On the system's word a new session is dialled first and the old one's
-/// downloader then dropped (make-before-break); a session that ends is dialled again. Frames owed are asked again on
-/// the new session from the plan's current want. As `lab/rn-app/core`'s, on `claude/app-trial-react-native`.
-#[allow(clippy::too_many_arguments)]
-async fn sessions(
-    url: String,
-    hash: [u8; 32],
-    want: watch::Receiver<Vec<u32>>,
-    jobs: mpsc::Sender<Sent<native_client::view::Job>>,
-    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
-    mut network: mpsc::UnboundedReceiver<()>,
-    events: std_mpsc::Sender<Value>,
-    started: Instant,
-) {
-    let current: Arc<Mutex<Option<mpsc::UnboundedSender<Sent<Done>>>>> = Arc::new(Mutex::new(None));
-    let relay = current.clone();
-    tokio::spawn(async move {
-        while let Some(d) = done.recv().await {
-            if let Some(tx) = relay.lock().unwrap().as_ref() {
-                let _ = tx.send(d);
-            }
-        }
-    });
-    let mut dials = 0u32;
-    let mut cause = "open";
-    loop {
-        let session = loop {
-            match dial(&url, hash, &Windows::default()).await {
-                Ok(s) => break s,
-                Err(e) => {
-                    let _ = events.send(json!({ "dial": dials, "cause": cause, "error": format!("{e:#}"), "at": ms(started) }));
-                    tokio::time::sleep(RETRY).await;
-                }
-            }
-        };
-        let _ = events.send(json!({ "dial": dials, "cause": cause, "ok": true, "at": ms(started), "thread": thread_name() }));
-        dials += 1;
-        let (tx, rx) = mpsc::unbounded_channel();
-        *current.lock().unwrap() = Some(tx);
-        let mut task = tokio::spawn(download(session, want.clone(), jobs.clone(), rx, None, DEPTH));
-        tokio::select! {
-            ended = &mut task => {
-                let why = match ended { Ok(Ok(())) => "closed".to_owned(), Ok(Err(e)) => format!("{e:#}"), Err(e) => e.to_string() };
-                let _ = events.send(json!({ "ended": dials - 1, "reason": why, "at": ms(started) }));
-                cause = "ended";
-                tokio::time::sleep(RETRY).await;
-            }
-            Some(()) = network.recv() => {
-                let _ = events.send(json!({ "network": "changed", "session": dials - 1, "at": ms(started) }));
-                cause = "network";
-                let old = task;
-                // The old downloader runs until the new session is up, then stops: its asks go to the new one.
-                tokio::spawn(async move {
-                    tokio::time::sleep(Duration::from_secs(2)).await;
-                    old.abort();
-                });
-            }
-        }
-    }
 }

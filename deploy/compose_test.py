@@ -1,4 +1,4 @@
-"""deploy/compose.yml as docker compose resolves it, alone, with compose.host.yml and with compose.web-host.yml, the pair's profile on."""
+"""deploy/compose.yml as docker compose resolves it, alone, with compose.host.yml and with compose.web-host.yml, every profile on."""
 import json
 import os
 import subprocess
@@ -10,48 +10,39 @@ DEPLOY = Path(__file__).resolve().parent
 
 def services(*files: str, env: dict | None = None) -> dict:
     args = [a for f in files for a in ("-f", str(DEPLOY / f))]
-    out = subprocess.run(["docker", "compose", *args, "--profile", "pair", "config", "--format", "json"],
+    out = subprocess.run(["docker", "compose", *args, "--profile", "*", "config", "--format", "json"],
                          check=True, capture_output=True, text=True, env={**os.environ, **(env or {})}).stdout
     return json.loads(out)["services"]
 
 
-class EveryServerServesTheWebSocket(unittest.TestCase):
+class TheOneServerServesTheWebSocket(unittest.TestCase):
     def check(self, *files: str) -> None:
         servers = {n: s for n, s in services(*files).items() if s.get("image") == "wt-pacs-server"}
-        self.assertEqual(set(servers), {"server", "exact"})
-        for name, s in servers.items():
-            with self.subTest(service=name):
-                self.assertIn("--websocket", s.get("command") or [])
+        self.assertEqual(set(servers), {"server"})
+        self.assertIn("--websocket", servers["server"].get("command") or [])
 
     def test_published(self):
-        """With compose.yml alone, `server` and `exact` each start with `--websocket`, so `?client=ws` on an
-        optimal-quality pair finds a listener for its exact frames behind the published TCP 4434."""
+        """With compose.yml alone, the one server service, `server`, starts with `--websocket`; a pair is served by it
+        under EVERY_SERIES, so no second server exists."""
         self.check("compose.yml")
 
     def test_host_network(self):
-        """With compose.host.yml too, both servers still start with `--websocket`."""
+        """With compose.host.yml too, it is still the one server, and it still starts with `--websocket`."""
         self.check("compose.yml", "compose.host.yml")
 
-    def test_exact_publishes_its_tcp(self):
-        """`exact` publishes TCP 4434, the port its WebSocket is dialled on when its transport file names no `ws_url`, onto
-        4433, the container port the server binds when started with no `--port`."""
-        ports = {(p.get("published"), p.get("target"), p.get("protocol")) for p in services("compose.yml")["exact"]["ports"]}
-        self.assertIn(("4434", 4433, "tcp"), ports)
 
 
 class TheServerKeepsTheVisitReports(unittest.TestCase):
     def test_the_server_mounts_the_reports_and_web_does_not(self):
         """In either mode the `visit-reports` volume is mounted in `server` at `/reports`, with `VISIT_REPORTS` 1 unless
-        set, and in no other service: nginx keeps no report, and the exact server is not asked to keep any."""
+        set, and in no other service: nginx keeps no report."""
         for files in (("compose.yml",), ("compose.yml", "compose.host.yml")):
             with self.subTest(files=files):
                 found = services(*files)
                 mounts = {n: {v["target"] for v in s.get("volumes", []) if v.get("source") == "visit-reports"} for n, s in found.items()}
-                self.assertEqual(mounts, {"server": {"/reports"}, "exact": set(), "web": set()})
+                self.assertEqual(mounts, {"server": {"/reports"}, "web": set()})
                 self.assertEqual(found["server"]["environment"]["VISIT_REPORTS"], "1")
                 self.assertNotIn("VISIT_REPORTS", found["web"]["environment"])
-        exact = services("compose.yml", "compose.host.yml")["exact"]
-        self.assertNotEqual(exact["environment"].get("VISIT_REPORTS"), "1")
 
     def test_web_on_the_hosts_network(self):
         """compose.web-host.yml puts web on the host's network, publishing nothing, its tunnel to the server's own address
@@ -63,6 +54,31 @@ class TheServerKeepsTheVisitReports(unittest.TestCase):
         self.assertEqual((web["environment"]["WS_UPSTREAM"], web["environment"]["TLS_ADDR"]), ("192.0.2.7:4433", "192.0.2.7"))
         self.assertEqual(found["server"]["environment"]["WS_URL"], "wss://pacs.example/")
 
+class OnlyATunnelledServerTakesTheReaderFromItsProxy(unittest.TestCase):
+    def check(self, *files: str, env: dict | None = None) -> None:
+        resolved = services(*files, env=env)
+        tunnelled = (resolved["web"].get("environment", {}).get("WS_UPSTREAM") or "").split(":")[0]
+        for name, s in resolved.items():
+            if s.get("image") != "wt-pacs-server":
+                continue
+            with self.subTest(service=name):
+                reached_directly = any(p.get("protocol") == "tcp" for p in s.get("ports", [])) or s.get("network_mode") == "host"
+                behind = "--websocket-behind-proxy" in (s.get("command") or [])
+                self.assertEqual(behind, name == tunnelled and not reached_directly)
+
+    def test_published(self):
+        """With compose.yml alone, `server`, whose WebSocket and visit reports nginx's tunnel alone reaches, takes each
+        reader's address from nginx."""
+        self.check("compose.yml")
+
+    def test_host_network(self):
+        """With compose.host.yml too, no server takes its reader from a proxy: each WebSocket is dialled directly."""
+        self.check("compose.yml", "compose.host.yml")
+
+    def test_web_on_the_hosts_network(self):
+        """With compose.web-host.yml, the server's TCP 4433 is on the host's address, which a reader can dial, so it takes
+        no reader from a proxy: every tunnelled reader counts as nginx's one address, a limit deploy/README.md names."""
+        self.check("compose.yml", "compose.host.yml", "compose.web-host.yml", env={"DOMAIN": "pacs.example", "PUBLISH_ADDR": "192.0.2.7"})
 
 if __name__ == "__main__":
     unittest.main()

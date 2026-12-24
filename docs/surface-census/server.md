@@ -70,8 +70,8 @@ row repeats one of it, the row says so; the S/D rows were not re-proposed.
 | `INGEST_BUILD` (build time) | `ingest/from-parser/build.rs:5` | `scripts/gate.sh`, `scripts/stacks_end_to_end.sh`, `client/native/build.rs` | test/lab (from-parser, item 1) |
 | `INGEST_AOMENC` (compile-time `env!`) | `ingest/from-parser/src/optimal.rs:12` | `ingest/from-parser/build.rs` | item 1 |
 | `RECEIVER_CRASH_STEP/PACKAGE` | `ingest/receiver/src/test/crash.rs:21-27` | the crash test itself | test |
-| deploy start: `SERIES WT_URL RESTART_AFTER CLIENT EVERY_SERIES WS_URL` | `deploy/server-start.sh:6` | `deploy/compose.yml:14-20` (server), `:46-50` (exact: no `EVERY_SERIES`, `WS_URL` → defaults empty) | product (D4, D7, D9, D13) |
-| nginx: `SERIES WT_URL EXACT_SERIES EXACT_WT_URL VISIT_REPORTS WS_UPSTREAM` | `deploy/nginx/entrypoint.sh` | `deploy/compose.yml:64-70`, `compose.host.yml` (`WS_UPSTREAM: ""`) | product (D8) |
+| deploy start: `SERIES WT_URL RESTART_AFTER CLIENT EVERY_SERIES WS_URL` | `deploy/server-start.sh:6` | `deploy/compose.yml:14-20` (server) | product (D4, D7, D9, D13) |
+| nginx: `SERIES WT_URL VISIT_REPORTS WS_UPSTREAM` | `deploy/nginx/entrypoint.sh` | `deploy/compose.yml:40-44`, `compose.host.yml` (`WS_UPSTREAM: ""`) | product (D8) |
 | deploy agent: `DOMAIN PUBLISH_ADDR DEPLOY_CLONE DEPLOY_RESULTS HOME` | `deploy/agent.py:47-48,117` | `deploy/wt-pacs-deploy.service` (not opened line by line: not checked which it sets) | product, setters not checked |
 | PCS script: `CARRIER CERT KEY CACERT STALL_SECS ATTEMPTS BACKOFF_SECS POLL_SECS WAIT_SECS` | `carrier/pcs/send-package.sh:5-94` | `carrier/sender/src/main.rs:14-24` (profile → env, :132); `carrier/tests/pcs.rs:113-119` | product |
 | PCS script: `STATE` | `carrier/pcs/send-package.sh:15` | nobody in the repository (`SCRIPT_SETTINGS` has no `state`); documented for the standalone script, `docs/ingest/link.md:974` | product-by-document, set by no one; not a candidate (a PCS operator running the script alone loses the path) |

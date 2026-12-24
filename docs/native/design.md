@@ -32,6 +32,8 @@ built, paused (client/native)                            the open choice (eviden
   served by the WebTransport path's code ([`../WIRE.md`](../WIRE.md) §The raw QUIC mapping).
 * Nothing in either client needs its connection to survive a network change: a re-dial loses time and a half-received
   frame's bytes, nothing else (*NC* §1, source).
+* A dropped `Session` closes its connection: the server sends what a session asked to its end, so a connection left open
+  after a re-dial is filled twice ([`evidence/old-connection-after-change.md`](evidence/old-connection-after-change.md), 1.44–1.80× to 1.01×, one emulator).
 * No browser moves a WebTransport session; the page's session is re-dialled on every platform (*CM* §6.4, source code).
 * A move keeps the server's address: across an address family every client reconnects (RFC 9000 §9).
 * A loopback relay listens on the address the page dials, by number: Android's `InetAddress.getLoopbackAddress()` is `::1`,
@@ -49,6 +51,7 @@ their reviewed commits, none merged yet.
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
+| a session that ends is dialled again only when the want is not empty, no keep-alive: an idle viewer holds no session (the trial cores' `sessions`, the window's `redialling`) | 2026-12-24, the pre-registered rule (a tie goes to the simpler), in review | [`evidence/idle-session-redial.md`](evidence/idle-session-redial.md) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
