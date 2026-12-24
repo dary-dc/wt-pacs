@@ -4,6 +4,15 @@ heartbeat: 2026-12-24 11:29 UTC
 by: xpRM5xgc
 outputs: (none yet)
 
+## Plan
+
+Decides: whether `claude/reports-in-server-build` at 6280cb2bf (merge 8c14ea0d5, PR 795) is ready to merge, or which fix rows it needs.
+1. The merge: both sides kept (`git diff` of each parent against the merge; conflict files' resolutions read), nothing outside the brief.
+2. Plan (a) as built: under `--websocket-behind-proxy` a report's rate keyed on `X-Real-IP`, none → 400; `reports_url` on the page's origin.
+3. Claims rerun: `cargo test -p series-server`; the new test; mutants redone (rate on socket peer; place not held; schema 1..=4).
+4. Deploy tests, entrypoint tests, CI run 51571431711 on the mirror read at that commit.
+5. Simpler form looked for. End: "ready to merge: branch, commit" or fix rows appended with their reviews.
+
 ## Resume
 
 2026-12-24 11:29 UTC: claimed. Next: the brief.
