@@ -1,6 +1,7 @@
 """Interleaved before/after rounds of lab/switch-client's test binary; each run's UDP RcvbufErrors delta (host-wide).
 usage: runs.py BIN_DIR MODE OUT  (MODE: cpu = the native silence test alone, 10 rounds, beside 4 busy loops;
-suite = 18 rounds of the whole suite alone then two at once). Seed 20261224."""
+suite = 18 rounds of the whole suite alone then before and after at once;
+twins = 12 rounds of two suites of one arm at once, the arms in a seeded order). Seed 20261224."""
 import random, re, subprocess, sys, time
 B, MODE, OUT = sys.argv[1:4]
 TEST = "run::tests::a_native_silence_dials_once_with_the_old_dropped"
@@ -26,6 +27,12 @@ if MODE == "cpu":
         for arm in arms:
             d0 = drops(); a, t0, p = launch(arm, [TEST, "--exact"]); finish(r, "cpu", a, t0, p, d0)
     for b in busy: b.kill()
+elif MODE == "twins":
+    for r in range(1, 13):
+        arms = ["before", "after"]; rng.shuffle(arms)
+        for arm in arms:
+            d0 = drops(); ps = [launch(arm, []) for _ in range(2)]
+            for a, t0, p in ps: finish(r, "twins", a, t0, p, d0)
 else:
     for r in range(1, 19):
         arms = ["before", "after"]; rng.shuffle(arms)
