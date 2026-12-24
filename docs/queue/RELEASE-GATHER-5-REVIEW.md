@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 01:56 UTC
-heartbeat: 2026-12-24 01:59 UTC
+heartbeat: 2026-12-24 02:04 UTC
 by: 23WUCd83
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows. Not merged.
 
 ## Resume
 
+2026-12-24 02:04 UTC: 2026-12-24 02:35 UTC: product cargo tests green on a4172890d (series-server 176, +telemetry 182, carrier 19, sender 12, store crates 43, receiver 53); 29 client files green; next: 750 mutants (goodbye dropped, frame:N honoured) then 751/752 in /tmp/rg5
 2026-12-24 01:59 UTC: 2026-12-24 02:20 UTC: merges read clean; numstat recomputed (server+common +91 -140, client +103 -99, tests +85 -13); 29 client test files green; cargo test done; gate.sh stops at prerequisites (no WASM pkg, no wasm32 target here). Next: mutants on a4172890d in /tmp/rg5
 2026-12-24 01:57 UTC: 2026-12-24 02:05 UTC: six merges read: each tree equals git merge-tree's auto-merge but the one conflicted line doc each; both sides kept; trim commit line docs only. Next: numstat, cargo test, client tests, mutants on a4172890d
 2026-12-24 01:56 UTC: claimed. Next: the brief.
