@@ -97,4 +97,4 @@ large frames are owed is not measured.
 **Verdict, scope: this rig, 16×16 stand-in frames, two shaped links, headless Chromium in a container.** By the
 pre-registered rule the depth by the link ships: on 50 kB frames at 150 ms it cuts the window's refill after a jump by a
 quarter, and it ties wherever 4 already filled the link. Its estimator is not yet right on large frames, where it
-should stay at 4 and reached 16; that is the fix row's (the queue's ASK-DEPTH-BY-LINK-FIX), before this merges.
+should stay at 4 and reached 16; its fix is owed before this merges.

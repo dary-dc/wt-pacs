@@ -26,7 +26,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`). Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-24: `askDepth` by the link: `claude/ask-depth-by-link`, its estimator's fix on large frames owed (ASK-DEPTH-BY-LINK-FIX).
+12-24: `askDepth` by the link: `claude/ask-depth-by-link`, its estimator's fix on large frames owed.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
