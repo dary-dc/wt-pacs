@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 09:18 UTC
-heartbeat: 2026-12-24 10:07 UTC
+heartbeat: 2026-12-24 10:09 UTC
 by: 5yfofWhJ
-outputs: (none yet)
+outputs: claude/native-shared-switch-parts, b0aea33ac, PR 788
 
 ## Resume
 
@@ -15,3 +15,11 @@ outputs: (none yet)
 2026-12-24 09:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Cause, the fixture (*measured*): the failing runs' rows show the second silence 1.2–2.0 s after the new connection's handshake, mid-transfer with frames in flight, the path back; not while dialling (the client arms its silence only with a session open). The dark relay is the slow-link relay, whose server socket overflowed on the test's busy runtime thread; quinn's recovery then left a read gap past 300 ms, which the rule rightly counts. Already fixed by SWITCH-CLIENT-SLOW-LINK-DROPS (`778ede970`, `6eabff2de`); the test and client are unchanged and check what they checked.
+Before `49d5e43e4` / after `6eabff2de`, seeded interleave (20261224), one cloud container (4 CPUs, debug, loopback): two suites of one arm at once, 18 rounds: the test's longest wait after the second handshake 31–430 ms (median 213) / 9–46 ms (median 22); over 300 ms and failed 4 of 36 (the same 4) / 0 of 36. Twins 8 rounds: 1/16 / 0/16. Whole suite alone and before-with-after at once, 18 rounds: 0/36 / 0/36 (REASK-FLAKE saw 9/18 at once: load varies by container; the gap is the steadier reading). Alone beside 4 busy loops: 0/10 both, kernel UDP RcvbufErrors 55–65k / 0.7–1.0k a run.
+Mutated: silence armed while dialling, a new session not restarting it, a silence dialling nothing: each fails the test 3/3 (6, 6, 0 changes).
+`the_native_reconnect_is_answered_what_it_owed`: 0 failures in 88 suites after and 52 before, message not caught; its assertions and the silence test's now print the run's rows (`514a913b5`).
+Gate: `cargo test -p switch-client` stays out of `scripts/gate.sh` while `a_frame_slower_than_the_silence_is_no_change` fails about 1 suite in 44 (2 of 88 after, cause open per SLOW-LINK-DROPS, a lab flake no reader pays for: no row).
+Docs: `shared-switch-parts.md` §7.3, line doc. Raw rows `docs/queue/SWITCH-CLIENT-LOADED-SILENCE/` (ledger `f99f44b26`). Local gate stops at the WASM prerequisite; comment budget, line-doc size, link check run by hand (link check's 3 unresolved predate this). The test suites left ~100 MB a run in /tmp/switch-client-* and filled the disk once (twins rounds 9–10 not counted).
+For the owner: a lab test of the native client sometimes saw two network silences where there was one. The second was the test's own stand-in network losing packets while the computer was busy, already fixed this morning; the client's rule was right. Nothing in the product changed; no decision asked.
