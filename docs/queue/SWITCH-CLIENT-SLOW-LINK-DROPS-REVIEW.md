@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows. No phone, no lab host.
 
 ## Resume
 
+2026-12-24 09:47 UTC: plan pushed; next: worktrees /tmp/wt-b (49d5e43e4) /tmp/wt-a (f35462251), build switch-client tests, recompute author tsv
 2026-12-24 09:47 UTC: claimed. Next: the brief.
 
 ## Result
