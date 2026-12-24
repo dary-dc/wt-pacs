@@ -1,0 +1,131 @@
+# Cell O's behaviour in the Android emulator's Chrome: a round void by the rule and a valid one, on this commit's images,
+# and a mutant of the void rule failing its test. No time from it is a phone's.
+# docs/client/evidence/frames-owed-at-a-network-loss.md §7
+name: frames-owed-on-android
+
+on:
+  push:
+    branches: [claude/phone-switch-frames-owed]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frames-owed-on-android-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  COMPOSE_BAKE: "false"
+  IMAGE: system-images;android-36;google_apis;x86_64
+  SEED: 20261224-owed-emulator
+  OJPH_TAG: 0.31.0
+  OJPH_COMMIT: c68064d0e4cad8e96bab9a068f6cc4e7799744fc
+
+jobs:
+  cell-o:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: The void rule's tests, then a mutant that must fail them
+        run: |
+          python3 -I lab/phone/viewer_cells_test.py
+          node client/transport/downloader.test.mjs > /dev/null
+          node --test client/viewer/telemetry.test.mjs > /dev/null
+          M="$RUNNER_TEMP/mutant" && mkdir -p "$M" && cp lab/phone/*.py "$M/"
+          sed -i 's/    if owed == 0:/    if False:/' "$M/viewer_cells.py"
+          ! grep -q 'if owed == 0:' "$M/viewer_cells.py"
+          if python3 -I "$M/viewer_cells_test.py" FramesOwed > "$RUNNER_TEMP/mutant.log" 2>&1; then echo "the mutant passed"; exit 1; fi
+          tail -1 "$RUNNER_TEMP/mutant.log"
+      - name: KVM for the emulator, the Android user home from $HOME
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booted
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n owed -k "$IMAGE" -d pixel_6
+          sed -i 's/^hw.ramSize=.*//' "$ANDROID_AVD_HOME/owed.avd/config.ini" && echo hw.ramSize=4096 >> "$ANDROID_AVD_HOME/owed.avd/config.ini"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd owed -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -camera-back none > emulator.log 2>&1 &
+      - name: Two series, one that arrives before the loss and one that cannot
+        run: |
+          pip install -q --require-hashes -r ingest/requirements.txt
+          git -c advice.detachedHead=false clone -q --depth 1 --branch "$OJPH_TAG" https://github.com/aous72/OpenJPH.git "$RUNNER_TEMP/ojph-src"
+          [ "$(git -C "$RUNNER_TEMP/ojph-src" rev-parse HEAD)" = "$OJPH_COMMIT" ]
+          cmake -S "$RUNNER_TEMP/ojph-src" -B "$RUNNER_TEMP/ojph-b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/ojph" \
+            -DCMAKE_INSTALL_LIBDIR=lib -DOJPH_ENABLE_TIFF_SUPPORT=OFF > /dev/null
+          cmake --build "$RUNNER_TEMP/ojph-b" -j"$(nproc)" > /dev/null && cmake --install "$RUNNER_TEMP/ojph-b" > /dev/null
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p pack-series
+          S="$RUNNER_TEMP/studies" && mkdir -p "$S"
+          for s in ramp:160:1024 small:24:128; do
+            id=${s%%:*} rest=${s#*:} frames=${rest%%:*} size=${rest#*:}
+            python3 lab/release-on-android/series.py --ojph "$RUNNER_TEMP/ojph" --out "$RUNNER_TEMP/$id" --frames "$frames" --size "$size"
+            cp "$RUNNER_TEMP/$id/metadata.json" "$S/$id.metadata.json"
+            target/release/pack-series --metadata "$S/$id.metadata.json" --frames "$RUNNER_TEMP/$id/frames" --output "$S/$id.sbnd" > /dev/null
+          done
+          ls -la "$S"
+          echo "STUDIES=$S" >> "$GITHUB_ENV"
+      - name: This commit's images, as image.yml builds them
+        run: bash client/decode/wasm/fetch_xxh3.sh > /dev/null && docker compose -f deploy/compose.yml build -q
+      - name: The page's certificate, a CA's leaf naming both hosts
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T" "$RUNNER_TEMP/no-tls"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=owed-ca \
+            -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign -keyout "$T/ca-key.pem" -out "$T/ca.pem" 2>/dev/null
+          openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj /CN=10.0.2.2 -keyout "$T/key.pem" -out "$T/leaf.csr" 2>/dev/null
+          printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n' > "$T/ext"
+          openssl x509 -req -in "$T/leaf.csr" -CA "$T/ca.pem" -CAkey "$T/ca-key.pem" -CAcreateserial -days 2 -extfile "$T/ext" -out "$T/leaf.pem" 2>/dev/null
+          cat "$T/leaf.pem" "$T/ca.pem" > "$T/cert.pem" && chmod 0644 "$T/key.pem"
+          echo "SPKI=$(openssl x509 -in "$T/leaf.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)" >> "$GITHUB_ENV"
+          echo "TLS_DIR=$T" >> "$GITHUB_ENV"
+          echo "NO_TLS=$RUNNER_TEMP/no-tls" >> "$GITHUB_ENV"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The server up, the emulator's Chrome made ready on its page
+        run: |
+          mkdir -p out
+          git rev-parse HEAD > out/commit.txt
+          SERIES=ramp EVERY_SERIES=1 WT_URL=https://10.0.2.2:4433/ WS_URL=wss://10.0.2.2/ VISIT_REPORTS=0 \
+            docker compose -p wtpacs -f deploy/compose.yml -f lab/release-on-android/compose.hash.yml up -d --wait --no-build
+          CA="$TLS_DIR/ca.pem" PROBE_URL="https://10.0.2.2/?series=small" lab/release-on-android/emulator_chrome.sh out
+      - name: Cell O, both series, two pairs
+        run: |
+          timeout 3600 python3 lab/phone/viewer_cells.py --origin emu=https://10.0.2.2 --out out/rows-o.jsonl --cells O --pairs 2 \
+            --series ramp,small --seed "$SEED" --adb "$(command -v adb)" --wifi
+          python3 lab/phone/viewer_cells.py --read out/rows-o.jsonl | tee out/read.txt
+      - if: always()
+        run: |
+          mkdir -p out && cp emulator.log out/ || true
+          docker compose -p wtpacs -f deploy/compose.yml logs --no-color > out/compose.log 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: frames-owed-on-android
+          path: out/
