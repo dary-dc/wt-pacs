@@ -1,0 +1,30 @@
+# date -u: 2026-12-24 12:18:54; force-taken.patch (SWITCH-CLIENT-PORT-RACE) on 9926a3b53, debug build, one cloud container, loopback; a_dark_path_changes_once_per_silence alone; arms interleaved, order random.Random(20261224).shuffle, 4 each; stdout and stderr
+# order: server socket none none none server server socket none socket socket server
+server 1: BINDFAIL 9663 47065 QUIC endpoint on 127.0.0.1, port 47065: Address already in use (os error 98)
+server 1:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 1: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.22s
+socket 1: BINDFAIL 9668 33488 QUIC endpoint on 127.0.0.1, port 33488: Address already in use (os error 98)
+socket 1:     timed out
+socket 1: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.02s
+none 1: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.38s
+none 2: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.38s
+none 3: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 1.50s
+server 2: BINDFAIL 9690 44398 QUIC endpoint on 127.0.0.1, port 44398: Address already in use (os error 98)
+server 2:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 2: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
+server 3: BINDFAIL 9695 48266 QUIC endpoint on 127.0.0.1, port 48266: Address already in use (os error 98)
+server 3:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 3: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
+socket 2: BINDFAIL 9700 44745 QUIC endpoint on 127.0.0.1, port 44745: Address already in use (os error 98)
+socket 2:     timed out
+socket 2: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.02s
+none 4: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.41s
+socket 3: BINDFAIL 9710 58083 QUIC endpoint on 127.0.0.1, port 58083: Address already in use (os error 98)
+socket 3:     timed out
+socket 3: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.02s
+socket 4: BINDFAIL 9715 37638 QUIC endpoint on 127.0.0.1, port 37638: Address already in use (os error 98)
+socket 4:     timed out
+socket 4: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.02s
+server 4: BINDFAIL 9720 38565 QUIC endpoint on 127.0.0.1, port 38565: Address already in use (os error 98)
+server 4:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 4: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
