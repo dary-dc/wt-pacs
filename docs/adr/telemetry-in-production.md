@@ -358,7 +358,8 @@ path the browser saw fail are each `closed` with `null`; over the WebSocket the 
 refusals' 1 to 5). `silent` is any path gone dark: a change of network the browser announced nothing for, a NAT rebinding, a crashed
 server, Safari's stalled WebTransport. A `type`, `offline` or `back` just before a `closed` or `silent` names the likely cause; nothing
 proves it. A change of network with no event and no frame owed leaves no break until the next ask finds the session closed, or none at
-all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
+all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change. Checked on
+emulated drops and the other causes: [`client/evidence/breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).
 
 **Never in it**: an address or a network's name (a break holds a connection's type at most), pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).

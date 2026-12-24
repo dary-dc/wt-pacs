@@ -48,8 +48,65 @@ the view worker, so the error is that poll's few ms).
 
 **Refuted by**: any round against §2's rules.
 
+## 4. Results (*measured*, behaviour; times from the cut on the host's one clock)
+
+Run 51493446330 at `9051a7608` (this page pushed at `4c741bf43`, before it; one setup run before it, 51492945313 at `214339c45`, never
+reached a round: the server's macOS build failed on `TCP_USER_TIMEOUT`, Linux-only since `399b46138`, now swapped in
+`lab/safari-session/macos_build.py` as the store's two calls are). 2026-12-24, one `macos-26` runner (macOS 26.7.3, arm64), Chrome
+159.0.8154.59 and Safari 27.2, 18 rounds, none void. Rows: [`rows/breaks/`](../../../lab/redial-after-drop/rows/breaks/) (`rows.jsonl`,
+`server.log`, `where.txt`), read into `breaks.txt`.
+
+| cell | breaks, each round | the break's time | its wait against the rig's paint |
+| --- | --- | --- | --- |
+| Chrome `removed-3s` | one `closed`, no code, owed, 3 of 3 | +0.04 to +0.11 s | 4 064–4 215 ms; paint 4.10–4.32 s |
+| Chrome `removed-20s` | the same, 3 of 3 | +0.05 to +0.08 s | 22 599–22 769 ms; paint 22.65–22.83 s |
+| Safari `removed-3s` | the same, 3 of 3 | +0.05 to +0.10 s | 5 059–5 079 ms; paint 5.11–5.16 s |
+| Safari `removed-20s` | the same, 3 of 3 | +0.04 to +0.26 s | 20 295–20 342 ms; paint 20.34–20.58 s |
+| Chrome `none` | none, 3 of 3 | | |
+| Safari `none` | none, 3 of 3 (the owed frame painted at 16.1 s, the held asks of §3) | | |
+
+Each owed break's wait is 0 to 24 ms over the rig's own reading of the next paint, 12 of 12 (*derived* from `rows.jsonl`; the rig reads the
+status line's change, the page its paint). No `offline`, `online`, `type` or `back` in any round; no second break in any cut round.
+
+## 5. Verdict, with its scope
+
+**(a)**: each emulated drop gave the right cause, 18 of 18, against rules fixed before the run. Chrome's prediction held as written (one
+`closed`, within 0.6 s, its wait the reader's); Safari's, left open between `closed` and `silent`, read `closed`, 6 of 6; Safari's control
+read no break, so its held asks never reached the downloader as owed. **Scope**: one macOS runner, loopback, an address removed from an
+interface that stays up; two releases; three rounds a cell; a step every 500 ms; WebTransport only.
+
+## 6. The other causes, beside the protocol (*measured*, behaviour; not counted)
+
+[`lab/visit-report/breaks.mjs`](../../../lab/visit-report/breaks.mjs) on this container (Linux x86-64, headless Chromium 159.0.8154.112,
+`series-server` and `dev-server.py` on 127.0.0.1, the same 80-frame series), one run each: rows
+[`rows/breaks/2026-12-24.txt`](../../../lab/visit-report/rows/breaks/2026-12-24.txt).
+
+| what was done | the break |
+| --- | --- |
+| the server stopped 6 s (`SIGSTOP`) while the reader stepped | `silent` 3.0 s after the stop, owed, its wait 3 076 ms: the paint came at the server's return |
+| emulated offline 1.5 s, then online | `offline`, `online`, not owed; the session lived through it |
+| hidden 1.2 s, then visible | `back` 1 201 ms, not owed |
+| the server restarted (`SIGTERM`, started again) while idle, then a step | `closed`, no code, at the step that found it closed, owed, its wait 10 ms |
+| the same over the WebSocket | `closed` 1006: the server's close, like a dropped socket's, reaches the page as 1006 |
+| the same after a `silent` | `closed` 1006: a `silent` moves the page to the WebSocket (`lost()` in `client/transport/downloader.js`; [`websocket-fallback.md`](../../transport/evidence/websocket-fallback.md)), so a later close carries its codes |
+
+Mutants of the page's wiring, each killed by the restart's run: no paint closing a wait (wait `null`), `owed` always false, the view
+worker's end ignored (no break). Not exercised by any browser here: `type`, which only Chromium on Android reports.
+
 ## Fixtures and limits
 
-One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network: no
-`offline`, `online` or `type` is exercised, nor a return from hidden, a server's restart or a WebSocket close with its code. Those are
-held by the unit tests (`client/viewer/telemetry.test.mjs`, `client/transport/downloader.test.mjs`), not by a browser here.
+One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network; and one
+Linux container for §6, one run a row. No phone, no radio, no real change of network: `type` and a Wi-Fi-to-mobile switch are held by the
+unit tests (`client/viewer/telemetry.test.mjs`, `client/transport/downloader.test.mjs`) alone. Behaviour only: no time here is a phone's.
+
+## For the owner, in plain words
+
+When a person who said *Send* opens a series, their report now also lists every moment the connection broke or changed: the server
+closed it, it went silent, the browser said offline or online, the phone's network type changed, or the person came back to the tab, with
+how long they were away. For each, it says whether they were waiting for a picture at that moment and how long that picture then took.
+We cut the connection on purpose 12 times in Chrome and Safari and each report said so correctly, with the right wait; with no cut it
+listed nothing. What a browser cannot tell is why a connection dies: a server restart, a dead Wi-Fi and a timeout all read "closed, no
+code" over WebTransport. Counted over many real visits, these lines are what tells how often each case of switching happens, the thing
+the reconnect-or-move choice is waiting on. One decision is yours: the words people agreed to say "times, counts, how you moved through
+the slices and the browser's kind"; this adds when the connection broke and its type (Wi-Fi or mobile). We have not asked anyone again;
+asking again means new words and everyone choosing once more.
