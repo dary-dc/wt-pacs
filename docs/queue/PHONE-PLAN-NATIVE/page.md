@@ -45,11 +45,12 @@ gives no verdict.
 
 *(corrected 12-24, m2, m3, M3, M4, M5)* A's minutes were 150–210 where its parts summed to 170–210; they are now its parts
 with A3's second series and A5 (30 + 35 + 90 + 60–100 + 15). A holds the lab host: A1's frames come from its
-`series-server --raw-quic` (APP-SHELL-PHONE-CELL's brief), and so do A3's and A5's. B adds the keep-alive arm to N
-(*corrected 12-24 by NATIVE-KEEP-ALIVE-ARM*: it added `F` beside `D1` as well, but `F` is `D1` at the build). V is dropped (below). *(corrected 12-24 by PHONE-PLAN-NATIVE-FIX-2, the fix review's m2)* B's
+`series-server --raw-quic` (APP-SHELL-PHONE-CELL's brief), and so do A3's and A5's. B adds no arm to N
+(*corrected 12-24 by NATIVE-KEEP-ALIVE-ARM*: it added `F` beside `D1` as well, but `F` is `D1` at the build; *and by
+NATIVE-KEEP-ALIVE-ARM-FIX*: the keep-alive arm it added left, §B3). V is dropped (below). *(corrected 12-24 by PHONE-PLAN-NATIVE-FIX-2, the fix review's m2)* B's
 minutes were 245–275 where its parts give 245 (B1 55 + B3 190; B2 costs none of its own); the upper 30 was not derived.
-*(corrected 12-24 by NATIVE-KEEP-ALIVE-ARM)* B3 is now three arms, 143 min, so B is 198 (B1 55 + B3 143).
-A, B, C: 230–270 + 198 + 90 = 518–558 min; with R's 40, 558–598 min.
+*(corrected 12-24 by NATIVE-KEEP-ALIVE-ARM-FIX)* B3 is two arms again, 95 min, so B is 150 (B1 55 + B3 95).
+A, B, C: 230–270 + 150 + 90 = 470–510 min; with R's 40, 510–550 min (*was*, with the keep-alive arm: 558–598).
 
 **Dropped, each with its reason.** *H, the fill by HTTP/3 `GET`* (the 12-23 sheet §H): its `holds` outcome builds "a second
 wire" for the browser's handover, "Chromium on Android only" (*stated*, `frames-over-http3.md` §The phone cell as the 12-23 sheet quotes it); the direction keeps no second transport for a
@@ -82,11 +83,11 @@ C's `down` and the deploy back come between them).
 ## Mobile data
 
 *Derived, recomputed 12-24 (M3, M4, M5).* At most 0.5 GB used by sitting 1, **24.5 GB left**; no sitting has run since
-(`docs/queue/DONE.log`, read 2026-12-24 21:10). B: B1 0.65 + B3 3.6 (2.4 over N's two arms, `D1` and `E-os`, as the
-12-23 sheet §N gives it: 1.2 an arm; three arms with the keep-alive arm, `F` being `D1` at the build: *corrected 12-24 by
-NATIVE-KEEP-ALIVE-ARM*, it was four arms at 4.8) = 4.25. A, B, C: 0.05 + 4.25 + 3.5 =
-**7.8 GB**. One rerun each of A and B (C's driver reruns only what has no passing row, inside its `--most-mb`): +4.3,
-**12.1 GB**. With R: **12.6 GB, 11.9 GB under what is left.** A 0-RTT arm in N (B3, if built): +1.2 GB a run.
+(`docs/queue/DONE.log`, read 2026-12-24 21:10). B: B1 0.65 + B3 2.4 (N's two arms, `D1` and `E-os`, as the
+12-23 sheet §N gives it: 1.2 an arm; *corrected 12-24 by NATIVE-KEEP-ALIVE-ARM-FIX*: the keep-alive arm left, it was three
+arms at 3.6, and four at 4.8 before `F` was found to be `D1`) = 3.05. A, B, C: 0.05 + 3.05 + 3.5 =
+**6.6 GB**. One rerun each of A and B (C's driver reruns only what has no passing row, inside its `--most-mb`): +3.1,
+**9.7 GB**. With R: **10.2 GB, 14.3 GB under what is left** (*was* 12.6 and 11.9 with the keep-alive arm). A 0-RTT arm in N (B3, if built): +1.2 GB a run.
 
 ## A. The page inside an app, Wi-Fi (230–270 min, 0.05 GB, the lab host held for A1, A3, A5)
 
@@ -230,18 +231,18 @@ would ship (*FV*: reconnect on the OS's signal, the old connection kept until th
 `D1` at the build** (`09deceb9c` on, `lab/switch-client/phone_test.py` holds `D1` to the emulated trial's
 make-before-break flag for flag), so the arm `F` that stood beside `D1` here would have run one arm twice and is gone:
 `native-migration.md` §5.3's two rules on `D1` (the loss rule, and "*make-before-break reconnect is preferred* if E-os − D1
-is ≥ 0 in at least 9 of 12 pace rounds", *stated*) run as written, on the version that would ship. **A keep-alive arm on
-migration**, `E-os-ka` (`E-os` with `--keep-alive-ms 1500`, its interval's reason in `native-migration.md` §5.3), is
-added for the decision page's item 2 ("against migration with a keep-alive"), reported beside `E-os`, no rule rewritten.
-Three arms (`D1`, `E-os`, `E-os-ka`): 3.6 GB (*derived*, 1.2 an arm: the 12-23 sheet §N runs two, `D1` and `E-os`, at
-2.4 GB). **0-RTT** cannot run: the server refuses it today (*stated* in NATIVE-TRANSPORT-DECISION's brief); ZERO-RTT-ARM
+is ≥ 0 in at least 9 of 12 pace rounds", *stated*) run as written, on the version that would ship. **No keep-alive arm** *(corrected 12-24 by NATIVE-KEEP-ALIVE-ARM-FIX)*: `E-os-ka` (`E-os` with `--keep-alive-ms 1500`) is
+predicted from source to tie `E-os` (`native-migration.md` §5.3, corrected), and the keep-alive's own case, C0 with it on a
+fill at Wi-Fi lost, emulated by its pre-registered page (`docs/native/evidence/client-keep-alive.md` on
+`claude/native-keep-alive-arm`), chose no arm: C0 died in only 4 of 20 there. The arm stays in `phone.py`, out of the
+command. Two arms (`D1`, `E-os`): 2.4 GB (*derived*, 1.2 an arm, the 12-23 sheet §N; *was* three at 3.6 GB). **0-RTT** cannot run: the server refuses it today (*stated* in NATIVE-TRANSPORT-DECISION's brief); ZERO-RTT-ARM
 builds it only if the decision page's §3 leaves it a value after migration. *Void:* a round with no frame in flight at the
 switch, as `phone_rows.py` already reports it (`no frame in flight at the switch`, PR 745 at `dbc208b45`). *Ready when:*
 NATIVE-FIRST-VERSION-PHONE-ARM, NATIVE-KEEP-ALIVE-ARM and their reviews; PR 745 merged into its target; the server image B5 with `--raw-quic`.
-*The owner's, before it* (unchanged from the 12-23 sheet): a standby arm on cellular built first, or not. About 143 min (*theory*: 95 min
-scaled from two arms to three), 2.4–3.6 GB (*derived*, the 12-23 sheet's 1.6–2.4 scaled the same way); a 0-RTT arm +1.2 GB (as
-the 12-23 sheet gives it). The keep-alive arm is built by NATIVE-KEEP-ALIVE-ARM (`claude/native-keep-alive-arm`); the
-short-sitting page's §Sitting 3 command runs `--arms D1,E-os,E-os-ka`.
+*The owner's, before it* (unchanged from the 12-23 sheet): a standby arm on cellular built first, or not. About 95 min (*theory*, the 12-23 sheet's), 1.6–2.4 GB (*derived*, the 12-23 sheet's; *was* 143 min and 2.4–3.6 GB with
+the keep-alive arm); a 0-RTT arm +1.2 GB (as
+the 12-23 sheet gives it). The
+short-sitting page's §Sitting 3 command runs `--arms D1,E-os` from `claude/native-keep-alive-arm`.
 
 iPhone, unknown after B: the noticing delay (above), and whether an app's QUIC on an iPhone migrates or reconnects as on
 Android; nothing here measures an Apple stack.
@@ -265,7 +266,7 @@ owner's (RECONNECT-CASES-HOW-OFTEN), not a phone's.
 | item | where | why |
 | --- | --- | --- |
 | 1. "The browser's viewer, frames held ahead, across Wi-Fi lost and back at a reading pace (the stay-in-the-browser arm)" | **B1**, with its recovery and margin (M1) | it is the skeptic's case; B1's *nearby* arm is that reader |
-| 2. "A native part that notices, holds a ready connection on mobile, and re-dials on the OS's word, against migration with a keep-alive, on Wi-Fi lost with a frame half received" | **B3**: `D1`, the first version (notices, re-dials on the OS's word), the keep-alive arm `E-os-ka` beside `E-os`, `fill-1`'s frame in flight; B2 for the noticing | the ready connection on mobile is the owner's standby question already before N (§B3), not placed apart |
+| 2. "A native part that notices, holds a ready connection on mobile, and re-dials on the OS's word, against migration with a keep-alive, on Wi-Fi lost with a frame half received" | **B3**: `D1`, the first version (notices, re-dials on the OS's word), `E-os` (no keep-alive arm: B3), `fill-1`'s frame in flight; B2 for the noticing | the ready connection on mobile is the owner's standby question already before N (§B3), not placed apart |
 | 3. "The page kept in a WKWebView on one iPhone: peak memory and any kill at a study's fill, the WebGL2 paint at steps and jumps, a return after 30 s away" | **dropped for now** | no Apple device is at hand (§For iPhones); it is the decision page's iOS refutation, so it is the first cell owed when one is |
 | 4. "The same three-way cost run (page kept, no page, Chrome) on one Android phone" | **A3**, with its decision table (B2) | |
 | 5. "The page's WebSocket inside the app on a network that drops UDP" | **A5** | |

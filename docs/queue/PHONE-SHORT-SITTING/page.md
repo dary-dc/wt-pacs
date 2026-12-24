@@ -344,7 +344,7 @@ is missing or C3 or C9 fails, as §7 says. Then `down 2`, the deploy back, the h
 30 s, so measurement 3's `C` has about 2 s to dial on Wi-Fi; a replacement that dials over cellular dies with it and is
 reported as such, not as `C`'s wait.
 
-## Sitting 3: native reconnect against migration, cut (about 143 min, 2.4–3.6 GB)
+## Sitting 3: native reconnect against migration, cut (about 95 min, 1.6–2.4 GB)
 
 Hold the host; the deploy down; `up dbts_a1 --raw-quic` (its `cert_sha256` is `--cert-sha256`). Then:
 
@@ -352,16 +352,16 @@ Hold the host; the deploy down; `up dbts_a1 --raw-quic` (its `cert_sha256` is `-
 $ADB push $OUT/builds/<B6's artifact>/switch-client /data/local/tmp/switch-client
 $ADB shell chmod 755 /data/local/tmp/switch-client
 python3 lab/switch-client/phone.py --out $OUT/native --url https://$LAB:4434/ --cert-sha256 <cert_sha256> --seed 20261222 \
-  --pace-frames 0-35 --fill-frames 0-55 --rounds 12 --conditions pace-1,fill-1,pace-0 --arms D1,E-os,E-os-ka --adb "$ADB"
+  --pace-frames 0-35 --fill-frames 0-55 --rounds 12 --conditions pace-1,fill-1,pace-0 --arms D1,E-os --adb "$ADB"
 ```
 
-run from `claude/native-keep-alive-arm` at its reviewed commit, or the branch it merges into (its `phone.py` has B7's `--conditions` and `--arms` and the arm E-os-ka; B7's own branch has no E-os-ka; corrected 2026-12-24). `phone.py` sets and settles the setting itself and puts
+run from `claude/native-keep-alive-arm` at its reviewed commit, or the branch it merges into (its `phone.py` has B7's `--conditions` and `--arms`; corrected 2026-12-24, and again by NATIVE-KEEP-ALIVE-ARM-FIX: no keep-alive arm, `docs/native/evidence/client-keep-alive.md` on that branch). `phone.py` sets and settles the setting itself and puts
 it back on every exit. Then `$ADB shell rm /data/local/tmp/switch-client`; `down 3`; the deploy back; the host freed; the end.
 
-*Time, derived:* §5.3 states about three hours for 192 cycles with their settles, about 56 s a cycle; 108 cycles (three arms,
-corrected 2026-12-24 from 72 for two) about 101 min, about 143 min with the host's steps (*theory*, the 95 min for two arms scaled).
-*Mobile data, derived (the run sheet's per-cycle sizes):* 72 pace cycles × 16–33 MB + 36 fill cycles × 34 MB =
-2.4–3.6 GB. *Decides:* §5.3's rule as quoted above, provisional until I5–I8.
+*Time, derived:* §5.3 states about three hours for 192 cycles with their settles, about 56 s a cycle; 72 cycles (two arms;
+108 for three, 2026-12-24, until the keep-alive arm left) about 67 min, about 95 min with the host's steps (*theory*).
+*Mobile data, derived (the run sheet's per-cycle sizes):* 48 pace cycles × 16–33 MB + 24 fill cycles × 34 MB =
+1.6–2.4 GB. *Decides:* §5.3's rule as quoted above, provisional until I5–I8.
 *Corrected 2026-12-23* ([`PHONE-SITTING-1-READ/read.md`](../PHONE-SITTING-1-READ/read.md) §3): at `pace-0` the settle ends about 2 s after Wi-Fi is the default, not 30 s, so a cycle is
 shorter than derived; the old path's life at Wi-Fi appearing is 1.70–2.08 s on the phone against the emulator's 5 s.
 
