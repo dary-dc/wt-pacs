@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:52 UTC
-heartbeat: 2026-12-24 22:27 UTC
+heartbeat: 2026-12-24 22:51 UTC
 by: URepGVHh
-outputs: claude/app-shell-phone-cell c34a2fc01
+outputs: claude/app-shell-phone-cell 50d3fc189
 
 ## Resume
 
+2026-12-24 22:51 UTC: 50d3fc189: dry run 51674105573 read (VS return refused ?fill=0, b_max page fills its 256 MiB window, WebView 133 not isolated, snapshot 162 ran the bench); fixes pushed; waiting on run 51681425642, then commit rows and fill §Dry run sections
 2026-12-24 22:27 UTC: run 51674105573 at c34a2fc01: android job building Compose (both ABIs); waiting
 2026-12-24 21:57 UTC: c34a2fc01: serve.sh fix (app-session.js absent on release-v0); waiting on run 51674105573
 2026-12-24 21:27 UTC: a1f0fc3cb: bench ref fixed (full hash); waiting on run 51669902621
