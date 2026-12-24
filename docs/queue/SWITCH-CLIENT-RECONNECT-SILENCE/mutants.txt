@@ -1,0 +1,5 @@
+2026-12-24 11:15 UTC, at ca3a8a838 (the fix), one cloud container (4 CPUs, debug build), the test alone: cargo test -q -p switch-client -- run::tests::the_native_reconnect_is_answered_what_it_owed --exact, 3 runs each, each mutant applied to client/native/src/redial.rs by mut.py.
+unmutated: 3 of 3 passed
+twice (a forced change dials twice, the second aborting the first): 3 of 3 failed, "no handshake conn=1" (run.rs:726, the test's first lookup)
+up (an opened session does not restart the silence): 3 of 3 passed: the fixed test no longer checks this; a_native_silence_dials_once_with_the_old_dropped does (SWITCH-CLIENT-LOADED-SILENCE-REVIEW/mutants.txt, 3 of 3 failed)
+up, the test as it was at b0aea33ac (the lab's 300 ms silence): 3 of 3 failed (one rerun: run.rs:903, no media after conn=1's handshake)
