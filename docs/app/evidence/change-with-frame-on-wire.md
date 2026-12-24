@@ -1,0 +1,76 @@
+# A network change while a frame is on the wire: does it arrive exact, once, and what is sent again?
+
+Pre-registered 2026-12-24, before the first counted run; Android 16 emulator on
+GitHub's runners; behaviour only. The front page's frame: [`../README.md`](../README.md).
+
+## The decision
+
+Each way's cell *not known, the cheapest settlement* that reads "a change with a frame on the wire": every way so far
+was seen at a network change with nothing left to fetch. The outcomes, per way:
+
+| outcome | what it leads to |
+| --- | --- |
+| the frame painted exact, once; at most the frame's own bytes sent again | the cell moves to *shown possible*; nothing to do |
+| exact, with more than the frame's own bytes sent again (a fill asked twice, say) | a waste the network pays: a fix row named, simplest form first |
+| not painted within the page's own wait, or not exact, or painted twice | a defect: a fix row |
+
+The ways run, the ones whose trials exist on Android:
+
+* **The page kept with the port** (way c): the shipped viewer in the shell's WebView, its frames through the port from
+  the shell's socket to a relay on the host, the native part's stand-in (*viewer-without-socket*, at `63d2333c8`).
+* **The scheme's and the loopback's part** (ways a and b): on Android their part is that same socket to the relay; the
+  page's own link (a loopback socket, a scheme) never crosses the network. The port's run stands for the part; the
+  page's link is not run here (the scheme cannot start the page on Android, *viewer-without-socket* §The page).
+* **The WebView's own HTTP/3** (way e): already measured with a body on the wire, read here, not run again.
+* **Compose**, standing for the ways with no web view (one Rust session under React Native, Flutter and Compose), at
+  the trial's commit `91cd4ac4e`.
+
+iOS: not possible on the simulator, which shares the Mac's network and has no switch to emulate.
+
+## Predictions (theory)
+
+* **The port.** At Wi-Fi's loss the shell's socket to the relay dies (as in every earlier change), the page re-dials
+  through the port and asks the owed frame again from its start: painted exact, once; bytes sent for the ask up to
+  1 + the part sent before the change, per byte needed. At Wi-Fi's return the default network moves while cellular
+  stays up: the socket on cellular may live (nothing sent again) or be closed by the shell (as at the loss). Refuted
+  by: the slice not painted, a frame counted twice, or more than two frames' bytes for one ask.
+* **Compose.** The session re-dials make-before-break on the system's word; the frames the old session had asked are
+  owed and asked again on the new one: the fill exact, 56 of 56; bytes over the visit above its plain twin's by about
+  the frames then in flight. Refuted by: the fill not exact, or the whole fill asked again (change ÷ plain near 2).
+* **HTTP/3 in the WebView.** Chromium migrates a connection with a request open: the body goes on, nothing asked again.
+
+## The fixture
+
+`dbts_a1`, 56 frames of 1142 × 1785, 12-bit HTJ2K with digests, made by `scripts/demo-series.sh` in the run. One
+x86_64 Android 16 emulator (`google_apis`, Pixel 6), its own WebView for the port. The change is the emulator's own:
+`svc wifi disable`, the default network then cellular; `svc wifi enable`, Wi-Fi again.
+
+**On the wire.** The leg the change cuts (the relay's port 47100 for the port; the server's 4433 for Compose) goes
+through a token bucket on the runner's loopback (`lab/app-change-frame/shape.sh`), at the rate that holds the series'
+mean frame 2 s on the wire (`rate.py`: the series' bytes ÷ its frames). The change is made once 64 KiB have left on that
+leg since the ask (the go, for Compose). The bucket's counter is the bytes sent, IP and transport headers included.
+
+**What it lacks.** The port's part is TCP to a relay on the host, not the product's QUIC part; the two networks are
+the emulator's on one host's NAT, not a carrier's; the bucket shapes rate only (no loss, no delay of its own). No time
+from it is a phone's.
+
+## Protocol
+
+Per way, a **change visit** and its **plain twin** (the same asks, no change) in pairs, the pair's order seeded
+(`random.Random(20261224)`, a shuffle per pair):
+
+* **The port**, 6 pairs: `plain change change plain change plain change plain plain change change plain`. A visit:
+  the page at `?fill=0`, its first frame; slice 20 asked, Wi-Fi off once its frame is on the wire (change visit);
+  slice 40 asked, Wi-Fi on once its frame is on the wire. Each slice's result is the page's own (`drive.js` `ask`: painted
+  within 20 s, `received` before and after, the page's status `exact` and `not exact`); a screenshot 1 s after the
+  change is what the reader sees meanwhile.
+* **Compose**, 3 pairs: `plain change plain change plain change`. Both are the app's change visit (frame 0 alone, then
+  the rest on the runner's go); in the change visit Wi-Fi off once 64 KiB of the fill have left, on 20 s later, a
+  screenshot 1 s after each. The plain twin waits out the app's 120 s for two network changes, recorded as its error.
+* **HTTP/3 in the WebView**: run `51294237620`'s `fetch-fill` rows (*viewer-without-socket*), 10 rounds per WebView.
+
+Read per change: **on the wire** (64 KiB left and the frame not yet arrived at the change; else a miss, reported and not
+counted); **exact, once** (painted, `not exact` unchanged, `received` up by one); **meanwhile** (the screenshot);
+**bytes** (the ask's bytes in the change visit ÷ the same ask's in its twin, both IP-level, so the ratio is bytes sent
+for each byte needed; for Compose the visit's). A setup run (`[setup]`, one pair per way) checks the drivers first; its
+rows are kept apart and not counted.
