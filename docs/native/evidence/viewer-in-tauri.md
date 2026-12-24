@@ -94,6 +94,15 @@ Setup runs fix the app and its build, never the passes or the rules above.
    by the release's page: "refused: ?fill — ?preset= names the data usage: on-demand, nearby, wider, whole-series".
    *VS*'s `?fill=0` is the on-demand preset, which the release names `?preset=on-demand`; the return visit asks that
    from `790fbd891`, the passes unchanged. The background and the return reached the driver (`background`, `active`).
+3. `60657cbec` (run 51677097886): cancelled before it ran, for the return's page.
+4. `790fbd891` (run 51681052805). **iOS, every visit as *VS*'s plain shell, cell for cell** (rows
+   [`viewer-in-tauri/setup-790fbd891/ios-rows.jsonl`](viewer-in-tauri/setup-790fbd891/ios-rows.jsonl)): every pass 3 of 3 on
+   both runtimes but the second visit on 18.6, 0 of 3. Android: `adb reverse` refused, "cannot bind listener: Address
+   already in use", where run 2 had it; asked again up to ten times from `237c79112`.
+
+**Counted runs, named 2026-12-24 before their rows are read:** iOS, run 51683813039 at `237c79112` (no iOS file changes
+after `790fbd891`); Android, the first run at or after `237c79112` whose Android job runs every visit of both ways of
+serving on both WebViews, its commit named here before its rows are read.
 
 ## Sources
 
