@@ -1,5 +1,5 @@
 # Cell O's behaviour in the Android emulator's Chrome: a round void by the rule and a valid one, on this commit's images,
-# and a mutant of the void rule failing its test. No time from it is a phone's.
+# the phone's events beside the rows, and a mutant of the void rule failing its test. No time from it is a phone's.
 # docs/client/evidence/frames-owed-at-a-network-loss.md §7
 name: frames-owed-on-android
 
@@ -47,9 +47,9 @@ jobs:
           python3 -I lab/phone/viewer_cells_test.py
           node client/transport/downloader.test.mjs > /dev/null
           node --test client/viewer/telemetry.test.mjs > /dev/null
-          M="$RUNNER_TEMP/mutant" && mkdir -p "$M" && cp lab/phone/*.py "$M/"
-          sed -i 's/    if owed == 0:/    if False:/' "$M/viewer_cells.py"
-          ! grep -q 'if owed == 0:' "$M/viewer_cells.py"
+          M="$RUNNER_TEMP/mutant" && mkdir -p "$M" && cp lab/phone/*.py lab/devices/phone_net.py "$M/"
+          sed -i 's/    if after\["view"\]\["bytes"\] > before\["view"\]\["bytes"\]:/    if False:/' "$M/viewer_cells.py"
+          ! grep -q 'if after\["view"\]\["bytes"\] > before' "$M/viewer_cells.py"
           if python3 -I "$M/viewer_cells_test.py" FramesOwed > "$RUNNER_TEMP/mutant.log" 2>&1; then echo "the mutant passed"; exit 1; fi
           tail -1 "$RUNNER_TEMP/mutant.log"
       - name: KVM for the emulator, the Android user home from $HOME
