@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:00 UTC
-heartbeat: 2026-12-24 04:42 UTC
+heartbeat: 2026-12-24 04:53 UTC
 by: EX7NUdLr
-outputs: claude/want-message-trial 6d2eea262
+outputs: claude/want-message-trial 3f6551917
 
 ## Resume
 
+2026-12-24 04:53 UTC: 04:53 UTC: counted run restarted at 3f6551917 (second start's tallies late on SCROLL, set aside); next: rows, summary, results, gate, line doc, PR
 2026-12-24 04:42 UTC: 04:42 UTC: counted run restarted at 6d2eea262 (the first start's server tallies were read a visit late, its rows set aside); count pushed in the page; next: rows, summary, results, gate, line doc, PR
 2026-12-24 04:30 UTC: 04:30 UTC: counted run started at c8e81b695 (48 visits, about 50 min), rows to lab/want-message/rows/counted.jsonl; line count done in notes (client +46/-138, server +41/-117); next: commit rows, summary.py, page results. Times in the two Resume lines above are wrong by about 20 min
 2026-12-24 04:27 UTC: 04:50 UTC: client wantOnWire pushed at c6c8a3df0; counted run started (48 visits, ~45 min) writing lab/want-message/rows/counted.jsonl; next: line count, rows commit, summary, page results. Resume a cut run with FIRST=<round> per README
