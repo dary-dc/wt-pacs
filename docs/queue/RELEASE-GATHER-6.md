@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 09:36 UTC
-heartbeat: 2026-12-24 09:44 UTC
+heartbeat: 2026-12-24 09:47 UTC
 by: gnbrjdT7
 outputs: claude/release-gather-6 42ad3aee3, PR not yet
 
@@ -18,6 +18,7 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 
 ## Resume
 
+2026-12-24 09:47 UTC: c7246d675: cargo test series-server 168 ok, native 17 ok, client tests 38 files ok after the paint-worker port; scratch merge onto release-v0 clean, line docs within size; bytes: derived from the diff (send path touched only by 802's want-before-wait, measured 1.00x in its evidence), no new run. Waiting on CI run 51558310241; then PR, line doc, done
 2026-12-24 09:44 UTC: c7246d675: paint-worker test ported (751 x 797/800), 3 mutants killed; client tests 38 files green but that one before the port; gate stops at prerequisites (no WASM build). Next: cargo test, CI read, scratch merge onto release-v0, bytes, PR
 2026-12-24 09:40 UTC: 42ad3aee3 pushed: merges, deploy docs fix, release line doc trimmed. Next: gate --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-6/gate.log, cargo test, client tests, CI read, scratch merge onto release-v0, PR
 2026-12-24 09:40 UTC: merges done at 941076197: 790 791 810 800 807 804 792 808 811 813 787 801 814 815 802 merged; out: 805 (code conflict with 751), 798 (schema 5 vs 807), 795 (19-file conflict), 799 (decodedCount renamed vs 802's tests). Next: EXACT_SERIES lines in deploy/BY-HAND.md and NEW-MACHINE.md, line docs, tests, gate, CI, PR
