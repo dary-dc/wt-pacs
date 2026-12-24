@@ -23,6 +23,8 @@ inconclusive, not as a win). Other tests' failures are reported, not counted.
 ## Addendum (2026-12-24, after the counted run, before this one)
 
 The counted run gave before 1 of 54, after 0 of 54: under the predicted 2-5, so it neither shows the fix nor refutes it
-(at the cause runs' 4.3 %, 0 of 54 is a 9 % chance with no fix at all). The mechanism is checked directly instead:
-`cause.py` on `496d2799b` patched by `gap.py`, three suites at once, 30 rounds. Prediction: the relay's socket from the
-server drops 0 in every suite (before: 7 of 69 suites dropped) and the slow-link test fails 0 of 90; refuted by any drop.
+(at the cause runs' 4.3 %, 0 of 54 is a 9 % chance with no fix at all). The mechanism is checked directly instead,
+interleaved: `mech.py`, 20 rounds, each round `cause.py BIN OUT 1` (three suites at once) for `a8119b19f` and for
+`496d2799b`, both patched by `gap.py`, in a seeded order (seed 20261227). Prediction: the relay's socket from the
+server drops 0 in every suite (before: 7 of 69 suites dropped) and the slow-link test fails 0 of 60 after; before, drops in some suites as in the cause runs. Refuted by any drop after;
+inconclusive if before drops in none.

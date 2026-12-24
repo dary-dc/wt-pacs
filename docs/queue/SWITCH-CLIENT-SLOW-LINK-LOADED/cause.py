@@ -9,7 +9,8 @@ def drops():
     lines = [l.split() for l in open("/proc/net/snmp") if l.startswith("Udp:")]
     return int(lines[1][lines[0].index("RcvbufErrors")])
 out = open(OUT, "a")
-out.write("round\tsuite\tresult\tseconds\tudp_rcvbuf_drops\tslow_link_failed\tsgap\tsloss\tsfar\tfardrops_at_end\trelaygap\tmessage\n")
+if out.tell() == 0:
+    out.write("round\tsuite\tresult\tseconds\tudp_rcvbuf_drops\tslow_link_failed\tsgap\tsloss\tsfar\tfardrops_at_end\trelaygap\tmessage\n")
 for r in range(1, ROUNDS + 1):
     d0, t0 = drops(), time.time()
     ps = [subprocess.Popen([BIN, "--nocapture"], cwd="/home/user/wt-pacs/lab", stdout=subprocess.PIPE,
