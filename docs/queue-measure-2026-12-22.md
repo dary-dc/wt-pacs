@@ -70,8 +70,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | VIEW-MEMORY-REPORT-REVIEW | 12-24 05:10 | VIEW-MEMORY-REPORT done | blind, §Reviews; not merged | 12-27 12:00 |
 | RELEASE-GATHER-6 (the coordinating session, 12-24) | 12-24 09:30 | RELEASE-GATHER-5-REVIEW done | `claude/release-gather-6`, a draft PR into `claude/release-v0` | 12-24 16:00 |
 | RELEASE-GATHER-6-REVIEW | 12-24 09:30 | RELEASE-GATHER-6 done | blind, §Reviews; not merged | 12-24 16:00 |
-| GATHER-6-LEFT-OUT (appended by RELEASE-GATHER-6, 12-24) | 12-24 11:30 | — | `claude/release-gather-6` merged into each of `claude/lab-stamps-out`, `claude/visit-records-switches`, `claude/reports-in-server-build`, `claude/nearby-strip-design`; PRs 805, 798, 795, 799 updated | 12-26 12:00 |
-| GATHER-6-LEFT-OUT-REVIEW | 12-24 11:30 | GATHER-6-LEFT-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" for each | 12-26 20:00 |
+| GATHER-6-LEFT-OUT (appended by RELEASE-GATHER-6, 12-24) | 12-24 09:56 | — | `claude/release-gather-6` merged into each of `claude/lab-stamps-out`, `claude/visit-records-switches`, `claude/reports-in-server-build`, `claude/nearby-strip-design`; PRs 805, 798, 795, 799 updated | 12-26 12:00 |
+| GATHER-6-LEFT-OUT-REVIEW | 12-24 09:56 | GATHER-6-LEFT-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" for each | 12-26 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
