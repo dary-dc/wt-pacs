@@ -169,14 +169,13 @@ The first jobs, each a script under `lab/host/`:
   `net.core.rmem_default`, `net.core.wmem_default`, `net.ipv4.udp_mem`; the GSO and GRO lines of `ethtool -k` for the
   default route's interface, without its name; the upstream kernel version alone (`uname -r | cut -d- -f1`); `nproc` and
   `MemTotal`. The transport's choices this informs are T7 and the UDP buffers of [`../transport/design.md`](../transport/design.md).
-* `deploy.sh <commit> [mode] stats` and `path-stats.sh` (added 2026-12-09; `stats` last, after any mode: `host`, `published`,
-  `pair <series> <exact series>`): the servers' own view of each session, quinn's
+* `deploy.sh <commit> [mode] stats` and `path-stats.sh` (added 2026-12-09; `stats` last, after either mode: `host` or
+  `published`; the `pair` mode removed 2026-12-24, a pair being one server under `EVERY_SERIES`): the server's own view of each session, quinn's
   path counters a second and its totals at the close
   ([`../adr/telemetry-server-pipeline.md`](../adr/telemetry-server-pipeline.md) §Path sampling). The workflow also pushes
   `wt-pacs-server:<commit>-stats`, the server built with `telemetry`; the product's tag never carries it (the gate's absence
-  check). `stats` deploys that image with `lab/host/compose.stats.yml`, which turns the sampler on in both servers, rows in
-  each container's `/tmp`. `path-stats.sh` renames each server's file and returns it as `$RESULTS/server.jsonl` and
-  `exact.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
+  check). `stats` deploys that image with `lab/host/compose.stats.yml`, which turns the sampler on in the server, rows in
+  the container's `/tmp`. `path-stats.sh` renames the server's file and returns it as `$RESULTS/server.jsonl`; a measuring job collects after its run, inside the results' 1 MiB (about 3 000 rows, **derived** from
   ~330 B a row). The renamed copies stay in the container until it is recreated.
   *Corrected 2026-12-11 by IMAGES-DEV-PROD-BUILD:* `stats` now pulls the dev pair, `wt-pacs-server:<commit>-dev` (built with
   `telemetry lab-levers lab-classify lab-frame-cache`, also pushed as `-stats` for an older `deploy.sh`) and `wt-pacs-web:<commit>-dev`,
@@ -184,22 +183,22 @@ The first jobs, each a script under `lab/host/`:
   whose `image.yml` predates the dev pair has no `-dev` tag: `deploy.sh` stops with exit 3.
 * `arms.sh slot_s=<s> blocks=<n> [stats] <arm>...` (added 2026-12-09): two or three server arms inside one job, so they
   share one runner run, one region and one path. An arm is a label (`A`, `AA` for the incumbent again) and the flags it adds
-  to the deployed servers, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,
+  to the deployed server, one token each, from an allowlist: `--congestion`, `--initial-window-bytes`,
   `--send-window-follows-cwnd` (`B:initial-window-bytes=38400`). Slots run ABBA for two arms, a Williams
-  square and its mirrors for three (`lab/order.mjs`'s order); for each, every running server (`server`, `exact`) is
-  recreated with its deployed command plus the arm's flags, and the slot is timed from both healthy for `slot_s` on the
+  square and its mirrors for three (`lab/order.mjs`'s order); for each, the server is
+  recreated with its deployed command plus the arm's flags, and the slot is timed from it healthy for `slot_s` on the
   host's clock. `$RESULTS/switch.jsonl` holds a row a slot (arm, flags, `start` and `end` in UTC ms) and a `restored` row:
-  the servers are recreated as deployed at the end, after a failure too. With `stats` each slot's path rows are taken
+  the server is recreated as deployed at the end, after a failure too. With `stats` each slot's path rows are taken
   before the next recreate, into `$RESULTS/slot-<n>-<arm>/`. A job lasts slots x (`slot_s` + one recreate, about 10 s,
   **theory**) and must fit `runner.py`'s hour. Two arms exist only in a `lab-levers` build, so the `-stats` tag is built
   with `telemetry lab-levers` (the gate tests that combination's flags parse under `--root`); `--send-window-follows-cwnd`
   sizes itself to each session's series, so it runs under the deploy's `--root`. On the runner, `lab/net-client/` checks for
   the job's length and `assign.py` places each check in a slot
-  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*). `arms.py` rebuilds the `host` mode's compose files; under a `published` or
-  `pair` deploy they are not the deploy's (*not tested*), so an arms job runs on a `host` deploy.
+  ([`net-client-actions.md`](net-client-actions.md) §4, *Server arms*). `arms.py` rebuilds the `host` mode's compose files; under a `published`
+  deploy they are not the deploy's (*not tested*), so an arms job runs on a `host` deploy.
 * `ceiling.sh <seconds>`: what the path carries before any transport claim. `ceiling.py`'s server, standard-library
   Python (the host installs nothing), listens on TCP and UDP 4434 for that long; it refuses to start while 4434 is taken
-  (the pair's exact server). A GitHub-hosted runner's net check with `"check": "ceiling"` in its `ask.json` runs the client:
+  (by `h3.sh`). A GitHub-hosted runner's net check with `"check": "ceiling"` in its `ask.json` runs the client:
   UDP echo at rest (RTT, loss), TCP each way, UDP each way at offered rates of 12.5 to 150 Mbit/s in 1 200-byte datagrams,
   the tests rotated a round. Each row joins both sides' counts with each side's CPU busy share and `/proc/net/snmp`'s UDP
   error deltas over the test, so a loss is told apart as link, host or runner. One test at a time; UDP is sent only to the
@@ -219,7 +218,7 @@ The first jobs, each a script under `lab/host/`:
   product's server so it lists them. The runner's side is `"check": "h3"` ([`net-client-actions.md`](net-client-actions.md) §4).
 
 The series are not in the repository: the owner copies them into `STUDIES` once, as `deploy/README.md` §From an empty host
-says; a job that fetches them is left for later. **1 GB** holds two servers and nginx only while the window budget and the
+says; a job that fetches them is left for later. **1 GB** holds the server and nginx only while the window budget and the
 series stay small (**theory**; `kernel.sh` reports memory, `health.sh` the containers').
 
 ## 6 · The owner's one-time setup
@@ -359,7 +358,7 @@ the gate) against a local git repository standing for wt-pacs (`main`, `lab-host
 host's two clones of it, stub job scripts and made-up host values, with every check and every claim of §2 mutated but `--kill-after` (a test of it
 waits 30 s); nothing has run on a host, under
 systemd, or against GitHub: the pin, the deploy key's push and outbound SSH from the provider's network are **theory** until
-the setup runs. Open: whether 1 GB runs the two servers with the release's series (§5).
+the setup runs. Open: whether 1 GB runs the server with the release's series (§5).
 
 ## 9 · Corrections (2026-12-07, after the review)
 

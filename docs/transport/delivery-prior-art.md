@@ -282,7 +282,7 @@ stream") to a QUIC session for `<name>:4434`, or `HTTP_STREAM_REQUEST_PROTO` wit
 Discovery is not a cell: without the flag a first visit speaks HTTP/2 over TCP until an `Alt-Svc` or an HTTPS record
 (above). **Ports**: S has UDP and TCP 4434 (open on
 the host and at the provider, [`../design/lab-host.md`](../design/lab-host.md)); W keeps UDP 4433; UDP 443 is closed. The S
-job refuses to start while 4434 is taken (the `pair` deploy's exact server, `ceiling.sh`), as `ceiling.sh` does.
+job refuses to start while 4434 is taken (by `ceiling.sh`), as `ceiling.sh` does.
 
 **The harness page** is served by S (`https://<name>:4434/h3/`), so W's session passes the origin check as deployed
 (`Origins::SameHost`, any port, `server/src/transport/origin.rs`). Each check is a fresh browser context (its own QUIC

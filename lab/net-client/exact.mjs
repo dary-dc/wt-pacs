@@ -1,5 +1,5 @@
-// The exact frame on request against a host already running an optimal-quality series and its pair (deploy/README.md §Run it,
-// the `pair` profile): the page opened, `l` pressed on frame 1, the label and the paint read; then the same with the exact
+// The exact frame on request against a host already serving an optimal-quality series and its pair (deploy/README.md §Run it,
+// EVERY_SERIES): the page opened, `l` pressed on frame 1, the label and the paint read; then the same with the exact
 // frame's digest made wrong, which must read failed and never Lossless. client/README.md §Optimal quality, exact on request.
 //
 //   NODE_PATH=$(npm root -g) node lab/net-client/exact.mjs --url https://host/?series=ID[&client=C]
