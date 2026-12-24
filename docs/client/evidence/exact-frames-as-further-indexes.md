@@ -508,6 +508,34 @@ the exact transport file. *Read in ingest first:* the form is not ruled out, sin
 * *A smoke, not counted*, before the count: one CLEAN visit of EF with the pair's two fetches held 3 s (`HOLD_PAIR_MS=3000`) on
   this branch and on `5ada02cb4`; predicted: the first picture under 3 s here, over 3 s there.
 
+### E's dial from the view's metadata: the result (measured 2026-12-24 22:17 to 22:23 UTC, after its pre-registration `19e03c4ba`, 22:09:50)
+
+*The smoke* (not counted; rows `dial-1224-smoke-fixed.jsonl`, `dial-1224-smoke-5ada02cb4.jsonl`): one CLEAN visit of EF with the
+pair's fetches held 3 s: the first picture at 665 ms on this branch, 3 561 ms on `5ada02cb4`, as predicted; the press there was
+served from the exact file (*✓ Lossless* 297 ms after it).
+
+48 visits on the tree above, 12 rounds of each form, both decided at 12 (the first picture's interval 56 ms wide against a
+margin of 47 on CLEAN, 28 against 158 on LOSS); **no error, no void**. Rows [`dial-1224.jsonl`](../../../lab/one-bundle/rows/dial-1224.jsonl),
+the rule [`dial-1224-rule.txt`](../../../lab/one-bundle/rows/dial-1224-rule.txt) (`ARM=EF REF=REL FIRST=REL`; its "short of 8
+pairs" is XJ's, a cell not run). EF's round-paired median Δ against REL in ms, its 95 % interval, n 12 (*measured*):
+
+| form | the first picture (X), ruled | the press (X), reported | link bytes (X), reported |
+| --- | --- | --- | --- |
+| CLEAN | −22 [−56, +1]; margin 47: **ties REL** | −8 [−23, −1] | −4 kB [−8, +84] |
+| LOSS | **+8 [−8, +20]**; margin 158: **ties REL**, upper end under +50: **the wait removed** | −1 470 [−1 530, −1 217] | −4.9 MB [−6.2, −1.9] |
+
+Medians (first picture / press, ms; bytes as sent for each byte needed over 9 669 784 B, derived): CLEAN REL 471 / 315, 1.00;
+EF 451 / 301, 1.00. LOSS REL 1 585 / 2 632, 1.57; EF 1 592 / 1 159, 1.01.
+
+**The prediction held:** EF's first picture ties REL on both forms and LOSS's Δ, +8 [−8, +20], sits beside the recount's E that
+dialled at once (−1 [−5, +2]), where the waiting build measured +104 [+93, +109] (§E from two files; a comparison across two
+runs, each paired within itself). *Scope:* as §E from two files: one 4-vCPU cloud container, headless Chromium, software
+decode, the link relay, `dbts_b1`; times between interleaved arms in this container, never a reader's wait; no phone, radio or
+lab host; QUIC only; no re-dial measured (a re-dial still reads the transport file and dials the view alone). The pair in the
+tree is named by the lab, as no ingest path writes one there yet. **Verdict:** the dial names the exact series from the view's
+metadata and waits for nothing; the server adds 4 lines (`SeriesName::beside`, the view's path read for its study), the
+client a net 1 (`git diff -U0 5ada02cb4 dd4059227`, comments and blanks out, before `mod tests {`).
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
