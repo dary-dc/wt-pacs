@@ -85,6 +85,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | EXACT-OWN-FILE-BUILD-REVIEW (**held**: the owner's) | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
+| MESSAGES-COMPLETE-FIX | 12-24 03:38 | MESSAGES-COMPLETE-REVIEW done | `docs/design/protocol.md` on `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
+| MESSAGES-COMPLETE-FIX-REVIEW | 12-24 03:38 | MESSAGES-COMPLETE-FIX done | blind, §Reviews; not merged | 12-26 12:00 |
 | SWITCHES-HOW-OFTEN (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/switch-cases`, PR 762 updated | 12-26 12:00 |
 | SWITCHES-HOW-OFTEN-REVIEW | 12-24 02:00 | SWITCHES-HOW-OFTEN done | blind, §Reviews; not merged | 12-26 12:00 |
 | VISIT-RECORDS-SWITCHES (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/visit-records-switches`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -5862,6 +5864,21 @@ one downloader is chosen: the exact ask is then the one-frame ask. Amend the pag
 ### MESSAGES-COMPLETE-REVIEW
 
 Blind, §Reviews.
+
+### MESSAGES-COMPLETE-FIX
+
+*Plan.* From `docs/queue/MESSAGES-COMPLETE-REVIEW/findings.md` B1 and M1; docs only, amended in place. Decided: what the
+page says of today's code and which memory it recommends. B1: PR 774 is in `claude/release-v0` since `f28f488eb` (in the
+`8d8f81d40` the page read), so the summary's "today (read)" column, §7's table and *For the owner* give the opening at
+1.002 × (measured, PR 774) as today's, name one live cause of a frame sent twice (a jump during a list) and one fix still
+to merge (`fill_ended`, PR 667). M1: the recommended column is *memory for the reports only* ("no memory that changes what
+is sent"), §7's table and the owner's question say so. m1 to m3 may ride along. Checked by: each changed sentence against
+`git merge-base --is-ancestor f28f488eb 8d8f81d40` and PR 774's body; the recommendation unchanged; the link and line-doc
+steps on the branch.
+
+### MESSAGES-COMPLETE-FIX-REVIEW
+
+Blind, §Reviews: B1 and M1 closed, nothing else changed; not merged.
 
 ### SWITCHES-HOW-OFTEN (the coordinating session, 2026-12-24)
 
