@@ -108,6 +108,7 @@ const events = await page.evaluate((k) => globalThis.__events.slice(k), fromEven
 // A reader's steps at the same period from frame 0 at rest: each key's time, its frame's first paint after it.
 await page.keyboard.press("Home");
 await settled(0);
+const fromStepTap = await tapLen();
 const fromKeys = await page.evaluate(() => globalThis.__events.length);
 const keys = [];
 for (let i = 1; i <= 20; i++) {
@@ -117,11 +118,12 @@ for (let i = 1; i <= 20; i++) {
 }
 await settled(20);
 const keyEvents = await page.evaluate((k) => globalThis.__events.slice(k), fromKeys);
+const stepTap = await view().evaluate((k) => globalThis.__tap.slice(k), fromStepTap);
 const stepWaits = keys.map(({ i, t }) => { const e = keyEvents.find((x) => x.type === "shown" && x.i === i && x.t >= t); return e ? Math.round(e.t - t) : null; });
 const telemetry = await page.evaluate(() => globalThis.__call("telemetry"));
 
 console.log(JSON.stringify({
   label, n, step_ms: stepMs, played, at: new Date().toISOString(), cached_all: cachedAll, refills, pressed,
-  cine, tap, events, step_waits: stepWaits, from_cache: telemetry?.fromCache, link_frames: telemetry?.arrivals?.frames, errors,
+  cine, tap, events, keys, step_tap: stepTap, step_waits: stepWaits, from_cache: telemetry?.fromCache, link_frames: telemetry?.arrivals?.frames, errors,
 }));
 await browser.close();

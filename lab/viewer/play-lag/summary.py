@@ -31,6 +31,12 @@ def run(r):
         return here
 
     late = [c for c in cine if c["end"] - c["tick"] > LATE_MS]
+    clock = [x["t"] - x["due"] for x in r["tap"] if x["k"] == "tick"]
+    landed = {}
+    for x in r.get("step_tap", []):
+        if x["k"] == "in":
+            landed.setdefault(x["i"] % n, x["t"])
+    owed_at_key = [k["i"] in landed and landed[k["i"]] > k["t"] for k in r.get("keys", [])]
     skipped = cine[-1]["i"] + 1 - len(cine) if cine else 0
     ins = [x for x in r["tap"] if x["k"] == "in" and x["stamps"].get("decodeEnd")]
     acks = {}
@@ -64,6 +70,8 @@ def run(r):
         "group_behind": sum(x["group_behind_at_dispatch"] for x in split),
         "landed_after_tick": sum(x["ready_vs_tick"] > 0 for x in played),
         **{f"{k}_ms": med([x[k] for x in split if x[k] is not None]) for k in ["cache_read", "hand_over", "to_decoder", "decode", "to_view", "ack"]},
+        "clock_late": sum(d > LATE_MS for d in clock), "clock_worst_ms": round(max(clock, default=0)),
+        "steps_late_owed": sum(o and (w is None or w > LATE_MS) for o, w in zip(owed_at_key, r["step_waits"])),
         "steps_late": sum(w is None or w > LATE_MS for w in r["step_waits"]), "step_worst_ms": max((w for w in r["step_waits"] if w is not None), default=None),
         "link_frames": r["link_frames"], "frames": split,
     }
@@ -83,11 +91,12 @@ def main():
     cells = defaultdict(list)
     for r in rows:
         cells[r["label"]].append(r)
-    print("\ncell\truns\tlate ticks\tskipped\tdecoded behind\tits group behind\tlanded after its tick\trefill /s\tdecode ms\thand-over ms\tcache read ms\tlate key steps")
+    print("\ncell\truns\tlate ticks\tskipped\tdecoded behind\tits group behind\tlanded after its tick\trefill /s\tdecode ms\thand-over ms\tcache read ms\tlate key steps\tclock fired late\tlate steps owed")
     for label, rs in sorted(cells.items()):
         print("\t".join(map(str, [label, len(rs), [r["late"] for r in rs], [r["skipped"] for r in rs], [r["decoded_behind"] for r in rs], [r["group_behind"] for r in rs],
                                   [r["landed_after_tick"] for r in rs], med([v for r in rs for v in r["refill_per_s"]]),
-                                  med([r["decode_ms"] for r in rs]), med([r["hand_over_ms"] for r in rs]), med([r["cache_read_ms"] for r in rs]), [r["steps_late"] for r in rs]])))
+                                  med([r["decode_ms"] for r in rs]), med([r["hand_over_ms"] for r in rs]), med([r["cache_read_ms"] for r in rs]), [r["steps_late"] for r in rs],
+                                  [r["clock_late"] for r in rs], [r["steps_late_owed"] for r in rs]])))
 
 
 if __name__ == "__main__":

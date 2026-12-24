@@ -142,6 +142,32 @@ reason not yet shown. What it leaves open is the owner's machine's decode rate, 
 one 4-core container with the browser on four cores or one; one core stands in for a slower machine and its times are
 not any phone's.
 
+## Addendum: G 1 on one core at 200 ms, rerun (pre-registered 2026-12-24, before its first counted run, by NEARBY-PLAY-TIME-FIX's session, which built nothing it measures)
+
+**Decides** whether the release's late play at G 1 on one core at 200 ms (decode twice the play) is the release's
+alone, and the verdict's form. **Cells** `release g1 200 1` and `branch g1 200 1`, the trees, fixture and harness
+above; 12 runs each, 24 runs, every round both cells in an order shuffled with seed 20261224 (`order.py 12 g1 200 1`),
+by `campaign.sh OUT 12 g1 200 1`, in a new 4-core container of the same kind. **Recorded besides** (the tap, not the
+product): each cine tick's fired time against when its frame was due (`tick`, `due`), and the steps' own landings, so
+`summary.py` gives *clock late* (ticks fired over 50 ms past due), its worst, and *late steps owed* (late key steps
+whose frame landed after its key).
+
+**Outcomes.** A run is *late* if it has a tick fired over 50 ms past due, a skipped tick (by the clock's rule a tick
+fired a period or more past due) or a late key step. The trees *differ* if one has more late
+runs at one-sided Fisher's exact p < 0.05 (of 12 against 12: 5 against 0, 6 against 1, and so on).
+
+* **D, alike.** They do not differ, and no late step was owed: the G 1 lateness is the one core's clock and thread, on
+  both trees, not the order; the verdict says so and `design.md`'s line drops "the release was … at g 1".
+* **E, the release late.** The release has more late runs: the frames decoded during each run's play and steps are
+  compared; where the branch's change (PR 799) is what differs, PR 799 carries the fix, else a fix row and its review.
+* **F, the branch late.** The branch has more: a fix row against PR 799 and its review.
+* **G, the order.** In any run a late key step whose frame landed after its key (decode beats the step two to one, so
+  the frame should be ahead): a fix row and its review, whatever else holds.
+
+**Predictions** (theory: the downloader's queue is the same at G 1 on both trees, `wholeGroups` returning its input;
+the trees differ in the window's order and size): D. Late runs on both trees at rates within each other's range, no
+late step owed. **Refuted by** E, F or G.
+
 ## Limits
 
 One fixture, one container; one core is a stand-in for a slow decoder, not a measured device. The key steps are timed
