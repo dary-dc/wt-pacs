@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:21 UTC
-heartbeat: 2026-12-24 01:27 UTC
+heartbeat: 2026-12-24 01:47 UTC
 by: Pt8Ww8TX
 outputs: claude/safari-draws-release 868f7ce61, PR 787
 
 ## Resume
 
+2026-12-24 01:47 UTC: 868f7ce61, PR 787. macos-15-intel still in its rounds (job 159085617054, 120 min cap). Next: its rows, §4, ledger.py done.
 2026-12-24 01:27 UTC: 868f7ce61, PR 787. macos-15-intel in its rounds (job 159085617054). Next: its rows into lab/safari-draws/rows/counted/macos-15-intel, §4, then ledger.py done.
 2026-12-24 01:15 UTC: 868f7ce61, PR 787. macos-15-intel's rerun past brew, building the release. Next: its rows into lab/safari-draws/rows/counted/macos-15-intel, §4's image table and text, then ledger.py done.
 2026-12-24 01:06 UTC: 868f7ce61: results, verdict (not fit as far as runners show: the known ~15 s hold; every frame exact), design.md line, lines/release, draft PR 787 into claude/release-v0. Waiting on macos-15-intel (run 51476198867 attempt 2); then its rows into rows/counted/macos-15-intel and §4, and ledger.py done.
