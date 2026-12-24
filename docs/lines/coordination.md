@@ -80,9 +80,11 @@ enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/qu
 ## Resume 2026-12-24, 12:35 UTC (the night's rows read; the owner's decisions are what is left)
 
 **Start here; it replaces §02:15 below where they differ.**
-* **Nothing merged yet:** `claude/release-v0` is still `8d8f81d40`. The decisions are in `docs/queue/TO-DECIDE-12-24.md`. Since that page: PR 795 (`6280cb2bf`), PR 798 (`58bc4e0bd`) and PR 788 (`a8119b19f`) passed review.
+* **Merged at the owner's word, 13:00 UTC:** PR 789 and PR 816; `claude/release-v0` = `26b25aeed`, its tree the one CI tested at `f177083f8`.
+* **The owner, 12-24:** one downloader (PR 771) and the lossless frames in their own file: yes; EXACT-OWN-FILE-BUILD starts after E-LOSS-J1-TAIL-TRACE-FIX-REVIEW. No more messages on the wire: `fill_ended` (PR 667) is not to be merged; the current design and the proposal are being compared with the owner. Not answered yet: PRs 796, 805, 799, 795, 803, 798; reconnect or move first.
+* The other decisions are in `docs/queue/TO-DECIDE-12-24.md`. Since that page: PR 795 (`6280cb2bf`), PR 798 (`58bc4e0bd`) and PR 788 (`a8119b19f`) passed review.
 * **The next batch, after PR 789 and PR 816:** PRs 805, 799, 798 and 795 already hold 816's tree; 798 conflicts with 805 and with 795, and 796 with 816 and all four in `paint-worker.js`, so the approved ones go through one gathering row, not one by one.
-* **Repaired:** `due.py` never offered E-LOSS-J1-TAIL-TRACE-REVIEW (a one-letter first part of a name was not read); PR 771's choice rests on that review.
+* **Repaired:** `due.py` never offered E-LOSS-J1-TAIL-TRACE-REVIEW (a one-letter first part of a name was not read); done 12:37: the trace's conclusion stands, its page is corrected by E-LOSS-J1-TAIL-TRACE-FIX. `scripts/start-worker-ready.py` on `main` has the same fault; the next gather carries its fix.
 * **Blocked:** APP-CLIENT-COST-EMULATED: its draft PR was refused to the worker; the owner's word opens it.
 
 ## Resume 2026-12-24, 02:15 UTC (PR 782 merged; the owner's thirteen points queued)

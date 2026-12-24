@@ -97,8 +97,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE-FIX (appended by EXACT-IN-ITS-OWN-FILE-REVIEW, 12-24) | 12-24 03:30 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/one-downloader-design`, PR 761 updated | 12-26 20:00 |
 | EXACT-IN-ITS-OWN-FILE-FIX-REVIEW | 12-24 03:30 | EXACT-IN-ITS-OWN-FILE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
-| EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-FIX-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
-| EXACT-OWN-FILE-BUILD-REVIEW (**held**: the owner's) | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
+| EXACT-OWN-FILE-BUILD (the owner's yes 12-24, after the lossy trace's review; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | E-LOSS-J1-TAIL-TRACE-FIX-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
+| EXACT-OWN-FILE-BUILD-REVIEW | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
 | MESSAGES-COMPLETE-FIX | 12-24 03:38 | MESSAGES-COMPLETE-REVIEW done | `docs/design/protocol.md` on `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
@@ -6315,7 +6315,7 @@ parser, MP4's open being a tie. `design.md`'s line and the transport line doc fo
 
 Blind, §Reviews: each count recomputed from §3 and §6.1, the `--series` case read in `server.rs`, nothing else changed.
 
-### EXACT-OWN-FILE-BUILD (appended by EXACT-IN-ITS-OWN-FILE, 2026-12-24; held for the owner)
+### EXACT-OWN-FILE-BUILD (appended by EXACT-IN-ITS-OWN-FILE, 2026-12-24; the owner's yes 2026-12-24)
 
 *Decides:* whether E read from two files, as ingest writes them, keeps E's verdict at about 28 server lines. *Plan* (the design:
 `docs/client/evidence/one-downloader-design.md` §6 on `claude/one-downloader-design`, form (b)). (1) The session's URL carries the
