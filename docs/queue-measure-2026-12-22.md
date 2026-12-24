@@ -71,6 +71,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
+| NEARBY-SMALL-WINDOW-FIX (appended by NEARBY-SMALL-WINDOW-REVIEW, 12-24) | 12-24 04:00 | NEARBY-SMALL-WINDOW-REVIEW done | `claude/nearby-small-window`, PR 802 updated | 12-26 20:00 |
+| NEARBY-SMALL-WINDOW-FIX-REVIEW | 12-24 04:00 | NEARBY-SMALL-WINDOW-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 12:00 |
 | APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
 | APP-ROUTES-JUDGED-FIX (appended by APP-ROUTES-JUDGED-REVIEW, 12-24) | 12-24 03:30 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
@@ -5742,6 +5744,24 @@ its own row if large. Say plainly what is as designed but may look wrong to a re
 ### NEARBY-SMALL-WINDOW-REVIEW
 
 Blind, §Reviews.
+
+### NEARBY-SMALL-WINDOW-FIX (appended by NEARBY-SMALL-WINDOW-REVIEW, 2026-12-24)
+
+*From* `docs/queue/NEARBY-SMALL-WINDOW-REVIEW/findings.md` B1, M1. *Decides:* whether a want overtaken by an ack re-asks a group
+in a browser, and its fix. *Plan, simplest first.* (1) A test in `client/view/window.test.mjs` where `live()` is pending (a
+session resuming after a silence, the transport's connect held) while steps outrun the frames and acks land: run it on this
+branch's harness. It fails: the simplest fix by design (the want set at once, only the serving waiting on the session, or the
+handler's messages kept in order), mutated, and the page's *Read in the code* says it. It passes: the page says what was tried and
+that no re-ask is shown in a browser's order. (2) The burst test made to fail on the harness before `a8531222d` (steps faster than
+the frames land: a decode delay, a step a microtask apart), or its "fails on the old harness" corrected in place. (3) A dated
+rerun section: the exact series alone over `serve.sh`'s link at 4 Mbit/s, windows 4 and 16, `ts`, twice each, pre-registered and
+pushed before its first run. Ruled out if (1) needs the downloader restructured: then its own row. Checked by: the tests failing
+on the parent, the mutants named, the rows recomputed.
+
+### NEARBY-SMALL-WINDOW-FIX-REVIEW
+
+Blind, §Reviews: the new test fails on `2ef69c294` or the page says why not; the mutants redone; the rerun's page pushed before
+its rows. Ends "ready to merge: branch, commit" or fix rows.
 
 ### APP-ROUTES-JUDGED (the coordinating session, 2026-12-24)
 
