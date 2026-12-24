@@ -1,0 +1,9 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== run by hand after the gate stopped (session's container, 2026-12-24)
+The gate stopped at prerequisites: no client/transport/wasm/pkg (no wasm target or wasm-pack in the container; not installed, by the procedure).
+comment budget ok (both branches); line docs within 12 288 bytes; lab/app-client-cost/costs_test.py OK (6 tests); bash -n run.sh ok (no shellcheck here).
+check_links: 4 unresolved, the same 4 on origin/claude/app-client-cost (docs/cloud-queue.md x3, docs/av1/queue.md:180): not this change.
+lab/compose-app/core not built: client/native/build.rs needs ingest/.build/payload (docker).
