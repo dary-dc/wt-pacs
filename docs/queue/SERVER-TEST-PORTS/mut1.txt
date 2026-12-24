@@ -1,0 +1,8 @@
+    transport::server::tests::a_named_reader_is_ignored_unless_behind_a_proxy
+    transport::server::tests::a_named_reader_takes_no_place_unless_behind_a_proxy
+    transport::server::tests::a_silent_websocket_peer_is_dropped_at_the_handshake_deadline
+    transport::server::tests::a_websocket_carries_the_same_envelopes_and_refusals
+    transport::server::tests::an_opening_ask_rides_the_websocket_upgrade
+    transport::server::tests::behind_a_proxy_each_named_reader_is_bounded_by_its_own_address
+    transport::server::tests::under_root_a_websocket_refusal_is_a_close_with_its_code
+test result: FAILED. 180 passed; 7 failed; 4 ignored; 0 measured; 0 filtered out; finished in 10.57s
