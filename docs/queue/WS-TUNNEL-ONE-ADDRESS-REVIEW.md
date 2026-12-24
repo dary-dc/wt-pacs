@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:55 UTC
-heartbeat: 2026-12-24 05:55 UTC
+heartbeat: 2026-12-24 05:57 UTC
 by: GKbG1N37
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit", or the fix rows appended with their revie
 
 ## Resume
 
+2026-12-24 05:57 UTC: 2026-12-24 06:05 UTC: CI read: gate run 51490333231 on ef73c46ce all green; before 51486715382 (another reader refused) and after 51488821300 (opened) match admission.md. Code read, no blocker yet. Next: the two server tests and compose_test rerun (cargo test --release --lib in server/), then mutants M1-M5 per the Plan, then findings and the result.
 2026-12-24 05:55 UTC: claimed. Next: the brief.
 
 ## Result
