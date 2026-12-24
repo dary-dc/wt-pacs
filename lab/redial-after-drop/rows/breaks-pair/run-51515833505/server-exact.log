@@ -1,0 +1,17 @@
+wt_url=https://127.0.0.1:4434/
+cert_sha256=0a6747640efb06df2d2470de1d1a97c5a9a273f437d0e41607320b45fa9e89c6
+series=lab/redial-after-drop/run/series.sbnd
+frames=80
+[2m2026-12-24T05:17:59.270793Z[0m [33m WARN[0m [2mseries_server::transport::banner[0m[2m:[0m RWF_NOWAIT is refused here (overlayfs or tmpfs?); every frame costs a blocking-pool round trip. See docs/adr/disk-access.md
+read_fast_path=pooled_pread
+read_ring=not built
+bind=0.0.0.0
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-24T05:17:59.271046Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:4434/ [3mseries[0m[2m=[0mlab/redial-after-drop/run/series.sbnd
+[2m2026-12-24T05:18:13.004857Z[0m [34mDEBUG[0m [2mseries_server::transport::link[0m[2m:[0m ask written [3mframe[0m[2m=[0m0 [3mcwnd[0m[2m=[0m247036 [3mrtt_us[0m[2m=[0m1273
+[2m2026-12-24T05:18:19.946398Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
+[2m2026-12-24T05:18:19.947592Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m0 [3mmisses[0m[2m=[0m1 [3mmiss_rate[0m[2m=[0m1.0 [3mfill_hits[0m[2m=[0m0 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m1 [3mnamed[0m[2m=[0m1 [3min_flight[0m[2m=[0m1 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m0
+[2m2026-12-24T05:18:19.949465Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1452 [3mrtt_us[0m[2m=[0m1645 [3mcwnd[0m[2m=[0m286008 [3msent[0m[2m=[0m37 [3mlost[0m[2m=[0m0 [3mcongestion_events[0m[2m=[0m0 [3mdatagrams_tx[0m[2m=[0m37 [3msendmsg[0m[2m=[0m37
+[2m2026-12-24T05:18:19.949513Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session closed by peer [3merr[0m[2m=[0mconnection lost: closed
+[2m2026-12-24T05:18:19.955217Z[0m [33m WARN[0m [2mseries_server::transport::server[0m[2m:[0m session ended [3merr[0m[2m=[0mhandshake: closed

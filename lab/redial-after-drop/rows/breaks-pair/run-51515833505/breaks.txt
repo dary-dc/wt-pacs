@@ -1,0 +1,2 @@
+order 0: chrome removed-3s: FAIL no closed-without-code or silent break between the cut and the paint | none | painted 3.229s
+1 rounds against the rules

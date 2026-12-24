@@ -112,6 +112,12 @@ second the exact session's 4.6 s later, 3 of 3. Rows: [`rows/breaks/2026-12-24-p
 lossless pressed before the cut and again 0.5 s before the restore): one `closed` without code or `silent` break between the cut and the
 paint, owed, and no second; `breaks_summary.py` fails a pair's round with more than one. Behaviour only: no time from it is a reader's.
 
+*Run 51515833505* (`a9403db2e`, macos-26 arm64, Chrome 159.0.8154.59), the view at G 8: **no break**, against the rule; the rig's, not
+the record's. The first group's eight frames came in one, so the reader's seven steps through the cut asked nothing of the view's
+session, and the exact session, which met the drop at the second press, is no longer recorded. The view's picture stayed on screen, so
+no reader was owed one: the record holds as ADR §8 words it. The rig changed to G 1, so the steps ask through the cut as §2's do; rerun
+below. Rows: [`run-51515833505/`](../../../lab/redial-after-drop/rows/breaks-pair/run-51515833505/).
+
 ## Fixtures and limits
 
 One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network; and one
