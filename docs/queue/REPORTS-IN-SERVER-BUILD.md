@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:06 UTC
-heartbeat: 2026-12-24 02:51 UTC
+heartbeat: 2026-12-24 03:02 UTC
 by: 1C2vjExw
-outputs: claude/reports-in-server-build f8c52d05b, PR 795
+outputs: claude/reports-in-server-build 47737e5ae, PR 795
 
 ## Resume
 
+2026-12-24 03:02 UTC: Run 2 restarted whole at 47737e5ae after a stalled first attempt (kept unread); rows -> lab/reports-in-server/rows/ws-timed-1224-run2.tsv. Next: verdict, ADR §10.7 line, ledger done.
 2026-12-24 02:51 UTC: Run 2 running (rows land in lab/reports-in-server/rows/ws-timed-1224-run2.tsv, uncommitted until it ends); then verdict, ADR §10.7, ledger done.
 2026-12-24 02:41 UTC: Run 1 pushed f8c52d05b; run 2 (60 rounds) pre-registered, running: lab/reports-in-server/ws-timed.sh /tmp/claude-0/parent-target/release/series-server 60 60 > lab/reports-in-server/rows/ws-timed-1224-run2.tsv
 2026-12-24 02:39 UTC: PR 795 open (draft). Protocol pushed 49dd6477d (docs/transport/evidence/websocket-upgrade-on-hyper.md); counted run: lab/reports-in-server/ws-timed.sh /tmp/claude-0/parent-target/release/series-server 60 18 > lab/reports-in-server/rows/ws-timed-1224.tsv. Next: verdict into evidence + ADR §10.7, then done.
