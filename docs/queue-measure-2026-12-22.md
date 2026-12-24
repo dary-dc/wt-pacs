@@ -80,6 +80,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | REPORTS-BEHIND-TUNNEL-REVIEW | 12-24 10:25 | REPORTS-BEHIND-TUNNEL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | BY-HAND-REPORTS-IN-SERVER (appended by REPORTS-BEHIND-TUNNEL, 12-24; renamed 13:10: its first name was a finished row's, so it never started) | 12-24 10:40 | — | `claude/by-hand-reports` from `claude/reports-in-server-build` `8c14ea0d5`: `deploy/BY-HAND.md` and its workflow keep reports in the server; draft PR into `claude/reports-in-server-build` | 12-28 12:00 |
 | BY-HAND-REPORTS-IN-SERVER-REVIEW | 12-24 10:40 | BY-HAND-REPORTS-IN-SERVER done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
+| BY-HAND-REPORTS-IN-SERVER-FIX (appended by BY-HAND-REPORTS-IN-SERVER-REVIEW, 12-24: B1 CI's gate red on the merged tree, an unresolved path) | 12-24 14:30 | — | `claude/by-hand-reports`, PR 818 updated | 12-28 12:00 |
+| BY-HAND-REPORTS-IN-SERVER-FIX-REVIEW | 12-24 14:30 | BY-HAND-REPORTS-IN-SERVER-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | WEB-HOST-TUNNEL-READER (**held**: the owner's §10.6 answer, (b); appended by REPORTS-BEHIND-TUNNEL-REVIEW, 12-24: with `WEB_HOST_NETWORK=1` every tunnelled reader counts as nginx's one address) | 12-24 12:00 | REPORTS-BEHIND-TUNNEL-REVIEW done | `claude/web-host-tunnel-reader` from `claude/reports-in-server-build`, a draft PR into it | 12-29 12:00 |
 | WEB-HOST-TUNNEL-READER-REVIEW (appended by REPORTS-BEHIND-TUNNEL-REVIEW, 12-24) | 12-24 12:00 | WEB-HOST-TUNNEL-READER done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
@@ -6575,6 +6577,17 @@ mutant: a server started without `--reports` fails the report check.
 ### BY-HAND-REPORTS-IN-SERVER-REVIEW
 
 Blind, §Reviews.
+
+### BY-HAND-REPORTS-IN-SERVER-FIX (appended by BY-HAND-REPORTS-IN-SERVER-REVIEW, 2026-12-24)
+
+*Found* (B1, `docs/queue/BY-HAND-REPORTS-IN-SERVER-REVIEW/findings.md`): PR 818 merged onto `claude/reports-in-server-build` `6280cb2bf`
+(`7876a9ae2`, pushed to `claude/release-by-hand-reports-review`) is red in CI's gate (run 51595189866, `gate (product)`):
+`scripts/check_links.py` "PATH docs/design/deploy-from-zero/server-alone.md:230: `deploy/nginx/visit-report.conf`", a removed file
+named on a line with no commit or removal word (`HISTORICAL` in that script). *Decides:* whether 818 can merge. *Plan, simplest first.*
+On that line, say the file was removed (e.g. "which the image no longer holds (removed by PR 795)"), so the checker reads it as history;
+nothing else. Ruled out: a change to the checker. *Checked by:* `python3 scripts/check_links.py` on the merge onto the build's tip
+reports no line of `server-alone.md`; CI's gate green on a `claude/release-*` mirror of that merge. What it gives a reader: nil; the gate
+green. The run's results stand (no page or workflow line changes).
 
 ### TO-DECIDE-12-24 (the coordinating session, 2026-12-24)
 
