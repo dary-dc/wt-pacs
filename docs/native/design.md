@@ -105,9 +105,10 @@ port-only move keeps the window and RTT on the dual-stack socket, measured on lo
 2026-12-22 ([`port-only-change.md`](../transport/evidence/port-only-change.md); [`../transport/design.md`](../transport/design.md)
 §Decided); an IPv6 client's port-only move still resets them.
 
-**6. How much memory the client may hold** (the owner, 2026-12-24: it follows what the device has free). *Proposed*: count
-every part of our own use (the decoders' scratch and the frames waiting for credits outweigh the store on the largest series,
-*derived*), take half the room the system reports, halve on its warning, grow back one floor a minute after a minute's quiet,
+**6. How much memory the client may hold** (the owner, 2026-12-24: it follows what the device has free). *Options*: the fixed
+64 MiB of today (*theory*: wastes a free device, is killed on a full one), a fixed larger one (more frames kept, killed sooner),
+or the rule. *Proposed*, the rule: count every part of our own use (the decoders' scratch, on AV1 their second copy, and the
+frames waiting for credits outweigh the store on the largest series, *derived*), take half the room the system reports, halve on its warning, grow back one floor a minute after a minute's quiet,
 shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
 a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
 *Evidence so far*: the systems' signals, sourced; nothing run.

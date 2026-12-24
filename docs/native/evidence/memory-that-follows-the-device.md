@@ -44,8 +44,9 @@ A frame of `P` samples decodes to `s` bytes (2 a sample over 8 bits, else 1). Fo
 | part | what holds it | bytes | `dbts_b_max`, defaults | known how |
 | --- | --- | --- | --- | --- |
 | transport | quinn's receive credit (`Windows::default`: 6 MiB a stream, 15 MiB the connection) and one unread event (`held` 1) | ≤ 15 MiB + one coded frame | ≤ 15 MiB + one coded frame | code; quinn's own buffers past the credit not read |
-| coded frames waiting for a decoder | the jobs channel, K | K coded frames | 4 coded frames | code |
+| coded frames waiting for or in a decoder | the jobs channel, K, and each decoder's job while it decodes, N | (K + N) coded frames | 7 coded frames | code |
 | decoders' scratch | each decoder's `Vec<i32>`, which "grows to the first frame's size" and never shrinks (`decode.rs`) | N × 4P | 3 × 52 = 156 MiB | code; [`../README.md`](../README.md) §6 names it, 54.5 MB |
+| AV1 decoders' second copy | on an AV1 series, each decode collects the offset samples into another `Vec<i32>` before narrowing (`decode.rs` `payload`; `copies()` counts it), freed after | N × 4P while all decode | 3 × 52 = 156 MiB on `dbts_b_max-q8-g1`; 0 exact | code |
 | decoders' own heaps | OpenJPH's and dav1d's (an AV1 group's reference frames) | not known | not known | **cheapest measurement:** the process's peak resident memory with N = 1, 2, 3 on one series, store 0 |
 | decoded frames not yet taken | the decoded channel, K credits | K × s | 4 × 26 = 104 MiB | code |
 | decoded frames held | the store, by byte budget | the budget | 64 MiB (2 frames) | code |
@@ -53,46 +54,50 @@ A frame of `P` samples decodes to `s` bytes (2 a sample over 8 bits, else 1). Fo
 | the page and its web view (app shell A only) | the browser's processes and the page | about 430 MiB + 1.08 × the frames held, in headless Chromium on Linux | — | *measured* there, the browser page §3; a WebView's: not known |
 | the process | the binary, wgpu and its driver, the runtime | not known | not known | the same measurement, store 0 and no series open |
 
-**So** (*derived*): on the largest series at the defaults the frames held are about 64 of some 400 MiB we hold, a sixth: the
-decoders' scratch and the frames waiting for credits are each larger than the store. A rule that budgets only the store
+**So** (*derived*): on the largest series at the defaults the frames held are about 64 of some 410 MiB we hold (plus eight coded
+frames), a sixth; on its AV1 form, of some 570 MiB, a ninth. The decoders' scratch, on AV1 their second copy, and the frames
+waiting for credits are each larger than the store. A rule that budgets only the store
 does not bound us; the rule below counts every part it can name and measures the rest once (the cheapest measurement
 above). On a 512 × 512 CT series (`s` = 0.5 MiB) every part but the process and the painter's surface is under 5 MiB.
 
 ## 3. The rule, simplest first (*theory*)
 
-**Our use.** `U = T + N·4P + K·s + painter + base + store`, where `T` is the transport's 15 MiB and one coded frame and
-`base` the process's and decoders' own, measured once per platform (§2). Only the store and N, K move while a series is open.
+**Our use.** `U = T + (K + N)·c + d·N·4P + K·s + painter + base + store`, where `T` is the transport's 15 MiB and one coded frame,
+`c` a coded frame, `d` the copies a decode makes (`copies()`: 1, 2 on AV1) and `base` the process's and decoders' own, measured
+once per platform (§2). Only the store and N, K move while a series is open.
 
 **The room.** `R`, read from §1: iOS `os_proc_available_memory()`; Android `availMem − threshold` (API 38: and nothing past
 `RUNNING_LOW`); Windows `min(ullAvailPhys, ullAvailPageFile)`; macOS not given per app: `physicalMemory` ÷ 4 at the start,
 then only the pressure events; Linux `MemAvailable`, and `memory.max − memory.current` where a cgroup sets one.
 
 **The floor.** Eight frames in whole groups, `⌈8 ÷ G⌉ × G` frames (G the series' group length, 1 for an exact series; a group is
-decoded whole), with one decoder and one credit: `floor = T + 4P + s + painter + base + ⌈8 ÷ G⌉·G·s`. For `dbts_b_max`:
-208 MiB of frames, about 340 MiB with the rest, plus `base`.
+decoded whole), with one decoder and one credit: `floor = T + 2c + d·4P + s + painter + base + ⌈8 ÷ G⌉·G·s`. For `dbts_b_max`:
+208 MiB of frames, 374 MiB with the rest (15 + 52 + 26 + 73 + 208), plus three coded frames and `base`; 426 MiB on its AV1 form.
 
 **The budget.**
 
 1. *At the open of a series:* the store gets `½ (R + what we hold now) − (U − store)`, at least the floor's frames, at most the
-   series. The half leaves the other half to the apps beside us and to the system (**assumed**; §5 is what sets it). The
+   series. The half leaves the other half to the apps beside us and to the system (**assumed**; §5 is what sets it); on iOS `R`
+   is the app's own limit, shared with no app, so its share is set apart in §5 (*theory*). The
    decoders and credits start at their defaults only if the store keeps at least the floor beside them; else N and K start at 1.
 2. *Read again:* at each series' open, on return to the foreground, on every warning, and before the store grows. Not on a
    timer: Android says "polling is not recommended".
 3. *On a warning* (or `R` read below the last budget's need): the store halves at once, down to the floor, the farthest frames
-   let go first as the store does now; a frame let go is in the native cache, so it costs a decode (about 180 ms on this
-   series in the browser page, *measured* there), not a fetch.
+   let go first as the store does now, each freed once its cache write ends; with the native cache (`--cache`; the default has
+   none) a frame let go costs a decode (about 180 ms on this series in the browser page, *measured* there), without it a fetch.
 4. *Growing back, without swinging:* no sooner than 60 s after the last warning, and by one floor's frames a minute, while each
    read still gives the step room under rule 1. A warning during growth halves again and restarts the 60 s.
 5. *Below the floor* (rule 1 or 3 gives less): shed in this order, each a step the reader can feel but not a crash: decoders
-   to 1 (frees `4P` each, two frames' worth), credits to 1, then the store to the frame shown and the group being decoded.
+   to 1 (frees `d·4P` each, two frames' worth, four on AV1), credits to 1, then the store to the frame shown and the group being decoded.
    The viewer says so in one line ("low memory: fewer frames kept"). If even one frame, one decoder and the painter do not
    fit `R`, the series is not opened and the viewer names the memory it needs. Killed by the system is the one outcome the
    rule exists to avoid.
 6. *Hidden* (`UI_HIDDEN`, the iOS app in the background, the window minimized): the store goes to the floor; the system takes
    hidden apps first (the browser page §4, c1).
 
-**What it removes** (by the rule of this queue's file): `--budget`'s fixed 64 MiB as the default, and the decoders' scratch
-held at its largest forever (rule 5 frees it with the decoder).
+**What it removes**: `--budget`'s fixed 64 MiB as the default; the decoders' scratch held at its largest forever (rule 5 frees
+it with the decoder); and the AV1 decode's second copy, its offset mapped straight into `narrow` as the HTJ2K path does (`d` = 1,
+156 MiB less at the defaults on `dbts_b_max-q8-g1`).
 
 **What is left out, simplest first:** a separate budget per viewport (the store already is one per window); a learnt share in
 place of ½; reading the GPU's memory (no system above gives an app its own; on phones it is the same memory, counted in `R`).
@@ -111,7 +116,8 @@ window, as rule 3). `navigator.deviceMemory` stays out: Chrome only, a power of 
 
 A real phone filled by other apps, the browser page's §6 sitting made native: on the low-memory Android phone at hand and on
 an iPhone, the native core under an app shell (or the window, where one runs), `dbts_b_max` exact and `dbts_b_max-q8-g1`;
-arms interleaved in a seeded order: the fixed 64 MiB, a fixed 512 MiB, and the rule; each with 0, 3 and 6 heavy apps opened
+arms interleaved in a seeded order: the fixed 64 MiB, a fixed 512 MiB, and the rule (on iOS also with its share of `R` at 1 in
+place of ½); each with 0, 3 and 6 heavy apps opened
 first from a fixed list. Per visit: open, scroll to the end, back 5, a cine of 10 s; log each read of `R`, each warning, the
 budget, N and K, the process's resident memory, whether we were killed, and how many of the other apps the system killed
 (Android: the background list before and after).
@@ -142,7 +148,8 @@ phone and computer tells an app how much memory is free and warns it when memory
 app may still use). The rule is: at the start, take half of what is free; when the system warns, drop half of the frames
 kept at once; grow back slowly once things are quiet; and if memory is very short, keep fewer helpers and fewer frames, and
 finally say "not enough memory" instead of crashing. Counting our own use showed something new: on the largest series the
-decoded frames we keep are only about a sixth of what the app holds; the decoders' working memory and the frames queued for
-display are larger, so the rule counts them too. A web page cannot do any of this, because the browser tells it nothing; the
+decoded frames we keep are only about a sixth of what the app holds (a ninth on its compressed AV1 form, where each decoder
+keeps a needless second copy the build removes); the decoders' working memory and the frames queued for display are larger,
+so the rule counts them too. A web page cannot do any of this, because the browser tells it nothing; the
 one useful change is to let an app that hosts the page tell it the number, which works on Android and computers but not on
 iPhone. None of it is built, and the half and the timings are guesses until a phone filled with other apps tests them (§5).
