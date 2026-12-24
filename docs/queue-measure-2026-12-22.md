@@ -63,8 +63,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
 | APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
-| APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 12-24) | 12-24 02:50 | — | `claude/app-client-cost`, the page and its rows, a draft PR into `claude/app-options` | 12-29 12:00 |
-| APP-CLIENT-COST-EMULATED-REVIEW | 12-24 02:50 | APP-CLIENT-COST-EMULATED done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 12-24) | 12-24 02:20 | — | `claude/app-client-cost`, the page and its rows, a draft PR into `claude/app-options` | 12-29 12:00 |
+| APP-CLIENT-COST-EMULATED-REVIEW | 12-24 02:20 | APP-CLIENT-COST-EMULATED done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
 | EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
