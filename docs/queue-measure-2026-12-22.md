@@ -54,6 +54,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-5-REVIEW | 12-24 00:14 | RELEASE-GATHER-5 done | blind, §Reviews; not merged | 12-26 20:00 |
 | REPORTS-IN-SERVER-BUILD (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/reports-in-server-build`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | REPORTS-IN-SERVER-BUILD-REVIEW | 12-24 02:00 | REPORTS-IN-SERVER-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
+| REPORTS-IN-SERVER-BUILD-FIX (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24: B1 the exact server keeps reports no switch reaches; B2 the phone dry run passes a removed flag) | 12-24 04:20 | — | `claude/reports-in-server-build`, PR 795 updated | 12-26 20:00 |
+| REPORTS-IN-SERVER-BUILD-FIX-REVIEW (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24) | 12-24 04:20 | REPORTS-IN-SERVER-BUILD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 12:00 |
 | NEARBY-STRIP-AGAINST-DESIGN (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/nearby-strip-design`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
 | NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
@@ -5704,6 +5706,21 @@ nginx's receiver does to change over, step by step, and that a page older than t
 ### REPORTS-IN-SERVER-BUILD-REVIEW
 
 Blind, §Reviews.
+
+### REPORTS-IN-SERVER-BUILD-FIX (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/REPORTS-IN-SERVER-BUILD-REVIEW/findings.md`, on `claude/reports-in-server-build` (PR 795). Decided: B1, B2, m1-m6 as
+the findings word them. Simplest first: **B1** `server-start.sh` keeps reports only when asked (`${VISIT_REPORTS:-0}`; compose's `server`
+the one place that asks), which removes the exact server's receiver; **B2** `lab/phone/viewer_cells_dry.sh`'s servers keep reports under
+`$OUT/reports` and the check reads that folder, `--visit-reports` gone; m3 `time`'s date in place of the hand-written one, if it adds no
+crate to the lock, else say so. *Checked by:* each new or changed test failing on `77ada80fa` or on a mutant, then passing; the server
+tests, the deploy tests and the dry run once (or its prerequisite named where this container lacks it); `docker compose --profile pair
+config` showing exact without `--reports`'s switch. Nothing else changes.
+
+### REPORTS-IN-SERVER-BUILD-FIX-REVIEW (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1, B2 and m1-m6 closed as the findings word them, the new tests failing on `77ada80fa`, the mutants redone, nothing
+else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### NEARBY-SMALL-WINDOW (the coordinating session, 2026-12-24)
 
