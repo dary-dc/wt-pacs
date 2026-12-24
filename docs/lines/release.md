@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-23 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
