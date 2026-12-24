@@ -25,7 +25,7 @@ export type ConformantSession = {
   endStream?(): Promise<void>;
   /** Only the sessions own a ring; the downloader's rig leaves it out. client/contract/ring.ts */
   releaseWireBuffer?(buffer: ArrayBuffer): void;
-  stats(): { inFlight: number; mediaReads?: number };
+  stats(): { inFlight: number; mediaReads?: number; closed?: string | null };
   close(): void;
 };
 
@@ -665,6 +665,22 @@ async function anUnreadableEnvelopeStopsItsStreamAlone(rig: SessionRig, check: C
   s.close();
 }
 
+/** **A frame cut short is the session's loss only when the cut is the session's end**: where one stream is the session,
+ *  the session reads closed when the cut frame is named, so the downloader owes it to the re-dial; where a frame has a
+ *  stream of its own, the session is still live and the frame is refused. docs/CLIENTS.md#a-truncated-frame-is-a-failure */
+async function aCutIsTheSessionsLossOnlyAtItsEnd(rig: SessionRig, check: Check) {
+  const s = await rig.open();
+  const closedAtCut: boolean[] = [];
+  s.fillFrames(1, 1, () => {}, () => void closedAtCut.push(Boolean(s.stats().closed)));
+  await settle();
+  await rig.fake().pushTruncatedFrame(1, enc.encode("frame-one-and-then-some"), 5);
+  await until(() => closedAtCut.length >= 1, 1000);
+  const want = rig.oneStream ? "closed" : "live";
+  const got = closedAtCut.length ? (closedAtCut[0] ? "closed" : "live") : "not named";
+  check(got === want, `${rig.name}: the session reads ${want} when the cut frame is named (${got})`);
+  s.close();
+}
+
 /** **A refused series is named by its code and reason**, whichever carrier refused it and
  *  whether the dial or the first ask is what fails: a page tells "not found" from "busy" by them. */
 async function aRefusedSeriesIsNamedByItsCode(rig: SessionRig, check: Check) {
@@ -696,6 +712,7 @@ export async function runSessionClauses(rig: SessionRig, check: Check): Promise<
     mediaReadsCountsTheMediaReads,
     aRefusedSeriesIsNamedByItsCode,
     anUnreadableEnvelopeStopsItsStreamAlone,
+    aCutIsTheSessionsLossOnlyAtItsEnd,
   ]);
 }
 
