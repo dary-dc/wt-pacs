@@ -185,6 +185,9 @@ with `smoothedRtt` and `minRtt` ([`../decode/engines.md`](../decode/engines.md) 
 
 ## Which depth ships — open
 
+*Measured in the browser, 2026-12-24:* the formula as the downloader's default, `Tf` from arrival gaps: 0.74 of the fixed 4's wait
+on a jump's refill at 50 kB, r150; tied elsewhere; over-deep (to 16) on 2 MB frames: [`../client/evidence/ask-depth-by-link.md`](../client/evidence/ask-depth-by-link.md).
+
 Whether `auto` earns its estimator over a fixed constant was never measured. The rule, fixed
 before any run (T1):
 

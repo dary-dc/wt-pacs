@@ -63,3 +63,38 @@ and over the non-`VOID` ones; a verdict that differs between the two is given as
 
 One pair of each cell, small r150, on the first build: JUMP, RETURN and SCROLL ask one or few frames at a time and tie;
 DOWN 684 ms at A4, 639 at L, depth 5. On `Tf` from the gaps: DOWN 688 ms at A4, 519 at L, depth 9. Rows: `lab/want-message/rows/ask-depth-calibration.jsonl` on `claude/ask-depth-by-link-metrics`.
+
+## Results (2026-12-24, counted)
+
+48 visits, 4 rounds, at the rig `a62850fe5` (client `29dd17f7f`, this branch's `ab59b66af` downloader), interleaved; none
+failed. `VOID`: 26 of 32 on small, 1 of 16 on big (relay p99 1.0–1.6 ms). Container: 4 cores, server, page host and
+browser on 3, the relay on the 4th; times are between arms on this machine only. Wait = sum of steps, ms, median of 4.
+
+| fixture | link | cell | A4 | L | L/A4 (all) | L/A4 (non-VOID) | depth at L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| small | r150 | DOWN | 681 | 505 | **0.742** | — (all VOID) | 9 |
+| small | r150 | SCROLL | 228 | 220 | 0.965 | 1.017 (1 row) | 4 |
+| small | r40 | DOWN | 294 | 297 | 1.009 | — | 4 |
+| small | r40 | SCROLL | 233 | 231 | 0.994 | — | 4 |
+| big | r150 | DOWN | 14 859 | 14 755 | 0.993 | 0.993 | 4, 5, 7 |
+| big | r150 | SCROLL | 26 832 | 27 021 | 1.007 | 1.007 | 16 |
+
+Rows: `lab/want-message/rows/ask-depth.jsonl` on `claude/ask-depth-by-link-metrics` (`fcf85e6ef`, `6f5e5f6da`).
+
+**Measured against the predictions.** Small r150 DOWN: 0.742 against 0.75 derived, depth 9 as derived; each A4 visit
+shows its 4-ask rounds as a ~105 ms step every fourth frame. Small r40 and every SCROLL tie, as predicted. **Refuted:**
+big r150's depth, predicted 4, reached 4–7 on DOWN and 16, the server's bound, on SCROLL, with no wait moved by it here.
+Every row's verdict is the same over all rows and over the non-`VOID` ones where any are left; small r150 DOWN has none
+left, and its effect (176 ms) is over 30 times the relay's worst lateness.
+
+**Why the big frames overshoot (measured, a debug build, 4 visits, `ask-depth-diagnosis.jsonl`).** The idle ask's trip
+on 2.1 MB frames was 3.5–3.7 s against 1.0 s for a round trip and a frame at 20 Mbit/s, and the 8 arrival gaps ran
+42–1660 ms against 860 ms, their median 500–900 ms on one visit and lower on another: frames on several streams at
+once end close together, so a gap is not a frame's time. Requiring the idle ask to see no other arrival left the trip
+at 3.5 s (not kept). Over-depth on large frames costs nothing measured here; what it costs a reader who jumps while 16
+large frames are owed is not measured.
+
+**Verdict, scope: this rig, 16×16 stand-in frames, two shaped links, headless Chromium in a container.** By the
+pre-registered rule the depth by the link ships: on 50 kB frames at 150 ms it cuts the window's refill after a jump by a
+quarter, and it ties wherever 4 already filled the link. Its estimator is not yet right on large frames, where it
+should stay at 4 and reached 16; that is the fix row's (the queue's ASK-DEPTH-BY-LINK-FIX), before this merges.
