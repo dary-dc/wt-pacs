@@ -546,7 +546,8 @@ mod tests {
 
     /// A UDP relay to `server` that drops every datagram either way while `dark` is set or, if `slow`, queues each
     /// datagram toward the client and sends one a millisecond (about 1 MB/s), losing none; the address to dial.
-    /// The server's datagrams are read on a thread of their own: a task waits on the test's one runtime thread.
+    /// The server's datagrams are read on a thread of their own, as a task waits on the test's one runtime thread;
+    /// a refusal read before the server listens ends nothing.
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let far = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
@@ -555,9 +556,11 @@ mod tests {
         let reader = far.try_clone().unwrap();
         std::thread::spawn(move || {
             let mut down = vec![0u8; 1 << 16];
-            while let Ok(n) = reader.recv(&mut down) {
-                if to_relay.send(down[..n].to_vec()).is_err() {
-                    return;
+            loop {
+                if let Ok(n) = reader.recv(&mut down) {
+                    if to_relay.send(down[..n].to_vec()).is_err() {
+                        return;
+                    }
                 }
             }
         });
