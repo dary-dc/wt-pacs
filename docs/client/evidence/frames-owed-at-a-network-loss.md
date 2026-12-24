@@ -181,6 +181,22 @@ every 122 ms, each 32–75 ms long; the rule's two polls either side of the loss
 on their own rounds; the emulator's address removals came 147–278 ms after the command returned. The phone's own policy
 on `ip monitor`, its address order and its link's behaviour are not shown by it. No time here is a phone's.
 
+**Run 4** (2026-12-24, run 51681138140, commit `1cc626e17`, the rule as §3 states it): 8 opens, none failed
+(`raw/frames-owed-at-a-network-loss/emulator-4/`). Each loss spans four removals (three IPv6, one IPv4), 88–125 ms wide.
+
+| arm, series | void by the rule | valid | in the rows |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame owed* | 0 | all 24 frames in before the loss |
+| *nearby*, `ramp` | 1 of 2, *bytes came across the loss* | 1 | the valid one: 151 of 160 owed, no bytes from 25 ms before the loss's earliest to at least 971 ms after it; the void one: no bytes from 10 ms before it to 236 ms after, then frames again at 336 ms, inside the rule's 0.2 s after the loss's latest |
+| *on demand*, `small` | 2 of 2, *no frame owed* | 0 | frame 8 in before the loss |
+| *on demand*, `ramp` | 2 of 2, *no frame owed* | 0 | frame 8 in before the loss |
+
+What it shows: *bytes came across the loss* on a round of its own. There the frames that came 336 ms after the loss's
+earliest came after the old path had stopped (flat from before the loss), so they most likely rode the new path: the
+rule voids a round whose new path delivers within 0.2 s of the loss's latest, an error toward void, not toward valid
+(*derived* from its rows). A valid *on demand* round is still not shown on the emulator (its series has no groups).
+No time here is a phone's.
+
 ## For the owner, in plain words
 
 The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
