@@ -99,7 +99,7 @@ pre-registered rule the depth by the link ships: on 50 kB frames at 150 ms it cu
 quarter, and it ties wherever 4 already filled the link. Its estimator is not yet right on large frames, where it
 should stay at 4 and reached 16; its fix is owed before this merges.
 
-## Rerun: the estimator fixed (pre-registered 2026-12-25, by the fixing session, before its first counted run)
+## Rerun: the estimator fixed (pre-registered 2026-12-24, by the fixing session, before its first counted run)
 
 **The fix (575b09006).** *Derived from the code and the rows above:* the ask sent "with nothing owed" leaves in the same
 turn as the D − 1 asks after it, and asks share the link, so its trip on 2.1 MB frames held four of them:
