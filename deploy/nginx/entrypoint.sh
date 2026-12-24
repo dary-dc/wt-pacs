@@ -1,16 +1,14 @@
 #!/bin/sh
-# Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
+# Substitute only SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
-: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}"
+: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${WS_UPSTREAM:=}" "${WS_URL:=}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
 origin() { printf '%s' "$1" | sed -E 's#^https://([^/]+).*#https://\1 wss://\1#'; }
 WT_ORIGINS=$(origin "$WT_URL")
-if [ -n "$EXACT_SERIES" ]; then
-  printf '%s' "$EXACT_SERIES" | grep -Eqx '[A-Za-z0-9_.-]+' && [ "$EXACT_SERIES" != . ] && [ "$EXACT_SERIES" != .. ] \
-    || { echo "EXACT_SERIES \"$EXACT_SERIES\" is not a series id" >&2; exit 1; }
-  grep -Eq "\"exactSeries\" *: *\"$EXACT_SERIES\"" "/studies/$SERIES.metadata.json" \
-    || { echo "/studies/$SERIES.metadata.json names no exactSeries \"$EXACT_SERIES\"" >&2; exit 1; }
-  WT_ORIGINS="$WT_ORIGINS $(origin "$EXACT_WT_URL")"
+# WS_URL, when web is given it, is the WebSocket on another port than WT_URL's: deploy/README.md §The WebSocket on 443.
+if [ -n "$WS_URL" ]; then
+  printf '%s' "$WS_URL" | grep -Eqx 'wss://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?' || { echo "WS_URL \"$WS_URL\" is not wss://host[:port]/" >&2; exit 1; }
+  WT_ORIGINS="$WT_ORIGINS ${WS_URL%/}"
 fi
 HTTP_LISTEN=8765 TLS_LISTEN=""
 if [ -f /tls/cert.pem ] && [ -f /tls/key.pem ]; then
@@ -32,6 +30,6 @@ if [ -n "$WS_UPSTREAM" ]; then
   export WS_UPSTREAM
   WEBSOCKET=$(envsubst '${WS_UPSTREAM}' < /etc/nginx/templates/websocket.conf)
 fi
-export SERIES EXACT_SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET
-envsubst '${SERIES} ${EXACT_SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
+export SERIES HTTP_LISTEN TLS_LISTEN WT_ORIGINS VISIT_REPORT WEBSOCKET
+envsubst '${SERIES} ${HTTP_LISTEN} ${TLS_LISTEN} ${WT_ORIGINS} ${VISIT_REPORT} ${WEBSOCKET}' < /etc/nginx/templates/wt-pacs.conf.template > /etc/nginx/conf.d/default.conf
 exec nginx -g 'daemon off;'

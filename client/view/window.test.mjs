@@ -13,7 +13,7 @@ const drain = async () => { for (let k = 0; k < 40; k++) await new Promise((r) =
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
  * transport delivers. A fill pauses before frame `pauseAt` until `resume()`, and any later message ends it, as the server's does (docs/WIRE.md
- * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`.
+ * §An ask during a fill). `decodeIn(ms)` makes each later decode take `ms`; `drop()` closes the session and holds the re-dial until the function it returns is called.
  */
 async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   const wire = [];
@@ -22,6 +22,8 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   let paused = null;
   let fills = 0;
   let decodeMs = 0;
+  let closed = null;
+  let dialHeld = null;
   const send = (index, cb) => (wire.push(index), cb({ frameIndex: index, bytes: new Uint8Array(4), timing: {} }));
   const fillFrames = async (from, to, onFrame) => {
     const fill = ++fills;
@@ -34,12 +36,13 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   };
   globalThis.fakeTransport = {
     connect: async (url, certHash, { fill }) => {
+      await dialHeld;
       // The opening run rides the session URL and is served behind the accept.
       if (fill) setTimeout(() => fillFrames(fill.from, fill.to, fill.onFrame));
       return {
         requestFrame: async (i) => (fills++, wire.push(i), { frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
         fillFrames,
-        stats: () => ({ closed: null, lastByteAt: performance.now() }),
+        stats: () => ({ closed, lastByteAt: performance.now() }),
         endStream: async () => {},
         releaseWireBuffer() {},
         close() {},
@@ -47,7 +50,8 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
     },
   };
   let c;
-  const downloader = (m) => globalThis.onmessage({ data: m });
+  // Each message its own task, as between workers: called in place, an ack would overtake the want sent before it.
+  const downloader = (m) => new Promise((r) => setTimeout(() => r(globalThis.onmessage({ data: m }))));
   globalThis.Worker = class {
     postMessage(m) {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
@@ -73,7 +77,13 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   c.store.want(sent);
   c.store.link({ want: (indices) => downloader({ kind: "want", indices }) }, sent);
   await settle();
-  return { c, wire, failed, decoded, downloader, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms) };
+  const drop = () => {
+    let release;
+    closed = "dropped";
+    dialHeld = new Promise((r) => (release = r));
+    return () => ((closed = null), (dialHeld = null), release());
+  };
+  return { c, wire, failed, decoded, downloader, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms), drop };
 }
 
 /** Steps `path` one frame at a time, each step's frame here before the next: the frames the wire delivered meanwhile, in order. */
@@ -103,6 +113,40 @@ test("a pass over a series in groups puts each frame on the wire once", async ()
   const again = (delivered) => delivered.filter((i, k) => delivered.indexOf(i) !== k);
   assert.ok(once(forward), `forward: ${forward.length} frames on the wire for ${n} steps`);
   assert.ok(again(backward).length < g, `backward, on the wire again: ${again(backward)}`);
+});
+
+/** Steps while the session re-dials, its frames still decoding: a want held by the dial is not applied after the acks sent behind it, so no acknowledged frame is asked again. docs/client/evidence/nearby-small-window.md */
+test("a want held by a re-dial asks no acknowledged frame again", async () => {
+  for (const budget of [16, 32]) {
+    const w = await world(`redial-${budget}`, { n: 64, g: 8, budget });
+    w.decodeIn(20);
+    for (let i = 1; i <= 12; i++) {
+      w.c.show(i);
+      await new Promise((r) => setTimeout(r));
+    }
+    const redial = w.drop();
+    for (let i = 13; i <= 24; i++) {
+      w.c.show(i);
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    await new Promise((r) => setTimeout(r, 200));
+    redial();
+    await new Promise((r) => setTimeout(r, 1000));
+    assert.ok(once(w.wire), `W = ${budget}, frames on the wire: ${w.wire}`);
+    assert.ok(w.c.store.has(24), `W = ${budget}, the last step's frame is here`);
+  }
+});
+
+/** Frames asked one by one, not as a run, while the session re-dials: once it is back, they are asked. */
+test("a want held by a re-dial is served once the session is back", async () => {
+  const w = await world("redial-asks", { n: 50, g: 1, budget: 15 });
+  const redial = w.drop();
+  const served = w.downloader({ kind: "want", indices: [40, 42] });
+  await settle();
+  redial();
+  await served;
+  await settle();
+  assert.ok(w.wire.includes(40) && w.wire.includes(42), `frames on the wire: ${w.wire}`);
 });
 
 /** A reader rocking across a group boundary holds both groups: past the first, nothing crosses the wire again. */

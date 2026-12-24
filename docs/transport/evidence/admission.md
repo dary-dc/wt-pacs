@@ -260,3 +260,49 @@ The phone check's `--max-sessions-per-address 64` stays (it opens pages faster t
 for about half a minute, and the server counted it against the reader's address, so a reader flicking through many
 series could be turned away. The page now hangs up itself as the reader leaves, and the server frees the place at
 once. Going back to the page reloads it, which is what already happened.
+
+## 2026-12-24: behind nginx's tunnel every WebSocket was nginx's address
+
+The question: in published mode nginx's `location /id/` dials `server:4433` itself, and the server counted a WebSocket
+by the address of the socket it accepted (`websocket.rs`, `admit(peer.ip())`), so every reader's WebSocket counted
+against nginx's one address (*derived* from the code, 2026-12-24). Does the per-address bound hold behind the tunnel?
+
+**The check** (`.github/workflows/gate.yml`, deploy job, the step after *The WebSocket through nginx on 443*;
+`deploy/websocket_readers.mjs`): `compose.yml` up with a test certificate, `EVERY_SERIES=1`, the 3-frame `grey-16`
+series. One reader, the runner, opens 16 WebSockets through `wss://127.0.0.1/id/67726579` and holds them; another
+reader, a `node:22.22.0-alpine` container on the compose network with its own address, dials `wss://web/id/…` once;
+then the first reader dials a 17th. Behaviour only, no time read.
+
+| build | the first reader's 16 | another reader's first | the first reader's 17th |
+| --- | --- | --- | --- |
+| `claude/release-v0` `f893d7743` + the check (`eeab8dcf4`, run 51486715382) | opened 16 | **refused** | refused |
+| the fix (`6dabeba2c`, run 51488821300) | opened 16 | **opened** | refused |
+
+**Measured** (behaviour, one run each): before the fix, the defect as derived, one reader's 16 WebSockets turn every
+other reader's away; after it, the other reader is admitted and the first reader's 17th is still refused, so the bound
+holds per reader through the tunnel. Before, every step ahead of it green; after, the whole deploy job green.
+
+**The fix.** nginx sends `X-Real-IP $remote_addr`; under `--websocket-behind-proxy` the server takes a WebSocket's
+place at its upgrade request, by that address (400 naming none, 503 past the bound). Of the two forms the brief named,
+exempting nginx's address from the per-address bound was simpler in code but leaves one reader free to take all 256
+places; this one keeps the bound per reader and adds a flag, a header read and a second point where a place is taken.
+What it moves: behind the proxy a place is taken after TLS, not before it, so TLS handshakes in flight are bounded by
+nginx's upstream connections rather than by the 256. *Theory*, not measured: the bound is the nginx image's default
+`worker_connections 1024` per worker (`worker_processes auto`, one per CPU; read from the pinned
+`nginx:1.29-alpine-slim` image's `/etc/nginx/nginx.conf`), two connections a tunnel, each held at most the server's
+10 s handshake deadline (`websocket.rs` `HANDSHAKE`). Tests, each mutated:
+`behind_a_proxy_each_named_reader_is_bounded_by_its_own_address`,
+`a_named_reader_is_ignored_unless_behind_a_proxy` and `a_named_reader_takes_no_place_unless_behind_a_proxy` (`server.rs`); `OnlyATunnelledServerTakesTheReaderFromItsProxy`
+(`deploy/compose_test.py`). The origin check is unchanged (its test, `a_page_from_another_origin_is_refused_on_both_wires`, untouched and green).
+
+**Scope.** Docker compose on a GitHub runner, one runner address and one container address; nginx's `$remote_addr` is
+the address Docker hands it (the bridge gateway for the runner's own dials), so behind a NAT or a CDN every reader
+there is still one address. Rootless podman's port forward was not run: if it rewrites a TCP reader's source as
+§2026-12-08 found it does for UDP, nginx sees one address and the bound is still everyone's. `compose.host.yml` is
+unchanged (each WebSocket dialled directly).
+
+**For the owner, in plain words.** On the published site the WebSocket fallback goes through the web server, which
+connects to our server on the reader's behalf. Our server only saw the web server's address, so it thought all
+fallback readers were one person and let only 16 sessions in at once, across everyone; the gate showed a second reader
+turned away while a first held 16. The web server now passes on each reader's address, and our server counts by that,
+only on the listener where the web server is the one caller. Each reader again gets 16, with 256 in all.

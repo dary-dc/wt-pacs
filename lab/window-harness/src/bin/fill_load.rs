@@ -22,7 +22,7 @@ use wtransport::{ClientConfig, Endpoint};
 struct Args {
     #[arg(long)]
     url: String,
-    /// `NNN.<ext>` as ingest wrote them: what the store holds, frame for frame.
+    /// `NNN.<ext>` as ingest wrote them: what the store holds, frame for frame; the fill asks 0 to their count - 1.
     #[arg(long)]
     items: PathBuf,
     #[arg(long)]
@@ -107,7 +107,7 @@ async fn fill(args: &Args, items: &[Vec<u8>], start: &Barrier) -> Result<Fill> {
     start.wait().await;
 
     let t0 = Instant::now();
-    control.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: None, to: None })?).await?;
+    control.write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: items.len() as u32 - 1 })?).await?;
     let mut seen = vec![false; items.len()];
     let (mut frames, mut exact, mut bytes) = (0usize, 0usize, 0u64);
     let deadline = Duration::from_millis(args.timeout_ms);

@@ -47,6 +47,8 @@ fi
 src="$OUT/${CRATE}-${VERSION}"
 rm -rf "$src"
 tar -xzf "$crate" -C "$OUT"
+# A repository of its own: git apply skips a `diff --git` patch, exit 0, in a directory under another work tree.
+git init -q "$src"
 for what in $WHAT; do
   git -C "$src" apply "$ROOT/patches/${CRATE}-${VERSION}-${what}.patch"
 done

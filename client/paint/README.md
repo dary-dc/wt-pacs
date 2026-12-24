@@ -6,7 +6,8 @@ grayscale pipeline, with fit, zoom, pan, quarter turns and flips. One module, tw
 | file | runs in | does |
 | --- | --- | --- |
 | `painter.js` | the paint check's page (`check.html`); the product's page paints through the view worker | places nothing itself: transfers the canvas (`transferControlToOffscreen`) to the worker and answers each `paint()` with one promise |
-| `paint-worker.js` | the view worker as a module (`start`, `paint`), or the check's paint worker | WebGL2: uploads the frame, windows it, places it |
+| `painter-worker.js` | the check's paint worker, started by `painter.js`; not in the product's web image | runs `paint-worker.js` on its own thread: `start`, then one `painted` a paint |
+| `paint-worker.js` | a module (`start`, `paint`), in the view worker or in `painter-worker.js`; it installs no handler | WebGL2: uploads the frame, windows it, places it |
 | `voi.js` | both | the window table, from PS3.3 |
 | `reference.js` | the check, and a view's `valueAt` (`toSource`) | the same contract a second time on the CPU |
 | `cells.mjs` | the check | the frames and cells, shared with the native painter's check (`native.mjs`) |
@@ -68,7 +69,7 @@ paint rejects, the canvas is cleared to black so the frame before does not stand
 line shows the reason. Before 2026-12-01 the upload failed silently and the canvas showed nothing, unexplained.
 
 **No WebGL2, or a lost context.** The painter reports `lost` with the reason (`onLost`, a rejected
-`renderer`) and draws nothing. There is no fallback renderer.
+`renderer`) and draws nothing; a context already lost when the painter starts is named so, before any of its limits is read. There is no fallback renderer.
 
 ## What is proved, on which renderer
 

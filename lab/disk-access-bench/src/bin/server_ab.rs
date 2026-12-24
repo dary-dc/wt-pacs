@@ -37,6 +37,7 @@ struct Args {
     asks: usize,
     #[arg(long, default_value_t = 1)]
     sessions: usize,
+    /// The series' frame count: a fill without `--start` asks 0 to `frames - 1`.
     #[arg(long, default_value_t = 1)]
     frames: u32,
     /// Frames between consecutive asks. `step * frame_bytes` must clear the kernel's
@@ -247,7 +248,7 @@ async fn idle(args: &Args, digests: &Option<Arc<Vec<u64>>>) -> Result<()> {
         let (depth, step, start) = (args.depth.max(1), args.step.max(1), args.start.unwrap_or(0));
         served += on_demand(&mut control, &mut media, depth, args.asks, frames, step, start, None, digests).await?.len();
         let gap = Duration::from_micros(args.gap_us);
-        served += fill(&mut control, &mut media, args.fill.min(frames as usize), Some(0), gap, digests).await?.len();
+        served += fill(&mut control, &mut media, args.fill.min(frames as usize), Some(0), frames, gap, digests).await?.len();
         held.push((endpoint, connection, control, recv, media));
     }
     let cpu_ns_per_frame = proc_cpu(pid)?.saturating_sub(cpu0) / served.max(1) as u128;
@@ -341,7 +342,7 @@ impl Session {
             }
             Mode::Fill => {
                 let gap = Duration::from_micros(args.gap_us);
-                let lats = fill(control, media, args.asks.min(frames as usize), start, gap, digests).await?;
+                let lats = fill(control, media, args.asks.min(frames as usize), start, frames, gap, digests).await?;
                 let asked = lats.len();
                 Ok((lats, asked))
             }
@@ -402,13 +403,14 @@ async fn fill(
     media: &mut RecvStream,
     asks: usize,
     start: Option<u32>,
+    frames: u32,
     gap: Duration,
     digests: &Option<Arc<Vec<u64>>>,
 ) -> Result<Vec<u64>> {
     let mut lats = Vec::with_capacity(asks);
     let (from, to) = match start {
-        Some(from) => (Some(from), Some(from + asks as u32 - 1)),
-        None => (None, None),
+        Some(from) => (from, from + asks as u32 - 1),
+        None => (0, frames - 1),
     };
     control
         .write_all(&encode_fod_msg(&FodMsg::StreamFrames { from, to })?)
