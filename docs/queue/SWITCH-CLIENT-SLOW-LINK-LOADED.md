@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 13:07 UTC
-heartbeat: 2026-12-24 15:02 UTC
+heartbeat: 2026-12-24 15:22 UTC
 by: Qgif1q6V
 outputs: claude/native-shared-switch-parts e7f5e5df7 (fix 496d2799b), PR 788
 
 ## Resume
 
+2026-12-24 15:22 UTC: CI gate 51610140241: lab, native, parts green, product still running; result drafted; next: ledger.py done
 2026-12-24 15:02 UTC: fix 496d2799b, docs e7f5e5df7 pushed; mutant 3/3; waiting on CI gate run 51610140241 (claude/release-slow-link-loaded); then PR 788 comment-free update, done
 2026-12-24 14:53 UTC: mechanism run ~16/20 rounds: after 0 drops in 45 suites, before drops in 8 of 48; still running
 2026-12-24 14:33 UTC: counted: before 1/54, after 0/54 (inconclusive alone); mechanism run e3b62b310 started 14:40: mech.py lab/target/bins scratchpad/mech-runs.tsv (~25 min); then mutation, docs
