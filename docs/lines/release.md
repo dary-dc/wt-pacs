@@ -109,7 +109,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
-| 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | in `claude/release-gather-6` (draft) |
+| #816: 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | `claude/release-gather-6`, draft; its review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
