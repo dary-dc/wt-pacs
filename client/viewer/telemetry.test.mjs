@@ -126,6 +126,27 @@ test("the device is told by kind, never by its strings", () => {
   assert.deepEqual([deviceOf({ userAgent: CHROME_IOS }, screen, "Apple GPU")].map((x) => [x.engine, x.major, x.system]), [["webkit", 17, "ios"]]);
 });
 
+// Each agent below is quoted with its source in docs/app/evidence/readers-devices.md §Our own readers (EDGE_WINDOWS excepted: built, not quoted).
+const SAFARI_IOS_26 = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
+const CHROME_IOS_26 = "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.7339.122 Mobile/15E148 Safari/604.1";
+const SAFARI_IPAD_26 = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15";
+const EDGE_WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+const kind = (navigator) => { const d = deviceOf(navigator, { width: 1, height: 1, dpr: 1 }, null); return [d.engine, d.major, d.system, d.mobile]; };
+
+/** iOS 26 is counted as 26 whichever browser: Safari's `OS` token is frozen at 18_6, its `Version` token is not; Chrome's `OS` token is not frozen. */
+test("iOS 26 is counted as 26, not as the frozen 18", () => {
+  assert.deepEqual(kind({ userAgent: SAFARI_IOS_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+  assert.deepEqual(kind({ userAgent: CHROME_IOS_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+});
+
+/** A Mac agent with a touch screen is an iPad, mobile; without one it stays a Mac computer; a touch screen on any other system changes nothing. */
+test("an iPad is told from a Mac by touch, and only a Mac agent is", () => {
+  assert.deepEqual(kind({ userAgent: SAFARI_IPAD_26, maxTouchPoints: 5 }), ["webkit", 26, "ios", true]);
+  assert.deepEqual(kind({ userAgent: SAFARI_IPAD_26, maxTouchPoints: 0 }), ["webkit", 26, "macos", false]);
+  assert.deepEqual(kind({ userAgent: EDGE_WINDOWS, maxTouchPoints: 10 }), ["chromium", 131, "windows", false]);
+  assert.deepEqual(kind({ userAgent: CHROME_LINUX, maxTouchPoints: 10 }), ["chromium", 131, "linux", false]);
+});
+
 const page = {
   memory: { windowFrames: 4096, frameBytes: 65_536, tabBytes: 512_000_000, discarded: false },
   frames: 515, codec: "av1", delivery: "view", client: "ts", preset: "nearby", fillFrames: 515, by: "address", firstPictureMs: 812.6, firstExactMs: 8040.2, losslessPresses: 2,
