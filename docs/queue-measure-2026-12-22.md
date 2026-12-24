@@ -78,6 +78,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | REPORTS-BEHIND-TUNNEL-REVIEW | 12-24 10:25 | REPORTS-BEHIND-TUNNEL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | BY-HAND-REPORTS (appended by REPORTS-BEHIND-TUNNEL, 12-24) | 12-24 10:40 | — | `claude/by-hand-reports` from `claude/reports-in-server-build` `8c14ea0d5`: `deploy/BY-HAND.md` and its workflow keep reports in the server; draft PR into `claude/reports-in-server-build` | 12-28 12:00 |
 | BY-HAND-REPORTS-REVIEW | 12-24 10:40 | BY-HAND-REPORTS done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
+| WEB-HOST-TUNNEL-READER (**held**: the owner's §10.6 answer, (b); appended by REPORTS-BEHIND-TUNNEL-REVIEW, 12-24: with `WEB_HOST_NETWORK=1` every tunnelled reader counts as nginx's one address) | 12-24 12:00 | REPORTS-BEHIND-TUNNEL-REVIEW done | `claude/web-host-tunnel-reader` from `claude/reports-in-server-build`, a draft PR into it | 12-29 12:00 |
+| WEB-HOST-TUNNEL-READER-REVIEW (appended by REPORTS-BEHIND-TUNNEL-REVIEW, 12-24) | 12-24 12:00 | WEB-HOST-TUNNEL-READER done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -6512,5 +6514,22 @@ no row from it quoted); 798's tests and the eight killed mutants of GATHER-6-LEF
 What it gives a reader: nil; the lab's macOS jobs build again on 816's tree (816's own `macos_build.py` lacks the `TCP_USER_TIMEOUT` swap that 798 brings).
 
 ### VISIT-RECORDS-MACOS-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### WEB-HOST-TUNNEL-READER (appended by REPORTS-BEHIND-TUNNEL-REVIEW, 2026-12-24)
+
+*Found* (derived, not run; `deploy/compose.web-host.yml` and `deploy/README.md` §Visit reports on `claude/reports-in-server-build`
+`6280cb2bf`): with `WEB_HOST_NETWORK=1` nginx on the host's network tunnels `/id/` to `PUBLISH_ADDR:4433`, which readers also reach
+directly, so `--websocket-behind-proxy` stays off and every tunnelled reader's WebSocket and report count as one address: 16 sessions
+and one report rate host-wide for exactly the readers that option exists for. Held until the owner answers ADR telemetry §10.6 with (b).
+*Decides:* whether the per-address bound and rate hold for a tunnelled reader in host mode. *Plan, simplest first.* (1) The boolean
+flag becomes the proxy's address (`--websocket-proxy ADDR`): `X-Real-IP` is read only on a connection whose peer is ADDR (published:
+the web container's, resolved; host mode: `PUBLISH_ADDR`, which no reader can send from), every other peer counted as itself; one rule
+for both modes, the boolean removed. (2) Leave host mode host-wide and say so on the owner's page, if (1) costs more than it removes.
+*Checked by:* a test that a peer other than ADDR naming `X-Real-IP` is counted at its own address and one from ADDR at the named one,
+each mutated; #792's and REPORTS-BEHIND-TUNNEL's tests kept; compose and deploy tests; CI's gate on a `claude/release-*` mirror.
+
+### WEB-HOST-TUNNEL-READER-REVIEW
 
 Blind, §Reviews.
