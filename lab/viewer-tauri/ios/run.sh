@@ -83,7 +83,7 @@ for round in $(seq "$ROUNDS"); do
     visit "$d" "$r" "$round" first check "$CHECK"
     visit "$d" "$r" "$round" again check "$CHECK"
     fresh "$d"
-    visit "$d" "$r" "$round" return return "/client/viewer/index.html?fill=0"
+    visit "$d" "$r" "$round" return return "/client/viewer/index.html?preset=on-demand"
   done
 done
 python3 -I "$ROOT/lab/viewer-shell/verdict.py" "$OUT/rows.jsonl"

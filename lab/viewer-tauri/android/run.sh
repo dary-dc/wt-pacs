@@ -82,6 +82,6 @@ for round in $(seq "$ROUNDS"); do
     if tail -1 "$OUT/rows.jsonl" | grep -q '"result": {"timeout"'; then STOPPED[$serve]=1; continue; fi
     visit "$serve" "$round" again check "$CHECK"
     adb shell pm clear "$PKG" >/dev/null
-    visit "$serve" "$round" return return "/client/viewer/index.html?fill=0"
+    visit "$serve" "$round" return return "/client/viewer/index.html?preset=on-demand"
   done
 done
