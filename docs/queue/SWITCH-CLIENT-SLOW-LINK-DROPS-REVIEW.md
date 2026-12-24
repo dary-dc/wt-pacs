@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 09:47 UTC
-heartbeat: 2026-12-24 09:47 UTC
+heartbeat: 2026-12-24 09:52 UTC
 by: 793yQs1T
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows. No phone, no lab host.
 
 ## Resume
 
+2026-12-24 09:52 UTC: author tsv recomputed (matches §7.2); running review rerun: cd /tmp/claude-0/rev && python3 -I runs.py 15 20 (alone.tsv, suite.tsv; builds /tmp/tgt-a f35462251, /tmp/tgt-b 49d5e43e4 in worktrees /tmp/wt-a /tmp/wt-b)
 2026-12-24 09:47 UTC: plan pushed; next: worktrees /tmp/wt-b (49d5e43e4) /tmp/wt-a (f35462251), build switch-client tests, recompute author tsv
 2026-12-24 09:47 UTC: claimed. Next: the brief.
 
