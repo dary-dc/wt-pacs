@@ -54,11 +54,7 @@ export function wantOrder(c, n, toward = 0, held = new Set()) {
   return [c, ...frames];
 }
 
-/**
- * The window: the order's first `d` frames, those first. In groups of `g`, where the frames below the reader are ahead or no side is (`toward` ≤ 0),
- * its lowest frame is a keyframe: its group's, the frames above giving their places, or where too few can, the next group's where the order
- * fills the window from it, so no frame is decoded that it lets go. docs/client/evidence/nearby-window.md §2
- */
+/** The window, the order's first `d` frames, first; in groups, where the frames below are ahead (`toward` ≤ 0), from a keyframe: docs/client/evidence/nearby-window.md §2 */
 export function windowOf(order, d, g = 1, toward = 0) {
   let part = order.slice(0, d);
   const lowest = Math.min(...part);
@@ -328,8 +324,8 @@ export class Controller {
 
   /** The one order, and how many of it are decoded: all of it sent under a keep part, else the decoded part alone. */
   #parts() {
+    // After a one-step turn the frames held stay as they are, not rounded: nearby-window.md §2.
     const held = this.#turned ? this.#held : new Set();
-    // After a one-step turn the frames held stay as they are: rounded again, a rock over a group's edge would fetch at every step.
     const { order, decode } = windowOf(wantOrder(this.current, this.#n, this.#toward, held), this.#decode, this.#turned ? 1 : this.#group, this.#toward);
     return { order: this.#keepAhead ? order : order.slice(0, decode), decode };
   }

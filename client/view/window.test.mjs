@@ -225,7 +225,7 @@ function mismatch(p, h) {
 
 /**
  * At every frame of a 50-frame series, read forward then back, then End, Home, a jump to frame 30 and End, under every window from 4 frames to the series, in groups of 1 and of 8, once each
- * step's frames are here: the frames held are the window promised, in its run, its split once the direction is set. `WINDOW_ROWS=1` prints each place.
+ * step's frames are here: the frames held are the window promised, in its run, its split once the direction is set. `WINDOW_ROWS=1` prints each place and its `?strip=1` cells.
  */
 test("the window held at every frame is the one promised", async () => {
   const n = 50;
@@ -246,7 +246,7 @@ test("the window held at every frame is the one promised", async () => {
         const p = promised(c, n, budget, turn ? 0 : dir, g);
         const h = heldAt(w.c.store, c, n, dir);
         const kinds = mismatch(p, h);
-        if (process.env.WINDOW_ROWS) console.log(JSON.stringify({ g, w: budget, c, dir, promised: p, held: h, kinds }));
+        if (process.env.WINDOW_ROWS) console.log(JSON.stringify({ g, w: budget, c, dir, promised: p, held: h, kinds, strip: w.c.strip().states.join("") }));
         for (const k of kinds) faults.set(`g ${g} ${k}`, [...(faults.get(`g ${g} ${k}`) ?? []), `W ${budget} at ${c}${dir < 0 ? "↓" : "↑"}`]);
       }
     }
