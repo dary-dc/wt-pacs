@@ -54,8 +54,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-5-REVIEW | 12-24 00:14 | RELEASE-GATHER-5 done | blind, §Reviews; not merged | 12-26 20:00 |
 | REPORTS-IN-SERVER-BUILD (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/reports-in-server-build`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | REPORTS-IN-SERVER-BUILD-REVIEW | 12-24 02:00 | REPORTS-IN-SERVER-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
-| REPORTS-IN-SERVER-BUILD-FIX (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24: B1 the exact server keeps reports no switch reaches; B2 the phone dry run passes a removed flag) | 12-24 04:20 | — | `claude/reports-in-server-build`, PR 795 updated | 12-26 20:00 |
-| REPORTS-IN-SERVER-BUILD-FIX-REVIEW (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24) | 12-24 04:20 | REPORTS-IN-SERVER-BUILD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 12:00 |
+| REPORTS-IN-SERVER-BUILD-FIX (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24: B1 the exact server keeps reports no switch reaches; B2 the phone dry run passes a removed flag) | 12-24 03:35 | — | `claude/reports-in-server-build`, PR 795 updated | 12-26 20:00 |
+| REPORTS-IN-SERVER-BUILD-FIX-REVIEW (appended by REPORTS-IN-SERVER-BUILD-REVIEW, 12-24) | 12-24 03:35 | REPORTS-IN-SERVER-BUILD-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 12:00 |
 | NEARBY-STRIP-AGAINST-DESIGN (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/nearby-strip-design`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
 | NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
