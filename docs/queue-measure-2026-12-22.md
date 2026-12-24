@@ -935,6 +935,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-DECISION-FIX-2-REVIEW (appended by NATIVE-TRANSPORT-DECISION-FIX-REVIEW, 12-24) | 12-24 21:55 | NATIVE-TRANSPORT-DECISION-FIX-2 done | blind, §Reviews; not merged | 12-27 20:00 |
 | ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 12-24: at `askDepth` 4 the link idles on small frames, 0.47 of 20 Mbit/s at 50 kB and 150 ms, derived; the ADR's D_min not built in the browser) | 12-24 21:30 | MESSAGES-BY-METRICS-REVIEW done | `claude/ask-depth-by-link` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
+| ASK-DEPTH-BY-LINK-FIX (appended by ASK-DEPTH-BY-LINK, 12-24: on 2.1 MB frames the depth reached 16, the server's bound, where the formula gives 4; the idle ask's trip 3.5 s, the arrival gaps 42–1660 ms, measured) | 12-24 23:00 | ASK-DEPTH-BY-LINK done | `claude/ask-depth-by-link`; draft PR's branch | 12-28 20:00 |
+| ASK-DEPTH-BY-LINK-FIX-REVIEW (appended by ASK-DEPTH-BY-LINK, 12-24) | 12-24 23:00 | ASK-DEPTH-BY-LINK-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
 | MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | MESSAGES-BY-METRICS-FIX-2 (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-REVIEW done | `docs/design/protocol-metrics.md` only, on `claude/messages-by-metrics`; not merged | 12-28 12:00 |
@@ -7164,6 +7166,23 @@ with the result. Nothing on a phone or the lab host.
 
 Blind, §Reviews: attack first whether the depth reaches the server's bound or the control stream's credit, and whether 2.15 MB
 frames move at all.
+
+### ASK-DEPTH-BY-LINK-FIX (appended by ASK-DEPTH-BY-LINK, 2026-12-24)
+
+*Plan.* Decides: the estimator that keeps `askDepth()` at the formula's 4 on large frames and at 9 on 50 kB at r150
+(`docs/client/evidence/ask-depth-by-link.md` §Results, *Why the big frames overshoot*). Simplest first: (1) `Tf` as a
+frame's bytes over the link's rate from bytes, not from arrival gaps, which frames on several streams at once make short;
+(2) the ADR's damping (a new depth adopted when two evaluations agree); (3) the idle trip read only when nothing else is
+on the wire, server side included. Ruled out by the rig: any that leaves small r150 DOWN above 0.80 of A4 or big's depth
+over 5. The fix removes what it replaces. Checked by: a downloader test on 2 MB frames finishing two at a time (mutated);
+small r150 DOWN and big r150 DOWN, SCROLL on the rig at `claude/ask-depth-by-link-metrics`, A4 against L, interleaved,
+4 rounds, a dated rerun section pre-registered first. Also measure a JUMP after a SCROLL on big at L: what a reader pays
+while the depth's frames are owed. Nothing on a phone or the lab host.
+
+### ASK-DEPTH-BY-LINK-FIX-REVIEW (appended by ASK-DEPTH-BY-LINK, 2026-12-24)
+
+Blind, §Reviews: attack whether the depth stays within the server's 16 commands on every fixture, and whether the rerun
+kept its pre-registered rule.
 
 ### MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 2026-12-24)
 
