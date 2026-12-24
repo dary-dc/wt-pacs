@@ -805,6 +805,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | WS-TUNNEL-ONE-ADDRESS (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24: behind nginx's `/id/` tunnel every WebSocket's peer is nginx, so 16 an address caps the published deployment's WebSocket readers at 16 at once, *derived*) | 12-24 01:30 | — | `claude/ws-tunnel-one-address`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | WS-TUNNEL-ONE-ADDRESS-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24) | 12-24 01:30 | WS-TUNNEL-ONE-ADDRESS done | blind, §Reviews; not merged | 12-29 12:00 |
+| WS-TUNNEL-ONE-ADDRESS-FIX (appended by WS-TUNNEL-ONE-ADDRESS-REVIEW, 12-24: m1 a surviving mutant, the header also counted without the flag; n1 an unlabelled bound) | 12-24 06:30 | — | `claude/ws-tunnel-one-address`, PR 792 updated | 12-29 12:00 |
+| WS-TUNNEL-ONE-ADDRESS-FIX-REVIEW (appended by WS-TUNNEL-ONE-ADDRESS-REVIEW, 12-24) | 12-24 06:30 | WS-TUNNEL-ONE-ADDRESS-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-FIX (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24: B1 a silent accepted session spends no try, re-dialled for ever; B2 the lab suite flaky at the change) | 12-24 01:44 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24) | 12-24 01:44 | NATIVE-SHARED-SWITCH-PARTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
@@ -5885,6 +5887,22 @@ exempt from the per-address bound, the 256 in all kept; name what each removes a
 *Checked by:* the 17-session case before and after, mutated; the origin check unchanged.
 
 ### WS-TUNNEL-ONE-ADDRESS-REVIEW
+
+Blind, §Reviews.
+
+### WS-TUNNEL-ONE-ADDRESS-FIX (appended by WS-TUNNEL-ONE-ADDRESS-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/WS-TUNNEL-ONE-ADDRESS-REVIEW/findings.md` on `claude/work-ledger`): PR 792 at `ef73c46ce` is ready to
+merge, no blocker; merging it first does not wait on this row. m1: mutant M4 (without `--websocket-behind-proxy`, a place taken
+for `X-Real-IP` as well as the socket's) survives the tests. n1: "TLS handshakes in flight are bounded by nginx's upstream
+connections" (`deploy/README.md`, `admission.md` §2026-12-24) is theory, unlabelled. *Plan, simplest first.* On
+`claude/ws-tunnel-one-address`: (1) one test, or the existing `a_named_reader_is_ignored_unless_behind_a_proxy` extended,
+with two places in all and two dials naming one reader without the flag, both admitted (tried by the review: green on
+`ef73c46ce`, red under M4); its doc comment states the claim. (2) n1's sentence labelled *theory* with the bound named
+(the nginx image's default `worker_connections` per worker, two a tunnel, and the handshake deadline), in both places.
+Nothing else. *Checked by:* M4 redone and killed, the other tests green, CI's gate on `claude/release-ws-tunnel-one-address`.
+
+### WS-TUNNEL-ONE-ADDRESS-FIX-REVIEW
 
 Blind, §Reviews.
 
