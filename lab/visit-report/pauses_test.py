@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """pauses.py on synthetic kept lines: a pause over the bound counts once, as in front or with a hide inside; the fill's
-report is no hide, and a hide at the pause's start is inside it; a gap at the bound is no pause; the visit's last report
-gives the steps; a foreign line or an older schema is skipped.
+report is no hide though every later report carries its fillMs too, and a hide at the pause's start is inside it; a gap at the bound is no pause; the visit's last report
+gives the steps and the summary its rate per open hour; a foreign line or an older schema is skipped.
 
 usage: pauses_test.py   — exits 1 naming each wrong claim"""
 import json
@@ -23,8 +23,8 @@ LINES = [
     "not json",
     json.dumps({"at": "x", "report": json.dumps({"schema": 3, "visit": "old", "sent": 0, "openMs": 1, "steps": []})}),
     kept("a", 0, 30000, STEPS[:2], fill_ms=9000),
-    kept("a", 2, 200000, STEPS),
-    kept("a", 1, 100000, STEPS[:4]),
+    kept("a", 2, 200000, STEPS, fill_ms=9000),
+    kept("a", 1, 100000, STEPS[:4], fill_ms=9000),
     kept("b", 0, 1000, [[1000, 0, 5]]),
     kept("b", 1, 90000, [[1000, 0, 5], [60000, 1, 7]]),
 ]
@@ -50,7 +50,7 @@ claim(pauses.pauses(by_visit["a"], 38000) == [found[1]], "a gap equal to the bou
 out = subprocess.run([sys.executable, str(Path(__file__).with_name("pauses.py")), "/dev/stdin"], input="\n".join(LINES),
                      capture_output=True, text=True, check=True)
 claim(out.stdout.splitlines()[1] == "a\t200\t6\t0\t1\t38\t1\t180", f"the TSV row: {out.stdout!r}")
-claim("1 in front, 2 with a hide inside" in out.stderr, f"the summary: {out.stderr!r}")
+claim("1 in front, 2 with a hide inside; 0.08 h open, 12.4 in front per open hour" in out.stderr, f"the summary: {out.stderr!r}")
 
 for w in wrong:
     print(f"wrong: {w}")

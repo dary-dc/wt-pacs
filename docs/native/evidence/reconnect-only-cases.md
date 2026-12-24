@@ -11,8 +11,8 @@ it, at `6bf157237`, which leave these cases **not known**; the Wi-Fi to mobile r
 **The answer in short.**
 
 1. **Not rare: the pause.** In the one count found of a reader's interruptions (30 radiologists in three reading rooms,
-   2024), they came 5.2 an hour and every kind's median lasted longer than the 30 s idle timeout, so **about 2.6 to 5.2
-   pauses an hour** outlive the connection (*derived*), and each phone call that takes the phone away (about 1.1 an hour)
+   2024), they came 5.2 an hour, and the median of each of the three kinds it gives one for (179 of 225) lasted longer
+   than the 30 s idle timeout, so **about 2.1 to 5.2 pauses an hour** outlive the connection (*derived*), and each phone call that takes the phone away (about 1.1 an hour)
    is an absence past it. Neither is a phone reader's own rate: **not known**.
 2. **But they cost a reader almost nothing**: once a series is held, the next step paints from memory and no dial
    happens; only an ask for a frame not held after the pause waits for the dial, about one round trip and a fresh
@@ -35,7 +35,7 @@ holds it (*SC* §3). `R` the round trip, 80 ms on mobile and 40 ms on Wi-Fi at t
 
 | case | how often in a reading hour | its population, date, label | wait, frames held | wait, not held | something cheaper removes it? |
 | --- | --- | --- | --- | --- | --- |
-| a pause past the idle timeout, the app in front | **2.6 to 5.2** | interruptions of reading-room radiologists on workstations, one site's three rooms, 2024 [Y24]; *derived* from 5.2 an hour and each kind's median over 30 s; a phone reader's own pauses **not known** | 0: no ask, no dial | the dial: about `R` more than a warm ask, and the window regrown from fresh (*theory*) | a client keep-alive under 30 s or a longer idle timeout on both ends (§4); neither needed while frames are held |
+| a pause past the idle timeout, the app in front | **2.1 to 5.2** | interruptions of reading-room radiologists on workstations, one site's three rooms, 2024 [Y24]; *derived*: at least half of the 179 of 225 whose kind has a median (phone, in-person, Teams; the 46 "other" have none) outlast 30 s, 0.5 × 179/225 × 5.2 = 2.1, and at most all 5.2; a phone reader's own pauses **not known**; a phone left alone past its screen lock turns this row's pause into the next row's absence, the split **not known** | 0: no ask, no dial | the dial: about `R` more than a warm ask, and the window regrown from fresh (*theory*) | a client keep-alive under 30 s or a longer idle timeout on both ends (§4); neither needed while frames are held |
 | the app away past what the system lets it run | system: iOS "five seconds" then suspended; Android 14 and later frozen "10 seconds after entering the cached state" (*SC* §1, [AOSP]); the connection outlives the freeze only within the 30 s idle timeout; **about 1.1** phone calls an hour [Y24], *derived*, if the call comes on the reading phone (*theory*); other app switches **not known** | as above; Android 15 and 16 are under "14 and higher" [AOSP]; iOS 18 and 26 per version **not read** | 0 on return if the process lived | the dial, as above; a cold start if the system killed the process (not a connection's cost) | **no**: a frozen or suspended app sends nothing, so no keep-alive; a longer idle timeout serves an absence under it if the socket was not reclaimed, which on iOS is "purposely not documented" (*SC* §1) |
 | a server restart, planned | one at each certificate renewal, "an event every 60 days or so"; the development certificate's every 9 days (*SC* §2, `deploy/README.md` §Renewal); deploys not decided: **at most 1/216 an hour** if they fall in reading hours (*derived*) | ours | 0: the close is heard and the dial goes at once | `2R` and a fresh window | schedule them outside reading hours (*theory*): then 0 |
 | a server crash | **not known**: no crash is recorded anywhere read | ours | 0 until an ask | the silence rule, 3 s, then the dial (*SC* §3); a reset the client trusts would end it at once, not read for quinn across processes | not known until a crash rate exists |
@@ -80,8 +80,8 @@ on mobile, about half on Wi-Fi. `u` the share of first asks after a pause that f
 
 | rank | case | seconds an hour | label |
 | --- | --- | --- | --- |
-| 1 | UDP blocked | the whole visit, for the 3–5 % of readers behind such a network: averaged over all readers, about 110 to 180 s an hour (0.03 to 0.05 × 3600) **without a TCP route**; 0 with the WebSocket in the browser | *derived* on [L17], [RFC 9308]; a hospital's share **not known** |
-| 2 | pause past the idle timeout | 2.6 to 5.2 × `u` × 0.3 s: **0 to 1.6** | *derived*; `u` not known |
+| 1 | UDP blocked | the whole visit, for the readers behind such a network: if 3–5 % of readers are, about 110 to 180 s an hour averaged over all of them (0.03 to 0.05 × 3600) **without a TCP route**; 0 with the WebSocket in the browser | *derived* on two populations, neither readers: [RFC 9308]'s 3–5 % are networks, [L17]'s 4.4 % video clients that QUIC failed for, UDP blocked "or the path's MTU is too small"; a hospital's share **not known** |
+| 2 | pause past the idle timeout | 2.1 to 5.2 × `u` × 0.3 s: **0 to 1.6** | *derived*; `u` not known |
 | 3 | app away past 30 s | 1.1 × `u` × 0.3 s: **0 to 0.3** | *derived* |
 | 4 | server crash | **not known** (3 s each, with a frame owed) | — |
 | 5 | unreachable family | **not known**; 0 checked | *SC* §0 |
@@ -98,9 +98,10 @@ For comparison, *SHO* §3 gives the whole network switch 0.007 to 0.69 s an hour
   for its acknowledgement: about 114 to 154 B a ping, **41 to 55 kB an hour at 10 s, 16 to 22 kB at 25 s**, under a
   tenth of one 607 kB frame. *Battery* (*derived*): on LTE each packet holds the radio in its tail, "11.6 seconds
   configured by an LTE network", at "1060mW vs 11mW for LTE" idle [H14]; a ping every 10 s keeps it there for the whole
-  pause, about 1.05 W more; every 25 s, about 46 % of it (11.6 / 25), each promotion not priced. At 2.6 to 5.2 pauses of
-  about two minutes an hour, **about 340 to 680 J an hour** at 10 s (2.6 to 5.2 × 125 s × 1.05 W), for at most 1.6 s of the reader's wait. On Wi-Fi
-  the cost is far lower, not priced here. It cannot help an absent app (frozen or suspended, §1).
+  pause, about 1.05 W more; every 25 s, about 46 % of it (11.6 / 25), each promotion not priced. At 2.1 to 5.2 pauses of
+  about two minutes an hour, **about 280 to 680 J an hour** at 10 s (2.1 to 5.2 × 125 s × 1.05 W), for at most 1.6 s of the reader's wait. On Wi-Fi
+  the cost is far lower, not priced here. It cannot help an absent app (frozen or suspended, §1), which a phone past
+  its screen lock is: the share of a pause spent locked is **not known**, so the keep-alive is priced here on the whole pause.
 * **A longer idle timeout on both ends** (`max_idle_timeout`, a server setting this server leaves at quinn's default,
   `server/src/transport/tuning.rs`): no packet while idle. A NAT that forgot the mapping in the pause (10 to 200 s,
   *SHO* §1) is crossed because the client speaks first after it, the case RFC 9308 §3.2 names: "this only helps if one
@@ -119,7 +120,7 @@ consecutive steps more than 30 000 ms apart; **in front** when no report other t
 **with a hide inside** otherwise; the step after it carries the reader's wait, a few ms when held and the dial and the
 frame when not. [`lab/visit-report/pauses.py`](../../../lab/visit-report/pauses.py) counts them from the day files
 (`visits-<date>.log`), one row a visit and a summary on standard error; `--over S` changes the bound.
-[`pauses_test.py`](../../../lab/visit-report/pauses_test.py), in the gate, checks it on synthetic lines; five of six
+[`pauses_test.py`](../../../lab/visit-report/pauses_test.py), in the gate, checks it on synthetic lines, its later reports carrying `fillMs` as the page's do; seven of eight
 mutants fail it (the survivor moves a hide at the exact millisecond of the step after a pause, *measured*). On those
 lines:
 
@@ -134,7 +135,9 @@ b	90	2	0	0		1
 address each 30 s after five) hides a hide, so its pause reads as in front; a cine run is a gap with no steps, which is
 right for the connection (nothing is asked once filled) and wrong for "the reader paused"; the time back from a hide is
 not stamped, so an absence's length is bounded by its gap, not read; steps past the 16 KiB report are cut
-(`left_out`); a visit that ends hidden with no later report keeps its last pause uncounted. The "per open hour"
+(`left_out`); a visit that ends hidden with no later report keeps its last pause uncounted; a hide while the fill's
+report is being gathered (`sendFilled` awaits `view.telemetry()`) is sent first with `fillMs` already set, so it is
+taken for the fill's report and the fill's for a hide, a narrow window (*theory*). The "per open hour"
 divides by the time the page was open, hidden time included. Running it on the deployment's reports is the owner's.
 
 ## Fixtures and limits
@@ -145,7 +148,8 @@ divides by the time the page was open, hidden time included. Running it on the d
   hours, 225 / 5.2, *derived*), one 2024 study; a phone reader's pauses and app switches are **not known**. The UDP
   rates are 2016 video clients and network surveys, not hospitals. The keep-alive's power is a 2012 LTE network's
   figures, quoted from a 2014 paper; a current 5G radio's is **not read**.
-* iOS 18 and 26's background limits are not read per version; the "five seconds" is Apple's current text via *SC*.
+* iOS 18 and 26's background limits are **not read** per version: Apple's background-execution text is not versioned,
+  and the "five seconds" is its current text via *SC*. Android 15 and 16 fall under [AOSP]'s "14 and higher".
 
 ## Sources
 
@@ -166,7 +170,7 @@ Fetched 2026-12-24, sha256 of the fetched file (first 12 hex digits):
 
 Besides a change of network, a phone app needs a fresh connection after a pause or an absence of more than 30 seconds,
 after a server restart, and on a network that cannot reach the server's kind of address. The pauses are not rare: the
-only count of a radiologist's interruptions found says about five an hour, most longer than 30 seconds. But they cost
+only count of a radiologist's interruptions found says about five an hour, many longer than 30 seconds. But they cost
 almost nothing, because after a pause the reader usually looks at images already on the phone, and the app reconnects
 only when it needs one it lacks, which costs about a third of a second, at most about a second and a half per hour of reading.
 Keeping the connection alive with small packets would save that time but keep the phone's mobile radio awake, which
