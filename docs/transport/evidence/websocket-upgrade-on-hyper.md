@@ -42,8 +42,9 @@ the floor plus 10 ms.
 
 **Verdict by the rule as written: over on the fill, within on the first picture.** The floor is 15 ms on the fill (A against A2) and
 8.5 ms on the first picture; B's fill median exceeds A's by 28 ms, past 15 + 10; B's first picture is 14.5 ms faster than A's.
-**What the rows show besides (measured):** every arm's fill falls in two modes, 205–246 ms and 270–362 ms, with nothing between; B had
-13 of its 18 runs in the slower mode, A 9 and A2 8. The medians sit on the split between the modes, so they move with the mix: a
+**What the rows show besides (measured):** every arm's fill falls in two modes, 205–246 ms and 270–362 ms, with two of A2's between,
+247 and 252 ms (rounds 2 and 17; *corrected 2026-12-24*: was "with nothing between"); B had 13 of its 18 runs in the slower mode, A 9
+and A2 8, its 252 ms counted slower (7 over run 2's 260 ms cut, which gives p ≈ 0.08, *derived*). The medians sit on the split between the modes, so they move with the mix: a
 Fisher exact test of 13/18 against 17/36 gives p ≈ 0.15 (*derived*), not a difference this run can tell from chance. Theory names
 no cost of hyper's on the fill that would not also reach the first picture, which B reached sooner. **Scope:** loopback, tiny frames,
 this container; nothing past it.
@@ -71,7 +72,7 @@ both and starts a server that exits again; run 2 was then run whole from round 1
 
 **Verdict: within, on both.** B's share of slow fills, 33 of 60, against 74 of 120 for the parent's two arms: Fisher's exact test
 p = 0.42 (*derived* from the rows); B's fill median 4.5 ms under A's, its first picture equal to A's, inside the floors (14 ms on
-the fill, 1.5 ms on the first picture). The two modes of run 1 are less clean here (fills 194–386 ms, spread through). **The
-listener on hyper ships.** Run 1's over on the fill was its medians reading the mix of two modes; its rows stay as they are.
+the fill, 1.5 ms on the first picture). The two modes of run 1 are less clean here (fills 194–386 ms, spread through). Run 1's median rule, applied to run 2, also reads within (B 269.5 against A 274.0, *derived*), so the
+rule added after run 1 did not decide it. **The listener on hyper ships.** Run 1's over on the fill was its medians reading the mix of two modes; its rows stay as they are.
 **Scope:** the WebSocket over loopback in this container, a 60-frame series of tiny frames, headless Chromium on SwiftShader, one
 page at a time; a real link's RTT, a phone, many readers at once and nginx's tunnel are not measured.
