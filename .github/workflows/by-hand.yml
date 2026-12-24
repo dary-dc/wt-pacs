@@ -15,7 +15,7 @@ concurrency:
 
 env:
   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
-  NEW: f893d77432e439190d79b935c7c9e20d022d752a
+  NEW: 8d8f81d40729279b67418e8ee5c2dc67db143591
   RUST_VERSION: 1.97.0
   PLAYWRIGHT_VERSION: 1.56.1
   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
@@ -26,17 +26,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, inner: 8766, browser: false }
-          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, inner: 8765, browser: false }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, host_8765: false, browser: true }
+          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, host_8765: true, browser: false }
+          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, host_8765: false, browser: true }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, host_8765: false, browser: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
       NGINX: ${{ matrix.nginx }}
       CORES: ${{ matrix.cores }}
       VISIT_REPORTS: ${{ matrix.visit_reports }}
-      INNER: ${{ matrix.inner }}
+      HOST_8765: ${{ matrix.host_8765 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,9 +88,9 @@ jobs:
           sudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html
           printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' \
             | sudo tee "$SITES/other.test.conf"
-          # With INNER moved off 8765, the host's own nginx answers there, so a hop still sent to 8765 is seen.
-          if [ "$INNER" != 8765 ]; then
-            printf 'server {\n  listen 127.0.0.1:8765;\n  return 200 "another site on 8765";\n}\n' | sudo tee -a "$SITES/other.test.conf"
+          # The host's own nginx on 8765, where an older image's receiver hopped: a report that reaches it is a line of its log.
+          if [ "$HOST_8765" = true ]; then
+            printf 'server {\n  listen 127.0.0.1:8765;\n  access_log /var/log/nginx/host-8765.log;\n  return 200 "another site on 8765";\n}\n' | sudo tee -a "$SITES/other.test.conf"
           fi
           sudo nginx -t
           if systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx || { sudo journalctl -u nginx -n 30 --no-pager; exit 1; }; }; else sudo nginx; fi
@@ -155,7 +155,7 @@ jobs:
             echo 'set -euxo pipefail'
             echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"
             printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 LISTEN=443 SITES=%s FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$1" "$SITES" "$NEW"
-            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q VISIT_REPORTS=%s INNER=%s\n' "$CORES" "$VISIT_REPORTS" "$INNER"
+            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q VISIT_REPORTS=%s\n' "$CORES" "$VISIT_REPORTS"
             blocks session
             cat /tmp/proof.sh
           }
@@ -185,14 +185,23 @@ jobs:
             if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
             else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
           }
-          # A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.
+          hops() { cat /var/log/nginx/host-8765.log 2>/dev/null | wc -l; }
+          # A team's report and an automated one sent, none reaching the host's 8765; $1 the team's reports kept so far, none when the page offers none.
           reports() {
-            local want=204; [ "$VISIT_REPORTS" = 1 ] || want=404
+            local want=204 before; [ "$VISIT_REPORTS" = 1 ] || want=404
+            before=$(hops)
             for from in team automated; do
               curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"by-hand\"}" "https://$NAME/visit-report" | grep -x "$want"
             done
             [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * VISIT_REPORTS )) ]
+            [ "$(hops)" = "$before" ]
             if grep -q automated /var/lib/wt-pacs-reports/visits.log 2>/dev/null; then echo "an automated visit kept"; return 1; fi
+          }
+          # Back on OLD, whose receiver hops to 8765: a team's report is not 204 and is not kept; $1 as reports'.
+          unkept() {
+            curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"team","visit":"old"}' "https://$NAME/visit-report" | grep -vx 204
+            [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * VISIT_REPORTS )) ]
+            echo "the host's 8765 answered $(hops) hop(s)"
           }
           # A rotation as the page gives it: the log renamed, nginx reopens, a team's report lands in the new file.
           reopen() {
@@ -210,8 +219,8 @@ jobs:
             phase install; blocks install
             phase certbot; blocks certbot; echo renew
             phase update; echo stale_profile; blocks update; echo 'profile new'; echo 'reports 1'
-            phase back; blocks back; echo 'profile stale'; echo 'reports 2'
-            phase update-again; blocks update
+            phase back; blocks back; echo 'profile stale'; echo 'unkept 1'
+            phase update-again; blocks update; echo 'reports 2'
             phase keep; blocks keep
             phase reopen; echo reopen
           } > /tmp/by-hand.sh
@@ -280,7 +289,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: by-hand-${{ matrix.nginx }}-${{ matrix.runner }}-reports-${{ matrix.visit_reports }}-inner-${{ matrix.inner }}
+          name: by-hand-${{ matrix.nginx }}-${{ matrix.runner }}-reports-${{ matrix.visit_reports }}-host-8765-${{ matrix.host_8765 }}
           path: |
             /tmp/by-hand.sh
             /tmp/by-hand.log

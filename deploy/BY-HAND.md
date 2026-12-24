@@ -29,7 +29,7 @@ Nothing else: no clone, no compose, no compiler, no script left on the host. Doc
 Every step runs as root in one shell (`sudo -i`) that holds these settings. A new shell runs this step again.
 
 ```sh settings
-COMMIT=<commit>        # 40 hex, a commit whose images the image workflow built
+COMMIT=<commit>        # 40 hex, a commit whose images the image workflow built, 8d8f81d40 or later
 NAME=<name>            # the name the host's certificate covers, and no server_name of the host's sites yet
 ADDR=<addr>            # the address the transport binds, one the host's nginx also answers 443 on
 LISTEN=443             # the host's own 443 sites' listen, written the same way (443, or <addr>:443)
@@ -40,7 +40,6 @@ FROM=<folder>          # where <id>.sbnd and <id>.metadata.json are now
 SERIES=<id>            # the series the page opens on
 CORES="--cpus 2"       # or --cpuset-cpus 2,3: §Cores
 VISIT_REPORTS=1        # 0: the page offers no visit reports and none are kept; nothing else
-INNER=8765             # the port on 127.0.0.1 of the site's inner hop (visit reports), free on the host
 ```
 
 ```sh session
@@ -59,11 +58,11 @@ page() {
   install -d "/srv/wt-pacs-pages/$1" &&
   docker cp wt-pacs-page:/srv/wt-pacs/. "/srv/wt-pacs-pages/$1/" &&
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
-  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN="127.0.0.1:$INNER" \
-    -e TLS_LISTEN="listen $LISTEN ssl; $H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" \
-    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e VISIT_REPORTS="$VISIT_REPORTS" -e INNER="$INNER" -e WEBSOCKET= \
-    "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'VISIT_REPORT=$([ "$VISIT_REPORTS" = 1 ] && sed -e "s#/reports/#/var/lib/wt-pacs-reports/#" \
-      -e "s#127.0.0.1:8765/#127.0.0.1:$INNER/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
+  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN="$LISTEN ssl" \
+    -e TLS_LISTEN="$H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" \
+    -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e VISIT_REPORTS="$VISIT_REPORTS" -e WEBSOCKET= \
+    "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'VISIT_REPORT=$([ "$VISIT_REPORTS" = 1 ] && sed "s#/reports/#/var/lib/wt-pacs-reports/#" \
+      /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
     sed -e "s/server_name  _;/server_name $NAME;/" -e "s#alias /studies/#alias /srv/wt-pacs-studies/#" > "/etc/wt-pacs/site-$1.conf" &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }
@@ -112,18 +111,18 @@ Nothing changes. Each `empty` must print nothing; the rest is for reading.
 uname -m; docker version -f 'docker {{.Server.Version}}'; nproc; free -m | sed -n 2p
 nginx -V 2>&1 | head -n1; nginx -V 2>&1 | grep -o -- --with-http_v2_module || echo "no HTTP/2 module"
 nginx -T 2>/dev/null | grep -E '^\s*include |listen[^;]*\b443\b'
-empty 'ss -Hlntu | grep -E ":(4433|$INNER)\s"'
+empty 'ss -Hlntu | grep -E ":4433\s"'
 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
-empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report"'
+empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|visit_kept|visit_foreign|hsts)\b|zone=visit_report_|log_format +visit_report|upstream +visit_report_body\b"'
 openssl x509 -in "$CHAIN" -noout -subject -ext subjectAltName -enddate
 test -r "$KEY"
 ls -l "$FROM/$SERIES.sbnd" "$FROM/$SERIES.metadata.json"
 curl -skv "https://$ADDR/" -o /dev/null 2>&1 | grep -E '^< HTTP|subject:' > /tmp/wt-pacs-default.before; cat /tmp/wt-pacs-default.before
 ```
 
-**Worked if:** the ports 4433 (UDP for the transport, TCP for its WebSocket) and `INNER` are free, no name of these steps
-exists, the site's names (`map`s, `log_format`, `limit_req_zone`s, `server_name`) are not the host's, the certificate
+**Worked if:** the port 4433 (UDP for the transport, TCP for its WebSocket) is free, no name of these steps
+exists, the site's names (`map`s, `log_format`, `limit_req_zone`s, `upstream`, `server_name`) are not the host's, the certificate
 names `NAME` and has time left, and the free cores and memory are what `CORES` assumes. The last line notes what a
 request for a name the host does not serve gets now (its default server), to compare at step 8. **Undo:**
 
@@ -248,9 +247,10 @@ The tag is one manifest for x86-64 and ARM64, so the host pulls its own platform
 image's own template into `/etc/wt-pacs/site-<commit>.conf` (answering to `NAME`, the host's certificate, and with
 `VISIT_REPORTS=1` the image's own receiver of visit reports logging to `/var/lib/wt-pacs-reports`, `README.md` §Visit reports),
 and removes the web image. **Worked if:** the page's `index.html` is there, the site's `server_name` is `NAME`, its
-`listen` lines are `LISTEN` and `127.0.0.1:INNER`, `grep alias "/etc/wt-pacs/site-$COMMIT.conf"` names
+one `listen` line is `LISTEN ssl`, `grep alias "/etc/wt-pacs/site-$COMMIT.conf"` names
 `/srv/wt-pacs-studies/` and no `/studies/`, and with `VISIT_REPORTS=1` `grep -E 'access_log|proxy_pass'` on it names
-`/var/lib/wt-pacs-reports/visits.log` and `127.0.0.1:INNER`. **Undo:**
+`/var/lib/wt-pacs-reports/visits.log` and `visit_report_body`, an upstream never connected to: nginx reads the report's
+body for it and answers 204 from the log's location, with no port and no hop. **Undo:**
 
 ```sh undo
 rm -f /srv/wt-pacs; rm -rf /srv/wt-pacs-pages/* /etc/wt-pacs/site-*.conf
@@ -332,7 +332,8 @@ check "$NEW"
 ```
 
 Only the `docker stop` to `healthy` is seen from outside: a few seconds without the transport (4.2 s to `healthy` on the
-proof's runners, *measured*), the page unchanged until the link flips. The new server starts under `NEW`'s io_uring profile, as the usual deploy's
+proof's runners, *measured*), the page unchanged until the link flips. A `NEW` or a way back before 8d8f81d40 keeps no report: its receiver hops to
+`127.0.0.1:8765`, which this page no longer listens on (*measured*, §What the proof ran). The new server starts under `NEW`'s io_uring profile, as the usual deploy's
 checkout gives it. Docker copies a profile into the container when it is created, so the old container keeps its own
 and the way back needs no profile of its own; the file is `NEW`'s until the next update (*measured*, §What the proof ran). **If the check fails**, the way back:
 
@@ -375,7 +376,8 @@ What each was measured to do: [`docs/design/deploy-from-zero/server-alone.md`](.
 
 Its files are changed through that program (a control panel, a configuration manager): step 8 becomes that program's
 way of adding a site with the rendered `/etc/wt-pacs/site-<commit>.conf` as its content, and its undo that program's
-way of removing it. Everything else is as above.
+way of removing it. Everything else is as above: the reports need no port and no hop, and where that program's nginx
+has no HTTP/2 module, `H2` stays empty and the page is served over HTTP/1.1.
 
 ## What the proof ran
 
@@ -386,5 +388,5 @@ the host is left as it was found. Before the first update it marks the profile o
 no commit serves) and recreates the running server under it, then sees the updated server hold `NEW`'s and the way
 back's hold the marked one. Between them it renews the certificate and runs the hook as certbot would, sends a
 team's and an automated visit report after the update and after the way back, renames the log and reopens it as above
-and sends one more, and opens a series in Chromium over WebTransport and over the WebSocket; on one runner `INNER` is
-8766 and the host's own nginx answers on 8765. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
+and sends one more, and opens a series in Chromium over WebTransport and over the WebSocket; on one runner the host's own
+nginx answers on `127.0.0.1:8765`, where an older image's receiver hopped, and a report must never reach it. Its results: [`docs/design/deploy-from-zero/server-alone.md`](../docs/design/deploy-from-zero/server-alone.md) §Run by hand.
