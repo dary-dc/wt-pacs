@@ -1,0 +1,53 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798086342.504851 COMMIT=8d8f81d40729279b67418e8ee5c2dc67db143591
++ 1798086342.504860 NAME=viewer.test
++ 1798086342.504865 ADDR=127.0.0.1
++ 1798086342.504869 LISTEN=443
++ 1798086342.504879 SITES=/etc/nginx/conf.d
++ 1798086342.504883 FROM=/opt/series
++ 1798086342.504888 SERIES=us_cine_smoke
++ 1798086342.504892 NEW=8d8f81d40729279b67418e8ee5c2dc67db143591
++ 1798086342.504912 CHAIN=/etc/ssl/host/viewer.test.chain
++ 1798086342.504931 KEY=/etc/ssl/host/viewer.test.key
++ 1798086342.504947 CORES='--cpus 2'
++ 1798086342.504962 VISIT_REPORTS=1
++ 1798086342.504985 set -o pipefail
++ 1798086342.505007 H2=
+++ 1798086342.506554 nginx -v
+++ 1798086342.506796 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
++ 1798086342.511404 v=1.28.0
++ 1798086342.511844 nginx -V
++ 1798086342.513911 grep -q -- --with-http_v2_module
++ 1798086342.515527 echo 'nginx 1.28.0; HTTP/2 for this site: no'
+nginx 1.28.0; HTTP/2 for this site: no
++ 1798086342.516361 echo undo
++ 1798086342.516588 rm -f /etc/nginx/conf.d/zz-wt-pacs.conf
++ 1798086342.518216 nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ 1798086342.526879 nginx -s reload
++ 1798086342.533959 docker rm -f wt-pacs-server
+wt-pacs-server
++ 1798086345.356122 rm -f /srv/wt-pacs
++ 1798086345.357610 rm -rf /srv/wt-pacs-pages/8d8f81d40729279b67418e8ee5c2dc67db143591 /etc/wt-pacs/site-8d8f81d40729279b67418e8ee5c2dc67db143591.conf
++ 1798086345.364209 docker rmi ghcr.io/dary-dc/wt-pacs-server:8d8f81d40729279b67418e8ee5c2dc67db143591
+Untagged: ghcr.io/dary-dc/wt-pacs-server:8d8f81d40729279b67418e8ee5c2dc67db143591
+Untagged: ghcr.io/dary-dc/wt-pacs-server@sha256:631aaae8596317b222ccd6c3bd3e803a88cdcbf1c740344d6d59d6908e7a9352
+Deleted: sha256:37315faef92890655d1441a7dec824aee24bf3ac93ba52bc44f7bed7b48d6a8c
+Deleted: sha256:2d40a66373e139d93067684d49aa221df68599675bcf60dd745d63dd26afe7bb
+Deleted: sha256:64923490799626fb74804613aea20f82ffe63ceeffaddeeaa21d181a02df376a
+Deleted: sha256:635eee5883309cf7c7afc16a811c799c953806c845198cdb43ed40e98d45fd73
+Deleted: sha256:44d14d35a007c18dce83e2ebc1df5df3d8d6866dd7e903663b4e4cf8f0ed2d84
+Deleted: sha256:ae1869e6900e3fddf6aab0b6d4d87fae6becd46ddfff768dea4201fb41dde860
+Deleted: sha256:38f980bf97b04f17b91208173cf0ff6b4874d0dd42c8c0e31f3a287c3a5c2823
+Deleted: sha256:6c5ba3fd645d0eb4571ada59072683cb1980100b0a9e6546dc48987b99eaa317
+Deleted: sha256:e58989146fcec76699871403b9897b5c014af1ccd85f5a9300a215e7975525d7
++ 1798086345.710361 rm -f /etc/wt-pacs/seccomp-uring.json
++ 1798086345.711904 rm -f /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798086345.713593 rm -f /etc/wt-pacs/tls/cert.pem /etc/wt-pacs/tls/key.pem
++ 1798086345.715269 find /srv/wt-pacs-studies -mindepth 1 -delete
++ 1798086345.717511 rm -rf /var/lib/wt-pacs-reports
++ 1798086345.718970 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
++ 1798086345.721972 rm -f /tmp/wt-pacs-default.before
++ 1798086345.723412 sleep 3
++ 1798086348.724921 echo after
