@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 23:58 UTC
-heartbeat: 2026-12-24 00:40 UTC
+heartbeat: 2026-12-24 00:42 UTC
 by: 5DxVQvA1
-outputs: claude/bbr-start-for-release 672cece23; run branch claude/bbr-start-for-release-run a7951c421; run 51472440463
+outputs: claude/bbr-start-for-release 3fb8b6850, PR 785; run branch claude/bbr-start-for-release-run a7951c421; run 51472440463
 
 ## Resume
 
@@ -14,3 +14,14 @@ outputs: claude/bbr-start-for-release 672cece23; run branch claude/bbr-start-for
 2026-12-23 23:58 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Draft PR 785 (`claude/bbr-start-for-release` 3fb8b6850 into `claude/release-v0`): one quinn-proto patch (`bbr-clock-at-start`: PR 744's form, keeps `Bbr::new`'s signature, with the first-sample clause), both studies' tests; the unpatched build fails the Startup test, a clock-only mutant fails the window test. Page `docs/transport/evidence/bbr-clock-at-start.md` (protocol pushed at 672cece23 before any run); text for quinn's maintainers `docs/transport/upstream-quinn-bbr-start.md`, ready, not sent.
+Run 51472440463 (measured; rig and rows on `claude/bbr-start-for-release-run` a7951c421): one GitHub ubuntu-24.04 runner, Chrome 158 headless, veth + netem/tbf, cells 1000 Mbit/s 40 ms 10 ms queue and 300 Mbit/s 40 ms 1 % loss, `dbts_b1` frames 0-15 and 40, REL against FIX interleaved, 80 visits, none void, host under half a core.
+Gain: first image median 468→271 ms and 517→291 ms; fill 816→636 and 1479→1184 ms; REL in ProbeRtt in 40 of 40 visits, FIX in 0.
+Worst cell: 1000-40-q10, bytes sent per byte needed 1.387× against the release's 1.275× (lossy cell 1.398× against 1.369×).
+Verdict by the page's rule: not recommended as is (bytes test fails in both cells; first-image interval test fails at the shallow queue: REL's 3 lucky visits).
+Harms read from code (theory): the first min-RTT value is quinn's 333 ms initial RTT in both builds; a moved path's new controller loses its pause too; a competing-flow queue and 10 s in not measured.
+Gate: gate.sh stops at prerequisites here (wasm-pack not installed); touched steps green (gate.log); gate.yml does not run on the branch.
+Found and queued: PATCH-APPLY-SILENT-FIX (a `diff --git`-headed patch is skipped silently in a build under target/) and BBR-START-UNDER-BOUND (the same cells under `bbr-bound`), each with its review.
+In plain words: today's server pauses at the start of every connection, so the first image usually arrives about a fifth of a second late. The patch removes that pause, and the image and the whole fill arrive sooner on both test links. But on these links the server already resends a quarter to a third of what it sends, and with the patch it resends a little more, up to a tenth more of the bytes the reader needs. We set a rule before the run that more bytes means no, so the answer here is "not yet". The next row tries the patch together with the server's existing option that limits that waste.
+Owner decision: take the patch now for ~200 ms on every first image at 0.03–0.11× more bytes, or wait for BBR-START-UNDER-BOUND.
