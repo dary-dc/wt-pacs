@@ -1,0 +1,16 @@
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6476]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.WebContent [6469]
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Sampling all processes for 4 seconds with 10 milliseconds of run time between samples
+Focusing on com.apple.WebKit.GPU [6477]
+Focusing on com.apple.WebKit.WebContent [6249]
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Sampling completed, processing symbols...
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6469.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6476.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-WebContent-6249.txt
+Spindump analysis written to file lab/redial-after-drop/run/stacks/bitmap-0-GPU-6477.txt

@@ -20,29 +20,34 @@ async function frame(set, spec) {
   return frames.get(set);
 }
 
-let painter = null;
-let canvas = null;
-function fresh(css) {
-  painter?.close();
-  canvas?.remove();
-  canvas = document.createElement("canvas");
-  canvas.style.width = `${css.w}px`;
-  canvas.style.height = `${css.h}px`;
-  document.body.append(canvas);
-  painter = new Painter(canvas);
-  return painter.renderer;
-}
+/** What `canvas` shows, RGBA rows top-down; a canvas not at the paint's size is wrong whatever its picture. */
+const shown = async (canvas, width, height) => {
+  if (canvas.width !== width || canvas.height !== height) throw new Error(`shown at ${canvas.width} × ${canvas.height}, painted at ${width} × ${height}`);
+  const c = new OffscreenCanvas(width, height).getContext("2d");
+  c.drawImage(await createImageBitmap(canvas), 0, 0);
+  return c.getImageData(0, 0, width, height).data;
+};
 
-/** Each cell painted and read back, against the reference: the largest |Δ| and how many samples differ. */
-globalThis.check = async (cells, css) => {
-  const renderer = await fresh(css);
+/**
+ * Each cell painted on the path `handOff` chooses and read from what the canvas shows, against the reference: the
+ * largest |Δ| and how many samples differ.
+ */
+globalThis.check = async (cells, css, handOff) => {
+  const { start, paint } = await import("./paint-worker.js");
+  const canvas = new OffscreenCanvas(300, 150);
+  const renderer = start(canvas, () => {}, undefined, handOff);
+  const dpr = devicePixelRatio;
+  const width = Math.round(css.w * dpr);
+  const height = Math.round(css.h * dpr);
   const out = [];
+  let last = null;
   for (const cell of cells) {
     const { f, samples } = await frame(cell.set, cell.spec);
     try {
-      const { pixels } = await painter.paint(f, cell.display, { read: true });
-      const dpr = devicePixelRatio;
-      const ref = paintReference({ ...f, samples }, cell.display, Math.round(css.w * dpr), Math.round(css.h * dpr), dpr);
+      await paint({ frame: f, same: f === last, display: cell.display, width, height, dpr });
+      last = f;
+      const pixels = await shown(canvas, width, height);
+      const ref = paintReference({ ...f, samples }, cell.display, width, height, dpr);
       let worst = 0;
       let differ = 0;
       for (let i = 0; i < ref.length; i++) {
@@ -85,12 +90,17 @@ globalThis.time = async (set, spec, display, css, newFrame) => {
  * The claim: each paint in a run of 4 × 4 frames, one value each, shows that value through its own window table at
  * the centre, so a table kept from the frame before (other bits, sign or samples) is seen.
  */
-globalThis.tables = async () => {
+/** The red of what `canvas` shows at WebGL's (2, 2), rows bottom-up: (2, 1) top-down on its 4 × 4. */
+const centre = async (canvas) => {
+  const c = new OffscreenCanvas(4, 4).getContext("2d");
+  c.drawImage(await createImageBitmap(canvas), 0, 0);
+  return c.getImageData(2, 1, 1, 1).data[0];
+};
+globalThis.tables = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const { tableShape, windowTable } = await import("./voi.js");
   const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {});
-  const gl = canvas.getContext("webgl2");
+  start(canvas, () => {}, undefined, handOff);
   const display = { photometric: "MONOCHROME2", voi: { center: 0, width: 1000, function: "LINEAR" }, view: { fit: true } };
   const frame = (bits, signed, value) => {
     const View = bits > 8 ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
@@ -108,9 +118,7 @@ globalThis.tables = async () => {
   const out = [];
   for (const [name, [f, value]] of run) {
     await paint({ frame: f, same: false, display, width: 4, height: 4, dpr: 1 });
-    const p = new Uint8Array(4);
-    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
-    out.push({ name, got: p[0], want: windowTable(f, display)[value + tableShape(f).offset] });
+    out.push({ name, got: await centre(canvas), want: windowTable(f, display)[value + tableShape(f).offset] });
   }
   return out;
 };
@@ -118,11 +126,11 @@ globalThis.tables = async () => {
  * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
  * cleared so the frame before it does not stand in for it; a frame at the limit paints.
  */
-globalThis.limits = async () => {
+globalThis.limits = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {});
-  const gl = canvas.getContext("webgl2");
+  start(canvas, () => {}, undefined, handOff);
+  const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
   const largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
   const white = (width, height) => {
@@ -130,17 +138,12 @@ globalThis.limits = async () => {
     new Uint8Array(pixels).fill(255);
     return { pixels, width, height, bits: 8, components: 1, signed: false };
   };
-  const centre = () => {
-    const p = new Uint8Array(4);
-    gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
-    return p[0];
-  };
   const outcome = async (frame, same = false) => {
     try {
       await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
-      return { painted: true, centre: centre() };
+      return { painted: true, centre: await centre(canvas) };
     } catch (e) {
-      return { painted: false, reason: e.message, centre: centre() };
+      return { painted: false, reason: e.message, centre: await centre(canvas) };
     }
   };
   const wide = white(largest + 1, 1);
@@ -157,14 +160,13 @@ globalThis.limits = async () => {
  * The claim: after a lost context is restored, the painter is told and paints again, the same frame uploaded anew; while
  * lost, it refuses by name.
  */
-globalThis.restore = async () => {
+globalThis.restore = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const canvas = new OffscreenCanvas(4, 4);
   const lost = Promise.withResolvers();
   const restored = Promise.withResolvers();
-  start(canvas, () => lost.resolve(), () => restored.resolve(true));
-  const gl = canvas.getContext("webgl2");
-  const context = gl.getExtension("WEBGL_lose_context");
+  start(canvas, () => lost.resolve(), () => restored.resolve(true), handOff);
+  let gl = null;
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
   // 5 bytes a row: an upload under the default 4-byte row alignment fails.
   const pixels = new SharedArrayBuffer(15);
@@ -172,15 +174,14 @@ globalThis.restore = async () => {
   const frame = { pixels, width: 5, height: 3, bits: 8, components: 1, signed: false };
   const outcome = async (same) => {
     try {
-      await paint({ frame, same, display, width: 4, height: 4, dpr: 1 });
-      const p = new Uint8Array(4);
-      gl.readPixels(2, 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
-      return { painted: true, centre: p[0] };
+      await paint({ frame, same, display, width: 4, height: 4, dpr: 1, settle: (g) => void (gl = g) });
+      return { painted: true, centre: await centre(canvas) };
     } catch (e) {
       return { painted: false, reason: e.message };
     }
   };
   const before = await outcome(false);
+  const context = gl.getExtension("WEBGL_lose_context");
   context.loseContext();
   await lost.promise;
   // A restore is allowed once the lost event's dispatch has ended, a task later.
@@ -189,6 +190,20 @@ globalThis.restore = async () => {
   context.restoreContext();
   const told = await Promise.race([restored.promise, new Promise((r) => setTimeout(() => r(false), 2000))]);
   return { before, whileLost, told, after: await outcome(true) };
+};
+/** The claim: WebKit's engine alone takes the hand-off: Safari on a Mac and an iPhone, Chrome on an iPhone; not Chrome, Edge, Firefox. */
+globalThis.engines = async () => {
+  const { holdsAtRead } = await import("./paint-worker.js");
+  const agents = {
+    "Safari on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15", true],
+    "Safari on an iPhone": ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", true],
+    "Chrome on an iPhone": ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1", true],
+    "Chrome on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", false],
+    "Chrome on Android": ["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", false],
+    "Edge": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", false],
+    "Firefox on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0", false],
+  };
+  return Object.entries(agents).filter(([, [agent, want]]) => holdsAtRead(agent) !== want).map(([name]) => name);
 };
 globalThis.ready = true;
 </script>

@@ -331,12 +331,23 @@ frames at several speeds: each step's wait and the frames painted against the st
 
 **Safari holds the view worker after a paint.** On two macOS runner images (virtual GPUs), Safari 27.2's view worker
 runs nothing for about 15 s after a context's first or second paint, inside no call, and Safari drops the WebGL2
-context 0–0.6 s after it runs again; the asks wait behind it. At the transferred canvas's hand-off (*derived*; shown on
-a stand-in). The painter repaints once the context is restored, and the restored context holds again at its next
+context within 0.6 s of its running again; the asks wait behind it. Its cause, read in Safari's source and caught in its
+stacks: WebKit's read of a WebGL canvas (the transferred canvas's commit, or `drawImage`) waits on a flush the GPU
+process, idle, never answers, until WebKit kills that process as unresponsive (*measured*, 8 of 8, §15; the 15 s is
+the source's timeout, *theory*, §14). The painter repaints once the context is restored, and the restored context holds again at its next
 paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
-canvas did, on the stand-in (6 of 6; [`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)
-§8–§13). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
-*Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
+canvas did, on the stand-in, whether the page shows it (6 of 6) or the worker puts it on the transferred canvas (4 of 4;
+[`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md) §8–§17). The release at `b0faea90a` does the same in Safari 27.2 on both images, over both transports: every frame
+exact, a wait of about 15 s at the second step, at a jump and at most returns (*measured*,
+[`safari-draws-the-release.md`](evidence/safari-draws-the-release.md) §4). **The bitmap hand-off built** (draft PR 796): in
+WebKit alone, the paint module draws on a WebGL2 canvas of its own and hands each paint to the transferred canvas as an
+`ImageBitmap`; with it the release never held in Safari, every check exact as read (the drawing buffer; Safari's screen
+is not readable), no wait over 10 s where 28–31 of 72 points
+waited 13–17 s, no context lost (*measured*, three runs; for every browser it cost Chrome about 2 ms a step and 3 ms a cine
+paint, resolved at the level of whole rounds, so it is WebKit's alone by its pre-registered bound;
+[`bitmap-hand-off.md`](evidence/bitmap-hand-off.md) §5–§8). *Open:* whether a real Apple GPU holds (its GPU process is
+idle, not slow: more plausible, not shown); one path or two, and whether the restore, unreached since, stays.
+*Decides:* the owner's merge of PR 796, form A or B; the owner's steps on a Mac or iPhone say whether readers are hit.
 
 **The view worker's open table**, seven questions, each with what decides it
 ([`view-worker-design.md`](evidence/view-worker-design.md) §Target; the cine clock:

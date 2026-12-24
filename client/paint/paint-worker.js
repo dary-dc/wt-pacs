@@ -1,5 +1,6 @@
 /**
- * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas.
+ * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas, or in WebKit on a
+ * canvas of its own, each paint handed to the transferred one as a bitmap (docs/client/evidence/bitmap-hand-off.md).
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
@@ -51,6 +52,8 @@ void main() {
 let gl = null;
 let lost = null;
 let canvas = null;
+let screen = null;
+let shown = null;
 const programs = new Map();
 let source = null;
 let tableTex = null;
@@ -198,6 +201,14 @@ function readback(width, height) {
   return rows;
 }
 
+/** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker, bitmap-hand-off.md §1. */
+export const holdsAtRead = (userAgent) => /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
+
+/** There, the drawing buffer goes to the screen as a bitmap; elsewhere the transferred canvas is drawn on: bitmap-hand-off.md §7–§8. */
+function show() {
+  shown?.transferFromImageBitmap(canvas.transferToImageBitmap());
+}
+
 /** Every object the context held is gone after a loss: the next paint makes them again. */
 function prepare() {
   programs.clear();
@@ -208,8 +219,10 @@ function prepare() {
 }
 
 /** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
-export function start(offscreen, onLost, onRestored = () => {}) {
-  canvas = offscreen;
+export function start(offscreen, onLost, onRestored = () => {}, handOff = holdsAtRead(navigator.userAgent)) {
+  screen = offscreen;
+  shown = handOff ? screen.getContext("bitmaprenderer") : null;
+  canvas = handOff ? new OffscreenCanvas(screen.width, screen.height) : screen;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
@@ -239,19 +252,24 @@ export function start(offscreen, onLost, onRestored = () => {}) {
 export async function paint({ frame, same, display, width, height, dpr, read, settle }) {
   if (lost) throw new Error(lost);
   const t0 = performance.now();
-  if (canvas.width !== width || canvas.height !== height) {
-    canvas.width = width;
-    canvas.height = height;
+  for (const c of [canvas, screen]) {
+    if (c.width !== width || c.height !== height) {
+      c.width = width;
+      c.height = height;
+    }
   }
   if (!frame) {
     gl.viewport(0, 0, width, height);
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    return { ms: performance.now() - t0, uploaded: false, pixels: read ? readback(width, height) : null, drawn: now() };
+    const pixels = read ? readback(width, height) : null;
+    show();
+    return { ms: performance.now() - t0, uploaded: false, pixels, drawn: now() };
   }
   if (frame.width > largest || frame.height > largest) {
     gl.clearColor(0, 0, 0, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    show();
     throw new Error(`a ${frame.width} × ${frame.height} frame is over this GPU's largest texture, ${largest} pixels a side`);
   }
   const f = format(frame);
@@ -265,6 +283,7 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   placePass(display, width, height, dpr);
   const pixels = read ? readback(width, height) : null;
   if (!read && settle) await settle(gl);
+  show();
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }

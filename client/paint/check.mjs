@@ -39,7 +39,7 @@ const browser = await chromium.launch({
 });
 const ISOLATED = { "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cross-Origin-Resource-Policy": "same-origin" };
 
-async function run(dpr, all, patches = {}, probe = "check") {
+async function run(dpr, all, patches = {}, probe = "check", handOff = false) {
   const context = await browser.newContext({ deviceScaleFactor: dpr, viewport: { width: 400, height: 300 } });
   for (const [file, edits] of Object.entries(patches)) {
     const original = fs.readFileSync(path.join(HERE, file), "utf8");
@@ -55,7 +55,7 @@ async function run(dpr, all, patches = {}, probe = "check") {
   page.on("console", (m) => m.type() === "error" && console.error("page:", m.text()));
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
-  const r = probe === "check" ? await page.evaluate(([c, css]) => globalThis.check(c, css), [all, CSS]) : await page.evaluate((p) => globalThis[p](), probe);
+  const r = probe === "check" ? await page.evaluate(([c, css, h]) => globalThis.check(c, css, h), [all, CSS, handOff]) : await page.evaluate(([p, h]) => globalThis[p](h), [probe, handOff]);
   await context.close();
   return r;
 }
@@ -90,12 +90,24 @@ function overRestore(r) {
   return wrong;
 }
 
+/** Each paint path, as `start`'s `handOff` chooses it: WebKit's, and every other engine's. */
+const PATHS = { "the transferred canvas": false, "the bitmap hand-off": true };
+
+/** A mutant is caught when either path's probe judges it wrong. */
+async function caught(probe, judge, edits, cells = []) {
+  for (const [path, handOff] of Object.entries(PATHS)) {
+    const wrong = judge(await run(1, cells, { "paint-worker.js": edits }, probe, handOff));
+    if (wrong.length) return `caught on ${path}, ${wrong[0]}`;
+  }
+  return "not caught";
+}
+
 if (mode === "check") {
   const want = ALL.filter((c) => !zoom1 || c.exact);
   let bad = 0;
-  for (const dpr of [1, 2]) {
-    const { renderer, out } = await run(dpr, want);
-    console.log(`renderer ${renderer}, DPR ${dpr}`);
+  for (const [path, handOff] of Object.entries(PATHS)) for (const dpr of [1, 2]) {
+    const { renderer, out } = await run(dpr, want, {}, "check", handOff);
+    console.log(`renderer ${renderer}, ${path}, DPR ${dpr}`);
     for (const r of out) {
       const failed = r.error || (r.exact && r.worst > 0);
       bad += failed ? 1 : 0;
@@ -104,17 +116,23 @@ if (mode === "check") {
     }
   }
   console.log(bad ? `NOT EQUAL: ${bad} cells` : "every 1:1 whole-pixel cell equals the reference to the code");
-  const limit = await run(1, [], {}, "limits");
-  const wrong = overLimit(limit);
-  for (const w of wrong) console.log(`  FAIL ${w}`);
-  console.log(wrong.length ? "the painter's limit: NOT HELD" : `a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
-  const stale = staleTables(await run(1, [], {}, "tables"));
-  for (const w of stale) console.log(`  FAIL ${w}`);
-  console.log(stale.length ? "the window table: NOT HELD" : "a frame of other bits, sign or samples paints through its own window table");
-  const unrestored = overRestore(await run(1, [], {}, "restore"));
-  for (const w of unrestored) console.log(`  FAIL ${w}`);
-  console.log(unrestored.length ? "the painter after a restored context: NOT HELD" : "a restored context paints the same frame again");
-  process.exit(bad || wrong.length || stale.length || unrestored.length ? 1 : 0);
+  let failed = 0;
+  for (const [path, handOff] of Object.entries(PATHS)) {
+    const limit = await run(1, [], {}, "limits", handOff);
+    const wrong = overLimit(limit);
+    for (const w of wrong) console.log(`  FAIL ${w}`);
+    console.log(wrong.length ? `the painter's limit, ${path}: NOT HELD` : `${path}: a frame over ${limit.largest} pixels a side is refused by name; one at it paints`);
+    const stale = staleTables(await run(1, [], {}, "tables", handOff));
+    for (const w of stale) console.log(`  FAIL ${w}`);
+    console.log(stale.length ? `the window table, ${path}: NOT HELD` : `${path}: a frame of other bits, sign or samples paints through its own window table`);
+    const unrestored = overRestore(await run(1, [], {}, "restore", handOff));
+    for (const w of unrestored) console.log(`  FAIL ${w}`);
+    console.log(unrestored.length ? `the painter after a restored context, ${path}: NOT HELD` : `${path}: a restored context paints the same frame again`);
+    failed += wrong.length + stale.length + unrestored.length;
+  }
+  const misread = await run(1, [], {}, "engines");
+  console.log(misread.length ? `the engine misread for ${misread.join(", ")}: NOT HELD` : "WebKit alone takes the bitmap hand-off");
+  process.exit(bad || failed || misread.length ? 1 : 0);
 }
 
 if (mode === "mutants") {
@@ -170,25 +188,28 @@ let placeOffset = 0;
     console.log(`${name}: ${exactCaught.length ? `caught by ${exactCaught.length} exact cells, e.g. ${exactCaught[0]}` : "no exact cell catches it"}` +
       `${fracMoved.length ? `; moves ${fracMoved.length} fractional cells, e.g. ${fracMoved[0]}` : ""}`);
   }
+  const unequal = ({ out }) => out.filter((r) => r.exact && (r.error || r.worst > 0)).map((r) => `${r.name}: ${r.error ?? `max |Δ| ${r.worst}`}`);
+  const resized = [["for (const c of [canvas, screen]) {", "for (const c of [canvas]) {"]];
+  console.log(`the transferred canvas not resized: ${await caught("check", unequal, resized, ALL.filter((c) => c.exact))}`);
   const LIMIT_MUTANTS = {
     "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
     "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],
     "a frame at the limit refused": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width >= largest || frame.height >= largest) {"]],
-    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    throw", "    throw"]],
+    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    show();\n    throw", "    show();\n    throw"]],
+    "the cleared canvas not handed off": [["    show();\n    throw", "    throw"]],
     "the viewport's bound dropped": [["Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))", "gl.getParameter(gl.MAX_TEXTURE_SIZE)"]],
   };
   for (const [name, edits] of Object.entries(LIMIT_MUTANTS)) {
-    const wrong = overLimit(await run(1, [], { "paint-worker.js": edits }, "limits"));
-    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
+    console.log(`${name}: ${await caught("limits", overLimit, edits)}`);
   }
   const TABLE_MUTANTS = {
     "the table's key without bits": [["frame.cutShift, frame.bits, frame.signed", "frame.cutShift, frame.signed"]],
     "the table's key without sign": [["frame.bits, frame.signed, frame.components", "frame.bits, frame.components"]],
+    "the paint not handed off": [["  if (!read && settle) await settle(gl);\n  show();", "  if (!read && settle) await settle(gl);"]],
     "the kept frame texture not bound": [["if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, source);", "if (sized && cached.frame.internal === f.internal) gl.bindTexture(gl.TEXTURE_2D, tableTex);"]],
   };
   for (const [name, edits] of Object.entries(TABLE_MUTANTS)) {
-    const stale = staleTables(await run(1, [], { "paint-worker.js": edits }, "tables"));
-    console.log(`${name}: ${stale.length ? `caught, ${stale[0]}` : "not caught"}`);
+    console.log(`${name}: ${await caught("tables", staleTables, edits)}`);
   }
   const RESTORE_MUTANTS = {
     "the lost flag kept": [["    lost = null;\n    prepare();", "    prepare();"]],
@@ -199,8 +220,15 @@ let placeOffset = 0;
     "the row alignment set on the first start only": [["  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);", "  if (!fbo) gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);"]],
   };
   for (const [name, edits] of Object.entries(RESTORE_MUTANTS)) {
-    const wrong = overRestore(await run(1, [], { "paint-worker.js": edits }, "restore"));
-    console.log(`${name}: ${wrong.length ? `caught, ${wrong[0]}` : "not caught"}`);
+    console.log(`${name}: ${await caught("restore", overRestore, edits)}`);
+  }
+  const ENGINE_MUTANTS = {
+    "the hand-off for every engine": [["/AppleWebKit/.test(userAgent) && !/Chrome\\//.test(userAgent)", "true"]],
+    "Chromium taken for WebKit": [["/AppleWebKit/.test(userAgent) && !/Chrome\\//.test(userAgent)", "/AppleWebKit/.test(userAgent)"]],
+  };
+  for (const [name, edits] of Object.entries(ENGINE_MUTANTS)) {
+    const misread = await run(1, [], { "paint-worker.js": edits }, "engines");
+    console.log(`${name}: ${misread.length ? `caught, misread for ${misread[0]}` : "not caught"}`);
   }
   process.exit(0);
 }

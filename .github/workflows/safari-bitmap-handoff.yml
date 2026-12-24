@@ -1,0 +1,78 @@
+# The release and its bitmap hand-off, each arm on both, in Safari and Chrome on two macOS images: docs/client/evidence/bitmap-hand-off.md.
+# A push to this row's branch alone; no secret; rows leave as an artifact.
+name: safari-bitmap-handoff
+
+on:
+  push:
+    branches: [claude/safari-bitmap-handoff]
+    paths: [lab/safari-draws/**, '!lab/safari-draws/rows/**', client/paint/paint-worker.js, .github/workflows/safari-bitmap-handoff.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-bitmap-handoff-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  RELEASE: 8d8f81d40729279b67418e8ee5c2dc67db143591
+
+jobs:
+  viewer:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-26, macos-15]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.RELEASE }}
+          path: release
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: GNU sha256sum and sed first, as scripts/patch_crate.sh expects
+        run: |
+          brew install coreutils gnu-sed
+          echo "$(brew --prefix coreutils)/libexec/gnubin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gnu-sed)/libexec/gnubin" >> "$GITHUB_PATH"
+      - name: The release's server and packer, built for macOS, and its page's transport
+        working-directory: release
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          python3 ../lab/safari-draws/macos_build.py .
+          cargo build --release -p pack-series
+          cargo build --release --no-default-features -p series-server
+          bash client/transport/ts/build.sh --product
+          git checkout -- server/src
+          git status --short | head -20
+      - name: The hand-off's tree, the release's built pages with this branch's paint module; the stand-in's page in both
+        run: |
+          cp lab/redial-after-drop/handoff.html lab/redial-after-drop/handoff-worker.js lab/redial-after-drop/beat.js release/lab/redial-after-drop/
+          mkdir -p after/server
+          cp -R release/client release/lab release/fixtures after/
+          cp release/server/dev-server.py after/server/
+          cp client/paint/paint-worker.js after/client/paint/paint-worker.js
+          echo "release $RELEASE, client/paint/paint-worker.js from $GITHUB_SHA" > after/TREE
+          diff -r release/client after/client || true
+      - name: The rounds
+        run: AFTER="$PWD/after" lab/safari-draws/run.sh release --rounds 3 --seed 1226
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: safari-bitmap-handoff-${{ matrix.image }}
+          path: |
+            lab/safari-draws/run/*.jsonl
+            lab/safari-draws/run/*.txt
+            lab/safari-draws/run/*.log
+            lab/safari-draws/run/*.png
+          if-no-files-found: warn

@@ -1,7 +1,7 @@
 # Release
 
-Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
-and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
+Last verified 2026-12-24 (§In flight; the longer text `7d564d6a4:docs/lines/release.md`); 12-17 against `claude/release-v0` `b5c093c3f`; PR states 12-17 00:50 UTC; PR 509's merge
+and the demo deploy 12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
 the demo's fixes (PRs 567 to 580) at `2e57ee97a` (2026-12-23). §V0 and PR 509's
@@ -76,7 +76,7 @@ load. *Never run*: Firefox, WebKit.
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
 `claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
 tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
-join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
+join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 12-18, `ce9f2ad55`).
 
 **Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
 (`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
@@ -84,6 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
+* **Safari** (PRs 787, 796): freed of its 15 s hold by the bitmap hand-off ([`evidence`](../client/evidence/bitmap-hand-off.md)).
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
@@ -99,8 +100,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
-* **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+* **The pair's contract T3**: the Rust ingest writes the pair, so T3 against `ingest.py` may never run; moving it is
+  open (2026-12-01).
 
 ## PRs
 

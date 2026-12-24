@@ -1,0 +1,8 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Safari 27.2
+Chrome 159.0.8154.59
+release 8d8f81d40729279b67418e8ee5c2dc67db143591
+after: release 8d8f81d40729279b67418e8ee5c2dc67db143591, client/paint/paint-worker.js from bd50164bd9124f7ec051a88528c147e092afab76
+arm64

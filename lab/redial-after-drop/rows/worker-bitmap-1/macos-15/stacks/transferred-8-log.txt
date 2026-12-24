@@ -1,0 +1,70 @@
+2026-12-23 13:56:46.245 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x115094680 - [PID=0] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=1, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:56:46.250 Df com.apple.WebKit.WebContent[10496:8d55] [com.apple.WebKit:ResourceLoading] [pageID=69 frameID=4294967302 isMainFrame=1] FrameLoader::checkLoadCompleteForThisFrame: Failed provisional load (isTimeout = 0, isCancellation = 1, errorCode = -999, httpsFirstApplicable = 0)
+2026-12-23 13:56:46.913 Df com.apple.WebKit.WebContent[17059:d174] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:56:46.975 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x1151841e0 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=6182
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:56:47.571 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x1150940c0 - [PID=10496] WebProcessProxy::processTerminated:
+2026-12-23 13:56:47.571 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x1150940c0 - [PID=10496] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-23 13:56:47.575 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x1150940c0 - [PID=10496] WebProcessProxy::canTerminateAuxiliaryProcess: returns true
+2026-12-23 13:56:47.575 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x115094680 - [PID=17059] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=1, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:56:47.577 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x1150940c0 - [PID=10496] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=1, m_shutdownPreventingScopeCounter=0)
+2026-12-23 13:56:47.585 Df Safari[6094:d12f] [com.apple.WebKit:ProcessSuspension] 0x1151841e0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6174
+2026-12-23 13:56:47.587 Df Safari[6094:d12f] [com.apple.WebKit:ProcessSuspension] 0x1151841e0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6174
+2026-12-23 13:56:47.671 E  com.apple.WebKit.WebContent[17059:d174] (IOSurface) IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-23 13:56:47.671 E  com.apple.WebKit.WebContent[17059:d174] [com.apple.coreanimation:Utilities] CAIOSurfaceCreate: failed to allocate IOSurface (size: 800 x 628, format: BGRA)
+2026-12-23 13:56:47.699 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1a1800 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=13, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.699 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<4> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:56:47.710 E  com.apple.WebKit.WebContent[17059:d174] (IOSurface) IOSurface creation failed. IOSurface open failed: e00002e2  (likely sandbox violation)
+2026-12-23 13:56:47.710 E  com.apple.WebKit.WebContent[17059:d174] [com.apple.coreanimation:Utilities] CAIOSurfaceCreate: failed to allocate IOSurface (size: 800 x 628, format: BGRA)
+2026-12-23 13:56:47.713 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1a4800 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=25, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.713 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<5> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:56:47.713 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1a6000 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=26, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.713 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<6> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:56:47.719 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1a7800 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=30, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.719 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<7> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:56:47.719 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1a9000 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=31, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.719 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<8> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+2026-12-23 13:56:47.720 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.WebKit:Network] 0x12a1aa800 - [pageProxyID=68, webPageID=77, frameID=4294967303, resourceID=32, isMainResource=0, destination=22, isSynchronous=0] NetworkResourceLoader::startNetworkLoad: (isFirstLoad=1, timeout=2147483647.000000)
+2026-12-23 13:56:47.720 Df com.apple.WebKit.Networking[6115:59b0] [com.apple.network:url] Task <5FE41CF9-1009-40CA-901D-4C64C6A108CE>.<9> resuming, timeouts(2147483647.0, 604800.0), qos(0x19), activity(00000000-0000-0000-0000-000000000000)
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+	ecn packets sent/acked/marked/lost: 0/0/0/0
+2026-12-23 13:56:47.745 Df com.apple.WebKit.WebContent[17059:d174] [com.apple.WebKit:Process] GPUProcessConnection::create(39)
+2026-12-23 13:56:47.746 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x115dfc200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-23 13:56:47.746 Df com.apple.WebKit.GPU[6182:5b44] [com.apple.WebKit:Process] 0x12703c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=14
+2026-12-23 13:56:47.747 Df com.apple.WebKit.WebContent[17059:d174] [com.apple.WebKit:Process] GPUProcessConnection::didInitialize(39)
+2026-12-23 13:56:47.845 Df com.apple.WebKit.WebContent[17065:d1a0] [com.apple.AppKit:AutomaticTermination] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-23 13:56:50.908 E  com.apple.WebKit.Networking[6115:d14c] [com.apple.WebKit:PrivateClickMeasurement] 0x1272b8160 - DatabaseUtilities::setBusyTimeout failed, error message: <private>
+2026-12-23 13:57:04.050 Df com.apple.WebKit.WebContent[17059:d1a2] [com.apple.WebKit:RemoteLayerBuffers] RemoteGraphicsContextProxy::sendSync - failed, name:RemoteImageBuffer_FlushContextSync, error:FailedToAcquireReplyBufferSpan
+2026-12-23 13:57:04.050 Df com.apple.WebKit.WebContent[17059:d1a2] [com.apple.WebKit:RemoteLayerBuffers] [renderingBackend=34] RemoteRenderingBackendProxy::didBecomeUnresponsive
+2026-12-23 13:57:04.051 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115094680 - [PID=17059] WebProcessProxy::gpuProcessConnectionDidBecomeUnresponsive
+2026-12-23 13:57:04.051 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115dfc200 - GPUProcessProxy::childConnectionDidBecomeUnresponsive:
+2026-12-23 13:57:04.051 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115dfc200 - GPUProcessProxy::didBecomeUnresponsive: GPUProcess with PID 6182 became unresponsive, terminating it
+2026-12-23 13:57:04.051 Df Safari[6094:58f9] [com.apple.WebKit:Process] AuxiliaryProcessProxy::terminate: PID=6182
+2026-12-23 13:57:04.052 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115dfc200 - GPUProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-23 13:57:04.052 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x93b37c708 - WebProcessPool::gpuProcessDidExit: PID=6182, reason=Unresponsive
+2026-12-23 13:57:04.052 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x1150940c0 - [PID=10496] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-23 13:57:04.052 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115094680 - [PID=17059] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-23 13:57:04.053 E  Safari[6094:58f9] [com.apple.WebKit:Process] 0x115094c40 - [PID=17065] WebProcessProxy::gpuProcessExited: reason=Unresponsive
+2026-12-23 13:57:04.053 Df Safari[6094:d172] [com.apple.WebKit:ProcessSuspension] 0x1151840c0 - ProcessAssertion::acquireSync Trying to take RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6182
+2026-12-23 13:57:04.061 Df Safari[6094:d172] [com.apple.WebKit:ProcessSuspension] 0x1151840c0 - ProcessAssertion::acquireSync Successfully took RBS assertion 'XPCConnectionTerminationWatchdog' for process with PID=6182
+2026-12-23 13:57:04.061 Df Safari[6094:d172] [com.apple.WebKit:ProcessSuspension] 0x115184300 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Background Assertion' for process with PID=6182
+2026-12-23 13:57:04.069 Df Safari[6094:d172] [com.apple.WebKit:ProcessSuspension] 0x115184300 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Background Assertion' for process with PID=6182
+2026-12-23 13:57:04.069 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x115184240 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Foreground Assertion' for process with PID=6182
+2026-12-23 13:57:04.069 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x115184300 - ~ProcessAssertion: Releasing process assertion 'GPUProcess Background Assertion' for process with PID=6182
+2026-12-23 13:57:04.074 E  com.apple.WebKit.WebContent[17059:d174] [com.apple.WebKit:Process] 0x12205f3a0 - GPUProcessConnection::didClose
+2026-12-23 13:57:04.132 Df com.apple.WebKit.WebContent[17059:d174] [com.apple.WebKit:Process] GPUProcessConnection::create(75)
+2026-12-23 13:57:04.136 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x115dfc200 - GPUProcessProxy is taking a background assertion because a web process is requesting a connection
+2026-12-23 13:57:04.311 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x115dfc200 - GPUProcessProxy::didFinishLaunching:
+2026-12-23 13:57:04.311 Df Safari[6094:58f9] [com.apple.WebKit:Process] 0x115dfc200 - GPUProcessProxy::connectionWillOpen:
+2026-12-23 13:57:04.312 Df Safari[6094:d10f] [com.apple.WebKit:ProcessSuspension] 0x115184240 - ProcessAssertion::acquireSync Trying to take RBS assertion 'GPUProcess Foreground Assertion' for process with PID=17891
+2026-12-23 13:57:04.314 Df Safari[6094:d10f] [com.apple.WebKit:ProcessSuspension] 0x115184240 - ProcessAssertion::acquireSync Successfully took RBS assertion 'GPUProcess Foreground Assertion' for process with PID=17891
+2026-12-23 13:57:04.325 Df com.apple.WebKit.GPU[17891:d940] (WebKit) 0x12203c0c0 - GPUProcess::GPUProcess:
+2026-12-23 13:57:04.370 Df com.apple.WebKit.GPU[17891:d940] [com.apple.WebKit:Process] 0x12203c0c0 - GPUProcess::initializeGPUProcess:
+2026-12-23 13:57:04.391 Df com.apple.WebKit.GPU[17891:d940] [com.apple.WebKit:Process] 0x12203c0c0 - GPUProcess::createGPUConnectionToWebProcess: processIdentifier=14
+2026-12-23 13:57:04.672 Df com.apple.WebKit.WebContent[17059:d174] [com.apple.WebKit:Process] GPUProcessConnection::didInitialize(75)
+2026-12-23 13:57:04.676 Sd com.apple.WebKit.GPU[17891:0] (WebKit) GPUProcess state
+2026-12-23 13:57:17.591 Df Safari[6094:58f9] [com.apple.WebKit:ProcessSuspension] 0x1151841e0 - ~ProcessAssertion: Releasing process assertion 'XPCConnectionTerminationWatchdog' for process with PID=6174

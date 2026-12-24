@@ -222,7 +222,7 @@ if part product; then
     run 2 node lab/page-open/stale-port.mjs
     step "client: the paint's fence settle waits for a heavy draw, the read as reference (SwiftShader)"
     run 6 node lab/paint-settle/check.mjs
-    step "client: the painter at 1:1 against its CPU reference (SwiftShader, ~3 s)"
+    step "client: the painter at 1:1 against its CPU reference, both paths (SwiftShader, ~4 s)"
     if [[ $numpy -eq 1 ]]; then
       run 1 env PYTHON="$PYTHON" node client/paint/check.mjs --zoom1
     else

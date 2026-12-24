@@ -1,0 +1,11 @@
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Safari 27.2
+Chrome 159.0.8154.59
+chromedriver: /usr/local/share/chromedriver-mac-arm64
+arm64
+/Applications/Safari.app/Contents/Info.plist 21625.2.8.18.4
+/System/Library/Frameworks/WebKit.framework/Versions/A/Resources/Info.plist 21624.5.1.11.3
+/Library/Apple/System/Library/StagedFrameworks/Safari/WebKit.framework/Versions/A/Resources/Info.plist 2026-12-23 13:59:15.826 defaults[23126:68415] 
+The domain/default pair of (/Library/Apple/System/Library/StagedFrameworks/Safari/WebKit.framework/Versions/A/Resources/Info.plist, CFBundleVersion) does not exist
