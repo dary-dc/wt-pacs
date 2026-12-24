@@ -29,7 +29,13 @@ canvas the page transferred, and makes the WebGL2 context on an `OffscreenCanvas
 canvas and the refusal's clear included, ends with `transferFromImageBitmap(canvas.transferToImageBitmap())`. The page,
 `client/view/view.js`, the view worker and the painter's page half (`client/paint/painter.js`) do not change: the
 canvas is still transferred, no frame goes through the page's thread. A lost context is heard on the WebGL canvas, as
-before. A readback (`read`) reads the drawing buffer before the hand-off; the paint check's three page-side cases
+before. (*Added 2026-12-24, after the first counted run had started, at `bd50164bd`*: the two clears, the null frame's and
+the refusal's, are removed: the paint check's mutant "the canvas not cleared" survived the hand-off, and HTML's
+`transferToImageBitmap()` says why, verbatim: "Set this OffscreenCanvas object's bitmap to reference a newly created
+bitmap of the same dimensions and color space as the previous bitmap, and with its pixels initialized to transparent
+black, or opaque black if the rendering context's alpha is false." The context is made with `alpha: false`, and only the
+place pass draws into the drawing buffer, always followed by the hand-off, so each paint begins on opaque black. The run
+started before this measures the code with the clears; nothing it reads depends on them.) A readback (`read`) reads the drawing buffer before the hand-off; the paint check's three page-side cases
 (`client/paint/check.html` `tables`, `limits`, `restore`) now read what the shown canvas holds, through
 `createImageBitmap` of it, not the drawing buffer, which the hand-off empties.
 

@@ -201,7 +201,10 @@ function readback(width, height) {
   return rows;
 }
 
-/** The drawing buffer goes to the screen as a bitmap, never read in place: Safari's read of it waits on a lost flush. */
+/**
+ * The drawing buffer goes to the screen as a bitmap, never read in place: Safari's read of it waits on a lost flush.
+ * It leaves the buffer opaque black (HTML's transferToImageBitmap, `alpha: false`): what a null frame and a refusal show.
+ */
 function show() {
   shown.transferFromImageBitmap(canvas.transferToImageBitmap());
 }
@@ -256,16 +259,11 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
     }
   }
   if (!frame) {
-    gl.viewport(0, 0, width, height);
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     const pixels = read ? readback(width, height) : null;
     show();
     return { ms: performance.now() - t0, uploaded: false, pixels, drawn: now() };
   }
   if (frame.width > largest || frame.height > largest) {
-    gl.clearColor(0, 0, 0, 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     show();
     throw new Error(`a ${frame.width} × ${frame.height} frame is over this GPU's largest texture, ${largest} pixels a side`);
   }

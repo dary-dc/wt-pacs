@@ -174,7 +174,6 @@ let placeOffset = 0;
     "no limit": [["if (frame.width > largest || frame.height > largest) {", "if (false) {"]],
     "the height not bounded": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width > largest) {"]],
     "a frame at the limit refused": [["if (frame.width > largest || frame.height > largest) {", "if (frame.width >= largest || frame.height >= largest) {"]],
-    "the canvas not cleared": [["    gl.clear(gl.COLOR_BUFFER_BIT);\n    show();\n    throw", "    show();\n    throw"]],
     "the cleared canvas not handed off": [["    show();\n    throw", "    throw"]],
     "the viewport's bound dropped": [["Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS))", "gl.getParameter(gl.MAX_TEXTURE_SIZE)"]],
   };
