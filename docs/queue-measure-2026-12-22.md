@@ -939,6 +939,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | MESSAGES-BY-METRICS-FIX-2-REVIEW (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
 | ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 21:24 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
 | ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
+| PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
+| PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -948,8 +950,6 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | --- | --- |
 | the browser's switch, `network-change.md` §7, measurements 1 to 4 | SWITCH-DRIVER-FROM-READY-FIX-REVIEW, SWITCH-ARMS-ADVOCATES and SWITCH-ARMS-FIXES-REVIEW done; the build is the commit LAB-TOOLS-GATHER-REVIEW passes, plus the driver's and PR 602's |
 | native reconnect against native migration, `native-migration.md` §5.3 | NATIVE-SWITCH-PHONE-HARNESS-FIX-REVIEW done |
-| PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
-| PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
