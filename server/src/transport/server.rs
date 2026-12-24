@@ -60,6 +60,10 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// Every WebSocket dial comes through a proxy that names its reader in `X-Real-IP`, the address admission
+    /// counts; a dial without one is refused. Only for a listener no reader reaches directly. deploy/README.md
+    #[arg(long, default_value_t = false, requires = "websocket")]
+    pub websocket_behind_proxy: bool,
     /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
     #[arg(long, default_value_t = false)]
     pub raw_quic: bool,
@@ -172,6 +176,7 @@ pub(super) struct Sessions {
     read_mode: ReadMode,
     pub(super) opening_ask: bool,
     pub(super) origins: Origins,
+    pub(super) websocket_behind_proxy: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -191,6 +196,7 @@ impl Sessions {
             read_mode,
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
+            websocket_behind_proxy: config.websocket_behind_proxy,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -613,6 +619,7 @@ mod tests {
                 admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
+                websocket_behind_proxy: false,
                 raw_quic: false,
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
@@ -829,6 +836,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: false,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -1530,6 +1538,20 @@ mod tests {
         client(pinned(cert_hash)).connect(request).await
     }
 
+    /// A WebSocket upgrade naming `reader` in `X-Real-IP`, as a proxy sends it: the socket, or the status it was refused with.
+    async fn ws_naming(port: u16, cert_pem: &Path, reader: Option<&str>) -> Result<Ws, u16> {
+        use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+        let mut request = format!("wss://localhost:{port}/").into_client_request().expect("request");
+        if let Some(reader) = reader {
+            request.headers_mut().insert("x-real-ip", reader.parse().expect("header"));
+        }
+        match tokio_tungstenite::client_async(request, ws_tls(port, cert_pem).await).await {
+            Ok((ws, _)) => Ok(ws),
+            Err(Error::Http(response)) => Err(response.status().as_u16()),
+            Err(err) => panic!("the upgrade failed short of a status: {err}"),
+        }
+    }
+
     /// The status a WebSocket upgrade sending `origin` is answered with.
     async fn ws_status_from(port: u16, cert_pem: &Path, origin: &str) -> u16 {
         use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
@@ -1718,6 +1740,57 @@ mod tests {
             assert!(matches!(read, Ok(0) | Err(_)), "a WebSocket past the bound read {read:?}");
             first.close(VarInt::from_u32(0), b"");
             dial(fx.port, fx.cert_hash, "").await;
+        })
+        .await;
+    }
+
+    /// **Behind a proxy each reader it names is bounded by its own address**: every dial comes from the
+    /// proxy's one address, yet with two places a reader a third from one named reader is refused (503)
+    /// while another named reader is admitted, and a dial naming no reader is refused (400).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn behind_a_proxy_each_named_reader_is_bounded_by_its_own_address() {
+        let fx = Fixture::new(1);
+        let two = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 2 };
+        let config = ServeConfig { admission: two, websocket: true, websocket_behind_proxy: true, ..fx.config() };
+        let server = tokio::spawn(run_server(config));
+        against(server, async {
+            let dial = |reader| ws_naming(fx.port, &fx.cert_pem, reader);
+            let held = [dial(Some("192.0.2.1")).await, dial(Some("192.0.2.1")).await];
+            assert!(held.iter().all(Result::is_ok), "the bound refused a named reader under it");
+            assert_eq!(dial(Some("192.0.2.1")).await.err(), Some(503), "a third session from one named reader was admitted");
+            assert!(dial(Some("198.51.100.1")).await.is_ok(), "another named reader was refused for the first one's sessions");
+            assert_eq!(dial(None).await.err(), Some(400), "a dial naming no reader was admitted");
+        })
+        .await;
+    }
+
+    /// **A reader named by a dial that is not behind a proxy is not believed**: without
+    /// `--websocket-behind-proxy` the socket's address is counted, whatever `X-Real-IP` says.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_named_reader_is_ignored_unless_behind_a_proxy() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let one = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 1 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        against(server, async {
+            let _held = ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");
+            let mut tcp = connect_tcp(fx.port).await;
+            let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+            assert!(matches!(read, Ok(0) | Err(_)), "a second dial from one socket address, naming another reader, read {read:?}");
+        })
+        .await;
+    }
+
+    /// **A named reader takes no place unless behind a proxy**: without `--websocket-behind-proxy`,
+    /// two places in all hold two dials that both name one reader, each taking only its socket's place.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_named_reader_takes_no_place_unless_behind_a_proxy() {
+        let fx = Fixture::new(1);
+        let two = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 10 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: two, websocket: true, ..fx.config() }));
+        against(server, async {
+            let held = [ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await, ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await];
+            assert!(held.iter().all(Result::is_ok), "a dial's named reader took a place of the two without the flag");
         })
         .await;
     }
@@ -2047,6 +2120,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2176,6 +2250,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

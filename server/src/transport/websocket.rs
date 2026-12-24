@@ -2,6 +2,7 @@
 //! cannot reach. Binary messages, joined, are the shared uni stream's bytes; a text message is one
 //! FoD message's JSON. `docs/WIRE.md` §The WebSocket mapping.
 
+use crate::transport::admission::{Admission, Admitted};
 use crate::transport::link::Link;
 use crate::transport::server::{bind_any, forward, log_origin_refusal, log_series_refusal, parse_opening_ask, unbound_socket, Sessions};
 use fod::MAX_FOD_LEN;
@@ -110,9 +111,14 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
                 continue;
             }
         };
-        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            info!(%peer, "WebSocket session refused: the admission bound is reached");
-            continue;
+        let admitted = if sessions.websocket_behind_proxy {
+            None
+        } else {
+            let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+                info!(%peer, "WebSocket session refused: the admission bound is reached");
+                continue;
+            };
+            Some(admitted)
         };
         let (tls, sessions) = (tls.clone(), sessions.clone());
         tokio::spawn(async move {
@@ -136,14 +142,16 @@ const SERIES_REFUSAL_BASE: u16 = 4000;
 
 pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
     let mut url = String::new();
+    let mut _reader_place = None;
     let read_url = |request: &Request, response: Response| {
         let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
+        if sessions.websocket_behind_proxy {
+            _reader_place = Some(admit_reader(header("x-real-ip"), &sessions.admission)?);
+        }
         let (origin, host) = (header("origin"), header("host").unwrap_or_default());
         if !sessions.origins.admit(origin, host) {
             log_origin_refusal(origin, host);
-            let mut forbidden = ErrorResponse::new(None);
-            *forbidden.status_mut() = StatusCode::FORBIDDEN;
-            return Err(forbidden);
+            return Err(refusal(StatusCode::FORBIDDEN));
         }
         url = request.uri().to_string();
         Ok(response)
@@ -189,6 +197,24 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
         }
         result => result,
     }
+}
+
+/// The reader a proxy names, admitted by its own address: its place, or the status the proxy passes on.
+fn admit_reader(named: Option<&str>, admission: &Admission) -> Result<Admitted, ErrorResponse> {
+    let Some(reader) = named.and_then(|ip| ip.parse::<IpAddr>().ok()) else {
+        info!(named, "WebSocket session refused: the proxy named no reader");
+        return Err(refusal(StatusCode::BAD_REQUEST));
+    };
+    admission.admit(reader).ok_or_else(|| {
+        info!(%reader, "WebSocket session refused: the admission bound is reached");
+        refusal(StatusCode::SERVICE_UNAVAILABLE)
+    })
+}
+
+fn refusal(status: StatusCode) -> ErrorResponse {
+    let mut refused = ErrorResponse::new(None);
+    *refused.status_mut() = status;
+    refused
 }
 
 /// A client's Close can only explain a failure on the socket, never a read from disk.

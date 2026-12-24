@@ -235,6 +235,21 @@ jobs:
           spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
           CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" \
             node client/viewer/check.mjs --url "https://127.0.0.1/?series=grey&client=ws" --decoder htj2k --client ws
+      # deploy/README.md §The WebSocket on 443: through the tunnel each reader is bounded by its own address, not nginx's.
+      - name: Through nginx, one reader's 17th WebSocket refused and another reader's first admitted
+        run: |
+          export NODE_TLS_REJECT_UNAUTHORIZED=0
+          url=wss://127.0.0.1/id/67726579 held="$RUNNER_TEMP/held.txt"
+          node deploy/websocket_readers.mjs "$url" 16 >"$held" < <(sleep 120) &
+          reader=$!
+          for _ in $(seq 100); do [ -s "$held" ] && break; sleep 0.2; done
+          net=$(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{end}}' "$(docker compose -f deploy/compose.yml ps -q web)")
+          other=$(docker run --rm -i --network "$net" -e NODE_TLS_REJECT_UNAUTHORIZED=0 -v "$PWD/deploy:/d:ro" \
+            node:22.22.0-alpine node /d/websocket_readers.mjs wss://web/id/67726579 1 </dev/null)
+          past=$(node deploy/websocket_readers.mjs "$url" 1 </dev/null)
+          echo "one reader: $(cat "$held"); another reader: $other; the first reader's 17th: $past"
+          kill "$reader"
+          [ "$(cat "$held")" = "opened=16 refused=0" ] && [ "$other" = "opened=1 refused=0" ] && [ "$past" = "opened=0 refused=1" ]
       # deploy/README.md §Visit reports: kept unless VISIT_REPORTS=0, and kept across the web container made anew.
       - name: Telemetry offered and kept by default, neither at VISIT_REPORTS=0; an automated visit never, a team's marked
         run: |

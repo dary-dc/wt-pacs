@@ -311,10 +311,18 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   `claude/ws-tunnel-dead-reader-run`: a CI runner, 16 readers, nginx 1.24.0, the server with #779).
   It reaches every connection on 443, the page's too: one probe and its acknowledgement after each 20 s idle until
   nginx's `keepalive_timeout` (75 s) closes them, *theory*, not measured.
-* **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
-  (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
-  client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
-  nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
+* **Each reader counted by its own address.** The tunnel dials the server itself, so the server would count every
+  WebSocket by nginx's one address and the per-address bound (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
+  a server admits) would be every reader's together ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md)
+  §2026-12-24). So nginx sends the reader's address, `X-Real-IP $remote_addr`, and `server` starts with
+  `--websocket-behind-proxy`: it takes a WebSocket's place at the upgrade request by that address, answering 400 to a
+  dial naming none and 503 past the bound, which nginx passes on. The flag trusts every dial on the listener, so it is
+  given only where nothing but nginx reaches TCP 4433: not to `exact` (TCP 4434 published), not under `compose.host.yml`
+  (`compose_test.py`). The place is taken after TLS, so dials in TLS at once are bounded by nginx's upstream connections,
+  not the server's 256. *Theory*, not measured: the bound is the nginx image's default `worker_connections 1024` per
+  worker (`worker_processes auto`, one per CPU; read from the pinned `nginx:1.29-alpine-slim` image's
+  `/etc/nginx/nginx.conf`), two connections a tunnel, each held at most the server's 10 s handshake deadline
+  (`websocket.rs` `HANDSHAKE`). The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
   `WS_UPSTREAM` is emptied and `WS_URL` is `deploy/.env`'s, empty but with `WT_PORT=443` (§The transport on UDP 443).
   web is given `WS_URL` too (a name: an IPv6 literal is refused), and `entrypoint.sh` adds its origin to the page's `connect-src`, which `WT_URL` on 443

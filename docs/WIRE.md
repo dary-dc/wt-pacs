@@ -358,7 +358,9 @@ from one client address, an IPv6 one counted by its /64. Both numbers are **gues
 asks to fit and 64 to leave a household or an office behind one NAT room for many pages, each a session a series
 (*corrected 2026-12-16*: 1024 and 64 until then). The address is the one the socket sees:
 a port forward that rewrites it (rootless podman's, for UDP) makes every client one
-([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
+([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08). Under `--websocket-behind-proxy` a WebSocket's address is the
+one its proxy names in `X-Real-IP`, and its place is taken at its upgrade request, after TLS
+([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443).
 
 A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
 `Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial

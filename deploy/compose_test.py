@@ -38,5 +38,27 @@ class EveryServerServesTheWebSocket(unittest.TestCase):
         self.assertIn(("4434", 4433, "tcp"), ports)
 
 
+
+class OnlyATunnelledServerTakesTheReaderFromItsProxy(unittest.TestCase):
+    def check(self, *files: str) -> None:
+        resolved = services(*files)
+        tunnelled = (resolved["web"].get("environment", {}).get("WS_UPSTREAM") or "").split(":")[0]
+        for name, s in resolved.items():
+            if s.get("image") != "wt-pacs-server":
+                continue
+            with self.subTest(service=name):
+                reached_directly = any(p.get("protocol") == "tcp" for p in s.get("ports", [])) or s.get("network_mode") == "host"
+                behind = "--websocket-behind-proxy" in (s.get("command") or [])
+                self.assertEqual(behind, name == tunnelled and not reached_directly)
+
+    def test_published(self):
+        """With compose.yml alone, `server`, whose WebSocket nginx's tunnel alone reaches, takes each reader's address
+        from nginx; `exact`, whose TCP 4434 is published, does not, or a reader could name any address it liked."""
+        self.check("compose.yml")
+
+    def test_host_network(self):
+        """With compose.host.yml too, no server takes its reader from a proxy: each WebSocket is dialled directly."""
+        self.check("compose.yml", "compose.host.yml")
+
 if __name__ == "__main__":
     unittest.main()
