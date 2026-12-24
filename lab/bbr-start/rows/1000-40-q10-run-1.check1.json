@@ -1,0 +1,206 @@
+{
+ "cell": "1000-40-q10",
+ "run": "1",
+ "seed": "bbr-start-for-release-2026-12-24",
+ "page": "672cece23",
+ "at": "2026-12-24T00:29:48.640Z",
+ "check1": {
+  "ok": true,
+  "blasts": [
+   {
+    "test": "tcp_down",
+    "payloadMbps": 818.49,
+    "onWireMbps": 855.796864640884,
+    "ok": false
+   },
+   {
+    "test": "tcp_up",
+    "payloadMbps": 956.03,
+    "onWireMbps": 999.605953038674,
+    "ok": true
+   },
+   {
+    "test": "udp_down",
+    "payloadMbps": 966.14,
+    "onWireMbps": 999.9549,
+    "ok": true
+   },
+   {
+    "test": "udp_up",
+    "payloadMbps": 966.14,
+    "onWireMbps": 999.9549,
+    "ok": true
+   }
+  ],
+  "rows": [
+   {
+    "round": 0,
+    "host_echoed": 100,
+    "test": "echo",
+    "secs": 10,
+    "mbps_offered": null,
+    "gso": 40,
+    "host_cpu_busy_pct": 0.3,
+    "host_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    },
+    "utc": "2026-12-24T00:27:47Z",
+    "probes": 100,
+    "echoed": 100,
+    "rtt_ms_min": 40.19,
+    "rtt_ms_median": 40.28,
+    "rtt_ms_p95": 40.32,
+    "client_cpu_busy_pct": 0.3,
+    "client_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    }
+   },
+   {
+    "round": 0,
+    "host_sent_bytes": 2658615008,
+    "test": "tcp_down",
+    "secs": 25,
+    "mbps_offered": null,
+    "gso": 40,
+    "host_cpu_busy_pct": 3.4,
+    "host_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    },
+    "utc": "2026-12-24T00:28:01Z",
+    "client_received": {
+     "bytes": 2658615008,
+     "span_s": 25.084,
+     "mbps_mean": 847.91,
+     "mbps_steady_median": 818.49,
+     "mbps_steady_min": 190.79,
+     "mbps_steady_max": 1312.11
+    },
+    "client_cpu_busy_pct": 3.4,
+    "client_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    }
+   },
+   {
+    "round": 0,
+    "host_received": {
+     "bytes": 2930835456,
+     "span_s": 25.159,
+     "mbps_mean": 931.95,
+     "mbps_steady_median": 956.03,
+     "mbps_steady_min": 861.34,
+     "mbps_steady_max": 957.09
+    },
+    "test": "tcp_up",
+    "secs": 25,
+    "mbps_offered": null,
+    "gso": 40,
+    "host_cpu_busy_pct": 3.9,
+    "host_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    },
+    "utc": "2026-12-24T00:28:28Z",
+    "client_sent_bytes": 2930835456,
+    "client_cpu_busy_pct": 3.9,
+    "client_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    }
+   },
+   {
+    "round": 0,
+    "host_sent_datagrams": 2604160,
+    "host_send_failed": 0,
+    "test": "udp_down",
+    "secs": 25,
+    "mbps_offered": 1000,
+    "gso": 40,
+    "host_cpu_busy_pct": 15.8,
+    "host_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    },
+    "utc": "2026-12-24T00:28:54Z",
+    "client_received": {
+     "bytes": 3015792000,
+     "span_s": 25.01,
+     "mbps_mean": 964.68,
+     "mbps_steady_median": 966.14,
+     "mbps_steady_min": 913.02,
+     "mbps_steady_max": 966.43
+    },
+    "datagrams_unique": 2513160,
+    "highest_seq": 2604160,
+    "reordered": 0,
+    "client_cpu_busy_pct": 15.2,
+    "client_udp_errors": {
+     "InErrors": 3960,
+     "RcvbufErrors": 3960,
+     "SndbufErrors": 0
+    }
+   },
+   {
+    "round": 0,
+    "host_received": {
+     "bytes": 3016036800,
+     "span_s": 25.01,
+     "mbps_mean": 964.76,
+     "mbps_steady_median": 966.14,
+     "mbps_steady_min": 914.71,
+     "mbps_steady_max": 966.32
+    },
+    "datagrams_unique": 2513364,
+    "highest_seq": 2604160,
+    "reordered": 0,
+    "test": "udp_up",
+    "secs": 25,
+    "mbps_offered": 1000,
+    "gso": 40,
+    "host_cpu_busy_pct": 14.1,
+    "host_udp_errors": {
+     "InErrors": 3756,
+     "RcvbufErrors": 3756,
+     "SndbufErrors": 0
+    },
+    "utc": "2026-12-24T00:29:21Z",
+    "client_sent_datagrams": 2604200,
+    "client_send_failed": 0,
+    "client_cpu_busy_pct": 14.7,
+    "client_udp_errors": {
+     "InErrors": 0,
+     "RcvbufErrors": 0,
+     "SndbufErrors": 0
+    }
+   }
+  ]
+ },
+ "link": {
+  "client": {
+   "tcp_rmem": "4096 131072 67108864",
+   "tcp_wmem": "4096 16384 67108864"
+  },
+  "server": {
+   "tcp_rmem": "4096 131072 67108864",
+   "tcp_wmem": "4096 16384 67108864",
+   "tcp_congestion_control": "bbr",
+   "tcp_notsent_lowat": "16384"
+  },
+  "rmem_max": "1048576",
+  "qdiscs": {
+   "client->server": "qdisc netem 1: root refcnt 5 limit 1000000 delay 20ms\nqdisc tbf 10: parent 1:1 rate 1Gbit burst 125000b lat 9ms",
+   "server->client": "qdisc netem 1: root refcnt 5 limit 1000000 delay 20ms\nqdisc tbf 10: parent 1:1 rate 1Gbit burst 125000b lat 9ms"
+  }
+ },
+ "chrome": "/opt/google/chrome/chrome"
+}
