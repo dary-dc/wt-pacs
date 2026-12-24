@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 03:36 UTC
-heartbeat: 2026-12-24 03:36 UTC
+heartbeat: 2026-12-24 03:49 UTC
 by: 4ZAMywgN
 outputs: (none yet)
 
@@ -12,6 +12,7 @@ Ends "ready to merge: claude/nearby-strip-design, abd422761" or fix rows; not me
 
 ## Resume
 
+2026-12-24 03:49 UTC: 2026-12-24 04:00 UTC: at abd422761: four test files pass; promised/mismatch/heldAt byte-identical to 30a0ae86c; rows regenerated identical (held, strip unchanged; promised 2 254, kinds 1 153 changed); M1 variants (want() each call; order recomputed) give SESSION_* exactly; mutants redone, all killed. Next: nearby-window.md §1/§2 read, comment budget, links, line-doc size on a scratch merge, findings, ledger.py done.
 2026-12-24 03:36 UTC: claimed. Next: the brief.
 
 ## Result
