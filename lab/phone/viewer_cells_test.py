@@ -349,6 +349,9 @@ class FakeBrowser:
     def version(self):
         return None
 
+    def network_events(self):
+        return []
+
 
 def opened(page, arm=v.WARM_UPS[0], browser=None):
     browser = browser or FakeBrowser()
@@ -479,49 +482,91 @@ class Switch(unittest.TestCase):
         self.assertEqual((m["S: longest wait before the switch, ms"], m["S: longest wait across it, ms"]), (20, 2400))
 
 
-AT_LOSS = {"view": {"at": 2000, "window": 16, "linkFrames": 3, "linkOwed": 13, "bytes": 1.4e6}, "openMs": 2000, "slice": 1, "afterFirstPictureMs": 260}
+def poll_at(t, **view):
+    bytes_ = 1.0e6 if t <= 10_100 else 1.4e6 if t <= 10_600 else 2.0e6
+    slow = 60 if t == 10_900 else 0
+    return {"view": {"at": t, "window": 16, "linkFrames": 3, "linkOwed": 13, "decodedAhead": 2, "bytes": bytes_, **view},
+            "openMs": t + 10 + slow - 8710, "nowMs": t + 15 + slow - 8710, "slice": 1, "hostMs": [t, t + 20 + slow]}
 
 
-def owed_row(arm="nearby", **view):
-    return {"cell": "O", "arm": arm, "ok": True, "readFrom": 0.61, "readTo": 0.70, "atLoss": {**AT_LOSS, "view": {**AT_LOSS["view"], **view}},
-            "switches": [{"what": "disable", "issued": 0.30, "s": 0.60}, {"what": "enable", "issued": 12.3, "s": 12.6}],
+def owed_row(arm="nearby", loss=(10_220, 10_400), **view):
+    """Polls every 100 ms from 10 000 on this host's ms, each 20 ms long but 10 900's, 80 ms with the page's clock off its middle; bytes rise after 10 100 and after 10 600; Wi-Fi's
+    address gone between 10 220 and 10 400, the steps' clock 8 710 ms behind this host's."""
+    return {"cell": "O", "arm": arm, "ok": True, "firstPictureMs": 900, "polls": [poll_at(t, **view) for t in range(10_000, 12_001, 100)],
+            "loss": {"hostMs": list(loss), "line": "Deleted 30: wlan0    inet 192.0.2.7/24 scope global wlan0"},
+            "switches": [{"what": "disable", "issuedMs": 10_050, "returnedMs": 10_110}, {"what": "enable", "issuedMs": 22_050, "returnedMs": 22_100}],
             "phases": [{"step": "f937", "from": 0, "to": 4, "startMs": 1000, "presses": []}],
             "report": {"steps": [[1000, 1, 20], [1937, 2, 400], [2874, 3, None], [3811, 4, 30]], "errors": {}}}
 
 
+def ip_rows(event_ms, receipt_ms, zone_ms=3_600_000, interface="wlan0"):
+    """`ip -timestamp monitor`'s two lines for an address removal at `event_ms` on the phone's clock, stamped in a zone `zone_ms` ahead of UTC."""
+    local = event_ms + zone_ms
+    stamp = time.strftime("%a %b %e %H:%M:%S %Y", time.gmtime(local // 1000)) + f" {int(local % 1000 * 1000)} usec"
+    return [{"source": "ip", "line": f"Timestamp: {stamp}", "host_ms": receipt_ms},
+            {"source": "ip", "line": f"Deleted 30: {interface}    inet 192.0.2.7/24 scope global {interface}", "host_ms": receipt_ms}]
+
+
+HOST = 1_766_000_000_000
+# The phone's clock 3 s behind this host's, read between two host reads 20 ms apart: host − phone is 2 990 to 3 010 ms.
+CLOCK = {"source": "clock", "phone_ms": HOST - 2990, "host_before_ms": HOST, "host_after_ms": HOST + 20}
+
+
 class FramesOwed(unittest.TestCase):
-    def test_a_round_is_valid_only_with_frames_the_network_still_owes_at_the_loss(self):
-        """Void: no loss, no count, nothing owed, nearby's window already in, or the owed bytes able to land between the
-        read and Wi-Fi's address going at the faster of the open's own rate and the phone's fastest; otherwise valid."""
+    def test_a_round_is_valid_only_with_frames_owed_and_no_bytes_landing_across_the_loss(self):
+        """Void: no loss, no time of it, no poll surely before it or surely RESIDUE_DRAIN_S after it, no count, bytes that
+        rose between those two polls, or nothing owed at the first; otherwise valid."""
         self.assertIsNone(v.void(owed_row()))
-        self.assertEqual(v.void({**owed_row(), "atLoss": None}), "no loss")
+        self.assertEqual(v.void({**owed_row(), "polls": []}), "no loss")
+        self.assertEqual(v.void({**owed_row(), "switches": []}), "no loss")
+        self.assertEqual(v.void({**owed_row(), "loss": None}), "no time of the loss in the phone's events")
+        self.assertEqual(v.void(owed_row(loss=(10_010, 10_100))), "no read of the view on both sides of the loss")
+        self.assertEqual(v.void(owed_row(loss=(11_700, 11_850))), "no read of the view on both sides of the loss")
         self.assertEqual(v.void(owed_row(linkOwed=None)), "no count of the frames owed")
         self.assertEqual(v.void(owed_row(linkOwed=0)), "no frame owed")
-        self.assertEqual(v.void(owed_row(window=3)), "the window's arrival before the loss at its own rate")
-        self.assertIsNone(v.void(owed_row("on-demand", window=1)), "on demand's window is one frame; its owed group decides")
-        self.assertEqual(v.void(owed_row(linkOwed=1)), "what was owed could have come before Wi-Fi went", "one frame lands in 84 ms at the fastest rate")
-        self.assertEqual(v.void(owed_row(linkOwed=3)), "what was owed could have come before Wi-Fi went", "the phone's fastest rate, not the open's slower own")
-        self.assertIsNone(v.void(owed_row(linkOwed=5)))
-        self.assertEqual(v.void(owed_row(linkOwed=5, at=100)), "what was owed could have come before Wi-Fi went", "the open's own rate where faster")
-        self.assertEqual(v.void(owed_row(linkOwed=2)), "what was owed could have come before Wi-Fi went", "the address goes 0.31 s after the command returns")
-        late = owed_row()
-        late["switches"][0]["s"] = 1.5
-        self.assertEqual(v.void(late), "what was owed could have come before Wi-Fi went", "a slow command leaves time for the owed frames")
+        self.assertEqual(v.void(owed_row(loss=(10_150, 10_400))), "bytes came across the loss", "the last poll before it is 10 000's")
+        self.assertIsNone(v.void(owed_row("on-demand", window=1)), "on demand's window is one frame; what is owed decides")
 
-    def test_the_waits_across_the_loss_start_at_the_command_on_the_reads_clock(self):
-        """Wi-Fi off is the read's openMs less the time from the command's issue to the read; frames-held-by-steps is not reported."""
+    def test_the_polls_either_side_of_the_loss_are_taken_at_its_bounds(self):
+        """A poll ending at the loss's earliest is before it; one starting RESIDUE_DRAIN_S after its latest is after it;
+        a millisecond either way takes the next poll out, whose bytes differ."""
+        self.assertIsNone(v.void(owed_row(loss=(10_220, 10_400))))
+        self.assertEqual(v.void(owed_row(loss=(10_219, 10_400))), "bytes came across the loss")
+        self.assertEqual(v.void(owed_row(loss=(10_220, 10_401))), "bytes came across the loss")
+        self.assertEqual([p["hostMs"][0] for p in v.around_loss(owed_row())], [10_200, 10_600])
+
+    def test_the_loss_is_placed_on_the_steps_clock_with_its_error_and_the_bytes_return(self):
+        """The loss's middle less the page's clock from the shortest poll; its error the loss's half width and that poll's half
+        time; the margin and what was owed from the last poll before it; the bytes' return bounded from the polls."""
         m = v.across_loss(owed_row())
-        self.assertEqual(round(v.wifi_off_ms(owed_row())), 1600)
-        self.assertEqual(round(m["O: the command's own time, ms"]), 300)
+        self.assertEqual(m["O: the loss on the steps' clock, error, ms"], 90 + 10)
         self.assertEqual((m["O: longest wait before the switch, ms"], m["O: longest wait across it, ms"]), (20, 400))
         self.assertEqual((m["O: steps across it over 100 ms"], m["O: steps across it passed by unpainted"]), (1, 1))
-        self.assertEqual((m["O: frames owed at the loss"], m["O: window at the loss"]), (13, 16))
+        self.assertEqual((m["O: frames owed at the loss"], m["O: window at the loss"], m["O: frames decoded ahead at the loss"]), (13, 16, 2))
+        self.assertEqual((m["O: the command's own time, ms"], m["O: Wi-Fi's address gone, after the command returned, ms"]), (60, 200))
+        self.assertEqual(m["O: the loss, after the first picture, ms"], 1600 + 5 - 900)
+        self.assertEqual((m["O: no bytes after the loss, at least, ms"], m["O: bytes again after the loss, at most, ms"]), (200, 10_720 - 10_220))
         self.assertNotIn("O: steps painted after Wi-Fi off", m)
 
     def test_on_demands_loss_is_timed_from_frame_8s_ask(self):
         row = owed_row("on-demand")
         row["report"]["steps"][3][1] = 8
-        self.assertEqual(round(v.across_loss(row)["O: Wi-Fi off, after frame 8's ask, ms"]), 1600 - 3811)
+        self.assertEqual(v.across_loss(row)["O: Wi-Fi off, after frame 8's ask, ms"], 1600 - 3811)
+
+    def test_wifis_address_removal_is_read_from_the_phones_events_on_this_hosts_clock(self):
+        """The `ip -timestamp` stamp, its zone taken from its receipt, through the nearest clock check: within that check's
+        spread, and no later than the receipt; another interface's, one received before the command, or one with no stamp is not it."""
+        event = HOST + 5000.5
+        got = v.loss_at([CLOCK, *ip_rows(event - 3000, event + 15)], HOST + 1000)
+        self.assertEqual([round(x) for x in got["hostMs"]], [round(event - 10), round(event + 10)])
+        self.assertEqual(round(v.loss_at([CLOCK, *ip_rows(event - 3000, event + 3)], HOST)["hostMs"][1]), round(event + 3), "the receipt bounds it")
+        self.assertEqual(round(v.loss_at([CLOCK, *ip_rows(event - 3000, event + 50, zone_ms=-5 * 3_600_000)], HOST)["hostMs"][0]), round(event - 10))
+        self.assertIsNone(v.loss_at([CLOCK, *ip_rows(event - 3000, event + 15, interface="rmnet0")], HOST))
+        self.assertIsNone(v.loss_at([CLOCK, *ip_rows(event - 3000, event + 15)], event + 16), "received before the command")
+        self.assertIsNone(v.loss_at([CLOCK, ip_rows(event - 3000, event + 15)[1]], HOST), "no stamp")
+        self.assertIsNone(v.loss_at(ip_rows(event - 3000, event + 15), HOST), "no clock check")
+        far = {**CLOCK, "phone_ms": CLOCK["phone_ms"] + 60_000 - 40, "host_before_ms": HOST + 60_000, "host_after_ms": HOST + 60_100}
+        self.assertEqual(round(v.loss_at([far, CLOCK, *ip_rows(event - 3000, event + 50)], HOST)["hostMs"][0]), round(event - 10), "the nearest check")
 
     def test_the_rule_counts_void_rounds_apart_and_gives_nearbys_verdict_from_ten_valid(self):
         """Void rounds are named and left out of the verdict; nearby rides out the loss with 9 of 10 valid unharmed."""
@@ -542,31 +587,31 @@ class FramesOwed(unittest.TestCase):
         self.assertFalse(v.owed_enough(rows + [{**owed_row("on-demand", linkOwed=0), "kind": "open"}]), "a void open does not count")
         self.assertTrue(v.owed_enough(rows + [{**owed_row("on-demand"), "kind": "open"}]))
 
-    def test_wifi_goes_off_after_the_condition_and_its_delay_and_the_view_is_read_once_the_command_returns(self):
-        """Both conditions are polled on a connection of its own; the disable, then the read once the second holds, Wi-Fi back on later."""
+    def test_wifi_goes_off_once_the_condition_holds_and_the_view_is_polled_from_before_it_until_wifi_is_back(self):
+        """The condition is polled on a connection of its own; one poll before the disable, then one about every poll_s
+        until the enable back_s after the disable, each bracketed by this host's clock."""
         b, order = FakeBrowser(), []
         b.switch_wifi = lambda what: order.append(what)
-        answers = iter([False, False, True, False, True])
+        answers = iter([False, False, True])
 
         class Loss:
             def call(self, method, **params):
-                e = params["expression"]
-                if "__cells.lossWanted = true" in e:
-                    order.append("read")
-                    return {"result": {"value": AT_LOSS}}
+                if "__cells.lossWanted = true" in params["expression"]:
+                    order.append("poll")
+                    return {"result": {"value": poll_at(0)}}
                 return {"result": {"value": next(answers)}}
 
         with mock.patch.object(v.devtools, "Page", lambda url, timeout: Loss()):
-            got = v.losing(b, "ws://x", ("cond", 0.05, "read"), back_s=0.2)
+            got = v.losing(b, "ws://x", "cond", back_s=0.25, poll_s=0.05)
             time.sleep(0.5)
             got = got()
-        self.assertEqual(order, ["disable", "read", "enable"])
-        self.assertEqual(got["atLoss"], AT_LOSS)
-        self.assertGreaterEqual(got["switches"][0]["issued"], 0.09, "two false answers 20 ms apart, then the 50 ms delay")
-        self.assertGreaterEqual(got["readFrom"], got["switches"][0]["s"] + 0.02, "the read waits for its own condition")
-        self.assertAlmostEqual(got["switches"][1]["issued"] - got["switches"][0]["issued"], 0.2, delta=0.03)
+        self.assertEqual((order[:2], order[-1]), (["poll", "disable"], "enable"))
+        self.assertIn(order.count("poll"), range(4, 7), order)
+        self.assertLessEqual(got["polls"][0]["hostMs"][1], got["switches"][0]["issuedMs"])
+        self.assertAlmostEqual(got["switches"][1]["issuedMs"] - got["switches"][0]["issuedMs"], 250, delta=60)
+        self.assertTrue(all(a <= b for p in got["polls"] for a, b in [p["hostMs"]]))
 
-    def test_a_loss_never_reached_leaves_wifi_enabled_and_no_read(self):
+    def test_a_loss_never_reached_leaves_wifi_enabled_and_no_poll(self):
         b = FakeBrowser()
 
         class Never:
@@ -574,22 +619,26 @@ class FramesOwed(unittest.TestCase):
                 return {"result": {"value": False}}
 
         with mock.patch.object(v.devtools, "Page", lambda url, timeout: Never()):
-            got = v.losing(b, "ws://x", ("cond", 0, "true"))
+            got = v.losing(b, "ws://x", "cond")
             time.sleep(0.1)
             got = got()
-        self.assertNotIn("atLoss", got)
+        self.assertEqual(got["polls"], [])
         self.assertEqual(b.switched, ["enable"])
-        self.assertEqual(v.void({**owed_row(), "atLoss": got.get("atLoss"), "switches": got["switches"]}), "no loss")
+        self.assertEqual(v.void({**owed_row(), **got}), "no loss")
 
-    def test_an_owed_open_waits_for_no_fill_and_keeps_its_read_and_switches(self):
-        """Cell O's nearby starts its walk at the first picture, not the fill; the read and both switches are in the row."""
+    def test_an_owed_open_waits_for_no_fill_and_keeps_its_polls_switches_and_loss(self):
+        """Cell O's nearby starts its walk at the first picture, not the fill; the polls, both switches and the loss read
+        from the phone's events after the disable are in the row."""
         b = FakeBrowser()
-        page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False}, at_loss=AT_LOSS, step_s=0.3)
-        row = opened(page, {**v.CELLS["O"][0], "loss": ("true", 0, "true")}, b)
+        later = time.time() * 1000 + 60_000
+        b.network_events = lambda: [{**CLOCK, "host_before_ms": later, "host_after_ms": later + 20}, *ip_rows(later - 3000, later + 15)]
+        page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False}, at_loss=poll_at(0), step_s=0.3)
+        row = opened(page, {**v.CELLS["O"][0], "loss": "true"}, b)
         self.assertTrue(row["ok"], row.get("failure"))
         self.assertFalse([p for m, p in page.calls if "__cells.fillMs !== null" in p.get("expression", "")], "no wait for a fill")
-        self.assertEqual(row["atLoss"], AT_LOSS)
+        self.assertEqual(row["polls"][0]["view"], poll_at(0)["view"])
         self.assertEqual(b.switched, ["disable", "enable"])
+        self.assertEqual(row["loss"]["line"].split()[2], "wlan0")
         self.assertIn("preset=nearby", next(p["url"] for m, p in page.calls if m == "Page.navigate"))
 
 
