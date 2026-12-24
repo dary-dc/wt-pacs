@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-24 (longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -28,7 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
-12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (draft): [`nearby-window.md`](../client/evidence/nearby-window.md) §4 owed.
+12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (PR 799; B1, M1 fixed, review owed): [`nearby-window.md`](../client/evidence/nearby-window.md) §4 owed.
 
 **Known, not carried by a row:**
 
