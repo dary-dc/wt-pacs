@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:25 UTC
-heartbeat: 2026-12-24 01:08 UTC
+heartbeat: 2026-12-24 01:20 UTC
 by: YwvGVS2C
 outputs: claude/native-shared-switch-parts
 
 ## Resume
 
+2026-12-24 01:20 UTC: c78db28c8: results, verdict, design.md, line doc pushed. Next: the lab suite's flaky test checked, the draft PR into claude/native-nearby-depth, done
 2026-12-24 01:08 UTC: waiting on run 51476455108 (started 00:51 UTC), then its artifact into §4
 2026-12-24 00:56 UTC: gate (lab,native --quick --no-browser) green, log on the ledger e5292c007; waiting on run 51476455108 (gh api repos/dary-dc/wt-pacs/actions/runs/51476455108), then its artifact into §4
 2026-12-24 00:52 UTC: 91f3cd77a: §3 lines on top written; run 51476455108 running; local gate: full gate refused at its prerequisites (no WASM build here), --quick --no-browser --parts lab,native running. Next: read the run's artifact into §4, design.md line, line doc, draft PR into claude/native-nearby-depth
