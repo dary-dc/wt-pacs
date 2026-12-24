@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -28,7 +28,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md), a row
   per way and sub-option on what it keeps, its transport's server cost (NATIVE-LOAD-RUN), who maintains each
   dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR 707; its blind
-  review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+  review next.
+* **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
+  the page kept, Compose and the viewer in Chrome on one emulator, PSS and processor per visit, ratios only;
+  `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run.
 
 ## Owed
 
