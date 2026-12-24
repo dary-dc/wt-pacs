@@ -84,22 +84,24 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **The images' pushes** retried on `unknown blob` (PR 644, merged 12-22).
-* **The WebSocket's CSP, `WT_PORT=443`** (12-24): `connect-src` names `WS_URL`'s origin; draft PR 791.
-* **The reviewed fixes gathered** (#679, 2026-12-22), with #699: in this branch; the list and its Out in
-  `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
-
-* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
+* **The WebSocket's CSP on `WT_PORT=443`** names `WS_URL`'s origin (12-24, draft PR 791).
+* **The reviewed work gathered again** (12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes changing no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
   choice and three conflicting since their review (684, 687, 717): `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
-* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
-  cellular owed; the deploy agent not installed.
+* **The release on an Android emulator** (12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
+  one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
+  (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
+  (12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
+  by-hand's `INNER` goes once 772's image is out.
+
+* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
+  owed; the deploy agent not installed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the rule's other
-  absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
+  absent hunks (twelve commits, a line match) in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 on
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+  `ingest.py` may never run; T3 on the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
 
 ## PRs
 
@@ -107,9 +109,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
-| #679 | the 12-22 queue's reviewed fixes gathered (`claude/release-gather-fixes`) | reviewed; in this branch with #699 (2026-12-23) |
+| #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
-| #699 | two server tests the WebTransport test client made flaky; the deploy check's list-page read (`claude/flaky-checks-fix`) | in this branch (2026-12-23) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
@@ -120,8 +121,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 ## Owed runs
 
 * The demo on a phone over cellular (§In flight).
-* Before the release, from CACHE-BUILD-MINIMAL-REVIEW (2026-12-02): the cache of coded frames on the DBT volumes at
-  CLEAN and LTE, the gain cells, Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
+* Before the release (2026-12-02): the cache of coded frames on the DBT volumes at CLEAN and LTE, the gain cells,
+  Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
 
 ## Waits for the owner
 

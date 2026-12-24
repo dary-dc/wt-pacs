@@ -77,7 +77,7 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
 * **8765 answers inside the container alone when 443 is served.** With a certificate in `TLS_DIR`, nginx listens on
-  `127.0.0.1:8765` in its container, for the healthcheck and the visit report's hop, so a published 8765 reaches nothing
+  `127.0.0.1:8765` in its container, for the healthcheck, so a published 8765 reaches nothing
   and the page has no plain-HTTP copy. Without one, 8765 is the page, as on a laptop (§Run it, on one host).
 * **HSTS on 443, one year, this name only.** `Strict-Transport-Security: max-age=31536000`, sent over TLS alone: "An HSTS
   Host MUST NOT include the STS header field in HTTP responses conveyed over non-secure transport" (RFC 6797 §7.2). The
@@ -296,6 +296,16 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   (nginx.org, *WebSocket proxying*); the server sends nothing while the page reads. Past an hour of reading the tunnel
   closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
   handshake. The hour is a choice, not measured.
+* **Keep-alive on 443** (`so_keepalive=20s:5s:2` in `entrypoint.sh`'s listener): the server's TCP peer is nginx, which
+  stays, so the server's own timers never see a reader that vanished, and nginx reads the reader with no timer. Without
+  it an idle reader's tunnel and the server's place were held past 180 s, 16 of 16 in six rounds of six, up to the hour
+  above; with it both close 30 s after the reader's last byte (11.7–12.5 s after the drop there), and no live idle
+  session was ended. A reader that vanishes mid-fill is ended by the server's 30 s user timeout (#779) once nginx stops
+  reading it, 30.4–30.6 s, with or without this; nginx's tunnel follows at its 60 s `send_timeout`; without #779 the
+  place too would wait for that, *theory* (`docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
+  `claude/ws-tunnel-dead-reader-run`: a CI runner, 16 readers, nginx 1.24.0, the server with #779).
+  It reaches every connection on 443, the page's too: one probe and its acknowledgement after each 20 s idle until
+  nginx's `keepalive_timeout` (75 s) closes them, *theory*, not measured.
 * **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
   (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
   client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or

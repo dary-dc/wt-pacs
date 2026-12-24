@@ -80,6 +80,10 @@ var FrameSession = class {
     this.waiters.clear();
     if (fill) for (const index of fill.pending) fill.onError(index, this.closedReason);
   }
+  /** Gone, though the bytes already here are still read: a frame they cut short is then a loss of the session's, not a refusal. */
+  markClosed(reason) {
+    this.closedReason ??= reason;
+  }
   /** Throws, rather than rejecting, so a refused ask never reaches the wire. */
   armWaiter(frameIndex, onHead) {
     if (this.closedReason) throw new Error(`frame ${frameIndex} unavailable: ${this.closedReason}`);

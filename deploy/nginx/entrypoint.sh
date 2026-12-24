@@ -21,7 +21,8 @@ HTTP_LISTEN=8765 TLS_LISTEN=""
 if [ -f /tls/cert.pem ] && [ -f /tls/key.pem ]; then
   # With 443 served, plain HTTP answers inside the container alone: the healthcheck and the visit report's hop.
   HTTP_LISTEN=127.0.0.1:8765
-  TLS_LISTEN="listen 443 ssl; http2 on; ssl_certificate /tls/cert.pem; ssl_certificate_key /tls/key.pem;"
+  # Keep-alive ends a tunnel whose reader vanished while idle: deploy/README.md §The WebSocket on 443.
+  TLS_LISTEN="listen 443 ssl so_keepalive=20s:5s:2; http2 on; ssl_certificate /tls/cert.pem; ssl_certificate_key /tls/key.pem;"
 fi
 # The reports users chose to send are kept in /reports/visits.log unless VISIT_REPORTS=0: deploy/README.md §Visit reports.
 case "${VISIT_REPORTS:-}" in

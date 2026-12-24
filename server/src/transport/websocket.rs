@@ -37,11 +37,13 @@ const CHUNK: usize = 64 * 1024;
 /// TLS and the upgrade together; a peer silent past this holds a task and a descriptor for nothing.
 pub(crate) const HANDSHAKE: Duration = Duration::from_secs(10);
 
-/// Probes after 20 s idle, 4 of them 5 s apart: a peer that vanished fails its session's read. docs/WIRE.md
+/// Probes after 20 s idle, 5 s apart, so `USER_TIMEOUT` also reaches a peer the server is not writing to. docs/WIRE.md
 const KEEPALIVE: TcpKeepalive = TcpKeepalive::new()
     .with_time(Duration::from_secs(20))
-    .with_interval(Duration::from_secs(5))
-    .with_retries(4);
+    .with_interval(Duration::from_secs(5));
+
+/// A peer silent this long, written to or probed, ends its session: QUIC's idle timeout. docs/WIRE.md
+const USER_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// An accept that fails, as on `EMFILE`, fails again at once: this pause is what keeps the loop off a core.
 const ACCEPT_RETRY: Duration = Duration::from_millis(100);
@@ -86,7 +88,14 @@ pub(crate) async fn bind(
         bound => bound,
     }
     .with_context(|| format!("WebSocket listener on TCP port {port}"))?;
+    // Every accepted socket inherits it: docs/WIRE.md §The WebSocket mapping.
+    SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;
     Ok((listener, tls_acceptor(cert_pem, key_pem)?))
+}
+
+/// The timeout in force on the listener, for the banner.
+pub(crate) fn user_timeout(listener: &TcpListener) -> Option<Duration> {
+    SockRef::from(listener).tcp_user_timeout().ok().flatten()
 }
 
 fn tls_acceptor(cert_pem: &Path, key_pem: &Path) -> Result<TlsAcceptor> {
@@ -237,7 +246,6 @@ mod tests {
         assert!(socket.keepalive().expect("SO_KEEPALIVE"), "keep-alive is off");
         assert_eq!(socket.tcp_keepalive_time().expect("TCP_KEEPIDLE"), Duration::from_secs(20));
         assert_eq!(socket.tcp_keepalive_interval().expect("TCP_KEEPINTVL"), Duration::from_secs(5));
-        assert_eq!(socket.tcp_keepalive_retries().expect("TCP_KEEPCNT"), 4);
         assert!(tcp.nodelay().expect("TCP_NODELAY"), "Nagle is on");
     }
 }

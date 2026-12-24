@@ -315,7 +315,8 @@ median write cost a frame at S1; **writes in flight**, 1 or 3, by the median wri
    under a busy page a WebKit fill's writes queue behind its long tasks (cache-io-thread (a), corrected 2026-10-29). The
    option's on WebKit; a busy-page cell on WebKit is owed before adoption there (§5).
 4. **Safari from 26 only**: `createWritable` is `"version_added": "26"` (`api/FileSystemFileHandle.json`), and off in
-   Lockdown Mode (cache-io-thread (b)); OPFS-SYNC has Safari 15.2. Older Safari has no writer for this arm. The option's.
+   Lockdown Mode (cache-io-thread (b)); OPFS-SYNC has Safari 15.2. Older Safari has no writer for this arm. The option's. *Moot since 2026-12-23*: the
+   product assumes Safari 26 and later on Apple devices ([`../../CLIENTS.md`](../../CLIENTS.md) §Apple versions the product assumes).
 5. **Nothing reserves space**: the probe checks and releases; a group is refused mid-fill when another write took the
    room. The option's (no reservation in fs).
 6. **A frame is not on disk until its group closes**: up to G − 1 more frames than a file a frame lost by a kill, and a

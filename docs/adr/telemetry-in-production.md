@@ -149,6 +149,28 @@ access log keeps every page request's address and time, and on a host with few v
 the report itself names no address. **Corrected:** nginx's
 error log can still name an address for a refused request; the location lowers it to `crit`, which a 413 or 429 does not reach.
 
+**Corrected 2026-12-23: no hop.** Until then the `proxy_pass` went to `127.0.0.1:8765`, nginx calling itself over TCP; a
+host whose nginx has a network stack of its own may not reach that address (*not known*: no such host tried), another site
+may hold the port, and with the hop unmade nginx still starts, still answers `GET /visit-report` 204 (the page offers reports)
+and answers each POST 502, keeping none (*measured*, 1.31.11). nginx's documentation, verbatim: `$request_body` "The variable's
+value is made available in locations processed by the proxy_pass, fastcgi_pass, uwsgi_pass, and scgi_pass directives when
+the request body was read to a memory buffer"; of `upstream`'s `down`: "marks the server as permanently unavailable". The
+receiver now `proxy_pass`es to `upstream visit_report_body { server 127.0.0.1:9 down; }`: the proxy reads the body before
+it picks a server (`ngx_http_proxy_handler`: `rc = ngx_http_read_client_request_body(r, ngx_http_upstream_init);`, 1.24.0 and
+1.31.11), finds none live and answers 502 without a connection (its "no live upstreams" is logged at `error`, under the location's `crit`), and `error_page 502 =204 @visit_report_kept` logs
+the line there. Tried first and refused, *measured* on 1.24.0, 1.28.3 and 1.31.11: the same hop over a unix socket works and
+survives a reload, but nginx makes the socket `rw-rw-rw-` (any local user may connect) and leaves the file behind when killed,
+after which it does not start ("bind() … failed (98: Address already in use)", "still could not bind()"); on a host
+whose nginx serves other sites, every site. Not used: `client_body_early_read` (nginx 1.31.5, server-wide body settings, so
+`return 204` keeps the body): it works on 1.31.11, and 1.28.3 refuses it ("unknown directive"). The new form, today's form
+and the mutant that never reads the body, through the template on 1.24.0, 1.28.3 (no HTTP/2) and 1.31.11
+(`lab/visit-report/receiver.sh`, built from nginx.org's sources in a Linux container): both forms keep a user's and a team's
+report, not an automated one, refuse another site's POST (403) and a body over 16 KiB (413), keep a body of 16 KiB, admit 6 at
+once from an address and 31 from the host, keep after a reload and in the new file after a rotation; the mutant keeps none.
+One report over HTTP/2 and TLS on 1.31.11 is kept. A build without the proxy module refuses the configuration, as it refused
+today's ("unknown directive \"proxy_pass\""). Rows: [`lab/visit-report/rows/receiver/`](../../lab/visit-report/rows/receiver/).
+Not run: the image, the gate's compose step and Chromium; nothing on a host.
+
 **Options.** (a) nginx on the web host, a `location = /telemetry` writing one log line per record; (b) a small
 receiver process behind nginx; (c) the WebTransport session, a new FoD message the server logs; (d) a database.
 
@@ -159,7 +181,7 @@ receiver process behind nginx; (c) the WebTransport session, a new FoD message t
   network database; an append-only file of JSON lines is enough for a rate and a histogram, and loads into any engine
   later (I).
 * (a) needs no new process. Stock nginx logs `$request_body` only where the body is read, which `return 204` does not
-  do (I); a `proxy_pass` to a `location` of its own answering 204 reads it, `client_body_buffer_size` keeps it in
+  do (I); a `proxy_pass` to a `location` of its own answering 204 reads it (*corrected 2026-12-23*: to an upstream with no live server, above), `client_body_buffer_size` keeps it in
   memory, and `log_format … escape=json` with `$time_iso8601 $request_body` and **no `$remote_addr`** writes it (I,
   to verify in §5). Bodies over 4 KiB are refused (`client_max_body_size`). The log goes to a volume of its own.
 * (b) is the way out if records need validation, or a body larger than nginx will buffer.

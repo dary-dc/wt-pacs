@@ -29,6 +29,8 @@ map $https $hsts {
     on       "max-age=31536000";
     default  "";
 }
+# Never connected to: proxy_pass reads a report's body into $request_body, then finds no live server: docs/adr/telemetry-in-production.md §4.
+upstream visit_report_body { server 127.0.0.1:9 down; }
 # Addresses are held in memory to limit their rate, never written.
 limit_req_zone $binary_remote_addr zone=visit_report_each:1m rate=2r/m;
 limit_req_zone $server_name        zone=visit_report_all:64k rate=6r/m;

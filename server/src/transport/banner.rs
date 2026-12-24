@@ -5,15 +5,18 @@ use crate::media::read_path::ring_probe;
 use crate::transport::server::{ServeConfig, Series};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::path::Path;
+use std::time::Duration;
 use tracing::{info, warn};
 
 /// Under `--root` a series' lines are not printed: no series is open until a session names one.
-pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha256: &str) {
+/// `ws_user_timeout` is read back from the WebSocket's listener: `None` prints 0, the kernel's "unset".
+pub(super) fn print(config: &ServeConfig, series: &Series, bound: &str, cert_sha256: &str, ws_user_timeout: Option<Duration>) {
     let host = url_host(config.bind, config.wt_port);
     let wt_url = format!("https://{host}/");
     println!("wt_url={wt_url}");
     if config.websocket {
         println!("ws_url=wss://{host}/");
+        println!("ws_user_timeout_ms={}", ws_user_timeout.map_or(0, |t| t.as_millis()));
     }
     println!("cert_sha256={cert_sha256}");
     let serving = match series {
