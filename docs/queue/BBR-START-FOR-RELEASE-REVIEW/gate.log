@@ -1,0 +1,25 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== reviewer's steps on merge tree 48b786e10 (gate.sh stops at prerequisites: wasm-pack build absent)
+  run 1 scripts/comment_budget.sh
+  run 1 bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"'
+  run 1 python3 scripts/check_links.py
+  run 1 scripts/patch_crate.sh quinn --check
+quinn-proto 0.11.19: probe-every-space port-only-mapped bbr-clock-at-start applies
+== server: tests, default features
+test result: ok. 164 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 12.53s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== server: tests, telemetry feature
+test result: ok. 170 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.92s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.37s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
