@@ -3,8 +3,9 @@
 **A proposal for the team to discuss; nothing is decided here and nothing built.** Asked by the owner on 2026-12-23: the
 messages we work on from now, and the native client's, each justified by something a reader does. Written 2026-12-23,
 code read at `claude/release-v0` `f893d7743`. **Amended 2026-12-24** for the owner's questions of that day (§0, §7 to
-§10, the summary and the gesture table), the code read again at `claude/release-v0` `8d8f81d40`. Labels: **read** (from
-the code or a page here), **source** (quoted from outside, dated), **derived** (arithmetic on read or measured numbers),
+§10, the summary and the gesture table), the code read again at `claude/release-v0` `8d8f81d40`; *corrected
+2026-12-24*: today's opening (PR 774 is in that code, since `f28f488eb`) and which memory is recommended. Labels:
+**read** (from the code or a page here), **source** (quoted from outside, dated), **derived** (arithmetic on read or measured numbers),
 **theory**, **measured** (a run, named). Nothing on this page was run for it. Today's wire, byte for byte:
 [`../WIRE.md`](../WIRE.md).
 
@@ -18,16 +19,16 @@ message; everything is measured and tracked in the first version.
 | client → server | the opening ask on the address (`?ask=`); `request_frame`, one frame now, also the exact ask on the exact session; `stream_frames`, the list; `end_stream` and `end_session`, sent by no product client; a stop on a media stream; the close | the same, but `end_session` goes |
 | server → client | the envelope, one a frame; `frame_error`; the closes and their codes | the same, and **`fill_ended {next, to}`**: a list ended with frames left names the first it did not write (PR 667, built on `claude/fill-written-once`, not in the release) |
 | what the server remembers of what it sent | nothing (`planner.rs`) | nothing that changes what it sends; a bit a frame, for its report only |
-| how a frame crosses twice | the client names a frame still on its way: a jump during a list, the frames in flight, 1.24–1.29 × frame bytes written for each byte needed (measured, §7); the next list issued before the last one's frames landed, 1.050 × sent for each byte needed (measured; 1.002 × with its fix, PR 774) | only if the client names a frame on its way, which `fill_ended` lets it know exactly: a jump during a list 1.00 × (measured, PR 667); the report counts every one |
+| how a frame crosses twice | one live cause, the client naming a frame still on its way: a jump during a list, the frames in flight, 1.24–1.29 × frame bytes written for each byte needed (measured, §7); the next list issued before the last one's frames landed, 1.050 ×, is fixed in the release since `f28f488eb` (PR 774): the opening 1.002 × sent for each byte needed (measured) | only if the client names a frame on its way, which `fill_ended` lets it know exactly: a jump during a list 1.00 × (measured, PR 667); the report counts every one |
 | how a frame is lost | no way: every frame asked is sent | no way: the same |
 | a jump | an ask for its head, then one each time a frame lands; the ask ends a running list | the same asks; the list's frames written before `next` stay owed, those from `next` on are asked again; no message of its own (§8) |
 | tracked | the page's visit report: bytes, frames received, the reader's steps; the server's `session path` line | and frames and bytes written, written twice, lists ended early, asks by cause (§9) |
 
-**The recommendation: the server keeps no memory that changes what it sends** (§7). Every message that names a frame
+**The recommendation: memory for the reports only, so the server keeps no memory that changes what it sends** (§7). Every message that names a frame
 makes the server send it after that message, whatever it sent before; the client alone avoids a second crossing, by not
-naming a frame on its way. Both duplicates measured today are the client mistaking a frame on its way for one that is
-not, and neither needs a server memory: one is fixed in the client alone (PR 774), the other by the server naming
-where it ended the list (PR 667, `fill_ended`), each measured at 1.00–1.002 ×.
+naming a frame on its way. Both duplicates measured so far are the client mistaking a frame on its way for one that is
+not, and neither needs a server memory: one is fixed in the client alone (PR 774, in the release since `f28f488eb`), the
+other by the server naming where it ended the list (PR 667, `fill_ended`, still to merge), each measured at 1.00–1.002 ×.
 Memory that skips would hide them and adds five ways to lose a frame (§7); memory for the reports only shows them.
 A jump stays the same messages (§8); the first version counts what each side sent and why (§9); with one downloader
 the exact ask is the one-frame ask, `request_frame` for frame N + i (§10).
@@ -93,7 +94,7 @@ alone as one text message over a WebSocket; the bytes below count the 4 B length
 | the opening ask, `?ask=frame:N` or `?ask=fill:A-B` on the session's address | 12 B of the URL for `?ask=frame:0`, 14 for `?ask=fill:0-55` | the TypeScript client's `connect(url, hash, { fill })` (`openingAskUrl`); the downloader when, before the session opens, one list covers the whole want (`serveWant`, `whole`) | served at once behind the accept; malformed or out of range, ignored and never refused (`parse_opening_ask`) | unchanged |
 | **one frame now**, `{"op":"request_frame","frame":N}` | 36 B at one digit, 38 at three | the downloader's `ask`: up to `askDepth` (4) owed, topped up as each lands; `askFor`, the frame the view needs now; `reaskOwed` after a resume or recycle. The session refuses a second ask of a frame still owed ("already requested", `armWaiter`); the native and WASM clients the same message | the frame's envelope on a stream of its own, ranked above every list frame; out of range, a `frame_error`. **Ends a running list** (`Planner::next`) | unchanged, and a list it ends is answered by `fill_ended` |
 | **the exact ask** (the lossless frame) | the same `request_frame`, 36–38 B | the viewer, when the reader asks for the exact frame (`View.exact()`), on a second session to the exact series (`View.connectExact`), its own downloader | the exact frame's envelope | unchanged; with one downloader, §10 |
-| **the list**, `{"op":"stream_frames","from":A,"to":B}` | 26 B (`{}`, the whole series) to 60 B; 43 B for `0`–`55` | the downloader's `issueFill`, when nothing is owed and the want's head starts an ascending run of at least `askDepth` frames (`serveWant`); the native client's `next` | each frame of `A..=B` in order, a stream each; outside the series one `frame_error` at `A`; **ended by any later message**, with no answer | unchanged, but a list ended with frames left is answered by `fill_ended` |
+| **the list**, `{"op":"stream_frames","from":A,"to":B}` | 26 B (`{}`, the whole series) to 60 B; 43 B for `0`–`55` | the downloader's `issueFill`, when nothing is owed, no ended list is still owed, and the want's head starts an ascending run of at least `askDepth` frames (`serveWant`); the native client's `Session::fill` (`client/native/src/transport.rs`) | each frame of `A..=B` in order, a stream each; outside the series one `frame_error` at `A`; **ended by any later message**, with no answer | unchanged, but a list ended with frames left is answered by `fill_ended` |
 | **end of stream**, `{"op":"end_stream"}` | 23 B | no product caller: the TypeScript session's `endStream` and the WASM session's `end_stream` exist, no downloader calls them | the list ends at the next frame boundary; no answer | kept, answered by `fill_ended` like any message that ends a list: the one way to end a list without asking a frame |
 | **end of session**, `{"op":"end_session"}` | 24 B | no client (`../WIRE.md` §FoD messages, "No client sends `end_session`") | the session ends | **removed**: the close says it, and a message no one sends is a second thing to keep true |
 | a stop on a media stream (QUIC `STOP_SENDING`) | one QUIC frame | the TypeScript and WASM sessions, on a stream whose envelope they cannot read (`invalid frame length N`, truncated): `cancel()` on its reader | the server drops that frame's rest and counts it served, so a list goes on; the session goes on; the client asks again if it still wants it | unchanged |
@@ -322,7 +323,7 @@ are rare (§2 A), so this is a minority case, its frequency not measured. *Corre
 rare. On a jump during a fill the server wrote every frame the fill had in flight at the ask again, 1.24–1.29 × frames
 written for each byte needed on every QUIC arm and form (measured, `docs/transport/evidence/the-window-from-the-delivered-rate.md` at `56e6a4ddd`
 §9 on `claude/sent-bytes-fix`, `dbts_b1`); a next list issued when the last one's final frame
-landed sent that list's frame still on its way again, 1.050 × (measured, PR 774). §7 gives both causes and their fixes. B and C keep a bit a frame sent and send none
+landed sent that list's frame still on its way again, 1.050 × (measured, PR 774; fixed in the release since `f28f488eb`). §7 gives both causes and their fixes. B and C keep a bit a frame sent and send none
 twice in a session: **1.00**. Across a reconnect all three resend a frame cut mid-way (its bytes so far are lost); `have`
 and today's records keep every held frame from crossing again. A frame sent but dropped by a full in-memory cache is
 asked again under every candidate. "Needed" is a frame the preset keeps; what the preset fetches and the reader never
@@ -356,12 +357,12 @@ same: no stream, no bytes").
 **Whether the server should remember what it sent, simplest first.** `D` = `askDepth` 4, `W` the window's frames, all
 frames taken equal; x is sent for each byte needed.
 
-| | no memory (**recommended**) | memory for the reports only | memory that skips |
+| | no memory | memory for the reports only (**recommended**) | memory that skips |
 | --- | --- | --- | --- |
 | the server keeps | nothing past the running list | a bit a frame written in the session, and counts | a bit a frame sent; a named frame whose bit is set is not sent |
 | a frame named again | sent | sent, and counted as sent twice | not sent, unless a message is made to pass the memory |
 | **lost with its decoder** (a decoder lost with frames in hand, `lose`, `downloader.js`) | asked again, sent | the same | skipped: missing unless asked by the passing message |
-| **let go by the cache** (the in-memory part drops a frame once full, `cache.js`; the view's store trims to a budget, `controller.js`) and wanted again | asked again, sent | the same | skipped: the reader waits for it to the stall (PR 667's reason to rule it out) |
+| **let go by the cache** (`cache.js` evicts nothing, but past 256 MiB in memory, where OPFS refuses, keeps no new frame, and drops one failing its digest on read; the view's store trims to a budget, `controller.js`) and wanted again | asked again, sent | the same | skipped: the reader waits for it to the stall (PR 667's reason to rule it out) |
 | **cut by a stop** (the client stopped a stream it could not read; the server counts that frame served) | asked again, sent | the same | skipped, unless a stop clears its bit, which races the ask |
 | **timed out** (no byte for 15 s, `FRAME_TIMEOUT_MS`) and landing late, when the session drops it (no waiter, `deliver`) | asked again, sent: crosses twice, counted | the same | skipped: the late copy was dropped, so it is missing |
 | **a reconnect** (a resume or a recycle) | a new session: what the client lacks is asked; a frame cut mid-way crosses again | the same | the new session's memory is empty: the same |
@@ -369,8 +370,8 @@ frames taken equal; x is sent for each byte needed.
 | ways to lose a frame | **none** | **none** | **five**, each closed only by the client choosing the message that passes the memory |
 | sent twice | only if the client names a frame on its way | the same, and the report shows it | never |
 | x on a jump during a list | 1.00 with `fill_ended` (measured, PR 667: `dbts_b1` frames 0–15 and 40, the relay, 20 Mbit/s, 40 and 150 ms); 1.24–1.29 today without it (measured, `the-window-from-the-delivered-rate.md` §9 on `claude/sent-bytes-fix`) | the same | 1.00 (theory), the same frames saved |
-| x on the opening list | 1.002 with PR 774's fix, 1.050 today (measured, `dbts_b1-q8-g8`, an LTE stand-in) | the same | 1.00 (theory) |
-| frames sent and not needed at a jump, under every column | up to `D` asks the server holds, served; the list's frames written before the ask reached it; at most 1 + `D`/`W` for the asks, 1.06 at a 65-frame window, 1.00 on `dbts_a1`, whose window holds the series (derived) | the same | the same: what the server wrote it cannot unsend |
+| x on the opening list | 1.002 today, PR 774's fix in the release since `f28f488eb`; 1.050 before it (measured, `dbts_b1-q8-g8`, an LTE stand-in) | the same | 1.00 (theory) |
+| frames sent and not needed at a jump, under every column | up to `D` − 1 asks the server holds, served (§8); the list's frames written before the ask reached it; at most 1 + (`D` − 1)/`W` for the asks, 1.05 at a 65-frame window, 1.00 on `dbts_a1`, whose window holds the series (derived) | the same | the same: what the server wrote it cannot unsend |
 | server state | the list's position | + `n` bits a session (7 B at 56 frames, 125 B at 1 000) | the same bits, and every message checked against them |
 | client state | what it named and has not had: today's records | the same | the same, and which message to use to pass the memory |
 
@@ -378,9 +379,10 @@ frames taken equal; x is sent for each byte needed.
 know what it lacks under every column, and under memory that skips it must also know when the server would skip, which
 is the five rows above. Its one gain is to hide a client that names a frame on its way, and the two such defects found
 (the list ended by an ask, the next list issued before the last one's frames landed) were found by counting what the
-server wrote twice: memory that skips would have hidden them, memory for the reports shows them. **Recommended: no
-memory, with the server's counts of what it wrote for the report (§9).** The numbers do not argue for the memory: with
-both fixes the measured x is 1.00 and 1.002, the cases measured.
+server wrote twice: memory that skips would have hidden them, memory for the reports shows them. **Recommended: memory
+for the reports only, no memory that changes what is sent: the server's counts of what it wrote (§9).** The numbers do
+not argue for the memory that skips: with both fixes the measured x is 1.00 and 1.002, the cases measured; PR 774's
+is in the release.
 
 **A want that replaces the last, without the memory** (theory). C's server walks the newest want and drops what it
 has not written of the last. The client builds each want before it knows what the server wrote of the last, so it
@@ -494,12 +496,13 @@ in a test; the team wanting to tune the order on the client without a deploy.
 
 *Rewritten 2026-12-24.* Today the browser decides what to fetch and asks the server for it one image at a time, four
 at once, or, when the images it wants run upward, as a batch. The server keeps no memory of what it sent, so anything
-asked again is sent again, and no image can be lost there. What wastes bytes today is the browser asking again for an
+asked again is sent again, and no image can be lost there. What wasted bytes was the browser asking again for an
 image already on its way: after a jump in the middle of a batch, about a quarter more image bytes than were needed, and
-about 5 % at the opening, both measured. Each has a fix built and measured on its own branch: one in the browser alone,
-the other one short new message from the server saying where it stopped the batch; with each, nothing was sent twice.
+about 5 % at the opening, both measured. The opening's fix, in the browser alone, is already in the release: nothing
+was sent twice with it. The jump's fix, one short new message from the server saying where it stopped the batch, is
+built and measured on its own branch and still to merge; with it, nothing was sent twice.
 So the proposal keeps today's messages, adds that one message, drops one that no program sends, and gives the server
-no memory that could leave an image out. The server only counts what it sends, so that a repeat shows in the reports
+no memory that could leave an image out: it remembers what it sent only to count it, so that a repeat shows in the reports
 instead of being hidden. A jump needs no message of its own: one could save at most three images a jump, and the counts
 will say whether that ever matters. If the two downloaders become one, the lossless image is asked with the same
 one-image message. The earlier proposal, sending the browser's whole wish list, is withdrawn: it needed the server to
