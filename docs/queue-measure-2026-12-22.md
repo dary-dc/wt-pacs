@@ -76,8 +76,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-WINDOW-ON-GATHER-6-REVIEW | 12-24 10:25 | NEARBY-WINDOW-ON-GATHER-6 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | REPORTS-BEHIND-TUNNEL (appended by GATHER-6-LEFT-OUT, 12-24) | 12-24 10:25 | — | `claude/release-gather-6` merged into `claude/reports-in-server-build`, the report's address behind nginx's tunnel; PR 795 updated | 12-27 12:00 |
 | REPORTS-BEHIND-TUNNEL-REVIEW | 12-24 10:25 | REPORTS-BEHIND-TUNNEL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
-| BY-HAND-REPORTS (appended by REPORTS-BEHIND-TUNNEL, 12-24) | 12-24 11:00 | — | `claude/by-hand-reports` from `claude/reports-in-server-build` `8c14ea0d5`: `deploy/BY-HAND.md` and its workflow keep reports in the server; draft PR into `claude/reports-in-server-build` | 12-28 12:00 |
-| BY-HAND-REPORTS-REVIEW | 12-24 11:00 | BY-HAND-REPORTS done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
+| BY-HAND-REPORTS (appended by REPORTS-BEHIND-TUNNEL, 12-24) | 12-24 10:40 | — | `claude/by-hand-reports` from `claude/reports-in-server-build` `8c14ea0d5`: `deploy/BY-HAND.md` and its workflow keep reports in the server; draft PR into `claude/reports-in-server-build` | 12-28 12:00 |
+| BY-HAND-REPORTS-REVIEW | 12-24 10:40 | BY-HAND-REPORTS done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
