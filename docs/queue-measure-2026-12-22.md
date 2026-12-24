@@ -923,6 +923,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
 | MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| MESSAGES-BY-METRICS-FIX-2 (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-REVIEW done | `docs/design/protocol-metrics.md` only, on `claude/messages-by-metrics`; not merged | 12-28 12:00 |
+| MESSAGES-BY-METRICS-FIX-2-REVIEW (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 12-24) | 12-24 22:45 | MESSAGES-BY-METRICS-FIX-2 done | blind, §Reviews; not merged | 12-28 20:00 |
 | ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 21:24 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
 | ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 
@@ -7136,6 +7138,26 @@ Nothing run, no product code.
 
 Blind, §Reviews. Attack first whether `stopped()` really leaves no frame lost (a stream acknowledged and let go by the
 page, named again) and whether the recommendation moved with the evidence or stayed where it was.
+
+### MESSAGES-BY-METRICS-FIX-2 (appended by MESSAGES-BY-METRICS-FIX-REVIEW, 2026-12-24)
+
+*Plan.* From `docs/queue/MESSAGES-BY-METRICS-FIX-REVIEW/findings.md` B1, B2. Decides: whether the page's recommendation
+stands once the skip's rescue is read from the code and the recommendation follows the slowest-step score. Simplest
+first, in `docs/design/protocol-metrics.md` only, corrected in place: (1) B1: §3.1's third bullet states the case's cost
+from `downloader.js` `watch()` and `lost()` (the stall, then the WebSocket on an unmoved network with `fallback` set, the
+product's `ts` client), and gives the simplest rule that removes it, with what it leaves (options to weigh: the page names
+a let-go frame again only after its own wait bound; a want re-sent when a named frame stays unlanded past its expected
+time; the server's side; or why none serves); §6's loops and refutation take it (any stall or carrier change a skip
+causes refutes I); quinn's next paragraph quoted (n1). (2) B2: the recommendation and the owner decision restated from
+§1's score: A unheld, A+ or neither, with the reason (the sum's +14 % on r150's SCROLL, the one rig); the claim that
+theory gives I the held step cut to what §3.2 supports; A+ named as an option if it is one. (3) n2, n3 in a clause each.
+Removes the "re-dial does" rescue from the page. Checked by: each line traced to the code or the rows; nothing run, no
+product code; the line-doc size step on the merged tree.
+
+### MESSAGES-BY-METRICS-FIX-2-REVIEW
+
+Blind, §Reviews. Attack first whether the rule for a frame skipped as open has a case left that stalls, and whether the
+recommendation now follows the slowest-step score.
 
 ### MESSAGES-LIST-OR-RANGES (the coordinating session, 2026-12-24)
 
