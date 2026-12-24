@@ -175,7 +175,8 @@ a send window that follows cwnd (B) slows jumps. One connection for both series,
 *measured 2026-12-23*, [`one-connection-for-both-series.md`](evidence/one-connection-for-both-series.md)) ties P with R on the
 press, sends none of the 4.2 MB P with R sends twice, and slows every jump made meanwhile by the exact frame's transfer: two downloaders stay
 by speed alone. Under the owner's goal of 2026-12-23 (a tie with less to run wins), *theory*: the exact frames served as
-further indexes of the view's series on one session (E), its asks ranked under the view's and over the fill, is the
+further indexes of the view's series on one session (E), its asks ranked under the view's and over the fill and written
+out of the session's loop, is the
 one-downloader shape with no new field on any message, at a real build in the store, the digest and the downloader; once the fill is out of the way the press is mostly the frame's
 own bytes over the rate. Why the count grew, *theory* ([`one-downloader-design.md`](evidence/one-downloader-design.md)): the second
 downloader is an instance, 30 lines; asked as entries N..2N−1 of the view's session on a side path, the exact frames drop a

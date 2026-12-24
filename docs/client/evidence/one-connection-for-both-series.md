@@ -280,7 +280,7 @@ grammar: a level series' rests at `index ≥ F` (`downloader.js:269-283`, `cfg.l
 | admission places a page (16 an address, `admission.rs:9`) | 2: 8 pages | 2: 8 pages | 1: 16 pages | 2: 8 pages | 1: 16 pages |
 | decoders | the AV1 pool + 1 OpenJPH | the same | the same | the same | the same: the exact frame is HTJ2K, the view AV1 |
 | server sessions; bundle files open | 2; 2 | 2; 2 | 1; 2 | 2; 2 | 1; 2 under one name |
-| caches of coded frames | 2 keys | 2 | 2 in one worker | 2 in one worker | 1 key, indexes `0..2N−1`; 256 MiB in memory where OPFS refuses, shared |
+| caches of coded frames | 2 keys | 2 | 2 in one worker | 2 in one worker | 1 key, indexes `0..2N−1`; where OPFS refuses, one `MEMORY_BYTES` (256 MiB) for both: half today's room, the exact frames (2.11 MB each) taking it from the view's (a cost, below) |
 | a series on the wire | no (the URL) | no | yes: every message and media stream | no | no: `request_frame` names `N+i` |
 | what keeps the exact frame first | nothing: two flows fight | the pause, and the fill's streams stopped | the server's ranks, one controller | nothing: two flows fight | the server's ranks, one controller (§4) |
 | over the WebSocket | a socket a series | the same | a socket a series (§1 above) | the same | a socket a series: the same URL dialled twice, two sessions there (§4) |
@@ -302,6 +302,8 @@ any message, and changes these (each read against what it holds today; sizes the
 | **the series' identity** | two URLs, two `?digest=`; `pairs` checks one bundle (`series_tree.rs:205`); the view's own id under the serving grammar is open (`docs/lines/metadata.md` item 7) | one URL and one `?digest=` defined over both bundles: a new definition, written at ingest, and WIRE §Naming the series changed |
 | **the planner** | `fill_range` reads an absent `to` as the last frame (`planner.rs:154-158`); `{}` is the whole series (WIRE §FoD messages) | a fill capped at `N−1` on a paired series, so `{}` keeps meaning the view; `request_frame` reaches `2N−1` |
 | **the ranks** | asks `i32::MAX − n`, earliest first, above every fill (`link.rs:215`) | a band for asks `≥ N` between the view's asks and the fill (§3) |
+| **the send** | `Media::send` opens a frame's stream, ranks it and awaits its whole write before the session takes the next ask (`link.rs:130-135`); a task a frame then awaits its finish (`:141-148`) | an ask's write moved into that task, so the next ask's stream opens while an exact frame waits for room (§2); a fill's write still awaited, the planner's bound; about 6 lines changed, none removed (theory). Its test, for the build row: on a loopback quinn pair with a send window smaller than a frame, a second ask's stream opens and its bytes arrive before a first ask's write has returned; fails with the write awaited |
+| **the memory cache** | `MEMORY_BYTES` a series (`cache.js:5`): 512 MiB for the pair where OPFS refuses | one key's 256 MiB for both, or the bound doubled for a paired series (one line); either is counted by the build row |
 | **the envelope** | "the series' metadata names the codec" (WIRE §The envelope) | the codec by index range: `≥ N` HTJ2K |
 | **digests** | the exact series' `digests.frames[i]`, the view none | frame `N+i` checked against `digests.frames[i]` |
 | **the downloader** | one decoder kind; `isKey`, `wholeGroups` and `cfg.frameCount` group every index (`downloader.js:125-142`); `owedAsks()` counts every ask against `askDepth` (`:454,475`); the ask ends the fill and the rest is asked again at the head (`:462`) | the decoder by index (`≥ N`: the one OpenJPH decoder, started with the downloader); indexes `≥ N` kept out of the groups and of the owed count; an ask `≥ N` does not end the fill (§4) |
@@ -309,8 +311,8 @@ any message, and changes these (each read against what it holds today; sizes the
 | **design.md §Rules** | "A frame is (series, index, metadata version)"; "the controller asks the exact series' downloader itself" | both rewritten |
 
 So E is the one-downloader shape with no new field on any message: one worker, one session, one admission place, no pause.
-It is not a small build: the store over two files, the pair's digest, the planner's cap, a rank band and the downloader's
-index ranges (theory). Whether that is less than PR's pause, kept, is what a tie in the trial would leave to the owner, with
+It is not a small build: the store over two files, the pair's digest, the planner's cap, a rank band, an ask's write out of the session's
+loop and the downloader's index ranges (theory). Whether that is less than PR's pause, kept, is what a tie in the trial would leave to the owner, with
 both counted.
 
 ### 2 · The exact frame's wait once asked, part by part
@@ -335,10 +337,33 @@ medians, nearby X: the pause run (`lab/exact-pauses/rows-1222.jsonl`) / this tri
 * **Not separated by any row**: the check (XXH3 of 17 MB of samples), the paint and slow start sit in CLEAN's 93-122 ms;
   repair of a loss in LOSS's ~260 ms above its queue (theory: about 1 % of ~1 700 packets, ~17 losses, each at least a round
   trip when it falls at the tail). Neither is quoted as a part.
-* **A part one session adds** (read): the server sends one frame at a time, `Media::send` awaiting the whole `write_frame`
-  before the next (`link.rs:130-135`), so an ask that arrives while a fill frame waits for send-window room waits for that
-  frame to be taken in. Two sessions do not have it: the exact session's sender is idle. C's relay did not either: it
-  forwarded streams at once, with a 64 MiB send window (§2 above). Its size under E is the window's room, not measured.
+* **A part one session adds: the serial send** (read; corrected 2026-12-23 by the page's review, which found it holds J1 as
+  well as the press). `Media::send` awaits the whole `write_frame` before the session takes the next ask (`link.rs:130-135`),
+  and quinn takes a write only while there is room: "Returns the maximum amount of data this is allowed to be written on the
+  connection … `(self.max_data - self.data_sent).min(self.send_window.saturating_sub(self.buffered_data))`" (quinn-proto
+  0.11.19, `connection/streams/state.rs`, `write_limit`), the release's `send_window` quinn's default, `8 * STREAM_RWND` =
+  10 MB (`config/transport.rs`), `buffered_data` the bytes written and not yet acknowledged. Two sessions do not have it: the
+  exact session's sender is idle. C's relay did not either: it forwarded streams at once, with a 64 MiB send window (§2 above).
+  Under E it has two terms:
+  * **an ask behind a fill frame's blocked write** (the press, and J1 under a fill that resumes): at most that frame's bytes
+    over the rate, 461 127 B on `dbts_b1` (7 378 024 B ÷ 16, measured): **41, 74, 184, 205 ms** on CLEAN, LTE, LOSS, DEEP18,
+    about half that on average (derived), and only when the fill alone has filled the window;
+  * **an ask behind the exact frame's write** (J1): without a change, the time for 2.11 MB of room, up to its bytes over the
+    rate less the 100 ms to J1, **+0.09, +0.24, +0.75, +0.84 s** over PR (derived: 188, 338, 845, 939 − 100 ms), the order of
+    C's measured fault, when the window lacks room for the exact frame at the press. E therefore takes the ask's write out
+    of the session's loop (§1, *the send*): the exact frame then holds no later ask, and this term is 0 by construction.
+  **Is the window full at the press?** Read from rows, not measured directly. On C's one session, nearby X and XJ, 16 to 21
+  fill frames, 7.38 to 9.70 MB, had begun their writes before the exact ask (`aheadBytes`, every C row of
+  `one-connection-1223.jsonl`, measured): the client's run, which bounds the writer under per-frame streams
+  ([`docs/adr/stream-shape.md`](../../adr/stream-shape.md), measured). Under 10 MB, so a fill frame's write never waited for
+  the send window on these cells (derived). By the press, frame 0 and at least 1 s of transfer at PR's press goodput (2.11 MB
+  over its median: 6.5, 3.5, 1.66, 1.52 MB/s) are acknowledged, so the bytes buffered are at most 9.70 − 0.46 − 1.66 = 7.58 MB
+  on LOSS and 7.72 MB on DEEP18, less on CLEAN and LTE, and at the typical 7.38 MB at most 5.4 MB on any form (derived):
+  room for the 2.11 MB exact frame on every form, by 0.17 MB at the worst row (DEEP18) and about 2.5 MB at the typical one. So on the trial's cells both terms are
+  **predicted 0**, and the review's premise that the window is full during a fill does not hold for `dbts_b1` nearby; it
+  holds where a client's run exceeds about 10 MB less an exact frame (theory). **Not read**: Chromium's connection credit
+  (`max_data`), which could bind first; and whether that margin holds on this container. Both are
+  the pilot's first reading (§5), before the count.
 
 **Every lever, by the part it moves** (the image stays bit-exact; its encoding is not a lever):
 
@@ -346,13 +371,14 @@ medians, nearby X: the pause run (`lab/exact-pauses/rows-1222.jsonl`) / this tri
 | --- | --- | --- | --- | --- |
 | the fill's owed streams stopped on the same connection | bytes ahead in the server | the gap REL−PR: 1.3 s LOSS, 0.6-0.9 s DEEP18, none on CLEAN, LTE (measured) | 4.2-4.6 MB sent twice a press (measured) | not needed: on one connection the ask ranks above the fill's buffered streams, which is what C measured (ties PR, 0 MB twice) |
 | the fill kept behind the ask, not ended and asked again | bytes sent twice | what the server had buffered of the ended run: up to the receiver's 6 MiB (WIRE §An ask during a fill, *Proposed*) | a lab flag that exists, `fill_resumes` (`planner.rs:70-72`) | **used**: an ask `≥ N` goes before the fill and the downloader asks nothing again |
-| a send window that lets an ask in while a fill frame is blocked | the serial send above | the wait for one fill frame's room | B tied on the press and slowed jumps (measured, the pause page) | the release's window; the part reported, not tuned (§5) |
+| a send window that lets an ask in while a fill frame is blocked | the serial send above | the wait for one fill frame's room, 41-205 ms at most (above) | B tied on the press and slowed jumps (measured, the pause page) | the release's window, not tuned: predicted not to bind on the trial's cells; the exact frame's write taken out of the loop instead (§1, *the send*); both terms read (§5) |
 | less queued ahead (a smaller standing queue) | the queue | at most the queue: 20 ms CLEAN to 100-125 ms DEEP18 | as B | as today: BBR on every leg |
 | a decoder ready | decode, its start | the decoder's start, not its 42 ms; not measured | 4.3 MB a decoder idle (`claude/idle-decoders` `823a5b45f`, `dbts_a1`) | the OpenJPH decoder started with the downloader |
 | **asking before the press**, when the reader rests on a slice | **all of it**: trip, bytes, repair, decode | the whole floor and the gap, if the dwell outlasts them (0.2-1.3 s after the trigger on short round trips, [`exact-unasked.md`](exact-unasked.md) §1) | one exact frame a dwell with no press: 2.11 MB, 4.6 view frames on `dbts_b1`; 0.05-0.50 of the exact series' bytes for dwells on 5-50 % of slices (exact-unasked §3.4) | one `request_frame(N+i)`; under E it holds the fill back for its transfer, where two connections only share the link: a cost the owner accepts for a press, not yet for a dwell |
 | first bytes first | the server's buffered bytes | already so on one connection: quinn sends "data from streams with higher priority … before data from streams with lower priority" (§1 above) | none | the ranks (§3) |
 
-So once the fill is out of the way **the press is at its floor plus 0.1-0.46 s** (derived, this container), and the floor is
+So once the fill is out of the way **the press is at its floor plus 0.1-0.46 s** (derived, this container; under E plus the
+serial send's first term, predicted 0 on the trial's cells, at most 41-205 ms where the fill fills the window), and the floor is
 mostly the frame's own bytes, which no ranking moves. The one lever left on the largest part is asking before the press, a
 separate decision (its trigger needs a reader's scroll log, exact-unasked §2); not an arm here, since `#askExactAhead`
 (`controller.js:402-411`) would serve both shapes alike.
@@ -370,10 +396,12 @@ PR (measured, above), because C held the exact frame at `i32::MAX`, above every 
 | what changes | the newest ask first, or a message that re-ranks a stream | the downloader stops the exact frame's stream (`STOP_SENDING`) when the reader leaves its slice | `take_ask_priority` ranks an ask `≥ N` under every view ask and over every fill frame |
 | wire, server, client | both; newest-first breaks a group ask's order (G pipelined `request_frame`s, key frame first) and the rule "the server does not reorder" (`design.md` §Rules) | the wire has it ("a stop on a media stream ends that stream only … The server drops the rest of that frame, counts it served", WIRE §FoD messages); the client does not: `endStream({ stop })` stops only streams no one waits on (`frame-session.ts:197,298`), so a cancel on `requestFrame`, its release in the downloader and a third outcome in `#fetchExact` are new | server only, a few lines; asks keep their order inside each band |
 | sent for nothing | nothing | what left before the stop arrives (half a round trip late): about the press-to-jump time × the rate plus what is in flight, up to the frame (100 ms: 1.1 MB CLEAN, 0.63 LTE, 0.25 LOSS, 0.23 DEEP18, derived); a reader who comes back pays 2.11 MB again | nothing; the exact frame finishes after the jump and is kept |
-| J1 waits for | nothing of the exact frame's | its bytes in flight and in the queue, and the stop's round trip | its bytes already in flight and in the queue (≤ the standing queue, 20-125 ms, derived) |
+| J1 waits for | nothing of the exact frame's | its bytes in flight and in the queue, and the stop's round trip | its stream's opening, then its bytes already in flight and in the queue (≤ the standing queue, 20-125 ms, derived). The opening waits for the exact frame's write unless that write is out of the session's loop (§2: +0.09 to +0.84 s where the window lacks room for it, predicted 0 on the trial's cells), and for a fill frame's blocked write (at most 41-205 ms, predicted 0 there) |
 | the press waits for | — | — | view asks already sent and not yet out (at a press the reader rests: few) |
 
 **The band is the simplest**: server only, no wire, nothing thrown away, and it keeps the frame for a reader who returns.
+It cures J1 only with the ask's write out of the session's loop (§1, *the send*): a rank orders bytes already written, and
+J1's stream does not exist while the session awaits the exact frame's write.
 None of the three helps over the WebSocket's one ordered stream, where whatever was written goes out in order: there E
 keeps a socket a series, the same URL dialled twice (§1 above concluded so for C).
 
@@ -381,22 +409,28 @@ keeps a socket a series, the same URL dialled twice (§1 above concluded so for 
 
 **E: the exact frames as indexes `N..2N−1` of the view's series**, paired by the server from `exactSeries` at open, one
 downloader and one session a page on QUIC; the press an ordinary `request_frame(N+i)` in the exact band (under the view's
-asks, over the fill); the fill kept behind it (`fill_resumes` for asks `≥ N`, nothing asked again); no pause; the OpenJPH
-decoder started with the downloader; on the WebSocket, two sockets to one URL.
+asks, over the fill); the fill kept behind it (`fill_resumes` for asks `≥ N`, nothing asked again); no pause; an ask's write
+out of the session's loop, so the exact frame's write holds no later ask; the OpenJPH decoder started with the downloader;
+on the WebSocket, two sockets to one URL.
 
 Predictions (theory; C is not E's reference: C ranked the exact frame over every ask and its relay had no serial send): the
 press **ties PR** on every form (one controller, the exact frame over the fill's buffered bytes, as C measured; the serial
-send's wait is the open term); **J1 ties PR** (it waits at most for the exact bytes in flight); the first picture **ties
+send's first term predicted 0 on these cells, §2); **J1 ties PR** (its stream opens on arrival, the exact frame's write being
+out of the loop and no fill frame's write blocked on these cells, §2; it then waits for the exact bytes in flight); the first picture **ties
 REL** (one dial at load, not two, against one more bundle opened at the session's start); bytes sent twice **near 0** on X
 (nothing re-asked); the servers' CPU at or under REL's (one session). **Refuted by**: E's press or J1 slower than PR beyond
 the margin (§5) on any decided form; or the first picture slower than REL beyond it; or link bytes on X above PR's beyond
-their interval. Any of these and the verdict above stands: two downloaders, PR the owner's choice.
+their interval. Any of these and the verdict above stands: two downloaders, PR the owner's choice. **The premise**: if the
+pilot reads a fill frame's write blocked for room at the press or at J1 (§5), the 0 above is wrong for this rig, and the
+prediction becomes E slower than PR by up to that term (41-205 ms; over the press margin on every form at its bound), said in
+the trial's page before the count; the rule then reads it as written.
 
 ### 5 · Its trial, pre-registered here
 
-Appended as row EXACT-ONE-DOWNLOADER-TRIAL and its review. Built first under lab keys, the release's defaults unchanged:
-§1's parts for E (the store's pairing a lab flag of `series-server`, the fill cap, the exact band, `fill_resumes` for asks
-`≥ N`, the downloader's index ranges, the controller's `N+i`). Its page cites this section and is pushed before the first
+Appended as row EXACT-ONE-DOWNLOADER-TRIAL and its review; it waits on the review of this section's corrections (the
+serial send, the LTE rounds). Built first under lab keys, the release's defaults unchanged: §1's parts for E (the store's
+pairing a lab flag of `series-server`, the fill cap, the exact band, `fill_resumes` for asks `≥ N`, an ask's write out of the
+session's loop with §1's test, the downloader's index ranges, the controller's `N+i`). Its page cites this section and is pushed before the first
 counted visit. QUIC only: the WebSocket not trialled.
 
 * **Arms**, Williams order (`lab/order.mjs`): **REL**, **PR** (`pause: stop`), **E**, the release's send window on every
@@ -406,15 +440,26 @@ counted visit. QUIC only: the WebSocket not trialled.
   above, the same forms, BBR on every leg, no relay; the link relay without its byte count, the bytes read from quinn's
   connection stats.
 * **Readings**: the press to *✓ Lossless*; J1; the first picture; the refill end (reported, not ruled); bytes sent twice;
-  bytes on the link (X, fill done), against PR and against REL; the servers' CPU; under E, the ask's arrival to its first
-  byte sent (the serial send).
+  bytes on the link (X, fill done), against PR and against REL; the servers' CPU; under E, for the press's ask and for J1's
+  each, its arrival, its stream opened and its write returned, and every fill frame's write that took over 1 ms, with
+  `cwnd` and `rtt_us` (`link.rs:71-73`) and quinn's `frame_tx.data_blocked` (sent only when the peer's credit binds: "Only
+  report blocking on the peer's limit, not on our own send window", quinn-proto's `write`): the serial send's two terms (§2).
+* **The pilot**, before the count, its findings written here first: (1) **the premise**: E, each form, X and XJ, three
+  visits each; a fill frame's write blocked at the press or at J1, or a `data_blocked` sent, makes §4's 0 wrong for this rig
+  and the prediction is restated before the count (§4, *The premise*). (2) **LTE's voids**: each arm, LTE X and XJ, twelve
+  visits, the link relay's byte count off; the void's cause looked for in the relay's self-timing by arm and by time, and
+  removed before the count if it is the rig's and not an arm's. Its keep rate *k* by arm sets LTE's cap: the smallest
+  multiple of 6 rounds at or over 8 ÷ (*k*<sub>E</sub> × *k*<sub>PR</sub>), so 8 paired kept rounds are expected (derived,
+  voids taken as independent between arms). At the last run's rates (PR 4 of 12, E taken as C's 3 of 12) that is **96 rounds**
+  (8 ÷ 1/12), about 576 visits and an hour at that run's 5.8 s a visit (derived). A cap over 96 rounds names LTE **not
+  decided** on this container before the count, and LTE is not run past the pilot.
 * **Rounds**: 12 of each cell, form and arm; then, form by form, rounds added in the same order while any ruled interval
-  against PR is wider than twice its margin, up to 48 rounds a form; voids counted by arm and form.
+  against PR is wider than twice its margin, up to 48 rounds a form (LTE: also while short of 8 paired kept rounds, up to the pilot's cap); voids counted by arm and form.
 * **The rule** (a tie with less to run wins): the margin is **10 % of the reference arm's median** in the same cell. E is
   proposed to the owner as the product's design if, against PR, the upper end of its 95 % interval is under the margin on
   the press (X) and on J1 (XJ); the first picture the same against REL; link bytes on X not above PR's beyond their
   interval; on each of LOSS, DEEP18, LTE and CLEAN. A form short of 8 paired kept rounds, or whose interval stays wider than
-  twice its margin at 48 rounds, is **not decided**: the verdict holds on the forms decided and names the rest.
+  twice its margin at its cap, is **not decided**: the verdict holds on the forms decided and names the rest.
 * **Against the release** the same readings, reported: E is predicted faster on LOSS and DEEP18 as C was.
 * **Fixtures and limits** as §Fixtures and limits above, less the relay: one container, headless Chromium, software decode,
   the link relay, `dbts_b1`; a mechanism's numbers, never a reader's wait.
@@ -441,6 +486,20 @@ against the code. What each required, and what was done:
 * Minor, fixed: 53-67 %; REL−PR on CLEAN and LTE; DEEP18's 0.6-0.9 s; the decoder started with the downloader; the bundle
   opened at the session's start; the levels precedent; link bytes against REL too.
 
+### The review, before the trial (2026-12-23)
+
+A blind review read this section at `d9e6158a4`; its findings are corrected in place above:
+
+* **B1, the serial send holds J1 too** (`link.rs:130-135`): a rank orders bytes already written, and J1's stream is not
+  opened while the session awaits the exact frame's write. **Fixed**: E takes an ask's write out of the session's loop (§1,
+  *the send*, with its test); §2 gives both terms with their sizes and bounds (the press's: one fill frame over the rate,
+  41-205 ms); the premise that the window is full at the press is read from rows (§2: not on these cells, by 0.17 MB at the
+  worst row, Chromium's credit not read) and made the pilot's first reading (§5); §3's J1 row, §4's predictions corrected.
+* **M1, §5 unlikely to read LTE** (about 4-5 paired rounds at the last keep rates). **Fixed**: the pilot looks for the void's
+  cause and sets LTE's cap from its keep rates (§5).
+* m1, E's memory cache where OPFS refuses holds half today's room: **named** in §1 with its one-line alternative. m2, the
+  trial waits on this correction's review: **said** in §5.
+
 ### For the owner (under the new goal)
 
 You asked whether one downloader can win on simplicity once a tie counts as a win. Of the ways to get there, one stands out:
@@ -448,7 +507,11 @@ serve the lossless frames as extra frame numbers of the view's own series, so th
 "frame 50 + i" when the reader presses *Lossless*. Nothing on the wire gains a field and the separate downloader and the
 pause both go, but it is a real build in the server's store, the series' digest and the downloader. The measured
 one-connection trial already tied the pause on the press. The jump that it slowed is fixed here by ranking lossless asks
-below the view's own asks and above the background fill, a few server lines. On the wait itself: once the fill is out of
+below the view's own asks and above the background fill, and by letting the server start a later request while it is
+still handing over the lossless picture (today it waits for each picture to be accepted before it takes the next
+request): a few server lines each. On the trial's links the server has room for the lossless picture at once, so that
+second change is predicted to matter there not at all; it keeps the design sound where a larger series fills the
+server's buffer. On the wait itself: once the fill is out of
 the way, most of the lossless wait is the frame's own 2.1 MB crossing the link, which no ordering can shorten; only asking
 for it before the press, while the reader rests on a slice, removes that, at 2.1 MB a rest without a press. The next step is
 a trial of this design against today's release and the pause, pre-registered above. If it ties the pause, it is your
