@@ -12,7 +12,7 @@ Blind review (`docs/queue-measure-2026-12-22.md` §Reviews) of `claude/visit-rec
 * **m1** (the `!resuming` guard dropped): `sessionEnded`'s per-session dedupe removed fails `downloader.test.mjs` ("one end, its code and
   not its words": two `ended`), so the dedupe that now carries the guard's job is tested. **m2 to m5** done as the findings word them.
 * **The pair round's rows are what §7 says.** Linux: `lab/visit-report/rows/breaks/2026-12-24-pair.txt` has fix, bug, bug, fix, fix, bug;
-  fix one owed `silent` break 3 of 3, bug two 3 of 3, the second 4.565, 4.548, 4.571 s later ("4.6 s" holds), both waits ending at the same
+  fix one owed `silent` break 3 of 3, bug two 3 of 3, the second 4.565, 4.572, 4.571 s later ("4.6 s" holds), both waits ending at the same
   paint. macOS: both runs' committed `rows.jsonl`, `breaks.txt`, `server*.log`, `where.txt` equal the Actions artifacts byte for byte
   (17739827372, 17740392251); `breaks_summary.py` reproduces both `breaks.txt`; run 51516668722's +0.11 s and 4 182 ms recomputed
   (cut + 0.11 + 4.182 = painted 4.292 s).
