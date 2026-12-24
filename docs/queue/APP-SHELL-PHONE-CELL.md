@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:52 UTC
-heartbeat: 2026-12-24 20:53 UTC
+heartbeat: 2026-12-24 20:56 UTC
 by: URepGVHh
 outputs: claude/app-shell-phone-cell e1bc5b4b6
 
 ## Resume
 
+2026-12-24 20:56 UTC: inputs read (VS, client-cost-emulated, decision.md §4, review B2/M2, static bench on claude/middle-phone-bench). Next: run.sh edits (prebuilt APK, ADDR, CHROME, no adb root), kill reader in costs.py, workflow app-shell-phone-cell.yml building APKs (two ABIs for Compose) + emulator dry run, then pre-registrations
 2026-12-24 20:53 UTC: branch claude/app-shell-phone-cell e1bc5b4b6 (app-client-cost + release-v0 merged) pushed; next: read viewer-in-app-shell.md, app-client-cost protocol, middle-phone-bench cell 1; then CI workflow for arm64 APKs
 2026-12-24 20:52 UTC: claimed. Next: the brief.
 
