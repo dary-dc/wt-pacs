@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 01:58 UTC
-heartbeat: 2026-12-24 01:58 UTC
+heartbeat: 2026-12-24 02:00 UTC
 by: Zhgnevof
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit", or blockers with WS-CSP-PORT-443-FIX and 
 
 ## Resume
 
+2026-12-24 02:00 UTC: Rerun reproduces (rerun.jsonl: before 0 reached/1 refused, after 8/0, x2); tests pass; mutants M1-M4 killed; web's WS_URL in compose.host.yml survives deletion (no test): B1 candidate. Next: gate --quick on merged tree, line-doc size, findings.
 2026-12-24 01:58 UTC: claimed. Next: the brief.
 
 ## Result
