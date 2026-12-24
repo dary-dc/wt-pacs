@@ -883,6 +883,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24: B1 the page kept on an iPhone is relaxed and single-threaded, its decode cost unowed; B2 noticing weighed without Android's `change` and the client's dial on it) | 12-24 20:40 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 20:40 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 12-24: at `askDepth` 4 the link idles on small frames, 0.47 of 20 Mbit/s at 50 kB and 150 ms, derived; the ADR's D_min not built in the browser) | 12-24 21:30 | MESSAGES-BY-METRICS-REVIEW done | `claude/ask-depth-by-link` from `claude/release-v0`; draft PR | 12-28 12:00 |
+| ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -6916,3 +6918,19 @@ clause each. *Checked by:* the review rereading the frames; the line-doc size st
 ### NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 2026-12-24)
 
 Blind, §Reviews: B1 and B2 closed in place, nothing else changed; attack first whether Android-first still has a stated reason.
+
+### ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 2026-12-24)
+
+*Plan.* Decides: whether the browser's `askDepth` follows the link by the accepted rule D = ⌈U(1 + RTT/Tf)⌉, U 0.95
+(`docs/adr/client-window-depth.md`), in place of the fixed 4. Simplest first: (1) set it from the estimates the downloader
+already keeps (`goodput`, the session's RTT), clamped to [4, the server's 16 commands]; (2) a per-link table; ruled out if (1)'s
+estimates are absent at the dial (then 4 until the first frame lands). The fix removes the fixed constant, adds no flag.
+Checked by: a downloader test that fails at depth 4 on a 50 kB, 150 ms, 20 Mbit/s stand-in (mutated); a small-frame cell
+(about 50 kB at r150) and `dbts_b1`'s sizes on the want-message rig, A against this, interleaved, pre-registered first; the
+page `docs/design/protocol-metrics.md` §4 on `claude/messages-by-metrics` (PR into `claude/ideal-protocol`) corrected
+with the result. Nothing on a phone or the lab host.
+
+### ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 2026-12-24)
+
+Blind, §Reviews: attack first whether the depth reaches the server's bound or the control stream's credit, and whether 2.15 MB
+frames move at all.
