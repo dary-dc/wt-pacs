@@ -5,7 +5,7 @@
 use crate::cache::Cache;
 use crate::count::{self, Sent};
 use crate::decode::Decoder;
-use crate::transport::{dial, Event, Session, Windows};
+use crate::transport::{dial, dial_bounded, Event, Session, Windows};
 use crate::verify::{exact, Exact};
 use anyhow::{bail, Result};
 use bytes::Bytes;
@@ -184,6 +184,23 @@ pub async fn download(
     }
 }
 
+/// The window's downloader: `download` on one session at a time, each read at most `held` events ahead. Ends when the
+/// view drops `want`.
+#[allow(clippy::too_many_arguments)]
+pub async fn redialling(
+    url: &str,
+    hash: [u8; 32],
+    held: usize,
+    want: watch::Receiver<Vec<u32>>,
+    jobs: mpsc::Sender<Sent<Job>>,
+    done: mpsc::UnboundedReceiver<Sent<Done>>,
+    cache: Option<Arc<Cache>>,
+    depth: usize,
+) -> Result<()> {
+    let session = dial_bounded(url, hash, &Windows::default(), held).await?;
+    download(session, want, jobs, done, cache, depth).await
+}
+
 /// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
 /// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
 /// dialled again only once the want, which names frames not held, is not empty: an idle viewer holds no session.
@@ -360,7 +377,7 @@ impl Store {
 mod tests {
     use super::*;
     use crate::transport::tests::{serve, serve_with, temp_dir, until_up};
-    use crate::transport::{dial_bounded, Windows};
+    use crate::transport::Windows;
     use std::path::Path;
     use std::time::Duration;
 
@@ -626,6 +643,40 @@ mod tests {
         arrives(1).await;
         let asked: Vec<serde_json::Value> = told.try_iter().collect();
         assert_eq!(dialled(&asked), 1, "not one dial for the ask: {asked:?}");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **The window's downloader answers a viewer idle past the server's idle timeout.** With the server's idle
+    /// timeout at 300 ms, a viewer that holds what it wants stays idle through three of them; a frame then wanted
+    /// arrives, and the downloader is still running.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_windows_downloader_answers_after_an_idle_timeout() {
+        let (metadata, coded) = series(4);
+        let dir = temp_dir("view-window-idle");
+        let bundle = dir.join("series.sbnd");
+        let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
+        series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
+        let (url, hash) = serve_with(&dir, &bundle, &["--max-idle-timeout-ms", "300"]).await;
+        let windows = Windows::default();
+        until_up(|| dial(&url, hash, &windows)).await.close();
+        let (want, wanted) = watch::channel(vec![0]);
+        let (jobs, mut queued) = mpsc::channel(4);
+        let (done, finished) = mpsc::unbounded_channel();
+        let downloader = tokio::spawn(async move { redialling(&url, hash, 1, wanted, jobs, finished, None, 4).await });
+        let mut arrives = async |index: u32| {
+            let job = tokio::time::timeout(Duration::from_secs(10), queued.recv()).await.expect("no frame arrived").unwrap();
+            assert_eq!(job.received("job").index, index);
+        };
+        arrives(0).await;
+        done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
+        want.send_replace(Vec::new());
+        tokio::time::sleep(Duration::from_millis(3 * 300 + 600)).await;
+        assert!(!downloader.is_finished(), "the downloader ended while idle: {:?}", downloader.await);
+        want.send_replace(vec![1]);
+        arrives(1).await;
+        done.send(Sent::now(Done { index: 1, refetch: false })).unwrap();
+        drop(want);
+        tokio::time::timeout(Duration::from_secs(10), downloader).await.expect("the downloader did not end").unwrap().unwrap();
         std::fs::remove_dir_all(&dir).ok();
     }
 }
