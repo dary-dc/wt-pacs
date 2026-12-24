@@ -1,0 +1,28 @@
+{
+ "input": 122,
+ "read": 5302853,
+ "w5m": 0,
+ "w1h": 81169,
+ "out": 24517,
+ "requests": 65,
+ "side_requests": 0,
+ "start_load": 44244,
+ "peak_context": 110580,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.2008,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T10:27:16.026Z",
+ "through": "2026-12-24T11:03:58.977Z",
+ "session_id": "b3be4d0c-51cf-528f-8708-6e831e16bf6f",
+ "line": "usage: 65 requests (0 subagent), read 5303k, write 0 5m + 81k 1h, input 122, output 25k, start load 44k, peak context 111k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$2.20 at list price, claude-opus-5-5, through 2026-12-24 11:03 UTC",
+ "branch": "claude/nearby-strip-design",
+ "remote_session": "cse_01BSzJn1Kxe5bFUqCX2L3piC",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
