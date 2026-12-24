@@ -52,7 +52,10 @@ the same in both orders; on a switch with a frame owed the reader's wait ties (+
 `switch_cases.py`); beyond seven shared parts the move adds two, make-before-break four. It flips to the move below about
 8 Mbit/s for a 607 kB frame (or to an ask by offset), and to the reconnect when moves fail unseen in over 3 % of switches,
 on an iOS client on the system's own QUIC, or behind a balancer by address and port. A change of address family can come
-with Wi-Fi's loss; a check of the new network before moving makes it a dial.
+with Wi-Fi's loss; a check of the new network before moving makes it a dial. How often
+([`evidence/switches-how-often.md`](evidence/switches-how-often.md), sources and *derived*): 0.74–2.53 switches an hour,
+all hours; the move saves at most 0.042 s per reading hour over make-before-break at those rates, and no rate changes the
+order, only a wait's own cost.
 
 * On the system's word that the connection's network is going or gone, dial a new connection on a socket bound to the
   new network; every ask not yet answered is asked again there. It does not move its connection.

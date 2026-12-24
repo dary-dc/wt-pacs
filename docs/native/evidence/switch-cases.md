@@ -107,9 +107,12 @@ address/port 4-tuple to direct traffic."
 
 ## 2. How often
 
+Widened 2026-12-24 in [`switches-how-often.md`](switches-how-often.md): every case's published rate, the seconds an
+hour each order saves, and the visits that would settle it.
+
 | case | how often | label | what would tell us |
 | --- | --- | --- | --- |
-| Wi-Fi ↔ mobile | "auto switch occurred on average 2.53 times per hour", 89 Android users, up to 10 days (Hyun et al., *Measuring auto switch between Wi-Fi and mobile data networks in an urban area*, CNSM 2016) | **secondary**: the abstract's figure as indexed by a search; the full text was refused (HTTP 403, a challenge page), so the sentence is not quoted from the paper and its hours are all hours, not reading hours | the switch count per visit (below) |
+| Wi-Fi ↔ mobile | "auto switch occurred on average 2.53 times per hour", 89 Android users, up to 10 days (Hyun et al., *Measuring auto switch between Wi-Fi and mobile data networks in an urban area*, CNSM 2016) | *source*, the abstract only (quoted from its index record 2026-12-24, [`switches-how-often.md`](switches-how-often.md) §1; the full text refused, HTTP 403); its hours are all hours, not reading hours; a 2010 study gives 0.74 an hour (*derived*, the same page) | the switch count per visit (below) |
 | of those, abrupt against fading | **not known** | — | `onLosing` before `onLost`, counted by the app |
 | a frame owed and not held at a switch (`owed`) | **not known**; *nearby* covers every switch once filled on the fixtures (*FV* §2), so it is the share of switches in a series' first seconds or during a jump | *theory* | the visit record's frames and presses with times |
 | a new address, the same network | **not known** | — | — |
