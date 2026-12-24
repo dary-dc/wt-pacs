@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 16:15 UTC
-heartbeat: 2026-12-24 16:18 UTC
+heartbeat: 2026-12-24 16:20 UTC
 by: fzf5vso5
-outputs: (none yet)
+outputs: claude/release-redial-fill-once-review 06c42fd83 (merged tree for CI)
 
 ## Plan
 
@@ -16,6 +16,7 @@ naming any step this container cannot run. Ends "ready to merge: branch, commit"
 
 ## Resume
 
+2026-12-24 16:20 UTC: 16:47 Merged tree 06c42fd83 (release-v0 c5089e005 + 108296801) pushed to claude/release-redial-fill-once-review for CI's gate; local gate stops at WASM prereq; by hand on it: comment budget, line-doc sizes, downloader test x3, consumer, cache, controller green; links 3 unresolved, same 3 on release-v0. Next: wait CI gate run on 06c42fd83 (gh api repos/dary-dc/wt-pacs/actions/runs?head_sha=06c42fd83825c7c02bda95263427fe48c47bc839), write findings, ledger.py done.
 2026-12-24 16:18 UTC: 16:31 Numbers recomputed from rows-1224 and diagnostic-99 (REL 1.292 [1.125,1.750], FIX 1.062 [1.000,1.292]; extras 7 [3,18] vs 1.5 [0,7]); protocol 462e0f0d6 before rows 932aaa36a; dfabd2a27 adds only a field. Next: gate on scratch merge /tmp/wt-merge (release-v0 c5089e005 + 108296801, merge 276fe9778): scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/REDIAL-FILL-ONCE-REVIEW/gate.log
 2026-12-24 16:17 UTC: 16:24 Test reruns: passes on 108296801, fails on release downloader (13x 48-63, groups of 8, both dials); mutant no-issueFill fails; mutant unconditional issueFill survives the suite (pre-existing condition, minor). Next: measurement recompute, gate on merged tree in scratch worktree /tmp/wt-merge.
 2026-12-24 16:15 UTC: claimed. Next: the brief.
