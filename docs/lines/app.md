@@ -32,7 +32,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 * **Computers** (2026-12-24): [`../app/evidence/app-on-computers.md`](../app/evidence/app-on-computers.md), seven ways
   (Electron, Tauri 2, the system web view held directly, a browser with a local program, the phone's app on the
-  computer, none in version 1, the browser kept); theory from official pages; `claude/app-on-computers`, a draft PR into
+  computer, none in version 1, the browser kept); theory from official pages; `claude/app-on-computers`, draft PR 831 into
   `claude/app-options`; its blind review next.
 
 ## Owed
