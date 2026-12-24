@@ -81,6 +81,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 02:16 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
 | SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 02:16 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
+| CINE-LOG-ON-ASK (appended by SIMPLIFY-SEARCH-12-24, 12-24) | 12-24 02:30 | — | `claude/cine-log-on-ask`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| CINE-LOG-ON-ASK-REVIEW | 12-24 02:30 | CINE-LOG-ON-ASK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -5559,6 +5561,20 @@ lines, its test, and what it would cost a reader. One page; nothing built.
 
 Blind, §Reviews.
 
+
+### CINE-LOG-ON-ASK (appended by SIMPLIFY-SEARCH-12-24, 2026-12-24)
+
+*From* `docs/proposals/next-simplifications.md` §3 item 2 on `claude/simplify-search-1224`: `Cine.log` (`client/view/clock.js:9,34`) keeps one
+object a painted frame for the whole cine, read only by the lab's `view.cine()` (`lab/viewer/levers.js:89`); derived about 6–11 MB of the
+view worker's heap an hour at 30 fps, not measured. *Plan.* The simplest form: `Cine` takes `log` as an option, `null` by default, and `tick`
+pushes only into an array; `view-worker.js` passes one only when the lab's cine call was asked at `play` (the door `design/api-v0.md` D2 picks,
+else the existing `cine` intent). Removes the per-paint allocation from every reader's cine; adds no flag. *Checked by:* `clock.test.mjs`, 1 000
+ticks with no log hold nothing and with one hold 1 000 (mutated: pushing unconditionally fails); the lab's levers page still reads its draws;
+the gate; the heap of one 10-minute cine before and after, interleaved, on the gate's Chromium, quoted as a container's (behaviour, not a phone's).
+
+### CINE-LOG-ON-ASK-REVIEW
+
+Blind, §Reviews.
 
 ### WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 2026-12-24)
 
