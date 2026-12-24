@@ -1,8 +1,8 @@
 # Client
 
-Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
-`LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
-[`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: `claude/work-ledger:docs/queue/`
+`{LINE-DOCS-CLIENT,CLIENT-TRIM,CLIENT-TRIM-FIX}/map.md`. The product:
+[`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md), its open questions; [`evidence/`](../client/evidence/).
 
 ## Plan
 
@@ -23,12 +23,11 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 ## In flight
 
-12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+12-22: the reviewed fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Waiting on the owner: the two APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
-Safari holds 15 s per 2 paints (PRs 726, 731, 742, [`where-safari-holds-the-asks.md`](../client/evidence/where-safari-holds-the-asks.md)): the worker's hand-off on `claude/safari-bitmap-handoff`.
+Safari's 15 s hold: the bitmap hand-off, PR 796 ([evidence](../client/evidence/bitmap-hand-off.md)).
 
 **Known, not carried by a row:**
 

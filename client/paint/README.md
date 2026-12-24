@@ -59,6 +59,10 @@ image the canvas is opaque black.
 window change repeats pass 1 without an upload; a view change repeats only pass 2. The textures are kept while the
 frame's size and format hold, a new frame uploading into them; the table is built and uploaded again only when its key
 changes: the window, the photometric, the rescale, and the frame's bits, sign, components and depth cut, never its samples.
+Pass 2 draws into a WebGL2 canvas of the worker's own; each paint, a null frame's and a refusal's included, ends by handing
+that canvas's drawing buffer to the page's transferred canvas as an `ImageBitmap` (its `bitmaprenderer` context), which
+leaves the buffer opaque black for the next. Safari's read of a transferred WebGL canvas holds its worker about 15 s; this
+hand-off does not ([`bitmap-hand-off.md`](../../docs/client/evidence/bitmap-hand-off.md)). A readback reads the buffer before the hand-off.
 
 **A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
 `MAX_TEXTURE_SIZE` nor `MAX_VIEWPORT_DIMS` (WebGL2 promises a texture of 2048, and "If width, height, or depth exceed the
@@ -117,9 +121,9 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | `NEAREST` in place of `LINEAR` | no exact cell (1:1 samples texel centres); 20 fractional cells move, the fractional pan's \|Δ\| 1 → 26 |
 | the window after the filter | no exact cell; 10 fractional cells move, \|Δ\| 1 → 8 |
 | the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
-| no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
+| no size limit; the height unbounded; a frame at the limit refused; the cleared canvas not handed off on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
-| the table's key without bits; without sign; the kept frame texture not bound before its upload | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry) |
+| the table's key without bits; without sign; the kept frame texture not bound before its upload; the paint not handed off | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry, read from the shown canvas) |
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the
