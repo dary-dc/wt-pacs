@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 05:46 UTC
-heartbeat: 2026-12-24 06:03 UTC
+heartbeat: 2026-12-24 06:08 UTC
 by: gvcjFZAJ
-outputs: (none yet)
+outputs: claude/one-server-pair, e9e576fbf, PR 811 (reviewed, ready to merge after M1); CI branches claude/release-one-server-pair, claude/release-one-server-pair-mutant
 
 ## Plan
 
@@ -22,3 +22,13 @@ Blind code review (§Reviews) of PR 811, `claude/one-server-pair` e9e576fbf, aga
 2026-12-24 05:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. Ready to merge: claude/one-server-pair, e9e576fbf (PR 811), once M1's trim lands.
+Checked (run): the diff against the page's list, nothing outside the brief, server-start.sh untouched; compose/runner/arms/ceiling/h3/server_start/entrypoint tests and the comment budget pass; git grep for the removed names empty.
+CI (run): e9e576fbf pushed as claude/release-one-server-pair, run 51521301953: deploy green, check_equivalence "equivalent on 21 paths, 26 hidden", both ids' metadata and transport served, the CSP naming one server; lab and native green; product red at the line-doc step only (M1).
+Mutants redone, each killed: exact back (compose.yml, compose.host.yml), --remove-orphans dropped, extra words, path-stats' branch, and the template's /wt/<id>/ location removed (5cc5339b4 on claude/release-one-server-pair-mutant, run 51522992186: NOT equivalent).
+M1: docs/lines/release.md 12 905 bytes, over 12 288 (release-v0's is 12 280); the line-doc minor this file gathers, but the merged tree's gate is red until it is trimmed ~620 bytes.
+m1: runner_test refuses `pair a b` only by its word count; `pair` alone put back in the mode regex survives; add ["pair"] at runner_test.py:396.
+m2: R5's nginx arm (n1) right by reading, not run (no nginx or R5 fixtures here); owed at R5's next run. n1, n2 wording and a test nit.
+Findings: docs/queue/ONE-SERVER-PAIR-REVIEW/findings.md. No line doc changed: the release line doc is over its size and the output branch is not this row's.
+For the owner, in plain words: the change removes the second server the deploy started only to serve a pair's lossless copy; the one server already serves both series by name under EVERY_SERIES, and CI's web-image check confirms the page finds both series' files and its security policy names one server. Before merging, the release line doc needs about 620 bytes cut, or the gate stays red.
