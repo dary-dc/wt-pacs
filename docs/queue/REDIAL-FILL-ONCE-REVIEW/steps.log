@@ -1,0 +1,30 @@
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== bash -c 'for f in docs/lines/*.md; do n=$(wc -c <$f); ((n>12288)) && echo OVER $f $n; done; echo sizes-checked'
+sizes-checked
+exit 0
+== python3 scripts/check_links.py
+.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 520 files, 5320 links, 6486 backticked paths (439 named beside their commit or removal); 3 unresolved
+exit 1
+== node client/transport/downloader.test.mjs
+ a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok
+exit 0
+== node client/transport/downloader.test.mjs
+ a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok
+exit 0
+== node client/transport/downloader.test.mjs
+ a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok
+exit 0
+== node client/transport/consumer.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+exit 0
+== node client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+exit 0
+== node client/view/controller.test.mjs
+controller: 83/83 passed
+exit 0
