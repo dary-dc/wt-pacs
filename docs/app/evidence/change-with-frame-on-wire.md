@@ -89,3 +89,31 @@ door pacing its chunks 500 ms apart, so the body is on the wire for the whole fi
 Every fill one request, 60 of 60 frames whole; the longest silence across a change 1.0–2.1 s, two of the door's
 500 ms paces and the move. Nothing was asked again; what QUIC itself retransmitted is not counted (no byte counter on
 that run). What it lacks: not the product's viewer, and random bytes, not frames a decoder reads.
+
+## The port, counted run (measured 2026-12-24)
+
+Run `51510111210` at `884774e2c`, 6 pairs in the seeded order, the image's own WebView (133); the bucket at 4 844 kbit/s
+(the series' 67.8 MB over 56 frames, 2 s a mean frame). Rows: [`run-51510111210-884774e2c/port/`](change-with-frame-on-wire/run-51510111210-884774e2c/port/)
+(`verdict.jsonl` is `verdict.py port` on them). Every change on the wire by the rule: 225–321 KiB of the frame had left
+when the change returned, the frame not arrived. No miss.
+
+| change | on the wire | painted | `received` up by one, `not exact` 0 | bytes sent for the ask ÷ the twin's |
+| --- | --- | --- | --- | --- |
+| Wi-Fi lost (slice 20) | 6 of 6 | **0 of 6** within the page's 20 s | 0 of 6: `received` unchanged | 1.000 (6 of 6) |
+| Wi-Fi back (slice 40) | 6 of 6 | 6 of 6, 1 609–1 618 ms (twin: 1 564–1 613) | 6 of 6 | 1.001 (6 of 6) |
+
+**At Wi-Fi's loss the frame is lost, not asked again.** In every change visit the page's status ends `error: frame 19:
+frame 19 unavailable: truncated: 262136 of 1262421 bytes`: the stream ended short when the shell's socket died, and
+the downloader took that as the frame's failure (`docs/CLIENTS.md` §A truncated frame is a failure: the refusal path),
+not as the session's loss, which would have owed it to the re-dial. The relay sent the whole frame to the dead socket
+(1.000 of the twin's bytes), so the reader paid the bytes and got nothing. The next slice, asked on the new link, was
+painted exact: the port re-dials, it only drops the frame in flight. Whether slice 20 is ever painted later was not
+asked (the visit moves on to slice 40).
+
+**At Wi-Fi's return nothing is lost**: the socket on cellular stayed up, the frame arrived on it in its twin's time,
+1.001 of its bytes.
+
+**Meanwhile** (a screenshot 1 s after each change): the view black in 12 of 12 change screenshots, the slider at the
+asked slice; the plain twin's kept here (pair 1) at the same
+moment still shows a picture. In some, the emulator's own *System UI
+isn't responding* dialog is over the view (the emulator's, not the app's).
