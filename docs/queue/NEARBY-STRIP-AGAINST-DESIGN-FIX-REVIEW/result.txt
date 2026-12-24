@@ -1,0 +1,8 @@
+Done 2026-12-24: no blocker. Ready to merge: claude/nearby-strip-design, abd422761 (PR 799, draft; not merged). Findings: `docs/queue/NEARBY-STRIP-AGAINST-DESIGN-FIX-REVIEW/findings.md`.
+B1 closed: `promised`, `mismatch`, `heldAt` byte-identical to `30a0ae86c`'s; only `g 8 split` exempted, its count 1 153 and reading-down-only asserted; mutants redone (rounding up too 2 857, none 0, a 2:1 promise 2 110 at g 1): each fails. §1, §2 and design.md's line corrected in place.
+M1 closed: two variants built here (want() on every call; order recomputed, nothing set) each give the committed g 1 and g 4 wants and progress exactly and fail only *frames landing compute no want order*.
+m1 closed: `toward < 0`; rows' held and strip identical at 9 588 places. Nothing outside the brief changed.
+Rerun: four test files pass at abd422761 and on a clean scratch merge onto claude/release-v0; WINDOW_ROWS=1 reproduces the raw rows byte for byte; comment budget ok; links: the release's 3; line docs within 12 288 bytes (client.md 12 285).
+Not run: the full gate (WASM prerequisite); no CI on the branch. n1, n2 minors in the findings.
+Fixtures: node 22 on a cloud container, the stand-in transport and decoders; nothing in a browser or on a phone; counts derived.
+In plain words, for the owner: the fix does what the review asked; the test checks the rule as first written and counts the one downward difference as a design choice. Nothing the viewer holds changed. Owner decision: keep the downward split (fewer decodes) or ask for 3:1 there too.
