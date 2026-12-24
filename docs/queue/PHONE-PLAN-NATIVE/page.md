@@ -21,6 +21,13 @@ page*), `claude/app-client-cost` `10d5d65d8` (`docs/app/evidence/client-cost-emu
 (`docs/phone-rows/raw/2026-12-22/phone-sitting-1/viewer-switch-0318beb2d.jsonl`, ledger), from which B1's figures were
 recomputed here and hold.
 
+**Corrected in place 2026-12-24 by PHONE-PLAN-NATIVE-FIX-2** against `docs/queue/PHONE-PLAN-NATIVE-FIX-REVIEW/findings.md`
+(B1, M1, m1, m2; m3 is passed to PHONE-SWITCH-FRAMES-OWED-REVIEW in §B1's list), each change marked *(corrected 12-24 by
+PHONE-PLAN-NATIVE-FIX-2, finding)*. Read for it, besides the above: `claude/phone-switch-frames-owed` at `f72fc0a72`
+(`docs/client/evidence/frames-owed-at-a-network-loss.md`, *cell O's page*, and `lab/phone/viewer_cells.py`). m1 (ten report
+clicks a second during the fill measured) goes with this page's own polling: cell O reads once, on a DevTools connection
+of its own.
+
 **Every cell below states what makes a round of it void.** A result that could not show the thing asked is not valid
 (the owner, 2026-12-24): a void round is reported and not counted, and a cell whose valid rounds fall short of its `n`
 gives no verdict.
@@ -30,16 +37,18 @@ gives no verdict.
 | order | sitting | what it decides | minutes (*derived*) | mobile GB (*derived*, upper) | lab host | Android only? |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **A. The page inside an app, Wi-Fi** | whether the page kept in an app shell carries frames, paints exactly, and at what memory and processor against Chrome and Compose; whether the phone kills it at a large series; which local link carries frames; the decoders' count and the hardware view, in Chrome and in the WebView; whether the page's WebSocket serves a reader whose network drops UDP | 230–270 | 0.05 | held for A1, A3, A5 | yes, all of it |
-| 2 | **B. The network change** | what a default reader pays when the network drops with frames still owed (the repaired cell), and how soon the browser recovers; how late an app hears of the change; the native first version against migration, plain and with a keep-alive | 245–275 | 5.5 (6.7 with a 0-RTT arm) | held for N only | yes, all of it |
+| 2 | **B. The network change** | what a default reader pays when the network drops with frames still owed (the repaired cell), and how soon the browser recovers; how late an app hears of the change; the native first version against migration, plain and with a keep-alive | about 245 | 5.5 (6.7 with a 0-RTT arm) | held for N only | yes, all of it |
 | 3 | **C. The server's congestion controller** (unchanged, the 12-23 sheet §C) | which controller the server ships: it sits under every transport, the native one included | about 90 | 3.5 | held | the phone is; the answer is the server's |
 | 4 | **R. The release over mobile data** (browser) | whether the V0 release has a fault on a phone over mobile data | about 40 | 0.5 | no hold, the deploy up | yes |
-| | **A, B, C** | | **about 9.4–10.6 h** | **9.0** | | |
-| | **all four** | | **about 10.1–11.3 h** | **9.5** | | |
+| | **A, B, C** | | **about 9.4–10.1 h** | **9.0** | | |
+| | **all four** | | **about 10.1–10.8 h** | **9.5** | | |
 
 *(corrected 12-24, m2, m3, M3, M4, M5)* A's minutes were 150–210 where its parts summed to 170–210; they are now its parts
 with A3's second series and A5 (30 + 35 + 90 + 60–100 + 15). A holds the lab host: A1's frames come from its
 `series-server --raw-quic` (APP-SHELL-PHONE-CELL's brief), and so do A3's and A5's. B adds `F` beside `D1` and the
-keep-alive arm to N. V is dropped (below).
+keep-alive arm to N. V is dropped (below). *(corrected 12-24 by PHONE-PLAN-NATIVE-FIX-2, the fix review's m2)* B's
+minutes were 245–275 where its parts give 245 (B1 55 + B3 190; B2 costs none of its own); the upper 30 was not derived.
+A, B, C: 230–270 + 245 + 90 = 565–605 min; with R's 40, 605–645 min.
 
 **Dropped, each with its reason.** *H, the fill by HTTP/3 `GET`* (the 12-23 sheet §H): its `holds` outcome builds "a second
 wire" for the browser's handover, "Chromium on Android only" (*stated*, `frames-over-http3.md` §The phone cell as the 12-23 sheet quotes it); the direction keeps no second transport for a
@@ -145,7 +154,7 @@ the shell's scheme (*VS* ran simulators only: "A simulator's WebKit is not shown
 link an iPhone's web view carries at what time (S1's whole-body delivery is the Android WebView's, *measured* 12-22); its
 decode times. A simulator shows behaviour only (queue rules).
 
-## B. The network change (245–275 min, 5.5 GB)
+## B. The network change (about 245 min, 5.5 GB)
 
 **B1. The default reader with frames still owed at the loss** (the repaired cell; replaces cell S's *nearby* verdict).
 Cell S's "10 of 10: longest wait 16–21 ms, none unpainted" is **not valid** for a fill in flight: in nine of ten opens the
@@ -155,28 +164,54 @@ it out* → the native part's switch earns little at reading pace for the defaul
 decides only its finer form; *pays* → *(corrected 12-24, M1)* **the browser's recovery**, the time from the loss to the
 first rise of `view.bytes` after it, is the number set against *FV*'s 0.32–0.74 s + `D_os` (*theory*, *FV* §2, a first frame
 on the new path) and against B3's arms; a step's wait is not, being what is left once the frames held ahead are spent.
-*Design, to be pre-registered by PHONE-SWITCH-FRAMES-OWED before any counted run* *(corrected 12-24, B1: the timing and
-the check; the `2 × r_max × t` rule and its `r_max` removed, deciding nothing now)*:
-* *Why the first form failed* (*measured*, cell S's rows, recomputed here): the 10-frame window, 7,378,024 B (`view.window`,
-  `fillView.bytes`; *corrected 12-24, m1*, where this page said two groups of 8, about 7.4 MB), was whole 0.73–0.94 s after
-  the report's first picture in pairs 1–9 (`fillView.at − report.firstPictureMs`, one clock), since the fill starts before
-  the first picture; the disable command returned 0.058–0.104 s after it was issued, and Wi-Fi's address went 0.31 s after
-  it returned (*the read* l. 20, one switch). A disable at `t` ≤ 0.67 s after the first picture loses the link at ≥ 1.04 s:
-  after the window in 9 of 10 opens.
-* *Nearby*: `svc wifi disable` issued **at the first picture**, on `dbts_b1-q8-g8` (23.2 MB, 50 frames). The loss then
-  falls about 0.37–0.41 s after it, inside the 0.73 s of the fastest window (*derived*, these rows, if the 12-22 rates hold).
-* *On demand*: Wi-Fi off 0.1 s after the ask of frame 8, the head of a 3.7 MB group (*the read* §2 b's unproven case: "what
-  an ask in flight at the moment of loss pays"), judged by the same check.
-* **The check in the rows.** The driver polls the report's `view` (`held`, `window`, `bytes`, `linkFrames`) about every
-  100 ms from the first picture to the walk's end and keeps every poll in the row (no client change: they are the link's
-  counters, `controller.js` `telemetry()`). **The loss is Wi-Fi's address removal in the phone's own events**
-  (`phone_net.py`, as sitting 1 logged them), not the command. **A round whose last poll before the loss has `held =
-  window` is void.** Each row also gives the margin at the loss, (the window's first frame not held − the cursor) × 0.937 s,
-  and the recovery above, so a "rides it out" carries its scope: it hid a recovery of r s behind m s held.
-* The rule kept from cell S where it applies (≥ 9 of 10 valid *nearby* opens with no step over 100 ms or unpainted from
-  the loss to the walk's end), re-stated with the void rule in the pre-registration; opens run until 10 valid per arm or
-  14 pairs, misses reported.
-* *Mobile data:* at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*). About 55 min.
+*The design* *(corrected 12-24 by PHONE-PLAN-NATIVE-FIX-2, the fix review's B1: this page held its own void rule and timing,
+a second copy of a protocol another page holds, and its void rule read frames decoded, not arrived)*: **the cell is cell O as
+pre-registered by PHONE-SWITCH-FRAMES-OWED, `docs/client/evidence/frames-owed-at-a-network-loss.md` §2–4 on
+`claude/phone-switch-frames-owed` at `dd95330fa`** (20:59 UTC; first pushed at `4a952a94b`, §2–3 changed at `dd95330fa`, the
+page unchanged at that branch's tip `f72fc0a72`, read 21:20), or the later commit its review accepts. Its void rule reads
+frames **arrived** (`view.linkFrames`, and `view.linkOwed`, a field it adds), not decoded (*stated* there: "its `held` counts
+frames decoded into the store"). This page runs it as written and adds no rule of its own. What the cell must report besides
+its verdict, for this page's *Decides*: the recovery above, and the margin at the loss (below).
+* *Why the first form failed* (*measured*, cell S's rows, recomputed 12-24 and again here): the 10-frame window, 7,378,024 B
+  (`view.window`, `fillView.bytes`), was whole **decoded** 0.73–0.94 s after the report's first picture in pairs 1–9
+  (`fillView.at − report.firstPictureMs`: 734–937 ms, one clock; `fillView.at` is the fill report's `view.at`, taken when the
+  status line shows `fill N ms`, `viewer_cells.py` `FILL_VIEW_JS`), since the fill starts before the first picture. It had
+  **arrived** earlier, by an amount these rows cannot give: they hold no arrival time (*the read* §2 a). The disable command
+  returned 0.058–0.104 s after it was issued, and Wi-Fi's address went 0.31 s after it returned (*the read* l. 20, one switch).
+* *The timing, restated* (*derived*, these rows): a command at the first picture loses the link about 0.37–0.41 s after it.
+  That is inside the 0.73 s of the fastest window **decoded**; whether it is before the window **arrived** these rows do not
+  show (*theory*: with the first picture seen by the page and the command sent from the host over adb, it may well not
+  be). Cell O's void rule, read at arrival, decides it round by round.
+* **For PHONE-SWITCH-FRAMES-OWED-REVIEW, each point where the first review's B1 form** (PHONE-PLAN-NATIVE-REVIEW B1, the
+  amendment line of 12-24 20:55 on PHONE-SWITCH-FRAMES-OWED) **differs from cell O at `dd95330fa`**, listed, not decided here:
+  1. *When*: the first review issues *nearby*'s disable at the first picture; cell O "as the walk starts (the first step
+     after the first picture)", in `viewer_cells.py` the page's slider at slice 1 or past, polled every 20 ms
+     (`AT_THE_WALKS_START`); *not checked* whether the walk's first step falls at the first picture or one step, 0.937 s,
+     after it: the second would put the loss past every window decoded in cell S's rows.
+  2. *How often read*: about every 100 ms from the first picture to the walk's end, against one read after the command
+     returns (cell O, `atLoss`). One read gives no recovery and no margin at the loss.
+  3. *Where the loss is*: Wi-Fi's address removal in the phone's own events (`phone_net.py`), against the command's return
+     + 0.31 s, one measured lag (cell O rule 5); the phone's events are on its wall clock, the reads on the page's, a join
+     neither names with its error.
+  4. *The void rule*: the first review's `held = window` read decoded frames (the fix review's B1) and is dropped; cell O's
+     rules 3–5 read arrival.
+  5. *The rate argument*: the first review removed "window bytes ≥ 2 × 44.2 Mbit/s × `t`"; cell O §2 keeps it for *nearby*,
+     and its rule 5 rests on 44.2 Mbit/s and the 0.31 s, the two numbers that, if this phone runs faster or loses Wi-Fi
+     later, still let a round count with the window in (the fix review's m3); §2 still says "about two groups of 8, about
+     7.4 MB" where cell S's rows give 10 frames, 7,378,024 B.
+  6. *On demand*: the first review cuts 0.1 s after frame 8's ask; cell O issues the command 0.5 s before it, aiming the
+     loss at about 0.1 s into the ask.
+  7. *What is reported*: the recovery and the margin, asked in each row by the first review, are not in cell O's page.
+* *The margin at the loss* *(corrected 12-24, the fix review's M1)*: a frame on the phone but not yet decoded still paints
+  with no network, so a margin from decoded frames, (the window's first frame not held − the cursor) × 0.937 s, is a
+  **lower bound**, short by every arrived, undecoded frame, and is labelled *decoded only* where given. The margin this page
+  asks for counts frames **arrived**: (the window's first frame not arrived − the cursor) × 0.937 s. The report gives
+  arrival as counts (`linkFrames`, `linkOwed`), not which frames (*not checked* that `linkFrames` counts the window's frames
+  only), so where no read names the frames, the row gives the decoded margin, labelled, with `linkFrames` beside it.
+* The rule, the run and the stop as cell O §4: ≥ 9 of 10 valid *nearby* opens with no step over 100 ms or unpainted from
+  Wi-Fi off to the walk's end; until 10 valid per arm or 14 pairs, misses and voids reported by reason.
+* *Mobile data:* at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*; cell O's `--most-mb 650`). About
+  55 min (*theory*).
 
 **B2. How late an app hears of the change** (`D_os`, *FV* §1 and §2, "no row"). *Decides:* *FV*'s nearby depth, "`k = 1`
 covers 0.32–0.74 s + `D_os` while `D_os` < 0.19 s, `k = 2` while …" (*stated*): `D_os` under 0.19 s keeps one frame
@@ -242,18 +277,21 @@ the line added 12-24), NATIVE-FIRST-VERSION-PHONE-ARM (B3; the keep-alive arm by
 
 ## For the owner, in plain words
 
-*(rewritten 12-24 by PHONE-PLAN-NATIVE-FIX)* The phone answers the native question first. Evening one is on Wi-Fi: our
+*(rewritten 12-24 by PHONE-PLAN-NATIVE-FIX; evening two's part by PHONE-PLAN-NATIVE-FIX-2)* The phone answers the native question first. Evening one is on Wi-Fi: our
 real viewer inside a small Android app, checking that it shows every picture exactly and what memory and processor it costs
 against Chrome and against a fully native screen. That test now has a line drawn before it runs: if the phone kills the app
 on a large series, or its memory is more than two and a half times the native screen's, keeping our page inside an app is
 in doubt on Android; a kill counts against it rather than being thrown out. The same evening checks that the app still
 works for a reader whose network blocks the fast transport, plus the old link probe and the decode tests. Evening two is
 the network change. The first version of its main test would have repeated the 12-22 mistake: on these phones the
-pictures had all arrived about three quarters of a second after the first one showed, and the planned Wi-Fi cut landed
-later than that. Now Wi-Fi goes the moment the first picture shows, the records note every tenth of a second which pictures
-had arrived, the cut is timed from when the phone actually lost Wi-Fi, and any round where nothing was still on its way is
-thrown out; it also times how soon the browser starts receiving again, which is the number the app must beat. The same
+pictures were all decoded about three quarters of a second after the first one showed, and the planned Wi-Fi cut landed
+later than that. The corrected version then judged a round by the pictures the phone had finished decoding, not the ones
+that had arrived, which on your phone (where decoding is the slow part) would still have counted rounds with nothing left
+on its way. This page now keeps no rule of its own: it points at the test the building row has already written down
+before running anything, which judges each round by the data that has arrived, and lists for that row's reviewer the
+seven places where it differs from what the first review asked, among them that it reads the phone once rather than
+through the cut, so it does not yet give how soon the browser starts receiving again, the number the app must beat. The same
 evening races the app's planned reconnect, the plain one and moving the connection with and without a keep-alive. It runs
-longer now and may take two evenings. The browser viewer timings (V) are dropped: phones go to the app. About 9 GB for
+about four hours and may take two evenings. The browser viewer timings (V) are dropped: phones go to the app. About 9 GB for
 evenings one to three, of the 24.5 GB left; the iPhone stays unknown, no Apple device is at hand. Decisions for you: whether
 the release check goes first, a standby connection before N, and the ports for C.
