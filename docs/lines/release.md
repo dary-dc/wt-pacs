@@ -84,6 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
+* **Reports received by the server**, building: ADR telemetry §10 (PR 783), the owner's yes 12-24; `claude/reports-in-server-build`.
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
   choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.

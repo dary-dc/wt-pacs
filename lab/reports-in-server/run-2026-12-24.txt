@@ -1,0 +1,20 @@
+2026-12-24 ~01:10 UTC, a cloud container, rustc 1.97.0, cargo --offline against the repository's Cargo.lock (hyper 1.12.0,
+hyper-util 0.1.21, tokio-tungstenite 0.28.0, serde_json); plain TCP on 127.0.0.1:4499, no TLS, no origin check, no rate
+limit, no day file name; Node v22.24.0's WebSocket as the client. Built from sketch.rs and Cargo.toml.txt.
+
+POST /visit-report, text/plain body                         answer  kept
+{"schema":4,"from":"user","visit":"v1"}                      204     yes
+{"schema":4,"from":"automated","visit":"v2"}                 204     no
+{"schema":5,"from":"user"}                                   204     no
+{"from":"user","schema":4,"visit":"v3"}  (fields reordered)  204     yes   (today's regex does not keep it)
+not json                                                     204     no
+{"schema":4,"x":"a"*17000}  (over 16 KiB)                    413     no
+GET /visit-report                                            404     -
+WebSocket upgrade, ws://127.0.0.1:4499/id/x, "hi" sent       echoed "hi" on the same listener
+
+visits-day.log after the run:
+{"at":"now","report":"{\"schema\":4,\"from\":\"user\",\"visit\":\"v1\"}"}
+{"at":"now","report":"{\"from\":\"user\",\"schema\":4,\"visit\":\"v3\"}"}
+
+Lines (non-empty): sketch.rs 97 in all; the POST's body read, typed check and answer 25; the upgrade through hyper 19;
+the product's tungstenite handshake today (websocket.rs `session`, its origin closure and handshake) 29.
