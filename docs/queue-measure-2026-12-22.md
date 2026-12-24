@@ -722,6 +722,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
 | REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | — | `claude/reports-in-server`, §10 corrected in place, PR 783 | 12-25 12:00 |
 | REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
+| WS-TUNNEL-ONE-ADDRESS (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24: behind nginx's `/id/` tunnel every WebSocket's peer is nginx, so 16 an address caps the published deployment's WebSocket readers at 16 at once, *derived*) | 12-24 01:30 | — | `claude/ws-tunnel-one-address`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| WS-TUNNEL-ONE-ADDRESS-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24) | 12-24 01:30 | WS-TUNNEL-ONE-ADDRESS done | blind, §Reviews; not merged | 12-29 12:00 |
 
 ## The phone: one sitting
 
@@ -5476,6 +5478,21 @@ claim withdrawn; the config named as owed in §10.4 step 1. m1 to m3 if they cos
 ### REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 2026-12-24)
 
 Blind, §Reviews: B1 and B2 closed in place, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### WS-TUNNEL-ONE-ADDRESS (appended by REPORTS-IN-SERVER-DESIGN-FIX, 2026-12-24)
+
+*Found* (derived, not run; `docs/adr/telemetry-in-production.md` §10.1 (3) on `claude/reports-in-server` `316903e9e`): in published mode
+nginx's `/id/` tunnel dials `server:4433` itself, and `websocket.rs:116` admits `peer.ip()`, so every reader's WebSocket counts against one
+address: 16 at once host-wide, and from 8 each must prove its address (`admission.rs` `crowded`). *Decides:* whether the per-address bound
+holds behind the tunnel. *Plan, simplest first.* First show it: 17 WebSocket sessions through the template's nginx, the 17th refused (or
+the Result says why not and nothing changes). Then the simplest form the read allows: (1) nginx sends the reader's address
+(`proxy_set_header X-Real-IP $remote_addr`) and the server takes it only from a peer it is told is its proxy; (2) the tunnel's peer
+exempt from the per-address bound, the 256 in all kept; name what each removes and adds, and pick by §Rules' "better by its design".
+*Checked by:* the 17-session case before and after, mutated; the origin check unchanged.
+
+### WS-TUNNEL-ONE-ADDRESS-REVIEW
+
+Blind, §Reviews.
 
 ### BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 2026-12-24)
 
