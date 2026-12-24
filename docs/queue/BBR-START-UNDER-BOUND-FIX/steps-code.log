@@ -1,0 +1,26 @@
+claude/bbr-bound-first-round de04f65a5, 2026-12-24; scripts/gate.sh stops at its prerequisites here (no WASM client: client/transport/wasm/build.sh needs a wasm toolchain this container lacks); the gate's steps below run as gate.sh runs them
+== scripts/comment_budget.sh
+comment budget ok
+exit 0
+== python3 scripts/check_links.py
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 503 files, 5256 links, 6287 backticked paths (423 named beside their commit or removal); 3 unresolved
+exit 1
+== cargo test -p series-server --quiet
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.86s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo test -p series-server --features telemetry --quiet
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.83s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+== cargo check -p series-server --no-default-features --all-targets --quiet
+exit 0
+== cargo check -p series-server --features cert-compression --all-targets --quiet
+exit 0
