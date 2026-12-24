@@ -5603,6 +5603,10 @@ recovered on the cwnd the jump shares) or E's build (a send order, a rank), and 
 `claude/pr-stop-on-leave` `3c720971d` with `log.patch`: for the tail visits against the rest, frame 48's first byte against
 the exact frame's last, the losses and `congestion_events` over the jump, the send order. A build cause gets its fix, tested and
 mutated, and LOSS's J1 rerun pre-registered first; a cause in one connection is written as the reason with nothing to fix.
+*Correction (ONE-DOWNLOADER-RECOUNT-REVIEW, 2026-12-24 M1):* the rows give E's LOSS J1 as 29 of 48 at 0.62-0.98 s and
+19 of 48 at 1.23-2.23 s (PRS 0.67-1.16 s), not a third at 1.4-1.8; split the tail at 1.2 s, and correct the page's tail
+sentences and §For the owner in place (with M2 there: LOSS's press not decided, −20 [−70, +116])
+(`docs/queue/ONE-DOWNLOADER-RECOUNT-REVIEW/findings.md`).
 
 ### E-LOSS-J1-TAIL-TRACE-REVIEW
 
