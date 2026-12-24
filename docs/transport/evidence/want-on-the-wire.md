@@ -179,6 +179,16 @@ its implementation"). The review of the run above named two things C at its best
    session keeps them owed, so they land as before (the server finishes every stream it wrote,
    `docs/adr/stream-shape.md`).
 
+*Amended 2026-12-24 07:55 UTC, before the counted rows: the window on r150.* A smoke visit (SCROLL, r150, one each,
+set aside) took A+ 4.2 × A's wait at 437 500 B: the derived window does not keep r150 busy here. One A+ SCROLL visit
+a window, set aside ([`calibration.jsonl`](../../../lab/want-message/rows/calibration.jsonl), *measured*; A's
+counted median 26.5 s on r40 and 26.9 s on r150): r40 at 162 500 B 27.3 s, 325 000 B 26.9 s, 650 000 B 26.7 s; r150
+at 437 500 B 113.9 s, 875 000 B 89.4 s, 1 750 000 B 30.9 s, 2 575 000 B (one frame plus the BDP) 29.9 s. **The
+windows run: 162 500 B on r40 (as derived) and 1 750 000 B on r150**, the smallest tried within about 15 % of A; the
+cost left on r150 is A+'s to show, and C+ is read against A+. Why r150 needs four times its BDP is not known here.
+The prediction for r150 moves with it (*theory*, the same reasoning): (1 750 000 + 187 500) of 2.15 MB, so x of C+
+up to about 1.90 on r150, likely over §7's 1.17.
+
 **Arms.** A, C (as above), **C+**, and **A+** (A under the same lever, so C+ is not credited for the lever). Cells
 RETURN and SCROLL, links r40 and r150, 4 rounds, 64 visits, interleaved by `lab/order.mjs` in each link and cell; the
 same rig, fixture and server build; the lever's arms reach a second server, the same binary with the flag, through the
