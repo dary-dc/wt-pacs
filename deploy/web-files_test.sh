@@ -2,7 +2,8 @@
 # Claim: in both sets, every module path, relative or under /client/ (and /lab/ for dev), a file of the web image names is
 # a file of the image; the two transports' builds are not among them (web-files.sh), so they are the exceptions.
 # Claim: prod carries no lab/; dev carries prod's client/ byte for byte and adds exactly head.js's seven lab/ modules and the rig's
-# two paint settles, each let through both ignore files;
+# two paint settles, each let through both ignore files and copied by the Containerfile's stage that runs web-files.sh;
+# the two ignore files let the same through;
 # an unknown set or view candidate is refused.
 set -eu
 cd "$(dirname "$0")/.."
@@ -32,7 +33,11 @@ for f in $(cd "$web/dev" && find lab -type f); do
   for ignore in .containerignore deploy/Containerfile.dockerignore; do
     grep -qxF "!$f" "$ignore" || { echo "$ignore does not let $f into the build"; fail=1; }
   done
+  d=$(dirname "$f")
+  grep -qxF "COPY $d ./$d" deploy/Containerfile || { echo "deploy/Containerfile copies no $d, which dev's $f needs"; fail=1; }
 done
+lets() { grep '^!' "$1" | LC_ALL=C sort; }
+[ "$(lets .containerignore)" = "$(lets deploy/Containerfile.dockerignore)" ] || { echo ".containerignore and deploy/Containerfile.dockerignore let different files through"; fail=1; }
 for bad in "WEB_SET=lab" "VIEWS=element" "VIEWS="; do
   if env "$bad" deploy/web-files.sh "$web/bad" >/dev/null 2>&1; then echo "web-files.sh took $bad"; fail=1; fi
 done

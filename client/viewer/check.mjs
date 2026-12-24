@@ -8,6 +8,7 @@
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
+//   --without-webtransport: under --url, the page opened with `WebTransport` deleted, as Safari before 26.4 has none
 //   --telemetry-choice keep|send: the host offers reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
 //   ... --url http://host/ --restart CMD   (on demand; CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
@@ -16,6 +17,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { memoryWindow, openingWant } from "../view/controller.js";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -102,6 +104,7 @@ async function chromium() {
   const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--telemetry-choice");
+  if (process.argv.includes("--without-webtransport")) await context.addInitScript(() => delete globalThis.WebTransport);
   if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.telemetry-steps", v), visit);
   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
   return { browser, context };
@@ -511,15 +514,18 @@ async function onLeaving(name, sbnd) {
 
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
-/** Every way the page can fall short, each by name. */
-function judge(name, r, requests, codec, decoder) {
+/** Every way the page can fall short, each by name; `meta`, the series' metadata where the check served it. */
+function judge(name, r, requests, codec, decoder, meta) {
   if (r.error) return fail(`${name}: ${r.error}`);
   const say = (ok, why) => ok || fail(`${name}: ${why}`);
-  const onDemand = arg("--preset") === "on-demand";
-  // On demand the page holds what it asked, not the series.
-  const want = onDemand ? r.asked : r.n;
+  const onDemand = r.preset === "on-demand";
+  // The page holds what its preset asks: on demand, the frames asked; else the window the preset decodes. client/README.md §The viewer
+  const want = onDemand ? r.asked : r.fill;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
   say(r.exact === want, `not every frame exact: ${r.exact} exact, ${r.inexact} not, ${r.unchecked} unchecked of ${want}`);
+  const opening = meta && openingWant(r.n, { decode: Infinity, keepMs: 0 }, memoryWindow(meta), meta.lossy?.g).length;
+  if (meta && !onDemand) say(r.fill === opening, `the view decodes ${r.fill} frames at the open, not the window's ${opening}`);
+  if (r.preset === "whole-series") say(r.onDevice === r.n, `whole series: ${r.onDevice} of ${r.n} frames on the device`);
   // A step is a want, and a replaced want keeps what it asked. docs/client/evidence/frame-store-owner.md §3, *Built*
   const [a, b] = [r.n >> 1, r.n - 1];
   if (onDemand) say(r.raced === "both kept", `a replaced want did not keep the frame it asked: ${r.raced}`);
@@ -547,14 +553,17 @@ function judge(name, r, requests, codec, decoder) {
   }
   for (const b of r.readbacks ?? []) say(!b.error && b.worst === 0, `frame ${b.i} at zoom 1 differs from the CPU reference: ${b.error ?? `worst |Δ| ${b.worst}`}`);
   if (process.argv.includes("--cine")) say(r.cine >= 3, `the cine showed ${r.cine} frames in 1.5 s`);
-  if (STRIP) say(r.strip?.text === `${want} ready to show · 0 on this device · 0 on the way · ${r.n - want} not asked for · of ${r.n}`
-    && r.strip.counts === `${want} memory 0 cache 0 coming ${r.n - want} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
+  // Whole series keeps every frame past the window; wider, ten seconds of the link; the others, at most the check's own asks past it.
+  const kept = Number(/(\d+) on this device/.exec(r.strip?.text)?.[1]);
+  const keptRight = r.preset === "whole-series" ? kept === r.n - want : r.preset === "wider" || kept <= [r.n >> 1, r.n - 1].filter((i) => i >= want).length;
+  if (STRIP) say(keptRight && r.strip?.text === `${want} ready to show · ${kept} on this device · 0 on the way · ${r.n - want - kept} not asked for · of ${r.n}`
+    && r.strip.counts === `${want} memory ${kept} cache 0 coming ${r.n - want - kept} not asked` && !r.strip.hidden && r.strip.drawn && r.strip.height <= 8 && r.strip.clear,
   `the strip: ${JSON.stringify(r.strip)}`);
   const held = r.telemetry?.match(/^window: (\d+) ahead, (\d+) behind$/m);
-  if (TELEMETRY) say(held && Number(held[1]) + Number(held[2]) + 1 === r.n && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.telemetry) && /mean download \d+ ms · decode: exact \d+ ms · paint \d+ ms/.test(r.telemetry), `the telemetry panel: ${JSON.stringify(r.telemetry)}`);
+  if (TELEMETRY) say(held && Number(held[1]) + Number(held[2]) + 1 === want && /^network: (idle|\d+\.\d Mbit\/s) · \d+\.\d MB received/m.test(r.telemetry) && /mean download \d+ ms · decode: exact \d+ ms · paint \d+ ms/.test(r.telemetry), `the telemetry panel: ${JSON.stringify(r.telemetry)}`);
 }
 
-const summary = (name, r) => `${name}, client ${CLIENT}: ${r.received}/${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
+const summary = (name, r) => `${name}, client ${CLIENT}, ${r.preset}: ${r.received}/${r.preset === "on-demand" ? r.asked : r.fill} of ${r.n} received, ${r.exact} exact, routes ${JSON.stringify(r.routes)}, renderer ${r.renderer}, ` +
   `${r.fillMs === null ? "on demand" : `fill ${Math.round(r.fillMs)} ms`}, first exact on screen ${Math.round(r.firstShownMs)} ms, readbacks ${(r.readbacks ?? []).map((b) => `${b.i}:${b.worst}`).join(" ")}` +
   `${r.cine !== undefined ? `, cine ${r.cine} frames` : ""}${r.page ? `, page heard ${r.page.messages} messages, ${r.page.pixels} with pixels` : ""}` +
   `${r.cache ? `, cache: ${r.cache.read.length} of ${r.cache.held} read` : ""}`;
@@ -607,10 +616,11 @@ if (process.argv.includes("--tabs")) {
   runs.push(["hosted", r]);
 } else {
   for (const [name, sbnd, decoder] of [["series", arg("--series"), arg("--decoder")], ["pair", arg("--pair"), arg("--pair-decoder")]].filter(([, s]) => s)) {
-    const codec = metadataOf(sbnd).codec ?? "htj2k";
+    const meta = metadataOf(sbnd);
+    const codec = meta.codec ?? "htj2k";
     const { url, requests } = await host(path.resolve(sbnd), name);
     const r = await open(url);
-    judge(`${name} (${codec})`, r, requests, codec, decoder);
+    judge(`${name} (${codec})`, r, requests, codec, decoder, meta);
     runs.push([`${name} (${codec})`, r]);
     if (STRIP) await stripOnAPhone(`${name} (${codec})`, url);
     if (process.argv.includes("--phones")) {

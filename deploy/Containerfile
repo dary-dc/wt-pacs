@@ -84,6 +84,7 @@ WORKDIR /src
 COPY client ./client
 COPY lab/viewer ./lab/viewer
 COPY lab/frame-clock ./lab/frame-clock
+COPY lab/paint-settle ./lab/paint-settle
 COPY deploy/web-files.sh ./deploy/
 ARG WEB_SET=product
 ARG VIEWS=view

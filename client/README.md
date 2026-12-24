@@ -826,7 +826,12 @@ it on a series: the root [`README.md`](../README.md) §The viewer on a DICOM ser
 from the checkout, in Chromium alone, since no image serves `lab/`). It serves the bundle, opens
 the page with `?check=1` in headless Chromium, or in a stock Firefox (`--engine firefox`, `FIREFOX_PATH`), and the
 page itself runs the protocol after the fill: an ask of a delivered frame, then an ask of the last. With `--preset on-demand` it first steps the page itself: to the middle frame, the last and the middle again
-at once, then to the last twice. `--preset NAME` opens it with `?preset=NAME`; with
+at once, then to the last twice. `--preset NAME` opens it with `?preset=NAME`; the check judges the preset the page runs, so a
+`?preset=` in `--url`'s address counts as the flag does. It expects what that preset asks for: the frames the view
+decodes at the open, the memory window where the series is wider than it (where it serves the series, that count must
+match the window its metadata gives), and under *whole series* every frame on the device as well; with
+`--strip`, nearby and on demand keep nothing coded past the check's own asks. The gate's `run_check.sh` runs it, nearby and
+whole series, on 40 frames of 160×160 whose metadata says 2048×2048 at 16 bits: a memory window of 32. With
 `--tabs` (Chromium) it opens the page in one profile four times: a first tab, a second beside it, a reopen, and a
 reopen after a byte of the middle frame's kept coded bytes is flipped. `--client wasm` names the WASM client in the transport file it serves; with `--url`, the one the host's file names.
 With `--url … --restart CMD` it instead opens `?preset=on-demand`, runs CMD (which
@@ -834,7 +839,8 @@ restarts the host's server and prints its `transport=` line) after frame 0 is ex
 arrives exact with no error within 20 s (docs/ARCHITECTURE.md §An open page follows a server restart). It passes no lab parameter, so it runs the same against the web image: the result is
 read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout.content`). It fails:
 
-* a fill that did not complete, or a frame lost or refused; on demand, a frame the page asked;
+* a fill of the frames the preset decodes at the open that did not complete, or a frame lost or refused; on demand,
+  a frame the page asked; under *whole series*, a frame neither decoded nor kept on the device within 30 s;
 * any frame not exact;
 * on demand, where it steps to the middle frame twice and then the last, at once, steps that did not keep both frames
   or sent other than one `want` for each;
@@ -843,7 +849,7 @@ read off the page in Chromium and off Firefox's stdout (`devtools.console.stdout
   not fetched or, on a TS page, the WASM client's fetched (every page fetches TS's: the HTML preloads it);
 * an HTJ2K page whose requests include AV1 code, from the static host's log;
 * an AV1 page whose frames were not decoded as AV1;
-* the first, middle and last frame's readback at zoom 1 differing from the painter's CPU reference by any byte, or the
+* the first, middle and last held frame's readback at zoom 1 differing from the painter's CPU reference by any byte, or the
   last's again under another window, or that one uploading the frame again;
 * a step to a held frame that paints other than once or sends the downloader anything; a window change likewise, or
   one that uploads the frame;

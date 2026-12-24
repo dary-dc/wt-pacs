@@ -1,12 +1,12 @@
 # Client
 
-Last verified 2026-12-22 (the reviewed fixes gathered, draft #679; the longer text `git show 7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
 
-Not written: the owner's design session writes it (worker-usage.md N2) from the open items below.
+Not written: the owner's design session writes it from the open items below.
 
 ## Goal
 
@@ -19,13 +19,16 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`../lines/release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
+12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (draft #679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
+
+12-23: the viewer check expects the preset's window: `claude/check-windowed-series` (PR 773).
 
 **Known, not carried by a row:**
 
@@ -45,6 +48,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 | PR | what |
 | --- | --- |
+| #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | the demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #502 | modules revalidated on every open: dropped from V0 by the owner 12-15, left open |
@@ -58,8 +62,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each released by another merge |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 11-14 to 16 (the design's §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
@@ -77,14 +81,14 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
   real link; the visit report on a phone; `recycleAtBytes` (until an Apple device is checked,
   [`api-v0.md`](../design/api-v0.md)); the texture refusal on a GPU and a phone.
 * **Cloud cells**: the opening's timed open ([`opening-order.md`](../client/evidence/opening-order.md)); the
-  lossless-back-together probe on `dbts_b1`; a lossless slice in a browser with the exact server stopped; in a browser, the re-ask
+  lossless-back-together probe on `dbts_b1`; in a browser, a lossless slice with the exact server stopped, the re-ask
   of a lost exact ask and a group probed once; memory churn's Firefox cell; the cache's cells on the three
   DBT volumes at CLEAN and LTE, its gain cells, Firefox and a phone (cache-plan.md §11.15) and §10.4's run; a phone's
   cold read and sustained write of a 17 MB frame ([`cache-options.md`](../client/evidence/cache-options.md) §5); the web
   image's several series and a level series in the deploy image; the reports' D5 retimed and cells L, C, Y, R, D6,
   Firefox and WebKitGTK ([`report-plan.md`](../client/evidence/report-plan.md)); the visit report's delivery by how a
   page ends on each engine ([`telemetry-in-production.md`](../adr/telemetry-in-production.md) §5).
-* **The delivery comparison** ([the design](../client/design.md) §Open; no protocol yet). Theory only
+* **The delivery comparison** (the design's §Open; no protocol yet). Theory only
   ([`link-profiles.md`](../transport/link-profiles.md), 2026-11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
   wire-bound below ~470–660 if its unmeasured phone decode keeps the cloud's ratio; that decode is the first phone cell.
 * A wake before `l` asks (its phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
@@ -96,8 +100,8 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
   and on demand (MODES-ONE-WINDOW: no, by the measured rows) owes the owner's word on data used, then O1 (the window
   on ranked streams), O2 (memory), O3, O4; §14, D and K as presets (VIEW-DK-DESIGN, fixed, no blocker) owes O1 on
   today's wire and ranked streams under `bbr`, O2, O4, O5, O6 (O3 retired).
-* The view worker's open questions ([the design](../client/design.md) §Open): each one's deciding run is in its
-  evidence file; none queued.
+* The view worker's open questions ([the design](../client/design.md) §Open): deciding runs in their evidence files,
+  none queued.
 
 ## Waits for the owner
 
@@ -117,14 +121,14 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 * **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (TELEMETRY-V0-3's M2, left as built)
 * **MODES-ONE-WINDOW**: blocked for the owner after its fix loop's second round (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
-* **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
-  re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
+* **The device round** (to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
+  re-read): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
   `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
   round: the worker view worse only past a stated first-picture cost, or the first picture alone may reject it. The run
   commit's merges: PRs 376 and 378 (the 11-11 phone failures; without them their failure modes are excluded by name,
   `next-round.md` §1) and `claude/phone-round` into the unified client. `lab/phone/`: merge `claude/phone-rows` into the
   runner's branch, or carry its pieces by hand (the default). The 220-level checked hardware view (16 to 235) may be
-  explored further (the owner, 2026-11-16; its cells in `next-round.md`). The 11-11 six-octet reading is of record (the
+  explored (the owner, 2026-11-16; its cells in `next-round.md`). The 11-11 six-octet reading is of record (the
   owner, 2026-11-14); whether its two `bbr` failures withdraw it, and a cellular arm: [`transport.md`](transport.md) §Waits.
 
 ## Pointers

@@ -20,6 +20,8 @@ lab/
 !lab/paint-settle/read.js
 !lab/noise-ingest/Cargo.toml
 !lab/noise-ingest/src
+!lab/http3-get/Cargo.toml
+!lab/http3-get/src
 !lab/disk-access-bench/src/frame_cache.rs
 server/dev-cert
 client/dev-transport.json
