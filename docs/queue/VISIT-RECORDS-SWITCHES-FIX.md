@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:34 UTC
-heartbeat: 2026-12-24 04:49 UTC
+heartbeat: 2026-12-24 04:52 UTC
 by: shHVMdzD
 outputs: claude/visit-records-switches, 8964d0f0e, PR 798
 
 ## Resume
 
+2026-12-24 04:52 UTC: pushed da7fc8e9a (line doc, 12 288 bytes); CI gate run 51512496308 on claude/release-visit-records-switches (pushed, accepted) and breaks-pair-drop run 51512374776 in progress. Next: read both, commit pair rows to lab/redial-after-drop/rows/breaks-pair/, §7 result, PR 798 body, done
 2026-12-24 04:49 UTC: pushed 8964d0f0e: pair round's tools (pair.py, run.sh PAIR=1, drive.py --pair, breaks-pair-drop.yml), §7 pre-registered with the Linux A/B (fix 1 break 3/3, mutant 2 3/3). Next: read CI run breaks-pair-drop on claude/visit-records-switches (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/visit-records-switches), commit rows to lab/redial-after-drop/rows/breaks-pair/, §7 result, gate, release-* push, line doc client.md
 2026-12-24 04:36 UTC: 2026-12-24 04:36 UTC: pushed 5df2fd21f: B1 fix (connectExact without onEnded), its test mutated (restored onEnded: 2 !== 1), m1 (guard dropped, downloader tests ok), m2-m4. Next: the AV1 pair round of lab/redial-after-drop in CI (breaks-across-drops.yml), Chrome, removed-3s
 2026-12-24 04:34 UTC: claimed. Next: the brief.
