@@ -911,8 +911,8 @@ hand shows its panel and no box that claims to send. A line: `{"at": "<ISO time>
 
 What the receiver takes: a body of at most 16 KiB (a report without the reader's steps is about 1 KiB, a step about 15 bytes, and
 the page cuts its steps to fit), with no `Origin` or the page's own host's, at most 2 a minute from one address (a burst of 5) and
-**6 a minute in all** (a burst of 30). It keeps a body only if it starts `{"schema":1,` to `{"schema":4,`, holds no control byte, and
-does not start `{"schema":4,"from":"automated",` (a browser a WebDriver drives: a lab run's), so the line is at most twice the body
+**6 a minute in all** (a burst of 30). It keeps a body only if it starts `{"schema":1,` to `{"schema":5,`, holds no control byte, and
+does not start `{"schema":4,"from":"automated",` or `{"schema":5,"from":"automated",` (a browser a WebDriver drives: a lab run's), so the line is at most twice the body
 (`escape=json` writes `"` and `\` as two bytes). **The worst case a day**, anyone posting at the host's rate all day: 6 x 1440 lines of
 at most 32.8 kB, **about 283 MB** (derived from the limits; *corrected 2026-12-18*: about 71 MB at the 4 KiB body before schema 4,
 the widest line then measured 8 228 bytes, `lab/visit-report/check.mjs`). Real reports at that rate: about 8 MB without steps, about

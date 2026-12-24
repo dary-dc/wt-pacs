@@ -124,7 +124,7 @@ if part product; then
   step "deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value"
   run 1 sh deploy/entrypoint_test.sh
 
-  step "deploy: the web host keeps a report of schema 1 to 4, never an automated visit's"
+  step "deploy: the web host keeps a report of schema 1 to 5, never an automated visit's"
   run 1 "$PYTHON" deploy/visit_kept_test.py
 
   step "deploy: both servers serve the WebSocket under compose.yml, alone and with compose.host.yml, the pair's profile on"

@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, decodedCount, wantOrder } from "./controller.js";
+import { asPainted, Controller, decodedBytes, decodedCount, memoryWindow, wantOrder } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -35,6 +35,16 @@ function rig({ frames = 4, held = [], decode = Infinity, budget, wants, paint, l
   if (wants) c.store.downloader = { want: (misses) => wants.push(misses.join()) };
   return { c, painted, calls, events };
 }
+
+/** A decoded frame is one byte a sample at 8 bits or in colour, else two; the window is the whole frames of 256 MiB, unbounded with no size. */
+test("a decoded frame's bytes size the memory window", () => {
+  assert.equal(decodedBytes({ width: 2457, height: 1890, bitsStored: 10 }), 2457 * 1890 * 2);
+  assert.equal(decodedBytes({ width: 640, height: 480, bitsStored: 8 }), 640 * 480);
+  assert.equal(decodedBytes({ width: 640, height: 480, channels: 3, bitsStored: 8 }), 640 * 480 * 3);
+  assert.equal(memoryWindow({ width: 2457, height: 1890, bitsStored: 10 }), Math.floor(2 ** 28 / (2457 * 1890 * 2)));
+  assert.ok(Number.isNaN(decodedBytes({ bitsStored: 16 })));
+  assert.equal(memoryWindow({ bitsStored: 16 }), Infinity);
+});
 
 /** A window change paints the current frame again from the same frame object: nothing moves, nothing is asked. */
 test("a window change repaints the same frame with the new window", async () => {
