@@ -23,18 +23,24 @@ the way, and what *on demand* pays for an ask in flight at the loss.
 ## 2. The cell
 
 Cell O, two arms by the product's presets (`?preset=`), each open wiped, its cache off, every slice read to the last at
-one every 937 ms (`f937`), the walk starting at the first picture in both arms (no wait for a fill). The driver turns Wi-Fi
-off (`svc wifi disable`) once, and on 12 s later (as cell S's 8 s and 20 s):
+one every 937 ms (`f937`), the walk starting at the first picture in both arms (no wait for a fill). The driver issues
+`svc wifi disable` once, and `enable` 12 s after it (as cell S's 8 s and 20 s).
 
-* ***nearby***: once the walk has started and 250 ms after the first picture. On `dbts_b1-q8-g8` (23.2 MB; its window
-  about two groups of 8, about 7.4 MB) the window cannot have arrived by `t` ≤ 0.67 s at the fastest rate this phone has
-  shown, 44.2 Mbit/s (window bytes ≥ 2 × 44.2 Mbit/s × `t`, *derived*); the whole series cannot be held before 4.2 s.
-  The read's moment after the first picture is in each row (`atLoss.afterFirstPictureMs`).
-* ***on demand***: 0.1 s after the reader reaches frame 8, the head of a group of about 3.7 MB, which takes at least 0.67 s
-  at 44.2 Mbit/s (*derived*), so the loss falls inside its transfer. The row gives Wi-Fi off after frame 8's step.
+**Where the loss falls.** Wi-Fi's address goes about 0.31 s *after* the command returns (cell S's rows, *derived*), and
+the command takes its own time (each row gives it, `switches`). A command issued at frame 8's ask + 0.1 s therefore puts
+the loss about 0.6 s or more after the ask, when at 44.2 Mbit/s the 3.7 MB group is nearly in (it takes at least 0.67 s,
+*derived*): most rounds would be void. So the command is issued **before** the moment the loss is aimed at:
 
-**The check in the rows.** Just before the command, on a DevTools connection of its own, the driver reads the report's
-`view`: `window` (the frames wanted), `linkFrames` (the frames arrived), `bytes`, and **`view.linkOwed`**, added for this
+* ***nearby***: the command as the walk starts (the first step after the first picture). On `dbts_b1-q8-g8` (23.2 MB;
+  its window about two groups of 8, about 7.4 MB) the window cannot have arrived by `t` ≤ 0.67 s at the fastest rate this
+  phone has shown, 44.2 Mbit/s (window bytes ≥ 2 × 44.2 Mbit/s × `t`, *derived*); the whole series cannot be held before
+  4.2 s. The read's moment after the first picture is in each row (`atLoss.afterFirstPictureMs`).
+* ***on demand***: the command 0.5 s before frame 8 is asked (0.437 s after frame 7's step), so the loss is aimed at
+  about 0.1 s into frame 8's ask with a 0.3 s command, inside its group's transfer. The row gives Wi-Fi off after frame
+  8's step and the command's own time.
+
+**The check in the rows.** Once the command has returned (and, on demand, once frame 8 is asked), on a DevTools
+connection of its own, the driver reads the report's `view` (`atLoss`; `readFrom`, `readTo`): `window` (the frames wanted), `linkFrames` (the frames arrived), `bytes`, and **`view.linkOwed`**, added for this
 cell: the frames asked of the link whose bytes have not come (`docs/adr/telemetry-in-production.md` §8). The report had
 no count of frames on the way (its `held` counts frames decoded into the store, and on demand its `window` is one frame),
 so `linkOwed` is the smallest client field that gives it. Cell S's "steps painted after Wi-Fi off", which counts steps
@@ -49,8 +55,9 @@ A round is **void**, and left out of every measure and of the verdict, when:
 3. **no frame was owed** at the read (`linkOwed` 0);
 4. *nearby* only: its window had arrived at its own rate (`window` ≤ `linkFrames`);
 5. **what was owed could have come before Wi-Fi went**: the owed bytes (`linkOwed` × `bytes` ÷ `linkFrames`) at the
-   faster of the open's own rate (`bytes` ÷ `at`) and 44.2 Mbit/s fit in the time from the read's start to the command's
-   return plus 0.31 s, the lag from the return to Wi-Fi's address going that cell S's rows give (*derived* there).
+   faster of the open's own rate (`bytes` ÷ `at`) and 44.2 Mbit/s fit in the time from the read's start to Wi-Fi's
+   address going, taken as the command's return plus 0.31 s. A read after that moment can only undercount what was owed
+   (a frame may come over the new network), so rules 3 and 5 then err toward void.
 
 Rule 5 is stricter than the brief's "own fill rate": it voids every round the open's own rate voids, and more.
 

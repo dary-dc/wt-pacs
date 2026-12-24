@@ -483,16 +483,16 @@ AT_LOSS = {"view": {"at": 2000, "window": 16, "linkFrames": 3, "linkOwed": 13, "
 
 
 def owed_row(arm="nearby", **view):
-    return {"cell": "O", "arm": arm, "ok": True, "readFrom": 0.30, "readTo": 0.39, "atLoss": {**AT_LOSS, "view": {**AT_LOSS["view"], **view}},
-            "switches": [{"what": "disable", "issued": 0.40, "s": 0.70}, {"what": "enable", "issued": 12.7, "s": 13.0}],
-            "phases": [{"step": "f937", "from": 0, "to": 4, "startMs": 1990, "presses": []}],
-            "report": {"steps": [[1990, 1, 20], [2927, 2, 400], [3864, 3, None], [4801, 4, 30]], "errors": {}}}
+    return {"cell": "O", "arm": arm, "ok": True, "readFrom": 0.61, "readTo": 0.70, "atLoss": {**AT_LOSS, "view": {**AT_LOSS["view"], **view}},
+            "switches": [{"what": "disable", "issued": 0.30, "s": 0.60}, {"what": "enable", "issued": 12.3, "s": 12.6}],
+            "phases": [{"step": "f937", "from": 0, "to": 4, "startMs": 1000, "presses": []}],
+            "report": {"steps": [[1000, 1, 20], [1937, 2, 400], [2874, 3, None], [3811, 4, 30]], "errors": {}}}
 
 
 class FramesOwed(unittest.TestCase):
     def test_a_round_is_valid_only_with_frames_the_network_still_owes_at_the_loss(self):
-        """Void: no loss, no count, nothing owed, nearby's window already in, or the owed bytes able to land before
-        Wi-Fi's address goes at the faster of the open's own rate and the phone's fastest; otherwise valid."""
+        """Void: no loss, no count, nothing owed, nearby's window already in, or the owed bytes able to land between the
+        read and Wi-Fi's address going at the faster of the open's own rate and the phone's fastest; otherwise valid."""
         self.assertIsNone(v.void(owed_row()))
         self.assertEqual(v.void({**owed_row(), "atLoss": None}), "no loss")
         self.assertEqual(v.void(owed_row(linkOwed=None)), "no count of the frames owed")
@@ -501,16 +501,18 @@ class FramesOwed(unittest.TestCase):
         self.assertIsNone(v.void(owed_row("on-demand", window=1)), "on demand's window is one frame; its owed group decides")
         self.assertEqual(v.void(owed_row(linkOwed=1)), "what was owed could have come before Wi-Fi went", "one frame lands in 84 ms at the fastest rate")
         self.assertEqual(v.void(owed_row(linkOwed=3)), "what was owed could have come before Wi-Fi went", "the phone's fastest rate, not the open's slower own")
-        self.assertEqual(v.void(owed_row(at=100)), "what was owed could have come before Wi-Fi went", "the open's own rate where faster")
-        self.assertEqual(v.void(owed_row(linkOwed=8)), "what was owed could have come before Wi-Fi went", "the address goes 0.31 s after the command returns")
+        self.assertIsNone(v.void(owed_row(linkOwed=5)))
+        self.assertEqual(v.void(owed_row(linkOwed=5, at=100)), "what was owed could have come before Wi-Fi went", "the open's own rate where faster")
+        self.assertEqual(v.void(owed_row(linkOwed=2)), "what was owed could have come before Wi-Fi went", "the address goes 0.31 s after the command returns")
         late = owed_row()
         late["switches"][0]["s"] = 1.5
         self.assertEqual(v.void(late), "what was owed could have come before Wi-Fi went", "a slow command leaves time for the owed frames")
 
     def test_the_waits_across_the_loss_start_at_the_command_on_the_reads_clock(self):
-        """Wi-Fi off is the read's openMs plus the command's issue after the read; frames-held-by-steps is not reported."""
+        """Wi-Fi off is the read's openMs less the time from the command's issue to the read; frames-held-by-steps is not reported."""
         m = v.across_loss(owed_row())
-        self.assertEqual(v.wifi_off_ms(owed_row()), 2010)
+        self.assertEqual(round(v.wifi_off_ms(owed_row())), 1600)
+        self.assertEqual(round(m["O: the command's own time, ms"]), 300)
         self.assertEqual((m["O: longest wait before the switch, ms"], m["O: longest wait across it, ms"]), (20, 400))
         self.assertEqual((m["O: steps across it over 100 ms"], m["O: steps across it passed by unpainted"]), (1, 1))
         self.assertEqual((m["O: frames owed at the loss"], m["O: window at the loss"]), (13, 16))
@@ -519,12 +521,12 @@ class FramesOwed(unittest.TestCase):
     def test_on_demands_loss_is_timed_from_frame_8s_ask(self):
         row = owed_row("on-demand")
         row["report"]["steps"][3][1] = 8
-        self.assertEqual(v.across_loss(row)["O: Wi-Fi off, after frame 8's ask, ms"], 2010 - 4801)
+        self.assertEqual(round(v.across_loss(row)["O: Wi-Fi off, after frame 8's ask, ms"]), 1600 - 3811)
 
     def test_the_rule_counts_void_rounds_apart_and_gives_nearbys_verdict_from_ten_valid(self):
         """Void rounds are named and left out of the verdict; nearby rides out the loss with 9 of 10 valid unharmed."""
         clean = owed_row()
-        clean["report"]["steps"] = [[1990 + 937 * k, k + 1, 20] for k in range(4)]
+        clean["report"]["steps"] = [[1000 + 937 * k, k + 1, 20] for k in range(4)]
         opens = [clean] * 9 + [owed_row()] + [owed_row(linkOwed=0)] * 2 + [owed_row("on-demand")]
         lines = v.owed_rule(opens)
         self.assertEqual(lines[0], "O nearby: 10 valid, 2 void: 2 no frame owed")
@@ -540,11 +542,11 @@ class FramesOwed(unittest.TestCase):
         self.assertFalse(v.owed_enough(rows + [{**owed_row("on-demand", linkOwed=0), "kind": "open"}]), "a void open does not count")
         self.assertTrue(v.owed_enough(rows + [{**owed_row("on-demand"), "kind": "open"}]))
 
-    def test_wifi_goes_off_after_the_condition_and_its_delay_with_the_view_read_first(self):
-        """The condition is polled on a connection of its own; the read lands before the disable, Wi-Fi back on later."""
+    def test_wifi_goes_off_after_the_condition_and_its_delay_and_the_view_is_read_once_the_command_returns(self):
+        """Both conditions are polled on a connection of its own; the disable, then the read once the second holds, Wi-Fi back on later."""
         b, order = FakeBrowser(), []
         b.switch_wifi = lambda what: order.append(what)
-        answers = iter([False, False, True])
+        answers = iter([False, False, True, False, True])
 
         class Loss:
             def call(self, method, **params):
@@ -555,13 +557,14 @@ class FramesOwed(unittest.TestCase):
                 return {"result": {"value": next(answers)}}
 
         with mock.patch.object(v.devtools, "Page", lambda url, timeout: Loss()):
-            got = v.losing(b, "ws://x", ("cond", 0.05), back_s=0.05)
+            got = v.losing(b, "ws://x", ("cond", 0.05, "read"), back_s=0.2)
             time.sleep(0.5)
             got = got()
-        self.assertEqual(order, ["read", "disable", "enable"])
+        self.assertEqual(order, ["disable", "read", "enable"])
         self.assertEqual(got["atLoss"], AT_LOSS)
-        self.assertGreaterEqual(got["readFrom"], 0.09, "two false answers 20 ms apart, then the 50 ms delay")
-        self.assertLessEqual(got["readTo"], got["switches"][0]["issued"])
+        self.assertGreaterEqual(got["switches"][0]["issued"], 0.09, "two false answers 20 ms apart, then the 50 ms delay")
+        self.assertGreaterEqual(got["readFrom"], got["switches"][0]["s"] + 0.02, "the read waits for its own condition")
+        self.assertAlmostEqual(got["switches"][1]["issued"] - got["switches"][0]["issued"], 0.2, delta=0.03)
 
     def test_a_loss_never_reached_leaves_wifi_enabled_and_no_read(self):
         b = FakeBrowser()
@@ -571,7 +574,7 @@ class FramesOwed(unittest.TestCase):
                 return {"result": {"value": False}}
 
         with mock.patch.object(v.devtools, "Page", lambda url, timeout: Never()):
-            got = v.losing(b, "ws://x", ("cond", 0))
+            got = v.losing(b, "ws://x", ("cond", 0, "true"))
             time.sleep(0.1)
             got = got()
         self.assertNotIn("atLoss", got)
@@ -582,7 +585,7 @@ class FramesOwed(unittest.TestCase):
         """Cell O's nearby starts its walk at the first picture, not the fill; the read and both switches are in the row."""
         b = FakeBrowser()
         page = FakePage(seen={"firstPictureMs": 900.0, "fillMs": None, "errors": [], "hidden": False}, at_loss=AT_LOSS, step_s=0.3)
-        row = opened(page, {**v.CELLS["O"][0], "loss": ("true", 0)}, b)
+        row = opened(page, {**v.CELLS["O"][0], "loss": ("true", 0, "true")}, b)
         self.assertTrue(row["ok"], row.get("failure"))
         self.assertFalse([p for m, p in page.calls if "__cells.fillMs !== null" in p.get("expression", "")], "no wait for a fill")
         self.assertEqual(row["atLoss"], AT_LOSS)

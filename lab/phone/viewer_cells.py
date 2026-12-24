@@ -45,10 +45,10 @@ def arm(name, steps, client="ts", delivery="view", during="", opts=None, wipe=Tr
 
 # Seconds into the steps, the phone's Wi-Fi off then on: network-change §7's schedule.
 WIFI_SWITCH = ((8, "disable"), (20, "enable"))
-# Cell O's Wi-Fi off: once the page meets the condition, then the delay in s; on again WIFI_BACK_S later.
-# docs/client/evidence/frames-owed-at-a-network-loss.md §2
-AFTER_FIRST_PICTURE = ("Number(document.getElementById('slice').value) >= 1 && performance.now() - __cells.firstPictureMs >= 250", 0)
-AFTER_FRAME_8_ASKED = ("Number(document.getElementById('slice').value) >= 8", 0.1)
+# Cell O's loss: Wi-Fi off once the page meets the first condition and the delay in s has passed, the view read once the
+# command has returned and the page meets the second; on again WIFI_BACK_S after the command. frames-owed-at-a-network-loss.md §2
+AT_THE_WALKS_START = ("Number(document.getElementById('slice').value) >= 1", 0, "true")
+INSIDE_FRAME_8S_ASK = ("Number(document.getElementById('slice').value) >= 7", 0.437, "Number(document.getElementById('slice').value) >= 8")
 WIFI_BACK_S = 12
 # bytes a second: the 2026-12-22 phone's highest Wi-Fi fill rate; s: the disable command's return to Wi-Fi's address going.
 FASTEST_FILL, LOSS_AFTER_RETURN_S = 44.2e6 / 8, 0.31
@@ -65,7 +65,7 @@ CELLS = {
     # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
     # S with frames still owed at the loss: Wi-Fi off inside the fill, or inside frame 8's ask.
-    "O": [arm("nearby", "f937", preset="nearby", loss=AFTER_FIRST_PICTURE), arm("on-demand", "f937", preset="on-demand", loss=AFTER_FRAME_8_ASKED)],
+    "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_WALKS_START), arm("on-demand", "f937", preset="on-demand", loss=INSIDE_FRAME_8S_ASK)],
     # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
     "C": [arm("jump", "", delivery="exact", during="j40")],
 }
@@ -420,9 +420,9 @@ def switching(browser, schedule, clock=time.monotonic, sleep=time.sleep):
 
 
 def losing(browser, ws_url, loss, back_s=WIFI_BACK_S, clock=time.monotonic):
-    """Wi-Fi off once the page meets `loss`, its view read just before the command, on its own DevTools connection; on
-    again `back_s` later. The returned join gives the read and each switch in s from now; Wi-Fi is always left enabled."""
-    when, delay_s = loss
+    """Wi-Fi off once the page meets `loss`, on a DevTools connection of its own, its view read after the command; on again
+    `back_s` after it. The returned join gives the read and each switch in s from now; Wi-Fi is always left enabled."""
+    issue_when, delay_s, read_when = loss
     got, stop, t0 = {"switches": []}, threading.Event(), clock()
 
     def switch(what):
@@ -430,19 +430,24 @@ def losing(browser, ws_url, loss, back_s=WIFI_BACK_S, clock=time.monotonic):
         browser.switch_wifi(what)
         got["switches"].append({"what": what, "issued": issued, "s": round(clock() - t0, 3)})
 
+    def met(page, when):
+        while not evaluate(page, when):
+            if stop.wait(0.02):
+                return False
+        return True
+
     def loop():
         try:
             page = devtools.Page(ws_url, timeout=OPEN_S)
-            while not evaluate(page, when):
-                if stop.wait(0.02):
-                    return
-            if stop.wait(delay_s):
+            if not met(page, issue_when) or stop.wait(delay_s):
+                return
+            switch("disable")
+            if not met(page, read_when):
                 return
             got["readFrom"] = round(clock() - t0, 3)
             got["atLoss"] = evaluate(page, page_fn(LOSS_JS))
             got["readTo"] = round(clock() - t0, 3)
-            switch("disable")
-            if not stop.wait(back_s):
+            if not stop.wait(max(0.0, back_s - (clock() - t0 - got["switches"][0]["issued"]))):
                 switch("enable")
         except (RuntimeError, TimeoutError, TypeError, ValueError, KeyError, OSError, EOFError) as e:
             got["failure"] = f"the loss: {e}"
@@ -690,9 +695,9 @@ def across_switch(row):
 
 
 def wifi_off_ms(row):
-    """Cell O's Wi-Fi off on the steps' clock: the read's own clock plus the command's issue after the read."""
+    """Cell O's Wi-Fi off on the steps' clock: the read's own clock less the time from the command's issue to the read."""
     off = next(s for s in row["switches"] if s["what"] == "disable")
-    return row["atLoss"]["openMs"] + (off["issued"] - row["readTo"]) * 1000
+    return row["atLoss"]["openMs"] - (row["readTo"] - off["issued"]) * 1000
 
 
 def void(row):
@@ -709,7 +714,7 @@ def void(row):
     if row["arm"] == "nearby" and view["window"] <= frames:
         return "the window's arrival before the loss at its own rate"
     rate = max(bytes_ / at * 1000, FASTEST_FILL)
-    if owed * bytes_ / frames / rate <= off["s"] - row["readFrom"] + LOSS_AFTER_RETURN_S:
+    if owed * bytes_ / frames / rate <= off["s"] + LOSS_AFTER_RETURN_S - row["readFrom"]:
         return "what was owed could have come before Wi-Fi went"
     return None
 
@@ -719,10 +724,11 @@ def across_loss(row):
     if void(row) == "no loss":
         return {}
     view, off_ms = row["atLoss"].get("view") or {}, wifi_off_ms(row)
+    off = next(s for s in row["switches"] if s["what"] == "disable")
     asked8 = next((at for at, i, _ in walk(row) if i == 8), None)
     _, m = waits_across(row, off_ms, "O")
     return {"O: frames owed at the loss": view.get("linkOwed"), "O: frames arrived at the loss": view.get("linkFrames"), "O: window at the loss": view.get("window"),
-            "O: the read, after the first picture, ms": row["atLoss"]["afterFirstPictureMs"],
+            "O: the read, after the first picture, ms": row["atLoss"]["afterFirstPictureMs"], "O: the command's own time, ms": (off["s"] - off["issued"]) * 1000,
             "O: Wi-Fi off, after frame 8's ask, ms": None if asked8 is None else off_ms - asked8, **m}
 
 
