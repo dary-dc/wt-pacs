@@ -1,7 +1,7 @@
 # Client
 
-Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
-`LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: a line each of
+`claude/work-ledger:docs/queue/{LINE-DOCS-CLIENT,CLIENT-TRIM,CLIENT-TRIM-FIX}/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
@@ -23,10 +23,11 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 ## In flight
 
-12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
+12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
+12-24: *nearby* at small windows: no fault (`evidence/nearby-small-window.md`).
 
 **Known, not carried by a row:**
 
@@ -131,8 +132,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Pointers
 
-`client/README.md`, `docs/CLIENTS.md`, `docs/WIRE.md`; decode: [`browser.md`](../decode/browser.md),
-[`engines.md`](../decode/engines.md), [`hardware.md`](../decode/hardware.md), [`hardware-10bit.md`](../decode/hardware-10bit.md),
+`client/README.md`, `docs/CLIENTS.md`, `docs/WIRE.md`; decode: `docs/decode/{browser,engines,hardware,hardware-10bit}.md`,
 [`webcodecs-profiles.md`](../av1/webcodecs-profiles.md) (#339); [`exactness-in-production.md`](../adr/exactness-in-production.md),
 [`telemetry-in-production.md`](../adr/telemetry-in-production.md); `docs/reviews/`: `view-worker-check.md`,
 `freeze-e2e.md`, `experiments-off.md`. On other branches: `claude/phone-rows:docs/phone-rows/README.md` and
