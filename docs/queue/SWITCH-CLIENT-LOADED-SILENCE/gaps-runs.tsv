@@ -1,0 +1,73 @@
+round	load	arm	result	seconds	udp_rcvbuf_drops	longest_gap_us	failed tests	messages
+1	gaps	after	test result: ok. 30 passed; 0 failed	18.5	123204	33587		
+1	gaps	after	test result: ok. 30 passed; 0 failed	18.5	123204	16382		
+1	gaps	before	test result: ok. 30 passed; 0 failed	16.8	381211	236930		
+1	gaps	before	test result: ok. 30 passed; 0 failed	18.0	385223	232162		
+2	gaps	before	test result: ok. 30 passed; 0 failed	18.5	307956	30711		
+2	gaps	before	test result: ok. 30 passed; 0 failed	18.5	307956	158384		
+2	gaps	after	test result: ok. 30 passed; 0 failed	19.8	132587	21956		
+2	gaps	after	test result: ok. 30 passed; 0 failed	19.8	132587	8725		
+3	gaps	before	test result: ok. 30 passed; 0 failed	15.4	292084	215094		
+3	gaps	before	test result: ok. 30 passed; 0 failed	17.8	296367	291384		
+3	gaps	after	test result: ok. 30 passed; 0 failed	17.5	106796	30731		
+3	gaps	after	test result: ok. 30 passed; 0 failed	17.5	106796	32768		
+4	gaps	before	test result: ok. 30 passed; 0 failed	20.6	443756	175391		
+4	gaps	before	test result: ok. 30 passed; 0 failed	20.6	443756	252212		
+4	gaps	after	test result: ok. 30 passed; 0 failed	16.1	120977	16165		
+4	gaps	after	test result: ok. 30 passed; 0 failed	20.7	136115	29541		
+5	gaps	after	test result: ok. 30 passed; 0 failed	17.4	122092	27172		
+5	gaps	after	test result: ok. 30 passed; 0 failed	19.6	128325	36609		
+5	gaps	before	test result: ok. 30 passed; 0 failed	21.5	354418	61421		
+5	gaps	before	test result: FAILED. 29 passed; 1 failed	21.5	354418	82852	run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:943:9: / assertion `left == right` failed
+6	gaps	before	test result: FAILED. 29 passed; 1 failed	17.8	319207	429571	run::tests::a_native_silence_dials_once_with_the_old_dropped	switch-client/src/run.rs:903:9: / assertion `left == right` failed: 1273 fill Some(0) conn=0 / 1317 dial None conn=0 socket=0 src=127.0.0.1 / 8270 handshake None conn=0 1rtt / 341295 change None silence src=127.0.0.1->127.0.0.1 / 341313 in_flight None 1:179731 / 341327 dial None conn=1 socket=1 src=127.0.0.1 / 1346385 handshake None conn=1 1rtt / 2975109 change None silence src=127.0.0.1->127.0.0.1 / 2975120 in_flight None 20:216666,23:112340,26:6712,30:73002,34:10190,36:6429 / 2975136 dial None conn=2 socket=2 src=127.0.0.1 / 2996047 handshake None conn=2 1rtt / 3831782 end None done twice=0 conns=3
+6	gaps	before	test result: FAILED. 29 passed; 1 failed	18.2	319207	359547	run::tests::a_native_silence_dials_once_with_the_old_dropped	switch-client/src/run.rs:903:9: / assertion `left == right` failed: 1007 fill Some(0) conn=0 / 1063 dial None conn=0 socket=0 src=127.0.0.1 / 7369 handshake None conn=0 1rtt / 329722 change None silence src=127.0.0.1->127.0.0.1 / 329744 in_flight None 1:96987 / 329759 dial None conn=1 socket=1 src=127.0.0.1 / 1336413 handshake None conn=1 1rtt / 2831038 change None silence src=127.0.0.1->127.0.0.1 / 2831058 in_flight None 21:56701,22:61142,27:126220,32:94868,34:14533,39:192990 / 2831074 dial None conn=2 socket=2 src=127.0.0.1 / 2854149 handshake None conn=2 1rtt / 3799946 end None done twice=0 conns=3
+6	gaps	after	test result: ok. 30 passed; 0 failed	19.6	118464	33453		
+6	gaps	after	test result: ok. 30 passed; 0 failed	19.6	118464	13678		
+7	gaps	after	test result: ok. 30 passed; 0 failed	17.9	122455	8935		
+7	gaps	after	test result: ok. 30 passed; 0 failed	17.9	122455	20667		
+7	gaps	before	test result: ok. 30 passed; 0 failed	15.4	393440	169368		
+7	gaps	before	test result: ok. 30 passed; 0 failed	16.6	396454	224765		
+8	gaps	after	test result: ok. 30 passed; 0 failed	21.9	182852	29802		
+8	gaps	after	test result: ok. 30 passed; 0 failed	23.5	187231	28788		
+8	gaps	before	test result: ok. 30 passed; 0 failed	17.3	344644	245896		
+8	gaps	before	test result: ok. 30 passed; 0 failed	19.6	351245	209271		
+9	gaps	after	test result: ok. 30 passed; 0 failed	20.6	145196	46069		
+9	gaps	after	test result: ok. 30 passed; 0 failed	20.6	145196	32837		
+9	gaps	before	test result: FAILED. 29 passed; 1 failed	25.0	371164	338786	run::tests::a_native_silence_dials_once_with_the_old_dropped	switch-client/src/run.rs:903:9: / assertion `left == right` failed: 890 fill Some(0) conn=0 / 925 dial None conn=0 socket=0 src=127.0.0.1 / 6796 handshake None conn=0 1rtt / 328723 change None silence src=127.0.0.1->127.0.0.1 / 328747 in_flight None 1:96986 / 328763 dial None conn=1 socket=1 src=127.0.0.1 / 1340532 handshake None conn=1 1rtt / 2608987 change None silence src=127.0.0.1->127.0.0.1 / 2609003 in_flight None 21:43312,29:228504,34:177134,38:19249 / 2609021 dial None conn=2 socket=2 src=127.0.0.1 / 2632689 handshake None conn=2 1rtt / 3629253 end None done twice=0 conns=3
+9	gaps	before	test result: ok. 30 passed; 0 failed	25.0	371164	214220		
+10	gaps	after	test result: ok. 30 passed; 0 failed	19.3	139803	10338		
+10	gaps	after	test result: ok. 30 passed; 0 failed	20.7	141931	11740		
+10	gaps	before	test result: ok. 30 passed; 0 failed	20.9	383051	85871		
+10	gaps	before	test result: ok. 30 passed; 0 failed	20.9	383051	180508		
+11	gaps	after	test result: ok. 30 passed; 0 failed	15.2	94599	26703		
+11	gaps	after	test result: ok. 30 passed; 0 failed	17.1	94599	23125		
+11	gaps	before	test result: FAILED. 29 passed; 1 failed	19.8	397003	371990	run::tests::a_native_silence_dials_once_with_the_old_dropped	switch-client/src/run.rs:903:9: / assertion `left == right` failed: 879 fill Some(0) conn=0 / 915 dial None conn=0 socket=0 src=127.0.0.1 / 6745 handshake None conn=0 1rtt / 328509 change None silence src=127.0.0.1->127.0.0.1 / 328536 in_flight None 1:96987 / 328562 dial None conn=1 socket=1 src=127.0.0.1 / 1334746 handshake None conn=1 1rtt / 2688229 change None silence src=127.0.0.1->127.0.0.1 / 2688244 in_flight None 19:76090,20:127374,23:40196,28:96753,32:15552,34:38736,36:12293,39:91099 / 2688260 dial None conn=2 socket=2 src=127.0.0.1 / 2703097 handshake None conn=2 1rtt / 4308872 end None done twice=0 conns=3
+11	gaps	before	test result: ok. 30 passed; 0 failed	19.8	397003	185761		
+12	gaps	after	test result: ok. 30 passed; 0 failed	23.4	194155	28492		
+12	gaps	after	test result: ok. 30 passed; 0 failed	23.4	194155	10971		
+12	gaps	before	test result: ok. 30 passed; 0 failed	19.2	342509	212683		
+12	gaps	before	test result: ok. 30 passed; 0 failed	20.7	344078	202725		
+13	gaps	before	test result: ok. 30 passed; 0 failed	18.5	347913	265082		
+13	gaps	before	test result: ok. 30 passed; 0 failed	18.9	348364	195455		
+13	gaps	after	test result: ok. 30 passed; 0 failed	19.4	138981	19265		
+13	gaps	after	test result: ok. 30 passed; 0 failed	19.4	138981	24169		
+14	gaps	before	test result: ok. 30 passed; 0 failed	21.2	389142	201103		
+14	gaps	before	test result: ok. 30 passed; 0 failed	21.2	389142	216591		
+14	gaps	after	test result: ok. 30 passed; 0 failed	18.2	144875	16202		
+14	gaps	after	test result: ok. 30 passed; 0 failed	18.2	144875	12221		
+15	gaps	after	test result: ok. 30 passed; 0 failed	17.0	118595	34306		
+15	gaps	after	test result: ok. 30 passed; 0 failed	17.3	118880	12436		
+15	gaps	before	test result: ok. 30 passed; 0 failed	21.7	464894	219750		
+15	gaps	before	test result: ok. 30 passed; 0 failed	21.7	464894	213115		
+16	gaps	after	test result: ok. 30 passed; 0 failed	21.2	154749	12892		
+16	gaps	after	test result: ok. 30 passed; 0 failed	21.2	154749	10777		
+16	gaps	before	test result: ok. 30 passed; 0 failed	19.8	396783	245000		
+16	gaps	before	test result: ok. 30 passed; 0 failed	22.9	406156	197381		
+17	gaps	after	test result: ok. 30 passed; 0 failed	18.9	142500	8946		
+17	gaps	after	test result: ok. 30 passed; 0 failed	18.9	142500	22882		
+17	gaps	before	test result: ok. 30 passed; 0 failed	22.1	450731	210274		
+17	gaps	before	test result: ok. 30 passed; 0 failed	22.1	450731	269368		
+18	gaps	before	test result: ok. 30 passed; 0 failed	21.1	450421	158779		
+18	gaps	before	test result: ok. 30 passed; 0 failed	21.1	450421	168572		
+18	gaps	after	test result: ok. 30 passed; 0 failed	18.0	108744	11808		
+18	gaps	after	test result: ok. 30 passed; 0 failed	18.0	108744	10539		
