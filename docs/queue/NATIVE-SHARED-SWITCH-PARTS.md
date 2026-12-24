@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:25 UTC
-heartbeat: 2026-12-24 00:41 UTC
+heartbeat: 2026-12-24 00:43 UTC
 by: YwvGVS2C
 outputs: claude/native-shared-switch-parts
 
 ## Resume
 
+2026-12-24 00:43 UTC: cfdfa4ad9: lab --mode native tested (2 tests, 4 mutations killed). Next: first_version.py arm native, a workflow on this branch for the trial's cells, reconnect vs native interleaved
 2026-12-24 00:41 UTC: 97951de7e: redial tested (4 tests, 6 mutations killed), lab --mode native builds. Next: lab tests for --mode native (re-ask, silence, frames exact), then the trial workflow on this branch
 2026-12-24 00:36 UTC: 421bf213c: redial.rs builds, untested. Next: lab/switch-client --mode native driving it (same rows), its tests from rows_of, mutations; then the trial workflow
 2026-12-24 00:32 UTC: 2f16bd524: transport Dialer + read hook, tested and mutated. Next: client/native/src/redial.rs (asks owed, silence, return check, tries, old closed from the new socket)
