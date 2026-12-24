@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 07:51 UTC
-heartbeat: 2026-12-24 07:54 UTC
+heartbeat: 2026-12-24 08:04 UTC
 by: JYD23qdH
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 08:04 UTC: Cause found and fixed at 223527ed5: held_relay's down task ended on ECONNREFUSED when the first Initial reached the server before it listened; conn=0's handshake timed out at 30 s (reproduced: server delayed 50 ms fails 1/1 with 'run: handshake: timed out'; fixed passes 3/3; mutants M1-M3 fail). Next: 18 whole-suite runs before (14cbe3380) and after interleaved, counts into docs/native/evidence/shared-switch-parts.md §7, line doc, done.
 2026-12-24 07:54 UTC: Reproducing at 14cbe3380 (claude/native-shared-switch-parts): cd lab && cargo test -p switch-client --no-run, then run the test binary in a loop; 0 of 6 whole-suite runs failed so far. Next: catch a failure's output, find the cause in held_relay or the dial.
 2026-12-24 07:51 UTC: claimed. Next: the brief.
 
