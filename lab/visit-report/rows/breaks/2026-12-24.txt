@@ -1,0 +1,32 @@
+# lab/visit-report/breaks.mjs, 2026-12-24T02:37:11Z, this branch's tree; Linux x86_64; Chromium 159.0.8154.112; series-server and dev-server.py on 127.0.0.1, the 80-frame grey-16 series
+## --url http://127.0.0.1:8765/ (8765: WebTransport, 8767: the WebSocket)
+2.24s first picture, the session open
+2.25s server stopped
+8.31s server continued
+12.36s offline
+13.86s online
+19.91s hidden 1.2 s, back
+20.94s server terminated
+21.25s server started
+break at 5.25s: silent null owed=true wait=3076
+break at 12.36s: offline null owed=false wait=null
+break at 13.86s: online null owed=false wait=null
+break at 19.11s: back 1201 owed=false wait=null
+break at 21.26s: closed 1006 owed=true wait=11
+schema 5, breaksLeftOut 0, client ts, errors {}
+## --url http://127.0.0.1:8765/ --only-restart (8765: WebTransport, 8767: the WebSocket)
+2.25s first picture, the session open
+3.27s server terminated
+3.58s server started
+break at 3.58s: closed null owed=true wait=10
+schema 5, breaksLeftOut 0, client ts, errors {}
+## --url http://127.0.0.1:8767/ --only-restart (8765: WebTransport, 8767: the WebSocket)
+2.23s first picture, the session open
+3.25s server terminated
+3.56s server started
+break at 3.56s: closed 1006 owed=true wait=8
+schema 5, breaksLeftOut 0, client ws, errors {}
+## the page's wiring mutated, client/viewer/viewer.js, each run as --only-restart on 8765 (then restored)
+the next picture no longer closes a wait (visit.breaks.painted dropped): break at 3.55s: closed null owed=true wait=null
+owed always false: break at 3.58s: closed null owed=false wait=null
+the view worker's ended ignored: no break
