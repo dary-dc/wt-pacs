@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:21 UTC
-heartbeat: 2026-12-24 00:34 UTC
+heartbeat: 2026-12-24 00:46 UTC
 by: Pt8Ww8TX
-outputs: claude/safari-draws-release 813089043
+outputs: claude/safari-draws-release 74fd07546
 
 ## Resume
 
+2026-12-24 00:46 UTC: 74fd07546 pre-registers the probe (P5); counted run started by that push; setup rows committed. Next: wait on the counted run (gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/safari-draws-release'), copy its rows to lab/safari-draws/rows/counted/<image>/, summary.py, write §4-§6 of docs/client/evidence/safari-draws-the-release.md, line doc, PR, fix row.
 2026-12-24 00:34 UTC: 41630569a: macOS build fixed (TCP_USER_TIMEOUT swapped, lab only), macos-14 refused as unsupported, macos-15-intel added; setup run 51473580746 in its rounds (not counted). Next: read its artifacts (gh api repos/dary-dc/wt-pacs/actions/runs/51473580746/artifacts), fix the harness if needed, then the counted run; results into docs/client/evidence/safari-draws-the-release.md §4.
 2026-12-24 00:25 UTC: 813089043 on claude/safari-draws-release: page pre-registered (docs/client/evidence/safari-draws-the-release.md), lab/safari-draws/, workflow safari-draws-release.yml; setup run (not counted) started by that push. Next: read it (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/safari-draws-release), fix the harness, then a counted run; results into §4.
 2026-12-24 00:21 UTC: claimed. Next: the brief.
