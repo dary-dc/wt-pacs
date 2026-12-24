@@ -246,15 +246,15 @@ pub(crate) mod tests {
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
         identity.certificate_chain().store_pemfile(&cert).await.expect("cert.pem");
         identity.private_key().store_secret_pemfile(&key).await.expect("key.pem");
-        let port = std::net::UdpSocket::bind("127.0.0.1:0").and_then(|s| s.local_addr()).expect("free port").port();
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
-        let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
+        let args = ["s", "--series", &series, "--port", "0", "--bind", "127.0.0.1", "--raw-quic"];
         let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key], flags].concat();
-        let config = Server::parse_from(args).serve;
-        tokio::spawn(series_server::run_server(config, std::future::pending()));
+        let server = series_server::BoundServer::bind(Server::parse_from(args).serve).await.expect("server bound");
+        let addr = server.local_addr().expect("server address");
+        tokio::spawn(server.serve(std::future::pending()));
         let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
-        (format!("https://127.0.0.1:{port}/"), hash)
+        (format!("https://{addr}/"), hash)
     }
 
     pub(crate) fn temp_dir(name: &str) -> PathBuf {
