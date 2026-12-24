@@ -95,11 +95,10 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` (PR 758 into 740) and `deploy/NEW-MACHINE.md` (PR 769),
   each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile (12-23), its review owed.
-
+* **The next simplifications** (12-24): [page](../proposals/next-simplifications.md), five designed; item 3 redone, re-review owed.
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
-* **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+* **The pair's contract T3**: whether it moves to the Rust writer, the pair's, is open (RELEASE-FIX-CI, 2026-12-01).
 
 ## PRs
 
