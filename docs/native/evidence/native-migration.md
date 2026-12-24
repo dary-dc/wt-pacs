@@ -310,6 +310,13 @@ action.
 
 * **Fixtures**: the S23 of 2026-12-10 over USB `adb`, the switch client's aarch64 build in `/data/local/tmp`, the
   server as built with `--raw-quic` (its dual-stack bind) on the one internet host, `dbts_a1`'s frames.
+* **The build** (*stated* from the code, 2026-12-24): D1 is the first version's reconnect (`first-version.md` §1),
+  the switch client's `reconnect` mode on the OS's signal, its flags those of the emulated trial's make-before-break
+  (`lab/switch-client/phone_test.py` holds them equal): on Wi-Fi appearing, while the old address stays, the old
+  connection finishes what it owes (since `f5433b1d7`) and the reader keeps asking on it while the new one dials
+  (since `8dc203456`). The build of `8cf66ed85` (CI run 51086969229) predates the second and pauses the reader for the
+  dial, so it is not the first version; the run uses `09deceb9c`'s, CI run 51666172183, SHA-256
+  `23bf891b90e4a115dfc351f4550039bc27f254facc19f6d887456474f383303a`. The rule below is unchanged.
 * **Bindings** (§4): C0 unbound; D1, E-os and E-err bound by `android_setsocknetwork` to the `netId` of the network in
   use before the switch, read from `dumpsys connectivity` before each cycle and logged.
 * **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10
