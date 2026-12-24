@@ -181,7 +181,8 @@ own bytes over the rate. E's trial (*measured 2026-12-23*, [`exact-frames-as-fur
 one container, the link relay, `dbts_b1`): the press ties P with R or beats it, nothing sent twice, the first picture the
 release's; a jump just after the press, first +0.26 s (LTE) and +0.77 s (DEEP18) slower, was the trial build's (a stream's
 header queued under the exact band) and, fixed, is 0.07 s and 0.13 s faster (§J1 traced). Recounted at the fix beside PR and
-PRS (*measured 2026-12-24*, §The recount's result): E passes on DEEP18, LTE and CLEAN; LOSS not decided (a J1 tail).
+PRS (*measured 2026-12-24*, §The recount's result): E passes on DEEP18, LTE and CLEAN; LOSS not decided, its J1 tail the
+controller's loss bursts on one connection, gone under `bbr-bound` (§E's LOSS J1 tail traced, uncounted).
 *Open:* the owner's choice between E and PRS.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable

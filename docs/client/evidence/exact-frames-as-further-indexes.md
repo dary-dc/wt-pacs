@@ -383,6 +383,22 @@ near the path, the bursts and E's tail go in both arms and E's J1 ties PRS's; if
 a lossy link whatever the controller. *Leads to:* the first makes LOSS's E-against-PRS J1 a reading of the controller, not
 of E; the second keeps it as E's cost.
 
+**Under the bound, the result** (measured, not counted; `rows/tail-bound-1224.jsonl`, `tail-bound-1224.txt`; 12 visits each,
+one of PRS's void). No burst in either arm: cwnd at the jump 0.16 to 0.32 MB, at most 28 packets lost over the jump. J1: E 0.61
+to 0.75 s (median 0.69), PRS 0.59 to 0.87 s (median 0.68). E's visits send 5.6 to 6.4 MB on the link, against up to 17.5 MB
+under `bbr` in the check (`linkBytes`). The first prediction holds: **the tail goes with the bursts.**
+
+**The verdict** (scope: this container, the link relay's LOSS form, `dbts_b1`, the product's client and server under lab
+keys, uncounted visits, 12 a cell). E's LOSS J1 tail is **one connection's, made by the controller**: under `bbr` the
+connection's cwnd reaches about twice what the path holds, a loss burst follows (in 3 of 12 ES visits to 16 of 23 E's), and the jump's
+frames, sharing the congestion state the exact frame's 2 MB built from the press, are recovered at that loss rate. It is not
+E's build: the ranks and send order are as built, the jump does not wait behind the exact frame, and stopping the left exact
+frame (ES) keeps the tail. Under `bbr-bound` the bursts and the tail are gone in both arms and E's J1 ties PRS's. **Nothing in
+E is to fix.** LOSS's E-against-PRS J1 under `bbr` reads the controller's overshoot, not E against PRS; whether the bound
+goes into the release is the controller's question (`bbr-bound` is an arm of its own rows), and a counted LOSS J1 of E
+against PRS follows that choice. Two visits of 60 under `bbr` had the press's and the jump's asks reach the server 0.9 to 1.3
+s late, in E and in ES: the asks' path on this form, seen once in PRS (+0.16 s); not traced further.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
@@ -395,7 +411,10 @@ later on the lossy one, a jump just after the
 press as fast as the better pause on three links, the same first picture, nothing sent twice where both pauses send 4 to 5 MB
 twice, and no more server work. It passes on the slow, LTE-like and clean links by the rule set before the run. On the
 lossy link it is not decided: about a third of its jumps there took 1.4 to 1.8 s, where the cancelling pause stayed under
-1.2 s; that tail is not explained yet and a trace is queued. In code, one downloader removes the second downloader (about 53
+1.2 s. Traced, that tail is the congestion controller's, not one downloader's build: today's controller lets the connection
+send about twice what that link holds, a burst of losses follows in about half the visits, and one downloader's jump shares
+the connection the lossless frame has just filled. With the controller's loss bound on, the bursts and the tail are gone and
+the jump ties the pause (0.69 s against 0.68 s, uncounted). In code, one downloader removes the second downloader (about 53
 client lines) and adds about 40 client and 75 server lines; the pauses add 54 client lines, 87 with the cancel. Your decision:
-adopt one downloader, or keep two with the cancelling pause; the lossy link's tail is the one reading that favours the
-pause.
+adopt one downloader, or keep two with the cancelling pause; the lossy link's tail favours the pause only under today's
+controller, and goes with the loss bound.
