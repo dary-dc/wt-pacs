@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 14:42 UTC
-heartbeat: 2026-12-24 14:50 UTC
+heartbeat: 2026-12-24 14:57 UTC
 by: g59966nn
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/SERVER-TEST-PORTS-REVIEW/findings.md; reviewed claude/server-test-ports 24da600da, PR 819
 
 ## Plan
 
@@ -22,3 +22,12 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-24 14:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. **Ready to merge: `claude/server-test-ports`, `24da600da`** (PR 819, into `claude/server-bound-address`, a fast-forward); not merged, by the brief.
+Read: only the test module of `server/src/transport/server.rs` and two lines of `docs/lines/native.md` changed; every free-port probe, `until_bound` and port-only retry gone from `server/`; each test dials once the port `BoundServer::bind` read back.
+No claim weakened; the key-file test is stronger (holds the UDP port, so a bind before the key read now fails it; on the parent that mutant passed).
+Measured (cloud container, x86_64, 4 cores, loopback; behaviour only): 3 runs each of default 168, telemetry 174, lab-levers 187, classify 1, and 30 lab-levers stress runs, all green. CI gate 51602074861 on `24da600da` green; local gate not run (container lacks the WASM prerequisite).
+Mutants killed: bind before key read (K), WebSocket off QUIC's port (W, 12 tests), held sessions ignored (H).
+m1, m2 (theory, ~0.1 % a run, 0 in 45): a UDP or TCP port already taken by another socket can still collide; no fix row, as the only remedy without a product change is the probe removed. Details: `docs/queue/SERVER-TEST-PORTS-REVIEW/findings.md`.
+No line doc changed: a review pushes no product branch.
+For the owner: the server's tests now start the server on a port it picks and dial it once, instead of guessing a free port and retrying; they check everything they did before and one checks more.
