@@ -69,6 +69,9 @@ Rule 5 is stricter than the brief's "own fill rate": it voids every round the op
 * ***on demand***: the longest wait across the loss and how many opens left a step unpainted, valid opens only.
 * Opens run in pairs, the arms' order shuffled by seed `20261224-owed`, until **10 valid opens an arm or 14 pairs**
   (`--pairs 14`; the driver stops at a pair's start once each arm has 10 valid). Misses and voids are reported by reason.
+* *On demand* sits near the void rule's edge (*derived*): with a 0.3 s command and a group arriving at 44.2 Mbit/s,
+  about 1.8 MB of the 3.7 MB group is owed at the read against the 1.7 MB the rule lets land in 0.31 s. If fewer than
+  10 of its opens are valid in 14 pairs, the result says so and gives the valid ones as they are, without a verdict.
 * Mobile data: at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*; `--most-mb 650`).
 
 ```bash
