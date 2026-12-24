@@ -16,6 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import first_version  # noqa: E402
 import phone  # noqa: E402
 
 FAKE_ADB = r'''#!/usr/bin/env python3
@@ -145,6 +146,14 @@ def the_schedule():
     check(all(sorted(e["arms"]) == sorted(phone.ARMS) for e in plan), "each round runs each arm once")
     check(plan == phone.schedule(7, 12) and plan != phone.schedule(8, 12), "the seed fixes the order, and another seed changes it")
     check(len({tuple(e["arms"]) for e in plan}) > 1, "the arms' order varies by round")
+
+
+def the_first_version_arms():
+    """D1 and E-os run the switch client as the first version's emulated trial runs its make-before-break and its move
+    (docs/native/evidence/first-version.md §5), on the OS's signal, so the phone reads the version that would ship."""
+    os_signal = ["--trigger", "os"]
+    check(phone.ARMS["D1"] == first_version.ARMS["make-before-break"] + os_signal, f"D1 is make-before-break ({phone.ARMS['D1']})")
+    check(phone.ARMS["E-os"] == first_version.ARMS["move"] + os_signal, f"E-os is the move ({phone.ARMS['E-os']})")
 
 
 def a_cut_schedule():
@@ -295,6 +304,7 @@ def main():
     fast()
     the_schedule()
     a_cut_schedule()
+    the_first_version_arms()
     the_networks()
     a_whole_run()
     a_cut_run()
