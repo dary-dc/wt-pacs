@@ -1,0 +1,404 @@
+{
+ "quinn": {
+  "system": "CARGO",
+  "name": "quinn",
+  "version": "0.11.12",
+  "published": "2026-09-14T10:08:47Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/quinn-rs/quinn"
+  ],
+  "osv_all": [
+   "GHSA-fhv4-fx3v-77w6 2021-08-25",
+   "RUSTSEC-2021-0035 2021-03-04"
+  ]
+ },
+ "quinn-proto": {
+  "system": "CARGO",
+  "name": "quinn-proto",
+  "version": "0.11.19",
+  "published": "2026-09-30T09:13:59Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/quinn-rs/quinn"
+  ],
+  "osv_all": [
+   "GHSA-4w2j-m93h-cj5j 2026-07-24",
+   "GHSA-6xvm-j4wr-6v98 2026-03-11",
+   "GHSA-q8wc-j5m9-27w3 2023-09-21",
+   "GHSA-vr26-jcq5-fjj8 2024-09-03",
+   "RUSTSEC-2023-0063 2023-09-21",
+   "RUSTSEC-2024-0373 2024-09-02",
+   "RUSTSEC-2026-0037 2026-03-09",
+   "RUSTSEC-2026-0185 2026-06-22",
+   "RUSTSEC-2026-0338 2026-09-14",
+   "RUSTSEC-2026-0339 2026-08-17",
+   "RUSTSEC-2026-0340 2026-09-14",
+   "RUSTSEC-2026-0341 2026-08-17",
+   "RUSTSEC-2026-0342 2026-08-17",
+   "RUSTSEC-2026-0343 2026-09-14",
+   "RUSTSEC-2026-0523 2026-09-30",
+   "RUSTSEC-2026-0524 2026-09-30"
+  ]
+ },
+ "rustls": {
+  "system": "CARGO",
+  "name": "rustls",
+  "version": "0.23.49",
+  "published": "2026-12-11T17:41:47Z",
+  "licenses": [
+   "Apache-2.0 OR ISC OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/rustls/rustls"
+  ],
+  "osv_all": [
+   "GHSA-2mjx-qc3c-rqvc 2026-10-05",
+   "GHSA-6g7w-8wpp-frhj 2024-04-19",
+   "GHSA-c8m5-c952-6cm4 2026-10-27",
+   "GHSA-h2v8-394m-p7vv 2026-10-27",
+   "GHSA-qg5g-gv98-5ffh 2024-11-25",
+   "GHSA-vp88-798v-h67f 2026-10-27",
+   "GHSA-w44r-93j7-qv28 2026-10-27",
+   "RUSTSEC-2024-0336 2024-04-19",
+   "RUSTSEC-2024-0399 2024-11-22",
+   "RUSTSEC-2026-0285 2026-09-14",
+   "RUSTSEC-2026-0346 2026-10-14",
+   "RUSTSEC-2026-0347 2026-10-14",
+   "RUSTSEC-2026-0348 2026-10-14",
+   "RUSTSEC-2026-0349 2026-10-14"
+  ]
+ },
+ "ring": {
+  "system": "CARGO",
+  "name": "ring",
+  "version": "0.17.14",
+  "published": "2025-03-11T19:42:03Z",
+  "licenses": [
+   "Apache-2.0 AND ISC"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/briansmith/ring"
+  ],
+  "osv_all": [
+   "GHSA-4p46-pwfr-66x6 2025-03-07",
+   "RUSTSEC-2025-0009 2025-03-06",
+   "RUSTSEC-2025-0010 2025-03-05"
+  ]
+ },
+ "wtransport": {
+  "system": "CARGO",
+  "name": "wtransport",
+  "version": "0.7.2",
+  "published": "2026-08-11T22:08:08Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/biagiofesta/wtransport"
+  ],
+  "osv_all": []
+ },
+ "wgpu": {
+  "system": "CARGO",
+  "name": "wgpu",
+  "version": "31.0.1",
+  "published": "2026-12-05T00:34:04Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/gfx-rs/wgpu"
+  ],
+  "osv_all": []
+ },
+ "winit": {
+  "system": "CARGO",
+  "name": "winit",
+  "version": "0.30.13",
+  "published": "2026-03-02T13:50:47Z",
+  "licenses": [
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/rust-windowing/winit"
+  ],
+  "osv_all": []
+ },
+ "uniffi": {
+  "system": "CARGO",
+  "name": "uniffi",
+  "version": "0.33.0",
+  "published": "2026-11-25T20:54:16Z",
+  "licenses": [
+   "MPL-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/mozilla/uniffi-rs"
+  ],
+  "osv_all": []
+ },
+ "jni": {
+  "system": "CARGO",
+  "name": "jni",
+  "version": "0.22.5",
+  "published": "2026-12-15T01:23:31Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/jni-rs/jni-rs"
+  ],
+  "osv_all": []
+ },
+ "tokio": {
+  "system": "CARGO",
+  "name": "tokio",
+  "version": "1.55.0",
+  "published": "2026-12-20T19:49:08Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/tokio-rs/tokio"
+  ],
+  "osv_all": [
+   "GHSA-2grh-hm3w-w7hv 2021-08-25",
+   "GHSA-4q83-7cq4-p6wg 2023-02-04",
+   "GHSA-5wjr-9356-4wc8 2026-10-23",
+   "GHSA-7rrj-xr53-82p7 2023-01-06",
+   "GHSA-fg7r-2g4j-5cgr 2022-01-06",
+   "GHSA-rr8g-9fpq-6wmg 2025-04-07",
+   "RUSTSEC-2021-0072 2021-07-07",
+   "RUSTSEC-2021-0124 2021-11-16",
+   "RUSTSEC-2023-0001 2023-01-04",
+   "RUSTSEC-2023-0005 2023-01-11",
+   "RUSTSEC-2025-0023 2025-04-07",
+   "RUSTSEC-2026-0384 2026-10-21",
+   "RUSTSEC-2026-0386 2026-10-13"
+  ]
+ },
+ "slint": {
+  "system": "CARGO",
+  "name": "slint",
+  "version": "1.19.1",
+  "published": "2026-11-24T09:29:03Z",
+  "licenses": [
+   "non-standard"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/slint-ui/slint"
+  ],
+  "osv_all": []
+ },
+ "egui": {
+  "system": "CARGO",
+  "name": "egui",
+  "version": "0.38.1",
+  "published": "2026-12-15T14:21:09Z",
+  "licenses": [
+   "Apache-2.0 OR MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/emilk/egui"
+  ],
+  "osv_all": []
+ },
+ "react-native": {
+  "system": "NPM",
+  "name": "react-native",
+  "version": "0.89.1",
+  "published": "2026-12-15T13:13:16Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/react/react-native",
+   "github.com/react/react-native",
+   "github.com/react/react-native"
+  ],
+  "osv_all": [
+   "GHSA-7f53-fmmv-mfjv 2021-07-20"
+  ]
+ },
+ "uniffi-bindgen-react-native": {
+  "system": "NPM",
+  "name": "uniffi-bindgen-react-native",
+  "version": "0.31.0-8",
+  "published": "2026-11-24T19:00:43Z",
+  "licenses": [
+   "MPL-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/jhugman/uniffi-bindgen-react-native",
+   "github.com/jhugman/uniffi-bindgen-react-native",
+   "github.com/jhugman/uniffi-bindgen-react-native"
+  ],
+  "osv_all": []
+ },
+ "react-native-nitro-modules": {
+  "system": "NPM",
+  "name": "react-native-nitro-modules",
+  "version": "0.37.2",
+  "published": "2026-11-03T18:47:31Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/margelo/nitro",
+   "github.com/margelo/nitro",
+   "github.com/margelo/nitro"
+  ],
+  "osv_all": []
+ },
+ "expo": {
+  "system": "NPM",
+  "name": "expo",
+  "version": "58.1.5",
+  "published": "2026-12-22T20:03:18Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/expo/expo",
+   "github.com/expo/expo",
+   "github.com/expo/expo"
+  ],
+  "osv_all": [
+   "GHSA-rwx9-wqj8-vr77 2022-05-24",
+   "GHSA-wr5g-q49g-548w 2023-04-24"
+  ]
+ },
+ "@capacitor/core": {
+  "system": "NPM",
+  "name": "@capacitor/core",
+  "version": "9.2.1",
+  "published": "2026-12-22T21:47:33Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/ionic-team/capacitor",
+   "github.com/ionic-team/capacitor",
+   "github.com/ionic-team/capacitor"
+  ],
+  "osv_all": []
+ },
+ "androidx.webkit:webkit": {
+  "system": "MAVEN",
+  "name": "androidx.webkit:webkit",
+  "version": "1.19.0-alpha04",
+  "published": "2026-12-16T17:04:08Z",
+  "licenses": [
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [],
+  "osv_all": []
+ },
+ "androidx.javascriptengine:javascriptengine": {
+  "system": "MAVEN",
+  "name": "androidx.javascriptengine:javascriptengine",
+  "version": "1.2.0-alpha01",
+  "published": "2026-11-19T15:42:47Z",
+  "licenses": [
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [],
+  "osv_all": []
+ },
+ "org.jetbrains.compose.runtime:runtime": {
+  "system": "MAVEN",
+  "name": "org.jetbrains.compose.runtime:runtime",
+  "version": "1.14.0-alpha01",
+  "published": "2026-12-18T02:13:19Z",
+  "licenses": [
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/jetbrains/compose-multiplatform"
+  ],
+  "osv_all": []
+ },
+ "net.java.dev.jna:jna": {
+  "system": "MAVEN",
+  "name": "net.java.dev.jna:jna",
+  "version": "5.19.1",
+  "published": "2026-06-12T16:48:57Z",
+  "licenses": [
+   "LGPL-2.1-or-later",
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/java-native-access/jna"
+  ],
+  "osv_all": []
+ },
+ "org.chromium.net:cronet-embedded": {
+  "system": "MAVEN",
+  "name": "org.chromium.net:cronet-embedded",
+  "version": "500.1.0",
+  "published": "2026-10-01T09:27:07Z",
+  "licenses": [
+   "non-standard"
+  ],
+  "advisories_now": [],
+  "projects": [],
+  "osv_all": []
+ },
+ "com.squareup.okhttp3:okhttp": {
+  "system": "MAVEN",
+  "name": "com.squareup.okhttp3:okhttp",
+  "version": "5.5.1",
+  "published": "2026-10-22T02:47:15Z",
+  "licenses": [
+   "Apache-2.0"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/lysine-dev/okhttp"
+  ],
+  "osv_all": [
+   "GHSA-3cqm-mf7h-prrj 2022-05-24",
+   "GHSA-4hc2-jh7r-wrc3 2022-05-13"
+  ]
+ },
+ "Microsoft.Maui.Controls": {
+  "system": "NUGET",
+  "name": "Microsoft.Maui.Controls",
+  "version": "11.0.20",
+  "published": "2026-12-07T18:05:48Z",
+  "licenses": [
+   "MIT"
+  ],
+  "advisories_now": [],
+  "projects": [
+   "github.com/dotnet/maui"
+  ],
+  "osv_all": []
+ }
+}
