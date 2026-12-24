@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:56 UTC
-heartbeat: 2026-12-24 22:56 UTC
+heartbeat: 2026-12-24 22:58 UTC
 by: 8DysyREx
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Checked by: each finding with its file:line or source; blockers append a fix row
 
 ## Resume
 
+2026-12-24 22:58 UTC: 23:10 UTC: plan pushed; bcd.txt recomputed identical from 8.1.14; code grep at 2b7610d05 found missing needs (Promise.withResolvers 119 -> oldest WebView wrong; webglcontextlost on OffscreenCanvas; prefer-software). Next: check measured cells (IS i1/i1b/i3/i4, VS 133/162), P quotes, write findings
 2026-12-24 22:56 UTC: claimed. Next: the brief.
 
 ## Result
