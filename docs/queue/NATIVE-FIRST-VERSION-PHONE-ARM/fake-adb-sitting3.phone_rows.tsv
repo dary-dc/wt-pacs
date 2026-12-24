@@ -1,0 +1,136 @@
+cycle	block	ask	setting	cellular	arm	attempt	exit	switch	end	conns	os_ms	frame	a_ms	wait_ms	land_ms	part_bytes	frame_bytes	part	note
+1	0	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+2	0	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+3	0	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+3	0	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+4	0	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+4	0	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+5	0	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+5	0	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+6	0	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+6	0	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+7	1	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+8	1	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+9	1	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+9	1	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+10	1	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+10	1	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+11	1	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+11	1	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+12	1	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+12	1	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+13	2	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+13	2	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+14	2	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+14	2	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+15	2	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+15	2	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+16	2	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+16	2	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+17	2	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+18	2	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+19	3	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+19	3	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+20	3	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+20	3	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+21	3	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+21	3	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+22	3	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+22	3	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+23	3	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+24	3	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+25	4	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+26	4	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+27	4	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+27	4	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+28	4	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+28	4	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+29	4	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+29	4	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+30	4	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+30	4	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+31	5	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+31	5	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+32	5	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+32	5	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+33	5	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+33	5	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+34	5	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+34	5	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+35	5	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+36	5	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+37	6	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+37	6	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+38	6	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+38	6	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+39	6	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+39	6	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+40	6	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+40	6	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+41	6	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+42	6	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+43	7	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+44	7	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+45	7	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+45	7	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+46	7	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+46	7	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+47	7	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+47	7	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+48	7	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+48	7	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+49	8	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+50	8	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+51	8	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+51	8	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+52	8	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+52	8	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+53	8	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+53	8	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+54	8	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+54	8	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+55	9	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+55	9	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+56	9	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+56	9	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+57	9	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+57	9	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+58	9	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+58	9	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+59	9	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+60	9	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+61	10	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+61	10	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+62	10	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+62	10	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+63	10	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+64	10	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+65	10	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+65	10	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+66	10	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+66	10	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+67	11	fill	1	1	E-os	1	0	lost	done	?		27	0	0	0				
+68	11	fill	1	1	D1	1	0	lost	done	?		27	0	0	0				
+69	11	pace	0	0	E-os	1	0	lost	done	?									no frame landed after the switch
+69	11	pace	0	0	E-os	1	0	back	done	?									no frame landed after the switch
+70	11	pace	0	0	D1	1	0	lost	done	?									no frame landed after the switch
+70	11	pace	0	0	D1	1	0	back	done	?									no frame landed after the switch
+71	11	pace	1	1	D1	1	0	lost	done	?									no frame landed after the switch
+71	11	pace	1	1	D1	1	0	back	done	?									no frame landed after the switch
+72	11	pace	1	1	E-os	1	0	lost	done	?									no frame landed after the switch
+72	11	pace	1	1	E-os	1	0	back	done	?									no frame landed after the switch
+
+# ask	cellular	switch	arm	settings	cycles	done	waits	median_wait_ms	median_land_ms	reported
+fill	1	lost	D1	1	12	12	12	0.0	0.0	0
+fill	1	lost	E-os	1	12	12	12	0.0	0.0	0
+pace	0	back	D1	0	12	12	0			0
+pace	0	back	E-os	0	12	12	0			0
+pace	0	lost	D1	0	12	12	0			0
+pace	0	lost	E-os	0	12	12	0			0
+pace	1	back	D1	1	12	12	0			0
+pace	1	back	E-os	1	12	12	0			0
+pace	1	lost	D1	1	12	12	0			0
+pace	1	lost	E-os	1	12	12	0			0
+
+# ask	cellular	switch	settings	rounds	median_D1_minus_E-os_wait_ms	positive	reported
+fill	1	lost	1	12	0.0	0	0
