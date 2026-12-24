@@ -77,15 +77,17 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
-## Resume 2026-12-24, 12:35 UTC (the night's rows read; the owner's decisions are what is left)
+## Resume 2026-12-24, 15:35 UTC (the native transport is the direction; the reports in the server released)
 
-**Start here; it replaces §02:15 below where they differ.**
-* **Merged at the owner's word, 13:00 UTC:** PR 789 and PR 816; `claude/release-v0` = `26b25aeed`, its tree the one CI tested at `f177083f8`.
-* **The owner, 12-24:** one downloader (PR 771) and the lossless frames in their own file: yes; EXACT-OWN-FILE-BUILD starts after E-LOSS-J1-TAIL-TRACE-FIX-REVIEW. No more messages on the wire: `fill_ended` (PR 667) is not to be merged; the current design and the proposal are being compared with the owner. Not answered yet: PRs 796, 805, 799, 795, 803, 798; reconnect or move first.
-* The other decisions are in `docs/queue/TO-DECIDE-12-24.md`. Since that page: PR 795 (`6280cb2bf`), PR 798 (`58bc4e0bd`) and PR 788 (`a8119b19f`) passed review.
-* **The next batch, after PR 789 and PR 816:** PRs 805, 799, 798 and 795 already hold 816's tree; 798 conflicts with 805 and with 795, and 796 with 816 and all four in `paint-worker.js`, so the approved ones go through one gathering row, not one by one.
-* **Repaired:** `due.py` never offered E-LOSS-J1-TAIL-TRACE-REVIEW (a one-letter first part of a name was not read); done 12:37: the trace's conclusion stands, its page is corrected by E-LOSS-J1-TAIL-TRACE-FIX. `scripts/start-worker-ready.py` on `main` has the same fault; the next gather carries its fix.
-* **Blocked:** APP-CLIENT-COST-EMULATED: its draft PR was refused to the worker; the owner's word opens it.
+**Start here; it replaces the sections below where they differ.**
+* **Release:** `claude/release-v0` = `c5089e005`: PRs 789, 816 and 795 (with 818) merged at the owner's word; its tree is the one CI passed whole at `8a184d6ea`. No host is updated.
+* **The direction (the owner, 12-24):** the transport goes native and WebTransport is what is set aside; the viewer's JavaScript is kept for the rest; the lossy view is native too. Where exactly the boundary falls (who decodes and paints) is being settled with the owner; `docs/app/README.md` §Open 5 waits for it.
+* **Nearby stays as released:** PR 799 is not adopted and its test plan is not queued. **The rule:** such a change is adopted only for a clear gain to the reader on real gestures that are not rare. Its re-dial fix goes alone: REDIAL-FILL-ONCE.
+* **Messages:** no new message; `fill_ended` (PR 667) is off; the owner is reading today's design first.
+* **One downloader** and the lossless frames in their own file: yes; EXACT-OWN-FILE-BUILD starts after E-LOSS-J1-TAIL-TRACE-FIX-REVIEW.
+* **Queued 15:30:** RECONNECT-CASES-HOW-OFTEN, REPORT-ASKS-AGAIN (PR 798's new words), MEMORY-BUDGET-FROM-DEVICE, REDIAL-FILL-ONCE.
+* **Not answered:** PRs 796, 803, 805; the draft PR of APP-CLIENT-COST-EMULATED (its creation was refused to the worker). The other decisions: `docs/queue/TO-DECIDE-12-24.md`.
+* **Repaired:** `due.py` did not read a name whose first part is one letter; `scripts/start-worker-ready.py` on `main` still does not, and the next gather carries its fix. A row given a finished row's name never starts: BY-HAND-REPORTS-IN-SERVER was renamed for that.
 
 ## Resume 2026-12-24, 02:15 UTC (PR 782 merged; the owner's thirteen points queued)
 

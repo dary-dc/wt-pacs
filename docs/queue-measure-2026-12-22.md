@@ -46,6 +46,14 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
+| RECONNECT-CASES-HOW-OFTEN-REVIEW | 12-24 15:30 | RECONNECT-CASES-HOW-OFTEN done | blind, §Reviews; not merged | 12-28 12:00 |
+| REPORT-ASKS-AGAIN (the coordinating session, 12-24: the owner's yes to new words and asking everyone again) | 12-24 15:30 | — | `claude/visit-records-switches`, PR 798 updated | 12-27 12:00 |
+| REPORT-ASKS-AGAIN-REVIEW | 12-24 15:30 | REPORT-ASKS-AGAIN done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
+| MEMORY-BUDGET-FROM-DEVICE (the coordinating session, 12-24: the owner wants the frames' memory to follow what the device has free) | 12-24 15:30 | — | `claude/memory-budget-from-device` from `claude/release-v0`, a design and a draft PR into it | 12-27 12:00 |
+| MEMORY-BUDGET-FROM-DEVICE-REVIEW | 12-24 15:30 | MEMORY-BUDGET-FROM-DEVICE done | blind, §Reviews; not merged | 12-28 12:00 |
+| REDIAL-FILL-ONCE (the coordinating session, 12-24: taken alone from PR 799, which is not adopted) | 12-24 15:30 | — | `claude/redial-fill-once` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| REDIAL-FILL-ONCE-REVIEW | 12-24 15:30 | REDIAL-FILL-ONCE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT) | 12-24 01:59 | — | `claude/one-downloader-trial`, PR 771 updated: the trace on the page | 12-27 12:00 |
 | E-LOSS-J1-TAIL-TRACE-REVIEW (ready since 02:28, hidden until 12-24 12:35: `due.py` misread a name whose first part is one letter) | 12-24 01:59 | E-LOSS-J1-TAIL-TRACE done | blind, §Reviews; not merged | 12-28 12:00 |
 | E-LOSS-J1-TAIL-TRACE-FIX (appended by E-LOSS-J1-TAIL-TRACE-REVIEW, 12-24: B1 the brief's tail correction not applied; M1, M2) | 12-24 13:00 | — | `claude/one-downloader-trial`; the page; PR 771 updated | 12-27 12:00 |
@@ -6384,6 +6392,62 @@ steps on the branch.
 ### MESSAGES-COMPLETE-FIX-REVIEW
 
 Blind, §Reviews: B1 and M1 closed, nothing else changed; not merged.
+
+### RECONNECT-CASES-HOW-OFTEN (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: whether a reconnect is needed, and is not rare, apart from standing in for a moved connection, "has to be investigated".* *Decides:* how much
+work the reconnect deserves in the native client, and whether it comes first. Start from `switch-cases.md` and `switches-how-often.md` on `claude/switch-cases`, which
+leave these **not known** for a reader; do not redo the Wi-Fi to mobile rates. *Plan.* One table, a line a case that a move cannot serve: a pause longer than the idle
+timeout with the app in front; the app away longer than the system lets it run (Android and iOS, their two latest versions); a server restart, planned or a crash; an
+unreachable address family; a network that blocks UDP. For each: how often in a reading hour (a range, quoted, its population and date: reading times and pauses in
+radiology and image review, phone session and app-switch studies, our own deploy cadence), what the reader waits, with and without the frames around them held, and
+**whether something cheaper removes the case**, a client keep-alive for the pause first, with its cost in battery and data. The visit reports already kept hold each
+step and its time: say what a pause over 30 s would look like there, and give the script that counts them, tried on synthetic lines; the reports themselves are the
+owner's to run it on. End with the cases ranked by seconds lost an hour, which of them the first native version must serve, and what stays unknown. No product code.
+
+### RECONNECT-CASES-HOW-OFTEN-REVIEW
+
+Blind, §Reviews.
+
+### REPORT-ASKS-AGAIN (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: yes.* The breaks PR 798 adds (when the connection ended or changed, why, and its type) are outside the words people agreed to. *Plan.* On
+`claude/visit-records-switches`, `claude/release-v0` merged in first (it now holds the reports in the server, PR 795, which conflicts in the page's telemetry, the receiver's
+schema bounds and their tests). (1) The question names the new thing in plain words: when the connection broke or changed, and whether it was Wi-Fi or mobile. (2) A
+new key, so a *Send* kept under the old words is asked again and sends nothing until answered; a *Don't send* stands. (3) The server's receiver takes the new schema.
+(4) The ADR's open line becomes a decision, dated. *Checked by:* tests of an old *Send*, an old *Don't send* and no answer, each mutated; CI's gate. In the Result, the
+words exactly as shown, for the owner to read.
+
+### REPORT-ASKS-AGAIN-REVIEW
+
+Blind, §Reviews.
+
+### MEMORY-BUDGET-FROM-DEVICE (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: a fixed number for the memory of the decoded frames is wrong; it has to follow what the device has available at that moment, other applications
+included, and count what we use ourselves in decoding, transport and painting.* *Decides:* the memory rule of the native client, and what of it a browser can have. A
+design, no code. Start from `memory-window-by-device.md` on `claude/view-memory-by-device` (PR 801): a browser tells a page neither its free memory nor a warning; an app is
+told both. *Plan.* (1) The signals on Android, iOS, Windows, macOS and Linux, each quoted from its official page: free now, this app's own limit, the warning, and what
+the system does when it is ignored. (2) Our own use, by part: transport buffers, coded frames held, decoder pools, decoded frames, the painter's textures, the page and
+its web view if one is kept; from the code and the rows on file, and what is not known named with its cheapest measurement. (3) The rule, simplest first: the budget at
+the start, when it is read again, how it shrinks on a warning and grows back without swinging, its floor (the design asks 8 frames; a group is decoded whole) and what
+happens when even the floor does not fit. (4) The browser: the least change worth making, or none. (5) The test that would refute the rule: a real device filled by other
+applications. Written so a reader who knows none of this can follow it.
+
+### MEMORY-BUDGET-FROM-DEVICE-REVIEW
+
+Blind, §Reviews.
+
+### REDIAL-FILL-ONCE (the coordinating session, 2026-12-24)
+
+PR 799 is not adopted (the owner, 12-24), but its commit `f04c01ae3` fixes something else: steps taken while the session re-dials made the downloader issue the same
+list once a waiting command, so a frame was asked up to 12 times. *Plan.* First show it on `claude/release-v0` with no other change of 799: a test that steps while a
+re-dial is held, frames in groups and alone. Not shown there: write so, open no PR, end. Shown: that fix alone, or a simpler one, its test mutated; the bytes sent for
+each byte needed before and after.
+
+### REDIAL-FILL-ONCE-REVIEW
+
+Blind, §Reviews.
 
 ### SWITCHES-HOW-OFTEN (the coordinating session, 2026-12-24)
 
