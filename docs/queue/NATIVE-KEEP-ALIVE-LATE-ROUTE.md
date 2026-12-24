@@ -4,6 +4,15 @@ heartbeat: 2026-12-24 23:53 UTC
 by: PFqqrbJx
 outputs: (none yet)
 
+## Plan
+
+Decided first (the brief's amendment): the knob or the simpler form. No source shows the route's timing is the cause (the review's M1: `emulated.py`'s `lost-0` adds the route via `cell` at once, and C0's fill died there in 38 of 40), so **the simpler form**, no knob on `emulate.sh`.
+1. Correct `client-keep-alive.md`'s "Why C0 mostly lived" sentence in place (the netem emulation's route came back at once too; what differs is untested theory).
+2. `emulated.py`: one `ARMS` entry `C0-ka` (C0 and `--keep-alive-ms 1500`); `round --arms` to run §1.6's three (default all, so no earlier cell changes).
+3. The page `docs/native/evidence/client-keep-alive-netem.md`: the same three arms, 20 rounds, seeded order, the same table; pushed before the workflow file.
+4. A workflow on this branch only (push-triggered, contents: read, pinned actions as `migration-arms-emulated.yml`), `lost-0 loss 0 fill` on a netem runner; rows committed from its artifact; `runs.tsv` by `keep_alive_rows.py` (extended to this layout if needed, tested, mutated).
+5. Verdict by the table; on the first row: `C0-ka` joins N in `phone.py`, `phone_test.py` held and mutated, B3 and Sitting 3 corrected in place. Line doc, gate, draft PR into `claude/native-keep-alive-arm`.
+
 ## Resume
 
 2026-12-24 23:53 UTC: claimed. Next: the brief.
