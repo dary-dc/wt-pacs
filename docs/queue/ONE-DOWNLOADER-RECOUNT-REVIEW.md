@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 02:03 UTC
-heartbeat: 2026-12-24 02:03 UTC
+heartbeat: 2026-12-24 02:08 UTC
 by: rvdw6BDw
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Then the line-doc size on a scratch merge onto the target. Ends "ready to merge:
 
 ## Resume
 
+2026-12-24 02:08 UTC: order (pushed 00:07:10, first row 00:07:23), rows, rule outputs, owner table, code counts all recomputed and match; finding: E's LOSS J1 tail misdescribed. Next: LOSS rounds.py, line-doc size on scratch merge, findings, correction note under E-LOSS-J1-TAIL-TRACE
 2026-12-24 02:03 UTC: claimed. Next: the brief.
 
 ## Result
