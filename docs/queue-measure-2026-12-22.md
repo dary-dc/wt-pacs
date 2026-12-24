@@ -67,6 +67,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
 | APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
+| APP-ROUTES-JUDGED-FIX (appended by APP-ROUTES-JUDGED-REVIEW, 12-24) | 12-24 03:40 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
+| APP-ROUTES-JUDGED-FIX-REVIEW | 12-24 03:40 | APP-ROUTES-JUDGED-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 12-24) | 12-24 02:20 | — | `claude/app-client-cost`, the page and its rows, a draft PR into `claude/app-options` | 12-29 12:00 |
 | APP-CLIENT-COST-EMULATED-REVIEW | 12-24 02:20 | APP-CLIENT-COST-EMULATED done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
@@ -5732,6 +5734,22 @@ choice and that a runner can make gets its own row; a phone's is listed for the 
 ### APP-ROUTES-JUDGED-REVIEW
 
 Blind, §Reviews.
+
+### APP-ROUTES-JUDGED-FIX (appended by APP-ROUTES-JUDGED-REVIEW, 2026-12-24: blockers B1–B3, m1–m6)
+
+*Plan.* From `docs/queue/APP-ROUTES-JUDGED-REVIEW/findings.md`. Decided: `docs/app/evidence/routes-compared.md`, README's
+paragraph and the line doc only; no run. Simplest first: (B1) one column in §1's or §2's table, "copies and threads,
+socket to screen; what bounds decode", each cell *WA* §5's own with its label and section, no new count; (B2) §3 cites
+`a5e352555` and gives the process-only ratio as the ceiling beside process + core 0's softirq, and answer 3, README's
+paragraph and the owner's paragraph say both bounds (no "6–13 ×" alone); (B3) every queue-row name replaced by the page
+it points to. Minors in the same commit: m1 the files counted listed or the count corrected, m2–m4 one line each, m5
+the per-version OSV query added to `packages.py` and its output committed, m6 answers cut to two lines. Ruled out:
+anything that rewrites *WA*. Checked by: `grep -E '\b[A-Z]{2,}(-[A-Z0-9]+)+\b'` empty of row names on the page, the
+gate's line-doc, comment-budget and link steps, PR 707's body in step.
+
+### APP-ROUTES-JUDGED-FIX-REVIEW
+
+Blind, §Reviews: B1–B3 closed against the findings, nothing else changed, the ratios recomputed from `a5e352555` §7.
 
 ### APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 2026-12-24)
 
