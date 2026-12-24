@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 08:50 UTC
-heartbeat: 2026-12-24 08:56 UTC
+heartbeat: 2026-12-24 09:07 UTC
 by: dHWYJkGj
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided by: does PR 788's tip 49d5e43e4 (fix 223527ed5) show the cause, count it
 
 ## Resume
 
+2026-12-24 09:07 UTC: 2026-12-24 09:07 UTC: rerun 9 of 18 rounds in (reask-rerun.tsv pushed, seed 20261226; before.bin=14cbe3380, after.bin=49d5e43e4). Line docs within 12 288 on a scratch merge onto claude/native-nearby-depth; CI gate 51546000197 green on 49d5e43e4. Next: the rest of the rounds, the verdict, ledger done.
 2026-12-24 08:56 UTC: 2026-12-24 08:56 UTC: cause and mutants redone, all as claimed (docs/queue/SWITCH-CLIENT-REASK-FLAKE-REVIEW/cause.txt, mutants.txt). Next: 18 interleaved rounds, seed 20261226, scratchpad runs.py on before.bin (14cbe3380) and after.bin (49d5e43e4) -> reask-rerun.tsv; then the verdict.
 2026-12-24 08:50 UTC: claimed. Next: the brief.
 
