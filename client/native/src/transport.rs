@@ -144,6 +144,11 @@ impl Session {
         self.connection.close(0u32.into(), b"done");
     }
 
+    #[cfg(test)]
+    pub(crate) fn connection(&self) -> &quinn::Connection {
+        &self.connection
+    }
+
     pub async fn send(&mut self, msg: &FodMsg) -> Result<()> {
         self.control.write_all(&encode_fod_msg(msg)?).await.context("write FoD")
     }

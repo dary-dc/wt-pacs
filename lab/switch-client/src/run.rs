@@ -76,6 +76,9 @@ struct Run<'a> {
 }
 
 pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Signal>) -> Result<()> {
+    if args.mode == Mode::Native {
+        return crate::native::run(args, rows, signals).await;
+    }
     let authority = args.url.strip_prefix("https://").context("the URL is not https://")?.trim_end_matches('/');
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
@@ -318,27 +321,8 @@ impl Run<'_> {
         self.quiet_since = Instant::now();
     }
 
-    /// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
     fn fire(&mut self, due: impl Fn(&When) -> bool) {
-        let (now, later): (Vec<Switch>, _) = std::mem::take(&mut self.switches).into_iter().partition(|s| due(&s.when));
-        self.switches = later;
-        for switch in now {
-            let frame = match switch.when {
-                When::FirstByte(frame) | When::Half(frame) => Some(frame),
-                When::At(_) => None,
-            };
-            self.rows.row(Instant::now(), "switch", frame, None, &switch.command);
-            let exited = self.switched.clone();
-            let mut command = tokio::process::Command::new("sh");
-            command.arg("-c").arg(&switch.command).stdin(std::process::Stdio::null());
-            tokio::spawn(async move {
-                let note = match command.output().await {
-                    Ok(out) => format!("{} {}{}", out.status, String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)),
-                    Err(err) => err.to_string(),
-                };
-                let _ = exited.send((Instant::now(), note.split_whitespace().collect::<Vec<_>>().join(" ")));
-            });
-        }
+        fire(&mut self.switches, &mut self.rows, &self.switched, due);
     }
 
     /// `self.path` moves only once the session is on the new socket, so a failed dial is retried on the next
@@ -486,6 +470,29 @@ async fn cpu_each_second(start: Instant, out: UnboundedSender<(Instant, Duration
         if out.send((Instant::now(), cpu.since_last())).is_err() {
             return;
         }
+    }
+}
+
+/// Each switch `due` says is due, run once by `sh -c`; its exit comes back as a `switch_exit` row.
+pub fn fire(switches: &mut Vec<Switch>, rows: &mut Rows, exited: &UnboundedSender<(Instant, String)>, due: impl Fn(&When) -> bool) {
+    let (now, later): (Vec<Switch>, _) = std::mem::take(switches).into_iter().partition(|s| due(&s.when));
+    *switches = later;
+    for switch in now {
+        let frame = match switch.when {
+            When::FirstByte(frame) | When::Half(frame) => Some(frame),
+            When::At(_) => None,
+        };
+        rows.row(Instant::now(), "switch", frame, None, &switch.command);
+        let exited = exited.clone();
+        let mut command = tokio::process::Command::new("sh");
+        command.arg("-c").arg(&switch.command).stdin(std::process::Stdio::null());
+        tokio::spawn(async move {
+            let note = match command.output().await {
+                Ok(out) => format!("{} {}{}", out.status, String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr)),
+                Err(err) => err.to_string(),
+            };
+            let _ = exited.send((Instant::now(), note.split_whitespace().collect::<Vec<_>>().join(" ")));
+        });
     }
 }
 

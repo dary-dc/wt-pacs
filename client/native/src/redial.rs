@@ -104,6 +104,10 @@ impl Redial {
         self
     }
 
+    pub fn server(&self) -> std::net::SocketAddr {
+        self.dialer.server
+    }
+
     pub fn path(&self) -> Path {
         self.path
     }
@@ -192,6 +196,7 @@ impl Redial {
                 let failed = Outcome::DialFailed { conn: self.dials - 1, error: format!("{err:#}") };
                 if self.failures >= TRIES {
                     self.failures = 0;
+                    self.retry_at = None;
                     self.fill = None;
                     self.pending.push_back(Outcome::GaveUp(self.owed.drain(..).map(|(f, _)| f).collect()));
                 } else {
@@ -321,5 +326,128 @@ async fn sleep_until(at: Option<Instant>) {
     match at {
         Some(at) => tokio::time::sleep_until(at.into()).await,
         None => std::future::pending().await,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::transport::tests::{serve, temp_dir, until_up};
+    use std::net::SocketAddr;
+
+    const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
+
+    /// A new connection is asked a fill's owed frames as one run from the first owed to the fill's end, and every
+    /// other owed frame by itself; nothing owed asks nothing.
+    #[test]
+    fn the_new_connection_is_asked_what_is_owed() {
+        let now = Instant::now();
+        let owed = [(7, now), (3, now), (5, now), (40, now)];
+        let asked = re_asks(&owed, Some((2, 9)));
+        assert_eq!(asked.len(), 2);
+        assert!(matches!(asked[0], FodMsg::StreamFrames { from: Some(3), to: Some(9) }), "{:?}", asked[0]);
+        assert!(matches!(asked[1], FodMsg::RequestFrame { frame: 40 }), "{:?}", asked[1]);
+        assert!(re_asks(&[], Some((2, 9))).is_empty());
+        assert_eq!(re_asks(&owed, None).len(), 4);
+    }
+
+    /// A connection unused for the idle timeout is gone, one used a moment less is not, and the boot clock moves
+    /// on with the monotonic one while the device is awake.
+    #[test]
+    fn the_return_check_is_the_idle_timeout_on_the_boot_clock() {
+        assert!(!stale(IDLE - Duration::from_millis(1)));
+        assert!(stale(IDLE));
+        let (boot, mono) = (boot_clock(), Instant::now());
+        std::thread::sleep(Duration::from_millis(20));
+        assert!(boot_clock() - boot >= mono.elapsed() - Duration::from_millis(1));
+    }
+
+    /// Each failed dial waits a second and tries again, its deadline doubled; the sixth since a frame last arrived
+    /// fails every owed ask, once, and the next failure starts the count again.
+    #[tokio::test]
+    async fn six_failed_dials_fail_the_owed_asks_once() {
+        let mut redial = Redial::new("https://127.0.0.1:9/", [0; 32], &Windows::default(), None, None).await.unwrap();
+        assert!(matches!(redial.pending.pop_front(), Some(Outcome::Dial { conn: 0, why: "first", .. })));
+        redial.owed = vec![(4, Instant::now()), (5, Instant::now())];
+        assert_eq!(dial_deadline(1), 2 * DIAL_DEADLINE);
+        for tries in 1..=TRIES {
+            redial.dialing = None;
+            assert!(matches!(redial.on(Woke::Dialled(Err(anyhow::anyhow!("refused")))), Some(Outcome::DialFailed { .. })));
+            let gave_up = redial.pending.iter().any(|o| matches!(o, Outcome::GaveUp(f) if f == &[4, 5]));
+            assert_eq!(gave_up, tries == TRIES, "after {tries} tries");
+            assert_eq!(redial.retry_at.is_some(), tries < TRIES, "after {tries} tries");
+        }
+        assert!(!redial.owed() && redial.failures == 0);
+    }
+
+    /// A UDP relay to `server`: each datagram from a client socket forwarded, the first byte of each logged with its
+    /// source, and the answers returned to that socket.
+    async fn logging_relay(server: SocketAddr) -> (SocketAddr, Arc<Mutex<Vec<(SocketAddr, u8)>>>) {
+        let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
+        let (addr, log) = (near.local_addr().unwrap(), Arc::new(Mutex::new(Vec::new())));
+        let logged = log.clone();
+        tokio::spawn(async move {
+            let mut ups: Vec<(SocketAddr, Arc<tokio::net::UdpSocket>)> = Vec::new();
+            let mut buf = vec![0u8; 1 << 16];
+            while let Ok((n, from)) = near.recv_from(&mut buf).await {
+                logged.lock().unwrap().push((from, buf[0]));
+                if !ups.iter().any(|(c, _)| *c == from) {
+                    let far = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
+                    far.connect(server).await.unwrap();
+                    let (down, near) = (far.clone(), near.clone());
+                    tokio::spawn(async move {
+                        let mut buf = vec![0u8; 1 << 16];
+                        while let Ok(n) = down.recv(&mut buf).await {
+                            let _ = near.send_to(&buf[..n], from).await;
+                        }
+                    });
+                    ups.push((from, far));
+                }
+                let far = &ups.iter().find(|(c, _)| *c == from).unwrap().1;
+                let _ = far.send(&buf[..n]).await;
+            }
+        });
+        (addr, log)
+    }
+
+    /// **The old connection's close leaves from the new socket.** On the system's word the old connection is closed
+    /// and the one endpoint rebound before anything more is sent, so its old socket sends nothing once the new one
+    /// has; every owed ask is answered on the new connection.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn the_old_connection_closes_from_the_new_socket() {
+        let dir = temp_dir("redial-close");
+        let (url, hash) = serve(&dir, std::path::Path::new(FIXTURE)).await;
+        let server: SocketAddr = url.trim_start_matches("https://").trim_end_matches('/').parse().unwrap();
+        let (relay, log) = logging_relay(server).await;
+        let relay_url = format!("https://{relay}/");
+        let windows = Windows::default();
+        until_up(|| crate::transport::dial(&url, hash, &windows)).await.close();
+        let mut redial = Redial::new(&relay_url, hash, &Windows::default(), None, None).await.unwrap();
+        while !matches!(redial.next().await, Outcome::Up { .. }) {}
+        redial.ask(0);
+        while !matches!(redial.next().await, Outcome::Event(Event::Frame { index: 0, .. })) {}
+        let old = log.lock().unwrap()[0].0;
+        let before = log.lock().unwrap().len();
+        let old_connection = redial.session.as_ref().unwrap().connection().clone();
+        redial.ask(1);
+        redial.ask(2);
+        redial.moved(Path { source: [127, 0, 0, 2].into(), network: None });
+        let mut whole = Vec::new();
+        let answered = tokio::time::timeout(Duration::from_secs(20), async {
+            while whole.len() < 2 {
+                if let Outcome::Event(Event::Frame { index, .. }) = redial.next().await {
+                    whole.push(index);
+                }
+            }
+        });
+        answered.await.expect("the owed asks were not answered");
+        std::fs::remove_dir_all(&dir).ok();
+        whole.sort();
+        assert_eq!(whole, [1, 2]);
+        let log = log.lock().unwrap();
+        assert!(log[before..].iter().any(|(from, _)| *from != old), "nothing from a new socket");
+        assert!(matches!(old_connection.close_reason(), Some(quinn::ConnectionError::LocallyClosed)));
+        let old_sent_late = log[before..].iter().skip_while(|(from, _)| *from == old).any(|(from, _)| *from == old);
+        assert!(!old_sent_late, "the old socket sent after the new one: {:?}", &log[before..]);
     }
 }

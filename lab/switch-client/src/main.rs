@@ -1,6 +1,7 @@
 //! Asks a series' frames over raw QUIC and, when the network changes, reconnects or migrates; one row per event.
 //! `lab/switch-client/README.md`.
 
+mod native;
 mod reader;
 mod rows;
 mod run;
@@ -20,6 +21,8 @@ pub enum Mode {
     Migrate,
     /// Nothing done on a change: one connection on an unbound socket, which the OS routes per datagram.
     None,
+    /// The native client's plain reconnect, `native_client::redial`: its own silence rule, tries and return check.
+    Native,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug, ValueEnum)]
@@ -69,6 +72,9 @@ pub struct Args {
     /// `A-B`, both included.
     #[arg(long, value_parser = frames)]
     pub frames: (u32, u32),
+    /// Native only: each frame compared with this series bundle's, its `last_byte` row noting `exact=`.
+    #[arg(long)]
+    pub bundle: Option<std::path::PathBuf>,
     /// The rows' file; standard output when absent.
     #[arg(long)]
     pub rows: Option<std::path::PathBuf>,
