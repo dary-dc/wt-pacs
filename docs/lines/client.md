@@ -30,14 +30,14 @@ APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
 
-12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (PR 799; B1, M1 fixed, review owed): [`nearby-window.md`](../client/evidence/nearby-window.md) §4 owed.
+12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (PR 799): gather-6 merged in, a dial issues its fill once; review owed; `nearby-window.md` §4 owed.
 
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
-* `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
+* `claude/device-round-3`'s `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
 * The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (minor).
@@ -65,7 +65,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
+| #481, #483, #438, #393, #384, #387, #392 | each in the release by another merge |
 | #389, #394, #395, #397, #400 | `claude/depth8`, `cache-arms`, `report-arms`, `mobile-decode`, `phone-round`: the owner's 11-14 to 16 decisions ([design](../client/design.md) §Open); none in the release |
 
 ## Owed runs
