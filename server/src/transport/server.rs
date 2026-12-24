@@ -10,6 +10,7 @@ use crate::transport::pipeline::{FramePipeline, ProductPipeline};
 use crate::transport::planner::{fill_range, frame_in_range, Command, Planner, Step, ASKS_AHEAD};
 use crate::transport::tuning::TransportTuning;
 use crate::transport::origin::{parse_origin, Origins};
+use crate::transport::reports::Reports;
 use crate::transport::{banner, websocket};
 use crate::transport::wire::{read_fod_msg, QuicStream};
 use anyhow::{Context, Result};
@@ -60,6 +61,9 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// Keep the visit reports pages `POST` to the WebSocket's listener, one file a day in DIR. docs/adr/telemetry-in-production.md §10
+    #[arg(long, value_name = "DIR", requires = "websocket")]
+    pub reports: Option<PathBuf>,
     /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
     #[arg(long, default_value_t = false)]
     pub raw_quic: bool,
@@ -173,6 +177,7 @@ pub(super) struct Sessions {
     read_mode: ReadMode,
     pub(super) opening_ask: bool,
     pub(super) origins: Origins,
+    pub(super) reports: Option<Reports>,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -192,6 +197,7 @@ impl Sessions {
             read_mode,
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
+            reports: config.reports.clone().map(Reports::new),
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -603,6 +609,7 @@ mod tests {
                 admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
+                reports: None,
                 raw_quic: false,
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
@@ -826,6 +833,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: false,
             origins: Origins::SameHost,
+            reports: None,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -1337,7 +1345,7 @@ mod tests {
         assert!(ended.is_err(), "an over-long frame ended the session as {ended:?}");
     }
 
-    /// One WebSocket session served by `websocket::session` on a two-frame series; `client`
+    /// One WebSocket session served by `websocket::connection` on a two-frame series; `client`
     /// gets the upgraded socket, and the result is what the session ended with.
     async fn ws_session<F, Fut>(client: F) -> Result<()>
     where
@@ -1359,8 +1367,8 @@ mod tests {
             websocket::bind(localhost, 0, &fx.cert_pem, &fx.key_pem).await.expect("bind");
         let port = listener.local_addr().expect("addr").port();
         let server = tokio::spawn(async move {
-            let (tcp, _) = listener.accept().await.expect("accept");
-            websocket::session(tcp, tls, sessions).await
+            let (tcp, peer) = listener.accept().await.expect("accept");
+            websocket::connection(tcp, peer.ip(), tls, sessions).await
         });
         client(ws_dial(port, &fx.cert_pem, "").await).await;
         tokio::time::timeout(Duration::from_secs(10), server)
@@ -3090,6 +3098,104 @@ mod tests {
                 matches!(fod::decode_fod_body(json.as_bytes()), Ok(FodMsg::FrameError { frame_index: 99, .. })),
                 "the refusal was {json}, not a frame_error for 99"
             );
+        })
+        .await;
+    }
+
+    /// The status a `POST` of `body` to the listener on `port` is answered with, `headers` added; read to the
+    /// connection's end, so an answer that leaves it open fails the test.
+    async fn post(port: u16, cert_pem: &Path, headers: &str, body: &[u8]) -> u16 {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let mut tls = ws_tls(port, cert_pem).await;
+        let head = format!(
+            "POST /id/visit-report HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nContent-Type: text/plain;charset=UTF-8\r\nContent-Length: {}\r\n{headers}\r\n",
+            body.len()
+        );
+        tls.write_all(head.as_bytes()).await.expect("write the head");
+        let _ = tls.write_all(body).await;
+        let mut answer = Vec::new();
+        let read = tokio::time::timeout(Duration::from_secs(5), tls.read_to_end(&mut answer)).await;
+        assert!(read.is_ok(), "the connection stayed open after its answer");
+        String::from_utf8_lossy(&answer).get(9..12).and_then(|s| s.parse().ok()).expect("a status line")
+    }
+
+    /// The lines of every day's file in `dir` once there are `want`, within five seconds.
+    async fn kept_lines(dir: &Path, want: usize) -> Vec<String> {
+        for _ in 0..100 {
+            let mut lines = Vec::new();
+            for entry in std::fs::read_dir(dir).expect("reports dir") {
+                let text = std::fs::read_to_string(entry.expect("entry").path()).expect("a day's file");
+                lines.extend(text.lines().map(str::to_owned));
+            }
+            if lines.len() >= want {
+                return lines;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("{} never held {want} lines", dir.display());
+    }
+
+    fn reports_dir(fx: &Fixture) -> PathBuf {
+        let dir = fx.dir.join("reports");
+        std::fs::create_dir_all(&dir).expect("reports dir");
+        dir
+    }
+
+    /// **Under `--reports` a visit report `POST`ed to the WebSocket's listener is kept and answered 204**, sent
+    /// to its own address or through nginx's tunnel (`Connection: upgrade` and no `Upgrade`), and the answer
+    /// closes its connection; the WebSocket is upgraded on the same listener. With no `--reports` the `POST`
+    /// is answered 404 and nothing else changes. docs/adr/telemetry-in-production.md §10
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_report_is_kept_on_the_websockets_listener_only_under_reports() {
+        let page = "http://127.0.0.1:8765";
+        let fx = Fixture::new(1);
+        let dir = reports_dir(&fx);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            let own = post(fx.port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4,"from":"user"}"#).await;
+            assert_eq!(own, 204, "a report to the server's own address");
+            let tunnelled = post(fx.port, &fx.cert_pem, "Connection: upgrade\r\n", br#"{"from":"team","schema":4}"#).await;
+            assert_eq!(tunnelled, 204, "a report through nginx's tunnel");
+            let lines = kept_lines(&dir, 2).await;
+            let reports: Vec<String> = lines.iter().map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON")["report"].as_str().expect("a string").to_owned()).collect();
+            assert_eq!(reports, [r#"{"schema":4,"from":"user"}"#, r#"{"from":"team","schema":4}"#]);
+            assert_eq!(ws_status_from(fx.port, &fx.cert_pem, page).await, 101, "the WebSocket beside the reports");
+        })
+        .await;
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            assert_eq!(post(fx.port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4}"#).await, 404);
+            assert_eq!(ws_status_from(fx.port, &fx.cert_pem, page).await, 101, "the WebSocket with no reports");
+        })
+        .await;
+    }
+
+    /// **A report from another site's page is refused 403, one over 16 KiB 413, and one address's sixth at once
+    /// 429**; an automated visit's is answered 204 and not kept, so the day's file holds only the three others.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_report_is_refused_from_another_site_past_its_size_and_past_its_rate() {
+        let fx = Fixture::new(1);
+        let dir = reports_dir(&fx);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            let foreign = post(fx.port, &fx.cert_pem, "Origin: https://evil.example\r\n", br#"{"schema":4}"#).await;
+            assert_eq!(foreign, 403, "another site's report");
+            let mut big = br#"{"schema":4,"pad":""#.to_vec();
+            big.resize(16 * 1024 + 1 - 2, b'x');
+            big.extend_from_slice(br#""}"#);
+            assert_eq!(post(fx.port, &fx.cert_pem, "", &big).await, 413, "a report over 16 KiB");
+            for body in [&br#"{"schema":4,"from":"automated"}"#[..], br#"{"schema":4,"n":1}"#, br#"{"schema":4,"n":2}"#, br#"{"schema":4,"n":3}"#] {
+                assert_eq!(post(fx.port, &fx.cert_pem, "", body).await, 204, "{}", String::from_utf8_lossy(body));
+            }
+            assert_eq!(post(fx.port, &fx.cert_pem, "", br#"{"schema":4,"n":4}"#).await, 429, "the sixth at once");
+            tokio::time::sleep(Duration::from_millis(200)).await;
+            let lines = kept_lines(&dir, 3).await;
+            assert_eq!(lines.len(), 3, "kept: {lines:?}");
+            assert!(lines.iter().all(|l| !l.contains("automated") && !l.contains("pad")), "kept: {lines:?}");
         })
         .await;
     }

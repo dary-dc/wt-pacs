@@ -85,7 +85,7 @@ impl Drop for Admitted {
 
 /// One host's key: an IPv4 address seen through a dual-stack socket as itself, an IPv6 one by its
 /// /64, the block RFC 4291 gives a single link.
-fn client_of(peer: IpAddr) -> IpAddr {
+pub(super) fn client_of(peer: IpAddr) -> IpAddr {
     match peer.to_canonical() {
         IpAddr::V6(v6) => IpAddr::V6(Ipv6Addr::from(v6.to_bits() & !((1u128 << 64) - 1))),
         v4 => v4,

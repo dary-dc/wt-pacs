@@ -2849,6 +2849,8 @@ dependencies = [
  "fod",
  "frame-envelope",
  "futures-util",
+ "hyper",
+ "hyper-util",
  "io-uring",
  "libc",
  "quinn-proto",
