@@ -1,0 +1,28 @@
+{
+ "input": 210,
+ "read": 13462197,
+ "w5m": 0,
+ "w1h": 149650,
+ "out": 46792,
+ "requests": 109,
+ "side_requests": 0,
+ "start_load": 44241,
+ "peak_context": 179061,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 4.8263,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T05:23:05.761Z",
+ "through": "2026-12-24T05:54:41.880Z",
+ "session_id": "e6f2a7be-3f75-5f46-a0cc-111ef9d8c9b2",
+ "line": "usage: 109 requests (0 subagent), read 13462k, write 0 5m + 150k 1h, input 210, output 47k, start load 44k, peak context 179k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$4.83 at list price, claude-opus-5-5, through 2026-12-24 05:54 UTC",
+ "branch": "claude/truncated-frame-owed",
+ "remote_session": "cse_01BSzJn1SBhQygxes3ZiR2hP",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
