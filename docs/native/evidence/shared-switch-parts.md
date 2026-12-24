@@ -66,3 +66,52 @@ copies of `path.rs` and `netlink.rs` (193).
 
 So once the shared parts exist, the move's step is the smaller by what the lab shows (about 4 against about 110 lines),
 and each order's uncounted part (the reachability check; take-back, the callback and the deadline) is the larger unknown.
+
+## 4. Results (*measured*, emulated, 2026-12-24)
+
+Run 51476455108 at `515e78ed0`, the page at `7e5463048`; one GitHub `ubuntu-24.04` runner, 4 vCPU (Xeon 6975P-C),
+kernel 7.0.0, iproute2 6.1.0; 7 cells × 12 rounds × 2 arms = 168 runs, seed 20261224. Raw rows:
+[`rows/2026-12-24-shared-parts/`](../../../lab/switch-client/rows/2026-12-24-shared-parts/) (`summary.txt`, `runs.tsv`, one
+directory a run). Fixtures: [`first-version-trial.md`](first-version-trial.md) §1's, 48 synthetic frames of 593 kB, one
+switch a run.
+
+* **No miss** in 168 runs; every native run ended `done` with 2 connections and one change, each by the OS's word (84 of
+  84): no silence, no failed dial, no try spent.
+* **Every frame exact**: 888 frames whole in the native arm, 888 byte for byte the bundle's.
+* **The waits match**, `native − reconnect` paired by round (s):
+
+| cell | measure | range | beyond 0.1 s |
+| --- | --- | --- | --- |
+| W-read, B-read, W-early | late frames' summed lateness | 0 in all 36 rounds | 0 |
+| W-read-edge | the same | 0 to +0.002 | 0 of 12 |
+| B-dead | the same | −0.004 to +0.005 | 0 of 12 |
+| W-jump | the jump's wait | −0.007 to +0.007 | 0 of 12 |
+| B-jump | the same | −0.007 to +0.007 | 0 of 12 |
+
+* The new connection ready after the switch: 0.285–0.286 s in the Wi-Fi-lost cells, 0.083 s on Wi-Fi back, 1.083–1.085 s
+  with the new path dead 0.5 s, the same to the millisecond in both arms.
+
+The host did not saturate: no core was busier than 20 % in any second (`cpu.tsv`, 1 516 seconds); nothing past these
+fixtures is claimed.
+
+Each new test was broken on purpose and failed (11 mutations): the read hook's reports; the old connection's close, the
+rebind, the re-asks at the new connection, the owed asks forgotten there; the idle line; the sixth try; a fill's run; the
+silence's dial, the silence counted while dialling; the bundle comparison.
+
+## 5. Verdict
+
+**The seven shared parts stand in `client/native`**: driven through the trial's emulated switches they behave as the
+harness's reconnect to within 7 ms a wait in every cell, with every frame exact and none missed. Scope: emulation on one
+runner, Linux's rtnetlink as the system's signal, the plain reconnect only; the silence rule, the tries and the return
+check were not exercised by any cell (their tests are loopback tests), and nothing here is a phone's time.
+
+## For the owner, in plain words
+
+The parts every version of the native client needs to survive a network change, whichever order is chosen later, are now
+in the native client itself rather than only in the lab's test program: noticing the change, binding the new socket,
+dialling again in the background with the browser's retries, asking again what was owed, dialling again after a long
+silence, checking on return from the background whether the connection has timed out, and closing the old connection so
+the server frees its place at once. Run through the same seven emulated switch cases as the lab's own reconnect, they
+gave the same waits to within a few milliseconds, and every frame arrived correct. On top of them, moving the connection
+would add very little code (about 4 lines, plus a network check not yet written); keeping the old connection alive while
+the new one opens would add at least about 110 lines, plus parts no code has yet. No decision is asked of you here.

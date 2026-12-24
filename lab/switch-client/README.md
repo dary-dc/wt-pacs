@@ -13,14 +13,14 @@ modes (`docs/native/evidence/native-migration.md` §4–§5 on `claude/native-mi
 
 ```bash
 cd lab && cargo build --release -p switch-client        # ../target/release/switch-client
-switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|none [--zero-rtt] \
+switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|plain-reconnect|none|native [--zero-rtt] \
   --trigger os|stall [--silence-ms 300] --ask pace|fill [--pace-ms 100] --frames 0-63 [--rows FILE] [--timeout-s 120] \
   [--network NETID] [--standby NETID] [--switch MS=CMD | --switch first_byte:F=CMD ...]
 ```
 
 | knob | what it sets |
 | --- | --- |
-| `--mode` | `reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row |
+| `--mode` | `reconnect`, `plain-reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row; `native`: `client/native`'s own reconnect (`native_client::redial`), its silence rule always on, with `--bundle FILE` each frame compared with the bundle's (`docs/native/evidence/shared-switch-parts.md`) |
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
 | `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules) after which the route to the server leaves from another address |
 | `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |

@@ -19,7 +19,7 @@ built, paused (client/native)                            the open choice (eviden
 
 | part | owns | state |
 | --- | --- | --- |
-| core (`client/native`) | the dial and the streams on `wt-pacs/1`, the frame check, native decode, the native cache, the painter | built, measured on lavapipe in containers, paused ([`README.md`](README.md) §Status) |
+| core (`client/native`) | the dial and the streams on `wt-pacs/1`, the plain reconnect across a network change (the seven parts both orders share, [`evidence/shared-switch-parts.md`](evidence/shared-switch-parts.md)), the frame check, native decode, the native cache, the painter | built, measured on lavapipe in containers, paused ([`README.md`](README.md) §Status) |
 | server's raw door | `wt-pacs/1` beside `h3` on the one endpoint, served by the WebTransport path's code | built, off unless `--raw-quic` ([`../WIRE.md`](../WIRE.md) §The raw QUIC mapping) |
 | QUIC part | in an app shell, the connection to the server, the network it is bound to, the OS's network signal, the move or the re-dial | designed, not built ([`evidence/migrating-client.md`](evidence/migrating-client.md) §2 A) |
 | local link | how a page in an app shell reaches its QUIC part: a loopback WebSocket the `"ws"` client already speaks; else the app's scheme or a message channel | designed; the Android probe run once: isolation as predicted, the WebSocket unanswered by the probe's own fault (*AS* §9.4) |
