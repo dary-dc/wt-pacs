@@ -31,7 +31,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 * **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), each step's pros and cons, theory
   first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
-  (iOS's page on one thread, noticing net of Android's `change`), its fix review next. What it owes on a phone is its
+  (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's
+  dial is fast, each outcome tied to building), its fix review next. What it owes on a phone is its
   §Owed.
 
 ## Owed

@@ -17,12 +17,15 @@ phones first. **Decides:** whether to build it, and what would change the answer
 
 When a phone leaves Wi-Fi, no browser keeps our connection: every one drops it and our page opens a new one, which on
 your phone took 1.6 to 2.7 seconds in the one case measured (a lab page asking one picture at a time, the worst case).
-The phone's own switch is at most about 0.2 seconds of those; the rest is the browser noticing and opening anew. A
-native part can be told of the change the moment the phone knows it, can keep mobile data up while Wi-Fi works (which
-saves the phone's switch whether the connection moves or is opened again), and can choose the network itself; those
-are where an app can beat the browser by seconds. How much depends on the phone: on Android our page is already told
-of a change and our client can re-dial on it (never timed on a phone), so an app's gain there is that dial's delay at
-most; Safari tells the page nothing, so on an iPhone an app's gain is the whole wait. Moving
+The phone's own switch is at most about 0.2 seconds of those (if mobile data carries packets the moment the phone
+moves, which was not recorded); the rest is the browser noticing and opening anew. A native part can be told of the
+change the moment the phone knows it, can keep mobile data up with a connection ready on it while Wi-Fi works (which
+saves the phone's switch and the handshake), and can choose the network itself. How much that is worth depends on the
+phone. On Android our page is already told of a change and our client can re-dial on it (never timed on a phone); if
+that dial is fast, an Android app gains under a second by this page's own numbers (the 0.2-second switch and a
+handshake of 0.20 to 0.57 seconds), plus the choice of network, which nothing here prices; seconds only if the dial is
+slow. Safari tells the page nothing, so on an iPhone an app gains the browser's noticing too: the whole wait less what
+the app's own reconnect still takes (one round trip and the picture in flight sent again). Moving
 the same connection to the new network ("migration"), the feature that started this line, is worth much less than it
 sounds: after a move the server may send only one small packet until the phone proves its new address, which takes
 about as long as a new connection, and the server restarts its speed estimate anyway. Its one real gain is a big
@@ -42,8 +45,11 @@ they are served is a question of its own.
 
 **My recommendation, provisional:** build the native part for the network only, and start with Android, not because
 an app's gain is largest there (it is largest on the iPhone) but because Android's every piece is documented, its
-phone is at hand and much was run on it, and its first step needs no build: time the page's own dial on `change` on
-that phone; if it is already fast, Android's gain shrinks to mobile held up and the choice of network. Decide iOS only
+phone is at hand (the link inside the app and the browser's wait were measured on it), and its first step needs no build: time the page's own dial on `change` on
+that phone. If it is slow, the Android part is built for Android's own gain, that delay and up to 0.8 seconds more. If it
+is fast, Android's own gain is under 0.8 seconds and the choice of network, and the Android part is built only as the
+place to build and try the network part's Rust, shared with the iPhone, with a phone in hand: the gain it is built for
+is then the iPhone's. Decide iOS only
 once an iPhone is at hand: the page's memory, decode time and paint there, and a network change; until then iOS is
 undecided. Do not build migration first: build noticing, mobile held up with a ready connection, and a keep-alive, and
 measure migration against them on the phone. Check once that the page's WebSocket still serves a network that blocks
@@ -53,7 +59,7 @@ UDP from inside the app.
 
 | step | recommendation | how sure | the cheapest thing that would change it |
 | --- | --- | --- | --- |
-| 1 Why native | yes, for mobile held up with a connection ready on it, the choice of network, and noticing where the browser has no signal (iOS); on Android noticing gains only the page's dial's delay; migration is not the reason | medium: every gain is theory; only the browser's wait is measured, on one phone | Android: the page's dial on `change` (`cfg.networkChange`) timed on the phone, no build; both: the phone sitting of `native-migration.md` §5.3, where the browser with frames held ahead may already hide the switch |
+| 1 Why native | yes, for mobile held up with a connection ready on it, the choice of network, and noticing where the browser has no signal (iOS); on Android noticing gains only the page's dial's delay, and with that dial fast Android's whole gain is under about 0.8 s (*derived*, §1) and the choice of network; migration is not the reason | medium: every gain is theory; only the browser's wait is measured, on one phone | Android: the page's dial on `change` (`cfg.networkChange`) timed on the phone, no build: slow, Android is built for its own gain; fast, it is built as where the shared part is tried, for the iPhone's gain; both: the phone sitting of `native-migration.md` §5.3, where the browser with frames held ahead may already hide the switch |
 | 2 What is ours | the part watches the OS, binds its sockets, sends first after a change (a keep-alive or an ask); QUIC does the rest | high on the source, low on the phone | a quinn client on a phone that moves by itself on a lost path |
 | 3 0-RTT | not now: worth 0 to one `R` on a quiet server, needs two server changes; migration and a ready connection leave it little | high (source and arithmetic) | a crowded server, where it saves one `R` for every frame size |
 | 4 Where native stops | Android: the network only, the page kept; iOS: the same, the page on one thread for good, **if** an iPhone runs it at an acceptable memory, decode time and paint, else decide again; undecided until an iPhone is at hand | Android medium, iOS low | the page in a WKWebView on one iPhone: peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze |
@@ -95,9 +101,14 @@ link (*measured*, behaviour only, [`migration-arms-emulated.md`](../native/evide
   ([`network-change.md`](../transport/evidence/network-change.md) §8). So native noticing on Android gains that dial's
   delay at most, unmeasured; on iOS it gains all of `D`, against nothing (*theory*).
 * **Where the seconds are.** The OS's part of Wi-Fi lost, `S`, is "at most about 0.2 s of §5's 1.6–2.7 s, and the rest
-  is the browser's noticing and re-dial" (*derived*, network-change §8, one S23, two evenings). What removes `S` is
+  is the browser's noticing and re-dial" (*derived*, network-change §8, one S23, two evenings, "if mobile carries
+  packets at the OS's move; that is not in the rows"). What removes `S` is
   **mobile held up**: *NM* §4 gives `S_b` (0 when mobile is already up, *theory*) to a bound re-dial and a bound move
   alike; a connection ready on it also skips the handshake (`T + 2.1R`).
+* **Android's gain past noticing.** With the page's dial fast, what is left to a native part on Android is `S` and
+  `T + 2.1R`: at most about 0.2 s (on the condition above) and 0.20–0.57 s (*WA* §5.0, one phone's `R` of 49–111 ms),
+  so under about 0.8 s (*derived*), plus the choice of network, unpriced. With the dial slow, add its delay over `D_os`.
+  On iOS the gain is the browser's wait less a ready native connection's `D_os + R + X(F)` (*theory*, *WA* §5.0's terms).
 * **Pros.** Noticing removes `D`, the page's wait for its bytes to stop, on iOS; mobile held up removes `S`; both work
   whether the connection moves or not (*theory*, *NM* §4).
 * **Cons.** Each is new code on two systems; keeping mobile up "may cause the cellular radio to consume additional
@@ -109,6 +120,8 @@ link (*measured*, behaviour only, [`migration-arms-emulated.md`](../native/evide
   Android's noticing alone, if the page's dial on `change` fires within a round trip of the OS's move.
 * **Android first** rests on what Android has, not on noticing: every piece documented (§1's sources), the link and the
   browser's wait measured on a phone at hand, the shell run on an emulator; iOS has a simulator's trials and no device.
+  The dial's timing decides why it is built: slow, for Android's own gain; fast, as where the network part's Rust,
+  shared with iOS (§4), is built and tried with a phone in hand, the gain it is built for being the iPhone's (*our reading*).
 
 ## 2. What QUIC does by itself, and what is ours
 
@@ -248,7 +261,8 @@ becomes a rewrite. It is the right answer on iOS if the iPhone sitting refutes �
    time a frame against Safari's on the same phone, the WebGL2 paint at steps and jumps, a return after 30 s away. No
    iPhone is at hand: iOS waits on one.
 4. The page's dial on `change` (`cfg.networkChange` `"redial"`) on the Android phone: when it fires against the OS's
-   move, and the wait it gives on Wi-Fi lost. No build; it decides how much Android's native noticing is worth.
+   move, and the wait it gives on Wi-Fi lost. No build; it decides how much Android's native noticing is worth, and
+   whether the Android part is built for its own gain (slow) or as where the shared part is tried (fast, §1).
 5. The same three-way cost run (page kept, no page, Chrome) on one Android phone.
 6. The page's WebSocket inside the app on a network that drops UDP (one check).
 
