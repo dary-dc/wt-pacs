@@ -65,7 +65,7 @@ UDP from inside the app.
 | --- | --- | --- | --- |
 | 1 Why native | yes, for mobile held up with a connection ready on it, the choice of network, and noticing where the browser has no signal (iOS); on Android noticing gains only the page's dial's delay, and with that dial fast Android's whole gain is under about 0.8 s (*derived*, §1) and the choice of network; migration is not the reason | medium: every gain is theory; only the browser's wait is measured, on one phone | Android: the page's dial on `change` (`cfg.networkChange`) timed on the phone, no build: slow, Android is built for its own gain; fast, it is built as where the shared part is tried, for the iPhone's gain; both: the phone sitting of `native-migration.md` §5.3, where the browser with frames held ahead may already hide the switch |
 | 2 What is ours | the part watches the OS, binds its sockets, sends first after a change (a keep-alive or an ask); QUIC does the rest | high on the source, low on the phone | a quinn client on a phone that moves by itself on a lost path |
-| 3 0-RTT | not now: worth 0 to one `R` on a quiet server, needs two server changes; migration and a ready connection leave it little | high (source and arithmetic) | a crowded server, where it saves one `R` for every frame size |
+| 3 0-RTT | not now, *provisional* at the open: at a reconnect worth 0 to one `R` on a quiet server, and migration and a ready connection leave it little; at the open on an address used before, one `R` for any frame, unweighed; needs three server changes and a client that keeps its ticket and token (*corrected 2026-12-24*: said "two server changes" and left the open out) | high at a reconnect (source and arithmetic); low at the open, whose wait on a phone and how often its address repeats are not measured | the open's wait on a phone split into handshake and transfer, on a network it used before; a crowded server, where it saves one `R` for every frame size |
 | 4 Where native stops | Android: the network only, the page kept; iOS: the same, the page on one thread for good, **if** an iPhone runs it at an acceptable memory, decode time and paint, else decide again; undecided until an iPhone is at hand | Android medium, iOS low | the page in a WKWebView on one iPhone: peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze |
 | 5 What we lose | accepted for phones; no browser product on computers either (their answer is its own question); a network that blocks UDP is no loss, one check | medium | a reviewer's reading of App Store 4.2 or 2.5.2 for our shell |
 | 6 The way back | keep the part behind the page's existing carrier, so the browser's WebTransport returns by configuration | medium | a migration symbol in Chromium's WebTransport client or a path handler in WebKit's |
@@ -161,18 +161,42 @@ link (*measured*, behaviour only, [`migration-arms-emulated.md`](../native/evide
 All from [`reconnect-0rtt`](https://github.com/dary-dc/wt-pacs/blob/claude/reconnect-0rtt/docs/transport/evidence/reconnect-0rtt.md)
 (PR 588, reviewed, at `d90d0e217`), not repeated.
 
-* **What it saves.** At the open: one `R` when the first answer fits the unvalidated budget (≈ 3.3 KB), otherwise
-  nearly nothing, because our frames are larger; at a reconnect on a quiet server, ≈ 0 for the phone's frames, 49–111
-  ms with an address token for the new network; on a crowded server (past half its admission bound) one `R` for any
-  frame, two with a token (*derived*, there §(e)). One `R` is 2–7 % of the measured re-dial's wait (*derived*: 49 / 2 668, 111 / 1 625).
-* **What the server must change.** Early data in its tickets (`max_early_data_size = u32::MAX`), `into_0rtt()` on the
-  native ALPN only, and the `bloom` feature for address tokens (there §(d)); today it refuses 0-RTT (*source*, *NM* §2).
-* **Replay.** Every ask is a read: a replay costs a disk read and at most three times its bytes, then dies with the
-  handshake; a WebTransport CONNECT or anything with a credential must wait for the handshake (there §(c), *theory*
+* **What it saves.** At the open with no token valid for its address: one `R` when the first answer fits the unvalidated
+  budget (≈ 3.3 KB), otherwise nearly nothing, because our frames are larger. **At the open on an address the app used
+  before** (*corrected 2026-12-24*: this said "At the open: one `R` when the first answer fits …, otherwise nearly
+  nothing", leaving this case out): with a token valid for that IP, one `R` whatever the frame's size, 33–111 ms on the
+  12-10 rows' paths (*derived*; there §(a), "0-RTT request with a token valid for this IP | 1, no cap", *theory*). At a
+  reconnect on a quiet server, ≈ 0 for the phone's frames, 49–111 ms with an address token for the new network; on a
+  crowded server (past half its admission bound) one `R` for any frame, two with a token (*derived*, there §(e)). One
+  `R` is 2–7 % of the measured re-dial's wait at Wi-Fi lost (*derived*: 49 / 2 668, 111 / 1 625); back to Wi-Fi the
+  reader's 251–647 ms is not a re-dial's wait, the old session serving until about 1 s before the new was ready, so no
+  share is given there (`network-change.md` §5's table).
+* **What decides it at the open.** How often a reader opens on an address it used before with its ticket and token still
+  held, and what share of the open's wait one `R` is on a phone. Neither is measured: no native open has been timed on a
+  phone (the cold open measured, `docs/ingest/metadata-draft.md`, is headless Chromium's). In theory the open's first byte
+  waits `2R` (`docs/native/quic-compared.md` §8.1: `T_first = H × RTT + RTT + T_xfer`), so one `R` is at most half the
+  wait to the first byte and less of the wait to the whole frame. "Not now" stands at the open, *provisional* on both.
+* **What the server must change.** Three things: early data in its tickets (`max_early_data_size = u32::MAX`),
+  `into_0rtt()` on the native ALPN only, and the `bloom` feature for address tokens (there §(d)), the last the one the
+  open on a used address needs, for without a token the answer is capped at the budget; today it refuses 0-RTT
+  (*source*, *NM* §2). **The client's half:** one `quinn::ClientConfig` kept across dials. Its ticket (stateful, valid
+  24 h, there §(d)) and its tokens (two per server name, each used once, valid two weeks and only from the IP they were
+  issued to: quinn-proto 0.11.19 `token.rs:166–180`, `config/mod.rs:531`, `token_memory_cache.rs:42`) are held in memory,
+  so an app whose process ended holds neither unless it persists both (`ClientConfig::token_store` and rustls's
+  `ClientSessionStore`; *theory*, not built), and the server's stateful tickets end with its process.
+* **Replay.** Every ask is a read: a replay costs up to the send window of frames read from disk and held (10 MB by
+  quinn's default, `8 * STREAM_RWND`, `config/transport.rs:379`; writes are taken to `write_limit`,
+  `connection/streams/state.rs:841–845`) until the handshake times out (30 s), no more than any dial on the native ALPN,
+  which serves a client with no credential, can cause (*corrected 2026-12-24*: this said "a disk read and at most three
+  times its bytes, then dies with the handshake"); a WebTransport CONNECT or anything with a credential must wait for the handshake (there §(c), *theory*
   on the RFCs' rules).
 * **What is left once the connection migrates.** None: a moved connection is not a new one. With a ready connection
-  on the other network, none either: the dial ended before the ask (there §(e), *theory*).
-* **Refuted if** the phone's reconnects run past half the admission bound often enough to matter.
+  on the other network, none either: the dial ended before the ask (there §(e), *theory*). A re-dial on the OS's word
+  with a frame owed is the case 0-RTT addresses, and there it is ≈ 0: the frame waiting is over 12 000 B against a
+  budget of ≈ 3.3 KB, the sitting's server is quiet, and the tokens kept were issued on the path just lost, valid for no
+  address of the new network (there §(a), §(e), *theory*).
+* **Refuted if** the phone's reconnects run past half the admission bound often enough to matter, or if opens on an
+  address used before are common and one `R` is a large share of their wait on a phone.
 
 ## 4. Where native stops, Android and iOS apart
 
@@ -340,6 +364,8 @@ becomes a rewrite. It is the right answer on iOS if the iPhone sitting refutes �
    whether the Android part is built for its own gain (slow) or as where the shared part is tried (fast, §1).
 5. The same three-way cost run (page kept, no page, Chrome) on one Android phone.
 6. The page's WebSocket inside the app on a network that drops UDP (one check).
+7. The open's wait on a phone split into handshake and transfer, on a Wi-Fi it used before, and how often readers open
+   again on such an address with the app's stores alive: whether 0-RTT with address tokens is built for the open (§3).
 
 ## Sources fetched here (2026-12-24 UTC)
 
