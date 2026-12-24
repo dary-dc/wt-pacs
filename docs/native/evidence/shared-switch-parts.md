@@ -23,7 +23,7 @@ The seven are the plain reconnect (*SC* §4: "plain reconnect parts 7"). Where e
 | --- | --- | --- |
 | the system's signal | `netlink.rs` (rtnetlink, Linux and Android) | moved whole |
 | the socket bound to its network | `path.rs` (`android_setsocknetwork`; a failed send reported) | moved whole |
-| the dial off the event loop, with its retries | `transport.rs` `Dialer` (one configuration, a session on a given endpoint); `redial.rs` spawns each dial, six tries 1 s apart, the deadline doubling | the spawned dial from make-before-break; the tries are the browser's (`docs/ARCHITECTURE.md` §Re-dial and re-issue), new here |
+| the dial off the event loop, with its retries | `transport.rs` `Dialer` (one configuration, a session on a given endpoint); `redial.rs` spawns each dial; the tries as the browser's (§6, *corrected 2026-12-24*) | the spawned dial from make-before-break; the tries are the browser's (`docs/ARCHITECTURE.md` §Re-dial and re-issue), new here |
 | asks re-asked on a new connection | `redial.rs` `re_asks` | the plain reconnect's |
 | the silence rule, a dial with the old dropped | `redial.rs`, 3 s by default, counted only while a session is up | the stall trigger's |
 | the return check | `redial.rs` `returned`, `stale`, `boot_clock` (`CLOCK_BOOTTIME`) | new here: no lab code had it |
@@ -104,6 +104,21 @@ silence's dial, the silence counted while dialling; the bundle comparison.
 harness's reconnect to within 7 ms a wait in every cell, with every frame exact and none missed. Scope: emulation on one
 runner, Linux's rtnetlink as the system's signal, the plain reconnect only; the silence rule, the tries and the return
 check were not exercised by any cell (their tests are loopback tests), and nothing here is a phone's time.
+
+## 6. The tries, corrected (2026-12-24)
+
+The blind review of this change found the tries were not the browser's though §2 said they were: an accepted session that
+closed or stayed silent spent no try, so a server that accepts and never sends was re-dialled for ever (*shown* on
+loopback: 13 sessions accepted, 12 silence re-dials, no ask failed in 15 s); the wait was a second from the failure, not
+from the dial's start; the deadline doubled on every failure and was reset only by a frame (*derived*: 160 s by the
+sixth); and a failed bind left nothing to dial again. Now, in `redial.rs` `dial`, every dial made while an ask is owed
+spends one try, whatever ends it (a refusal, a close, a silence, a failed bind); a frame restarts the count; once six
+are spent the next dial fails the owed asks by name instead. The tries start 1 s apart, start to start, a failed bind's on the default network's route (none: at the next network event); the deadline
+doubles only when it ends a dial, at most 120 s, and is 5 s again once a session opens (`docs/ARCHITECTURE.md` §Re-dial
+and re-issue). A network change no longer restarts the count, which is the browser's "since a frame last arrived".
+Held by five loopback tests in `redial.rs`, 17 of 17 mutants of `redial.rs` and `transport.rs` killed. The trial's cells
+are not rerun: in all 84 native runs every dial succeeded on the OS's word with nothing failed, a path this change leaves
+as it was (one try spent, the 5 s deadline, no retry), and §4 holds.
 
 ## For the owner, in plain words
 

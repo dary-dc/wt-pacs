@@ -126,7 +126,10 @@ held; and a series whose memory window is smaller than `k` at cine pace (none of
    server logs a migration for the dying connection, *AE*, *measured* there). This one-packet move is no move of the
    reader's session.
 5. **A dial that fails** is retried on the then-current network, while anything is owed: the browser's rule, six tries
-   starting 1 s apart, a dial's deadline doubling with each failure (`docs/ARCHITECTURE.md` §Re-dial and re-issue). Tries
+   starting 1 s apart, a session accepted that closes or stays silent before a frame spending one as a refused dial
+   does, a dial's deadline doubling each time it ends one, up to 120 s, and 5 s again once a session opens
+   (`docs/ARCHITECTURE.md` §Re-dial and re-issue; *corrected 2026-12-24*: it read "doubling with each failure",
+   [`shared-switch-parts.md`](shared-switch-parts.md) §6). Tries
    count only while a network exists: with none, the client waits for `onAvailable`, and a dial whose network went is
    tried again at the next network event, not on the timer. An owed ask stays owed and fails by name after the last try.
 6. **Admission places.** Each live connection takes one of 16 places per address and 256 in all; once half of either is

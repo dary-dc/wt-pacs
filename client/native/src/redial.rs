@@ -19,6 +19,7 @@ pub const SILENCE: Duration = Duration::from_secs(3);
 const REDIAL_EVERY: Duration = Duration::from_secs(1);
 const TRIES: u32 = 6;
 const DIAL_DEADLINE: Duration = Duration::from_secs(5);
+const MAX_DIAL_DEADLINE: Duration = Duration::from_secs(120);
 /// The server's idle timeout, quinn's default: `docs/WIRE.md` §How many sessions a server admits.
 pub const IDLE: Duration = Duration::from_secs(30);
 
@@ -27,7 +28,7 @@ pub enum Outcome {
     Up { conn: u32 },
     Event(Event),
     DialFailed { conn: u32, error: String },
-    /// Every try spent since a frame last arrived: these asks are failed, once.
+    /// `TRIES` dials since a frame last arrived and another needed: these asks are failed, once.
     GaveUp(Vec<u32>),
 }
 
@@ -42,7 +43,10 @@ pub struct Redial {
     session: Option<Session>,
     dialing: Option<JoinHandle<Result<Session>>>,
     retry_at: Option<Instant>,
-    failures: u32,
+    dialled_at: Instant,
+    /// Dials made with asks owed since a frame last arrived.
+    tries: u32,
+    deadline: Duration,
     /// Each frame asked and not yet whole or refused, in ask order, with when it was last written.
     owed: Vec<(u32, Instant)>,
     fill: Option<(u32, u32)>,
@@ -87,7 +91,9 @@ impl Redial {
             session: None,
             dialing: None,
             retry_at: None,
-            failures: 0,
+            dialled_at: Instant::now(),
+            tries: 0,
+            deadline: DIAL_DEADLINE,
             owed: Vec::new(),
             fill: None,
             unsent: VecDeque::new(),
@@ -131,7 +137,6 @@ impl Redial {
     /// The system's word that the route to the server now leaves from `next`.
     pub fn moved(&mut self, next: Path) {
         if next != self.path {
-            self.failures = 0;
             self.dial(next, "os");
         }
     }
@@ -183,6 +188,7 @@ impl Redial {
         match woke {
             Woke::Dialled(Ok(session)) => {
                 self.dialing = None;
+                self.deadline = DIAL_DEADLINE;
                 self.session = Some(session);
                 *self.heard.lock().expect("heard") = Instant::now();
                 self.unsent = re_asks(&self.owed, self.fill).into();
@@ -192,23 +198,17 @@ impl Redial {
             }
             Woke::Dialled(Err(err)) => {
                 self.dialing = None;
-                self.failures += 1;
-                let failed = Outcome::DialFailed { conn: self.dials - 1, error: format!("{err:#}") };
-                if self.failures >= TRIES {
-                    self.failures = 0;
-                    self.retry_at = None;
-                    self.fill = None;
-                    self.pending.push_back(Outcome::GaveUp(self.owed.drain(..).map(|(f, _)| f).collect()));
-                } else {
-                    self.retry_at = Some(Instant::now() + REDIAL_EVERY);
+                if err.downcast_ref::<tokio::time::error::Elapsed>().is_some() {
+                    self.deadline = (2 * self.deadline).min(MAX_DIAL_DEADLINE);
                 }
-                Some(failed)
+                self.retry_at = Some(self.dialled_at + REDIAL_EVERY);
+                Some(Outcome::DialFailed { conn: self.dials - 1, error: format!("{err:#}") })
             }
             Woke::Session(Some(Ok(event))) => {
                 match &event {
                     Event::Frame { index, .. } => {
                         self.owed.retain(|(f, _)| f != index);
-                        self.failures = 0;
+                        self.tries = 0;
                     }
                     Event::Refused { frame, .. } => {
                         let to = self.fill.filter(|(from, to)| (*from..=*to).contains(frame)).map_or(*frame, |(_, to)| to);
@@ -272,6 +272,16 @@ impl Redial {
         }
         self.retry_at = None;
         self.unsent.clear();
+        if !self.owed.is_empty() {
+            if self.tries == TRIES {
+                self.tries = 0;
+                self.fill = None;
+                self.pending.push_back(Outcome::GaveUp(self.owed.drain(..).map(|(f, _)| f).collect()));
+                return;
+            }
+            self.tries += 1;
+        }
+        self.dialled_at = Instant::now();
         let conn = self.dials;
         self.dials += 1;
         self.pending.push_back(Outcome::Dial { conn, path, why });
@@ -279,10 +289,11 @@ impl Redial {
         let rebound = bind(path, self.sockets, self.socket_events.clone()).and_then(|s| self.endpoint.rebind_abstract(s));
         if let Err(err) = rebound {
             self.pending.push_back(Outcome::DialFailed { conn, error: format!("bind {path}: {err}") });
+            self.retry_at = Some(self.dialled_at + REDIAL_EVERY);
             return;
         }
         self.path = path;
-        let (dialer, endpoint, deadline) = (self.dialer.clone(), self.endpoint.clone(), dial_deadline(self.failures));
+        let (dialer, endpoint, deadline) = (self.dialer.clone(), self.endpoint.clone(), self.deadline);
         self.dialing = Some(tokio::spawn(async move {
             tokio::time::timeout(deadline, dialer.open(&endpoint)).await.context("the dial's deadline passed")?
         }));
@@ -299,11 +310,6 @@ fn re_asks(owed: &[(u32, Instant)], fill: Option<(u32, u32)>) -> Vec<FodMsg> {
     }
     msgs.extend(owed.iter().filter(|(f, _)| !in_fill(*f)).map(|(frame, _)| FodMsg::RequestFrame { frame: *frame }));
     msgs
-}
-
-/// A dial's deadline doubles with each failure since a frame last arrived.
-fn dial_deadline(failures: u32) -> Duration {
-    DIAL_DEADLINE * 2u32.pow(failures.min(TRIES))
 }
 
 /// Whether a connection unused for `away` has passed the idle timeout and is gone at the server.
@@ -333,6 +339,7 @@ async fn sleep_until(at: Option<Instant>) {
 mod tests {
     use super::*;
     use crate::transport::tests::{serve, temp_dir, until_up};
+    use std::collections::HashSet;
     use std::net::SocketAddr;
 
     const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
@@ -362,22 +369,62 @@ mod tests {
         assert!(boot_clock() - boot >= mono.elapsed() - Duration::from_millis(1));
     }
 
-    /// Each failed dial waits a second and tries again, its deadline doubled; the sixth since a frame last arrived
-    /// fails every owed ask, once, and the next failure starts the count again.
+    /// The tries start a second apart, each refused dial spending one; once `TRIES` are spent the next dial fails
+    /// every owed ask instead, once, and the dial after that starts the count again.
     #[tokio::test]
     async fn six_failed_dials_fail_the_owed_asks_once() {
         let mut redial = Redial::new("https://127.0.0.1:9/", [0; 32], &Windows::default(), None, None).await.unwrap();
         assert!(matches!(redial.pending.pop_front(), Some(Outcome::Dial { conn: 0, why: "first", .. })));
         redial.owed = vec![(4, Instant::now()), (5, Instant::now())];
-        assert_eq!(dial_deadline(1), 2 * DIAL_DEADLINE);
         for tries in 1..=TRIES {
+            redial.redial("retry");
+            assert_eq!(redial.tries, tries);
             redial.dialing = None;
+            redial.dialled_at -= Duration::from_millis(400);
             assert!(matches!(redial.on(Woke::Dialled(Err(anyhow::anyhow!("refused")))), Some(Outcome::DialFailed { .. })));
-            let gave_up = redial.pending.iter().any(|o| matches!(o, Outcome::GaveUp(f) if f == &[4, 5]));
-            assert_eq!(gave_up, tries == TRIES, "after {tries} tries");
-            assert_eq!(redial.retry_at.is_some(), tries < TRIES, "after {tries} tries");
+            assert_eq!(redial.retry_at, Some(redial.dialled_at + REDIAL_EVERY), "the tries start a second apart");
         }
-        assert!(!redial.owed() && redial.failures == 0);
+        assert_eq!(redial.deadline, DIAL_DEADLINE, "a refusal does not double the deadline");
+        assert!(!redial.pending.iter().any(|o| matches!(o, Outcome::GaveUp(_))));
+        redial.pending.clear();
+        redial.redial("retry");
+        assert!(matches!(redial.pending.pop_front(), Some(Outcome::GaveUp(f)) if f == [4, 5]));
+        assert!(redial.pending.is_empty() && redial.dialing.is_none() && !redial.owed() && redial.tries == 0);
+        redial.ask(6);
+        assert_eq!(redial.tries, 1);
+    }
+
+    /// A frame restarts the count; a refusal ends a fill's whole range from the refused frame on and nothing else.
+    #[tokio::test]
+    async fn a_frame_restarts_the_tries_and_a_refusal_ends_its_fill() {
+        let mut redial = Redial::new("https://127.0.0.1:9/", [0; 32], &Windows::default(), None, None).await.unwrap();
+        let now = Instant::now();
+        redial.owed = [2, 3, 4, 5, 9].map(|f| (f, now)).to_vec();
+        redial.fill = Some((2, 5));
+        redial.tries = TRIES - 1;
+        redial.on(Woke::Session(Some(Ok(Event::Frame { index: 2, body: Default::default(), at: now }))));
+        assert_eq!(redial.tries, 0);
+        redial.on(Woke::Session(Some(Ok(Event::Refused { frame: 4, reason: String::new() }))));
+        assert_eq!(redial.owed.iter().map(|(f, _)| *f).collect::<Vec<_>>(), [3, 9]);
+    }
+
+    /// The deadline doubles only when it ends a dial, at most to 120 s, and is 5 s again once a session opens.
+    #[tokio::test]
+    async fn the_deadline_doubles_on_its_own_expiry_only() {
+        let dir = temp_dir("redial-deadline");
+        let (url, hash) = serve(&dir, std::path::Path::new(FIXTURE)).await;
+        let mut redial = Redial::new(&url, hash, &Windows::default(), None, None).await.unwrap();
+        for want in [10, 20, 40, 80, 120, 120] {
+            let expired = tokio::time::timeout(Duration::ZERO, std::future::pending::<()>()).await.unwrap_err();
+            redial.on(Woke::Dialled(Err::<Session, _>(expired).context("the dial's deadline passed")));
+            assert_eq!(redial.deadline, Duration::from_secs(want));
+        }
+        redial.dialing.take().map(|d| d.abort());
+        redial.redial("retry");
+        let up = tokio::time::timeout(Duration::from_secs(10), async { while !matches!(redial.next().await, Outcome::Up { .. }) {} });
+        up.await.expect("no session");
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(redial.deadline, DIAL_DEADLINE);
     }
 
     /// A UDP relay to `server`: each datagram from a client socket forwarded, the first byte of each logged with its
@@ -449,5 +496,84 @@ mod tests {
         assert!(matches!(old_connection.close_reason(), Some(quinn::ConnectionError::LocallyClosed)));
         let old_sent_late = log[before..].iter().skip_while(|(from, _)| *from == old).any(|(from, _)| *from == old);
         assert!(!old_sent_late, "the old socket sent after the new one: {:?}", &log[before..]);
+    }
+
+    /// A relay as `logging_relay`, whose answers to a client socket stop once the test names it in `deaf`.
+    async fn muting_relay(server: SocketAddr) -> (SocketAddr, Arc<Mutex<Vec<SocketAddr>>>, Arc<Mutex<HashSet<SocketAddr>>>) {
+        let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
+        let addr = near.local_addr().unwrap();
+        let (seen, deaf) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(HashSet::new())));
+        let (seen2, deaf2) = (seen.clone(), deaf.clone());
+        tokio::spawn(async move {
+            let mut ups: Vec<(SocketAddr, Arc<tokio::net::UdpSocket>)> = Vec::new();
+            let mut buf = vec![0u8; 1 << 16];
+            while let Ok((n, from)) = near.recv_from(&mut buf).await {
+                if !ups.iter().any(|(c, _)| *c == from) {
+                    seen2.lock().unwrap().push(from);
+                    let far = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
+                    far.connect(server).await.unwrap();
+                    let (down, near, deaf) = (far.clone(), near.clone(), deaf2.clone());
+                    tokio::spawn(async move {
+                        let mut buf = vec![0u8; 1 << 16];
+                        while let Ok(n) = down.recv(&mut buf).await {
+                            if !deaf.lock().unwrap().contains(&from) {
+                                let _ = near.send_to(&buf[..n], from).await;
+                            }
+                        }
+                    });
+                    ups.push((from, far));
+                }
+                let far = &ups.iter().find(|(c, _)| *c == from).unwrap().1;
+                let _ = far.send(&buf[..n]).await;
+            }
+        });
+        (addr, seen, deaf)
+    }
+
+    /// **A session accepted that then stays silent spends a try**, as in the browser: with every dial accepted and
+    /// then silent, the owed ask is failed after `TRIES` silence re-dials rather than re-dialled for ever.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn silent_accepted_sessions_spend_tries() {
+        let dir = temp_dir("redial-silent");
+        let (url, hash) = serve(&dir, std::path::Path::new(FIXTURE)).await;
+        let server: SocketAddr = url.trim_start_matches("https://").trim_end_matches('/').parse().unwrap();
+        let (relay, seen, deaf) = muting_relay(server).await;
+        let windows = Windows::default();
+        until_up(|| crate::transport::dial(&url, hash, &windows)).await.close();
+        let redial = Redial::new(&format!("https://{relay}/"), hash, &Windows::default(), None, None).await.unwrap();
+        let mut redial = redial.silence(Duration::from_millis(200));
+        let (mut ups, mut silences, mut gave_up) = (0, 0, None);
+        let run = tokio::time::timeout(Duration::from_secs(15), async {
+            while gave_up.is_none() && ups <= 2 * TRIES {
+                match redial.next().await {
+                    Outcome::Up { .. } => {
+                        ups += 1;
+                        deaf.lock().unwrap().extend(seen.lock().unwrap().iter().copied());
+                        if ups == 1 {
+                            redial.ask(0);
+                        }
+                    }
+                    Outcome::Dial { why: "silence", .. } => silences += 1,
+                    Outcome::GaveUp(frames) => gave_up = Some(frames),
+                    _ => {}
+                }
+            }
+        });
+        let _ = run.await;
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(gave_up, Some(vec![0]), "{ups} accepted silent sessions, {silences} silence re-dials");
+        assert_eq!(silences, TRIES);
+    }
+
+    /// A dial whose bind fails (the new network's address already gone) spends a try and is tried again a second
+    /// after it began.
+    #[tokio::test]
+    async fn a_failed_bind_is_retried() {
+        let mut redial = Redial::new("https://127.0.0.1:9/", [0; 32], &Windows::default(), None, None).await.unwrap();
+        redial.owed = vec![(4, Instant::now())];
+        redial.moved(Path { source: [192, 0, 2, 1].into(), network: None });
+        assert!(redial.pending.iter().any(|o| matches!(o, Outcome::DialFailed { error, .. } if error.starts_with("bind"))));
+        assert_eq!(redial.tries, 1);
+        assert_eq!(redial.retry_at, Some(redial.dialled_at + REDIAL_EVERY));
     }
 }

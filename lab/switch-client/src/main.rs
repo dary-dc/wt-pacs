@@ -29,8 +29,7 @@ pub enum Mode {
 pub enum Trigger {
     /// The OS's word: an rtnetlink message after which the route to the server leaves from another address.
     Os,
-    /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a
-    /// failed send or write.
+    /// `--silence-ms` with frames owed and no media byte since the oldest owed ask, a closed connection, or a failed send or write.
     Stall,
 }
 
@@ -48,6 +47,7 @@ pub struct Args {
     /// `https://host:port/`, the server's `wt_url=`; the server runs with `--raw-quic`.
     #[arg(long)]
     pub url: String,
+    /// The server's `cert_sha256=`.
     #[arg(long)]
     pub cert_sha256: String,
     #[arg(long, value_enum)]
