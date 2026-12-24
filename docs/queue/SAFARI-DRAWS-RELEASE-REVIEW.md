@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 02:16 UTC
-heartbeat: 2026-12-24 02:16 UTC
+heartbeat: 2026-12-24 02:18 UTC
 by: DND6aK7Y
-outputs: (none yet)
+outputs: claude/release-safari-draws-review, c1d6b3c6b
 
 ## Plan
 
@@ -17,6 +17,7 @@ ends "ready to merge: branch, commit" or fix rows appended to the queue file. No
 
 ## Resume
 
+2026-12-24 02:18 UTC: 2026-12-24 02:18 UTC: rows recomputed (31 of 72, 13.1-16.9 s, seed order, 80 exact), pre-registration holds (74fd07546 before run 51476198867 at 9a9421433, same code). Merge onto claude/release-v0 8d8f81d40 conflicts in docs/lines/release.md, resolved; 12 362 bytes, over. Pushed as claude/release-safari-draws-review c1d6b3c6b for CI's gate. Next: read that gate run, findings.md, ledger.py done.
 2026-12-24 02:16 UTC: claimed. Next: the brief.
 
 ## Result
