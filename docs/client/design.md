@@ -335,7 +335,9 @@ context 0–0.6 s after it runs again; the asks wait behind it. At the transferr
 a stand-in). The painter repaints once the context is restored, and the restored context holds again at its next
 paint (*measured*, 4 of 4). A kept drawing buffer does not free it; an `ImageBitmap` hand-off to a `bitmaprenderer`
 canvas did, on the stand-in (6 of 6; [`where-safari-holds-the-asks.md`](evidence/where-safari-holds-the-asks.md)
-§8–§13). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
+§8–§13). The release at `b0faea90a` does the same in Safari 27.2 on both images, over both transports: every frame
+exact, a wait of about 15 s at the second step, at a jump and at most returns (*measured*,
+[`safari-draws-the-release.md`](evidence/safari-draws-the-release.md) §4). *Open:* whether a real Apple GPU holds; the bitmap hand-off (§11, proposed), owed on these runners.
 *Decides:* its design's review; the owner's steps on a Mac or iPhone say whether readers are hit.
 
 **The view worker's open table**, seven questions, each with what decides it
