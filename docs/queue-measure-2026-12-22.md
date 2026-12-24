@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -48,6 +48,14 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| MESSAGES-LIST-OR-RANGES (the coordinating session, 12-24: the owner asks for the list of indexes and the list of ranges to be judged apart) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX-REVIEW done | `claude/messages-by-metrics`, a section of `docs/design/protocol-metrics.md`, PR 826 updated | 12-27 12:00 |
+| MESSAGES-LIST-OR-RANGES-REVIEW | 12-24 21:15 | MESSAGES-LIST-OR-RANGES done | blind, §Reviews; not merged | 12-28 12:00 |
+| APP-RESOURCES-THEORY (the coordinating session, 12-24: the owner asks for the resources of each app route, in theory) | 12-24 21:15 | — | `claude/app-resources-theory` from `claude/release-v0` with `claude/app-options` and `claude/app-client-cost` merged in; `docs/app/evidence/resources-by-route.md`, a draft PR into `claude/app-options` | 12-27 12:00 |
+| APP-RESOURCES-THEORY-REVIEW | 12-24 21:15 | APP-RESOURCES-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
+| APP-ON-COMPUTERS (the coordinating session, 12-24: with no product for a browser alone, how a reader on a computer is served) | 12-24 21:15 | — | `claude/app-on-computers` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/app-on-computers.md`, a draft PR into `claude/app-options` | 12-27 12:00 |
+| APP-ON-COMPUTERS-REVIEW | 12-24 21:15 | APP-ON-COMPUTERS done | blind, §Reviews; not merged | 12-28 12:00 |
+| SIMPLIFY-AT-NATIVE (the coordinating session, 12-24: what can be removed once the network part is native) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, a section of `docs/app/decision.md`, PR 823 updated | 12-27 12:00 |
+| SIMPLIFY-AT-NATIVE-REVIEW | 12-24 21:15 | SIMPLIFY-AT-NATIVE done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
 | NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
 | MESSAGES-BY-METRICS (the coordinating session, 12-24: the owner's ordered list, and our own metrics for the wire protocol) | 12-24 20:00 | — | `claude/messages-by-metrics` from `claude/release-v0` with `claude/ideal-protocol` and `claude/want-message-trial` merged in; a page and a draft PR into `claude/ideal-protocol` | 12-26 12:00 |
@@ -6974,6 +6982,11 @@ against nothing; that dial on the phone named as the cheapest thing for Android;
 split corrected to `network-change.md` §8 (the OS ≤ about 0.2 s), and `S` credited to holding mobile up (*NM* §4's `S_b`). m1–m3 if a
 clause each. *Checked by:* the review rereading the frames; the line-doc size step on the merged tree.
 
+*Added by the coordinating session, 12-24 21:15 (the owner's words), taken in the same fix.* (a) **Computers do not keep the browser** in the direction under study: no product for a browser alone; how computers are served is APP-ON-COMPUTERS'. (b) **A network that blocks UDP is not a cost of
+going native**: the page falls back to its WebSocket today and is the same page inside the app; keep it as one check, not among what we lose. (c) Safari's facts by their official words, fetched 2026-12-24: WebKit names the Network Information API among "features we have decided to not yet implement due to fingerprinting, security, and other
+concerns, and where we do not yet see a path to resolving those concerns" (https://webkit.org/tracking-prevention/; its bug 185697 open since 2018); Apple on HTTP/3 and QUIC in apps: "To opt in, set the multipathServiceType property to .handover on your URLSession configuration, or on your NWParameters" (WWDC22 session 10078).
+Fetch both again before quoting. No official sentence was found that says Safari itself does not opt in: that stays read from WebKit's source and from the runs on macOS, and is labelled so.
+
 ### NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 2026-12-24)
 
 Blind, §Reviews: B1 and B2 closed in place, nothing else changed; attack first whether Android-first still has a stated reason.
@@ -7013,3 +7026,45 @@ Nothing run, no product code.
 
 Blind, §Reviews. Attack first whether `stopped()` really leaves no frame lost (a stream acknowledged and let go by the
 page, named again) and whether the recommendation moved with the evidence or stayed where it was.
+
+### MESSAGES-LIST-OR-RANGES (the coordinating session, 2026-12-24)
+
+*The owner:* an ordered list of indexes is not the same as ranges, and each should be analysed on its own; the count of messages did not make sense to them, since a list batches; for a long series they thought of a range and a new list once everything has arrived. *Decides:* the form of the one message, if the list is built.
+*Plan.* Theory, on the metrics already fixed (none re-weighted). (1) Three forms, each at its best: indexes only; ranges in the exact order; **the window in the exact order, then the rest as at most two ranges**, ahead and behind (the coordinating session's suggestion: a still reader's 2 000 frames in the exact order are 1 998 ranges, in this form a window's worth and two). For each: entries and bytes by window, series length
+and group length 1 and 8; what the server can read ahead; what order is lost and what a reader would feel of it; the refill it needs; the rules a newcomer must learn. (2) The refill: waiting for everything leaves the link idle for a round trip each time; sending the next list while about a round trip's bytes are still owed does not. The rule in bytes, with its worst case. (3) **The message count, explained:** the trial's frames were single (groups of 1, about 2.1 MB) and the reader stepped one frame at a time, so a step lacks one frame and there is nothing to batch; the turn re-sent a list whose frames were already owed. Give the counts for real gestures, one step to twenty
+frames in a round trip, groups of 1 and 8, today against each form. (4) **Today's own pace problem:** up to four asks can be ahead of a new one (three frames of 2.15 MB are 2.6 s at 20 Mbit/s, derived); the slowest step at 150 ms was 2.7 to 3.1 s today against 1.2 to 1.8 s for the held list, at 40 ms 0.9 to 1.2 s for both (measured, the trial's rows). Say from the rows and the code what those slow steps waited for.
+(5) What the trial of §6 must then hold: a groups-of-8 cell, a cell of several frames a gesture, small frames. *Checked by:* counts from a script over `wantOrder`, kept in `lab/`; each number traced. No product code.
+
+### MESSAGES-LIST-OR-RANGES-REVIEW
+
+Blind, §Reviews.
+
+### APP-RESOURCES-THEORY (the coordinating session, 2026-12-24)
+
+*The owner:* a theoretical investigation of the resources, for the app routes. *Found:* `routes-compared.md` counts copies and threads per route; no page says where the memory, processor time and battery go. `client-cost-emulated.md` (unreviewed) measured the page kept at 1.98 × Compose's peak memory and 1.73 × its processor on one emulator with software paint, and Chrome the same as the page. *Decides:* whether the page kept is affordable on a phone, and which of its costs we can remove.
+*Plan.* Phones first, Android and iOS apart, one frame per route family (the page kept by link; React Native; Flutter; Compose; full Rust). (1) **Where every megabyte is** for one named series: the process or processes, the engine at rest, each decoder's heap and scratch, compressed frames, decoded frames, each copy on the way to the screen, textures; each part from the code (read), a vendor's page (source) or derived; what is not known is said. (2) **Where every millisecond of processor time is** per frame: receive and decrypt, the local link, decode (one thread or several, SIMD or not, WebAssembly against native, with a source), conversion, upload, paint; and at rest. (3) Battery, from (2) and the radio: what differs by route and what does not.
+(4) Explain the emulator's 1.98 × and 1.73 × by parts, and say what a phone would change (software paint first). (5) Which limits kill the app: iOS's per-process limits and the web content process's, Android's. (6) What of the page's cost can be removed with the page kept, each with its saving (derived) and its size in code, among them the decoders' scratch never released and the budget that follows the device (`memory-that-follows-the-device.md`). (7) The predictions a phone sitting would refute, with the bound that would rule the page out, for PHONE-PLAN-NATIVE's app cell, which today has none.
+At the top, half a page in plain words. *Checked by:* the parts sum to the emulator's totals within a stated error, or the gap is named. Nothing built or run.
+
+### APP-RESOURCES-THEORY-REVIEW
+
+Blind, §Reviews. Attack first the parts with no source.
+
+### APP-ON-COMPUTERS (the coordinating session, 2026-12-24)
+
+*The owner:* a reader with only a browser is not served in the direction under study, so computers need an app; Electron is one option, there are others; its own investigation. Phones stay first: this must not shape the phone's design, only say whether the same page and network part carry over. *Decides:* how computers are served, and when it must be decided.
+*Plan.* One frame for each: Electron; Tauri 2; the system's web view held directly (WebView2, WKWebView); a browser with a small local program; the phone's app run on the computer (an iPad app on a Mac, for one); no computers in the first version; and the browser kept for computers only, as the option the owner leans against, with its cost stated plainly. Each: how it works; what engine decodes and paints (Electron brings its own Chromium on every system; a Mac's system web view is Safari's engine, whose graphics failed on test runners); whether the network part is the phone's, in what language; memory, size and update; signing and installing on managed hospital
+computers; Windows, macOS, Linux; does a computer change network often enough to need the native part at all (a laptop on Wi-Fi, a wired workstation); pros, cons, what would refute it. Reuse `app-shell-options.md` and READERS-DEVICES' page (Windows leads on computers in public counts; two requirement sheets name Windows 11). Every claim about a platform quoted from its official page. Theory only. At the top, half a page in plain words.
+
+### APP-ON-COMPUTERS-REVIEW
+
+Blind, §Reviews.
+
+### SIMPLIFY-AT-NATIVE (the coordinating session, 2026-12-24)
+
+*The owner:* the first ask in the address is not needed over our own QUIC, so it may be worth planning the simplification at that point. *Decides:* what is removed when, so that native makes the product smaller and not a second one beside the first. *Plan.* A list, no code: each piece that exists only for WebTransport or a browser alone (`?ask=`, the transport file and its certificate hash, the HTTP/3 session layer, the lab's switches, `end_stream` and `end_session`, the second lossless session, the page's re-dial and its timers),
+with: its lines on each side; what still uses it (the page's WebSocket fallback inside the app; the released web viewer until it is retired); the condition that lets it go; and whether the way back to WebTransport would want it again. Then the order, and what can go **now**, before native. Rule out keeping two ways of saying one thing. The opening ask in particular: one definition of the ask, carried in the address where there is no session yet and as the first message where there is.
+
+### SIMPLIFY-AT-NATIVE-REVIEW
+
+Blind, §Reviews.
