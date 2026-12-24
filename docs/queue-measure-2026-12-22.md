@@ -106,6 +106,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX (appended by PHONE-SWITCH-FRAMES-OWED-REVIEW, 12-24) | 12-24 22:10 | — | `claude/phone-switch-frames-owed`: cell O by the 20:55 and 21:30 amendments; draft PR 827 updated | 12-27 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW | 12-24 22:10 | PHONE-SWITCH-FRAMES-OWED-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-2 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 12-24: B1 rule 5 voids by the outcome) | 12-24 23:50 | — | `claude/phone-switch-frames-owed`: cell O's void rule as a count bound; draft PR 827 updated | 12-27 20:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 12-24) | 12-24 23:50 | PHONE-SWITCH-FRAMES-OWED-FIX-2 done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24: B1 a move to no network counted unheard; M1 the clock join unchecked) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-REVIEW done | `claude/app-network-callback-times-fix` from `claude/app-network-callback-times` 33bb68470, a draft PR into it | 12-27 20:00 |
@@ -7030,6 +7032,16 @@ Blind, §Reviews. Attack first whether a round the rule calls valid can still ha
 ### PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW
 
 Blind, §Reviews. Attack first whether a round the new rule calls valid can still have had every wanted frame on the phone at the loss, and whether the clock join's error is inside the margin it claims.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-2 (appended by PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW/findings.md` B1, M1, m1 to m4: at `f84ca683c` rule 5 voids a round when a frame lands within the 0.4–0.65 s around the loss, so it drops fast recoveries, the outcome the verdict measures, and may leave *nearby* no valid round on the phone; an inverted loss interval (`lo > hi`) passes as valid. *Decides:* whether cell O can be run on the phone's sitting as pre-registered.
+*Plan, simplest first.* (1) B1: rules 5 and 6 become one, no rate: valid iff `linkOwed(before) − (linkFrames(after) − linkFrames(before)) > 0`, the polls as `around_loss` picks them; each row gives that bound as the frames owed at the loss, at least. What it removes: "bytes came across the loss" as a void reason. (2) M1: void when the interval is inverted, or when the clock checks either side of the removal disagree on the offset beyond their spreads. (3) m1, m2: a test each that kills the review's two surviving mutants; m3, m4 in the page in place. (4) The page's §3 amended in place, dated, before any counted run, with what the bound does to each arm (derived); run 4's rows read again by the new rule, not rerun.
+*Checked by:* each new rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-2-REVIEW
+
+Blind, §Reviews. Attack first whether the count bound can call valid a round whose owed frames were all on the phone at the loss, and whether any void reason left still follows the outcome.
 
 ### APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
