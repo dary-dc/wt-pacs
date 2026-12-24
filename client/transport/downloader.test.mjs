@@ -1379,7 +1379,7 @@ if (built) await aKeptFrameWantedAgainIsNotAsked();
  */
 async function aKeptKeyframeIsNotAskedAgain() {
   const { w, dispatched } = await cacheWorld("keyframe", await storeHolding([8]), { groupLength: 8, frameCount: 16, perDecoder: 8 });
-  await onmessage({ data: { kind: "want", indices: [9] } });
+  await onmessage({ data: { kind: "want", indices: [9, 10, 11, 12, 13, 14, 15] } });
   await tick();
   const wire = [...w.asks, ...w.fills.flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, k) => a + k))].sort((a, b) => a - b);
   check(wire.join() === "9,10,11,12,13,14,15", `the wire carries 9-15 alone (${wire})`);
@@ -1446,7 +1446,7 @@ if (built) await aLeftFrameWaitsForTheWant();
  */
 async function aGroupRestartedReadsItsKeptFrames() {
   const { w, made, ack } = await cacheWorld("restart", standInRoot(), { groupLength: 8, frameCount: 16, decoders: 2, perDecoder: 8, askDepth: 1 });
-  await onmessage({ data: { kind: "want", indices: [0] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3, 4, 5, 6, 7] } });
   await tick();
   for (const i of [0, 1, 2]) w.onFill(frame(i));
   await tick();
@@ -1454,7 +1454,7 @@ async function aGroupRestartedReadsItsKeptFrames() {
   await onmessage({ data: { kind: "want", indices: [8] } });
   await tick();
   // Frame 8's ask stays owed, so the want from 3, taken on by decoder 0, is not run yet.
-  await onmessage({ data: { kind: "want", indices: [3] } });
+  await onmessage({ data: { kind: "want", indices: [3, 4, 5, 6, 7] } });
   await tick();
   made[0].crash();
   await tick();
@@ -1488,7 +1488,7 @@ async function aLostDecoderRedispatchesItsCopy() {
   await tick();
   check(both.w.asks.length === 0 && both.made[1]?.decoding.map((m) => m.index).join() === "0,1", `G = 8: a keyframe lost with its group is taken from its copy once (asks ${both.w.asks}, ${both.made[1]?.decoding.map((m) => m.index)})`);
   const g = await cacheWorld("lost-mid", standInRoot(), { perDecoder: 2, groupLength: 8, frameCount: 8, askDepth: 1 });
-  await onmessage({ data: { kind: "want", indices: [0] } });
+  await onmessage({ data: { kind: "want", indices: [0, 1] } });
   g.w.onFill(frame(0));
   g.w.onFill(frame(1));
   await tick();

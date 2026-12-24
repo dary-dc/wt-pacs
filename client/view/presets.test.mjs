@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Controller, decodedCount, openingWant, wantOrder } from "./controller.js";
+import { Controller, openingWant, wantOrder, windowOf } from "./controller.js";
 import { DEFAULT_PRESET, PRESETS, choosePreset, presetOf } from "./presets.js";
 import { SERIES, trace } from "../../lab/view-dk/trace.mjs";
 
@@ -44,8 +44,8 @@ test("the presets in order of data used", () => {
 /**
  * One order, every preset a cut of it: at each step of the scripted session (lab/view-dk/trace.mjs) the want the store is
  * sent is wantOrder's from the frame shown, the reader's direction (two steps agreeing, kept until two agree the other
- * way) and, after a step against the one before, the groups last decoded; its first decodedCount frames are decoded, and
- * the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
+ * way) and, after a step against the one before, the frames last decoded first; windowOf's part of it is decoded (not rounded
+ * to a keyframe after a one-step turn), and the rest is sent only where a keep part runs. Mutants: lab/view-dk/mutants.txt.
  */
 test("every preset cuts the one order", async () => {
   for (const [name, preset] of Object.entries(PRESETS)) {
@@ -53,10 +53,10 @@ test("every preset cuts the one order", async () => {
     for (const s of SERIES) {
       const at = `${name} · ${s.name}`;
       const keeps = preset.keepMs > 0 && s.budget < s.n;
-      const cut = (order) => decodedCount(order, Math.min(preset.decode, s.budget), s.g);
+      const cut = (order, g, toward) => windowOf(order, Math.min(preset.decode, s.budget), g, toward);
       const log = await trace({ make, opening: (n, w, g) => openingWant(n, preset, w, g) }, s);
-      const first = wantOrder(0, s.n, s.g);
-      assert.equal(log[0], `open ${preset.keepMs > 0 ? "none" : first.slice(0, cut(first)).join()}`, at);
+      const first = cut(wantOrder(0, s.n), s.g, 0);
+      assert.equal(log[0], `open ${preset.keepMs > 0 ? "none" : first.order.slice(0, first.decode).join()}`, at);
       let [current, last, toward, turned, held] = [0, 0, 0, true, new Set()];
       for (const line of log.slice(1)) {
         const [kind, rest] = [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)];
@@ -68,10 +68,10 @@ test("every preset cuts the one order", async () => {
         }
         if (kind !== "want") continue;
         const [sent, d] = rest.split(" | ");
-        const order = wantOrder(current, s.n, s.g, toward, turned ? held : new Set());
-        assert.equal(Number(d), cut(order), `${at} at ${current}: decoded`);
-        assert.equal(sent, (keeps ? order : order.slice(0, cut(order))).join(), `${at} at ${current}`);
-        held = new Set(order.slice(0, cut(order)).map((i) => Math.floor(i / s.g)));
+        const { order, decode } = cut(wantOrder(current, s.n, toward, turned ? held : new Set()), turned ? 1 : s.g, toward);
+        assert.equal(Number(d), decode, `${at} at ${current}: decoded`);
+        assert.equal(sent, (keeps ? order : order.slice(0, decode)).join(), `${at} at ${current}`);
+        held = new Set(order.slice(0, decode));
       }
     }
   }

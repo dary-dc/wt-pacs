@@ -1,6 +1,6 @@
 // node client/view/controller.test.mjs — the controller and the frame store, with a recording paint and a fake downloader client.
 import assert from "node:assert/strict";
-import { asPainted, Controller, decodedBytes, decodedCount, memoryWindow, wantOrder } from "./controller.js";
+import { asPainted, Controller, decodedBytes, memoryWindow, openingWant, wantOrder, windowOf } from "./controller.js";
 import { windowTable } from "../paint/voi.js";
 
 const tests = [];
@@ -191,28 +191,21 @@ test("the fill of a series over the window ends with the window", () => {
 });
 
 /**
- * The one order: the current frame, its group, then nearest first on each side; still, the two sides in turn, the later
- * first, a held group a frame nearer; moving, three ahead for each one behind, one behind from a window of three, a side
- * that ends giving its share to the other, and the held groups first. Mutants: lab/view-dk/mutants.txt.
+ * The one order: the current frame, then nearest first on each side; still, the two sides in turn, the later first, a held frame one nearer;
+ * moving, three ahead for each one behind, one behind from a window of three, a side that ends giving its share to the other, and the held
+ * frames first. Mutants: lab/view-dk/mutants.txt.
  */
 test("one order: nearest first on each side, three ahead for each one behind while moving", () => {
-  const groupsOf = (order) => [...new Set(order.map((i) => i >> 3))].join();
-  assert.deepEqual(wantOrder(20, 50, 1).slice(0, 5), [20, 21, 19, 22, 18]);
-  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(0, 15), [20, 21, 19, 22, 23, 24, 18, 25, 26, 27, 17, 28, 29, 30, 16]);
-  assert.deepEqual(wantOrder(20, 50, 1, -1).slice(0, 7), [20, 19, 21, 18, 17, 16, 22]);
-  assert.deepEqual(wantOrder(20, 50, 1, 1).slice(-6), [5, 4, 3, 2, 1, 0], "the side ahead ends first: its share goes behind");
-  assert.deepEqual(wantOrder(2, 50, 1, 1).slice(0, 8), [2, 3, 1, 4, 5, 6, 0, 7], "the side behind ends: its share goes ahead");
-  assert.deepEqual(wantOrder(0, 50, 1, -1).slice(0, 4), [0, 1, 2, 3], "at the first frame, all of it the other way");
-  assert.deepEqual(wantOrder(49, 50, 1, 1).slice(0, 4), [49, 48, 47, 46], "at the last frame, all of it the other way");
-  assert.deepEqual(wantOrder(20, 50, 8).slice(0, 3), [20, 16, 17]);
-  assert.equal(groupsOf(wantOrder(20, 50, 8)), "2,3,1,4,0,5,6");
-  assert.equal(groupsOf(wantOrder(20, 50, 8, 1)), "2,3,1,4,5,6,0");
-  assert.equal(groupsOf(wantOrder(20, 50, 8, -1)), "2,1,3,0,4,5,6");
-  assert.equal(groupsOf(wantOrder(49, 50, 8, 1)), "6,5,4,3,2,1,0");
-  assert.equal(groupsOf(wantOrder(15, 50, 8, 0, new Set([1, 2, 3]))), "1,2,3,0,4,5,6", "a held group a frame nearer");
-  assert.equal(groupsOf(wantOrder(16, 50, 8, 1, new Set([1, 2]))), "2,1,3,4,5,6,0", "moving, the held groups first");
-  assert.equal([...new Set(wantOrder(4, 12, 3).map((i) => Math.floor(i / 3)))].join(), "1,2,0,3", "at equal distance, the later group");
-  for (const [c, g, t] of [[0, 1, 0], [49, 8, 1], [33, 8, -1], [20, 1, 1], [7, 8, -1]]) assert.deepEqual([...wantOrder(c, 50, g, t)].sort((a, b) => a - b), [...Array(50).keys()]);
+  assert.deepEqual(wantOrder(20, 50).slice(0, 5), [20, 21, 19, 22, 18]);
+  assert.deepEqual(wantOrder(20, 50, 1).slice(0, 15), [20, 21, 19, 22, 23, 24, 18, 25, 26, 27, 17, 28, 29, 30, 16]);
+  assert.deepEqual(wantOrder(20, 50, -1).slice(0, 7), [20, 19, 21, 18, 17, 16, 22]);
+  assert.deepEqual(wantOrder(20, 50, 1).slice(-6), [5, 4, 3, 2, 1, 0], "the side ahead ends first: its share goes behind");
+  assert.deepEqual(wantOrder(2, 50, 1).slice(0, 8), [2, 3, 1, 4, 5, 6, 0, 7], "the side behind ends: its share goes ahead");
+  assert.deepEqual(wantOrder(0, 50, -1).slice(0, 4), [0, 1, 2, 3], "at the first frame, all of it the other way");
+  assert.deepEqual(wantOrder(49, 50, 1).slice(0, 4), [49, 48, 47, 46], "at the last frame, all of it the other way");
+  assert.deepEqual(wantOrder(20, 50, 0, new Set([18])).slice(0, 4), [20, 21, 19, 18], "a held frame one nearer");
+  assert.deepEqual(wantOrder(20, 50, 1, new Set([17, 18])).slice(0, 4), [20, 18, 17, 21], "moving, the held frames first");
+  for (const [c, t] of [[0, 0], [49, 1], [33, -1], [20, 1], [7, -1]]) assert.deepEqual([...wantOrder(c, 50, t)].sort((a, b) => a - b), [...Array(50).keys()]);
 });
 
 /**
@@ -258,14 +251,26 @@ test("a jump back asks around the new frame at once", () => {
   }
 });
 
-/** The decoded part: d frames; in groups, past one frame, whole groups, as many as d fill and at least two. Mutant: no floor of two groups. */
-test("the decoded part is d frames, in whole groups past one", () => {
-  assert.equal(decodedCount(wantOrder(20, 50, 1), 4, 1), 4);
-  assert.equal(decodedCount(wantOrder(20, 50, 8), 1, 8), 1);
-  assert.equal(decodedCount(wantOrder(20, 50, 8), 4, 8), 16);
-  assert.equal(decodedCount(wantOrder(20, 50, 8), 27, 8), 24);
-  assert.equal(decodedCount(wantOrder(44, 50, 8, 1), 16, 8), 10, "the last group is short");
-  assert.equal(decodedCount(wantOrder(20, 50, 1), Infinity, 1), 50);
+/**
+ * The window: the order's first d frames, at any group length, but where the frames below the reader are ahead or no side is, in groups,
+ * its lowest frame is its group's keyframe, from the frames above, or else the next group's where the order fills it from there.
+ * Mutants: docs/client/evidence/nearby-window.md §4.
+ */
+test("the window is d frames, its lowest on a keyframe where the frames below are ahead", () => {
+  const span = (c, d, g, t) => {
+    const { order, decode } = windowOf(wantOrder(c, 50, t), d, g, t);
+    const part = order.slice(0, decode).sort((a, b) => a - b);
+    return `${part[0]}..${part.at(-1)} ${part.length}`;
+  };
+  assert.equal(span(20, 4, 1, 0), "19..22 4");
+  assert.equal(span(20, 1, 8, -1), "20..20 1", "one frame, on demand's, is not moved");
+  assert.equal(span(20, 15, 8, 1), "16..30 15", "reading up: four behind, ten ahead, a group in part");
+  assert.equal(span(30, 15, 8, -1), "16..30 15", "reading down: down to the keyframe, the frames above giving their places");
+  assert.equal(span(33, 15, 8, -1), "24..38 15", "too few above to reach 16: from the next keyframe");
+  assert.equal(span(47, 15, 8, -1), "33..47 15", "at the series' end, as near the keyframe as it can");
+  assert.equal(span(44, 16, 8, 1), "34..49 16", "the last group short: the window still full");
+  assert.equal(span(20, Infinity, 8, 1), "0..49 50");
+  assert.equal(openingWant(50, { decode: Infinity, keepMs: 0 }, 50, 8).length, 50, "a window of the whole series asks its last, partial group");
 });
 
 /** At equal distance from the current frame the earlier one goes, as the want ranks it last; the frame the want ranks first stays. */
@@ -1402,14 +1407,14 @@ async function wantSession(g) {
   return { wants: r.wants, progress };
 }
 
-/** What `wantSession` gave on the controller that computed the order on every frame landed (55da266aa). */
+/** What `wantSession` gives on a controller that computes the order on every frame landed: 55da266aa's at g 1, at g 4 a variant of this one (docs/client/evidence/nearby-window.md §2). */
 const SESSION_WANTS = {
   1: ["1,2,0,3", "4", "5", "6", "7", "8", "17,18,16,19", "17", "15,14,13", "12"],
-  4: ["1,0,2,3,4,5,6,7,8,9,10,11", "17,16,18,19,20,21,22,23,12,13,14,15", "17,16,18,19", "8,9,10,11"],
+  4: ["1,2,0,3,4,5,6,7,8,9,10,11", "12", "13", "14", "17,18,16,19,20,21,15,22,23", "17,18,16,19", "11,10,9,8,7,6,5,4"],
 };
 const SESSION_PROGRESS = {
   1: "1/4 2/4 3/4 4/4 4/4 4/4 4/4 4/4 4/4 1/4 2/4 3/4 4/4 2/4 3/4 4/4 4/4",
-  4: [...Array(12).keys(), ...Array(12).keys(), 8, 9, 10, 11].map((k) => `${k + 1}/12`).join(" "),
+  4: [...Array(12).keys(), ...Array(11).fill(11), 3, 4, 5, 6, 7, 8, 9, 10, 11, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `${k + 1}/12`).join(" "),
 };
 
 /** The want order is computed on a want, not on a frame landed: the store's wants and the progress events of a scripted session are those of computing it on every frame. */

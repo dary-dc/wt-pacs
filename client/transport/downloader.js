@@ -141,14 +141,18 @@ const held = (index) => records.has(index) && records.get(index).state !== "wire
 /** A frame a decoder takes on from where it is: one is due it next, or it or its predecessor is in hand. */
 const takenOn = (index) => decoders.some((d) => d.next === index) || held(index) || held(index - 1);
 
-/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on. */
-function wholeGroups(indices) {
+/** Every frame of every group `indices` touch, in the order they touch them: from the keyframe, or from the group's first index a decoder takes on, to the group's end, or with `toLast` to its last index in `indices`. */
+function wholeGroups(indices, toLast = false) {
   const g = groupLength();
   if (g === 1) return indices;
-  const first = new Map();
-  for (const i of indices) first.set(i - (i % g), Math.min(i, first.get(i - (i % g)) ?? i));
+  const span = new Map();
+  for (const i of indices) {
+    const key = i - (i % g);
+    const [from, to] = span.get(key) ?? [i, i];
+    span.set(key, [Math.min(from, i), Math.max(to, i)]);
+  }
   const out = [];
-  for (const [key, i] of first) for (let j = takenOn(i) ? i : key; j < Math.min(key + g, cfg.frameCount); j++) out.push(j);
+  for (const [key, [i, last]] of span) for (let j = takenOn(i) ? i : key; j <= (toLast ? last : Math.min(key + g, cfg.frameCount) - 1); j++) out.push(j);
   return out;
 }
 
@@ -255,7 +259,7 @@ function lose(d, reason) {
 }
 
 function addToFill(indices, askMs) {
-  for (const i of wholeGroups(indices)) {
+  for (const i of wholeGroups(indices, true)) {
     if (records.has(i) || fromCache(i, "fill")) continue;
     record(i, "fill", askMs);
     wanted.add(i);
@@ -362,7 +366,7 @@ async function read(index, rec) {
 
 /** A want replaces the order and nothing else: what is owed stays owed. */
 function setWant(indices, decodeFirst = indices.length) {
-  order = new Set(wholeGroups(indices.slice(0, decodeFirst)));
+  order = new Set(wholeGroups(indices.slice(0, decodeFirst), true));
   decodeAt = new Map([...order].map((i, at) => [i, at]));
   keptForWant = true;
   keepOrder = cfg.keepMs > 0 && cache ? indices.slice(decodeFirst).filter((i) => !order.has(i)) : [];
@@ -1017,15 +1021,13 @@ async function connect() {
     const run = nextRun();
     const opening = run && { ...run, ...fillHandlers(run.from, run.to) };
     adopt(await openSession(opening));
-    return opening;
+    if (!opening) issueFill();
   })();
-  let opening = null;
   try {
-    opening = await dialling;
+    await dialling;
   } finally {
     dialling = null;
   }
-  if (!opening) issueFill();
 }
 
 /** A first dial is tried as a re-dial is: Chromium fails a handshake on a dark path as it fails a refusal. docs/ARCHITECTURE.md §A dial that never settles */
