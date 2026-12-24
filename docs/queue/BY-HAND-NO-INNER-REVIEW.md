@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:48 UTC
-heartbeat: 2026-12-24 05:48 UTC
+heartbeat: 2026-12-24 05:50 UTC
 by: PDu9Z9Sh
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ End: "ready to merge: branch, commit" or fix rows appended.
 
 ## Resume
 
+2026-12-24 05:50 UTC: 2026-12-24 05:50 UTC: brief items, runs 51508537986/51509238668 (4 green each), mutants 51508562333 (green) / 51508566901 (red) and raw rows read, all as claimed; preconditions hold (8d8f81d40 in release-v0, image.yml green). Merged scratch onto claude/deploy-from-zero: comment budget, line-doc sizes ok. Next: gate on merged tree, then findings and done.
 2026-12-24 05:48 UTC: claimed. Next: the brief.
 
 ## Result
