@@ -101,8 +101,9 @@ if part product; then
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 
-  step "quinn: the GSO patch of the default build still applies to crates.io quinn"
+  step "quinn: the GSO patch of the default build still applies to crates.io quinn, and a diff --git patch under target/"
   run 1 scripts/patch_crate.sh quinn --check
+  run 1 bash scripts/patch_crate_test.sh
 
   step "deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else"
   run 1 bash deploy/seccomp-uring.sh --check
