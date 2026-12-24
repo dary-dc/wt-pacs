@@ -215,10 +215,33 @@ Before with after at once failed 0 of 18 here against §7.1's 9 of 18: the load 
 containers, and the longest wait is the steadier reading. Three mutants of the client's rule each fail the test 3 of 3
 (the silence armed while dialling, a new session not restarting it, a silence that dials nothing). Over all 88 suites
 after, `a_frame_slower_than_the_silence_is_no_change` failed 2 (§7.2's open cause) and
-`the_native_reconnect_is_answered_what_it_owed` none, so its message is not caught; its assertions now print the run's
-rows. `cargo test -p switch-client` stays out of `scripts/gate.sh` while the slow-link test fails about 1 suite in 44.
+`the_native_reconnect_is_answered_what_it_owed` none, so its message is not caught (superseded: it failed later
+runs, §7.4); its assertions now print the run's rows. `cargo test -p switch-client` stays out of `scripts/gate.sh` while the slow-link test fails about 1 suite in 44.
 Raw rows: `docs/queue/SWITCH-CLIENT-LOADED-SILENCE/` on `claude/work-ledger` at `e46f405ec` (`twins-runs.tsv` rounds 9–10
 ran on a full disk and are not counted).
+
+### 7.4 The native reconnect test under load (*measured*, 2026-12-24)
+
+`the_native_reconnect_is_answered_what_it_owed` (a pace of 200 frames of 64 KiB, one forced change, dialled straight to
+the server, no relay) failed 5 of 72 suites run two at once in the review of §7.3: a `change silence` 1.3–2.8 s after the
+new connection's handshake dialled a third connection. The cause is the fixture: the test ran under the lab's 300 ms
+silence (`--silence-ms`), and on a loaded container the client's reads paused past it, so the rule rightly counted a
+silence. Each failure below has no media row for 301–352 ms before its silence; the client is unchanged. `bf295642b`
+gives the test the product's silence, `native_client::redial::SILENCE` (3 s). Before `b0aea33ac`, after `bf295642b`, in a
+seeded order (seed 20261226), one cloud container (4 CPUs, debug build, loopback); the wait is between the reader's media
+rows after the new connection's handshake, an upper bound on the read gap:
+
+| suites of one arm at once, 18 rounds | before | after |
+| --- | --- | --- |
+| two: the test's longest wait; over 300 ms; the test failed | 28–285 ms, median 87; 0 of 36; 0 of 36 | 7–285 ms, median 92; 0 of 36; 0 of 36 |
+| three: the same | 23–395 ms, median 201; 13 of 54; 12 of 54, all among the 13 | 19–383 ms, median 152; 7 of 54; 0 of 54 |
+
+This container's two suites at once did not reach the review's load; three did. With the 3 s silence the test no longer
+checks that a new session restarts the silence (that mutant now passes it); §7.3's test still does (3 of 3 failed). A
+forced change that dials twice fails it 3 of 3. Also seen: `a_dark_path_changes_once_per_silence` failed twice, once on
+another server's certificate (`UnknownIssuer`), once on a handshake timeout; the tests' server takes a port that a probe
+socket freed, so a suite running beside it can take the same port (*derived*, not shown), a fix of its own.
+Raw rows: `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/` on `claude/work-ledger` at `15bc1da78`.
 
 ## For the owner, in plain words
 
