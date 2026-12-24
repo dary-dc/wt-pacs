@@ -84,6 +84,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | APP-SHELL-TAURI-ARM-REVIEW | 12-24 21:10 | APP-SHELL-TAURI-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | PHONE-SWITCH-FRAMES-OWED (appended by PHONE-PLAN-NATIVE, 12-24: cell S's *nearby* 10 of 10 is not valid for a fill in flight) | 12-24 20:35 | — | `claude/phone-switch-frames-owed` from `claude/release-v0`: the cell, its pre-registered page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX (appended by PHONE-SWITCH-FRAMES-OWED-REVIEW, 12-24) | 12-24 22:10 | — | `claude/phone-switch-frames-owed`: cell O by the 20:55 and 21:30 amendments; draft PR 827 updated | 12-27 12:00 |
+| PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW | 12-24 22:10 | PHONE-SWITCH-FRAMES-OWED-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24: B1 a move to no network counted unheard; M1 the clock join unchecked) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-REVIEW done | `claude/app-network-callback-times-fix` from `claude/app-network-callback-times` 33bb68470, a draft PR into it | 12-27 20:00 |
@@ -6960,6 +6962,16 @@ Blind, §Reviews: whether the Tauri arm is its best effort (a failure Tauri's do
 ### PHONE-SWITCH-FRAMES-OWED-REVIEW
 
 Blind, §Reviews. Attack first whether a round the rule calls valid can still have had every wanted frame on the phone at the loss.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX (appended by PHONE-SWITCH-FRAMES-OWED-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/PHONE-SWITCH-FRAMES-OWED-REVIEW/findings.md` B1, B2, m1: cell O at `eff81710d` follows neither the 20:55 nor the 21:30 amendment of PHONE-SWITCH-FRAMES-OWED; its rule 5 can count a round whose owed frames came before Wi-Fi went. *Decides:* whether cell O can be run on the phone's sitting as pre-registered.
+*Plan, simplest first.* (1) B2: the view polled about every 100 ms from the command into the row; Wi-Fi's address removal read in the phone's events (`phone_net.py`'s `ip -timestamp`), its clock join to the page's and the join's error named; *nearby*'s disable at the first picture; each row gives the recovery (first rise of `view.bytes` after the loss) and the margin at the loss. (2) B1, the simplest form that bounds: what was owed is `linkOwed` at the first poll after the loss with `bytes` unchanged since the last poll before it, if the socket-buffer residue can be bounded and named; else rule 5 with the loss from (1) and twice the fastest per-frame rate or the phone's reported link speed. What it removes: `LOSS_AFTER_RETURN_S`, `FASTEST_FILL`, the single read. (3) m1: a test at rule 5's boundary. (4) The page's §2–3 amended in place, dated, before any counted run; say what the bound does to *on demand*'s valid rounds (derived). An emulator behaviour run of the new form (§CI machines).
+*Checked by:* each new rule tested and mutated; no time from the emulator quoted. Ends with the plain-prose explanation for the owner.
+
+### PHONE-SWITCH-FRAMES-OWED-FIX-REVIEW
+
+Blind, §Reviews. Attack first whether a round the new rule calls valid can still have had every wanted frame on the phone at the loss, and whether the clock join's error is inside the margin it claims.
 
 ### APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
