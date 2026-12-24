@@ -81,15 +81,16 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 ## In flight
 
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
-  12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md`'s
-  receiver is nginx's, its fix queued.
+  12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
+  them in the server: draft PR 818, run 51592451849 green; its merged tree's link check fixed 12-24
+  (`server-alone.md` names PR 795), fix review next.
 * **The 12-23 gather** (`claude/release-gather-2`) is in the release.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
+  Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
   over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
   out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
 
