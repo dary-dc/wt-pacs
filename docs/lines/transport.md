@@ -91,7 +91,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
 
 * **BBR's clock at the start** (2026-12-24, draft #785 into the release): #744's and #775's patches as one; against the
-  release first image ~200 ms sooner, more bytes sent, under `bbr-bound` fewer but still more: waits for T1
+  release first image ~200 ms sooner, more bytes sent, under `bbr-bound` undecided (§8 corrected 12-24): waits for T1
   ([`../transport/evidence/bbr-clock-at-start.md`](../transport/evidence/bbr-clock-at-start.md) §5, §8); telemetry test reads Startup, merge-tree gate green.
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).

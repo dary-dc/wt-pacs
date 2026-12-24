@@ -277,24 +277,40 @@ traces and the reading: `claude/bbr-start-for-release-run:lab/bbr-start/rows/` (
   1.133×, jump 1.524 / 1.650 / 1.368 / 1.431×; `300-40-l1` plain 1.218 / 1.307 / 1.029 / 1.048×, jump 1.584 / 1.466 /
   1.281 / 1.293×. Each bound arm sends 0.16–0.30 less for each byte needed than its build under `bbr`.
 * **The one FIX-B visit read as ProbeRtt** (`300-40-l1`, round 8, jump) is the limit §7 names: its window fell to 4 800 B
-  at 82 ms, after 46 packets lost against 1 301 delivered in its first round (3.4 %, over the bound's 2 %), so the bound's
-  cap went to its floor of 4 packets. *Derived from its trace*, not ProbeRtt: the patched BBR has none in its 40 traced
-  visits without the bound (§5, and FIX here).
-* **What the bound costs at 1 % loss.** 1 % random loss does cross the 2 % threshold: in a small early round a few losses
-  are over 2 % of it. 14 of 20 REL-B and 8 of 20 FIX-B visits there had a window under 200 kB after 300 ms, against 8 and 1
-  without the bound; the plain fill's tail reached 3.7 s in both bound arms (1.45 s without). At the shallow queue the bound
-  costs no fill: FIX-B 635 against FIX's 626 ms.
+  at 82 ms, the bound's cap at its floor of 4 packets. *Derived from its trace*, not ProbeRtt: the patched BBR has none in
+  its 40 traced visits without the bound (§5, and FIX here). *Corrected 2026-12-24:* this said "46 packets lost against
+  1 301 delivered"; the trace counts bytes (`cc_trace.rs`), and its path sample at 50 ms reads one packet, 46 bytes, lost.
+  One 46-byte packet in a 1 301-byte first round is 3.4 %, and the bound judged that round with the in-flight of the ack
+  batch before (46 B, against 196 956 B when the round closed), so the cap went to its floor: a defect of
+  `loss_bound.rs`, not the overshoot the bound exists to stop. In that visit the bound's arm is below its best. Fixed on
+  `claude/bbr-bound-first-round` (`docs/transport/transport-conclusions.md` §1 *Built since*); not rerun here.
+* **What the bound costs at `300-40-l1`.** 8 of 20 FIX-B visits had a window under 200 kB after 300 ms, against 1 of 20
+  FIX (REL-B's 14 of 20 against REL's 8 cannot be read so: REL's low windows are its ProbeRtt); the plain fill's tail
+  reached 3.7 s in both bound arms (1.45 s without). At the shallow queue the bound costs no fill: FIX-B 635 against FIX's
+  626 ms. *Corrected 2026-12-24:* this said "1 % random loss does cross the 2 % threshold: in a small early round a few
+  losses are over 2 % of it". The cell's losses are not independent packets (*measured*, losses within 2 ms of each
+  other grouped as one event, by the review's `bursts.py` on these traces): under the bound a visit has 26–27 loss events
+  of median 11 packets, 4–5 % of them one packet; REL and FIX 29–30 events of median 27 and 40. Independent 1 % loss on
+  the ~26 000 packets a visit sends would be ~260 one-packet losses. *Theory, not checked:* netem drops a whole GSO
+  send, as §6 notes tbf counts one. *Derived:* an 11-packet burst is over 2 % of any round under ~550 packets, so the
+  bound caps on every loss event in the first ~0.5 MB of flight. The cost above is the bound's under ~11-packet burst
+  loss at 1 % of packets, not under 1 % random loss.
 * **Against §7's predictions:** REL-B late in 5 and 7 of 10 (predicted 7 or more: **miss** at `1000-40-q10`), ProbeRtt in
   20 of 20 in both (hit); FIX-B F0 medians 276 and 326 ms (in 260–310 and 270–330), late in 3 of 10 at `300-40-l1`
   (none predicted: **miss**); bytes below REL's in both bound arms and both cells and inside 1.05–1.25× and 1.10–1.30×
   (hit), but FIX-B not within 0.02 of REL-B in either cell (+0.026 and −0.059: **miss**); A failing (1) in both cells and (3)
   at `1000-40-q10` (**miss**); B failing (2) and (6) at `300-40-l1` (**miss**); FIX-B's fill within 10 % of FIX's at
-  `1000-40-q10` (hit), 35 % slower at `300-40-l1` (**miss**). §7's theory that 1 % random loss alone stays under the bound's
-  threshold is refuted by the early rounds.
+  `1000-40-q10` (hit), 35 % slower at `300-40-l1` (**miss**). *Corrected 2026-12-24:* this said §7's theory that 1 % random
+  loss alone stays under the bound's threshold "is refuted by the early rounds"; it is not tested: the rig's loss comes in
+  bursts of ~11 packets (above), which the theory did not assume.
 
 **Verdict, scoped** (§6's fixtures, two cells at 40 ms, the first 2 s of a connection): by §7's table, **A fails on bytes**
-(+0.026× at `1000-40-q10`, against a margin of 0.02): the bound does not remove the clock's extra bytes, it shrinks
-them, so the overshoot is the controller's question (T1) and **the patch waits for it**. Against today's release (B), the
-patch under the bound gives the first image 156–223 ms sooner and sends 0.14–0.28 less for each byte needed, but at 1 %
-random loss its fill is 17 % slower (1 633 against 1 390 ms) and its tail reaches 3.7 s: what the bound costs there is the
-bound's, not the clock's, and it is T1's to weigh (`design.md` Open). Not recommended as is; nothing to build here.
+(+0.026× at `1000-40-q10`, against a margin of 0.02), so **the patch waits for T1**. *Corrected 2026-12-24:* this said "the
+bound does not remove the clock's extra bytes, it shrinks them"; the test cannot resolve its margin. A's bytes difference
+is +0.026 (95 % interval −0.17 to +0.29) at `1000-40-q10` and −0.059 (−0.18 to +0.14) at `300-40-l1` (*measured*, 20 000
+bootstrap resamples, the review's `recompute.py`): under the bound the clock's bytes are undecided by ten visits a kind,
+and the rule as written sends the patch to T1. Against today's release (B), the patch under the bound gives the first
+image 156–223 ms sooner and sends 0.14–0.28 less for each byte needed, but at `300-40-l1` its fill is 17 % slower
+(1 633 against 1 390 ms) and its tail reaches 3.7 s, under ~11-packet burst loss and with one visit capped by the
+bound's code (above): what the bound costs there is the bound's, and T1's to weigh with the fixed code (`design.md` Open).
+Not recommended as is.
