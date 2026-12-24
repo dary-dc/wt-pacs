@@ -325,14 +325,21 @@ action.
   reported beside E-os, no rule of its own; the end row's `pings=` counts the PINGs sent. *The interval, theory:* quinn
   sends the PING once nothing has been received for the interval, and it is effective only under both peers' idle
   timeout (30 s each: quinn's default, which the server keeps without `--max-idle-timeout-ms`). 1 500 ms is above the 937 ms pace plus a round trip, so a healthy pace
-  round's gaps send none and the arm differs from E-os only where the path goes quiet; and it bounds the quiet
-  after a change, a fill's above all, where nothing is asked, to about 1.5 s before a packet leaves on the new path.
+  round's gaps send none and the arm differs from E-os only where the path goes quiet. *Corrected 2026-12-24, after
+  the arm's review:* it bounds nothing on the new path. quinn-proto 0.11.19 arms the timer only on a packet received
+  (`on_packet_authenticated` → "`self.reset_keep_alive(now);`", `connection/mod.rs:1946`, the only caller, `:2003`) and
+  its firing sends one PING (`Timer::KeepAlive`, `:1205`) without re-arming it: one PING 1.5 s after the last packet
+  received, from whatever socket is bound then. For E-os that is the old one if the OS's signal comes later, and the
+  rebind's own PING has already left on the new one if it comes sooner. *Was:* "it bounds the quiet after a change, a
+  fill's above all, where nothing is asked, to about 1.5 s before a packet leaves on the new path."
   *Prediction, stated from source and theory:* E-os-ka ties E-os. quinn's rebind already sends a PING on the new
   socket (`quinn` 0.11.11 `connection.rs` `ConnectionEvent::Rebind` → quinn-proto 0.11.19 `local_address_changed`:
   "`self.update_rem_cid(); self.ping();`"), and E-os rebinds at the OS's signal, so the keep-alive adds a packet on
   the new path only where the move's PING and its probes are lost. Refuted if E-os-ka's fill wait at Wi-Fi lost is
-  below E-os's by more than 0.15 s in at least 9 of 12 rounds. The run's command names its arms
-  (`--arms D1,E-os,E-os-ka`, the native plan's three: the first version, the move, the move with the keep-alive).
+  below E-os's by more than 0.15 s in at least 9 of 12 rounds. *Corrected 2026-12-24:* the run does not
+  run it. Its own case, C0 with the keep-alive on a fill at Wi-Fi lost, was emulated
+  ([`client-keep-alive.md`](client-keep-alive.md)): C0 died in only 4 of 20, so by that page's pre-registered table no
+  keep-alive arm is chosen and the command is `--arms D1,E-os` (*was* `--arms D1,E-os,E-os-ka`).
 * **Bindings** (§4): C0 unbound; D1, E-os and E-err bound by `android_setsocknetwork` to the `netId` of the network in
   use before the switch, read from `dumpsys connectivity` before each cycle and logged.
 * **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10

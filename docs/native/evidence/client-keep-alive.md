@@ -63,7 +63,7 @@ not read per second; the server and the client each held under one core (`cpu` r
 | E-err | 20 of 20, each `move socket=1` | 0–47 in 19, 312 in 1 | 5 in all 20 |
 
 * **The predictions.** C0 missed: it died in 4 of 20, not 20 of 20. C0-ka held: `done` in 20 of 20, not refuted. E-err
-  held on `done` and missed on order: its resume was below C0-ka's in 13 of 20 rounds, not all 20, since C0-ka mostly
+  held on `done` and missed on order: its resume was below C0-ka's in 14 of 20 rounds, not all 20, since C0-ka mostly
   moved as fast as C0.
 * **Why C0 mostly lived** (*theory*, from the rows' order): here the route via b comes back 0–0.3 ms after the change, while
   an ACK the client owes for the packets it read before a's address went is still waiting (quinn's ACK delay), so that
