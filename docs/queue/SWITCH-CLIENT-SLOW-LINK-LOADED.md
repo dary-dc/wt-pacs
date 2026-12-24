@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 13:07 UTC
 heartbeat: 2026-12-24 15:22 UTC
 by: Qgif1q6V
-outputs: claude/native-shared-switch-parts e7f5e5df7 (fix 496d2799b), PR 788
+outputs: claude/native-shared-switch-parts e7f5e5df7 (fix 496d2799b), PR 788; CI claude/release-slow-link-loaded run 51610140241 green
 
 ## Resume
 
@@ -24,3 +24,11 @@ outputs: claude/native-shared-switch-parts e7f5e5df7 (fix 496d2799b), PR 788
 2026-12-24 13:07 UTC: claimed. Next: the brief.
 
 ## Result
+
+Cause located: the fixture. Under three suites at once the slow-link relay's socket from the server dropped datagrams (its reader thread descheduled, a 212 992-byte buffer); the lost one was resent behind the relay's queue, so the client read nothing for 302-310 ms while datagrams kept arriving (sent = udp_rx, 17-348 queued). Every failure where drops were read (6) had 1-15. The client is unchanged; no client fix row.
+Fix `496d2799b` (claude/native-shared-switch-parts, PR 788): that socket gets a 4 MiB receive buffer (granted up to net.core.rmem_max: 4 MiB here; a host at the common 212 992 gets nothing from it).
+Measured, one cloud container (4 CPUs, debug, loopback), interleaved, pre-registered dcea2d291 and e3b62b310: counted run (runs.py 1 3, 18 rounds) before 1 of 54, after 0 of 54, under the 2-5 predicted, so inconclusive alone; mechanism run (20 rounds) relay drops in 11 of 60 suites before (3-84), 0 of 60 after; the test failed 1 of 60 before, 0 of 60 after. Mutant (the read hook's silence restart removed) fails the fixed test 3 of 3.
+Docs `e7f5e5df7`: shared-switch-parts.md §7.5; §7.2's "no relay drop" and §7.3's counts corrected in place; the line doc (12 286 bytes). Raw rows: docs/queue/SWITCH-CLIENT-SLOW-LINK-LOADED/ on claude/work-ledger (rounds 8-18 of the counted run rerun after a ledger rebase replaced the file under the runner; NOTES.md).
+Gate: --quick stops at its prerequisites here (WASM client not built); CI's gate on claude/release-slow-link-loaded at e7f5e5df7: run 51610140241 green (lab, native, product, parts, deploy).
+Nothing else to act on: the product's 3 s silence would need a 3 s queue ahead of a lost datagram to count such a wait (theory, not measured).
+For the owner: one lab test sometimes saw a network change that was not there when the machine was busy. The test's stand-in for a slow network sometimes lost a packet when the machine was busy, and the resent packet waited at the back of a long line, so the client heard nothing for just over the test's 300 ms limit. The stand-in now keeps a larger buffer and lost nothing in 60 busy runs (before: 11 of 60). The client itself was right and is unchanged. No decision is asked of you.
