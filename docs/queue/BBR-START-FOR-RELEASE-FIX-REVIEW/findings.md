@@ -16,9 +16,13 @@ Blind review of BBR-START-FOR-RELEASE-FIX (`claude/bbr-start-for-release` 3fb8b6
    (product), gate (lab), gate (native), all success; `gate (lab)` runs `cargo test -p cc-classify -p server-telemetry`
    (`scripts/gate.sh` line 426), the step B1 failed in. To cover the line-doc commit too, the reviewer pushed 3886b943b
    (37752cad1 merged `--no-ff` with 3ef4c0d92, no force; its tree equals the scratch tree's) to
-   `claude/release-bbr-start-for-release`: run 51485119912, RESULT_HERE.
+   `claude/release-bbr-start-for-release`: run 51485119912: deploy, parts, gate (product) success; lab and native not run, by design
+   (`gate.yml` line 14: a push's parts come from its diff with the push before, here `docs/lines/transport.md` alone), so
+   those two parts' reading is run 51481551031's on 37752cad1, whose code and tests are the same.
 5. **Simpler form** (looked for): the assertion could be dropped, but then the test would no longer show the mode column is
    written; asserting the patched mode is the least that keeps the claim, and makes the test a second check of the patch.
 6. **Line doc size**: `docs/lines/transport.md` 12 214 bytes on the merge tree, under 12 288. Comment budget ok.
 
 No blocker. No new minor.
+
+Ready to merge: `claude/bbr-start-for-release`, 3ef4c0d92 (merge tree `claude/release-bbr-start-for-release` 3886b943b).
