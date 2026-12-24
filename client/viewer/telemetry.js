@@ -5,9 +5,9 @@ export const SCHEMA = 6;
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
 export const MOST_STEPS = 2048;
-const CHOICE = "wt-pacs.telemetry-steps";
-/** The choice under the words without the steps: its no stands, its yes is asked again. */
-const CHOICE_BEFORE_STEPS = "wt-pacs.telemetry";
+const CHOICE = "wt-pacs.telemetry-breaks";
+/** Choices under earlier words, without the breaks or without the steps: a no stands, a yes is asked again. */
+const EARLIER_CHOICES = ["wt-pacs.telemetry-steps", "wt-pacs.telemetry"];
 const TEAM = "wt-pacs.team";
 
 /** `?telemetry=1`, for automation: on for this visit with no question, the kept choice untouched. */
@@ -16,7 +16,7 @@ export const byAddress = (q) => q.get("telemetry") === "1";
 /** The user's choice on this device: true to send, false not to, null while unchosen or where the browser keeps no storage. */
 export function choice(storage = globalThis.localStorage) {
   try {
-    return { send: true, keep: false }[storage.getItem(CHOICE)] ?? (storage.getItem(CHOICE_BEFORE_STEPS) === "keep" ? false : null);
+    return { send: true, keep: false }[storage.getItem(CHOICE)] ?? (EARLIER_CHOICES.some((k) => storage.getItem(k) === "keep") ? false : null);
   } catch {
     return null;
   }

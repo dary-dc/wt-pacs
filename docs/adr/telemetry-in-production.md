@@ -253,6 +253,9 @@ the reverse would need a migration of every deployment.
 * **Global Privacy Control:** proposed that a page with `navigator.globalPrivacyControl === true` is never sampled
   (failures included); the owner's call below.
 * The records are telemetry about the software, never evidence about a patient's care; a log line names no study.
+* **A report that holds more than the words named asks everyone again** (the owner, 2026-12-24, for the breaks of schema 6:
+  when the connection ended or changed, why as the page saw it, and its type): new words and a new key, a *Send* under the old words
+  asked again and sending nothing until answered, a *Don't send* standing (§8). Before it, the default was not to ask again.
 
 ## Open: the owner's
 
@@ -264,7 +267,6 @@ the reverse would need a migration of every deployment.
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
-| the breaks (schema 6) under the words a *Send* agreed to, which name "times, counts, how you moved through the slices and the browser's kind": a break adds when the connection ended or changed, why as the page saw it, and the connection's type (`wifi`, `cellular`…); ask everyone again under new words and a new key, or not | not asked again: the choice and its key unchanged (2026-12-24) |
 
 ## 8 · Telemetry, as built (2026-12-03; one step 2026-12-06)
 
@@ -284,10 +286,12 @@ sending and leaves the panel alone (2026-12-18: before, the box showed ticked an
 
 **Without the address the user turns it on.** A host that keeps reports (unless `VISIT_REPORTS=0`; *corrected 2026-12-18*: was only at `VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
 page asks once, after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send telemetry to this server when you
-leave a page, from this browser from now on? It holds times, counts, how you moved through the slices and the browser's kind: no picture,
-patient, study, name or address. The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on
-this device, kept in `localStorage` (`wt-pacs.telemetry-steps`). A choice made under earlier words is read so (2026-12-18, when the steps
-joined the report): a *Send* kept under `wt-pacs.telemetry`, whose words named no steps, is asked again, and its *Don't send* stands; one
+leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or
+changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The
+telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on this device, kept in
+`localStorage` (`wt-pacs.telemetry-breaks`). A choice made under earlier words is read so: a *Send* kept under `wt-pacs.telemetry-steps`
+(2026-12-18 to 2026-12-24), whose words named no breaks, or under `wt-pacs.telemetry`, whose words named no steps, is asked again and
+sends nothing until answered, and a *Don't send* under either stands (2026-12-24, §7; the steps' rule since 2026-12-18); one
 kept under the older key `wt-pacs.visit-report` is asked again, as it was since 2026-12-06. The bar's *telemetry* box
 is off one press away, and its press is kept. A host that answers anything else shows no question and no box. A browser that keeps no
 storage asks on each visit. A person's *Send* shows no panel: nobody is shown it unasked.

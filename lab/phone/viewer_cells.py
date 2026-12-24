@@ -163,7 +163,7 @@ return { step, from, to: (await report()).steps.length, presses, startMs: atStar
 # On the origin's own error page, before the viewer: its stored frames and choices gone, the telemetry's answer kept no.
 WIPE_JS = r"""(async () => {
   localStorage.clear();
-  localStorage.setItem("wt-pacs.telemetry-steps", "keep");
+  localStorage.setItem("wt-pacs.telemetry-breaks", "keep");
   for (const k of await caches.keys()) await caches.delete(k);
   const root = await navigator.storage.getDirectory();
   for await (const [name] of root.entries()) await root.removeEntry(name, { recursive: true });

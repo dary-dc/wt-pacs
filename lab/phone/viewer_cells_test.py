@@ -588,7 +588,7 @@ NODE = r"""
 const { choice, download } = await import(process.env.TELEMETRY);
 const store = new Map();
 globalThis.localStorage = { clear: () => store.clear(), setItem: (k, x) => store.set(k, String(x)), getItem: (k) => store.get(k) ?? null };
-store.set("wt-pacs.telemetry-steps", "send");
+store.set("wt-pacs.telemetry-breaks", "send");
 globalThis.caches = { keys: async () => ["c"], delete: async () => true };
 const files = new Map([["frames", 1]]);
 Object.defineProperty(globalThis, "navigator", { configurable: true, value: { storage: { getDirectory: async () => ({

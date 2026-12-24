@@ -38,6 +38,23 @@ test("a yes kept from the words without the steps is asked again, a no stands", 
   assert.equal(choice(no), false);
 });
 
+/** A choice made under the words that did not name the breaks: its no stands and sends nothing, its yes and no answer are asked again. */
+test("a yes kept from the words without the breaks is asked again, a no stands", () => {
+  const yes = storage();
+  yes.setItem("wt-pacs.telemetry-steps", "send");
+  assert.equal(choice(yes), null);
+  choose(true, yes);
+  assert.equal(choice(yes), true);
+  const no = storage();
+  no.setItem("wt-pacs.telemetry-steps", "keep");
+  assert.equal(choice(no), false);
+  const changed = storage();
+  changed.setItem("wt-pacs.telemetry-steps", "keep");
+  choose(true, changed);
+  assert.equal(choice(changed), true, "a new answer outranks an earlier no");
+  assert.equal(choice(storage()), null);
+});
+
 /** Automated where WebDriver drives the browser, whatever the device says; the team on a device marked once by `?team=1` until `?team=0`; else a user. */
 test("a visit is from a user, the team or an automated run", () => {
   const q = (s) => new URLSearchParams(s);

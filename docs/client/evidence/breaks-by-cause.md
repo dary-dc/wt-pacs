@@ -142,6 +142,7 @@ how long they were away. For each, it says whether they were waiting for a pictu
 We cut the connection on purpose 12 times in Chrome and Safari and each report said so correctly, with the right wait; with no cut it
 listed nothing. What a browser cannot tell is why a connection dies: a server restart, a dead Wi-Fi and a timeout all read "closed, no
 code" over WebTransport. Counted over many real visits, these lines are what tells how often each case of switching happens, the thing
-the reconnect-or-move choice is waiting on. One decision is yours: the words people agreed to say "times, counts, how you moved through
-the slices and the browser's kind"; this adds when the connection broke and its type (Wi-Fi or mobile). We have not asked anyone again;
-asking again means new words and everyone choosing once more.
+the reconnect-or-move choice is waiting on. The words people agreed to said "times, counts, how you moved through the slices and the
+browser's kind"; this adds when the connection broke and its type (Wi-Fi or mobile). *Decided 2026-12-24, the owner:* everyone is asked
+again under new words that name it; a *Send* under the old words sends nothing until answered, a *Don't send* stands
+(`docs/adr/telemetry-in-production.md` §7).
