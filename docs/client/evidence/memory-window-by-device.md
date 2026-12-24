@@ -54,3 +54,29 @@ the kill; P5 a scroll median that falls with the window by more than its spread.
 **Limits, stated now.** A cgroup's limit is not a phone's: a phone has compressed swap, other apps that the system kills
 before the tab, a GPU that shares memory, and per-process limits (§1); this container's four cores and no GPU (software
 GL). The times are this container's, quoted only between cells interleaved on it.
+
+## 1. What a page and an app can know (*sources*, read 2026-12-24)
+
+Every quote, its address and its date: [`raw/memory-window-by-device-sources.md`](raw/memory-window-by-device-sources.md)
+(browser support from MDN's browser-compat-data, snapshot 2026-12-24; Chrome 159, Firefox 162, Safari on iOS 27.3, so the
+two latest iOS versions are 26 and 27; no memory API below has any Safari version). The few quotes the fetch tool
+summarised are marked there.
+
+| signal | Chrome desktop | Chrome Android | Safari iOS 26, 27 | Firefox | what it gives |
+| --- | --- | --- | --- | --- | --- |
+| device memory, `navigator.deviceMemory` | yes | yes | no | no | a class: "a floating point number coarsened to a power of two value"; from Chrome 147 "1, 2, 4, and 8" on Android, 2 to 32 elsewhere; HTTPS only |
+| memory free now | none | none | none | none | — |
+| `performance.memory` | yes, non-standard | yes | no | no | the JS heap only |
+| a tab's own use, `measureUserAgentSpecificMemory()` | yes (89) | yes | no | no | JS and DOM, not the GPU; needs cross-origin isolation; resolves at a collection |
+| a memory-pressure event the page sees | none | none | none | none | the proposal never shipped; Compute Pressure is "the central processing unit" only |
+| discard, kill | "Aw, Snap!", discards; "not observable by developers at the time" | the system kills the renderer by its priority | the web content process killed; its limit undocumented | unloads least-recently-used tabs (on by default on Windows and macOS) | after the fact only: `document.wasDiscarded`, Chrome |
+| an allocation that fails | `RangeError` ("Array buffer allocation failed"); `memory.grow` gives −1 | same | same (spec) | same | the one in-page sign, and only when the process is not killed first |
+| GPU memory | no query; WebGPU's `GPUOutOfMemoryError` and `device.lost` | same | WebGPU from 26 | WebGPU on Windows | a failed allocation or a lost device, not a size |
+
+**In an app.** iOS: `os_proc_available_memory()`, "the number of bytes the app may allocate before it hits its memory
+limit", "advisory information only"; the memory warning; a `WKWebView`'s pages render in a separate process whose limit
+Apple does not document, its death heard as `webViewWebContentProcessDidTerminate`. Android: `getMemoryClass()` (MB),
+`ActivityManager.MemoryInfo` (`availMem`, "should not be considered absolute"; `lowMemory`), `isLowRamDevice()`;
+`onTrimMemory` delivers only `UI_HIDDEN` and `BACKGROUND` on API 34 to 37 (the running levels "not notified since API
+level 34"); a `WebView`'s renderer death is `onRenderProcessGone`. **So an app sees the device's free memory and a warning;
+a page sees, on Chrome only, a power-of-two class, and on every browser nothing before it is killed.**
