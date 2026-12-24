@@ -191,6 +191,35 @@ server's. The tests reading a server directly send 40 MB at loopback speed from 
 thread; how a phone's client socket fares at its link's speed is not measured. Raw rows (and a first pass's 13 runs, the
 slow-link test failed before 1 of 7, after 0 of 6; the rest lost): `docs/queue/SWITCH-CLIENT-SLOW-LINK-DROPS/` on `claude/work-ledger` at `2f70b573f`.
 
+### 7.3 The native silence test under load (*measured*, 2026-12-24)
+
+`a_native_silence_dials_once_with_the_old_dropped` (a fill of 40 frames of 256 KiB, the path dark for 1 s, a 300 ms
+silence) counted two silences, not one, when two suites ran at once (§7.1). Its rows show where: the first silence and
+its dial as meant, then a second 1.2–2.0 s after the new connection's handshake, mid-transfer, frames in flight, the
+path long back. Not while dialling: the client arms its silence only with a session open. The cause is the fixture: the
+dark relay is the slow-link relay (§7.2), whose socket from the server overflowed while the test's one runtime thread was
+busy; quinn's loss recovery then left a read gap past 300 ms, which the rule rightly counts. `778ede970` and `6eabff2de`
+fixed it; the test and the client are unchanged, so it checks what it checked. Before `49d5e43e4` and after `6eabff2de`,
+both with `514a913b5`'s assertion messages, in a seeded order (seed 20261224), one cloud container (4 CPUs, debug build,
+loopback):
+
+| | before | after |
+| --- | --- | --- |
+| two suites of one arm at once, 18 rounds: the test's longest wait between media rows after the second handshake | 31–430 ms, median 213 | 9–46 ms, median 22 |
+| the same: over the 300 ms silence, and the test failed | 4 of 36, the same 4 | 0 of 36 |
+| two suites of one arm at once, 8 rounds: the test failed | 1 of 16 | 0 of 16 |
+| whole suite, 18 rounds alone, and before with after at once: the test failed | 0 of 36 | 0 of 36 |
+| the test alone beside four busy loops, 10 rounds: failed; the kernel's UDP `RcvbufErrors` a run | 0 of 10; 55 051–65 487 | 0 of 10; 668–1 020 |
+
+Before with after at once failed 0 of 18 here against §7.1's 9 of 18: the load that starves the relay varies between
+containers, and the longest wait is the steadier reading. Three mutants of the client's rule each fail the test 3 of 3
+(the silence armed while dialling, a new session not restarting it, a silence that dials nothing). Over all 88 suites
+after, `a_frame_slower_than_the_silence_is_no_change` failed 2 (§7.2's open cause) and
+`the_native_reconnect_is_answered_what_it_owed` none, so its message is not caught; its assertions now print the run's
+rows. `cargo test -p switch-client` stays out of `scripts/gate.sh` while the slow-link test fails about 1 suite in 44.
+Raw rows: `docs/queue/SWITCH-CLIENT-LOADED-SILENCE/` on `claude/work-ledger` at `e46f405ec` (`twins-runs.tsv` rounds 9–10
+ran on a full disk and are not counted).
+
 ## For the owner, in plain words
 
 The parts every version of the native client needs to survive a network change, whichever order is chosen later, are now
