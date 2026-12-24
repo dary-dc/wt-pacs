@@ -58,6 +58,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
 | NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
 | NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-PLAY-TIME done | blind, §Reviews; not merged | 12-28 20:00 |
+| NEARBY-STRIP-AGAINST-DESIGN-FIX (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24: B1 the promise relaxed after the fix, "every place matches" against it; M1 a test re-recorded from the fix) | 12-24 03:15 | — | `claude/nearby-strip-design`, PR 799 updated | 12-26 20:00 |
+| NEARBY-STRIP-AGAINST-DESIGN-FIX-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24) | 12-24 03:15 | NEARBY-STRIP-AGAINST-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
 | VIEW-MEMORY-BY-DEVICE-REVIEW | 12-24 02:16 | VIEW-MEMORY-BY-DEVICE done | blind, §Reviews; not merged | 12-26 12:00 |
 | VIEW-MEMORY-REPORT (VIEW-MEMORY-BY-DEVICE, 12-24) | 12-24 05:10 | VIEW-MEMORY-BY-DEVICE-REVIEW done | `claude/view-memory-report` from `claude/release-v0`, a draft PR | 12-27 12:00 |
@@ -5875,6 +5877,21 @@ the play says so and times nothing past it. A fault: a failing test, the simples
 ### NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 2026-12-24)
 
 Blind, §Reviews.
+
+### NEARBY-STRIP-AGAINST-DESIGN-FIX (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 2026-12-24)
+
+*Decides:* nothing new in the code; the verdict's form. From `docs/queue/NEARBY-STRIP-AGAINST-DESIGN-REVIEW/findings.md`. *Plan, simplest first.*
+(B1) `window.test.mjs` keeps the promise written first (`30a0ae86c`'s `promised`, 3:1 at every group length, no `least` branch); the downward split in
+groups the fix leaves (1 153 places at g 8 by the review's rerun) is an expected list named **design**, its count asserted, so a change in it fails;
+`nearby-window.md` §1 and §2 corrected in place (what was written first, what matches, what is design), and `design.md`'s Decided line: 3:1 reading up, not
+reading down in groups, its measured tie scoped to the window counted in groups (m2). (M1) `controller.test.mjs`'s g 4 scripted session: re-derive its
+expectation from a compute-on-every-landing variant of the new controller, or restate its claim as recorded at the fix and its reference gone; the simpler
+that is true. (m1) `windowOf`'s `toward <= 0`: drop to `toward < 0` unless a test shows the still case matters. No change to the window's behaviour beyond m1.
+Checked by: the four test files, the comment budget, links, a mutant of each changed assertion.
+
+### NEARBY-STRIP-AGAINST-DESIGN-FIX-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 and M1 closed against the findings, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### VIEW-MEMORY-BY-DEVICE (the coordinating session, 2026-12-24)
 
