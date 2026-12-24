@@ -179,6 +179,8 @@ warning in any browser (*sources*); *measured* in one container on `dbts_b_max` 
 the window, a cine 130–330 more, and a tab short of memory is killed with nothing seen first (33 of 33); a window past 9 frames
 bought only near returns. *Recommended, provisional:* keep the constant, add the report's memory fields, decide the class on
 the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
+In an app shell, the page could take its window's bytes from its host, which reads the device: Android and the desktops, not
+iOS (*theory*, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md) §4).
 
 **One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
 downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
