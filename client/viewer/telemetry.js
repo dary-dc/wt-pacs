@@ -69,7 +69,7 @@ export function stepsOf(openedAt) {
   };
 }
 
-/** Breaks kept in memory: each under 40 bytes, all of them fit in MOST_BYTES beside the rest. */
+/** Breaks kept in memory: each about 50 bytes, all of them fit in MOST_BYTES beside the rest. */
 export const MOST_BREAKS = 64;
 
 /** The visit's breaks, `[atMs, cause, detail, owed, waitMs]`, waitMs null until the next picture and kept for an owed frame only: §8, `breaks`. */

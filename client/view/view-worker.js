@@ -100,9 +100,12 @@ async function connect({ port, url, certHash, opts, issuedAt, sent }) {
   store.link(controller.client, sent);
 }
 
-/** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
+/**
+ * An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it.
+ * Its ends go unreported, so one drop is one break: docs/adr/telemetry-in-production.md §8, `breaks`.
+ */
 async function connectExact({ port, url, certHash, opts }) {
-  controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port, onEnded: (e) => emit("ended", e) });
+  controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
 }
 
 /** The cine, on the clock `source` names: the product's on this worker's timer, a lab's on another. */

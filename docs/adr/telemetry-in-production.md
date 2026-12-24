@@ -346,7 +346,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | cause | when | detail |
 | --- | --- | --- |
-| `closed` | the session was found closed under the page: at once with a frame owed, at the next ask when idle (its time is then the ask's) | the close's code, `null` where none reached the page |
+| `closed` | the session was found closed under the page: at once with a frame owed, at the next ask when idle (its time is then the ask's) | the close's code, `null` where none reached the page; 0 where the browser's close carried none (`closedReasonOf` writes 0), so 0 is also "no code" |
 | `silent` | no byte for the stall's wait (3 s, doubled at each in a row) while a frame was owed, so the session was dropped and re-dialled; its time is the stall's end, so the reader's wait began earlier | `null` |
 | `offline`, `online` | the window's events | `null` |
 | `type` | the connection's type changed (`navigator.connection.type`, Chromium on Android; desktop Chromium, Firefox and Safari have none) | the new type, one of the API's words, else `other` |
@@ -358,7 +358,9 @@ path the browser saw fail are each `closed` with `null`; over the WebSocket the 
 refusals' 1 to 5). `silent` is any path gone dark: a change of network the browser announced nothing for, a NAT rebinding, a crashed
 server, Safari's stalled WebTransport. A `type`, `offline` or `back` just before a `closed` or `silent` names the likely cause; nothing
 proves it. A change of network with no event and no frame owed leaves no break until the next ask finds the session closed, or none at
-all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change. Checked on
+all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
+Only the view's session is recorded: an optimal-quality series' exact series has a session of its own on the same path, which a drop
+ends too, so recording both would count one drop twice; the exact session's end alone (its own idle timeout) is not recorded. Checked on
 emulated drops and the other causes: [`client/evidence/breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).
 
 **Never in it**: an address or a network's name (a break holds a connection's type at most), pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
