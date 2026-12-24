@@ -60,8 +60,10 @@ for page in 8765:chrome 8766:safari 8767:ws; do
   python3 "$RELEASE/server/dev-server.py" --port "${page%:*}" --metadata "$RUN/metadata.json" --transport "$RUN/transport-${page#*:}.json" > "$RUN/page-${page#*:}.log" 2>&1 &
   PIDS="$PIDS $!"
 done
+python3 -m http.server 8768 --bind 127.0.0.1 --directory "$HERE" > "$RUN/page-probe.log" 2>&1 &
+PIDS="$PIDS $!"
 trap 'kill $PIDS 2>/dev/null || true' EXIT
-for port in 8765 8766 8767; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
+for port in 8765 8766 8767 8768; do for _ in $(seq 60); do curl -sf -o /dev/null "http://127.0.0.1:$port/" && break; sleep 1; done; done
 
 sudo safaridriver --enable
 python3 "$HERE/draws.py" --out "$RUN" --spki "$SPKI" --frames "$FRAMES" "$@"

@@ -48,6 +48,8 @@ the WebSocket (`ws`), each on its own page served beside the other.
 | `safari-wt-reader` | Safari | WebTransport | a reader |
 | `safari-ws-reader` | Safari | WebSocket | a reader |
 | `chrome-wt-reader` | Chrome (control) | WebTransport | a reader |
+| `safari-probe` | Safari | none | the screenshot's own check |
+| `chrome-probe` | Chrome (control) | none | the screenshot's own check |
 
 **The check part**: `/?check=1`, the viewer's own in-page check (`lab/viewer/check-page.js`), its result read off the
 page. Passes when, as `client/viewer/check.mjs`'s `judge` asks: every frame the preset fills received and exact (xxh3 of
@@ -66,6 +68,17 @@ in a WebDriver screenshot holds at least 5 % of its pixels more than 8 levels fr
 
 A round passes when every point does; a failed point is named with what the page showed.
 
+**The screenshot's own check** (added 2026-12-24 after the setup runs, before the counted run): a page of no product
+code, `lab/safari-draws/probe.html`, with three 300 × 300 canvases cleared to mid grey: by 2D, by WebGL2 on the page,
+and by WebGL2 in a worker through `transferControlToOffscreen` (the viewer's way). Each is screenshot as the viewer's
+canvas is and judged by the same 5 % rule. It tells whether a black viewer canvas in Safari is the page's or the
+WebDriver screenshot's.
+
+**Setup runs, not counted** (both on `macos-26` and `macos-15`, 3 rounds an arm, at `41630569a`, run 51473580746):
+Chrome passed every round; every Safari check round ended "the WebGL2 context was lost"; every Safari reader round's
+canvas screenshot was black from the first picture on, though the number read `1 / 80` and the status line "received
+80, exact 80"; the loss came at point 3 or 4. That black screenshot is why the probe was added.
+
 ## 3. Predictions (*theory*, before the run)
 
 * **P1.** Chrome passes every round of both its arms on every image. Refuted by any failed Chrome round (the run is void).
@@ -75,6 +88,9 @@ A round passes when every point does; a failed point is named with what the page
 * **P3.** Safari's reader part fails on every image at point 2 or later, on both transports, with "context was lost" after
   a silence of about 15 s (`where-safari-holds-the-asks.md` §13: the restore repaints, the next step holds again).
   Refuted by a Safari round that passes every point.
+* **P5.** The probe's three canvases are drawn in both browsers (nothing in the WebDriver specification excepts a
+  worker's canvas). Refuted by a probe canvas under 5 % drawn; then a black viewer canvas in Safari is the
+  screenshot's, the reader part's screen rule is void there, and "drawn" is read from the number alone.
 * **P4.** No image holds Safari 26.0–26.3 (the Safari rows saw 27.2 on `macos-15` and `macos-26`). Refuted by one that does.
 
 ## 4. Results

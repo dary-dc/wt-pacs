@@ -16,8 +16,10 @@ from pathlib import Path
 
 DRIVERS = {"chrome": 4444, "safari": 4445}
 PAGES = {"chrome-wt": "http://127.0.0.1:8765", "safari-wt": "http://127.0.0.1:8766", "safari-ws": "http://127.0.0.1:8767"}
+PROBE = "http://127.0.0.1:8768/probe.html"
+PROBE_CANVASES = ("two-d", "gl", "worker-gl")
 CLIENT = {"chrome-wt": "ts", "safari-wt": "ts", "safari-ws": "ws"}
-ARMS = [f"{page}-{part}" for page in ("safari-wt", "safari-ws", "chrome-wt") for part in ("check", "reader")]
+ARMS = [f"{page}-{part}" for page in ("safari-wt", "safari-ws", "chrome-wt") for part in ("check", "reader")] + ["safari-probe", "chrome-probe"]
 SHOWN_WAIT_S = 45
 CHECK_WAIT_S = 180
 STEP_EVERY_S = 2
@@ -141,6 +143,24 @@ def check_part(tab, page, frames):
     return {"fails": fails, "result": keep}
 
 
+def canvas_drawn(tab, selector, background, path):
+    el = tab.do("POST", "/element", {"using": "css selector", "value": selector})
+    png = base64.b64decode(tab.do("GET", f"/element/{next(iter(el.values()))}/screenshot"))
+    path.write_bytes(png)
+    return round(drawn_share(png, background), 4)
+
+
+def probe_part(tab, out, stem):
+    """Whether this browser's WebDriver screenshot shows a canvas drawn by 2D, by WebGL2, and by WebGL2 in a worker."""
+    tab.do("POST", "/url", {"url": PROBE})
+    time.sleep(3)
+    p = tab.run(PAGE)
+    drawn = {c: canvas_drawn(tab, f"#{c}", p["background"], out / f"{stem}-{c}.png") for c in PROBE_CANVASES}
+    title = tab.run("return document.title")
+    fails = [f"{c} canvas {d:.1%} drawn" for c, d in drawn.items() if d < DRAWN_SHARE] + ([] if title == "drawn ok" else [f"worker: {title}"])
+    return {"fails": fails, "drawn": drawn, "title": title}
+
+
 def point(tab, name, frame, frames, out, stem, opened):
     """One reader's point: frame `frame` (1-based) shown, no lost context, the canvas drawn on the screen."""
     want = f"{frame} / {frames}"
@@ -154,10 +174,7 @@ def point(tab, name, frame, frames, out, stem, opened):
     if "context was lost" in (p["status"] or ""):
         fails.append("context was lost")
     try:
-        el = tab.do("POST", "/element", {"using": "css selector", "value": "#view"})
-        png = base64.b64decode(tab.do("GET", f"/element/{next(iter(el.values()))}/screenshot"))
-        (out / f"{stem}-{name}.png").write_bytes(png)
-        row["drawn"] = round(drawn_share(png, p["background"]), 4)
+        row["drawn"] = canvas_drawn(tab, "#view", p["background"], out / f"{stem}-{name}.png")
         if row["drawn"] < DRAWN_SHARE:
             fails.append(f"canvas {row['drawn']:.1%} drawn")
     except Exception as e:  # a screenshot that fails is a failed point, named
@@ -207,13 +224,15 @@ def main():
         time.sleep(3)
         with (a.out / "rows.jsonl").open("a") as rows:
             for k, (arm, r) in enumerate(order):
-                page, part = arm.rsplit("-", 1)
+                page, part = arm.rsplit("-", 1) if arm.count("-") == 2 else (arm, "probe")
                 row = {"order": k, "round": r, "arm": arm}
                 try:
                     tab = Tab(page.split("-")[0], a.spki)
                     row["version"] = tab.version
                     try:
-                        row.update(check_part(tab, page, a.frames) if part == "check" else reader_part(tab, page, a.frames, a.out, f"round-{k}-{arm}"))
+                        stem = a.out / f"round-{k}-{arm}"
+                        row.update(check_part(tab, page, a.frames) if part == "check" else probe_part(tab, a.out, stem.name) if part == "probe"
+                                   else reader_part(tab, page, a.frames, a.out, stem.name))
                     finally:
                         tab.close()
                 except Exception as e:  # a driver failure is a row too, never a lost round
