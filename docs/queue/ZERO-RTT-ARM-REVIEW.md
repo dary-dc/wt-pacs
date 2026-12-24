@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:17 UTC
-heartbeat: 2026-12-24 21:21 UTC
+heartbeat: 2026-12-24 21:23 UTC
 by: Ed6bKpw2
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ decision page says. Checked by: the quotes and code lines cited with paths. Ends
 
 ## Resume
 
+2026-12-24 21:23 UTC: 22:08 UTC: findings pushed, ZERO-RTT-AT-OPEN appended; next: done.
 2026-12-24 21:21 UTC: 21:55 UTC: checks done; verdict holds; M1 (arm F re-dials with a frame owed: the stated reason is wrong, the numbers right), M2 (the open with a token: R for any frame, omitted by decision §3); next: findings.md and a theory row for M2.
 2026-12-24 21:20 UTC: 21:40 UTC: quotes at 985f1eb9a and d90d0e217 found verbatim; refusal today confirmed in rustls 0.23.46/wtransport 0.7.2 defaults; replay on a fill read in quinn-proto 0.11.19. Next: N's direction on the decision page, then findings.
 2026-12-24 21:17 UTC: claimed. Next: the brief.
