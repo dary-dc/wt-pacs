@@ -2,7 +2,8 @@
 """callback_times.py's claims, on hand-made phone_net.py rows: `D_os` is the app's first default onAvailable for the
 switch's network after ConnectivityService's line, on one wall clock; repeated lines for one network are one switch; a
 switch the app was neither in front for nor in its service for, one across a wall-clock step, and a callback no OS
-event explains are void; a switch never heard is counted apart; ip's UTC timestamps place Wi-Fi's address loss; `k`
+event explains are void, and a whole sitting whose log is not on the app's wall clock; a switch never heard is counted
+apart; a move to no network is heard by the default's onLost, even before the line, and sets no `k`; ip's UTC timestamps place Wi-Fi's address loss; `k`
 follows docs/native/evidence/first-version.md §2's limits.
 Run: python3 lab/devices/callback_times_test.py"""
 

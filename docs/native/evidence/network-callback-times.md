@@ -26,7 +26,8 @@ valid switch at 0.19 s or more.
 
 ## The events and their clock
 
-All three are the phone's wall clock (`CLOCK_REALTIME`), so their differences need no offset:
+All three are the phone's wall clock (`CLOCK_REALTIME`) on Android 12 and later, so their differences need no offset
+(on Android 11 and older the log's may not be: below, and the reader checks it):
 
 * **The OS's decision**: ConnectivityService's line, logged at the switch's start (*source*, AOSP
   `packages/modules/Connectivity` main, `service/src/com/android/server/ConnectivityService.java`, `2cca74235bee`,
@@ -34,7 +35,11 @@ All three are the phone's wall clock (`CLOCK_REALTIME`), so their differences ne
   `log("Switching to new default network for: " + nri + " using " + newDefaultNetwork);`
   where the network prints as (`NetworkAgentInfo.java`, `de9bfa980eaf`) `"NetworkAgentInfo{" + "network{" + network + "}  handle{"`.
   Its time is liblog's (`system/logging` main, `liblog/logger_write.cpp`, `21819e996178`):
-  `clock_gettime(CLOCK_REALTIME, &ts);` — what `logcat -v epoch` prints.
+  `clock_gettime(CLOCK_REALTIME, &ts);` — what `logcat -v epoch` prints. Android 11 and older chose the clock by a
+  property (*source*, `system/core` `android-11.0.0_r1`, `liblog/logger_write.cpp`, `cb8ce3f71e0b`):
+  `clock_gettime(android_log_clockid(), &ts);` and (`liblog/properties.cpp`, `f7ac09afeb6b`) `"persist.logd.timestamp",`
+  … `"ro.logd.timestamp",` … `return (tolower(do_cache2_char(&clockid)) == 'm') ? CLOCK_MONOTONIC : CLOCK_REALTIME;`
+  — the boot clock, not the wall clock, on such a phone with either property `m` (*theory*; re-fetched 2026-12-24).
 * **Wi-Fi's address going** (for `S`, the loss to the decision, not part of `D_os`): `ip -timestamp monitor`, whose
   stamp is (iproute2 main, `lib/utils.c`, `695f5d26f901`) `gettimeofday(&tv, NULL); tm = localtime(&tv.tv_sec);` —
   wall clock, in the local zone, so phone_net.py runs it with `TZ=UTC`. It is the time `ip` read the message, after
@@ -60,13 +65,18 @@ cached and frozen, and its callbacks then wait (*theory*).
 
 * a **switch** is a ConnectivityService line naming a network other than the last one named (repeated lines for one
   network, one per request, are one switch); `using null` is a move to no network;
-* its **`D_os`** is the first default `onAvailable` for that network (for no network, the default's `onLost`) after the
-  line, within 10 s, before the next switch and before the service starts again (a new registration's `onAvailable`
-  answers the registration, not the switch);
+* its **`D_os`** is the first default `onAvailable` for that network after the line, within 10 s, before the next
+  switch and before the service starts again (a new registration's `onAvailable` answers the registration, not the
+  switch); for a move to no network, the default's `onLost` from 5 s before the line (and after the previous switch)
+  on, so its `D_os` may be negative, and it is kept out of `k`: the app hears a loss first (§Results);
+* `D_os` is anchored on the **first** of a switch's lines, the decision; the reader prints the second's gap
+  (`second_line_s`);
 * beside it, for a switch away from Wi-Fi only: Wi-Fi's `onLost` and its IPv4 address going, each relative to the line;
 * **void**: the app neither resumed in front nor in its service at the switch or at its callback; the wall clock
-  stepped (above); a default `onAvailable` that neither a switch nor a registration explains ("no OS event"). A
-  watched switch with no callback is **unheard**, kept and counted apart;
+  stepped (above); a default `onAvailable` that neither a switch nor a registration explains ("no OS event"); every
+  switch of a sitting where a `clock` row's logcat stamp is not 0 to 5 ms after its `wall_ms` ("the log's clock is
+  not the app's wall clock": the join the difference rests on, checked on the sitting's own rows). A watched switch
+  with no callback is **unheard**, kept and counted apart;
 * the summary's `k` is from the valid switches away from Wi-Fi, the largest `D_os`.
 
 Checked by `lab/devices/callback_times_test.py` on hand-made lines (in `scripts/gate.sh`), each claim mutated: 17
@@ -75,6 +85,12 @@ accepted, the watch check, the step threshold, the void "no OS event", the app r
 its taking the smallest, the move to no network, the service's stop, the registration's `onAvailable` taken as a
 switch's, a callback after the service restarts, Wi-Fi's loss given to a switch to Wi-Fi, `k` from switches to Wi-Fi).
 The last four were added after the emulator run below showed the cases (2026-12-24); the rows were read again with them.
+**Corrected 2026-12-24** (the blind review): three mutants of rules claimed here survived — the step threshold at
+50 ms, the window at 1 s, the watch check at the callback's time removed — and a reader timing the app's rows by
+logcat's stamp in place of `wall_ms` passed too (the test's two stamps were equal); a move to no network whose
+`onLost` came before the line was counted unheard. The fix's tests kill those and 11 more (the `onLost` window's three edges, a move to no
+network in `k`, the clock join's check and its three bounds, the window at 20 s, the second line's gap and an anchor on
+it): 15 mutants, all killed; the new tests of the loss, the join and the gap fail on the reader before the fix.
 
 ## The emulator run (behaviour)
 
@@ -89,7 +105,9 @@ and valid; neither, every switch void.
 ## On the phone
 
 Beside the switches of the phone plan's network-change sitting (B), no minutes of its own: the APK installed and started before the sitting,
-phone_net.py running (its default tags include `NetworkCallbacks`), the reader over its rows afterwards. The phone's
+phone_net.py running (its default tags include `NetworkCallbacks`), the reader over its rows afterwards. Recorded
+before it: `adb shell getprop ro.build.version.sdk`, `getprop persist.logd.timestamp` and `getprop ro.logd.timestamp`
+(on 30 or below with either `m`, the log is on the boot clock and the reader voids the sitting). The phone's
 module may log the decision differently: a sitting whose rows hold no ConnectivityService line has no anchor and gives
 no `D_os` (every callback "no OS event").
 
@@ -104,10 +122,14 @@ Run 51665989757 at `8605873c5` (GitHub's `ubuntu-24.04` runner; `google/sdk_gpho
 `userdebug`; its `ip` is `iproute2-ss171113`); APK sha256 in [`SHA256SUMS`](network-callback-times/SHA256SUMS). Raw rows:
 [`phone-net.jsonl`](network-callback-times/phone-net.jsonl), the states [`states.jsonl`](network-callback-times/states.jsonl),
 the reader's [`switches.jsonl`](network-callback-times/switches.jsonl) and [`summary.json`](network-callback-times/summary.json)
-(read again at the reader's final commit). 24 switches, 4 rounds × 3 states × Wi-Fi off and on.
+(read again at the reader's final commit, and again with the fix: the summary unchanged, `second_line_s` added). 24 switches, 4 rounds × 3 states × Wi-Fi off and on.
 
-* **Each event exists** (*behaviour*): ConnectivityService's line is logged at every switch, once for the system's
-  request and once more for the app's own (`TRACK_DEFAULT`), the second after the first in all 24; `ip monitor` is
+* **Each event exists** (*behaviour*): ConnectivityService's line is logged at every switch, twice, both for
+  system_server's own requests (`uid/pid:1000/642` in 48 of 48 lines, the first `REQUEST`, the second `TRACK_DEFAULT`;
+  none names the app's uid), the second 0.012 to 0.285 s after the first (`second_line_s`, 24 of 24); the 0.367 s
+  switch is 0.082 s from its second line, so the anchor alone would move these rows' `k` from 2 to 1: the first line,
+  the decision, is the anchor as registered. The app's `clock` rows were logged 0 to 1 ms after their `wall_ms`
+  (111 of 111): one clock here, to logcat's 1 ms (*measured*, the rows read again 2026-12-24, not rerun); `ip monitor` is
   allowed to `adb shell`, its stamps in the long form the reader parses; Wi-Fi's rules (`ip rule`) and address go in
   its rows too.
 * **The void rule** (*behaviour*): **front** 8 and **service** 8 switches, every one heard, none void; **neither** 8,
