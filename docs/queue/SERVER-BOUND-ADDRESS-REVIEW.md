@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 13:20 UTC
-heartbeat: 2026-12-24 13:20 UTC
+heartbeat: 2026-12-24 13:21 UTC
 by: 2bKsTQtB
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Decided by the brief: a blind review of PR 817 (`claude/server-bound-address` 71
 
 ## Resume
 
+2026-12-24 13:21 UTC: diff read (8 files: server.rs BoundServer, banner port, probe.rs banner port, native/switch-client tests, line doc). Next: rerun series-server/native/switch-client tests in /tmp/wt-sba (worktree of 7145fc00b), redo mutants, websocket port-0 check, line-doc size on merged tree, CI read.
 2026-12-24 13:20 UTC: claimed. Next: the brief.
 
 ## Result
