@@ -26,6 +26,9 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
+* **Threads in the iOS app's page** (2026-12-24, `claude/ios-page-threads`, draft PR into `claude/release-v0`): why it is
+  not isolated, traced in WebKit's source, seven ways weighed ([`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md)
+  §Why the app's page shares no memory); owed: the run on the iOS 26 and 27 simulators of the three left standing.
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
   `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
