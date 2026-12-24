@@ -54,7 +54,7 @@ class Read(unittest.TestCase):
 
     def test_under_the_bound_probe_rtt_and_held_are_read_from_the_window_and_every_pair_is_tested(self):
         """A -B arm's trace has no mode: a window of 9 600 B reads ProbeRtt, 9 601 B does not; a final window under 1 MB reads
-        held whatever the mode; the report tests §4's pair, A (FIX-B against REL-B), B (FIX-B against REL) and REL-B against REL."""
+        held whatever the mode; the report tests §4's pair, A (FIX-B against REL-B), B (FIX-B against REL) and REL-B against REL, a -B arm's held reported."""
         d = Path(tempfile.mkdtemp())
         probe = row("REL-B", "plain", 0, 480.0, 20)
         trace(d, probe, [None, None], 1100, window=9_600)
@@ -73,6 +73,9 @@ class Read(unittest.TestCase):
         for pair in ("§4: FIX against REL", "A: FIX-B against REL-B", "B: FIX-B against REL", "reported: REL-B against REL"):
             self.assertIn(pair, out)
         self.assertEqual(out.count("| no ProbeRtt in any visit of the first | 0 of 10 | pass |"), 3)
+        self.assertEqual(out.count("| no visit of the first held | 0 of 10 | reported: pass |"), 2)
+        self.assertEqual(out.count("| no visit of the first held | 10 of 10 | reported: **fail** |"), 1)
+        self.assertEqual(out.count("| no visit of the first held | 0 of 10 | pass |"), 1)
 
 
 if __name__ == "__main__":

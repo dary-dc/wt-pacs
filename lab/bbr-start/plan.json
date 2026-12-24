@@ -1,1 +1,1 @@
-{"mode": "smoke", "cells": ["1000-40-q10", "300-40-l1"], "run": "2", "seed": "bbr-start-under-bound-2026-12-24", "page": "d756b0554"}
+{"mode": "counted", "cells": ["1000-40-q10", "300-40-l1"], "run": "2", "seed": "bbr-start-under-bound-2026-12-24", "page": "4530b8889"}

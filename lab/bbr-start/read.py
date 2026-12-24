@@ -14,6 +14,8 @@ LATE_MS = 350
 HELD_WINDOW = 1_000_000
 # Under bbr-bound the trace has no mode (§7): ProbeRtt is read as a window of at most 8 packets of 1 200 B; held needs none.
 PROBE_RTT_WINDOW = 9_600
+# Under the bound a window under 1 MB is also its cap, so test (5) is reported, not judged (§7).
+HELD_TEST = 4
 PAIRS = [("FIX", "REL", "§4"), ("FIX-B", "REL-B", "A"), ("FIX-B", "REL", "B"), ("REL-B", "REL", "reported")]
 RESAMPLES = 10_000
 
@@ -71,6 +73,10 @@ def tests(fix, rel, seed):
     ]
 
 
+def verdict(ok, reported):
+    return ("reported: " if reported else "") + ("pass" if ok else "**fail**")
+
+
 def report(rows, trace):
     out = []
     for cell in sorted({r["cell"] for r in rows}):
@@ -91,8 +97,8 @@ def report(rows, trace):
         for fix, rel, label in PAIRS:
             if fix in arms and rel in arms:
                 out += ["", f"{label}: {fix} against {rel}", "", "| test | reading | pass |", "| --- | --- | --- |"]
-                out += [f"| {t} | {reading} | {'pass' if ok else '**fail**'} |"
-                        for t, reading, ok in tests(arms[fix], arms[rel], f"{rows[0]['seed']}|{cell}")]
+                out += [f"| {t} | {reading} | {verdict(ok, reported=fix.endswith('-B') and i == HELD_TEST)} |"
+                        for i, (t, reading, ok) in enumerate(tests(arms[fix], arms[rel], f"{rows[0]['seed']}|{cell}"))]
     return "\n".join(out)
 
 
