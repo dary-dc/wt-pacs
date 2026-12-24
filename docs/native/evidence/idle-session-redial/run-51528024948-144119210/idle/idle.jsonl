@@ -1,0 +1,12 @@
+{"visit": "1-a", "arm": "a", "waitMs": 151.8489999999947, "dials": 2, "ended": [30.7], "errors": []}
+{"visit": "2-a", "arm": "a", "waitMs": 252.12400000000343, "dials": 2, "ended": [30.6], "errors": []}
+{"visit": "3-b", "arm": "b", "waitMs": 151.47699999999895, "dials": 1, "ended": [], "errors": []}
+{"visit": "4-b", "arm": "b", "waitMs": 201.7980000000025, "dials": 1, "ended": [], "errors": []}
+{"visit": "5-b", "arm": "b", "waitMs": 151.61699999999837, "dials": 1, "ended": [], "errors": []}
+{"visit": "6-a", "arm": "a", "waitMs": 151.30299999999988, "dials": 2, "ended": [30.7], "errors": []}
+{"visit": "7-a", "arm": "a", "waitMs": 151.53600000000006, "dials": 2, "ended": [30.4], "errors": []}
+{"visit": "8-a", "arm": "a", "waitMs": 151.38999999999942, "dials": 2, "ended": [30.6], "errors": []}
+{"visit": "9-b", "arm": "b", "waitMs": 302.8440000000046, "dials": 1, "ended": [], "errors": []}
+{"visit": "10-b", "arm": "b", "waitMs": 201.94400000000314, "dials": 1, "ended": [], "errors": []}
+{"visit": "11-b", "arm": "b", "waitMs": 151.43799999999464, "dials": 1, "ended": [], "errors": []}
+{"visit": "12-a", "arm": "a", "waitMs": 151.6929999999993, "dials": 2, "ended": [30.7], "errors": []}

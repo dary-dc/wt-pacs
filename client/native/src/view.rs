@@ -5,14 +5,20 @@
 use crate::cache::Cache;
 use crate::count::{self, Sent};
 use crate::decode::Decoder;
-use crate::transport::{Event, Session};
+use crate::transport::{dial, Event, Session, Windows};
 use crate::verify::{exact, Exact};
 use anyhow::{bail, Result};
 use bytes::Bytes;
+use serde_json::json;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 use tokio::sync::{mpsc, watch, Mutex};
+
+/// Asks on the wire at once in a session `sessions` dials.
+pub const DEPTH: usize = 8;
+const RETRY: Duration = Duration::from_millis(500);
 
 /// A frame for a decoder: its coded bytes from the wire, or `None` to read them from the cache.
 pub struct Job {
@@ -178,6 +184,74 @@ pub async fn download(
     }
 }
 
+/// The downloader on one session at a time, each dial, end and network change told to `events`. On `network`'s word a
+/// new session is dialled first and the old one's downloader then dropped (make-before-break); a session that ends is
+/// dialled again only once the want, which names frames not held, is not empty: an idle viewer holds no session.
+/// Frames owed are asked again on the new session from the current want. Ends when the view drops `want`.
+#[allow(clippy::too_many_arguments)]
+pub async fn sessions(
+    url: String,
+    hash: [u8; 32],
+    mut want: watch::Receiver<Vec<u32>>,
+    jobs: mpsc::Sender<Sent<Job>>,
+    mut done: mpsc::UnboundedReceiver<Sent<Done>>,
+    mut network: mpsc::UnboundedReceiver<()>,
+    events: std::sync::mpsc::Sender<serde_json::Value>,
+    started: Instant,
+) {
+    let at = || started.elapsed().as_secs_f64() * 1e3;
+    let current: Arc<std::sync::Mutex<Option<mpsc::UnboundedSender<Sent<Done>>>>> = Arc::default();
+    let relay = current.clone();
+    tokio::spawn(async move {
+        while let Some(d) = done.recv().await {
+            if let Some(tx) = relay.lock().unwrap().as_ref() {
+                let _ = tx.send(d);
+            }
+        }
+    });
+    let mut dials = 0u32;
+    let mut cause = "open";
+    loop {
+        let session = loop {
+            match dial(&url, hash, &Windows::default()).await {
+                Ok(s) => break s,
+                Err(e) => {
+                    let _ = events.send(json!({ "dial": dials, "cause": cause, "error": format!("{e:#}"), "at": at() }));
+                    tokio::time::sleep(RETRY).await;
+                }
+            }
+        };
+        let thread = std::thread::current().name().unwrap_or("unnamed").to_owned();
+        let _ = events.send(json!({ "dial": dials, "cause": cause, "ok": true, "at": at(), "thread": thread }));
+        dials += 1;
+        let (tx, rx) = mpsc::unbounded_channel();
+        *current.lock().unwrap() = Some(tx);
+        let mut task = tokio::spawn(download(session, want.clone(), jobs.clone(), rx, None, DEPTH));
+        tokio::select! {
+            ended = &mut task => {
+                let why = match ended { Ok(Ok(())) => "closed".to_owned(), Ok(Err(e)) => format!("{e:#}"), Err(e) => e.to_string() };
+                let _ = events.send(json!({ "ended": dials - 1, "reason": why, "at": at() }));
+                cause = "ended";
+                tokio::time::sleep(RETRY).await;
+                if want.wait_for(|w| !w.is_empty()).await.is_err() {
+                    return;
+                }
+                while network.try_recv().is_ok() {}
+            }
+            Some(()) = network.recv() => {
+                let _ = events.send(json!({ "network": "changed", "session": dials - 1, "at": at() }));
+                cause = "network";
+                let old = task;
+                // The old downloader runs until the new session is up, then stops: its asks go to the new one.
+                tokio::spawn(async move {
+                    tokio::time::sleep(Duration::from_secs(2)).await;
+                    old.abort();
+                });
+            }
+        }
+    }
+}
+
 /// `n` decoder threads. Each takes a credit — room in `frames` — before it takes a job, so decoded frames the view
 /// has not received never number more than `frames`' capacity. The frame goes to the view first, then the cache
 /// write, then `done`.
@@ -285,7 +359,7 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::transport::tests::{serve, temp_dir, until_up};
+    use crate::transport::tests::{serve, serve_with, temp_dir, until_up};
     use crate::transport::{dial_bounded, Windows};
     use std::path::Path;
     use std::time::Duration;
@@ -514,6 +588,44 @@ mod tests {
         drop(want);
         tokio::time::timeout(Duration::from_secs(10), downloader).await.expect("the downloader still owes frames").unwrap().unwrap();
         assert!((0..12).all(|i| store.get(i).is_some()));
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// **An idle viewer dials no new session, and its next ask is answered.** With the server's idle timeout at
+    /// 300 ms, a viewer that holds what it wants keeps no session through three idle timeouts: its one session ends
+    /// and none is dialled after it. A frame then wanted dials one session, on which it arrives.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn an_idle_viewer_dials_no_new_session() {
+        let (metadata, coded) = series(4);
+        let dir = temp_dir("view-idle");
+        let bundle = dir.join("series.sbnd");
+        let frames: Vec<&[u8]> = coded.iter().map(|c| &c[..]).collect();
+        series_bundle::write_bundle(&bundle, metadata.as_bytes(), &frames).unwrap();
+        let (url, hash) = serve_with(&dir, &bundle, &["--max-idle-timeout-ms", "300"]).await;
+        let windows = Windows::default();
+        until_up(|| dial(&url, hash, &windows)).await.close();
+        let (want, wanted) = watch::channel(vec![0]);
+        let (jobs, mut queued) = mpsc::channel(4);
+        let (done, finished) = mpsc::unbounded_channel();
+        let (_network, changes) = mpsc::unbounded_channel();
+        let (events, told) = std::sync::mpsc::channel();
+        tokio::spawn(sessions(url, hash, wanted, jobs, finished, changes, events, Instant::now()));
+        let mut arrives = async |index: u32| {
+            let job = tokio::time::timeout(Duration::from_secs(10), queued.recv()).await.expect("no frame arrived").unwrap();
+            assert_eq!(job.received("job").index, index);
+        };
+        arrives(0).await;
+        done.send(Sent::now(Done { index: 0, refetch: false })).unwrap();
+        want.send_replace(Vec::new());
+        tokio::time::sleep(Duration::from_millis(3 * 300 + 600)).await;
+        let idle: Vec<serde_json::Value> = told.try_iter().collect();
+        let dialled = |e: &[serde_json::Value]| e.iter().filter(|e| e["ok"] == true).count();
+        assert_eq!(dialled(&idle), 1, "dialled while idle: {idle:?}");
+        assert!(idle.iter().any(|e| e.get("ended").is_some()), "the idle session never ended: {idle:?}");
+        want.send_replace(vec![1]);
+        arrives(1).await;
+        let asked: Vec<serde_json::Value> = told.try_iter().collect();
+        assert_eq!(dialled(&asked), 1, "not one dial for the ask: {asked:?}");
         std::fs::remove_dir_all(&dir).ok();
     }
 }

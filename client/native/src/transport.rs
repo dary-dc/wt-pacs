@@ -236,6 +236,11 @@ pub(crate) mod tests {
 
     /// The server on `series`, on a loopback port, with a fresh certificate; its URL and pin.
     pub(crate) async fn serve(dir: &Path, series: &Path) -> (String, [u8; 32]) {
+        serve_with(dir, series, &[]).await
+    }
+
+    /// As `serve`, the server given `flags` too.
+    pub(crate) async fn serve_with(dir: &Path, series: &Path, flags: &[&str]) -> (String, [u8; 32]) {
         let _ = wtransport::tls::rustls::crypto::ring::default_provider().install_default();
         let identity = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).expect("certificate");
         let (cert, key) = (dir.join("cert.pem"), dir.join("key.pem"));
@@ -245,7 +250,7 @@ pub(crate) mod tests {
         let [cert, key] = [cert, key].map(|p| p.display().to_string());
         let series = series.display().to_string();
         let args = ["s", "--series", &series, "--port", &port.to_string(), "--bind", "127.0.0.1", "--raw-quic"];
-        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key]].concat();
+        let args = [&args[..], &["--cert-pem", &cert, "--key-pem", &key], flags].concat();
         let config = Server::parse_from(args).serve;
         tokio::spawn(series_server::run_server(config, std::future::pending()));
         let hash = *identity.certificate_chain().as_slice()[0].hash().as_ref();
