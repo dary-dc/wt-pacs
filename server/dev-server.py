@@ -8,8 +8,6 @@ import re
 import ssl
 import subprocess
 import sys
-import threading
-from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote
@@ -46,9 +44,6 @@ class Handler(SimpleHTTPRequestHandler):
     log_requests = False
     revalidate = False
     csp = policy("127.0.0.1")
-    # Where visit reports are appended, as deploy/nginx/visit-report.conf keeps them; None: not offered.
-    visit_reports: Path | None = None
-    visit_lock = threading.Lock()
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
@@ -72,29 +67,7 @@ class Handler(SimpleHTTPRequestHandler):
             return str(self.transport or ROOT / "client" / "dev-transport.json")
         return super().translate_path(path)
 
-    def do_POST(self):
-        if not self.visit_reports or self.path != "/visit-report":
-            return self.send_error(404)
-        origin = self.headers.get("Origin")
-        if origin and re.sub(r"^https?://", "", origin) != self.headers.get("Host"):
-            return self.send_error(403)
-        size = int(self.headers.get("Content-Length") or 0)
-        if size > 16 * 1024:
-            return self.send_error(413)
-        body = self.rfile.read(size).decode("utf-8", "replace")
-        # An automated visit is not kept: docs/adr/telemetry-in-production.md §8.
-        if re.fullmatch(r'\{"schema":5,(?!"from":"automated")[^\x00-\x1f]*\}', body):
-            line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": body})
-            with self.visit_lock, self.visit_reports.open("a") as f:
-                f.write(line + "\n")
-        self.send_response(204)
-        self.end_headers()
-
     def send_head(self):
-        if self.visit_reports and self.path == "/visit-report":
-            self.send_response(204)
-            self.end_headers()
-            return None
         if self.log_requests:
             # One write per line: `print` writes the newline apart, and the threads' lines interleaved.
             print(f"GET {self.path}\n", end="", flush=True)
@@ -148,7 +121,6 @@ def main():
                         help="serve each series scripts/series-root.sh wrote here by its id, ?series=<id>, and their list at /")
     parser.add_argument("--revalidate", action="store_true",
                         help="no-cache on every response, modules too: docs/client/evidence/stale-client-code.md")
-    parser.add_argument("--visit-reports", type=Path, help="offer visit reports and append them here (deploy/README.md §Visit reports)")
     parser.add_argument("--log-requests", action="store_true", help="print each path asked for (client/viewer/check.mjs)")
     parser.add_argument("--cert", type=Path, help="a PEM certificate chain: serve https, as a phone's page on a named host needs")
     parser.add_argument("--key", type=Path, help="the private key of --cert")
@@ -165,7 +137,6 @@ def main():
     Handler.transport = args.transport and args.transport.resolve()
     Handler.log_requests = args.log_requests
     Handler.revalidate = args.revalidate
-    Handler.visit_reports = args.visit_reports and args.visit_reports.resolve()
     Handler.series_dir = args.series_dir and args.series_dir.resolve()
     Handler.csp = policy(str(args.bind))
     if args.exact_metadata or args.exact_transport:

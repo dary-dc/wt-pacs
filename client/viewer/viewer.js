@@ -10,7 +10,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, fromOf, offered, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
+import { byAddress, choice, choose, deviceOf, download, fromOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -221,7 +221,7 @@ function report() {
 }
 function sendNow() {
   visit.sent += 1;
-  send(report());
+  send(report(), transport.reports_url);
 }
 /** Telemetry on or off, `by` the user, whose choice is kept on this device, or the address, which keeps nothing. */
 function sending(on, by = "user") {
@@ -246,12 +246,11 @@ async function sendFilled() {
 function askOnce() {
   if (visit.asked || visit.by === "address") return;
   visit.asked = true;
-  offered().then((yes) => {
-    if (!yes) return;
-    const chosen = choice();
-    if (chosen === null) askEl.hidden = false;
-    else sending(chosen);
-  });
+  // Offered only where the transport file names where reports are kept: docs/adr/telemetry-in-production.md §10.
+  if (!transport.reports_url) return;
+  const chosen = choice();
+  if (chosen === null) askEl.hidden = false;
+  else sending(chosen);
 }
 document.getElementById("ask-send").onclick = () => sending(true);
 document.getElementById("ask-keep").onclick = () => sending(false);
@@ -390,7 +389,8 @@ function panelsOn() {
     telemetryEl.hidden = false;
     sending(true, "address");
     // The bar's box, which says it sends, only where the host keeps reports.
-    offered().then((kept) => (kept ? (sendingEl.hidden = false) : sending(false, "address")));
+    if (transport.reports_url) sendingEl.hidden = false;
+    else sending(false, "address");
   }
   if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 }

@@ -61,12 +61,12 @@ else of the repository: no clone, no compose.
    `http2 on;` (the `http2` parameter dates from 1.9.5, `ngx_http_core_module`, `listen`). **Corrected 2026-12-23**
    (§Run by hand): that parameter turned HTTP/2 on for the host's other site on the same port; before 1.25.1, or without
    the HTTP/2 module, it is `listen 443 ssl;` alone. The rendered file goes into the
-   host's `http {}`, so its `map`s (`$revalidate`, `$visit_kept`, `$visit_foreign`, `$hsts`), `log_format visit_report`
-   and two `limit_req_zone`s must not reuse a name the host defines: `nginx -t` says so. Then reload. The template's
+   host's `http {}`, so its two `map`s (`$revalidate`, `$hsts`) must not reuse a name the host defines: `nginx -t` says so. Then reload. The template's
    paths: `/srv/wt-pacs` for the page and `/srv/wt-pacs/wt` for what the server writes (steps 2 and 3);
    `/studies/<id>.metadata.json` for `/series/metadata`, which the page does not ask when `EVERY_SERIES` lists the series
-   (else link `/studies` to `/srv/wt-pacs-studies`); visit reports go to `/reports`, which must exist and be writable by
-   the host nginx's user, or `VISIT_REPORT` is left empty to keep none.
+   (else link `/studies` to `/srv/wt-pacs-studies`). The site receives no visit report: **corrected 2026-12-24**
+   (§Reports kept by the server), the server keeps them, at `https://<name>:4433/visit-report` on its own TCP 4433, in a
+   host folder mounted at `/reports`, with `VISIT_REPORTS=1` given to its container.
 9. **Check:** `curl -sS https://<name>/wt/<id>/dev-transport.json` names `https://<name>:4433/id/…` and an empty
    `cert_sha256`; `docker inspect -f '{{.State.Health.Status}}' wt-pacs-server` says `healthy`; a browser opens
    `https://<name>/`.
@@ -128,6 +128,9 @@ site; images of two commits of `claude/release-v0`.
 
 ## Visit reports, a renewal and a browser (2026-12-23)
 
+*Superseded* for the reports (2026-12-24): nginx's receiver measured here was removed from the web image; the server keeps
+them now (§Reports kept by the server). The renewal and the browser stand.
+
 **Decides:** whether the page as written gives a host that keeps its users' visit reports and shows a series in a real
 browser at the release's commit. **Protocol:** the same workflow, with the page's `page()` rendering the image's own
 receiver of visit reports (`deploy/nginx/visit-report.conf`) with its log in `/var/lib/wt-pacs-reports` (root, `0700`;
@@ -158,6 +161,9 @@ times), not a clinical one; SwiftShader, not a GPU; Chromium alone; certbot itse
 its documentation says it is.
 
 ## The series' metadata, a log reopen and the inner port (2026-12-23)
+
+*Superseded* for the log reopen and the inner port (2026-12-24): with nginx's receiver gone the page has neither
+(§Reports kept by the server). `/series/metadata` stands.
 
 **Decides:** whether the page serves `/series/metadata`, keeps reports through a log reopen, and runs beside another
 listener on 8765. **Found** by the review of the section above, each absent from the page: the image's site reads the
@@ -217,3 +223,34 @@ container), so the way back needs none. **The mutant**, the update's new line re
 (`claude/host-by-hand-fix-mutant-profile`, run 51418477802, one Ubuntu-nginx runner): red at the first `profile new`,
 the updated server holding the marked profile. **Limits:** as above; the profiles differ by the mark, not by a call the
 server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
+
+## Reports kept by the server (2026-12-24)
+
+**Decides:** where a by-hand host keeps visit reports, now that the web image has no receiver. **Found:** on the release
+build's tip the page still rendered `deploy/nginx/visit-report.conf`, which the image no longer holds (removed by PR 795), and checked `GET
+/visit-report`, which no site answers. **Changed** (the simplest form, as compose does it): the server's container gets
+`VISIT_REPORTS` and `/var/lib/wt-pacs-reports` at `/reports` (uid 10001, `0700`), so `server-start.sh` passes `--reports`
+and names `reports_url` in each transport file; the site loses its receiver, its inner listen and the `INNER` setting,
+and the reports' folder its nginx worker user and its reopen. The step 9 check posts an automated report (204, not kept)
+to the `reports_url` the transport file names, or with `VISIT_REPORTS=0` sees none named. Ruled out: a receiver kept in
+nginx on by-hand hosts only (two receivers, two rules for one report). No `/id/` tunnel: the page's WebSocket and reports
+go to the server's own TCP 4433, so `--websocket-behind-proxy` is not set. **Protocol:** the workflow as above, but the
+images of `OLD` (`8c14ea0d5`) and `NEW` (`6280cb2bf`) are built on each runner and loaded where the page pulls them
+(the registry has none for these commits); the reopen phase is gone; a team's and an automated report go to
+`https://<name>:4433/visit-report`, the team's kept (1 after the update, 2 after the way back), no automated one, and 2
+lines after the browser's visits. **The mutant:** the server started without `VISIT_REPORTS` must go red at step 9.
+**Results** (*measured*): run 51592451849 at `d519331b2`; raw rows `claude/work-ledger`,
+`docs/queue/BY-HAND-REPORTS-IN-SERVER/run-51592451849/`.
+
+| runner | nginx | `VISIT_REPORTS` | step 9 checks | team kept (update, way back) | automated kept | Chromium, WT and WS | host after undo |
+|---|---|---|---|---|---|---|---|
+| x86-64 | 1.24.0, Ubuntu's | 1 | 4 of 4, report 204 | 1, 2 | none | 3/3 exact each; 2 lines after | as found |
+| ARM64 | 1.31.11, nginx.org mainline | 1 | 4 of 4, report 204 | 1, 2 | none | not run | as found |
+| x86-64 | 1.28.0, no HTTP/2 module | 1 | 4 of 4, report 204 | 1, 2 | none | 3/3 exact each; 2 lines after | as found |
+| x86-64 | 1.24.0, Ubuntu's | 0 | 4 of 4, no `reports_url` | 0, 0; 404 | none | not run | as found |
+
+The other site answered the same throughout on each; 4.1 to 4.2 s from `docker stop` to `healthy` at each update.
+**The mutant** (`claude/by-hand-reports-mutant` `74c70d676`, run 51592554729, x86-64 1.24.0) went red at the install's
+step 9: the transport file named no `reports_url`. **Limits:** as above; the images built on the runner, not pulled from
+the registry, so the pull itself is not run for these commits; one day's file, so a day's rollover is not run; reports
+from one address, under the server's rate (at most 3 from one process).

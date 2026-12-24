@@ -75,29 +75,31 @@ load. *Never run*: Firefox, WebKit.
 ([origin-rebinding](../transport/evidence/origin-rebinding.md)); the API page's decisions; telemetry's M2 ([`client.md`](client.md)
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
 `claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
-tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
-join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed.
+tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series on
+`claude/exact-connect-worker` (draft PR 662 into PR 634's branch), its review owed.
 
 ## In flight
 
-* **The 12-23 gather** (`claude/release-gather-2`): in the release; its list `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
+* **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
+  12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
+  them in the server: draft PR 818, run 51592451849 green.
+* **The 12-23 gather** (`claude/release-gather-2`) is in the release.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
+  Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
   over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
   out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
 
-* **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
-  is owed; the deploy agent not installed.
+* **The demo deploy** of `main` `52b4bf95c`: live since 12-18 17:56 UTC, outside checks passed; owed: a phone over
+  cellular, the deploy agent.
 * **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
   programs; its fix's review owed. Its pages `deploy/BY-HAND.md` (PR 758 into 740) and `deploy/NEW-MACHINE.md` (PR 769),
   each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile (12-23), its review owed.
 
-* **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
-  absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
+* **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
 

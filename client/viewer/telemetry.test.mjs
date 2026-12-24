@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { byAddress, choice, choose, deviceOf, ENDPOINT, errorCode, fromOf, MOST_BYTES, MOST_STEPS, offered, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
+import { byAddress, choice, choose, deviceOf, errorCode, fromOf, MOST_BYTES, MOST_STEPS, reportOf, send, shownAt, stepsOf, tabBytes } from "./telemetry.js";
 
 const storage = () => {
   const m = new Map();
@@ -97,17 +97,6 @@ test("steps past MOST_STEPS are counted, not kept", () => {
   assert.equal(steps.past, 500);
   assert.deepEqual(steps.list.at(-2), [MOST_STEPS - 2, MOST_STEPS - 2, 1]);
   assert.deepEqual(steps.list.at(-1), [MOST_STEPS - 1, MOST_STEPS - 1, null]);
-});
-
-/** Only a 204 offers the choice: a host without the receiver answers 404, a failed fetch offers nothing. */
-test("the host offers reports by a 204 alone", async () => {
-  const asked = [];
-  const answer = (status) => (url, init) => (asked.push([url, init.cache]), Promise.resolve({ status }));
-  assert.equal(await offered(answer(204)), true);
-  assert.equal(await offered(answer(404)), false);
-  assert.equal(await offered(answer(200)), false);
-  assert.equal(await offered(() => Promise.reject(new TypeError("offline"))), false);
-  assert.deepEqual(asked[0], [ENDPOINT, "no-store"]);
 });
 
 /** An error leaves as the words before its first colon: no URL, path, number or reason text. */
@@ -230,10 +219,11 @@ test("a report holds at most MOST_BYTES, saying how many steps it left out", () 
   assert.deepEqual([few.steps, few.stepsLeftOut], [[[1, 2, 3]], 0]);
 });
 
-/** One beacon to the endpoint, a JSON string body, which the browser sends as text/plain: no preflight. */
-test("a report is sent as one text body to the endpoint", () => {
+/** One beacon to the transport file's `reports_url`, a JSON string body, which the browser sends as text/plain: no preflight. */
+test("a report is sent as one text body to the transport file's reports_url", () => {
   const sent = [];
-  assert.equal(send({ visit: "v" }, (url, body) => (sent.push([url, body]), true)), true);
-  assert.deepEqual(sent, [[ENDPOINT, '{"visit":"v"}']]);
-  assert.equal(send({ visit: "v" }, () => false), false);
+  const url = "https://pacs.example:4433/visit-report";
+  assert.equal(send({ visit: "v" }, url, (to, body) => (sent.push([to, body]), true)), true);
+  assert.deepEqual(sent, [[url, '{"visit":"v"}']]);
+  assert.equal(send({ visit: "v" }, url, () => false), false);
 });

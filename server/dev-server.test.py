@@ -86,49 +86,11 @@ class DevServer(unittest.TestCase):
         except urllib.error.HTTPError as e:
             return e.code
 
-    def test_visit_reports_offered_and_kept_only_when_asked(self):
-        """Without --visit-reports the endpoint is 404 both ways; with it a GET offers, and a report from no Origin or the page's own is one
-        more line `{at, report}`, 16 KiB the widest; over 16 KiB, another site's Origin, a control byte or a body that is not a report is not kept."""
+    def test_no_visit_report_is_received_here(self):
+        """The static host keeps no report, as nginx keeps none: the server does (docs/adr/telemetry-in-production.md §10). A GET of the
+        old offer is 404 and a POST is refused, so a page older than the server offers nothing and sends nothing here."""
         self.assertEqual(self.get("/visit-report")[0], 404)
-        self.assertEqual(self.post("/visit-report", b"{}"), 404)
-        kept = Path(self.tmp.name) / "visits.log"
-        dev_server.Handler.visit_reports = kept
-        try:
-            self.assertEqual(self.get("/visit-report")[0], 204)
-            self.assertFalse(kept.exists())
-            report = b'{"schema":5,"from":"user","a":"\\"}\\n{\\"b\\":1}"}'
-            self.assertEqual(self.post("/visit-report", report, origin=self.base), 204)
-            self.assertEqual(self.post("/visit-report", b'{"schema":5,"a":"' + b"x" * 16384 + b'"}'), 413)
-            self.assertEqual(self.post("/visit-report", report, origin="https://elsewhere.example"), 403)
-            self.assertEqual(self.post("/visit-report", b'{"schema":5,"a":"\x01"}'), 204)
-            self.assertEqual(self.post("/visit-report", b"{}"), 204)
-            self.assertEqual(self.post("/elsewhere", report), 404)
-            self.assertEqual(self.post("/visit-report", b'{"schema":5}'), 204)
-            widest = b'{"schema":5,"a":"' + b"x" * (16 * 1024 - 19) + b'"}'
-            self.assertEqual(self.post("/visit-report", widest), 204)
-            lines = kept.read_text().splitlines()
-            self.assertEqual(len(lines), 2)
-            self.assertEqual(dev_server.json.loads(lines[1])["report"], widest.decode())
-            line = dev_server.json.loads(lines[0])
-            self.assertEqual(list(line), ["at", "report"])
-            self.assertEqual(line["report"], report.decode())
-        finally:
-            dev_server.Handler.visit_reports = None
-
-    def test_visit_reports_of_schema_5_kept_and_no_other(self):
-        """The page's schema lands and no other does, schemas 1 to 4 included: a reload ends an older page here, unlike the deploy's filter;
-        an automated visit is not kept, a team's is."""
-        kept = Path(self.tmp.name) / "schemas.log"
-        dev_server.Handler.visit_reports = kept
-        try:
-            for schema in (1, 2, 3, 4, 5, 15, 0):
-                self.assertEqual(self.post("/visit-report", b'{"schema":%d,"a":1}' % schema), 204)
-            for who in (b"automated", b"team", b"user"):
-                self.assertEqual(self.post("/visit-report", b'{"schema":5,"from":"%s","a":1}' % who), 204)
-            reports = [dev_server.json.loads(line)["report"] for line in kept.read_text().splitlines()]
-            self.assertEqual(reports, ['{"schema":5,"a":1}', '{"schema":5,"from":"team","a":1}', '{"schema":5,"from":"user","a":1}'])
-        finally:
-            dev_server.Handler.visit_reports = None
+        self.assertEqual(self.post("/visit-report", b'{"schema":4}'), 501)
 
     def test_the_viewer_is_the_root_page(self):
         """`/` is the viewer, isolated and revalidated like any page."""

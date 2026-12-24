@@ -4,6 +4,7 @@
 
 use crate::transport::admission::{Admission, Admitted};
 use crate::transport::link::Link;
+use crate::transport::reports::{self, Answer, Reports};
 use crate::transport::server::{bind_any, forward, log_origin_refusal, log_series_refusal, parse_opening_ask, unbound_socket, Sessions};
 use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
@@ -17,18 +18,28 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
+use std::convert::Infallible;
+use std::pin::Pin;
+use std::sync::Mutex;
+use std::time::SystemTime;
+use hyper::body::{Body, Incoming};
+use hyper::header::{HeaderValue, CONNECTION, UPGRADE};
+use hyper::server::conn::http1;
+use hyper::service::service_fn;
+use hyper::upgrade::{OnUpgrade, Upgraded};
+use hyper::{Method, Request, Response, StatusCode};
+use hyper_util::rt::{TokioIo, TokioTimer};
 use tokio::net::{TcpListener, TcpStream};
-use tokio_rustls::server::TlsStream;
+use tokio::time::{timeout_at, Instant};
 use tokio_rustls::TlsAcceptor;
-use tokio_tungstenite::tungstenite::handshake::server::{ErrorResponse, Request, Response};
-use tokio_tungstenite::tungstenite::http::StatusCode;
-use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
+use tokio_tungstenite::tungstenite::handshake::server::create_response_with_body;
+use tokio_tungstenite::tungstenite::protocol::{CloseFrame, Role, WebSocketConfig};
 use tokio_tungstenite::tungstenite::{self, Message};
 use tokio_tungstenite::WebSocketStream;
 use tracing::{info, warn};
 use wtransport::Identity;
 
-type Socket = WebSocketStream<TlsStream<TcpStream>>;
+type Socket = WebSocketStream<TokioIo<Upgraded>>;
 
 /// Codestream bytes per binary message. A browser hands a message over only whole, so this is
 /// the grain at which the client sees a frame's bytes move.
@@ -123,7 +134,7 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
         let (tls, sessions) = (tls.clone(), sessions.clone());
         tokio::spawn(async move {
             let _admitted = admitted;
-            if let Err(err) = session(tcp, tls, sessions).await {
+            if let Err(err) = connection(tcp, peer.ip(), tls, sessions).await {
                 warn!(err = %format_args!("{err:#}"), "WebSocket session ended");
             }
         });
@@ -140,43 +151,130 @@ async fn accept(listener: &TcpListener) -> std::io::Result<(TcpStream, SocketAdd
 /// A refusal's code on a Close: the private range, `docs/WIRE.md` §Refusing a series.
 const SERIES_REFUSAL_BASE: u16 = 4000;
 
-pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
-    let mut url = String::new();
-    let mut _reader_place = None;
-    let read_url = |request: &Request, response: Response| {
-        let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
-        if sessions.websocket_behind_proxy {
-            _reader_place = Some(admit_reader(header("x-real-ip"), &sessions.admission)?);
-        }
-        let (origin, host) = (header("origin"), header("host").unwrap_or_default());
-        if !sessions.origins.admit(origin, host) {
-            log_origin_refusal(origin, host);
-            return Err(refusal(StatusCode::FORBIDDEN));
-        }
-        url = request.uri().to_string();
-        Ok(response)
+/// One TCP connection: an upgrade to a series' WebSocket, or a visit report's `POST`, one request either way.
+pub(super) async fn connection(tcp: TcpStream, peer: IpAddr, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
+    let deadline = Instant::now() + HANDSHAKE;
+    let tls = timeout_at(deadline, tls.accept(tcp)).await.context("WebSocket handshake deadline")?.context("TLS handshake")?;
+    let upgrade = Arc::new(Mutex::new(None));
+    let service = service_fn(|request| {
+        let (sessions, upgrade) = (sessions.clone(), Arc::clone(&upgrade));
+        async move { Ok::<_, Infallible>(answer(request, peer, deadline, &sessions, &upgrade).await) }
+    });
+    http1::Builder::new()
+        .timer(TokioTimer::new())
+        .header_read_timeout(deadline.saturating_duration_since(Instant::now()))
+        .serve_connection(TokioIo::new(tls), service)
+        .with_upgrades()
+        .await
+        .context("WebSocket upgrade")?;
+    let Some((upgraded, url, _reader_place)) = upgrade.lock().expect("upgrade lock").take() else { return Ok(()) };
+    let io = timeout_at(deadline, upgraded).await.context("WebSocket handshake deadline")?.context("WebSocket upgrade")?;
+    let config = WebSocketConfig::default().max_message_size(Some(MAX_FOD_LEN)).max_frame_size(Some(MAX_FOD_LEN));
+    let socket = WebSocketStream::from_raw_socket(TokioIo::new(io), Role::Server, Some(config)).await;
+    session(socket, &url, sessions).await
+}
+
+/// The upgrade, its URL, and behind a proxy the place its named reader holds for the session.
+type Upgrade = Mutex<Option<(OnUpgrade, String, Option<Admitted>)>>;
+
+async fn answer(mut request: Request<Incoming>, peer: IpAddr, deadline: Instant, sessions: &Sessions, upgrade: &Upgrade) -> Response<String> {
+    let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
+    let reader = if sessions.websocket_behind_proxy {
+        let Some(reader) = named_reader(header("x-real-ip")) else { return status(StatusCode::BAD_REQUEST) };
+        reader
+    } else {
+        peer
     };
-    let handshake = async {
-        let tls = tls.accept(tcp).await.context("TLS handshake")?;
-        let config = WebSocketConfig::default()
-            .max_message_size(Some(MAX_FOD_LEN))
-            .max_frame_size(Some(MAX_FOD_LEN));
-        tokio_tungstenite::accept_hdr_async_with_config(tls, read_url, Some(config))
-            .await
-            .context("WebSocket upgrade")
+    let (origin, host) = (header("origin"), header("host").unwrap_or_default());
+    if !sessions.origins.admit(origin, host) {
+        log_origin_refusal(origin, host);
+        return status(StatusCode::FORBIDDEN);
+    }
+    if request.headers().contains_key(UPGRADE) {
+        let Ok(switching) = create_response_with_body(&request, String::new) else { return status(StatusCode::BAD_REQUEST) };
+        let place = if sessions.websocket_behind_proxy {
+            let Some(place) = admit(reader, &sessions.admission) else { return status(StatusCode::SERVICE_UNAVAILABLE) };
+            Some(place)
+        } else {
+            None
+        };
+        let url = request.uri().to_string();
+        *upgrade.lock().expect("upgrade lock") = Some((hyper::upgrade::on(&mut request), url, place));
+        return switching;
+    }
+    match (&sessions.reports, request.method()) {
+        (Some(reports), &Method::POST) => status(report(request, reader, deadline, reports).await),
+        _ => status(StatusCode::NOT_FOUND),
+    }
+}
+
+/// The reader a proxy names in `X-Real-IP`, the address admission and a report's rate count behind it.
+fn named_reader(named: Option<&str>) -> Option<IpAddr> {
+    let reader = named.and_then(|ip| ip.parse().ok());
+    if reader.is_none() {
+        info!(named, "WebSocket request refused: the proxy named no reader");
+    }
+    reader
+}
+
+fn admit(reader: IpAddr, admission: &Admission) -> Option<Admitted> {
+    let place = admission.admit(reader);
+    if place.is_none() {
+        info!(%reader, "WebSocket session refused: the admission bound is reached");
+    }
+    place
+}
+
+/// The page reads no answer: a report not kept is answered as one kept. docs/adr/telemetry-in-production.md §10
+async fn report(request: Request<Incoming>, reader: IpAddr, deadline: Instant, reports: &Reports) -> StatusCode {
+    if !reports.in_rate(reader, std::time::Instant::now()) {
+        return StatusCode::TOO_MANY_REQUESTS;
+    }
+    let body = match timeout_at(deadline, body_of(request.into_body())).await {
+        Ok(Some(body)) => body,
+        Ok(None) => return StatusCode::PAYLOAD_TOO_LARGE,
+        Err(_) => return StatusCode::REQUEST_TIMEOUT,
     };
-    let socket = tokio::time::timeout(HANDSHAKE, handshake).await.context("WebSocket handshake deadline")??;
+    match reports.take(&body, SystemTime::now()) {
+        Answer::Kept | Answer::NotKept => StatusCode::NO_CONTENT,
+        Answer::Full => StatusCode::SERVICE_UNAVAILABLE,
+    }
+}
+
+/// The body whole, or `None` past `MOST_BYTES` or cut short.
+async fn body_of(mut body: Incoming) -> Option<Vec<u8>> {
+    let mut whole = Vec::new();
+    while let Some(frame) = std::future::poll_fn(|cx| Pin::new(&mut body).poll_frame(cx)).await {
+        if let Ok(data) = frame.ok()?.into_data() {
+            whole.extend_from_slice(&data);
+            if whole.len() > reports::MOST_BYTES {
+                return None;
+            }
+        }
+    }
+    Some(whole)
+}
+
+/// An answer that closes its connection, so a report holds its admission place no longer than its request.
+fn status(code: StatusCode) -> Response<String> {
+    let mut response = Response::new(String::new());
+    *response.status_mut() = code;
+    response.headers_mut().insert(CONNECTION, HeaderValue::from_static("close"));
+    response
+}
+
+async fn session(socket: Socket, url: &str, sessions: Sessions) -> Result<()> {
     let (mut sink, mut stream) = socket.split();
-    let store = match sessions.store_for(&url).await {
+    let store = match sessions.store_for(url).await {
         Ok(store) => store,
         Err(refusal) => {
-            log_series_refusal(refusal, &url);
+            log_series_refusal(refusal, url);
             let close = CloseFrame { code: (SERIES_REFUSAL_BASE + refusal.code() as u16).into(), reason: refusal.reason().into() };
             let _ = sink.send(Message::Close(Some(close))).await;
             return Ok(());
         }
     };
-    let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
+    let opening = sessions.opening_ask.then(|| parse_opening_ask(url, store.frame_count())).flatten();
     let product = sessions.pipeline(store, Link::WebSocket(WsWriter(sink)));
     let closed = Arc::new(AtomicBool::new(false));
     let saw_close = Arc::clone(&closed);
@@ -197,24 +295,6 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
         }
         result => result,
     }
-}
-
-/// The reader a proxy names, admitted by its own address: its place, or the status the proxy passes on.
-fn admit_reader(named: Option<&str>, admission: &Admission) -> Result<Admitted, ErrorResponse> {
-    let Some(reader) = named.and_then(|ip| ip.parse::<IpAddr>().ok()) else {
-        info!(named, "WebSocket session refused: the proxy named no reader");
-        return Err(refusal(StatusCode::BAD_REQUEST));
-    };
-    admission.admit(reader).ok_or_else(|| {
-        info!(%reader, "WebSocket session refused: the admission bound is reached");
-        refusal(StatusCode::SERVICE_UNAVAILABLE)
-    })
-}
-
-fn refusal(status: StatusCode) -> ErrorResponse {
-    let mut refused = ErrorResponse::new(None);
-    *refused.status_mut() = status;
-    refused
 }
 
 /// A client's Close can only explain a failure on the socket, never a read from disk.
