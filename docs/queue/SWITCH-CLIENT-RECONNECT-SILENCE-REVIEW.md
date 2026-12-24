@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 11:49 UTC
-heartbeat: 2026-12-24 11:55 UTC
+heartbeat: 2026-12-24 12:03 UTC
 by: yonjfFZ3
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Ends "ready to merge: claude/native-shared-switch-parts, 9926a3b53" or fix rows.
 
 ## Resume
 
+2026-12-24 12:03 UTC: rerun.tsv rounds 1-6 pushed (before failing with RQUIET >300 ms, after 0). runs.py running in bg; if lost: runs.py BIN rerun.tsv <next round> 3 with bins rebuilt per NOTES.md. Next: mutants, findings.
 2026-12-24 11:55 UTC: §7.4's counts recomputed from triple-runs.tsv and gaps-runs.tsv: all match. Bins built (before b0aea33ac, after 9926a3b53, row's gap.py). Running runs.py (seed 20261224) BIN rerun.tsv 1 3 -> docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW/rerun.tsv; resume with runs.py BIN OUT <next round> 3. Next: mutants twice/up on 9926a3b53, findings.
 2026-12-24 11:49 UTC: claimed. Next: the brief.
 
