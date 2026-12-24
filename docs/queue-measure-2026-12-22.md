@@ -70,6 +70,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-BY-ROUTE-FIX-REVIEW (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FLOOR-FIX (appended by APP-FEATURES-BY-ROUTE-FIX-REVIEW, 12-24: B1 `URL.canParse` sets the WebView floor at 120; m1 to m6) | 12-24 23:20 | — | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW | 12-24 23:20 | APP-FEATURES-BY-ROUTE-FLOOR-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| APP-FEATURES-BY-ROUTE-CSS-FIX (appended by APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW, 12-24: B1 the slice slider's vertical form needs WebView 124; M1 `viewport-fit`) | 12-24 23:36 | — | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-28 12:00 |
+| APP-FEATURES-BY-ROUTE-CSS-FIX-REVIEW | 12-24 23:36 | APP-FEATURES-BY-ROUTE-CSS-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
@@ -7374,6 +7376,15 @@ Blind, §Reviews. Attack first whether the floor now follows from every built-in
 ### APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW
 
 Blind, §Reviews. Attack first the floor (rerun `scan.py`, and read for what a name scan misses: a property read, a constructor option, CSS that hides a control); then m1 against `where-safari-holds-the-asks.md` §13.
+
+### APP-FEATURES-BY-ROUTE-CSS-FIX (appended by APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW/findings.md`: B1 (`client/viewer/index.html:64` lays the slice slider out by `writing-mode: vertical-lr` on a range input, which MDN gives WebView 124, 121–123 without range sliders; on 120–123 the slider is horizontal in a 2 em column; one finger on the picture still scrolls the slices; §1 has no CSS need and the floor statement names no such cost), M1 (`viewport-fit=cover`, `index.html:5`, WebView 135; the bar placed by `env(safe-area-inset-*)`), m1 to m3. *Decides:* that the floor statement holds for the page's CSS as for its calls.
+*Plan, simplest first.* Correct the page in place on `claude/app-features-by-route`, each change dated and labelled as C1 to C7 are: (1) B1: a need n36, "the CSS the controls need" (the vertical range slider, `viewport-fit`, `@starting-style`, `::-webkit-slider-*`), its §1 row with files and §3 cells from MDN 8.1.14 (rows added to `bcd.py`, `bcd.txt` regenerated); then either the floor 124 in §In short, §2, `docs/app/README.md` and the owner's paragraph, or 120 kept with the slider's cost on 120–123 named there, whichever the page's own rule for "done without at a cost we can name" gives, the choice said; (2) M1 as a cell per route, the edge-to-edge consequence labelled *theory* unless Android's own page is quoted; (3) m1 to m3 as the findings word them. Nothing else changes; the product's code is not touched. *Checked by:* the review's `scan2.py` rerun; each change against its finding. Ends with the plain-prose explanation for the owner. APP-FEATURES-PROBE writes the same branch: pull before each push.
+
+### APP-FEATURES-BY-ROUTE-CSS-FIX-REVIEW
+
+Blind, §Reviews. Attack first the floor statement against the CSS (rerun `scan2.py` over its `files.txt`, read each row past the floor), then whether the slider's cost is named wherever the floor is.
 
 ### APP-FEATURES-PROBE (the coordinating session, 2026-12-24)
 

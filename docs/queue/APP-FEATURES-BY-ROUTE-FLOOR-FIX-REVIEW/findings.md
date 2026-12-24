@@ -28,7 +28,7 @@ third party's summary, not the platforms' own pages; nothing run on a device, an
 ## B1: the slice slider's vertical form needs WebView 124; the page has no CSS need
 
 `client/viewer/index.html:64`: `#slice { … width: 2em; … writing-mode: vertical-lr; }` on `<input id="slice"
-type="range">` (`:122`), the slice slider along the right edge, styled for touch at `:93`–`:96`. MDN 8.1.14,
+type="range">` (`:122`), the slice slider along the right edge, styled for touch at `:94`–`:96`. MDN 8.1.14,
 `css.properties.writing-mode.vertical_oriented_form_controls`, `webview_android` (*source*, verbatim): from 124
 "Supported for select, button, textarea, textual input, range slider, meter, and progress elements."; 121–123 partial,
 "Supported for select, button, textarea and textual input elements."; 119–120 partial, "Only supported for select and
@@ -44,7 +44,7 @@ hides a control"). *Decides*: the floor statement. Either the floor is 124, or 1
 
 `index.html:5` asks `viewport-fit=cover` and places the bar, the slider and the overlay by `env(safe-area-inset-*)`
 (`:31`). MDN 8.1.14 `html.elements.meta.name.viewport.viewport-fit`: `webview_android` 135, `webview_ios` 11
-(*source*). Below 135 the WebView ignores it (*source*); whether the bar then sits under the system's bars depends on
+(*source*). Below 135 the WebView ignores it (*derived* from that first version); whether the bar then sits under the system's bars depends on
 whether the shell draws edge to edge, which Android 15 enforces for an app targeting its API level (*theory*, not
 read here from Android's page). A cell for each route, not a floor: the native shell can inset its view instead.
 
