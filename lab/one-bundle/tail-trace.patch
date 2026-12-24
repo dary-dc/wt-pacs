@@ -76,7 +76,7 @@ index 5d1b2cef4..06236d8da 100644
    repaint: () => controller.repaint(),
    valueAt: ({ x, y }) => controller.valueAt(x, y),
 diff --git a/lab/exact-pauses/run.mjs b/lab/exact-pauses/run.mjs
-index b8eb10c96..20187c2c2 100644
+index b8eb10c96..5ecb5ddae 100644
 --- a/lab/exact-pauses/run.mjs
 +++ b/lab/exact-pauses/run.mjs
 @@ -36,6 +36,7 @@ const ARMS = {
@@ -87,15 +87,18 @@ index b8eb10c96..20187c2c2 100644
  };
  const ARMS_ASKED = env.ARMS?.split(",");
  // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
-@@ -85,7 +86,7 @@ const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--
+@@ -85,9 +86,9 @@ const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--
  const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log"), entries: path.join(RUN, "entries.log") };
  const PORT = { lossy: 4433, cwnd: 4435, entries: 4437 };
  const ONE_ID = env.ONE_ID || `${EXACT}-one`;
 -const E = ARMS_ASKED?.includes("E") ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
 +const E = ARMS_ASKED?.some((a) => ARMS[a]?.exact) ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
  const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []], ...E].map(([port, id, name, extra]) =>
-   run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
+-  run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
++  run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra, ...(env.SERVER_ARGS?.split(" ").filter(Boolean) ?? [])],
      TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug,series_server::transport::server=debug" }));
+ const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
+   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
 @@ -123,7 +124,7 @@ function watch() {
      set(fn) {
        d.set.call(this, fn && function (e) {
