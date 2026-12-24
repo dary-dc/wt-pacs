@@ -48,8 +48,8 @@ jobs:
           node client/transport/downloader.test.mjs > /dev/null
           node --test client/viewer/telemetry.test.mjs > /dev/null
           M="$RUNNER_TEMP/mutant" && mkdir -p "$M" && cp lab/phone/*.py lab/devices/phone_net.py "$M/"
-          sed -i 's/    if after\["view"\]\["bytes"\] > before\["view"\]\["bytes"\]:/    if False:/' "$M/viewer_cells.py"
-          ! grep -q 'if after\["view"\]\["bytes"\] > before' "$M/viewer_cells.py"
+          sed -i 's/    if owed_at_least(before, after) <= 0:/    if False:/' "$M/viewer_cells.py"
+          ! grep -q 'if owed_at_least(before, after) <= 0:' "$M/viewer_cells.py"
           if python3 -I "$M/viewer_cells_test.py" FramesOwed > "$RUNNER_TEMP/mutant.log" 2>&1; then echo "the mutant passed"; exit 1; fi
           tail -1 "$RUNNER_TEMP/mutant.log"
       - name: KVM for the emulator, the Android user home from $HOME

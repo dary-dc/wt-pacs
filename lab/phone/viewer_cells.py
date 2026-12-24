@@ -55,7 +55,7 @@ WIFI_SWITCH = ((8, "disable"), (20, "enable"))
 AT_THE_FIRST_PICTURE = "__cells.firstPictureMs !== null"
 AT_FRAME_8S_ASK = "Number(document.getElementById('slice').value) >= 8"
 WIFI_BACK_S, POLL_S, CLOCK_EVERY_S = 12, 0.1, 10
-# s: bytes the phone held this long after the loss without the page counting them are what rule 5 cannot exclude.
+# s: frames whose last bytes the phone held this long after the loss without the page counting them are what the rule cannot exclude.
 RESIDUE_DRAIN_S = 0.2
 # s: Wi-Fi's address removals this close to its first are one loss.
 WIFI_INTERFACE, ADDRESSES_GONE_S = "wlan0", 1.0
@@ -488,7 +488,8 @@ ADDRESS_DELETED = re.compile(r"^Deleted \d+: (\S+)\s+inet6? ")
 def loss_at(events, after_ms, interface=WIFI_INTERFACE):
     """Wi-Fi's address removals received after `after_ms` in the phone's events (phone_net.py's rows), on this host's clock,
     from the first to the last received within ADDRESSES_GONE_S of it: each `ip -timestamp` stamp, local time whose zone its receipt
-    gives, through the nearest clock check, no later than its receipt here; None where the events lack them."""
+    gives, through the nearest clock check, no later than its receipt here; None where the events lack them. `clocksApart`: the offsets
+    of the clock checks either side of the removals, ms apart, and their half spreads summed; None without a check on each side."""
     clocks = [e for e in events if e.get("source") == "clock" and "phone_ms" in e]
     stamp, gone = None, []
     for e in events:
@@ -507,7 +508,10 @@ def loss_at(events, after_ms, interface=WIFI_INTERFACE):
     if not gone:
         return None
     gone = [g for g in gone if g[1] <= gone[0][1] + ADDRESSES_GONE_S * 1000]
-    return {"hostMs": [gone[0][0][0], max(ms[1] for ms, _, _ in gone)], "lines": [line for _, _, line in gone]}
+    sides = [[c for c in clocks if c["host_after_ms"] <= gone[0][1]][-1:], [c for c in clocks if c["host_before_ms"] >= gone[-1][1]][:1]]
+    offsets = [(c[0]["phone_ms"] - (c[0]["host_before_ms"] + c[0]["host_after_ms"]) / 2, (c[0]["host_after_ms"] - c[0]["host_before_ms"]) / 2) for c in sides if c]
+    return {"hostMs": [gone[0][0][0], max(ms[1] for ms, _, _ in gone)], "lines": [line for _, _, line in gone],
+            "clocksApart": [abs(offsets[0][0] - offsets[1][0]), offsets[0][1] + offsets[1][1]] if len(offsets) == 2 else None}
 
 
 def run_open(browser, base, arm, series):
@@ -766,16 +770,26 @@ def void(row):
         return "no loss"
     if not row.get("loss"):
         return "no time of the loss in the phone's events"
+    lo, hi = row["loss"]["hostMs"]
+    if lo > hi:
+        return "the loss's interval is inverted"
+    if not row["loss"].get("clocksApart"):
+        return "no clock check on each side of the loss"
+    if row["loss"]["clocksApart"][0] > row["loss"]["clocksApart"][1]:
+        return "the phone's clock moved across the loss"
     before, after = around_loss(row)
     if not before or not after:
         return "no read of the view on both sides of the loss"
-    if any((p.get("view") or {}).get(k) is None for p in (before, after) for k in ("bytes", "linkOwed")):
+    if any((p.get("view") or {}).get(k) is None for p in (before, after) for k in ("linkOwed", "linkFrames")):
         return "no count of the frames owed"
-    if after["view"]["bytes"] > before["view"]["bytes"]:
-        return "bytes came across the loss"
-    if before["view"]["linkOwed"] == 0:
-        return "no frame owed"
+    if owed_at_least(before, after) <= 0:
+        return "no frame surely owed"
     return None
+
+
+def owed_at_least(before, after):
+    """The frames owed at the poll before the loss less those that arrived by the poll after it: not whole on the phone at the loss."""
+    return before["view"]["linkOwed"] - (after["view"]["linkFrames"] - before["view"]["linkFrames"])
 
 
 def page_clock(row):
@@ -793,14 +807,16 @@ def across_loss(row):
     host_less_open, join_ms, now_less_open = page_clock(row)
     loss_ms = (lo + hi) / 2 - host_less_open
     off = next(s for s in row["switches"] if s["what"] == "disable")
-    before, _ = around_loss(row)
+    before, after = around_loss(row)
     view = (before or {}).get("view") or {}
+    owed = owed_at_least(before, after) if void(row) is None else None
     bytes_at = [((p.get("view") or {}).get("bytes"), p["hostMs"]) for p in row["polls"]]
     rise = next((ms for b, ms in bytes_at if before and b is not None and b > view["bytes"]), None)
     still = [ms[0] for b, ms in bytes_at if before and b == view["bytes"]]
     asked8 = next((at for at, i, _ in walk(row) if i == 8), None)
     _, m = waits_across(row, loss_ms, "O")
-    return {"O: frames owed at the loss": view.get("linkOwed"), "O: frames arrived at the loss": view.get("linkFrames"), "O: window at the loss": view.get("window"),
+    return {"O: frames owed at the loss, at least": owed, "O: frames owed at the poll before the loss": view.get("linkOwed"),
+            "O: frames arrived at the poll before the loss": view.get("linkFrames"), "O: window at the loss": view.get("window"),
             "O: frames decoded ahead at the loss": view.get("decodedAhead"), "O: the command's own time, ms": off["returnedMs"] - off["issuedMs"],
             "O: Wi-Fi's address gone, after the command returned, ms": (lo + hi) / 2 - off["returnedMs"],
             "O: the loss on the steps' clock, error, ms": (hi - lo) / 2 + join_ms,

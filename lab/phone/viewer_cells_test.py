@@ -483,17 +483,17 @@ class Switch(unittest.TestCase):
 
 
 def poll_at(t, **view):
-    bytes_ = 1.0e6 if t <= 10_100 else 1.4e6 if t <= 10_600 else 2.0e6
+    bytes_, frames = (1.0e6, 3) if t <= 10_100 else (1.4e6, 4) if t <= 10_600 else (2.0e6, 6)
     slow = 60 if t == 10_900 else 0
-    return {"view": {"at": t, "window": 16, "linkFrames": 3, "linkOwed": 13, "decodedAhead": 2, "bytes": bytes_, **view},
+    return {"view": {"at": t, "window": 16, "linkFrames": frames, "linkOwed": 13, "decodedAhead": 2, "bytes": bytes_, **view},
             "openMs": t + 10 + slow - 8710, "nowMs": t + 15 + slow - 8710, "slice": 1, "hostMs": [t, t + 20 + slow]}
 
 
-def owed_row(arm="nearby", loss=(10_220, 10_400), **view):
-    """Polls every 100 ms from 10 000 on this host's ms, each 20 ms long but 10 900's, 80 ms with the page's clock off its middle; bytes rise after 10 100 and after 10 600; Wi-Fi's
-    address gone between 10 220 and 10 400, the steps' clock 8 710 ms behind this host's."""
+def owed_row(arm="nearby", loss=(10_220, 10_400), clocks=(10, 30), **view):
+    """Polls every 100 ms from 10 000 on this host's ms, each 20 ms long but 10 900's, 80 ms with the page's clock off its middle; one frame arrives after 10 100 and two after 10 600; Wi-Fi's
+    address gone between 10 220 and 10 400, its clock checks 10 ms apart within 30 ms of spreads, the steps' clock 8 710 ms behind this host's."""
     return {"cell": "O", "arm": arm, "ok": True, "firstPictureMs": 900, "polls": [poll_at(t, **view) for t in range(10_000, 12_001, 100)],
-            "loss": {"hostMs": list(loss), "lines": ["Deleted 30: wlan0    inet 192.0.2.7/24 scope global wlan0"]},
+            "loss": {"hostMs": list(loss), "lines": ["Deleted 30: wlan0    inet 192.0.2.7/24 scope global wlan0"], "clocksApart": clocks},
             "switches": [{"what": "disable", "issuedMs": 10_050, "returnedMs": 10_110}, {"what": "enable", "issuedMs": 22_050, "returnedMs": 22_100}],
             "phases": [{"step": "f937", "from": 0, "to": 4, "startMs": 1000, "presses": []}],
             "report": {"steps": [[1000, 1, 20], [1937, 2, 400], [2874, 3, None], [3811, 4, 30]], "errors": {}}}
@@ -514,9 +514,9 @@ CLOCK = {"source": "clock", "phone_ms": HOST - 2990, "host_before_ms": HOST, "ho
 
 
 class FramesOwed(unittest.TestCase):
-    def test_a_round_is_valid_only_with_frames_owed_and_no_bytes_landing_across_the_loss(self):
-        """Void: no loss, no time of it, no poll surely before it or surely RESIDUE_DRAIN_S after it, no count, bytes that
-        rose between those two polls, or nothing owed at the first; otherwise valid."""
+    def test_a_round_is_valid_only_with_a_frame_owed_at_the_loss_by_the_count_bound(self):
+        """Void: no loss, no time of it, no poll surely before it or surely RESIDUE_DRAIN_S after it, no count, or no frame
+        owed at the first poll that did not arrive by the second; bytes landing across the loss do not void it."""
         self.assertIsNone(v.void(owed_row()))
         self.assertEqual(v.void({**owed_row(), "polls": []}), "no loss")
         self.assertEqual(v.void({**owed_row(), "switches": []}), "no loss")
@@ -524,16 +524,17 @@ class FramesOwed(unittest.TestCase):
         self.assertEqual(v.void(owed_row(loss=(10_010, 10_100))), "no read of the view on both sides of the loss")
         self.assertEqual(v.void(owed_row(loss=(11_700, 11_850))), "no read of the view on both sides of the loss")
         self.assertEqual(v.void(owed_row(linkOwed=None)), "no count of the frames owed")
-        self.assertEqual(v.void(owed_row(linkOwed=0)), "no frame owed")
-        self.assertEqual(v.void(owed_row(loss=(10_150, 10_400))), "bytes came across the loss", "the last poll before it is 10 000's")
+        self.assertEqual(v.void(owed_row(linkFrames=None)), "no count of the frames owed")
+        self.assertEqual(v.void(owed_row(linkOwed=0)), "no frame surely owed")
+        self.assertIsNone(v.void(owed_row(loss=(10_150, 10_400))), "a frame came across the loss from 10 000's poll; 12 of 13 were still owed")
         self.assertIsNone(v.void(owed_row("on-demand", window=1)), "on demand's window is one frame; what is owed decides")
 
     def test_the_polls_either_side_of_the_loss_are_taken_at_its_bounds(self):
         """A poll ending at the loss's earliest is before it; one starting RESIDUE_DRAIN_S after its latest is after it;
-        a millisecond either way takes the next poll out, whose bytes differ."""
-        self.assertIsNone(v.void(owed_row(loss=(10_220, 10_400))))
-        self.assertEqual(v.void(owed_row(loss=(10_219, 10_400))), "bytes came across the loss")
-        self.assertEqual(v.void(owed_row(loss=(10_220, 10_401))), "bytes came across the loss")
+        a millisecond either way takes the next poll out, across which the one frame owed arrives."""
+        self.assertIsNone(v.void(owed_row(loss=(10_220, 10_400), linkOwed=1)))
+        self.assertEqual(v.void(owed_row(loss=(10_219, 10_400), linkOwed=1)), "no frame surely owed")
+        self.assertEqual(v.void(owed_row(loss=(10_220, 10_401), linkOwed=1)), "no frame surely owed")
         self.assertEqual([p["hostMs"][0] for p in v.around_loss(owed_row())], [10_200, 10_600])
 
     def test_the_loss_is_placed_on_the_steps_clock_with_its_error_and_the_bytes_return(self):
@@ -543,7 +544,9 @@ class FramesOwed(unittest.TestCase):
         self.assertEqual(m["O: the loss on the steps' clock, error, ms"], 90 + 10)
         self.assertEqual((m["O: longest wait before the switch, ms"], m["O: longest wait across it, ms"]), (20, 400))
         self.assertEqual((m["O: steps across it over 100 ms"], m["O: steps across it passed by unpainted"]), (1, 1))
-        self.assertEqual((m["O: frames owed at the loss"], m["O: window at the loss"], m["O: frames decoded ahead at the loss"]), (13, 16, 2))
+        self.assertEqual((m["O: frames owed at the loss, at least"], m["O: frames owed at the poll before the loss"]), (13, 13))
+        self.assertEqual((m["O: window at the loss"], m["O: frames decoded ahead at the loss"]), (16, 2))
+        self.assertEqual(v.across_loss(owed_row(loss=(10_150, 10_400)))["O: frames owed at the loss, at least"], 12)
         self.assertEqual((m["O: the command's own time, ms"], m["O: Wi-Fi's address gone, after the command returned, ms"]), (60, 200))
         self.assertEqual(m["O: the loss, after the first picture, ms"], 1600 + 5 - 900)
         self.assertEqual((m["O: no bytes after the loss, at least, ms"], m["O: bytes again after the loss, at most, ms"]), (200, 10_720 - 10_220))
@@ -579,13 +582,52 @@ class FramesOwed(unittest.TestCase):
         self.assertEqual([round(x) for x in got["hostMs"]], [event - 10, event + 100])
         self.assertEqual([line.split()[4] for line in got["lines"]], ["fec0::1/64", "10.0.2.16/24"])
 
+    def test_frames_asked_after_the_loss_are_not_owed_at_it(self):
+        """What was owed is read at the poll before the loss: asks made after it, owed at the poll after, count for nothing."""
+        row = owed_row(linkOwed=0)
+        row["polls"] = [{**p, "view": {**p["view"], "linkOwed": 5}} if p["hostMs"][0] >= 10_600 else p for p in row["polls"]]
+        self.assertEqual(v.void(row), "no frame surely owed")
+
+    def test_the_frames_arrived_between_the_two_polls_are_taken_off_what_was_owed(self):
+        """Two owed, one arrives across the loss: one still owed, valid; two arrive: none surely owed, void."""
+        self.assertIsNone(v.void(owed_row(loss=(10_150, 10_400), linkOwed=2)))
+        self.assertEqual(v.across_loss(owed_row(loss=(10_150, 10_400), linkOwed=2))["O: frames owed at the loss, at least"], 1)
+        self.assertEqual(v.void(owed_row(loss=(10_220, 10_450), linkOwed=2)), "no frame surely owed")
+
+    def test_a_loss_whose_clock_cannot_be_trusted_is_void(self):
+        """An interval whose earliest is past its latest, no clock check on each side, or checks whose offsets are further
+        apart than their spreads allow (the phone's clock stepped) void the round; offsets apart by their spreads are kept."""
+        self.assertEqual(v.void(owed_row(loss=(10_401, 10_400))), "the loss's interval is inverted")
+        self.assertIsNone(v.void(owed_row(loss=(10_400, 10_400))))
+        self.assertEqual(v.void(owed_row(clocks=None)), "no clock check on each side of the loss")
+        self.assertEqual(v.void(owed_row(clocks=(31, 30))), "the phone's clock moved across the loss")
+        self.assertIsNone(v.void(owed_row(clocks=(30, 30))))
+
+    def test_the_clock_checks_either_side_of_the_removals_are_compared(self):
+        """The last check ending before the first removal's receipt and the first starting after the last's: their offsets'
+        distance and their half spreads summed; None without one on each side."""
+        event = HOST + 5000
+        later = {"source": "clock", "phone_ms": HOST + 10_000 - 2990 + 25, "host_before_ms": HOST + 10_000, "host_after_ms": HOST + 10_040}
+        farther = {**later, "phone_ms": later["phone_ms"] + 500, "host_before_ms": HOST + 20_000, "host_after_ms": HOST + 20_040}
+        earlier = {**CLOCK, "phone_ms": CLOCK["phone_ms"] - 10_400, "host_before_ms": HOST - 10_000, "host_after_ms": HOST - 9_980}
+        got = v.loss_at([earlier, CLOCK, later, farther, *ip_rows(event - 3000, event + 15)], HOST)
+        self.assertEqual(got["clocksApart"], [15, 30])
+        self.assertIsNone(v.loss_at([CLOCK, *ip_rows(event - 3000, event + 15)], HOST)["clocksApart"])
+        self.assertIsNone(v.loss_at([later, *ip_rows(event - 3000, event + 15)], HOST)["clocksApart"])
+
+    def test_a_removal_is_stamped_only_by_the_line_just_before_it(self):
+        """A stamp followed by another line, then a removal, leaves that removal unstamped."""
+        event = HOST + 5000
+        stamp, removal, rest = ip_rows(event - 3000, event + 15)
+        self.assertIsNone(v.loss_at([CLOCK, stamp, rest, removal], HOST))
+
     def test_the_rule_counts_void_rounds_apart_and_gives_nearbys_verdict_from_ten_valid(self):
         """Void rounds are named and left out of the verdict; nearby rides out the loss with 9 of 10 valid unharmed."""
         clean = owed_row()
         clean["report"]["steps"] = [[1000 + 937 * k, k + 1, 20] for k in range(4)]
         opens = [clean] * 9 + [owed_row()] + [owed_row(linkOwed=0)] * 2 + [owed_row("on-demand")]
         lines = v.owed_rule(opens)
-        self.assertEqual(lines[0], "O nearby: 10 valid, 2 void: 2 no frame owed")
+        self.assertEqual(lines[0], "O nearby: 10 valid, 2 void: 2 no frame surely owed")
         self.assertTrue(lines[1].endswith("9 of 10: rides out the loss"), lines[1])
         self.assertTrue(v.owed_rule([clean] * 8 + [owed_row()] * 2)[1].endswith("8 of 10: pays the loss"))
         self.assertTrue(v.owed_rule([clean] * 9)[1].endswith("no verdict"))
