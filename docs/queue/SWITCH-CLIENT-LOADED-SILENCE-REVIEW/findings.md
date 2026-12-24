@@ -21,7 +21,7 @@ and the row's raw rows on `claude/work-ledger` (`docs/queue/SWITCH-CLIENT-LOADED
   104–197k after (host-wide, both suites). The verdict holds on a second container's run.
 * **Mutants redone** at `b0aea33ac` (`mutants.txt`): silence armed while dialling, a new session not restarting it, a
   silence dialling nothing: each 3 of 3 failed (6, 6, 0 changes); unmutated 3 of 3 passed.
-* **CI**: gate on `b0aea33ac` via `claude/release-loaded-silence-review`, run 51563473862 (result in the status file).
+* **CI**: gate on `b0aea33ac` via `claude/release-loaded-silence-review`, run 51563473862: success (parts, deploy, gate native, lab, product).
 
 ## Findings
 
