@@ -18,7 +18,16 @@ the merged tree is `43ffb8118`'s). Brief: `docs/queue-measure-2026-12-22.md` §M
 
 Scratch branch `claude/release-main-by-pr-checks-review` from `2c51990a5`, never merged:
 
-RUNS_TABLE
+| push | run | commit | change | legs made | `gate-passed` log line | `gate-passed` | predicted |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | 51496084265 | `bda765e12` | docs only, new branch | product, lab, native: success | "parts: success, gate: success" | success | success |
+| B | 51496108113 | `f35efdad2` | docs only after A | **product only**: success | "parts: success, gate: success" | success | success |
+| C | 51496124252 | `b1d647bfb` | `parts` first step `exit 1` | none (`gate` skipped) | "parts: failure, gate: skipped" | failure | failure |
+
+B is the fewer-legs case §9 *Limits* names as unshown: with one leg made, `needs.gate.result` is `success` and
+`gate-passed` passes, while `gate (lab)` and `gate (native)` are never made (a ruleset naming them would wait). C kills
+the mutant "pass unless a leg failed": with every leg skipped, the matrix job is reported once as `gate`, `skipped`, and
+`gate-passed` fails. Limit: one run each; the ruleset's own "Pending" stays the source's, untried (the owner's click).
 
 ## Nothing outside the brief
 
@@ -47,3 +56,13 @@ No blocker.
   `# The ruleset's one required check for the gate: docs/deploy/evidence/main-by-pr.md §9.`
 * **n2 (nit).** §9 *Limits* and PR 793's body say a run with fewer legs was not shown; this review's run B shows it.
   The gathering row may cite it there.
+
+## Verdict
+
+ready to merge: `claude/main-by-pr-checks`, `43ffb8118` (PR 793, into `claude/main-by-pr`). m1, n1, n2 go to the
+file's end-of-file gathering of minors; no fix row.
+
+**In plain words.** The fix adds one small check at the end of the gate that passes only when every part of the gate
+that ran passed. I re-read its two test runs and they say what the fix says. I then ran three more on a scratch branch:
+all parts, only the main part (the case it had not shown), and the very first step broken on purpose. It passed, passed
+and failed, as it should. It is ready to merge; the ruleset should require `gate-passed`.
