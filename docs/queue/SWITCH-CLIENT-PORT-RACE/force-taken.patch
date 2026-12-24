@@ -1,0 +1,34 @@
+diff --git a/lab/switch-client/src/run.rs b/lab/switch-client/src/run.rs
+index 5c8476307..795dda484 100644
+--- a/lab/switch-client/src/run.rs
++++ b/lab/switch-client/src/run.rs
+@@ -538,7 +538,28 @@ mod tests {
+         let port_arg = port.to_string();
+         let args = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
+         let config = Server::parse_from([&args[..], &["--key-pem", &key]].concat()).serve;
+-        tokio::spawn(series_server::run_server(config, std::future::pending()));
++        println!("PORT {} serve {port}", std::process::id());
++        let mut held = None;
++        match std::env::var("FORCE_TAKEN").as_deref() {
++            Ok("server") => {
++                let other = wtransport::Identity::self_signed(["localhost", "127.0.0.1"]).unwrap();
++                let (c, k) = (dir.join("other-cert.pem"), dir.join("other-key.pem"));
++                other.certificate_chain().store_pemfile(&c).await.unwrap();
++                other.private_key().store_secret_pemfile(&k).await.unwrap();
++                let (c, k) = (c.display().to_string(), k.display().to_string());
++                let a = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &c, "--key-pem", &k];
++                tokio::spawn(series_server::run_server(Server::parse_from(a).serve, std::future::pending()));
++                tokio::time::sleep(Duration::from_millis(200)).await;
++            }
++            Ok("socket") => held = Some(std::net::UdpSocket::bind(("127.0.0.1", port)).unwrap()),
++            _ => {}
++        }
++        std::mem::forget(held);
++        tokio::spawn(async move {
++            if let Err(err) = series_server::run_server(config, std::future::pending()).await {
++                println!("BINDFAIL {} {port} {err:#}", std::process::id());
++            }
++        });
+         let hash = identity.certificate_chain().as_slice()[0].hash();
+         let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
+         (([127, 0, 0, 1], port).into(), hex, bundle)

@@ -1,0 +1,22 @@
+# date -u: 2026-12-24 12:09:08; force-taken.patch on 9926a3b53; FORCE_TAKEN=server|socket|none, a_dark_path_changes_once_per_silence alone, 3 runs each
+server 1: BINDFAIL 28894 44859 QUIC endpoint on 127.0.0.1, port 44859: Address already in use (os error 98)
+server 1:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 1: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
+server 2: BINDFAIL 28902 52513 QUIC endpoint on 127.0.0.1, port 52513: Address already in use (os error 98)
+server 2:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 2: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
+server 3: BINDFAIL 28910 43375 QUIC endpoint on 127.0.0.1, port 43375: Address already in use (os error 98)
+server 3:     the cryptographic handshake failed: error 48: invalid peer certificate: UnknownIssuer
+server 3: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.23s
+socket 1: BINDFAIL 28918 52626 QUIC endpoint on 127.0.0.1, port 52626: Address already in use (os error 98)
+socket 1:     timed out
+socket 1: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.02s
+socket 2: BINDFAIL 28928 40131 QUIC endpoint on 127.0.0.1, port 40131: Address already in use (os error 98)
+socket 2:     timed out
+socket 2: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.03s
+socket 3: BINDFAIL 28937 55640 QUIC endpoint on 127.0.0.1, port 55640: Address already in use (os error 98)
+socket 3:     timed out
+socket 3: test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.03s
+none 1: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.47s
+none 2: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.62s
+none 3: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.33s
