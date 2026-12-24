@@ -21,7 +21,7 @@ javascript.builtins.Array.findLast api.Crypto.randomUUID api.WebTransport.WebTra
 api.FileSystemDirectoryHandle.keys api.ReadableStreamBYOBReader api.ReadableStreamBYOBReader.read.options_min_parameter
 api.HTMLCanvasElement.webglcontextlost_event api.HTMLCanvasElement.webglcontextrestored_event api.OffscreenCanvas.contextlost_event
 api.OffscreenCanvas.transferToImageBitmap api.ImageBitmapRenderingContext api.Window.pageshow_event api.Document.wasDiscarded
-api.Element.contextmenu_event""".split()
+api.Element.contextmenu_event api.URL.canParse_static javascript.operators.await.top_level""".split()
 
 
 def support(data, path):

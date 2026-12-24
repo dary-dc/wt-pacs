@@ -69,3 +69,5 @@ api.ImageBitmapRenderingContext	66	66	11.3	11.3
 api.Window.pageshow_event	18	4.4	4.2	4.2
 api.Document.wasDiscarded	68	68	False	False
 api.Element.contextmenu_event	18	4.4	False	False
+api.URL.canParse_static	120	120	17	17
+javascript.operators.await.top_level	89	89	27; 15-27 (partial) "Doesn't support multiple modules simultaneously importing a module containing a top-level await (see <a href="https://webkit.org/b/242740">bug 242740</a>)."	27; 15-27 (partial) "Doesn't support multiple modules simultaneously importing a module containing a top-level await (see <a href="https://webkit.org/b/242740">bug 242740</a>)."

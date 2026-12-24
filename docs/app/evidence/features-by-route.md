@@ -13,14 +13,19 @@ built-ins the code calls, n35); the paint on WebKit is a measured fault on macOS
 n34); the AV1 decoder is asked for software (C3: n6, n7); Lockdown Mode turns WebGL off in WebKit (C4); and three minor
 corrections (C5). Nothing else changed.*
 
+*Corrected again 2026-12-24 after its re-review, each place marked: the oldest Android WebView is 120, not 119 (C6:
+`URL.canParse`, n35); n34's second loss not read (C7a); top-level `await` on iOS (C7b); the loss before the first paint
+(C7c); what item 11's device check passes on (C7d); Lockdown Mode as theory where it read as fact (C7e); the decoders'
+glue and a content policy (C7f). Nothing else changed.*
+
 ## In short
 
 **No need rules out a route that keeps the page from reading alone, but one measured fault on WebKit could**
 (*corrected 2026-12-24*, C2; it read "No need rules out a route that keeps the page"). Every need the product has today
-is met, or done without at a cost we can name, in Android's WebView (current, 159; and back to 119, set by
-`Promise.withResolvers`, n35; *corrected 2026-12-24*, C1: it read 109) and in WKWebView on iOS 26 and 27, but for the
+is met, or done without at a cost we can name, in Android's WebView (current, 159; and back to 120, set by
+`URL.canParse`, n35; *corrected 2026-12-24*, C6: it read 119, and before C1 109) and in WKWebView on iOS 26 and 27, but for the
 paint (n2) on WebKit: Safari's view worker stalls about 15 s after a paint and loses its WebGL2 context on every round
-on GitHub's macOS runners (*measured*, [`safari-draws-the-release.md`](../../client/evidence/safari-draws-the-release.md)
+on GitHub's macOS runners, and stalls again after a restore (a second loss not read; C7a) (*measured*, [`safari-draws-the-release.md`](../../client/evidence/safari-draws-the-release.md)
 §5), the one fix found is not built, and whether a real Apple GPU does the same is not known. Today's product no
 longer needs cross-origin isolation (`client/transport/consumer.js` starts without it since `ad333f40f`), which removed
 the one need that differed most between web views.
@@ -108,13 +113,17 @@ in `docs/`). **Without it**: what the code does today where the feature is missi
 | n32 | links that open the viewer (a dialling link, `dial-link.js`), and links that open the app | `client/viewer/dial-link.js`, `head.js` | product (the link); next (the app's) | the link opens the browser, not the app |
 | n33 | a secure context (every need above marked so: n6, n8, n12, n29, n5) | where the page is served | product | none of those |
 | n34 | the WebGL2 context lost and restored on an `OffscreenCanvas` in a worker: `webglcontextlost` with `preventDefault`, `webglcontextrestored` (*added 2026-12-24*, C2) | `client/paint/paint-worker.js:215`, `:220`; `client/view/view-worker.js:66` repaints on the restore | product | after a loss the view stays black and the worker reports it failed (`view-worker.js:65`) |
-| n35 | the language and platform built-ins the code calls (*added 2026-12-24*, C1): `Promise.withResolvers`; `AbortSignal.timeout`; `structuredClone`; `Object.hasOwn`; `Array.prototype.findLast`; `crypto.randomUUID`; an async iterator over a directory handle | `client/view/view.js:67` (at the viewer's start), `view-worker.js:27`, `store.js:102`, `downloader.js:753`; `downloader.js:910`; `consumer.js:206`; `head.js:42`; `client/viewer/screen.js:27`; `viewer.js:96`; `cache.js:112` | product | no polyfill in `client/` (*derived*: grep): below `Promise.withResolvers`'s version `dial` throws a `TypeError` and the viewer does not open (*theory*, not run) |
+| n35 | the language and platform built-ins the code calls (*added 2026-12-24*, C1): `Promise.withResolvers`; `AbortSignal.timeout`; `structuredClone`; `Object.hasOwn`; `Array.prototype.findLast`; `crypto.randomUUID`; an async iterator over a directory handle; `URL.canParse` (*added 2026-12-24*, C6); top-level `await` in the two entry modules (*added 2026-12-24*, C7b) | `client/view/view.js:67` (at the viewer's start), `view-worker.js:27`, `store.js:102`, `downloader.js:753`; `downloader.js:910`; `consumer.js:206`; `head.js:42`; `client/viewer/screen.js:27`; `viewer.js:96`; `cache.js:112`; `client/viewer/list.js:90` (`dialPort`, at `:106` each time the series list loads) and `dial-link.js:62` (`href`, on a dialling link); `viewer.js:49`, `:63`, `:64`, `:66`, `:110` and `list.js:105` | product | no polyfill in `client/` (*derived*: grep): below `URL.canParse`'s version the series list shows "error: URL.canParse is not a function" and draws no series, and a dialling link refuses; below `Promise.withResolvers`'s `dial` throws a `TypeError` and the viewer does not open (*theory*, not run; C6) |
 
 Added to the brief's list from the code: n10's three sessions, n14, n20's IndexedDB in a worker, n22–n24, n29, n30 and
 n33; after the review (*added 2026-12-24*), n34, n35, and three that move no cell (C5, `bcd.txt`): `pageshow` with
 `persisted` reloads the page (`viewer.js:107`; everywhere); `document.wasDiscarded` in the report (`viewer.js:218`;
 Chromium's only, `null` on iOS); `contextmenu` suppressed on the canvas (`viewer.js:210`; `webview_ios` `false`, so a
-long press on iOS is not stopped by it, *theory*). Nothing in `client/` uses service workers, WebGPU, `BroadcastChannel` outside telemetry's tests, notifications or
+long press on iOS is not stopped by it, *theory*). And one that moves no cell (*added 2026-12-24*, C7f):
+`client/decode/wasm-glue.js:9` runs the decoders' glue through `new Function`, so the page needs a content policy that
+allows `'unsafe-eval'` (and WebAssembly's compile, `'wasm-unsafe-eval'` at least). In every route that keeps the page
+the app sets that policy (Tauri and Capacitor by their config), so no cell moves (*theory*); an app route with a strict
+default policy must allow it. Nothing in `client/` uses service workers, WebGPU, `BroadcastChannel` outside telemetry's tests, notifications or
 the clipboard (*derived*: grep over the product's files).
 
 ## 2. The routes
@@ -143,11 +152,17 @@ is served from, because a secure context, isolation and the links to a native pa
 * **Controls**: Chrome for Android, Safari on iOS (the browsers of today), Electron (desktop Chromium; not a phone route).
 
 Versions: Android WebView current is 159 (MDN, released 2026-12-08); "the oldest we would take" is set by the needs, not
-chosen here: `Promise.withResolvers` needs 119 (n35), called at the viewer's start; the cache 109 (n8); a pinned
+chosen here: `URL.canParse` needs 120 (n35), called each time the series list loads and on a dialling link
+(*corrected 2026-12-24*, C6: it read "`Promise.withResolvers` needs 119"); `Promise.withResolvers` 119, called at the
+viewer's start; the cache 109 (n8); a pinned
 certificate hash 100 (n12); the transport 97; every other product need is older (*derived* from §3's source;
 *corrected 2026-12-24*, C1: it read "the cache needs 109 (n8), the transport 97 (n12)"). `AbortSignal.timeout` from 103
 aborts with an `AbortError`, not a `TimeoutError`, before 124 (*source*); the code catches either alike
-(`downloader.js:914`, *derived*). On iOS every n35 built-in is 17.4 or older (*source*), so none moves iOS below 26. iOS 26 and 27: MDN's current Safari on iOS is 27.3. No run of ours used iOS 27.
+(`downloader.js:914`, *derived*). On iOS every n35 built-in is 17.4 or older (*source*), so none moves iOS below 26. Top-level `await` is
+`webview_ios` partial from 15 to 26.6, full from 27: "Doesn't support multiple modules simultaneously importing a module
+containing a top-level await (see … bug 242740)" (*source*, MDN 8.1.14); the product's two such modules are entries,
+`viewer.js` (`index.html:126`) and `list.js` (`list.html:41`), each loaded once and imported by no other module
+(*derived*: grep), so the bug's condition is not met on iOS 26 (*theory*, not run; *added 2026-12-24*, C7b). iOS 26 and 27: MDN's current Safari on iOS is 27.3. No run of ours used iOS 27.
 
 The routes without a web view (React Native, Flutter, Compose, .NET MAUI, full Rust) are §5.
 
@@ -163,7 +178,7 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | # | A-net | A-app | TWA (Chrome) | I-net | I-app | cost without it |
 | --- | --- | --- | --- | --- | --- | --- |
 | n1 module workers | yes, 80 (S); **M** VS 133, 162 | as A-net | yes, 80 (S) | yes, 15; nested 15.5, their script loading 16.4 (S) | yes (S); **M** VS iOS 18.6, 26.2 | the product does not run |
-| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | **partly** (*corrected 2026-12-24*, C2: it read "yes, 17 (S)"): 17 (S); Safari 27.2 on GitHub's macOS runners stalls the view worker about 15 s after a paint and loses the context, every round, again after a restore (**M** `safari-draws-the-release.md` §5, `where-safari-holds-the-asks.md` §13); a device's answer **not known** | **partly** (C2): painted on the iOS simulator in software (**M** VS; its steps waited up to 20 s each, so a 15 s stall would pass unseen, *derived*); as I-net otherwise | no paint; on WebKit, the bitmap hand-off (`where-safari-holds-the-asks.md` §11, proposed, not built) |
+| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | **partly** (*corrected 2026-12-24*, C2: it read "yes, 17 (S)"): 17 (S); Safari 27.2 on GitHub's macOS runners stalls the view worker about 15 s after a paint and loses the context every round, and stalls again after a restore, a second loss not read (*corrected 2026-12-24*, C7a: it read "loses the context, every round, again after a restore") (**M** `safari-draws-the-release.md` §5, `where-safari-holds-the-asks.md` §13); a device's answer **not known** | **partly** (C2): painted on the iOS simulator in software (**M** VS; its steps waited up to 20 s each, so a 15 s stall would pass unseen, *derived*); as I-net otherwise | no paint; on WebKit, the bitmap hand-off (`where-safari-holds-the-asks.md` §11, proposed, not built) |
 | n3 `R16UI`, `usampler2D` | yes, WebGL2 58 (S: WebGL2 is integer textures by spec); **M** VS (painted, \|Δ\| ≤ 1 at a fractional DPR) | as A-net | yes (S) | yes, 15 (S) | yes; **M** VS (\|Δ\| 0) | no exact paint |
 | n4 WASM SIMD | yes, 91 (S) | yes; **M** VS (HTJ2K exact) | yes, 91 (S) | yes, 16.4 (S) | yes; **M** VS | no exact frame |
 | n5 isolation, `SharedArrayBuffer` | partly: `SharedArrayBuffer` `false`, `threads-and-atomics` `false` (S: MDN); the allowlist and `Document-Isolation-Policy` (S: *AS* S10, S11); **M** VS: no on 133, yes on 162 | as A-net; **M** VS, AE | yes, 89 (S) with COOP and COEP | yes, 15.2 (S); **M** IS i1b: isolated over https | **no** (**M** IS i1, VS: never isolated, COOP and COEP sent) | lab and next only: one thread per decoder |
@@ -195,8 +210,8 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | n31 sign-in, cookies | the WebView's own cookie store (*theory*) | per origin (*theory*) | the browser's, shared with Chrome (P2: the app has no access) | the web view's store (*theory*) | an app scheme's cookies **not known** | none today |
 | n32 links that open the app | App Links (*AS* S20, S) open the app, which loads the page | as A-net | the TWA is opened by its verified site (*AS* §5, S) | Universal Links (*AS* §5, S) | as I-net | the browser opens instead |
 | n33 secure context | yes, https | yes: https (P1), and the loopback (**M** VS) | yes | yes | yes (**M** IS i1) | none of n5, n6, n8, n12, n29 |
-| n34 context lost and restored (C2) | **not known**: MDN has no WebGL row for `OffscreenCanvas` (its `contextlost_event` is the 2D one, 99); on an element 4.4 (S) | as A-net | as A-net | **partly**: lost and restored, then lost again, on Safari 27.2 on macOS runners (**M** `where-safari-holds-the-asks.md` §9, §13); MDN no row, `OffscreenCanvas.contextlost_event` `false` (S) | **not known** (not run) | a black view after a loss |
-| n35 built-ins (C1) | from 119 (S: `Promise.withResolvers`; the others 92–109) | as A-net | as A-net | from 17.4 (S) | as I-net | the viewer does not open |
+| n34 context lost and restored (C2) | **not known**: MDN has no WebGL row for `OffscreenCanvas` (its `contextlost_event` is the 2D one, 99); on an element 4.4 (S) | as A-net | as A-net | **partly**: lost and restored, then stalled again, a second loss not read (*corrected 2026-12-24*, C7a: it read "then lost again"), on Safari 27.2 on macOS runners (**M** `where-safari-holds-the-asks.md` §9, §13); on `macos-15-intel`, which has WebGL2 for neither browser, "Safari there lost its context before the first paint, every round of every arm" and the painter's start failed on a `TypeError` (**M** `safari-draws-the-release.md` §5), fixed by reading the limits in `prepare` (`ad5196b11`, in `2b7610d05`; *added 2026-12-24*, C7c); MDN no row, `OffscreenCanvas.contextlost_event` `false` (S) | **not known** (not run) | a black view after a loss |
+| n35 built-ins (C1, C6) | from 120 (S: `URL.canParse`; `Promise.withResolvers` 119; the others 89–109; *corrected 2026-12-24*, C6: it read "from 119") | as A-net | as A-net | from 17.4 (S); top-level `await` partial to 26.6, its bug's condition not met (C7b, *theory*) | as I-net | the series list or the viewer does not open |
 
 **Controls** (*source*, the same raw rows): Chrome for Android has every row that A-net has, plus isolation by COOP and
 COEP (n5: `SharedArrayBuffer` 89); Safari on iOS has I-net's rows but the Fullscreen API on iPhones; Electron is desktop
@@ -261,6 +276,9 @@ device whatever the probe shows:
 11. n2, n34 (*added 2026-12-24*, C2): in WKWebView on the iOS simulator, the steps of `where-safari-holds-the-asks.md`
     §13 (one step, the loss, seven steps after the restore), each step's paint timed against a 2 s bound, not 20 s; on
     a device, the owner's check that its §12 names (`?preset=on-demand`, the right arrow a few times) — *device*.
+    It passes on §13's bound: "all 7 steps after the restore paint, and the view worker's longest silence from the first
+    of them is under 2 s"; a silence of about 15 s fails. Safari on the device answers WebKit on an Apple GPU; a
+    WKWebView shell (VS's) answers I-app's own cell; that the two agree is *theory* (*added 2026-12-24*, C7d).
 12. Lockdown Mode (C4): whether WebAssembly and WebGL2 run in WKWebView with it on, on a simulator if it can be set
     there, else — *device*.
 
@@ -307,12 +325,13 @@ decoder, the file cache, the network connections, gestures, the report at close 
 Android's built-in browser view and in the iPhone's, as served from our server or from inside the app.
 
 Nothing on that list rules out keeping the page on paper, but one thing we have already seen could. Every thing the
-shipped viewer needs is there on Android's web view from version 119 (not 109 as first written: a small JavaScript
-helper the viewer calls at its start needs 119) and on iOS 26 and 27, or the page already copes without it — except
+shipped viewer needs is there on Android's web view from version 120 (not 109 as first written, nor 119 as corrected:
+a small JavaScript helper the series list calls each time it loads needs 120) and on iOS 26 and 27, or the page already copes without it — except
 the drawing on Apple's engine: on GitHub's Mac test machines Safari freezes our drawing for about 15 seconds every
 picture or two, the fix found is not built, and we do not know whether a real iPhone does the same. If it does, every
-iPhone app that keeps our page needs that fix first. And an iPhone in Lockdown Mode turns the 3D drawing off in every
-web page and app web view, so our page shows nothing there unless the reader exempts the app. Otherwise: on an iPhone there is no full-screen API (an app is full screen
+iPhone app that keeps our page needs that fix first. And by WebKit's own source, though not yet tried on a shipped iPhone, an iPhone in Lockdown Mode
+turns the 3D drawing off in every web page and app web view, so our page would show nothing there unless the reader
+exempts the app. Otherwise: on an iPhone there is no full-screen API (an app is full screen
 anyway), no network-type signal (in an app the native part can supply it), and fewer device numbers in the report. The
 one big difference between the two systems — shared memory between threads — no longer matters to today's product,
 which stopped requiring it; it matters only if we later want a decoder on several threads, and on the iPhone that
