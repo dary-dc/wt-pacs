@@ -17,15 +17,17 @@ fetched again: outside this session's repository access.
 
 ## The floor (attacked first)
 
-**Holds: 119 on Android's WebView, nothing in iOS below 26.** Beyond n35's list, the product's files call (each
-`webview_android` / `webview_ios` first version, MDN 8.1.14, *source*): `replaceChildren` (86 / 14), `flatMap`, `flat`
-(69 / 12), `FinalizationRegistry` (84 / 14.5, the HTJ2K glue), `BigInt` (67 / 14), private class fields and methods
-(84 / 15), optional chaining (80 / 13.4), `for await` (63 / 12), `AbortController` (66 / 12.2), `removeEntry`,
-`getFileHandle` (109 / 15.2), `texStorage2D` (58 / 15), `VideoDecoder.isConfigSupported` (94 / 16.4), `matchMedia`,
-`FormData`, `maxTouchPoints` (old); CSS `:has()` (105 / 15.4), `:is()` (88 / 14), `env()` (69 / 11.3),
-`@starting-style` (117 / 17.5, an entry animation only). None is above 119 or 26 (*derived*). The decoders' builds
-(emsdk 3.1.74, `-msimd128`, `-fexceptions` as JavaScript exceptions) ask nothing past n4 (*theory* from the flags; the
-`.wasm` feature sections not read).
+**Does not hold: the product needs Android's WebView 120, not 119** (B1). Beyond n35's list, a scan of every
+`.name(`, `X.name` and `new X` in the product's files against every `api` and `javascript` key of MDN 8.1.14 with a
+`webview_android` first version above 119 or a `webview_ios` one above 26 (*derived*; [`scan.py`](scan.py) over
+[`files.txt`](files.txt) at `2b7610d05`, rows [`scan.txt`](scan.txt), each hit read by hand) leaves one call that is not WebTransport's (n12) or `AbortSignal.timeout` (n35, caught):
+`URL.canParse`, `webview_android` 120, `webview_ios` 17 (*source*). The rest are other interfaces' methods of the same
+name (iterator helpers, `Temporal`, WebGPU, …): grep finds none of them used. Everything else the product's files call is
+at or below 119 / 26 (*derived*), among it `replaceChildren` (86 / 14), `flatMap` (69 / 12), `FinalizationRegistry`
+(84 / 14.5, the HTJ2K glue), `BigInt` (67 / 14), private methods (84 / 15), `removeEntry` (109 / 15.2), CSS `:has()`
+(105 / 15.4) and `@starting-style` (117 / 17.5, an entry animation only). The decoders' builds (emsdk 3.1.74,
+`-msimd128`, `-fexceptions` as JavaScript exceptions) ask nothing past n4 (*theory* from the flags; the `.wasm` feature
+sections not read).
 
 ## B2's cell (attacked second)
 
@@ -41,19 +43,25 @@ hunk is one of C1 to C5 or the line doc).
 
 ## Blockers
 
-None.
+**B1. `URL.canParse` sets the floor at 120.** `client/viewer/list.js:90` (`dialPort`, called at `:106` each time the
+series list loads, inside its `try`) and `client/viewer/dial-link.js:62` (`href`, under `dialOf` and `checkDial`, which
+`viewer.js:8` imports, on a dialling link). On WebView 119 the list would show "error: URL.canParse is not a function"
+and draw no series, and a dialling link would refuse (*theory* from the code and MDN, not run). §2's and §In short's 119,
+§3's n35 row "from 119", the README's line and the owner's paragraph move to 120; n35 gains `URL.canParse` with its files.
+iOS is unchanged (17).
 
-## Minors (none moves a cell; for the minors round, or for APP-FEATURES-PROBE, which writes the page next)
+## Minors (none moves a cell; the fix row takes them with B1)
 
 * **m1.** n34's I-net cell says "lost and restored, then lost again (**M** §9, §13)", and n2's "loses the context, every
   round, again after a restore". `where-safari-holds-the-asks.md` §13: "Not read: whether the context was lost a second
   time". What was measured again after the restore is the ~15 s silence, not a second loss. Correct to "lost and
   restored, then stalled again; a second loss not read". "partly" stays.
-* **m2.** Top-level `await` in `client/viewer/viewer.js` (`:49`, `:63`, `:64`, `:66`, `:110`) is not in n35. MDN 8.1.14
+* **m2.** Top-level `await` in `client/viewer/viewer.js` (`:49`, `:63`, `:64`, `:66`, `:110`) and `list.js:105` is not in n35. MDN 8.1.14
   (*source*): `webview_android` 89; `safari_ios` and `webview_ios` partial from 15 to 26.6, "Doesn't support multiple
   modules simultaneously importing a module containing a top-level await (see … bug 242740)", full from 27. The
-  product's one such module is the entry, `viewer.js`, loaded once by `index.html:126` and imported by no other module
-  (*derived*: grep; the `modulepreload` evaluates nothing), so the bug's condition is not met (*theory*, not run).
+  product's two such modules are entries, `viewer.js` (`index.html:126`) and `list.js` (`list.html:41`), each loaded once
+  and imported by no other module (*derived*: grep; `modulepreload` and `list.js`'s low-priority `fetch` evaluate
+  nothing), so the bug's condition is not met (*theory*, not run).
 * **m3.** n34 leaves out the loss before the first paint: on `macos-15-intel` "Safari there loses its context before
   the first paint" (`safari-draws-the-release.md`), where the release's page shows a `TypeError`; fixed on
   `claude/painter-start-lost` `7145610c8` (PR 797) and `claude/painter-restored-limits` `ad5196b11`, neither in
@@ -71,6 +79,7 @@ None.
 
 ## Verdict
 
-No blocker: the floor follows from every built-in the product's files call (119; iOS unchanged), and B2's cells name
-the device's open answer. Ready to merge: `claude/app-features-by-route`, `a1f558f34` (into `claude/app-options`; not
-merged by this row, by its brief). m1 to m6 for the minors round.
+Not ready to merge: one blocker. B1 is the same kind as the first review's B1, a floor that does not follow from every
+built-in the product's files call (120, not 119; iOS unchanged); it rules no route out. B2's cells name the device's open
+answer and are closed; what a device's check passes on is m4. Appended: APP-FEATURES-BY-ROUTE-FLOOR-FIX (B1, m1 to m6)
+and its review.

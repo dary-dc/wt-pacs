@@ -68,6 +68,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-FIX-REVIEW (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-FEATURES-BY-ROUTE-FLOOR-FIX (appended by APP-FEATURES-BY-ROUTE-FIX-REVIEW, 12-24: B1 `URL.canParse` sets the WebView floor at 120; m1 to m6) | 12-24 23:55 | — | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-27 12:00 |
+| APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW | 12-24 23:55 | APP-FEATURES-BY-ROUTE-FLOOR-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
@@ -7345,6 +7347,14 @@ Blind, §Reviews. Attack first the needs missing from the list (read the code fo
 ### APP-FEATURES-BY-ROUTE-FIX-REVIEW
 
 Blind, §Reviews. Attack first whether the floor now follows from every built-in the product's files call, and whether B2's cell names what a device must answer.
+
+### APP-FEATURES-BY-ROUTE-FLOOR-FIX (appended by APP-FEATURES-BY-ROUTE-FIX-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/APP-FEATURES-BY-ROUTE-FIX-REVIEW/findings.md`: B1 (`URL.canParse`, `client/viewer/list.js:90` at each load of the series list and `dial-link.js:62`, needs WebView 120; the page's 119 is wrong), m1 (n34's "then lost again" is not in its source), m2 (top-level `await` partial on iOS to 26.6), m3 (a loss before the first paint), m4 (§6 item 11's device check has no pass), m5 (Lockdown Mode stated as fact outside the page's body), m6 (`new Function` and a content policy). *Decides:* that the page's floor follows from every call in the product's files. *Plan, simplest first.* Correct the page in place on `claude/app-features-by-route`, each change dated and labelled as C1 to C5 are: (1) B1: 120 in §In short, §2, n35's §1 and §3 rows, `docs/app/README.md`'s line and the owner's paragraph, `URL.canParse` in n35 with its files, a row added to `bcd.py` and `bcd.txt` regenerated from 8.1.14; (2) m1 to m6 as the findings word them. Nothing else changes. *Checked by:* the findings' `scan.py` rerun on the product's files: no call past 120 or 26 but n12's and n35's; each change against the finding it closes. Ends with the plain-prose explanation for the owner. APP-FEATURES-PROBE writes the same branch: pull before each push.
+
+### APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW
+
+Blind, §Reviews. Attack first the floor (rerun `scan.py`, and read for what a name scan misses: a property read, a constructor option, CSS that hides a control); then m1 against `where-safari-holds-the-asks.md` §13.
 
 ### APP-FEATURES-PROBE (the coordinating session, 2026-12-24)
 
