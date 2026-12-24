@@ -40,6 +40,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | REPORTS-IN-SERVER-DESIGN-REVIEW | 12-24 00:14 | REPORTS-IN-SERVER-DESIGN done | blind, §Reviews; not merged | 12-24 16:00 |
 | MAIN-BY-PR-BUILD (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/main-by-pr`, a draft PR into `claude/release-v0` | 12-25 12:00 |
 | MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
+| MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
+| MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
 | NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/native-shared-switch-parts`, a draft PR | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
@@ -5375,6 +5377,20 @@ owner's click: the exact settings, one line each, in the PR's body. Shown on thr
 Checked by: equal trees copied, unequal refused, a missing image refused, each mutated.
 
 ### MAIN-BY-PR-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/MAIN-BY-PR-BUILD-REVIEW/findings.md` M1; read, and theory for a matrix leg): `scripts/gate-parts.sh` makes
+`gate (lab)` and `gate (native)` only when a change touches their paths, and GitHub keeps a required check no run reports
+"Pending" (its *Troubleshooting required status checks*), so PR 784's required list waits on `gate (lab)` when it is not made and
+lets an unlisted `gate (native)` fail. *Plan, simplest first.* One job in `gate.yml`, `needs: [parts, gate]`, `if: always()`, failing
+unless every leg's result is `success`; PR 784's item 4 names it in place of the `gate (…)` names. Nothing else in the workflow
+changes. Ruled out if GitHub reports the leg-less case otherwise: then say so and only correct item 4. Checked by: the job read
+on two pushes of the row's own `claude/release-*` branch (§Merges), one with a leg failed on purpose and reverted.
+
+### MAIN-BY-PR-CHECKS-FIX-REVIEW
 
 Blind, §Reviews.
 
