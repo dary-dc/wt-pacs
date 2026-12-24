@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:27 UTC
-heartbeat: 2026-12-24 23:27 UTC
+heartbeat: 2026-12-24 23:30 UTC
 by: d1k9Ftfq
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 23:30 UTC: read 311508523: page fdb7bcf47 pushed 22:35:02 before rows (8c1c8bae2), pre-registered part unchanged; runs.tsv recomputed identical; B3/Sitting 3 arithmetic checked. Candidate M1: the page's cause (route back late in netem) contradicted by migration-arms-emulated lost-0 (route at once, C0 died 38/40). Next: tests rerun (cargo test -p switch-client, phone_test.py), line-doc size, findings
 2026-12-24 23:27 UTC: claimed. Next: the brief.
 
 ## Result
