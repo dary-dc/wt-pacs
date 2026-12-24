@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 11:18 UTC
-heartbeat: 2026-12-24 11:19 UTC
+heartbeat: 2026-12-24 11:21 UTC
 by: RJWNBRLM
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/TO-DECIDE-12-24.md §Page (7c587ac60)
 
 ## Page
 
@@ -74,3 +74,10 @@ https://github.com/dary-dc/wt-pacs/pull/771 · https://github.com/dary-dc/wt-pac
 2026-12-24 11:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: the page is §Page of this file (117 status files changed since 12-24 02:00 UTC; PR states read at 11:20 UTC, none merged).
+Ten decisions, most useful first: D1 merge PR 789 then PR 816 into claude/release-v0 (21 reviewed changes, CI green on 816), then PRs 805 and 799; D2 Safari on a real Mac or iPhone, PR 796 form B and the restore; D3 PR 793 and the required gate-passed; D4 reports through nginx's tunnel (PR 795); D5 PR 785 waits for T1, PR 803 merges; D6 PR 763's messages and whether C reopens; D7 E or PRS and the held own-file build; D8 nearby's downward split and the series that showed the fault; D9 phone and consent checks; D10 six small merges outside the release.
+Disagreements said: the loss bound (removes the one downloader's slow jumps against slows the fill at 1 % loss, partly its own bug) and C (withdrawn by PR 763, lost to its build by PR 812).
+Blocked: APP-CLIENT-COST-EMULATED (its PR create refused). Running: REPORTS-BEHIND-TUNNEL, VISIT-RECORDS-MACOS-BUILD, SWITCH-CLIENT-RECONNECT-SILENCE.
+No new claim; nothing measured or built. Fixtures: the rows' own, quoted with each number.
+In plain words: one page tells you what to say yes or no to today, in order; the first yes, merging the two release batches, moves the most.
