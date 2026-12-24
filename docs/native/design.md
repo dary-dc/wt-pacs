@@ -104,3 +104,10 @@ before quinn sees it (*theory*, not read further). *Decides it*: *NM* I2 (the wi
 port-only move keeps the window and RTT on the dual-stack socket, measured on loopback and on a real `[::]` socket
 2026-12-22 ([`port-only-change.md`](../transport/evidence/port-only-change.md); [`../transport/design.md`](../transport/design.md)
 §Decided); an IPv6 client's port-only move still resets them.
+
+**6. How much memory the client may hold** (the owner, 2026-12-24: it follows what the device has free). *Proposed*: count
+every part of our own use (the decoders' scratch and the frames waiting for credits outweigh the store on the largest series,
+*derived*), take half the room the system reports, halve on its warning, grow back one floor a minute after a minute's quiet,
+shed decoders and credits before going under eight frames, and refuse to open rather than be killed (*theory*). *Decides it*:
+a phone filled by other apps ([`evidence/memory-that-follows-the-device.md`](evidence/memory-that-follows-the-device.md) §5).
+*Evidence so far*: the systems' signals, sourced; nothing run.
