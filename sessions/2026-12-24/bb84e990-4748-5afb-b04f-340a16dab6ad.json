@@ -1,0 +1,28 @@
+{
+ "input": 62,
+ "read": 1994006,
+ "w5m": 0,
+ "w1h": 44584,
+ "out": 9532,
+ "requests": 32,
+ "side_requests": 0,
+ "start_load": 44240,
+ "peak_context": 73995,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 0.9464,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T01:18:45.366Z",
+ "through": "2026-12-24T01:39:54.135Z",
+ "session_id": "bb84e990-4748-5afb-b04f-340a16dab6ad",
+ "line": "usage: 32 requests (0 subagent), read 1994k, write 0 5m + 45k 1h, input 62, output 10k, start load 44k, peak context 74k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$0.95 at list price, claude-opus-5-5, through 2026-12-24 01:39 UTC",
+ "branch": "claude/bbr-start-for-release",
+ "remote_session": "cse_01BSzJmwa1d3BFM7ENE7LEEA",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
