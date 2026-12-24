@@ -905,6 +905,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
 | MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 22:05 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
+| ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 22:05 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
@@ -7080,3 +7082,14 @@ with: its lines on each side; what still uses it (the page's WebSocket fallback 
 ### SIMPLIFY-AT-NATIVE-REVIEW
 
 Blind, §Reviews.
+
+
+### ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/ZERO-RTT-ARM-REVIEW/findings.md` M2: decision §3 gives the open "one `R` when the first answer fits ... otherwise nearly nothing", but its source `reconnect-0rtt` §(a) gives "0-RTT request with a token valid for this IP | 1, no cap": an app opened again on a network it used before could get its first frame one `R` sooner whatever its size (*theory*). *Decides:* whether the decision page's 0-RTT answer stays "not now" once the open is weighed.
+*Plan, simplest first.* (1) Correct §3 and its table row in place (dated, the old sentence kept as corrected): the open with a token valid for its address, the three server changes it needs (`bloom` the one that matters here; the table's "two" made three, m2) and the client's token store (quinn keeps two by server name); what decides it: how often a reader opens on an address it used before, and the open's wait split on a phone (owed, named in §Owed). If no measured open wait exists to give the share, say so and leave "not now" standing, *provisional* on that. (2) In the same section, findings M1 (`F` re-dials with a frame owed; ≈ 0 there for the stated reasons), m1 (a replay's cost is up to the send window held to the handshake timeout, no more than any dial on the native ALPN) and n1 (2–8 % is Wi-Fi lost's), a clause each. Nothing built or run; the line-doc size step on the merged tree.
+*Checked by:* the review finding each quote at its pin and recomputing each number. Ends with the plain-prose explanation for the owner.
+
+### ZERO-RTT-AT-OPEN-REVIEW
+
+Blind, §Reviews: quotes at their pins, the token's validity per address read in quinn-proto 0.11.19, nothing outside §3, its table row and §Owed changed.
