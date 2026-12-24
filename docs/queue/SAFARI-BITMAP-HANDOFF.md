@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:19 UTC
-heartbeat: 2026-12-24 02:20 UTC
+heartbeat: 2026-12-24 02:34 UTC
 by: h45S5hXB
-outputs: claude/safari-bitmap-handoff, 33c04eab5
+outputs: claude/safari-bitmap-handoff, bd50164bd
 
 ## Resume
 
+2026-12-24 02:34 UTC: Pushed 7f041450b (hand-off in client/paint/paint-worker.js, bitmap-hand-off.md §1-§4 pre-registered, rig) and bd50164bd (workflow safari-bitmap-handoff.yml). Next: wait the run, commit rows to lab/safari-draws/rows/handoff/, write §5-§6, design.md, line doc, draft PR into claude/release-v0.
 2026-12-24 02:20 UTC: Branch claude/safari-bitmap-handoff at 33c04eab5: release-v0 + safari-hold-source + safari-draws-release merged. Next: design note, then the hand-off in client/view/view-worker.js, then a pre-registered page and the two rigs.
 2026-12-24 02:19 UTC: claimed. Next: the brief.
 
