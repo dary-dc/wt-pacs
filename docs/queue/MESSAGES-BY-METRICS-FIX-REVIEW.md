@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:11 UTC
-heartbeat: 2026-12-24 22:11 UTC
+heartbeat: 2026-12-24 22:12 UTC
 by: 2wDMGes3
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended. Nothing run beyond c
 
 ## Resume
 
+2026-12-24 22:12 UTC: 2026-12-24 22:20 UTC: read the findings, the page at 26fc4090f; next: quinn stopped() and link.rs, downloader stallMs/again, the rows' slowest steps, wantOrder counts by a scratch script
 2026-12-24 22:11 UTC: claimed. Next: the brief.
 
 ## Result
