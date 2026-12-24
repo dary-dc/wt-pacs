@@ -36,7 +36,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   its blind review next.
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md),
   theory on the run's per-process rows and the code: the gap is the second engine, not the decoders; three defects of the
-  run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`, PR 832; its blind review next.
+  run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`, PR 832. Reviewed blind, one blocker (R1's rule-out bound) and the coded size, corrected in place 2026-12-24 (its §Corrected); the fix's own blind review next.
 
 ## Owed
 

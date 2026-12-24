@@ -56,8 +56,9 @@ was over).
 ## The fixtures every number here rests on
 
 `dbts_a1`: 56 frames of 1142 × 1785, 12 of 16 bits, so 2 bytes a sample (`docs/FIXTURES.md`). That is 4 076 940 B, or
-3.89 MiB, a frame and **217.7 MiB** for the series decoded. It is about 34 MB coded as HTJ2K
-(`docs/transport/evidence/switch-designs.md`). The emulator, its WebView 133, the runner and the arms are those of
+3.89 MiB, a frame and **217.7 MiB** for the series decoded. Coded as HTJ2K it is **67 812 443 B, 64.67 MiB**: 56 frames
+of 1 060 862 to 1 263 767 B, 1.21 MB on average, the 8 largest 9.64 MiB (*read* from the index of the `dbts_a1.sbnd` the
+run served, its `demo-series` artifact; `docs/av1/snr-preview.md` §3 gives the same bytes). The emulator, its WebView 133, the runner and the arms are those of
 [`client-cost-emulated.md`](client-cost-emulated.md), run 51510052099, which is **unreviewed**. Its raw rows give each
 process's PSS and processor ticks every 2 s (`CLK_TCK` 100). Medians below are over its 7 rounds.
 
@@ -77,21 +78,21 @@ process's PSS and processor ticks every 2 s (`CLK_TCK` 100). Medians below are o
 | part | K: where, and MiB | C: where, and MiB | known how |
 | --- | --- | --- | --- |
 | decoded frames held | renderer, the view worker's store: 56 × 3.89 = **217.7**. The budget is 256 MiB (`VIEW_MEMORY`, `controller.js`), more than the series, so every frame is held | app, the trial's `Store::new(frame_bytes × count)`: **217.7**. The whole series, with no budget (`lab/compose-app/core/src/lib.rs`, `claude/app-trial-compose` `91cd4ac4e`) | read, derived |
-| coded frames waiting for the cache | renderer, the downloader: up to the series' 34 MB (**≤ 32.4**). The cache writes to disk "never during a fill" (`downloader.js`, `cache.js`) | none in the trial | read |
-| coded frames on the way to a decoder | the ring, `decoders × perDecoder + 2` = 8 × ~0.6 MB = **~4.6** | jobs `DEPTH` 8 + decoded channel 2: ~4.6 + 7.8 = **~12.4** | read, derived |
+| coded frames waiting for the cache | renderer, the downloader: up to the series' coded bytes (**≤ 64.7**). The cache writes to disk "never during a fill" (`downloader.js`, `cache.js`) | none in the trial | read |
+| coded frames on the way to a decoder | the ring, `decoders × perDecoder + 2` = 8 frames: **~9.2**, ≤ 9.6 (the 8 largest) | jobs `DEPTH` 8 + decoded channel 2: ~9.2 + 7.8 = **~17.0** | read, derived |
 | decoders' working memory | 3 WebAssembly heaps (`min(3, cores)`, 4 cores). Each starts at 4 MB and grows to about 3.5 MB + under 3× the frame, **≤ 16 each, ≤ 48**, and never shrinks | 1 decoder. Its `Vec<i32>` is 4 × P = **7.8**, kept for good. OpenJPH's own buffers: not known, freed after each frame | read; growth from `docs/decode/README.md` §What decoding actually demands (*measured*, desktop) |
 | a worker's own engine | 5 workers (view, downloader, 3 decoders): ~2.6 each before decoding, **~13** | threads of one process, not counted apart | *measured* on desktop Chrome, `docs/decode/README.md` §What a decoder worker costs |
 | transport | in the relay **on the runner, not in the emulator** (§Defects D2). In the product, a native part in the app | quinn's receive credit, **≤ 15** (`Windows::default`) | read |
-| the page's remaining transient at the fill's peak | renderer: 131.6 fall once the fill ends, less the cache's ≤ 32.4, leaves **~99 not known by part**. Candidates: link chunks not yet collected (≤ 32), the WebGL transfer buffers. The cheapest measurement is a heap reading (`measureUserAgentSpecificMemory`) at the peak | none: C's PSS falls < 3 % | measured total; parts not known |
-| the engine at rest | renderer after the visit, less frames, heaps and workers: 357.4 − 217.7 − 48 − 13 = **~79**. The provider's two processes: **23.8** | — | derived; not known by part |
+| the page's remaining transient at the fill's peak | renderer: 131.6 fall once the fill ends, less the cache's ≤ 64.7 and the ring's ≤ 9.6, leaves **≥ ~57 not known by part**. Candidates: link chunks not yet collected (≤ 64.7), the WebGL transfer buffers. The cheapest measurement is a heap reading (`measureUserAgentSpecificMemory`) at the peak | none: C's PSS falls < 3 % | measured total; parts not known |
+| the engine at rest | renderer after the visit, less frames, heaps and workers: 357.4 − 217.7 − 48 − 13 = **≥ ~79** (the heaps' 48 is a bound, so this is a floor). The provider's two processes: **23.8** | — | derived; not known by part |
 | the app process | 110.3: ART, the WebView's browser side loaded into the app (its compositor and GPU thread), the OkHttp link | 317.9 − 217.7 = **100.2**: ART, Compose, the Rust core (scratch, transport, channels above) and wgpu | measured; not known by part |
 
 **Checked against the totals** (*derived*). K − C at peak should equal (the renderer less frames) + the provider + (K's
 app − C's non-frame part). That is 271.3 + 23.8 + 10.1 = **305.2 MiB**, against the run's 627.9 − 317.9 = **310.0**. After
-the visit: 139.7 + 23.8 + 10.4 = 173.9, against 178.5. Both gaps are **under 5 MiB**, the difference between a sum of
-medians and a median of sums. Of K's peak, the parts read from the code come to about 316 MiB, at most: frames 217.7,
-cache ≤ 32.4, heaps ≤ 48, ring 4.6, workers 13. Of what is left, about 99 MiB is the fill's transient and about 79 is
-the renderer at rest. Those are measured as wholes and **not known by part**. So is each app process's own 100–110 MiB.
+the visit: 139.7 + 23.8 + 10.6 = 174.1, against 178.5. Both gaps are **under 5 MiB**, the difference between a sum of
+medians and a median of sums. Of the renderer's 489.0 at peak, the parts read from the code come to 353.0 MiB at most:
+frames 217.7, cache ≤ 64.7, heaps ≤ 48, ring ≤ 9.6, workers 13. The other 136.0 MiB or more is ≥ ~57 of the fill's
+transient and ≥ ~79 of the renderer at rest. Those are measured as wholes and **not known by part**. So is each app process's own 100–110 MiB.
 
 ### Each route family, for the same series (theory, phones apart)
 
@@ -106,7 +107,8 @@ the renderer at rest. Those are measured as wholes and **not known by part**. So
 
 **So** (*derived*): every family without a web view holds the frames, the decoders and the transport in one process. They
 differ only by their UI runtime's base, which is measured for Compose alone. The page kept adds a second engine. On the
-emulator that engine is ~79 MiB at rest, ~99 MiB more during a fill, and three heaps instead of one.
+emulator that engine is ≥ ~79 MiB at rest, 131.6 MiB more during a fill (≥ ~57 of it not known by part), and three
+heaps instead of one.
 
 ## 2. Where every millisecond of processor time is
 
@@ -128,7 +130,7 @@ values". Those come from the cost script, not from C.
 | --- | --- | --- | --- |
 | receive and decrypt | the native part's QUIC (in the product; on the runner in this trial) | the Rust core's quinn | not measured on a client. The server's QUIC is 5.8–14.6 × WebSocket's processor a MB (*measured*, `routes-compared.md` §3), a bound on its order only |
 | the local link | one more copy of the coded bytes into the renderer. The message port took 3.52 ms a paced frame on one S23 (*measured*, *WA* §5.13). That is a wait, not processor time | none | measured wait; processor not measured |
-| decode | WebAssembly, one thread a decoder, SIMD128. **14.7 ms a `dbts_a1` frame** on a cloud core (*measured*, `exact-unasked.md`), so 56 frames ≈ 82 ticks. On a phone's fast core 13–21 ms (premium) to 35–50 ms (entry), the device model scaled (*derived* there) | native OpenJPH, one decoder. On x86 its SSSE3/AVX2 kernels predict 1.1–1.5 × faster than WebAssembly (`docs/decode/README.md` P-ARM, *theory*), so ~55–75 ticks. **On Arm, OpenJPH has no SIMD** (*read*, the empty `OJPH_ARCH_ARM` dispatch): scalar is predicted 1.3–2.0 × the SSSE3 arm. So a phone's native decode is 0.87–1.8 × the page's (*derived*) | measured in WebAssembly only; native on Arm not measured |
+| decode | WebAssembly, one thread a decoder, SIMD128. **14.7 ms a `dbts_a1` frame** on a cloud core (*measured*, `exact-unasked.md`), so 56 frames ≈ 82 ticks. On a phone's fast core 13–21 ms (premium) to 35–50 ms (entry), the device model scaled (*derived* there) | native OpenJPH, one decoder. On x86 its SSSE3/AVX2 kernels predict 1.1–1.5 × faster than WebAssembly (`docs/decode/README.md` P-ARM, *theory*), so ~55–75 ticks. **On Arm, OpenJPH has no SIMD** (*read*, the empty `OJPH_ARCH_ARM` dispatch): scalar is predicted 1.3–2.0 × the SSSE3 arm (§P-ARM). So a phone's native decode is 0.87–1.82 × the page's, 71–149 ticks (*derived*). The README's table of ports states the same prediction as "1.3–2.0× the browser's on the same phone", which would give 1.3–2.0 ×; §P-ARM is used here, since it names the arms | measured in WebAssembly only; native on Arm not measured |
 | check (XXH3) and copy out of the heap | 228 MB hashed and copied once each | the same check and a narrowing copy (`decode.rs`) | not measured. Small beside decode (*theory*) |
 | upload and paint | `texSubImage2D` R16UI in the view worker. The emulator's GL is "Android Emulator OpenGL ES Translator (Google SwiftShader)" (the page's own report), so its raster runs in the emulator on the runner, outside every counted process (*theory* from that name) | wgpu on the platform's surface; the same translator | not measured on any phone |
 | at rest | ~0 (*measured*: 0–2 ticks in 14 s) | 0 (*measured*) | measured, emulator |
@@ -157,10 +159,11 @@ start, its six JavaScript engines, the digests, the link's chunks. The provider'
 
 ## 4. The emulator's 1.98 × and 1.73 ×, by parts, and what a phone changes
 
-**1.98 × at peak** = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's non-frame part is
-the renderer's 271.3, the provider's 23.8 and the app's 110.3. Of the renderer's 271.3, about 99 + 32 is the fill's
-transient, ≤ 48 is heaps, ~13 is workers and ~79 is the engine at rest (§1). **1.56 × after** is the same sum without
-the transient. **Outside the frames** the ratio is 4.1 × at peak and 2.7 × after (*derived*). The frames, equal in both
+**1.98 × at peak** = (frames 217.7 + K's non-frame 410.2) ÷ (frames 217.7 + C's non-frame 100.2). K's 410.2 is the
+median of the sums less the frames; the medians per process, the renderer's 271.3, the provider's 23.8 and the app's
+110.3, sum to 405.4. Of the renderer's 271.3, 131.6 is the fill's transient (the cache's ≤ 64.7, the ring's ≤ 9.6,
+≥ ~57 not known by part), ≤ 48 is heaps, ~13 is workers and ≥ ~79 is the engine at rest (§1). **1.56 × after** is the
+same sum without the transient. **Outside the frames** the ratio is 4.1 × at peak and 2.78 × after (*derived*). The frames, equal in both
 arms, dilute it.
 
 **1.71 × processor**: the second engine's work (§2), not the decode.
@@ -170,8 +173,8 @@ What a phone would change (*theory*, each with its direction for K ÷ C):
 | change | memory | processor |
 | --- | --- | --- |
 | the GPU does the paint, not the runner | GPU buffers may count to the process that owns the GL context: K's app (WebView's GPU thread in the app process) and C's app alike. Not known how `dumpsys meminfo` counts them on a given phone | the driver's processor time moves into counted processes in both arms. Probably close to neutral, not known |
-| the native part's QUIC moves into K's app | + ≤ 15 MiB of receive credit to K (as C's quinn) | + K's decrypt, which C already pays, so the ratio falls a little in the page's favour against C |
-| Arm, not x86 | — | native OpenJPH loses its SIMD: C's decode rises 1.2–1.8 ×, the page's stays, and the gap narrows by up to the decode's share |
+| the native part's QUIC moves into K's app | + ≤ 15 MiB of receive credit to K (as C's quinn) | + K's receive and decrypt, which C already pays, so K ÷ C rises: by 33–272 ticks on 67.8 MB at the server's QUIC cost a MB (§7 R3) |
+| Arm, not x86 | — | native OpenJPH loses its SIMD: C's decode rises 1.3–2.0 × (§2), the page's stays, and the gap narrows by up to the decode's share |
 | 8 cores, not 4 | the same 3 decoders | the same |
 | a larger series | **K's store stops at 256 MiB, the trial's C holds all of it.** `dbts_b1` decoded is 812.5 MiB, so the ratio falls below 1 (*derived*: K ≈ 410 + 244 + ~144 of larger heaps ≈ 800; C ≈ 100 + 812 + 26 of scratch ≈ 940 MiB; ~0.85 ×) | decode's share grows, so the ratio falls toward the decode ratio |
 
@@ -207,25 +210,33 @@ What a phone would change (*theory*, each with its direction for K ÷ C):
 | removal | saving (*derived*, `dbts_a1` unless named) | code | what it costs |
 | --- | --- | --- | --- |
 | **end the decoder workers once nothing is owed**, and start them again on the next want (the lab's `startOnNeed` already starts them on need) | the 3 heaps that never shrink, ≤ 48 MiB, + ~13 of workers, after every fill. On `dbts_b1` up to ~200 MiB | ~10 lines in `downloader.js` | a WebAssembly start on the next ask (`docs/decode/README.md` §Warming the decoders measures it) |
-| **write the cache as frames land**, not after the fill | up to the series' coded bytes at the peak: ≤ 32.4 MiB here, 107 MB on the largest timed volume | the `quiet()` wait in `cache.js` | disk writes during the fill. Why they were moved out: `cache-plan.md` §11.6 |
+| **write the cache as frames land**, not after the fill | up to the series' coded bytes at the peak: ≤ 64.7 MiB here, 107 MB on `dbts_b1` (`docs/av1/snr-preview.md` §3) | the `quiet()` wait in `cache.js` | disk writes during the fill. Why they were moved out: `cache-plan.md` §11.6 |
 | **the frame budget from the host** (`memory-that-follows-the-device.md` §4) | none on a large phone. Below ~1.1 GB of room it is the difference between a smaller window and a kill | ~3 lines in `controller.js` and a field on the link | none in the browser. On iOS the host can pass only warnings |
 | **one decoder after the first frame**, not three | 2 heaps and 2 workers: ≤ 32 + ~5 MiB | one constant | the fill's decode time where decode binds. On Wi-Fi the wire binds (`device-model.md` §1, *derived* there) |
-| the fill's transient not known by part (~99 MiB) | not known until it is measured by part | — | the cheapest measurement is in §1 |
+| the fill's transient not known by part (≥ ~57 MiB) | not known until it is measured by part | — | the cheapest measurement is in §1 |
 
-Not removable with the page kept: the renderer's base (~79), the provider's processes (24) and the WebView's browser side
-in the app. That is about 100–210 MiB, the price of the family.
+Not removable with the page kept: the renderer's base (≥ ~79), the provider's processes (24) and the WebView's browser
+side in the app. That is at least about 100–210 MiB, the price of the family.
 
 ## 7. Predictions a phone sitting would refute
 
 For the native phone plan's app cell (A3, in the work ledger), on `dbts_a1`, the
 same three arms. Each prediction below is *theory*, and its bound is *derived*.
 
-* **R1. Memory outside the frames.** K's PSS less 217.7 MiB, against C's the same way: **2–5 × at peak**. The emulator
-  read 4.1 × (*derived*). This bound **rules the page out on Android** if over 6 × (*derived*: past the emulator by the
-  whole of the fill's transient again), or if K's non-frame part is over 600 MiB.
+* **R1. Memory outside the frames.** K's PSS less 217.7 MiB, against C's the same way: **2.78–5.56 × at peak**. The
+  emulator read 4.1 × (410.2 ÷ 100.2). The range is the emulator's less, then plus, the whole of the fill's transient
+  (131.6 MiB), the upper end with the native part's receive credit (≤ 15) moved into K: (410.2 − 131.6) ÷ 100.2 and
+  (410.2 + 131.6 + 15) ÷ 100.2 (*derived*). Refuted outside it. Over 5.56 × also **rules the page out on Android**, by
+  choice: past it the phone's renderer holds a second fill's transient that no part of §1 accounts for, so §6's
+  removals cannot be priced against it. Beside A3: with the frames, 5.56 × is 2.44 × (774.5 ÷ 317.9), under the cell's
+  2.5 ×, which trips only past 5.76 × outside the frames on `dbts_a1`, so R1 is the stricter bound.
 * **R2. The ratio as the cell reads it.** 1.6–2.5 × at peak. The cell's own bound, 2.5 ×, is kept.
-* **R3. Processor.** K ÷ C at most the emulator's 1.71 ×, and 1.3–1.9 × (Arm takes native decode's SIMD away). Refuted if
-  K ÷ C is over 2.2 × on the phone.
+* **R3. Processor.** K ÷ C **1.48–2.33 ×**, refuted outside it. From the emulator's 1.65–1.80 × over C's 443 ticks
+  (*derived*): Arm adds 16–75 ticks to C's decode (82 × (s − 1) ÷ w, s 1.3–2.0 of §P-ARM, w 1.1–1.5 of WebAssembly
+  against SSSE3), and the native part's QUIC adds 33–272 to K (67.8 MB at the server's 0.84–2.75 ms/MB times QUIC's
+  5.8–14.6, `routes-compared.md` §3, a receiver taken to cost a sender's: *theory*, an order only). Low:
+  (1.65 + 33 ÷ 443) ÷ (1 + 75 ÷ 443); high: (1.80 + 272 ÷ 443) ÷ (1 + 16 ÷ 443). Every term is taken to scale alike
+  on a phone's cores (*theory*).
 * **R4. At rest.** Under 1 % of one core for K and C. Refuted by any arm that keeps a core busy at rest.
 * **R5. The renderer is lost** (`onRenderProcessGone`) on no round of `dbts_a1`. One loss refutes the page kept on this
   phone, as the cell writes.
@@ -251,6 +262,18 @@ same three arms. Each prediction below is *theory*, and its bound is *derived*.
   ticks from each launched process's start, corrects §The arms, and bounds the trial's store at the page's 256 MiB (one
   line). D1 and D2 also go to the run's own blind review, which is still to run.
 
+## Corrected 2026-12-24, after the blind review
+
+* The coded size was 34 MB, from `switch-designs.md`'s per-cycle size, not this series: the bundle the run served holds
+  67.8 MB. With it the cache's wait is ≤ 64.7 MiB (was ≤ 32.4), the ring ~9.2 (was ~4.6), C's ~17.0 (was ~12.4), and
+  the transient not known by part ≥ ~57 (was ~99, which also left the ring in).
+* R1's rule-out was "over 6 ×, or over 600 MiB", which its own derivation did not give (541.8 MiB is 5.4 ×) and which
+  left 5–6 × neither predicted nor refuting. R1 now has one range and is refuted, and rules out, past its ends.
+* R3 was "at most 1.71 ×, and 1.3–1.9 ×", refuted over an underived 2.2 ×; it now has one derived range. The QUIC row of
+  §4 had its direction wrong: moving the receive into K raises K ÷ C.
+* The sources' second home named all; it holds five. §4's 2.7 × is 2.78 ×, C's Arm decode 1.3–2.0 × (was 1.2–1.8 ×),
+  the check's 10.4 is 10.6, the renderer's base and the transient are floors, and 410.2 is a median of sums.
+
 ## Fixtures and limits
 
 * One series, `dbts_a1`, decoded 217.7 MiB. Other series are by arithmetic only.
@@ -263,9 +286,9 @@ same three arms. Each prediction below is *theory*, and its bound is *derived*.
 
 ## Sources (read 2026-12-24, verbatim)
 
-The quotes are cited above by number. Those for iOS and Android memory are also in
+The quotes are cited above by number. Of them, 1a, 1b, 1d′, 2a and 3l′ are also in
 [`../../client/evidence/raw/memory-window-by-device-sources.md`](../../client/evidence/raw/memory-window-by-device-sources.md)
-§8–§9.
+§8–§9; this page is the home of the rest.
 
 * 1a `developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.kernel.increased-memory-limit`:
   "An increased memory limit is only available on some device models. Call the os_proc_available_memory function to
