@@ -1,4 +1,4 @@
-"""deploy/compose.yml as docker compose resolves it, alone and with compose.host.yml."""
+"""deploy/compose.yml as docker compose resolves it, alone and with compose.host.yml, every profile on."""
 import json
 import subprocess
 import unittest
@@ -9,7 +9,7 @@ DEPLOY = Path(__file__).resolve().parent
 
 def services(*files: str) -> dict:
     args = [a for f in files for a in ("-f", str(DEPLOY / f))]
-    out = subprocess.run(["docker", "compose", *args, "config", "--format", "json"],
+    out = subprocess.run(["docker", "compose", *args, "--profile", "*", "config", "--format", "json"],
                          check=True, capture_output=True, text=True).stdout
     return json.loads(out)["services"]
 
