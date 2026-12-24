@@ -92,7 +92,7 @@ Two sheets are not a survey: no source found counts the systems on installed rea
 Apple, <https://developer.apple.com/support/app-store/>, "As measured by devices that transacted on the App Store on June 7, 2026":
 "79 [%] of all devices use iOS 26", "86 [%] of all devices introduced in the last four years use iOS 26"; iPad: "68 [%] of all
 devices use iPadOS 26". The page's figures were read without their percent signs. So about one iPhone in five runs iOS 18 or older
-(*derived*). Apple publishes no finer split, and a counter that reads the user agent cannot give one (below).
+(*derived*). Apple publishes no finer split; our own count gives the major version of Safari on iOS, which is the system's (below).
 
 ## What no source covers
 
@@ -105,7 +105,7 @@ devices use iPadOS 26". The page's figures were read without their percent signs
 ## Our own readers
 
 **What a visit report records** (`client/viewer/telemetry.js` `deviceOf`; `docs/adr/telemetry-in-production.md` §8): the engine and its
-major version, the system's family (`android`, `ios`, `windows`, `macos`, `linux`, `other`), whether the user agent says mobile, cores,
+major version, the system's family (`android`, `ios`, `windows`, `macos`, `linux`, `other`), whether it is a phone or tablet, cores,
 memory, link, screen and renderer kind. A report is sent only by a reader who chose *Send*, or by a lab run; each page load is a new
 `visit`, and nothing links two, so the count is of **visits, not readers**: a reader who opens ten series weighs ten.
 
@@ -118,21 +118,34 @@ docker compose exec server sh -c 'cat /reports/visits*.log' | python3 -I deploy/
 It keeps each visit's last line (its fullest), leaves out `team` visits and lines that do not parse (and says how many), and prints
 the share of visits by system and kind (phone or tablet, computer) and by engine and major version. Tested on synthetic lines shaped as
 `server/src/transport/reports.rs` writes them (`deploy/visit_devices_test.py`, in the gate; four mutants of the script each failed it).
-It reads `visits.log`, nginx's file before the server kept reports, with the day files.
+It reads `visits.log`, nginx's file before the server kept reports, with the day files. A visit reported by a page served before 2026-12-24's `deviceOf`
+change carries the old reading of Apple's devices (below), and nothing in its report tells which: count such a log as Macs and iPads
+together under `macos / computer`, and `webkit 18` on `ios` as iOS 18 or later.
 
-**What the count gets wrong today** (*theory*, from the sources and the code; not run on a device):
+**Apple's devices** (*theory*, from the sources and the code; not run on a device). Two ways a user agent misplaces them, both
+handled in `deviceOf` since 2026-12-24 (`client/viewer/telemetry.test.mjs`, the agents below):
 
-* **An iPad is counted as a Mac computer.** "With the exception of iPad mini, Safari on iPad will now send a user-agent string that
-  is identical to Safari on macOS" (<https://webkit.org/blog/9674/new-webkit-features-in-safari-13/>, 2019-12-20). `deviceOf` reads the
-  user agent alone, so an iPad's visit lands in `macos / computer`.
-* **An iPhone on iOS 26 is counted as iOS 18.** "Safari now reports a frozen OS version in its user agent string on iOS 26 and
+* **An iPad sends the Mac's agent.** "With the exception of iPad mini, Safari on iPad will now send a user-agent string that
+  is identical to Safari on macOS" (<https://webkit.org/blog/9674/new-webkit-features-in-safari-13/>, 2019-12-20), e.g.
+  `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15`
+  (<https://nielsleenheer.com/articles/2025/the-user-agent-string-of-safari-on-ios-26-and-macos-26/>, 2025-09-08). A Mac agent with
+  `maxTouchPoints` above 1 is counted `ios`, phone or tablet: "Desktop computers without a touchscreen (Mac, Windows and Linux) return
+  0 while smartphones (Android and iOS) typically return 5" (<https://developer.mozilla.org/en-US/docs/Web/API/Navigator/maxTouchPoints>,
+  modified 2026-04-08). That no Mac has a touch screen is *theory* (no source found states it); a touch Mac would be counted an iPad.
+  A touch screen on Windows or Linux changes nothing: only a Mac agent is re-read.
+* **Safari on iOS 26 says iOS 18.** "Safari now reports a frozen OS version in its user agent string on iOS 26 and
   iPadOS 26, showing the last version released before iOS 26" (Safari 26.0 release notes,
-  <https://developer.apple.com/tutorials/data/documentation/safari-release-notes/safari-26-release-notes.md>, 2025-09-15). On iOS
-  `deviceOf` takes the major version from `OS (\d+)_`, so Safari on iOS 26 reports `webkit 18`. The share of iPhones is right; their
-  versions are not.
+  <https://developer.apple.com/tutorials/data/documentation/safari-release-notes/safari-26-release-notes.md>, 2025-09-15). WebKit bug
+  298717 (2025-09-11) quotes Safari on iOS 26 as `Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML,
+  like Gecko) Version/26.0 Mobile/15E148 Safari/604.1` and Chrome on it as `... CPU iPhone OS 26_0_0 like Mac OS X ...
+  CriOS/140.0.7339.122 Mobile/15E148 Safari/604.1`; a WebKit engineer there: "intentionally not 26, and it's planned to remain frozen
+  after that" (<https://bugs.webkit.org/show_bug.cgi?id=298717>). "Apple only changed the version number of Safari itself using the
+  `Version` token" (Leenheer, above). On iOS the major is now read from `Version/` where the agent has it, else from `OS`.
 
-Both are fixed by `deviceOf` alone; the fix and its review are queued in the work ledger. Until then, read `macos / computer` as Macs
-and iPads together, and `webkit 18` on `ios` as iOS 18 or later.
+What stays wrong: an iPad mini, or an iPad's Safari in a third of the screen ("will provide an iOS user-agent", the WebKit post above),
+is `ios` already. A browser on iOS 26 other than Safari that both freezes `OS` and sends no `Version/` would still read 18 (*theory*:
+none seen in the sources). The `mobile` flag is now true for every `ios` visit, so *phone or tablet* includes iPads; nothing tells an
+iPad from an iPhone.
 
 ## Verdict and its scope
 
