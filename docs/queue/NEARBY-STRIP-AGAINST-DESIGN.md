@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 02:21 UTC
-heartbeat: 2026-12-24 02:53 UTC
+heartbeat: 2026-12-24 02:58 UTC
 by: xD1rk9xH
-outputs: claude/nearby-strip-design d4557522d
+outputs: claude/nearby-strip-design, dad9fa091, PR 799
 
 ## Resume
 
@@ -13,3 +13,14 @@ outputs: claude/nearby-strip-design d4557522d
 2026-12-24 02:21 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-24: `claude/nearby-strip-design` dad9fa091, draft PR 799 into `claude/release-v0`; page `docs/client/evidence/nearby-window.md`.
+Promise written first (§1) and held at every frame, both ways and three jumps, W 4 to 50, g 1 and g 8, 9 588 places, by `window.test.mjs` (derived, node stand-in, no cache/link/paint).
+Release 8d8f81d40: g 1 matches everywhere; g 8 over W 1 224 places (store's floor of two groups, design), split by group count 1 582 (design, (c)), short 394 (fault: W 17-23, and W 49-50 never wants 48, 49), strays 48 (fault, (a): at the end 6 frames of the place before held).
+Fix, one rule for g 1 and g 8: the window in frames (`wantOrder` loses its group branch, `windowOf` replaces `decodedCount` and rests the run's lowest frame on a keyframe where the frames below are ahead), the downloader decodes a group only to its last frame wanted, the store's budget is W. Every place matches after it; never more than W held.
+No more decodes: a pass up then down at W 15, 34+40 -> 35+36; W 24, 26+32 -> 26+26. One cost: under g frames decoded twice once a pass at the series' top reading down. Reading down in groups the ahead count cycles 14..7 (10 promised): stated in the promise.
+8 mutants killed. Every node test the gate runs passes, comment budget and links pass; the full gate stops at the WASM client prerequisite here (gate.log), and no CI ran on this branch.
+(b) not reproduced: in the stand-in the reader outran only when decode was slower than the play (400 ms, one decoder), the same on both trees; ahead-first decode order tried, no change, not kept.
+Appended NEARBY-PLAY-TIME and its review: the product's play timed per stage, decode rate first.
+Read beside NEARBY-SMALL-WINDOW: its `?held=N` is in neither tree here; nothing of its scope taken.
+Owner: whether reading down in groups may hold a share other than 3:1 (the keyframe edge) rather than decode frames it lets go.
