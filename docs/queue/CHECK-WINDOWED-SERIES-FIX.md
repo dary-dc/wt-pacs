@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 00:42 UTC
-heartbeat: 2026-12-24 00:59 UTC
+heartbeat: 2026-12-24 01:12 UTC
 by: LEf8v1fm
-outputs: claude/check-windowed-series-fix 7d4622077, PR 786
+outputs: claude/check-windowed-series-fix 7d4622077, PR 786 (draft into claude/release-v0); CI claude/release-check-windowed-series-fix-ci run 51476367984
 
 ## Resume
 
@@ -14,3 +14,9 @@ outputs: claude/check-windowed-series-fix 7d4622077, PR 786
 2026-12-24 00:42 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. Plan (1), on #773's tip: `scripts/stacks_end_to_end.sh` has one grep for the new summary line, `client ts, nearby: W/W of n received, W exact,`. It claims the memory window of the default preset received and exact. Its header, its closing line and `docs/FIXTURES.md` §Stacks end to end now say "the memory window". Branch `claude/check-windowed-series-fix` 7d4622077, draft PR 786 into `claude/release-v0`.
+Plan (2) ruled out. Derived: 256 MiB holds 1024, 341 and 65 frames of these sets, which have 64, 64 and 56, so the window is each whole set. `judge` already fails a run whose fill is not the metadata's window, and already checks whole series on run_check's wide series.
+Mutants (measured, on a real `check.mjs` line in headless Chromium in this container; fixture: 40 frames of 160×160 whose metadata says 2048×2048 at 16 bits, a window of 32): the old grep is red and the new one green. With a frame dropped (31/32) or inexact (31 exact), the new grep is red.
+CI: gate run 51476367984, all parts green on the same tip. The product part printed "stacks end to end, the memory window exact in the view, of: usb_cine 64, usb_cine_rgb 64, dbts_a1 56". The gate fires only on `claude/release-*`, so the tip was also pushed to `claude/release-check-windowed-series-fix-ci`. The local gate could not run here: `wasm-pack` is missing, and the rule is not to install it (gate.log).
+For the owner: the release's end-to-end check of real ultrasound and breast-tomosynthesis series was failing only because it looked for the old wording of the viewer check's report. It now reads the new wording. For these three series the viewer's memory budget holds every frame, so every frame is still proven exact. Next, a later gather takes #773 and this fix together.
