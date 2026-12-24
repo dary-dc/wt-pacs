@@ -79,8 +79,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   removes that pause and changes nothing after it but Startup's overshoot, which starts sooner with more in flight. Evidence so far: the browser's late first image gone on two shaped
   cells, the native client's slow first frame gone emulated (**measured**, two lab-only studies); against the release's
   build on a shallow queue and on 1 % loss, first image ~200 ms and fill 20 % sooner, but 0.03–0.11 more bytes sent for
-  each byte needed than the release's 1.28–1.37×: not recommended as is (**measured**, one runner, 40 ms). Decides: the
-  same cells under `bbr-bound`'s loss bound, or the owner's word. [`evidence/bbr-clock-at-start.md`](evidence/bbr-clock-at-start.md).
+  each byte needed than the release's 1.28–1.37×: not recommended as is (**measured**, one runner, 40 ms); under
+  `bbr-bound` the extra shrinks to −0.06–+0.03× but is not gone, and against the release the pair gives the first image
+  0.16–0.22 s sooner on 0.14–0.28× fewer bytes but a 17 % slower fill at 1 % loss (**measured**, the same rig). Decides:
+  T1 (the controller), or the owner's word. [`evidence/bbr-clock-at-start.md`](evidence/bbr-clock-at-start.md) §5, §8.
 * **The target links.** Six profiles (home, enterprise and public Wi-Fi, LTE, 5G sub-6 and mmWave) from published
   measurements, with the regime per profile derived: the optimal-quality view decode-bound on a phone above
   ~83 Mbit/s, HTJ2K wire-bound almost everywhere if its phone decode keeps the cloud's ratio (unmeasured).

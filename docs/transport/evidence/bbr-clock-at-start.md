@@ -275,7 +275,7 @@ traces and the reading: `claude/bbr-start-for-release-run:lab/bbr-start/rows/` (
   again), drops 334 against 278 and 356 against 274 (test (4) fails at `300-40-l1`, passed in §5).
 * **Bytes by kind**, sent for each byte needed, REL / FIX / REL-B / FIX-B: `1000-40-q10` plain 1.234 / 1.254 / 1.116 /
   1.133×, jump 1.524 / 1.650 / 1.368 / 1.431×; `300-40-l1` plain 1.218 / 1.307 / 1.029 / 1.048×, jump 1.584 / 1.466 /
-  1.281 / 1.293×. The bound sends 0.12–0.28 less for each byte needed than the release's `bbr`, with or without the patch.
+  1.281 / 1.293×. Each bound arm sends 0.16–0.30 less for each byte needed than its build under `bbr`.
 * **The one FIX-B visit read as ProbeRtt** (`300-40-l1`, round 8, jump) is the limit §7 names: its window fell to 4 800 B
   at 82 ms, after 46 packets lost against 1 301 delivered in its first round (3.4 %, over the bound's 2 %), so the bound's
   cap went to its floor of 4 packets. *Derived from its trace*, not ProbeRtt: the patched BBR has none in its 40 traced
