@@ -16,6 +16,7 @@ def med(xs):
 
 def run(r):
     n, step = r["n"], r["step_ms"]
+    g = int(r["label"].split()[1][1:])
     cine = r["cine"]
     ticks = {c["i"] % n: c["tick"] for c in cine}
     reader = sorted((c["tick"], c["i"] % n) for c in cine)
@@ -50,6 +51,8 @@ def run(r):
             "ack": acks[x["i"]] - x["t"] if x["i"] in acks else None,
             "ready_vs_tick": x["t"] - ticks[i] if i in ticks else None,
             "behind_at_dispatch": i < (at(s["dispatched"]) if at(s["dispatched"]) is not None else -1),
+            # Its whole group passed too: no frame ahead needs it as a reference.
+            "group_behind_at_dispatch": i - i % g + g - 1 < (at(s["dispatched"]) if at(s["dispatched"]) is not None else -1),
         })
     played = [x for x in split if x["ready_vs_tick"] is not None]
     return {
@@ -58,6 +61,7 @@ def run(r):
         "refill_decode_ms": med([d for f in r["refills"][1:] for d in f["decode_ms"]]),
         "steps": len(cine), "late": len(late), "skipped": skipped, "worst_ms": round(max((c["end"] - c["tick"] for c in cine), default=0)),
         "decoded_in_play": len(split), "decoded_behind": sum(x["behind_at_dispatch"] for x in split),
+        "group_behind": sum(x["group_behind_at_dispatch"] for x in split),
         "landed_after_tick": sum(x["ready_vs_tick"] > 0 for x in played),
         **{f"{k}_ms": med([x[k] for x in split if x[k] is not None]) for k in ["cache_read", "hand_over", "to_decoder", "decode", "to_view", "ack"]},
         "steps_late": sum(w is None or w > LATE_MS for w in r["step_waits"]), "step_worst_ms": max((w for w in r["step_waits"] if w is not None), default=None),
@@ -79,9 +83,9 @@ def main():
     cells = defaultdict(list)
     for r in rows:
         cells[r["label"]].append(r)
-    print("\ncell\truns\tlate ticks\tskipped\tdecoded behind\tlanded after its tick\trefill /s\tdecode ms\thand-over ms\tcache read ms\tlate key steps")
+    print("\ncell\truns\tlate ticks\tskipped\tdecoded behind\tits group behind\tlanded after its tick\trefill /s\tdecode ms\thand-over ms\tcache read ms\tlate key steps")
     for label, rs in sorted(cells.items()):
-        print("\t".join(map(str, [label, len(rs), [r["late"] for r in rs], [r["skipped"] for r in rs], [r["decoded_behind"] for r in rs],
+        print("\t".join(map(str, [label, len(rs), [r["late"] for r in rs], [r["skipped"] for r in rs], [r["decoded_behind"] for r in rs], [r["group_behind"] for r in rs],
                                   [r["landed_after_tick"] for r in rs], med([v for r in rs for v in r["refill_per_s"]]),
                                   med([r["decode_ms"] for r in rs]), med([r["hand_over_ms"] for r in rs]), med([r["cache_read_ms"] for r in rs]), [r["steps_late"] for r in rs]])))
 
