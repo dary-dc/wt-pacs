@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 04:03 UTC
-heartbeat: 2026-12-24 04:03 UTC
+heartbeat: 2026-12-24 04:07 UTC
 by: Jz7fcvda
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings to docs/queue/SIMPLIFY-SEARCH-12-24-REVIEW/findings.md; blockers append
 
 ## Resume
 
+2026-12-24 04:07 UTC: 04:30 UTC: every citation of the page read at a4172890d; B1 (item 3 self-inconsistent: lab overlay needs nginx's exact locations it removes; check_equivalence.sh, server_start_test.sh, README omitted), m1-m7. Next: findings.md, fix rows appended, done.
 2026-12-24 04:03 UTC: claimed. Next: the brief.
 
 ## Result
