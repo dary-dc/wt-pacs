@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | ONE-DOWNLOADER-RECOUNT-REVIEW | 12-23 23:48 | ONE-DOWNLOADER-RECOUNT done | blind, §Reviews | 12-28 12:00 |
 | BBR-START-FOR-RELEASE (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/bbr-start-for-release`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | BBR-START-FOR-RELEASE-REVIEW | 12-23 23:48 | BBR-START-FOR-RELEASE done | blind, §Reviews; not merged | 12-28 12:00 |
+| BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:45 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
+| BBR-START-UNDER-BOUND-REVIEW | 12-24 02:45 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
 | PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | PATCH-APPLY-SILENT-FIX-REVIEW | 12-24 01:30 | PATCH-APPLY-SILENT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
@@ -5474,3 +5476,22 @@ claim withdrawn; the config named as owed in §10.4 step 1. m1 to m3 if they cos
 ### REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 2026-12-24)
 
 Blind, §Reviews: B1 and B2 closed in place, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 2026-12-24)
+
+*Found (measured, `docs/transport/evidence/bbr-clock-at-start.md` §5 on `claude/bbr-start-for-release`, run 51472440463):*
+against the release, the clock-at-start patch gives the first image ~200 ms and the fill 20 % sooner on `1000-40-q10` and
+`300-40-l1`, but sends 1.387× and 1.398× the bytes needed against the release's 1.275× and 1.369×: its Startup overshoots
+sooner, and quinn's BBR does not leave Startup on loss. Both builds already resend a quarter to a half. *Decides:* whether
+the patch goes into the release under the controller option that bounds that overshoot (`bbr-bound`, BBRv3's loss bound),
+or the overshoot is the controller's question (T1) and the patch waits for it. *Plan, simplest first.* (1) No new code but
+an arm's server flag: on the run branch, arms REL, FIX, REL-B and FIX-B (the two builds with `--congestion bbr-bound`),
+`run.mjs` passing an arm's extra server arguments. (2) A new section of the page, pushed before the first counted run:
+the same two cells, rig, seed form, readings and six tests, FIX-B against REL-B and FIX-B against REL; predictions from §5.
+(3) Smoke, then the counted run; the section's verdict, the design's line, the line doc. *Checked by:* `read.py`'s tests
+extended to four arms and mutated; the bound's arms' banners read `congestion=bbr-bound`. In the Result: the bytes for each
+byte needed per arm and cell, one line, and the first image's gain under the bound, one line.
+
+### BBR-START-UNDER-BOUND-REVIEW
+
+Blind, §Reviews.
