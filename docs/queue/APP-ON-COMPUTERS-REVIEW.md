@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:29 UTC
-heartbeat: 2026-12-24 21:29 UTC
+heartbeat: 2026-12-24 21:31 UTC
 by: qb75cjie
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ recommendation), m (minor), n (note). Blockers append a fix row and its review t
 
 ## Resume
 
+2026-12-24 21:31 UTC: 2026-12-24 21:40 UTC: all 36 source quotations S1–S15 found verbatim on the live pages (fetched to scratch); m1 S5 says nothing of per-user, names MSIX. Next: the measured claims at their cited pages (engines.md, client/design.md, ios-shell.md, routes-compared.md, decision.md §4, README Open 1, readers-devices.md).
 2026-12-24 21:29 UTC: claimed. Next: the brief.
 
 ## Result
