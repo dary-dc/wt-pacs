@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -25,6 +25,8 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+
+12-24: the downloader's per-frame `mediaReads` and first-frame start stamps move to its `telemetry` reply (`claude/lab-stamps-out`, a draft into `claude/release-v0`).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
