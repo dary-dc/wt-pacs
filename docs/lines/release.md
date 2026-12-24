@@ -78,13 +78,13 @@ load. *Never run*: Firefox, WebKit.
 tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
 join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
 
-**Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
+**Merged.** The owner's "merge #509" (12-17): `main` had gained PR 566, so `main` was merged into this branch
 (`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
-(a merge commit would have no images, `deploy.sh` pulls by commit). PR 509 merged 23:41 UTC; its body is RELEASE-SUMMARY's.
+(a merge commit would have no images, `deploy.sh` pulls by commit). PR 509 merged 23:41 UTC.
 
 ## In flight
 
-* **Safari on the release** (12-24, draft PR 787): a real Mac or iPhone check owed first ([`evidence`](../client/evidence/safari-draws-the-release.md) §6).
+* **Safari** (PR 787): a real Mac or iPhone check owed ([evidence](../client/evidence/safari-draws-the-release.md) §6).
 
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
@@ -93,7 +93,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
-  (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
+  (12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
   by-hand's `INNER` goes once 772's image is out.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
