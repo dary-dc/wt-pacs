@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 03:21 UTC
-heartbeat: 2026-12-24 03:21 UTC
+heartbeat: 2026-12-24 03:24 UTC
 by: s4WM9jAX
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" (not merged) or fix rows appended with the
 
 ## Resume
 
+2026-12-24 03:24 UTC: 03:50: pre-registration holds (827e9a812 pushed 02:24:36, first row 02:46:08, rig and §0 unchanged after); table recomputed from rows (all cells match); next: the formula 430+1.08x, cine add 130-350, P3's 'no exception' scope, §5 fields' timing, then findings
 2026-12-24 03:21 UTC: claimed. Next: the brief.
 
 ## Result
