@@ -4,6 +4,16 @@ heartbeat: 2026-12-24 15:24 UTC
 by: qmJiT1eS
 outputs: (none yet)
 
+## Plan
+
+Decided: whether `claude/native-shared-switch-parts` at e7f5e5df7 (fix 496d2799b) is ready to merge. Checked, simplest first:
+1. Nothing outside the brief changed: the diff of 496d2799b and e7f5e5df7 against their parent, read file by file.
+2. The cause shown: the relay-drop rows (mech-runs.tsv, cause-runs-*.tsv) recomputed; the protocol commits (dcea2d291, e3b62b310) older than the first counted row.
+3. The counts rerun interleaved: before and after built here, `SWITCH-CLIENT-RECONNECT-SILENCE/runs.py` (1 3), plus the mechanism count by `mech.py` if it runs within the row's time.
+4. The mutant redone (the read hook's silence restart removed fails the test); the 4 MiB buffer reverted shows drops again.
+5. The simpler form looked for (a larger silence; the buffer size; where it is set).
+Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-24 15:24 UTC: claimed. Next: the brief.
