@@ -66,8 +66,9 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
-  by our metrics, the ideal a list as ranges, unheld on `stopped()`; its trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
-  §7: one form, ranges (the window exact, the rest two ranges); today's frames land in fours on r150, cause owed.
+  by our metrics, neither chosen (A held best by slowest step, its hold rig-tuned); the ideal, ranges
+  unheld on `stopped()`, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
+  §7: one form, ranges; today's frames land in fours on r150, cause owed.
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
@@ -140,5 +141,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
-`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): rows
+`…/phone-rows/raw/2026-12-10/sitting-cellular/`, record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
