@@ -217,3 +217,34 @@ container), so the way back needs none. **The mutant**, the update's new line re
 (`claude/host-by-hand-fix-mutant-profile`, run 51418477802, one Ubuntu-nginx runner): red at the first `profile new`,
 the updated server holding the marked profile. **Limits:** as above; the profiles differ by the mark, not by a call the
 server needs, so a `NEW` denied a call under `OLD`'s profile is *theory*.
+
+
+## The reports with no hop (2026-12-24)
+
+**Decides:** whether the page can drop `INNER`, the site's plain listen on `127.0.0.1` that carried the reports' hop,
+now that the web image's receiver makes none. **Found:** from 8d8f81d40 the image's `visit-report.conf` reads a report's
+body for `proxy_pass` to `visit_report_body`, an upstream marked `down`, and logs it from the 502's `error_page`, 204
+(`docs/adr/telemetry-in-production.md` §4); the page still rendered `listen 127.0.0.1:INNER` and rewrote the hop's port.
+**Changed:** `INNER` and its rewrite gone; the site's one listen is `LISTEN ssl` (`HTTP_LISTEN`), `TLS_LISTEN` the `H2`
+and certificate lines alone; step 1 checks 4433 alone and adds `upstream visit_report_body` to the names the host must
+not have; `COMMIT` is 8d8f81d40 or later. **Protocol:** the sections above's, `NEW` = 8d8f81d40, `OLD` = d38be878b
+(its receiver still hops); after the way back to `OLD` one team's report must not be 204 and must not be kept, then the
+second update's two reports kept as before; on the ARM64 runner the host's own nginx answers on `127.0.0.1:8765` with
+its own access log, and no report under `NEW` may add a line to it. Run 51508537986 at `58a49f944` (the first, 51508124300
+at `fe4a9c5ea`, red on the three x86-64 runners in the proof's own count of that log where there is none); raw rows
+`claude/work-ledger`, `docs/queue/BY-HAND-NO-INNER/run-51508537986/`.
+
+| runner | nginx | `VISIT_REPORTS` | host's 8765 | under `NEW`: kept, hops to 8765 | back on `OLD`: a team's report | Chromium, WT and WS | host after undo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| x86-64 | 1.24.0, Ubuntu's | 1 | none | as expected, 0 | 502, not kept | 3/3 exact, each | as found |
+| ARM64 | nginx.org mainline | 1 | the host's | as expected, 0 | 200 from the host's 8765 (1 hop), not kept | not run | as found |
+| x86-64 | 1.28.0, no HTTP/2 | 1 | none | as expected, 0 | 502, not kept | 3/3 exact, each | as found |
+| x86-64 | 1.24.0, Ubuntu's | 0 | none | `/visit-report` 404 | 404 | not run | as found |
+
+All *measured*; the rendered site has one `listen` (`443 ssl`) on each; the other site gave one answer throughout; 4.2–4.3 s
+from `docker stop` to `healthy` at each update. **The mutants**, one runner each on its own branch: the plain listen
+kept on `127.0.0.1:8765` beside the host's own 8765 (`claude/host-by-hand-no-inner-mutant-listen`, run 51508562333,
+ARM64) green, so the listen carried nothing the reports need; `NEW` an image whose receiver still hops, f893d7743
+(`claude/host-by-hand-no-inner-mutant-receiver`, run 51508566901, x86-64 1.24.0) red at the first team's report under
+`NEW`, not 204. **Limits:** as above; the old receiver's failure on the way back is the proof's `OLD`, installed by this
+page; a host whose site an older page rendered keeps that file, and its way back is not run.
