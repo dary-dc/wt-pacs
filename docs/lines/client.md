@@ -27,7 +27,7 @@ its last commit `23367a270`, tag `view/page-last`.
 12-22: the reviewed client fixes (§PRs, the gathered row) are on `claude/release-gather-fixes` (`release.md` §In flight). Branches named here and outside `claude/release-v0` wait for the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-12-23: the viewer check expects the preset's window: `claude/check-windowed-series`, draft into `claude/release-v0`.
+12-24: the viewer and stacks checks expect the preset's window: `claude/check-windowed-series-fix`, a draft on #773.
 
 **Known, not carried by a row:**
 
