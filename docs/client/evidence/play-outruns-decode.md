@@ -133,11 +133,12 @@ ms); at G 1, 4 skipped ticks in 2 of 4 runs and 4 late key steps in one (77 to 1
 once, so a frame read from the cache waits 144 to 347 ms for one (0 on the branch, whose fix is PR 799). **At G 1 the
 queue is not the cause**: `wholeGroups` returns its input unchanged at G 1 on both trees and the hand-over is 0 ms;
 in its two runs with skips the view worker's clock fired over 220 ms apart 20 times (222 to 311 ms) against its 200
-(*derived* from the cine's `tick`s): the clock was late, and a skip is its catch-up; why, and whether the branch differs there, four
-runs a tree cannot show (0 of 4 against 2 of 4): *not explained*, and its rerun is §Addendum. So the play the owner saw
+(*derived* from the cine's `tick`s): the clock was late, and a skip is its catch-up. Rerun 12 runs a tree (§Addendum),
+the branch was as late as the release (3 late runs each, none with its frame owed): the one core's clock and thread, on
+both trees. So the play the owner saw
 outrun is **decode-bound** (outcome A) in what these runs can show: where decode does not beat the play, the release
-and the branch fall behind alike; where it beats it, the release alone was late, at G 8 by its queue and at G 1 for a
-reason not yet shown. What it leaves open is the owner's machine's decode rate, which no run here measured. Scope: one series
+and the branch fall behind alike; where it beats it, the release alone was late at G 8, by its queue, and at G 1 both were
+now and then, by the one core's clock, with every frame ready. What it leaves open is the owner's machine's decode rate, which no run here measured. Scope: one series
 (2560 × 3328, 10 bits), loopback, every frame in the cache, a software decode of about 85 ms a frame, Chromium headless,
 one 4-core container with the browser on four cores or one; one core stands in for a slower machine and its times are
 not any phone's.
@@ -168,6 +169,25 @@ runs at one-sided Fisher's exact p < 0.05 (of 12 against 12: 5 against 0, 6 agai
 the trees differ in the window's order and size): D. Late runs on both trees at rates within each other's range, no
 late step owed. **Refuted by** E, F or G.
 
+### Addendum's results (2026-12-24, 24 runs, protocol at `d15e0e358`)
+
+*Measured*, every run counted, none void, on a 4-core container of the same kind (Xeon at 2.10 GHz, slower than the
+first's 2.30: the rate alone was 7.7 to 9.6 frames a second against the play's 5, so decode still beats the play by
+1.5 to 1.9); one pilot not counted. Rows: [`raw/play-outruns-decode/g1-rerun.jsonl`](raw/play-outruns-decode/g1-rerun.jsonl),
+read by `summary.py`.
+
+| tree | late runs | clock fired late (ticks, runs) | worst, ms past due | skipped | late steps (runs) | slowest step ms | late steps owed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| release | 3 of 12 | 2 in 2 | 60 | 0 | 6 (1) | 244 | 0 |
+| branch | 3 of 12 | 29 in 3 | 234 | 2 (1 run) | 0 | 36 | 0 |
+
+**Verdict** (outcome **D**, as predicted): the trees do not differ (3 late runs against 3, one-sided Fisher's exact
+p = 0.68 either way), and no late step was owed (none had its frame land after its key), and every skip
+followed the clock firing a period past due. On one core the view worker's clock and thread are late now and then on
+either tree, with every frame ready; the order is not the cause. The first run's 2 of 4 against 0 of 4 at G 1 was
+this, on the release by chance. Scope: the cell above only, one series, one container of each kind, one core standing
+in for a slower machine; no time here is a phone's.
+
 ## Limits
 
 One fixture, one container; one core is a stand-in for a slow decoder, not a measured device. The key steps are timed
@@ -186,7 +206,7 @@ those asked still owed, all of them on the device. So the explanation these runs
 machine decoded more slowly than the play, not a fault in the order; they do not show it, because your machine's decode
 rate was not measured, and the measurement that would is the same refill timed on your machine (its frames decoded a
 second, `refill_per_s`). By arithmetic, not by a run, a larger memory window would only delay the outrun, and faster
-decoding (the hardware's) is what removes it. On one processor stepping at half that speed, the release alone was
-sometimes late: in groups of 8, because it queues whole groups for one decoder, which the fix under review removes;
-with every picture its own group, its play's clock itself fired late, for a reason not yet found, and a rerun with
-more plays of each is under way to say whether the fix differs there.
+decoding (the hardware's) is what removes it. On one processor stepping at half that speed, a play was sometimes
+late: in groups of 8 on the release alone, because it queues whole groups for one decoder, which the fix under review
+removes; with every picture its own group, a rerun of twelve plays each showed the release and the fix late equally often,
+always with the picture ready and the play's own clock or the processor late, so nothing there is the order's to fix.

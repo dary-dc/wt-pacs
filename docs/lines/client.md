@@ -28,7 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
-12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (PR 799; B1, M1 fixed, review owed); play decode-bound ([`play-outruns-decode.md`](../client/evidence/play-outruns-decode.md), `claude/nearby-play-time`, #809).
+12-24: *nearby*'s window in frames, PR 799 (B1, M1 fixed, review owed); play decode-bound, G 1's lateness both trees' ([`play-outruns-decode.md`](../client/evidence/play-outruns-decode.md), #809, fix review owed).
 
 **Known, not carried by a row:**
 

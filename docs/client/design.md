@@ -150,8 +150,8 @@ Three edges the release ships with, documented and not fixed (the owner, 2026-12
   `claude/nearby-strip-design`, not merged: the window is counted in frames.
 * **A play that outruns the decoded frames** is decode-bound: where the decoders prepare about as many frames a second
   as the play shows, release and fix fall behind alike (a larger window only delays it, *derived*); where they prepare
-  more, the fix was never late, the release was, at g 8 by its whole-group queue and at g 1 by a late clock, its cause
-  open (corrected 2026-12-24) (*measured*, one 4-core container, `dbts_b1` at G 8 and G 1, four cores or one,
+  more, the release alone was late at g 8, by its whole-group queue, and at g 1 both were alike, by a late clock with
+  every frame ready (corrected 2026-12-24) (*measured*, one 4-core container, `dbts_b1` at G 8 and G 1, four cores or one,
   [`play-outruns-decode.md`](evidence/play-outruns-decode.md)). The reader's machine's decode rate is not measured.
 * **On demand's fast scroll.** Under *on demand*, with every frame already kept coded on the device, a scroll faster
   than the decoder: (1) each step sends its own frame as the want, and `#arrived` in `client/view/controller.js` paints
