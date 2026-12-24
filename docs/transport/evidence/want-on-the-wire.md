@@ -53,10 +53,12 @@ reader's of `dbts_b1`; the cloud container's times are quoted only between inter
 **Measured, each visit.** The wait of each step (input to its frame shown); messages and bytes up, by kind (the
 downloader's tally of what it sent, the 4 B length counted); the server's frames and frame bytes written in the
 session and, of them, written more than once (a lab tally in the pipeline, logged at the session's end). **Bytes
-sent for each byte needed**, x, is frame bytes written over the frame bytes the downloader took (its `arrivals`:
-each frame once, a copy that lands after it is dropped). *Amended 2026-12-24 before the counted rows:* the protocol
-first divided by the distinct frames written; a smoke visit (A, JUMP) wrote 21 distinct frames of which the
-downloader took 17, so that ratio would hide frames written and never taken.
+sent for each byte needed**, x, is frame bytes written over the bytes of the distinct frames written. *Amended
+2026-12-24 before the counted rows, and the amendment withdrawn after them:* it divided by the frame bytes the
+downloader took (its `arrivals`), because a smoke visit (A, JUMP) wrote 21 distinct frames of which the downloader took
+17. Those four were frames still on their way when the downloader's tally was read, one second after the last step
+(at most `askDepth` asks), not frames never taken: the session's tally is read when it ends, later. So x is the
+pre-registered ratio again; the other is kept in the summary as *x taken*, high in both arms by those frames.
 
 **Predictions** (*theory*):
 
@@ -95,3 +97,60 @@ which times the link by a list's frames (`goodput`, set in `fillHandlers`), so i
 native clients. Of the server's 41, 9 are `cfg` lines a product would not have. **Not in the 117:** the fill reader
 (`FillReader`, about 100 lines of `read_path.rs`, and its branch in the pipeline), which could go too if the walk
 read every frame by name, as it does here (the tile reader); whether it should is the read path's question.
+
+### The measurement (2026-12-24, the rows at `7fe5090c2`)
+
+48 visits, 4 rounds of each link, cell and arm, at `3f6551917`, interleaved; none failed, none VOID (the relay's own
+timing check). Two earlier starts were stopped and their rows set aside, not counted: the server's tally of a session
+was read before that session had ended, so it was another visit's (the rig now reads it before the relay goes, up to
+90 s). Medians of 4 (*measured*; [`lab/want-message/rows/counted.jsonl`](../../../lab/want-message/rows/counted.jsonl),
+`python3 lab/want-message/summary.py`):
+
+| link | cell | arm | wait, ms | slowest step, ms | messages up | bytes up | x |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 | JUMP | A | 1 460 (899–2 770) | | 6 | 222 | 1.000 |
+| r40 | JUMP | C | 899 (896–2 197) | | 1 | 35 | 1.000 |
+| r40 | RETURN | A | 12 205 | 1 086 | 20 | 740 | 1.000 |
+| r40 | RETURN | C | 25 884 | 5 345 | 27 | 938 | **1.498** (1.461–1.534) |
+| r40 | SCROLL | A | 26 524 | 854 | 35 | 1 295 | 1.000 |
+| r40 | SCROLL | C | 48 848 | 5 328 | 35 | 1 225 | **1.505** (1.505–1.526) |
+| r150 | JUMP | A | 3 466 (3 444–3 557) | | 8 | 296 | 1.000 |
+| r150 | JUMP | C | 3 852 (3 252–4 248) | | 1 | 35 | 1.000 |
+| r150 | RETURN | A | 13 782 | 2 772 | 20 | 740 | 1.000 |
+| r150 | RETURN | C | 27 559 | 5 422 | 27 | 938 | **1.512** (1.461–1.534) |
+| r150 | SCROLL | A | 26 922 | 3 270 | 35 | 1 295 | 1.000 |
+| r150 | SCROLL | C | 49 939 | 5 558 | 35 | 1 225 | **1.525** (1.505–1.546) |
+
+*Wait*: JUMP the jump's, RETURN and SCROLL the sum of their steps (RETURN's turn back to 3 found its frame held in
+both arms, 21–24 ms). *Messages and bytes up*: sent from the first step to one second after the last. In C a RETURN
+visit wrote 16–18 frames twice and a SCROLL visit 25–27; in A none, in any cell.
+
+**Against the predictions.** x on JUMP 1.00 in both: holds. A's x on RETURN and SCROLL at most 1.05: holds (1.000).
+**C's x within the page's bound (1.05 at r40, 1.17 at r150): refuted**, 1.46–1.55 in every visit on both links,
+the same on both: what C writes again is not a round trip's bytes but what the transport holds written and unsent
+(*theory*, the protocol's alternative: Chromium's credit, a few frames of 2.15 MB). The JUMP tie within ±10 %:
+holds at r40 (C/A 0.62 on medians of a bimodal 899 ms or 2–2.8 s in both arms), misses at r150 (1.11; ranges
+overlap, 3 252–4 248 against 3 444–3 557). C not faster on RETURN and SCROLL: holds, it took twice as long (C/A
+2.0–2.1 and 1.84–1.86): each step's new want re-sent the frames on their way, and the next frame waited behind them
+(slowest step 5.3–5.6 s against 0.85–3.3 s). Messages: C sent one on JUMP (holds), but A sent 6 and 8 up to a second
+after the jump, not 8 or more (refuted at r40: the rest of the window's asks go later); on RETURN C sent more than A
+(27 against 20), on SCROLL the same (35), so C's one message a gesture is one message a step when the window moves.
+Bytes up: tens of bytes a message in both (C's want 35 B here, with a few ranges; A's ask 37 B), under 1.3 kB a
+visit, against 50–160 MB written.
+
+**Verdict** (scope: this fixture, the two relay links, headless Chromium in one 4-core cloud container, the *nearby*
+preset). On the count, C is as small as §5 says in the server (+41, −117) and in what it removes from the client
+(−142), but not in what it adds to the client (+46 against at most 37), and it leaves unbuilt the opening want, the
+*wider* preset's keep part and the WASM and native clients. On the wire, the second outcome: C without a memory
+that skips writes about half as many bytes again on every moving window, and doubles a scroll's wait; §7's withdrawal
+holds by measurement, and its bound was too low. Nothing in the product changes: C is lab-only behind its key and
+feature.
+
+**For the owner, in plain words.** We built the proposal's "send the whole want in one message" idea for real, behind
+a switch nobody else sees, and measured it against what ships. In code it is roughly what the proposal said: it would
+delete about 140 lines from the browser's downloader and about 120 from the server, while adding about 45 and 40 —
+somewhat more on the browser side than promised, with some pieces still unbuilt. On the network it is clearly worse:
+because the server keeps no record of what it already sent, each time the reader moves, the server sends again the
+images that were already on their way. Scrolling through a study sent about one and a half times the data and took
+about twice as long as today's messages. A jump at rest was the same either way. So the proposal was right to withdraw
+this idea, and today's messages stay.
