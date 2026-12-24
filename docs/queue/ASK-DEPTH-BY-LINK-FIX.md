@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-24 23:45 UTC
+heartbeat: 2026-12-24 23:47 UTC
 by: WwvXRR6Y
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 23:47 UTC: 23:47 UTC: 575b09006 on claude/ask-depth-by-link: estimator fixed (Tf = median gap in one fill run, RTT = min ask-to-head); tests bigFramesSharingTheLinkKeepFour and theAskDepthStopsAtTheServersSixteen, mutants (old estimator, clamp 64, trip to last byte, fixed 4) each fail. Next: rig on claude/ask-depth-by-link-metrics: add JUMP-after-SCROLL cell, pre-register a dated rerun section, run.
 2026-12-24 23:45 UTC: 23:45 UTC: brief read; on claude/ask-depth-by-link c8e60fe99. Finding (derived): the 'alone' ask is issued with 3 more in one loop, so its trip is RTT + 4 Tf = 0.15 + 4 x 0.84 = 3.5 s, as measured. Plan: RTT = min ask-to-head, Tf = median gap within one fill run (one stream); remove gaps/aloneMs/askedAlone. Next: code, tests (shared-link 2 MB, bound 16), push.
 2026-12-24 23:42 UTC: claimed. Next: the brief.
 
