@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:06 UTC
-heartbeat: 2026-12-24 02:25 UTC
+heartbeat: 2026-12-24 02:29 UTC
 by: 1C2vjExw
-outputs: claude/reports-in-server-build 8d0c61094
+outputs: claude/reports-in-server-build c4c194385
 
 ## Resume
 
+2026-12-24 02:29 UTC: All steps pushed c4c194385 incl. docs; 27 mutants caught (ledger docs/queue/REPORTS-IN-SERVER-BUILD/mutants.txt). Next: gate --brief --log ledger gate.log, line doc, draft PR into claude/release-v0, done.
 2026-12-24 02:25 UTC: Steps 1-5 pushed 8d0c61094: server, start, deploy, page, dev host, lab/visit-report/check.mjs passing (rows/check-1224-in-server.txt). Next: series-check.mjs run, shell mutants, docs (ADR §10 built, deploy/README §Visit reports, defaults, line doc), gate, PR.
 2026-12-24 02:19 UTC: Steps 1,2,4 pushed 2b6c75c54: server, start scripts, deploy (nginx receiver out, compose.web-host.yml behind WEB_HOST_NETWORK=1). Server mutants 13/13 caught (/tmp only, to copy to ledger). Next: page (telemetry.js/viewer.js reports_url), dev-server.py, lab/visit-report, browser checks, docs.
 2026-12-24 02:14 UTC: Step 1 pushed d2ceb17d0: websocket.rs on hyper, transport/reports.rs, --reports; 176 lib tests pass. Next: mutate the new tests; then step 2 (server-start.sh, series-root.sh reports_url), step 3 page, step 4 deploy, step 5 dev-server/lab check, docs.
