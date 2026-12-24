@@ -185,7 +185,7 @@ jobs:
             if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
             else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
           }
-          hops() { cat /var/log/nginx/host-8765.log 2>/dev/null | wc -l; }
+          hops() { if [ -f /var/log/nginx/host-8765.log ]; then wc -l < /var/log/nginx/host-8765.log; else echo 0; fi; }
           # A team's report and an automated one sent, none reaching the host's 8765; $1 the team's reports kept so far, none when the page offers none.
           reports() {
             local want=204 before; [ "$VISIT_REPORTS" = 1 ] || want=404
