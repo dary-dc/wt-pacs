@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 15:36 UTC
-heartbeat: 2026-12-24 16:00 UTC
+heartbeat: 2026-12-24 16:05 UTC
 by: n1AFrUyh
 outputs: claude/redial-fill-once 462e0f0d6
 
 ## Resume
 
+2026-12-24 16:05 UTC: Counted run started at protocol 462e0f0d6 (+ dfabd2a27, a failure reason in rows): lab/redial-fill-once/cells.sh lab/redial-fill-once/rows/rows-1224.jsonl 10 1224 (resumes by seed). Uncounted pilot: REL 1.083x, FIX 1.000x. Next: summary.py, Results in the evidence page, design.md line, gate, draft PR into claude/release-v0.
 2026-12-24 16:00 UTC: Protocol pushed 462e0f0d6 (docs/client/evidence/a-run-waiting-on-a-dial.md, lab/redial-fill-once). Next: series-server release build (running), uncounted pilot, then lab/redial-fill-once/cells.sh rows.jsonl 10 1224 ; summary.py.
 2026-12-24 15:58 UTC: Test 7c14a4e83 + fix 25b868ea5 pushed on claude/redial-fill-once. Building series-server to measure bytes sent per byte needed REL vs FIX in Chromium over the real server (lab/redial-fill-once, adapted from lab/fill-cut); protocol page docs/client/evidence/a-run-waiting-on-a-dial.md pushed before counted runs.
 2026-12-24 15:56 UTC: Fix f04c01ae3's hunk alone at 1b-commit on claude/redial-fill-once; test passes, mutants fail (no issueFill: run never issued; release-v0: 13x). Next: bytes before/after on the product server (pre-registered page first), gate, PR.
