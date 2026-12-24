@@ -1,0 +1,53 @@
+# @mdn/browser-compat-data 8.1.14, 2026-12-17T13:17:50.108Z
+feature	chrome_android	webview_android	safari_ios	webview_ios
+api.Worker.Worker.ecmascript_modules	80	80	15 "Nested workers support was introduced in Safari on iOS 15.5." "Script loading in nested workers was introduced in Safari on iOS 16.4."	15 "Nested workers support was introduced in WebView on iOS 15.5." "Script loading in nested workers was introduced in WebView on iOS 16.4."
+api.OffscreenCanvas	69	69	16.4	16.4
+api.HTMLCanvasElement.transferControlToOffscreen	69	69	16.4	16.4
+api.OffscreenCanvas.getContext.webgl2_context	69	69	17	17
+api.WebGL2RenderingContext	58	58	15	15
+webassembly.fixed-width-SIMD	91	91	16.4	16.4
+webassembly.threads-and-atomics	88	False	15.2	15.2
+javascript.builtins.SharedArrayBuffer	89	False	15.2	15.2
+javascript.builtins.Atomics.wait	89	89	15.2	15.2
+api.crossOriginIsolated	87	87	15.2	15.2
+http.headers.Cross-Origin-Embedder-Policy	83	86	15.2	15.2
+http.headers.Document-Isolation-Policy	146	False	False	False
+api.VideoDecoder	94	94	16.4	16.4
+api.EncodedVideoChunk	94	94	16.4	16.4
+api.StorageManager.getDirectory	109	109	15.2	15.2
+api.FileSystemFileHandle.createWritable	109	109	26	26
+api.FileSystemFileHandle.createSyncAccessHandle	109	109	15.2	15.2
+api.StorageManager.estimate	61	61	17	17
+api.StorageManager.persist	55	55	15.2	15.2
+api.ReadableStream	43	43	10.3	10.3
+api.ReadableStream.transferable	87	87	27	27
+api.WebTransport	97	97	26.4	26.4
+api.WebTransport.getStats	160	160	26.4	26.4
+api.WebSocket.worker_support	18	4.4	5	5
+api.Performance.measureUserAgentSpecificMemory	89	89	False	False
+api.NetworkInformation.type	38	50	False	False
+api.WorkerNavigator.connection	38	50	False	False
+api.Navigator.deviceMemory	63 "From Chrome 147, reported values are 1, 2, 4, and 8." "Before Chrome 147, reported values were 0.25, 0.5, 1, 2, 4, and 8."	63 "From Chrome 147, reported values are 1, 2, 4, and 8." "Before Chrome 147, reported values were 0.25, 0.5, 1, 2, 4, and 8."	False	False
+api.Navigator.hardwareConcurrency	37	37	15.4 "The value of this property is clamped to 4 or 8 cores, to prevent device fingerprinting. See <a href="https://webkit.org/b/233381">bug 233381</a>."; 10.3-11	15.4 "The value of this property is clamped to 4 or 8 cores, to prevent device fingerprinting. See <a href="https://webkit.org/b/233381">bug 233381</a>."; 10.3-11
+api.Window.online_event	18	4.4	3	3
+api.Document.visibilitychange_event	62; 18 (partial) (prefixed) "The <code>onvisibilitychange</code> event handler property is not supported."; 33-62 (partial) "The <code>onvisibilitychange</code> event handler property is not supported."	62; 4.4 (partial) (prefixed) "The <code>onvisibilitychange</code> event handler property is not supported."; 4.4.3-62 (partial) "The <code>onvisibilitychange</code> event handler property is not supported."	14.5; 14-14.5 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>."; 10.3-14 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>." "Before Safari on iOS 14, the event does not bubble, so <code>document.addEventListener('visibilitychange', ...)</code> works, but <code>window.addEventListener('visibilitychange', ...)</code> does not."; 7-10.3 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>." "Before Safari on iOS 14, the event does not bubble, so <code>document.addEventListener('visibilitychange', ...)</code> works, but <code>window.addEventListener('visibilitychange', ...)</code> does not." "The <code>onvisibilitychange</code> event handler property is not supported."	14.5; 14-14.5 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>."; 10.3-14 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>." "Before WebView on iOS 14, the event does not bubble, so <code>document.addEventListener('visibilitychange', ...)</code> works, but <code>window.addEventListener('visibilitychange', ...)</code> does not."; 7-10.3 (partial) "Doesn't fire the <code>visibilitychange</code> event when navigating away from a document, so also include code to check for the <code>pagehide</code> event (which does fire for that case in all current browsers). See <a href="https://webkit.org/b/116769">bug 116769</a>, <a href="https://webkit.org/b/151234">bug 151234</a>, <a href="https://webkit.org/b/151610">bug 151610</a>, and <a href="https://webkit.org/b/194897">bug 194897</a>." "Before WebView on iOS 14, the event does not bubble, so <code>document.addEventListener('visibilitychange', ...)</code> works, but <code>window.addEventListener('visibilitychange', ...)</code> does not." "The <code>onvisibilitychange</code> event handler property is not supported."
+api.Document.freeze_event	68	68	False	False
+api.Window.pagehide_event	18	4.4	4.2	4.2
+api.Window.localStorage	18	4.4	3.2	3.2
+api.IDBFactory	25; 25-57 (prefixed)	4.4; 4.4-57 (prefixed)	8	8
+api.WebGL2RenderingContext.drawingBufferColorSpace	104	104	16.4	16.4
+api.WebGL2RenderingContext.drawingBufferStorage	122	122	False	False
+api.Window.devicePixelRatio	18	4.4	26.4; 2-26.4 (partial) "In Safari on iOS, the <code>devicePixelRatio</code> does not change when the page is zoomed. See <a href="https://webkit.org/b/124862">bug 124862</a>."	26.4; 2-26.4 (partial) "In WebView on iOS, the <code>devicePixelRatio</code> does not change when the page is zoomed. See <a href="https://webkit.org/b/124862">bug 124862</a>."
+api.Window.requestAnimationFrame	25; 18 (prefixed)	4.4; 4.4 (prefixed)	7; 6 (prefixed)	7; 6 (prefixed)
+api.DedicatedWorkerGlobalScope.requestAnimationFrame	69 "Not supported in nested Web Workers. See <a href="https://crbug.com/41483010">bug 41483010</a>."	67	16.4	16.4
+api.PointerEvent	55	55	13	13
+api.Element.setPointerCapture	55	55	13	13
+api.ResizeObserver	64	64	13.4	13.4
+api.Element.requestFullscreen	71; 18 (prefixed)	71; 4.4 (prefixed)	16.4 (partial) "Only available on iPad, not on iPhone." "Shows an overlay button which can not be disabled. Swiping down exits fullscreen mode, making it unsuitable for some use cases like games."; 12 (partial) (prefixed) "Only available on iPad, not on iPhone. Shows an overlay button which can not be disabled."	False
+api.Document.fullscreenEnabled	71; 25 (prefixed)	71; 4.4 (prefixed)	16.4 (partial) "Only available on iPad, not on iPhone." "Shows an overlay button which can not be disabled. Swiping down exits fullscreen mode, making it unsuitable for some use cases like games."; 12 (partial) (prefixed) "Only available on iPad, not on iPhone."	False
+api.WakeLock	84	84	18.4; 16.4-18.4 (partial) "Does not work in standalone Home Screen Web Apps. See <a href="https://webkit.org/b/254545#c32">bug 254545</a>."	18.4; 16.4-18.4 (partial) "Does not work in standalone Home Screen Web Apps. See <a href="https://webkit.org/b/254545#c32">bug 254545</a>."
+api.Navigator.sendBeacon	42 "Starting in Chrome 59, this method cannot send a <code>Blob</code> whose type is not CORS safelisted. This is a temporary change until a mitigation can be found for the security issues that this creates. For more information, see <a href="https://crbug.com/40087600">bug 40087600</a>."	40 "Starting in Chrome 59, this method cannot send a <code>Blob</code> whose type is not CORS safelisted. This is a temporary change until a mitigation can be found for the security issues that this creates. For more information, see <a href="https://crbug.com/40087600">bug 40087600</a>."	11.3	11.3
+api.Request.keepalive	66	66	13	13
+api.SubtleCrypto.digest	41; 37-41 (partial) "Before version 41, Chrome Android expected the <code>algorithm</code> parameter to be an object."	41; 37-41 (partial) "Before version 41, WebView Android expected the <code>algorithm</code> parameter to be an object."	7	7
+api.BroadcastChannel	54	54	15.4	15.4
+api.MessageChannel	18	4.4	4.2	4.2
