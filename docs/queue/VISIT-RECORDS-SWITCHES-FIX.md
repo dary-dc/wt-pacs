@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:34 UTC
-heartbeat: 2026-12-24 05:03 UTC
+heartbeat: 2026-12-24 05:04 UTC
 by: shHVMdzD
-outputs: claude/visit-records-switches, ddcc96e54, PR 798
+outputs: claude/visit-records-switches, 55c1e2ff1, PR 798
 
 ## Resume
 
+2026-12-24 05:04 UTC: pushed 55c1e2ff1 (also to claude/release-visit-records-switches): CI gate 51512496308 failed only check_links on the ADR's backticked path from VISIT-RECORDS-SWITCHES, fixed. Waiting on pair run 51514270835 and the new gate run
 2026-12-24 05:03 UTC: pushed ddcc96e54: pair run 51512374776 failed at the view's coding (runner ffmpeg has no libaom), now aomenc via brew aom; new breaks-pair-drop run on push. Gate run 51512496308 (release-visit-records-switches, 8964d0f0e) in progress. Next: read both, rows to lab/redial-after-drop/rows/breaks-pair/, §7 result, PR 798 body, done
 2026-12-24 04:52 UTC: pushed da7fc8e9a (line doc, 12 288 bytes); CI gate run 51512496308 on claude/release-visit-records-switches (pushed, accepted) and breaks-pair-drop run 51512374776 in progress. Next: read both, commit pair rows to lab/redial-after-drop/rows/breaks-pair/, §7 result, PR 798 body, done
 2026-12-24 04:49 UTC: pushed 8964d0f0e: pair round's tools (pair.py, run.sh PAIR=1, drive.py --pair, breaks-pair-drop.yml), §7 pre-registered with the Linux A/B (fix 1 break 3/3, mutant 2 3/3). Next: read CI run breaks-pair-drop on claude/visit-records-switches (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/visit-records-switches), commit rows to lab/redial-after-drop/rows/breaks-pair/, §7 result, gate, release-* push, line doc client.md
