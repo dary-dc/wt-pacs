@@ -47,7 +47,8 @@ def cells(row):
         out["n27 beacon"] = f"{short(b.get('sendBeacon'))} {short(b.get('sendBeaconArrived'))} B" if "error" not in b else short(b)
         out["n27 keepalive"] = f"{short(b.get('keepalive'))} {short(b.get('keepaliveArrived'))} B" if "error" not in b else None
     if "kept" in row:
-        out["kept written"] = short(row["kept"])
+        k = row["kept"]
+        out["kept written"] = {s: v in (True, row["token"]) for s, v in k.items()} if "error" not in k else short(k)
     return out
 
 

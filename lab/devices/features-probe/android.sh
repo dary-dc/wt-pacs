@@ -6,6 +6,7 @@ set -euo pipefail
 LABEL=$1 OUT=$2 HASH=$3
 ROUNDS="${ROUNDS:-3}"
 SEED=20261224
+SETTLE_S="${SETTLE_S:-30}"  # between a write and the stop: what a store holds after a kill within seconds is not this question
 HOST=https://10.0.2.2:8443
 APP=net.wtpacs.appshellprobe
 FLAGS="_ --ignore-certificate-errors"
@@ -13,7 +14,7 @@ hash=$(python3 -I -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.arg
 
 url_of() {
   case $1 in
-    A-app) echo "https://appassets.androidplatform.net/coop/features/features.html" ;;
+    A-app | A-app-fullscreen) echo "https://appassets.androidplatform.net/coop/features/features.html" ;;
     A-net) echo "$HOST/coop/features.html" ;;
     chrome) echo "$HOST/coop/features.html" ;;
   esac
@@ -26,7 +27,7 @@ launch() {
     adb shell am start -a android.intent.action.VIEW -d "'$url'" com.android.chrome >/dev/null
   else
     adb shell am force-stop "$APP"
-    adb shell am start -W -n "$APP/.MainActivity" --es url "'$url'" >/dev/null
+    adb shell am start -W -n "$APP/.MainActivity" --es url "'$url'" --ez fullscreen "$([[ $route == A-app-fullscreen ]] && echo true || echo false)" >/dev/null
   fi
 }
 
@@ -44,14 +45,17 @@ run_route() {
   local route=$1 round=$2 label="$1/$LABEL" token="$1-$LABEL-$2" base
   [[ $route == chrome ]] && label=chrome-android
   base="$(url_of "$route")?route=$label&round=$round&token=$token&report=$HOST&wt=https://10.0.2.2:8444/wt&hash=$hash"
+  [[ $route == A-app-fullscreen ]] && base+="&cases=fullscreen"
   launch "$route" "$base&phase=write"
   echo "$label round $round write: $(wait_row "$token" write)"
+  [[ $route == A-app-fullscreen ]] && return
+  sleep "$SETTLE_S"
   launch "$route" "$base&phase=read"
   echo "$label round $round read: $(wait_row "$token" read)"
 }
 
 adb shell "echo '$FLAGS' > /data/local/tmp/webview-command-line"
-ROUTES=(A-app A-net)
+ROUTES=(A-app A-app-fullscreen A-net)
 if [[ -n ${CHROME:-} ]] && adb shell pm path com.android.chrome | grep -q package:; then
   adb shell "echo '_ --ignore-certificate-errors --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"
   ROUTES+=(chrome)

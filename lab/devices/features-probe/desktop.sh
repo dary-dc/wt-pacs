@@ -17,6 +17,7 @@ for round in $(seq "$ROUNDS"); do
       if python3 -I "$(dirname "$0")/has_row.py" "$OUT/rows.jsonl" "$token" "$phase"; then answer=row; break; fi
       sleep 1
     done
+    [[ $phase == write ]] && sleep "${SETTLE_S:-30}"
     kill "$pid"; wait "$pid" || true
     echo "chrome-desktop round $round $phase: $answer"
   done

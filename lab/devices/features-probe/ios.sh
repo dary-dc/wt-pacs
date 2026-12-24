@@ -106,6 +106,7 @@ run_route() {
   launch "$device" "$route" "$base&phase=write"
   echo "$route/$runtime round $round write: $(wait_row "$device" "$route" "$token" write)"
   [[ $route == iso-* || $route == I-app-fullscreen ]] && return
+  sleep "${SETTLE_S:-30}"
   [[ $route == safari ]] || xcrun simctl terminate "$device" "$BUNDLE" || true
   launch "$device" "$route" "$base&phase=read"
   echo "$route/$runtime round $round read: $(wait_row "$device" "$route" "$token" read)"

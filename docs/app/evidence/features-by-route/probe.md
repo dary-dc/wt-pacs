@@ -48,3 +48,28 @@ agree; otherwise it is reported as unsettled, with each round's answer.
 
 A cell answers its §6 item only for the engine version the row names; the emulator's and simulator's processor, GPU
 and memory are the runner's, so nothing about a phone's hardware is concluded.
+
+## Protocol, amended 2026-12-25 00:55 UTC after the setup run, before any counted run
+
+Run 51685145620 (`c994f18cd`) is a **setup run**: its Android rows are kept raw in
+[`probe/setup-51685145620/`](probe/setup-51685145620/) and count for nothing; its iOS job never started (below). It
+found three faults of the tools, not of the engines, each fixed before the counted run:
+
+1. The app shell probe never enabled DOM storage, so WebView gave `localStorage` as `null` (*measured*, both WebViews,
+   every round) and the page's store case threw before reaching the other stores. The shell now sets
+   `domStorageEnabled`, as any shell that keeps the page must (*derived*: the preset and the usage choices are in
+   `localStorage`, n20); the page settles each store apart.
+2. The relaunch followed the write within about 2 s, and Chrome then lost `localStorage` and the cookie (*measured*,
+   Chrome 133 on the emulator, 3 of 3; the runner's Chrome lost the cookie once in 3): what a store holds after a kill
+   seconds after a write is a different question. Each driver now waits **30 s** between the write's row and the stop.
+3. The `keepalive` fetch from `appassets.androidplatform.net` arrived whole but its promise was refused, the reply
+   lacking `Cross-Origin-Resource-Policy` under the page's COEP; `serve.py` now sends `cross-origin` on its replies.
+
+Added: **A-app-fullscreen**, the A-app page in a shell whose `WebChromeClient` shows the view a page puts full screen
+(the setup run's WebView gave `fullscreenEnabled` false and "Fullscreen is not supported" with no such client);
+expected: `fullscreenEnabled` true (*theory*, from the platform's `onShowCustomView` contract).
+
+**iOS 27 is not run.** The `macos-26` runner holds Xcode 26.0 to 26.6 and the iOS 26.2, 26.4 and 26.5 simulator
+runtimes, no iOS 27 (*measured*, its `simctl list runtimes`); the counted run takes iOS **26.2** (below WebTransport's
+26.4 in MDN) and **26.5**. iOS 27's cells stay owed. The image's Chrome for Android is 133; no newer Chrome is
+installed, so the Android control is Chrome 133 and the runner's own desktop Chrome (named in each row).

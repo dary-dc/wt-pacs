@@ -23,6 +23,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith(("/iso/", "/coop/")):
             for k, v in ISOLATION.items():
                 self.send_header(k, v)
+        else:
+            self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()

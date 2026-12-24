@@ -99,11 +99,11 @@ async function opfs(write) {
 /** Writes the token in each store; on a relaunch (phase=read) reads it back. */
 async function kept(write) {
   const cookie = () => document.cookie.split("; ").find((c) => c.startsWith("probe="))?.slice(6) ?? null;
-  if (write) document.cookie = `probe=${token}; max-age=86400; path=/`;
+  if (write) await settle(Promise.resolve().then(() => (document.cookie = `probe=${token}; max-age=86400; path=/`)));
   return {
-    localStorage: await settle(write ? (localStorage.setItem("probe", token), true) : localStorage.getItem("probe")),
+    localStorage: await settle(Promise.resolve().then(() => (write ? (localStorage.setItem("probe", token), true) : localStorage.getItem("probe")))),
     indexedDB: await timeout(10_000, settle(idb(write))),
-    cookie: await settle(cookie()),
+    cookie: await settle(Promise.resolve().then(cookie)),
     opfs: await timeout(10_000, settle(opfs(write))),
   };
 }
