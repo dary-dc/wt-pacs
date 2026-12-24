@@ -835,6 +835,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-PORT-RACE-REVIEW (appended by SWITCH-CLIENT-RECONNECT-SILENCE, 12-24) | 12-24 11:20 | SWITCH-CLIENT-PORT-RACE done | blind, §Reviews; not merged | 12-29 20:00 |
 | SERVER-BOUND-ADDRESS (appended by SWITCH-CLIENT-PORT-RACE, 12-24: an in-process server cannot be bound on port 0 and its address read back, so tests probe a port and race) | 12-24 12:45 | — | `claude/server-bound-address` from `claude/release-v0`; draft PR | 12-29 12:00 |
 | SERVER-BOUND-ADDRESS-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SERVER-BOUND-ADDRESS done | blind, §Reviews; not merged | 12-29 20:00 |
+| SERVER-TEST-PORTS (appended by SERVER-BOUND-ADDRESS, 12-24: the server's own tests still probe a free port) | 12-24 13:40 | SERVER-BOUND-ADDRESS-REVIEW done | `claude/server-test-ports` from `claude/server-bound-address`, or from `claude/release-v0` once it is merged; draft PR | 12-29 12:00 |
+| SERVER-TEST-PORTS-REVIEW (appended by SERVER-BOUND-ADDRESS, 12-24) | 12-24 13:40 | SERVER-TEST-PORTS done | blind, §Reviews; not merged | 12-29 20:00 |
 | SWITCH-CLIENT-SLOW-LINK-LOADED (appended by SWITCH-CLIENT-PORT-RACE, 12-24: the slow-link test counts a change under three suites at once, §7.2's open cause) | 12-24 12:45 | SWITCH-CLIENT-PORT-RACE-REVIEW done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SWITCH-CLIENT-SLOW-LINK-LOADED done | blind, §Reviews; not merged | 12-29 20:00 |
 | VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
@@ -5719,6 +5721,23 @@ read back fails it). No phone, no lab host.
 
 Blind, §Reviews: the form the simplest that gives the address, `main.rs`'s behaviour unchanged, every in-process probe
 gone, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
+
+### SERVER-TEST-PORTS (appended by SERVER-BOUND-ADDRESS, 2026-12-24)
+
+*Plan.* `server/src/transport/server.rs`'s test `Fixture` still takes `free_port_for_both()` and its tests wait with
+`until_bound` or dial with retries (`dial`, `connect_tcp`): the race SERVER-BOUND-ADDRESS closed for the native client and
+the switch-client, left there to keep that row's diff to the API. Simplest form: one test helper that calls
+`BoundServer::bind` with `wt_port: 0` and returns the bound port with the spawned `serve`; the tests dial that port.
+Removes `free_port`, `free_port_for_both`, `until_bound` where the server is the binder, and the dial retries whose only
+cause was the port not yet bound. A test that needs a known port before the server starts (a held TCP port, the
+"QUIC bound before the key was read" check) holds its own socket on port 0 and passes that port: no race, since it is
+held. Checked by: server tests with each feature set the gate runs, three runs each, no new flake; the gate; one removed
+retry mutated back to a sleep-free single dial to show it is no longer needed. No phone, no lab host.
+
+### SERVER-TEST-PORTS-REVIEW (appended by SERVER-BOUND-ADDRESS, 2026-12-24)
+
+Blind, §Reviews: every probe and port-only retry in the server's tests gone, no test's claim weakened, nothing else
+changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### SWITCH-CLIENT-SLOW-LINK-LOADED (appended by SWITCH-CLIENT-PORT-RACE, 2026-12-24)
 
