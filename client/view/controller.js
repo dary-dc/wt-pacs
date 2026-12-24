@@ -54,12 +54,12 @@ export function wantOrder(c, n, toward = 0, held = new Set()) {
   return [c, ...frames];
 }
 
-/** The window, the order's first `d` frames, first; in groups, where the frames below are ahead (`toward` ≤ 0), from a keyframe: docs/client/evidence/nearby-window.md §2 */
+/** The window, the order's first `d` frames, first; in groups, where the frames below are ahead (`toward` < 0), from a keyframe: docs/client/evidence/nearby-window.md §2 */
 export function windowOf(order, d, g = 1, toward = 0) {
   let part = order.slice(0, d);
   const lowest = Math.min(...part);
   const key = lowest - (lowest % g);
-  if (g > 1 && toward <= 0 && d < order.length && lowest > key) {
+  if (g > 1 && toward < 0 && d < order.length && lowest > key) {
     const c = order[0];
     const above = part.filter((i) => i > c);
     const up = order.filter((i) => i >= key + g).slice(0, d);

@@ -1394,7 +1394,7 @@ async function wantSession(g) {
   return { wants: r.wants, progress };
 }
 
-/** What `wantSession` gave on the controller that computed the order on every frame landed (55da266aa); in groups, re-recorded at the window in frames (docs/client/evidence/nearby-window.md §2). */
+/** What `wantSession` gives on a controller that computes the order on every frame landed: 55da266aa's at g 1, at g 4 a variant of this one (docs/client/evidence/nearby-window.md §2). */
 const SESSION_WANTS = {
   1: ["1,2,0,3", "4", "5", "6", "7", "8", "17,18,16,19", "17", "15,14,13", "12"],
   4: ["1,2,0,3,4,5,6,7,8,9,10,11", "12", "13", "14", "17,18,16,19,20,21,15,22,23", "17,18,16,19", "11,10,9,8,7,6,5,4"],

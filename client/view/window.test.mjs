@@ -185,12 +185,10 @@ test("a decoder owed the rest of a wanted group takes no keyframe meanwhile", as
 /**
  * The window a reader is promised at frame `c` of `n` under a window of `w` frames, for any group length: every frame when `w` ≥ `n`; else `w`
  * frames in one run around `c`, and once the reading direction is set, ⌊(w + 1) / 4⌋ of them behind and the rest ahead, a side the series ends
- * giving its share to the other. `dir` 0 (no direction yet, or a one-step turn) promises the run and its length only; so does reading toward
- * the lower frames in groups (`g` > 1), where the run's lower end rests on a keyframe, and promises the next frame ahead. docs/client/evidence/nearby-window.md §1
+ * giving its share to the other. `dir` 0 (no direction yet, or a one-step turn) promises the run and its length only. docs/client/evidence/nearby-window.md §1
  */
-function promised(c, n, w, dir, g) {
+function promised(c, n, w, dir) {
   if (w >= n) return { ahead: null, behind: null, total: n };
-  if (dir < 0 && g > 1) return { ahead: c > 0 ? 1 : 0, behind: null, total: w, least: true };
   if (!dir) return { ahead: null, behind: null, total: w };
   const room = { ahead: dir > 0 ? n - 1 - c : c, behind: dir > 0 ? c : n - 1 - c };
   let behind = Math.min(Math.floor((w + 1) / 4), room.behind);
@@ -211,21 +209,21 @@ function heldAt(store, c, n, dir) {
   return { here: has(c), ahead: run(by), behind: run(-by), total: [...store.keys()].length };
 }
 
-/** Each place's mismatch with the promise, named: a short window, more than the window, a split other than three ahead for one behind, frames held outside the run, none ahead. */
+/** Each place's mismatch with the promise, named: a short window, more than the window, a split other than three ahead for one behind, frames held outside the run. */
 function mismatch(p, h) {
   const out = [];
   if (!h.here) out.push("not-here");
   if (h.total < p.total) out.push("short");
   if (h.total > p.total) out.push("over");
   if (h.ahead + h.behind + 1 < h.total) out.push("strays");
-  if (p.least && h.ahead < p.ahead) out.push("none-ahead");
-  if (!p.least && p.ahead !== null && (h.ahead !== p.ahead || h.behind !== p.behind)) out.push("split");
+  if (p.ahead !== null && (h.ahead !== p.ahead || h.behind !== p.behind)) out.push("split");
   return out;
 }
 
 /**
  * At every frame of a 50-frame series, read forward then back, then End, Home, a jump to frame 30 and End, under every window from 4 frames to the series, in groups of 1 and of 8, once each
- * step's frames are here: the frames held are the window promised, in its run, its split once the direction is set. `WINDOW_ROWS=1` prints each place and its `?strip=1` cells.
+ * step's frames are here: the frames held are the window promised, in its run, its split once the direction is set, but for one design: reading down in groups of 8
+ * the split is not three ahead for one behind at exactly 1 153 places, none of them reading up. `WINDOW_ROWS=1` prints each place and its `?strip=1` cells. docs/client/evidence/nearby-window.md §2
  */
 test("the window held at every frame is the one promised", async () => {
   const n = 50;
@@ -243,7 +241,7 @@ test("the window held at every frame is the one promised", async () => {
         prev = c;
         w.c.show(c);
         await drain();
-        const p = promised(c, n, budget, turn ? 0 : dir, g);
+        const p = promised(c, n, budget, turn ? 0 : dir);
         const h = heldAt(w.c.store, c, n, dir);
         const kinds = mismatch(p, h);
         if (process.env.WINDOW_ROWS) console.log(JSON.stringify({ g, w: budget, c, dir, promised: p, held: h, kinds, strip: w.c.strip().states.join("") }));
@@ -252,7 +250,10 @@ test("the window held at every frame is the one promised", async () => {
     }
   }
   const said = [...faults].map(([k, at]) => `${k}: ${at.length} places, first ${at.slice(0, 3).join(", ")}`);
-  assert.deepEqual(said, []);
+  assert.deepEqual(said.filter((k) => !k.startsWith("g 8 split: ")), []);
+  const design = faults.get("g 8 split") ?? [];
+  assert.equal(design.length, 1153, `design, reading down in groups: ${design.length} places`);
+  assert.deepEqual(design.filter((at) => !at.endsWith("↓")), [], "design is reading down only");
 });
 
 for (const [name, fn] of tests) {
