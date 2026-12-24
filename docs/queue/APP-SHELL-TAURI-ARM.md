@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 21:35 UTC
-heartbeat: 2026-12-24 22:18 UTC
+heartbeat: 2026-12-24 22:37 UTC
 by: qbALZiSJ
 outputs: claude/app-shell-tauri-arm 60657cbec
 
 ## Resume
 
+2026-12-24 22:37 UTC: run 51674206271's iOS job running its visits (40 min in); run 3 at 60657cbec queued behind it; next: read both
 2026-12-24 22:18 UTC: setup run 3 queued at 60657cbec (version 0.1.0 for Android); run 51674206271's iOS job still running; next: read both
 2026-12-24 21:58 UTC: setup run 2 at f3e0b3528 (serve.sh's app-session.js, macOS server build fixed); next: read run's ios and android jobs, fix the Tauri build, then the counted run
 2026-12-24 21:45 UTC: 2026-12-24 22:20 UTC: app, runs, workflow and protocol at 05f506879 on claude/app-shell-tauri-arm (setup run); next: read the workflow app-shell-tauri-arm's run, fix the build, then the counted run named in viewer-in-tauri.md §Results
