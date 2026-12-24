@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 23:19 UTC
-heartbeat: 2026-12-24 23:22 UTC
+heartbeat: 2026-12-24 23:24 UTC
 by: SxYnFpHL
-outputs: (none yet)
+outputs: findings: docs/queue/SAFARI-MIGRATION-OFFICIAL-REVIEW/findings.md (2d8c323aa); PR 843 not merged; fix rows appended
 
 ## Plan
 
@@ -20,3 +20,11 @@ Ends "ready to merge: branch, commit" or fix rows (FIX and its REVIEW) appended 
 2026-12-24 23:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: PR 843 (`claude/safari-migration-official` 1c6f971c0) reviewed blind; not ready to merge, one blocker. Findings: `docs/queue/SAFARI-MIGRATION-OFFICIAL-REVIEW/findings.md`.
+Refetched 2026-12-24: every §6 quote found verbatim (WWDC21 10094, WWDC22 10078, WWDC25 250, tech talk 111378, the MultipathServiceType page, Safari 26.4 notes, bug 300124); Safari 26.5 to 27.4 beta notes empty of the words; WebKit's NetworkTransportSessionCocoa.mm sets no multipath and skips `waiting`, as the question says.
+B1: three Apple forum threads (794613, 795547, 795553) on WKWebView against NSURLSession with multipath, one with a bare "No." of unknown author, sit outside the QUIC tag §6 searched and could not be read here (a verification page); design.md's "no vendor document says it" and the plain prose's "There is none" claim more than was read. Fix row SAFARI-MIGRATION-OFFICIAL-FIX and its review appended.
+Minors: m1 the T8 study links turned to bare names (6 links fewer checked); m2 no CI runs on this branch (docs steps run by hand on a scratch merge onto release-v0: budget ok, line docs within size, links 3 unresolved, the base's own); m3 WebKit bug 247943 (Apple's word on WebSocket and a lost network) unlisted; m4 WWDC years read not named.
+Limits: a search and a reading, not a run; forum threads unread (verification page, 429); one auto-mode refusal (fetching the forum by another host) not worked around.
+For the owner, in plain words: the earlier row quoted Apple correctly and its conclusion holds as far as it looked. But a search also turned up forum threads where developers say an app's web view does not switch networks the way Apple's app networking does, and someone answered "No." to whether it can be made to. If that answer is from an Apple engineer, it is close to the official word you wanted. The threads block automated readers; you could open them in a browser. A fix row adds them and words "nobody has said it" as "nothing found in what we could read".
+Owner decision: none new; optionally open forum threads 794613, 795547, 795553 in a browser and say who wrote the "No.".
