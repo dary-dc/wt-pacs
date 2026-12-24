@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 00:25 UTC
-heartbeat: 2026-12-24 01:20 UTC
+heartbeat: 2026-12-24 01:22 UTC
 by: YwvGVS2C
-outputs: claude/native-shared-switch-parts
+outputs: claude/native-shared-switch-parts, 1847dba7b, PR 788
 
 ## Resume
 
@@ -22,3 +22,11 @@ outputs: claude/native-shared-switch-parts
 2026-12-24 00:25 UTC: claimed. Next: the brief.
 
 ## Result
+
+The seven parts both orders share (the plain reconnect, switch-cases.md §4) are in `client/native`: `netlink.rs` and `path.rs` moved whole from `lab/switch-client`, which imports them; `transport.rs`'s `Dialer` (one configuration, a session on a given endpoint, a read hook); `redial.rs` (the dial off the loop with the browser's six tries, owed asks re-asked, the 3 s silence rule, the return check on the boot clock, the old connection closed from the new socket). The tries and the return check are new: no lab code had them.
+Checked (*measured*, emulated): `lab/switch-client --mode native` through the trial's 7 cells, 12 rounds, interleaved with the harness's reconnect on one runner (run 51476455108; page pushed first at 7e5463048): no miss in 168 runs, 888 of 888 native frames byte-identical to the bundle, native − reconnect within ±7 ms a wait in every round, the new connection ready at the same millisecond; no core over 20 % busy. Scope: Linux rtnetlink, one runner; the silence rule, tries and return check exercised only by loopback tests.
+Tests: 4 in client/native, 2 in the lab, 1 on the read hook; 11 mutations, each killed.
+On top, in lines (*derived* from the lab's code, docs/native/evidence/shared-switch-parts.md §3): the move about 4 (its reachability check unbuilt); make-before-break at least about 110 (take-back, the mobile callback and the deadline re-ask unbuilt).
+Gate: --quick --no-browser --parts lab,native green (log on the ledger); the full gate stops here at its prerequisites (no WASM build): CI's run is the full one.
+Seen once in 6 runs of the lab suite here, not in 4 more: `a_frame_slower_than_the_silence_is_no_change` (the migrate arm's 300 ms silence on a 1 ms-a-datagram loopback relay, untouched code) failed under the suite's parallel load; nothing to be done in this row: it is a lab timing test with no product path, and the gate's run passed it.
+For the owner: the parts every version needs to survive a network change are now in the native client itself, and on the trial's emulated switches they behave as the lab's reconnect did, every frame correct. No decision asked.
