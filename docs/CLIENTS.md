@@ -356,7 +356,7 @@ whose one byte stream ends with it), the session marks itself closed before it r
 downloader, which judges a refusal by `stats().closed`, owes the cut frame to the re-dial and asks it once on the next
 session; on a live session the same cut fails the frame. A carrier that ends its stream before marking itself closed
 turns every frame in flight at a link's loss into a failure (found 2026-12-24 at a network change with a frame on the
-wire, `docs/app/evidence/change-with-frame-on-wire.md` §The port
+wire, `docs/app/evidence/change-with-frame-on-wire.md` §The port at `88b308072`
 on `claude/app-change-frame-owed`). Over WebTransport a lost connection errors its streams' reads rather than ending them,
 so what they owed is named by `closed` (*theory* from the code, not run on a lost link here).
 
