@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 03:52 UTC
-heartbeat: 2026-12-24 03:52 UTC
+heartbeat: 2026-12-24 03:57 UTC
 by: AKpge8SD
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Findings in `docs/queue/SWITCHES-HOW-OFTEN-REVIEW/findings.md`: blockers append 
 
 ## Resume
 
+2026-12-24 03:57 UTC: Checked: switch_cases.py table reproduces; RFC, OpenAlex, R16, G19, A17, F20, M-S quotes found; L10 decoded (daytime figures omitted); scratch merge onto claude/native-first-version: line docs and comment budget ok. Next: findings.md in docs/queue/SWITCHES-HOW-OFTEN-REVIEW/, then done.
 2026-12-24 03:52 UTC: claimed. Next: the brief.
 
 ## Result
