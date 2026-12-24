@@ -1,0 +1,155 @@
+diff --git a/client/transport/downloader.js b/client/transport/downloader.js
+index df8b936f6..862f54517 100644
+--- a/client/transport/downloader.js
++++ b/client/transport/downloader.js
+@@ -11,6 +11,7 @@ let TransportSession = null;
+ 
+ /** clock.js's `now`, not imported: an import is one more fetch before this worker starts. */
+ const now = () => performance.timeOrigin + performance.now();
++globalThis.__heads = new Map();
+ /** Epoch ms of this worker's start, for the lab's ledger; the first frame dispatched carries them: docs/client/evidence/view-worker-start.md §The view worker's start, timed. */
+ const boot = { downloaderEvaluated: now() };
+ let bootCarried = false;
+@@ -303,6 +304,7 @@ function landed(index, frame, since) {
+   order.delete(index);
+   if (rec.priority === "ask") forgetEnded();
+   rec.stamps.lastByte = lastByteAt;
++  rec.stamps.head = globalThis.__heads.get(index);
+   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
+   rec.stamps.mediaReads = session?.stats().mediaReads;
+   inHand(index, rec, frame.bytes);
+@@ -797,6 +799,7 @@ async function askExact(index) {
+   const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
+   if (!frame) return;
+   stamps.lastByte = stamps.dispatched = now();
++  stamps.head = globalThis.__heads.get(index);
+   stamps.wireMs = stamps.lastByte - stamps.ask;
+   await d.up;
+   d.outstanding += 1;
+diff --git a/client/transport/ts/dist/session.js b/client/transport/ts/dist/session.js
+index c7eda4cbb..63d8d657b 100644
+--- a/client/transport/ts/dist/session.js
++++ b/client/transport/ts/dist/session.js
+@@ -143,6 +143,7 @@ var FrameSession = class {
+     const stop = () => void cancel().catch(() => {
+     });
+     const onHead = (index) => {
++      globalThis.__heads?.set(index, performance.timeOrigin + performance.now());
+       head = index;
+       this.reading.set(index, stop);
+       if ((this.stopping?.has(index) || this.cancelled.delete(index)) && !this.waiters.has(index)) return stop();
+diff --git a/client/view/controller.js b/client/view/controller.js
+index 1c2f7ffdb..a9c5f73cc 100644
+--- a/client/view/controller.js
++++ b/client/view/controller.js
+@@ -175,6 +175,7 @@ export class Controller {
+     }
+     const k = f.frameIndex;
+     const i = k % this.#n;
++    this.#emit("arrived", { i: k, exact: f.info.exact, stamps: f.info.stamps, at: now() });
+     if (this.#failedChecks.has(k)) return void (this.#count(f.info), f.ack?.());
+     if (this.store.exactSlices.has(k)) return void (this.#count(f.info), f.ack?.());
+     if (f.info.exact === false) return this.#failedCheck(k, f);
+@@ -425,6 +426,7 @@ export class Controller {
+     let failed;
+     try {
+       const { info } = await this.exactClient.requestFrame(i);
++      this.#emit("arrived", { i: 1000 + i, exact: info.exact, stamps: info.stamps, at: now() });
+       this.#timeDecode(info);
+       if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
+       else if (this.#asked.get(i) === slice) {
+diff --git a/lab/exact-pauses/run.mjs b/lab/exact-pauses/run.mjs
+index b8eb10c96..0578a4de6 100644
+--- a/lab/exact-pauses/run.mjs
++++ b/lab/exact-pauses/run.mjs
+@@ -123,7 +123,7 @@ function watch() {
+     set(fn) {
+       d.set.call(this, fn && function (e) {
+         const m = e.data;
+-        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, scope: m.scope, reason: m.reason });
++        if (m?.kind === "event" && m.type !== "renderer") globalThis.__events.push({ t: performance.now(), at: performance.timeOrigin + performance.now(), type: m.type, i: m.i, exact: m.exact, have: m.have, total: m.total, scope: m.scope, reason: m.reason, stamps: m.stamps, arrivedAt: m.at });
+         return fn.call(this, e);
+       });
+     },
+@@ -159,8 +159,15 @@ function serialSend(text) {
+   const out = { asks: {}, held: [], dataBlocked: null };
+   for (const line of text.replace(/\x1b\[[0-9;]*m/g, "").split("\n")) {
+     const t = Date.parse(line.slice(0, 27));
+-    const m = line.match(/(ask read|ask stream opened|ask write returned) frame=(\d+)/);
++    const m = line.match(/(ask read|ask stream opened|ask write returned|stream acked) frame=(\d+)/);
++    const w = line.match(/frame written frame=(\d+) bytes=(\d+) ask=(\w+)/);
++    const ps = line.match(/frame written .* cwnd=(\d+) lost=(\d+) congestion_events=(\d+) sent=(\d+)/);
++    if (w) (out.written ??= []).push({ t, frame: +w[1], bytes: +w[2], ask: w[3] === "true", ...(ps ? { cwnd: +ps[1], lost: +ps[2], ce: +ps[3], sent: +ps[4] } : {}) });
+     if (m) (out.asks[m[2]] ??= {})[m[1].split(" ").at(-1)] = t;
++    const ak = line.match(/stream acked frame=(\d+) cwnd=(\d+) lost=(\d+) congestion_events=(\d+) sent=(\d+)/);
++    if (ak) (out.acked ??= []).push({ t, frame: +ak[1], cwnd: +ak[2], lost: +ak[3], ce: +ak[4], sent: +ak[5] });
++    const pr = line.match(/ask stream opened frame=(\d+) priority=(-?\d+)/);
++    if (pr) (out.asks[pr[1]] ??= {}).priority = +pr[2];
+     const h = line.match(/write held the loop frame=(\d+) ms=([\d.]+) cwnd=(\d+) rtt_us=(\d+) data_blocked=(\d+)/);
+     if (h) out.held.push({ t, frame: +h[1], ms: +h[2], cwnd: +h[3], rttUs: +h[4], dataBlocked: +h[5] });
+     const b = line.match(/data_blocked=(\d+)/);
+@@ -220,7 +227,7 @@ async function visit(label, form, { preset, cell }) {
+         const x = jumpAt === null && e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
+         if (x) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i };
+         const j = jumpAt !== null && e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
+-        if (j) return { pressDelay: Math.round(press - start), press, jumpMs: j.t - jumpAt };
++        if (j) return { pressDelay: Math.round(press - start), press, jumpMs: j.t - jumpAt, pressAt: performance.timeOrigin + press, jumpAt: performance.timeOrigin + jumpAt, trace: e.filter((v) => v.t >= press - 50 && ["arrived", "shown"].includes(v.type)) };
+         const bad = e.find((v) => v.type === "failed" && v.t >= press);
+         if (bad) return { error: `${bad.scope}: ${bad.reason}` };
+         if (performance.now() - press > 60000) return { error: `no ${jumpAt === null ? "exact" : "jump"} paint in 60 s` };
+@@ -253,7 +260,8 @@ async function visit(label, form, { preset, cell }) {
+   row.server = server;
+   row.void = /VOID/.test(tally);
+   row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);
+-  if (arm.exact) row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
++  row.serial = serialSend(readFileSync(LOG[view]).subarray(from.view).toString());
++  if (!arm.exact && !arm.one) row.serialExact = serialSend(readFileSync(LOG.exact).subarray(from.exact).toString());
+   // The bytes on the link: quinn's own count of what each of the visit's sessions sent, the exact one's under REL and PR.
+   const exactRow = arm.exact || arm.one ? null : await sessionOf(LOG.exact, from.exact);
+   const exactSession = exactRow?.udp_tx_bytes ?? null;
+diff --git a/server/src/transport/link.rs b/server/src/transport/link.rs
+index 4394ed872..13f3accb9 100644
+--- a/server/src/transport/link.rs
++++ b/server/src/transport/link.rs
+@@ -78,7 +78,10 @@ impl Link {
+         let head = Bytes::copy_from_slice(&frame_head(idx, body.len() as u32));
+         match self {
+             Self::Quic { media, connection, stall_left, cwnd_ahead, .. } => {
+-                debug!(frame = idx, bytes = body.len(), ask, "frame written");
++                if tracing::enabled!(Level::DEBUG) {
++                    let p = connection.quic().stats().path;
++                    debug!(frame = idx, bytes = body.len(), ask, cwnd = p.cwnd, lost = p.lost_packets, congestion_events = p.congestion_events, sent = p.sent_packets, "frame written");
++                }
+                 if ask && tracing::enabled!(Level::DEBUG) {
+                     let stats = connection.quic().stats();
+                     let (path, data_blocked) = (stats.path, stats.frame_tx.data_blocked);
+@@ -157,12 +160,15 @@ impl Media {
+         // Lab only: an ask's write leaves the loop, so the next ask's stream opens while this one waits for room.
+         if ask && self.exact_from.is_some() {
+             debug!(frame = idx, priority, "ask stream opened");
++            let q = connection.quic().clone();
+             self.acks.spawn(async move {
+                 match write_frame(uni.quic(), head, body).await {
+                     Ok(None) => {
+                         debug!(frame = idx, "ask write returned");
+                         let _ = uni.quic().finish();
+                         let _ = uni.quic().stopped().await;
++                        let p = q.stats().path;
++                        debug!(frame = idx, cwnd = p.cwnd, lost = p.lost_packets, congestion_events = p.congestion_events, sent = p.sent_packets, "stream acked");
+                     }
+                     Ok(Some(code)) => debug!(frame = idx, %code, "frame's stream stopped by the peer"),
+                     Err(err) => debug!(frame = idx, err = %format_args!("{err:#}"), "ask write failed"),
+@@ -184,10 +190,13 @@ impl Media {
+             return Ok(());
+         }
+         // A dropped stream is finished, so a cut one is held open instead.
++        let q = connection.quic().clone();
+         self.acks.spawn(async move {
+             if whole {
+                 let _ = uni.quic().finish();
+                 let _ = uni.quic().stopped().await;
++                let p = q.stats().path;
++                debug!(frame = idx, cwnd = p.cwnd, lost = p.lost_packets, congestion_events = p.congestion_events, sent = p.sent_packets, "stream acked");
+             } else {
+                 std::future::pending::<()>().await;
+             }

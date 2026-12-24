@@ -323,6 +323,26 @@ between interleaved arms, a mechanism's, never a reader's wait; no phone, radio 
 E passes every ruled reading on DEEP18, LTE and CLEAN on one build; LOSS is not decided. By the outcome table E goes to
 the owner as the product's design, now with the press, the first picture and the bytes measured at the fix.
 
+## E's LOSS J1 tail traced (2026-12-24, row E-LOSS-J1-TAIL-TRACE; protocol pushed before its first visit)
+
+*Why:* in §The recount's result about a third of E's 48 LOSS XJ jumps take 1.4 to 1.8 s, the rest 0.62 to 0.98, PRS's 0.67 to
+1.12. *Decides:* whether that tail is one connection's (the exact frame's losses recovered on the cwnd the jump shares) or E's
+build (a send order, a rank), and so whether LOSS can decide E against PRS. *Read from the recount's rows already* (derived,
+`recount-1224.jsonl`): both arms are bimodal in their sessions' losses, and every E jump over 1.2 s is in a session that lost
+2 858 to 6 890 packets (the rest 23 to 1 063); PRS has such sessions too (2 295 to 8 123 lost) with J1 at 1.04 to 1.16 s.
+
+* **The trace** (not counted): the tree of §The recount with `lab/one-bundle/tail-trace.patch` (§J1 traced's stamps rebased,
+  and quinn's cwnd, lost packets, congestion events and packets sent at each frame written and each stream acknowledged, and
+  each ask's rank); E and PRS, LOSS XJ, 12 visits each interleaved; rows `lab/one-bundle/rows/tail-trace-1224.jsonl`.
+* **Read, per visit, tail (J1 over 1.2 s) against the rest:** frame 48's first byte against the exact frame's last; 48's and
+  49's last bytes; the lost packets and congestion events from the jump's first ask written to 49's acknowledgement, and the
+  cwnd at the jump; the order of the jump's frames on the wire (first and last bytes, acknowledgements, ranks).
+* *Predictions* (theory): **one connection's** if E's tail visits are those losing many more packets over the jump, with 48's
+  first byte not behind the exact frame's last and the jump's frames sent in rank order; **the build's** if the tail shows the
+  jump's frames behind the exact frame or out of rank order with no more loss than the other visits. *Leads to:* a build
+  cause gets its fix, tested and mutated, and LOSS's J1 rerun pre-registered here first; a cause in one connection is written
+  as the reason, with nothing to fix, and LOSS is read as the cost of sharing one connection's congestion state.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
