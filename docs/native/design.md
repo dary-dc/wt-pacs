@@ -42,6 +42,22 @@ built, paused (client/native)                            the open choice (eviden
 *NC*, *CM*, *MM*, *NM*, *AS*: the evidence files [`evidence/migrating-client.md`](evidence/migrating-client.md) names at
 their reviewed commits, none merged yet.
 
+## First version
+
+Decided by the owner 2026-12-23; the events, waits, rules and trial in
+[`evidence/first-version.md`](evidence/first-version.md) (*theory*, nothing built or run).
+
+* On the system's word that the connection's network is going or gone, dial a new connection on a socket bound to the
+  new network; every ask not yet answered is asked again there. It does not move its connection.
+* Where the old path still works (Wi-Fi back, fading Wi-Fi, a silence), dial beside it: the old finishes what it owes and
+  closes after; the first whole checked copy of a frame wins.
+* A silence while an ask is owed stands in for the system's word (a server crash, a rebinding gone wrong); a carrier's
+  NAT rebinding is left to quinn's passive move.
+* *Nearby* covers the rest: one frame held ahead covers an app's predicted 0.3–0.7 s plus `D_os` at a 0.94 s reading
+  pace (*derived*); a jump to a frame not held and a series' first second are not covered.
+* What the move would add: a frame half received at an abrupt loss, `ΔX`, 0.03–0.12 s (*derived*); the pre-registered
+  trial reads it, and over 100 ms in 9 of 12 rounds puts to the owner the move or an ask by offset, which takes the same.
+
 ## Decided
 
 | choice | when, whose | evidence |
@@ -49,6 +65,7 @@ their reviewed commits, none merged yet.
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
+| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
@@ -71,7 +88,8 @@ not read) and waits the server's path validation as the others do. *Decides it*:
 arm on PR 586), then a head-to-head on one phone, A or C against B on Android (a request held open) against D, pre-registered in [`evidence/migrating-client.md`](evidence/migrating-client.md) §5 (Android; the held request and D's changes
 built first). *Evidence so far*: no switch run for any candidate; for A, the product's viewer runs in WKWebView (iOS 18.6, 26.2 simulators) and an Android WebView (one emulator, 133 and 162) over the loopback relay, behaviour only, its costs named in [`evidence/viewer-in-app-shell.md`](evidence/viewer-in-app-shell.md); for B on Android, the fill's `GET` from an Android WebView (133, 162) moved at 20 of 20 emulated switches each ([`evidence/viewer-without-socket.md`](evidence/viewer-without-socket.md), the app holding `ACCESS_NETWORK_STATE`).
 
-**2. In a QUIC part, move or re-dial.** Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
+**2. In a QUIC part, move or re-dial.** *For the first version, re-dial* (§First version); what stays open is whether
+the move comes back, decided by [`evidence/first-version.md`](evidence/first-version.md) §5's trial. Options: quinn's `rebind` to a socket bound to the new network (no probe), or a
 new connection on it, or neither, with a client keep-alive under the idle timeout that lets the connection move by
 itself ([`evidence/quic-part-levers.md`](evidence/quic-part-levers.md) §1.6, *theory*). *Theory*: a move ties a
 re-dial at best and costs up to one `R` for a frame over one datagram; it gains only a half-received frame's resend;
