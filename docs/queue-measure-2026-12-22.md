@@ -63,6 +63,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
 | APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
 | APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
+| APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 12-24) | 12-24 02:50 | — | `claude/app-client-cost`, the page and its rows, a draft PR into `claude/app-options` | 12-29 12:00 |
+| APP-CLIENT-COST-EMULATED-REVIEW | 12-24 02:50 | APP-CLIENT-COST-EMULATED done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
 | EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
@@ -5693,6 +5695,27 @@ page. Assume the two latest iOS versions. Then for each of the owner's questions
 choice and that a runner can make gets its own row; a phone's is listed for the owner.
 
 ### APP-ROUTES-JUDGED-REVIEW
+
+Blind, §Reviews.
+
+### APP-CLIENT-COST-EMULATED (appended by APP-ROUTES-JUDGED, 2026-12-24)
+
+*Decides:* whether the page kept costs the phone enough more than no web view to weigh in `docs/app/README.md` §Open 5
+(`docs/app/evidence/routes-compared.md` §3: the phone's cost is not measured for any way). *Plan.* Three arms on one
+Android emulator on one GitHub Linux runner, the same visit of `dbts_a1`: the page kept over the scheme or message port
+(`lab/viewer-shell`, `claude/app-trial-no-socket`), Compose with no web view (`lab/compose-app`, `claude/app-trial-compose`),
+and the shipped viewer in Chrome on the emulator; the series server on the runner. Read for each visit: the total PSS of
+every process the arm runs (the app's, the WebView's renderer and GPU processes, Chrome's) by `dumpsys meminfo`, at
+peak and after the visit, and their processor time from `/proc/<pid>/stat`; every frame exact by its digest. Arms
+interleaved in a seeded order, at least 7 rounds; quoted only as ratios between arms on that runner, never as a phone's.
+Predictions (*theory*, by APP-ROUTES-JUDGED, which will not run it): PSS of the page kept at least 1.5 × Compose's, a
+web view's renderer being most of it; processor time of the page kept at least 1.3 × Compose's (WASM decoders against
+native ones, `docs/native/README.md` M2). Refuted if the page kept is within 1.2 × on either. If refuted, memory and
+processor drop out of the family choice; if they hold, the phone's own check goes to the owner's list. The page,
+decision, outcomes and predictions pushed before the first counted run; the job as this file's §Rules' CI rule says;
+fixtures and limits named; misses reported.
+
+### APP-CLIENT-COST-EMULATED-REVIEW
 
 Blind, §Reviews.
 
