@@ -209,7 +209,7 @@ loopback):
 | the same: over the 300 ms silence, and the test failed | 4 of 36, the same 4 | 0 of 36 |
 | two suites of one arm at once, 8 rounds: the test failed | 1 of 16 | 0 of 16 |
 | whole suite, 18 rounds alone, and before with after at once: the test failed | 0 of 36 | 0 of 36 |
-| the test alone beside four busy loops, 10 rounds: failed; the kernel's UDP `RcvbufErrors` a run | 0 of 10; 55 051–65 487 | 0 of 10; 668–1 020 |
+| the test alone beside four busy loops, 10 rounds: failed; the kernel's UDP `RcvbufErrors` a run | 0 of 10; 7 684–65 487 | 0 of 10; 668–1 020 |
 
 Before with after at once failed 0 of 18 here against §7.1's 9 of 18: the load that starves the relay varies between
 containers, and the longest wait is the steadier reading. Three mutants of the client's rule each fail the test 3 of 3
