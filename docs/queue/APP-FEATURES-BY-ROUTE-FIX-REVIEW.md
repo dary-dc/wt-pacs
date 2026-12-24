@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:15 UTC
-heartbeat: 2026-12-24 23:18 UTC
+heartbeat: 2026-12-24 23:21 UTC
 by: 1s2vcMYA
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows. Reading only; no merge (brief
 
 ## Resume
 
+2026-12-24 23:21 UTC: 23:22: findings pushed (B1 URL.canParse floor 120, m1-m6), FLOOR-FIX and its review appended. Next: line doc on claude/app-features-by-route, size check on merge onto claude/app-options, done.
 2026-12-24 23:18 UTC: 23:35: bcd.txt recomputed from MDN 8.1.14 (same); product files grepped for built-ins: floor 119 holds; new: top-level await in viewer.js (iOS partial to 26.6, not listed). Next: B2's cell against where-safari-holds-the-asks.md §9 §12 §13, safari-draws-the-release §5; then the rest of the diff; findings.
 2026-12-24 23:15 UTC: claimed. Next: the brief.
 
