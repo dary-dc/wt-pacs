@@ -1,0 +1,8 @@
+SERVER-BOUND-ADDRESS mutants, 2026-12-24, cloud container (behaviour only, no times).
+test: transport::server::tests::a_server_on_port_zero_is_dialled_at_the_address_it_reads_back
+  unmutated: ok (1 passed)
+  mutant a, local_addr returns 127.0.0.1:0 (the address not read back): FAILED, panicked at server.rs:1086 (assert_ne port 0)
+  mutant b, --websocket binds config.wt_port (0) instead of the QUIC port: FAILED, panicked at server.rs:1093 (no TCP listener on the bound port)
+test: server/tests/probe.rs (5 tests)
+  unmutated: ok (5 passed)
+  mutant c, banner wt_url names the asked port (0), not the bound one: a_probe_is_not_logged, the_probe_dials_a_specified_address_as_given, the_probe_fails_while_the_server_hangs FAILED at probe.rs:64 (never answered a probe)
