@@ -1,0 +1,20 @@
+CLEAN xMs vs PR: n 24 ref median 336 Δ -34 [-75, -13] margin 34 width 62 pass
+CLEAN jumpMs vs PR: n 24 ref median 339 Δ -30 [-59, 27] margin 34 width 86 pass
+CLEAN firstShown vs REL: n 47 ref median 477 Δ -2 [-9, 23] margin 48 width 32 pass
+CLEAN linkBytes vs PR: n 24 ref median 9670152 Δ -4794 [-6063, -4144] pass
+CLEAN: wide: add rounds; kept 191 of 192
+DEEP18 xMs vs PR: n 24 ref median 1407 Δ -157 [-191, -129] margin 141 width 61 pass
+DEEP18 jumpMs vs PR: n 24 ref median 808 Δ -67 [-100, -31] margin 81 width 69 pass
+DEEP18 firstShown vs REL: n 48 ref median 1782 Δ 1 [-10, 9] margin 178 width 19 pass
+DEEP18 linkBytes vs PR: n 24 ref median 10465405 Δ -798027 [-833460, -772789] pass
+DEEP18: E passes; kept 192 of 192
+LOSS xMs vs PR: n 24 ref median 1224 Δ -19 [-56, 158] margin 122 width 214 FAIL
+LOSS jumpMs vs PR: n 24 ref median 1076 Δ -249 [-331, -127] margin 108 width 204 pass
+LOSS firstShown vs REL: n 48 ref median 1603 Δ -4 [-11, -0] margin 160 width 10 pass
+LOSS linkBytes vs PR: n 24 ref median 10471237 Δ -603027 [-682013, 1994301] pass
+LOSS: E fails; kept 192 of 192
+LTE xMs vs PR: n 24 ref median 597 Δ -77 [-108, -58] margin 60 width 50 pass
+LTE jumpMs vs PR: n 24 ref median 493 Δ -45 [-74, 18] margin 49 width 92 pass
+LTE firstShown vs REL: n 47 ref median 1454 Δ -6 [-23, 8] margin 145 width 31 pass
+LTE linkBytes vs PR: n 22 ref median 10155112 Δ -6035 [-473664, -5026] pass
+LTE: E passes; kept 191 of 192
