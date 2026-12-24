@@ -873,8 +873,6 @@ mod tests {
         assert!(destination(down, None).is_err());
     }
 
-    /// Under the OS trigger, an rtnetlink message after which the route still leaves from the same address moves
-    /// nothing.
     /// With `--keep-alive-ms` under the reader's pace, a connection silent between asks sends a PING in each of its
     /// three silences beyond the loss probes' PINGs a run without it sends.
     #[tokio::test]
@@ -889,6 +887,8 @@ mod tests {
         assert!(pings(&kept) >= pings(&plain) + 3, "{}\n{}", log(&kept), log(&plain));
     }
 
+    /// Under the OS trigger, an rtnetlink message after which the route still leaves from the same address moves
+    /// nothing.
     #[tokio::test]
     async fn a_netlink_message_that_keeps_the_source_moves_nothing() {
         let rows = rows_of(40, 1 << 20, &[&FILL[..], &["--mode", "migrate"]].concat(), Then::Netlink).await;

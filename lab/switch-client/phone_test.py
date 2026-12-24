@@ -25,7 +25,8 @@ from pathlib import Path
 home = Path(__file__).parent
 state = json.loads((home / "state.json").read_text())
 def save():
-    (home / "state.json").write_text(json.dumps(state))
+    (home / "state.tmp").write_text(json.dumps(state))
+    (home / "state.tmp").replace(home / "state.json")
 argv = sys.argv[1:]
 if argv[0] != "shell":
     sys.exit(0)
@@ -157,7 +158,7 @@ def the_first_version_arms():
     check(phone.ARMS["E-os"] == first_version.ARMS["move"] + os_signal, f"E-os is the move ({phone.ARMS['E-os']})")
     keep_alive = ["--keep-alive-ms", str(phone.KEEP_ALIVE_MS)]
     check(phone.ARMS["E-os-ka"] == phone.ARMS["E-os"] + keep_alive, f"E-os-ka is E-os and the keep-alive ({phone.ARMS['E-os-ka']})")
-    check(0 < phone.KEEP_ALIVE_MS < 30_000 and phone.PACE_MS < phone.KEEP_ALIVE_MS, "the keep-alive above the pace, under the idle timeout")
+    check(0 < phone.KEEP_ALIVE_MS < 30_000 and phone.PACE_MS < phone.KEEP_ALIVE_MS, "the keep-alive above the pace (the round trip on top is not checked), under the idle timeout")
     check("E-os-ka" in phone.BOUND and "E-os" in phone.BOUND, "E-os-ka bound as E-os is")
 
 
