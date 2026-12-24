@@ -2,7 +2,7 @@ state: started
 started: 2026-12-24 09:36 UTC
 heartbeat: 2026-12-24 09:40 UTC
 by: gnbrjdT7
-outputs: claude/release-gather-6 941076197, PR not yet
+outputs: claude/release-gather-6 42ad3aee3, PR not yet
 
 ## Plan
 
@@ -18,6 +18,7 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 
 ## Resume
 
+2026-12-24 09:40 UTC: 42ad3aee3 pushed: merges, deploy docs fix, release line doc trimmed. Next: gate --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-6/gate.log, cargo test, client tests, CI read, scratch merge onto release-v0, PR
 2026-12-24 09:40 UTC: merges done at 941076197: 790 791 810 800 807 804 792 808 811 813 787 801 814 815 802 merged; out: 805 (code conflict with 751), 798 (schema 5 vs 807), 795 (19-file conflict), 799 (decodedCount renamed vs 802's tests). Next: EXACT_SERIES lines in deploy/BY-HAND.md and NEW-MACHINE.md, line docs, tests, gate, CI, PR
 2026-12-24 09:39 UTC: merged on claude/release-gather-6 69eaba054: 790 791 810 800 807 804 792 808 811 (811 conflict with 791 resolved: WS_URL kept, exact gone); 805 left out (code conflict with 751's telemetry). Next: 813 787 801 814 815 802 798 795 799 via scratchpad m.sh, then BY-HAND/NEW-MACHINE EXACT_SERIES lines, line docs, gate, CI, PR
 2026-12-24 09:36 UTC: claimed. Next: the brief.
