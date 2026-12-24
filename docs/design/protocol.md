@@ -320,7 +320,7 @@ frames kept and f the head's, that is **1 + f/F sent for each byte needed** a ju
 **1.018** for a jump that lands on a frame a run has in flight, and 1.00 for every other gesture. Under *nearby* runs
 are rare (§2 A), so this is a minority case, its frequency not measured. *Corrected 2026-12-24:* not the head alone, and not
 rare. On a jump during a fill the server wrote every frame the fill had in flight at the ask again, 1.24–1.29 × frames
-written for each byte needed on every QUIC arm and form (measured, `docs/transport/evidence/the-window-from-the-delivered-rate.md`
+written for each byte needed on every QUIC arm and form (measured, `docs/transport/evidence/the-window-from-the-delivered-rate.md` at `56e6a4ddd`
 §9 on `claude/sent-bytes-fix`, `dbts_b1`); a next list issued when the last one's final frame
 landed sent that list's frame still on its way again, 1.050 × (measured, PR 774). §7 gives both causes and their fixes. B and C keep a bit a frame sent and send none
 twice in a session: **1.00**. Across a reconnect all three resend a frame cut mid-way (its bytes so far are lost); `have`
@@ -440,7 +440,7 @@ message). Where the server's report is written, its log or the page's report, is
 
 ## 10 · With one downloader (2026-12-24)
 
-If the team chooses one downloader for both series (`docs/client/evidence/exact-frames-as-further-indexes.md` on
+If the team chooses one downloader for both series (`docs/client/evidence/exact-frames-as-further-indexes.md` at `a2eb29d45` on
 `claude/one-downloader-trial`, PR 771, E: the exact frames as entries `N..2N−1` of the view's series on one session),
 the exact ask is the one-frame ask. Only these rows of §0 change:
 
