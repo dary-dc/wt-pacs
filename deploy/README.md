@@ -4,6 +4,11 @@ The product run unattended on one host: nginx serves the viewer, and the transpo
 Development and production run the same static host shape (`server/dev-server.py` here, the web image
 there), so the headers and the paths are tested in the thing that ships.
 
+A host that already runs its own nginx and certificate, where nothing else may be disturbed, takes the server's image by
+hand instead: [`BY-HAND.md`](BY-HAND.md).
+A new machine with nothing on it, set up by hand with no clone and no compose, takes the two images by hand:
+[`NEW-MACHINE.md`](NEW-MACHINE.md).
+
 ## From an empty host to the internet
 
 A Linux host, x86-64 or ARM64, with a public address, a name (`DOMAIN`) pointing at it, docker with its compose plugin

@@ -77,19 +77,15 @@ async function startPainter(canvas) {
  * riding its start, and the store sends its want once linked if it differs. The store acks each frame the consumer
  * hands it.
  */
-async function connect({ port, url, certHash, opts, issuedAt, sent }) {
+async function connect({ port, issuedAt, sent }) {
   boot.viewConnect = now();
   downloader = port;
   controller.issuedAt = issuedAt;
   const { store } = controller;
-  const want = store.want(controller.want(), controller.decodeFirst);
-  const connecting = DownloaderClient.connect(url, certHash, {
-    ...opts,
-    want,
-    decodeFirst: store.askedDecoded,
+  store.want(controller.want(), controller.decodeFirst);
+  const connecting = DownloaderClient.join({
     port,
     heldAcks: true,
-    dialled: true,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
   });

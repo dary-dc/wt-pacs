@@ -268,21 +268,3 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
   // `drawn`: ms since the epoch, so a thread that waits for the reply can still time the draw; unsettled, its issue.
   return { ms: performance.now() - t0, uploaded: fresh, pixels, drawn: now() };
 }
-
-// As its own worker, the painter's; imported by the view worker, which replaces this handler with its own.
-self.onmessage = async ({ data }) => {
-  if (data.kind === "start") {
-    try {
-      self.postMessage({ kind: "ready", renderer: start(data.canvas, (reason) => self.postMessage({ kind: "lost", reason })) });
-    } catch (e) {
-      self.postMessage({ kind: "lost", reason: e.message });
-    }
-    return;
-  }
-  try {
-    const r = await paint({ ...data, settle: data.settle && (await import(data.settle)).settle });
-    self.postMessage({ kind: "painted", id: data.id, ...r }, r.pixels ? [r.pixels.buffer] : []);
-  } catch (e) {
-    self.postMessage({ kind: "painted", id: data.id, error: e.message });
-  }
-};

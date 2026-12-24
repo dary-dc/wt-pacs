@@ -27,6 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
+#684 (page messages trimmed, #751) in `claude/release-gather-5`.
 
 **Known, not carried by a row:**
 
@@ -61,7 +62,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `cache-arms`, `report-arms`, `mobile-decode`, `phone-round`: the owner's 11-14 to 16 decisions ([design](../client/design.md) §Open); none in the release |
 
 ## Owed runs
 

@@ -62,13 +62,13 @@ SERVER=$!
 for _ in $(seq 100); do grep -q "wt_url=" "$T/srv.log" 2>/dev/null && break; sleep 0.1; done
 python3 server/dev-server.py --port "$PORT" >"$T/static.log" 2>&1 &
 STATIC=$!
-for _ in $(seq 50); do curl -sf "http://127.0.0.1:$PORT/harness/" >/dev/null 2>&1 && break; sleep 0.1; done
+for _ in $(seq 50); do curl -sf "http://127.0.0.1:$PORT/lab/harness/" >/dev/null 2>&1 && break; sleep 0.1; done
 
 : > "$T/rows.tsv"
 for r in $(seq 1 "$ROUNDS"); do
   if (( r % 2 )); then variants=(ts wasm); else variants=(wasm ts); fi
   for variant in "${variants[@]}"; do
-    url="http://127.0.0.1:$PORT/harness/"
+    url="http://127.0.0.1:$PORT/lab/harness/"
     if [[ "$variant" == wasm ]]; then url="$url?transport=/client/transport/wasm/session-adapter.js"; fi
     out="$(node client/contract/drive_page.cjs "$url" 2>&1)" || { printf '%s\n' "$out" >&2; exit 1; }
     printf '%s\t%s\n' "$variant" "$(tr '\n' '|' <<<"$out")" >> "$T/rows.tsv"
