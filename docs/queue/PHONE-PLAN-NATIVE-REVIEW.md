@@ -4,6 +4,16 @@ heartbeat: 2026-12-24 20:42 UTC
 by: BbsyKiDk
 outputs: (none yet)
 
+## Plan
+
+Decides: whether `docs/queue/PHONE-PLAN-NATIVE/page.md` (f11fddfb3) can go to the owner as the phone's order, or which fix rows it needs.
+Simplest first, attacking first whether each cell can show what it says it decides:
+(1) For each cell (A1-A4, B1-B3, C/R/V, the drops), check the decision it claims against its cited source, quoted at its pin; whether its outcomes, void rule and n can separate them; whether what it measures is what it decides (stand-in, emulator, Android only).
+(2) Recompute every derived number (B1's window and t, GB sums, minutes).
+(3) Check the drops' reasons and the appended rows' briefs against the cells.
+Rules out: rewriting the plan here; a fix row for wording alone (a minor).
+Checked by: each finding quoted with file and pin; findings in docs/queue/PHONE-PLAN-NATIVE-REVIEW/findings.md; blockers append a fix row and its review.
+
 ## Resume
 
 2026-12-24 20:42 UTC: claimed. Next: the brief.
