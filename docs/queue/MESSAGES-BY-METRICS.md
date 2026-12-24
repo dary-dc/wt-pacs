@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:30 UTC
-heartbeat: 2026-12-24 20:30 UTC
+heartbeat: 2026-12-24 20:31 UTC
 by: jYKo252A
-outputs: (none yet)
+outputs: claude/messages-by-metrics
 
 ## Resume
 
+2026-12-24 20:31 UTC: branch made from release-v0 with ideal-protocol and want-message-trial merged (conflicts resolved, server cargo check and the downloader test pass); next: read docs/design/protocol.md, the want-on-the-wire evidence, write docs/design/messages-by-metrics.md
 2026-12-24 20:30 UTC: claimed. Next: the brief.
 
 ## Result
