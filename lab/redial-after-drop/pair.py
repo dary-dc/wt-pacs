@@ -34,14 +34,16 @@ def main():
     view = {k: v for k, v in exact.items() if k != "digests"}
     (run / "view.metadata.json").write_text(json.dumps({**view, **common, "codec": "av1", "exactSeries": "exact",
                                                         "lossy": {"q": Q, "g": G, "depth": CUT, "bitsStored": 16}}))
-    y4m, ivf, coded = run / "view.y4m", run / "view.ivf", []
+    y4m, ivf = run / "view.y4m", run / "view.ivf"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={width}x{height}:rate=25",
                     "-frames:v", str(frames), "-pix_fmt", "yuv420p10le", "-strict", "-1", str(y4m)], check=True)
-    for k in range(0, frames, G):
-        subprocess.run(["aomenc", "-q", "-o", str(ivf), f"--skip={k}", f"--limit={G}", *AOMENC, str(y4m)], check=True)
-        coded += units(ivf)
+    subprocess.run(["aomenc", "-q", "-o", str(ivf), f"--limit={frames}", *AOMENC, str(y4m)], check=True)
+    coded = units(ivf)
     if len(coded) != frames:
         sys.exit(f"{len(coded)} units for {frames} frames")
+    # A group's first unit opens with its sequence header, after the temporal delimiter: a keyframe.
+    if [i for i, u in enumerate(coded) if (u[2] == 0x0A) != (i % G == 0)]:
+        sys.exit(f"keyframes not every {G} frames")
     out = run / "view-frames"
     out.mkdir(exist_ok=True)
     for i, unit in enumerate(coded):
