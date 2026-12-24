@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 05:27 UTC
-heartbeat: 2026-12-24 05:35 UTC
+heartbeat: 2026-12-24 05:45 UTC
 by: yGtT3c8s
-outputs: (none yet)
+outputs: review of claude/cine-log-on-ask 9feac3a88 (PR 808): ready to merge; findings docs/queue/CINE-LOG-ON-ASK-REVIEW/findings.md at 491f1ad59
 
 ## Plan
 Blind review of claude/cine-log-on-ask 9feac3a88 (PR 808) against its brief and §Reviews. Decided: read only, no product change.
@@ -20,3 +20,15 @@ Blind review of claude/cine-log-on-ask 9feac3a88 (PR 808) against its brief and 
 2026-12-24 05:27 UTC: claimed. Next: the brief.
 
 ## Result
+
+Ready to merge: `claude/cine-log-on-ask`, `9feac3a88` (draft PR 808 into `claude/release-v0`). No blocker; findings `docs/queue/CINE-LOG-ON-ASK-REVIEW/findings.md`.
+Code read against the brief: the log only when given; the worker gives one only for the lab's ask at start (the existing lab channel; on `play` would put a lab argument on the product's surface); nothing outside the brief changed.
+Rerun here: the 40 gate node test files and the comment budget pass; six mutants (clock, view worker, view, each both ways) all killed.
+Measurement: protocol `044e5ffc4` precedes the first row; the page's numbers recomputed from its rows (before +1 531–1 538 kB, after +215–222 kB over 600 s).
+A 120 s, 2-pair rerun (measured, container, headless Chromium, grey 3-frame series at 30 frames/s; rows in the findings' folder): before +443.5 kB, after +180 kB, about 132 kB a minute apart, as the page says.
+The lab page `?post=…&cine=2` reads 60 draws at 33.3 ms; with `viewer.js`'s ask mutated off, 0.
+Merged onto `claude/release-v0` `8d8f81d40`: clean, `docs/lines/client.md` 12 287 bytes, links as on the release (3 pre-existing).
+Not run: the full gate (stops at the WASM client prerequisite; no wasm-pack, not installed by rule); CI runs no gate on this branch.
+Minors, no fix row: m1 no gate test holds `viewer.js`'s ask (only the lab page check does); m2 the evidence's "0 to 20 kB" steps are −9 to 20 kB in its rows.
+No line doc changed: the review has no output branch and pushes to no other.
+For the owner, in plain words: the change is sound and does what it says. The viewer no longer keeps a note about every frame it paints during a cine unless the lab asked for them, which saves about 1.3 MB of memory in a 10-minute cine; I measured it again briefly and got the same rate, and the lab still gets its notes. It can be merged into the release as it stands; the full gate still has to run where the WASM client is built.
