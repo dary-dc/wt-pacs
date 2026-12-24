@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 06:19 UTC
-heartbeat: 2026-12-24 06:19 UTC
+heartbeat: 2026-12-24 06:22 UTC
 by: 9kiYzVvd
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ fail); nothing outside the brief changed; the gate's native,lab parts rerun here
 
 ## Resume
 
+2026-12-24 06:22 UTC: 06:40 UTC: read PR 813 at afb5c5a1d; test rerun passes, mutant (drop removed) fails; ratios and sessions.jsonl recomputed from the rows, all match; page c42397579 is the run's parent. Next: scripts/gate.sh --parts native,lab --brief on afb5c5a1d (release-v0 8d8f81d40 is its ancestor, so the merged tree is the branch's), then findings and done.
 2026-12-24 06:19 UTC: claimed. Next: the brief.
 
 ## Result
