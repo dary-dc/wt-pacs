@@ -61,7 +61,8 @@ the owner; every choice in it is the owner's (§7).*
 
 **The question.** What else does a native viewer need beyond its transport ([`quic.md`](quic.md)) and its decoders
 ([`../decode/README.md`](../decode/README.md) §Not yet tried), and how is it measured? Desktop is the first target
-because it is easier to start there; phones are the goal (the owner, 2026-10-10).
+because it is easier to start there; phones are the goal (the owner, 2026-10-10). *Corrected 2026-12-24:* phones
+first, computers second ([`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product); the order below was desktop's.
 
 ## Contents
 
@@ -173,7 +174,7 @@ device kind: [`../client/evidence/what-the-cache-leaves-on-a-device.md`](../clie
 | **Flutter 3.47** | yes | flutter_rust_bridge 2.13 | a `Texture` per platform: D3D11 on Windows, **OpenGL** on Linux, a `CVPixelBuffer` copy on Apple, `SurfaceProducer` on Android | BSD-3; quarterly releases | Dart; five texture paths |
 | **Tauri 2** | yes | the app is Rust | the UI is the system web view; a wgpu window under a child web view only on macOS, Windows and X11 — **not Wayland, iOS or Android** | MIT/Apache; updater desktop only | a web UI again |
 | Compose Multiplatform | yes (desktop on the JVM) | UniFFI's third-party KMP bindings | iOS: UIKit interop; desktop and Android: not read | Apache-2.0; iOS stable since 1.8.0 (2025-05) | Kotlin; a JVM on desktop |
-| .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | fails "desktop first" on Linux |
+| .NET MAUI · React Native | **no Linux** | C# or C++ | not read | MIT | set aside for no Linux under "desktop first"; phones first, that reason falls (2026-12-24) |
 
 **A shell around the page instead** (2026-12-20, read, nothing built): the page in Tauri 2's web view, a Rust relay
 holding native QUIC and handing frames over a loopback WebSocket the client already speaks; provisional on whether each
@@ -240,8 +241,8 @@ on lavapipe. The gate's browser steps also need README.md §Prerequisites' first
 the two fetches and `client/transport/wasm/build.sh`). The stock container has a docker client and no daemon, so the
 full gate fails at the decoders' rebuild; `scripts/gate.sh --quick` runs every native step and skips that one by name.
 
-Order: **desktop in cloud containers first**, so each row runs unattended; **then a desktop with a GPU** (the owner's);
-**then phones**. Every timed row interleaves its arms, prints each arm's full settings (server build, controller and
+Order (2026-10-11): **desktop in cloud containers first**, so each row runs unattended; **then a desktop with a GPU** (the owner's);
+**then phones**. *Corrected 2026-12-24:* phones are the first platform; containers stay the place to show behaviour, never a phone's times. Every timed row interleaves its arms, prints each arm's full settings (server build, controller and
 initial window, relay profile, decoder build) and differs in the lever alone; every frame is checked bit-exact against
 the ingest digests. Rows already proposed elsewhere slot in here and are not repeated: [`quic.md`](quic.md) §6 N1
 RECVCOST (receive CPU per MB) and N2 NATIVEWT (which native clients reach the server) are the first transport rows;

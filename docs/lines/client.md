@@ -19,14 +19,14 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 12-02); the page view's last: tag `view/page-last` (`23367a270`).
 
 ## In flight
 
 12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`). Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-24: `askDepth` by the link: `claude/ask-depth-by-link`, its estimator's fix on large frames owed.
+12-24: `askDepth` by the link, `claude/ask-depth-by-link`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -49,15 +49,16 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
+| #822 | a dial's run issued once; review owed |
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
+| #502 | modules revalidated on every open: out of V0 (the owner, 12-15) |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the load report, superseded by the visit report |
-| #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
+| #370 | the load report, superseded by the visit's |
+| #368 | the label's integrity and coding-error check ([`codecs.md`](codecs.md#optimal-quality)) |
 | #369 | a proposal kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
@@ -93,7 +94,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * **The delivery comparison** ([the design](../client/design.md) §Open; no protocol yet). Theory only
   ([`link-profiles.md`](../transport/link-profiles.md), 2026-11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
   wire-bound below ~470–660 if its unmeasured phone decode keeps the cloud's ratio; that decode is the first phone cell.
-* A wake before `l` asks (its phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
+* A wake before `l` asks (its phone row); the WebGL painter on the owner's GPU; Firefox and WebKit.
 * **Local**: PHONE-PROBE-RUN (the phone's AV1 codec list, whether `logcat` names the component and `adb` reads
   Chrome's `/proc`; needs the phone on the laptop) and PHONE-DRY-RUN, no status file; `dev-server.py --revalidate`,
   which no device round carries until `claude/phone-run` does
@@ -116,11 +117,11 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
   [`api-v0.md`](../design/api-v0.md)'s owner decisions not yet taken.
-* **The evidence pages' calls** (answers not re-checked): [`integrity-model.md`](../client/evidence/integrity-model.md)
+* **The evidence pages' calls**: [`integrity-model.md`](../client/evidence/integrity-model.md)
   §9; [`non-cine-series.md`](../client/evidence/non-cine-series.md) §8; [`exact-unasked.md`](../client/evidence/exact-unasked.md)
   (the exact frame on a dwell, recommended yes; r-m1: the owner's line to carry *T*d > 0.54 s);
   [`ask-model.md`](../client/evidence/ask-model.md) §7 (a protocol row only on the owner's yes).
-* **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (TELEMETRY-V0-3's M2, left as built)
+* **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (left as built)
 * **MODES-ONE-WINDOW**: blocked for the owner after its fix loop's second round (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
