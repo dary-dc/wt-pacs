@@ -1,0 +1,110 @@
+diff --git a/client/native/src/redial.rs b/client/native/src/redial.rs
+index fbe6538cc..45520e984 100644
+--- a/client/native/src/redial.rs
++++ b/client/native/src/redial.rs
+@@ -451,3 +451,105 @@ mod tests {
+         assert!(!old_sent_late, "the old socket sent after the new one: {:?}", &log[before..]);
+     }
+ }
++
++#[cfg(test)]
++mod review {
++    use super::*;
++    use crate::transport::tests::{serve, temp_dir, until_up};
++    use std::collections::HashSet;
++    use std::net::SocketAddr;
++
++    const FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/us_cine_smoke/us_cine_smoke.sbnd");
++
++    /// A relay whose answers to a client socket stop once the test names it deaf.
++    async fn muting_relay(server: SocketAddr) -> (SocketAddr, Arc<Mutex<Vec<SocketAddr>>>, Arc<Mutex<HashSet<SocketAddr>>>) {
++        let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
++        let addr = near.local_addr().unwrap();
++        let seen = Arc::new(Mutex::new(Vec::<SocketAddr>::new()));
++        let deaf = Arc::new(Mutex::new(HashSet::<SocketAddr>::new()));
++        let (seen2, deaf2) = (seen.clone(), deaf.clone());
++        tokio::spawn(async move {
++            let mut ups: Vec<(SocketAddr, Arc<tokio::net::UdpSocket>)> = Vec::new();
++            let mut buf = vec![0u8; 1 << 16];
++            while let Ok((n, from)) = near.recv_from(&mut buf).await {
++                if !ups.iter().any(|(c, _)| *c == from) {
++                    seen2.lock().unwrap().push(from);
++                    let far = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
++                    far.connect(server).await.unwrap();
++                    let (down, near, deaf) = (far.clone(), near.clone(), deaf2.clone());
++                    tokio::spawn(async move {
++                        let mut buf = vec![0u8; 1 << 16];
++                        while let Ok(n) = down.recv(&mut buf).await {
++                            if !deaf.lock().unwrap().contains(&from) {
++                                let _ = near.send_to(&buf[..n], from).await;
++                            }
++                        }
++                    });
++                    ups.push((from, far));
++                }
++                let far = &ups.iter().find(|(c, _)| *c == from).unwrap().1;
++                let _ = far.send(&buf[..n]).await;
++            }
++        });
++        (addr, seen, deaf)
++    }
++
++    /// The browser's rule: a session accepted that then stays silent before delivering spends one try, so after
++    /// `TRIES` such sessions the owed asks are failed. Here every dial is accepted and then goes silent.
++    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
++    async fn silent_accepted_sessions_spend_tries() {
++        let dir = temp_dir("redial-silent");
++        let (url, hash) = serve(&dir, std::path::Path::new(FIXTURE)).await;
++        let server: SocketAddr = url.trim_start_matches("https://").trim_end_matches('/').parse().unwrap();
++        let (relay, seen, deaf) = muting_relay(server).await;
++        let windows = Windows::default();
++        until_up(|| crate::transport::dial(&url, hash, &windows)).await.close();
++        let mut redial = Redial::new(&format!("https://{relay}/"), hash, &Windows::default(), None, None)
++            .await
++            .unwrap()
++            .silence(Duration::from_millis(200));
++        let (mut ups, mut gave_up, mut silences) = (0, false, 0);
++        let run = tokio::time::timeout(Duration::from_secs(15), async {
++            loop {
++                match redial.next().await {
++                    Outcome::Up { .. } => {
++                        ups += 1;
++                        deaf.lock().unwrap().extend(seen.lock().unwrap().iter().copied());
++                        if ups == 1 {
++                            redial.ask(0);
++                        }
++                    }
++                    Outcome::Dial { why: "silence", .. } => silences += 1,
++                    Outcome::GaveUp(_) => {
++                        gave_up = true;
++                        break;
++                    }
++                    _ => {}
++                }
++                if ups > 2 * TRIES {
++                    break;
++                }
++            }
++        });
++        let _ = run.await;
++        std::fs::remove_dir_all(&dir).ok();
++        eprintln!("ups {ups}, silences {silences}, gave_up {gave_up}");
++        assert!(gave_up, "{ups} accepted silent sessions, {silences} silence re-dials, the owed ask never failed");
++    }
++}
++
++#[cfg(test)]
++mod review_bind {
++    use super::*;
++
++    /// A dial whose bind fails (the new network's address already gone) is retried or spends a try.
++    #[tokio::test]
++    async fn a_failed_bind_is_retried() {
++        let mut redial = Redial::new("https://127.0.0.1:9/", [0; 32], &Windows::default(), None, None).await.unwrap();
++        redial.owed = vec![(4, Instant::now())];
++        redial.moved(Path { source: [192, 0, 2, 1].into(), network: None });
++        let failed = redial.pending.iter().any(|o| matches!(o, Outcome::DialFailed { error, .. } if error.starts_with("bind")));
++        assert!(failed);
++        assert!(redial.dialing.is_some() || redial.retry_at.is_some() || redial.failures > 0, "nothing will dial again: owed {:?}", redial.owed.len());
++    }
++}

@@ -728,6 +728,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | WS-TUNNEL-ONE-ADDRESS (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24: behind nginx's `/id/` tunnel every WebSocket's peer is nginx, so 16 an address caps the published deployment's WebSocket readers at 16 at once, *derived*) | 12-24 01:30 | — | `claude/ws-tunnel-one-address`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | WS-TUNNEL-ONE-ADDRESS-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24) | 12-24 01:30 | WS-TUNNEL-ONE-ADDRESS done | blind, §Reviews; not merged | 12-29 12:00 |
+| NATIVE-SHARED-SWITCH-PARTS-FIX (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24: B1 a silent accepted session spends no try, re-dialled for ever; B2 the lab suite flaky at the change) | 12-24 01:44 | — | `claude/native-shared-switch-parts`, PR 788 updated | 12-27 12:00 |
+| NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 12-24) | 12-24 01:44 | NATIVE-SHARED-SWITCH-PARTS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -5424,6 +5426,24 @@ itself: every frame exact, none missed, the wait against the harness's rows. No 
 ### NATIVE-SHARED-SWITCH-PARTS-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-SHARED-SWITCH-PARTS-FIX (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/NATIVE-SHARED-SWITCH-PARTS-REVIEW/findings.md` B1, B2, M1 to M3 and m1, on `claude/native-shared-switch-parts`
+(PR 788). Simplest form for B1, M1, M2: one count of dials since a frame last arrived, raised in `redial.rs`'s `dial` itself, so a
+refused dial, an accepted session that closes or stays silent and a failed bind each spend one, the sixth naming the owed asks
+failed; one retry timer set from the dial's start (`redialMs` start to start); the deadline as the browser's (doubled when it ends a
+dial, at most 120 s, 5 s once a session opens). It removes `failures`' separate resets and the bind's dead end; no new flag.
+B2: the cause of `a_frame_slower_than_the_silence_is_no_change` failing at the tip and not at the base found and fixed, or the change
+that brought it undone; tip and base interleaved, at least 8 runs each, the counts in the page. M3: the tip pushed also to a
+`claude/release-*` branch so CI's gate runs on it, the run cited. m1: tests that kill the three surviving mutants. m2, n1, n2 if a
+line each. Checked by: the review's `review-tests.patch` tests passing (B1, M2), each new test mutated, the trial's cells not rerun
+unless the dial's path in them changes (say which). No phone.
+
+### NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1, B2, M1 to M3 and m1 each closed or said why not, the lab suite rerun tip and base interleaved, CI's gate read on
+the tip, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
 
 ### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
 
