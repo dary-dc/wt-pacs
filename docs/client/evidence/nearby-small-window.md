@@ -126,18 +126,22 @@ ahead for each one behind (4: 2 and 1; 8: 5 and 2; 16: 11 and 4; 32: 23 and 8). 
 at frame 63 frame 0 is not wanted, so its group is read at the wrap (ask-model.md §12.7, *not designed*); the cache hid
 it in every run, no frame skipped.
 
-**Verdict, with its scope.** No fault of *nearby* under windows of 4 to 32 frames: the frames held are the order's,
-nothing stays on its way, nothing is sent twice, *lossless* survives being let go. One 64-frame 512 × 512 cine, its AV1
-view at G 8 and its exact series at G 1, loopback and one 4 Mbit/s link, headless Chromium on one container; no phone,
-no tomosynthesis volume, no level series, no link slower than the decode.
+**Verdict, with its scope.** Under windows of 4 to 32 frames *nearby* holds the order's frames, leaves nothing on its
+way, sends nothing twice and keeps *lossless* through being let go. One 64-frame 512 × 512 cine, its AV1 view at G 8 and
+its exact series at G 1, loopback and one 4 Mbit/s link (the exact series over it in §Rerun), headless Chromium on one
+container; no phone, no tomosynthesis volume, no level series. **Corrected 2026-12-24:** this said "no fault"; one fault
+was found by the review and fixed, *a want held by a dial*, shown in the Node harness only (no run here holds a dial).
 
 **For the owner, in plain words.** We made the window small on purpose (a lab address option, `?held=8` and the like)
-and drove the real viewer through every movement the row listed. In every case it kept exactly the pictures its rule
-says, fetched each picture from the server only once, and re-read anything it had let go from the device, not the
-network. Two things can look like faults and are not: with pictures coded in groups of 8, it always keeps at least two
-whole groups (so a "small" window can hold more than asked), and right after entering a new group nothing behind you is
-kept, so the first step back waits a moment. We could not reproduce "not working correctly": the series, the device
-and the movement where you saw it would let the next run aim at it.
+and drove the real viewer through every movement the row listed, now also with full-quality pictures over a slow link.
+In every case it kept exactly the pictures its rule says, fetched each picture from the server only once, and re-read
+anything it had let go from the device, not the network. One real fault was found by reading the code: if the
+connection was being re-opened (after a silence or a network change) while you moved, pictures that had already
+arrived could be fetched a second time. That is fixed and tested. Two things can look like faults and are not: with
+pictures coded in groups of 8 it always keeps at least two whole groups (so a "small" window can hold more than asked),
+and right after entering a new group nothing behind you is kept, so the first step back waits a moment. Whether the
+fault you saw was the re-opened connection we cannot tell: the series, the device and the movement would let a run aim
+at it.
 
 ## Rerun: the exact series over the slow link (pre-registered 2026-12-24, by the fix's session, before its first run)
 
@@ -157,3 +161,21 @@ as *A want held by a dial* says). One cloud container, headless Chromium; behavi
 150 ms a step and far slower than the fast keys, so the link falls behind. P1 to P4 hold as in §Protocol: held = decoded
 part after every gesture, nothing coming, each frame once a run (64 less the opening's window), no failure. P6, many
 steps over 50 ms (a reader waits on the link), none quoted as a reader's time. **Refuted by** any row breaking P1 to P4.
+
+### Results (2026-12-24, 4 runs, protocol at `7305958d1`)
+
+*Measured*, in the seeded order, rows [`lab/viewer/small-window/rows/2026-12-24-exact-slow-link.jsonl`](../../../lab/viewer/small-window/rows/2026-12-24-exact-slow-link.jsonl),
+table by `summary.py`; the branch at `7305958d1` (the fix in), the series built here by `scripts/demo-series.sh` (sizes as §Protocol).
+
+| arm | client | window | runs | held = decoded part | coming | failed | link frames a run | from cache a run | loop skipped | steps > 50 ms | slowest step ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| exact-only-slow-link | ts | 4 | 2 | 18 of 18 | 0 | 0 | [60, 60] | [143, 146] | 0 | 19 of 198 | 172 |
+| exact-only-slow-link | ts | 16 | 2 | 18 of 18 | 0 | 0 | [48, 48] | [173, 173] | 0 | 11 of 232 | 82 |
+
+P1 to P4 held: each frame crossed the link once a run (64 less the window, the loopback arms' counts), nothing coming, no
+failure, no run missed. P6 is **refuted as derived**: 156 ms a frame against 150 ms a step is 6 ms behind a step, which a
+window's lead absorbs. Only the first slow pass crosses the link (everything after it is read from the cache), and there
+the link shows at a window of 4: 17 of 113 painted steps over 50 ms, slowest 168 ms, and 13 of 126 steps never painted
+(the reader moved on first), against 0 of 126 over 50 ms on loopback; at 16 frames the lead hides it (slowest 37 ms
+against 18). Times are one container's, not a reader's wait. **Scope:** the link is slower than the steps by 4 % only and
+on one pass; a link several times slower than the steps, and a re-dial during the runs, are not reached here.

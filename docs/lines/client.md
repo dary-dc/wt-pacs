@@ -27,7 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
-12-24: *nearby* at small windows: no fault (`evidence/nearby-small-window.md`).
+12-24: *nearby* at small windows: a want held by a re-dial fixed, PR 802, review owed (`evidence/nearby-small-window.md`).
 
 **Known, not carried by a row:**
 
