@@ -65,7 +65,7 @@ jobs:
           echo "release $RELEASE, client/paint/paint-worker.js from $GITHUB_SHA" > after/TREE
           diff -r release/client after/client || true
       - name: The rounds
-        run: AFTER="$PWD/after" lab/safari-draws/run.sh release --rounds 3
+        run: AFTER="$PWD/after" lab/safari-draws/run.sh release --rounds 10 --seed 1225 --arms chrome-wt-cost-before,chrome-wt-cost-after
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

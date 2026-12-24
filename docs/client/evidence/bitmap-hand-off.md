@@ -109,8 +109,60 @@ reported, not rerun.
 
 ## 5. Results
 
-*Not yet run.*
+**Setup run, not counted**: 51492605436 at `bd50164bd` (2026-12-24 02:34–03:05 UTC, both images). Every check arm, both
+trees and both browsers, stopped in the harness: `draws.py` read the result's `fill`, which `claude/release-v0` no longer
+reports (it holds the whole series and reports `n`), so no check arm read and, by §3's rule, the run is not counted. Its
+other arms read as the counted run's below. Rows: [`lab/safari-draws/rows/handoff-setup/`](../../../lab/safari-draws/rows/handoff-setup/).
+A run at `718c03b3f` (§2's clears removed) was cancelled for the harness fix.
 
-## 6. Verdict, with its scope
+**Counted run 51497424167** at `9ff9ffed7` (the harness fix alone after the pre-registration at `7f041450b`; the after
+tree's paint module is `718c03b3f`'s, the clears removed), 2026-12-24 03:10–03:34 UTC, 54 rounds an image, no void;
+*measured*, rows [`lab/safari-draws/rows/handoff/`](../../../lab/safari-draws/rows/handoff/), each arm's line from
+`lab/safari-draws/handoff_summary.py`. `macos-15` (15.8.3) and `macos-26` (26.7.3), Safari 27.2 ("Apple GPU"), Chrome
+159.0.8154.59 ("ANGLE Metal Renderer: Apple Paravirtual device").
 
-*After the run.*
+| arm, both images pooled | before | after |
+|---|---|---|
+| Safari check, WebTransport and WebSocket | 0 of 12: "the WebGL2 context was lost" | **12 of 12**: 80 of 80 received and exact, 4 readbacks each worst \|Δ\| 0 |
+| Safari reader: points waiting over 10 s | 28 of 72, the longest 17.36 s | **0 of 72**, the longest 1.42 s |
+| Safari reader: points whose status read "context was lost" | 55 of 84 | **0 of 84** |
+| Safari reader: points whose frame number read as shown | 84 of 84 | 84 of 84 |
+| Safari stand-in (`transferred`, the tree's paint module) | 0 of 6: silent 15.33–15.61 s, lost 6 of 6 | **6 of 6**: 8 of 8 painted, silent 0.12 s, never lost |
+| Chrome check, reader, stand-in | 18 of 18 | 18 of 18 |
+
+Safari's reader rounds still "fail" by the screenshot rule alone: its WebDriver screenshot showed the canvas black in both
+trees, as the release's run found for every canvas (§4 there), so that rule stays void for Safari.
+
+**Chrome's cost**, canvas 1024 × 455 (`macos-15`) and 1024 × 448 (`macos-26`) at DPR 1, the runners' maximized window:
+
+| image | step `screen`, median of 60: before → after | cine paint, median: before → after |
+|---|---|---|
+| `macos-15` | 12.71 → 11.94 ms (−0.77) | 17.03 (128 paints) → 21.11 ms (129), **+4.08** |
+| `macos-26` | 11.59 → 16.69 ms, **+5.10** | 28.08 (115) → 31.75 ms (107), **+3.67** |
+
+* **P1 holds**: Chrome passed all 36 rounds of its check, reader and stand-in arms on both images.
+* **P2 holds**: before, Safari's check failed 12 of 12 at the loss, its readers waited over 10 s at 28 of 72 points
+  (the release run saw 31 of 72), and the stand-in held 6 of 6.
+* **P3 holds**: after, every Safari check passed with every readback exact, no reader point waited over 10 s, no status
+  read "context was lost", and the stand-in painted every step without a silence over 0.12 s, on both transports and
+  both images.
+* **P4 is broken**: the cine paint's median rose 3.7–4.1 ms on both images (bound +1 ms), and `macos-26`'s step median
+  5.1 ms (bound +2 ms). By §1 that is form B's outcome. *But* the per-round medians fall in two modes in **both**
+  trees, about 17 ms and about 30–34 ms (cine, before: 16.1, 21.3, 16.8 and 34.2, 29.9, 18.9; after: 17.2, 32.7, 33.5
+  and 33.9, 33.1, 30.1), so with 3 rounds a tree the pooled median moves with how many rounds fell in the slow mode;
+  the run cannot tell the hand-off's cost from that (*derived* from the rows).
+* **P5 holds**: no after round lost a context, so the restore was never reached.
+
+## 6. Re-check of form A's loss on Chrome's cost (pre-registered 2026-12-24, before its run, by the session that runs it)
+
+CLAUDE.md's rule re-checks a loser once for losing to its implementation; here form A lost on a bound its 3 rounds a tree
+cannot separate from the runners' two modes (§5). *The run*: the same rig and trees, the two cost arms alone,
+`chrome-wt-cost-before` and `chrome-wt-cost-after`, **10 rounds each**, interleaved, seed 1225, both images; the same
+bound on the same pooled medians, and each round's median reported with its mode (under 25 ms, or over).
+*Predictions* (theory): A costs nothing measurable. **Held** if both bounds hold on both images: §5's loss was the
+runners' modes, form A stands. **Broken** on either: the cost is A's, and form B is built from A with this run as its
+reason. Either way §5's counted numbers stand as measured.
+
+## 7. Verdict, with its scope
+
+*After §6's run.*
