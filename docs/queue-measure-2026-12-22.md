@@ -827,6 +827,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-RECONNECT-SILENCE-REVIEW (appended by SWITCH-CLIENT-LOADED-SILENCE-REVIEW, 12-24) | 12-24 10:35 | SWITCH-CLIENT-RECONNECT-SILENCE done | blind, §Reviews; not merged | 12-29 16:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24: the slow-link relay still drops 85–96 datagrams a run; the test failed 1 of 12 at the fix) | 12-24 08:15 | SWITCH-CLIENT-REASK-FLAKE done | `claude/native-shared-switch-parts`, PR 788 updated | 12-29 12:00 |
 | SWITCH-CLIENT-SLOW-LINK-DROPS-REVIEW (appended by NATIVE-SHARED-SWITCH-PARTS-FIX-REVIEW, 12-24) | 12-24 08:15 | SWITCH-CLIENT-SLOW-LINK-DROPS done | blind, §Reviews; not merged | 12-29 18:00 |
+| VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
+| VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 
 ## The phone: one sitting
 
@@ -6474,3 +6476,21 @@ Blind, §Reviews.
 One page for the owner to review, accept and continue: `docs/queue/TO-DECIDE-12-24.md`. Read every status file changed since 12-24 02:00 UTC. In plain words, most useful first, at most two screens: **(1) decisions**, each with
 what it changes for a reader or for us, the numbers with their limits, the recommendation and its cost, the full address of its PR, and the words that say yes; **(2) done and needing nothing**, a line each; **(3) blocked or
 still running**, a line each with why. What disagrees between two rows is said. No new claim, nothing about hosts, people or dates of meetings. No review row.
+
+### VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 2026-12-24)
+
+*Found* (GATHER-6-LEFT-OUT-REVIEW, B1): on `claude/visit-records-switches` `7a282b7b8` (816 merged in), `python3 lab/safari-session/macos_build.py` exits 1:
+"the code to replace is not in …/server/src/transport/websocket.rs once: SockRef::from(listener).tcp_user_timeout().ok().flatten()". 798's `9051a7608`
+added two `websocket.rs` swaps; 816 (#792, `9fb71d88b`) removed `user_timeout()`, the second swap's target, and the merge kept the swap without a conflict. So
+the branch's own `breaks-pair-drop` workflow fails at its build step (run 51563505106, macOS job, before any row), and every macOS lab job on the tree
+would. On the parent `11a9709bf` it exits 0 ("4 Linux-only calls replaced"); on the merge with that one swap dropped, 0 ("3 … replaced"), tried, not
+committed. The gate does not run this script, so CI's gate is green there. *Decides:* whether 798 can follow 816 as reviewed. *Plan, simplest first.* Drop the
+stale swap (what it removes: a swap with no target); in `docs/transport/evidence/safari-session.md` §The server on macOS, say that the job also replaces
+the listener's `TCP_USER_TIMEOUT` call, where it says nothing in `server/src/transport/` changes. Nothing else. *Checked by:* the script exits 0 on the
+tip and leaves only the swapped lines changed (`git diff --stat`); the branch's `breaks-pair-drop` run on the push gets past its build step (behaviour only,
+no row from it quoted); 798's tests and the eight killed mutants of GATHER-6-LEFT-OUT-REVIEW; CI's gate on the `claude/release-g6-left-out-798` mirror.
+What it gives a reader: nil; the lab's macOS jobs build again on 816's tree (816's own `macos_build.py` lacks the `TCP_USER_TIMEOUT` swap that 798 brings).
+
+### VISIT-RECORDS-MACOS-BUILD-REVIEW
+
+Blind, §Reviews.
