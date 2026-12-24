@@ -31,3 +31,5 @@ round,arm,seconds,worker_heap_used_bytes,playing
 2,before,420,1667328,1
 2,before,480,1804008,1
 2,before,540,1956160,1
+2,before,600,2091224,1
+3,after,0,559464,1
