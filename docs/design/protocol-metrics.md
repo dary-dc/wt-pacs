@@ -243,6 +243,9 @@ written as JSON, median of 400: 0.015 ms at 50 frames, 0.48 ms at 2 000 in group
 
 ## 6 · The ideal one, written out
 
+The list at its best, as theory gives it; after the advocate it is the candidate to beat, not the recommendation
+(the table above): it needs one observable the library was not found to offer (§3.1).
+
 **On the wire.** Up, one kind: `{"op":"want","order":[e, …]}`, `e` a frame `n` or a range `[a, b]` (descending when
 `a > b`), at most 1 024 entries, replacing the last. Down: the frame's envelope (unchanged), `frame_error` for a frame
 out of range (unchanged), the closes. Gone: `request_frame`, `stream_frames`, `end_stream`, `end_session`; the exact
