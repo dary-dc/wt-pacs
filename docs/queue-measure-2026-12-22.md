@@ -109,6 +109,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| WANT-MESSAGE-TRIAL-FIX (appended by WANT-MESSAGE-TRIAL-REVIEW, 12-24: B1 C's re-sends are the server's bytes ahead and the want naming frames on their way, C not at its best; M1) | 12-24 06:20 | — | `claude/want-message-trial`; page, rows; PR 812 updated | 12-28 20:00 |
+| WANT-MESSAGE-TRIAL-FIX-REVIEW (appended by WANT-MESSAGE-TRIAL-REVIEW, 12-24) | 12-24 06:20 | WANT-MESSAGE-TRIAL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 02:16 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
 | SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 02:16 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | CINE-LOG-ON-ASK (appended by SIMPLIFY-SEARCH-12-24, 12-24) | 12-24 02:30 | — | `claude/cine-log-on-ask`, a draft PR into `claude/release-v0` | 12-27 12:00 |
@@ -5702,6 +5704,26 @@ the count. No default changes. If the owner chooses one downloader meanwhile, sa
 ### WANT-MESSAGE-TRIAL-REVIEW
 
 Blind, §Reviews.
+
+### WANT-MESSAGE-TRIAL-FIX (appended by WANT-MESSAGE-TRIAL-REVIEW, 2026-12-24)
+
+*Decides:* whether C (the want on the wire) lost to its build: CLAUDE.md's re-check of a loser, once. From
+`docs/queue/WANT-MESSAGE-TRIAL-REVIEW/findings.md`. *Plan, simplest first.* (B1) An addendum to `want-on-the-wire.md`, pushed
+before its runs, with its predictions: one new arm **C+**, C with (1) the server's bytes ahead bounded by the existing lab
+lever `--send-window-follows-cwnd` (or `--send-window-bytes` at one frame plus the link's BDP, whichever the addendum
+argues, named before the run) and (2) the client leaving out of the want the frames whose head has arrived (the server
+finishes every stream it wrote); nothing else changes, and (2) adds the fewest lines it can, counted. Arms A, C, C+, and A
+under the same server lever (so C+ is not credited for the lever), interleaved by `lab/order.mjs`, RETURN and SCROLL on r40
+and r150, 4 rounds (64 visits), the existing rig and fixture. Reported as the page does: x, waits, the steps over 3 s,
+messages up. If C+'s x is within §7's bound (1.05 / 1.17) the verdict and plain words change to say C lost to its build; if
+not, the withdrawal stands with C at its best. (M1) The page states what the rows show (bursts of 9.4–13.1 MB about every 6
+steps) and gives the cause only as the rerun separates it. Minors m1–m3 in place. Checked by: `summary.py` on the new rows,
+a test of `ranges`, each new line mutated, the comment budget. No default changes.
+
+### WANT-MESSAGE-TRIAL-FIX-REVIEW (appended by WANT-MESSAGE-TRIAL-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 and M1 closed against the findings, the addendum pushed before its runs, the verdict recomputed from
+the rows, nothing else changed. Not merged.
 
 ### SIMPLIFY-SEARCH-12-24 (the coordinating session, 2026-12-24)
 
