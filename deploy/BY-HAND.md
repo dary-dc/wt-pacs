@@ -60,11 +60,11 @@ page() {
   install -d "/srv/wt-pacs-pages/$1" &&
   docker cp wt-pacs-page:/srv/wt-pacs/. "/srv/wt-pacs-pages/$1/" &&
   rmdir "/srv/wt-pacs-pages/$1/wt" && ln -s /srv/wt-pacs-wt "/srv/wt-pacs-pages/$1/wt" &&
-  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e EXACT_SERIES= -e HTTP_LISTEN="127.0.0.1:$INNER" \
+  docker run --rm --entrypoint sh -e SERIES="$SERIES" -e HTTP_LISTEN="127.0.0.1:$INNER" \
     -e TLS_LISTEN="listen $LISTEN ssl; $H2 ssl_certificate $CHAIN; ssl_certificate_key $KEY;" \
     -e WT_ORIGINS="https://$NAME:4433 wss://$NAME:4433" -e VISIT_REPORTS="$VISIT_REPORTS" -e INNER="$INNER" -e WEBSOCKET= \
     "ghcr.io/dary-dc/wt-pacs-web:$1" -c 'VISIT_REPORT=$([ "$VISIT_REPORTS" = 1 ] && sed -e "s#/reports/#/var/lib/wt-pacs-reports/#" \
-      -e "s#127.0.0.1:8765/#127.0.0.1:$INNER/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${EXACT_SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
+      -e "s#127.0.0.1:8765/#127.0.0.1:$INNER/#" /etc/nginx/templates/visit-report.conf) envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${VISIT_REPORT} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template' |
     sed -e "s/server_name  _;/server_name $NAME;/" -e "s#alias /studies/#alias /srv/wt-pacs-studies/#" > "/etc/wt-pacs/site-$1.conf" &&
   docker rm wt-pacs-page >/dev/null && docker rmi "ghcr.io/dary-dc/wt-pacs-web:$1" >/dev/null
 }

@@ -269,7 +269,6 @@ The usual deploy is [`README.md`](README.md) §From an empty host to the interne
 | the health checks | kept, both containers | kept, the server; the host's nginx is the host's |
 | the way back, the old images kept | kept: the old containers kept stopped until the check | kept, the same, and the old page's folder |
 | the firewall opened by `host-setup.sh` (ufw, else iptables-persistent) | ufw when active; another firewall by its own tool | the host's own |
-| the optimal-quality pair (`--profile pair`) | left out: it serves only an optimal-quality series; a third run of the server's image with `EXACT_SERIES`, port 4434 (`README.md` §An optimal-quality series) | left out, the same reason |
 | deploys from a session (`deploy/agent.py`) | left out: this page is an owner's by hand | left out, the same reason |
 
 ## What the proof ran
