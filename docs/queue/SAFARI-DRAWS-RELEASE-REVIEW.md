@@ -4,6 +4,17 @@ heartbeat: 2026-12-24 02:16 UTC
 by: DND6aK7Y
 outputs: (none yet)
 
+## Plan
+
+Decides: whether PR 787 (`claude/safari-draws-release`) is ready to merge into `claude/release-v0`, or which fix rows it needs.
+Checks, by §Reviews, simplest first: (1) the page was pushed before the first counted run: the pre-registering commit's time
+against run 51476198867's start and its head; (2) the rows are what the page says (arms, rounds, seed, images); (3) the numbers
+recomputed from the committed rows (31 of 72, 13.1-16.9 s, 80 of 80 exact, 12 of 12 lost, Chrome 18 of 18); (4) the claim stays
+inside the fixtures (runners' virtual GPU, not a phone, no 26.0-26.3); (5) any arm below its best (WebSocket vs WebTransport set
+up alike; Chrome a fair control); (6) nothing outside the brief changed (no product code; the macOS build swap lab-only); the
+line doc's size on the merged tree. Outputs: findings in docs/queue/SAFARI-DRAWS-RELEASE-REVIEW/findings.md on the ledger;
+ends "ready to merge: branch, commit" or fix rows appended to the queue file. Nothing merged.
+
 ## Resume
 
 2026-12-24 02:16 UTC: claimed. Next: the brief.
