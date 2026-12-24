@@ -40,6 +40,8 @@ Starter woken: 2026-12-23 23:53 UTC (a push that changes this line starts the re
 | ONE-DOWNLOADER-RECOUNT-REVIEW | 12-23 23:48 | ONE-DOWNLOADER-RECOUNT done | blind, §Reviews | 12-28 12:00 |
 | BBR-START-FOR-RELEASE (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/bbr-start-for-release`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | BBR-START-FOR-RELEASE-REVIEW | 12-23 23:48 | BBR-START-FOR-RELEASE done | blind, §Reviews; not merged | 12-28 12:00 |
+| PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| PATCH-APPLY-SILENT-FIX-REVIEW | 12-24 01:30 | PATCH-APPLY-SILENT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | RELEASE-GATHER-3 (the coordinating session, 12-23) | 12-23 18:56 | — | `claude/release-gather-3`, a draft PR into `claude/release-v0` | 12-24 12:00 |
 | RELEASE-GATHER-3-REVIEW | 12-23 18:56 | RELEASE-GATHER-3 done | blind, §Reviews; not merged: the owner's word | 12-24 16:00 |
 | REPORTS-WITHOUT-LOOPBACK (the coordinating session, 12-23: a host is waiting for it) | 12-23 19:04 | — | `claude/reports-without-loopback`, a draft PR into `claude/release-v0` | 12-24 12:00 |
@@ -5263,5 +5265,22 @@ quinn's maintainers, ready and not sent: sending it is the owner's word.
 Checked by: the unpatched build fails the test. In the Result: the gain and the worst cell, one line each.
 
 ### BBR-START-FOR-RELEASE-REVIEW
+
+Blind, §Reviews.
+
+### PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 2026-12-24)
+
+*Found (measured, 12-24):* `scripts/patch_crate.sh` applies each patch with `git -C "$src" apply`. In a build, `$src` is
+cargo's `OUT_DIR` under `target/`, inside this repository's work tree, and there a patch that opens with a `diff --git`
+header is skipped without a word: exit 0, the source unchanged, the server built unpatched. `--check` unpacks into
+`mktemp -d`, outside the repository, so the gate's check says "applies" for the same patch. Today's four patches carry no
+such header, so none is skipped; the next one written with `git diff` would be. *Decides:* nothing for the owner; a defect
+with no trade-off. *Plan, simplest first.* (1) `git init -q "$src"` before the patches are applied, so `git apply` runs
+at a repository's root wherever `$src` lies; it removes the trap and adds nothing to the build's output but an empty
+`.git`. (2) Only if (1) cannot hold: apply with `patch -p1 --forward` and fail on any reject. *Checked by:* a test that
+applies a `diff --git`-headed patch into a directory under `target/` through the script and finds it applied; it fails on
+`claude/release-v0`'s script; mutated by removing the line.
+
+### PATCH-APPLY-SILENT-FIX-REVIEW
 
 Blind, §Reviews.
