@@ -88,10 +88,12 @@ load. *Never run*: Firefox, WebKit.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, the checks from outside passed; a phone over
   cellular is owed, and the deploy agent is not installed.
-* **The deployment from zero** (a reading, 2026-12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR
+* **The deployment from zero** (2026-12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR
   740. The owner decided two programs (12-23): one binary set aside; D (two containers trimmed) against two plain
   services, a host holding 6 files not a clone, several transport servers, the server's image beside a host's own nginx.
-  Reviewed 12-23: the site's name and nginx's `http2` floor fixed, six wordings; the fix's review is owed.
+  Reviewed 12-23: the site's name and nginx's `http2` floor fixed, six wordings; its fix's review owed. By hand
+  (12-23): `deploy/BY-HAND.md`, `by-hand.yml` on x86-64 and ARM64, PR 758 into 740; fixed 6 times; reports, certbot,
+  Chromium.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.

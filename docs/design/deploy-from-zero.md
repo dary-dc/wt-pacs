@@ -367,8 +367,10 @@ hold. A restart drops only its own series' sessions.
 ## 8. A host with nginx and a certificate of its own
 
 The server's image alone, on x86-64 or ARM64 (one tag for both), its cores a quota or a pin, the certificate's files given
-by path, every step by hand: [`server-alone.md`](deploy-from-zero/server-alone.md). Nine steps, written from the files
-and not run on a host. What it shows of the design: the page's files reach a host's own nginx only out of the web image
+by path, every step by hand: [`server-alone.md`](deploy-from-zero/server-alone.md), run on GitHub's x86-64 and ARM64
+runners beside an nginx serving another site, as [`deploy/BY-HAND.md`](../../deploy/BY-HAND.md) (2026-12-23: three of
+the nine steps corrected, `http2` among them; the other site unchanged; the host left as found; with the users' visit
+reports kept in a folder only nginx's workers can open, a certbot hook for renewals, and a series drawn in Chromium over both transports). What it shows of the design: the page's files reach a host's own nginx only out of the web image
 (`docker cp`), and the nginx site comes from the image's template rendered by hand; both are what §6's published files
 would make direct.
 
@@ -376,7 +378,7 @@ would make direct.
 
 * D or B with nginx (§3's table): whether Docker is the piece the owner wants gone.
 * A quota or a pin for the server's cores under a reader's load (§8): not measured.
-* `server-alone.md`'s steps run on a host: not yet.
+* `deploy/BY-HAND.md` on a real host, its firewall and a browser from another machine: the runners' loopback run leaves them out.
 * The HTTP/3 page and the dial hint measured together (decides D's gain); the first picture on a link that drops nothing.
 * `deploy.sh`'s own time on a host: not measured.
 * The share of networks that open only 443, or block UDP 443 alone: no source.
