@@ -13,7 +13,7 @@ under review; times are only compared between arms run interleaved on that conta
   before 23–395 ms, median 201, 13 of 54 over 300 ms, 12 of 54 failed; after 19–383 ms, median 152, 7 over, 0 failed; two
   at once 28–285 / 7–285 ms, medians 87 / 92, 0 failed. Every failure's RQUIET is 301–352 ms.
 * **The cause, rerun** (*measured*, `rerun.tsv`, own seed 20261224, arms interleaved, three suites of one arm at once,
-  18 rounds, 2026-12-24 11:58–12:35 UTC): before `b0aea33ac` failed 24 of 54, after `9926a3b53` 0 of 54. Before, a run
+  18 rounds, 2026-12-24 11:58–12:18 UTC): before `b0aea33ac` failed 24 of 54, after `9926a3b53` 0 of 54. Before, a run
   failed exactly when its longest wait after conn=1's handshake was over 300 ms (24 and the same 24); each failure's
   wait from the last media row to its `change silence` was 301–451 ms. Waits: before 32–505 ms, median 252; after
   34–571 ms, median 278, 24 of 54 over 300 ms and none failed. So the silence counted is a real gap of the media rows
