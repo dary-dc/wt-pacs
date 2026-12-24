@@ -31,7 +31,7 @@ row 264, `de81c89` (R), and back to [`client/telemetry/`](../../client/telemetry
 | fill end, every frame here | `fillMs`, same file |
 | per frame: ask, last byte, dispatched, decode start and end | `stamps`, `client/transport/downloader.js` and `client/decode/decoder.js` |
 | frames checked, by decoder path: exact, not, unchecked; the rescued (`mismatchOn`) | `stats().exact`, `client/transport/consumer.js`; `seen`, `viewer.js` |
-| resumes, recycles | `stats().resumedAt`, `recycledAt` |
+| resumes, recycles | `telemetry()`'s `resumedAt`, `recycledAt` (`stats()` until 2026-12-22) |
 | errors | `errors`, `viewer.js`, as free text |
 | the dial | **not stamped**: the downloader's `started` resolves the consumer's ready promise and no time is kept |
 
@@ -262,7 +262,7 @@ the reverse would need a migration of every deployment.
 | honour Global Privacy Control | yes, nothing sent |
 | a per-frame stamp sample (§1 (c)) | no |
 | the receiver: nginx log or a receiver process | nginx log |
-| the breaks (schema 5) under the words a *Send* agreed to, which name "times, counts, how you moved through the slices and the browser's kind": a break adds when the connection ended or changed, why as the page saw it, and the connection's type (`wifi`, `cellular`…); ask everyone again under new words and a new key, or not | not asked again: the choice and its key unchanged (2026-12-24) |
+| the breaks (schema 6) under the words a *Send* agreed to, which name "times, counts, how you moved through the slices and the browser's kind": a break adds when the connection ended or changed, why as the page saw it, and the connection's type (`wifi`, `cellular`…); ask everyone again under new words and a new key, or not | not asked again: the choice and its key unchanged (2026-12-24) |
 
 ## 8 · Telemetry, as built (2026-12-03; one step 2026-12-06)
 
@@ -305,7 +305,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 5; a line of 4 (to 2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 6; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
@@ -334,15 +334,19 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
 | `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
 | `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
-| `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory and link where the browser says |
+| `device.cores`, `.memoryGB`, `.link` | counts, GB, `4g`… | what the device had; memory (`navigator.deviceMemory`) and link where the browser says |
 | `device.screen` | CSS px, ratio | the screen's size and density |
 | `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
+| `memory.windowFrames`, `.windowMiB` | frames, MiB | the memory window the view was sized to (`memoryWindow`, `client/view/controller.js`): its whole decoded frames, and their MiB; null where the metadata gives no frame size |
+| `memory.frameBytes` | bytes | one whole decoded frame of the series |
+| `memory.tabBytes` | bytes | the tab's memory as Chrome counts it (`performance.measureUserAgentSpecificMemory()`, a cross-origin isolated page only), asked once after the fill, at rest: it resolves at a garbage collection, up to about 20 s later, so the send at the fill and a hide before it resolves carry null; null on other browsers and in Playwright's headless shell, which has no such call (measured once by hand, 2026-12-24, a 3-frame synthetic series in headless Chromium 159: null at the fill's send, 5 467 975 at a hide 25 s later, resolved 17.9 s after the ask) |
+| `memory.discarded` | boolean | `document.wasDiscarded`: the browser discarded this tab before this load (Chromium only), null where not said |
 | `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
 | `breaks` | `[ms, cause, detail, owed, ms]` each | each end of the visit's session and each change of network the page hears, in order: ms from the page's module running, its cause and detail (below), whether the reader's frame had no picture on screen (`owed`: none yet, or a step or the cine still waiting), and ms until the next picture painted after it, kept for an owed one only, `null` until painted. Before steps in the line, so never cut by them |
 | `breaksLeftOut` | count | breaks past the first 64 (`MOST_BREAKS`), counted, not kept |
 
-**A break's cause**, as the page can know it (schema 5, 2026-12-24); the downloader sees a session's end, the page the rest:
+**A break's cause**, as the page can know it (schema 6, 2026-12-24); the downloader sees a session's end, the page the rest:
 
 | cause | when | detail |
 | --- | --- | --- |

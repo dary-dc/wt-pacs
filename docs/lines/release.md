@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight, the 12-24 second gather; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -48,8 +48,8 @@ that did not write it reviewed with no blocker open: `docs/queue/<ROW>.md` on `c
 | when | pieces | reviews |
 | --- | --- | --- |
 | 12-07 | the 12-04 and 12-07 releases (PR 494): the phone's screen and list, full screen, the lossless slice after an outage, the pair's check, the warm list, the dialling link; the front door (origin check, session bound, no plain-HTTP page, HSTS, renewal, health probe, dependency audit); a frame failing its check never painted, a lost one wanted again, a decoder's group hold; `wt-pacs/1` only under `--raw-quic`; fsync around the pack's rename | RELEASE-V0-GATHER-REVIEW and each branch's |
-| 12-09 to 12-12 | the lab host's tools and checks; the API page's typed configuration; ranked streams under `bbr` (PR 517, [`stream-shape.md`](../adr/stream-shape.md) §Adopted); the data usage presets; dev and prod images; a stop ends one stream (PR 527) | their reviews |
-| 12-16 | the element shelved (PR 536); the presets named (547); telemetry (544); admission and a CPU limit (545, 549); `linux/arm64` images (555, 557); `deploy/deploy.sh <commit>` (556); the early dial's downloader fix (546); the demo's credit (542); `main` merged in and PR 509's checks fixed (554, 559, 560, 540, 553); the known limits (561) | their reviews |
+| 12-09 to 12-12 | the lab host's tools and checks; the API page's typed config; ranked streams under `bbr` (PR 517, [`stream-shape.md`](../adr/stream-shape.md) §Adopted); the data usage presets; dev and prod images; a stop ends one stream (PR 527) | their reviews |
+| 12-16 | the element shelved (PR 536); the presets named (547); telemetry (544); admission and a CPU limit (545, 549); arm64 images (555, 557); `deploy/deploy.sh <commit>` (556); the early dial's downloader fix (546); the demo's credit (542); `main` merged in and PR 509's checks fixed (554, 559, 560, 540, 553); the known limits (561) | their reviews |
 
 * **The element, shelved** (the owner, 12-15): its code reverted (PR 536); under `?play=element-url` it still dialled
   a session it asked nothing of, so no comparison was fair ([`codecs.md`](codecs.md) §In flight).
@@ -76,26 +76,25 @@ load. *Never run*: Firefox, WebKit.
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
 `claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
 tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
-join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
-
-**Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
-(`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
-(a merge commit would have no images, `deploy.sh` pulls by commit). PR 509 merged 23:41 UTC; its body is RELEASE-SUMMARY's.
+join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed.
 
 ## In flight
 
-* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
-  (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
-  choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
+* **The 12-23 gather** (`claude/release-gather-2`): in the release; its list `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  by-hand's `INNER` goes once 772's image is out.
+  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
+  over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
+  out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
   is owed; the deploy agent not installed.
+* **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
+  programs; its fix's review owed. Its pages `deploy/BY-HAND.md` (PR 758 into 740) and `deploy/NEW-MACHINE.md` (PR 769),
+  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile (12-23), its review owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
@@ -109,11 +108,12 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
-| — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
+| #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
+| #816: 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | `claude/release-gather-6`, draft; its review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
-| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 plain-HTTP deploy, endpoint origin, certificate renewal and endpoint admission into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
+| #351, #355, #363, #498, #499, #500, #501 | the demo's chain into `claude/core` (`core-next`, `demo-fixes-0`, `-1`; #367 in [`client.md`](client.md) §PRs); the 12-07 deploy fixes into `claude/release-2026-12-07`; every branch in the release | still open, drafts; closing is the owner's |
 | #404, #406, #409 | `claude/agents-docs`, `claude/delivery` (rigs), `claude/phone-run` (the device round, [`client.md`](client.md) §In flight): outside the release, skipped by UNIFIED-SYNC-1124 | still open, drafts into `claude/unified`; the owner's |
 | #524, #507, #503, #497, #490, #482, #480, #257, #255 | the other open PRs into `main`: work the release does not carry | drafts; each the owner's |
 

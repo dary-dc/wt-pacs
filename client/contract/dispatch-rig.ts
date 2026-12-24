@@ -16,7 +16,8 @@ type Downloader = {
   requestFrame(index: number): Promise<Frame>;
   want(indices: number[]): void;
   close(): void;
-  stats(): { resumedAt: number[]; recycledAt: number[]; exact?: Record<string, Record<string, number>> };
+  stats(): { exact?: Record<string, Record<string, number>> };
+  telemetry(): Promise<{ resumedAt: number[]; recycledAt: number[] }>;
 };
 type DownloaderCtor = {
   connect(url: string, certHash: string, opts: Record<string, unknown>): Promise<Downloader>;
@@ -1540,7 +1541,8 @@ async function aDeadSessionIsResumedNotReported(DownloaderClient: DownloaderCtor
   const all = await until(() => got.length >= 6, 3000);
   check(all, `survival: the fill finishes (${got.length}/6)`);
   check(failures.length === 0, `survival: and nothing reached the consumer as a failure (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  check(c.stats().resumedAt.length === 1, `survival: and the page learns when it was resumed (${c.stats().resumedAt.length} times)`);
+  const { resumedAt } = await c.telemetry();
+  check(resumedAt.length === 1, `survival: and the page learns when it was resumed (${resumedAt.length} times)`);
   c.close();
 }
 
@@ -1676,7 +1678,8 @@ async function aSessionNearItsBudgetIsReplaced(DownloaderClient: DownloaderCtor,
   const seen = got.map((f) => f.frameIndex).join();
   check(all && seen === "0,1,2,3,4,5", `recycle: the fill finishes across the two, each frame once (${seen})`);
   check(failures.length === 0, `recycle: with nothing reported as failed (${failures.map((f) => f.frameIndex).join() || "none"})`);
-  check(c.stats().recycledAt.length > 0, `recycle: and the page learns when (${c.stats().recycledAt.length} times)`);
+  const { recycledAt } = await c.telemetry();
+  check(recycledAt.length > 0, `recycle: and the page learns when (${recycledAt.length} times)`);
   c.close();
 }
 

@@ -72,10 +72,14 @@ export function openingWant(n, { decode, keepMs }, w, g = 1) {
   return order.slice(0, decodedCount(order, Math.min(decode, w), g));
 }
 
-/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
-export function memoryWindow({ width, height, channels = 1, bitsStored }) {
-  const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
-  const w = Math.floor(VIEW_MEMORY / (width * height * channels * sample));
+/** A whole decoded frame's bytes, NaN where the metadata has no size: a sample is one byte at 8 bits or in colour, else two. */
+export function decodedBytes({ width, height, channels = 1, bitsStored }) {
+  return width * height * channels * (channels === 3 || bitsStored <= 8 ? 1 : 2);
+}
+
+/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB. */
+export function memoryWindow(meta) {
+  const w = Math.floor(VIEW_MEMORY / decodedBytes(meta));
   // Metadata without the frame's size bounds nothing.
   return Number.isNaN(w) ? Infinity : w;
 }
@@ -535,6 +539,6 @@ export class Controller {
       if (flip) samples[samples.length >> 1] ^= 1;
       frames.push({ i, page: arrived, lastByte: info.stamps?.lastByte, decoded: info.stamps?.decodeEnd, mediaReads: info.stamps?.mediaReads, exact: info.exact, route: info.route, painted, sha: await sha256Hex(samples) });
     }
-    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: this.client.stats(), boot };
+    return { frames, firstShownMs: this.firstShownMs, fillMs: this.fillMs, stats: { ...this.client.stats(), resumedAt: (await this.client.telemetry()).resumedAt }, boot };
   }
 }

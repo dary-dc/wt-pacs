@@ -21,10 +21,16 @@ globalThis.self = globalThis;
 globalThis.onmessage = null;
 const posted = [];
 globalThis.postMessage = (m) => posted.push(m);
+// The query passes the hook above: the real module, not the stub.
+await import("../paint/paint-worker.js?unstubbed");
+/** The paint module, as the view worker imports it, installs no handler of its own for the view worker's to replace. */
+const paintModuleHandler = globalThis.onmessage;
 await import("./view-worker.js");
 
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
+
+test("the paint module installs no handler", () => assert.equal(paintModuleHandler, null));
 
 const send = (m) => onmessage({ data: m });
 const settle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -61,6 +67,33 @@ test("a second play leaves one cine running", async () => {
   const paused = steps();
   await settle(50);
   assert.equal(steps(), paused);
+});
+
+/** The worker keeps the cine's paints only for a lab that asked at start: the product's cine, a frame painted, keeps none. */
+test("the cine's paints are kept only for a lab that asked", async () => {
+  const take = `data:text/javascript,${encodeURIComponent("export const take = ({ controller, frame }) => controller.take(frame);")}`;
+  const info = { pixels: new Uint16Array(6).buffer, width: 3, height: 2, bits: 16, components: 1, signed: false, min: 0, max: 5, exact: true, stamps: {} };
+  const kept = async (lab) => {
+    send({ kind: "start", canvas: { stub: true }, meta: { frameCount: 4, width: 3, height: 2 }, decode: Infinity, size: { width: 1, height: 1, dpr: 1 }, lab: { check: take, ...lab } });
+    const { port1, port2 } = new MessageChannel();
+    onmessage({ data: { kind: "connect", id: ++id, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, issuedAt: now(), sent: [] } });
+    await settle(10);
+    port2.postMessage({ kind: "started" });
+    await settle(20);
+    port2.close();
+    send({ kind: "check", id: ++id, phase: "take", args: { frame: { frameIndex: 0, info } } });
+    await settle(20);
+    const painted = globalThis.painter.paints.length;
+    send({ kind: "play", fps: 50, t0: 1000, source: "posted" });
+    await settle(10);
+    send({ kind: "tick", t: 1000 });
+    await settle(20);
+    send({ kind: "pause" });
+    assert.ok(globalThis.painter.paints.length > painted, "the cine painted frame 0");
+    return (await call("cine")).length;
+  };
+  assert.equal(await kept({}), 0);
+  assert.equal(await kept({ logCine: true }), 1);
 });
 
 /**

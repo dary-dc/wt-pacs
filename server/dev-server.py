@@ -70,9 +70,6 @@ class Handler(SimpleHTTPRequestHandler):
             return str(self.metadata or ROOT / "fixtures" / self.series_name / "metadata.json")
         if path.startswith("/wt/dev-transport.json"):
             return str(self.transport or ROOT / "client" / "dev-transport.json")
-        if path == "/harness" or path.startswith("/harness/"):
-            rel = path[len("/harness") :].lstrip("/") or "index.html"
-            return super().translate_path("/lab/harness/" + rel)
         return super().translate_path(path)
 
     def do_POST(self):
@@ -86,7 +83,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(413)
         body = self.rfile.read(size).decode("utf-8", "replace")
         # An automated visit is not kept: docs/adr/telemetry-in-production.md §8.
-        if re.fullmatch(r'\{"schema":5,(?!"from":"automated")[^\x00-\x1f]*\}', body):
+        if re.fullmatch(r'\{"schema":6,(?!"from":"automated")[^\x00-\x1f]*\}', body):
             line = json.dumps({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "report": body})
             with self.visit_lock, self.visit_reports.open("a") as f:
                 f.write(line + "\n")

@@ -21,7 +21,7 @@ each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — t
 (`MAX_FOD_LEN`) before allocating it; a message it cannot read ends the session. A client's longest message
 is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
 
-**A goodbye is not an error.** No client sends `end_session`: a session ends with the client closing
+**A goodbye is not an error.** A session ends with the client closing
 it, a FIN on the control stream between messages, a stop on the control stream (`STOP_SENDING`, as
 dropping its receive half does), or a WebSocket Close. A client that leaves calls `close()`. Each is a normal end, logged
 `session closed by peer` at INFO, and a send it interrupts is part of it; a malformed message, a
@@ -43,18 +43,19 @@ WebSocket the Close excuses only a failure on the socket: a read from disk that 
 when the client's Close, or its echo of the server's, arrives first. *Corrected 2026-10-03:* every
 ordinary session used to end as a WARN, and skipped the per-frame grace below. *Corrected
 2026-10-04:* a client walking away mid-fill still did, in 8 of 30 sessions — those where its
-stream's stop reached the server before its close, so the write failed as stopped.
+stream's stop reached the server before its close, so the write failed as stopped. *Corrected
+2026-12-22:* an `end_session` message also ended a session; no client sent it, and it is now refused by
+name (its error reads "unknown variant `end_session`"), a malformed message, so the session ends at WARN.
 
 | Message | Direction | What the server does |
 | --- | --- | --- |
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
-| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`; either end may be omitted (`from` → 0, `to` → the last frame), `{}` is the whole series. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill) |
+| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
 | `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
-| `{"op":"end_session"}` | client → server | ends the session |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
 **Refusals.** A frame out of range is refused with `frame index N out of range (count)`; a fill
-range outside the series with one `frame_error` at `from` (0 when omitted), reason `StreamFrames
+range outside the series with one `frame_error` at `from`, reason `StreamFrames
 A..=B outside 0..=last`; an empty series with `series is empty`. A refusal takes no media stream.
 
 **Depth is the client's.** The real-time path is one `request_frame` per message, and the client's
@@ -125,7 +126,7 @@ WebSocket the codestream is still split, every 64 KiB (§The WebSocket mapping).
 **An ask does not wait for the fill, because the fill stops.** It does not overtake a running
 fill; it replaces it. While a fill runs, the planner checks for new messages between frames, and
 any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`, an
-`end_stream` (which is then consumed), an `end_session`. There is no saved position: the fill does
+`end_stream` (which is then consumed). There is no saved position: the fill does
 not resume. The asked frame is served next, and a client that still wants the rest of the run asks
 for it again; the downloader does so by itself. That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
 shortens; queue row 249 proposes a server that keeps the fill and moves the asked frame to its front.
@@ -243,10 +244,12 @@ host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.m
 ## The opening ask
 
 On by default; `series-server --opening-ask false` turns it off. The session URL may carry
-`?ask=frame:N` or `?ask=fill:A-B`, which the server reads before accepting the session and serves
+`?ask=fill:A-B`, which the server reads before accepting the session and serves
 at once, behind the accept rather than behind the control stream. A malformed or out-of-range
 value is ignored and the session proceeds as without it, so an opening ask is never refused (this
 said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
+*Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
+name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
 The TypeScript client sends it for
 `connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.
@@ -355,7 +358,9 @@ from one client address, an IPv6 one counted by its /64. Both numbers are **gues
 asks to fit and 64 to leave a household or an office behind one NAT room for many pages, each a session a series
 (*corrected 2026-12-16*: 1024 and 64 until then). The address is the one the socket sees:
 a port forward that rewrites it (rootless podman's, for UDP) makes every client one
-([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
+([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08). Under `--websocket-behind-proxy` a WebSocket's address is the
+one its proxy names in `X-Real-IP`, and its place is taken at its upgrade request, after TLS
+([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443).
 
 A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
 `Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial
@@ -427,8 +432,7 @@ the probes, so an idle page keeps its session, as on QUIC. Before the user timeo
 vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
 default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 at a5e352555 on
 `claude/native-load-run`). Tests read the options back (`an_accepted_socket_probes_a_silent_peer`,
-`an_accepted_websocket_socket_carries_the_user_timeout`); the banner prints the listener's as
-`ws_user_timeout_ms=`. Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
+`an_accepted_websocket_socket_carries_the_user_timeout`). Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
 vanishes is ended by nginx's keep-alive on 443, which closes the tunnel, and the server reads the close (**measured**:
 11.7–12.5 s after the drop, held past 180 s without it; `docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
 `claude/ws-tunnel-dead-reader-run`).

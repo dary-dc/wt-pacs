@@ -48,6 +48,9 @@ let epoch = 0;
 let resuming = null;
 /** Re-dials since a frame arrived or an idle re-dial opened: a session that dies before delivering spends them too. */
 let redials = 0;
+/** Epoch ms of each resume and each recycle, answered in `telemetry`. */
+const resumedAt = [];
+const recycledAt = [];
 let stall = null;
 /** Since when this session has owed work, 0 when it owes none; and the silence after it that condemns the session. */
 let owedSince = 0;
@@ -323,7 +326,7 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
-    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps, decoded: false }, [bytes.buffer]);
+    toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps }, [bytes.buffer]);
     return void serveWant();
   }
   rec.bytes = bytes;
@@ -691,7 +694,7 @@ async function recycle() {
   adopt(next);
   reaskOwed();
   issueFill();
-  toConsumer({ kind: "recycled" });
+  recycledAt.push(now());
 }
 
 function startRecycle() {
@@ -732,7 +735,7 @@ async function resume(idle) {
       await connect();
       if (idle) redials = 0;
       reaskOwed();
-      return void toConsumer({ kind: "resumed" });
+      return void resumedAt.push(now());
     } catch {
       // Tries start `redialMs` apart: a dial the browser held that long is tried again at once. docs/transport/evidence/redial-after-a-drop.md §4
       await sleep(deadlines.redialMs - (performance.now() - dialledAt));
@@ -1096,11 +1099,13 @@ async function command(e) {
       return;
     }
     if (m.kind === "want") {
+      // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
+      setWant(m.indices, m.decodeFirst);
       await live();
-      return void setWant(m.indices, m.decodeFirst);
+      return void serveWant();
     }
     if (m.kind === "check") return void watch();
-    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals } });
+    if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });
     // A decoded frame is forgotten only once the page has it, unless decoded again as its group's reference. docs/ARCHITECTURE.md §The downloader
     if (m.kind === "ack") return void (isReference(m.index) || records.delete(m.index));
     if (m.kind === "undelivered") {
@@ -1112,7 +1117,7 @@ async function command(e) {
       clearTimeout(stall);
       session?.close();
       // The decoders end with this worker; ending them here first can strand it. docs/ARCHITECTURE.md §Closing a client
-      return void toConsumer({ kind: "closed", reason: "closed by the consumer" });
+      return void toConsumer({ kind: "closed" });
     }
   } catch (err) {
     const reason = String(err?.message ?? err);

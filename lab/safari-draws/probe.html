@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>screenshot probe</title>
+<style>body { margin: 0; background: #000; } canvas { width: 30vw; height: 30vw; margin: 1vw; }</style>
+<canvas id="two-d" width="300" height="300"></canvas><canvas id="gl" width="300" height="300"></canvas><canvas id="worker-gl" width="300" height="300"></canvas>
+<script type="module">
+const grey = (gl) => (gl.clearColor(0.5, 0.5, 0.5, 1), gl.clear(gl.COLOR_BUFFER_BIT));
+const c = document.getElementById("two-d").getContext("2d");
+c.fillStyle = "rgb(128, 128, 128)";
+c.fillRect(0, 0, 300, 300);
+grey(document.getElementById("gl").getContext("webgl2"));
+const off = document.getElementById("worker-gl").transferControlToOffscreen();
+const w = new Worker("probe-worker.js");
+w.onmessage = (e) => (document.title = `drawn ${e.data}`);
+w.postMessage(off, [off]);
+</script>

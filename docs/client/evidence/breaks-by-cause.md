@@ -1,6 +1,6 @@
 # Does the visit report name each drop's cause?
 
-Pre-registered 2026-12-24 by the session that built the record (`breaks`, schema 5,
+Pre-registered 2026-12-24 by the session that built the record (`breaks`, schema 5, schema 6 once merged with the report's `memory`,
 [`adr/telemetry-in-production.md`](../../adr/telemetry-in-production.md) §8), before any counted run. Behaviour only: no time here
 is a phone's.
 
