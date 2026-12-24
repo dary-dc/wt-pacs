@@ -2,7 +2,7 @@ state: started
 started: 2026-12-24 00:44 UTC
 heartbeat: 2026-12-24 00:47 UTC
 by: se3gGkcU
-outputs: (none yet)
+outputs: claude/release-bbr-start-for-release 48b786e10
 
 ## Plan
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 00:47 UTC: Merge tree 48b786e10 (release-v0 f893d7743 + PR 785) pushed to claude/release-bbr-start-for-release for CI's gate; local gate --quick --no-browser running into docs/queue/BBR-START-FOR-RELEASE-REVIEW/gate.log. Next: read CI run (gh api actions/runs?branch=claude/release-bbr-start-for-release), findings.md, result, done.
 2026-12-24 00:47 UTC: Checked: page 672cece23 precedes run bda926f58 and §1-4 unchanged after; rows recomputed (own script) match §5; both tests pass, unpatched fails the Startup test, clock-only mutant fails the window test (redone). Next: scope, arm at best, simpler form, docs/budget, findings, result.
 2026-12-24 00:44 UTC: claimed. Next: the brief.
 
