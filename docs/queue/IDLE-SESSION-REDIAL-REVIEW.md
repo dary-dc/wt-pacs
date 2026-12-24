@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 07:25 UTC
-heartbeat: 2026-12-24 07:30 UTC
+heartbeat: 2026-12-24 07:33 UTC
 by: Sae4WN9f
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-24 07:33 UTC: Claims rerun: view tests 40/40 runs green (no hang), the new test 20/20, two mutants killed; rows recomputed (match, attribution by server order). Found outside the brief: the desktop window's one session ends the process after an idle timeout (download returns Err; on_thread exits). Running gate --parts native,lab (log to docs/queue/IDLE-SESSION-REDIAL-REVIEW/gate.log). Next: findings.md, append a fix row for the window and its review, result.
 2026-12-24 07:30 UTC: 08:05 UTC: view tests 13/13 green (decode:: view::), the new test 20/20; mutants: old loop fails it, never-redial fails it. Measurement recomputed: medians and datagram medians match the page once connections are attributed in server order (sessions.jsonl's per-visit grouping is shifted). Next: gate parts, line-doc size, findings, result.
 2026-12-24 07:27 UTC: 07:40 UTC: code read (loops identical but for the want wait). Building ingest/tools.sh's decoders into /tmp/claude-0/ingest (meson 1.6.0 from a scratch wheel, PATH only) to rerun the view test and mutant. Next: measurement recompute from docs/native/evidence/idle-session-redial/.
 2026-12-24 07:25 UTC: claimed. Next: the brief.
