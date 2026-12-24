@@ -1,0 +1,7 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Safari 27.2
+Chrome 159.0.8154.59
+release b0faea90a93945201601e86d325c66eb45978b85
+arm64

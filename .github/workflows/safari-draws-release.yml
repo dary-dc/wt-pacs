@@ -5,7 +5,7 @@ name: safari-draws-release
 on:
   push:
     branches: [claude/safari-draws-release]
-    paths: [lab/safari-draws/**, .github/workflows/safari-draws-release.yml]
+    paths: [lab/safari-draws/**, '!lab/safari-draws/rows/**', .github/workflows/safari-draws-release.yml]
 
 permissions:
   contents: read
