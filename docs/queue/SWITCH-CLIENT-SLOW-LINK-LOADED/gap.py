@@ -1,6 +1,8 @@
 """Patches lab/switch-client to print, for the slow-link test only (the one with a 2 s pace), for each silence change, SGAP: the silence's length (quiet_us), the main loop's
 wait since its previous 10 ms tick (tick_gap_us) and the read rows queued unprocessed (pending); and, for the slow-link
 relay, RELAYGAP: each wait over 250 ms between its datagrams to the client while more were queued, with the queue it then held. In us.
+SGAP also prints the relay's datagrams sent to the client and still queued (sent, queued) and the client's datagrams
+received (udp_rx, quinn's count): sent minus udp_rx were lost between the relay and the client, at the change.
 usage: gap.py REPO"""
 import sys
 p = sys.argv[1] + '/lab/switch-client/src/run.rs'
@@ -31,4 +33,16 @@ sub('''                        if let (Some(to), Some(datagram)) = (client, queu
                             }
                             sent = (!queue.is_empty()).then(Instant::now);
                             let _ = near.send_to(&datagram, to).await;''')
+sub('''    async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {''', '''    pub static SENT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    pub static QUEUED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {''')
+sub('''                            sent = (!queue.is_empty()).then(Instant::now);''', '''                            sent = (!queue.is_empty()).then(Instant::now);
+                            if slow { SENT.fetch_add(1, Ordering::Relaxed); QUEUED.store(queue.len() as u64, Ordering::Relaxed); }''')
+sub('''                        if slow {
+                            queue.push_back(datagram);''', '''                        if slow {
+                            queue.push_back(datagram);
+                            QUEUED.store(queue.len() as u64, Ordering::Relaxed);''')
+sub('''events.len()); }''', '''events.len());
+                        let st = run.session.connection.stats();
+                        eprintln!("SLOSS sent={} queued={} udp_rx={}", tests::SENT.load(std::sync::atomic::Ordering::Relaxed), tests::QUEUED.load(std::sync::atomic::Ordering::Relaxed), st.udp_rx.datagrams); }''')
 open(p, 'w').write(s)
