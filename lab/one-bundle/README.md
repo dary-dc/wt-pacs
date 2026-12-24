@@ -11,6 +11,7 @@ rather than paired at the server's open: the wire, the planner, the ranks and th
 * The page's lab key `oneDownloader`: the exact frames asked as `N + i` on the view's downloader, one OpenJPH decoder of their own.
 * `log.patch`: the lines `lab/ranked-deep-cause/session.mjs` reads, on this tree (that directory's patch no longer applies).
 * `rule.py`: §5's rule, form by form.
+* `press.py`: per visit, the view connection's cwnd and losses at the exact frame's write and at the jump, and PRS's exact connection over the jump (`rows/press.txt`).
 * `tail-trace.patch`, after `log.patch` on `claude/pr-stop-on-leave` `3c720971d`: `trace.patch`'s stamps, each ask's rank, quinn's cwnd, losses and congestion events at each frame written and each stream acknowledged or stopped, arm `ES` (E with `stopOnLeave`), and `SERVER_ARGS`, added to every server's.
 
 ```bash

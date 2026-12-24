@@ -192,7 +192,7 @@ own round count, set by the rule. The release's opening run writes a view frame 
 earlier one (REL, LTE X: frame 14 in most visits; read: `fillHandlers` issues the next run when `to` lands, from the
 smallest frame still wanted, still in flight): a waste of the release, not of E; its fix row is appended.
 
-## J1 traced (2026-12-23, row EXACT-ONE-DOWNLOADER-J1-TRACE)
+## J1 traced (2026-12-23)
 
 *Why:* the blind review found J1's +0.77 s on DEEP18 unexplained by E's own rows (at most 0.38 MB of the exact frame could be
 ahead of J1's asks on the path, ≈ 0.17 s at 18 Mbit/s, derived there), and CLAUDE.md §Measurement asks the loser re-checked
@@ -293,8 +293,9 @@ and PRS (`recount-1224-vs-*.txt`). Figures as §Results: E's round-paired median
 
 **The predictions:** the press ties or beats PR on every decided form, faster than at the trial's build on DEEP18 (−157
 against −126): the review's M1 lengthening is not seen. J1 ties or beats PR: **held** on DEEP18, LTE and CLEAN. The first
-picture ties REL on every form. Nothing refuted. **E's J1 on LOSS has a tail** (measured): of its 48 visits about a third at
-1.4-1.8 s, the rest 0.62-0.98 s, where PRS's lie at 0.67-1.12 s; not traced (its trace row is appended).
+picture ties REL on every form. Nothing refuted. **E's J1 on LOSS has a tail** (measured, split at 1.2 s): of its 48 visits
+19 at 1.23-2.23 s, the other 29 at 0.62-0.98 s, where PRS's 48 lie at 0.67-1.16 s (*corrected 2026-12-24*: first read "about
+a third at 1.4-1.8 s" and PRS's top as 1.12 s); traced in §E's LOSS J1 tail traced.
 
 **E against PRS** (reported, the rule's margins, 10 % of PRS's median): the press E faster on every form (DEEP18 −173
 [−256, −143], LTE −86 [−117, −67], CLEAN −31 [−76, −14], LOSS −58 [−100, +40]); J1 ties PRS on DEEP18 (−6 [−28, +56]),
@@ -323,13 +324,13 @@ between interleaved arms, a mechanism's, never a reader's wait; no phone, radio 
 E passes every ruled reading on DEEP18, LTE and CLEAN on one build; LOSS is not decided. By the outcome table E goes to
 the owner as the product's design, now with the press, the first picture and the bytes measured at the fix.
 
-## E's LOSS J1 tail traced (2026-12-24, row E-LOSS-J1-TAIL-TRACE; protocol pushed before its first visit)
+## E's LOSS J1 tail traced (2026-12-24; protocol pushed before its first visit)
 
-*Why:* in §The recount's result about a third of E's 48 LOSS XJ jumps take 1.4 to 1.8 s, the rest 0.62 to 0.98, PRS's 0.67 to
-1.12. *Decides:* whether that tail is one connection's (the exact frame's losses recovered on the cwnd the jump shares) or E's
+*Why:* in §The recount's result 19 of E's 48 LOSS XJ jumps take 1.23 to 2.23 s, the other 29 0.62 to 0.98 s, PRS's 48 0.67 to
+1.16 s (split at 1.2 s; *corrected 2026-12-24*: first read "about a third ... 1.4 to 1.8 s", PRS's top 1.12). *Decides:* whether that tail is one connection's (the exact frame's losses recovered on the cwnd the jump shares) or E's
 build (a send order, a rank), and so whether LOSS can decide E against PRS. *Read from the recount's rows already* (derived,
 `recount-1224.jsonl`): both arms are bimodal in their sessions' losses, and every E jump over 1.2 s is in a session that lost
-2 858 to 6 890 packets (the rest 23 to 1 063); PRS has such sessions too (2 295 to 8 123 lost) with J1 at 1.04 to 1.16 s.
+2 858 to 6 890 packets (the rest 23 to 1 063); PRS's view connection has such sessions too (2 295 to 8 123 lost) with J1 at 1.04 to 1.16 s.
 
 * **The trace** (not counted): the tree of §The recount with `lab/one-bundle/tail-trace.patch` (§J1 traced's stamps rebased,
   and quinn's cwnd, lost packets, congestion events and packets sent at each frame written and each stream acknowledged, and
@@ -347,11 +348,11 @@ build (a send order, a rank), and so whether LOSS can decide E against PRS. *Rea
 void). Every jump's frames are asked at +23 to +25 ms and ranked in order (48 over 49 over 40 over 41, the exact frame under
 them), and 48's first byte reaches the page at +115 to +180 ms in both arms (E's two at +317 and +320): **the jump does not wait
 behind the exact frame.** Both arms have visits in a loss burst, the connection's cwnd at the jump 0.4 to 1.2 MB on a path that
-holds about 0.4 MB (20 Mbit/s × 40 ms plus 200 packets, derived): PRS 6 of 12, losing 692 to 1 772 packets over the jump, J1 1.07
-to 1.26 s; E 9 of 11, losing 380 to 5 424, J1 1.12 to 2.14 s. Outside them J1 is 0.68 to 0.75 s (PRS) and 0.75 to 0.85 s (E).
+holds about 0.4 MB (20 Mbit/s × 40 ms plus 200 packets, derived): PRS 6 of 12, its view connection losing 692 to 1 772 packets
+over the jump (its exact connection at most 40, at a cwnd of 0.25 MB), J1 1.07 to 1.26 s; E 9 of 11, losing 380 to 5 424, J1 1.12 to 2.14 s. Outside them J1 is 0.68 to 0.75 s (PRS) and 0.75 to 0.85 s (E).
 Under E the exact frame of the slice left is acknowledged only at +0.8 to +2.2 s, after J1: it is still sent during the jump
 whenever the jump's frames have nothing queued (waiting on their losses), and E sends 1.0 to 8.6 thousand packets over the jump
-against PRS's 0.9 to 3.2 thousand; PRS has stopped that frame (its key `stopOnLeave`). In 4 of E's bursts 49 ends before 48.
+against PRS's view connection's 0.9 to 3.2 thousand; PRS has stopped that frame (its key `stopOnLeave`). In 4 of E's bursts 49 ends before 48.
 *Reading* (theory): the tail is the loss burst, made longer by the exact frame still sent on the jump's connection; that
 frame goes on because E never stops an exact frame on leaving, which is E's build, not one connection's.
 
@@ -366,15 +367,24 @@ the second writes the burst as the reason.
 
 **The check's result** (measured, not counted; `rows/tail-check-1224.jsonl`, `tail-check-1224.txt`; 12 visits each, none void).
 ES stops the left exact frame at +48 to +81 ms in 11 of 12 visits, yet **keeps E's tail**: J1 over 1.2 s in 4 of 12 ES visits
-(1.72 to 1.95 s), 7 of 12 E (1.27 to 1.99 s), none of PRS's 12 (0.63 to 1.15 s; its bursts 1.0 to 1.15 s). The tail visits are
+(1.72 to 1.95 s), 7 of 12 E (1.27 to 1.99 s), none of PRS's 12 (0.63 to 1.15 s; its bursts 1.0 to 1.15 s); ES's 3 bursts of
+12 against E's 6 (the late-ask visits below aside) are not told apart at 12 visits, so "keeps" rests on the refutation
+registered (ES past 1.4 s), not on an equal rate. The tail visits are
 the loss bursts: E's and ES's (the two below aside) lose 638 to 3 876 packets over the jump, 8 of 9 over 2 500, at a cwnd at
-the jump of 0.49 to 0.99 MB; PRS's worst lose 1 249 to 1 818 at 0.72 to 1.11 MB, J1 1.10 to 1.15 s; every visit under 0.86 s
+the jump of 0.49 to 0.99 MB; PRS's worst lose 1 249 to 1 818 on its view connection at 0.72 to 1.11 MB (its exact
+connection at most 40 over the jump), J1 1.10 to 1.15 s; every visit under 0.86 s
 loses under 50. Two visits (E, ES; 1.95 and 1.99 s) are another mode: the
 press's and the jump's asks reach the server 0.9 to 1.3 s late with no write holding its loop (the asks' path, any arm's;
 PRS's trace had one at +156 ms). *Refuted:* stopping the left frame is not the fix. **The tail is one connection's**: the
-jump's frames share the congestion state the exact frame's 2 MB built from the press, a cwnd about twice what the path holds,
-and their losses are recovered at that rate; the ranks and the send order are as built. Under PRS the exact frame's burst is
-on its own connection, stopped at the jump.
+cwnd is already inflated when the exact frame is written (derived, [`press.py`](../../../lab/one-bundle/press.py),
+[`press.txt`](../../../lab/one-bundle/rows/press.txt)): in the 16 tail visits of E and ES (the two late-ask visits aside)
+0.44 to 0.98 MB at that write (0.32 to 0.45 MB in the 17 others), at the jump 0.96 to 1.47 times that, 19 to 277 packets lost
+between; PRS's view connection, which never carries the exact frame, reaches 0.49 to 1.11 MB at the jump in its 14 visits
+losing over 400. So the overshoot is the controller's on the visit's earlier transfers, in both arms; under E the exact
+frame's 2 MB is then sent at it on the connection the jump uses, and the jump's losses are recovered at that rate (theory: how
+much of the jump's loss the exact frame adds is not read). Under PRS that frame is on its own connection, at 0.25 MB, stopped
+at the jump. The ranks and the send order are as built. (*Corrected 2026-12-24*: this first read "the congestion state the
+exact frame's 2 MB built from the press, a cwnd about twice what the path holds".)
 
 **Under the bound, pre-registered here before its first visit** (not counted): the same E and PRS, every server with
 `--congestion bbr-bound` (BBRv3's loss bound, the controller's fix in question elsewhere), LOSS XJ, 12 rounds interleaved,
@@ -391,7 +401,8 @@ under `bbr` in the check (`linkBytes`). The first prediction holds: **the tail g
 **The verdict** (scope: this container, the link relay's LOSS form, `dbts_b1`, the product's client and server under lab
 keys, uncounted visits, 12 a cell). E's LOSS J1 tail is **one connection's, made by the controller**: under `bbr` the
 connection's cwnd reaches about twice what the path holds, a loss burst follows (in 3 of 12 ES visits to 16 of 23 E's), and the jump's
-frames, sharing the congestion state the exact frame's 2 MB built from the press, are recovered at that loss rate. It is not
+frames, sharing that state, on which under E the exact frame's 2 MB is also sent, are recovered at that loss rate (the cwnd
+already that high at the exact frame's write, in PRS's view connection too: §The check's result, corrected there). It is not
 E's build: the ranks and send order are as built, the jump does not wait behind the exact frame, and stopping the left exact
 frame (ES) keeps the tail. Under `bbr-bound` the bursts and the tail are gone in both arms and E's J1 ties PRS's. **Nothing in
 E is to fix.** LOSS's E-against-PRS J1 under `bbr` reads the controller's overshoot, not E against PRS; whether the bound
@@ -406,14 +417,15 @@ the product's own client and server under lab switches: the lossless frames serv
 series, on one connection, below the reader's own requests and above the background fill. A first trial's slow jump after
 pressing *Lossless* was traced to how the trial was built and fixed. Measured again on the fixed build, side by side with
 today's release, the pause (two downloaders) and the pause that also cancels the lossless transfer when you leave the slice:
-one downloader gives the lossless frame sooner than either pause on the three links decided (by 0.03 to 0.17 s) and no
-later on the lossy one, a jump just after the
+one downloader gives the lossless frame sooner than either pause on the three links decided (by 0.03 to 0.17 s); on the
+lossy one it is not decided (0.02 s sooner than the pause, between 0.07 s sooner and 0.12 s later), a jump just after the
 press as fast as the better pause on three links, the same first picture, nothing sent twice where both pauses send 4 to 5 MB
 twice, and no more server work. It passes on the slow, LTE-like and clean links by the rule set before the run. On the
-lossy link it is not decided: about a third of its jumps there took 1.4 to 1.8 s, where the cancelling pause stayed under
-1.2 s. Traced, that tail is the congestion controller's, not one downloader's build: today's controller lets the connection
-send about twice what that link holds, a burst of losses follows in about half the visits, and one downloader's jump shares
-the connection the lossless frame has just filled. With the controller's loss bound on, the bursts and the tail are gone and
+lossy link it is not decided: 19 of its 48 jumps there took 1.2 to 2.2 s (the other 29 under 1 s), where all 48 of the
+cancelling pause's stayed under 1.2 s. Traced, that tail is the congestion controller's, not one downloader's build: today's
+controller lets a connection send up to about twice what that link holds, in both designs, and a burst of losses follows in
+about half the visits; one downloader then sends the lossless frame on that same overfull connection the jump uses, where
+the pause keeps it on a connection of its own. With the controller's loss bound on, the bursts and the tail are gone and
 the jump ties the pause (0.69 s against 0.68 s, uncounted). In code, one downloader removes the second downloader (about 53
 client lines) and adds about 40 client and 75 server lines; the pauses add 54 client lines, 87 with the cancel. Your decision:
 adopt one downloader, or keep two with the cancelling pause; the lossy link's tail favours the pause only under today's
