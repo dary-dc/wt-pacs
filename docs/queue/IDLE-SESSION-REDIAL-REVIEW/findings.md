@@ -17,6 +17,9 @@ brief in `docs/queue-measure-2026-12-22.md` and its Result. 2026-12-24. **No blo
   40 runs of 40 green, no hang (the Result's one hang at 06:36 not seen); `an_idle_viewer_dials_no_new_session` 20 of 20.
 * *Mutants redone:* the `wait_for` removed (the old loop): fails, "dialled while idle"; never dialling again after an
   end: fails, the next frame never arrives. Both killed.
+* *Gate* (this container, the branch's tip, which is `claude/release-v0`'s tip plus the row, so the merged tree):
+  `scripts/gate.sh --parts native,lab` green ([`gate.log`](gate.log)), four checks skipped for tools absent here (netem,
+  pydicom, lavapipe, Xvfb); the product part not run (no wasm-pack, not installed by rule). Line docs within 12 288 bytes.
 
 ## Measurement (run 51528024948 at `144119210`)
 
