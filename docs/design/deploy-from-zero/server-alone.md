@@ -239,4 +239,18 @@ images of `OLD` (`8c14ea0d5`) and `NEW` (`6280cb2bf`) are built on each runner a
 (the registry has none for these commits); the reopen phase is gone; a team's and an automated report go to
 `https://<name>:4433/visit-report`, the team's kept (1 after the update, 2 after the way back), no automated one, and 2
 lines after the browser's visits. **The mutant:** the server started without `VISIT_REPORTS` must go red at step 9.
-**Results:** owed, the workflow's run on `claude/by-hand-reports`.
+**Results** (*measured*): run 51592451849 at `d519331b2`; raw rows `claude/work-ledger`,
+`docs/queue/BY-HAND-REPORTS-IN-SERVER/run-51592451849/`.
+
+| runner | nginx | `VISIT_REPORTS` | step 9 checks | team kept (update, way back) | automated kept | Chromium, WT and WS | host after undo |
+|---|---|---|---|---|---|---|---|
+| x86-64 | 1.24.0, Ubuntu's | 1 | 4 of 4, report 204 | 1, 2 | none | 3/3 exact each; 2 lines after | as found |
+| ARM64 | 1.31.11, nginx.org mainline | 1 | 4 of 4, report 204 | 1, 2 | none | not run | as found |
+| x86-64 | 1.28.0, no HTTP/2 module | 1 | 4 of 4, report 204 | 1, 2 | none | 3/3 exact each; 2 lines after | as found |
+| x86-64 | 1.24.0, Ubuntu's | 0 | 4 of 4, no `reports_url` | 0, 0; 404 | none | not run | as found |
+
+The other site answered the same throughout on each; 4.1 to 4.2 s from `docker stop` to `healthy` at each update.
+**The mutant** (`claude/by-hand-reports-mutant` `74c70d676`, run 51592554729, x86-64 1.24.0) went red at the install's
+step 9: the transport file named no `reports_url`. **Limits:** as above; the images built on the runner, not pulled from
+the registry, so the pull itself is not run for these commits; one day's file, so a day's rollover is not run; reports
+from one address, under the server's rate (at most 3 from one process).
