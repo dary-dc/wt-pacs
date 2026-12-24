@@ -41,6 +41,3 @@ round	arm	result	seconds	udp_rcvbuf_drops	silence_gap_us	reconnect_gap_us	reconn
 7	before	test result: ok. 30 passed; 0 failed	40.2	264142					
 7	before	test result: ok. 30 passed; 0 failed	40.4	264142					
 7	before	test result: ok. 30 passed; 0 failed	40.4	264142					
-8	after	test result: ok. 30 passed; 0 failed	39.0	266254					
-8	after	test result: ok. 30 passed; 0 failed	39.0	266254					
-8	after	test result: ok. 30 passed; 0 failed	39.0	266254					
