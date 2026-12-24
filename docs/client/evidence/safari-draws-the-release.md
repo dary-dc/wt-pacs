@@ -93,6 +93,63 @@ canvas screenshot was black from the first picture on, though the number read `1
   screenshot's, the reader part's screen rule is void there, and "drawn" is read from the number alone.
 * **P4.** No image holds Safari 26.0–26.3 (the Safari rows saw 27.2 on `macos-15` and `macos-26`). Refuted by one that does.
 
-## 4. Results
+## 4. Results (*measured*, counted run 51476198867 at `9a9421433`)
 
-*To come.*
+The run is the first on a commit holding §2's probe and P5 (`74fd07546`); GitHub cancelled that commit's own run while it
+was still pending, before any job ran, when the next push queued (`9a9421433`, the setup rows only). Raw rows:
+[`lab/safari-draws/rows/counted/`](../../../lab/safari-draws/rows/counted/), a line an arm from `lab/safari-draws/summary.py`.
+`macos-15-intel`'s first attempt stopped before the release was built (Homebrew's download of coreutils timed out).
+
+| image | macOS | Safari | Chrome |
+|---|---|---|---|
+| `macos-26` | 26.7.3 | 27.2 | 159.0.8154.59 |
+| `macos-15` | 15.8.3 | 27.2 | 159.0.8154.59 |
+
+On both images, 3 rounds an arm:
+
+| arm | passed | how the failures went |
+|---|---|---|
+| `chrome-probe`, `chrome-wt-check`, `chrome-wt-reader` | 3 of 3 each | — |
+| `safari-probe` | 0 of 3 | every canvas, 2D included, 0.0 % drawn in the screenshot; the worker said "ok" |
+| `safari-wt-check`, `safari-ws-check` | 0 of 3 each | the page's check ended "uncaught: Error: the WebGL2 context was lost" |
+| `safari-wt-reader`, `safari-ws-reader` | 0 of 3 each | every point's screenshot black (0.0–1.0 %); "context was lost" from point 3 or 4 on |
+
+**What Safari's reader rounds showed, read from the page** (12 rounds, 84 points): the frame number read each point's
+frame as shown, 84 of 84, within the 45 s; the status line read "received 80, exact 80" at the last point of every round,
+over both transports. Waits after the key press (*derived*: the time between points less the 2 s pace or the 10 s away;
+runners' behaviour only, no reader's time): 31 of Safari's 72 points after the first waited 13.1–16.9 s, every step to
+frame 3 (12 of 12), every jump (12 of 12) and 7 of 12 returns; Chrome's 36 waited none over 10 s.
+
+* **P1** holds: Chrome passed every round of its three arms on both images.
+* **P2** holds from the status line, not from the check: every fill received and exact over both transports; the check
+  itself stopped at the loss each time, so its readbacks never ran.
+* **P3** holds: no Safari round passed; the loss came at point 3 or 4, after a wait of about 15 s, on both transports.
+* **P5** is refuted: Safari's WebDriver screenshot shows no canvas, even one drawn by 2D on the page. The screen rule is
+  void for Safari, and "drawn" is read from the number alone: the view worker reported each frame shown.
+* **P4** holds on these two images: neither holds Safari 26.0–26.3; `macos-14` is refused.
+
+## 5. Verdict, with its scope
+
+**Not fit for Safari as far as these runners show.** Safari 27.2 receives every frame exact over WebTransport and the
+WebSocket, and the view worker reports each frame shown, but a reader there waits about 15 s at the second step, at a
+jump and at most returns, and the page's own check cannot finish. The failure is the known hold
+([`where-safari-holds-the-asks.md`](where-safari-holds-the-asks.md) §8–§13: Safari's WebGL2 in a worker at the transferred
+canvas's hand-off; §10's stand-in, the product's painter alone with no controller, store, downloader or session, held
+the same), not something the release added, and not the transport.
+It is not called a fault for readers: whether a real Apple GPU holds is not decided by any runner, and nothing here ran
+on one. The only fix found, that page's §11 bitmap hand-off, is not in the release.
+
+Scope: two GitHub macOS images (virtual GPUs), one Safari version (27.2), loopback, 80 copies of one 38 KB 16-bit grey
+frame, the default preset, 3 rounds an arm an image; the screen unreadable in Safari; no Safari 26.0–26.3, no iPhone.
+
+## 6. For the owner
+
+We opened the release in real Safari on GitHub's test Macs, over both of its connections. Every picture arrived and was
+correct, bit for bit. But on these machines Safari's graphics freeze for about 15 seconds after the first steps, at a
+jump to the last frame and often after coming back from another tab, so a reader there would wait that long again and
+again. This is the same freeze found yesterday, which our drawing code alone, on a test page without the rest of the viewer,
+also shows on these machines; the
+change that cured it on that test page is not in this release. These Macs have virtual graphics chips, so they cannot
+say whether a real Mac or iPhone freezes. Before the release goes to a host Safari readers open: open it on a real Mac or
+iPhone and step through a few frames; if each step shows at once, the freeze is the test machines'. If it freezes there
+too, the bitmap hand-off has to be built first.
