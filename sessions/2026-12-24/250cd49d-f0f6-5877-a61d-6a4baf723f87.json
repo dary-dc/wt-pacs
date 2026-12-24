@@ -1,0 +1,28 @@
+{
+ "input": 103,
+ "read": 4534645,
+ "w5m": 0,
+ "w1h": 86456,
+ "out": 20767,
+ "requests": 54,
+ "side_requests": 0,
+ "start_load": 44249,
+ "peak_context": 115867,
+ "idle_over_5m": 2,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 2.0143,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T13:27:22.659Z",
+ "through": "2026-12-24T13:49:10.814Z",
+ "session_id": "250cd49d-f0f6-5877-a61d-6a4baf723f87",
+ "line": "usage: 54 requests (0 subagent), read 4535k, write 0 5m + 86k 1h, input 103, output 21k, start load 44k, peak context 116k, 0 misses (0 rewritten), 2 waits over 5 min, 0 compactions, ~$2.01 at list price, claude-opus-5-5, through 2026-12-24 13:49 UTC",
+ "branch": "claude/by-hand-reports-review-mutant",
+ "remote_session": "cse_01BSzJmx5vxiTzLjw5q5SgT4",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
