@@ -1,4 +1,4 @@
-# A network change on an Android emulator under Compose, each connection's bytes counted on the server's leg: the
+# A network change on an Android emulator under Compose, each connection as the server's log counts it: the
 # trial's tree as PR 806 measured it, and the same with this branch's session, which closes on drop. Behaviour only,
 # no time from it is a phone's. docs/native/evidence/old-connection-after-change.md
 name: change-old-connection
@@ -102,7 +102,7 @@ jobs:
           echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
           echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
           export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
-          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build tcpdump > /dev/null
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build > /dev/null
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SDK/sdkmanager" --licenses > /dev/null || true
           "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
@@ -157,13 +157,11 @@ jobs:
       - name: The visits
         run: |
           python3 frame/lab/app-change-frame/rate.py demo/dbts_a1.sbnd demo/dbts_a1.metadata.json | tee out/rate.txt
-          sudo tcpdump -i lo -Q out -nn -U -s 64 -w out/leg.pcap 'udp and src port 4433' 2> out/tcpdump.txt &
           KBIT=$(cat out/rate.txt) OUT=out frame/lab/app-change-frame/compose_change.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json \
             lab/compose-app/app/build/outputs/apk/release/app-release.apk "$COMPOSE_ORDER"
-          sudo pkill -INT tcpdump && sleep 2
           python3 frame/lab/app-change-frame/verdict.py compose out > out/verdict.jsonl
-          python3 own/lab/app-change-frame/connections.py out/leg.pcap out > out/connections.jsonl
-          cat out/verdict.jsonl out/connections.jsonl
+          python3 own/lab/app-change-frame/sessions.py out > out/sessions.jsonl
+          cat out/verdict.jsonl out/sessions.jsonl
       - if: always()
         run: |
           cp emulator.log out/ 2> /dev/null || true
@@ -174,6 +172,7 @@ jobs:
           name: old-connection-${{ matrix.tree }}
           path: |
             out/*.txt
+            out/*.jsonl
             out/host/*.log
             out/host/server.out
             out/*-*/*.json

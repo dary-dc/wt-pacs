@@ -22,6 +22,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
+* **The old connection closed after a network change** (2026-12-24, `claude/old-session-closed`, draft PR into
+  `claude/release-v0`): `Session` closes on drop; Compose's change pairs rerun on CI
+  ([`../native/evidence/old-connection-after-change.md`](../native/evidence/old-connection-after-change.md)). Owed: its
+  review; the idle re-dial every 30 s, a fix row on the work ledger.
+
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
   ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; with PRs 720 and 738
