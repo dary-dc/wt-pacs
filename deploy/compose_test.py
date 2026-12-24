@@ -1,5 +1,6 @@
-"""deploy/compose.yml as docker compose resolves it, alone and with compose.host.yml, the pair's profile on."""
+"""deploy/compose.yml as docker compose resolves it, alone, with compose.host.yml and with compose.web-host.yml, the pair's profile on."""
 import json
+import os
 import subprocess
 import unittest
 from pathlib import Path
@@ -7,10 +8,10 @@ from pathlib import Path
 DEPLOY = Path(__file__).resolve().parent
 
 
-def services(*files: str) -> dict:
+def services(*files: str, env: dict | None = None) -> dict:
     args = [a for f in files for a in ("-f", str(DEPLOY / f))]
     out = subprocess.run(["docker", "compose", *args, "--profile", "pair", "config", "--format", "json"],
-                         check=True, capture_output=True, text=True).stdout
+                         check=True, capture_output=True, text=True, env={**os.environ, **(env or {})}).stdout
     return json.loads(out)["services"]
 
 
@@ -36,6 +37,29 @@ class EveryServerServesTheWebSocket(unittest.TestCase):
         4433, the container port the server binds when started with no `--port`."""
         ports = {(p.get("published"), p.get("target"), p.get("protocol")) for p in services("compose.yml")["exact"]["ports"]}
         self.assertIn(("4434", 4433, "tcp"), ports)
+
+
+class TheServerKeepsTheVisitReports(unittest.TestCase):
+    def test_the_server_mounts_the_reports_and_web_does_not(self):
+        """In either mode the `visit-reports` volume is mounted in `server` at `/reports`, with `VISIT_REPORTS` 1 unless
+        set, and in no other service: nginx keeps no report."""
+        for files in (("compose.yml",), ("compose.yml", "compose.host.yml")):
+            with self.subTest(files=files):
+                found = services(*files)
+                mounts = {n: {v["target"] for v in s.get("volumes", []) if v.get("source") == "visit-reports"} for n, s in found.items()}
+                self.assertEqual(mounts, {"server": {"/reports"}, "exact": set(), "web": set()})
+                self.assertEqual(found["server"]["environment"]["VISIT_REPORTS"], "1")
+                self.assertNotIn("VISIT_REPORTS", found["web"]["environment"])
+
+    def test_web_on_the_hosts_network(self):
+        """compose.web-host.yml puts web on the host's network, publishing nothing, its tunnel to the server's own address
+        and 443 bound on it; the server's transport file then names the WebSocket on 443, where nginx's `/id/` is."""
+        found = services("compose.yml", "compose.host.yml", "compose.web-host.yml", env={"DOMAIN": "pacs.example", "PUBLISH_ADDR": "192.0.2.7"})
+        web = found["web"]
+        self.assertEqual(web.get("network_mode"), "host")
+        self.assertFalse(web.get("ports"))
+        self.assertEqual((web["environment"]["WS_UPSTREAM"], web["environment"]["TLS_ADDR"]), ("192.0.2.7:4433", "192.0.2.7"))
+        self.assertEqual(found["server"]["environment"]["WS_URL"], "wss://pacs.example/")
 
 
 if __name__ == "__main__":

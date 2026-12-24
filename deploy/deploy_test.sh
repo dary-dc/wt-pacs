@@ -32,7 +32,7 @@ case "\$1" in
   pull) ! grep -qxF "\$3" "$T/unbuilt" 2>/dev/null ;;
   image) [ -e "$T/tags/wt-pacs-server" ] ;;
   tag) if [ -e "$T/tags/\$(key "\$2")" ]; then cp "$T/tags/\$(key "\$2")" "$T/tags/\$(key "\$3")"; else echo "\$2" > "$T/tags/\$(key "\$3")"; fi ;;
-  compose) cp "$T/tags/wt-pacs-server" "$T/running"; ! grep -qxF "\$(cat "$T/running")" "$T/up-fails" 2>/dev/null ;;
+  compose) case " \$* " in *" up "*) ;; *) exit 0 ;; esac; cp "$T/tags/wt-pacs-server" "$T/running"; ! grep -qxF "\$(cat "$T/running")" "$T/up-fails" 2>/dev/null ;;
 esac
 STUB
 # Each answer as README §The checks from outside expects; the URL named in broken answers wrongly while NEW runs.
@@ -80,7 +80,8 @@ check "$(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/he
   "its images run under the names compose starts, its deploy files checked out"
 check "$(cat "$T/tags/wt-pacs-server_previous") $(cat "$T/tags/wt-pacs-web_previous")" "wt-pacs-server:$OLD wt-pacs-web:$OLD" \
   "the images before kept as :previous"
-check "$(grep 'compose' "$T/calls")" "docker compose up -d --wait --no-build" "started on the host's network, waiting for health, never built"
+check "$(grep 'compose' "$T/calls")" "docker compose run -q --rm --no-deps --user 0 --entrypoint chown server 10001 /reports
+docker compose up -d --wait --no-build" "the reports' folder handed to the server, then started on the host's network, waiting for health, never built"
 check "$(grep -c '^curl' "$T/calls")" 5 "the five checks run"
 check "$(grep -c 203.0.113 "$T/out" || true)" 0 "no address beyond deploy/.env's printed"
 
@@ -95,7 +96,7 @@ done <<EOF
 EOF
 while IFS='|' read -r url name; do
   fresh && running server && running web && echo "$url" > "$T/broken"
-  check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose' "$T/calls")" \
+  check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose up' "$T/calls")" \
     "1 wt-pacs-server:$OLD wt-pacs-web:$OLD $OLD 2" "a failed check at $url: the images and deploy files before put back and started"
   check "$(tail -n 1 "$T/out")" "failed: $name; the images before are running and checked" "the rollback checked, $name named"
 done <<EOF
@@ -118,6 +119,11 @@ check "$(deploy "$NEW") $(tail -n 1 "$T/out")" \
 fresh && echo https://pacs.example/ > "$T/broken"
 check "$(deploy "$NEW") $(tail -n 1 "$T/out") $(ls "$T/tags" | grep -c previous || true)" \
   "1 failed: the page; no images before this deploy to put back 0" "a first deploy that fails: nothing to put back, said"
+echo WEB_HOST_NETWORK=1 >> "$T/clone/deploy/.env"
+fresh && running server && running web
+check "$(deploy "$NEW") $(grep -c '^docker compose -f deploy/compose.web-host.yml \(run\|up\) ' "$T/calls")" "0 2" \
+  "WEB_HOST_NETWORK=1: web on the host's network too, compose.web-host.yml named in both calls"
+sed -i '/^WEB_HOST_NETWORK=/d' "$T/clone/deploy/.env"
 cp "$T/clone/deploy/.env" "$T/env-4433" && sed -i 's#^WT_URL=.*#WT_URL=https://pacs.example/#' "$T/clone/deploy/.env"
 fresh && running server && running web && echo https://pacs.example > "$T/wt" && echo wss://pacs.example:4433 > "$T/ws"
 check "$(deploy "$NEW") $(grep -c '^curl https://pacs.example:4433/id/s1$' "$T/calls")" "0 1" \

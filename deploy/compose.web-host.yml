@@ -1,0 +1,12 @@
+# WEB_HOST_NETWORK=1 in deploy/.env, after compose.host.yml: web on the host's network too, so a reader whose network lets
+# only TCP 443 out reaches the WebSocket and sends the visit report through nginx's /id/ tunnel: deploy/README.md §Visit reports.
+services:
+  server:
+    environment:
+      WS_URL: "wss://${DOMAIN:?DOMAIN in deploy/.env}/"
+  web:
+    network_mode: host
+    ports: !reset []
+    environment:
+      WS_UPSTREAM: "${PUBLISH_ADDR:-127.0.0.1}:4433"
+      TLS_ADDR: "${PUBLISH_ADDR:-127.0.0.1}"
