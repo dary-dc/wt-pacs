@@ -42,6 +42,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT) | 12-24 01:59 | — | `claude/one-downloader-trial`, PR 771 updated: the trace on the page | 12-27 12:00 |
+| E-LOSS-J1-TAIL-TRACE-REVIEW | 12-24 01:59 | E-LOSS-J1-TAIL-TRACE done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/native-shared-switch-parts`, a draft PR | 12-27 12:00 |
 | NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
@@ -5564,5 +5566,19 @@ extended to four arms and mutated; the bound's arms' banners read `congestion=bb
 byte needed per arm and cell, one line, and the first image's gain under the bound, one line.
 
 ### BBR-START-UNDER-BOUND-REVIEW
+
+Blind, §Reviews.
+
+### E-LOSS-J1-TAIL-TRACE (appended by ONE-DOWNLOADER-RECOUNT, 2026-12-24)
+
+*Decides:* whether E's J1 tail on LOSS (ONE-DOWNLOADER-RECOUNT: about a third of 48 visits at 1.4-1.8 s, the rest 0.62-0.98,
+PRS's 0.67-1.12; `exact-frames-as-further-indexes.md` §The recount's result) is one connection's (the exact frame's losses
+recovered on the cwnd the jump shares) or E's build (a send order, a rank), and so whether LOSS can decide E against PRS.
+*Plan.* The trace of §J1 traced (`lab/one-bundle/trace.patch`), E and PRS, LOSS XJ, 12 visits each interleaved, not counted, on
+`claude/pr-stop-on-leave` `3c720971d` with `log.patch`: for the tail visits against the rest, frame 48's first byte against
+the exact frame's last, the losses and `congestion_events` over the jump, the send order. A build cause gets its fix, tested and
+mutated, and LOSS's J1 rerun pre-registered first; a cause in one connection is written as the reason with nothing to fix.
+
+### E-LOSS-J1-TAIL-TRACE-REVIEW
 
 Blind, §Reviews.
