@@ -65,6 +65,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
 | EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
+| EXACT-OWN-FILE-BUILD (**held**: the owner's; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | EXACT-IN-ITS-OWN-FILE-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
+| EXACT-OWN-FILE-BUILD-REVIEW (**held**: the owner's) | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
 | SWITCHES-HOW-OFTEN (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/switch-cases`, PR 762 updated | 12-26 12:00 |
@@ -5708,6 +5710,23 @@ today and after (file and function), and whether it can be one place; the clinic
 Correct the recommendation in place, saying what it was and why it changed. If the build is small, append its row, held for the owner. The release is not changed.
 
 ### EXACT-IN-ITS-OWN-FILE-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-OWN-FILE-BUILD (appended by EXACT-IN-ITS-OWN-FILE, 2026-12-24; held for the owner)
+
+*Decides:* whether E read from two files, as ingest writes them, keeps E's verdict at about 28 server lines. *Plan* (the design:
+`docs/client/evidence/one-downloader-design.md` §6 on `claude/one-downloader-design`, form (b)). (1) The session's URL carries the
+exact series' path as `?exact=`, found as the view is; under `--series`, the same by `--exact-series PATH` only if the deploy needs
+it before the tree. (2) The pipeline reads an entry `≥ N` from the exact store at `i − N` through a reader of its own; N is the
+view store's frame count, replacing `--exact-from`; the planner counts N + M; a missing exact file serves the view and refuses
+each ask `≥ N`. (3) The page adds `?exact=` on the dial under the lab key `oneDownloader`; nothing else in the client. (4) Tests,
+each mutated: an exact ask reads the exact file; `?exact=` naming another series' file shows no frame *lossless*; a missing file
+serves the view and refuses asks `≥ N`. (5) Pre-register, then run E one-bundle against E two-files interleaved on CLEAN and LOSS,
+the press and the first picture, by the recount's rule; a tie is predicted (theory). Release defaults unchanged; the gate on the
+branch; fixtures and limits named.
+
+### EXACT-OWN-FILE-BUILD-REVIEW
 
 Blind, §Reviews.
 
