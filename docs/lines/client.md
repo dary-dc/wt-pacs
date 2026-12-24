@@ -46,6 +46,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
+| #797 | a context lost at start named lost; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | the demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
