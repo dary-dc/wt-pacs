@@ -21,7 +21,7 @@ only where it beats the browser on a measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **The memory rule follows the device** (2026-12-24, `claude/memory-budget-from-device`, draft PR into `claude/release-v0`):
   a design, nothing built ([`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md)).
-  Reviewed; its count fixed 12-24 (the AV1 decode's second copy, the floor's sum). Owed: the fix's review; the cheapest
+  Reviewed; its count fixed 12-24 (the AV1 decode's second copy, the floor's sum), the fix reviewed 12-24: no blocker. Owed: the merge; the cheapest
   measurement (peak resident memory by part); the phone test of §5.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
