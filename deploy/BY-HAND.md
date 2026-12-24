@@ -1,7 +1,8 @@
 # By hand: the server beside a host's own nginx
 
 For a host that already runs nginx with its own sites and holds a certificate for the name the viewer will answer to,
-where nothing else may be disturbed, and whose owner does every step by hand. Each step gives the command, how to see
+where nothing else may be disturbed, and whose owner does every step by hand. A machine with no nginx
+yet takes [`NEW-MACHINE.md`](NEW-MACHINE.md) instead. Each step gives the command, how to see
 it worked, and how to undo it. Steps 1 to 6 change nothing another service can notice; **stop after step 6** and read
 what they left before going on. The whole page, undo included, is run by `.github/workflows/by-hand.yml` on an x86-64
 and an ARM64 runner beside an nginx serving another site (§What the proof ran).

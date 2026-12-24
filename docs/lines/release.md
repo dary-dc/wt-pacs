@@ -76,11 +76,7 @@ load. *Never run*: Firefox, WebKit.
 §Waits for the owner); PR 522; closing the PRs into `main` this branch carries. *Not queued*: reviewed, not gathered:
 `claude/v0-test-gaps-client-2`, `paint-edge-row`, `snapped-quad`; an idle downloader after a failed connect from the list: fixed and
 tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no blocker); the same on the exact series, every failed
-join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed; the present-tense 64 and 1024 corrected to 16 and 256 on `claude/on-demand-limits` (PR 567, merged 2026-12-18 at `ce9f2ad55`).
-
-**Merged.** The owner's "merge #509" (2026-12-17): `main` had gained PR 566, so `main` was merged into this branch
-(`91c73b8b4`; its gate, both images, the arm64 server tests and the manifest green), then `main` fast-forwarded to it
-(a merge commit would have no images, `deploy.sh` pulls by commit). PR 509 merged 23:41 UTC; its body is RELEASE-SUMMARY's.
+join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed.
 
 ## In flight
 
@@ -96,12 +92,11 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
   is owed; the deploy agent not installed.
-* **The deployment from zero** (2026-12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR
-  740. The owner decided two programs (12-23): one binary set aside; D (two containers trimmed) against two plain
-  services, a host holding 6 files not a clone, several transport servers, the server's image beside a host's own nginx.
-  Reviewed 12-23: the site's name and nginx's `http2` floor fixed, six wordings; its fix's review owed. By hand
-  (12-23): `deploy/BY-HAND.md`, `by-hand.yml` on x86-64 and ARM64, PR 758 into 740; fixed 5 times; reports, certbot,
-  Chromium.
+* **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740; the owner's two
+  programs (12-23): D against two plain services, 6 files not a clone, several transport servers, the server beside a
+  host's nginx. Its fix's review owed. By hand: `deploy/BY-HAND.md`, `by-hand.yml`, PR 758 into 740. A new machine:
+  `deploy/NEW-MACHINE.md`, `new-machine.yml` on x86-64 and ARM64, draft PR 769 into this branch. Both pages' update
+  fetches `NEW`'s io_uring profile (12-23); its review owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.

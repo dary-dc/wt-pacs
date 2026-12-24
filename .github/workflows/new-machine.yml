@@ -1,0 +1,235 @@
+# deploy/NEW-MACHINE.md run from its own blocks on a runner with Docker and nginx removed first; then every undo, and the
+# host compared with how it was found. Evidence: docs/design/deploy-from-zero/new-machine.md.
+name: new-machine
+
+on:
+  push:
+    branches: [claude/new-machine]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: new-machine-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+  NEW: f893d77432e439190d79b935c7c9e20d022d752a
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+
+jobs:
+  new-machine:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, ufw: off, cores: "--cpus 2", visit_reports: 1, browser: true }
+          - { runner: ubuntu-24.04-arm, ufw: on, cores: "--cpuset-cpus 2,3", visit_reports: 1, browser: false }
+          - { runner: ubuntu-24.04, ufw: on, cores: "--cpus 2", visit_reports: 0, browser: false }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      CORES: ${{ matrix.cores }}
+      VISIT_REPORTS: ${{ matrix.visit_reports }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.browser
+        with:
+          ref: ${{ env.NEW }}
+          path: new
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: matrix.browser
+        with:
+          node-version: 22.22.0
+
+      # The proof's browser and its packages, before the machine is noted as found.
+      - name: Chromium for the proof
+        if: matrix.browser
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y -q libnss3-tools >/dev/null
+          npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
+
+      # The gate's grey series, three frames of client/contract/frames/grey-16.j2c, as gate.yml packs it; built while the
+      # runner still has its tools.
+      - name: A series the viewer decodes
+        if: matrix.browser
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p pack-series
+          S=/tmp/grey && mkdir -p "$S/frames"
+          for i in 000 001 002; do cp client/contract/frames/grey-16.j2c "$S/frames/$i.htj2k"; done
+          d="$(cat client/contract/frames/grey-16.xxh3)"
+          printf '{"frameCount": 3, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT", "window": {"center": [30000], "width": [60000], "function": "LINEAR"}, "digests": {"algorithm": "xxh3-64", "frames": ["%s", "%s", "%s"]}}\n' "$d" "$d" "$d" > "$S/grey.metadata.json"
+          target/release/pack-series --metadata "$S/grey.metadata.json" --frames "$S/frames" --output "$S/grey.sbnd"
+          sudo install -d /opt/series && sudo cp "$S/grey.sbnd" "$S/grey.metadata.json" /opt/series/
+
+      - name: The machine as found, Docker and nginx removed
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo systemctl stop docker.socket docker containerd nginx 2>/dev/null || true
+          pkgs=$(dpkg-query -W -f '${Package}\n' | grep -E '^(docker|moby|containerd|runc|nginx|certbot)' || true)
+          [ -z "$pkgs" ] || sudo DEBIAN_FRONTEND=noninteractive apt-get purge -y -q $pkgs >/dev/null
+          sudo rm -f /etc/apt/sources.list.d/docker*
+          sudo DEBIAN_FRONTEND=noninteractive apt-get autoremove --purge -y -q >/dev/null
+          sudo rm -rf /var/lib/docker /var/lib/containerd /etc/docker /etc/nginx /etc/letsencrypt
+          if command -v docker || command -v nginx || command -v certbot; then exit 1; fi
+          if [ "${{ matrix.ufw }}" = on ]; then sudo ufw --force enable; fi
+          sudo ufw status
+          sudo install -d /opt/series && sudo cp -L fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/
+          mkdir -p /tmp/ca && cd /tmp/ca
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=new-machine-ca -keyout ca.key -out ca.pem 2>/dev/null
+          printf 'subjectAltName=DNS:viewer.test\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' > ext
+          sudo cp ca.pem /usr/local/share/ca-certificates/new-machine-ca.crt && sudo update-ca-certificates >/dev/null
+          echo '127.0.0.1 viewer.test' | sudo tee -a /etc/hosts
+
+      - name: What the machine holds before
+        shell: bash
+        run: |
+          cat > /tmp/snapshot.sh <<'EOF'
+          dpkg-query -W -f '${Package} ${Version}\n' | sort
+          find /etc/wt-pacs /srv /opt/series /etc/letsencrypt /var/lib/letsencrypt /var/lib/docker /var/lib/containerd /etc/docker -printf '%p %y %m %U %s %l\n' 2>/dev/null | sort
+          for c in docker certbot nginx; do command -v "$c" || echo "no $c"; done
+          ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|8765)$' | sort
+          ufw status verbose
+          EOF
+          sudo bash /tmp/snapshot.sh > /tmp/before.txt; wc -l /tmp/before.txt
+
+      - name: The page, from its own blocks
+        shell: bash
+        run: |
+          # The page's blocks of the tags named, in the page's order (reversed with -r); a tag=file swaps that block for the file.
+          blocks() { python3 -I - deploy/NEW-MACHINE.md "$@" <<'PY'
+          import re, sys
+          args = sys.argv[2:]
+          rev = args[:1] == ["-r"]
+          swap = dict(a.split("=", 1) for a in args if "=" in a)
+          tags = {a.split("=", 1)[0] for a in args if a != "-r"}
+          found = [open(swap[t]).read() if t in swap else body
+                   for t, body in re.findall(r"^```sh ([\w-]+)\n(.*?)^```$", open(sys.argv[1]).read(), re.M | re.S) if t in tags]
+          print("".join(reversed(found) if rev else found))
+          PY
+          }
+          settings() {
+            echo 'set -euxo pipefail'
+            echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"
+            printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 EMAIL=nobody@viewer.test FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$1" "$NEW"
+            printf 'CORES=%q VISIT_REPORTS=%s\n' "$CORES" "$VISIT_REPORTS"
+            blocks session
+            cat /tmp/proof.sh
+          }
+          # The test certificate stands where certbot keeps its own, and is removed: the runner has no public name.
+          echo 'leaf first' > /tmp/certificate.sh
+          echo 'rm -rf "/etc/letsencrypt/live/$NAME"' > /tmp/certificate-undo.sh
+          cat > /tmp/proof.sh <<'EOF'
+          # A test authority's leaf for NAME, written as certbot writes its pair.
+          leaf() {
+            (cd /tmp/ca &&
+              openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj "/CN=$NAME" -keyout "$1.key" -out "$1.csr" 2>/dev/null &&
+              openssl x509 -req -in "$1.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext -out "$1.crt" 2>/dev/null) &&
+            install -d "/etc/letsencrypt/live/$NAME" && cat "/tmp/ca/$1.crt" /tmp/ca/ca.pem > "/etc/letsencrypt/live/$NAME/fullchain.pem" &&
+            install -m 0600 "/tmp/ca/$1.key" "/etc/letsencrypt/live/$NAME/privkey.pem"
+          }
+          # A renewal as certbot makes one: a new leaf where the certificate is, the hook for another lineage, then the page's renewal.
+          renew() {
+            leaf renewed
+            RENEWED_LINEAGE=/etc/letsencrypt/live/other.test /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+            if cmp -s "/etc/letsencrypt/live/$NAME/fullchain.pem" /etc/wt-pacs/tls/cert.pem; then echo "the hook acted on another lineage"; return 1; fi
+            want=$(openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256)
+          }
+          served() {
+            for port in 4433 443; do
+              [ "$(openssl s_client -connect "$ADDR:$port" -servername "$NAME" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)" = "$want" ]
+            done
+          }
+          # The profile on disk marked (defaultErrnoRet 38, which no commit serves) and both containers recreated under it,
+          # so the update is seen to start under NEW's and the way back to keep the profile its container was created with.
+          stale_profile() {
+            python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); d["defaultErrnoRet"] = 38; print(json.dumps(d))' \
+              /etc/wt-pacs/seccomp-uring.json > /tmp/stale.json && install -m 0644 /tmp/stale.json /etc/wt-pacs/seccomp-uring.json
+            docker rm -f wt-pacs-web wt-pacs-server && start "$COMMIT" && profile stale
+          }
+          # $1 stale: the running server holds the marked profile; new: it holds one with io_uring and without the mark.
+          profile() {
+            local held; held=$(docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server)
+            if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
+            else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
+          }
+          # A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.
+          reports() {
+            local want=204; [ "$VISIT_REPORTS" = 1 ] || want=404
+            for from in team automated; do
+              curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"new-machine\"}" "https://$NAME/visit-report" | grep -x "$want"
+            done
+            [ "$(docker exec wt-pacs-web cat /reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * VISIT_REPORTS )) ]
+            if docker exec wt-pacs-web cat /reports/visits.log 2>/dev/null | grep -q automated; then echo "an automated visit kept"; return 1; fi
+          }
+          EOF
+          {
+            settings "$OLD"
+            blocks install certificate=/tmp/certificate.sh
+            echo renew; blocks renewal; echo served
+            echo stale_profile; blocks update; echo 'profile new'; echo 'reports 1'
+            blocks back; echo 'profile stale'; echo 'reports 2'
+            blocks update
+            blocks keep
+            echo 'reports 3'
+          } > /tmp/new-machine.sh
+          {
+            settings "$NEW"
+            blocks -r undo certificate-undo=/tmp/certificate-undo.sh
+          } > /tmp/new-machine-undo.sh
+          grep -c . /tmp/new-machine.sh /tmp/new-machine-undo.sh
+          sudo bash /tmp/new-machine.sh 2>&1 | tee /tmp/new-machine.log
+          grep -cE '^\+ [0-9.]+ ' /tmp/new-machine.log || true
+          # healthy polls every 2 s, so each figure is rounded up to its next poll.
+          awk '/^\++ [0-9.]+ docker stop wt-pacs-web$/ { s = $2 } s && /^\++ [0-9.]+ echo .web healthy.$/ { printf "update: %.1f s from docker stop to web healthy\n", $2 - s; s = 0 }' /tmp/new-machine.log | tee /tmp/down.txt
+
+      - name: The series in Chromium over WebTransport and over the WebSocket
+        if: matrix.browser
+        shell: bash
+        working-directory: new
+        run: |
+          set -euxo pipefail
+          mkdir -p ~/.pki/nssdb && certutil -d sql:"$HOME/.pki/nssdb" -N --empty-password
+          certutil -d sql:"$HOME/.pki/nssdb" -A -t C,, -n new-machine-ca -i /tmp/ca/ca.pem
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey" --decoder htj2k | tee /tmp/browser.log
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey&client=ws" --decoder htj2k --client ws | tee -a /tmp/browser.log
+          [ "$(sudo docker exec wt-pacs-web cat /reports/visits.log | wc -l)" = 3 ]
+
+      - name: Every undo
+        shell: bash
+        run: sudo bash /tmp/new-machine-undo.sh 2>&1 | tee /tmp/new-machine-undo.log
+
+      - name: The machine as it was found
+        shell: bash
+        run: |
+          sudo bash /tmp/snapshot.sh > /tmp/after.txt
+          diff /tmp/before.txt /tmp/after.txt
+          echo "the machine is as found"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: new-machine-${{ matrix.runner }}-ufw-${{ matrix.ufw }}-reports-${{ matrix.visit_reports }}
+          path: |
+            /tmp/new-machine.sh
+            /tmp/new-machine.log
+            /tmp/new-machine-undo.sh
+            /tmp/new-machine-undo.log
+            /tmp/down.txt
+            /tmp/browser.log
+            /tmp/before.txt
+            /tmp/after.txt

@@ -372,7 +372,9 @@ runners beside an nginx serving another site, as [`deploy/BY-HAND.md`](../../dep
 the nine steps corrected, `http2` among them; the other site unchanged; the host left as found; with the users' visit
 reports kept in a folder only nginx's workers can open, a certbot hook for renewals, and a series drawn in Chromium over both transports). What it shows of the design: the page's files reach a host's own nginx only out of the web image
 (`docker cp`), and the nginx site comes from the image's template rendered by hand; both are what §6's published files
-would make direct.
+would make direct. A machine with nothing on it takes both images as they are, two `docker run` and no nginx on the host,
+from one page: [`new-machine.md`](deploy-from-zero/new-machine.md), as [`deploy/NEW-MACHINE.md`](../../deploy/NEW-MACHINE.md)
+(2026-12-23: run on x86-64 and ARM64, a test certificate for certbot's; the machine left as found).
 
 ## Open
 
