@@ -137,7 +137,7 @@ WebSocket's, and a session's memory:
 
 **The phone's cost** is **not measured** for any way on a phone. On one emulator (2026-12-24, *measured*, ratios only,
 [`client-cost-emulated.md`](client-cost-emulated.md)) the page kept took 1.98 × Compose's memory at peak, 1.56 × after
-the visit and 1.73 × its processor, its web view's renderer most of it, and Chrome as much as the page kept. What is known bounds it from the side: on one S23 no link between page and app bound a
+the visit and 1.71 × its processor (1.73 × before a counting fix, 2026-12-24), its web view's renderer most of it, and Chrome as much as the page kept. What is known bounds it from the side: on one S23 no link between page and app bound a
 fill, the scheme 10.98 ms a paced frame against 53–65 ms on the network (*measured*, `local-link-cost.md` §6, cited by
 *WA* 5.2); on a 4-vCPU container a native fill took 0.43–0.48 of the browser's on loopback and tied on a clean relay
 (*measured*, `docs/native/README.md` M2, desktop x86, lavapipe; not a phone). A runner can compare the ways' memory and
