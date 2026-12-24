@@ -34,7 +34,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's
   dial is fast, each outcome tied to building), its fix review next. What it owes on a phone is its
   §Owed. Its §7 (2026-12-24) lists what native removes and when: little by itself; a *now* list for the owner's yes;
-  raw QUIC must first carry the session's address. Its §3 (2026-12-24) weighs 0-RTT at the open on an address used
+  raw QUIC must first carry the session's address; reviewed blind, corrected in place 2026-12-24 (`recycle()` and
+  `end_stream` kept for owed runs, each piece's users named), its fix review next. Its §3 (2026-12-24) weighs 0-RTT at the open on an address used
   before: one `R` for any frame, unweighed, "not now" provisional on the open's wait on a phone (§Owed 7); its blind review next.
 
 ## Owed
