@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:25 UTC
-heartbeat: 2026-12-24 00:32 UTC
+heartbeat: 2026-12-24 00:36 UTC
 by: YwvGVS2C
 outputs: claude/native-shared-switch-parts
 
 ## Resume
 
+2026-12-24 00:36 UTC: 421bf213c: redial.rs builds, untested. Next: lab/switch-client --mode native driving it (same rows), its tests from rows_of, mutations; then the trial workflow
 2026-12-24 00:32 UTC: 2f16bd524: transport Dialer + read hook, tested and mutated. Next: client/native/src/redial.rs (asks owed, silence, return check, tries, old closed from the new socket)
 2026-12-24 00:31 UTC: 07eb80e0a: path.rs and netlink.rs moved into client/native, lab imports them, both test suites green. Next: transport's Dialer (one config, dial on a given endpoint, 0-RTT, a read hook), then redial.rs
 2026-12-24 00:29 UTC: Plan: the seven are the plain reconnect (switch-cases §4). client/native gets path.rs and netlink.rs moved from lab (lab imports them), transport's Dialer (dial on a given endpoint), redial.rs (asks owed re-asked, silence, return check on the boot clock, tries; old closed from the new socket by rebinding the one endpoint); lab gains --mode native driving it; the trial's reconnect arm vs native interleaved on a runner (new workflow on this branch); lines on top counted from lab. Next: step 1 the move of path/netlink.
