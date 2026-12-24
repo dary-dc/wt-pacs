@@ -1,0 +1,55 @@
+round	pid	result	servers	bind_failed	ports_also_served_by_another_suite	failed tests	messages
+1	23728	test result: ok. 30 passed; 0 failed	23				
+1	23729	test result: ok. 30 passed; 0 failed	23				
+1	23730	test result: ok. 30 passed; 0 failed	23				
+2	24303	test result: FAILED. 29 passed; 1 failed	23			run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:960:9: / assertion `left == right` failed
+2	24304	test result: ok. 30 passed; 0 failed	23				
+2	24305	test result: ok. 30 passed; 0 failed	23				
+3	24523	test result: ok. 30 passed; 0 failed	23				
+3	24524	test result: ok. 30 passed; 0 failed	23				
+3	24525	test result: ok. 30 passed; 0 failed	23				
+4	24754	test result: ok. 30 passed; 0 failed	23		37673		
+4	24755	test result: ok. 30 passed; 0 failed	23				
+4	24756	test result: ok. 30 passed; 0 failed	23		37673		
+5	24987	test result: FAILED. 29 passed; 1 failed	23			run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:960:9: / assertion `left == right` failed
+5	24988	test result: FAILED. 29 passed; 1 failed	23			run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:960:9: / assertion `left == right` failed
+5	24989	test result: ok. 30 passed; 0 failed	23				
+6	25205	test result: ok. 30 passed; 0 failed	23				
+6	25206	test result: ok. 30 passed; 0 failed	23				
+6	25207	test result: ok. 30 passed; 0 failed	23				
+7	25436	test result: ok. 30 passed; 0 failed	23				
+7	25437	test result: ok. 30 passed; 0 failed	23				
+7	25438	test result: ok. 30 passed; 0 failed	23				
+8	25670	test result: ok. 30 passed; 0 failed	23				
+8	25671	test result: ok. 30 passed; 0 failed	23				
+8	25672	test result: ok. 30 passed; 0 failed	23				
+9	25891	test result: ok. 30 passed; 0 failed	23				
+9	25892	test result: ok. 30 passed; 0 failed	23				
+9	25893	test result: ok. 30 passed; 0 failed	23				
+10	26109	test result: ok. 30 passed; 0 failed	23				
+10	26110	test result: ok. 30 passed; 0 failed	23				
+10	26111	test result: ok. 30 passed; 0 failed	23				
+11	26335	test result: ok. 30 passed; 0 failed	23				
+11	26336	test result: ok. 30 passed; 0 failed	23				
+11	26337	test result: ok. 30 passed; 0 failed	23				
+12	26577	test result: ok. 30 passed; 0 failed	23				
+12	26578	test result: ok. 30 passed; 0 failed	23				
+12	26579	test result: ok. 30 passed; 0 failed	23				
+13	26800	test result: ok. 30 passed; 0 failed	23				
+13	26801	test result: ok. 30 passed; 0 failed	23				
+13	26802	test result: ok. 30 passed; 0 failed	23				
+14	27026	test result: ok. 30 passed; 0 failed	23				
+14	27027	test result: ok. 30 passed; 0 failed	23				
+14	27028	test result: ok. 30 passed; 0 failed	23				
+15	27251	test result: ok. 30 passed; 0 failed	23				
+15	27252	test result: ok. 30 passed; 0 failed	23				
+15	27253	test result: ok. 30 passed; 0 failed	23				
+16	27474	test result: FAILED. 29 passed; 1 failed	23			run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:960:9: / assertion `left == right` failed
+16	27475	test result: ok. 30 passed; 0 failed	23				
+16	27476	test result: ok. 30 passed; 0 failed	23				
+17	27708	test result: ok. 30 passed; 0 failed	23				
+17	27709	test result: ok. 30 passed; 0 failed	23				
+17	27710	test result: ok. 30 passed; 0 failed	23				
+18	27934	test result: ok. 30 passed; 0 failed	23				
+18	27935	test result: ok. 30 passed; 0 failed	23				
+18	27936	test result: ok. 30 passed; 0 failed	23				
