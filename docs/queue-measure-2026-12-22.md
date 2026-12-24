@@ -112,6 +112,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-KEEP-ALIVE-ARM-REVIEW (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24) | 12-24 21:20 | NATIVE-KEEP-ALIVE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM-FIX (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24: what the keep-alive buys, and which arm N runs with it) | 12-24 22:25 | — | `claude/native-keep-alive-arm` (PR 834): §5.3 corrected, §1.6's emulated C0 cell run, N's keep-alive arm chosen by it | 12-28 12:00 |
 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW (appended by NATIVE-KEEP-ALIVE-ARM-REVIEW, 12-24) | 12-24 22:25 | NATIVE-KEEP-ALIVE-ARM-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-KEEP-ALIVE-LATE-ROUTE (appended by NATIVE-KEEP-ALIVE-ARM-FIX, 12-24: the keep-alive cell's control lived) | 12-24 23:50 | NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW done | `claude/native-keep-alive-late-route` from `claude/native-keep-alive-arm`'s reviewed commit, a draft PR into it | 12-28 12:00 |
+| NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW | 12-24 23:50 | NATIVE-KEEP-ALIVE-LATE-ROUTE done | blind, §Reviews; not merged | 12-28 20:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
 | ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
@@ -7080,6 +7082,26 @@ Blind, §Reviews. Attack first whether `E-os-ka` differs from `E-os` by the keep
 ### NATIVE-KEEP-ALIVE-ARM-FIX-REVIEW
 
 Blind, §Reviews. Attack first whether the emulated cell is §1.6's as written, and whether N's arm follows from its rows.
+
+### NATIVE-KEEP-ALIVE-LATE-ROUTE (appended by NATIVE-KEEP-ALIVE-ARM-FIX, 2026-12-24)
+
+*Found* (`docs/native/evidence/client-keep-alive.md` on `claude/native-keep-alive-arm`): on `emulate.sh` the route via b
+comes back 0–0.3 ms after the change, so C0 lived in 16 of 20 (its owed ACK leaves from b, *theory*) and the cell chose no
+arm by its pre-registered table; in the 4 C0-ka runs its own traffic did not move, the keep-alive moved it at 1.50–1.51 s,
+and every C0 not moved by itself died (read after the run). *Decides:* whether N gets `C0-ka` (C0 and `--keep-alive-ms
+1500`, unbound as C0), the decision page's item 2 "against migration with a keep-alive".
+*Plan, simplest first.* (1) One knob on `emulate.sh`, the route via b added a stated delay after a's address goes (above
+quinn's 25 ms ACK delay and a round trip; its value with its reason), default 0 so no other cell changes. (2) Its page
+pre-registered and pushed before the first counted run: the same three arms, 20 rounds, a seeded order, the same
+table of outcomes (C0 dies in at least 11 and C0-ka ends `done` in at least 11: `C0-ka` joins N in `phone.py`, held to C0
+but the flag by `phone_test.py`, mutated, and PHONE-PLAN-NATIVE B3 and PHONE-SHORT-SITTING §Sitting 3 corrected in place
+at +1.2 GB and about +48 min; else nothing joins). (3) The rows and `runs.tsv` by `keep_alive_rows.py`.
+*Checked by:* the knob's default leaves `cells.sh` as it was (run once); the tests mutated; emulation behaviour only, no
+time quoted as a phone's. Ends with the plain-prose explanation for the owner.
+
+### NATIVE-KEEP-ALIVE-LATE-ROUTE-REVIEW
+
+Blind, §Reviews. Attack first whether the delay makes every C0 round the case §1.6 means, and whether the arm follows.
 
 ### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
