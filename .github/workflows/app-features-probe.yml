@@ -145,7 +145,7 @@ jobs:
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aioquic==1.2.0
           echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') probe-host.test" | sudo tee -a /etc/hosts
       - name: Every iOS route, three rounds
-        run: PATH="/tmp/venv/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios.sh $RUNTIMES
+        run: PATH="/tmp/venv/bin:$(brew --prefix openssl@3)/bin:$PATH" OUT="$PWD/out" lab/devices/features-probe/ios.sh $RUNTIMES
       - if: always()
         run: python3 -I lab/devices/features-probe/verdict.py out/rows.jsonl $(ls out/native.jsonl 2>/dev/null) | tee out/verdict.md || true
       - if: always()
