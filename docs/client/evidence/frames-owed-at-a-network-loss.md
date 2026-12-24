@@ -28,7 +28,7 @@ one every 937 ms (`f937`), the walk starting at the first picture in both arms (
 
 *Amended 2026-12-24 23:10, before any counted run, at the blind review of the first form* (its findings B1, B2 and m1
 on the work ledger): the first form read the view once after the command returned, took the loss as that
-return + 0.31 s, and let a round's owed bytes land at the faster of its own rate and 44.2 Mbit/s (rule 5 below as it
+return + 0.31 s, and let a round's owed bytes land at the faster of its own rate and 44.2 Mbit/s (its rule 5 as it
 stood, `eff81710d`). That rule was **an estimate, not a bound, and erred toward valid**: the link's own per-frame rate in
 cell S's rows ran up to 48.0 Mbit/s, 0.31 s was one switch, and a partly arrived frame counted whole (*derived* there).
 The form below replaces it; the earlier one is in git at `eff81710d`.
@@ -51,7 +51,11 @@ from its receipt here, rounded to 15 minutes); the nearest clock check puts it o
 check's spread (the phone's `date` read between two host reads); it is capped by its receipt on this host. The row's
 `loss.hostMs` is that interval. *Theory, not measured*: `ip` stamps a message when it reads it, so the kernel's removal
 can come a read's lag before the stamp; the lag is not bounded here, and a lag past the clock check's half spread moves
-the loss's earliest later than the truth.
+the loss's earliest later than the truth. That puts the true removal **earlier** than the interval, the safe side for
+the rule (§3): a frame owed at a later moment was owed at an earlier one, and the residue has longer to drain (*derived*;
+amended 2026-12-25 at the fix review's m3). The loss also carries the clock checks either side of its removals (the last
+ending before the first's receipt, the first starting after the last's): their offsets' distance and their half spreads
+summed (`loss.clocksApart`), for rule 3 below.
 
 **The check in the rows.** From just before the command until the `enable`, the driver reads the report's `view` about
 every 100 ms on its second connection (`polls`, each bracketed by this host's ms): `bytes` (the coded bytes of frames
@@ -66,33 +70,55 @@ bytes came after the loss. Cell S's "steps painted after Wi-Fi off", which count
 
 ## 3. The void rule
 
+*Amended 2026-12-25 00:30, before any counted run, at the second blind review* (its findings B1, M1, m1 to m4 on the
+work ledger; the form it read is `f84ca683c`). That form voided a round when **bytes came across the loss** (any frame's
+last byte between the two polls below). With polls about 100 ms apart that asked for no frame for 0.4–0.65 s around the
+address removal, so it dropped the rounds whose new path delivered fast: a void reason that **follows the outcome** the
+verdict measures, leaving the valid rounds enriched in slow recoveries and, if the old path carries up to its address
+removal, *nearby* with none (*derived* there). It also let an inverted interval (earliest past latest) pass. The rule
+below replaces it: no rate, and bytes across the loss are no longer a reason.
+
 A round is **void**, and left out of every measure and of the verdict, when:
 
 1. the loss did not happen (no `disable`, or no poll);
 2. the phone's events hold no time of the loss (no `wlan0` address removal after the command, no stamp, or no clock
    check: an `ip monitor` refused by the phone voids every round, and the log's own row says so);
-3. no poll read the view surely before the loss (ending at or before its earliest) or surely **0.2 s** after it
+3. **the loss's time cannot be trusted**: its interval is inverted (earliest after latest), there is no clock check on
+   each side of its removals, or those two checks' offsets are further apart than their half spreads summed (the phone's
+   wall clock stepped, or drifted past what the checks resolve);
+4. no poll read the view surely before the loss (ending at or before its earliest) or surely **0.2 s** after it
    (starting at or after its latest + 0.2 s);
-4. either poll holds no `bytes` or `linkOwed`;
-5. **bytes came across the loss**: the second poll's `bytes` exceeds the first's;
-6. **no frame was owed** at the first poll (`linkOwed` 0).
+5. either poll holds no `linkOwed` or `linkFrames`;
+6. **no frame was surely owed**: `linkOwed(before) − (linkFrames(after) − linkFrames(before))` is 0 or less.
 
-*Why rule 5 bounds* (*derived* from the fields' definitions): `bytes` only grows, so a valid round's page received no
-frame's last byte from before the loss's earliest until 0.2 s after its latest; the `linkOwed` frames of the first poll
-were therefore not whole in the page when Wi-Fi went. They could still have been whole **on the phone** only if Chrome
-held their last bytes, in its sockets or its network process, for over 0.2 s plus the loss's error without handing them
-to the downloader, which reads them in a worker as they come. That residue is the rule's named assumption (*theory*, not
-measured): 0.2 s is two polls, and each row gives how long, at least, no bytes came after the loss, so a reader sees the
-margin the round had over it. No rate enters the rule: `FASTEST_FILL`, the 0.31 s lag and the single read are gone.
+*Why rule 6 bounds* (*derived* from the fields' definitions): `linkOwed` at the first poll counts the frames asked of
+the link whose last byte the page had not received; `linkFrames` counts every frame whose last byte it has received, and
+only grows. Of the first poll's owed frames, at most `linkFrames(after) − linkFrames(before)` reached the page by the
+second poll; the rest had not reached it 0.2 s after the loss's latest. Frames asked between the polls and arrived also
+count in the difference, so the bound is only lower (conservative); frames asked after the loss are not in the first
+poll's `linkOwed`. Those frames left over were not whole in the page when Wi-Fi went, and could have been whole **on the
+phone** only if Chrome held their last bytes, in its sockets or its network process, for over 0.2 s plus the loss's
+error without handing them to the downloader, which reads them in a worker as they come. That residue is the rule's
+named assumption (*theory*, not measured). Each valid row gives the bound as **the frames owed at the loss, at least**,
+beside `linkOwed` at the poll before it, and how long, at least, no bytes came after the loss.
 
-*What it does to the arms* (*derived*): a round is valid only where the old path had stopped handing over frames by the
-last poll before the loss. At 44.2–48.0 Mbit/s a 0.46 MB frame of `dbts_b1-q8-g8` completes every 77–84 ms, so a link
-still carrying the group until its address goes completes a frame inside the 0.2 s after it and voids the round. Whether
-the radio stops carrying before the address goes (*theory*: `svc wifi disable` disconnects first) is what the rows show;
-on demand's 3.7 MB group needs 0.62–0.67 s at those rates, so with a command and a lag of 0.31 s or more its group is not
-in at the loss, and its valid rounds no longer depend on a rate's bound, as the first form's near-edge estimate (1.8 MB
-owed against 1.7 MB allowed) did. If either arm gives fewer than 10 valid rounds in 14 pairs, the result says so by
-reason and gives the valid ones as they are, without a verdict.
+*What it does to the arms* (*derived*, not measured): a round is now void only when as many frames arrived between the
+polls as were owed at the first, so the bound no longer reads how soon bytes return but how many were still to come. The
+interval between the two polls is the loss's width + 0.2 s + up to two poll gaps, about 0.3–0.55 s at the emulator's
+widths (88–125 ms) and poll gaps (about 122 ms); the phone's are not measured. At 44.2–48.0 Mbit/s a 0.46 MB frame of
+`dbts_b1-q8-g8` completes every 77–84 ms, so a link carrying at full rate the whole interval lands about 4–7 frames.
+
+* *nearby*: its window (about 16 frames) was whole 0.73–0.94 s after the first picture in cell S's rows, and the loss
+  falls at the first picture + the command's time + about 0.31 s, so about 3–7 frames are owed at the poll before it
+  (the command's time on the phone not measured). A
+  round is void only if the old path, or a new one, delivered all of them by the poll after; one whose link stopped at
+  the loss stays valid however fast it recovers. A round whose window completed that soon had at most about 0.3 s
+  without frames to ride out: dropping it leans the valid set, slightly, toward *pays*; that lean is named, not removed.
+* *on demand*: frame 8's group of 8 (3.7 MB) needs 0.62–0.67 s, the loss falls 0.35–0.5 s after its ask, so about 2–4
+  of its frames are owed; the same holds.
+
+If either arm gives fewer than 10 valid rounds in 14 pairs, the result says so by reason and gives the valid ones as
+they are, without a verdict. The earlier form is in git at `f84ca683c`.
 
 ## 4. The rule and the run
 
@@ -132,7 +158,7 @@ Android emulator shows behaviour only: no time from it is a phone's (§7).
 `.github/workflows/frames-owed-on-android.yml` runs cell O in the emulator's Chrome (Android 16 `google_apis` x86_64
 image, Chrome 133, 4 GiB) on a GitHub runner against the commit's own images, two pairs on two synthetic HTJ2K series:
 `ramp` (160 frames of 1024², lossless) and `small` (24 frames of 128²). Its first step runs the tests and requires a
-mutant of the void rule to fail them (run 1 and run 2: `owed == 0` never void; from §3's amendment: rule 5 dropped). **Behaviour only: no time here is a phone's.**
+mutant of the void rule to fail them (run 1 and run 2: `owed == 0` never void; from §3's first amendment: rule 5 dropped; from its 2026-12-25 one: rule 6's bound dropped). **Behaviour only: no time here is a phone's.**
 
 **Run 1** (2026-12-24, run 51666156095, commit `a7fa4083d`, on demand's command 0.5 s before frame 8's ask): 8 opens,
 none failed (`raw/frames-owed-at-a-network-loss/emulator-1/`).
@@ -187,15 +213,31 @@ on `ip monitor`, its address order and its link's behaviour are not shown by it.
 | arm, series | void by the rule | valid | in the rows |
 | --- | --- | --- | --- |
 | *nearby*, `small` | 2 of 2, *no frame owed* | 0 | all 24 frames in before the loss |
-| *nearby*, `ramp` | 1 of 2, *bytes came across the loss* | 1 | the valid one: 151 of 160 owed, no bytes from 25 ms before the loss's earliest to at least 971 ms after it; the void one: no bytes from 10 ms before it to 236 ms after, then frames again at 336 ms, inside the rule's 0.2 s after the loss's latest |
+| *nearby*, `ramp` | 1 of 2, *bytes came across the loss* | 1 | the valid one: 151 of 160 owed, no bytes from 25 ms before the loss's earliest to at least 971 ms after it; the void one: no bytes from 10 ms before it to 236 ms after, then bytes again in the poll ending 358 ms after it (starting 336 ms after it), past the rule's 0.2 s after the loss's latest (325 ms after its earliest) |
 | *on demand*, `small` | 2 of 2, *no frame owed* | 0 | frame 8 in before the loss |
 | *on demand*, `ramp` | 2 of 2, *no frame owed* | 0 | frame 8 in before the loss |
 
 What it shows: *bytes came across the loss* on a round of its own. There the frames that came 336 ms after the loss's
 earliest came after the old path had stopped (flat from before the loss), so they most likely rode the new path: the
-rule voids a round whose new path delivers within 0.2 s of the loss's latest, an error toward void, not toward valid
-(*derived* from its rows). A valid *on demand* round is still not shown on the emulator (its series has no groups).
+rule voided a round whose new path delivered by the poll after the loss, an error toward void that follows the outcome
+(*derived* from its rows; §3's amendment of 2026-12-25 removes it; m4 of the second review corrected this row's times in
+place: "at 336 ms, inside the rule's 0.2 s" read the poll's start against the earliest, not the rule's bound). A valid *on demand* round is still not shown on the emulator (its series has no groups).
 No time here is a phone's.
+
+*Run 4 read again by §3 as amended 2026-12-25* (not rerun; its rows' losses recomputed from its phone's events by the
+new `loss_at`, which adds the clock checks; `raw/frames-owed-at-a-network-loss/emulator-4/read-by-the-count-bound.txt`):
+the same eight loss spans; every round's clock checks agree (offsets 0.1–15.9 ms apart against 13.9–32.2 ms of half
+spreads summed).
+
+| arm, series | void by the rule | valid | in the rows |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame surely owed* | 0 | 0 owed, all 24 frames in |
+| *nearby*, `ramp` | 0 | 2 of 2 | at least 151 and 152 owed at the loss (151 − 0; 153 − 1, the round the first form voided) |
+| *on demand*, `small` | 2 of 2, *no frame surely owed* | 0 | 0 owed |
+| *on demand*, `ramp` | 2 of 2, *no frame surely owed* | 0 | 0 owed |
+
+The round voided before by bytes across the loss is valid now, with its one frame across the loss taken off what was
+owed. No time here is a phone's.
 
 ## For the owner, in plain words
 
@@ -204,8 +246,10 @@ had already downloaded before Wi-Fi went, so the test asked nothing of the netwo
 frames are still on their way and checks each try against a rule written down before any phone run. Its first version
 guessed when Wi-Fi really went and how fast the remaining frames could still arrive, and the review showed the guess
 could keep a try in which everything had in fact arrived. Now the phone itself says when its Wi-Fi addresses went, the
-page is asked ten times a second how many frames it is still waiting for, and a try counts only if the page received
-nothing from just before Wi-Fi went until a fifth of a second after: then the frames it was waiting for were truly still
-owed. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
+page is asked ten times a second how many frames it is still waiting for, and a try counts only if, of the frames it
+was waiting for just before Wi-Fi went, some had still not come a fifth of a second after: those were truly still owed.
+An earlier form threw out every try in which anything arrived in that moment, which threw out exactly the quick
+recoveries the test looks for; it now counts what was still missing instead, and throws a try out if the phone's clock
+cannot be trusted around the moment Wi-Fi went. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
 nothing owed were thrown out. It times nothing. The phone sitting runs it: about 55 minutes and at most 0.65 GB of
 mobile data; if the phone refuses to show its network events, every try is thrown out and the result says so.
