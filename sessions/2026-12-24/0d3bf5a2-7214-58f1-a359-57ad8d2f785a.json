@@ -1,0 +1,28 @@
+{
+ "input": 39,
+ "read": 1278960,
+ "w5m": 0,
+ "w1h": 56607,
+ "out": 8437,
+ "requests": 20,
+ "side_requests": 0,
+ "start_load": 44247,
+ "peak_context": 86018,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 0.8775,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T21:59:56.856Z",
+ "through": "2026-12-24T22:02:19.103Z",
+ "session_id": "0d3bf5a2-7214-58f1-a359-57ad8d2f785a",
+ "line": "usage: 20 requests (0 subagent), read 1279k, write 0 5m + 57k 1h, input 39, output 8k, start load 44k, peak context 86k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$0.88 at list price, claude-opus-5-5, through 2026-12-24 22:02 UTC",
+ "branch": "claude/native-transport-decision",
+ "remote_session": "cse_01BSzJn1CySr5bYmrtMp6yqN",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
