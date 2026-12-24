@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 23:56 UTC
-heartbeat: 2026-12-24 01:21 UTC
+heartbeat: 2026-12-24 01:38 UTC
 by: WuyLBA2y
 outputs: claude/one-downloader-trial a083a2bb1, PR 771
 
 ## Resume
 
+2026-12-24 01:38 UTC: 2026-12-24 01:38 UTC: rounds to 35 pushed edd539271; LOSS, CLEAN wide at 36; 36-47 running; then CLEAN FIRST=48 RUNS=12 FORMS=CLEAN while wide to 108
 2026-12-24 01:21 UTC: 2026-12-24 01:20 UTC: rounds 0-23 pushed a083a2bb1; DEEP18, LTE decided (E passes); rounds 24-35 FORMS=LOSS,CLEAN running; then LOSS to 48, CLEAN while wide to 108
 2026-12-24 01:05 UTC: 2026-12-24 01:05 UTC: rounds 12-23 running, rows pushed 8c7b86ddd; next: rule.py, then 24-35 on the wide forms
 2026-12-24 00:45 UTC: 2026-12-24 00:45 UTC: rounds 0-11 pushed bba3db18b, every form wide; rounds 12-23 all forms running (FIRST=12 RUNS=12, same command); next: rule.py, then 24-35 on the wide forms
