@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 00:44 UTC
-heartbeat: 2026-12-24 01:08 UTC
+heartbeat: 2026-12-24 01:17 UTC
 by: se3gGkcU
-outputs: claude/release-bbr-start-for-release 48b786e10
+outputs: docs/queue/BBR-START-FOR-RELEASE-REVIEW/findings.md; claude/release-bbr-start-for-release 48b786e10 (CI gate run 51476328867, red: B1); BBR-START-FOR-RELEASE-FIX appended
 
 ## Plan
 
@@ -25,3 +25,11 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-24 00:44 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: one blocker, so not ready to merge. B1: CI's gate on the merge tree (`claude/release-bbr-start-for-release` 48b786e10 = `claude/release-v0` f893d7743 + PR 785 3fb8b6850, run 51476328867) is red in `gate (lab)` alone: `server/telemetry/src/cc_trace.rs` `a_batch_writes_the_inner_window_and_mode` still asserts ProbeRtt at the first batch, the pause the patch removes. BBR-START-FOR-RELEASE-FIX and its review appended (`docs/queue-measure-2026-12-22.md`).
+Measurement (checked): page §1-4 at 672cece23 precedes the counted run's bda926f58; rows as the page says (40 visits a cell, arms interleaved by round, Chrome 158, none void, busiest core ≤ 0.48); FIX built at 672cece23, whose code equals the PR's.
+Recomputed with the reviewer's own script over the rows and traces (derived): every §5 number reproduces; F0 −197 ms (−239 to +48) and −226 ms (−268 to −188); bytes as sent per byte needed 1.275→1.387× and 1.369→1.398×. The verdict "not recommended as is" follows the page's rule; scope (one GitHub runner, two 40 ms cells, first 2 s) kept everywhere.
+Code (measured, this container): both tests pass; unpatched crate fails the Startup test, the patch without its zero clause fails the window test (mutants redone); server tests green both features; nothing outside the brief; the two-line patch is the simplest form found.
+Minors m1 (design line's theory clause vs the measured bytes), m2 (line doc's links trimmed for size): `docs/queue/BBR-START-FOR-RELEASE-REVIEW/findings.md`. Local gate stops at its prerequisites (WASM client not built): `gate.log`.
+In plain words: the work is sound and its numbers are right — the patch makes the first image about a fifth of a second sooner and costs a little more resending, exactly as written. One old test still expects the pause the patch takes away, so the automatic check fails; the next row changes that one test and checks again.
+Owner decision: unchanged from BBR-START-FOR-RELEASE — the patch now for ~200 ms at 0.03–0.11× more bytes, or wait for BBR-START-UNDER-BOUND.
