@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 00:44 UTC
-heartbeat: 2026-12-24 01:04 UTC
+heartbeat: 2026-12-24 01:08 UTC
 by: se3gGkcU
 outputs: claude/release-bbr-start-for-release 48b786e10
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 01:08 UTC: B1 found (cc_trace test asserts ProbeRtt); fix row + review drafted in the ledger tree, unpushed until gate (product) of run 51476328867 ends so the fix row names every red step. Next: read product job, findings B1, push rows, done.
 2026-12-24 01:04 UTC: CI gate 51476328867 on 48b786e10: gate (lab) red, B1: server/telemetry/src/cc_trace.rs:268 a_batch_writes_the_inner_window_and_mode asserts ProbeRtt at the first batch, the patch's Startup. Waiting on gate (product). Next: findings B1, append BBR-START-FOR-RELEASE-FIX + its review, done.
 2026-12-24 00:54 UTC: Findings pushed (docs/queue/BBR-START-FOR-RELEASE-REVIEW/findings.md: no blocker; m1, m2). Waiting on CI gate run 51476328867 on claude/release-bbr-start-for-release 48b786e10. Next: read it; ledger.py done with ready to merge.
 2026-12-24 00:47 UTC: Merge tree 48b786e10 (release-v0 f893d7743 + PR 785) pushed to claude/release-bbr-start-for-release for CI's gate; local gate --quick --no-browser running into docs/queue/BBR-START-FOR-RELEASE-REVIEW/gate.log. Next: read CI run (gh api actions/runs?branch=claude/release-bbr-start-for-release), findings.md, result, done.
