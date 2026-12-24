@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 06:04 UTC
-heartbeat: 2026-12-24 06:04 UTC
+heartbeat: 2026-12-24 06:07 UTC
 by: vYzgDwJa
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Outcome: findings.md under docs/queue/WANT-MESSAGE-TRIAL-REVIEW/; blockers appen
 
 ## Resume
 
+2026-12-24 06:07 UTC: 06:25 UTC: rows recomputed (summary.py matches the page); finding: C's re-sends come as ~11 MB bursts every ~6 steps, the server's 10 MB send window, C run without the existing send-window lever; tests and mutants running in /tmp/wt-wmt; next: findings.md, fix row and its review, done
 2026-12-24 06:04 UTC: claimed. Next: the brief.
 
 ## Result
