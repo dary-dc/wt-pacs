@@ -154,3 +154,46 @@ because the server keeps no record of what it already sent, each time the reader
 images that were already on their way. Scrolling through a study sent about one and a half times the data and took
 about twice as long as today's messages. A jump at rest was the same either way. So the proposal was right to withdraw
 this idea, and today's messages stay.
+
+## Addendum: C at its best (pre-registered 2026-12-24, by the session that runs it, before its runs)
+
+*Decides:* whether C lost to its build, not its design (CLAUDE.md §Measurement: "re-check each loser once for losing to
+its implementation"). The review of the run above named two things C at its best would have that this build lacks.
+
+**What is added, nothing else.** Arm **C+** is C with both:
+
+1. *The server's bytes ahead bounded* by the existing lab lever `--send-window-bytes` (`lab_levers.rs`: "the QUIC send
+   window per connection, unacknowledged data held; quinn's own is 10 MB"), set per link to the smallest window that
+   keeps the link busy: the rate times the round trip plus the peer's largest ack delay, 20 Mbit/s × (RTT + 25 ms):
+   **162 500 B on r40, 437 500 B on r150** (*derived*; 25 ms is QUIC's default, RFC 9000 §18.2: "If this value is
+   absent, a default of 25 milliseconds is assumed"). *Why this and not the other two levers* (*theory*): a window
+   holds written data sent or not, and a fill frame's stream sends after every earlier one (`fill_priority` in
+   `link.rs`), so the bytes written and unsent are about the window less what is in flight. Under
+   `--send-window-follows-cwnd` that is about two of the largest frames (cwnd + 2 × 2.20 MB), and at one frame plus
+   the link's BDP it is about one frame: in both a next frame's head waits written behind the current frame for most of
+   its 0.88 s, and a want made then names it again. At rate × (RTT + 25 ms) it is about 25 ms of data.
+2. *The client leaving out of the want the frames whose head has arrived*: the session keeps the set of frames whose
+   envelope head is read and whose body is not, the downloader leaves them out of the ranges it sends, and the
+   session keeps them owed, so they land as before (the server finishes every stream it wrote,
+   `docs/adr/stream-shape.md`).
+
+**Arms.** A, C (as above), **C+**, and **A+** (A under the same lever, so C+ is not credited for the lever). Cells
+RETURN and SCROLL, links r40 and r150, 4 rounds, 64 visits, interleaved by `lab/order.mjs` in each link and cell; the
+same rig, fixture and server build; the lever's arms reach a second server, the same binary with the flag, through the
+same relay.
+
+**Predictions** (*theory*):
+
+* *C+'s x.* What C+ writes twice is at most one frame a want, and only a want made while a frame's head is written and
+  not arrived: about the lever's bytes ahead plus a one-way delay's, (W + rate × RTT/2) of a 2.15 MB frame, 10 % on r40
+  and 29 % on r150 of the wants, one want a step. So x of C+ about 1.00–1.10 on r40 and 1.00–1.30 on r150, against
+  §7's bound 1.05 and 1.17; over the bound is possible at r150 by this theory, under it if a head mostly arrives before
+  the next want. *Refuted* if C+'s x is over 1.10 on r40 or 1.30 on r150 in a cell's median.
+* *A+'s x* 1.000, and A+'s wait within ±10 % of A's: the window keeps the link busy. *Refuted* by A+ slower than A by
+  more than 10 % in a cell's median, which makes the lever a cost of its own and C+ is then read against A+.
+* *C+'s wait* within ±10 % of A+'s, and its steps over 3 s no more than A+'s; C's as before.
+* *Messages up:* C+ as C, one `want` each time the window moves.
+
+**Verdict rule (the brief's).** C+'s x within §7's bound in every cell's median (1.05 on r40, 1.17 on r150): C lost to
+its build, and the verdict and plain words above change to say so. Over it in any cell: §7's withdrawal stands, with C
+at its best. Reported as above: x, waits, steps over 3 s, messages up; the count of the lines C+ adds over C.
