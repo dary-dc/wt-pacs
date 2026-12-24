@@ -4,6 +4,14 @@ heartbeat: 2026-12-24 20:37 UTC
 by: NLo5a6i1
 outputs: (none yet)
 
+## Plan
+Blind review (§Reviews) of PR 823, `claude/native-transport-decision` 985f1eb9a: `docs/app/decision.md` against the brief's seven steps.
+1. Attack first: "the page kept is cheap enough on an iPhone" — what evidence the page has for an iPhone (none run?), how sure it says it is, whether the recommendation leans on it.
+2. Attack first: every benefit credited to migration that a connection opened early also gives (half frame, asks owed, server's place, window, handshake).
+3. Each brief item placed (1)-(7); sources quoted verbatim, checked against the fetched text; numbers traced to their pages with fixtures; theory/measured/source labelled.
+4. The skeptic's two cases at their best; the simpler form looked for; nothing outside the brief changed; line-doc size on the merged tree.
+Ends "not merged" with findings in docs/queue/NATIVE-TRANSPORT-DECISION-REVIEW/findings.md; blockers append fix rows with their reviews.
+
 ## Resume
 
 2026-12-24 20:37 UTC: claimed. Next: the brief.
