@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 02:03 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -48,14 +48,26 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
 | RELEASE-GATHER-5-REVIEW | 12-24 00:14 | RELEASE-GATHER-5 done | blind, §Reviews; not merged | 12-26 20:00 |
-| VISIT-RECORDS-SWITCHES (the coordinating session, 12-24) | 12-24 04:00 | REPORTS-IN-SERVER-DESIGN done | `claude/visit-records-switches`, a draft PR into `claude/release-v0` | 12-26 12:00 |
-| VISIT-RECORDS-SWITCHES-REVIEW | 12-24 04:00 | VISIT-RECORDS-SWITCHES done | blind, §Reviews; not merged | 12-27 12:00 |
-| APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 04:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
-| APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 04:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
-| WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 08:00 | — | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
-| WANT-MESSAGE-TRIAL-REVIEW | 12-24 08:00 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
-| SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 08:00 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
-| SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 08:00 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
+| REPORTS-IN-SERVER-BUILD (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/reports-in-server-build`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| REPORTS-IN-SERVER-BUILD-REVIEW | 12-24 02:00 | REPORTS-IN-SERVER-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
+| NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
+| NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
+| APP-ROUTES-JUDGED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-options`, PR 707 updated | 12-26 12:00 |
+| APP-ROUTES-JUDGED-REVIEW | 12-24 02:00 | APP-ROUTES-JUDGED done | blind, §Reviews; not merged | 12-26 12:00 |
+| EXACT-IN-ITS-OWN-FILE (the coordinating session, 12-24) | 12-24 02:00 | ONE-DOWNLOADER-RECOUNT done | `claude/one-downloader-design`, PR 761 updated | 12-26 12:00 |
+| EXACT-IN-ITS-OWN-FILE-REVIEW | 12-24 02:00 | EXACT-IN-ITS-OWN-FILE done | blind, §Reviews; not merged | 12-26 12:00 |
+| MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
+| MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
+| SWITCHES-HOW-OFTEN (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/switch-cases`, PR 762 updated | 12-26 12:00 |
+| SWITCHES-HOW-OFTEN-REVIEW | 12-24 02:00 | SWITCHES-HOW-OFTEN done | blind, §Reviews; not merged | 12-26 12:00 |
+| VISIT-RECORDS-SWITCHES (the coordinating session, 12-24) | 12-24 02:00 | REPORTS-IN-SERVER-DESIGN done | `claude/visit-records-switches`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| VISIT-RECORDS-SWITCHES-REVIEW | 12-24 02:00 | VISIT-RECORDS-SWITCHES done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 02:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
+| WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 04:15 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
+| WANT-MESSAGE-TRIAL-REVIEW | 12-24 04:15 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 04:15 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
+| SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 04:15 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -5490,7 +5502,7 @@ Blind, §Reviews.
 
 *Decides:* whether the messages proposal's C (`docs/design/protocol.md`, PR 763) is as small in code as it says; the team decides the
 messages, this gives them a real count in place of a derived one. *Plan, simplest first.* Under a lab key, from `claude/release-v0`'s tip: the one
-`want` message, the server walking it and remembering what it sent, `request_frame` kept; the downloader's translation into asks and runs not
+`want` message, the server walking it, `request_frame` kept and always answered with the frame (`docs/design/protocol.md` as MESSAGES-COMPLETE leaves it: what the server skips is what that page says, no more); the downloader's translation into asks and runs not
 used under the key. Counted: lines added, lines that would go, client and server apart. Then a jump, a turn back and a steady scroll on
 two links, interleaved with today's: the wait, messages and bytes up, bytes as sent per byte needed. A page with its margins pushed before
 the count. No default changes. If the owner chooses one downloader meanwhile, say in one paragraph how the exact frames sit in it.
@@ -5593,5 +5605,104 @@ the exact frame's last, the losses and `congestion_events` over the jump, the se
 mutated, and LOSS's J1 rerun pre-registered first; a cause in one connection is written as the reason with nothing to fix.
 
 ### E-LOSS-J1-TAIL-TRACE-REVIEW
+
+Blind, §Reviews.
+
+### REPORTS-IN-SERVER-BUILD (the coordinating session, 2026-12-24)
+
+*The owner said yes to PR 783's design (12-24).* *Decides:* whether the visit report's receiver moves from nginx into the server in the next release.
+*Plan.* Build the design as reviewed, on `claude/release-v0`'s tip, `claude/reports-in-server`'s page merged in: the endpoint on TCP 4433, its address from the
+transport file, absent = the option is never shown to the reader; one file a day; the whole report kept, nothing trimmed. The nginx pass-through on 443, for a
+reader whose network lets only 443 out, is an option of the host's site file, described in the guide and off by default. nginx then only serves the page: delete
+its report parts and their tests in the same branch. A reader's yes stays the only switch. *Checked by:* the design's test list, each mutated; the end-to-end
+script; the lines added and removed, product and tests apart, against the design's count. No host is deployed. In the Result: what a host already running with
+nginx's receiver does to change over, step by step, and that a page older than the server loses no report.
+
+### REPORTS-IN-SERVER-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### NEARBY-SMALL-WINDOW (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: "nearby is not working correctly"; the fault is theirs to show, and they see it with the memory held small.* *Decides:* what of
+*nearby* is wrong when the window is smaller than the series, and its fix. *Known (measured, one container, the release `f893d7743` in Chromium with
+`VIEW_MEMORY` in `client/view/controller.js` replaced):* at 2 MiB, 8 frames of a 64-frame ultrasound cine, a step, ten quick steps and four back each ended
+with 8 frames in memory; a `g` 8 tomosynthesis series at 256 MiB holds 16 of 50, two groups, so nothing behind the reader's own group once it has crossed one.
+No fault found, over few gestures. *Plan, simplest first.* (1) A lab address option for the window in frames (`lab/viewer/levers.js`, passed to the
+`Controller`'s existing `budget`), so a phone can use it on a host that serves `lab/`; nothing in the product's image. (2) On the product's viewer, windows of
+4, 8, 16 and 32 frames, `g` 1 and `g` 8, optimal and exact-only series: a slow scroll, a fast one, a turn, a jump by the slider, a play to the end and over the
+loop, *lossless* pressed near the window's edge, a hidden tab returning, over each transport and a slow link. After each: the frames held are the ones
+`wantOrder` names; none is asked twice while on its way; none let go is painted as another; none stays *coming* for ever; no wait on a frame that the order
+would have had; bytes for each byte needed. (3) Read the code for what these do not reach: the store's trim against decodes in hand, the hold after a turn,
+exact frames counted in the same budget, a window of fewer than two groups. Each fault gets a failing test, then the simplest fix by design in this branch, or
+its own row if large. Say plainly what is as designed but may look wrong to a reader (at `g` 8, 16 frames: how many are ready ahead at each place in a group).
+
+### NEARBY-SMALL-WINDOW-REVIEW
+
+Blind, §Reviews.
+
+### APP-ROUTES-JUDGED (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: are the app routes deeply investigated; can all of the current client but the transport be kept in each; which transports and which apps
+are most efficient; resources, risks, maintenance, who maintains what we would use, security.* *Decides:* nothing alone: the team chooses with it. *Plan.* On
+`docs/app/README.md`'s frame, one comparison with a row per route **and sub-option** (none dropped, none ranked by its label) and these columns: what of our client
+is kept (files and lines, read) and what is written again; the transport it can have, and what that transport costs in CPU and memory (cite NATIVE-LOAD-RUN and its
+fixture's limits; "not measured" where so); copies and thread hops from socket to screen, and what bounds decode there; what survives a network change; each
+outside dependency with its licence, its maintainers, its last release, how many people commit, its security record and how fixes reach our users; what the
+platform's store demands; the attack surface (a web view with a native bridge, a local scheme, certificate checks in our own stack); what breaks it (an OS update,
+a WebView update) and what has to be tested each release; two code bases or one. Every claim about others cites an official source, quoted; ours cites its
+page. Assume the two latest iOS versions. Then for each of the owner's questions a two-line answer, and which cells are theory. A measurement that would change a
+choice and that a runner can make gets its own row; a phone's is listed for the owner.
+
+### APP-ROUTES-JUDGED-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-IN-ITS-OWN-FILE (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: not one custom file holding optimal and exact frames. The team has already agreed on several standard containers, such as MP4 for AV1 and MXF
+for HTJ2K; following the standard completely is not practical now, "but I think at least we should have separate files".* *Decides:* the form of one downloader
+on the server's side. *Plan.* Start from the goal, not from the page's earlier recommendation: one session and one downloader for the reader, the exact frames in
+their own file. (1) Compare, simplest first: today's two bundles opened as one series by the server (entry N + *i* is frame *i* of the exact file); the same with
+names and a manifest that already say which file is which; MP4 and MXF as the stored files with an index the server reads or builds once. For each: lines on the
+server and in ingest, what proves that the two files are one series (the page's pair check and digest: is there a simpler proof, for instance the source
+fingerprint both already carry), deploying a series, a missing or replaced exact file, and what later changes when a file becomes standard. (2) Does anything
+built or measured for E (PR 771) depend on one file? State what stands and what would be counted again. (3) Where optimal and exact are told apart in the code
+today and after (file and function), and whether it can be one place; the clinical rule stays: *lossless* is shown only on a frame whose digest matched. (4)
+Correct the recommendation in place, saying what it was and why it changed. If the build is small, append its row, held for the owner. The release is not changed.
+
+### EXACT-IN-ITS-OWN-FILE-REVIEW
+
+Blind, §Reviews.
+
+### MESSAGES-COMPLETE (the coordinating session, 2026-12-24)
+
+*The owner, 12-24, of the messages proposal:* is a jump the same message as the list or better one of its own; the server must not become a way to lose a frame
+("if a request is done again, it gets the frame sent again"); everything is measured and tracked in the first version; the list shown to them left out the lossless
+ask. *Decides:* the messages the team is shown. *Plan.* (1) **Every message, today and proposed**, both directions, in one table each: the address's opening ask, the
+list, one frame now, the exact ask, end of stream, end of session, the refusal, the frame's own header, closes and their codes; who sends it, when, its bytes, what
+answers it. Read in the code, not from memory. (2) **A frame asked again is always sent again**, by any message: write the rule, and judge simplest first whether the
+server should remember what it sent at all: *no memory* (the client asks for exactly what it lacks, a frame on its way is left out by the client, as today); *memory for the
+reports only*; *memory that skips*, with each way a frame could end up missing (lost with its decoder, let go by the cache, cut by a reset, a reconnect) and what
+repairs it. Bytes for each byte needed for each. Recommend the one with no way to lose a frame unless the numbers say its cost matters. (3) A jump: the same
+message against one of its own: cases, lines, what either cannot say. (4) What is tracked in the first version, by whom, and what it answers. (5) The same table if
+one downloader is chosen: the exact ask is then the one-frame ask. Amend the page in place; a summary the team can read on one screen at the top.
+
+### MESSAGES-COMPLETE-REVIEW
+
+Blind, §Reviews.
+
+### SWITCHES-HOW-OFTEN (the coordinating session, 2026-12-24)
+
+*The owner, 12-24: how common the cases are "will determine whether it's something worth or not, and then if so whether reconnect goes first".* *Decides:* whether
+moving a live connection is worth building after reconnecting, or before it. *Plan.* SWITCH-CASES-WEIGHED found one 2016 study (2.53 switches an hour, 89 Android
+users). Search widely for what else is published, official or peer-reviewed first, each quoted with its population and date: Wi-Fi to cellular and back in a
+session; address changes while on one network; NAT rebinding of idle UDP; how long foreground sessions last; how often a switch falls inside a transfer; what large
+operators of QUIC migration or MPTCP published of its use and gain; hospital Wi-Fi roaming (does the address change between access points). Then a table by case: how
+often (a range, its source), what reconnecting costs the reader there and what moving costs, what each cannot cover, so the seconds a reader would save per hour of
+use, as a range with its assumptions. Say what our own visit reports could settle and what they cannot (VISIT-RECORDS-SWITCHES records it), and how many visits
+would be enough. End with what value of the unknown would change the order. No code.
+
+### SWITCHES-HOW-OFTEN-REVIEW
 
 Blind, §Reviews.
