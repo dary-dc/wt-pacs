@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 10:47 UTC
-heartbeat: 2026-12-24 10:57 UTC
+heartbeat: 2026-12-24 10:59 UTC
 by: bm6okU8D
-outputs: (none yet)
+outputs: review only; findings docs/queue/GATHER-6-LEFT-OUT-REVIEW/findings.md; ready to merge claude/lab-stamps-out d82805bef (PR 805); 798 B1: fix row VISIT-RECORDS-MACOS-BUILD
 
 ## Plan
 
@@ -19,3 +19,12 @@ Ends "ready to merge: branch, commit" for each that passes, or its fix row and r
 2026-12-24 10:47 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, one blocker on 798. Ready to merge: claude/lab-stamps-out, d82805bef (PR 805). 798 waits for its fix row. Findings: docs/queue/GATHER-6-LEFT-OUT-REVIEW/findings.md.
+* 805 `d82805bef`: the five conflicts are resolved as the union of fields and nothing else changed. Tests are green, and 9 of 9 mutants on the merged tree were killed. CI gate run 51563681337 is green. A scratch merge onto release-v0 with 816 is clean and the line docs are within size.
+* 798 `7a282b7b8`: the schema-6 resolution, the receivers and the tests hold, and 8 of 9 mutants were killed. The survivor is m1: connect's onEnded, which nothing passes. CI gate run 51563681301 is green.
+* B1 (798): the branch's own macOS workflow fails at its build step (run 51563505106). The merge kept a swap in `lab/safari-session/macos_build.py` for `user_timeout()`, and 816 removed that function. I reproduced it here: exit 1 on the merge and 0 on its parent. With that swap dropped, the script exits 0. The gate does not run the script. Fix row: VISIT-RECORDS-MACOS-BUILD, with its review.
+* Both stops were right. 799: on a scratch merge, I saw the window test put frame 24 on the wire 12 times. 795: its report rate is per TCP peer, but behind 816's tunnel every report comes from nginx's one address. Both fix rows are already queued.
+* Minors: m2: 805 and 798 together conflict in text only (a test's summary line and client.md). m3: macos_build.py writes files before it fails.
+Fixtures and limits: a cloud container with Node 22 and Python unit tests and the comment budget. There was no WASM build, no browser and no macOS compiler, so CI's gate runs were read instead. Nothing was timed.
+In plain words: the telemetry change can go into the next gather as it is. The visit-records change works, but the merge broke a small lab script that builds the server on Mac test machines, so its own Mac measurement job can no longer start. Removing one stale line fixes it, and that fix is queued. The two branches that were held back were held back for real reasons.
