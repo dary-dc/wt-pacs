@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the shared switch parts, their review's fix, the held relay), 2026-12-23 (the first version's design, its protocol's fix and its emulated trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-24 (the shared switch parts, their review's fix, the held relay, the slow-link relay), 2026-12-23 (the first version's design, its protocol's fix and its emulated trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -35,7 +35,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   The seven parts both orders share, the plain reconnect, in `client/native` (`claude/native-shared-switch-parts`, from
   *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
   cells on it as the harness's reconnect, every frame exact. Its review's fix (2026-12-24): the tries as the browser's
-  (§6), the lab's slow-link and held relays (§7); CI's gate on `claude/release-native-shared-switch-parts`.
+  (§6), the lab's slow-link and held relays (§7; the slow-link relay's drops, 0 since `6eabff2de`, §7.2); CI's gate on
+  `claude/release-native-shared-switch-parts`.
   The fixes' blind reviews next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over

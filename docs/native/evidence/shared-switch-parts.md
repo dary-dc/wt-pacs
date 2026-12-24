@@ -127,7 +127,9 @@ cause is the test's relay, not the change: the moved `path.rs` is byte for byte 
 pure move, and the lab lock adds only `libc` and `native-client`. The `Then::Slow` relay slept 1 ms after each datagram
 to the client without reading, so its socket from the server overflowed (the kernel's `RcvbufErrors` rose by 438–492 a
 run, of about 1 800 datagrams); quinn's loss recovery then left read gaps up to 267 ms, against a 300 ms silence. The
-relay now queues and sends one datagram a millisecond, losing none, still about 1 MB/s. Whole `switch-client` suite,
+relay now queues and sends one datagram a millisecond, still about 1 MB/s (*corrected 2026-12-24*: not "losing
+none": its socket from the server still overflowed 85–95 times in every run of the test alone, as a task on the test's
+one runtime thread, which also runs the client and the server, read it; §7.2). Whole `switch-client` suite,
 interleaved, one cloud container (4 CPUs, `rmem_default` 212 992):
 
 | arm | runs | the slow-link test failed | `the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials` failed |
@@ -136,7 +138,8 @@ interleaved, one cloud container (4 CPUs, `rmem_default` 212 992):
 | the change, `1847dba7b` | 18 | 4 | 3 |
 | the change, the relay fixed | 18 | 0 | 4 |
 
-The review's 7 of 12 against 0 of 7 was chance; both arms fail it. With the read hook's silence restart removed the fixed
+*Corrected 2026-12-24*: the fixed relay's 0 of 18 does not hold in general; the next review saw the test fail 1 of 12
+in the whole suite at `14cbe3380`, and §7.2 1 of 18. The review's 7 of 12 against 0 of 7 was chance; both arms fail it. With the read hook's silence restart removed the fixed
 test still fails (2 of 2). The second test's failures are older than the change and unchanged by it. Neither is in
 `scripts/gate.sh`, which runs other lab crates' tests and this crate's row checks only. Raw rows:
 `docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv` on `claude/work-ledger` at `a0d249fec`.
@@ -163,6 +166,30 @@ changes, not one). It is older than this fix and has its own row. `a_frame_slowe
 of 18 alone after the fix and 1 of 18 at once before it. Raw rows: `docs/queue/SWITCH-CLIENT-REASK-FLAKE/reask-runs.tsv`
 on `claude/work-ledger` at `280ea4fad`. `cargo test -p switch-client` is not in `scripts/gate.sh`. It should stay out until the
 silence test holds under load, because a gate that fails on unrelated runs is ignored.
+
+### 7.2 The slow-link relay's drops (*measured*, 2026-12-24)
+
+Located with each UDP socket's drop count in `/proc/net/udp`, read every millisecond while the test ran: all of the
+relay's drops are on its socket from the server, none on the socket toward the client, the client's or the server's.
+Fixed in the fixture at `778ede970` and `6eabff2de`: a thread of its own reads that socket, and skips a refusal read
+before the server listens (the first form ended on one and failed the whole suite 2 of 2 with `run: handshake`). The
+client is not changed. Before `49d5e43e4` and after `6eabff2de` in a seeded order (seed 20261224), one cloud container
+(4 CPUs, debug build, loopback, `rmem_default` 212 992):
+
+| | before | after |
+| --- | --- | --- |
+| the test alone, 10 runs: its relay's drops a run | 85–95, every run | 0, every run |
+| the test alone: failed | 0 of 10 | 0 of 10 |
+| whole suite, 18 runs: the slow-link test failed | 0 of 18 | 1 of 18 |
+| whole suite: the kernel's UDP `RcvbufErrors` a run | 148 159–225 220 | 41 288–87 000 |
+
+The before arm is the relay mutated back: its drops came back in 10 of 10 runs. The one failure after is a change
+counted where there is none, with no relay drop to cause it, under the whole suite's load; its cause is not located. The drops
+left in the suite are the client's socket: one whole suite at `6eabff2de` dropped 60 567 datagrams, all on unconnected
+sockets, and `none_leaves_the_connection_on_its_unbound_socket` alone 12 645 on the client's socket and 0 on the
+server's. The tests reading a server directly send 40 MB at loopback speed from a server on the client's own runtime
+thread; how a phone's client socket fares at its link's speed is not measured. Raw rows (and a first pass's 13 runs, the
+slow-link test failed before 1 of 7, after 0 of 6; the rest lost): `docs/queue/SWITCH-CLIENT-SLOW-LINK-DROPS/` on `claude/work-ledger` at `2f70b573f`.
 
 ## For the owner, in plain words
 
