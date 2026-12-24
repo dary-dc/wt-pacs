@@ -716,6 +716,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | WS-TUNNEL-DEAD-READER-FIX-REVIEW (appended by WS-DEAD-READER-FIX, 12-23) | 12-23 21:15 | WS-TUNNEL-DEAD-READER-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-LOAD-RUN-FIX (appended by NATIVE-LOAD-RUN-REVIEW, 12-23: B1, M1) | 12-23 21:45 | — | `claude/native-load-run`, PR 777 updated | 12-27 12:00 |
 | NATIVE-LOAD-RUN-FIX-REVIEW (appended by NATIVE-LOAD-RUN-REVIEW, 12-23) | 12-23 21:45 | NATIVE-LOAD-RUN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
+| WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -729,8 +731,6 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
 | the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
-| WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
-| WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
 min: about 5 h before the viewer cells, checks and reruns. PHONE-SITTING-PLAN fixes the order and where it may be cut in two.
