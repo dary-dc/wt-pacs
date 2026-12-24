@@ -74,6 +74,11 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 ([`../rig-limits.md`](../rig-limits.md) §3); one phone run on one home Wi-Fi link
 ([`link-profiles.md`](link-profiles.md)).
 
+* **BBR's min-RTT clock from the connection's start** (a build-time quinn-proto patch). Options: today's quinn, which
+  enters ProbeRtt at every new connection's and moved path's first acknowledgements, or the patch. Theory: the patch
+  removes that pause and changes nothing after it. Evidence so far: the browser's late first image gone on two shaped
+  cells, the native client's slow first frame gone emulated (**measured**, two lab-only studies); the release's build
+  against it on a shallow queue and on loss, not yet run. [`evidence/bbr-clock-at-start.md`](evidence/bbr-clock-at-start.md).
 * **The target links.** Six profiles (home, enterprise and public Wi-Fi, LTE, 5G sub-6 and mmWave) from published
   measurements, with the regime per profile derived: the optimal-quality view decode-bound on a phone above
   ~83 Mbit/s, HTJ2K wire-bound almost everywhere if its phone decode keeps the cloud's ratio (unmeasured).

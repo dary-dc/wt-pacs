@@ -1,0 +1,143 @@
+# Does the release's server start BBR's min-RTT clock with the connection?
+
+*2026-12-24, by the session that writes the patch and runs its check. §1–§4 are fixed before any counted row; §5 holds the
+results. Each claim is labelled source, theory, derived or measured.*
+
+## 1 · The decision
+
+quinn-proto 0.11.19's BBR reads its unset ProbeRtt stamp as expired, so every new connection, and every path a connection
+moves to, drops to its smallest window at its first acknowledgements. Two studies found it on the same day and patched it
+separately: the browser's (PR 744, `late-quic-start.md` on `claude/wt-start-window-read`) and the native client's (PR 775,
+`first-version-trial.md` §6 on `claude/native-new-connection-transfer`). **Does one patch go into the release's server?** The
+owner says yes or no; this page gives the case.
+
+| outcome (§4's tests) | leads to |
+| --- | --- |
+| every test passes in both cells | recommended: the patch merges into `claude/release-v0` after its review; the text for quinn's maintainers ([`../upstream-quinn-bbr-start.md`](../upstream-quinn-bbr-start.md)) is ready, not sent |
+| a test fails in a cell | not recommended as is: the failing reading is named, with what would bring the patch back |
+| REL is not late in at least 5 of its 10 plain visits in a cell | the gain cannot be read in that cell; the harm tests still read |
+
+## 2 · The patch: one text from two
+
+**Source** (quinn-proto 0.11.19, `src/congestion/bbr/mod.rs`, crates.io):
+
+```rust
+fn is_min_rtt_expired(&self, now: Instant, app_limited: bool) -> bool {
+    !app_limited
+        && self
+            .probe_rtt_last_started_at
+            .map(|last| now.saturating_duration_since(last) > Duration::from_secs(10))
+            .unwrap_or(true)
+}
+```
+
+`probe_rtt_last_started_at` starts `None` in `Bbr::new`, and `maybe_enter_or_exit_probe_rtt` enters ProbeRtt whenever the
+clock reads expired, so the first batch of acknowledgements that is not app-limited does. In `on_ack`, `min_rtt` (starting at
+zero) is replaced only `if self.is_min_rtt_expired(now, app_limited) || self.min_rtt > rtt.min()`.
+
+**What the algorithm's own texts do** (source):
+
+* draft-cardwell-iccrg-bbr-congestion-control-00 §4.1.1, `BBRInit()`: "BBR.rtprop = SRTT ? SRTT : Inf" and
+  "BBR.rtprop_stamp = Now()".
+* Linux `net/ipv4/tcp_bbr.c` (v6.12), `bbr_init`: `bbr->min_rtt_us = tcp_min_rtt(tp);` and `bbr->min_rtt_stamp = tcp_jiffies32;`.
+* Chromium's QUIC BBR (`google/quiche`, `quiche/quic/core/congestion_control/bbr_sender.cc` at `27c170c2e`),
+  `MaybeUpdateMinRtt`: "// Do not expire min_rtt if none was ever available." then
+  `!min_rtt_.IsZero() && (now > (min_rtt_timestamp_ + kMinRttExpiry))`, and the sample is taken
+  `if (min_rtt_expired || sample_min_rtt < min_rtt_ || min_rtt_.IsZero())`.
+
+quinn keeps one stamp for both the filter's age and ProbeRtt's timing, and sets it only on entering ProbeRtt, so quiche's
+guard alone would not do: once the first sample is in, the unset stamp would read expired at the next batch (*theory*, from
+the code above).
+
+**The two patches** (source, their branches):
+
+| | PR 744, `probe-rtt-clock-at-start` | PR 775, `bbr-min-rtt-from-start` |
+| --- | --- | --- |
+| the clock | `BbrConfig::build` sets `probe_rtt_last_started_at = Some(now)` after `Bbr::new` | `Bbr::new` takes `now` and sets it |
+| the first sample | `self.min_rtt.is_zero() \|\| …` first in `on_ack`'s condition | the same clause, the expiry test last |
+| in the build | lab feature only | always |
+| tests | the window replay (`server/tests/bbr_window.rs`); the mode at 5 ms and at 10 005 ms | the mode after the first ack |
+| what it proved (measured) | browser, shaped 1000 and 300 Mbit/s at 40 ms: no late first image in 40 visits against 32 of 40; first image 269–278 ms median against 485–486; no window held small | native client, emulated 20 Mbit/s at 80 ms: no ProbeRtt in 72 of 72 traced connections against 72 of 72; first frame 0.339–0.341 s against 0.382–0.517; a moved path's controller the same |
+
+**The one text** (`patches/quinn-proto-0.11.19-bbr-clock-at-start.patch`, on by default): PR 744's form, which leaves
+`Bbr::new`'s public signature alone, with the first-sample clause. The two are the same behaviour: `build` is the only
+caller of `Bbr::new` in quinn-proto. Tests, both kept:
+
+* `a_new_bbr_enters_probe_rtt_ten_seconds_after_the_start_not_at_its_first_ack` (`server/src/transport/tuning.rs`):
+  Startup at 5 ms, ProbeRtt at 10 005 ms. The unpatched build fails it (`ProbeRtt` at 5 ms, measured).
+* `bbr_s_window_after_startup_follows_the_link_when_the_probe_rtt_clock_starts_with_the_connection`
+  (`server/tests/bbr_window.rs`): on a replayed 1 Gbit/s, 40 ms link, `min_rtt` 40 ms and the window past 4 MB at 2 s. The
+  patch without its first-sample clause fails it (measured); the unpatched build passes it, as it should.
+
+## 3 · What it could harm (theory, from the code)
+
+* **The first min-RTT sample too high or too low.** quinn calls `on_ack` before it updates its `RttEstimator` from the same
+  acknowledgement, so the first `rtt.min()` BBR sees is quinn's initial RTT, 333 ms unless set (the release sets none). The
+  patch takes it through the zero clause; the unpatched build takes the same value through its expired clock in the same
+  call. From the next batch on, both builds take any lower sample and neither takes a higher one until the clock expires at
+  10 s. So on a path slower than 333 ms both builds hold BBR's min RTT at 333 ms for 10 s: the patch changes nothing there.
+  Reading: §4's trace, `min_rtt` at frame 0 in both arms.
+* **A link whose queue is already full at the start** (another flow's standing queue, or this client's previous
+  connection still draining). The unpatched build's first ProbeRtt drains only its own few packets in flight, then returns to
+  Startup about 200 ms and a round trip later; the queue the samples see is the other flow's in both builds. Where the queue
+  is this server's own previous connection, the unpatched pause gives it 200 ms to drain before Startup, so its later samples
+  may read lower: the patch's Startup then overshoots onto that queue and may lose more at the start. Reading: §4's shallow
+  queue cell bounds the overshoot's loss; a cell with a competing flow is not run here (said in §5).
+* **A moved path.** quinn builds a new controller for a path to a new address (`PathData::new` in `migrate`), so the patch
+  starts that controller's clock at the move: the moved path no longer pauses at its first acknowledgements. A NAT rebinding
+  (same address, as `port-only-mapped` compares it) keeps the old controller (`clone_box`) and its clock in both builds. PR
+  775 measured the moved path's controller without the pause (above); nothing in the browser's rig moves a path.
+* **The first ProbeRtt, 10 s in.** It now runs about 10 s after the connection's start, where today's first is the one at
+  the start and today's second runs about 10 s after it: the same schedule after the first. Not read here (visits end
+  within 2 s).
+
+## 4 · Protocol (pre-registered)
+
+* **Arms.** **REL**: `series-server` built from `claude/release-v0` at `f893d7743`; **FIX**: built from this branch, which
+  is that commit with the patch alone. Both `--release --features telemetry`, traced the same way (a controller row per
+  batch of acknowledgements, path samples every 50 ms), so the observer costs are the same in both.
+* **Rig** (`lab/fast-link/run.mjs` as the browser study ran it, on the run branch `claude/bbr-start-for-release-run`,
+  workflow `bbr-start-for-release.yml`): a veth pair between two network namespaces on a GitHub `ubuntu-24.04` runner, netem
+  for half the round trip each way under a tbf at the cell's rate with a tail-drop queue; the release's own client page and
+  transport (`client/transport/ts`), Chrome headless as the runner installs it; the series `dbts_b1` frames 0–15 (plain
+  fill) and frame 40 (jump); a fresh server and browser a visit; check 1's blasts first (the shaper carries the rate).
+* **Cells**, two speeds: **`1000-40-q10`**, 1000 Mbit/s, 40 ms, a **shallow** queue of 10 ms (1.25 MB, a quarter of the
+  link's bandwidth × round trip), clean; **`300-40-l1`**, 300 Mbit/s, 40 ms, the rig's 100 ms queue, **1 % random loss**
+  each way at netem.
+* **Order.** Ten rounds a cell, each arm's plain and jump visits back to back, the arms' order drawn from the seed
+  `bbr-start-for-release-2026-12-24` and the kind first flipped every round: 40 visits a cell, 10 a kind and arm. A
+  smoke (one round a cell) first, not counted.
+* **Readings** (`lab/bbr-start/read.py` on the run branch): **first image** F0, ask to frame 0 on a plain visit; **fill**
+  F, plain; **jump** J, reported; **bytes as sent for each byte needed**, the server's UDP payload sent
+  (`sent_bytes`, retransmissions included, its last path sample) over the envelope bytes the page received; **drops at the
+  shaper**, the server-to-client tbf's and netem's packet drops (netem's include the cell's random loss); quinn's lost
+  packets; BBR's modes before frame 0; `min_rtt` at frame 0; **held**, past Startup at the visit's end with its window
+  under 1 MB.
+* **Tests, FIX against REL, each cell** (the margins): (1) **first image**: the 95 % bootstrap interval (seeded,
+  10 000 resamples) of FIX's median F0 minus REL's lies wholly below 0; (2) **fill**: FIX's median F no more than 10 %
+  above REL's; (3) **bytes**: FIX's median bytes-as-sent ratio no more than 0.02 above REL's; (4) **drops**: FIX's median
+  shaper drops no more than 25 % above REL's, or 10 packets, whichever is larger; (5) **no FIX visit held**; (6) **no
+  ProbeRtt before frame 0** in any FIX visit.
+* **Predictions** (derived, from PR 744's runs at 1000-40 and 300-40 with the 100 ms queue, and §3):
+  * `1000-40-q10`: REL late (F0 ≥ 350 ms) in 7 or more of 10 plain visits, ProbeRtt before frame 0 in those; FIX late in
+    none, F0 median 260–300 ms; plain F within 10 % of each other; the shallow queue drops packets in Startup in both arms
+    after frame 0; bytes-as-sent 1.00–1.15× in both.
+  * `300-40-l1`: the same split at the start (the random loss does not stop the first ProbeRtt); FIX F0 median 270–320 ms;
+    both arms resend what the loss and Startup's overshoot cost, PR 744's clean 300-40 resent ~0.3 of the bytes in every
+    arm, so bytes-as-sent 1.2–1.5× in both, within 0.02 of each other.
+  * `min_rtt` at frame 0 the same in both arms, within 2 ms.
+  * **Refuted by** any test failing, REL not late in a cell, or FIX's `min_rtt` at frame 0 differing from REL's by more
+    than 2 ms in either cell's median.
+* **Not read here:** a competing flow, 10 s in, a phone, another browser, round trips other than 40 ms, a moved path.
+
+## 5 · Results
+
+*Not yet run.*
+
+## 6 · Fixtures and limits
+
+GitHub `ubuntu-24.04` runners (4 cores), Chrome headless on the runner, a kernel shaper on a veth pair, not a radio; one
+series of one DBT volume (`dbts_b1`, frames 0–15, 34.4 MB, and frame 40); times are compared only between the arms
+interleaved on one runner, never quoted as a reader's wait on a real link. The browser study's caveat holds: the tbf's drop
+count may read a GSO send as one drop (`late-quic-start.md` §16 on `claude/wt-start-window-read`), so drops are compared
+between arms, not read as packets.
