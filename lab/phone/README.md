@@ -186,6 +186,19 @@ Dry run (2026-12-22, `viewer_cells_dry.sh OUT --cells S --pairs 1 --wifi`, headl
 Wi-Fi switched by nothing): both arms opened on both hosts, each row's `report.series.preset` the arm's, *on-demand* with no
 fill; the walk of 20 frames ended before 20 s, so one switch is listed. It checks the driver and its rows and times nothing.
 
+### Cell O: the reader with frames still owed at the loss
+
+Cell S with the loss placed inside a transfer, pre-registered in `docs/client/evidence/frames-owed-at-a-network-loss.md`:
+*nearby*'s Wi-Fi off 250 ms after the first picture, its walk started without waiting for the fill; *on-demand*'s 0.1 s
+after frame 8 is asked. A second DevTools connection waits for that moment, reads the report's `view` (`atLoss`, with
+`readFrom` and `readTo`, s from the steps' start) and then issues `disable`; `enable` follows 12 s later. `--read` leaves
+void rounds out of the measures and gives the page's rule: valid and void opens by reason, *nearby*'s verdict from 10
+valid, *on demand*'s longest wait across the loss. The run stops once each arm has 10 valid opens.
+
+```bash
+python3 lab/phone/viewer_cells.py --origin lab=https://$LAB_HOST --out rows-o.jsonl --cells O --pairs 14 --series dbts_b1-q8-g8 --seed 20261224-owed --most-mb 650 --wifi
+```
+
 ### Cell C: the server's congestion controller
 
 One arm, the product's viewer on the exact series (`delivery=exact`), slice 40 asked the moment the first picture shows
