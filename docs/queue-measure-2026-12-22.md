@@ -169,6 +169,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | EXACT-OWN-FILE-BUILD-REVIEW | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
 | EXACT-OWN-FILE-DIAL-FIX (appended by EXACT-OWN-FILE-BUILD, 12-24) | 12-24 21:30 | EXACT-OWN-FILE-BUILD done | `claude/exact-own-file-dial` from `claude/exact-own-file`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
 | EXACT-OWN-FILE-DIAL-FIX-REVIEW | 12-24 21:30 | EXACT-OWN-FILE-DIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| EXACT-OWN-FILE-REDIAL-FIX (appended by EXACT-OWN-FILE-BUILD-REVIEW, 12-24) | 12-24 22:30 | EXACT-OWN-FILE-DIAL-FIX done | `claude/exact-own-file-redial` from `claude/exact-own-file-dial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
+| EXACT-OWN-FILE-REDIAL-FIX-REVIEW | 12-24 22:30 | EXACT-OWN-FILE-REDIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
 | MESSAGES-COMPLETE-FIX | 12-24 03:38 | MESSAGES-COMPLETE-REVIEW done | `docs/design/protocol.md` on `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
@@ -6448,6 +6450,26 @@ interleaved, the rule of §E from two files (`FIRST=REL`), pre-registered; predi
 the gate on the branch; fixtures and limits named.
 
 ### EXACT-OWN-FILE-DIAL-FIX-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-OWN-FILE-REDIAL-FIX (appended by EXACT-OWN-FILE-BUILD-REVIEW, 2026-12-24)
+
+*Plan.* *Decides:* how every session of a paired view reads the exact file, not only the page's first WebTransport dial.
+*Found* (`docs/queue/EXACT-OWN-FILE-BUILD-REVIEW/findings.md` B1): a re-dial takes the transport file's `wt_url`, which has
+no `?exact=` (`downloader.js:871`, shown in the downloader's test world), and the WebSocket and raw QUIC sessions build the
+pipeline with no exact store (`websocket.rs:172`, `server.rs:332-335`, read): each exact ask there is refused, where E as
+built served it on every link. *Options, simplest first:* (a) the server pairs alone: at each session's open it reads the
+view store's own `exactSeries` and finds that series in the view's study folder as the view is, so `?exact=`, its parsing
+and the page's `withExact` go and every link is served; ruled out if the view's `.sbnd` header does not carry `exactSeries`
+(read ingest's `pack` first) or it is not a name the tree accepts. (b) the downloader keeps the first dial's query across
+`followTransportFile`, the WebSocket URL carries it, and `websocket.rs` reads it as `server.rs` does: a few client lines
+and one server line; raw QUIC stays without. The fix names what it removes. Tests, each mutated: a re-dial after a lost
+session still serves an ask `≥ N`; a WebSocket session of a paired view serves an ask `≥ N`. No timed run unless the dial
+changes (then the first picture against REL on LOSS, interleaved, pre-registered). Release defaults unchanged; the gate on
+the branch; fixtures and limits named.
+
+### EXACT-OWN-FILE-REDIAL-FIX-REVIEW
 
 Blind, §Reviews.
 
