@@ -718,6 +718,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | NATIVE-LOAD-RUN-FIX-REVIEW (appended by NATIVE-LOAD-RUN-REVIEW, 12-23) | 12-23 21:45 | NATIVE-LOAD-RUN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
+| REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 01:10 | — | `claude/reports-in-server`, §10 corrected in place, PR 783 | 12-25 12:00 |
+| REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 01:10 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 
 ## The phone: one sitting
 
@@ -5459,3 +5461,16 @@ nothing else; its `entrypoint_test.sh` case, mutated. If it is not refused, the 
 ### WS-CSP-PORT-443-REVIEW
 
 Blind, §Reviews.
+
+### REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/REPORTS-IN-SERVER-DESIGN-REVIEW/findings.md` B1 and B2, on `claude/reports-in-server` (PR 783), corrected in place;
+nothing built. B1: option (3) at its best in §10.1's frame, with `UDP-PORT-REACH.md`'s H2 and H3 as the hop in host mode (what each adds
+to compose, the template and ufw, as that page counts them; whether a proxying `location` meets the owner's "nginx serves files only"),
+and §10.6's question restated so the owner chooses between (1) with the 443-only loss and (1) with the H2 hop, or says why H2 is not
+offered. B2: the upgrade's lines counted like for like (the origin check, the WebSocket config's `MAX_FOD_LEN`, the deadline) or the
+claim withdrawn; the config named as owed in §10.4 step 1. m1 to m3 if they cost a line each. Checked by: the review rereading the frame.
+
+### REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 and B2 closed in place, nothing else changed. Ends "ready to merge: branch, commit" or fix rows.
