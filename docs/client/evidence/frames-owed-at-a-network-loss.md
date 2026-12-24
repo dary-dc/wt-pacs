@@ -131,3 +131,16 @@ What it shows: each void reason that a fast link produces, on its own round, bes
 ask is a single frame in these series (no groups), so on the emulator's link it is in, or nearly, by the read. A valid
 *on demand* round in this form is not shown on the emulator; on the phone's series its group of 8 is the case §4
 derives near the rule's edge. The commands took 38–184 ms here, not the phone's.
+
+## For the owner, in plain words
+
+The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
+had already downloaded before Wi-Fi went, so the test asked nothing of the network. This cell turns Wi-Fi off while
+frames are still on their way, and checks each try: at the moment of the loss the page now reports how many frames it
+is still waiting for, and a try where nothing was owed, or where what was owed could have arrived anyway, is thrown out
+by a rule written down before any phone run. Building it showed that the phone's Wi-Fi goes about a third of a second
+after the command returns, so the command is now given at the moment the test aims at, not after it. On the emulator
+the rule kept the tries that had frames owed and threw out the others, as it should; it times nothing. The phone sitting
+runs it: about 55 minutes and at most 0.65 GB of mobile data. For *on demand* the phone may give fewer than ten valid
+tries, because its 3.7 MB group can almost arrive in the third of a second before Wi-Fi really goes; the result will say
+so rather than force a verdict.
