@@ -35,3 +35,39 @@ round	load	arm	result	seconds	failed tests
 9	alone	after	test result: ok. 30 passed; 0 failed	20.3	
 9	paired	before	test result: ok. 30 passed; 0 failed	18.6	
 9	paired	after	test result: ok. 30 passed; 0 failed	18.6	
+10	alone	after	test result: ok. 30 passed; 0 failed	14.4	
+10	alone	before	test result: ok. 30 passed; 0 failed	15.3	
+10	paired	after	test result: ok. 30 passed; 0 failed	21.3	
+10	paired	before	test result: ok. 30 passed; 0 failed	21.3	
+11	alone	before	test result: FAILED. 29 passed; 1 failed	16.7	run::tests::a_frame_slower_than_the_silence_is_no_change
+11	alone	after	test result: ok. 30 passed; 0 failed	19.3	
+11	paired	before	test result: ok. 30 passed; 0 failed	21.3	
+11	paired	after	test result: ok. 30 passed; 0 failed	21.9	
+12	alone	before	test result: ok. 30 passed; 0 failed	15.7	
+12	alone	after	test result: ok. 30 passed; 0 failed	19.7	
+12	paired	before	test result: ok. 30 passed; 0 failed	21.0	
+12	paired	after	test result: FAILED. 29 passed; 1 failed	21.0	run::tests::the_native_reconnect_is_answered_what_it_owed
+13	alone	before	test result: FAILED. 29 passed; 1 failed	46.4	run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+13	alone	after	test result: ok. 30 passed; 0 failed	23.1	
+13	paired	before	test result: FAILED. 28 passed; 2 failed	44.8	run::tests::a_native_silence_dials_once_with_the_old_dropped run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials
+13	paired	after	test result: ok. 30 passed; 0 failed	44.8	
+14	alone	after	test result: FAILED. 29 passed; 1 failed	17.6	run::tests::a_frame_slower_than_the_silence_is_no_change
+14	alone	before	test result: ok. 30 passed; 0 failed	15.8	
+14	paired	after	test result: FAILED. 29 passed; 1 failed	19.2	run::tests::a_native_silence_dials_once_with_the_old_dropped
+14	paired	before	test result: ok. 30 passed; 0 failed	19.2	
+15	alone	before	test result: ok. 30 passed; 0 failed	21.1	
+15	alone	after	test result: ok. 30 passed; 0 failed	16.9	
+15	paired	before	test result: ok. 30 passed; 0 failed	19.6	
+15	paired	after	test result: ok. 30 passed; 0 failed	19.6	
+16	alone	after	test result: ok. 30 passed; 0 failed	14.2	
+16	alone	before	test result: ok. 30 passed; 0 failed	16.1	
+16	paired	after	test result: ok. 30 passed; 0 failed	16.8	
+16	paired	before	test result: ok. 30 passed; 0 failed	16.8	
+17	alone	after	test result: ok. 30 passed; 0 failed	15.5	
+17	alone	before	test result: ok. 30 passed; 0 failed	15.1	
+17	paired	after	test result: ok. 30 passed; 0 failed	17.7	
+17	paired	before	test result: ok. 30 passed; 0 failed	17.7	
+18	alone	after	test result: ok. 30 passed; 0 failed	14.8	
+18	alone	before	test result: ok. 30 passed; 0 failed	16.2	
+18	paired	after	test result: FAILED. 29 passed; 1 failed	18.0	run::tests::a_native_silence_dials_once_with_the_old_dropped
+18	paired	before	test result: FAILED. 29 passed; 1 failed	18.9	run::tests::a_native_silence_dials_once_with_the_old_dropped
