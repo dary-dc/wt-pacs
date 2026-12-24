@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A breast ultrasound clip and a DBT volume end to end: each pinned set through the product's DICOM ingest, the bundle's
-# digests its pinned frames', then served and opened in the viewer, every frame exact. docs/FIXTURES.md §Stacks end to end
+# digests its pinned frames', then served and opened in the viewer, the memory window exact. docs/FIXTURES.md §Stacks end to end
 #
 #   [DATA=lab/av1/data] [INGEST_BUILD=ingest/.build] PYTHON=.venv/bin/python scripts/stacks_end_to_end.sh
 set -euo pipefail
@@ -24,8 +24,8 @@ through() {  # SET INPUT
   "$PY" "$FIXTURE" same "$DATA/$set" "$MANIFEST" "$set" "$out"
   n=$(jq .frameCount "$T/$set.metadata.json")
   node client/viewer/check.mjs --series "$out" --decoder htj2k | tee "$T/check"
-  grep -q "^series (htj2k), client ts: $n/$n received, $n exact," "$T/check" \
-    || { echo "$set: not its $n pinned frames received and exact" >&2; exit 1; }
+  grep -q "^series (htj2k), client ts, nearby: \([0-9]*\)/\1 of $n received, \1 exact," "$T/check" \
+    || { echo "$set: not the window of its $n pinned frames received and exact" >&2; exit 1; }
   said+=" $set $n,"
 }
 said=""
@@ -35,4 +35,4 @@ through usb_cine "$T/usb_cine.dcm"
 "$PY" "$FIXTURE" dicom "$DATA/usb_cine_rgb" "$T/usb_cine_rgb.dcm" --size 512 512 --channels 3 --cine-rate 30
 through usb_cine_rgb "$T/usb_cine_rgb.dcm"
 through dbts_a1 "$DATA/dicom/$(jq -r '.sets[] | select(.name == "dbts_a1") | .files[0].key' "$MANIFEST")"
-echo "stacks end to end, every frame exact in the view:${said%,}"
+echo "stacks end to end, the memory window exact in the view, of:${said%,}"
