@@ -120,6 +120,27 @@ Held by five loopback tests in `redial.rs`, 17 of 17 mutants of `redial.rs` and 
 are not rerun: in all 84 native runs every dial succeeded on the OS's word with nothing failed, a path this change leaves
 as it was (one try spent, the 5 s deadline, no retry), and §4 holds.
 
+## 7. The lab suite's slow-link test (*measured*, 2026-12-24)
+
+The review saw `a_frame_slower_than_the_silence_is_no_change` fail 7 of 12 at this change and 0 of 7 before it. The
+cause is the test's relay, not the change: the moved `path.rs` is byte for byte the lab's (git: a 100 % rename), `fire` a
+pure move, and the lab lock adds only `libc` and `native-client`. The `Then::Slow` relay slept 1 ms after each datagram
+to the client without reading, so its socket from the server overflowed (the kernel's `RcvbufErrors` rose by 438–492 a
+run, of about 1 800 datagrams); quinn's loss recovery then left read gaps up to 267 ms, against a 300 ms silence. The
+relay now queues and sends one datagram a millisecond, losing none, still about 1 MB/s. Whole `switch-client` suite,
+interleaved, one cloud container (4 CPUs, `rmem_default` 212 992):
+
+| arm | runs | the slow-link test failed | `the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials` failed |
+| --- | --- | --- | --- |
+| before the change, `2f8e2b6ad` | 18 | 10 | 5 |
+| the change, `1847dba7b` | 18 | 4 | 3 |
+| the change, the relay fixed | 18 | 0 | 4 |
+
+The review's 7 of 12 against 0 of 7 was chance; both arms fail it. With the read hook's silence restart removed the fixed
+test still fails (2 of 2). The second test's failures are older than the change and unchanged by it. Neither is in
+`scripts/gate.sh`, which runs other lab crates' tests and this crate's row checks only. Raw rows:
+`docs/queue/NATIVE-SHARED-SWITCH-PARTS-FIX/lab-suite-runs.tsv` on `claude/work-ledger`.
+
 ## For the owner, in plain words
 
 The parts every version of the native client needs to survive a network change, whichever order is chosen later, are now

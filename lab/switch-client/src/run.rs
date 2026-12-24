@@ -544,8 +544,8 @@ mod tests {
         (([127, 0, 0, 1], port).into(), hex, bundle)
     }
 
-    /// A UDP relay to `server` that drops every datagram either way while `dark` is set and, if `slow`, waits 1 ms
-    /// after each datagram toward the client (about 1 MB/s); the address to dial.
+    /// A UDP relay to `server` that drops every datagram either way while `dark` is set or, if `slow`, queues each
+    /// datagram toward the client and sends one a millisecond (about 1 MB/s), losing none; the address to dial.
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let far = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
@@ -554,6 +554,9 @@ mod tests {
         tokio::spawn(async move {
             let (mut up, mut down) = (vec![0u8; 1 << 16], vec![0u8; 1 << 16]);
             let mut client = None;
+            let mut queue = std::collections::VecDeque::new();
+            let mut pace = tokio::time::interval(Duration::from_millis(1));
+            pace.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
             loop {
                 tokio::select! {
                     Ok((n, from)) = near.recv_from(&mut up) => {
@@ -563,11 +566,15 @@ mod tests {
                         }
                     }
                     Ok(n) = far.recv(&mut down) => {
-                        if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
+                        if slow {
+                            queue.push_back(down[..n].to_vec());
+                        } else if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
                             let _ = near.send_to(&down[..n], to).await;
                         }
-                        if slow {
-                            tokio::time::sleep(Duration::from_millis(1)).await;
+                    }
+                    _ = pace.tick(), if !queue.is_empty() => {
+                        if let (Some(to), Some(datagram)) = (client, queue.pop_front()) {
+                            let _ = near.send_to(&datagram, to).await;
                         }
                     }
                 }
