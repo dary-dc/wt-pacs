@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 21:17 UTC
 heartbeat: 2026-12-24 21:23 UTC
 by: Ed6bKpw2
-outputs: (none yet)
+outputs: docs/queue/ZERO-RTT-ARM-REVIEW/findings.md at 185ef2390; ZERO-RTT-AT-OPEN appended; no branch or PR
 
 ## Plan
 
@@ -23,3 +23,11 @@ decision page says. Checked by: the quotes and code lines cited with paths. Ends
 2026-12-24 21:17 UTC: claimed. Next: the brief.
 
 ## Result
+
+**No blocker: ZERO-RTT-ARM's verdict (no 0-RTT arm for N, nothing built) holds for N**; not merged (nothing to merge). Findings: `docs/queue/ZERO-RTT-ARM-REVIEW/findings.md`.
+Checked (*source*, read, nothing run): both quotes verbatim at `985f1eb9a` (decision §3, untouched by its review) and `d90d0e217` (`reconnect-0rtt` §(e)); the server refuses 0-RTT today (wtransport 0.7.2 sets nothing, so rustls 0.23.46's `max_early_data_size: 0` holds; `bloom` not in `Cargo.lock`); the rustls and quinn lines `reconnect-0rtt` quotes, at their lines in the published crates; 2–8 % recomputed.
+Replay, attacked first: a ticket's early data runs once per process (`take`), so a read at most twice; one accepted replay of `stream_frames` can read up to quinn's 10 MB send window of frames and hold them to the 30 s handshake timeout, more than decision §3's "a disk read" (m1), but no more than any dial on the native ALPN can cause, which has no credential and no write (*theory*).
+M1: "neither case is N's" is wrong for arm `F`, which re-dials with a frame owed; the verdict stands on that case's own ≈ 0 (frames ≫ the 3.3 KB budget, no token valid for the new address, a quiet server).
+M2: decision §3 omits the open on a network used before, where 0-RTT with an address token gives one `R` (33–111 ms, *derived*) for any frame; "earn nothing to keep" is N's scope only. ZERO-RTT-AT-OPEN and its review appended (theory on the decision page, after NATIVE-TRANSPORT-DECISION-FIX-REVIEW); m2 (table says two server changes, §3 three), n1 (2–8 % is Wi-Fi lost's; 1.2–3.4 % mobile to Wi-Fi) folded in.
+Fixtures: none run; the 2026-12-10 single-phone rows' arithmetic on a quiet server. No output branch, PR or line-doc change.
+For the owner: the sitting rightly skips 0-RTT. Reopening the app at home might show the first picture a round trip sooner; a theory row writes that into the decision page for you to judge.
