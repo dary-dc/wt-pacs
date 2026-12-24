@@ -1,0 +1,7 @@
+{"at_ms": 1798086703735, "event": "open", "bytes": 0, "default": "Active default network: 100"}
+{"at_ms": 1798086707251, "event": "go", "bytes": 1329989, "default": "Active default network: 100"}
+{"at_ms": 1798086707360, "event": "on-wire", "bytes": 1485439, "default": "Active default network: 100"}
+{"at_ms": 1798086707407, "event": "wifi-disabled", "bytes": 1575079, "default": "Active default network: 100"}
+{"at_ms": 1798086727852, "event": "before-enable", "bytes": 13968983, "default": "Active default network: 101"}
+{"at_ms": 1798086727893, "event": "wifi-enabled", "bytes": 13994381, "default": "Active default network: 101"}
+{"at_ms": 1798086894098, "event": "done", "bytes": 114629477, "default": "Active default network: 102"}
