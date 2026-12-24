@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 02:19 UTC
-heartbeat: 2026-12-24 03:50 UTC
+heartbeat: 2026-12-24 04:18 UTC
 by: h45S5hXB
-outputs: claude/safari-bitmap-handoff, 15d33bb84, PR 796
+outputs: claude/safari-bitmap-handoff, 6468c938e, PR 796
 
 ## Resume
 
@@ -21,3 +21,12 @@ outputs: claude/safari-bitmap-handoff, 15d33bb84, PR 796
 2026-12-24 02:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/safari-bitmap-handoff` `6468c938e`, draft PR 796 into `claude/release-v0`, not merged. Page `docs/client/evidence/bitmap-hand-off.md`, pre-registered at `7f041450b` (§1–§4); §6 and §7 each pushed before their runs (`6661f596d`, `15d33bb84`).
+Built: in WebKit the paint module draws on its own WebGL2 canvas and hands each paint to the transferred canvas as an `ImageBitmap` (form B, the tip). Elsewhere it draws as before. Form A (one path for every browser) is the `82eddc317` paint module. `view.js` is unchanged. The paint check's probes run on both paths, with an engine probe; five new mutants, all caught.
+Measured (macos-15 and macos-26 runners, virtual GPUs, Safari 27.2, Chrome 159; the release `8d8f81d40` and the same pages with this module, 18 arms interleaved): in Safari, A (run 51497424167) and B (run 51503392105) each passed every check exact, 12 of 12. No reader point waited over 10 s, where before 28 and 30 of 72 waited 13–17 s. No context was lost, and the stand-in never held. Setup run 51492605436 is not counted: its check arms hit a harness KeyError, fixed.
+Chrome under A: about +2 ms a step and +3 ms a cine paint at a 1024-wide canvas (run 51501814180, 10 rounds a tree). That breaks the pre-registered bound, so B was built. It sits at the edge of the runners' spread: B's run broke the cine bound with code identical to before's in Chrome.
+Restore: no after round reached it. It can go if it was kept for the hold alone (theory: other kinds of context loss were not measured).
+Gate: stops at the missing WASM build here (log in the ledger). The touched steps were run by hand and pass: paint check and mutants, paint settle, comment budget, links (the base's 3), personal paths, line docs within 12 288. No fix row is needed: the harness fault is fixed here, and the cine spread is a limit of the measurement.
+For the owner: on GitHub's test Macs, Safari froze our viewer for about 15 s at a step or a jump. With this change it never froze, and every picture was exact. In Chrome the same change cost about 2–3 thousandths of a second a picture, which these machines can only just see, so it applies to Safari and iPhone browsers only. A real Mac or iPhone is still owed.
+Owner decision: merge PR 796 as form B (the tip) or form A (`82eddc317`), and decide whether the restore stays.
