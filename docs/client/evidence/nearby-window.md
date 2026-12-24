@@ -98,7 +98,7 @@ Where the time goes on the product is **owed**, on a machine whose decode outpac
 
 ## 4 · Owed
 
-* The product's play, timed per frame (cache read, hand-over, decode, ack, paint, and the order owed groups are asked),
+* *Measured since* ([`play-outruns-decode.md`](play-outruns-decode.md)): decode-bound. The product's play, timed per frame (cache read, hand-over, decode, ack, paint, and the order owed groups are asked),
   `?strip=1` with `?held=15`, a 50-frame tomosynthesis series at g 8, a row appended to the work ledger.
 * The strip in the viewer after the fix (here the strip is the node stand-in's `strip()`, the same function the page reads).
 
