@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 09:58 UTC
-heartbeat: 2026-12-24 10:11 UTC
+heartbeat: 2026-12-24 10:15 UTC
 by: uuRp1DpE
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 10:15 UTC: 798: claude/visit-records-switches 7a282b7b8 pushed (816 merged in; breaks + memory as schema 6, receivers and ADR follow; downloader, consumer, telemetry, view-worker, window tests, dev-server and visit_kept tests green; review's mutants redone, 8 of 9 killed, the survivor a connect-path onEnded no product caller passes). 805 done d82805bef. 799 stopped (two failures on the merged tree, fix row owed). Next: 795 claude/reports-in-server-build (19 files)
 2026-12-24 10:11 UTC: 799 stopped, not pushed: on the merged tree window.test.mjs fails twice: 802's re-dial test sends frame 24 twelve times at W=16 (connect() issues a fill per command waiting on a dial with none riding it; moving issueFill into the shared dial clears it), and 799's census test finds g1 split/not-here/strays (2670/742/640 places) beyond its g8 split 1153. Fix row to append. Next: 798 claude/visit-records-switches (9 files)
 2026-12-24 10:00 UTC: 805: claude/lab-stamps-out d82805bef pushed (816 merged in, union of telemetry fields; downloader, consumer, controller, levers tests green; 8 mutants killed; client.md 12270 bytes). Next: 799 claude/nearby-strip-design (3 files), then 798, 795; CI read at each tip
 2026-12-24 09:58 UTC: claimed; merges of claude/release-gather-6 f177083f8 under way in session worktrees: 805 (5 files), 799 (3), 798 (9), 795 (19). Next: resolve 805 first, push each branch as done
