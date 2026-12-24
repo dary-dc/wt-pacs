@@ -76,7 +76,7 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
   patch takes it through the zero clause; the unpatched build takes the same value through its expired clock in the same
   call. From the next batch on, both builds take any lower sample and neither takes a higher one until the clock expires at
   10 s. So on a path slower than 333 ms both builds hold BBR's min RTT at 333 ms for 10 s: the patch changes nothing there.
-  Reading: §4's trace, `min_rtt` at frame 0 in both arms.
+  Not read by §4: the release's controller trace carries BBR's mode and window, not its own `min_rtt`.
 * **A link whose queue is already full at the start** (another flow's standing queue, or this client's previous
   connection still draining). The unpatched build's first ProbeRtt drains only its own few packets in flight, then returns to
   Startup about 200 ms and a round trip later; the queue the samples see is the other flow's in both builds. Where the queue
@@ -96,8 +96,8 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
 * **Arms.** **REL**: `series-server` built from `claude/release-v0` at `f893d7743`; **FIX**: built from this branch, which
   is that commit with the patch alone. Both `--release --features telemetry`, traced the same way (a controller row per
   batch of acknowledgements, path samples every 50 ms), so the observer costs are the same in both.
-* **Rig** (`lab/fast-link/run.mjs` as the browser study ran it, on the run branch `claude/bbr-start-for-release-run`,
-  workflow `bbr-start-for-release.yml`): a veth pair between two network namespaces on a GitHub `ubuntu-24.04` runner, netem
+* **Rig** (`lab/fast-link/run.mjs` as the browser study ran it, its cells and arms added on the run branch
+  `claude/bbr-start-for-release-run`, workflow `bbr-start-for-release.yml`, readings `lab/bbr-start/read.py` there): a veth pair between two network namespaces on a GitHub `ubuntu-24.04` runner, netem
   for half the round trip each way under a tbf at the cell's rate with a tail-drop queue; the release's own client page and
   transport (`client/transport/ts`), Chrome headless as the runner installs it; the series `dbts_b1` frames 0–15 (plain
   fill) and frame 40 (jump); a fresh server and browser a visit; check 1's blasts first (the shaper carries the rate).
@@ -107,17 +107,16 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
 * **Order.** Ten rounds a cell, each arm's plain and jump visits back to back, the arms' order drawn from the seed
   `bbr-start-for-release-2026-12-24` and the kind first flipped every round: 40 visits a cell, 10 a kind and arm. A
   smoke (one round a cell) first, not counted.
-* **Readings** (`lab/bbr-start/read.py` on the run branch): **first image** F0, ask to frame 0 on a plain visit; **fill**
+* **Readings: first image** F0, ask to frame 0 on a plain visit; **fill**
   F, plain; **jump** J, reported; **bytes as sent for each byte needed**, the server's UDP payload sent
   (`sent_bytes`, retransmissions included, its last path sample) over the envelope bytes the page received; **drops at the
   shaper**, the server-to-client tbf's and netem's packet drops (netem's include the cell's random loss); quinn's lost
-  packets; BBR's modes before frame 0; `min_rtt` at frame 0; **held**, past Startup at the visit's end with its window
-  under 1 MB.
+  packets; BBR's modes in the visit; **held**, past Startup at the visit's end with its window under 1 MB.
 * **Tests, FIX against REL, each cell** (the margins): (1) **first image**: the 95 % bootstrap interval (seeded,
   10 000 resamples) of FIX's median F0 minus REL's lies wholly below 0; (2) **fill**: FIX's median F no more than 10 %
   above REL's; (3) **bytes**: FIX's median bytes-as-sent ratio no more than 0.02 above REL's; (4) **drops**: FIX's median
   shaper drops no more than 25 % above REL's, or 10 packets, whichever is larger; (5) **no FIX visit held**; (6) **no
-  ProbeRtt before frame 0** in any FIX visit.
+  ProbeRtt** in any FIX visit's trace (every visit ends before 10 s).
 * **Predictions** (derived, from PR 744's runs at 1000-40 and 300-40 with the 100 ms queue, and §3):
   * `1000-40-q10`: REL late (F0 ≥ 350 ms) in 7 or more of 10 plain visits, ProbeRtt before frame 0 in those; FIX late in
     none, F0 median 260–300 ms; plain F within 10 % of each other; the shallow queue drops packets in Startup in both arms
@@ -125,9 +124,7 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
   * `300-40-l1`: the same split at the start (the random loss does not stop the first ProbeRtt); FIX F0 median 270–320 ms;
     both arms resend what the loss and Startup's overshoot cost, PR 744's clean 300-40 resent ~0.3 of the bytes in every
     arm, so bytes-as-sent 1.2–1.5× in both, within 0.02 of each other.
-  * `min_rtt` at frame 0 the same in both arms, within 2 ms.
-  * **Refuted by** any test failing, REL not late in a cell, or FIX's `min_rtt` at frame 0 differing from REL's by more
-    than 2 ms in either cell's median.
+  * **Refuted by** any test failing, or REL not late in a cell.
 * **Not read here:** a competing flow, 10 s in, a phone, another browser, round trips other than 40 ms, a moved path.
 
 ## 5 · Results
