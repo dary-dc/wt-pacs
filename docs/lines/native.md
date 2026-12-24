@@ -19,6 +19,9 @@ only where it beats the browser on a measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **When an app hears a network change** (2026-12-24, `claude/app-network-callback-times`): a logging app, `D_os`'s
+  reader and the page, pre-registered: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md);
+  the emulator's behaviour run in CI; the phone's run rides the planned network-change sitting's switches.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
