@@ -4,6 +4,18 @@ heartbeat: 2026-12-24 09:36 UTC
 by: gnbrjdT7
 outputs: (none yet)
 
+## Plan
+
+Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed ready, not yet merged), for one word from the owner.
+1. Candidates: every PR into `claude/release-v0` whose latest review (DONE.log after 12-24 02:00) ends "ready to merge", at the reviewed commit (still the tip).
+   Smallest first by lines: 790, 791, 810, 800 (carries 797), 805, 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802, 798, 795, 799.
+2. Left out with why: 785, 803 (BBR start patch), 812, 763 (messages trial), 796 (Safari hand-off), 761/771 (one downloader), 788/753 (network-change work, not into release-v0);
+   786, 784 (reviews before 02:00, outside the window); 783 (ADR page, its fix review not since 02:00). 813-815 are fixes the queue asked for, not the owner's network-change choice: in.
+3. Each merged `--no-ff`; a conflict that asks a choice of behaviour leaves that branch out, named. Line-doc conflicts: both sides, then trimmed (805's m1, 811's M1).
+4. Checks: `cargo test`, client tests, gate here (`--brief`, what the container cannot run named), CI at the tip read (gate product incl. the viewer check over both transports).
+5. Bytes for each byte needed against the release: from the viewer check's rows if it reports them, else named as not measured here.
+6. Scratch merge onto `claude/release-v0`, line-doc size step. Draft PR, body a table (what a reader or host notices, lines out and in). Not merged.
+
 ## Resume
 
 2026-12-24 09:36 UTC: claimed. Next: the brief.
