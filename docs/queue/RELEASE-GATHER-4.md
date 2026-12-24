@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-23 23:55 UTC
-heartbeat: 2026-12-24 00:49 UTC
+heartbeat: 2026-12-24 01:08 UTC
 by: mWbLG2hJ
-outputs: claude/release-gather-4 407396ba9, PR 782 (draft into claude/release-v0); claude/release-gather-4-run 4a752ded7
+outputs: claude/release-gather-4 407396ba9, draft PR 782 into claude/release-v0; claude/release-gather-4-run 4a752ded7 (the check run); fix row CHECK-WINDOWED-SERIES-FIX appended
 
 ## Resume
 
@@ -19,3 +19,12 @@ outputs: claude/release-gather-4 407396ba9, PR 782 (draft into claude/release-v0
 2026-12-23 23:55 UTC: claimed. Next: the brief.
 
 ## Result
+
+Gathered over `claude/release-gather-3` `30c3a4c3f`: 772, 774, 779, 781 merged `--no-ff` at their named commits. 773 merged, then reverted (`48a0da6f0`). Its new summary line in `check.mjs` breaks the grep in `scripts/stacks_end_to_end.sh`, and the gate's product part went red. Whether that check proves the window or every frame is a choice. CHECK-WINDOWED-SERIES-FIX and its review are appended.
+Conflicts were docs only: line docs, the downloader test's summary line, a design row, WIRE.md's nginx sentence. Past them: line docs trimmed to 12 288 bytes, and two citations from 779 named at their commits.
+CI at the head `407396ba9` (gate product, deploy; lab green at `fceb14a2f`): gate (product), gate (lab) and deploy are green. The deploy job covers both compose images, the viewer check through the deployment, reports kept by default, and the WebSocket on 443. Gate (native) is green on the run branch, which has the same server code.
+Mutants on the merged tree, each red: three for 774, two for the switch fix, one for 779. 772's and 781's were not rerun: no nginx here, and 781 names none.
+A vanished reader on both paths, CI runner, 2 rounds of 16 readers, nginx 1.24.0, **measured**. Direct: back in 29.4–31.0 s. Behind nginx: idle readers back in 11.5–13.1 s and mid-fill readers in 29.8–30.5 s; without the keep-alive, 16 of 16 idle readers still held. Rows: `docs/queue/RELEASE-GATHER-4/rows/`.
+772 and 774 with the switch fix, **theory**: they touch separate state, and a re-dial's new epoch drops the dead session's frames. A landed frame is not sent twice.
+Without PR 770, all four still merge onto `claude/release-v0`, with docs conflicts only.
+For the owner: this branch holds four reviewed fixes for the next deploy. Visit reports are kept without a hop, the first run sends no frame twice, and a vanished reader frees its place after 30 s directly or about 12 s behind nginx. The fifth, the viewer check's window, waits on its fix. Your decision is whether 770, then this PR, goes to the deploy.
