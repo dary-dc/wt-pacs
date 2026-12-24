@@ -5,7 +5,7 @@ name: breaks-across-drops
 on:
   push:
     branches: [claude/visit-records-switches]
-    paths: [lab/redial-after-drop/drive.py, .github/workflows/breaks-across-drops.yml]
+    paths: [lab/redial-after-drop/drive.py, lab/redial-after-drop/run.sh, lab/safari-session/macos_build.py, .github/workflows/breaks-across-drops.yml]
 
 permissions:
   contents: read
