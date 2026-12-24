@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 23:53 UTC
-heartbeat: 2026-12-24 23:53 UTC
+heartbeat: 2026-12-24 23:54 UTC
 by: PFqqrbJx
-outputs: (none yet)
+outputs: claude/native-keep-alive-late-route 8091e8376
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided first (the brief's amendment): the knob or the simpler form. No source s
 
 ## Resume
 
+2026-12-24 23:54 UTC: 23:54 UTC: chose the simpler form (no knob; plan in this file); sentence corrected 8091e8376 on claude/native-keep-alive-late-route. Next: emulated.py C0-ka + round --arms, keep_alive_rows.py on emulated layout, the page, then the workflow
 2026-12-24 23:53 UTC: claimed. Next: the brief.
 
 ## Result
