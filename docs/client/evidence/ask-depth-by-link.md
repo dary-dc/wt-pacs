@@ -125,7 +125,7 @@ turn as the D − 1 asks after it, and asks share the link, so its trip on 2.1 M
 | big's depth > 5 at any reading | ruled out: the next option |
 | a cell's wait at L over 1.10 of A4's | a fix row named from the rows |
 
-**Rig.** As above, at `claude/ask-depth-by-link-metrics` `42dd24cdb` (this fix in the rig's downloader, a `SCROLL-JUMP`
+**Rig.** As above, at `claude/ask-depth-by-link-metrics` `1ca3f144c` (this fix in the rig's downloader, a `SCROLL-JUMP`
 cell, `summary.py --all`). Arms `A4` and `L`, interleaved by `lab/order.mjs`, 4 rounds, link `r150` only.
 
 **Cells.** *small*: `DOWN`. *big*: `DOWN`, `SCROLL`, and `SCROLL-JUMP`: 3 s after the opening fill, up 16 frames one
