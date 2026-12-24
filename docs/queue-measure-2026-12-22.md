@@ -163,6 +163,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | EXACT-IN-ITS-OWN-FILE-FIX-REVIEW | 12-24 03:30 | EXACT-IN-ITS-OWN-FILE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
 | EXACT-OWN-FILE-BUILD (the owner's yes 12-24, after the lossy trace's review; appended by EXACT-IN-ITS-OWN-FILE, 12-24) | 12-24 03:00 | E-LOSS-J1-TAIL-TRACE-FIX-REVIEW done | `claude/exact-own-file` from `claude/one-downloader-trial`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
 | EXACT-OWN-FILE-BUILD-REVIEW | 12-24 03:00 | EXACT-OWN-FILE-BUILD done | blind, §Reviews; not merged | 12-29 20:00 |
+| EXACT-OWN-FILE-DIAL-FIX (appended by EXACT-OWN-FILE-BUILD, 12-24) | 12-24 21:30 | EXACT-OWN-FILE-BUILD done | `claude/exact-own-file-dial` from `claude/exact-own-file`, draft PR into it; a dated section of `exact-frames-as-further-indexes.md` | 12-29 12:00 |
+| EXACT-OWN-FILE-DIAL-FIX-REVIEW | 12-24 21:30 | EXACT-OWN-FILE-DIAL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | MESSAGES-COMPLETE (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
 | MESSAGES-COMPLETE-REVIEW | 12-24 02:00 | MESSAGES-COMPLETE done | blind, §Reviews; not merged | 12-25 20:00 |
 | MESSAGES-COMPLETE-FIX | 12-24 03:38 | MESSAGES-COMPLETE-REVIEW done | `docs/design/protocol.md` on `claude/ideal-protocol`, PR 763 updated | 12-25 20:00 |
@@ -6420,6 +6422,26 @@ the press and the first picture, by the recount's rule; a tie is predicted (theo
 branch; fixtures and limits named.
 
 ### EXACT-OWN-FILE-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### EXACT-OWN-FILE-DIAL-FIX (appended by EXACT-OWN-FILE-BUILD, 2026-12-24)
+
+*Plan.* *Decides:* how the page names the exact file on its dial with no fetch before it. *Found* (measured,
+`exact-frames-as-further-indexes.md` §E from two files: the result, `claude/exact-own-file` `ca2ff97ff`): under `oneDownloader`
+the page waits for the pair's two fetches before it dials, so E's and EF's first picture is +0.10 s behind REL on LOSS
+(+104 [+93, +109] ms), where the recount's E, dialling at once, tied it. *Options, simplest first:* (a) `?exact=` carries the
+view's metadata's `exactSeries` (ingest writes it as the exact file's stem beside the view, `ingest/from-parser/same.py:69`),
+and the server finds it in the view's own study folder as the view is: no fetch, no new field, the `pairing` wait removed;
+ruled out if `exactSeries` is not a coded UID the tree accepts under `--root`, read in ingest first. (b) ingest writes the
+exact series' path beside `exactSeries` in the view's metadata: one ingest line, a second statement of the pair. (c) the dial
+unchanged and the exact file named by a control message after it: a wire change. The fix names what it removes (the dial's
+`await` on `pairing`) and leaves the code simpler by its design, not by a flag. Tests, each mutated: the dial leaves before
+the pair's fetches settle; the exact ask still reads the exact file. Then E's first picture against REL on LOSS and CLEAN,
+interleaved, the rule of §E from two files (`FIRST=REL`), pre-registered; predicted a tie (theory). Release defaults unchanged;
+the gate on the branch; fixtures and limits named.
+
+### EXACT-OWN-FILE-DIAL-FIX-REVIEW
 
 Blind, §Reviews.
 
