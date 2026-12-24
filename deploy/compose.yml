@@ -18,7 +18,7 @@ services:
       CLIENT: "${CLIENT:-ts}"
       EVERY_SERIES: "${EVERY_SERIES:-}"
       WS_URL: "${WS_URL:-wss://127.0.0.1/}"
-    command: ["--websocket"]
+    command: ["--websocket", "--websocket-behind-proxy"]
     volumes:
       - "${STUDIES:-../fixtures/us_cine_smoke}:/studies:ro,z"
       - "transport:/run/wt-pacs:z"
