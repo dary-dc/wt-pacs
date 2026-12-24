@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 09:58 UTC
-heartbeat: 2026-12-24 10:28 UTC
+heartbeat: 2026-12-24 10:44 UTC
 by: uuRp1DpE
-outputs: claude/lab-stamps-out d82805bef (PR 805), claude/visit-records-switches 7a282b7b8 (PR 798); 799, 795 not merged (fix rows)
+outputs: claude/lab-stamps-out d82805bef (PR 805), claude/visit-records-switches 7a282b7b8 (PR 798); 799, 795 not merged: fix rows NEARBY-WINDOW-ON-GATHER-6, REPORTS-BEHIND-TUNNEL
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: claude/lab-stamps-out d82805bef (PR 805), claude/visit-records-switches
 2026-12-24 09:58 UTC: claimed. Next: the brief.
 
 ## Result
+
+Four branches had been left out of PR 816 (`claude/release-gather-6` `f177083f8`). Each one got 816 merged in on its own branch (no rebase). Two now follow 816 as reviewed and two stop, each with a fix row and that row's review appended.
+* 805 `claude/lab-stamps-out` `d82805bef`: both sets of telemetry fields kept in one reply. Tests pass and the review's mutants plus one per new field were redone, 8 of 8 killed. CI gate on the mirror `claude/release-g6-left-out-805`: run 51563681337, all five jobs green.
+* 798 `claude/visit-records-switches` `7a282b7b8`: `breaks` and 807's `memory` together are schema 6, and the receivers, their tests and the ADR follow. Tests pass and 8 of 9 mutants were killed. The survivor is an `onEnded` that no product caller passes. CI gate on the mirror `-798`: run 51563681301, all five jobs green.
+* 799 `claude/nearby-strip-design`: stopped, not pushed. On the merged tree `window.test.mjs` fails twice, though each side passes alone. A dial with no run riding it issues its fill once for each waiting command, so frame 24 went on the wire 12 times. This PR's census also finds new fault places on 802's harness. Fix row: NEARBY-WINDOW-ON-GATHER-6.
+* 795 `claude/reports-in-server-build`: stopped, a choice of behaviour. 816's #792 tunnels the WebSocket through nginx and counts each reader by `X-Real-IP`. 795 takes reports on that listener with a rate per TCP peer, so behind the tunnel every report would count as nginx's one address. Fix row: REPORTS-BEHIND-TUNNEL, which recommends (a): reports ride the tunnel, counted by `X-Real-IP`.
+Fixtures and limits: a cloud container, Node 22 unit tests and Python tests only. The full gate was not run here: it needs a WASM build. CI's gate is read on the mirrors. Nothing was timed.
+In plain words: two of the four can now go into the next gather as they are. The memory-window change broke a re-dial test once it met the newer downloader, and that is a real bug: a frame was sent twelve times. The server-side visit reports collide with the new nginx tunnel over which address a report counts as. Both have fix rows queued.
+Owner: REPORTS-BEHIND-TUNNEL's (a) changes where reports are received. Say no to it if reports must not go through nginx.
