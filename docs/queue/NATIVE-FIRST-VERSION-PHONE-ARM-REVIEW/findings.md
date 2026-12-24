@@ -40,7 +40,7 @@ Yes, at the mode's level (*stated* from the code; read with git, not run on a ph
 * `mbb_check.py` (the row's scratch check) against PR 745's `phone_rows.py` and `emulated_rows.py` at `dbc208b45`: frame
   21, 160 ms, `ok`. Its hand rows' format (`t_us`, `ask` noted `conn=` of the old connection during the dial) is what
   `run.rs` `send` writes, since `self.conn` moves only in `on_dialled`.
-* Gate: `--quick --no-browser --parts lab,native` on the tip, log `gate.log` here (browser, product and the decoders'
+* Gate: `--quick --no-browser --parts lab,native` on the tip: GATE OK in 266 s, line docs within 12 288 B (native.md 12 282), log `gate.log` here (browser, product and the decoders'
   rebuild not run: no wasm-pack, no docker in this container). Comment budget on `phone_test.py`: ok.
 * Nothing outside the brief changed: the workflow (new file, push to the row's branch only, `contents: read`, actions
   pinned by commit), the test, §5.3's build line, the line doc.
