@@ -9,7 +9,9 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const out = process.argv[2];
-const sizes = JSON.parse(readFileSync(path.join(root, "lab/transport-waste/sizes.json"))).exact;
+// SIZE=bytes COUNT=n: n frames of one size in place of dbts_b1's.
+const sizes = process.env.SIZE ? Array(Number(process.env.COUNT || 50)).fill(Number(process.env.SIZE))
+  : JSON.parse(readFileSync(path.join(root, "lab/transport-waste/sizes.json"))).exact;
 const grey = readFileSync(path.join(root, "client/contract/frames/grey-16.j2c"));
 const sot = grey.indexOf(Buffer.from([0xff, 0x90]));
 // The frame check hashes the decoded pixels, the same in every frame.

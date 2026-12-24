@@ -108,16 +108,17 @@ const tally = (msg) => {
   sent.messages += 1;
   sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
 };
-/** The link's round trip, ms: the shortest wait of an ask sent onto an idle link, less its frame's time at `goodput`. */
-let rttMs = Infinity;
+/** ms between the last 8 arrivals; and the shortest wait of an ask sent onto an idle link, a round trip and its own frame. */
+const gaps = [];
+let aloneMs = Infinity;
 let askedAlone = null;
 
 /** A want's D_min, frames: the lab's `askDepth`, else docs/adr/client-window-depth.md's by the link, within [4, the server's 16 commands]. */
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
-  if (!goodput || rttMs === Infinity) return 4;
-  const frameMs = arrivals.bytes / arrivals.frames / goodput;
-  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + rttMs / frameMs))));
+  const frameMs = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
+  if (gaps.length < 8 || aloneMs === Infinity || !frameMs) return 4;
+  return Math.min(16, Math.max(4, Math.ceil((0.95 * aloneMs) / frameMs)));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -291,6 +292,7 @@ function arrived(index, frame) {
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
+  if (since) gaps.splice(0, gaps.push(lastByteAt - since) - 8);
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) landed(index, frame, since);
   else layered(index, frame, since);
@@ -333,7 +335,7 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-  if (index === askedAlone && goodput) rttMs = Math.min(rttMs, lastByteAt - rec.stamps.ask - frame.bytes.length / goodput);
+  if (index === askedAlone) aloneMs = Math.min(aloneMs, lastByteAt - rec.stamps.ask);
   rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }

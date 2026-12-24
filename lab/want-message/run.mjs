@@ -23,7 +23,8 @@ const LINKS = {
 // The send window, in bytes, an arm with `+` is served with on each link: the addendum's.
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
-const ARMS = { A: "", C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
+// `A4` is today's fixed depth; `A` and `L`, the depth by the link (docs/client/evidence/ask-depth-by-link.md on claude/ask-depth-by-link).
+const ARMS = { A: "", L: "", A4: opts({ askDepth: 4 }), C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
 const UNITS = (env.ARMS || "A,C").split(",");
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -36,6 +37,8 @@ const CELLS = {
   JUMP: { afterMs: 500, path: [N - 1], dwell: 0 },
   RETURN: { afterMs: 3000, path: [...up(0, 30), 3], dwell: 100 },
   SCROLL: { afterMs: 3000, path: up(0, N - 1), dwell: 100 },
+  // The far jump, then down its window at once: the window is asked as asks, and their depth sets its wait.
+  DOWN: { afterMs: 3000, path: Array.from({ length: 15 }, (_, k) => N - 1 - k), dwell: 0 },
 };
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });
@@ -98,7 +101,7 @@ const telemetry = (page) => page.evaluate(async () => {
   for (let k = 0; k < 500 && !globalThis.__telemetry; k++) await new Promise((ok) => setTimeout(ok, 10));
   const m = globalThis.__telemetry;
   const v = m?.value ?? m?.result ?? m;
-  return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent }));
+  return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent, askDepth: v.askDepth }));
 });
 
 /** The server's tally of each session that ended past `from` in its log, once one has: up to 90 s, as a session whose browser
