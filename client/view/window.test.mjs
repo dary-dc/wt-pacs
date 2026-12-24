@@ -45,7 +45,8 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
     },
   };
   let c;
-  const downloader = (m) => globalThis.onmessage({ data: m });
+  // Each message its own task, as between workers: called in place, an ack would overtake the want sent before it.
+  const downloader = (m) => new Promise((r) => setTimeout(() => r(globalThis.onmessage({ data: m }))));
   globalThis.Worker = class {
     postMessage(m) {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
@@ -97,6 +98,20 @@ test("a pass over a series in groups puts each frame on the wire once", async ()
   const backward = await walk(w, Array.from({ length: n }, (_, i) => n - 1 - i));
   assert.ok(once(forward), `forward: ${forward.length} frames on the wire for ${n} steps`);
   assert.ok(once(backward), `backward: ${backward.length} frames on the wire for ${n} steps`);
+});
+
+/** Steps back to back, faster than the frames land, over a 64-frame series in groups of 8 at a two-group window: each frame crosses the wire once. docs/client/evidence/nearby-small-window.md */
+test("a burst of steps faster than the frames land fetches no frame twice", async () => {
+  for (const budget of [16, 32]) {
+    const w = await world(`burst-${budget}`, { n: 64, g: 8, budget });
+    for (let i = 1; i <= 32; i++) {
+      w.c.show(i);
+      await new Promise((r) => setTimeout(r));
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(once(w.wire), `W = ${budget}, frames on the wire: ${w.wire}`);
+    assert.ok(w.c.store.has(32), `W = ${budget}, the burst's last frame is here`);
+  }
 });
 
 /** A reader rocking across a group boundary holds both groups: past the first, nothing crosses the wire again. */
