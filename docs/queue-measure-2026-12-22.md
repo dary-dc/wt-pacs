@@ -76,6 +76,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-WINDOW-ON-GATHER-6-REVIEW | 12-24 10:25 | NEARBY-WINDOW-ON-GATHER-6 done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | REPORTS-BEHIND-TUNNEL (appended by GATHER-6-LEFT-OUT, 12-24) | 12-24 10:25 | — | `claude/release-gather-6` merged into `claude/reports-in-server-build`, the report's address behind nginx's tunnel; PR 795 updated | 12-27 12:00 |
 | REPORTS-BEHIND-TUNNEL-REVIEW | 12-24 10:25 | REPORTS-BEHIND-TUNNEL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
+| BY-HAND-REPORTS (appended by REPORTS-BEHIND-TUNNEL, 12-24) | 12-24 11:00 | — | `claude/by-hand-reports` from `claude/reports-in-server-build` `8c14ea0d5`: `deploy/BY-HAND.md` and its workflow keep reports in the server; draft PR into `claude/reports-in-server-build` | 12-28 12:00 |
+| BY-HAND-REPORTS-REVIEW | 12-24 11:00 | BY-HAND-REPORTS done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | TO-DECIDE-12-24 (the coordinating session, 12-24) | 12-24 11:15 | — | `docs/queue/TO-DECIDE-12-24.md` on `claude/work-ledger` | 12-24 16:00 |
 | NEARBY-SMALL-WINDOW (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/nearby-small-window`, a draft PR into `claude/release-v0` | 12-25 20:00 |
 | NEARBY-SMALL-WINDOW-REVIEW | 12-24 02:00 | NEARBY-SMALL-WINDOW done | blind, §Reviews; not merged | 12-25 20:00 |
@@ -6446,6 +6448,24 @@ kept elsewhere (compose without `exact` per 811, the entrypoint tests, the gate'
 795's review's mutants redone where the merge touched; the deploy tests; CI's gate on a `claude/release-*` mirror of the tip.
 
 ### REPORTS-BEHIND-TUNNEL-REVIEW
+
+Blind, §Reviews.
+
+### BY-HAND-REPORTS (appended by REPORTS-BEHIND-TUNNEL, 2026-12-24)
+
+*Found* (REPORTS-BEHIND-TUNNEL): `deploy/BY-HAND.md` (PR 758) renders the web image's `deploy/nginx/visit-report.conf` into the host's
+nginx site and checks `GET /visit-report` 204; PR 795 removed that file, the `GET` and the dev host's receiver, so on the merged tree
+(`claude/reports-in-server-build` `8c14ea0d5`) the page's steps 5 to 7 and `.github/workflows/by-hand.yml`'s report checks fail, and
+`docs/design/deploy-from-zero/server-alone.md` describes the removed receiver. *Decides:* where a by-hand host keeps reports. *Plan,
+simplest first.* (a) As compose does: the server container runs with `VISIT_REPORTS` and a host folder at `/reports`
+(`server-start.sh` passes `--reports` and names `reports_url` where the certificate is supplied); the site keeps no receiver, its `INNER`
+hop, `visits.log` and the reports' worker-user folder go; the page's check posts to the URL the transport file names. (b) Keep nginx's
+receiver on by-hand hosts only: ruled out, two receivers with two rules for one report (the owner's §10 choice). The site tunnels
+`/id/` only if the page already does; if it does, the server runs `--websocket-behind-proxy` only where its TCP is not reachable
+directly. *Checked by:* `by-hand.yml` on both runners on the row's branch (a `claude/release-*` mirror if it runs only there), the
+mutant: a server started without `--reports` fails the report check.
+
+### BY-HAND-REPORTS-REVIEW
 
 Blind, §Reviews.
 
