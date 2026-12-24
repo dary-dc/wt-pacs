@@ -35,6 +35,14 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.73 × its processor, Chrome the same;
   its blind review next.
 
+* **The page inside an app, on a phone: the kit and the commands** (2026-12-24): `claude/app-shell-phone-cell` from
+  `claude/app-client-cost` with `claude/release-v0` merged, job `app-shell-phone-cell.yml`: the shells' and Compose's
+  APKs (Compose for arm64-v8a) with the series they bundle and their SHA-256, the commands for
+  [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone,
+  [`client-cost-emulated.md`](../app/evidence/client-cost-emulated.md) §On a phone (its phone decision table and kill
+  rule, pre-registered) and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md) (pre-registered),
+  each run once on an emulator; nothing on a phone; its blind review next.
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
