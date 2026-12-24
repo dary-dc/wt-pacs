@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-23 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -84,7 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **The images' pushes** retried on `unknown blob` (PR 644, merged 2026-12-22).
+* **Safari on the release** (12-24, draft PR 787): a real Mac or iPhone check owed first ([`evidence`](../client/evidence/safari-draws-the-release.md) §6).
 * **The reviewed fixes gathered** (#679, 2026-12-22), with #699: in this branch; the list and its Out in
   `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 
@@ -97,8 +97,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
-* **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
-  `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
+* **The pair's contract T3**: the Rust ingest writes the pair, so T3 against `ingest.py` may never run; moving it is
+  open (2026-12-01).
 
 ## PRs
 
