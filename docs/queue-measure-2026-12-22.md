@@ -38,6 +38,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SAFARI-DRAWS-RELEASE-REVIEW | 12-24 00:14 | SAFARI-DRAWS-RELEASE done | blind, §Reviews; not merged | 12-24 16:00 |
 | PAINTER-START-LOST (appended by SAFARI-DRAWS-RELEASE, 12-24) | 12-24 02:16 | — | `claude/painter-start-lost`, a draft PR into `claude/release-v0` | 12-25 12:00 |
 | PAINTER-START-LOST-REVIEW | 12-24 02:16 | PAINTER-START-LOST done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-25 18:00 |
+| PAINTER-RESTORED-LIMITS (appended by PAINTER-START-LOST-REVIEW, 12-24) | 12-24 03:10 | — | `claude/painter-restored-limits` from `claude/painter-start-lost` 7145610c8, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| PAINTER-RESTORED-LIMITS-REVIEW | 12-24 03:10 | PAINTER-RESTORED-LIMITS done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-26 20:00 |
 | REPORTS-IN-SERVER-DESIGN (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/reports-in-server`, the ADR proposed, a draft PR | 12-24 12:00 |
 | REPORTS-IN-SERVER-DESIGN-REVIEW | 12-24 00:14 | REPORTS-IN-SERVER-DESIGN done | blind, §Reviews; not merged | 12-24 16:00 |
 | MAIN-BY-PR-BUILD (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/main-by-pr`, a draft PR into `claude/release-v0` | 12-25 12:00 |
@@ -5418,6 +5420,21 @@ whose `isContextLost()` is true and whose `getParameter` answers null; the page'
 by removing the check. Nothing on a runner; behaviour unchanged where the context lives.
 
 ### PAINTER-START-LOST-REVIEW
+
+Blind, §Reviews.
+
+### PAINTER-RESTORED-LIMITS (appended by PAINTER-START-LOST-REVIEW, 2026-12-24)
+
+*Seen* (`docs/queue/PAINTER-START-LOST-REVIEW/findings.md` M1, Node stubs, on `7145610c8` and on `claude/release-v0`): a context
+lost at `start` and restored later paints every frame as "over this GPU's largest texture, 0 pixels a side": `largest` is read
+once in `start`, after the loss throws, and the `webglcontextrestored` listener runs `prepare()` only. *Decides:* nothing; the
+painter works again after a restore whenever it was lost. *Plan, simplest first.* (1) The limits are read in `prepare()`, which
+`start` and the restore both run; `start`'s lost-context check stays before it; the line moves, nothing is added. (2) Only if (1)
+cannot hold, the restore handler reads them too. The test: in `client/paint/paint-worker.test.mjs`, a stub lost at start, then
+restored live, paints a small frame without error (the review's `restore-probe.mjs` is the shape); mutated by reading the limits
+in `start` again. Nothing on a runner; behaviour unchanged where the context lives.
+
+### PAINTER-RESTORED-LIMITS-REVIEW
 
 Blind, §Reviews.
 
