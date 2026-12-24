@@ -86,6 +86,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | APP-SHELL-PHONE-CELL-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-SHELL-PHONE-CELL done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
+| NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
+| NATIVE-KEEP-ALIVE-ARM-REVIEW (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24) | 12-24 21:20 | NATIVE-KEEP-ALIVE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 12-24: 0-RTT cannot run, the server refuses it) | 12-24 20:35 | NATIVE-TRANSPORT-DECISION-REVIEW done | a verdict in its status file, and only if it builds, `claude/zero-rtt-arm` from `claude/native-shared-switch-parts`, draft PR into it | 12-29 12:00 |
 | ZERO-RTT-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | ZERO-RTT-ARM done | blind, §Reviews; not merged | 12-29 20:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
@@ -6960,6 +6962,16 @@ Blind, §Reviews. Attack first any step where the phone's run would differ from 
 ### NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW
 
 Blind, §Reviews. Attack first whether arm `F` on the phone is the code `first-version.md` §5 ran.
+
+### NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 2026-12-24)
+
+*Found:* B3 of `docs/queue/PHONE-PLAN-NATIVE/page.md` asks for `E-os` with a QUIC keep-alive (the decision page's item 2) and the switch client has no keep-alive; and at `09deceb9c` the first version's arm `F` is `D1` flag for flag (`docs/queue/NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW/findings.md` M1), so `F` beside `D1` would run one arm twice. *Decides:* that N's arms are the three that differ.
+*Plan, simplest first.* (1) A `--keep-alive-ms` flag on the switch client setting quinn's `TransportConfig::keep_alive_interval` (off by default, so no other arm changes), its interval stated with its reason from `docs/native/evidence/quic-part-levers.md` §1.6 (under both peers' 30 s idle timeout; what it buys on a change is a packet on the new path while nothing is asked); the simplest form, nothing else. (2) Arm `E-os-ka` = `E-os` plus that flag in `phone.py`, bound like `E-os`, and `phone_test.py`'s first-version test extended to hold it equal to `E-os` but the flag. (3) The aarch64 client from CI with its SHA-256, and §5.3's build line moved to it (m1 of the findings: the phone's binding named as §5 never ran it). (4) B3 corrected in place: `F` is `D1` at the build; three arms (`D1`, `E-os`, `E-os-ka`), 3.6 GB and about 143 min (*derived*/*theory* from B3's per-arm figures); the short-sitting page's §Sitting 3 command given `--arms D1,E-os,E-os-ka`, run once against the fake adb.
+*Checked by:* a switch-client test that a connection idle past the interval sends a PING (mutated: no flag, no PING); the phone test mutated; emulation and stub behaviour only. Ends with the plain-prose explanation for the owner.
+
+### NATIVE-KEEP-ALIVE-ARM-REVIEW
+
+Blind, §Reviews. Attack first whether `E-os-ka` differs from `E-os` by the keep-alive alone, and whether the interval's reason holds against the server's idle timeout.
 
 ### ZERO-RTT-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
