@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 23:56 UTC
-heartbeat: 2026-12-24 00:18 UTC
+heartbeat: 2026-12-24 00:45 UTC
 by: WuyLBA2y
-outputs: claude/one-downloader-trial b2d73232d, PR 771
+outputs: claude/one-downloader-trial bba3db18b, PR 771
 
 ## Resume
 
+2026-12-24 00:45 UTC: 2026-12-24 00:45 UTC: rounds 0-11 pushed bba3db18b, every form wide; rounds 12-23 all forms running (FIRST=12 RUNS=12, same command); next: rule.py, then 24-35 on the wide forms
 2026-12-24 00:18 UTC: 2026-12-24 00:18 UTC: rounds 0-11 running (rows pushed b2d73232d); next: rule.py on recount-1224.jsonl, then FIRST=12 RUNS=12 FORMS=<wide forms> with the same command (caps DEEP18/LTE/LOSS 48, CLEAN 108)
 2026-12-24 00:07 UTC: 2026-12-24 00:07 UTC: pre-registered 12ff58838 on claude/one-downloader-trial; count started: rounds 0-11 all forms, OUT lab/one-bundle/rows/recount-1224.jsonl; cmd: cd /tmp/claude-0/tree (3c720971d + log.patch, built, demo-series + dbts_b1-one made) && TREE=/tmp/claude-0/tree DIR=demo-series ARMS=REL,PR,PRS,E CELLS=nearby:X,nearby:XJ FIRST=0 RUNS=12 OUT=... NODE_PATH=$(npm root -g) taskset -c 0-2 node lab/exact-pauses/run.mjs; then 12 more per wide form (caps DEEP18/LTE/LOSS 48, CLEAN 108)
 2026-12-23 23:57 UTC: 2026-12-23 23:57 UTC: claimed; tree /tmp/claude-0/tree at claude/pr-stop-on-leave 3c720971d (E fixed + PRS key); next: fixtures (lab/av1/fetch_data.sh dbts_b1, ingest/tools.sh, scripts/demo-series.sh demo-series dbts_b1, one-bundle), servers built lab-levers with log.patch, then the rounds for LOSS/CLEAN pre-registered on claude/one-downloader-trial before the count
