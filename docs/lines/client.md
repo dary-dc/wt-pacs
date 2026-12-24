@@ -19,7 +19,7 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 12-02); the page view's last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
@@ -46,7 +46,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 | PR | what |
 | --- | --- |
-| #797 | a context lost at start named lost; review owed |
+| #797 | a context lost at start named so; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | the demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
@@ -66,7 +66,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Owed runs
 
-* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 2026-12-22, theory): the lab's
+* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 12-22, theory): the lab's
   one-connection C (`claude/exact-race-run` `6941f78f6`) re-run under BBR (the relay's too) against A and A with the pause's adopted arm, on the
   pause's tree, after the pause's verdict; nothing to build first.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
@@ -88,7 +88,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   Firefox and WebKitGTK ([`report-plan.md`](../client/evidence/report-plan.md)); the visit report's delivery by how a
   page ends on each engine ([`telemetry-in-production.md`](../adr/telemetry-in-production.md) §5).
 * **The delivery comparison** ([the design](../client/design.md) §Open; no protocol yet). Theory only
-  ([`link-profiles.md`](../transport/link-profiles.md), 2026-11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
+  ([`link-profiles.md`](../transport/link-profiles.md), 11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
   wire-bound below ~470–660 if its unmeasured phone decode keeps the cloud's ratio; that decode is the first phone cell.
 * A wake before `l` asks (its phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
 * **Local**: PHONE-PROBE-RUN (the phone's AV1 codec list, whether `logcat` names the component and `adb` reads
