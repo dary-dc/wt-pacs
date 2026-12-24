@@ -1,0 +1,21 @@
+round	arm	ok	rcvbuf_errors	relay_far_drops	other_socket_drops
+1	after 778ede970	True	0	0	0
+1	before 49d5e43e4	False	96	96	0
+2	before 49d5e43e4	True	85	85	0
+2	after 778ede970	True	0	0	0
+3	before 49d5e43e4	True	96	96	0
+3	after 778ede970	True	0	0	0
+4	before 49d5e43e4	True	85	85	0
+4	after 778ede970	False	0	0	0
+5	after 778ede970	True	0	0	0
+5	before 49d5e43e4	True	85	85	0
+6	before 49d5e43e4	True	95	95	0
+6	after 778ede970	True	0	0	0
+7	after 778ede970	True	0	0	0
+7	before 49d5e43e4	True	85	85	0
+8	after 778ede970	True	0	0	0
+8	before 49d5e43e4	False	85	85	0
+9	after 778ede970	False	0	0	0
+9	before 49d5e43e4	True	85	85	0
+10	after 778ede970	True	0	0	0
+10	before 49d5e43e4	True	85	85	0

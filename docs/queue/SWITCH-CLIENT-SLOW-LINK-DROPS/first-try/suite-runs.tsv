@@ -1,0 +1,7 @@
+round	arm	ok	rcvbuf_errors	seconds	failed
+1	after 778ede970	False	70367	30.5	run::tests::a_dark_path_under_a_fast_pace_is_a_change,run::tests::a_frame_slower_than_the_silence_is_no_change
+1	before 49d5e43e4	True	191126	15.8	-
+2	after 778ede970	False	64436	30.4	run::tests::a_dark_path_under_a_fast_pace_is_a_change,run::tests::a_frame_slower_than_the_silence_is_no_change
+2	before 49d5e43e4	True	203100	18.0	-
+3	before 49d5e43e4	True	210306	15.7	-
+3	after 778ede970	False	85593	32.6	run::tests::a_dark_path_changes_once_per_silence,run::tests::a_dark_path_under_a_fast_pace_is_a_change
