@@ -304,7 +304,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 4; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 5; a line of 4 (to 2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
@@ -338,8 +338,28 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `device.renderer` | `hardware`/`software` | painted on a GPU or not; never the renderer's name |
 | `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
+| `breaks` | `[ms, cause, detail, owed, ms]` each | each end of the visit's session and each change of network the page hears, in order: ms from the page's module running, its cause and detail (below), whether the reader's frame had no picture on screen (`owed`: none yet, or a step or the cine still waiting), and ms until the next picture painted after it, kept for an owed one only, `null` until painted. Before steps in the line, so never cut by them |
+| `breaksLeftOut` | count | breaks past the first 64 (`MOST_BREAKS`), counted, not kept |
 
-**Never in it**: pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
+**A break's cause**, as the page can know it (schema 5, 2026-12-24); the downloader sees a session's end, the page the rest:
+
+| cause | when | detail |
+| --- | --- | --- |
+| `closed` | the session was found closed under the page: at once with a frame owed, at the next ask when idle (its time is then the ask's) | the close's code, `null` where none reached the page |
+| `silent` | no byte for the stall's wait (3 s, doubled at each in a row) while a frame was owed, so the session was dropped and re-dialled; its time is the stall's end, so the reader's wait began earlier | `null` |
+| `offline`, `online` | the window's events | `null` |
+| `type` | the connection's type changed (`navigator.connection.type`, Chromium on Android; desktop Chromium, Firefox and Safari have none) | the new type, one of the API's words, else `other` |
+| `back` | the page visible again after hidden | ms hidden |
+
+**What a page cannot tell apart** (*theory*, from the code and `docs/WIRE.md` §Refusing a series): over WebTransport the server's close code
+never reaches the page (measured 2026-10-26, Chromium 153: "Connection lost.", no code), so a server's restart, the idle timeout and a
+path the browser saw fail are each `closed` with `null`; over the WebSocket the code is there (1006 for a socket that dropped, the
+refusals' 1 to 5). `silent` is any path gone dark: a change of network the browser announced nothing for, a NAT rebinding, a crashed
+server, Safari's stalled WebTransport. A `type`, `offline` or `back` just before a `closed` or `silent` names the likely cause; nothing
+proves it. A change of network with no event and no frame owed leaves no break until the next ask finds the session closed, or none at
+all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
+
+**Never in it**: an address or a network's name (a break holds a connection's type at most), pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
 
 **Of the view's counts, every one is in it** since schema 4: `decodedBehind`, the store's write queue's peak and the frames over the
