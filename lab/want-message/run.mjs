@@ -83,13 +83,15 @@ function watch() {
   });
 }
 
-/** The server's tally of the session that ended last, from its log past `from`. */
-function written(from) {
-  const lines = readFileSync(SERVER_LOG, "utf8").slice(from).split("\n").filter((l) => l.includes("session written"));
-  const last = lines.at(-1);
-  if (!last) return null;
-  const field = (k) => Number(last.match(new RegExp(`${k}=(\\d+)`))?.[1]);
-  return { frames: field("frames"), bytes: field("bytes"), framesTwice: field("frames_twice"), bytesTwice: field("bytes_twice"), sessions: lines.length };
+/** The server's tally of each session that ended past `from` in its log, once one has; a session ends when its peer goes. */
+async function written(from) {
+  for (let k = 0; k < 300; k++) {
+    const lines = readFileSync(SERVER_LOG, "utf8").slice(from).replace(/\x1b\[[0-9;]*m/g, "").split("\n").filter((l) => l.includes("session written"));
+    const field = (l, key) => Number(l.match(new RegExp(` ${key}=(\\d+)`))?.[1]);
+    if (lines.length) return lines.map((l) => ({ frames: field(l, "frames"), bytes: field(l, "bytes"), framesTwice: field(l, "frames_twice"), bytesTwice: field(l, "bytes_twice") }));
+    await new Promise((ok) => setTimeout(ok, 100));
+  }
+  return null;
 }
 
 async function visit(arm, link, cell) {
@@ -149,7 +151,7 @@ async function visit(arm, link, cell) {
       for (let k = 0; k < 500 && !globalThis.__telemetry; k++) await new Promise((ok) => setTimeout(ok, 10));
       const m = globalThis.__telemetry;
       const v = m?.value ?? m?.result ?? m;
-      return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, asked: v.asked }));
+      return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent }));
     });
   } catch (e) {
     row.error = e.message.split("\n")[0];
@@ -157,8 +159,7 @@ async function visit(arm, link, cell) {
     await browser.close();
   }
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
-  await new Promise((ok) => setTimeout(ok, 500));
-  row.written = written(logFrom);
+  row.written = await written(logFrom);
   row.void = /VOID/.test(tally);
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];
   return row;
@@ -171,8 +172,8 @@ for (let k = FIRST; k < FIRST + RUNS; k++) {
       for (const arm of order(UNITS, k)) {
         const row = { round: k, prev, t: new Date().toISOString(), ...(await visit(arm, link, cell)) };
         appendFileSync(OUT, JSON.stringify(row) + "\n");
-        const w = row.written;
-        process.stderr.write(`${k} ${link} ${cell} ${arm}: fill ${row.fillMs?.toFixed?.(0)} last ${row.steps?.at(-1)} written ${w?.bytes} twice ${w?.bytesTwice} asked ${JSON.stringify(row.telemetry?.asked)} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
+        const w = row.written?.[0];
+        process.stderr.write(`${k} ${link} ${cell} ${arm}: fill ${row.fillMs?.toFixed?.(0)} last ${row.steps?.at(-1)} written ${w?.bytes} twice ${w?.bytesTwice} sent ${JSON.stringify(row.telemetry?.sent)} ${row.void ? "VOID " : ""}${row.error ?? ""}\n`);
         prev = arm;
       }
     }

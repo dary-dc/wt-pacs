@@ -53,7 +53,10 @@ reader's of `dbts_b1`; the cloud container's times are quoted only between inter
 **Measured, each visit.** The wait of each step (input to its frame shown); messages and bytes up, by kind (the
 downloader's tally of what it sent, the 4 B length counted); the server's frames and frame bytes written in the
 session and, of them, written more than once (a lab tally in the pipeline, logged at the session's end). **Bytes
-sent for each byte needed**, x, is frame bytes written over the bytes of the distinct frames written.
+sent for each byte needed**, x, is frame bytes written over the frame bytes the downloader took (its `arrivals`:
+each frame once, a copy that lands after it is dropped). *Amended 2026-12-24 before the counted rows:* the protocol
+first divided by the distinct frames written; a smoke visit (A, JUMP) wrote 21 distinct frames of which the
+downloader took 17, so that ratio would hide frames written and never taken.
 
 **Predictions** (*theory*):
 

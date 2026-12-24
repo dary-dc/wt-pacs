@@ -272,11 +272,28 @@ export abstract class FrameSession {
     onFrame: (f: FrameResult) => void,
     onError: (frameIndex: number, reason: string) => void,
   ): number {
-    const askMs = performance.now();
     const pending = new Set<number>();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+
+  private arm(pending: Set<number>, onFrame: (f: FrameResult) => void, onError: (frameIndex: number, reason: string) => void): number {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+
+  /** Lab only: the frames of `order`'s inclusive ranges, pushed as a fill is; replaces the last. docs/transport/evidence/want-on-the-wire.md */
+  want(
+    order: [number, number][],
+    onFrame: (f: FrameResult) => void,
+    onError: (frameIndex: number, reason: string) => void = () => {},
+  ) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = new Set<number>();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {});
   }
 
   async endStream() {

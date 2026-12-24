@@ -205,11 +205,24 @@ var FrameSession = class {
     return askMs;
   }
   armFill(from, to, onFrame, onError) {
-    const askMs = performance.now();
     const pending = /* @__PURE__ */ new Set();
     for (let i = from; i <= to; i++) pending.add(i);
+    return this.arm(pending, onFrame, onError);
+  }
+  arm(pending, onFrame, onError) {
+    const askMs = performance.now();
     this.fill = { pending, askMs, onFrame, onError };
     return askMs;
+  }
+  /** Lab only: the frames of `order`'s inclusive ranges, pushed as a fill is; replaces the last. docs/transport/evidence/want-on-the-wire.md */
+  want(order, onFrame, onError = () => {
+  }) {
+    if (this.closedReason) throw new Error(`session unavailable: ${this.closedReason}`);
+    const pending = /* @__PURE__ */ new Set();
+    for (const [a, b] of order) for (let i = a; a <= b ? i <= b : i >= b; i += a <= b ? 1 : -1) pending.add(i);
+    this.arm(pending, onFrame, onError);
+    this.sendFod({ op: "want", order }).catch(() => {
+    });
   }
   async endStream() {
     this.fill = null;

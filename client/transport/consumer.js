@@ -40,6 +40,7 @@ export const LAB_KEYS = {
   transportFileOnFailure: "boolean: the transport file read after a failed dial, not before each re-dial",
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
+  wantOnWire: "boolean: the want sent as one `want` message, not as asks and runs",
 };
 
 export class DownloaderClient {
