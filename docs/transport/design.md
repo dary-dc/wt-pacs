@@ -76,7 +76,7 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 
 * **BBR's min-RTT clock from the connection's start** (a build-time quinn-proto patch). Options: today's quinn, which
   enters ProbeRtt at every new connection's and moved path's first acknowledgements, or the patch. Theory: the patch
-  removes that pause and changes nothing after it. Evidence so far: the browser's late first image gone on two shaped
+  removes that pause and changes nothing after it but Startup's overshoot, which starts sooner with more in flight. Evidence so far: the browser's late first image gone on two shaped
   cells, the native client's slow first frame gone emulated (**measured**, two lab-only studies); against the release's
   build on a shallow queue and on 1 % loss, first image ~200 ms and fill 20 % sooner, but 0.03–0.11 more bytes sent for
   each byte needed than the release's 1.28–1.37×: not recommended as is (**measured**, one runner, 40 ms). Decides: the
