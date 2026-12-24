@@ -10,7 +10,7 @@ from pathlib import Path
 
 LINKS = ["clean", "r1", "bursts", "police"]
 ORDERS = {"main": LINKS, "second": ["clean", "police"], "hold": ["clean"], "trace": LINKS, "tunnel": ["clean"]}
-MINUTES = {"smoke": 60, "pilot": 120, "counted": 355, "fix": 120, "tunnel-smoke": 60, "tunnel": 200}
+MINUTES = {"smoke": 60, "pilot": 120, "counted": 355, "fix": 120, "tunnel-smoke": 60, "tunnel": 200, "check": 120}
 
 
 def jobs(plan):
@@ -35,7 +35,10 @@ def jobs(plan):
     if mode in ("tunnel-smoke", "tunnel"):  # nginx's WebSocket tunnel, page §A5
         rounds = "1" if mode == "tunnel-smoke" else "6"
         return [{"name": f"{mode} clean", "args": ["--link", "clean", "--order", "tunnel", "--run", mode, "--sessions", "16", "--rounds", rounds, *page]}]
-    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, counted, fix, tunnel-smoke or tunnel")
+    if mode == "check":  # both paths' vanished reader, two rounds, on a gathered tree
+        return [{"name": "hold clean check", "args": ["--link", "clean", "--order", "hold", "--run", "check", "--sessions", "16", "--arms", "WS,WT", "--rounds", "2", *page]},
+                {"name": "tunnel clean check", "args": ["--link", "clean", "--order", "tunnel", "--run", "check", "--sessions", "16", "--rounds", "2", *page]}]
+    raise SystemExit(f"plan.json: mode {mode!r}: off, smoke, pilot, counted, fix, tunnel-smoke, tunnel or check")
 
 
 def main(path):
