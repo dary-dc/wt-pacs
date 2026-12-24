@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 04:52 UTC
-heartbeat: 2026-12-24 04:52 UTC
+heartbeat: 2026-12-24 04:56 UTC
 by: g44WZbfr
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decided: whether `413fb5533`/`90f00f177` close B1 and m1–m6 of `SIMPLIFY-SEARC
 
 ## Resume
 
+2026-12-24 04:56 UTC: 2026-12-24 04:56 UTC: findings at docs/queue/SIMPLIFY-SEARCH-12-24-FIX-REVIEW/findings.md (B1, m1-m6 closed; n1-n3 carried); ONE-SERVER-PAIR appended; next: done
 2026-12-24 04:52 UTC: claimed. Next: the brief.
 
 ## Result
