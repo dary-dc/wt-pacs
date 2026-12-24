@@ -1,0 +1,55 @@
+# The switch client for the phone, built for aarch64-linux-android as lab/switch-client/README.md §Android does,
+# with its sha256 in the job summary and the binary as an artifact, at the tip that holds the first version's
+# make-before-break (docs/native/evidence/native-migration.md §5.3). Nothing runs on a phone here.
+name: switch-client-android-first-version
+
+on:
+  push:
+    branches: [claude/native-first-version-phone-arm]
+    paths:
+      - .github/workflows/switch-client-android-first-version.yml
+      - lab/switch-client/**
+      - client/native/**
+      - lab/Cargo.lock
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target aarch64-linux-android
+          rustup default "$RUST_VERSION"
+      - name: build
+        run: |
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/27.* | sort -V | tail -1)
+          echo "NDK $(grep Pkg.Revision "$ndk/source.properties")" | tee -a "$GITHUB_STEP_SUMMARY"
+          bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+          cd lab
+          CC_aarch64_linux_android=$bin/aarch64-linux-android24-clang AR_aarch64_linux_android=$bin/llvm-ar \
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$bin/aarch64-linux-android24-clang \
+            cargo build --locked --release -p switch-client --target aarch64-linux-android
+      - name: checksum
+        run: |
+          mkdir out && cp target/aarch64-linux-android/release/switch-client out/
+          file out/switch-client
+          echo "commit $GITHUB_SHA rust $RUST_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+          (cd out && sha256sum switch-client | tee switch-client.sha256) | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: switch-client-aarch64-linux-android
+          path: out/

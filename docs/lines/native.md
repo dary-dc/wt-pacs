@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the shared switch parts, their fix, the lab suite under load), 2026-12-23 (the first version's design, its protocol's fix and its emulated trial), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-24 (the phone's arm and build, the shared parts, their fix, the suite under load), 2026-12-23 (the first version, its trial), 2026-12-22 (the studies gathered, #624; the harness, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -19,8 +19,7 @@ only where it beats the browser on a measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
-* **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
-  closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
+* **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row; the aarch64 build in CI.
 
 * **The first version across a network change** (2026-12-23, `claude/native-first-version`, PR 753): reconnect,
   make-before-break where the old path lives, no move ([`../native/design.md`](../native/design.md) §First version).
@@ -38,6 +37,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   (§6), the lab's relays (§7; the slow-link relay's drops, 0 loaded since `496d2799b`, §7.5; the native silence test's second silence was those drops, §7.3; the reconnect test's third dial a 300 ms silence under load, now 3 s, §7.4; its port race the server's fix); CI's gate on
   `claude/release-native-shared-switch-parts`.
   The fixes' blind reviews next.
+  The phone's D1 is the first version's make-before-break (`claude/native-first-version-phone-arm`, draft PR into
+  it); its build `09deceb9c`'s, CI run 51666172183 (`native-migration.md` §5.3). Its blind review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
