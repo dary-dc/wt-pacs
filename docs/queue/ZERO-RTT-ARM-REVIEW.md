@@ -4,6 +4,17 @@ heartbeat: 2026-12-24 21:17 UTC
 by: Ed6bKpw2
 outputs: (none yet)
 
+## Plan
+
+Decided: whether ZERO-RTT-ARM's verdict (no 0-RTT arm for N, nothing built) holds. No server change was made, so the replay attack
+is turned on the change the verdict declines and on decision §3's replay sentence.
+(1) Every quote found verbatim at its pin (`decision.md` §3 at `985f1eb9a`, `reconnect-0rtt` §(e) at `d90d0e217`) and §3 unchanged by
+its review's findings. (2) The server refuses 0-RTT today: read in `server/src` (tickets' early data, `into_0rtt`, the replay filter).
+(3) Replay: what a replayed early-data read could do on this server (reads only? any state a read moves: cache, metrics, admission,
+session), and whether "a disk read and at most three times its bytes" holds. (4) The derived numbers recomputed (3.3 KB budget vs
+first frame, one R as 2–8 % of 1.43–2.65 s). (5) The refuter named and whether N's direction (migrate or dial ahead) is what the
+decision page says. Checked by: the quotes and code lines cited with paths. Ends with fix rows or no blocker; not merged.
+
 ## Resume
 
 2026-12-24 21:17 UTC: claimed. Next: the brief.
