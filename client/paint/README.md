@@ -69,7 +69,7 @@ paint rejects, the canvas is cleared to black so the frame before does not stand
 line shows the reason. Before 2026-12-01 the upload failed silently and the canvas showed nothing, unexplained.
 
 **No WebGL2, or a lost context.** The painter reports `lost` with the reason (`onLost`, a rejected
-`renderer`) and draws nothing. There is no fallback renderer.
+`renderer`) and draws nothing; a context already lost when the painter starts is named so, before any of its limits is read. There is no fallback renderer.
 
 ## What is proved, on which renderer
 

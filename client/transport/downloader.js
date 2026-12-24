@@ -1087,8 +1087,10 @@ async function command(e) {
       return;
     }
     if (m.kind === "want") {
+      // Set in its place among the acks, before any wait: set after a dial, it asks again what was acked meanwhile. docs/client/evidence/nearby-small-window.md
+      setWant(m.indices, m.decodeFirst);
       await live();
-      return void setWant(m.indices, m.decodeFirst);
+      return void serveWant();
     }
     if (m.kind === "check") return void watch();
     if (m.kind === "telemetry") return void toConsumer({ kind: "telemetry", link: (await session?.link?.()) ?? null, arrivals: { ...arrivals }, resumedAt: [...resumedAt], recycledAt: [...recycledAt] });

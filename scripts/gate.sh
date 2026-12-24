@@ -101,8 +101,9 @@ if part product; then
   step "repo: no personal path in a tracked file"
   run 1 scripts/check_personal_paths.sh
 
-  step "quinn: the GSO patch of the default build still applies to crates.io quinn"
+  step "quinn: the GSO patch of the default build still applies to crates.io quinn, and a diff --git patch under target/"
   run 1 scripts/patch_crate.sh quinn --check
+  run 1 bash scripts/patch_crate_test.sh
 
   step "deploy: the server's seccomp profile is Docker's pinned default plus io_uring, nothing else"
   run 1 bash deploy/seccomp-uring.sh --check
@@ -123,7 +124,7 @@ if part product; then
   step "deploy: the web host keeps visit reports unless VISIT_REPORTS=0, and refuses any other value"
   run 1 sh deploy/entrypoint_test.sh
 
-  step "deploy: the web host keeps a report of schema 1 to 4, never an automated visit's"
+  step "deploy: the web host keeps a report of schema 1 to 5, never an automated visit's"
   run 1 "$PYTHON" deploy/visit_kept_test.py
 
   step "deploy: both servers serve the WebSocket under compose.yml, alone and with compose.host.yml, the pair's profile on"
@@ -175,6 +176,7 @@ if part product; then
   run 1 python3 server/dev-server.test.py
   run 1 bash server/scripts/gen_dev_cert_test.sh
   run 1 node client/paint/voi.test.mjs
+  run 1 node client/paint/paint-worker.test.mjs
   run 1 node client/view/controller.test.mjs
   run 1 node client/view/window.test.mjs
   run 1 node client/viewer/list.test.mjs

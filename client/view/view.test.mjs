@@ -193,6 +193,17 @@ test("the booted view worker is the one started", () => {
   assert.equal(booted.sent[0].kind, "start");
 });
 
+/** A lab's ask for the cine's paints rides the view worker's start; the product's start asks none. */
+test("the cine's log is asked only by a lab, at start", () => {
+  const started = (lab) => {
+    const booted = View.boot();
+    new View(booted, canvas, { meta: { frameCount: 3 }, decode: Infinity, size: {}, emit: () => {}, lab });
+    return booted.sent[0].lab.logCine;
+  };
+  assert.equal(started(undefined), undefined);
+  assert.equal(started({ logCine: true }), true);
+});
+
 /** A step wraps around the series, and the view worker is sent the wrapped index. */
 test("a step wraps and is the view worker's show", () => {
   const { view, worker } = rig();

@@ -72,10 +72,14 @@ export function openingWant(n, { decode, keepMs }, w, g = 1) {
   return order.slice(0, decodedCount(order, Math.min(decode, w), g));
 }
 
-/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB; a sample is one byte at 8 bits or in colour, else two. */
-export function memoryWindow({ width, height, channels = 1, bitsStored }) {
-  const sample = channels === 3 || bitsStored <= 8 ? 1 : 2;
-  const w = Math.floor(VIEW_MEMORY / (width * height * channels * sample));
+/** A whole decoded frame's bytes, NaN where the metadata has no size: a sample is one byte at 8 bits or in colour, else two. */
+export function decodedBytes({ width, height, channels = 1, bitsStored }) {
+  return width * height * channels * (channels === 3 || bitsStored <= 8 ? 1 : 2);
+}
+
+/** The memory window a view holds by default, in frames: the series' whole decoded frames that fit in 256 MiB. */
+export function memoryWindow(meta) {
+  const w = Math.floor(VIEW_MEMORY / decodedBytes(meta));
   // Metadata without the frame's size bounds nothing.
   return Number.isNaN(w) ? Infinity : w;
 }

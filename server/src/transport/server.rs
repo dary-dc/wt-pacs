@@ -60,6 +60,10 @@ pub struct ServeConfig {
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
+    /// Every WebSocket dial comes through a proxy that names its reader in `X-Real-IP`, the address admission
+    /// counts; a dial without one is refused. Only for a listener no reader reaches directly. deploy/README.md
+    #[arg(long, default_value_t = false, requires = "websocket")]
+    pub websocket_behind_proxy: bool,
     /// Also offer `wt-pacs/1`, the paused native client's raw QUIC, beside `h3`. docs/WIRE.md §The raw QUIC mapping
     #[arg(long, default_value_t = false)]
     pub raw_quic: bool,
@@ -86,12 +90,12 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
     let config = lab_levers::apply(config);
     let identity = Identity::load_pemfiles(&config.cert_pem, &config.key_pem)
         .await
-        .with_context(|| format!("load TLS identity from {}", config.cert_pem.display()))?;
+        .with_context(|| format!("load TLS identity from {} and {}", config.cert_pem.display(), config.key_pem.display()))?;
     let cert_sha256 = cert_sha256_hex(&identity)?;
 
     let (endpoint, bound) = build_endpoint(&config, &identity)?;
     let websocket = if config.websocket {
-        Some(websocket::bind(config.bind, config.wt_port, &config.cert_pem, &config.key_pem).await?)
+        Some(websocket::bind(config.bind, config.wt_port, &identity)?)
     } else {
         None
     };
@@ -112,8 +116,7 @@ pub async fn run_server(config: ServeConfig, stop: impl Future<Output = ()>) -> 
         (None, None) => anyhow::bail!("--series or --root"),
     };
 
-    let ws_user_timeout = websocket.as_ref().and_then(|(listener, _)| websocket::user_timeout(listener));
-    banner::print(&config, &series, &bound, &cert_sha256, ws_user_timeout);
+    banner::print(&config, &series, &bound, &cert_sha256);
     let sessions = Sessions::new(&config, series);
     if let Some((listener, tls)) = websocket {
         tokio::spawn(websocket::serve(listener, tls, sessions.clone()));
@@ -173,6 +176,7 @@ pub(super) struct Sessions {
     read_mode: ReadMode,
     pub(super) opening_ask: bool,
     pub(super) origins: Origins,
+    pub(super) websocket_behind_proxy: bool,
     #[cfg(feature = "lab-levers")]
     pub(super) lab: SessionLevers,
     #[cfg(feature = "telemetry")]
@@ -192,6 +196,7 @@ impl Sessions {
             read_mode,
             opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
+            websocket_behind_proxy: config.websocket_behind_proxy,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -277,17 +282,8 @@ fn cert_sha256_hex(identity: &Identity) -> Result<String> {
         .collect())
 }
 
-/// One endpoint for every ALPN offered, configured as wtransport's `ServerConfigBuilder::build` does. Binds are
-/// tried in order: a host without an IPv6 stack refuses the dual-stack socket, so IPv4 any follows it.
+/// One endpoint for every ALPN offered, configured as wtransport's `ServerConfigBuilder::build` does.
 fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::Endpoint, String)> {
-    let port = config.wt_port;
-    let binds = match config.bind {
-        Some(ip) => vec![(SocketAddr::new(ip, port), false, ip.to_string())],
-        None => vec![
-            (SocketAddr::new(Ipv6Addr::UNSPECIFIED.into(), port), true, "[::] dual-stack".to_string()),
-            (SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), port), false, "0.0.0.0 (IPv4 fallback: no dual-stack)".to_string()),
-        ],
-    };
     let mut tls = wtransport::tls::server::build_default_tls_config(identity.clone_identity());
     tls.alpn_protocols.push(PROBE_ALPN.to_vec());
     if config.raw_quic {
@@ -296,28 +292,46 @@ fn build_endpoint(config: &ServeConfig, identity: &Identity) -> Result<(quinn::E
     let mut quic = quinn::ServerConfig::with_crypto(Arc::new(quinn::crypto::rustls::QuicServerConfig::try_from(tls)?));
     quic.transport_config(Arc::new(config.tuning.to_transport_config()?));
     quic.migration(true);
+    bind_any(config.bind, config.wt_port, "QUIC endpoint", |addr, dual_stack| {
+        let socket = unbound_socket(addr, dual_stack, socket2::Type::DGRAM)?;
+        socket.bind(&addr.into())?;
+        quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket.into(), Arc::new(quinn::TokioRuntime))
+    })
+}
+
+/// Binds `ip`, or else `[::]` dual-stack and then IPv4 any, and names what bound: a host without an IPv6 stack
+/// refuses the dual-stack socket.
+pub(crate) fn bind_any<T>(
+    ip: Option<IpAddr>,
+    port: u16,
+    what: &str,
+    bind: impl Fn(SocketAddr, bool) -> std::io::Result<T>,
+) -> Result<(T, String)> {
+    let binds = match ip {
+        Some(ip) => vec![(SocketAddr::new(ip, port), false, ip.to_string())],
+        None => vec![
+            (SocketAddr::new(Ipv6Addr::UNSPECIFIED.into(), port), true, "[::] dual-stack".to_string()),
+            (SocketAddr::new(Ipv4Addr::UNSPECIFIED.into(), port), false, "0.0.0.0 (IPv4 fallback: no dual-stack)".to_string()),
+        ],
+    };
     let mut binds = binds.into_iter().peekable();
     while let Some((addr, dual_stack, label)) = binds.next() {
-        let endpoint = bind_udp(addr, dual_stack).and_then(|socket| {
-            quinn::Endpoint::new(quinn::EndpointConfig::default(), Some(quic.clone()), socket, Arc::new(quinn::TokioRuntime))
-        });
-        match endpoint {
-            Ok(endpoint) => return Ok((endpoint, label)),
-            Err(err) if binds.peek().is_some() => warn!(%err, "{label} bind failed; trying the next"),
-            Err(err) => return Err(err).with_context(|| format!("QUIC endpoint on {label}, port {port}")),
+        match bind(addr, dual_stack) {
+            Ok(bound) => return Ok((bound, label)),
+            Err(err) if binds.peek().is_some() => warn!(%err, "{what}: {label} bind failed; trying the next"),
+            Err(err) => return Err(err).with_context(|| format!("{what} on {label}, port {port}")),
         }
     }
     unreachable!("the last bind returns its own error")
 }
 
-fn bind_udp(addr: SocketAddr, dual_stack: bool) -> std::io::Result<std::net::UdpSocket> {
-    use socket2::{Domain, Protocol, Socket, Type};
-    let socket = Socket::new(Domain::for_address(addr), Type::DGRAM, Some(Protocol::UDP))?;
+pub(crate) fn unbound_socket(addr: SocketAddr, dual_stack: bool, ty: socket2::Type) -> std::io::Result<socket2::Socket> {
+    use socket2::{Domain, Socket};
+    let socket = Socket::new(Domain::for_address(addr), ty, None)?;
     if dual_stack {
         socket.set_only_v6(false)?;
     }
-    socket.bind(&addr.into())?;
-    Ok(socket.into())
+    Ok(socket)
 }
 
 /// The ALPN TLS chose routes the session: `docs/native/README.md` §8.1.
@@ -577,6 +591,10 @@ mod tests {
     }
 
     impl Fixture {
+        async fn identity(&self) -> Identity {
+            Identity::load_pemfiles(&self.cert_pem, &self.key_pem).await.expect("identity")
+        }
+
         fn new(frames: u32) -> Self {
             static N: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
             let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -601,6 +619,7 @@ mod tests {
                 admission: AdmissionLimits::default(),
                 opening_ask: false,
                 websocket: false,
+                websocket_behind_proxy: false,
                 raw_quic: false,
                 allow_origins: Vec::new(),
                 #[cfg(feature = "lab-levers")]
@@ -817,6 +836,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: false,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             #[cfg(feature = "telemetry")]
@@ -1347,7 +1367,7 @@ mod tests {
         let sessions = plain_sessions(&fx.series);
         let localhost = Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
         let (listener, tls) =
-            websocket::bind(localhost, 0, &fx.cert_pem, &fx.key_pem).await.expect("bind");
+            websocket::bind(localhost, 0, &fx.identity().await).expect("bind");
         let port = listener.local_addr().expect("addr").port();
         let server = tokio::spawn(async move {
             let (tcp, _) = listener.accept().await.expect("accept");
@@ -1518,6 +1538,20 @@ mod tests {
         client(pinned(cert_hash)).connect(request).await
     }
 
+    /// A WebSocket upgrade naming `reader` in `X-Real-IP`, as a proxy sends it: the socket, or the status it was refused with.
+    async fn ws_naming(port: u16, cert_pem: &Path, reader: Option<&str>) -> Result<Ws, u16> {
+        use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+        let mut request = format!("wss://localhost:{port}/").into_client_request().expect("request");
+        if let Some(reader) = reader {
+            request.headers_mut().insert("x-real-ip", reader.parse().expect("header"));
+        }
+        match tokio_tungstenite::client_async(request, ws_tls(port, cert_pem).await).await {
+            Ok((ws, _)) => Ok(ws),
+            Err(Error::Http(response)) => Err(response.status().as_u16()),
+            Err(err) => panic!("the upgrade failed short of a status: {err}"),
+        }
+    }
+
     /// The status a WebSocket upgrade sending `origin` is answered with.
     async fn ws_status_from(port: u16, cert_pem: &Path, origin: &str) -> u16 {
         use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
@@ -1622,7 +1656,40 @@ mod tests {
         let panic = ended.expect("the race outlived the server's end").expect_err("the server's end passed");
         let why = panic.into_panic();
         let why = why.downcast_ref::<String>().cloned().unwrap_or_default();
-        assert!(why.contains(&format!("WebSocket listener on TCP port {port}")), "the test failed with {why:?}");
+        assert!(why.contains(&format!("WebSocket listener (TCP) on 127.0.0.1, port {port}")), "the test failed with {why:?}");
+    }
+
+    /// **Both listeners serve the one certificate read at start**: the WebSocket's TLS presents the
+    /// leaf whose hash QUIC's pinned handshake accepts.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn quic_and_the_websocket_present_one_certificate() {
+        use sha2::{Digest, Sha256};
+        let fx = Fixture::new(1);
+        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(10)).await;
+        against(server, async {
+            let quic = dial_from(fx.port, fx.cert_hash, "http://127.0.0.1:8765").await;
+            assert!(quic.is_ok(), "QUIC refused the pinned hash: {:?}", quic.err());
+            let tls = ws_tls(fx.port, &fx.cert_pem).await;
+            let leaf = tls.get_ref().1.peer_certificates().and_then(|chain| chain.first()).expect("a leaf").clone();
+            assert_eq!(<[u8; 32]>::from(Sha256::digest(leaf.as_ref())), fx.cert_hash);
+        })
+        .await;
+    }
+
+    /// **A key file with no key fails the start once, naming that file**, before any listener binds.
+    #[tokio::test]
+    async fn a_key_file_without_a_key_fails_the_start_naming_it() {
+        let fx = Fixture::new(1);
+        let key_pem = fx.dir.join("no-key.pem");
+        std::fs::write(&key_pem, "").expect("empty key file");
+        let ended = tokio::time::timeout(Duration::from_secs(5), run_server(ServeConfig { websocket: true, key_pem: key_pem.clone(), ..fx.config() }))
+            .await
+            .expect("the start hung");
+        let why = format!("{:#}", ended.expect_err("the start passed"));
+        assert!(why.contains(&key_pem.display().to_string()), "{why}");
+        assert_eq!(why.matches("no private key").count(), 1, "{why}");
+        assert!(std::net::UdpSocket::bind(("127.0.0.1", fx.port)).is_ok(), "QUIC bound before the key was read");
     }
 
     /// **A stop closes every session with the server's code.** The server's runtime ends when
@@ -1673,6 +1740,57 @@ mod tests {
             assert!(matches!(read, Ok(0) | Err(_)), "a WebSocket past the bound read {read:?}");
             first.close(VarInt::from_u32(0), b"");
             dial(fx.port, fx.cert_hash, "").await;
+        })
+        .await;
+    }
+
+    /// **Behind a proxy each reader it names is bounded by its own address**: every dial comes from the
+    /// proxy's one address, yet with two places a reader a third from one named reader is refused (503)
+    /// while another named reader is admitted, and a dial naming no reader is refused (400).
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn behind_a_proxy_each_named_reader_is_bounded_by_its_own_address() {
+        let fx = Fixture::new(1);
+        let two = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 2 };
+        let config = ServeConfig { admission: two, websocket: true, websocket_behind_proxy: true, ..fx.config() };
+        let server = tokio::spawn(run_server(config));
+        against(server, async {
+            let dial = |reader| ws_naming(fx.port, &fx.cert_pem, reader);
+            let held = [dial(Some("192.0.2.1")).await, dial(Some("192.0.2.1")).await];
+            assert!(held.iter().all(Result::is_ok), "the bound refused a named reader under it");
+            assert_eq!(dial(Some("192.0.2.1")).await.err(), Some(503), "a third session from one named reader was admitted");
+            assert!(dial(Some("198.51.100.1")).await.is_ok(), "another named reader was refused for the first one's sessions");
+            assert_eq!(dial(None).await.err(), Some(400), "a dial naming no reader was admitted");
+        })
+        .await;
+    }
+
+    /// **A reader named by a dial that is not behind a proxy is not believed**: without
+    /// `--websocket-behind-proxy` the socket's address is counted, whatever `X-Real-IP` says.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_named_reader_is_ignored_unless_behind_a_proxy() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let one = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 1 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: one, websocket: true, ..fx.config() }));
+        against(server, async {
+            let _held = ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");
+            let mut tcp = connect_tcp(fx.port).await;
+            let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+            assert!(matches!(read, Ok(0) | Err(_)), "a second dial from one socket address, naming another reader, read {read:?}");
+        })
+        .await;
+    }
+
+    /// **A named reader takes no place unless behind a proxy**: without `--websocket-behind-proxy`,
+    /// two places in all hold two dials that both name one reader, each taking only its socket's place.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_named_reader_takes_no_place_unless_behind_a_proxy() {
+        let fx = Fixture::new(1);
+        let two = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 10 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: two, websocket: true, ..fx.config() }));
+        against(server, async {
+            let held = [ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await, ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await];
+            assert!(held.iter().all(Result::is_ok), "a dial's named reader took a place of the two without the flag");
         })
         .await;
     }
@@ -1947,7 +2065,7 @@ mod tests {
     async fn a_failing_websocket_accept_is_retried_at_a_pace() {
         let fx = Fixture::new(1);
         let localhost = Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
-        let (listener, tls) = websocket::bind(localhost, 0, &fx.cert_pem, &fx.key_pem).await.expect("bind");
+        let (listener, tls) = websocket::bind(localhost, 0, &fx.identity().await).expect("bind");
         socket2::SockRef::from(&listener).shutdown(std::net::Shutdown::Read).expect("shut the listener");
         let warned = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let lines = Arc::clone(&warned);
@@ -1961,18 +2079,16 @@ mod tests {
     }
 
     /// **A WebSocket session's socket gives up on a silent peer after 30 s, QUIC's idle timeout.**
-    /// Set on the listener, it is carried by the socket the kernel accepts, and the banner's read-back
-    /// is the listener's.
+    /// Set on the listener, it is carried by the socket the kernel accepts.
     #[tokio::test]
     async fn an_accepted_websocket_socket_carries_the_user_timeout() {
         let fx = Fixture::new(1);
         let localhost = Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST));
-        let (listener, _tls) = websocket::bind(localhost, 0, &fx.cert_pem, &fx.key_pem).await.expect("bind");
+        let (listener, _tls) = websocket::bind(localhost, 0, &fx.identity().await).expect("bind");
         let _client = tokio::net::TcpStream::connect(listener.local_addr().expect("addr")).await.expect("connect");
         let (tcp, _) = listener.accept().await.expect("accept");
         let thirty = Some(Duration::from_secs(30));
         assert_eq!(socket2::SockRef::from(&tcp).tcp_user_timeout().expect("TCP_USER_TIMEOUT"), thirty);
-        assert_eq!(websocket::user_timeout(&listener), thirty);
     }
 
     /// Counts the lines a log subscriber writes.
@@ -2004,6 +2120,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2133,6 +2250,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            websocket_behind_proxy: false,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

@@ -77,6 +77,7 @@ const LINKS = {
   trace: { trace: "sawtooth" },
   settle: { settle: "read" },
   after: { preset: "on-demand", after: "3" },
+  held: { held: "8" },
 };
 
 const { chromium } = createRequire(import.meta.url)("playwright");

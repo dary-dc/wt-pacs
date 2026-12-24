@@ -198,13 +198,15 @@ function readback(width, height) {
   return rows;
 }
 
-/** Every object the context held is gone after a loss: the next paint makes them again. */
+/** Every object the context held is gone after a loss: the next paint makes them again; its limits are read again. */
 function prepare() {
   programs.clear();
   source = tableTex = picture = null;
   cached.frame = cached.table = null;
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   fbo = gl.createFramebuffer();
+  // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
+  largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
 }
 
 /** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
@@ -225,9 +227,11 @@ export function start(offscreen, onLost, onRestored = () => {}) {
     lost = "WebGL2 is not available";
     throw new Error(lost);
   }
+  if (gl.isContextLost()) {
+    lost = "the WebGL2 context was lost";
+    throw new Error(lost);
+  }
   prepare();
-  // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
-  largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const dbg = gl.getExtension("WEBGL_debug_renderer_info");
   return dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
 }

@@ -2,19 +2,18 @@
 //! cannot reach. Binary messages, joined, are the shared uni stream's bytes; a text message is one
 //! FoD message's JSON. `docs/WIRE.md` §The WebSocket mapping.
 
+use crate::transport::admission::{Admission, Admitted};
 use crate::transport::link::Link;
-use crate::transport::server::{forward, log_origin_refusal, log_series_refusal, parse_opening_ask, Sessions};
+use crate::transport::server::{bind_any, forward, log_origin_refusal, log_series_refusal, parse_opening_ask, unbound_socket, Sessions};
 use fod::MAX_FOD_LEN;
 use anyhow::{bail, Context, Result};
 use bytes::Bytes;
 use fod::{decode_fod_body, FodMsg};
 use futures_util::stream::{SplitSink, SplitStream};
 use futures_util::{SinkExt, StreamExt};
-use rustls::pki_types::pem::PemObject;
 use rustls::pki_types::{CertificateDer, PrivateKeyDer};
-use socket2::{SockRef, TcpKeepalive};
-use std::net::{IpAddr, Ipv6Addr, SocketAddr};
-use std::path::Path;
+use socket2::{SockRef, TcpKeepalive, Type};
+use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -27,6 +26,7 @@ use tokio_tungstenite::tungstenite::protocol::{CloseFrame, WebSocketConfig};
 use tokio_tungstenite::tungstenite::{self, Message};
 use tokio_tungstenite::WebSocketStream;
 use tracing::{info, warn};
+use wtransport::Identity;
 
 type Socket = WebSocketStream<TlsStream<TcpStream>>;
 
@@ -76,34 +76,23 @@ impl WsWriter {
 }
 
 /// Binds TCP on the QUIC endpoint's port number, so a client derives one URL from the other.
-pub(crate) async fn bind(
-    ip: Option<IpAddr>,
-    port: u16,
-    cert_pem: &Path,
-    key_pem: &Path,
-) -> Result<(TcpListener, TlsAcceptor)> {
-    let any = SocketAddr::new(ip.unwrap_or(IpAddr::V6(Ipv6Addr::UNSPECIFIED)), port);
-    let listener = match TcpListener::bind(any).await {
-        Err(_) if ip.is_none() => TcpListener::bind(("0.0.0.0", port)).await,
-        bound => bound,
-    }
-    .with_context(|| format!("WebSocket listener on TCP port {port}"))?;
+pub(crate) fn bind(ip: Option<IpAddr>, port: u16, identity: &Identity) -> Result<(TcpListener, TlsAcceptor)> {
+    let (listener, _) = bind_any(ip, port, "WebSocket listener (TCP)", |addr, dual_stack| {
+        let socket = unbound_socket(addr, dual_stack, Type::STREAM)?;
+        socket.set_reuse_address(true)?;
+        socket.bind(&addr.into())?;
+        socket.listen(1024)?;
+        socket.set_nonblocking(true)?;
+        TcpListener::from_std(socket.into())
+    })?;
     // Every accepted socket inherits it: docs/WIRE.md §The WebSocket mapping.
     SockRef::from(&listener).set_tcp_user_timeout(Some(USER_TIMEOUT)).context("TCP_USER_TIMEOUT")?;
-    Ok((listener, tls_acceptor(cert_pem, key_pem)?))
+    Ok((listener, tls_acceptor(identity)?))
 }
 
-/// The timeout in force on the listener, for the banner.
-pub(crate) fn user_timeout(listener: &TcpListener) -> Option<Duration> {
-    SockRef::from(listener).tcp_user_timeout().ok().flatten()
-}
-
-fn tls_acceptor(cert_pem: &Path, key_pem: &Path) -> Result<TlsAcceptor> {
-    let chain = CertificateDer::pem_file_iter(cert_pem)
-        .and_then(|certs| certs.collect::<Result<Vec<_>, _>>())
-        .with_context(|| format!("certificates from {}", cert_pem.display()))?;
-    let key = PrivateKeyDer::from_pem_file(key_pem)
-        .with_context(|| format!("private key from {}", key_pem.display()))?;
+fn tls_acceptor(identity: &Identity) -> Result<TlsAcceptor> {
+    let chain = identity.certificate_chain().as_slice().iter().map(|cert| CertificateDer::from(cert.der().to_vec())).collect();
+    let key = PrivateKeyDer::try_from(identity.private_key().secret_der().to_vec()).map_err(anyhow::Error::msg)?;
     let mut config = rustls::ServerConfig::builder()
         .with_no_client_auth()
         .with_single_cert(chain, key)
@@ -122,9 +111,14 @@ pub(super) async fn serve(listener: TcpListener, tls: TlsAcceptor, sessions: Ses
                 continue;
             }
         };
-        let Some(admitted) = sessions.admission.admit(peer.ip()) else {
-            info!(%peer, "WebSocket session refused: the admission bound is reached");
-            continue;
+        let admitted = if sessions.websocket_behind_proxy {
+            None
+        } else {
+            let Some(admitted) = sessions.admission.admit(peer.ip()) else {
+                info!(%peer, "WebSocket session refused: the admission bound is reached");
+                continue;
+            };
+            Some(admitted)
         };
         let (tls, sessions) = (tls.clone(), sessions.clone());
         tokio::spawn(async move {
@@ -148,14 +142,16 @@ const SERIES_REFUSAL_BASE: u16 = 4000;
 
 pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions) -> Result<()> {
     let mut url = String::new();
+    let mut _reader_place = None;
     let read_url = |request: &Request, response: Response| {
         let header = |name| request.headers().get(name).and_then(|v| v.to_str().ok());
+        if sessions.websocket_behind_proxy {
+            _reader_place = Some(admit_reader(header("x-real-ip"), &sessions.admission)?);
+        }
         let (origin, host) = (header("origin"), header("host").unwrap_or_default());
         if !sessions.origins.admit(origin, host) {
             log_origin_refusal(origin, host);
-            let mut forbidden = ErrorResponse::new(None);
-            *forbidden.status_mut() = StatusCode::FORBIDDEN;
-            return Err(forbidden);
+            return Err(refusal(StatusCode::FORBIDDEN));
         }
         url = request.uri().to_string();
         Ok(response)
@@ -201,6 +197,24 @@ pub(super) async fn session(tcp: TcpStream, tls: TlsAcceptor, sessions: Sessions
         }
         result => result,
     }
+}
+
+/// The reader a proxy names, admitted by its own address: its place, or the status the proxy passes on.
+fn admit_reader(named: Option<&str>, admission: &Admission) -> Result<Admitted, ErrorResponse> {
+    let Some(reader) = named.and_then(|ip| ip.parse::<IpAddr>().ok()) else {
+        info!(named, "WebSocket session refused: the proxy named no reader");
+        return Err(refusal(StatusCode::BAD_REQUEST));
+    };
+    admission.admit(reader).ok_or_else(|| {
+        info!(%reader, "WebSocket session refused: the admission bound is reached");
+        refusal(StatusCode::SERVICE_UNAVAILABLE)
+    })
+}
+
+fn refusal(status: StatusCode) -> ErrorResponse {
+    let mut refused = ErrorResponse::new(None);
+    *refused.status_mut() = status;
+    refused
 }
 
 /// A client's Close can only explain a failure on the socket, never a read from disk.

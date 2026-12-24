@@ -32,7 +32,7 @@ export class View {
    * `lab`, none in the product: lab/viewer/levers.js names its fields. `booted`, from `View.boot()`.
    */
   constructor(booted, canvas, { meta, decode, keepMs, size, emit, lab = {} }) {
-    const { watch, settle, check } = lab;
+    const { watch, settle, check, logCine, held } = lab;
     this.#n = meta.frameCount;
     this.#worker = booted;
     this.#worker.onerror = (e) => this.#end(this.#started ? `the view worker failed: ${e.message}` : `the view worker did not start: ${e.message || "its script did not load"}`);
@@ -51,7 +51,7 @@ export class View {
       else r.resolve(data.value);
     };
     const offscreen = canvas.transferControlToOffscreen();
-    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check } }, [offscreen]);
+    this.#worker.postMessage({ kind: "start", canvas: offscreen, meta, decode, keepMs, size, lab: { settle, check, logCine, held } }, [offscreen]);
     this.#emit = emit;
     this.#watch = watch;
     if (booted.unloaded) this.#end(`the view worker did not start: ${booted.unloaded}`);
@@ -186,7 +186,7 @@ export class View {
     return this.#playing;
   }
 
-  /** Each paint of the cine since `play`: client/view/clock.js. */
+  /** Each paint of the cine since `play`, for a view made with `lab.logCine`; else none: client/view/clock.js. */
   cine() {
     return this.#call("cine");
   }
