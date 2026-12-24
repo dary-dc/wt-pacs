@@ -1,0 +1,29 @@
+== before-delay-err
+DOWN ERR Os { code: 111, kind: ConnectionRefused, message: "Connection refused" }
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12527) panicked at switch-client/src/run.rs:691:83:
+run: handshake
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 30.01s
+== after-m1
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12536) panicked at switch-client/src/run.rs:997:9:
+0 asks on conn=0 during the dial
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.00s
+== after-m2
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12543) panicked at switch-client/src/run.rs:997:9:
+0 asks on conn=0 during the dial
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.01s
+== after-m3
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12550) panicked at switch-client/src/run.rs:995:9:
+dial 10400 open 16892
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.00s
+== after-m1
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12557) panicked at switch-client/src/run.rs:997:9:
+0 asks on conn=0 during the dial
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.00s
+== after-m2
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12564) panicked at switch-client/src/run.rs:997:9:
+0 asks on conn=0 during the dial
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.00s
+== after-m3
+thread 'run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials' (12571) panicked at switch-client/src/run.rs:995:9:
+dial 10859 open 15630
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 2.00s
