@@ -430,8 +430,7 @@ the probes, so an idle page keeps its session, as on QUIC. Before the user timeo
 vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
 default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 at a5e352555 on
 `claude/native-load-run`). Tests read the options back (`an_accepted_socket_probes_a_silent_peer`,
-`an_accepted_websocket_socket_carries_the_user_timeout`); the banner prints the listener's as
-`ws_user_timeout_ms=`. Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
+`an_accepted_websocket_socket_carries_the_user_timeout`). Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
 vanishes is ended by nginx's keep-alive on 443, which closes the tunnel, and the server reads the close (**measured**:
 11.7–12.5 s after the drop, held past 180 s without it; `docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
 `claude/ws-tunnel-dead-reader-run`).
