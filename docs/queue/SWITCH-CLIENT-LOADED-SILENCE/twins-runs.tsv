@@ -1,0 +1,41 @@
+round	load	arm	result	seconds	udp_rcvbuf_drops	failed tests	messages
+1	twins	after	test result: ok. 30 passed; 0 failed	17.1	110209		
+1	twins	after	test result: ok. 30 passed; 0 failed	18.7	113915		
+1	twins	before	test result: ok. 30 passed; 0 failed	18.9	386945		
+1	twins	before	test result: ok. 30 passed; 0 failed	19.7	387451		
+2	twins	before	test result: ok. 30 passed; 0 failed	17.7	380940		
+2	twins	before	test result: ok. 30 passed; 0 failed	20.9	394451		
+2	twins	after	test result: FAILED. 29 passed; 1 failed	19.6	154802	run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:954:9: / assertion `left == right` failed
+2	twins	after	test result: ok. 30 passed; 0 failed	19.6	154802		
+3	twins	before	test result: ok. 30 passed; 0 failed	18.0	416836		
+3	twins	before	test result: ok. 30 passed; 0 failed	23.5	438725		
+3	twins	after	test result: ok. 30 passed; 0 failed	22.4	157421		
+3	twins	after	test result: ok. 30 passed; 0 failed	22.4	157421		
+4	twins	before	test result: ok. 30 passed; 0 failed	18.9	428833		
+4	twins	before	test result: ok. 30 passed; 0 failed	20.9	434341		
+4	twins	after	test result: ok. 30 passed; 0 failed	20.1	128641		
+4	twins	after	test result: ok. 30 passed; 0 failed	20.1	128641		
+5	twins	after	test result: ok. 30 passed; 0 failed	18.5	129553		
+5	twins	after	test result: ok. 30 passed; 0 failed	18.5	129553		
+5	twins	before	test result: ok. 30 passed; 0 failed	17.9	388921		
+5	twins	before	test result: ok. 30 passed; 0 failed	17.9	388921		
+6	twins	before	test result: ok. 30 passed; 0 failed	22.5	485416		
+6	twins	before	test result: ok. 30 passed; 0 failed	23.4	487847		
+6	twins	after	test result: ok. 30 passed; 0 failed	21.0	153794		
+6	twins	after	test result: ok. 30 passed; 0 failed	21.0	153794		
+7	twins	after	test result: ok. 30 passed; 0 failed	20.2	134938		
+7	twins	after	test result: ok. 30 passed; 0 failed	23.6	142968		
+7	twins	before	test result: ok. 30 passed; 0 failed	17.0	327342		
+7	twins	before	test result: ok. 30 passed; 0 failed	20.8	341083		
+8	twins	after	test result: FAILED. 29 passed; 1 failed	17.6	132820	run::tests::a_frame_slower_than_the_silence_is_no_change	switch-client/src/run.rs:954:9: / assertion `left == right` failed
+8	twins	after	test result: ok. 30 passed; 0 failed	19.5	139434		
+8	twins	before	test result: ok. 30 passed; 0 failed	19.8	362883		
+8	twins	before	test result: FAILED. 29 passed; 1 failed	21.1	365429	run::tests::a_native_silence_dials_once_with_the_old_dropped	switch-client/src/run.rs:900:9: / assertion `left == right` failed: 998 fill Some(0) conn=0 / 1043 dial None conn=0 socket=0 src=127.0.0.1 / 7481 handshake None conn=0 1rtt / 337711 change None silence src=127.0.0.1->127.0.0.1 / 337735 in_flight None 1:96988 / 337755 dial None conn=1 socket=1 src=127.0.0.1 / 1342686 handshake None conn=1 1rtt / 2718118 change None silence src=127.0.0.1->127.0.0.1 / 2718129 in_flight None 19:114252,23:76893,25:29185,27:62304,33:113458,35:75671,37:23693 / 2718145 dial None conn=2 socket=2 src=127.0.0.1 / 2728424 handshake None conn=2 1rtt / 3403394 end None done twice=0 conns=3
+9	twins	after	test result: ok. 30 passed; 0 failed	16.5	113851		
+9	twins	after	test result: ok. 30 passed; 0 failed	16.5	113851		
+9	twins	before	test result: FAILED. 25 passed; 5 failed	15.8	350671	run::tests::a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish run::tests::only_the_current_sockets_send_error_is_a_change run::tests::the_native_reconnect_is_answered_what_it_owed run::tests::the_old_connections_close_is_no_change run::tests::zero_rtt_reaches_the_redial	switch-client/src/run.rs:530:103: / called `Result::unwrap()` on an `Err` value: No space left on device (os error 28)
+9	twins	before	test result: FAILED. 28 passed; 2 failed	15.8	350671	run::tests::the_old_connections_close_is_no_change run::tests::zero_rtt_reaches_the_redial	switch-client/src/run.rs:530:103: / called `Result::unwrap()` on an `Err` value: No space left on device (os error 28)
+10	twins	after	test result: FAILED. 12 passed; 18 failed	30.0	161	run::tests::a_cpu_row_each_second run::tests::a_dark_path_changes_once_per_silence run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::a_migrated_fill_keeps_its_connection run::tests::a_native_silence_dials_once_with_the_old_dropped run::tests::a_netlink_message_that_keeps_the_source_moves_nothing run::tests::a_plain_reconnect_drops_the_old_connection_at_the_dial run::tests::a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish run::tests::a_reconnected_fill_resumes_from_its_first_missing_frame run::tests::a_reconnected_pace_asks_again_what_it_is_owed run::tests::a_refusal_ends_the_frame_and_the_run_is_done run::tests::each_switch_runs_once_at_its_time_or_frame run::tests::none_leaves_the_connection_on_its_unbound_socket run::tests::only_the_current_sockets_send_error_is_a_change run::tests::the_native_reconnect_is_answered_what_it_owed run::tests::the_old_connections_close_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials run::tests::zero_rtt_reaches_the_redial	switch-client/src/run.rs:530:103: / called `Result::unwrap()` on an `Err` value: No space left on device (os error 28)
+10	twins	after	test result: FAILED. 13 passed; 17 failed	30.0	161	run::tests::a_dark_path_changes_once_per_silence run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::a_migrated_fill_keeps_its_connection run::tests::a_native_silence_dials_once_with_the_old_dropped run::tests::a_netlink_message_that_keeps_the_source_moves_nothing run::tests::a_plain_reconnect_drops_the_old_connection_at_the_dial run::tests::a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish run::tests::a_reconnected_fill_resumes_from_its_first_missing_frame run::tests::a_reconnected_pace_asks_again_what_it_is_owed run::tests::a_refusal_ends_the_frame_and_the_run_is_done run::tests::each_switch_runs_once_at_its_time_or_frame run::tests::none_leaves_the_connection_on_its_unbound_socket run::tests::only_the_current_sockets_send_error_is_a_change run::tests::the_native_reconnect_is_answered_what_it_owed run::tests::the_old_connections_close_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials run::tests::zero_rtt_reaches_the_redial	switch-client/src/run.rs:530:103: / called `Result::unwrap()` on an `Err` value: No space left on device (os error 28)
+10	twins	before	test result: FAILED. 10 passed; 20 failed	3.5	0	run::tests::a_dark_path_changes_once_per_silence run::tests::a_dark_path_under_a_fast_pace_is_a_change run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::a_jump_skips_to_its_frame_due_at_once run::tests::a_migrated_fill_keeps_its_connection run::tests::a_native_silence_dials_once_with_the_old_dropped run::tests::a_netlink_message_that_keeps_the_source_moves_nothing run::tests::a_pace_slower_than_the_silence_is_no_change run::tests::a_plain_reconnect_drops_the_old_connection_at_the_dial run::tests::a_reconnect_beside_a_live_old_path_lets_the_old_connection_finish run::tests::a_reconnected_fill_resumes_from_its_first_missing_frame run::tests::a_reconnected_pace_asks_again_what_it_is_owed run::tests::a_refusal_ends_the_frame_and_the_run_is_done run::tests::each_switch_runs_once_at_its_time_or_frame run::tests::none_leaves_the_connection_on_its_unbound_socket run::tests::only_the_current_sockets_send_error_is_a_change run::tests::the_native_reconnect_is_answered_what_it_owed run::tests::the_old_connections_close_is_no_change run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials run::tests::zero_rtt_reaches_the_redial	switch-client/src/run.rs:530:103: / called `Result::unwrap()` on an `Err` value: No space left on device (os error 28)
+10	twins	before	test result: FAILED. 11 passed; 19 failed	3.5	0	run::tests::a_dark_path_changes_once_per_silence run::tests::a_dark_path_under_a_fast_pace_is_a_change run::tests::a_frame_slower_than_the_silence_is_no_change run::tests::a_migrated_fill_keeps_its_connection run::tests::a_native_silence_dials_once_with_the_old_dropped run::tests::a_netlink_message_that_keeps_the_source_moves_nothing run::tests::a_p
