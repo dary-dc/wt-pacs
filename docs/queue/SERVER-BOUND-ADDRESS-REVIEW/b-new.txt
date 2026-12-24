@@ -1,0 +1,11 @@
+wt_url=https://127.0.0.1:47433/
+ws_url=wss://127.0.0.1:47433/
+series=fixtures/us_cine_smoke/us_cine_smoke.sbnd
+frames=3
+read_fast_path=preadv2
+read_ring=available
+bind=127.0.0.1
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-24T13:23:46.495885Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://127.0.0.1:47433/ [3mseries[0m[2m=[0mfixtures/us_cine_smoke/us_cine_smoke.sbnd
+[2m2026-12-24T13:23:49.492063Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received
