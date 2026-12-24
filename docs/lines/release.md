@@ -88,15 +88,13 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  by-hand's `INNER` goes once 772's image is out.
+  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
   is owed; the deploy agent not installed.
-* **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740; the owner's two
-  programs (12-23): D against two plain services, 6 files not a clone, several transport servers, the server beside a
-  host's nginx. Its fix's review owed. By hand: `deploy/BY-HAND.md`, `by-hand.yml`, PR 758 into 740. A new machine:
-  `deploy/NEW-MACHINE.md`, `new-machine.yml` on x86-64 and ARM64, draft PR 769 into this branch. Both pages' update
-  fetches `NEW`'s io_uring profile (12-23); its review owed.
+* **The deployment from zero** (12-23): [`deploy-from-zero.md`](../design/deploy-from-zero.md), draft PR 740, the owner's two
+  programs; its fix's review owed. Its pages `deploy/BY-HAND.md` (PR 758 into 740) and `deploy/NEW-MACHINE.md` (PR 769),
+  each run on x86-64 and ARM64; both fetch `NEW`'s io_uring profile (12-23), its review owed.
 
 * **SELinux's absent hunks**: B2's merge dropped every hunk of `5ce4f0876` (restored, PR 433); the same rule's other
   absent hunks (twelve commits, a line match) are listed in PR 433's body, unjudged.
@@ -111,7 +109,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
-| #760 | the strip check's stale read ([`strip-check-flake.md`](../reviews/strip-check-flake.md)) | draft into the gather |
+| #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
