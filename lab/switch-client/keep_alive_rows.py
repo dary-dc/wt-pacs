@@ -1,5 +1,6 @@
-"""The keep-alive cell's table: one line per run from its rows (docs/native/evidence/client-keep-alive.md).
-  keep_alive_rows.py OUT   prints runs.tsv: round, arm, end, pings, the last packet sent before the route via b, resume ms
+"""The keep-alive cells' table: one line per run from its rows (docs/native/evidence/client-keep-alive.md and
+client-keep-alive-netem.md).
+  keep_alive_rows.py OUT   prints runs.tsv: round, arm, end, pings, the route via b less the change in ms, resume ms
 """
 import sys
 from pathlib import Path
@@ -16,14 +17,22 @@ def read(rows):
     return end.split()[0], pings, f"{(route - change) / 1000:.1f}", resume
 
 
-def main(out):
-    print("round\tarm\tend\tpings\troute_ms\tresume_ms")
+def runs(out):
+    """(round, arm, run directory) in the order run, from either cell's order.tsv."""
     for line in (out / "order.tsv").read_text().splitlines():
         if line.startswith("#"):
             continue
-        round_, *arms = line.split("\t")
-        for arm in arms:
-            print(round_, arm, *read(out / f"{round_}-{arm}" / "rows.tsv"), sep="\t")
+        round_, *fields = line.split("\t")
+        if fields[-1].isdigit():  # emulated.py's: one run per line, its arm, settle_ms and exit code
+            yield round_, fields[0], out / f"{int(round_):02d}-{fields[0]}"
+        else:  # keep_alive_cell.sh's: a round's arms on one line
+            yield from ((round_, arm, out / f"{round_}-{arm}") for arm in fields)
+
+
+def main(out):
+    print("round\tarm\tend\tpings\troute_ms\tresume_ms")
+    for round_, arm, run in runs(out):
+        print(round_, arm, *read(run / "rows.tsv"), sep="\t")
 
 
 if __name__ == "__main__":
