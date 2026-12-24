@@ -48,6 +48,35 @@ with a keep-alive under the idle timeout, interleaved with C0 without it and wit
 Times here are from one cloud container, quoted only between arms interleaved on it; **no time from here is a phone's**.
 A run that fails to start (the harness, not the arm) is reported and rerun once, in its place in the order.
 
-## Results
+## Results, 2026-12-24
 
-*Not yet run.*
+**Measured**, 20 rounds × 3 arms, 60 runs, on one cloud container (4 cores, Linux, root, iproute2 installed for the run;
+debug builds at `fdb7bcf47`, the page's own commit; no shaping). No run failed to start; none was rerun. Rows, `order.tsv`
+and `runs.tsv` ([`keep_alive_rows.py`](../../../lab/switch-client/keep_alive_rows.py)):
+[`rows/2026-12-24-keep-alive/`](../../../lab/switch-client/rows/2026-12-24-keep-alive/). **Where the host saturates**:
+not read per second; the server and the client each held under one core (`cpu` rows), so not reached.
+
+| arm | ends `done` | resume after the change, ms (between arms here only) | `pings=` |
+| --- | --- | --- | --- |
+| C0 | 16 of 20; 4 `timeout` (rounds 0, 10, 12, 17), `closed conn=0 timed out` | 35–45 in all 16 | 4 in all 20 |
+| C0-ka | **20 of 20** | 34–44 in 16; **1 503–1 510 in 4** (rounds 1, 10, 11, 12) | 4 in those 16, **5 in those 4** |
+| E-err | 20 of 20, each `move socket=1` | 0–47 in 19, 312 in 1 | 5 in all 20 |
+
+* **The predictions.** C0 missed: it died in 4 of 20, not 20 of 20. C0-ka held: `done` in 20 of 20, not refuted. E-err
+  held on `done` and missed on order: its resume was below C0-ka's in 13 of 20 rounds, not all 20, since C0-ka mostly
+  moved as fast as C0.
+* **Why C0 mostly lived** (*theory*, from the rows' order): here the route via b comes back 0–0.3 ms after the change, while
+  an ACK the client owes for the packets it read before a's address went is still waiting (quinn's ACK delay), so that
+  ACK leaves from b, the server sees b's address, and C0 moves without a keep-alive. The rows log failed sends only, so
+  which packet carried the move is not read. The earlier netem emulation, where C0 died in 78 of 80, had the route back
+  later (*NM* §5.2, delays of 20 and 40 ms each way).
+* **What the keep-alive did** (*measured*, read after the run, not pre-registered): in the 4 C0-ka runs where one
+  PING more left (`pings=5`), the fill resumed 1.50–1.51 s after the change, the interval to the millisecond plus the
+  server's answer; in the 16 others C0-ka moved as C0 did. Every C0 that did not move by itself died.
+
+**Verdict, as pre-registered: the third row.** C0 died in 4 of 20, at most 10: the cell does not reproduce the case it
+was written for, so no arm is chosen from it, and `E-os-ka` leaves Sitting 3's `--arms` (its tie with E-os is predicted
+from source, *NM* §5.3). *Scope:* this emulation (two namespaces, no shaping, the route back at once, quinn-proto
+0.11.19 as patched, the server's defaults, debug builds, a synthetic series), not a phone and not a radio. Read after
+the fact, the 4 runs in which C0-ka's own traffic did not move it are the case §1.6 means, and the keep-alive moved
+all 4 at its interval; a cell with the route back later than the ACK delay would make every round that case.
