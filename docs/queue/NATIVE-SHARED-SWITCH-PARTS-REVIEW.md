@@ -4,6 +4,16 @@ heartbeat: 2026-12-24 01:24 UTC
 by: 7sPfydgy
 outputs: (none yet)
 
+## Plan
+
+Blind review (§Reviews, code) of PR 788, `claude/native-shared-switch-parts` 1847dba7b against `claude/native-nearby-depth` 2f8e2b6ad.
+1. Brief vs work: the seven shared parts of switch-cases.md §4 are in client/native, taken from lab/switch-client, no more; nearby's frames untouched; nothing in the browser's client.
+2. Claims rerun: client/native and lab/switch-client tests here; the shared-parts summary recomputed from the raw rows (runs.tsv, rows, cpu.tsv) with shared_parts_rows.py and independently.
+3. Mutants redone: each of the 11 named mutations reapplied, the test seen to fail; one more of my own on redial.rs.
+4. Page pushed before the run (7e5463048 before run 51476455108's start); the workflow's rules (push-only, contents: read, pinned actions).
+5. Simpler form looked for in redial.rs and transport.rs; comment budget; gate --quick --no-browser on the tip; CI's run read.
+6. Findings to docs/queue/NATIVE-SHARED-SWITCH-PARTS-REVIEW/findings.md; end "ready to merge: branch, commit" or fix rows appended to the queue file.
+
 ## Resume
 
 2026-12-24 01:24 UTC: claimed. Next: the brief.
