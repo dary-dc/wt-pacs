@@ -32,7 +32,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 * **A change with a frame on the wire** (2026-12-24): [`../app/evidence/change-with-frame-on-wire.md`](../app/evidence/change-with-frame-on-wire.md),
   `claude/app-change-frame-owed` from `claude/app-options`, a draft PR into it; the port loses the frame at Wi-Fi's
-  loss, Compose sends 1.37–1.49× the bytes, the WebView's HTTP/3 carries on; a fix for each queued; blind review next.
+  loss (not asked again; the bytes after the loss not measured: the 1.000 was the emulator's NAT, retracted 12-24), Compose
+  sends 1.37–1.49× the bytes, the WebView's HTTP/3 carries on; a fix for each queued; reviewed, corrected in place, its
+  review next.
 
 ## Owed
 

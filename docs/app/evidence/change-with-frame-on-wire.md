@@ -77,7 +77,8 @@ rows are kept apart and not counted.
 
 ## HTTP/3 in the WebView, read from its rows (measured 2026-12-23, read 2026-12-24)
 
-Run `51294237620` at `12065d4d1` (*viewer-without-socket*'s rows, `h3-stock/` and `h3-snapshot/`): the stand-in page
+Run `51294237620` at `12065d4d1` (*viewer-without-socket*'s rows, on `claude/app-trial-no-socket`, not on this branch:
+`docs/native/evidence/viewer-without-socket/run-51294237620-12065d4d1/`, `h3-stock/` and `h3-snapshot/`): the stand-in page
 `fetch-fill` in the shell's WebView, 60 frames of 100 KiB random bytes as one range `GET` of 6 144 000 bytes, the lab
 door pacing its chunks 500 ms apart, so the body is on the wire for the whole fill; Wi-Fi off, then on, 12 s apart.
 
@@ -94,19 +95,25 @@ that run). What it lacks: not the product's viewer, and random bytes, not frames
 
 Run `51510111210` at `884774e2c`, 6 pairs in the seeded order, the image's own WebView (133); the bucket at 4 844 kbit/s
 (the series' 67.8 MB over 56 frames, 2 s a mean frame). Rows: [`run-51510111210-884774e2c/port/`](change-with-frame-on-wire/run-51510111210-884774e2c/port/)
-(`verdict.jsonl` is `verdict.py port` on them). Every change on the wire by the rule: 225–321 KiB of the frame had left
-when the change returned, the frame not arrived. No miss.
+(`verdict.jsonl` is `verdict.py port` on them). Every change on the wire by the rule: 225–256 KiB of the frame had left
+at the 64 KiB rule's check (`on_wire − asked`) and 251–320 KiB when the change returned (`changed − asked`), the frame not
+arrived. No miss.
 
 | change | on the wire | painted | `received` up by one, `not exact` 0 | bytes sent for the ask ÷ the twin's |
 | --- | --- | --- | --- | --- |
-| Wi-Fi lost (slice 20) | 6 of 6 | **0 of 6** within the page's 20 s | 0 of 6: `received` unchanged | 1.000 (6 of 6) |
+| Wi-Fi lost (slice 20) | 6 of 6 | **0 of 6** within the page's 20 s | 0 of 6: `received` unchanged | 1.000 (6 of 6): the relay's writes into the emulator's NAT, not a reader's (below) |
 | Wi-Fi back (slice 40) | 6 of 6 | 6 of 6, 1 609–1 618 ms (twin: 1 564–1 613) | 6 of 6 | 1.001 (6 of 6) |
 
 **At Wi-Fi's loss the frame is lost, not asked again.** In every change visit the page's status ends `error: frame 19:
 frame 19 unavailable: truncated: 262136 of 1262421 bytes`: the stream ended short when the shell's socket died, and
 the downloader took that as the frame's failure (`docs/CLIENTS.md` §A truncated frame is a failure: the refusal path),
-not as the session's loss, which would have owed it to the re-dial. The relay sent the whole frame to the dead socket
-(1.000 of the twin's bytes), so the reader paid the bytes and got nothing. The next slice, asked on the new link, was
+not as the session's loss, which would have owed it to the re-dial. *Retracted 2026-12-24:* this page said "the relay sent
+the whole frame to the dead socket (1.000 of the twin's bytes), so the reader paid the bytes and got nothing". The bucket
+counts the relay's packets on the runner's loopback into the emulator's own NAT, which goes on reading after the guest's
+Wi-Fi is gone: 1 264 075 bytes in every change visit, the twin's to the byte, while the page got 262 136. A dead link would
+not carry them. What a phone's network carries after the loss is not measured here (*theory*: bounded by the server's
+congestion window and retransmission timers, not by the frame). Measured is only that the frame was lost and not asked
+again. The next slice, asked on the new link, was
 painted exact: the port re-dials, it only drops the frame in flight. Whether slice 20 is ever painted later was not
 asked (the visit moves on to slice 40).
 
@@ -115,14 +122,15 @@ asked (the visit moves on to slice 40).
 
 **Meanwhile** (a screenshot 1 s after each change): the view black in 12 of 12 change screenshots, the slider at the
 asked slice; the plain twin's kept here (pair 1) at the same
-moment still shows a picture. In some, the emulator's own *System UI
-isn't responding* dialog is over the view (the emulator's, not the app's).
+moment still shows a picture. In every one of the 12 change screenshots, and in the kept twin's slice 20, the emulator's
+own *System UI isn't responding* dialog is over the view (the emulator's, not the app's).
 
 ## Compose, counted run (measured 2026-12-24)
 
 Run `51510111210` at `884774e2c`, 3 pairs in the seeded order, the bucket at 4 844 kbit/s. Rows:
 [`run-51510111210-884774e2c/compose/`](change-with-frame-on-wire/run-51510111210-884774e2c/compose/) (`verdict.jsonl`
-is `verdict.py compose`). Wi-Fi went 0.10–0.28 MB into the fill and came back 12.6–12.7 MB into it, both well short of
+is `verdict.py compose`). Wi-Fi went 0.26–0.31 MB into the fill (the `wifi-disabled` mark; the
+`on-wire` check came at 0.10–0.28 MB) and came back 12.6–12.7 MB into it, both well short of
 the twin's 70.1 MB: every change on the wire. No miss.
 
 | pair | change visit: fill exact | re-dials | bytes sent ÷ the twin's | fill, change ÷ twin |
@@ -150,7 +158,7 @@ server goes on sending it what it was asked. At Wi-Fi's loss the old connection 
 
 | way | a change with a frame on the wire |
 | --- | --- |
-| the page kept with the port (c), and the part a and b share | Wi-Fi lost: **the frame is lost**, 6 of 6, its bytes paid; Wi-Fi back: exact, once, 1.001× |
+| the page kept with the port (c), and the part a and b share | Wi-Fi lost: **the frame is lost**, 6 of 6, not asked again (the bytes after the loss not measured: the 1.000 was the emulator's NAT, retracted); Wi-Fi back: exact, once, 1.001× |
 | the WebView's own HTTP/3 (e) | moved with the body on the wire, 40 of 40; nothing asked again (stand-in page) |
 | Compose (the ways with no web view) | exact 56 of 56 at both changes; **1.37–1.49× the bytes** |
 
