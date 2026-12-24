@@ -46,6 +46,13 @@ w.timer = setInterval(step, arguments[0]);
 STOP = "clearInterval(window.redialWatch.timer); return document.getElementById('number').textContent;"
 PAINTED = "return window.redialWatch.log.find((r) => r.at >= arguments[1] && r.number === arguments[0])?.at ?? null;"  # from the cut: a ride paints before the restore
 READ = "return window.redialWatch;"
+# The page's own report, as its button saves it, caught before the download: docs/client/evidence/breaks-by-cause.md §2.
+REPORT = """
+const done = arguments[arguments.length - 1];
+URL.createObjectURL = (blob) => (blob.text().then((text) => done({ at: Date.now(), text })), "about:blank");
+HTMLAnchorElement.prototype.click = () => {};
+document.getElementById("report").click();
+"""
 
 
 def capabilities(browser, spki, netlog):
@@ -80,6 +87,7 @@ def one_round(a, browser, arm, cut):
     v = call(browser, "POST", "/session", {"capabilities": {"alwaysMatch": capabilities(browser, a.spki, (a.out / f"netlog-{a.order}.json").resolve())}})
     sid = v["sessionId"]
     run = lambda js, *args: call(browser, "POST", f"/session/{sid}/execute/sync", {"script": js, "args": list(args)})
+    run_async = lambda js: call(browser, "POST", f"/session/{sid}/execute/async", {"script": js, "args": []})
     row = {"browser": browser, "arm": arm, "version": v["capabilities"].get("browserVersion"), "cut": cut, "openedAt": int(time.time() * 1000)}
     removed = False
     try:
@@ -108,6 +116,9 @@ def one_round(a, browser, arm, cut):
         row["paintedAt"] = painted
         row["page"] = run(READ)
         row["status"] = run("return document.getElementById('status').textContent")
+        caught = run_async(REPORT)
+        report = json.loads(caught["text"])
+        row["report"] = {"at": caught["at"], "openMs": report["openMs"], "breaks": report["breaks"], "breaksLeftOut": report["breaksLeftOut"]}
         shot = call(browser, "GET", f"/session/{sid}/screenshot")
         (a.out / f"round-{a.order}-{browser}-{arm}-{cut}.png").write_bytes(base64.b64decode(shot))
         return row
