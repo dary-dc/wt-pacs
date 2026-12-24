@@ -22,6 +22,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
 
+* **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
+  the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
+  `claude/truncated-frame-owed-port` (`6204ea562`); the port's change visit rerun on `claude/truncated-frame-owed-run`.
+  The link check's fail on `docs/CLIENTS.md` closed by the page's commit beside its path (2026-12-24).
+
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
   ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; with PRs 720 and 738

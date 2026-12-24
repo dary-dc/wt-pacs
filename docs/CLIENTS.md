@@ -205,7 +205,9 @@ downloader's rig cannot reach: `onHeadRunsBeforeTheBody` (an asked frame's `onHe
 `anEmptyHashDialsUnpinned` (no `serverCertificateHashes` without a hash, one with) and
 `mediaReadsCountsTheMediaReads` (a read per media chunk), and
 `anUnreadableEnvelopeStopsItsStreamAlone` (an envelope of length 2 fails its frame with `invalid frame length 2`, its
-stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable). They were the TypeScript unit tests' until row 265;
+stream is cancelled, the next ask is served and the session stays open; WebSocket: not applicable), and
+`aCutIsTheSessionsLossOnlyAtItsEnd` (the session reads closed when a frame its end cut short is named, where one stream
+is the session; live, where the frame had a stream of its own). They were the TypeScript unit tests' until row 265;
 `onHead` under `readMin` stays there.
 
 `ring.ts` adds, per session implementation: a buffer handed back is read into again, one still
@@ -348,6 +350,15 @@ from the release 2026-12-11; what follows is that reading.* The report is **not
 narrowed** by mode: nothing on the wire says which mode is in force, and a stream that ends
 mid-frame looks the same under all of them, so narrowing would need a wire field and a server
 change.
+
+**A cut that is the session's end is the session's loss.** Where one stream is the session (a WebSocket, or any carrier
+whose one byte stream ends with it), the session marks itself closed before it reads the bytes already here, so the
+downloader, which judges a refusal by `stats().closed`, owes the cut frame to the re-dial and asks it once on the next
+session; on a live session the same cut fails the frame. A carrier that ends its stream before marking itself closed
+turns every frame in flight at a link's loss into a failure (found 2026-12-24 at a network change with a frame on the
+wire, `docs/app/evidence/change-with-frame-on-wire.md` §The port at `88b308072`
+on `claude/app-change-frame-owed`). Over WebTransport a lost connection errors its streams' reads rather than ending them,
+so what they owed is named by `closed` (*theory* from the code, not run on a lost link here).
 
 An envelope whose length no client reads (under 4 or over 64 MiB) is failed the same way, as
 `invalid frame length N` for the index behind it, and both clients then cancel the stream's reader, which a browser sends as
