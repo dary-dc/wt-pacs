@@ -28,7 +28,7 @@ serve() {
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
       | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
-      && echo client/transport/ts/dist/app-session.js; } \
+      && { [[ ! -f $ROOT/client/transport/ts/dist/app-session.js ]] || echo client/transport/ts/dist/app-session.js; }; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
   local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
