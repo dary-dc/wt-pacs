@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (the native decision corrected after its review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (the native decision's §7, what native removes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -33,7 +33,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
   (iOS's page on one thread, noticing net of Android's `change`), then again (Android's gain under 0.8 s if the page's
   dial is fast, each outcome tied to building), its fix review next. What it owes on a phone is its
-  §Owed.
+  §Owed. Its §7 (2026-12-24) lists what native removes and when: little by itself; a *now* list for the owner's yes;
+  raw QUIC must first carry the session's address.
 
 ## Owed
 

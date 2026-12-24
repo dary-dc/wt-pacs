@@ -43,6 +43,10 @@ graphics freeze as Safari's did on test Macs; and no iPhone is at hand to measur
 build, sign, review and update, and a language nobody here has written. Computers get no browser product either: how
 they are served is a question of its own.
 
+What native removes by itself is little: what the browser needs is also the way back to it, so it stays; what no
+client uses today can go now, before native (§7). The native part needs one thing first: a raw connection does not
+yet say which series it wants, so it cannot serve the deployment.
+
 **My recommendation, provisional:** build the native part for the network only, and start with Android, not because
 an app's gain is largest there (it is largest on the iPhone) but because Android's every piece is documented, its
 phone is at hand (the link inside the app and the browser's wait were measured on it), and its first step needs no build: time the page's own dial on `change` on
@@ -65,6 +69,7 @@ UDP from inside the app.
 | 4 Where native stops | Android: the network only, the page kept; iOS: the same, the page on one thread for good, **if** an iPhone runs it at an acceptable memory, decode time and paint, else decide again; undecided until an iPhone is at hand | Android medium, iOS low | the page in a WKWebView on one iPhone: peak memory, a jetsam, the single-threaded decode time against Safari's, the WebGL2 freeze |
 | 5 What we lose | accepted for phones; no browser product on computers either (their answer is its own question); a network that blocks UDP is no loss, one check | medium | a reviewer's reading of App Store 4.2 or 2.5.2 for our shell |
 | 6 The way back | keep the part behind the page's existing carrier, so the browser's WebTransport returns by configuration | medium | a migration symbol in Chromium's WebTransport client or a path handler in WebKit's |
+| 7 What native removes | little by itself: the browser's pieces are the way back; what is dead everywhere goes now (`end_stream`, the recycle and its lab switch, `--opening-ask`, `frame:N`), the ask's address text defined once in `common/fod` and carried on raw QUIC as the first message | high on the code read, a list with no build | the owner closing the way back, which frees the HTTP/3 layer |
 
 ## 1. Why native at all
 
@@ -235,6 +240,76 @@ app). One check, owed item 6.
   source and the runs on macOS (*our reading*). A Chromium flag alone does not reach iOS.
 * **Refuted if** the part grows a feature the page lacks (its own asks, its own cache): then the way back is a
   rewrite. That is the rule to keep while building it.
+
+## 7. What native removes, and when
+
+*Added 2026-12-24 at the owner's word: what is removed when, so that native makes the product smaller and not a second
+product beside the first. A list, no code; every line count is **read** at `a241c0f99` (code lines, tests apart), every
+"when" is **theory** on the code read.* Three things can still use a piece once the part exists: **the app's page**,
+which reaches the part across the local link with the page's WebSocket session or a scheme with its bytes (§6), as
+`lab/loopback-relay` does today, "each one relayed onto its own raw QUIC session"; **the page's WebSocket fallback
+inside the app**, which dials the server itself over TCP (§5); and **the released web viewer**, WebTransport in a
+browser, until it is retired. The way back (§6) is the web viewer returning when browsers move a session.
+
+**What native lacks first, found reading.** A raw QUIC session names no series: `serve_raw` reads `store_for("")`
+(`server.rs:417–419`), so under `--root`, which the deployment runs (its transport file's `wt_url` ends `/id/…`,
+`deploy/README.md` §The checks from outside), every raw session is refused `bad series name`. And `client/native` trusts only a pinned
+hash (`cert_hash`, `transport.rs:43–51`), while the deployment's certificate is a real one with `"cert_sha256": ""`
+(there). So before the part serves a reader it needs the session's **address** and the system's trust store; the
+address is where the opening ask's one definition belongs.
+
+**The opening ask: one definition.** Today the ask has one message, `stream_frames {from, to}` (`common/fod`, its
+TypeScript copy `wire.ts`), and a second, private text for the address, `fill:A-B`, read in two places and written in
+three: the server's `parse_opening_ask` (`server.rs:479–493`, 15 lines), the relay's `opening_ask`
+(`main.rs:158–175`, 18 lines), the TypeScript `openingAskUrl` (`frame-session.ts:444–446`) and the WASM
+`opening_ask_url` (`session.rs:443–446`). The two readers **have already drifted**: the server retired `frame:N` on
+2026-12-22 (§The opening ask in `docs/WIRE.md`), and the relay still turns `ask=frame:7` into a `request_frame`, its
+test asserting it. **The form proposed:** the address is one string, the path with its `digest=` and `ask=`, read by
+one server function on every carrier: in the CONNECT's path (WebTransport), on the upgrade's URL (WebSocket), and on
+raw QUIC as the first message, one new FoD message holding that string as the page wrote it. The address's `fill:A-B`
+is defined once in `common/fod`, beside `StreamFrames`, as that message's text (one parse, one print, a round-trip test;
+`wire.ts` its TypeScript copy as for the JSON). The part copies the page's address and parses nothing; the relay's
+reader goes. A `stream_frames` after the address is an ordinary ask that replaces the opening one, as today on
+WebTransport, so no carrier has a second way to open. Why the address at all: in a browser the opening ask is worth −1.13 round trips to a fill's first frame (*measured*,
+headless Chromium at 40, 80 and 160 ms, `docs/ARCHITECTURE.md` §The opening ask); on raw QUIC the first message rides the first 1-RTT flight, and a cold fill's
+first frame tied (+0.6 and +1.1 ms, inside the A/A, *measured*, loopback, [`native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md)).
+**Ruled out:** an address with no ask on raw QUIC and `stream_frames` as its opening (two readers of the open, by
+carrier); and the ask's JSON in the URL (a third text of one message).
+
+| piece | lines (read) | still used, once the part exists, by | lets it go | the way back wants it | when |
+| --- | --- | --- | --- | --- | --- |
+| `?ask=` read from the address | server 15, relay 18, two builders 3–4 each | all three carriers, raw QUIC by the address message | — | yes | **kept** as the one definition; the relay's reader and `frame:N` go **now**; `--opening-ask` (default on; nothing in the repository passes `false`, read) goes **now** |
+| `ControlStream::Coming`, the control stream awaited behind an opening ask | `link.rs` 5, the opening arm of `handle_incoming` 11 | WebTransport only: on raw QUIC the address arrives on the control stream itself, and a WebSocket has one socket | the web viewer retired and the way back given up | yes | with the HTTP/3 layer |
+| the transport file's certificate hash, minted every start and followed after a restart | `cert_sha256_hex` 13, `followTransportFile` 10 and 3 more in `openSession`, `server-start.sh`'s mint and timed restart | the lab and every dev server (self-signed, pinned through `serverCertificateHashes`, ≤ 14 days); not the deployment, whose hash is `""` | — | yes, for any self-signed server | **kept**, one rule for every client: a hash pins, an empty one trusts the system's store; the part gets that rule, not a second one |
+| the HTTP/3 session layer | the patched `wtransport` (140 patch lines), `handle_incoming`'s CONNECT path 49, the `WebTransport` arms of `QuicSession` and `QuicSend` about 8, the `Origin` rule's 64 (`origin.rs`, which stays for the WebSocket); the TypeScript `session.ts` 124 | the web viewer only: the app's page reaches the part, the part raw QUIC | the web viewer retired **and** the way back given up | **yes, all of it**: §6's way back is a transport file naming WebTransport again | **not** at native; at the web viewer's retirement only if the owner closes the way back |
+| `--raw-quic`, the native ALPN off by default | the flag and its branch, about 5 | — | the part shipped | — | at native: on always, the flag gone |
+| the lab's switches for a browser | `--stall-after-bytes` (WebKit bug 319818's shape) and `--hold-sessions` (a CONNECT never answered); `lab/session-survival`'s phone switch rig | the page's recycle and its dial timeout, in the contract suite; the browser arm still owed on a phone (Owed item 1) | the recycle gone (next row) for the first; the browser's phone arms run for the rig | the rig, yes | `--stall-after-bytes` **now** with the recycle; `--hold-sessions` and the rig kept: the page dials on every carrier |
+| the page's recycle before a stall (`recycleAtBytes`) | `recycle`, `startRecycle` 13, its trigger 1 | nothing in the product: no page sets it (read: `client/viewer`, `client/view`), and the bug it answers is "not reproduced" (`docs/ARCHITECTURE.md` §Recycling before the stall) | — | only if WebKit still stalls when Safari moves a session | **now**, with `--stall-after-bytes` and its clause |
+| `end_stream` | `FodMsg::EndStream`, `Command::EndStream` and its planner arm, `endStream()` in both browser clients (4, and 7 + 4 in the WASM one), `wire.ts` 1 | **no client sends it**: the downloader never calls `endStream()` (read), nor does `client/native`; a fill ends at any other message | — | no | **now**, refused by name as `end_session` was on 2026-12-22 |
+| `end_session` | 0 on the wire since 2026-12-22; `Command::EndSession` is the peer's goodbye on every carrier | every carrier | — | — | nothing left to remove |
+| the second session for the exact series (`connectExact`) | its own downloader and session, one per pair | every carrier: a session names one series in its address, which native does not change; in the app it is a second raw connection for the part to keep alive and move (*theory*) | a session that names a series per ask, a wire change [`one-downloader.md`](../client/evidence/one-downloader.md) (b) judged worth a trial only if the two-session levers leave the press slow | yes | **kept** |
+| the page's re-dial and its timers (`deadlines`: `stallMs` 3 s, `redialMs` 1 s, `tries` 6, `dialMs` 5 s; `watch`, `lost`, `resume` 46) | as listed | the web viewer; the page's WebSocket fallback in the app; and the local link, below | — | yes | **kept, as the one re-dialer** |
+| the page's WebSocket fallback and its memory of failed hosts | `dialEither`, `probe` and the IndexedDB store 53 | the web viewer; inside the app, a network that blocks UDP (§5) | the part carrying TCP itself, which would be a second fallback beside the page's | yes | **kept in the page**; the part has none |
+| the page's dial on `change` (`cfg.networkChange`) | `networkChanged` 10 and two flags | the lab: Owed item 4 times it on Android | Owed item 4 run; in the app the part notices instead | no | after Owed item 4 |
+| the WASM browser client | `client/transport/wasm` 869 lines of Rust and its adapter | the web viewer, when the transport file names `wasm`; the default is `ts` (`client/viewer/head.js`) | — | no: one browser client is enough | not native's question; a second client of one wire, so a candidate on its own, the owner's |
+
+**One re-dialer, the page's.** If the part also re-dialled on its own, the page's stall watch would fire at 3 s of
+the part's silence and re-dial the part on top of it: two re-dialers, each re-asking (*theory*). The simplest part has
+no re-dial of its own and keeps no state the page needs (§6's rule): it notices, binds, holds mobile ready and keeps
+alive; when it cannot move a connection it closes the page's local session, and the page's `resume` re-dials it at
+once and re-asks exactly what is owed, which the part carries on a fresh connection (or the one held ready). So the
+page's timers stay as they are, and the part gets none but its keep-alive.
+
+**The order.** *Now*, before native and whatever the owner decides about it: `end_stream`; the recycle with
+`--stall-after-bytes` and its clause; `--opening-ask`; `frame:N` in the server's reader and the relay's; the ask's
+address text moved into `common/fod`. Each is a removal, so each waits for the owner's yes. *At native:* the address
+message on raw QUIC, `--raw-quic` on always, the trust-store rule in the part, and the app's page origin listed with
+`--allow-origin` for its WebSocket fallback, since a page the app serves is not on the host it dials and the default
+rule refuses it (*theory* from `docs/WIRE.md` §Which pages may dial; not run). *After Owed item 4:* the page's dial on
+`change`. *At the web viewer's retirement:* nothing, unless the owner closes the way back; then the HTTP/3 layer,
+`ControlStream::Coming`, the TypeScript WebTransport client, about 190 lines, and the patched crate.
+**What this says plainly:** native removes little by itself. The browser pieces are dead inside the app but are the
+way back, so the product gets smaller only by what is dead everywhere today (the *now* list) or by giving the way back up.
 
 ## The skeptic's case
 
