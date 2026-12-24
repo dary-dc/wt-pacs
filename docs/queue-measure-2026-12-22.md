@@ -103,6 +103,12 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 02:16 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | CINE-LOG-ON-ASK (appended by SIMPLIFY-SEARCH-12-24, 12-24) | 12-24 02:30 | — | `claude/cine-log-on-ask`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | CINE-LOG-ON-ASK-REVIEW | 12-24 02:30 | CINE-LOG-ON-ASK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
+| SIMPLIFY-SEARCH-12-24-FIX (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 12-24) | 12-24 04:35 | — | `claude/simplify-search-1224`, PR 794 updated | 12-27 12:00 |
+| SIMPLIFY-SEARCH-12-24-FIX-REVIEW | 12-24 04:35 | SIMPLIFY-SEARCH-12-24-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| LAB-STAMPS-OUT (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 12-24) | 12-24 04:35 | — | `claude/lab-stamps-out`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| LAB-STAMPS-OUT-REVIEW | 12-24 04:35 | LAB-STAMPS-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| TLS-READ-ONCE (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 12-24) | 12-24 04:35 | — | `claude/tls-read-once`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| TLS-READ-ONCE-REVIEW | 12-24 04:35 | TLS-READ-ONCE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -5623,6 +5629,48 @@ ticks with no log hold nothing and with one hold 1 000 (mutated: pushing uncondi
 the gate; the heap of one 10-minute cine before and after, interleaved, on the gate's Chromium, quoted as a container's (behaviour, not a phone's).
 
 ### CINE-LOG-ON-ASK-REVIEW
+
+Blind, §Reviews.
+
+### SIMPLIFY-SEARCH-12-24-FIX (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 2026-12-24)
+
+*From* `docs/queue/SIMPLIFY-SEARCH-12-24-REVIEW/findings.md` B1, m1–m6. *Plan.* The page only; nothing built. Item 3 rewritten in one whole form, simplest first: (a) no pair
+route — the `exact` service, the `pair` profile, the `EXACT_*` variables and nginx's exact locations go, the lab's `pair` mode
+becomes `host` with `EVERY_SERIES=1`, `check_equivalence.sh` checks the pair through the `--root` tree; ruled out if a lab
+measurement still needs a pair on two servers (name it); else (b) the service to a lab overlay with nginx's locations kept.
+Every reader B1 lists named with its change; the single-series branch of `server-start.sh` left out of item 3 (a question of
+its own, cited); lines recounted. m1–m6 corrected in place. *Checked by:* each new citation read at the page's commit;
+`check_links.py` back to the parent's count; the line doc's size on the tree merged onto `claude/release-gather-5`.
+
+### SIMPLIFY-SEARCH-12-24-FIX-REVIEW
+
+Blind, §Reviews: B1 and m1–m6 closed, every citation read, nothing else changed.
+
+### LAB-STAMPS-OUT (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 2026-12-24)
+
+*From* `docs/proposals/next-simplifications.md` §3 item 1 on `claude/simplify-search-1224`, with `docs/queue/SIMPLIFY-SEARCH-12-24-REVIEW/findings.md` m2, m3. *Plan.* The
+simplest form: `downloader.js:322` goes; the downloader's existing `telemetry` reply gains `mediaReads` (read from the session
+when asked) and `boot` (the record it already fills; `downloader.js:225-226`'s carriage on the first frame goes). Its readers
+move to that reply: `controller.js` `ledger`, `view-worker.js:134`, `lab/viewer/levers.js:57`, `lab/downloader-cost/page.js:88`.
+Removes a per-frame object and a per-frame field from every reader's downloader; adds no flag and no new door (D2's stays the
+owner's). *Checked by:* `downloader.test.mjs`, a fake session's `stats()` not called per frame and frames carrying neither
+field (mutated: line 322 back fails it); `controller.test.mjs` and the lab's row tests on the new source; the gate.
+
+### LAB-STAMPS-OUT-REVIEW
+
+Blind, §Reviews.
+
+### TLS-READ-ONCE (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 2026-12-24)
+
+*From* `docs/proposals/next-simplifications.md` §3 item 5, with `docs/queue/SIMPLIFY-SEARCH-12-24-REVIEW/findings.md` m5. *Plan.* The simplest form: the PEM pair parsed once in
+`run_server` into a chain and key; `Identity` and the WebSocket's `rustls` config built from them (`websocket.rs:102-115`'s
+second parse goes); one bind fallback helper for TCP and UDP, carrying the UDP side's dual-stack flag; the banner's
+`ws_user_timeout_ms=` line, `websocket::user_timeout` and `WIRE.md:432-434`'s mention go. Ruled out for the helper if the two
+binds share fewer than their fallback order: then only the PEM parse and the banner line. *Checked by:* the existing user-timeout
+tests pass; a new test that starts both listeners from one PEM pair and reads one fingerprint on both; a test that a bad key
+path fails once with its path named (mutated: a second parse of a different path fails it); the gate.
+
+### TLS-READ-ONCE-REVIEW
 
 Blind, §Reviews.
 
