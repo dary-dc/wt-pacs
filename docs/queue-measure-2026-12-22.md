@@ -7,10 +7,12 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
+* **Mobile first (the owner, 2026-12-24).** Phones are the product's first platform, computers second; the iPhone may well be the most common one (*not confirmed*: READERS-DEVICES). A design is judged on a phone first. The direction
+  under study: the network part native, our page kept for everything else (its decoders and its paint); no product for a reader who has only a browser. The decision is open to change until the owner closes it.
 * **Bytes are quoted as sent for each byte needed (1.06× and the like), the owner, 2026-12-23**; a saving in MB may follow it, never stand alone. A frame should be sent once.
 * **A fix leaves the code better by its design, not with one more flag (the owner, 2026-12-23).** A fix row names the simplest form that gives the behaviour and what it removes.
 * **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
@@ -46,6 +48,16 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX (appended by MAIN-BY-PR-BUILD-REVIEW) | 12-24 01:30 | — | `claude/main-by-pr-checks` from `claude/main-by-pr`, a draft PR into it | 12-26 12:00 |
 | MAIN-BY-PR-CHECKS-FIX-REVIEW | 12-24 01:30 | MAIN-BY-PR-CHECKS-FIX done | blind, §Reviews; not merged | 12-26 20:00 |
+| NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
+| NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
+| MESSAGES-BY-METRICS (the coordinating session, 12-24: the owner's ordered list, and our own metrics for the wire protocol) | 12-24 20:00 | — | `claude/messages-by-metrics` from `claude/release-v0` with `claude/ideal-protocol` and `claude/want-message-trial` merged in; a page and a draft PR into `claude/ideal-protocol` | 12-26 12:00 |
+| MESSAGES-BY-METRICS-REVIEW | 12-24 20:00 | MESSAGES-BY-METRICS done | blind, §Reviews; not merged | 12-27 12:00 |
+| READERS-DEVICES (the coordinating session, 12-24: asked before by the owner and never queued) | 12-24 20:00 | — | `claude/readers-devices` from `claude/release-v0`, `docs/app/evidence/readers-devices.md`, a draft PR into it | 12-26 12:00 |
+| READERS-DEVICES-REVIEW | 12-24 20:00 | READERS-DEVICES done | blind, §Reviews; not merged | 12-27 12:00 |
+| PHONE-PLAN-NATIVE (the coordinating session, 12-24: long sittings are possible now, and the direction changed) | 12-24 20:00 | — | `docs/queue/PHONE-PLAN-NATIVE/page.md` on the ledger | 12-25 12:00 |
+| PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
+| DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
+| DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | RECONNECT-CASES-HOW-OFTEN (the coordinating session, 12-24: the owner asks how common the cases are that only a reconnect serves) | 12-24 15:30 | — | `claude/reconnect-cases` from `claude/release-v0`, a page and a draft PR into it | 12-27 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-REVIEW | 12-24 15:30 | RECONNECT-CASES-HOW-OFTEN done | blind, §Reviews; not merged | 12-28 12:00 |
 | RECONNECT-CASES-HOW-OFTEN-FIX | 12-24 16:30 | RECONNECT-CASES-HOW-OFTEN-REVIEW done | `claude/reconnect-cases`, PR 821 updated | 12-27 12:00 |
@@ -6727,3 +6739,80 @@ each mutated; #792's and REPORTS-BEHIND-TUNNEL's tests kept; compose and deploy 
 ### WEB-HOST-TUNNEL-READER-REVIEW
 
 Blind, §Reviews.
+
+### NATIVE-TRANSPORT-DECISION (the coordinating session, 2026-12-24)
+
+*The owner:* a basic decision of the product, to be written down with its pros and cons at every step, theory first, still open to change. *The direction under study:* the network part native; our page kept for the asking, the
+decoders and the paint, so that WebTransport can come back when Safari and Chromium migrate it; no second transport kept for a reader who has only a browser; phones first. *Decides:* whether to build it, and what would change the answer.
+*Plan.* One page, `docs/app/decision.md`, one frame for every step: how it works, what it needs, pros, cons, what is known (measured, source, theory) and what would refute it. Reuse *WA*, `routes-compared.md`, `native-migration.md`,
+`connection-migration.md`, `candidate-discovery.md`, `memory-that-follows-the-device.md` and `claude/app-client-cost` (unreviewed: say so); repeat none.
+(1) **Why native at all.** Each benefit apart, never one number for all: migration (a half-received frame, the asks still owed and the server's place kept; the congestion window only where the path allows; no new handshake), noticing the change
+(kept apart from migration: Chromium's page has a signal, Safari's none found), opening the new connection before the old one dies, 0-RTT, a keep-alive, our own receive window, the choice of network, both networks at once, memory signals. For each: does
+the platform give it, does a library, or do we build it; its size in code; what the browser can do of it today.
+(2) **What QUIC does by itself and what is ours.** The server follows a client's packet from a new address; a client that only receives sends none, so 78 of 80 fills never finished. So: noticing, choosing the network, the socket, the first packet.
+Say why Chromium does this for an HTTP/3 request in flight and closes an idle connection, from its source and design documents; what has no stated reason is labelled our reading.
+(3) **0-RTT.** What it saves at the open and at a reconnect, what the server must change (it refuses it today), the replay risk with every message a read, and what is left of its value once the connection migrates.
+(4) **Where native stops**, on Android and iOS apart: the network only with our page kept; the decoders too; no page at all. The page's cost in memory and processor, the copy across the local link, what of the page's decoders an iPhone's web view runs,
+what each choice leaves to rewrite on the way back to the browser.
+(5) **What we lose.** Installing and updating an app, the stores, computers (an app there too, or not served), networks that block UDP (4.4 % of clients in one 2016 count: does the page's own WebSocket serve them from inside the app?), two platforms to build, sign and
+test, the language nobody here has written.
+(6) **The way back.** What must hold for the page's transport to be swapped again without touching the rest, and which vendor signal would start it.
+(7) One table: each step, the recommendation, how sure, the cheapest thing that would change it. At the top, half a page in plain words for the owner. *Checked by:* every claim about a platform quoted from its source with its address;
+each number with its fixture; a skeptic's section that argues for staying in the browser and for a complete native app. No code. What is owed on a phone goes to PHONE-PLAN-NATIVE's list by name.
+
+### NATIVE-TRANSPORT-DECISION-REVIEW
+
+Blind, §Reviews. Attack first the claim that the page kept is cheap enough on an iPhone, and any benefit credited to migration that a connection opened early also gives.
+
+### MESSAGES-BY-METRICS (the coordinating session, 2026-12-24)
+
+*The owner's proposal:* at each gesture the page sends one ask, an ordered list of frame indexes; the server keeps that one list as its queue (the same one that names the disk's next reads) and decides the pace; a new list always discards
+the last; the list has a cap; fewer asks go up; the server is protected because it holds one bounded list a session. *And:* our own metrics for the best protocol, theory first, then the ideal one built; a design is not judged by the faults of one build of it.
+*Decides:* which messages the product has. *Plan.*
+(1) **The metrics, before any candidate is scored**, each with its unit, how it is computed and why a reader or we care: round trips to the first frame; the wait at a step, at a jump and at the open; can the link go idle while frames are still wanted; bytes sent for each
+byte needed; messages and bytes up a gesture; where frames queue and how long what is already written delays a jump; what the server holds a session and its bound; what happens when a list, a frame or the connection is lost or crosses another; what the server
+knows ahead for its reads; the kinds of message, states and lines on each side; how it reads to a newcomer; the same over WebTransport, raw QUIC and WebSocket. Say which decide and which only break a tie, and why.
+(2) **The candidates at their best:** today's; the owner's list; the list as ranges (C+, already built); one queue with frames asked ranked first (`--fill-resumes-after-asks`); the reader's position with the server computing the order. Any other that dominates one of these.
+(3) **The hard points of the list, each with its simplest answer or none:** a frame half sent when the new list comes (left out by the client, or known to the server as the one it is writing); the pace (a server that runs ahead makes a jump wait behind what it wrote; the bounded
+window cost r150's scroll 14 %, cause not known: explain it); **the cap against an idle link** (a list shorter than a round trip's bytes runs dry unless the page sends again before the end, so "one ask a gesture" does not hold for *whole series*: give the smallest safe cap by link and
+frame size, and compare it with ranges); a list that crosses frames landing; several gestures in one round trip; a re-dial (the list said again is the whole state). (4) **What the four-asks limit costs today:** 4 frames a round trip when the wanted frames are not consecutive, by frame size and round trip.
+(5) **What the build already said:** C+ added 50 lines and would remove 142 in the client, 41 and 117 in the server; it tied today's under the same window; it sent more messages, not fewer, on RETURN (27 against 20): say when the owner's "fewer asks" holds.
+Computing the list costs little (*measured*, 12-24, node 22 on one desktop core, `wantOrder` with the first 64 written as JSON, median of 400: 0.015 ms at 50 frames, 0.48 ms at 2 000, groups of 1; 0.13 ms at 2 000 in groups of 8; not on a phone).
+(6) **The ideal one, written out**: the message on the wire, the server's loop and the page's in at most a screen each, the metrics it should meet, and the smallest trial that could refute it (protocol only; the build is its own row, after the owner reads this). At the top half a page in plain words, with a table of candidates against the deciding metrics.
+*Checked by:* every number traced to its page or derived in full; a section by an advocate of today's messages. No product code.
+
+### MESSAGES-BY-METRICS-REVIEW
+
+Blind, §Reviews. Attack first the metric weights (were they chosen after the winner?) and the cap against an idle link.
+
+### READERS-DEVICES (the coordinating session, 2026-12-24)
+
+*The owner:* the iPhone seems the most common phone among readers, by one person's impression; computers may be mostly macOS; Android is probably a large share too. Asked before and never queued. *Decides:* which phone is tried first and whether an iPhone's limits rule a design out.
+*Plan.* Public sources only, each quoted with its address, date, country and sample: surveys of physicians' and radiologists' phones and tablets; the phone systems' shares by region (several regions, none singled out); what reading workstations run; the share of iOS versions in use.
+Keep apart physicians in general, radiologists, and people at large; say what no source covers. Then what the visit reports already record of the browser's kind, and the one command that counts it on a deployment's reports (written and tested on synthetic lines if none exists), since that is the only count of our own readers.
+Two or three plain sentences at the top: how likely iOS leads, and what follows for the order of work if it is 30 %, 50 % or 70 %. No name of a customer, place or person.
+
+### READERS-DEVICES-REVIEW
+
+Blind, §Reviews.
+
+### PHONE-PLAN-NATIVE (the coordinating session, 2026-12-24)
+
+*The owner:* long sittings are possible now; a result that could not show the thing asked is not valid. *Decides:* what the phone is used for next, in what order. *Plan.* Rewrite the order of `docs/queue/PHONE-SITTING-3-SHEET/page.md` for the native direction and long sittings, pointing at the protocols that exist. First, what decides the native direction:
+the local link between a page and a native part (P), native reconnect against migration (N) with 0-RTT if it can run, the page's memory and processor inside an app, the decoders inside a web view. **Repair the network-change cell:** *nearby*'s 10 of 10 is **not valid** for a fill in flight, since the 23.2 MB series had most likely all arrived before the loss in nine of ten opens; the new cell
+uses a series that cannot have finished at the loss, by its size and the link's rate, with a check in the rows that frames were still owed at that moment, and a round without them is void. Say of each sitting: what it decides, its outcomes and what each leads to, minutes, mobile data (about 24.5 GB left), what must be built first and by which row, whether anything on it is Android only
+(no Apple device is at hand: name what stays unknown for iPhones). Browser-only cells go last or are dropped, each with its reason. Append the rows that build what is missing, with their reviews.
+
+### PHONE-PLAN-NATIVE-REVIEW
+
+Blind, §Reviews. Attack first whether each cell can show what it says it decides.
+
+### DOCS-MOBILE-FIRST (the coordinating session, 2026-12-24)
+
+*Found:* an agent reading our pages learns "computers first and phones last" (`docs/lines/native.md` §Goal), "fails 'desktop first'" (`docs/native/README.md`), "desktop first" (`docs/native/quic.md`), and no page says the product's rule, which is phones first. *Plan, simplest first.* (1) State it once, in `docs/ARCHITECTURE.md` §The product: phones first, computers second; the direction under study (the network
+part native, our page kept, no product for a browser alone), dated and marked open. (2) One line in `CLAUDE.md` pointing there: the draft PR is how the owner accepts it. (3) Correct every current page that says otherwise, in place and dated; dated history (`docs/av1/queue.md`) stays. (4) List in the Result each conclusion that was *drawn* from "desktop first" (a library, a platform or a candidate ruled out, `docs/native/README.md`'s table of frameworks first)
+and may fall now: reopen none here, append a row for one that could change the native direction. *Checked by:* a search for the old order in every current page, its command in the Result; `scripts/check_links.py`; the line documents' size.
+
+### DOCS-MOBILE-FIRST-REVIEW
+
+Blind, §Reviews. Read as a new agent would: from `README.md` and `CLAUDE.md` only, say which platform comes first.

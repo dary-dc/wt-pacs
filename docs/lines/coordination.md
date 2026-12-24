@@ -12,7 +12,7 @@ session.
 ## Goal
 
 Get finished, reviewed work from the lines into `main`, keep `main` deployment-ready, and keep the branch and PR set
-small enough that every open item has an owner and a next step. Now: Release V0, `claude/release-v0` into `main`
+small enough that every open item has an owner and a next step. The product is for phones first, computers second (the owner, 2026-12-24). Now: Release V0, `claude/release-v0` into `main`
 through PR 509, in the order §Resume 2026-12-15 gives.
 
 ## Queue files
@@ -77,17 +77,18 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
-## Resume 2026-12-24, 15:35 UTC (the native transport is the direction; the reports in the server released)
+## Resume 2026-12-24, 20:30 UTC (phones first; the native decision and the messages written out, theory first)
 
 **Start here; it replaces the sections below where they differ.**
-* **Release:** `claude/release-v0` = `c5089e005`: PRs 789, 816 and 795 (with 818) merged at the owner's word; its tree is the one CI passed whole at `8a184d6ea`. No host is updated.
-* **The direction (the owner, 12-24):** the transport goes native and WebTransport is what is set aside; the viewer's JavaScript is kept for the rest; the lossy view is native too. Where exactly the boundary falls (who decodes and paints) is being settled with the owner; `docs/app/README.md` §Open 5 waits for it.
-* **Nearby stays as released:** PR 799 is not adopted and its test plan is not queued. **The rule:** such a change is adopted only for a clear gain to the reader on real gestures that are not rare. Its re-dial fix goes alone: REDIAL-FILL-ONCE.
-* **Messages:** no new message; `fill_ended` (PR 667) is off; the owner is reading today's design first.
-* **One downloader** and the lossless frames in their own file: yes; EXACT-OWN-FILE-BUILD starts after E-LOSS-J1-TAIL-TRACE-FIX-REVIEW.
-* **Queued 15:30:** RECONNECT-CASES-HOW-OFTEN, REPORT-ASKS-AGAIN (PR 798's new words), MEMORY-BUDGET-FROM-DEVICE, REDIAL-FILL-ONCE.
-* **Not answered:** PRs 796, 803, 805; the draft PR of APP-CLIENT-COST-EMULATED (its creation was refused to the worker). The other decisions: `docs/queue/TO-DECIDE-12-24.md`.
-* **Repaired:** `due.py` did not read a name whose first part is one letter; `scripts/start-worker-ready.py` on `main` still does not, and the next gather carries its fix. A row given a finished row's name never starts: BY-HAND-REPORTS-IN-SERVER was renamed for that.
+* **Release:** `claude/release-v0` = `c5089e005`: PRs 789, 816 and 795 (with 818) merged at the owner's word; CI's gate and image green there. No host is updated.
+* **Phones first, computers second (the owner, 12-24).** Several pages still say the opposite: DOCS-MOBILE-FIRST. The iPhone may be the most common phone: READERS-DEVICES.
+* **The direction under study (the owner, 12-24, open to change):** the network part native; our page kept for the asking, the decoders and the paint, so that WebTransport can return when Safari and Chromium migrate it; no second transport for a reader with only a browser. Written out with its pros and cons: NATIVE-TRANSPORT-DECISION. Migration's benefits and noticing a change are kept apart.
+* **Messages:** the owner proposes one ordered, capped list of frames a gesture, each replacing the last, the server keeping it as its queue. MESSAGES-BY-METRICS sets our metrics first, then judges it against today's and the built C+. `fill_ended` (PR 667) is off.
+* **The phone:** long sittings are possible; *nearby*'s 10 of 10 across a Wi-Fi loss is not valid for a fill in flight. PHONE-PLAN-NATIVE reorders the sheet.
+* **Nearby stays as released** (PR 799 not adopted). **The rule:** such a change is adopted only for a clear gain to the reader on real gestures that are not rare.
+* **Ready to merge, waiting for the owner's word:** PR 820 (`83db7ad05`), PR 821 (`8caa3aae8`), PR 822 (`108296801`). Not answered: PRs 796, 803, 805; the draft PR of `claude/app-client-cost`; `docs/queue/TO-DECIDE-12-24.md`.
+* **Blocked:** REPORT-ASKS-AGAIN (PR 798), on CI's gate alone: the worker's push of a `claude/release-*` mirror was refused; the owner is asked.
+* **EXACT-OWN-FILE-BUILD** was due since 15:30 and never started (`scripts/start-worker-ready.py` on `main` does not read a name whose first part is one letter); fired by hand. The next gather carries the fix.
 
 ## Resume 2026-12-24, 02:15 UTC (PR 782 merged; the owner's thirteen points queued)
 
