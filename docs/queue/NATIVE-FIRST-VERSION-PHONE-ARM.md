@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 20:56 UTC
-heartbeat: 2026-12-24 21:09 UTC
+heartbeat: 2026-12-24 21:11 UTC
 by: DAT97HvR
-outputs: claude/native-first-version-phone-arm e57be3345, PR 829
+outputs: claude/native-first-version-phone-arm e57be3345, PR 829; ledger bba1fdb54, 7c9d7b245
 
 ## Resume
 
@@ -13,3 +13,13 @@ outputs: claude/native-first-version-phone-arm e57be3345, PR 829
 2026-12-24 20:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-24. claude/native-first-version-phone-arm e57be3345, draft PR 829 into claude/native-shared-switch-parts.
+Found (stated from the code): D1 (`--mode reconnect --trigger os`) already is the first version's make-before-break. While the old address stays, the old connection finishes what it owes (since f5433b1d7), and the reader keeps asking on it during the dial (since 8dc203456). So the brief's "D1 is a plain reconnect" does not hold, and no arm F is added. D1 keeps the meaning native-migration.md §5.3 registered (its Wi-Fi-appears rule already names make-before-break), so M3 needs no re-registration.
+The gap was the build: B6 (8cf66ed85, CI 51086969229) predates 8dc203456, and its reader stops asking during the dial. The new build is 09deceb9c, CI run 51666172183, aarch64 ELF with SHA-256 23bf891b90e4a115dfc351f4550039bc27f254facc19f6d887456474f383303a. It comes from a new workflow on this branch, whose paths add client/native/**, which the old workflow leaves out. It is named in §5.3, and the B6 line of the PHONE-SHORT-SITTING page is marked superseded (ledger 7c9d7b245).
+Test: phone_test.py checks that D1 and E-os have the same flags as first_version.py's make-before-break and move arms on the OS's signal. Mutated: plain-reconnect in either file makes it fail.
+phone_rows.py (PR 745, dbc208b45) reads a hand-made make-before-break D1 cycle right: frame 21 asked on the old connection after Wi-Fi's return, a 160 ms wait. This is a scratch check, not committed, because PR 745 is not this branch (mbb_check.py in the row's dir).
+Sitting 3's command with --arms D1,E-os against the fake adb: 72 cycles, 12 per arm and condition, all exit 0, D1's flags passed through, phone_rows reads every cycle. The client is a stub, so this is harness behaviour only and no wait from it counts.
+Gate: the full gate stops at prerequisites (wasm-pack is absent, so the WASM client is unbuilt; nothing was installed). `--no-browser --parts lab,native` passed (it skips steps that need root, lavapipe or the ingest build). I ran phone_test.py, the comment budget and the line-doc size by hand: all ok (native.md is 12 282 B).
+Fixtures and limits: nothing ran on a phone or the lab host. Emulation and stub behaviour only.
+For the owner, in plain words: the phone test was already going to try the reconnect we plan to ship, but with an old build that stops asking for pictures while it makes the new connection. A fresh build from today's code fixes that, so the evening's test now measures what we would build.
