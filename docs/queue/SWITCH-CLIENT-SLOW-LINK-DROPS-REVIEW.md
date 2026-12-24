@@ -4,6 +4,16 @@ heartbeat: 2026-12-24 09:47 UTC
 by: 793yQs1T
 outputs: (none yet)
 
+## Plan
+
+Decided: whether `claude/native-shared-switch-parts` at `f35462251` (PR 788) is ready to merge after SWITCH-CLIENT-SLOW-LINK-DROPS.
+1. The diff `49d5e43e4..f35462251`: only `lab/switch-client/src/run.rs`'s test relay, §7/§7.2 and the line doc change (nothing else).
+2. The dropping socket shown again with a per-socket drop poller of this review's own (`/proc/net/udp` drops column), test alone.
+3. Counts rerun interleaved in a seeded order, before `49d5e43e4` (relay mutated back) and after `f35462251`: the test alone
+   (relay socket drops, pass/fail), and a smaller whole-suite pass (failures, kernel RcvbufErrors); the author's tsv recomputed.
+4. Simpler form looked for (e.g. a larger SO_RCVBUF on the relay's socket instead of a thread).
+Ends "ready to merge: branch, commit" or fix rows. No phone, no lab host.
+
 ## Resume
 
 2026-12-24 09:47 UTC: claimed. Next: the brief.
