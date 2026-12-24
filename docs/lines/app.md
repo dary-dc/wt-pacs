@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (the native decision's §1, what each way across a change keeps). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (the native decision's §1 corrected after its review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -39,7 +39,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   before: one `R` for any frame, unweighed, "not now" provisional on the open's wait on a phone (§Owed 7); its blind review next.
   Its §1 (2026-12-24) holds one table of what a port-only change, a move, a reconnect, a connection opened early and
   one held ready each keep or lose on the server, the wire and the client, and corrects the port-only window (kept for an
-  IPv4 client since 2026-12-21); its blind review next. `migrating-client.md`, `candidate-discovery.md` and
+  IPv4 client since 2026-12-21); reviewed blind, corrected in place 2026-12-24 (read-ahead kept in the page cache, no
+  changed series refused today, the move's wait `[2R, 3R] + X(f)`), its fix review next. `migrating-client.md`, `candidate-discovery.md` and
   `native-migration.md` corrected in place on the same branch.
 
 ## Owed
