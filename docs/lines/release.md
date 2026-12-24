@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-24 (§In flight, one server for a pair added; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight, the 12-24 second gather; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -80,21 +80,15 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **One server for a pair** (2026-12-24, `claude/one-server-pair`, a draft PR into `claude/release-v0`): the deploy's
-  `exact` service, its volume, the `pair` profile, the `EXACT_*` variables and nginx's exact locations removed; a pair is
-  the one `--root` server under `EVERY_SERIES`. Design: `claude/simplify-search-1224:docs/proposals/next-simplifications.md`
-  §3 item 3. Owed: CI's gate (the container could not build the WASM client), `check_equivalence.sh` against nginx with
-  its mutation, R5's nginx arm run once; then its review. Cross-cut: PR 795 (the `exact` service's reports).
-
-* **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
-  (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
-  choice and three that conflict with the release since their review (684, 687, 717). The list: `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
+* **The 12-23 gather** (`claude/release-gather-2`): in the release; its list `claude/work-ledger:docs/queue/GATHER-READY-2/list.md`.
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
   (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769.
+  by-hand's `INNER` goes once 772's image is out. Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
+  over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
+  out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
   is owed; the deploy agent not installed.
@@ -114,8 +108,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
 | #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
-| — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
 | #750, #751, #752, #760, #758, #769 | trims, probe, strip check, deploy pages | in `claude/release-gather-5` (draft) |
+| 15 PRs, 790 to 815 | the 12-24 reviewed fixes and pages | in `claude/release-gather-6` (draft) |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
 | #411, #412, #424 | the frame clock removed, `handoff/` removed, the lab workspace: their branches merged into the release by RELEASE-REMOVALS (2026-12-01) | still open, drafts into `claude/unified`; closing is the owner's |
