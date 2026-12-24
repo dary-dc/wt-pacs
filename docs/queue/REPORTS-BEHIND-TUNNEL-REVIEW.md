@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 11:29 UTC
-heartbeat: 2026-12-24 11:30 UTC
+heartbeat: 2026-12-24 11:32 UTC
 by: xpRM5xgc
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decides: whether `claude/reports-in-server-build` at 6280cb2bf (merge 8c14ea0d5,
 
 ## Resume
 
+2026-12-24 11:32 UTC: 11:50 cargo test -p series-server 181 ok at 6280cb2bf; mutants M1-M4 each fail a test; next: deploy tests, CI run, nothing-outside-brief diff
 2026-12-24 11:30 UTC: 11:40 plan pushed; merge read (server conflicts fields only, websocket.rs answer() holds plan (a)); next: cargo test -p series-server at 6280cb2bf, then mutants
 2026-12-24 11:29 UTC: claimed. Next: the brief.
 
