@@ -60,8 +60,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
 | PHONE-PLAN-NATIVE-FIX (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24: B1 the repaired cell repeats cell S's fault; B2 A3 has no bound) | 12-24 20:55 | PHONE-PLAN-NATIVE-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 12:00 |
 | PHONE-PLAN-NATIVE-FIX-REVIEW (appended by PHONE-PLAN-NATIVE-REVIEW, 12-24) | 12-24 20:55 | PHONE-PLAN-NATIVE-FIX done | blind, §Reviews | 12-26 20:00 |
-| PHONE-PLAN-NATIVE-FIX-2 (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24: B1 the void rule reads frames decoded, not arrived) | 12-24 21:20 | PHONE-PLAN-NATIVE-FIX-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 20:00 |
-| PHONE-PLAN-NATIVE-FIX-2-REVIEW (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24) | 12-24 21:20 | PHONE-PLAN-NATIVE-FIX-2 done | blind, §Reviews | 12-27 12:00 |
+| PHONE-PLAN-NATIVE-FIX-2 (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24: B1 the void rule reads frames decoded, not arrived) | 12-24 21:11 | PHONE-PLAN-NATIVE-FIX-REVIEW done | `docs/queue/PHONE-PLAN-NATIVE/page.md` corrected in place on the ledger | 12-26 20:00 |
+| PHONE-PLAN-NATIVE-FIX-2-REVIEW (appended by PHONE-PLAN-NATIVE-FIX-REVIEW, 12-24) | 12-24 21:11 | PHONE-PLAN-NATIVE-FIX-2 done | blind, §Reviews | 12-27 12:00 |
 | DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
 | DOCS-MOBILE-FIRST-REVIEW | 12-24 20:00 | DOCS-MOBILE-FIRST done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-SHELL-PHONE-FIRST (appended by DOCS-MOBILE-FIRST, 12-24) | 12-24 20:40 | — | `docs/queue/APP-SHELL-PHONE-FIRST/page.md` on the ledger; nothing edited | 12-27 12:00 |
