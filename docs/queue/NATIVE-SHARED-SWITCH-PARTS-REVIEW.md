@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 01:24 UTC
-heartbeat: 2026-12-24 01:26 UTC
+heartbeat: 2026-12-24 01:28 UTC
 by: 7sPfydgy
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews, code) of PR 788, `claude/native-shared-switch-parts` 18
 
 ## Resume
 
+2026-12-24 01:28 UTC: B1 shown (silent accepted sessions spend no try: 13 sessions, never GaveUp; test in scratch), M2 shown (a failed bind leaves nothing to dial again); rows recomputed: summary identical, 888/888 exact, 84/84 done; page 7e5463048 in the run's push. Next: mutants redone, lab tests, findings
 2026-12-24 01:26 UTC: client/native lib tests green here (26, 1 ignored) at 1847dba7b in /tmp/rv; reading redial.rs: a candidate blocker (silent accepted sessions spend no try: the browser's 2026-10-03 defect again), test to demonstrate it next; then mutants, rows recomputed
 2026-12-24 01:24 UTC: claimed. Next: the brief.
 
