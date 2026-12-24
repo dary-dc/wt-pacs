@@ -39,6 +39,8 @@ const CELLS = {
   SCROLL: { afterMs: 3000, path: up(0, N - 1), dwell: 100 },
   // The far jump, then down its window at once: the window is asked as asks, and their depth sets its wait.
   DOWN: { afterMs: 3000, path: Array.from({ length: 15 }, (_, k) => N - 1 - k), dwell: 0 },
+  // A scroll up a third of the series, then the far jump: what the jump waits behind while the depth's frames are owed.
+  "SCROLL-JUMP": { afterMs: 3000, path: [...up(0, 16), N - 1], dwell: 100 },
 };
 const RUN = path.join(BASE, "target/want-message");
 mkdirSync(RUN, { recursive: true });

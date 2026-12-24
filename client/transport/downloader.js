@@ -108,17 +108,16 @@ const tally = (msg) => {
   sent.messages += 1;
   sent.bytes += 4 + new TextEncoder().encode(JSON.stringify(msg)).length;
 };
-/** ms between the last 8 arrivals; and the shortest wait of an ask sent onto an idle link, a round trip and its own frame. */
-const gaps = [];
-let aloneMs = Infinity;
-let askedAlone = null;
+/** ms: the last 8 gaps between frames of one run, which has the link to itself; and the shortest ask to its frame's head. */
+const runGaps = [];
+let headMs = Infinity;
 
 /** A want's D_min, frames: the lab's `askDepth`, else docs/adr/client-window-depth.md's by the link, within [4, the server's 16 commands]. */
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
-  const frameMs = [...gaps].sort((a, b) => a - b)[gaps.length >> 1];
-  if (gaps.length < 8 || aloneMs === Infinity || !frameMs) return 4;
-  return Math.min(16, Math.max(4, Math.ceil((0.95 * aloneMs) / frameMs)));
+  if (runGaps.length < 8 || headMs === Infinity) return 4;
+  const frameMs = [...runGaps].sort((a, b) => a - b)[4];
+  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + headMs / frameMs))));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -292,7 +291,6 @@ function arrived(index, frame) {
   arrivals.frames += 1;
   const since = lastByteAt;
   lastByteAt = now();
-  if (since) gaps.splice(0, gaps.push(lastByteAt - since) - 8);
   if (cfg.recycleAtBytes && sessionBytes >= 0.75 * cfg.recycleAtBytes) startRecycle();
   if (!cfg.levels) landed(index, frame, since);
   else layered(index, frame, since);
@@ -335,7 +333,6 @@ function landed(index, frame, since) {
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
   rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
-  if (index === askedAlone) aloneMs = Math.min(aloneMs, lastByteAt - rec.stamps.ask);
   rec.stamps.mediaReads = session?.stats().mediaReads;
   inHand(index, rec, frame.bytes);
 }
@@ -523,7 +520,6 @@ function serveWant() {
     return void issueFill();
   }
   if (!session || session.stats().closed) return;
-  if (owed === 0 && ended.size === 0 && wanted.size === 0) askedAlone = unsent[0];
   for (const i of unsent.slice(0, Math.max(0, askDepth() - owed))) {
     record(i, "ask", now());
     ask(i, session);
@@ -588,7 +584,9 @@ async function ask(index, s) {
   };
   asksInFlight += 1;
   watch();
-  const promise = requestOnce(s, index, release);
+  const sentAt = now();
+  const headed = () => ((headMs = Math.min(headMs, now() - sentAt)), release());
+  const promise = requestOnce(s, index, headed);
   try {
     const frame = await promise;
     if (ep === epoch) arrived(index, frame);
@@ -648,6 +646,7 @@ function runEnd(from, next) {
 function fillHandlers(from, to) {
   const ep = epoch;
   let first = 0;
+  let last = 0;
   let bytes = 0;
   return {
     onFrame: (frame) => {
@@ -655,6 +654,8 @@ function fillHandlers(from, to) {
       const t = performance.now();
       if (first) bytes += frame.bytes.length;
       else first = t;
+      if (last) runGaps.splice(0, runGaps.push(t - last) - 8);
+      last = t;
       if (frame.frameIndex === to && t > first) goodput = bytes / (t - first);
       const issued = runs;
       const owed = wanted.has(frame.frameIndex);
