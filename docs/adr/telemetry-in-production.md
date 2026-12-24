@@ -332,6 +332,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `view.decodeMs.view`, `.level`, `.exact` | mean ms a frame of that kind, null where none | a decode by kind: the AV1 view's frame, a resolution preview's level picture, an exact frame (the exact series' or one asked on request) |
 | `view.bytes` | bytes | the coded bytes received |
 | `view.linkFrames` | frames | the frames that came over the link, a frame asked again counted again, the store's reads not: against `frames.received`, how often a frame let go was fetched again |
+| `view.linkOwed` | frames | the frames asked of the link whose bytes have not come, at the report's `view.at`: what the network still owes; absent (read as null) from a line of 5 written before 2026-12-25 |
 | `view.rttMs`, `.packetsLost`, `.packetsSent` | ms, counts | the link, where the browser counts it (Chromium's WebTransport stats), else null |
 | `device.engine`, `.major` | `chromium`/`firefox`/`webkit`, integer | which browser, to its major version only |
 | `device.system`, `.mobile` | family, boolean | phone or desktop, which system family |
