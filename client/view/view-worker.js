@@ -52,7 +52,7 @@ function paint(frame, display, { read = false } = {}) {
 
 function start({ canvas, meta, decode, keepMs, size, lab = {} }) {
   boot.viewStart = now();
-  controller = new Controller({ meta, decode, keepMs, paint, emit, size });
+  controller = new Controller({ meta, decode, keepMs, paint, emit, size, ...(lab.held && { budget: lab.held }) });
   settling = lab.settle && import(lab.settle).then((m) => (settle = m.settle), (e) => emit("failed", { scope: "worker", reason: `settle: ${e.message}` }));
   checks = lab.check && import(lab.check);
   logCine = Boolean(lab.logCine);

@@ -21,6 +21,8 @@ export function levers(q) {
   const start = STARTS.find((k) => k in opts);
   if (start) throw new Error(`refused: ${start} — the one start order now, no setting`);
   for (const k of ["settle", "after"]) if (q.has(k) && !q.get("post")) throw new Error(`refused: ?${k} without ?post — the rig's`);
+  const held = q.has("held") ? Number(q.get("held")) : undefined;
+  if (held !== undefined && !(Number.isInteger(held) && held > 0)) throw new Error(`refused: held ${JSON.stringify(q.get("held"))} — the memory window in frames, a whole number over 0`);
   const settle = q.get("settle") ?? "fence";
   if (!["fence", "read"].includes(settle)) throw new Error(`refused: settle ${JSON.stringify(settle)} — fence or read`);
   // docs/adr/frame-path.md §7: the page busy from here, and after the fill a cine of `cine` seconds.
@@ -31,6 +33,7 @@ export function levers(q) {
     opts,
     transport: q.get("wt") ? { wt_url: q.get("wt"), cert_sha256: q.get("hash") } : undefined,
     metadata: q.get("metadata") ?? undefined,
+    held,
     ...(q.get("post") && totalTime(q.get("post"), q.get("origin"), settle, opts, q.get("preset") === "on-demand" ? Number(q.get("after") ?? 0) : 0, Boolean(q.get("trace")), tasks, spans)),
     ...(seconds && { cine: cineOf(seconds * 1000) }),
     ...(q.get("trace") && { trace: { steps: sawtooth, everyMs: STEP_MS } }),
