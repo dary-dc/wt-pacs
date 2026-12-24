@@ -1,0 +1,125 @@
+# round 1 after
+1	1	test result: ok. 30 passed; 0 failed	41.1	261131	0				0		
+1	2	test result: ok. 30 passed; 0 failed	41.1	261131	0				0		
+1	3	test result: ok. 30 passed; 0 failed	41.1	261131	0				0		
+# round 1 before
+1	1	test result: ok. 30 passed; 0 failed	36.2	237951	0				0		
+1	2	test result: ok. 30 passed; 0 failed	36.2	237951	0				0		
+1	3	test result: ok. 30 passed; 0 failed	36.2	237951	0				0		
+# round 2 after
+1	1	test result: ok. 30 passed; 0 failed	37.6	214869	0				0		
+1	2	test result: ok. 30 passed; 0 failed	37.8	214869	0				0		
+1	3	test result: ok. 30 passed; 0 failed	37.8	214869	0				0		
+# round 2 before
+1	1	test result: ok. 30 passed; 0 failed	39.1	246328	0				0		
+1	2	test result: ok. 30 passed; 0 failed	41.1	249368	0				0		
+1	3	test result: ok. 30 passed; 0 failed	41.1	249368	0				0		
+# round 3 before
+1	1	test result: FAILED. 29 passed; 1 failed	34.4	235129	1	quiet_us=305130,tick_gap_us=9582,pending=0	sent=482,queued=301,udp_rx=482	far_drops=12	12		switch-client/src/run.rs:978:9: / assertion `left == right` failed
+1	2	test result: ok. 30 passed; 0 failed	34.4	235132	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.4	235132	0				0		
+# round 3 after
+1	1	test result: ok. 30 passed; 0 failed	33.8	221090	0				0		
+1	2	test result: ok. 30 passed; 0 failed	36.1	226497	0				0		
+1	3	test result: ok. 30 passed; 0 failed	36.1	226497	0				0		
+# round 4 after
+1	1	test result: ok. 30 passed; 0 failed	35.0	240034	0				0		
+1	2	test result: ok. 30 passed; 0 failed	35.0	240039	0				0		
+1	3	test result: ok. 30 passed; 0 failed	35.9	241866	0				0		
+# round 4 before
+1	1	test result: ok. 30 passed; 0 failed	33.6	211401	0				0		
+1	2	test result: ok. 30 passed; 0 failed	33.6	211405	0				0		
+1	3	test result: ok. 30 passed; 0 failed	36.8	218862	0				0		
+# round 5 after
+1	1	test result: ok. 30 passed; 0 failed	29.6	202624	0				0		
+1	2	test result: ok. 30 passed; 0 failed	30.8	209992	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.3	222498	0				0		
+# round 5 before
+1	1	test result: ok. 30 passed; 0 failed	28.5	193041	0				0		
+1	2	test result: ok. 30 passed; 0 failed	31.7	205352	0				3		
+1	3	test result: ok. 30 passed; 0 failed	31.7	205352	0				38		
+# round 6 before
+1	1	test result: ok. 30 passed; 0 failed	33.4	230745	0				0		
+1	2	test result: ok. 30 passed; 0 failed	34.0	232430	0				46		
+1	3	test result: ok. 30 passed; 0 failed	34.4	232732	0				0		
+# round 6 after
+1	1	test result: ok. 30 passed; 0 failed	32.4	209576	0				0		
+1	2	test result: ok. 30 passed; 0 failed	32.4	209576	0				0		
+1	3	test result: ok. 30 passed; 0 failed	32.4	209576	0				0		
+# round 7 before
+1	1	test result: ok. 30 passed; 0 failed	33.5	232211	0				36		
+1	2	test result: ok. 30 passed; 0 failed	33.5	232220	0				0		
+1	3	test result: ok. 30 passed; 0 failed	35.1	238534	0				0		
+# round 7 after
+1	1	test result: ok. 30 passed; 0 failed	31.0	229604	0				0		
+1	2	test result: ok. 30 passed; 0 failed	34.0	245024	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.0	245024	0				0		
+# round 8 before
+1	1	test result: ok. 30 passed; 0 failed	36.9	238767	0				0		
+1	2	test result: ok. 30 passed; 0 failed	36.9	238767	0				0		
+1	3	test result: ok. 30 passed; 0 failed	36.9	238767	0				0		
+# round 8 after
+1	1	test result: ok. 30 passed; 0 failed	38.3	225328	0				0		
+1	2	test result: ok. 30 passed; 0 failed	41.2	230578	0				0		
+1	3	test result: ok. 30 passed; 0 failed	41.2	230578	0				0		
+# round 9 after
+1	1	test result: ok. 30 passed; 0 failed	40.3	236418	0				0		
+1	2	test result: ok. 30 passed; 0 failed	40.3	236418	0				0		
+1	3	test result: ok. 30 passed; 0 failed	40.3	236418	0				0		
+# round 9 before
+1	1	test result: ok. 30 passed; 0 failed	37.5	232323	0				0		
+1	2	test result: ok. 30 passed; 0 failed	37.5	232326	0				0		
+1	3	test result: ok. 30 passed; 0 failed	40.4	237273	0				16		
+# round 10 after
+1	1	test result: ok. 30 passed; 0 failed	34.7	199263	0				0		
+1	2	test result: ok. 30 passed; 0 failed	34.7	199263	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.7	199263	0				0		
+# round 10 before
+1	1	test result: ok. 30 passed; 0 failed	31.8	210016	0				0		
+1	2	test result: ok. 30 passed; 0 failed	32.7	210749	0				0		
+1	3	test result: ok. 30 passed; 0 failed	32.7	210749	0				0		
+# round 11 before
+1	1	test result: ok. 30 passed; 0 failed	34.1	204095	0				0		
+1	2	test result: ok. 30 passed; 0 failed	37.0	211092	0				0		
+1	3	test result: ok. 30 passed; 0 failed	37.0	211092	0				0		
+# round 11 after
+1	1	test result: FAILED. 29 passed; 1 failed	38.4	234576	0				0		
+1	2	test result: FAILED. 29 passed; 1 failed	38.4	234576	0				0		
+1	3	test result: ok. 30 passed; 0 failed	38.4	234576	0				0		
+# round 12 before
+1	1	test result: ok. 30 passed; 0 failed	26.5	165633	0				0		
+1	2	test result: ok. 30 passed; 0 failed	26.5	165636	0				0		
+1	3	test result: FAILED. 29 passed; 1 failed	48.7	185292	0				0		
+# round 12 after
+1	1	test result: ok. 30 passed; 0 failed	32.6	232599	0				0		
+1	2	test result: ok. 30 passed; 0 failed	32.6	232603	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.2	236814	0				0		
+# round 13 after
+1	1	test result: ok. 30 passed; 0 failed	25.6	200357	0				0		
+1	2	test result: ok. 30 passed; 0 failed	28.8	218793	0				0		
+1	3	test result: ok. 30 passed; 0 failed	29.5	219159	0				0		
+# round 13 before
+1	1	test result: ok. 30 passed; 0 failed	33.9	230730	0				0		
+1	2	test result: ok. 30 passed; 0 failed	35.5	233477	0				0		
+1	3	test result: ok. 30 passed; 0 failed	35.5	233477	0				84		
+# round 14 before
+1	1	test result: ok. 30 passed; 0 failed	32.6	217821	0				0		
+1	2	test result: ok. 30 passed; 0 failed	36.4	236628	0				0		
+1	3	test result: ok. 30 passed; 0 failed	36.4	236628	0				60		
+# round 14 after
+1	1	test result: ok. 30 passed; 0 failed	30.8	232178	0				0		
+1	2	test result: ok. 30 passed; 0 failed	31.4	234191	0				0		
+1	3	test result: ok. 30 passed; 0 failed	35.3	241774	0				0		
+# round 15 after
+1	1	test result: ok. 30 passed; 0 failed	34.6	240504	0				0		
+1	2	test result: ok. 30 passed; 0 failed	34.6	240504	0				0		
+1	3	test result: ok. 30 passed; 0 failed	34.6	240504	0				0		
+# round 15 before
+1	1	test result: ok. 30 passed; 0 failed	34.6	264782	0				0		
+1	2	test result: ok. 30 passed; 0 failed	35.5	265439	0				0		
+1	3	test result: ok. 30 passed; 0 failed	35.5	265439	0				0		
+# round 16 before
+1	1	test result: ok. 30 passed; 0 failed	31.8	244369	0				0		
+1	2	test result: ok. 30 passed; 0 failed	31.8	244369	0				0		
+1	3	test result: ok. 30 passed; 0 failed	31.8	244369	0				0		
+# round 16 after
