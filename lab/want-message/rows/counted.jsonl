@@ -1,0 +1,1 @@
+{"round":0,"prev":"A","t":"2026-12-24T04:28:59.455Z","arm":"C","link":"r40","cell":"RETURN","error":"page.goto: net::ERR_SOCKET_NOT_CONNECTED at http://127.0.0.1:9700/?view=worker&opts=%7B%22wantOnWire%22%3Atrue%7D","written":null,"void":false,"relay":"self-timing packets 0 late p50 0.00 p99 0.00 max 0.00 ms"}

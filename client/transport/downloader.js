@@ -485,9 +485,9 @@ function serveWant() {
   for (const i of order) if (held(i)) order.delete(i);
   // Frames the cache holds are read as the decoders free, never asked.
   const wire = [...order].filter((i) => !cache?.has(i));
+  if (cfg.wantOnWire) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
-  if (cfg.wantOnWire) return void sendWant(wire);
   const owed = owedAsks().length;
   if (owed === 0) forgetEnded();
   if (wanted.size) {

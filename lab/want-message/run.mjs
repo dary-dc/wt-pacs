@@ -83,6 +83,16 @@ function watch() {
   });
 }
 
+/** The downloader's frames taken and messages sent so far. */
+const telemetry = (page) => page.evaluate(async () => {
+  globalThis.__telemetry = null;
+  globalThis.__view.postMessage({ kind: "telemetry", id: 1e9 });
+  for (let k = 0; k < 500 && !globalThis.__telemetry; k++) await new Promise((ok) => setTimeout(ok, 10));
+  const m = globalThis.__telemetry;
+  const v = m?.value ?? m?.result ?? m;
+  return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent }));
+});
+
 /** The server's tally of each session that ended past `from` in its log, once one has; a session ends when its peer goes. */
 async function written(from) {
   for (let k = 0; k < 300; k++) {
@@ -118,8 +128,9 @@ async function visit(arm, link, cell) {
     }, null, { timeout: 180000, polling: 20 }).then((h) => h.jsonValue());
     if (started.error) throw new Error(started.error);
     row.fillMs = started.fillMs;
-    const r = await page.evaluate(async ({ start, afterMs, path, dwell }) => {
-      await new Promise((ok) => setTimeout(ok, start + afterMs - performance.now()));
+    await page.evaluate(({ start, afterMs }) => new Promise((ok) => setTimeout(ok, start + afterMs - performance.now())), { start: started.t, afterMs: c.afterMs });
+    row.before = await telemetry(page);
+    const r = await page.evaluate(async ({ path, dwell }) => {
       const el = document.getElementById("slice");
       const go = async (to) => {
         const t0 = performance.now();
@@ -142,17 +153,11 @@ async function visit(arm, link, cell) {
         await new Promise((ok) => setTimeout(ok, dwell));
       }
       return { steps };
-    }, { start: started.t, afterMs: c.afterMs, path: c.path, dwell: c.dwell });
+    }, { path: c.path, dwell: c.dwell });
     if (r.error) throw new Error(r.error);
     row.steps = r.steps;
     await page.waitForTimeout(1000);
-    row.telemetry = await page.evaluate(async () => {
-      globalThis.__view.postMessage({ kind: "telemetry", id: 1e9 });
-      for (let k = 0; k < 500 && !globalThis.__telemetry; k++) await new Promise((ok) => setTimeout(ok, 10));
-      const m = globalThis.__telemetry;
-      const v = m?.value ?? m?.result ?? m;
-      return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent }));
-    });
+    row.telemetry = await telemetry(page);
   } catch (e) {
     row.error = e.message.split("\n")[0];
   } finally {
