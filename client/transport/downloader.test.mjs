@@ -2681,5 +2681,55 @@ async function anEstimateLeavesTheSilenceRule() {
 }
 await anEstimateLeavesTheSilenceRule();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run: ok");
+/** A served link: 50 kB frames at 20 Mbit/s, one at a time, half of a 150 ms round trip each way; the asks in flight at once. */
+function servedLink() {
+  const halfMs = 75, frameMs = 20, bytes = 50_000;
+  const link = { free: 0, owed: 0, peak: 0 };
+  const sent = (atServer) => {
+    link.free = Math.max(link.free, atServer) + frameMs;
+    return link.free + halfMs;
+  };
+  const at = (t, i) => new Promise((resolve) => setTimeout(() => resolve({ frameIndex: i, bytes: new Uint8Array(bytes), timing: {} }), t - performance.now()));
+  globalThis.fakeTransport = {
+    connect: async () => ({
+      requestFrame: async (i) => {
+        link.peak = Math.max(link.peak, ++link.owed);
+        const frame = await at(sent(performance.now() + halfMs), i);
+        link.owed--;
+        return frame;
+      },
+      stats: () => ({ closed: null, lastByteAt: performance.now() }),
+      fillFrames: (from, to, onFrame) => {
+        const start = performance.now() + halfMs;
+        for (let i = from; i <= to; i++) at(sent(start), i).then(onFrame);
+      },
+      endStream: async () => {},
+      close() {},
+    }),
+  };
+  return link;
+}
+
+/** On a link whose round trip holds 7.5 frames, a want of asks keeps 0.95 × (1 + 150/20) rounded up, 9, in flight once a run and an ask have timed it, not 4. Mutant: the depth fixed at 4. */
+async function theAskDepthFollowsTheLink() {
+  const link = servedLink();
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // depth`;
+  posted.length = 0;
+  await import("./downloader.js?depth");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: false } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  const until = async (n) => {
+    for (let k = 0; k < 400 && posted.filter((m) => m.kind === "frame").length < n; k++) await new Promise((r) => setTimeout(r, 10));
+  };
+  await onmessage({ data: { kind: "want", indices: [...Array(16).keys()] } });
+  await until(16);
+  await onmessage({ data: { kind: "want", indices: Array.from({ length: 32 }, (_, k) => 63 - k) } });
+  await until(48);
+  const { askDepth } = await telemetryReply();
+  check(posted.filter((m) => m.kind === "frame").length === 48, `every frame of both wants lands (${posted.filter((m) => m.kind === "frame").length} of 48)`);
+  check(askDepth === 9 && link.peak === 9, `9 asks in flight on a 150 ms, 20 ms-a-frame link (depth ${askDepth}, peak ${link.peak})`);
+}
+await theAskDepthFollowsTheLink();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, the ask depth by the link: ok");
 process.exit(failed ? 1 : 0);

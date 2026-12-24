@@ -38,7 +38,7 @@ export const LAB_KEYS = {
   decoderWorker: "URL of a worker in place of decode/decoder.js",
   pixels: '"shared"',
   perDecoder: "frames outstanding on one decoder",
-  askDepth: "frames of a want asked at once",
+  askDepth: "frames of a want asked at once; unset, set by the link",
 };
 
 export class DownloaderClient {
