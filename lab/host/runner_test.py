@@ -340,10 +340,16 @@ def test_deploy_sh_runs_the_sampler_s_server_image_and_its_overlay_only_when_ask
             assert r.returncode == 2 and "only stats" in r.stdout, (words, r)
 
 
-def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_first():
-    """A running server's rows land in $RESULTS/<service>.jsonl, read from the renamed file; a stopped server is said so."""
+def test_path_stats_sh_takes_the_running_server_s_rows_by_renaming_the_file_first():
+    """A running server's rows land in $RESULTS/server.jsonl, read from the renamed file; a stopped server is said so."""
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as out:
         rows = '{"session_id":0,"closed":false}\n{"session_id":0,"closed":true}\n'
+        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": out}
+        Path(d, "docker").write_text("#!/bin/sh\n")
+        Path(d, "docker").chmod(0o755)
+        r = subprocess.run(["bash", HERE / "path-stats.sh"], capture_output=True, text=True, env=env)
+        assert (r.returncode, r.stdout) == (0, "server: not running\n"), r
+        assert not Path(out, "server.jsonl").exists()
         Path(d, "docker").write_text(
             "#!/bin/sh\n"
             f'echo "docker $*" >> {d}/calls\n'
@@ -351,13 +357,10 @@ def test_path_stats_sh_takes_each_running_server_s_rows_by_renaming_the_file_fir
             '  ps*service=server*) echo c0ffee ;;\n'
             f"  exec*) printf '{rows}' ;;\n"
             "esac\n")
-        Path(d, "docker").chmod(0o755)
-        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "RESULTS": out}
         r = subprocess.run(["bash", HERE / "path-stats.sh"], capture_output=True, text=True, env=env)
         assert r.returncode == 0, r
-        assert r.stdout.splitlines() == ["server: 2 rows, 1 sessions closed", "exact: not running"], r.stdout
+        assert r.stdout.splitlines() == ["server: 2 rows, 1 sessions closed"], r.stdout
         assert Path(out, "server.jsonl").read_text() == rows.replace("\\n", "\n")
-        assert not Path(out, "exact.jsonl").exists()
         script = next(c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker exec"))
         assert script.index("mv /tmp/path.jsonl") < script.index("cat /tmp/path-"), script
 
@@ -377,7 +380,7 @@ def test_deploy_sh_publishes_the_transport_only_when_asked():
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         for tool in ("docker", "git"):
-            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL exact=$EXACT_SERIES@$EXACT_WT_URL reports=$VISIT_REPORTS" >> {d}/calls\n')
+            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* ws=$WS_URL reports=$VISIT_REPORTS" >> {d}/calls\n')
             Path(d, tool).chmod(0o755)
         env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example", "VISIT_REPORTS": "1"}
         ups = []
@@ -389,51 +392,25 @@ def test_deploy_sh_publishes_the_transport_only_when_asked():
         assert [("compose.host.yml" in u, " ws=wss://lab.example/ " in u) for u in ups] == \
             [(True, False), (True, False), (False, True)], ups
         assert all(u.endswith(" reports=0") for u in ups), ups
-        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "bridge"], capture_output=True, text=True, env=env)
-        assert r.returncode == 2 and "host, published or pair" in r.stdout, r
-
-
-def test_deploy_sh_pairs_an_exact_server_only_when_asked():
-    """`pair` runs the exact server on the host's network under its profile, named to the page as the host's 4434; every
-    other mode removes an earlier pair's exact server before it starts, and starts none."""
-    commit = "a" * 40
-    with tempfile.TemporaryDirectory() as d:
-        for tool in ("docker", "git"):
-            Path(d, tool).write_text(f'#!/bin/sh\necho "{tool} $* exact=$EXACT_SERIES@$EXACT_WT_URL series=$SERIES" >> {d}/calls\n')
-            Path(d, tool).chmod(0o755)
-        env = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", "LAB_SRC": "/src", "LAB_NAME": "lab.example"}
-        calls = {}
-        for args in (["host"], ["published"], ["pair", "v-q8-g8", "v"]):
-            Path(d, "calls").write_text("")
-            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *args], capture_output=True, text=True, env=env)
-            assert r.returncode == 0, r
-            calls[args[0]] = [c for c in Path(d, "calls").read_text().splitlines() if c.startswith("docker compose")]
-        up = [c for c in calls["pair"] if " up -d" in c]
-        assert len(up) == 1 and "--profile pair" in up[0] and "compose.host.yml" in up[0], calls["pair"]
-        assert up[0].endswith("exact=v@https://lab.example:4434/ series=v-q8-g8"), up[0]
-        assert not any(" rm " in c for c in calls["pair"]), calls["pair"]
-        for mode in ("host", "published"):
-            rm = [c for c in calls[mode] if " rm -sf exact" in c]
-            ups = [c for c in calls[mode] if " up -d" in c]
-            assert rm and calls[mode].index(rm[0]) < calls[mode].index(ups[0]), calls[mode]
-            assert "--profile pair" not in ups[0] and "exact=@ " in ups[0], ups[0]
-        r = subprocess.run(["bash", HERE / "deploy.sh", commit, "pair", "v-q8-g8"], capture_output=True, text=True, env=env)
-        assert r.returncode != 0 and "exact series" in r.stderr, r
+        assert all(" up -d --wait --no-build --remove-orphans " in u for u in ups), ups
+        for words in (["bridge"], ["pair", "a", "b"]):
+            r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
+            assert r.returncode == 2 and "host or published" in r.stdout, r
 
 
 def test_deploy_sh_takes_stats_after_any_mode():
-    """`stats` last, after `published` or a `pair`, still pulls the `-dev` server and adds compose.stats.yml to that mode's files."""
+    """`stats` last, after `published` or `host`, still pulls the `-dev` server and adds compose.stats.yml to that mode's files."""
     commit = "a" * 40
     with tempfile.TemporaryDirectory() as d:
         env = {**fake_tools(d, "docker", "git"), "LAB_NAME": "lab.example"}
-        for words, host_yml, pair in ((["published", "stats"], False, False), (["pair", "v-q8-g8", "v", "stats"], True, True)):
+        for words, host_yml in ((["published", "stats"], False), (["host", "stats"], True)):
             Path(d, "calls").write_text("")
             r = subprocess.run(["bash", HERE / "deploy.sh", commit, *words], capture_output=True, text=True, env=env)
             assert r.returncode == 0, r
             calls = Path(d, "calls").read_text().splitlines()
             up = next(c for c in calls if " up -d" in c)
             assert f"docker pull -q ghcr.io/dary-dc/wt-pacs-server:{commit}-dev" in calls, calls
-            assert ("compose.stats.yml" in up, "compose.host.yml" in up, "--profile pair" in up) == (True, host_yml, pair), up
+            assert ("compose.stats.yml" in up, "compose.host.yml" in up) == (True, host_yml), up
 
 
 if __name__ == "__main__":
