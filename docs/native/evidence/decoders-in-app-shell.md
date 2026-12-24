@@ -47,6 +47,20 @@ The 10 % band and the saturation rule are cell 1's own (`lab/devices/README.md` 
   §Predictions); one S23 ran WebView 159 (`docs/app/decision.md` §4, on `claude/native-transport-decision`).
 * Refuted by a gap or by not isolated.
 
+## The commands
+
+```bash
+# the laptop, this branch at the cell's commit, the kit downloaded and checked (viewer-in-app-shell.md §On a phone);
+# the phone on USB, cool, Wi-Fi on, screen unlocked; Chrome past its first run
+git worktree add ../bench c73669770373fe1b8da0f3548af1329e0bd24d06
+(cd ../bench && lab/devices/make_static_bench.sh /tmp/bench "$PWD/../wt-pacs/kit/dbts_b1.sbnd" "$PWD/../wt-pacs/kit/dbts_b1-q8-g8.sbnd")
+APK=kit/viewer-shell-dbts_a1.apk OUT=phone/bench lab/viewer-shell/android/bench.sh /tmp/bench
+python3 -I lab/viewer-shell/android/bench_read.py phone/bench
+```
+
+About 45 minutes (*theory*: three loads of cell 1's 15). Chrome is not cleared; the run sets the screen to stay on and
+Chrome's debug app, and clears both at its end.
+
 ## Void
 
 A load is void, reported and not counted, when the page was not in front for the whole load (the phone's screen
@@ -63,4 +77,10 @@ for its §23.2, not cell 1). The emulator's dry run shows the commands work; no 
 
 ## Dry run on the emulator
 
-Pending: the `app-shell-phone-cell` job's run, added here when it ends.
+*Measured, behaviour only, no time a phone's*: run 51681425642 at `50d3fc189` on one x86_64 Android 16 emulator
+(software paint, 4 GB), `REPS=1`; rows in [`decoders-in-app-shell/dry-run-51681425642-50d3fc189/`](decoders-in-app-shell/dry-run-51681425642-50d3fc189/), read by
+`bench_read.py`. Chrome 133.0.6943.137, both loads: isolated, 14 arms each, every set decoded. The image's WebView
+133.0.6943.137: **not isolated**, the bench stopped before its first arm ("not cross-origin isolated") — this
+version offers no allowlist, as predicted for below 153. The Chromium snapshot's WebView 162.0.8232.0, made the
+provider, one load alone: isolated through the allowlisted lab origin, 14 arms, every set decoded. So both outcomes
+the reader names on a phone (a reading to compare, or not isolated) were reached; the emulator's times decide nothing.

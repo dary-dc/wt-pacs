@@ -301,4 +301,12 @@ About 30 minutes (*theory*, 9 visits). The emulator's dry run of these commands:
 
 ### Dry run on the emulator
 
-Pending: the `app-shell-phone-cell` job's run, added here when it ends.
+**The kit** is run 51681425642's `phone-kit` artifact at `50d3fc189` (`gh run download 51681425642 -R dary-dc/wt-pacs -n phone-kit`); its SHA-256 sums, `viewer-shell-dbts_a1.apk` `f6709e07…`, `kept-dbts_a1.apk` `b8292c9b…`, `kept-dbts_b_max.apk` `857f4daa…`, `compose.apk` `c1e92278…` (its libraries for `arm64-v8a` and `x86_64`, `compose-libs.txt`) and the series beside them, in full in [`viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS`](viewer-in-app-shell/dry-run-51681425642-50d3fc189/SHA256SUMS). A run's artifacts expire: a later sitting rebuilds the kit by pushing to this branch, and quotes the new sums.
+
+*Measured, behaviour only*: run 51681425642 at `50d3fc189`, one round, the image's WebView 133.0.6943.137 on the
+emulator of §The fixture, the kit's APK installed by `APK=`, unrooted (`adb shell whoami` is `shell`); rows in
+[`viewer-in-app-shell/dry-run-51681425642-50d3fc189/`](viewer-in-app-shell/dry-run-51681425642-50d3fc189/). First frame, jump, scroll and the return's asked frame
+hold; *fill* and *again* fail by the rule only on the read-backs' worst |Δ| 1, as §Results found on this emulator
+(56 of 56 exact, *again* 56 of 56 from the cache). `sessions.py` places a relay session carrying frames in *first*
+(56 to the page) and *return* (8), none in *again*: the void rule reads as written. The run before it (51674105573 at
+`c34a2fc01`) found the return's `?fill=0` refused (item 5).

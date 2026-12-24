@@ -210,7 +210,14 @@ About 70–90 minutes (*theory*: 21 visits of about 2 minutes, 9 of about 4). Th
 
 ### Dry run on the emulator
 
-Pending: the `app-shell-phone-cell` job's run, added here when it ends.
+*Measured, behaviour only, no time a phone's*: run 51681425642 at `50d3fc189`, one round of each series on the
+emulator of §The arms, the kit's APKs, unrooted; rows in [`client-cost-emulated/dry-run-51681425642-50d3fc189/`](client-cost-emulated/dry-run-51681425642-50d3fc189/)
+(the kit's sums there too). Every arm's visit ran and read: on `dbts_a1` 3 of 3 exact, the page kept ÷ Compose
+1.96 × at peak, 1.66 × after, 1.52 × processor (one round, inside §Results' ranges but for processor's 1.52, below
+its 1.65); on `dbts_b_max` 3 of 3 exact by the window rule, the page kept 9 of 53 frames, Compose 53, the page kept
+÷ Compose 0.46 × at peak. No kill: the events logs held `am_kill` of Chrome's spare renderers (`isolated not
+needed`) and one of Chrome by the run's own stop, neither counted, which the kill rule's two exclusions come from.
+The run before it (51674105573) stopped `costs.py` on a Compose result whose `native` is a list, fixed.
 
 ## For the owner, in plain words
 
