@@ -5,7 +5,10 @@
  *
  *   node lab/fast-link/run.mjs --cell 1000-40 --seed SEED [--run 1] [--rounds 10] [--smoke] [--arms A,B]
  *     [--kinds plain,jump] [--limit-ms 30000] [--idle-ms 5000] [--series DIR] [--server PATH] [--chrome PATH]
- *     [--page COMMIT] [--out FILE]
+ *     [--page COMMIT] [--out FILE] [--trace DIR] [--server-rel PATH] [--server-fix PATH]
+ *   --trace: each visit's server controller and path traces, reduced into the row's `start` and kept gzipped under DIR;
+ *   the servers must be built with `telemetry`. Arms REL and FIX: WT on the two builds of
+ *   docs/transport/evidence/bbr-clock-at-start.md §4.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -35,6 +38,9 @@ const SERVER = arg("--server", path.join(ROOT, "target/release/series-server"));
 const IDLE_MS = Number(arg("--idle-ms", 5_000));
 const LIMIT_MS = Number(arg("--limit-ms", 30_000));
 const PAGE_COMMIT = arg("--page");
+const TRACE = argv.includes("--trace") ? path.resolve(arg("--trace")) : null;
+const SERVER_REL = arg("--server-rel");
+const SERVER_FIX = arg("--server-fix");
 const OUT = path.resolve(arg("--out", path.join(ROOT, `lab/fast-link/rows/${CELL}-${RUN}.jsonl`)));
 if (!CELLS[CELL]) throw new Error(`--cell ${CELL}: one of ${Object.keys(CELLS).join(" ")}`);
 if (!SEED || !PAGE_COMMIT) throw new Error("--seed and --page: the page's seed and the commit that fixed it (§4 Order)");
@@ -48,6 +54,8 @@ const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${
 const ARMS = {
   WT,
   "WT'": WT,
+  REL: { ...WT, server: SERVER_REL },
+  FIX: { ...WT, server: SERVER_FIX },
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
@@ -148,7 +156,7 @@ async function shaper() {
 /** Each direction's shaper drops and bytes (tc -s), the server's UDP and the client's UDP counters. */
 function counters(link) {
   const tcStats = (out) => [...out.matchAll(/qdisc (\w+) .*?\n\s*Sent (\d+) bytes (\d+) pkt \(dropped (\d+), overlimits (\d+)/g)]
-    .map((m) => ({ qdisc: m[1], bytes: +m[2], packets: +m[3], dropped: +m[4] }));
+    .map((m) => ({ qdisc: m[1], bytes: +m[2], packets: +m[3], dropped: +m[4], overlimits: +m[5] }));
   const udp = (out) => {
     const [h, v] = out.split("\n").filter((l) => l.startsWith("Udp:")).map((l) => l.split(/\s+/));
     return Object.fromEntries(h.slice(1).map((k, i) => [k, +v[i + 1]]));
@@ -201,10 +209,13 @@ async function startServer(arm, netns) {
     }
     return { k, banner: nginxVersion };
   }
-  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", SERVER, "--series", path.join(SERIES, "series.sbnd"),
+  if ("server" in arm && !arm.server) throw new Error("STOP: arms REL and FIX need --server-rel and --server-fix");
+  const labGet = arm.quic?.includes("lab_get") ? ["--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")] : [];
+  const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", arm.server ?? SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
-    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, "--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")],
-  `${T}/server.log`);
+    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, ...labGet],
+  `${T}/server.log`, TRACE ? { WTPACS_CC_TRACE: `${T}/cc.jsonl`, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50",
+    WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl` } : {});
   await until(`${T}/server.log`, "telemetry=");
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
@@ -214,6 +225,7 @@ async function visit(link, round, name, kind, prev) {
   const row = { cell: CELL, run: RUN, round, arm: name, kind, prev, seed: SEED, smoke: SMOKE || undefined, page: PAGE_COMMIT, at: new Date().toISOString() };
   let server, browser;
   let closing = false;
+  if (TRACE) for (const f of ["cc.jsonl", "path.jsonl"]) fs.rmSync(`${T}/${f}`, { force: true });
   try {
     server = await startServer(arm, link.netns);
     row.banner = server.banner;
@@ -267,7 +279,15 @@ async function visit(link, round, name, kind, prev) {
     await browser?.close().catch(() => {});
     if (server) await stop(server.k);
   }
+  if (TRACE) keepTrace(row);
   return row;
+}
+
+/** The visit's controller and path traces, kept gzipped under TRACE. */
+function keepTrace(row) {
+  const name = `${CELL}-${RUN}-r${row.round}-${row.arm.replace("'", "p")}-${row.kind}`;
+  fs.mkdirSync(TRACE, { recursive: true });
+  for (const f of ["cc", "path"]) if (fs.existsSync(`${T}/${f}.jsonl`)) sh(`gzip -c ${T}/${f}.jsonl > ${path.join(TRACE, `${name}.${f}.jsonl.gz`)}`);
 }
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });

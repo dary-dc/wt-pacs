@@ -10,16 +10,17 @@ export const BLAST_BAR = 0.95;
 /** Ethernet frame bytes (as the shaper counts them) per payload byte of a full packet: UDP 1 200 B (ceiling.py), TCP 1 448 B. */
 export const ON_WIRE = { udp: 1242 / 1200, tcp: 1514 / 1448 };
 
-/** §4's cells: the link in Mbit/s and the round trip in ms. */
-export const CELLS = { "300-40": { mbps: 300, rtt: 40 }, "1000-5": { mbps: 1000, rtt: 5 }, "1000-40": { mbps: 1000, rtt: 40 }, "1000-150": { mbps: 1000, rtt: 150 } };
+/** §4's cells: the link in Mbit/s, the round trip in ms; bbr-clock-at-start.md §4's add a queue in ms or a random loss in %. */
+export const CELLS = { "300-40": { mbps: 300, rtt: 40 }, "1000-5": { mbps: 1000, rtt: 5 }, "1000-40": { mbps: 1000, rtt: 40 }, "1000-150": { mbps: 1000, rtt: 150 },
+  "1000-40-q10": { mbps: 1000, rtt: 40, queueMs: 10 }, "300-40-l1": { mbps: 300, rtt: 40, lossPercent: 1 } };
 
-/** One direction's qdiscs: netem holds half the round trip, its child tbf the rate and a tail-drop queue of QUEUE_MS. */
-export function shaperQdiscs(dev, { mbps, rtt }) {
+/** One direction's qdiscs: netem holds half the round trip and any random loss, its child tbf the rate and a tail-drop queue. */
+export function shaperQdiscs(dev, { mbps, rtt, queueMs = QUEUE_MS, lossPercent }) {
   const bytesPerMs = (mbps * 1e6) / 8 / 1e3;
   const burst = Math.max(65_536, Math.round(bytesPerMs));
   return [
-    `tc qdisc add dev ${dev} root handle 1: netem delay ${rtt / 2}ms limit 1000000`,
-    `tc qdisc add dev ${dev} parent 1:1 handle 10: tbf rate ${mbps}mbit burst ${burst} limit ${Math.round(bytesPerMs * QUEUE_MS)}`,
+    `tc qdisc add dev ${dev} root handle 1: netem delay ${rtt / 2}ms${lossPercent ? ` loss ${lossPercent}%` : ""} limit 1000000`,
+    `tc qdisc add dev ${dev} parent 1:1 handle 10: tbf rate ${mbps}mbit burst ${burst} limit ${Math.round(bytesPerMs * queueMs)}`,
   ];
 }
 

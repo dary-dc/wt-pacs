@@ -11,6 +11,17 @@ test("shaper qdiscs", () => {
   assert.match(shaperQdiscs("s0", CELLS["300-40"])[1], /rate 300mbit burst 65536 limit 3750000$/);
 });
 
+/** The shallow cell's queue is 10 ms at 1 Gbit/s, 1.25 MB; the lossy cell drops 1 % at netem and keeps the 100 ms queue; no other cell loses. */
+test("shallow and lossy cells", () => {
+  const [netem, tbf] = shaperQdiscs("s0", CELLS["1000-40-q10"]);
+  assert.match(netem, /netem delay 20ms limit/);
+  assert.match(tbf, /limit 1250000$/);
+  const [lossy, lossyTbf] = shaperQdiscs("s0", CELLS["300-40-l1"]);
+  assert.match(lossy, /netem delay 20ms loss 1% limit/);
+  assert.match(lossyTbf, /limit 3750000$/);
+  assert.doesNotMatch(shaperQdiscs("s0", CELLS["300-40"])[0], /loss/);
+});
+
 /** The order is every arm once, the same for one seed, cell and round, not the same in every round, and drawn per cell. */
 test("seeded order", () => {
   const a = orderOf("7", "1000-5", 0);
