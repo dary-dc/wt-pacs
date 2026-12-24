@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-23 (#779; nginx keep-alive, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -63,6 +63,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
+* **A vanished WebSocket reader** (#779): its place held past 120 s; `TCP_USER_TIMEOUT` 30 s: back in 31 s (**measured**,
+  `claude/ws-dead-reader-run` §7.1); behind nginx, keep-alive on 443: 12 s (#781).
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
   [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
   rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
@@ -89,9 +91,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
-* **Gathered** (2026-12-22): the lab's tools and studies in the release (#623, #624); the 12-22 fixes and studies on
-  `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
+* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
@@ -103,7 +103,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
+| #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
 ## Owed runs

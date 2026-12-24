@@ -102,7 +102,8 @@ On top of B: when the stall watch proves a WebTransport session silent with fram
   one 3 s stall.
 * **Sent for no reason.** A reader whose QUIC session went silent for 3 s for a passing reason (a handover, a screen
   lock, an outage) finishes that page on the WebSocket, without QUIC's measured survival (**theory**; how often is
-  not known). Not remembering limits it to the page.
+  not known). Not remembering limits it to the page. A network switch the browser names (a new connection type, or
+  `offline`) no longer moves it (2026-12-23, §Built).
 * **Code.** About +10 lines in `downloader.js` (one flag the stall sets, read by `openSession`), one contract clause
   (a stalled session re-dials over the WebSocket).
 
@@ -152,7 +153,16 @@ B and C are separate commits, so C reverts alone.
 * Beside a first dial's WebSocket session (a fallback or a remembered host), one WebTransport dial is made and closed at
   once; if it reaches the server, the host is forgotten (§A network down as the page opens, below).
 * A session proved silent (the stall watch, an ask's 15 s timeout) re-dials over the WebSocket for the rest of the page,
-  unremembered; a lab network-change re-dial and a closed session do not move it.
+  unremembered; a lab network-change re-dial and a closed session do not move it. *Corrected 2026-12-23:* nor does
+  silence after a network switch since the session opened (a new `navigator.connection.type`, or `offline`): on an
+  Android emulator Wi-Fi's loss moved the page
+  ([`../../client/evidence/release-on-an-android-emulator.md`](../../client/evidence/release-on-an-android-emulator.md) §Rerun).
+  *Corrected again 2026-12-23:* the switch is counted from the moment the session before is dropped, so one that comes
+  while the next session is dialled (the page's first dial, a re-dial) counts too; counted from the session's opening it
+  was erased and that session's silence moved the page (*measured* on `downloader.test.mjs`'s fakes only: quic,tcp before,
+  quic,quic,tcp after, for a `change` and an `offline` during the dial; quic,quic,quic,tcp for a second switch during the
+  re-dial). A recycle (off by default) and a dial after a closure now carry a switch seen before them into the session
+  they open: one extra stall wait before a move, at most (*derived*).
 * The downloader tells its consumer the carrier at each dial; the lab's result carries it (`overWebSocket`).
 
 **Lines.** Product: +74 −48 (the downloader +58 −3, `session.ts` +8 −2, the consumer +4 −1, the viewer +4 −2; the race

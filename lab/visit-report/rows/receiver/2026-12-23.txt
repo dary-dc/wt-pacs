@@ -1,0 +1,205 @@
+# lab/visit-report/receiver.sh as committed with these rows, run 2026-12-23 in this container (Linux); nginx built from nginx.org's tarballs, --with-http_ssl_module, HTTP/2 on all but 1.28.3; the forms interleaved per version
+== new form
+nginx version: nginx/1.24.0 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== new form, mutant unread
+nginx version: nginx/1.24.0 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== today's form (claude/release-v0 f893d7743)
+nginx version: nginx/1.24.0 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== today's form, mutant unread
+nginx version: nginx/1.24.0 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new form
+nginx version: nginx/1.28.3 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== new form, mutant unread
+nginx version: nginx/1.28.3 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== today's form (claude/release-v0 f893d7743)
+nginx version: nginx/1.28.3 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== today's form, mutant unread
+nginx version: nginx/1.28.3 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== new form
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== new form, mutant unread
+nginx version: nginx/1.31.11 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
+== today's form (claude/release-v0 f893d7743)
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+ok: a user's report kept
+ok: its body is the line's report
+ok: an automated report answered, not kept
+ok: another site's POST refused, not kept
+ok: a body of 16 KiB kept
+ok: a body over 16 KiB refused, not kept
+ok: no report request reaches the address-keeping log
+ok: after a reload, a team's report kept
+ok: after a rotation, kept in the new file
+ok: one address: 6 at once, the 7th limited
+ok: the host: 31 at once from any addresses
+ok: each one admitted kept
+ok: no emerg or alert in nginx's error log
+exit 0
+== today's form, mutant unread
+nginx version: nginx/1.31.11 (mutant: unread)
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '204 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '204 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '204 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '204 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '204 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '204 204 204 204 204 204 204 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '42', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1

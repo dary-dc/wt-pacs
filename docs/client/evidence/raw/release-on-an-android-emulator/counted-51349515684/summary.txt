@@ -1,0 +1,166 @@
+before           cold                     v1 exact_all            3/3
+before           cold                     v1 fill_ended           3/3
+before           cold                     v1 first_picture        3/3
+before           cold                     v1 no_error             3/3
+before           fallback                 v1 exact_all            0/3
+before           fallback                 v1 fill_ended           0/3
+before           fallback                 v1 first_picture        0/3
+before           fallback                 v1 no_error             0/3
+before           fallback                 v1 over_websocket       0/3
+before           fallback                 v1 remembered           0/3
+before           fallback                 v2 exact_all            3/3
+before           fallback                 v2 fill_ended           3/3
+before           fallback                 v2 first_picture        3/3
+before           fallback                 v2 forgotten            3/3
+before           fallback                 v2 no_error             3/3
+before           fallback                 v3 exact_all            3/3
+before           fallback                 v3 fill_ended           3/3
+before           fallback                 v3 first_picture        3/3
+before           fallback                 v3 no_error             3/3
+before           fallback                 v3 over_webtransport    3/3
+before           jump-scroll:nearby       v1 exact_all            3/3
+before           jump-scroll:nearby       v1 fill_ended           3/3
+before           jump-scroll:nearby       v1 first_picture        3/3
+before           jump-scroll:nearby       v1 jump_painted         3/3
+before           jump-scroll:nearby       v1 no_error             3/3
+before           jump-scroll:nearby       v1 scroll_end_painted   3/3
+before           jump-scroll:on-demand    v1 exact_all            3/3
+before           jump-scroll:on-demand    v1 first_picture        3/3
+before           jump-scroll:on-demand    v1 jump_painted         3/3
+before           jump-scroll:on-demand    v1 no_error             3/3
+before           jump-scroll:on-demand    v1 scroll_end_painted   3/3
+before           jump-scroll:whole-series v1 exact_all            3/3
+before           jump-scroll:whole-series v1 fill_ended           3/3
+before           jump-scroll:whole-series v1 first_picture        3/3
+before           jump-scroll:whole-series v1 jump_painted         3/3
+before           jump-scroll:whole-series v1 no_error             3/3
+before           jump-scroll:whole-series v1 scroll_end_painted   3/3
+before           jump-scroll:wider        v1 exact_all            3/3
+before           jump-scroll:wider        v1 fill_ended           3/3
+before           jump-scroll:wider        v1 first_picture        3/3
+before           jump-scroll:wider        v1 jump_painted         3/3
+before           jump-scroll:wider        v1 no_error             3/3
+before           jump-scroll:wider        v1 scroll_end_painted   3/3
+before           wifi:nearby              v1 exact_all            3/3
+before           wifi:nearby              v1 fill_ended           3/3
+before           wifi:nearby              v1 first_picture        3/3
+before           wifi:nearby              v1 no_error             3/3
+before           wifi:nearby              v1 scroll_end_painted   3/3
+before           wifi:on-demand           v1 exact_all            3/3
+before           wifi:on-demand           v1 first_picture        3/3
+before           wifi:on-demand           v1 no_error             3/3
+before           wifi:on-demand           v1 scroll_end_painted   3/3
+release          cold                     v1 exact_all            3/3
+release          cold                     v1 fill_ended           3/3
+release          cold                     v1 first_picture        3/3
+release          cold                     v1 no_error             3/3
+release          fallback                 v1 exact_all            3/3
+release          fallback                 v1 fill_ended           3/3
+release          fallback                 v1 first_picture        3/3
+release          fallback                 v1 no_error             3/3
+release          fallback                 v1 over_websocket       3/3
+release          fallback                 v1 remembered           3/3
+release          fallback                 v2 exact_all            3/3
+release          fallback                 v2 fill_ended           3/3
+release          fallback                 v2 first_picture        3/3
+release          fallback                 v2 forgotten            3/3
+release          fallback                 v2 no_error             3/3
+release          fallback                 v3 exact_all            3/3
+release          fallback                 v3 fill_ended           3/3
+release          fallback                 v3 first_picture        3/3
+release          fallback                 v3 no_error             3/3
+release          fallback                 v3 over_webtransport    3/3
+release          jump-scroll:nearby       v1 exact_all            3/3
+release          jump-scroll:nearby       v1 fill_ended           3/3
+release          jump-scroll:nearby       v1 first_picture        3/3
+release          jump-scroll:nearby       v1 jump_painted         3/3
+release          jump-scroll:nearby       v1 no_error             3/3
+release          jump-scroll:nearby       v1 scroll_end_painted   3/3
+release          jump-scroll:on-demand    v1 exact_all            3/3
+release          jump-scroll:on-demand    v1 first_picture        3/3
+release          jump-scroll:on-demand    v1 jump_painted         3/3
+release          jump-scroll:on-demand    v1 no_error             3/3
+release          jump-scroll:on-demand    v1 scroll_end_painted   3/3
+release          jump-scroll:whole-series v1 exact_all            3/3
+release          jump-scroll:whole-series v1 fill_ended           3/3
+release          jump-scroll:whole-series v1 first_picture        3/3
+release          jump-scroll:whole-series v1 jump_painted         3/3
+release          jump-scroll:whole-series v1 no_error             3/3
+release          jump-scroll:whole-series v1 scroll_end_painted   3/3
+release          jump-scroll:wider        v1 exact_all            3/3
+release          jump-scroll:wider        v1 fill_ended           3/3
+release          jump-scroll:wider        v1 first_picture        3/3
+release          jump-scroll:wider        v1 jump_painted         3/3
+release          jump-scroll:wider        v1 no_error             3/3
+release          jump-scroll:wider        v1 scroll_end_painted   3/3
+release          wifi:nearby              v1 exact_all            3/3
+release          wifi:nearby              v1 fill_ended           3/3
+release          wifi:nearby              v1 first_picture        3/3
+release          wifi:nearby              v1 no_error             3/3
+release          wifi:nearby              v1 scroll_end_painted   3/3
+release          wifi:on-demand           v1 exact_all            3/3
+release          wifi:on-demand           v1 first_picture        3/3
+release          wifi:on-demand           v1 no_error             2/3
+release          wifi:on-demand           v1 scroll_end_painted   3/3
+release-desktop  cold                     v1 exact_all            3/3
+release-desktop  cold                     v1 fill_ended           3/3
+release-desktop  cold                     v1 first_picture        3/3
+release-desktop  cold                     v1 no_error             3/3
+release-desktop  fallback                 v1 exact_all            3/3
+release-desktop  fallback                 v1 fill_ended           3/3
+release-desktop  fallback                 v1 first_picture        3/3
+release-desktop  fallback                 v1 no_error             3/3
+release-desktop  fallback                 v1 over_websocket       3/3
+release-desktop  fallback                 v1 remembered           3/3
+release-desktop  fallback                 v2 exact_all            3/3
+release-desktop  fallback                 v2 fill_ended           3/3
+release-desktop  fallback                 v2 first_picture        3/3
+release-desktop  fallback                 v2 forgotten            3/3
+release-desktop  fallback                 v2 no_error             3/3
+release-desktop  fallback                 v3 exact_all            3/3
+release-desktop  fallback                 v3 fill_ended           3/3
+release-desktop  fallback                 v3 first_picture        3/3
+release-desktop  fallback                 v3 no_error             3/3
+release-desktop  fallback                 v3 over_webtransport    3/3
+release-desktop  jump-scroll:nearby       v1 exact_all            3/3
+release-desktop  jump-scroll:nearby       v1 fill_ended           3/3
+release-desktop  jump-scroll:nearby       v1 first_picture        3/3
+release-desktop  jump-scroll:nearby       v1 jump_painted         3/3
+release-desktop  jump-scroll:nearby       v1 no_error             3/3
+release-desktop  jump-scroll:nearby       v1 scroll_end_painted   3/3
+release-desktop  jump-scroll:on-demand    v1 exact_all            3/3
+release-desktop  jump-scroll:on-demand    v1 first_picture        3/3
+release-desktop  jump-scroll:on-demand    v1 jump_painted         3/3
+release-desktop  jump-scroll:on-demand    v1 no_error             3/3
+release-desktop  jump-scroll:on-demand    v1 scroll_end_painted   3/3
+release-desktop  jump-scroll:whole-series v1 exact_all            3/3
+release-desktop  jump-scroll:whole-series v1 fill_ended           3/3
+release-desktop  jump-scroll:whole-series v1 first_picture        3/3
+release-desktop  jump-scroll:whole-series v1 jump_painted         3/3
+release-desktop  jump-scroll:whole-series v1 no_error             3/3
+release-desktop  jump-scroll:whole-series v1 scroll_end_painted   3/3
+release-desktop  jump-scroll:wider        v1 exact_all            3/3
+release-desktop  jump-scroll:wider        v1 fill_ended           3/3
+release-desktop  jump-scroll:wider        v1 first_picture        3/3
+release-desktop  jump-scroll:wider        v1 jump_painted         3/3
+release-desktop  jump-scroll:wider        v1 no_error             3/3
+release-desktop  jump-scroll:wider        v1 scroll_end_painted   3/3
+fail: round 0 before fallback visit 1 first_picture: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 0 before fallback visit 1 exact_all: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 0 before fallback visit 1 no_error: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 0 before fallback visit 1 fill_ended: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 0 before fallback visit 1 over_websocket: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 0 before fallback visit 1 remembered: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 release wifi:on-demand visit 1 no_error: error: frame 22: Failed to fetch dynamically imported module: https://10.0.2.2/client/transport/ts/dist/ws-session.js; asked again
+fail: round 1 before fallback visit 1 first_picture: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 before fallback visit 1 exact_all: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 before fallback visit 1 no_error: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 before fallback visit 1 fill_ended: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 before fallback visit 1 over_websocket: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 1 before fallback visit 1 remembered: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 first_picture: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 exact_all: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 no_error: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 fill_ended: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 over_websocket: error: connect: the downloader failed to start: Opening handshake failed.
+fail: round 2 before fallback visit 1 remembered: error: connect: the downloader failed to start: Opening handshake failed.

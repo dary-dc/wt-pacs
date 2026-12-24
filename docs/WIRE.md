@@ -414,13 +414,24 @@ kernel's), the per-session `session path` line, and telemetry rows. The idle-ses
 [`adr/transport-idle-sessions.md`](adr/transport-idle-sessions.md) is QUIC's and does not
 transfer; nothing here measures TCP's.
 
-**A peer that vanishes ends its session.** Every accepted socket has TCP keep-alive: after 20 s
-with nothing received, four probes 5 s apart. A peer that answers none, a laptop asleep or a NAT
-that forgot it, fails the session's read at about 40 s, and the session ends as any failed read
-does, a WARN; a live tab's kernel answers the probes, so an idle page keeps its session, as on
-QUIC. A test reads the options back (`an_accepted_socket_probes_a_silent_peer`); the kernel's
-expiry is not observed. A peer that vanishes while the server is writing to it is not probed: the
-kernel's retransmissions end it, after `tcp_retries2` (about 15 minutes by default), not measured.
+**A peer that vanishes ends its session.** Every accepted socket has `TCP_USER_TIMEOUT` at 30 s,
+QUIC's idle timeout, set on the listener and inherited by each socket it accepts (Linux's
+`sock_copy` copies the listener's whole socket, `inet_connection_sock` with it; nothing on the
+accept path resets `icsk_user_timeout`), and TCP keep-alive: after 20 s with nothing received,
+probes 5 s apart. A peer that answers neither the server's data nor a probe for 30 s fails the
+session's read or write, whether the server was writing to it or not (*theory*, Linux's
+`tcp_timer.c`: the retransmission timer and the keep-alive timer both end the connection on the
+user timeout; *measured*, 16 of 16 vanished peers dropped in 30.7–31.0 s, 6 of 6 rounds, one CI runner,
+`docs/server/evidence/load-by-transport.md` §7.1 at bd9fa1ced on `claude/ws-dead-reader-run`), and the session ends as any failed read does, a WARN; a live tab's kernel answers
+the probes, so an idle page keeps its session, as on QUIC. Before the user timeout, a peer that
+vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
+default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 at a5e352555 on
+`claude/native-load-run`). Tests read the options back (`an_accepted_socket_probes_a_silent_peer`,
+`an_accepted_websocket_socket_carries_the_user_timeout`); the banner prints the listener's as
+`ws_user_timeout_ms=`. Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
+vanishes is ended by nginx's keep-alive on 443, which closes the tunnel, and the server reads the close (**measured**:
+11.7–12.5 s after the drop, held past 180 s without it; `docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
+`claude/ws-tunnel-dead-reader-run`).
 An accept that fails, as when the process is out of descriptors, is retried after 100 ms, not at
 once (`a_failing_websocket_accept_is_retried_at_a_pace`). *Shown 2026-10-16, row 272:*
 `prlimit --nofile=64 series-server --websocket …`, 80 TCP connections held open, then the
