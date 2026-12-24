@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:07 UTC
-heartbeat: 2026-12-24 03:12 UTC
+heartbeat: 2026-12-24 03:13 UTC
 by: vaXfnSyC
-outputs: claude/nearby-small-window d952269dc
+outputs: claude/nearby-small-window 0411a8ba9
 
 ## Resume
 
+2026-12-24 03:13 UTC: result pushed 0411a8ba9; gate running: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/NEARBY-SMALL-WINDOW/gate.log; next: draft PR into claude/release-v0, ledger done
 2026-12-24 03:12 UTC: 40 counted runs done, all on prediction (d952269dc); next: results, design.md line, line doc, gate, draft PR
 2026-12-24 02:55 UTC: counted runs going, rows pushed 16379a960; next: results into the evidence page
 2026-12-24 02:43 UTC: counted runs going (bgjsjkeva; rows to lab/viewer/small-window/rows/2026-12-24.jsonl, pushed as they land); window.test messages ordered as between workers + burst test, mutated twice (a8531222d); next: results into the evidence page, the loop wait, design.md line
