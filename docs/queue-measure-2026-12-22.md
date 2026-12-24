@@ -947,6 +947,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 | PACE-IN-FOURS (appended by MESSAGES-LIST-OR-RANGES, 12-24: today's messages unheld land frames in fours on r150; the code read says one by one) | 12-24 22:30 | — | `claude/pace-in-fours` from `claude/messages-by-metrics` `dbcd9ef18`, a dated section of `docs/transport/evidence/want-on-the-wire.md`, a draft PR into `claude/messages-by-metrics`; its fix row and review if the cause is ours | 12-28 12:00 |
 | PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
+| IOS-PAGE-THREADS-RUN (appended by IOS-PAGE-THREADS, 12-24: which iOS WebKit isolates the app's page, and whether a loopback page or socket keeps both) | 12-24 23:50 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-run` from `claude/ios-page-threads`, a dated section of `docs/native/evidence/ios-shell.md`, a draft PR into `claude/ios-page-threads` | 12-28 20:00 |
+| IOS-PAGE-THREADS-RUN-REVIEW (appended by IOS-PAGE-THREADS, 12-24) | 12-24 23:50 | IOS-PAGE-THREADS-RUN done | blind, §Reviews; not merged | 12-29 18:00 |
 
 ## The phone: one sitting
 
@@ -7355,6 +7357,16 @@ header in WebKit; a decoder on native threads outside the page; anything the sou
 ### IOS-PAGE-THREADS-REVIEW
 
 Blind, §Reviews. Attack first the claim that a way is impossible.
+
+### IOS-PAGE-THREADS-RUN (appended by IOS-PAGE-THREADS, 2026-12-24)
+
+*Decides:* whether the iOS app keeps its own page and gets one frame on several threads (W1), or needs a loopback page (W2) or a loopback `wss://` from our https page (W4), or none: `docs/native/evidence/ios-shell.md` §Why the app's page shares no memory (W1 to W7, the WebKit source at three tags, commit `312800@main`).
+*Plan, simplest first.* (1) Pre-register in that page, pushed before the first counted row: for each arm what WebKit before and after `312800@main` predicts and what refutes it; the outcome table (W1 holds on 27 → nothing changes; only W2 → its cost to the owner; none → single-threaded on iOS for good on those runtimes). (2) The existing probe (`lab/devices/ios-shell-probe/`), three arms added at most: **W1** i1 and i1c with the global defined, as written; **W2** the same `/iso/` page from an http listener in the app on `127.0.0.1` at a fixed port (`crossOriginIsolated`, the memory's post, i1c without and with the global, `ws://127.0.0.1` echo); **W4** `wss://127.0.0.1` from the https page, a per-run certificate, the app's trust answer recorded (is the delegate asked at all). (3) The runtimes: the newest iOS 26.x and an iOS 27 runtime a GitHub macOS runner lists (a newer runner image if 27 needs it); read each runtime's WebKit build from its `WebKit.framework` `Info.plist`, not the user agent. 3 rounds, seeded order as the page's §Order. (4) The verdict per runtime with its scope (simulator, behaviour only; a device owed); if W1 holds on 27, say what the client's start-up guard and the decoder build need (a fix row and its review if any code changes, by the simplest form).
+*Checked by:* the WebKit build read for each runtime and matched to a tag before W1's verdict; each arm's rows against its prediction. §Rules: CI machines (a new workflow on this row's branch only). Ends with the plain-prose explanation for the owner.
+
+### IOS-PAGE-THREADS-RUN-REVIEW
+
+Blind, §Reviews: the protocol pushed before the first counted row, the WebKit build of each runtime read and not inferred, W2 and W4 read against their predictions.
 
 ### MIGRATION-WHOLE-ACCOUNT (the coordinating session, 2026-12-24)
 
