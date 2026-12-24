@@ -367,8 +367,9 @@ the second writes the burst as the reason.
 **The check's result** (measured, not counted; `rows/tail-check-1224.jsonl`, `tail-check-1224.txt`; 12 visits each, none void).
 ES stops the left exact frame at +48 to +81 ms in 11 of 12 visits, yet **keeps E's tail**: J1 over 1.2 s in 4 of 12 ES visits
 (1.72 to 1.95 s), 7 of 12 E (1.27 to 1.99 s), none of PRS's 12 (0.63 to 1.15 s; its bursts 1.0 to 1.15 s). The tail visits are
-the loss bursts: ES's and E's lose 2 543 to 3 876 packets over the jump at a cwnd of 0.77 to 0.99 MB at the jump, PRS's 1 249 to
-1 818 at 0.72 to 1.11 MB; outside them every arm loses under 250. Two visits (E, ES; 1.95 and 1.99 s) are another mode: the
+the loss bursts: E's and ES's (the two below aside) lose 638 to 3 876 packets over the jump, 8 of 9 over 2 500, at a cwnd at
+the jump of 0.49 to 0.99 MB; PRS's worst lose 1 249 to 1 818 at 0.72 to 1.11 MB, J1 1.10 to 1.15 s; every visit under 0.86 s
+loses under 50. Two visits (E, ES; 1.95 and 1.99 s) are another mode: the
 press's and the jump's asks reach the server 0.9 to 1.3 s late with no write holding its loop (the asks' path, any arm's;
 PRS's trace had one at +156 ms). *Refuted:* stopping the left frame is not the fix. **The tail is one connection's**: the
 jump's frames share the congestion state the exact frame's 2 MB built from the press, a cwnd about twice what the path holds,
