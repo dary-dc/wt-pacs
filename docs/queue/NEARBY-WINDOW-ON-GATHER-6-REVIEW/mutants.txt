@@ -1,0 +1,12 @@
+MA no rounding (M5): exit 1; passed 0/10; AssertionError [ERR_ASSERTION]: backward, on the wire again: 32,33,32,24,25,26,27,28,29,30,24,25,26,27,28,29,24,25,26,27,28,24,25,26,27,24,25,26,24,25,24,16,17,18,19,20,21,22,16,17,18,19,20,21,16,17,18,19,20,16,17,18,19, []
+MB rounding reading up too (M4): exit 1; passed 7/10; AssertionError [ERR_ASSERTION]: jump at 45 ms, frame 21 is here []
+MC connect issues a fill even with one riding the dial: exit 1; passed 1/10; AssertionError [ERR_ASSERTION]: W = 16, frames on the wire: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35 []
+MD want set after the wait (802's order undone): exit 1; passed 1/10; AssertionError [ERR_ASSERTION]: W = 16, frames on the wire: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,16,28,29,30,31,17,18,19,20,21,22,23,32,33,34,35 []
+ME no wait on the session (M2): exit 1; passed 1/10; AssertionError [ERR_ASSERTION]: W = 16, the last step's frame is here []
+MF want served only at the next want (M1): exit 1; passed 2/10; AssertionError [ERR_ASSERTION]: frames on the wire: 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 []
+MG census drain: one timer turn, no in-flight loop (M7b): exit 0; passed 10/10;  []
+MI census drain: the old drain whole (M7): exit 1; passed 9/10; census: g 1 split 2638, g 1 not-here 664, g 1 strays 568, g 8 not-here 704, g 8 strays 609 places
+MJ census alone, no rounding (M5): exit 1; design, reading down in groups: 0 places
+MK census alone, rounding reading up too (M4): exit 1; design, reading down in groups: 2857 places
+Census drain iterations at d55cf7c38 (4 runs of window.test.mjs, 9 588 drains each, instrumented copy): {1: 5970, 2: 3618}, {1: 5976, 2: 3612}, {1: 6007, 2: 3581}, {1: 6007, 2: 3581}; every run exit 0.
+(MH, a first try at M7, kept the in-flight loop and so was not the old drain; replaced by MI.)
