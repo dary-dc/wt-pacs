@@ -107,5 +107,20 @@ function theRigsSettle() {
 }
 theRigsSettle();
 
-console.log(failed ? `${failed} failed` : "levers: a fill's time and reads, steps on demand, the refusals, the settle: ok");
+/** `?held=N` reaches the page as the memory window in frames; anything but a whole number over 0 is refused by name. */
+function heldIsTheWindowInFrames() {
+  check(levers(new URLSearchParams({ held: "8" })).held === 8 && levers(new URLSearchParams({})).held === undefined, "held=8 is 8 frames; no held, none");
+  for (const held of ["0", "-4", "2.5", "x", ""]) {
+    let refused = null;
+    try {
+      levers(new URLSearchParams({ held }));
+    } catch (e) {
+      refused = e.message;
+    }
+    check(refused?.startsWith("refused: held"), `held=${JSON.stringify(held)} refused: ${refused}`);
+  }
+}
+heldIsTheWindowInFrames();
+
+console.log(failed ? `${failed} failed` : "levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok");
 process.exit(failed ? 1 : 0);
