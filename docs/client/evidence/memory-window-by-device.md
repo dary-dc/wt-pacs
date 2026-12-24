@@ -80,3 +80,105 @@ Apple does not document, its death heard as `webViewWebContentProcessDidTerminat
 `onTrimMemory` delivers only `UI_HIDDEN` and `BACKGROUND` on API 34 to 37 (the running levels "not notified since API
 level 34"); a `WebView`'s renderer death is `onRenderProcessGone`. **So an app sees the device's free memory and a warning;
 a page sees, on Chrome only, a power-of-two class, and on every browser nothing before it is killed.**
+
+## 2. Where the tab's memory goes, and 3. what it does under a limit (*measured*, 2026-12-24)
+
+Rows: [`lab/view-memory/rows/rows.jsonl`](../../../lab/view-memory/rows/rows.jsonl), 3 rounds × 20 cells, the rig of §0 at
+`827e9a812` (the page pushed before the first counted row), the product at `claude/release-v0` `8d8f81d40`; summary by
+`lab/view-memory/summary.py`. *Tab* is the group's memory less the load (every Chromium process, page cache included);
+ranges over the rounds. Every visit's `controller.js` was served rewritten to page and worker (2 of 2).
+
+| limit (MiB) | window (frames) | lived | died | tab at rest | tab's peak in cine | of it, the view worker's JS | scroll median (ms) | back 5 (ms) | jump to 0 (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 512 | any | 0/15 | in the fill | — | — | — | — | — | — |
+| 1 024 | 64 (2) | 0/3 | in the cine | 482–483 | — | 53 | — | — | — |
+| 1 024 | 128 (4) | 0/3 | in the return or jump | 613–614 | — | 105 | — | — | — |
+| 1 024 | 256–1 024 | 0/9 | in the fill | — | — | — | — | — | — |
+| 2 048 | 64 (2) | 3/3 | — | 481–483 | 748–798 | 53 | 79–100 | 196–240 | 172–177 |
+| 2 048 | 128 (4) | 3/3 | — | 614 | 824–846 | 105 | 80–90 | 209–252 | 223–278 |
+| 2 048 | 256 (9) | 3/3 | — | 756–757 | 950–1 011 | 235 | 76–88 | 35–39 | 207–230 |
+| 2 048 | 512 (19) | 3/3 | — | 1 043–1 045 | 1 269–1 395 | 495 | 78–88 | 34–48 | 217–543 |
+| 2 048 | 1 024 (39) | 0/3 | in the fill | — | — | — | — | — | — |
+| 4 096 | 64 (2) | 3/3 | — | 483–484 | 753–821 | 53 | 88–102 | 194–238 | 169–199 |
+| 4 096 | 128 (4) | 3/3 | — | 614–616 | 773–824 | 105 | 90–93 | 258–295 | 208–237 |
+| 4 096 | 256 (9) | 3/3 | — | 758 | 990–1 085 | 235 | 80–92 | 34–40 | 199–259 |
+| 4 096 | 512 (19) | 3/3 | — | 1 044–1 045 | 1 298–1 379 | 495 | 72–86 | 30–38 | 222–354 |
+| 4 096 | 1 024 (39) | 3/3 | — | 1 582–1 584 | 1 713–1 843 | 1 015 | 75–86 | 18–43 | 206–263 |
+
+**Where it goes, at rest** (4 096 MiB, PSS by process, MiB): the browser, network, storage and zygote processes 200–220 and
+the GPU process 151–153 at every window (Chromium's own, software GL, about 355); the renderer 339 at 2 frames to 1 414 at
+39, of which the view worker's JavaScript memory (`measureUserAgentSpecificMemory`, the held frames) 53 to 1 015 and the
+rest 286–399: the page, the decoders' native and WASM buffers and the media stack, **not split further** here (the
+decoders' JS is 1 MiB; their heaps sit outside what that API counts). The two downloaders' JavaScript is 3–6 MiB together
+(the API names them by one URL): a second downloader's memory is not where the tab's goes. The coded frames sit in OPFS on
+disk, not in memory, where OPFS is offered (`client/transport/cache.js`; its 256 MiB in-memory form only where it is not).
+
+**So** (*derived* from the rows): the tab ≈ 430 MiB + 1.08 × the frames held at rest, and a cine adds 130–330 MiB above
+that at every window: frames decoded past the window and let go, until a collection. **The claim of
+[`what-a-view-asks-for.md`](what-a-view-asks-for.md) *M* that a frame let go waits for a collection still holds; that it
+leaves the tab unbounded no longer does**: transferred frames bring a collection within about ten 26 MiB frames here
+(*measured* on this series only; the shared frames of [`navigation-memory.md`](navigation-memory.md) §7 grew to 9 GiB).
+
+**Predictions.** P1 held (rest 430 + window). P2 refuted at 1 024 MiB: no window lived, the 2-frame window's cine peak
+(about 790) over the 768 left beside the load; held at 512, 2 048, 4 096. P3 held: every death was the kernel's OOM kill of
+the renderer (`Target crashed`, `oom_kill` 1–2), no `failed` event and no exception in the page before it, in 33 of 33.
+P4 held (130–330). P5 held: the scroll's median step is 72–102 ms at every window (decode-bound: a 26 MiB frame decoded in
+about 80–100 ms here), the return 5 back a hit from 9 frames (18–48 ms) against a decode below (194–295 ms), and the jump
+to frame 0 a miss at every window (169–543 ms).
+
+**What more memory buys, on this series.** Only returns within the window: about 180 ms a frame revisited, *measured* here
+(a decode against a paint). Past 9 frames nothing in this path changed; a reader who goes back and forth over more than
+9 frames would gain from 19 or 39, which no cell measured. The coded frames are already on the device, so a decoded frame is
+worth one decode, not a fetch.
+
+**Limits.** One series (26 MiB frames; a 4 MiB frame of `dbts_a1` fits 64 frames in the same 256 MiB); one container with
+four cores, no GPU and no swap; a cgroup's limit, which kills the largest process in the group, not a phone's system,
+which compresses memory, kills background apps first and has its own per-process limit (§1). The browser's own 355 MiB is
+headless Chromium's on Linux. **No number here is a phone's**: the cells say where the tab's memory goes and how it fails,
+not which window a phone survives.
+
+## 4. The forms, simplest first (*theory*, from §1–§3)
+
+| form | lines (estimate) | what it cannot see | how it goes wrong |
+| --- | --- | --- | --- |
+| (a) the constant, 256 MiB | 0 | the device; other apps | a device with less than about 1.1 GB for the tab dies in a cine on a 26 MiB-frame series (§3: rest 760, peak up to 1 085); a large device gains nothing past near returns |
+| (b) by device class: `deviceMemory` × a share, else the constant | about 5 | everything on Safari and Firefox (no `deviceMemory`, §1); what else runs; Chrome's class is a power of two, at most 8 on Android | a class that is too coarse: an 8 GiB phone with heavy apps open gets the large window; and on iPhone, where limits are tightest, it changes nothing |
+| (c1) shrink when hidden, grow back on return | about 10 | a kill while visible | a hidden tab is the first the system takes, so it is the cheap case; the return re-decodes up to the window (about 180 ms a frame here) |
+| (c2) shrink when an allocation fails | about 15 | the kill, which comes first (§3, P3: 33 of 33 kills, no exception) | it never fires where it matters; where it does fire, a tab already at its edge |
+| (c3) shrink on a system warning | an app only (iOS memory warning, `os_proc_available_memory`, Android `MemoryInfo`), §1 | in a browser: no such signal on any browser (§1) | a window that shrinks and grows in turn as the warning comes and goes: needs a hold (grow back no sooner than a minute, by one step) |
+
+## 5. What a visit's report should add, so real devices answer it
+
+`navigator.deviceMemory` where offered; the window in frames and MiB, and the series' bytes a decoded frame; at the load's
+end on Chrome, `measureUserAgentSpecificMemory()`'s total (the page is already isolated); `document.wasDiscarded`; and,
+since a killed tab sends nothing, **a flag the next load in the same tab reads**: the previous load in this tab started
+and never reached `pagehide` (`sessionStorage`, one boolean). The last is a choice for the owner: the report's rule is
+"no stored identifier, so two loads never link" ([`what-a-load-report-sends.md`](what-a-load-report-sends.md)); a boolean
+links nothing but is stored.
+
+## 6. The shortest phone check (for the owner)
+
+One sitting, on each phone at hand (the low-memory Android first, then the iPhone): open `dbts_b_max-q8-g1`, then
+`dbts_b1-q8-g1` and `dbts_a1-q8-g8-cut`, each at the default 256 MiB; scroll to the end, back 5, play 10 s; then the same
+with three heavy apps opened before the page. Per series: did the tab reload or show its crash page (Chrome's "Aw, Snap!",
+Safari's reload), and Chrome's `chrome://discards` or the phone's memory screen before and after. About 20 minutes a
+phone, no tool but the page. A reload on any series at 256 MiB is what makes (b) or a smaller constant worth building.
+
+## 7. Recommendation and result
+
+**Keep the constant for now; build the report's fields (§5) and the hidden-tab shrink (c1) if the owner wants one form of
+(c); decide (b) on the phone check.** Why: a page sees no free memory and no warning in any browser, and is killed without
+an exception (§1, §3), so the only adaptive forms a page can build react to being hidden or to Chrome's power-of-two class;
+the class is absent on Safari, where limits are tightest; and more memory buys only near returns (§3). The constant is
+**not** shown safe: on this container a tab with less than about 1.1 GB died in a cine at 256 MiB on the largest series, and
+at about 800 MiB at any window, so the phone check (§6) is what says whether a phone's tab stands where the container's did.
+*Recommendation provisional on §6.* In an app (§1), (c3) is buildable on the system's own numbers; nothing of it is built.
+
+**In plain words, for the owner.** The 256 MiB was a guess, and it still is: no phone has been measured. What the browser
+lets a page know is almost nothing: Chrome says roughly how much memory the phone has (1, 2, 4 or 8 GiB), Safari and Firefox
+say nothing, and no browser warns a page before it kills it. In the lab, the viewer uses about 430 MB plus the window, and
+up to 330 MB more while playing; with too little memory the tab simply dies, in the open or in the play, with no chance to
+shrink first. A bigger window only helps when the reader goes back a few slices; scrolling forward is as fast with 2 frames
+held as with 39. So adapting while it runs cannot work in a browser except when the tab is hidden; a window by Chrome's
+class is five lines but helps neither iPhone nor Firefox. Run the twenty-minute phone check first: if a phone reloads at
+256 MiB, choose a smaller constant or the Chrome class; if none does, keep it.
