@@ -34,7 +34,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run;
   measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.71 × its processor, Chrome the same;
   its blind review next. Counting fix (2026-12-24): launch ticks kept, K's link corrected (WebSocket to the runner's
-  relay), ratios re-derived; `claude/app-cost-parity-fix`, draft PR into `claude/app-client-cost`; the Compose trial's
+  relay), ratios re-derived; `claude/app-cost-parity-fix`, draft PR 837 into `claude/app-client-cost`; the Compose trial's
   store bounded at 256 MiB, draft PR 836 into `claude/app-trial-compose`; their blind review next.
 
 ## Owed
