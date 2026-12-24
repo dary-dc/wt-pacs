@@ -33,7 +33,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   [`nearby-depth.md`](../native/evidence/nearby-depth.md)): the floor is 2 ahead at a 0.94 s pace, below *nearby*'s
   memory window, nothing to build. Its blind review next.
   The seven parts both orders share, the plain reconnect, in `client/native` (`claude/native-shared-switch-parts`, from
-  *nearby*'s tip, draft PR into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
+  *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
   cells on it as the harness's reconnect, every frame exact. Its blind review next.
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
