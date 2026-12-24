@@ -6,7 +6,8 @@ grayscale pipeline, with fit, zoom, pan, quarter turns and flips. One module, tw
 | file | runs in | does |
 | --- | --- | --- |
 | `painter.js` | the paint check's page (`check.html`); the product's page paints through the view worker | places nothing itself: transfers the canvas (`transferControlToOffscreen`) to the worker and answers each `paint()` with one promise |
-| `paint-worker.js` | the view worker as a module (`start`, `paint`), or the check's paint worker | WebGL2: uploads the frame, windows it, places it |
+| `painter-worker.js` | the check's paint worker, started by `painter.js`; not in the product's web image | runs `paint-worker.js` on its own thread: `start`, then one `painted` a paint |
+| `paint-worker.js` | a module (`start`, `paint`), in the view worker or in `painter-worker.js`; it installs no handler | WebGL2: uploads the frame, windows it, places it |
 | `voi.js` | both | the window table, from PS3.3 |
 | `reference.js` | the check, and a view's `valueAt` (`toSource`) | the same contract a second time on the CPU |
 | `cells.mjs` | the check | the frames and cells, shared with the native painter's check (`native.mjs`) |
@@ -56,7 +57,9 @@ image the canvas is opaque black.
 **How it paints.** Pass 1 windows the frame through the table into an RGBA8 texture at source size
 (`texelFetch`, one table lookup per sample). Pass 2 draws one quad that samples that texture `LINEAR`,
 `CLAMP_TO_EDGE`. WebGL2 cannot filter integer textures, so bilinear filtering needs the 8-bit picture. A
-window change repeats pass 1 without an upload; a view change repeats only pass 2.
+window change repeats pass 1 without an upload; a view change repeats only pass 2. The textures are kept while the
+frame's size and format hold, a new frame uploading into them; the table is built and uploaded again only when its key
+changes: the window, the photometric, the rescale, and the frame's bits, sign, components and depth cut, never its samples.
 
 **A frame larger than the GPU paints.** Pass 1 uploads the frame and windows it whole, so neither side may exceed
 `MAX_TEXTURE_SIZE` nor `MAX_VIEWPORT_DIMS` (WebGL2 promises a texture of 2048, and "If width, height, or depth exceed the
@@ -66,7 +69,7 @@ paint rejects, the canvas is cleared to black so the frame before does not stand
 line shows the reason. Before 2026-12-01 the upload failed silently and the canvas showed nothing, unexplained.
 
 **No WebGL2, or a lost context.** The painter reports `lost` with the reason (`onLost`, a rejected
-`renderer`) and draws nothing. There is no fallback renderer.
+`renderer`) and draws nothing; a context already lost when the painter starts is named so, before any of its limits is read. There is no fallback renderer.
 
 ## What is proved, on which renderer
 
@@ -117,6 +120,7 @@ On **SwiftShader** (Chromium 141's ANGLE over Vulkan; the cloud has no GPU), 202
 | the quad moved by 1/512 px | nothing on SwiftShader: it needs a fractional cell judged against a GPU's reference |
 | no size limit; the height unbounded; a frame at the limit refused; the canvas not cleared on a refusal | the limit probe (`limits()` in `check.html`, run by `check.mjs` after the cells) |
 | the viewport's bound dropped | nothing on SwiftShader, whose `MAX_VIEWPORT_DIMS` equals its `MAX_TEXTURE_SIZE` (8192) |
+| the table's key without bits; without sign; the kept frame texture not bound before its upload | the table probe (`tables()` in `check.html`, five 4 × 4 frames of other bits, sign or samples in a row, each against its own table's entry) |
 
 **The GPU proof is a later local step.** On a machine with a GPU, `check.mjs --renderer gl` prints the
 renderer string first (headless defaults to software). Every exact cell must still equal the
@@ -158,31 +162,36 @@ synchronous cost of `paint()` on the main thread.
 
 `paint()` returns once its commands are issued. The product stops there: nothing it does waits for the draw, so its
 `drawn` stamp (the controller's `painted`, `firstShownMs` and `shown`) is when the draw was **issued**, before it
-executed and before it is presented. A lab that times a paint names a **settle** (`settle`, the `Painter`'s option,
-the view worker's start, the rig's `?settle=`), and the paint returns, and stamps `drawn`, only once the draw has
-executed:
+executed and before it is presented. A lab that times a paint names a **settle**, a module in
+[`lab/paint-settle/`](../../lab/paint-settle) whose `settle(gl)` the paint awaits (`lab.settle` of the `Painter` and of
+the view worker's start, the rig's `?settle=`; none is loaded in the product since 2026-12-22), and the paint returns,
+and stamps `drawn`, only once the draw has executed:
 
-* `fence` (`settle.js`), the lab's default: `fenceSync`, `flush`, then `clientWaitSync(sync, 0, 0)` polled on a 1 ms
+* `fence` (`fence.js`), the lab's default: `fenceSync`, `flush`, then `clientWaitSync(sync, 0, 0)` polled on a 1 ms
   timer until signalled. A sync's status changes only between tasks, so the stamp is a poll late; the paint's thread
   is free while it waits. A poll every task (a `MessageChannel` turn) spun the thread and slowed SwiftShader's draw
   by a third; on the timer the fence returns 10 ms after the read on an 85 ms draw and 36 ms after it on a 620 ms one
   (SwiftShader, median of 5), 11 ms after it on a 144 ms draw on llvmpipe.
-* `read`: a one-pixel `readPixels`, which blocks the paint's thread until the draw has executed. **In Firefox ≥ 145 it
+* `read` (`read.js`): a one-pixel `readPixels`, which blocks the paint's thread until the draw has executed. **In Firefox ≥ 145 it
   also waits for the page's main thread** (each read asks the page for permission to extract the canvas), so on a busy
   page it waits out the page's long task: [`../../docs/client/evidence/pixel-read-under-busy-page.md`](../../docs/client/evidence/pixel-read-under-busy-page.md). Kept to reproduce §7's run and `check.mjs bench`'s figures.
 
 `gl.finish()` is not a settle: it returns early on SwiftShader (0.1 ms, the draw then left to the next read), though
-it waits on Firefox's llvmpipe. `settle-check.mjs` proves the fence waits on both: a draw heavy enough to take 145–250
+it waits on Firefox's llvmpipe. `lab/paint-settle/check.mjs` proves the fence waits on both: a draw heavy enough to take 145–250
 ms, the draw alone returning in 0.1 ms with the whole draw left to a read after it, and the fence returning at ≥ 0.8 ×
-the read's time with a read after it under 0.2 × (2 ms). Its mutants (one poll and no loop, no wait, `gl.finish()` in
-place of the fence) are each caught on SwiftShader; on llvmpipe the `finish` mutant survives, as it should, since
-`finish` waits there. It also counts the paint module's own calls (`settle-count-worker.js`): unsettled, no
-`readPixels` and no `fenceSync`; one fence under `fence`, one read under `read`. Its two mutants (the read when no
-settle is named, the fence settling by the read) are caught:
+the read's time with a read after it under 0.2 × (2 ms). Its mutants no wait and `gl.finish()` in place of the fence
+are caught on SwiftShader; on llvmpipe the `finish` mutant survives, as it should, since `finish` waits there.
+*Corrected 2026-12-22:* the mutant one poll and no loop **survives most runs** on SwiftShader, so the check cannot be relied
+on to catch it (*measured*, Chromium's SwiftShader in a 4-core container: survived one run each at `822bfd511` and after the
+move; at `b1c7a996f` survived 2 runs of 3, caught once): one 1 ms turn usually outlasts a draw SwiftShader defers to the next
+sync, so the check rarely tells a fence polled once from one polled until signalled.
+It also counts the paint module's own calls (`count-worker.js`): unsettled, no `readPixels` and no `fenceSync`; one
+fence under `fence`, one read under `read`. Its two mutants (a read when no settle is named, the settle not called)
+are caught:
 
 ```bash
-NODE_PATH=$(npm root -g) node client/paint/settle-check.mjs [mutants]
-FIREFOX_PATH=… xvfb-run -a node client/paint/settle-check.mjs --browser firefox [mutants]
+NODE_PATH=$(npm root -g) node lab/paint-settle/check.mjs [mutants]
+FIREFOX_PATH=… xvfb-run -a node lab/paint-settle/check.mjs --browser firefox [mutants]
 ```
 
 ## What reaches the screen

@@ -12,10 +12,13 @@ import android.security.NetworkSecurityPolicy
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.view.View
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
@@ -48,8 +51,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val url = EditText(this).apply { hint = "https://… the probe page served by serve.py"; setSingleLine() }
         fun button(label: String, start: () -> Unit) = Button(this).apply { text = label; setOnClickListener { start() } }
-        setContentView(LinearLayout(this).apply {
+        show(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            addView(TextView(this@MainActivity).apply { text = applicationInfo.loadLabel(packageManager); textSize = 20f })
             addView(button("App page, the client's headers") { open("$APP_ORIGIN/coop/index.html", "app-coop") })
             addView(button("App page, + Document-Isolation-Policy") { open("$APP_ORIGIN/dip/index.html", "app-dip") })
             addView(button("App page, + Document-Isolation-Policy, empty allowlist") {
@@ -60,6 +64,9 @@ class MainActivity : Activity() {
             addView(button("Page from this URL") { open(url.text.toString().trim(), "url") })
         })
     }
+
+    /** Inside the system bars: from targetSdk 35 a window is drawn edge to edge, under them. */
+    private fun show(view: View) = setContentView(FrameLayout(this).apply { fitsSystemWindows = true; addView(view) })
 
     override fun onDestroy() {
         echo.close()
@@ -73,9 +80,9 @@ class MainActivity : Activity() {
         webView.settings.javaScriptEnabled = true
         webView.keepScreenOn = true
         val origin = Uri.parse(pageUrl).let { "${it.scheme}://${it.authority}" }
-        facts.put("source", source).put("pageUrl", pageUrl).put("echoPort", echo.port)
+        facts.put("source", source).put("pageUrl", pageUrl).put("echoUrl", echo.url).put("echoPort", echo.port)
             .put("build", packageName)
-            .put("cleartextToLoopbackPermitted", NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted("127.0.0.1"))
+            .put("cleartextToLoopbackPermitted", NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(EchoServer.HOST))
             .put("sdkInt", Build.VERSION.SDK_INT).put("targetSdk", applicationInfo.targetSdkVersion)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             .put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
@@ -86,7 +93,7 @@ class MainActivity : Activity() {
             .put("replyProxySupported", addEchoListener(origin))
         webView.addJavascriptInterface(Bridge(), "probeApp")
         webView.webViewClient = Client(origin)
-        setContentView(webView)
+        show(webView)
         webView.loadUrl(pageUrl)
     }
 

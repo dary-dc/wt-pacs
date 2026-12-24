@@ -1,8 +1,8 @@
 /**
  * A depth cut's frames decode through WebCodecs in headless Chromium: every frame of the fixture, a group of four
  * from its keyframe on, comes back on the av1-webcodecs path as 10-bit codes equal to native dav1d's; and a 12-bit
- * stored-form lossy frame goes to dav1d alone, its depth named.
- * client/contract/av1/payloads/depth-cut, made by ingest/coded-frames/make_golden.py --depth-cut; plain/g12, 64×48.
+ * stored form, lossless AV1, reaches neither decoder, refused by name.
+ * client/contract/av1/payloads/depth-cut, made by lab/av1/tools/make_golden.py --depth-cut; plain/g12, 64×48.
  *
  *   NODE_PATH=$(npm root -g) node client/decode/depth-cut.browser.mjs
  */
@@ -58,7 +58,7 @@ try {
   if (got.length !== meta.frameCount) failed++;
   const stored = await page.evaluate(async (file) => {
     const calls = [];
-    const dav1d = { init: async () => {}, picture: () => (calls.push("dav1d"), { width: 64, height: 48, bits: 12, planes: [{ heap: new Uint16Array(64 * 48), offset: 0, stride: 64 }] }) };
+    const dav1d = { init: async () => {}, picture: () => (calls.push("dav1d"), { width: 64, height: 48, bits: 10, planes: [{ heap: new Uint16Array(64 * 48), offset: 0, stride: 64 }] }) };
     const av1 = await import("/client/decode/av1.js?stored");
     await av1.init({}, async (p) => (p === "./av1-dav1d.js" ? dav1d : import(new URL(p, new URL("/client/decode/", location.href)).href)));
     const bytes = new Uint8Array(await (await fetch(file)).arrayBuffer());
@@ -70,13 +70,13 @@ try {
     return out;
   }, "/client/contract/av1/payloads/plain/g12.av1");
   for (const [i, r] of stored.entries()) {
-    const ok = r.route === "av1-dav1d" && /12 bits/.test(r.refusal ?? "") && r.calls === "dav1d";
+    const ok = /depth 12: lossless AV1, decoded in the lab only/.test(r.route) && r.calls === "";
     if (!ok) failed++;
-    console.log(`${ok ? "ok  " : "FAIL"} 12-bit stored form, frame ${i}: ${r.route}, WebCodecs not tried: ${r.refusal}`);
+    console.log(`${ok ? "ok  " : "FAIL"} 12-bit stored form, frame ${i}: no decoder called (${r.calls || "none"}): ${r.route}`);
   }
 } finally {
   await browser.close();
   host.close();
 }
-console.log(`depth cut through WebCodecs: ${failed ? `${failed} failed` : `${names.length} frames, every one dav1d's codes; the 12-bit stored form dav1d's alone`}`);
+console.log(`depth cut through WebCodecs: ${failed ? `${failed} failed` : `${names.length} frames, every one dav1d's codes; the 12-bit stored form refused by name`}`);
 process.exit(failed ? 1 : 0);

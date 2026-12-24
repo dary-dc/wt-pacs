@@ -7,7 +7,7 @@ cd "$ROOT"
 
 wasm=client/transport/wasm/pkg/transport_wasm_bg.wasm
 artifacts=(client/transport/ts/dist/session.js client/transport/ts/dist/ws-session.js
-  client/transport/ts/dist/race-session.js client/transport/wasm/pkg/transport_wasm.js)
+  client/transport/wasm/pkg/transport_wasm.js)
 
 command -v strings >/dev/null || { echo "strings is missing (binutils)" >&2; exit 2; }
 bad=0

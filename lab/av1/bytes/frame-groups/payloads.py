@@ -14,7 +14,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parents[3] / "ingest/coded-frames"))
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
 import ingest  # noqa: E402
+import lossless  # noqa: E402
 import size  # noqa: E402
 from gop import run_of  # noqa: E402
 
@@ -34,7 +36,7 @@ def main():
     for path in a.sets:
         s = size.Set(path)
         a0, a1 = run_of(s, a.frames)
-        header, _ = ingest.plan(s, "optimized")
+        header, _ = lossless.plan(s, "optimized")
         header["offset"] = s.offset
         dst = a.out / s.name
         dst.mkdir(parents=True, exist_ok=True)

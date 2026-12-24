@@ -3,7 +3,7 @@ mod exam;
 
 use exam::*;
 use sender::outbox::Outbox;
-use sender::package::{intact, ZSTD_MAGIC};
+use sender::package::intact;
 use sender::Stop;
 use std::fs;
 use std::os::unix::fs::{symlink, PermissionsExt};
@@ -70,8 +70,8 @@ fn the_same_tree_builds_the_same_bytes() {
         Outbox::open(&dir.join("out-a")).unwrap(),
         Outbox::open(&dir.join("out-b")).unwrap(),
     );
-    assert_eq!(sender::next(&one, &a, UNIT, true).unwrap(), Some(1));
-    assert_eq!(sender::next(&two, &b, UNIT, true).unwrap(), Some(1));
+    assert_eq!(sender::next(&one, &a, UNIT).unwrap(), Some(1));
+    assert_eq!(sender::next(&two, &b, UNIT).unwrap(), Some(1));
     let (x, y) = (kept(one.path()), kept(two.path()));
     assert_eq!(x.file_name(), y.file_name());
     assert!(
@@ -87,7 +87,7 @@ fn a_changed_byte_fails_the_name_and_is_rebuilt() {
     let dir = scratch("flip");
     let exam = exam(&dir);
     let outbox = Outbox::open(&dir.join("out")).unwrap();
-    sender::next(&outbox, &exam, UNIT, true).unwrap();
+    sender::next(&outbox, &exam, UNIT).unwrap();
     let path = kept(outbox.path());
     let good = fs::read(&path).unwrap();
     assert!(intact(&path).unwrap());
@@ -138,7 +138,7 @@ fn the_allow_list_leaves_the_rest_out() {
     instance(&exam, "Se02", "In09", false);
 
     let outbox = Outbox::open(&dir.join("out")).unwrap();
-    sender::next(&outbox, &exam, UNIT, true).unwrap();
+    sender::next(&outbox, &exam, UNIT).unwrap();
     let package = Package::read(&kept(outbox.path()));
     assert_eq!(package.members, ["package", "metadata", "Se01/series.sbnd"]);
     let expected = [
@@ -186,7 +186,7 @@ fn an_unpackable_tree_is_refused_with_nothing_kept() {
         let exam = exam(&dir);
         break_it(&exam.join(UNIT));
         let outbox = Outbox::open(&dir.join("out")).unwrap();
-        let err = sender::next(&outbox, &exam, UNIT, true).unwrap_err();
+        let err = sender::next(&outbox, &exam, UNIT).unwrap_err();
         assert!(
             matches!(err.downcast_ref::<Stop>(), Some(Stop::Unpackable(_))),
             "{case}: {err:#}"
@@ -198,35 +198,31 @@ fn an_unpackable_tree_is_refused_with_nothing_kept() {
     }
 }
 
-/// Under `zstd` the metadata is one zstd frame, with its content size and checksum, of the very
-/// inner tar `plain` stores as it is; the bundle is stored as it is under both.
+/// The metadata is one zstd frame, with its content size and checksum, of the inner tar; the
+/// bundle is stored as it is.
 #[test]
-fn the_profile_compresses_the_metadata_or_not() {
-    let dir = scratch("profiles");
+fn the_metadata_is_one_zstd_frame_of_the_inner_tar() {
+    let dir = scratch("zstd");
     let exam = exam(&dir);
-    let (zstd_out, plain_out) = (
-        Outbox::open(&dir.join("zstd")).unwrap(),
-        Outbox::open(&dir.join("plain")).unwrap(),
-    );
-    sender::next(&zstd_out, &exam, UNIT, true).unwrap();
-    sender::next(&plain_out, &exam, UNIT, false).unwrap();
-    let (zstd_path, plain_path) = (kept(zstd_out.path()), kept(plain_out.path()));
-    assert_ne!(zstd_path.file_name(), plain_path.file_name());
-    let (zstd, plain) = (Package::read(&zstd_path), Package::read(&plain_path));
-    assert!(zstd.metadata.starts_with(&ZSTD_MAGIC));
-    assert!(!plain.metadata.starts_with(&ZSTD_MAGIC));
+    let outbox = Outbox::open(&dir.join("out")).unwrap();
+    sender::next(&outbox, &exam, UNIT).unwrap();
+    let package = Package::read(&kept(outbox.path()));
+    assert!(package.metadata.starts_with(&ZSTD_MAGIC));
     assert_eq!(
-        zstd::zstd_safe::find_frame_compressed_size(&zstd.metadata),
-        Ok(zstd.metadata.len())
+        zstd::zstd_safe::find_frame_compressed_size(&package.metadata),
+        Ok(package.metadata.len())
     );
-    let content_size = zstd::zstd_safe::get_frame_content_size(&zstd.metadata);
-    assert_eq!(content_size.ok(), Some(Some(plain.metadata.len() as u64)));
-    assert_ne!(zstd.metadata[4] & 0x04, 0, "no checksum flag");
-    assert!(zstd.inner() == plain.metadata);
+    let content_size = zstd::zstd_safe::get_frame_content_size(&package.metadata);
+    assert_eq!(content_size.ok(), Some(Some(package.inner().len() as u64)));
+    assert_ne!(package.metadata[4] & 0x04, 0, "no checksum flag");
     assert!(
-        zstd.bundle == plain.bundle
-            && zstd.bundle == fs::read(exam.join(UNIT).join("series.sbnd")).unwrap()
+        tar::Archive::new(&package.inner()[..])
+            .entries()
+            .unwrap()
+            .count()
+            > 0
     );
+    assert!(package.bundle == fs::read(exam.join(UNIT).join("series.sbnd")).unwrap());
 }
 
 /// A second call with nothing new builds nothing; after a late instance it builds revision 2, an
@@ -236,10 +232,10 @@ fn a_late_instance_makes_an_addition() {
     let dir = scratch("addition");
     let exam = exam(&dir);
     let outbox = Outbox::open(&dir.join("out")).unwrap();
-    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), Some(1));
-    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), None);
+    assert_eq!(sender::next(&outbox, &exam, UNIT).unwrap(), Some(1));
+    assert_eq!(sender::next(&outbox, &exam, UNIT).unwrap(), None);
     instance(&exam, UNIT, "In04", true);
-    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), Some(2));
+    assert_eq!(sender::next(&outbox, &exam, UNIT).unwrap(), Some(2));
     let first = Package::read(&outbox.kept(UNIT, 1).unwrap()[0]);
     assert_eq!(
         first.header,
@@ -266,11 +262,11 @@ fn a_build_killed_before_its_record_is_built_again() {
     let dir = scratch("crash");
     let exam = exam(&dir);
     let outbox = Outbox::open(&dir.join("out")).unwrap();
-    sender::next(&outbox, &exam, UNIT, true).unwrap();
+    sender::next(&outbox, &exam, UNIT).unwrap();
     let first = kept(outbox.path());
     fs::remove_file(outbox.path().join(UNIT).join("1")).unwrap();
     fs::write(outbox.path().join("Se01.1.partial"), b"a build cut short").unwrap();
-    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), Some(1));
+    assert_eq!(sender::next(&outbox, &exam, UNIT).unwrap(), Some(1));
     assert_eq!(kept(outbox.path()), first);
     assert!(!outbox.path().join("Se01.1.partial").exists());
 }
@@ -286,12 +282,12 @@ fn a_series_without_instances_builds_nothing_until_its_first_instance() {
     group(&exam.join(UNIT), "---", b"\x08series group");
     fs::write(exam.join(UNIT).join("series.sbnd"), b"bundle").unwrap();
     let outbox = Outbox::open(&dir.join("out")).unwrap();
-    let built = sender::next(&outbox, &exam, UNIT, true);
+    let built = sender::next(&outbox, &exam, UNIT);
     assert!(
         matches!(built, Ok(None) | Err(_)),
         "{built:?}: recorded revisions {:?}",
         outbox.revisions(UNIT).unwrap()
     );
     instance(&exam, UNIT, "In01", false);
-    assert_eq!(sender::next(&outbox, &exam, UNIT, true).unwrap(), Some(1));
+    assert_eq!(sender::next(&outbox, &exam, UNIT).unwrap(), Some(1));
 }

@@ -2,13 +2,15 @@
 // exact, drawn page failed by name. client/README.md §The viewer
 //
 //   NODE_PATH=$(npm root -g) node client/viewer/check.mjs --series X.sbnd --decoder htj2k [--pair Y.sbnd --pair-decoder D]
-//     [--engine chromium|firefox] [--cine] [--fill 0] [--window v0] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones]
+//     [--engine chromium|firefox] [--cine] [--preset on-demand|nearby|wider|whole-series] [--client ts|wasm] [--opts JSON] [--tabs] [--telemetry] [--strip] [--phones] [--leave]
+//   --leave: one place for the address; a page left, by another page or by closing its tab, gives it back within 1 s
 //   --tabs: the downloader's cache across tabs, Chromium only: a second tab beside the first, a reopen, a corrupted entry,
 //     and a reopen on demand whose `?strip=1` shows the frames not asked as kept
 //   ... --url https://host/[?series=ID][&client=ws] --decoder htj2k [--client C]   (Chromium alone: a host already running, such as the deploy image, whose transport
 //     file or `?client=` names C; no request log, so no code check)
-//   --telemetry-choice keep|send: the host offers reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
-//   ... --url http://host/ --fill 0 --restart CMD   (CMD restarts the host's server and prints its `transport=` line)
+//   --without-webtransport: under --url, the page opened with `WebTransport` deleted, as Safari before 26.4 has none
+//   --telemetry-choice keep|send: the server keeps reports, the user's choice already made; none: neither (lab/visit-report/fill.sh)
+//   ... --url http://host/ --restart CMD   (on demand; CMD restarts the host's server and prints its `transport=` line)
 import { execFileSync, spawn } from "node:child_process";
 import { createSocket } from "node:dgram";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -54,8 +56,12 @@ function metadataOf(sbnd) {
   return JSON.parse(b.subarray(16 + 12 * b.readUInt32LE(12), 16 + 12 * b.readUInt32LE(12) + b.readUInt32LE(8)).toString());
 }
 
-/** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged. */
-async function host(sbnd, name) {
+/** The certificates a beacon to a server keeping reports must trust, by their keys' SPKI hashes. */
+const trusted = [];
+/** A series served: the server on a fresh cert, the static host told its metadata and transport, every request logged;
+ *  under --telemetry-choice keep|send the server keeps reports and the transport file names them. */
+async function host(sbnd, name, perAddress = 64) {
+  const reports = /keep|send/.test(arg("--telemetry-choice"));
   const key = `${T}/${name}-key.pem`;
   const cert = `${T}/${name}-cert.pem`;
   execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
@@ -65,13 +71,16 @@ async function host(sbnd, name) {
   const port = await freeUdpPort();
   // Every page dials from one address, and a closed page's session can stay counted: docs/transport/evidence/admission.md §2026-12-16.
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"), ["--port", String(port), "--bind", "127.0.0.1", "--series", sbnd,
-    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", "64"], { stdio: ["ignore", "pipe", "inherit"] });
+    "--cert-pem", cert, "--key-pem", key, "--max-sessions-per-address", String(perAddress), ...(reports ? ["--websocket", "--reports", T] : [])],
+    { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
   writeFileSync(`${T}/${name}.json`, JSON.stringify(metadataOf(sbnd)));
-  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT }));
+  const kept = reports ? { reports_url: `https://127.0.0.1:${port}/visit-report` } : {};
+  writeFileSync(`${T}/${name}-transport.json`, JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: hash, client: CLIENT, ...kept }));
+  if (reports) trusted.push(execFileSync("openssl", ["dgst", "-sha256", "-binary"], { input: execFileSync("openssl", ["pkey", "-pubin", "-outform", "DER"], { input: execFileSync("openssl", ["x509", "-in", cert, "-pubkey", "-noout"]) }) }).toString("base64"));
   const http = spawn("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "0", "--metadata", `${T}/${name}.json`,
-    "--transport", `${T}/${name}-transport.json`, "--log-requests", ...(/keep|send/.test(arg("--telemetry-choice")) ? ["--visit-reports", `${T}/visits.log`] : [])], { stdio: ["ignore", "pipe", "inherit"] });
+    "--transport", `${T}/${name}-transport.json`, "--log-requests"], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(http);
   const [, p] = await started(http, /port=(\d+)/);
   const requests = [];
@@ -89,7 +98,7 @@ async function host(sbnd, name) {
 const pageOf = (url) => {
   const page = new URL(url);
   for (const [k, v] of Object.entries({ check: process.argv.includes("--cine") ? "cine" : "1",
-    ...(arg("--fill") && { fill: arg("--fill") }), ...(arg("--window") && { window: arg("--window") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
+    ...(arg("--preset") && { preset: arg("--preset") }), ...(arg("--opts") && { opts: arg("--opts") }), ...(TELEMETRY && { telemetry: "1" }), ...(STRIP && { strip: "1" }) })) page.searchParams.set(k, v);
   return page.href;
 };
 const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error: "no result in 300 s" }), 300000).unref());
@@ -97,10 +106,11 @@ const noResult = () => new Promise((resolve) => setTimeout(() => resolve({ error
 /** Under `--url` the host serves no lab/, as the image does not: the check's modules come from this checkout instead.
  *  CHROME_ARGS: flags for a host whose certificate no CA signed, e.g. --ignore-certificate-errors-spki-list=…. */
 async function chromium() {
-  const args = (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean);
+  const args = [...(process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean), ...(trusted.length ? [`--ignore-certificate-errors-spki-list=${trusted.join(",")}`] : [])];
   const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args });
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   const visit = arg("--telemetry-choice");
+  if (process.argv.includes("--without-webtransport")) await context.addInitScript(() => delete globalThis.WebTransport);
   if (visit) await context.addInitScript((v) => v !== "none" && localStorage.setItem("wt-pacs.telemetry-steps", v), visit);
   if (arg("--url")) await context.route("**/lab/**", (route) => route.fulfill({ path: path.join(ROOT, new URL(route.request().url()).pathname) }));
   return { browser, context };
@@ -465,7 +475,7 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
     // On demand only frame 0 is asked: `?strip=1` shows it ready and the rest kept from the visits before.
     const strip = await context.newPage();
     const onDemand = new URL(url);
-    for (const [q, v] of [["fill", "0"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
+    for (const [q, v] of [["preset", "on-demand"], ["strip", "1"]]) onDemand.searchParams.set(q, v);
     await strip.goto(onDemand.href);
     const expected = `1 ready to show · ${n - 1} on this device · 0 on the way · 0 not asked for · of ${n}`;
     const text = await strip.waitForFunction((t) => document.getElementById("strip").title === t, expected, { timeout: 30000 })
@@ -479,13 +489,42 @@ async function acrossTabs(name, url, key, requests, codec, decoder) {
   return runs;
 }
 
+/**
+ * With one place for the address, a page left by either way gives it back within 1 s: the next page fills. The pages
+ * are a reader's, without `?check=1`, whose end closes the view; each in a profile of its own, its frames off the wire;
+ * each way on a server of its own.
+ */
+async function onLeaving(name, sbnd) {
+  const { browser } = await chromium();
+  const filled = async (at, url) => {
+    const tab = await (await browser.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
+    tab.on("pageerror", (e) => fail(`${at}: page error: ${e.message}`));
+    await tab.goto(url);
+    const fill = /received (\d+).*fill \d+ ms/;
+    const status = () => tab.textContent("#status");
+    await tab.waitForFunction((re) => new RegExp(re).test(document.getElementById("status").textContent), fill.source, { timeout: 15000 })
+      .catch(async () => fail(`${at}: no fill in 15 s, the status line reads ${JSON.stringify(await status())}`));
+    return tab;
+  };
+  try {
+    for (const [i, [way, leave]] of [["left for another page", (tab) => tab.goto("about:blank")], ["its tab closed", (tab) => tab.close()]].entries()) {
+      const { url } = await host(sbnd, `leave-${i}`, 1);
+      await leave(await filled(`${name}, before a page ${way}`, url));
+      await new Promise((r) => setTimeout(r, 1000));
+      await filled(`${name}, 1 s after a page ${way}`, url);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 const say = (name, ok, why) => ok || fail(`${name}: ${why}`);
 
 /** Every way the page can fall short, each by name. */
 function judge(name, r, requests, codec, decoder) {
   if (r.error) return fail(`${name}: ${r.error}`);
   const say = (ok, why) => ok || fail(`${name}: ${why}`);
-  const onDemand = arg("--fill") === "0";
+  const onDemand = arg("--preset") === "on-demand";
   // On demand the page holds what it asked, not the series.
   const want = onDemand ? r.asked : r.n;
   say(r.received === want && !r.errors.length, `the ${onDemand ? "asks" : "fill"} did not complete: ${r.received} of ${want} frames, errors ${JSON.stringify(r.errors)}`);
@@ -539,7 +578,7 @@ async function acrossARestart(url, cmd) {
   const reads = (text, ms) => tab.waitForFunction((t) => document.getElementById("status").textContent.includes(t), text, { timeout: ms })
     .then(() => true, () => false);
   try {
-    await tab.goto(`${url}?fill=0`);
+    await tab.goto(`${url}?preset=on-demand`);
     if (!(await reads("received 1, exact 1", 60_000))) return fail(`before the restart: ${await line()}`);
     const restart = spawn("sh", ["-c", cmd], { stdio: ["ignore", "pipe", "inherit"], detached: true });
     const up = await started(restart, /transport=/).then(() => true, (e) => fail(`the restart: ${e.message}`));
@@ -565,6 +604,10 @@ if (process.argv.includes("--tabs")) {
   const codec = metadataOf(sbnd).codec ?? "htj2k";
   const { url, requests, key } = await host(sbnd, "series");
   runs.push(...(await acrossTabs(`series (${codec})`, url, key, requests, codec, arg("--decoder"))));
+} else if (process.argv.includes("--leave")) {
+  const sbnd = path.resolve(arg("--series"));
+  const codec = metadataOf(sbnd).codec ?? "htj2k";
+  await onLeaving(`series (${codec})`, sbnd);
 } else if (arg("--restart")) {
   await acrossARestart(arg("--url"), arg("--restart"));
 } else if (arg("--url")) {

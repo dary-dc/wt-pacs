@@ -165,7 +165,9 @@ is 15) and the forward three quarters (the window is the store's, centred on the
 `navigator.deviceMemory` is named as an input, not built, and the size per device class is a phase 2 measurement. **Not
 measured:** on V8 a frame let go is a `SharedArrayBuffer` freed only at a collection
 ([`frame-memory-ownership.md`](frame-memory-ownership.md), M2), so the bound holds on what the store keeps, not yet on
-the tab's resident memory. Under it:
+the tab's resident memory. *Corrected 2026-12-24* ([`memory-window-by-device.md`](memory-window-by-device.md) §2): frames are
+transferred `ArrayBuffer`s since 2026-12-03, and on `dbts_b_max` the tab stayed within about 430 MiB plus the window, a cine
+130–330 MiB more, at every window measured. Under it:
 
 | series | s_d (D) | W at 256 MiB | W at 1 GiB |
 | --- | ---: | ---: | ---: |

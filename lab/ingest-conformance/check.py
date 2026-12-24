@@ -196,7 +196,7 @@ def check(build, dcm2niix_dir, name, src, work):
     w = work / name
     w.mkdir(parents=True, exist_ok=True)
     out = w / f"{name}.sbnd"
-    r = subprocess.run([sys.executable, ROOT / "ingest/from-dicom/from_dicom.py", build, src, out, "--codec", "htj2k"],
+    r = subprocess.run([sys.executable, ROOT / "ingest/from-dicom/from_dicom.py", build, src, out],
                        capture_output=True, text=True)
     row = {"set": name, "ingest": (r.stdout + r.stderr).strip().replace(str(out), "OUT.sbnd")}
     if r.returncode:

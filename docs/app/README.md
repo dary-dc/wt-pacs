@@ -12,7 +12,8 @@ rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.m
 The viewer goes on across a network change (Wi-Fi lost or found, mobile to Wi-Fi, the app away and back) on Android
 and on Apple devices; its frames are exact as today; it is no slower than the browser's viewer; it adds the least new
 code to keep; it fits the web platform as it is, and the browser stays a way back. What would show each met: *WA* §1.
-Not asked: a client faster than the browser's, a desktop app, a rewrite for its own sake.
+Not asked: a client faster than the browser's, a rewrite for its own sake. Computers, with no product for a browser
+alone (the owner, 2026-12-24): each way judged in [`evidence/app-on-computers.md`](evidence/app-on-computers.md).
 
 ## The ways, in two families
 
@@ -77,3 +78,7 @@ Nothing yet.
 5. **Which family to carry on**, after the trials: the page kept keeps every line and one client; no web view keeps
    the Rust and adds every screen, a second client to keep beside the browser's.
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.
+7. **How computers are served** ([`evidence/app-on-computers.md`](evidence/app-on-computers.md), theory): a computer needs
+   no native part for the network; Electron keeps the measured engine on all three systems; Tauri is small and Rust but
+   brings Safari's paint hold on a Mac and leaves the page off on Linux. Recommended: decided after the phone's network
+   part, before the web viewer is retired.

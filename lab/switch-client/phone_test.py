@@ -206,6 +206,15 @@ def a_whole_run():
     check(out[-1]["event"] == "restored", "the restore is the last row")
 
 
+def a_cut_run():
+    """The command line's --conditions and --arms reach the run: one block of pace-1 and D1 runs that one cycle alone."""
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        code = phone.main(args(tmp, fake(tmp)) + ["--conditions", "pace-1", "--arms", "D1"])
+        cycles = [r for r in rows(tmp) if r["event"] == "cycle"]
+    check(code == 0 and [(r["arm"], r["ask"], r["always_on"]) for r in cycles] == [("D1", "pace", 1)], f"one cycle, D1 at pace-1 ({len(cycles)})")
+
+
 def a_settle_that_waits_for_cellular():
     """Cellular shows the setting's change only some polls later: each settle waits for it, so every bound arm's first
     cycle after a change has the standby exactly when the setting is 1."""
@@ -288,6 +297,7 @@ def main():
     a_cut_schedule()
     the_networks()
     a_whole_run()
+    a_cut_run()
     a_settle_that_waits_for_cellular()
     wifi_back_after_a_pace_that_ends_early()
     a_cycle_without_wifi_is_skipped()

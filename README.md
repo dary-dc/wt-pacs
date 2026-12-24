@@ -82,12 +82,15 @@ cargo run --release -p series-server -- \
 #    Terminal 2 — the static host
 python3 server/dev-server.py --port 8765 --series us_cine_smoke
 
-# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks
+# 5. Before pushing: the gate (about 330 s on 4 cores, warm builds, 150 s of it the decoders' rebuild); --no-browser skips the browser steps, --quick the rebuild and three absence checks, --parts product skips the lab tools' and the native client's
 scripts/gate.sh
 ```
 
 The same gate runs in CI, `.github/workflows/gate.yml`, on every pull request into and every push to `main` and the
-older integration branches the workflow lists, and on every push to a `claude/release-*` branch: every prerequisite
+older integration branches the workflow lists, and on every push to a `claude/release-*` branch: its product part every
+time, its lab and native parts each as its own job when a path they use changed (`scripts/gate-parts.sh`, against the PR's base or
+the push before). A push's run is never cancelled or replaced by the next, so no push's change escapes those parts, and a
+branch's last run alone no longer says the branch is whole: a red lab or native job stays on its own push. Every prerequisite
 above present, so a skip not on the workflow's list fails it, and the deploy image built with
 `deploy/check_equivalence.sh` and the viewer's page check run through it. No timing runs there: a shared
 runner is not a measurement host. Performance is guarded by counts instead, which no runner moves:
@@ -104,7 +107,7 @@ Then open in Chrome:
 - The viewer, the product's page: `http://127.0.0.1:8765/`. The smoke series' frames are placeholders and do not
   decode, so give it a series of your own (§The viewer on a DICOM series). `"client": "wasm"` in
   `client/dev-transport.json` loads it over the WASM client.
-- A cell over the downloader: `http://127.0.0.1:8765/harness/cell.html?autorun=1`, on the port the static host
+- A cell over the downloader: `http://127.0.0.1:8765/lab/harness/cell.html?autorun=1`, on the port the static host
   prints; its last line is `run_end` with `delivered` equal to `asked`. `&transport=wasm` runs the WASM client.
   `&transport=ws` runs the WebSocket fallback, which needs the server started with `--websocket` and a Chrome
   that trusts the dev certificate, since a WebSocket cannot pin it by hash
@@ -114,11 +117,11 @@ Then open in Chrome:
   SPKI=$(openssl x509 -in server/dev-cert/cert.pem -pubkey -noout | openssl pkey -pubin -outform DER \
     | openssl dgst -sha256 -binary | base64)
   google-chrome --user-data-dir="$(mktemp -d)" --ignore-certificate-errors-spki-list="$SPKI" \
-    'http://127.0.0.1:8765/harness/cell.html?autorun=1&transport=ws'
+    'http://127.0.0.1:8765/lab/harness/cell.html?autorun=1&transport=ws'
   ```
 
   The query parameters are listed in `lab/harness/shell.js`.
-- The downloader's self-check, every decoded frame against its `.sha256`: `http://127.0.0.1:8765/harness/`.
+- The downloader's self-check, every decoded frame against its `.sha256`: `http://127.0.0.1:8765/lab/harness/`.
   It needs the decoder (§Prerequisites) and the server on the `decode_c512` series in place of the smoke one
   ([`docs/FIXTURES.md`](docs/FIXTURES.md)); the frames need cmake and a C++ compiler for OpenJPH's encoder:
 
@@ -183,7 +186,7 @@ python3 server/dev-server.py --port 8765 --metadata target/my-lossy.metadata.jso
 
 Open `http://127.0.0.1:8765/`. The wheel and the arrow keys step; space or the button runs the cine; a drag moves
 window and level, a shift or right drag pans, ctrl-wheel and `+`/`-` zoom; `r` turns, `h` and `v` flip, `i`
-inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?fill=0` asks each frame as it is stepped to instead of filling the series. Its check is
+inverts, `0` resets, `l` on an optimal-quality series shows the frame lossless and back; `?preset=on-demand` asks each frame as it is stepped to instead of filling the series. Its check is
 `client/viewer/check.mjs` ([`client/README.md`](client/README.md) §The viewer, *`?telemetry=1`*).
 
 Both clients and the TCP fallback are [`docs/CLIENTS.md`](docs/CLIENTS.md); the bytes they speak, [`docs/WIRE.md`](docs/WIRE.md).
@@ -193,10 +196,14 @@ downloader's in [`client/README.md`](client/README.md) §Every decision is held 
 45 of 45; the send path (`planner.rs`, `pipeline.rs`, and `frame_out.rs`, now `link.rs`) 20 of 24, the four alive being log lines
 and a lab-only stall's equivalent sends; the series bundle's reader and writer 10 of 10. Its time, the gate-time measurement
 (queue row GATE, 2026-10-07, 4 cores, warm builds): `--quick` 161 → 106 s once the two timer-bound steps ran side by side; the
-before-and-after table is at `git show 0d293c89^:README.md`, and each step's time is in the gate's own log.
+before-and-after table is at `git show 0d293c89^:README.md`, and each step's time is in the gate's own log. In CI it runs in parts:
+the product part every time, with the absence checks, the deploy's own tests and the host-name guards; the lab tools'
+part and the native client's each as its own job, only when a path it uses changed. Of a runner's 933 s of gate steps
+(2026-12-21, caches warm) the lab part was 99 s and the native 68 s (*measured* per step); the product job's saving is
+*derived* from those, not yet timed, and each extra job pays a runner's setup again (165 s in that run).
 
 **What the nightly times and what it claims** — `.github/workflows/perf-nightly.yml` runs `scripts/perf_nightly.mjs`
-nightly on `claude/av1-unified-mainbase` against itself 24 hours earlier, and on a pull request labelled `perf` against
+when started by hand, on `claude/av1-unified-mainbase` against itself 24 hours earlier unless given two revisions, and on a pull request labelled `perf` against
 its base: both trees built, the gate's grey codestream 48 times filled through the downloader on the total-time
 harness (`r50000`, 1×, Chromium; [`lab/av1/delivery/total-time/README.md`](lab/av1/delivery/total-time/README.md)),
 the base, the head and the base again in `lab/order.mjs`'s order, 12 rounds and 12 confirming, the fill and the first
@@ -207,7 +214,7 @@ a 10 ms sleep a frame in the server's send path worse on both cells (fill ×1.15
 frame ×1.015 worse, fill ×0.988 better). The fill there follows the link to 200 Mbit/s (0.51, 0.45, 0.38 s at 50,
 100, 200) and no further (0.37 at 400 and 800), so the host is not what bounds `r50000`. It claims a difference
 between two trees that repeats on that runner, that series and that link: no number for another host, a series that
-decodes longer, a slower CPU or another engine; a schedule fires from the default branch's copy of the workflow only. By hand it takes more cells (`--impairs`, `--throttles`), an asked-frame cell (`--asks K`), the product's viewer in every arm with the head's under a view (`--view worker`), and keeps its rows (`--out DIR`), a visit already there not run again ([`scripts/perf_campaign.mjs`](scripts/perf_campaign.mjs)).
+decodes longer, a slower CPU or another engine. It has no schedule: that branch is frozen since 2026-11-04. By hand it takes more cells (`--impairs`, `--throttles`), an asked-frame cell (`--asks K`), the product's viewer in every arm with the head's under a view (`--view worker`), and keeps its rows (`--out DIR`), a visit already there not run again ([`scripts/perf_campaign.mjs`](scripts/perf_campaign.mjs)).
 
 ## Demo
 
@@ -364,7 +371,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
    anywhere.
 3. `dbts_b1-q8-g8`: a 10-bit volume coded at its own depth, 2560 × 3328, the largest frame.
 4. `usb_cine_long-q8-g8`: the whole 515-frame breast ultrasound clip `usb_cine` is cut from, in cine.
-5. At `http://127.0.0.1:8765/?overlay=1&fill=0`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
+5. At `http://127.0.0.1:8765/?overlay=1&preset=on-demand`, nothing is asked ahead: a jump decodes its group from the keyframe and lands it whole,
    and stepping through that group asks nothing more.
 6. The bytes: `scripts/demo-series.sh`'s last table, each series as a fraction of its exact series' bundle.
 
@@ -393,7 +400,7 @@ browser honors it. Not checked: the phone, its Chrome's flags page, the tether, 
 * **The status line**: the frame shown of the series; the transport client (`ts`); where frames are held (`page`);
   frames received, of which exact, not exact and *no digest* (every optimal-quality frame; the exact frame does
   not count here); frames per decode route; the codec; the GPU renderer, *(software)* when it is not a GPU; the fill's
-  time from the connect to the last frame received, or *on demand* under `?fill=0`; the last error. On a phone the line is cut at
+  time from the connect to the last frame received, or *on demand* under `?preset=on-demand`; the last error. On a phone the line is cut at
   the screen's width: a tap on the label or the status line shows it whole, wrapped, and another tap folds it.
 
 **What a headless container cannot show**, and where the demo's own numbers come from: no GPU (Chromium paints on

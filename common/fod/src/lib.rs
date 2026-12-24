@@ -13,15 +13,12 @@ pub enum FodMsg {
     RequestFrame {
         frame: u32,
     },
-    /// `{}` is the whole series; an omitted `from` is the first frame, an omitted `to` the last.
+    /// `from..=to`, both required.
     StreamFrames {
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        from: Option<u32>,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        to: Option<u32>,
+        from: u32,
+        to: u32,
     },
     EndStream,
-    EndSession,
     FrameError {
         frame_index: u32,
         #[serde(default)]
@@ -100,27 +97,27 @@ mod tests {
     }
 
     #[test]
-    fn stream_frames_empty_is_the_whole_series() {
-        let msg = FodMsg::StreamFrames {
-            from: None,
-            to: None,
-        };
-        let enc = encode_fod_msg(&msg).unwrap();
-        let body = &enc[4..];
-        assert_eq!(body, br#"{"op":"stream_frames"}"#);
-        assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
-    }
-
-    #[test]
     fn stream_frames_range_and_end_stream_roundtrip() {
-        let msg = FodMsg::StreamFrames {
-            from: Some(2),
-            to: Some(9),
-        };
+        let msg = FodMsg::StreamFrames { from: 2, to: 9 };
         let enc = encode_fod_msg(&msg).unwrap();
         assert_eq!(decode_fod_msg(&enc).unwrap(), msg);
         let stop = encode_fod_msg(&FodMsg::EndStream).unwrap();
         assert_eq!(decode_fod_msg(&stop).unwrap(), FodMsg::EndStream);
+    }
+
+    /// A retired ask is refused, and the refusal names it: `end_session` (a client closes instead) and a
+    /// `stream_frames` without both ends.
+    #[test]
+    fn retired_asks_are_refused_by_name() {
+        for (body, named) in [
+            (r#"{"op":"end_session"}"#, "end_session"),
+            (r#"{"op":"stream_frames"}"#, "from"),
+            (r#"{"op":"stream_frames","from":2}"#, "to"),
+            (r#"{"op":"stream_frames","to":9}"#, "from"),
+        ] {
+            let err = format!("{:#}", decode_fod_body(body.as_bytes()).expect_err(body));
+            assert!(err.contains(named), "{body}: {err}");
+        }
     }
 
     /// The length-prefixed decoder and the body decoder agree on every variant.
@@ -128,16 +125,8 @@ mod tests {
     fn decode_fod_body_agrees_with_decode_fod_msg_on_every_variant() {
         let msgs = [
             FodMsg::RequestFrame { frame: 7 },
-            FodMsg::StreamFrames {
-                from: None,
-                to: None,
-            },
-            FodMsg::StreamFrames {
-                from: Some(2),
-                to: Some(9),
-            },
+            FodMsg::StreamFrames { from: 2, to: 9 },
             FodMsg::EndStream,
-            FodMsg::EndSession,
             FodMsg::FrameError {
                 frame_index: 9,
                 reason: "out of range".into(),

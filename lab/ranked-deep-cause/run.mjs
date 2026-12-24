@@ -39,7 +39,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const meta = JSON.parse(readFileSync(path.join(DIR, `${ID}.metadata.json`)));
 const EXACT = meta.exactSeries, N = meta.frameCount;
 // J1, J3: a jump during the view's fill, `afterMs` after frame 0 is shown; F: the fill alone; X: the exact frame on
-// request (`l`) once the view is filled, timed to its paint; K: under `?window=v0`, a jump to the last frame once the
+// request (`l`) once the view is filled, timed to its paint; K: under `?preset=wider`, a jump to the last frame once the
 // decoded part is held and the keep part runs.
 const CELLS = { J1: { to: N - 1, afterMs: 300 }, J3: { to: 20, afterMs: 300 }, F: {}, X: { exact: true, afterMs: 500 }, K: { to: N - 1, afterMs: 0, keep: true } };
 const RUN = path.join(TREE, "target/asks-first-run");
@@ -125,7 +125,7 @@ async function visit(unit, form, cell) {
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
-    await page.goto(`http://127.0.0.1:9700/?view=worker${keep ? "&window=v0" : ""}`, { waitUntil: "commit" });
+    await page.goto(`http://127.0.0.1:9700/?view=worker${keep ? "&preset=wider" : ""}`, { waitUntil: "commit" });
     // The clock's start: frame 0 shown for a jump during the fill, the view filled (a progress event with fillMs) else.
     const during = to != null && !keep;
     const waitFor = (during) => page.waitForFunction((during) => {

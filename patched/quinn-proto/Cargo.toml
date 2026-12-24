@@ -1,8 +1,6 @@
 # crates.io quinn-proto 0.11.19's manifest without dev-dependencies and metadata; the source is
 # that crate with patches/quinn-proto-0.11.19-probe-every-space.patch (docs/ARCHITECTURE.md
-# §What early SETTINGS cost) and -reply-repeated-initial.patch, off by default (docs/transport/
-# transport-conclusions.md §3, Answering a repeated Initial), and -port-only-mapped.patch (docs/transport/
-# evidence/port-only-change.md)
+# §What early SETTINGS cost) and -port-only-mapped.patch (docs/transport/evidence/port-only-change.md)
 
 [package]
 edition = "2021"

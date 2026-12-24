@@ -2,7 +2,8 @@
 # The web image must answer exactly as server/dev-server.py does: same status, same three
 # isolation headers, same content type, same bytes, on every path the viewer loads; everything
 # else a 404; gzip, and no version in its Server header. And the transport's PEM must carry its own chain.
-# SERIES is served as the exact series of an optimal-quality series made from its metadata, so the pair's paths are checked too.
+# SERIES is served as the exact series of an optimal-quality series made from its metadata, both by id from the one
+# server's `--root` tree as EVERY_SERIES writes it, so the pair's paths are checked too.
 # usage: deploy/check_equivalence.sh [--local] [STUDIES_DIR SERIES]   (default: the smoke series)
 #        deploy/check_equivalence.sh --cert [PEM]        the PEM check alone
 # IMAGE names the web image; RUNTIME is podman, else docker.
@@ -42,12 +43,12 @@ if [ "$LOCAL" -eq 0 ]; then
   IMAGE="${IMAGE:-wt-pacs-web:latest}"
   # The page and nginx files the image carries, against this tree's: deploy/web-files.sh's and the Containerfile's.
   in_image='cd /srv/wt-pacs && find client -type f ! -path "client/transport/ts/dist/*" ! -path "client/transport/wasm/pkg/*" -exec sha256sum {} + &&
-    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/visit-report.conf /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh | sed "s#  /.*/#  deploy/nginx/#"'
+    sha256sum /etc/nginx/templates/wt-pacs.conf.template /etc/nginx/templates/websocket.conf /usr/local/bin/entrypoint.sh | sed "s#  /.*/#  deploy/nginx/#"'
   in_tree() {
     local t; t=$(mktemp -d)
     "$ROOT/deploy/web-files.sh" "$t" && (cd "$t" && find client -type f -exec sha256sum {} +)
     rm -rf "$t"
-    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/visit-report.conf deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh
+    sha256sum deploy/nginx/wt-pacs.conf.template deploy/nginx/websocket.conf deploy/nginx/entrypoint.sh
   }
   image=$("$RUNTIME" run --rm --entrypoint sh "$IMAGE" -c "$in_image" 2>/dev/null | LC_ALL=C sort -k2) && [ -n "$image" ] \
     || { echo "no image $IMAGE: docker compose -f deploy/compose.yml build web" >&2; exit 2; }
@@ -57,33 +58,31 @@ if [ "$LOCAL" -eq 0 ]; then
 fi
 PY_PORT=18765
 NG_PORT=18766
-WT="$(mktemp -d)" EXACT_WT="$(mktemp -d)" PAIR="$(mktemp -d)"
+WT="$(mktemp -d)" SEVERAL="$(mktemp -d)"
 printf '{"wt_url": "https://127.0.0.1:4433/", "cert_sha256": "%064d"}\n' 0 > "$WT/dev-transport.json"
-printf '{"wt_url": "https://127.0.0.1:4434/", "cert_sha256": "%064d"}\n' 1 > "$EXACT_WT/dev-transport.json"
-cp "$STUDIES/$SERIES.metadata.json" "$PAIR/"
 python3 -c 'import json, sys; m = json.load(open(sys.argv[1])); print(json.dumps({**m, "codec": "av1", "lossy": {"q": 8, "g": 1, "depth": 8}, "exactSeries": sys.argv[2]}))' \
-  "$STUDIES/$SERIES.metadata.json" "$SERIES" > "$PAIR/$SERIES-oq.metadata.json"
+  "$STUDIES/$SERIES.metadata.json" "$SERIES" > "$SEVERAL/$SERIES-oq.metadata.json"
 # Several series by id, as EVERY_SERIES writes them into the transport volume: deploy/README.md §Several series.
-SEVERAL="$(mktemp -d)"
-for id in several-a several_b; do cp "$STUDIES/$SERIES.metadata.json" "$SEVERAL/$id.metadata.json"; : >"$SEVERAL/$id.sbnd"; done
+for id in several-a several_b "$SERIES"; do cp "$STUDIES/$SERIES.metadata.json" "$SEVERAL/$id.metadata.json"; done
+for id in several-a several_b "$SERIES" "$SERIES-oq"; do : >"$SEVERAL/$id.sbnd"; done
 sh "$ROOT/scripts/series-root.sh" "$SEVERAL" "$WT" https://127.0.0.1:4433/ "$(printf '%064d' 0)"
-chmod 0755 "$WT" "$EXACT_WT" "$PAIR"
+chmod 0755 "$WT" "$SEVERAL"
 PATHS=(/ /client/viewer/index.html /client/viewer/viewer.js /client/transport/downloader.js /client/decode/decoder.js
        /client/transport/wasm/session-adapter.js
        /client/decode/wasm/built/openjph/openjph.wasm /client/decode/wasm/build/manifest.sha256
-       /wt/dev-transport.json /series/metadata "/series/$SERIES/metadata" "/wt/$SERIES/dev-transport.json" /nope-404
+       /wt/dev-transport.json /series/metadata "/series/$SERIES/metadata" "/wt/$SERIES/dev-transport.json"
+       "/series/$SERIES-oq/metadata" "/wt/$SERIES-oq/dev-transport.json" /nope-404
        "/?series=several-a" /client/viewer/list.js /series/index.json /series/several-a/metadata /wt/several_b/dev-transport.json /series/nope/metadata-404)
-# What the image must not answer: the dev server's lab routes, the checkout, the studies themselves, a series not of the pair.
+# What the image must not answer: the dev server's lab routes, the checkout, the studies themselves.
 HIDDEN=(/harness/ /lab/order.mjs /lab/viewer/levers.js /fixtures/us_cine_smoke/metadata.json /server/dev-cert/key.pem /deploy/compose.yml
-        "/studies/$SERIES.sbnd" /wt/ "/series/$SERIES-oq/metadata" "/wt/$SERIES-oq/dev-transport.json" /client/contract/run.mjs /client/paint/check.html
+        "/studies/$SERIES.sbnd" /wt/ /client/contract/run.mjs /client/paint/check.html /client/paint/painter.js
         /client/viewer/check.mjs /client/telemetry/tap.ts /client/transport/ts/session.ts /client/decode/av1.test.mjs
         /client/decode/wasm/build/build.sh /client/transport/wasm/src/session.rs /client/transport/wasm/Cargo.toml
         /client/transport/wasm/build.sh /client/transport/wasm/pkg/package.json /client/README.md
         /list /series/several.a/metadata /wt/index.json /wt/several-a/metadata.json "/wt/root/id/$(printf several-a | od -An -tx1 | tr -d ' \n').sbnd")
 
-python3 "$ROOT/server/dev-server.py" --port "$PY_PORT" --metadata "$PAIR/$SERIES-oq.metadata.json" \
-  --transport "$WT/dev-transport.json" --exact-metadata "$PAIR/$SERIES.metadata.json" \
-  --exact-transport "$EXACT_WT/dev-transport.json" --series-dir "$WT" >/dev/null 2>&1 &
+python3 "$ROOT/server/dev-server.py" --port "$PY_PORT" --metadata "$SEVERAL/$SERIES-oq.metadata.json" \
+  --transport "$WT/dev-transport.json" --series-dir "$WT" >/dev/null 2>&1 &
 PY=$!
 if [ "$LOCAL" -eq 1 ]; then
   NG=$(mktemp -d)
@@ -94,21 +93,19 @@ if [ "$LOCAL" -eq 1 ]; then
   install -D -m 0644 -t "$NG/root/client/transport/wasm/pkg" "$ROOT"/client/transport/wasm/pkg/transport_wasm{.js,_bg.wasm} \
     || { kill $PY; exit 2; }
   ln -s "$WT" "$NG/root/wt"
-  ln -s "$EXACT_WT" "$NG/root/exact-wt"
-  sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${EXACT_SERIES}#'"$SERIES"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' \
-    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433 https://127.0.0.1:4434 wss://127.0.0.1:4434#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$PAIR/#g" \
+  sed -e 's#\${SERIES}#'"$SERIES-oq"'#g' -e 's#\${TLS_LISTEN}##' -e 's#\${VISIT_REPORT}##' -e 's#\${WEBSOCKET}##' \
+    -e 's#\${WT_ORIGINS}#https://127.0.0.1:4433 wss://127.0.0.1:4433#' -e "s#/srv/wt-pacs#$NG/root#g" -e "s#/studies/#$SEVERAL/#g" \
     -e 's#\${HTTP_LISTEN}#127.0.0.1:'"$NG_PORT"'#' "$ROOT/deploy/nginx/wt-pacs.conf.template" > "$NG/server.conf"
   printf 'pid %s/nginx.pid;\nerror_log %s/error.log error;\nevents {}\nhttp {\n  access_log off;\n  default_type application/octet-stream;\n' "$NG" "$NG" > "$NG/nginx.conf"
   for d in client_body proxy fastcgi uwsgi scgi; do printf '  %s_temp_path %s/tmp;\n' "$d" "$NG"; done >> "$NG/nginx.conf"
   printf '  include %s/server.conf;\n}\n' "$NG" >> "$NG/nginx.conf"
   nginx -c "$NG/nginx.conf" || { kill $PY; exit 2; }
-  trap 'kill $PY 2>/dev/null; nginx -s stop -c "$NG/nginx.conf" 2>/dev/null; rm -rf "$NG" "$WT" "$EXACT_WT" "$PAIR" "$SEVERAL"' EXIT
+  trap 'kill $PY 2>/dev/null; nginx -s stop -c "$NG/nginx.conf" 2>/dev/null; rm -rf "$NG" "$WT" "$SEVERAL"' EXIT
 else
   "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1
-  "$RUNTIME" run -d --rm --name wtpacs-web-check -e SERIES="$SERIES-oq" -e EXACT_SERIES="$SERIES" \
-    -e EXACT_WT_URL=https://127.0.0.1:4434/ -p "127.0.0.1:$NG_PORT:8765" -v "$PAIR:/studies:ro,z" \
-    -v "$WT:/srv/wt-pacs/wt:ro,z" -v "$EXACT_WT:/srv/wt-pacs/exact-wt:ro,z" "$IMAGE" >/dev/null || { kill $PY; exit 2; }
-  trap 'kill $PY 2>/dev/null; "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1; rm -rf "$WT" "$EXACT_WT" "$PAIR" "$SEVERAL"' EXIT
+  "$RUNTIME" run -d --rm --name wtpacs-web-check -e SERIES="$SERIES-oq" \
+    -p "127.0.0.1:$NG_PORT:8765" -v "$SEVERAL:/studies:ro,z" -v "$WT:/srv/wt-pacs/wt:ro,z" "$IMAGE" >/dev/null || { kill $PY; exit 2; }
+  trap 'kill $PY 2>/dev/null; "$RUNTIME" rm -f wtpacs-web-check >/dev/null 2>&1; rm -rf "$WT" "$SEVERAL"' EXIT
 fi
 
 for port in "$PY_PORT" "$NG_PORT"; do
@@ -165,12 +162,12 @@ for p in /client/viewer/viewer.js /client/decode/wasm/built/openjph/openjph.wasm
   else printf '  MISS %-38s gzip, got "%s"\n' "$p" "$enc"; fail=1; fi
 done
 [ $large -eq 1 ] || printf '  skip %-38s under 1 KiB, sent as it is\n' "/series/metadata gzip"
-# The policy on the page and on a worker's script, naming both servers of the pair; the dev host's page differs in connect-src alone.
+# The policy on the page and on a worker's script, naming the one server; the dev host's page differs in connect-src alone.
 csp() { curl -sS -o /dev/null -D- "http://127.0.0.1:$1$2" | grep -i '^content-security-policy:' | tr -d '\r' | cut -d' ' -f2-; }
 for p in / /client/transport/downloader.js; do
   case $(csp "$NG_PORT" "$p") in
-    *"connect-src 'self' https://127.0.0.1:4433 wss://127.0.0.1:4433 https://127.0.0.1:4434 wss://127.0.0.1:4434;"*) printf '  ok   %-38s CSP, connecting to the pair\n' "$p" ;;
-    *) printf '  MISS %-38s CSP naming both servers, got "%s"\n' "$p" "$(csp "$NG_PORT" "$p")"; fail=1 ;;
+    *"connect-src 'self' https://127.0.0.1:4433 wss://127.0.0.1:4433;"*) printf '  ok   %-38s CSP, connecting to the one server\n' "$p" ;;
+    *) printf '  MISS %-38s CSP naming the one server, got "%s"\n' "$p" "$(csp "$NG_PORT" "$p")"; fail=1 ;;
   esac
 done
 if [ "$(csp "$PY_PORT" / | sed 's/connect-src [^;]*;//')" = "$(csp "$NG_PORT" / | sed 's/connect-src [^;]*;//')" ]; then

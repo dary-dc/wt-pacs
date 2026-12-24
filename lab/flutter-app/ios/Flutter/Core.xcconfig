@@ -1,0 +1,6 @@
+// The Rust library (core/lib, built by the workflow) linked whole into the app, so dart:ffi finds its calls by name
+// (DynamicLibrary.process()): docs/native/evidence/flutter-app.md §The app, as built.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64
+OTHER_LDFLAGS = $(inherited) -force_load $(PROJECT_DIR)/core/lib/libflutter_app_core.a $(PROJECT_DIR)/core/lib/libdecode.a -lc++ -framework Metal -framework QuartzCore -framework CoreGraphics -framework Security -framework IOSurface -framework Foundation -lobjc
+DEAD_CODE_STRIPPING = NO
+STRIP_STYLE = non-global

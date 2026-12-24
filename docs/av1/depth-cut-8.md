@@ -208,8 +208,9 @@ at its centre (*derived* from Equation C.11-1, which the standard prints as an i
 
 ## 4 · The form hardware takes: 8-bit 4:2:0 grey (*sourced*)
 
-The client already reads 4:2:0 grey with constant mid-grey chroma (`ingest.py --grey8 420`, the `g8f` probe). It was
-not adopted on Chromium's software cost alone (`payload-format.md` §8-bit grey as 4:2:0). Its re-judgement for
+The client read 4:2:0 grey with constant mid-grey chroma (`ingest.py --grey8 420`, the `g8f` probe) until 2026-12-22,
+when those paths were removed (`payload-format.md` §8-bit grey as 4:2:0, *corrected 2026-12-22*): taking this form for
+hardware now means restoring them. It was not adopted on Chromium's software cost alone (`payload-format.md` §8-bit grey as 4:2:0). Its re-judgement for
 hardware is HW-DECODE-DEEP-REVIEW's (`docs/decode/hardware.md` §18.4 at `b631179a` on `claude/hw-decode`): "the
 browser's only checkable hardware form, 8-bit, desktop Chromium, unmeasured on hardware". The steps, each quoted
 there with its pinned source:

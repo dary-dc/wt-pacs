@@ -21,7 +21,7 @@ each message is `[4B LE len][JSON]` — little-endian, unlike the envelope — t
 (`MAX_FOD_LEN`) before allocating it; a message it cannot read ends the session. A client's longest message
 is 56 B, `stream_frames` with both ends at `u32::MAX`. *Corrected 2026-10-16:* the cap was 4 MiB.
 
-**A goodbye is not an error.** No client sends `end_session`: a session ends with the client closing
+**A goodbye is not an error.** A session ends with the client closing
 it, a FIN on the control stream between messages, a stop on the control stream (`STOP_SENDING`, as
 dropping its receive half does), or a WebSocket Close. A client that leaves calls `close()`. Each is a normal end, logged
 `session closed by peer` at INFO, and a send it interrupts is part of it; a malformed message, a
@@ -43,18 +43,19 @@ WebSocket the Close excuses only a failure on the socket: a read from disk that 
 when the client's Close, or its echo of the server's, arrives first. *Corrected 2026-10-03:* every
 ordinary session used to end as a WARN, and skipped the per-frame grace below. *Corrected
 2026-10-04:* a client walking away mid-fill still did, in 8 of 30 sessions — those where its
-stream's stop reached the server before its close, so the write failed as stopped.
+stream's stop reached the server before its close, so the write failed as stopped. *Corrected
+2026-12-22:* an `end_session` message also ended a session; no client sent it, and it is now refused by
+name (its error reads "unknown variant `end_session`"), a malformed message, so the session ends at WARN.
 
 | Message | Direction | What the server does |
 | --- | --- | --- |
 | `{"op":"request_frame","frame":N}` | client → server | one `Command::Frame`; served with any asks already in hand named as upcoming |
-| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`; either end may be omitted (`from` → 0, `to` → the last frame), `{}` is the whole series. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill) |
+| `{"op":"stream_frames","from":A,"to":B}` | client → server | a fill of `A..=B`, both ends required. Recited until done, until `end_stream`, or until any other message arrives (§An ask during a fill). *Corrected 2026-12-22:* either end could be omitted (`from` → 0, `to` → the last frame); no client sent that form, and one without an end is now refused by name (its error reads "missing field `to`"), a malformed message |
 | `{"op":"end_stream"}` | client → server | ends a running fill at the next frame boundary; the session goes on. Without a fill, nothing |
-| `{"op":"end_session"}` | client → server | ends the session |
 | `{"op":"frame_error","frame_index":N,"reason":"…"}` | server → client | a refusal. Ignored if a client sends one |
 
 **Refusals.** A frame out of range is refused with `frame index N out of range (count)`; a fill
-range outside the series with one `frame_error` at `from` (0 when omitted), reason `StreamFrames
+range outside the series with one `frame_error` at `from`, reason `StreamFrames
 A..=B outside 0..=last`; an empty series with `series is empty`. A refusal takes no media stream.
 
 **Depth is the client's.** The real-time path is one `request_frame` per message, and the client's
@@ -125,7 +126,7 @@ WebSocket the codestream is still split, every 64 KiB (§The WebSocket mapping).
 **An ask does not wait for the fill, because the fill stops.** It does not overtake a running
 fill; it replaces it. While a fill runs, the planner checks for new messages between frames, and
 any message in hand ends the fill — a `request_frame`, a batch, a new `stream_frames`, an
-`end_stream` (which is then consumed), an `end_session`. There is no saved position: the fill does
+`end_stream` (which is then consumed). There is no saved position: the fill does
 not resume. The asked frame is served next, and a client that still wants the rest of the run asks
 for it again; the downloader does so by itself. That re-ask is this shape's cost ([`client/evidence/re-asking-the-fill-after-an-ask.md`](client/evidence/re-asking-the-fill-after-an-ask.md)), which row 229 only
 shortens; queue row 249 proposes a server that keeps the fill and moves the asked frame to its front.
@@ -243,10 +244,12 @@ host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.m
 ## The opening ask
 
 On by default; `series-server --opening-ask false` turns it off. The session URL may carry
-`?ask=frame:N` or `?ask=fill:A-B`, which the server reads before accepting the session and serves
+`?ask=fill:A-B`, which the server reads before accepting the session and serves
 at once, behind the accept rather than behind the control stream. A malformed or out-of-range
 value is ignored and the session proceeds as without it, so an opening ask is never refused (this
 said until 2026-10-04 that a refusal of one waits for the control stream: that case cannot occur).
+*Corrected 2026-12-22:* `?ask=frame:N` was read too; no client built it, and it is now ignored, logged by
+name at INFO ("opening ask ignored: `frame:N` is retired, ask `fill:N-N`"); `fill:N-N` asks the one frame.
 The TypeScript client sends it for
 `connect(url, hash, { fill })` and arms the fill without sending `stream_frames`. Why:
 [`ARCHITECTURE.md`](ARCHITECTURE.md), session open.
@@ -265,7 +268,7 @@ named series rather than DICOM ones (fixtures) lays each under the study segment
 of its **series id**'s bytes in hex (`scripts/series-root.sh`; [`glossary.md`](glossary.md)).
 
 The query may carry `?digest=`, the bundle's digest from the metadata the page holds; the server reads only `ask`
-and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed". Why each of these:
+and `digest`. A v1 bundle has no digest, so a session naming one is refused "series changed" before the series is opened. Why each of these:
 [`adr/serving-by-uid.md`](adr/serving-by-uid.md).
 
 ## Which pages may dial
@@ -330,7 +333,7 @@ answered with an HTTP status, which a page cannot read:
 | ---: | --- | --- | --- |
 | 1 | `bad series name` | a segment is not a coded UID, or the path is not two segments | not retry |
 | 2 | `series not found` | no file at the name, or no study folder; a `.partial` is never opened | not retry |
-| 3 | `series changed` | `?digest=` is not the bundle's, after one reopen; any digest against a v1 bundle | refetch the metadata, dial again |
+| 3 | `series changed` | any `?digest=`: every bundle is v1 and carries none, so it is refused before the series is opened | refetch the metadata, dial again |
 | 4 | `series unreadable` | the file is not a bundle this server reads, or open fails otherwise | not retry |
 | 5 | `server busy` | out of descriptors or memory at open | retry with a backoff |
 
@@ -355,7 +358,9 @@ from one client address, an IPv6 one counted by its /64. Both numbers are **gues
 asks to fit and 64 to leave a household or an office behind one NAT room for many pages, each a session a series
 (*corrected 2026-12-16*: 1024 and 64 until then). The address is the one the socket sees:
 a port forward that rewrites it (rootless podman's, for UDP) makes every client one
-([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08).
+([`transport/evidence/admission.md`](transport/evidence/admission.md) §2026-12-08). Under `--websocket-behind-proxy` a WebSocket's address is the
+one its proxy names in `X-Real-IP`, and its place is taken at its upgrade request, after TLS
+([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443).
 
 A dial past either is refused before the server spends a handshake on it. Over QUIC the accept loop calls quinn's
 `Incoming::refuse`, documented as "Reject this incoming connection attempt" and built as an Initial
@@ -414,19 +419,39 @@ kernel's), the per-session `session path` line, and telemetry rows. The idle-ses
 [`adr/transport-idle-sessions.md`](adr/transport-idle-sessions.md) is QUIC's and does not
 transfer; nothing here measures TCP's.
 
-**A peer that vanishes ends its session.** Every accepted socket has TCP keep-alive: after 20 s
-with nothing received, four probes 5 s apart. A peer that answers none, a laptop asleep or a NAT
-that forgot it, fails the session's read at about 40 s, and the session ends as any failed read
-does, a WARN; a live tab's kernel answers the probes, so an idle page keeps its session, as on
-QUIC. A test reads the options back (`an_accepted_socket_probes_a_silent_peer`); the kernel's
-expiry is not observed. A peer that vanishes while the server is writing to it is not probed: the
-kernel's retransmissions end it, after `tcp_retries2` (about 15 minutes by default), not measured.
+**A peer that vanishes ends its session.** Every accepted socket has `TCP_USER_TIMEOUT` at 30 s,
+QUIC's idle timeout, set on the listener and inherited by each socket it accepts (Linux's
+`sock_copy` copies the listener's whole socket, `inet_connection_sock` with it; nothing on the
+accept path resets `icsk_user_timeout`), and TCP keep-alive: after 20 s with nothing received,
+probes 5 s apart. A peer that answers neither the server's data nor a probe for 30 s fails the
+session's read or write, whether the server was writing to it or not (*theory*, Linux's
+`tcp_timer.c`: the retransmission timer and the keep-alive timer both end the connection on the
+user timeout; *measured*, 16 of 16 vanished peers dropped in 30.7–31.0 s, 6 of 6 rounds, one CI runner,
+`docs/server/evidence/load-by-transport.md` §7.1 at bd9fa1ced on `claude/ws-dead-reader-run`), and the session ends as any failed read does, a WARN; a live tab's kernel answers
+the probes, so an idle page keeps its session, as on QUIC. Before the user timeout, a peer that
+vanished while the server wrote to it held its place until `tcp_retries2` (about 15 minutes by
+default): all 16 of 16 still held at 120 s, 6 rounds of 6 (`docs/server/evidence/load-by-transport.md` §7 at a5e352555 on
+`claude/native-load-run`). Tests read the options back (`an_accepted_socket_probes_a_silent_peer`,
+`an_accepted_websocket_socket_carries_the_user_timeout`). Behind nginx ([`../deploy/README.md`](../deploy/README.md) §The WebSocket on 443) the server's peer is nginx, which stays: an idle reader that
+vanishes is ended by nginx's keep-alive on 443, which closes the tunnel, and the server reads the close (**measured**:
+11.7–12.5 s after the drop, held past 180 s without it; `docs/server/evidence/load-by-transport.md` §7.T at e33aee614 on
+`claude/ws-tunnel-dead-reader-run`).
 An accept that fails, as when the process is out of descriptors, is retried after 100 ms, not at
 once (`a_failing_websocket_accept_is_retried_at_a_pace`). *Shown 2026-10-16, row 272:*
 `prlimit --nofile=64 series-server --websocket …`, 80 TCP connections held open, then the
 `WebSocket accept failed` WARNs (`Too many open files`) timestamped in one second: 10 with the
 pause, 462 816–475 514 without it (before this change), 457 474–533 246 with the pause removed;
 three interleaved rounds each, release builds, 4-core host.
+
+**A Close is read between two frames.** The session's reader and its writer share the socket through
+`futures_util`'s split lock, on two tasks, and a writer the kernel never makes wait does not leave the runtime's
+thread; so the writer yields once a frame (`send_frame`). *Measured 2026-12-22,* loopback: a reader's `close()` was on
+the client's socket within 1.6 ms in each of 7 traced sessions, and in the 3 where the fill ran on, the server's first
+read of it came 10–13 ms later, its writes running meanwhile. Why the woken reader waits that long is theory: behind
+the lock, then in the writer's thread's next-task slot, until the socket is full or tokio's budget of 128 socket
+writes is spent ([`transport/evidence/websocket-close-mid-fill.md`](transport/evidence/websocket-close-mid-fill.md),
+with the counts before and after). Test: `a_websocket_close_mid_fill_is_read_within_a_frame` (one thread: 41 of 120
+frames started after the Close without the yield, 5 of 5 runs; 1 with it, 13 of 13).
 
 One ordered byte stream gives up what QUIC's streams give: a slow or lost frame holds every frame
 behind it, and a retransmit stalls everything. The contract suite reports the independent-

@@ -1,5 +1,4 @@
 //! The package, layout 2, written deterministically: docs/adr/pcs-transfer.md §15.4–§15.7.
-use crate::outbox::Carried;
 use crate::unpackable;
 use anyhow::{bail, Context, Result};
 use carrier::handoff::PackageName;
@@ -10,7 +9,6 @@ use tar::{Builder, EntryType, Header};
 use xxhash_rust::xxh3::{xxh3_64, Xxh3};
 use zstd::zstd_safe::CParameter;
 
-pub const ZSTD_MAGIC: [u8; 4] = [0x28, 0xB5, 0x2F, 0xFD];
 const ZSTD_LEVEL: i32 = 3;
 /// The receiver's bound on a group, and the largest size a ustar header holds, in bytes.
 const MAX_GROUP_LEN: u64 = 64 << 20;
@@ -20,12 +18,13 @@ pub struct Plan {
     pub study: String,
     pub unit: String,
     pub revision: u64,
-    pub carried: Carried,
+    /// Relative to the exam directory; the bundle, always `<unit>/series.sbnd`, is not listed.
+    pub groups: Vec<String>,
 }
 
 /// Written as `<outbox>/<unit>.<n>.partial`, synced, then renamed to its name; returns that path.
 pub fn build(exam: &Path, plan: &Plan, outbox: &Path) -> Result<PathBuf> {
-    let metadata = metadata(exam, &plan.carried)?;
+    let metadata = metadata(exam, &plan.groups)?;
     let kind = if plan.revision == 1 {
         "series"
     } else {
@@ -85,9 +84,9 @@ pub fn intact(path: &Path) -> Result<bool> {
     }
 }
 
-/// The inner tar of the groups in byte order of their paths, as one zstd frame when compressed.
-fn metadata(exam: &Path, carried: &Carried) -> Result<Vec<u8>> {
-    let mut paths = carried.groups.clone();
+/// The inner tar of the groups in byte order of their paths, as one zstd frame.
+fn metadata(exam: &Path, groups: &[String]) -> Result<Vec<u8>> {
+    let mut paths = groups.to_vec();
     paths.sort();
     let mut tar = Builder::new(Vec::new());
     for path in &paths {
@@ -99,9 +98,6 @@ fn metadata(exam: &Path, carried: &Carried) -> Result<Vec<u8>> {
         append(&mut tar, path, &bytes[..])?;
     }
     let inner = tar.into_inner()?;
-    if !carried.compressed {
-        return Ok(inner);
-    }
     let mut zstd = zstd::bulk::Compressor::new(ZSTD_LEVEL)?;
     zstd.set_parameter(CParameter::ChecksumFlag(true))?;
     zstd.set_parameter(CParameter::ContentSizeFlag(true))?;

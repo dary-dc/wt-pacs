@@ -173,7 +173,8 @@ Each step is in the product unless it says otherwise; its numbers are in its que
 1. **One Python ingest for both codecs** (row 52, 2026-10-07): `ingest/coded-frames/ingest.py` codes HTJ2K or AV1,
    decodes each frame back in-process and refuses any frame not equal to its source.
 2. **One command from DICOM to a served bundle** (row 89, 2026-10-09): `ingest/from-dicom/from_dicom.py`, with the
-   display attributes, a digest per frame and the codec chosen per series. This is the ingest the product runs today.
+   display attributes, a digest per frame and the codec chosen per series. This is the ingest the product runs today;
+   since 2026-12-22 it codes HTJ2K only, lossless AV1 being the lab's (`lab/av1/tools/lossless.py`).
 3. **The compiled ingest planned** (rows 126 and 136, 2026-10-10 and 11): Rust, the parser integrated in stages; the
    profile showed HTJ2K's ingest CPU is mostly not the encoder, so CPU is a reason to compile it
    ([`../FIXTURES.md`](../FIXTURES.md) §A compiled ingest at the site).
