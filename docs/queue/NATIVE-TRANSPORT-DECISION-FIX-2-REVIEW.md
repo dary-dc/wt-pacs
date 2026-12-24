@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:04 UTC
-heartbeat: 2026-12-24 22:04 UTC
+heartbeat: 2026-12-24 22:06 UTC
 by: exZNopGc
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends with findings in `docs/queue/NATIVE-TRANSPORT-DECISION-FIX-2-REVIEW/finding
 
 ## Resume
 
+2026-12-24 22:06 UTC: findings pushed (no blocker, ready at 1210eabca). Next: ledger.py done.
 2026-12-24 22:04 UTC: claimed. Next: the brief.
 
 ## Result
