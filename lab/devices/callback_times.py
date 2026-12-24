@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 APP_TAG = "NetworkCallbacks: "
 SWITCH = "Switching to new default network"
-# The longest a callback may come after its switch, and Wi-Fi's address loss or onLost before it.
+# The longest a callback may come after its switch, and Wi-Fi's onLost or address loss before it.
 MATCH_S = 10.0
 LOSS_BEFORE_S = 5.0
 # The most the app's wall-minus-boot offset may move between its rows around a switch, in ms.
@@ -85,24 +85,42 @@ def heard(a, to):
     return a["event"] == "default.available" and (to == "?" or a["net"] == to)
 
 
+def registrations(apps):
+    """Each default onAvailable that answers a registration (the first after the service starts), not a switch."""
+    out, fresh = set(), False
+    for _, a in apps:
+        if a["event"] == "service.start":
+            fresh = True
+        elif a["event"] == "default.available" and fresh:
+            out.add(id(a))
+            fresh = False
+    return out
+
+
+def away_from_wifi(cb):
+    return "WIFI" not in (cb.get("transports") or "")
+
+
 def switches(evs):
-    """One row per OS switch, then one void row per default onAvailable that no switch explains."""
+    """One row per OS switch, then one void row per default onAvailable that neither a switch nor a registration explains."""
     apps = [(t, e) for t, k, e in evs if k == "app"]
     moves = [(t, e["to"]) for t, k, e in evs if k == "switch"]
     moves = [m for i, m in enumerate(moves) if i == 0 or m[1] != moves[i - 1][1]]
     losses = [t for t, k, _ in evs if k == "loss"]
-    rows, used = [], set()
+    rows, used = [], registrations(apps)
     for i, (at, to) in enumerate(moves):
         until = min(moves[i + 1][0] if i + 1 < len(moves) else float("inf"), at + MATCH_S * 1000)
-        cb = next(((t, a) for t, a in apps if at <= t < until and heard(a, to)), None)
+        restart = next((t for t, a in apps if at < t < until and a["event"] == "service.start"), until)
+        cb = next(((t, a) for t, a in apps if at <= t < restart and heard(a, to)), None)
         row = {"at_ms": at, "to": to, "heard": cb is not None}
-        loss = [t for t in losses if at - LOSS_BEFORE_S * 1000 <= t <= at]
-        if loss:
-            row["loss_to_switch_s"] = round((at - loss[-1]) / 1000, 4)
         if cb:
             used.add(id(cb[1]))
             row["d_os_s"] = round((cb[0] - at) / 1000, 4)
             row["transports"] = cb[1].get("transports")
+        if cb and away_from_wifi(cb[1]):
+            loss = [t for t in losses if at - LOSS_BEFORE_S * 1000 <= t < until]
+            if loss:
+                row["wifi_address_gone_s"] = round((loss[0] - at) / 1000, 4)
             wifi = next((t for t, a in apps if at - LOSS_BEFORE_S * 1000 <= t < until and a["event"] == "wifi.lost"), None)
             if wifi is not None:
                 row["wifi_lost_s"] = round((wifi - at) / 1000, 4)
@@ -133,8 +151,9 @@ def k_for(d_os_s):
 
 def summary(rows):
     kept = [r for r in rows if r["void"] is None]
-    valid = [r for r in kept if r["heard"] and r["to"] is not None]
-    out = {"switches": len(rows), "valid": len(valid), "void": len(rows) - len(kept),
+    heard = [r for r in kept if r["heard"] and r["to"] is not None]
+    valid = [r for r in heard if away_from_wifi(r)]
+    out = {"switches": len(rows), "valid": len(valid), "valid_to_wifi": len(heard) - len(valid), "void": len(rows) - len(kept),
            "unheard": sum(not r["heard"] for r in kept), "to_none": sum(r["heard"] and r["to"] is None for r in kept)}
     if valid:
         d = sorted(r["d_os_s"] for r in valid)

@@ -61,15 +61,20 @@ cached and frozen, and its callbacks then wait (*theory*).
 * a **switch** is a ConnectivityService line naming a network other than the last one named (repeated lines for one
   network, one per request, are one switch); `using null` is a move to no network;
 * its **`D_os`** is the first default `onAvailable` for that network (for no network, the default's `onLost`) after the
-  line and within 10 s and before the next switch;
+  line, within 10 s, before the next switch and before the service starts again (a new registration's `onAvailable`
+  answers the registration, not the switch);
+* beside it, for a switch away from Wi-Fi only: Wi-Fi's `onLost` and its IPv4 address going, each relative to the line;
 * **void**: the app neither resumed in front nor in its service at the switch or at its callback; the wall clock
-  stepped (above); a default `onAvailable` with no switch for its network before it ("no OS event"). A watched switch
-  with no callback is **unheard**, kept and counted apart.
+  stepped (above); a default `onAvailable` that neither a switch nor a registration explains ("no OS event"). A
+  watched switch with no callback is **unheard**, kept and counted apart;
+* the summary's `k` is from the valid switches away from Wi-Fi, the largest `D_os`.
 
-Checked by `lab/devices/callback_times_test.py` on hand-made lines (in `scripts/gate.sh`), each claim mutated: 12
-mutants, all killed (repeated lines kept as switches, the callback window opened before the switch, any network accepted, the watch check, the step
-threshold, the void "no OS event", the app rows' clock, ip's zone, `k`'s bound and its taking the smallest, the move to
-no network, the service's stop).
+Checked by `lab/devices/callback_times_test.py` on hand-made lines (in `scripts/gate.sh`), each claim mutated: 17
+mutants, all killed (repeated lines kept as switches, the callback window opened before the switch, any network
+accepted, the watch check, the step threshold, the void "no OS event", the app rows' clock, ip's zone, `k`'s bound and
+its taking the smallest, the move to no network, the service's stop, the registration's `onAvailable` taken as a
+switch's, a callback after the service restarts, Wi-Fi's loss given to a switch to Wi-Fi, `k` from switches to Wi-Fi).
+The last four were added after the emulator run below showed the cases (2026-12-24); the rows were read again with them.
 
 ## The emulator run (behaviour)
 
@@ -93,7 +98,28 @@ read beside it, so the delay from the system's decision to the update has no anc
 
 ## Results
 
-None yet.
+### 2026-12-24, the emulator (behaviour)
+
+Run 51665989757 at `8605873c5` (GitHub's `ubuntu-24.04` runner; `google/sdk_gphone64_x86_64` Android 16, API 36,
+`userdebug`; its `ip` is `iproute2-ss171113`); APK sha256 in [`SHA256SUMS`](network-callback-times/SHA256SUMS). Raw rows:
+[`phone-net.jsonl`](network-callback-times/phone-net.jsonl), the states [`states.jsonl`](network-callback-times/states.jsonl),
+the reader's [`switches.jsonl`](network-callback-times/switches.jsonl) and [`summary.json`](network-callback-times/summary.json)
+(read again at the reader's final commit). 24 switches, 4 rounds × 3 states × Wi-Fi off and on.
+
+* **Each event exists** (*behaviour*): ConnectivityService's line is logged at every switch, once for the system's
+  request and once more for the app's own (`TRACK_DEFAULT`), the second after the first in all 24; `ip monitor` is
+  allowed to `adb shell`, its stamps in the long form the reader parses; Wi-Fi's rules (`ip rule`) and address go in
+  its rows too.
+* **The void rule** (*behaviour*): **front** 8 and **service** 8 switches, every one heard, none void; **neither** 8,
+  every one void, none heard (its callbacks unregistered with the service). Expected, and so.
+* **The order at Wi-Fi off** (*behaviour*, 8 of 8 valid switches away from Wi-Fi): the default callback's `onLost`
+  for Wi-Fi comes **before** the decision line, then the line, then `onAvailable` for mobile; Wi-Fi's IPv4 address
+  goes **after** the line in 8 of 8; Wi-Fi's own callback's `onLost` comes before the line in 6 and after it in 2. A
+  `svc wifi disable` tears Wi-Fi down first and the OS chooses after, so the app's first word of it is the loss, not
+  the new default. `first-version.md` §1 has this as theory ("`onLost(Wi-Fi)` … can come before any `onAvailable`");
+  here it is seen, on a clean disable only. Whether a phone's abrupt loss orders the same is the phone's run.
+
+No time from this run is a phone's: the reader prints a `k` for these rows, and it is not the first version's.
 
 ## Fixtures and limits
 

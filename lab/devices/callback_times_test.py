@@ -60,12 +60,23 @@ def main():
     check(len(rows) == 1, f"two lines naming one network are one switch ({rows})")
     r = rows[0]
     check(r["void"] is None and r["d_os_s"] == 0.12, f"D_os is the first matching callback after the line, 0.12 s ({r})")
-    check(r.get("loss_to_switch_s") == 0.15, f"Wi-Fi's address loss read from ip's UTC timestamp, 0.15 s before ({r})")
+    check(r.get("wifi_address_gone_s") == -0.15, f"Wi-Fi's address loss read from ip's UTC timestamp, 0.15 s before ({r})")
     check(r.get("wifi_lost_s") == -0.1, f"onLost(Wi-Fi) before the switch kept, negative ({r})")
 
-    rows = read(watched() + [os_switch(0, "101"), app(50, "default.available", net="100"), app(300, "default.available", net="101")])
+    rows = read(watched() + [app(-900, "default.available", net="99"), os_switch(0, "101"), app(50, "default.available", net="100"),
+                             app(300, "default.available", net="101")])
     check(rows[0]["d_os_s"] == 0.3, f"a callback for another network is not the switch's ({rows[0]})")
     check(rows[1]["void"] == "no OS event", f"a default onAvailable no switch explains is void ({rows[1:]})")
+
+    rows = read(watched() + ip_loss(-150) + [app(-100, "wifi.lost", net="100"), os_switch(0, "100"),
+                                            app(30, "default.available", net="100", transports="WIFI")])
+    check("wifi_address_gone_s" not in rows[0] and "wifi_lost_s" not in rows[0], f"Wi-Fi's loss is not a switch to Wi-Fi's ({rows[0]})")
+    check(ct.summary(rows)["valid"] == 0 and ct.summary(rows)["valid_to_wifi"] == 1, "k is not taken from a switch to Wi-Fi")
+
+    rows = read(watched() + [app(-990, "default.available", net="100")])
+    check(rows == [], f"the onAvailable that answers the registration is no switch's, nor void ({rows})")
+    rows = read(watched() + [os_switch(0, "101"), app(100, "service.stop"), app(200, "service.start"), app(220, "default.available", net="101")])
+    check(not rows[0]["heard"], f"a callback from a registration made after the switch does not hear it ({rows[0]})")
 
     rows = read(watched() + [app(-50, "default.available", net="101"), os_switch(0, "101"), app(200, "default.available", net="101")])
     check(rows[0]["d_os_s"] == 0.2, f"a callback before its switch is not its D_os ({rows})")
