@@ -4,6 +4,18 @@ heartbeat: 2026-12-24 10:11 UTC
 by: zJMA58RK
 outputs: (none yet)
 
+## Plan
+
+Decided: whether SWITCH-CLIENT-LOADED-SILENCE's cause (the slow-link relay's dropped datagrams, fixed at `6eabff2de`) is shown,
+and whether PR 788's new commits change nothing outside the brief. Checks, simplest first:
+1. The row's commits on `claude/native-shared-switch-parts` (since its claim at 09:18): diff read; only test messages, docs
+   and the line doc may change; product code untouched.
+2. The cause: the rows (gaps-runs.tsv, twins, suite) recomputed from the raw files; the claim kept to its fixtures.
+3. Rerun interleaved on this container: before `49d5e43e4` / after `6eabff2de` (and tip), two suites of one arm at once,
+   seeded order, the test's longest wait after the second handshake and failures; fewer rounds if the container limits, said so.
+4. Mutants redone: the three in mutants.txt against the test at the tip.
+5. Gate on the tip (what the container runs), CI read. Ends "ready to merge: branch, commit" or fix rows.
+
 ## Resume
 
 2026-12-24 10:11 UTC: claimed. Next: the brief.
