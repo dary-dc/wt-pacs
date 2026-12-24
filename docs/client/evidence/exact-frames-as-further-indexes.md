@@ -536,6 +536,32 @@ tree is named by the lab, as no ingest path writes one there yet. **Verdict:** t
 metadata and waits for nothing; the server adds 4 lines (`SeriesName::beside`, the view's path read for its study), the
 client a net 1 (`git diff -U0 5ada02cb4 dd4059227`, comments and blanks out, before `mod tests {`).
 
+## Every session of a paired view (2026-12-24)
+
+*Found* by a blind review of §E from two files (read, and shown in the downloader's test world): only the page's first
+WebTransport dial named the exact file. A re-dial took the transport file's `wt_url`, which names the view alone, and a
+WebSocket session built its pipeline with no exact file; on either, each ask `≥ N` was refused, where E from one bundle served
+it on every link. *Decides:* how every session of a paired view reads the exact file.
+
+* **(a) The server pairs alone**, from the view bundle's own `exactSeries`: *ruled out* (read). The bundle does carry it (the
+  metadata ingest packs, `scripts/pair-check.mjs` `NAMING`), but the deploy serves `--root` (`deploy/server-start.sh:28`), so
+  every paired view's session in the release would take the exact link's rules (`link.rs` `Media::rank`, an ask's write off the
+  session's loop): not "release defaults unchanged", and a lab switch on the server to avoid it is one more flag.
+* **(b) Built** on `claude/exact-own-file-redial` (`ce6899bb4`): the downloader keeps the first dial's `exact=` on the URLs a
+  transport file gives (`keepExact`, before every re-dial and after a failed one) and on the WebSocket URL; `websocket.rs` builds
+  its pipeline with `exact_for` as the WebTransport session does. What it removes: the WebSocket session's own case, its `None`.
+  Client +4 code lines, server 0 net (comments and blanks out). Without `oneDownloader` no dial carries `exact=`, so nothing
+  changes in the release.
+* **Tests**, each mutated: a re-dial after a lost session dials the transport file's new `wt_url` with `exact=` kept after its
+  own query, and its WebSocket URL with it (`downloader.test.mjs` `aRedialKeepsTheExactFile`; mutant `keepExact` returning
+  `url`: both checks failed); a WebSocket session of a paired view serves entry `N + 2` from the exact file
+  (`a_websocket_session_of_a_paired_view_reads_the_exact_file`; mutant the pipeline built with `None`: failed). That a
+  WebTransport session dialled with `exact=` serves an ask `≥ N` was already tested (`with_an_exact_file_an_exact_ask_reads_the_exact_file`).
+
+*Scope:* the downloader's test world (no browser, a fake transport) and the server's own tests on loopback; no timed run, as
+the first dial is unchanged. The raw QUIC session (the native client's) still has no URL to carry the exact file and serves
+the view alone; no native client asks exact frames today.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
@@ -562,3 +588,9 @@ downloader asks the server for them by naming that file when it connects. Measur
 it is as fast for the lossless frame and the first picture and sends the same bytes, on the clean link and the lossy one,
 for about 28 more server lines. One cost was found and is queued to fix: this build's page waits for the lossless series'
 details before it connects, which on the lossy link delays the first picture by about 0.1 s.
+
+*Added 2026-12-24, later.* That wait is gone: the page now connects at once and the first picture matches the release (§E's
+dial from the view's metadata). A second gap was found and closed: only the page's first connection named the lossless file,
+so after a reconnect (a network change, a lost connection, a server restart) or on the fallback connection for networks that
+block QUIC, every lossless request was refused. Each later connection now names it too (§Every session of a paired view);
+today's release is untouched, and there was nothing to time.
