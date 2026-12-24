@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 01:24 UTC
-heartbeat: 2026-12-24 01:37 UTC
+heartbeat: 2026-12-24 01:44 UTC
 by: 7sPfydgy
-outputs: (none yet)
+outputs: docs/queue/NATIVE-SHARED-SWITCH-PARTS-REVIEW/findings.md (ledger 1ce505f3c); reviewed claude/native-shared-switch-parts 1847dba7b, PR 788, not merged
 
 ## Plan
 
@@ -22,3 +22,12 @@ Blind review (§Reviews, code) of PR 788, `claude/native-shared-switch-parts` 18
 2026-12-24 01:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 788 (`claude/native-shared-switch-parts` 1847dba7b): two blockers, not merged; NATIVE-SHARED-SWITCH-PARTS-FIX and its review appended. Findings: `docs/queue/NATIVE-SHARED-SWITCH-PARTS-REVIEW/findings.md`.
+Holds: scope (nothing in the browser's client or nearby's code), the rows (summary.txt recomputed byte for byte; 888/888 frames exact, 84/84 native runs done), the page pushed before run 51476455108, 8 of 8 of the row's mutant kinds killed again.
+B1: an accepted session that closes or stays silent spends no try, so a server that accepts and never sends is re-dialled for ever: shown, 13 sessions and no give-up in 15 s, where the browser gives up after 6 (the defect ARCHITECTURE.md corrected 2026-10-03). No trial cell reaches this path.
+B2: the lab suite turned flaky at this change: `a_frame_slower_than_the_silence_is_no_change` failed 7 of 12 runs at the tip, 0 of 7 at the base, run alternately on one container.
+M1: the tries' timing is not the browser's (1 s counted from the failure, not from the dial's start; the deadline doubles on every failure, 160 s by the sixth). M2: a failed bind leaves nothing to dial again (shown). M3: no CI gate has run on this commit (gate.yml does not cover this branch or PR).
+m1: three surviving mutants (a frame resetting the tries among them); m2: `next()`'s write is not cancel-safe at a window's edge (theory); n1, n2.
+The native line doc is on PR 788's branch, so the fix row updates it, not this review.
+For the owner: the native client's new reconnect code works on every emulated switch the trial tried. But if the server accepts the connection and then sends nothing, it retries for ever and never tells the reader the image failed, where the browser stops after six tries. One fix row covers this and the rest. No decision is asked of you.
