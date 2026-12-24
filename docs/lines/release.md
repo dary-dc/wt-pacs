@@ -84,7 +84,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 
 ## In flight
 
-* **Reports received by the server**, proposed: ADR telemetry §10, `claude/reports-in-server`; the owner's yes owed.
+* **Reports received by the server**, proposed: ADR telemetry §10, PR 783; the owner's yes, and (a) or (b), owed.
 * **The reviewed fixes gathered** (#679, 2026-12-22), with #699: in this branch; the list and its Out in
   `claude/work-ledger:docs/queue/GATHER-FIXES/list.md`.
 

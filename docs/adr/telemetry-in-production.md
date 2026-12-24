@@ -417,7 +417,7 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
  today                                              proposed
  page ─ GET /visit-report (offer) ─▶ nginx 443      page reads reports_url in the transport file (absent: no offer, no GET)
  page ─ beacon POST ───────────────▶ nginx 443      page ─ beacon POST ─▶ series-server TCP 4433, the WebSocket's listener
-        regexes, limit_req, log_format ─▶ visits.log      (published: nginx's existing /id/ tunnel on 443, nothing added to nginx)
+        regexes, limit_req, log_format ─▶ visits.log      (published, or host mode with web on the host's network (H2, 10.1 (3)): nginx's /id/ tunnel on 443, nothing added to nginx)
                                                     typed check ─▶ one task ─▶ /reports/visits-<UTC date>.log
 ```
 
@@ -427,11 +427,11 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
 | --- | --- | --- | --- | --- | --- |
 | what runs | `series-server`, as now | `series-server`, as now | nginx and `series-server` | nginx, the server and a third process | nginx alone |
 | what the page does | one beacon to the transport file's address | a write on the open WebTransport or WebSocket session | one beacon to its own origin | one beacon to its own origin | one beacon to its own origin, a `GET` first for the offer |
-| what a host must open | nothing new: TCP 4433 is open for the WebSocket (`host-setup.sh`, R) | nothing new | nothing new on the host; on the host's network nginx cannot reach the server (`deploy/README.md` §The WebSocket on 443, R) | a port or socket between nginx and it | nothing new |
+| what a host must open | nothing new: TCP 4433 is open for the WebSocket (`host-setup.sh`, R) | nothing new | host mode: web on the host's network (H2) or a bridge route to the server (H3), below; ufw already allows TCP 443 and 4433 (`host-setup.sh:47`, R) | a port or socket between nginx and it | nothing new |
 | lost when the page closes | nothing the beacon has queued (below) | the write, unless it had left: the session is torn down (below) | as (1) | as (1) | as (1) |
 | the native client | an HTTPS client it lacks | its own stream, no new client | an HTTPS client | an HTTPS client | an HTTPS client |
-| lines (I unless marked) | about +130 in the server, −43 nginx and entrypoint, −64 of their tests (10.3) | a wire change: a FoD message and its reader on both carriers | the same server code as (1), and nginx keeps a `location` and a resolver | a new program, its image and compose service; nginx keeps a `location` | none |
-| what a stranger can do | post to the server's TLS listener; the origin rule, the admission bound, a per-address rate and a day's byte cap answer it (10.2) | nothing without a session; with one, write reports inside it | as (1), from nginx's one address | as (1) | today's: §4, a host-wide 6 a minute |
+| lines (I unless marked) | about +130 in the server, −44 nginx and entrypoint, −64 of their tests (10.3) | a wire change: a FoD message and its reader on both carriers | (1)'s server code and its −44; the beacon to `/id/` on the page's origin needs no new `location`; H2: about 4 lines of compose and setup, one entrypoint name | a new program, its image and compose service; nginx keeps a `location` | none |
+| what a stranger can do | post to the server's TLS listener; the origin rule, the admission bound, a per-address rate and a day's byte cap answer it (10.2) | nothing without a session; with one, write reports inside it | as (1), but every report arrives from nginx's one address, so a per-address bound is host-wide (below) | as (1) | today's: §4, a host-wide 6 a minute |
 
 * **(2) refused, again, now from sources.** A report's last send is at a hide or a close. The Beacon spec's user agent "MUST schedule
   immediate transmission of all beacon requests when the document visibilityState transitions to hidden" and initiates the fetch "with the
@@ -444,8 +444,27 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
   what was pending (S, W3C WebTransport §6.7, §6.5 step 15, as read). So the spec promises the beacon and not the write. What each of the
   three engines does with either at `pagehide` is not measured here (§8 checked the beacon in Chromium only); it is theory per engine. (2)
   also makes a report a wire change, which the exactness ADR refused for the same reason (§4 (c)).
-* **(3)** is (1)'s server code plus a hop nginx keeps, and in the deployment the hop does not exist: web is on Docker's bridge and the
-  server on the host's network (R). It is (1) in published mode, where the tunnel already exists (10.4), and nothing more.
+* **(3) at its best** is (1)'s server code and a pure proxy: the page beacons to `https://DOMAIN/id/visit-report`, its own origin on
+  443, and nginx's `/id/` tunnel (`websocket.conf`, R) hands the request on unread, as it hands on the WebSocket; no `location`, regex,
+  rate or log of nginx's (I). In published mode that is (1) itself (10.4 step 4). In host mode nginx on Docker's bridge cannot reach the
+  server on the host's network (`deploy/README.md` §The WebSocket on 443, R); two shapes are already designed for it, H2
+  and H3 in the host-mode table of the page that README section cites (R), and here neither needs that page's server flag, which
+  was for a server on TCP 443: the deployment's server keeps 4433 whatever `WT_PORT` is (`host-setup.sh:22`, R; derived).
+  **H2, web on the host's network:** compose gives web `network_mode: host`, `ports: !reset []` and `WS_UPSTREAM`
+  `${PUBLISH_ADDR}:4433` in place of `""`, and `host-setup.sh` writes `WS_URL` in published form (about 4 lines); the template's `listen 443 ssl`
+  takes `PUBLISH_ADDR`, one entrypoint name, so nginx binds what the published port bound; ufw adds nothing, TCP 443 being allowed
+  already and 8765 on loopback with TLS (`entrypoint.sh:18`, R); Docker's resolver `127.0.0.11` is absent off the bridge, so the
+  upstream is an address, which nginx dials without one (I, to test). Web loses the bridge's isolation: nginx shares the host's network,
+  its loopback included (I). **H3, web stays on the bridge:** `WS_UPSTREAM` the host's address or `host-gateway`; with the default
+  `PUBLISH_ADDR=127.0.0.1` it is unreachable, and the bridge's traffic is the host's input, so ufw must pass it (that page says a
+  rule is owed; `host-setup.sh` already allows TCP 4433 from anywhere, so a host bound on its own address may need none: derived, not
+  tried). With either, the 443-only reader's report, a failed dial's included, still arrives in host mode, and H2 also gives that reader
+  the WebSocket on 443, the gap the README names. **Whether a proxying hop meets "nginx serves files only":** it meets "user data
+  received and controlled by our server" (nginx neither reads, judges nor keeps a report), not the words "files only": nginx already
+  proxies the WebSocket in published mode, and H2 makes host mode the same. That is the owner's to say (10.6).
+  **Its cost in both modes:** through the tunnel every request's peer is nginx (R: `websocket.rs:116` admits `peer.ip()`), so the
+  per-address rate and the 16-an-address admission become host-wide: published mode's WebSocket already has this today (derived, not
+  run), and its fix row is appended to the queue.
 * **(4)** adds a process to run for a door the server can open in about a hundred lines; it is the answer only if reports must survive
   the server's restart cycle (`timeout $RESTART_AFTER`), which a beacon refused at a restart does not justify (I: a restart is seconds,
   and a minted-certificate host is not one that keeps reports, 10.2).
@@ -453,14 +472,22 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
 
 ### 10.2 Option (1), read and named
 
-* **One library for the upgrade and the `POST`: measured on a sketch.** `hyper` 1.12.0 is in the lock file through `carrier`, not in the
-  server's tree (R; `carrier/src/tcp.rs` already serves HTTP/1.1 over `tokio-rustls` with it). `http1::Builder::serve_connection(…)
-  .with_upgrades()` and `hyper::upgrade::on` hand an upgraded connection to `WebSocketStream::from_raw_socket`, with the accept key from
-  `tungstenite::handshake::derive_accept_key` (R, the crates' sources). A sketch on plain TCP (`lab/reports-in-server/sketch.rs`, its run
-  `run-2026-12-24.txt`; no TLS, no origin check, no rate, no day file) served a WebSocket echo from Node 22 and the `POST`s on one listener:
-  the upgrade through hyper is 19 lines against the 29 of today's handshake in `websocket.rs` (both with what they wrap), the `POST`'s
-  read, check and answer 25. Two paths, tungstenite's handshake and a `POST` parsed beside it, need the first bytes read and replayed into
-  tungstenite and a body framed by hand (I): more lines, and a second HTTP parser to keep right. **One library, hyper.**
+* **One HTTP parser for the upgrade and the `POST`: shown on a sketch; "fewer lines" withdrawn.** `hyper` 1.12.0 is in the lock file
+  through `carrier`, not in the server's tree (R; `carrier/src/tcp.rs` already serves HTTP/1.1 over `tokio-rustls` with it).
+  `http1::Builder::serve_connection(…).with_upgrades()` and `hyper::upgrade::on` hand an upgraded connection to
+  `WebSocketStream::from_raw_socket`, with the accept key from `tungstenite::handshake::derive_accept_key` (R, the crates' sources). A
+  sketch on plain TCP (`lab/reports-in-server/sketch.rs`, its run `run-2026-12-24.txt`; no TLS, no origin check, no rate, no day file)
+  served a WebSocket echo from Node 22 and the `POST`s on one listener (measured: behaviour only). Its upgrade, 19 lines, was set
+  against today's handshake and called fewer lines, labelled measured; **that claim is withdrawn**: the two are not like for like. The
+  sketch has no origin check, passes `None` as the WebSocket config, so tungstenite's default limits stand where `MAX_FOD_LEN` does,
+  has no deadline and checks only the key. Like for like (derived, not built): today's handshake is 23 lines (`websocket.rs`, from
+  `let mut url` to the deadline, R); hyper's is the sketch's 19, the origin check in hyper's form about 10, the config 3, a deadline
+  on the TLS accept and hyper's `header_read_timeout` about 2, less the six hand-built lines of the 101 that
+  `tungstenite::handshake::server::create_response_with_body` gives with the request's checks (S, tungstenite 0.28.0
+  `src/handshake/server.rs`: it refuses a method other than `GET`, a version below HTTP/1.1, no `Connection` `Upgrade`, no `Upgrade`
+  `websocket`, a `Sec-WebSocket-Version` other than 13): about 28 against 23, about equal. What holds is one HTTP parser for both
+  paths, where two would read and replay the first bytes into tungstenite and frame a body by hand (I). **One library, hyper**, for
+  one parser, not for lines. The `POST`'s read, check and answer are 25 lines in the sketch.
 * **The origin rule** the listener already has is `Origins::SameHost`: a page "whose host is the host the session dialled, on any port or
   scheme", or `--allow-origin`'s list (R, `server/src/transport/origin.rs`). A beacon from `https://DOMAIN` to `https://DOMAIN:4433` passes
   it; another site's page does not; a request with no `Origin` is "not a browser" and passes, as a WebSocket's does (R). nginx's rule
@@ -483,11 +510,12 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
   a certificate the browser trusts: a beacon cannot pin a hash, so a host with a minted certificate offers no reports (I, as the
   WebSocket, `deploy/README.md` §The shape).
 * **The page learns the address from the transport file**, which the server's start writes (R, `server-start.sh`, `series-root.sh`):
-  `"reports_url": "https://DOMAIN:4433/visit-report"` when the server keeps reports, the WebSocket's URL in https: form in published mode.
+  `"reports_url": "https://DOMAIN:4433/visit-report"` when the server keeps reports, `https://DOMAIN/id/visit-report` through the
+  tunnel; the server takes a `POST` on any path (10.4 step 1), and the start names `/visit-report` so a log reads plainly.
   Absent, the page offers nothing: the `GET /visit-report` that asks (`offered`, `client/viewer/telemetry.js`, R) goes away, and so does
   the bar's wait on its answer (§8).
-* **Validation by type.** The body is parsed as JSON into a type: `schema` 1 to 4, `from` one of `user`/`team`/`automated` or absent
-  (schemas 1–3), a JSON object; an `automated` one is answered 204 and not kept. In place of two regular expressions that depend on the
+* **Validation by type.** The body is parsed as JSON into a type: `schema` 1 to 4, `from` one of `user`/`team`/`automated` or absent,
+  a JSON object (absent is kept in any schema, as today's regex keeps it; the client always sends it, `telemetry.js:111`, R); an `automated` one is answered 204 and not kept. In place of two regular expressions that depend on the
   order of the first fields (R); the sketch kept a report whose fields came in another order, which today's regex drops (measured, the run).
   The line written is serialized by `serde_json`, so no control byte reaches the file (I). The line's shape stays `{"at", "report"}`.
 * **One file a day, written by one task off the sessions' loop.** The handler hands a line to a bounded channel (full: 503, not kept);
@@ -498,14 +526,14 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
   report of a dial that failed included**, which nginx's 443 receives today. With UDP 4433 the same reader has no picture either
   (`deploy/README.md` §The transport on UDP 443's table, R); with `WT_PORT=443` they see one and their report is lost. How many such
   readers there are is not measured. **A host that wants those runs published mode**, where the report rides nginx's 443 tunnel to the
-  server like the WebSocket (10.4), or puts web on the host's network (not built, R).
+  server like the WebSocket (10.4), or host mode with web on the host's network (H2, 10.1 (3); not built).
 
 ### 10.3 What leaves nginx and the entrypoint, counted (R, lines at `f893d7743`)
 
 | file | leaves |
 | --- | --- |
 | `deploy/nginx/visit-report.conf` | the whole file, 20 lines |
-| `deploy/nginx/wt-pacs.conf.template` | `log_format visit_report`, `$visit_kept`, `$visit_foreign`, both `limit_req_zone`s and their comments, `${VISIT_REPORT}`: 17 lines |
+| `deploy/nginx/wt-pacs.conf.template` | `log_format visit_report`, `$visit_kept`, `$visit_foreign`, both `limit_req_zone`s and their comments, `${VISIT_REPORT}` (line 109): 18 lines; `VISIT_REPORT` from the line-2 comment |
 | `deploy/nginx/entrypoint.sh` | the `VISIT_REPORTS` case and its comment, 6 lines; "and the visit report's hop" from a comment |
 | `deploy/entrypoint_test.sh`, `deploy/visit_kept_test.py` | both, 25 and 39 lines, and their two lines in `scripts/gate.sh` |
 | `deploy/compose.yml` | web's `VISIT_REPORTS` and its `/reports` mount move to the server |
@@ -519,7 +547,8 @@ receiver point at the server's instead.
 ### 10.4 The switch, step by step, the reports already kept untouched
 
 1. **Server:** the WebSocket's listener on hyper, a `POST` on any path a report (as any path is one series' WebSocket), off unless
-   `--reports <dir>`; through nginx's tunnel a `POST` arrives with `Connection: upgrade` and no `Upgrade` (R, `websocket.conf`), which hyper
+   `--reports <dir>`; owed past the sketch: the origin check, the WebSocket config's `MAX_FOD_LEN` for message and frame passed to
+   `from_raw_socket`, the handshake's deadline, and `create_response_with_body`'s checks (10.2); through nginx's tunnel a `POST` arrives with `Connection: upgrade` and no `Upgrade` (R, `websocket.conf`), which hyper
    must serve as a plain request (I, to test); tests for each answer above, mutated.
    Timed interleaved against its parent on the WebSocket's first picture and fill (the upgrade's code moves).
 2. **Start:** `server-start.sh` and `series-root.sh` write `reports_url` when `REPORTS=1` and the certificate is supplied.
@@ -541,7 +570,15 @@ receiver point at the server's instead.
 
 ### 10.6 Recommendation
 
-**(1): the server's own `POST` on the listener the WebSocket uses, on hyper, behind `--reports`; nginx serves files only.** It is the
-one option that moves the reader's data under the server's code and adds no process, port or hop; its price is a reader on a network
-that passes only 443, whose report (a failed dial's included) the deployment's host mode no longer receives.
-*Owner, yes or no:* move the report's door into the server as 10.4 says, accepting that loss in host mode?
+**(1): the server's own `POST` on the listener the WebSocket uses, on hyper, behind `--reports`; nginx never reads a report.** It is
+the one option that moves the reader's data under the server's code and adds no process. What host mode does with the reader on a
+network that passes only 443 is a second, separate choice, because the server's code is the same either way (10.1 (3)):
+
+* **(a) host mode as now:** the beacon goes to TCP 4433, and that reader's report, a failed dial's included, is no longer received;
+  nginx serves files and, in published mode only, the tunnel.
+* **(b) host mode with H2:** web on the host's network, every reader's report and WebSocket on 443 through the tunnel nginx forwards
+  unread; about 4 lines of compose and setup, one entrypoint name; web shares the host's network; nginx proxies in both modes.
+
+Both carry the tunnel's one address (10.1 (3)), (a) in published mode and (b) in both, as the WebSocket does today; its fix row is in
+the queue.
+*Owner:* move the report's door into the server as 10.4 says, yes or no; and if yes, (a) or (b)?
