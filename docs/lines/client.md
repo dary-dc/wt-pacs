@@ -12,10 +12,10 @@ Not written: the owner's design session writes it from the open items below.
 
 The browser client a 2D viewer will sit on: fast fills and low on-demand latency on a phone over lossy wireless, every
 exact frame bit for bit, only checked claims on screen; no structural change to the modules without a strong reason,
-the opening's overlap kept (the owner, 2026-12-09). Real devices measure what containers cannot (a phone's decode,
+the opening's overlap kept (the owner, 12-09). Real devices measure what containers cannot (a phone's decode,
 its hardware paths, a radio link), one press from the owner, no hands after. The device kit (`lab/devices/` and what
 it runs) is kept: no cleanup, removal or IMPROVE row touches it but to maintain it. Roles and run rules: [`devices.md`](../devices.md) §3, §5.
-The native 10-bit hardware route is paused; the web's mobile options first (the owner, 2026-11-15, amendments 18, 19).
+The native 10-bit hardware route is paused; the web's mobile options first (the owner, 11-15, amendments 18, 19).
 
 ## One view
 
@@ -26,8 +26,6 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
-12-24: a context lost before the first paint is named as lost, not as a renderer error (`claude/painter-start-lost`, draft into `claude/release-v0`; its review owed).
-
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 **Known, not carried by a row:**
@@ -36,7 +34,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
-* The safety report for exactness failures (the 2026-11-14 decision) is not built.
+* The safety report for exactness failures (the 11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
 * The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty since the element's shelving (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
@@ -63,7 +61,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: carrying the owner's 11-14 to 11-16 decisions ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
@@ -121,15 +119,15 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * **Telemetry**: does a kept *Don't send* win over `?telemetry=1`? (TELEMETRY-V0-3's M2, left as built)
 * **MODES-ONE-WINDOW**: blocked for the owner after its fix loop's second round (O1 timed from frame 0 shown with
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
-* **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
+* **The device round** (rounds to 12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
   re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
   `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
   round: the worker view worse only past a stated first-picture cost, or the first picture alone may reject it. The run
   commit's merges: PRs 376 and 378 (the 11-11 phone failures; without them their failure modes are excluded by name,
   `next-round.md` §1) and `claude/phone-round` into the unified client. `lab/phone/`: merge `claude/phone-rows` into the
   runner's branch, or carry its pieces by hand (the default). The 220-level checked hardware view (16 to 235) may be
-  explored further (the owner, 2026-11-16; its cells in `next-round.md`). The 11-11 six-octet reading is of record (the
-  owner, 2026-11-14); whether its two `bbr` failures withdraw it, and a cellular arm: [`transport.md`](transport.md) §Waits.
+  explored further (the owner, 11-16; its cells in `next-round.md`). The 11-11 six-octet reading is of record (the
+  owner, 11-14); whether its two `bbr` failures withdraw it, and a cellular arm: [`transport.md`](transport.md) §Waits.
 
 ## Pointers
 
