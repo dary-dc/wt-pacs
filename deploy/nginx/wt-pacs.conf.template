@@ -91,10 +91,6 @@ server {
         alias /srv/wt-pacs/wt/$1/metadata.json;
         default_type application/json;
     }
-    location ~ ^/wt/([A-Za-z0-9_-]+)/dev-transport\.json$ {
-        alias /srv/wt-pacs/wt/$1/dev-transport.json;
-        default_type application/json;
-    }
     location = /series/index.json {
         alias /srv/wt-pacs/wt/index.json;
         default_type application/json;
