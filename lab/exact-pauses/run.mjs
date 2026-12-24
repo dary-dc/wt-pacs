@@ -4,9 +4,10 @@
 // TREE's server is built with --features lab-levers and lab/ranked-deep-cause/log.patch; its client carries the lab key `pause`.
 // ARMS=REL,PR,C picks arms; C, one connection for both series, needs lab/exact-race/build.sh and TREE_ONE: lab/exact-race/README.md.
 // E, the exact frames as entries N..2N−1 of the view's one bundle, needs lab/one-bundle's bundle and TREE built with its log.patch: lab/one-bundle/README.md.
+// EF, E from the two files ingest writes (the session's ?exact=, --root): SERVER_BIN_ONE is then a build that still has --exact-from for E.
 import { spawn } from "node:child_process";
 import dgram from "node:dgram";
-import { appendFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, linkSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -34,6 +35,7 @@ const ARMS = {
   PK: { pause: "keep", cwnd: false },
   C: { pause: null, cwnd: false, one: true },
   E: { pause: null, cwnd: false, exact: true },
+  EF: { pause: null, cwnd: false, exact: true, files: true },
 };
 const ARMS_ASKED = env.ARMS?.split(",");
 // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
@@ -75,18 +77,26 @@ const ready = (c, re) => new Promise((ok, no) => {
 });
 
 const cert = JSON.parse(readFileSync(path.join(TREE, "client/dev-transport.json"))).cert_sha256;
+// Under --root the two files' paths, which a server under --series does not read.
+const ROOT = path.join(RUN, "root"), AT = { lossy: [ID, "DBTS/VIEW"], exact: [EXACT, "DBTS/EXAC"] };
+mkdirSync(path.join(ROOT, "DBTS"), { recursive: true });
 for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
-  writeFileSync(path.join(RUN, `${name}-transport.json`), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/`, cert_sha256: cert }));
+  const [id, at] = AT[name];
+  if (!existsSync(path.join(ROOT, `${at}.sbnd`))) linkSync(path.join(DIR, `${id}.sbnd`), path.join(ROOT, `${at}.sbnd`));
+  writeFileSync(path.join(RUN, `${name}-transport.json`), JSON.stringify({ wt_url: `https://127.0.0.1:${port}/${at}`, cert_sha256: cert }));
 }
 const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--key-pem", path.join(TREE, "server/dev-cert/key.pem")];
 // One binary for every arm; B's view server is the same with its send window following cwnd.
-const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log"), entries: path.join(RUN, "entries.log") };
-const PORT = { lossy: 4433, cwnd: 4435, entries: 4437 };
+const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log"), entries: path.join(RUN, "entries.log"), files: path.join(RUN, "files.log") };
+const PORT = { lossy: 4433, cwnd: 4435, entries: 4437, files: 4438 };
 const ONE_ID = env.ONE_ID || `${EXACT}-one`;
-const E = ARMS_ASKED?.includes("E") ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
-const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []], ...E].map(([port, id, name, extra]) =>
-  run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
+const BIN = env.SERVER_BIN ?? path.join(TREE, "target/release/series-server");
+const E = ARMS_ASKED?.includes("E") ? [[4437, ["--series", path.join(DIR, `${ONE_ID}.sbnd`)], "entries", ["--exact-from", String(N)], env.SERVER_BIN_ONE ?? BIN]] : [];
+const EF = ARMS_ASKED?.includes("EF") ? [[4438, ["--root", ROOT], "files", []]] : [];
+const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []], ...E, ...EF].map(([port, id, name, extra, bin = BIN]) =>
+  run("taskset", ["-c", "0-2", bin, "--port", String(port), ...(Array.isArray(id) ? id : ["--series", path.join(DIR, `${id}.sbnd`)]), ...certArgs, ...extra],
     TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug,series_server::transport::server=debug" }));
+const exactServers = Object.fromEntries([...E, ...EF].map(([, , name], k) => [name, servers[3 + k]]));
 const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
   "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
@@ -108,7 +118,7 @@ await Promise.all([...servers.map((s) => ready(s, /transport=/)), ready(host, /p
 
 /** CPU seconds (user + system) each process has used: the servers', and C's relay. */
 const cpuOf = (c) => { const f = readFileSync(`/proc/${c.pid}/stat`, "utf8").split(") ")[1].split(" "); return (Number(f[11]) + Number(f[12])) / 100; };
-const cpu = () => ({ lossy: cpuOf(servers[0]), cwnd: cpuOf(servers[1]), exact: cpuOf(servers[2]), ...(E.length ? { entries: cpuOf(servers[3]) } : {}), ...(one ? { one: cpuOf(one) } : {}) });
+const cpu = () => ({ lossy: cpuOf(servers[0]), cwnd: cpuOf(servers[1]), exact: cpuOf(servers[2]), ...Object.fromEntries(Object.entries(exactServers).map(([k, c]) => [k, cpuOf(c)])), ...(one ? { one: cpuOf(one) } : {}) });
 /** Server-to-page bytes on the link, each UDP port's last tally summed. */
 const linkBytes = (tally) => { const last = {}; for (const m of tally.matchAll(/udp :(\d+) [^\n]* bytes (\d+)/g)) last[m[1]] = Number(m[2]); return Object.values(last).reduce((a, b) => a + b, 0); };
 
@@ -170,7 +180,7 @@ function serialSend(text) {
 let ctrlPort = 9800;
 async function visit(label, form, { preset, cell }) {
   const arm = ARMS[label];
-  const view = arm.exact ? "entries" : arm.cwnd ? "cwnd" : "lossy";
+  const view = arm.files ? "files" : arm.exact ? "entries" : arm.cwnd ? "cwnd" : "lossy";
   const from = { view: size(LOG[view]), exact: size(LOG.exact) };
   const ctrl = ctrlPort++;
   const relay = run("taskset", ["-c", RELAY_CPU, "chrt", "-f", "50", "python3", path.join(TREE, "lab/scripts/link_impair.py"), "--self-timing",

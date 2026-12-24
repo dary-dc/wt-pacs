@@ -410,6 +410,40 @@ goes into the release is the controller's question (`bbr-bound` is an arm of its
 against PRS follows that choice. Two visits of 60 under `bbr` had the press's and the jump's asks reach the server 0.9 to 1.3
 s late, in E and in ES: the asks' path on this form, seen once in PRS (+0.16 s); not traced further.
 
+## E from two files (2026-12-24, pre-registered before its first counted visit)
+
+*Why:* the owner asked for the exact frames to stay in their own file (`one-downloader-design.md` §6 on
+`claude/one-downloader-design`, form (b)). *Decides:* whether E read from the two files ingest writes keeps E's verdict, at
+about 28 server lines. *Built* on `claude/exact-own-file` (from `a7a7cad43`): the view's session names the exact series' file
+by its path, `?exact=/<Study>/<Series>`, found under `--root` as the view is; an entry `≥ N` is read from that file at `i − N`
+through a reader of its own; N is the view's frame count, so `--exact-from` is gone; the planner counts N + M; a file named but
+missing serves the view and refuses each ask `≥ N`. The page, under `oneDownloader` only, adds `?exact=` from the exact
+transport file it already fetches, so **its dial waits for the pair's two fetches** (theory: one round trip of the page's
+host after the view's metadata); with no pair it dials the view alone.
+
+* **The tree**: `claude/exact-own-file` with `lab/one-bundle/log.patch`, built `--features lab-levers`; arm E's server the
+  build of `a7a7cad43` with the same patch (it alone still has `--exact-from`). Both arms run this branch's client.
+  `dbts_b1-q8-g8` and `dbts_b1` coded here by `scripts/demo-series.sh` (23 206 924 and 107 407 602 B of frames, the figures
+  of §Fixtures and limits); the one bundle `dbts_b1-one` of both for E; for EF the two files hard-linked under a `--root` as
+  `DBTS/VIEW` and `DBTS/EXAC`.
+* **Arms**, Williams order over three (`lab/order.mjs`): **REL**, **E** (one bundle, `--exact-from 50`), **EF** (two files,
+  `?exact=`, `--root`); cell nearby **X** only; forms **LOSS** and **CLEAN**; the rig of §The trial (`lab/exact-pauses/run.mjs`,
+  arm `EF` added), every reading of it.
+* **Rounds**: 12 of each; then, form by form, 12 more while EF's press interval against E is wider than twice its margin, up
+  to 48. **LOSS's press is named not decided before the count**, as the recount named it (E's press there is bimodal, and so
+  are both arms here; theory): LOSS runs to 48 for its readings, ruled as written and reported.
+* **The rule**: `lab/one-bundle/rule.py`, `ARM=EF REF=E FIRST=E`: the margin 10 % of E's median; EF ties E if the upper end of
+  its 95 % round-paired interval is under the margin on the press and on the first picture (read over X alone), and its link
+  bytes are not above E's beyond their interval. Reported by the same script: E and EF against REL (`FIRST=REL`), for the
+  first picture's cost of the dial waiting for the pair.
+* *Predictions* (theory): EF ties E on the press, the first picture and the bytes on both forms: the same frames, ranks and
+  wire, the second file opened at the session's start (under 1 ms) and an exact frame read through its own reader from the page
+  cache. E and EF's first picture against REL later by about the pair's fetches (on CLEAN a few ms; on LOSS one round trip
+  of the link, about 40 ms, within REL's margin). *Refuted by* EF failing a ruled reading on a decided form.
+* *Leads to*: a tie keeps E's verdict for the two files, and (b) is the form E ships in; EF losing is traced before any choice.
+* A smoke run before this section (one round of CLEAN, not counted): every arm completes; EF's session read entry 50 from the
+  exact file.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in
