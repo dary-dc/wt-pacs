@@ -4,6 +4,15 @@ heartbeat: 2026-12-24 03:16 UTC
 by: arrrUdmf
 outputs: (none yet)
 
+## Plan
+Decides: whether `claude/reports-in-server-build` 77ada80fa (PR 795) is ready to merge into `claude/release-v0`, or what fix rows it needs.
+1. Read the design (PR 783, `claude/reports-in-server`'s page) and the build brief; diff the branch against its base 8d8f81d40.
+2. Code: read server (reports.rs, websocket.rs, server.rs), start scripts, page, deploy against the design; look for the simpler form and anything outside the brief.
+3. Rerun the claims: server tests, deploy tests, page tests, `lab/visit-report/check.mjs`; redo a sample of the 27 mutants plus my own.
+4. Measurement: page pushed before the counted run; rows recomputed; claim inside its fixtures.
+5. Lines counted again against the design's estimate. Line-doc size step on the merged tree.
+Ends "ready to merge: branch, commit" or appends fix rows and their review.
+
 ## Resume
 
 2026-12-24 03:16 UTC: claimed. Next: the brief.
