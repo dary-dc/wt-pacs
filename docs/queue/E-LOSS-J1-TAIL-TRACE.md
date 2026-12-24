@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 02:02 UTC
-heartbeat: 2026-12-24 02:25 UTC
+heartbeat: 2026-12-24 02:28 UTC
 by: NBwyBV9h
-outputs: claude/one-downloader-trial 587bfa985, PR 771
+outputs: claude/one-downloader-trial c355f10b1, PR 771
 
 ## Resume
 
@@ -13,3 +13,16 @@ outputs: claude/one-downloader-trial 587bfa985, PR 771
 2026-12-24 02:02 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/one-downloader-trial` `c355f10b1`, draft PR 771 updated. The page is `exact-frames-as-further-indexes.md` §E's LOSS J1 tail traced. Each protocol was pushed before its first visit: the trace at `896618566`, the ES check at `dd481e4c2`, the bound at `9aed86c99`.
+Tree: `claude/pr-stop-on-leave` `3c720971d` with `log.patch` and `lab/one-bundle/tail-trace.patch`. That patch adds §J1's stamps (rebased), each ask's rank, quinn's cwnd, lost packets and congestion events at each write and each ack, arm ES, and `SERVER_ARGS`. Readings come from `tail.py`.
+Measured on LOSS XJ, not counted, 12 visits per arm, interleaved; 2 void.
+(1) E against PRS: every jump's frames were asked at +23 ms and ranked in order, and 48's first byte arrived at +0.12 to +0.18 s. The jump did not wait behind the exact frame. The tail visits are loss bursts: the cwnd at the jump was 0.4 to 1.2 MB on a path that holds about 0.4 MB (derived). E lost 380 to 5 424 packets over the jump, with J1 up to 2.1 s. PRS's bursts lost 692 to 1 772, with J1 1.07 to 1.26 s.
+(2) ES (E with the left exact frame stopped at +48 to +81 ms) keeps the tail: 4 of 12 visits over 1.2 s, against 7 of 12 for E and 0 of 12 for PRS. So it is not E's send order or rank.
+(3) With every server on `--congestion bbr-bound`, neither arm had a burst: cwnd 0.16 to 0.32 MB, at most 28 packets lost. J1 tied: E median 0.69 s, PRS 0.68 s.
+Verdict: the tail is one connection's and is made by the controller. The jump shares the congestion state that the exact frame's 2 MB built under `bbr`'s overshoot. Nothing in E needs fixing, so no fix row was added. The bound is the controller's question, already in its own rows (BBR-START-UNDER-BOUND). A counted LOSS J1 of E against PRS should follow that choice.
+Also seen, not traced: in 2 of 60 `bbr` visits the press's and the jump's asks reached the server 0.9 to 1.3 s late. This happened in E and in ES, and once in PRS (+0.16 s).
+Fixtures: one 4-vCPU container, headless Chromium, software decode, the link relay's LOSS form, `dbts_b1`. These are this container's times between interleaved arms, never a reader's wait. No phone.
+Gate: `--quick` stops at its prerequisites (no WASM client). The comment budget passes, and the line-doc size passes merged onto `claude/one-connection-trial`. That merge has an earlier one-line conflict on the transport line doc. No product code changed.
+For the owner: the slow jumps of the single downloader on the lossy link are not a flaw in how it was built. Today's congestion controller sends about twice what that link can carry, so bursts of losses follow. A jump on the one shared connection then waits for those losses to be resent. With the controller's loss bound on, the bursts and the slow jumps are gone, and one downloader jumps as fast as the cancelling pause.
+Your decision: E or PRS. The lossy link counts against E only under today's controller, so the bound's adoption decides that reading.
