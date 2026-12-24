@@ -17,7 +17,6 @@ export function pairOf(meta) {
   return { id, metadata: `/series/${id}/metadata`, transport: `/wt/${id}/dev-transport.json` };
 }
 
-/** Lab key `oneDownloader`: the view's dial names its exact series as its metadata does, `?exact=`, so nothing is fetched before it. */
 export function withExact(url, meta) {
   const id = meta.exactSeries;
   return typeof id === "string" ? `${url}${url.includes("?") ? "&" : "?"}exact=${encodeURIComponent(id)}` : url;
