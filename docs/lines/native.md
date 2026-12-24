@@ -13,8 +13,9 @@ the browser client's design it mirrors: [`../client/design.md`](../client/design
 
 ## Goal
 
-A native client without the browser's limits, for HTJ2K and AV1, computers first and phones last, that earns its place
-only where it beats the browser on a measurement.
+A native client without the browser's limits, for HTJ2K and AV1, phones first and computers second (corrected 2026-12-24,
+[`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The product), that earns its place only where it beats the browser on a
+measurement.
 
 ## In flight
 

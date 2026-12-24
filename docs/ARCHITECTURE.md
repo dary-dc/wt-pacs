@@ -409,6 +409,11 @@ the official approach agreed as the main candidate; it is not yet a final produc
 alone is served in any case (it is the exact series) and is also a measurement arm; the optimal-quality view alone
 is a measurement arm only. What series that are not cine-like get is not stated yet.
 
+**Phones first, computers second** (the owner, 2026-12-24): a design is judged on a phone first, and the iPhone may
+be the most common one (*not confirmed*). The direction under study, open until the owner closes it: the network part
+native in an app, our page kept for everything else (its asking, its decoders, its paint), and no product for a reader
+who has only a browser. Pages written before 2026-12-24 that put computers first are corrected where they said it.
+
 The client's design: [`client/design.md`](client/design.md).
 
 ## The client above the transport
