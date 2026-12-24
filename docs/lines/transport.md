@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (the want); 2026-12-23 (#779, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (the want, its re-check); 2026-12-23 (#779, #781); 2026-12-22 (the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -88,8 +88,10 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   TS client (**measured**, `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig): W 5.4 % behind a cold nginx, all pacing
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The want on the wire** (PR 763's C, under a lab key): client +46/−142, server +41/−117; 1.46–1.55 × bytes
-  written on a moving window, a scroll twice as long (**measured**, the relay; [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
+* **The want on the wire** (PR 763's C, under a lab key, draft PR 812): client +46/−142, server +41/−117; as first built
+  1.46–1.55 × bytes on a moving window, but C lost to its build: with the arriving frames left out and the send
+  window bounded (C+, +5 client lines) 1.000–1.010 ×, A+'s time (**measured**, the relay;
+  [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)). Next: the team's choice of messages.
 * **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
