@@ -20,7 +20,7 @@ command -v brew >/dev/null && [[ -x "$(brew --prefix openssl@3 2>/dev/null)/bin/
   echo "Safari $(defaults read /Applications/Safari.app/Contents/Info CFBundleShortVersionString)"
   echo "Chrome $(defaults read '/Applications/Google Chrome.app/Contents/Info' CFBundleShortVersionString 2>/dev/null || echo none)"
   echo "release $(git -C "$RELEASE" rev-parse HEAD)"
-  [[ -n "${AFTER:-}" ]] && echo "after $AFTER: $(cat "$AFTER/TREE" 2>/dev/null)"
+  [[ -n "${AFTER:-}" ]] && echo "after: $(cat "$AFTER/TREE" 2>/dev/null)"
   uname -m
 } > "$RUN/where.txt" 2>&1
 cat "$RUN/where.txt"
