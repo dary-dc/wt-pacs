@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 06:04 UTC
-heartbeat: 2026-12-24 06:07 UTC
+heartbeat: 2026-12-24 06:10 UTC
 by: vYzgDwJa
-outputs: (none yet)
+outputs: docs/queue/WANT-MESSAGE-TRIAL-REVIEW/findings.md on claude/work-ledger; WANT-MESSAGE-TRIAL-FIX appended
 
 ## Plan
 
@@ -21,3 +21,10 @@ Outcome: findings.md under docs/queue/WANT-MESSAGE-TRIAL-REVIEW/; blockers appen
 2026-12-24 06:04 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, blind review of WANT-MESSAGE-TRIAL (`claude/want-message-trial` `35fa2d651`, PR 812): one blocker, so not ready; findings in `docs/queue/WANT-MESSAGE-TRIAL-REVIEW/findings.md`.
+Holds: page and margins pushed at `78d35d62e` before the counted run at `3f6551917`; the x amendment and its withdrawal dated and said; 48 rows as the page says; `summary.py` reproduces every median, x and ratio; 6 tests pass, two mutants redone and caught; nothing outside the brief, no default moved.
+B1: C was not at its best. Its re-sends are not one a step: bursts of 9.4–13.1 MB (about 5 frames) about every 6 steps, at both RTTs (measured), which fits (theory) the server's bytes ahead at the product's 10 MB send window, not a round trip. C ran without the existing send-window lever, and its client names frames already arriving. WANT-MESSAGE-TRIAL-FIX (a C+ arm, pre-registered) and its review appended.
+M1: the cause is given as Chromium's credit on the page and the send window in the Result; neither is checked. m1–m4 minors.
+Fixtures: the trial's own (padded 16×16 HTJ2K at dbts_b1's sizes, relay 20 Mbit/s at 40/150 ms, headless Chromium in one cloud container); nothing rerun here but the tests.
+In plain words: the trial was done honestly and its numbers add up, but the idea may have lost because of how it was set up, not because of the idea. The server sends about 10 MB ahead before it knows what the viewer still needs. Every time the viewer moves, the server sends that again. The product already has a setting that limits this, and the trial didn't use it. One more run with that setting, plus the viewer not asking again for images already arriving, will show whether "send the whole want in one message" really costs double, or only did in this setup.
