@@ -222,3 +222,22 @@ pairs, each pair in its seeded order (`lab/frame-clock/cine-heap.mjs`, seed 2026
 **Pilot** (60 s, AABB order, not counted; `lab/frame-clock/rows/cine-heap-pilot-2026-12-24.csv`): before grew 311 kB both runs,
 after 179 and 188 kB. The difference, about 125 kB a minute, is the log's derived size; the after arm's own growth is the
 open part (c) reads.
+
+**Results (measured, 2026-12-24, at `044e5ffc4`, rows `lab/frame-clock/rows/cine-heap-2026-12-24.csv`).** Six runs in the
+pre-registered order, the cine playing at every sample of every run. The view worker's heap after a collection:
+
+| arm | runs | growth 0–600 s | growth 60–600 s |
+| --- | --- | --- | --- |
+| before | 3 | 1 531, 1 531, 1 538 kB | 1 221, 1 221, 1 227 kB |
+| after | 3 | 222, 215, 215 kB | 42, 35, 27 kB |
+
+The old arm ends **1.31–1.32 MB** above the new one, inside the predicted 1.0–1.8 MB; at 18 000 paints (30 frames/s held, not
+counted) that is about 73 B an entry (derived). Both arms take about 180 kB in the first minute; past it the new arm's 27–42 kB in
+nine minutes is about 3 % of the old arm's and within the minute-to-minute steps of its own curve (0 to 20 kB), so this run
+does not tell a slow per-paint allocation from the heap's settling.
+
+**Verdict: outcome (a)**, scope: this series and container, the product page's cine. The log was the reader's cine's growth,
+about 7.9 MB an hour at 30 frames/s in this Chromium (derived from the 10 minutes, linear); it is gone from the reader's cine. The
+lab's cine lever still reads its paints: a `?post=…&cine=2` page on the same series returned 60 draws at a 33.3 ms period.
+What the new arm's residual is would need a run of an hour or more; nothing is appended for it, a tenth of a megabyte an hour
+being below what one 10-minute run resolves.
