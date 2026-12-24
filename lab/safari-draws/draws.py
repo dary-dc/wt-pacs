@@ -141,7 +141,8 @@ def check_part(tab, page, frames, base):
         time.sleep(0.5)
     if r.get("error"):
         return {"fails": [f"the page's check: {r['error']}"], "result": r}
-    want = r["asked"] if r.get("preset") == "on-demand" else r["fill"]
+    # The release at b0faea90a reports `fill`; claude/release-v0 holds the whole series and reports `n` alone (client/viewer/check.mjs).
+    want = r["asked"] if r.get("preset") == "on-demand" else r.get("fill", r["n"])
     fails = []
     if r["received"] != want or r["errors"]:
         fails.append(f"received {r['received']} of {want}, errors {json.dumps(r['errors'])[:300]}")
@@ -154,7 +155,7 @@ def check_part(tab, page, frames, base):
         fails.append("no readback")
     if f"client {CLIENT[page]}" not in r["status"]:
         fails.append(f"status names another client: {r['status']}")
-    keep = {k: r.get(k) for k in ("n", "preset", "fill", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs")}
+    keep = {k: r.get(k) for k in ("n", "preset", "fill", "asked", "received", "exact", "inexact", "unchecked", "errors", "renderer", "status", "readbacks", "routes", "firstShownMs")}
     return {"fails": fails, "result": keep}
 
 
