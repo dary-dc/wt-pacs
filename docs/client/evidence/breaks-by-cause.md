@@ -131,7 +131,7 @@ ADR §8 says. One container, one runner, one round there; synthetic frames; loop
 ## Fixtures and limits
 
 One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network; and one
-Linux container for §6, one run a row. No phone, no radio, no real change of network: `type` and a Wi-Fi-to-mobile switch are held by the
+Linux container for §6 and §7, one run a row (§7: three an arm); §7 also synthetic AV1 frames, not a study. No phone, no radio, no real change of network: `type` and a Wi-Fi-to-mobile switch are held by the
 unit tests (`client/viewer/telemetry.test.mjs`, `client/transport/downloader.test.mjs`) alone. Behaviour only: no time here is a phone's.
 
 ## For the owner, in plain words
