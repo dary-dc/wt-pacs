@@ -629,6 +629,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | SAFARI-STEPPING-STALL-FIX-REVIEW | 12-23 08:40 | SAFARI-STEPPING-STALL-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SAFARI-BITMAP-HANDOFF (appended by SAFARI-PAINT-HOLD-FIX, 12-23: an `ImageBitmap` hand-off freed Safari's thread on a stand-in; released 12-24, a draft only) | 12-23 10:30 | — | `claude/safari-bitmap-handoff` from `claude/safari-paint-hold`; draft PR | 12-29 12:00 |
 | SAFARI-BITMAP-HANDOFF-REVIEW | 12-23 10:30 | SAFARI-BITMAP-HANDOFF done | blind, §Reviews; not merged | 12-29 18:00 |
+| SAFARI-BITMAP-HANDOFF-FIX (appended by SAFARI-BITMAP-HANDOFF-REVIEW, 12-24: M1, m1–m3) | 12-24 05:55 | — | `claude/safari-bitmap-handoff` (pulled first), PR 796 updated; not merged | 12-28 12:00 |
+| SAFARI-BITMAP-HANDOFF-FIX-REVIEW | 12-24 05:55 | SAFARI-BITMAP-HANDOFF-FIX done | blind, §Reviews; not merged | 12-29 18:00 |
 | SAFARI-PAINT-HOLD-FIX-2 (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30: blocker B1; M1, M2, m1–m3) | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-REVIEW done | `claude/safari-paint-hold`: a restored context stepped again, pre-registered and run; the view worker's restore tested; the page's readings corrected from its rows; PR 731 updated | 12-28 12:00 |
 | SAFARI-PAINT-HOLD-FIX-2-REVIEW | 12-23 09:30 | SAFARI-PAINT-HOLD-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
 | VIEWER-ACROSS-DROPS-FIX | 12-23 07:39 | VIEWER-ACROSS-DROPS-REVIEW done | `claude/viewer-across-drops`: B1, the page's mechanism corrected from its rows; no run | 12-27 12:00 |
@@ -4334,6 +4336,24 @@ worker's beats silent under 2 s; Chrome's step-to-screen time no slower than the
 ### SAFARI-BITMAP-HANDOFF-REVIEW (appended by SAFARI-PAINT-HOLD-FIX, 12-23 10:30)
 
 Blind, §Reviews.
+
+### SAFARI-BITMAP-HANDOFF-FIX (appended by SAFARI-BITMAP-HANDOFF-REVIEW, 12-24 05:55: M1, m1–m3)
+
+*Plan.* From `docs/queue/SAFARI-BITMAP-HANDOFF-REVIEW/findings.md`, on `claude/safari-bitmap-handoff` (pulled first), PR 796
+updated, no new run on the runners. Decided: none; a test gap closed. Simplest first: (1) **M1:** `check.mjs`'s cell check
+runs on both of `PATHS`, each cell read from what the canvas shows (`createImageBitmap` of it, as the probes do), not the
+drawing buffer; if the cell check cannot read the shown canvas without a second readback path in `paint-worker.js`, say
+why and instead add one size change to the `tables` probe (a paint at 4 × 4, then at another size, read shown). Either
+way the mutant "the transferred canvas not resized" (`paint`'s loop `[canvas, screen]` → `[canvas]`, the review's
+`resize.mjs`) is added and caught on the hand-off path, and the gate's paint step stays within a few seconds (say its
+time before and after). (2) §8–§9 and `design.md`'s line say "exact" as what was read (the drawing buffer in Safari),
+in place. (3) m1–m3 as worded: the round-level test in §7–§8 labelled *derived*; m2's field in the draws rows only if it
+needs no new run, else said as owed; the two comments. Checked by: the check and mutants rerun, every mutant caught,
+nothing outside the findings changed, comment budget, line docs within size.
+
+### SAFARI-BITMAP-HANDOFF-FIX-REVIEW (appended by SAFARI-BITMAP-HANDOFF-REVIEW, 12-24 05:55)
+
+Blind, §Reviews: M1 and m1–m3 closed, the new mutant redone, nothing else changed. Not merged: the owner chooses form A or B.
 
 ### SAFARI-PAINT-HOLD-FIX-2 (appended by SAFARI-PAINT-HOLD-FIX-REVIEW, 12-23 09:30: blocker B1; M1, M2, m1–m3)
 
