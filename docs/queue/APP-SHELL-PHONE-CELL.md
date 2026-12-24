@@ -2,10 +2,11 @@ state: started
 started: 2026-12-24 20:52 UTC
 heartbeat: 2026-12-24 23:40 UTC
 by: URepGVHh
-outputs: claude/app-shell-phone-cell 82a965479
+outputs: claude/app-shell-phone-cell 195548bc5, PR 844
 
 ## Resume
 
+2026-12-24 23:40 UTC: draft PR 844 into claude/release-v0 opened at 195548bc5; reading its CI gate
 2026-12-24 23:40 UTC: 82a965479: dry run rows + sections committed. Next: draft PR into claude/release-v0, read its CI gate, result, done
 2026-12-24 23:21 UTC: run 51681425642: android job building; waiting
 2026-12-24 22:52 UTC: gate not runnable in this container (wasm-pack absent: prerequisites step; not installed by rule), CI's gate to be read on the PR; scratch merge onto release-v0 clean, line docs within size, comment budget ok; waiting on run 51681425642
