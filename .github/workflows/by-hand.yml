@@ -1,0 +1,293 @@
+# deploy/BY-HAND.md run from its own blocks on a fresh runner whose nginx already serves another site, which must answer
+# the same throughout; then every undo, and the host compared with how it was found. Evidence: docs/design/deploy-from-zero/server-alone.md.
+name: by-hand
+
+on:
+  push:
+    branches: [claude/host-by-hand]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: by-hand-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
+  NEW: f893d77432e439190d79b935c7c9e20d022d752a
+  RUST_VERSION: 1.97.0
+  PLAYWRIGHT_VERSION: 1.56.1
+  NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
+
+jobs:
+  by-hand:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
+          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, inner: 8766, browser: false }
+          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, inner: 8765, browser: true }
+          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, inner: 8765, browser: false }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      NGINX: ${{ matrix.nginx }}
+      CORES: ${{ matrix.cores }}
+      VISIT_REPORTS: ${{ matrix.visit_reports }}
+      INNER: ${{ matrix.inner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.browser
+        with:
+          ref: ${{ env.NEW }}
+          path: new
+          persist-credentials: false
+
+      - name: The host as found, nginx serving another site
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo systemctl stop nginx 2>/dev/null || true
+          sudo apt-get purge -y -q 'nginx*' >/dev/null 2>&1 || true
+          case "$NGINX" in
+            distro) sudo apt-get update -q && sudo apt-get install -y -q nginx; SITES=/etc/nginx/sites-enabled ;;
+            nginx.org)
+              curl -fsSL https://nginx.org/keys/nginx_signing.key | sudo gpg --dearmor -o /usr/share/keyrings/nginx.gpg
+              echo "deb [signed-by=/usr/share/keyrings/nginx.gpg] http://nginx.org/packages/mainline/ubuntu noble nginx" | sudo tee /etc/apt/sources.list.d/nginx.list
+              sudo apt-get update -q && sudo apt-get install -y -q nginx; SITES=/etc/nginx/conf.d ;;
+            no-http2)
+              sudo apt-get install -y -q libpcre2-dev zlib1g-dev libssl-dev
+              curl -fsSL -o /tmp/nginx.tgz https://nginx.org/download/nginx-1.28.0.tar.gz
+              echo "$NGINX_SOURCE_SHA256  /tmp/nginx.tgz" | sha256sum -c
+              tar -xzf /tmp/nginx.tgz -C /tmp
+              (cd /tmp/nginx-1.28.0 && ./configure --sbin-path=/usr/sbin/nginx --conf-path=/etc/nginx/nginx.conf \
+                 --pid-path=/run/nginx.pid --error-log-path=/var/log/nginx/error.log --http-log-path=/var/log/nginx/access.log \
+                 --user=www-data --with-http_ssl_module >/dev/null && make -s -j"$(nproc)" >/dev/null && sudo make -s install >/dev/null)
+              printf 'events {}\nhttp {\n  include /etc/nginx/mime.types;\n  include /etc/nginx/conf.d/*.conf;\n}\n' | sudo tee /etc/nginx/nginx.conf
+              sudo install -d /etc/nginx/conf.d; SITES=/etc/nginx/conf.d ;;
+          esac
+          echo "SITES=$SITES" >> "$GITHUB_ENV"
+          sudo nginx -V 2>&1 | head -n2
+          mkdir -p /tmp/ca && cd /tmp/ca
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 2 -subj /CN=by-hand-ca -keyout ca.key -out ca.pem 2>/dev/null
+          for n in viewer.test other.test; do
+            openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj "/CN=$n" -keyout "$n.key" -out "$n.csr" 2>/dev/null
+            printf 'subjectAltName=DNS:%s\nbasicConstraints=critical,CA:FALSE\nextendedKeyUsage=serverAuth\n' "$n" > "ext.${n%.test}"
+            openssl x509 -req -in "$n.csr" -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile "ext.${n%.test}" -out "$n.crt" 2>/dev/null
+            cat "$n.crt" ca.pem > "$n.chain"
+          done
+          sudo install -d -m 0755 /etc/ssl/host && sudo install -m 0644 viewer.test.chain other.test.chain /etc/ssl/host/
+          sudo install -m 0600 viewer.test.key other.test.key /etc/ssl/host/
+          sudo cp ca.pem /usr/local/share/ca-certificates/by-hand-ca.crt && sudo update-ca-certificates >/dev/null
+          echo '127.0.0.1 viewer.test other.test' | sudo tee -a /etc/hosts
+          sudo install -d /srv/other && echo "the host's other site" | sudo tee /srv/other/index.html
+          printf 'server {\n  listen 443 ssl;\n  server_name other.test;\n  ssl_certificate /etc/ssl/host/other.test.chain;\n  ssl_certificate_key /etc/ssl/host/other.test.key;\n  root /srv/other;\n}\n' \
+            | sudo tee "$SITES/other.test.conf"
+          # With INNER moved off 8765, the host's own nginx answers there, so a hop still sent to 8765 is seen.
+          if [ "$INNER" != 8765 ]; then
+            printf 'server {\n  listen 127.0.0.1:8765;\n  return 200 "another site on 8765";\n}\n' | sudo tee -a "$SITES/other.test.conf"
+          fi
+          sudo nginx -t
+          if systemctl cat nginx >/dev/null 2>&1; then sudo systemctl restart nginx || { sleep 3; sudo systemctl restart nginx || { sudo journalctl -u nginx -n 30 --no-pager; exit 1; }; }; else sudo nginx; fi
+          sudo install -d /opt/series && sudo cp -L "$GITHUB_WORKSPACE"/fixtures/us_cine_smoke/us_cine_smoke.* /opt/series/
+          sudo install -d -m 0755 /etc/letsencrypt/renewal-hooks/deploy
+          curl -fsS https://other.test/
+
+      # The gate's grey series, three frames of client/contract/frames/grey-16.j2c, as gate.yml packs it.
+      - name: A series the viewer decodes
+        if: matrix.browser
+        shell: bash
+        run: |
+          set -euxo pipefail
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          cargo build -q --release -p pack-series
+          S=/tmp/grey && mkdir -p "$S/frames"
+          for i in 000 001 002; do cp client/contract/frames/grey-16.j2c "$S/frames/$i.htj2k"; done
+          d="$(cat client/contract/frames/grey-16.xxh3)"
+          printf '{"frameCount": 3, "codec": "htj2k", "photometric": "MONOCHROME2", "modality": "OT", "window": {"center": [30000], "width": [60000], "function": "LINEAR"}, "digests": {"algorithm": "xxh3-64", "frames": ["%s", "%s", "%s"]}}\n' "$d" "$d" "$d" > "$S/grey.metadata.json"
+          target/release/pack-series --metadata "$S/grey.metadata.json" --frames "$S/frames" --output "$S/grey.sbnd"
+          sudo cp "$S/grey.sbnd" "$S/grey.metadata.json" /opt/series/
+
+      - name: What the host holds before
+        shell: bash
+        run: |
+          cat > /tmp/snapshot.sh <<'EOF'
+          find /etc/nginx /etc/wt-pacs /srv /opt/series /var/lib/wt-pacs-reports /etc/letsencrypt /tmp/wt-pacs-default.before -printf '%p %y %m %U %s %l\n' 2>/dev/null | sort
+          docker ps -a --format '{{.Names}} {{.Image}}' | sort
+          docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | sort
+          ss -Hlntu | awk '{print $1, $5}' | grep -E ':(80|443|4433|87[0-9][0-9])$' | sort
+          nginx -T 2>/dev/null | sha256sum
+          EOF
+          sudo bash /tmp/snapshot.sh > /tmp/before.txt; wc -l /tmp/before.txt
+
+      - name: The other site watched
+        shell: bash
+        run: |
+          cat > /tmp/watch.sh <<'EOF'
+          while :; do
+            o=$(curl -s --max-time 2 -o /tmp/w.o -w '%{http_code} h%{http_version}' https://other.test/; sha256sum < /tmp/w.o | cut -c1-12)
+            d=$(curl -skv --max-time 2 -o /tmp/w.d https://127.0.0.1/ 2>&1 | grep -E '^< HTTP|subject:' | tr -s ' \r\n' ' '; sha256sum < /tmp/w.d | cut -c1-12)
+            echo "$(cat /tmp/by-hand/phase) | other $o | default $d"
+            sleep 0.2
+          done
+          EOF
+          mkdir -p /tmp/by-hand && echo before > /tmp/by-hand/phase
+          nohup bash /tmp/watch.sh > /tmp/watch.log 2>/dev/null &
+          sleep 5
+
+      - name: The page, from its own blocks
+        shell: bash
+        run: |
+          blocks() { python3 -I - deploy/BY-HAND.md "$@" <<'PY'
+          import re, sys
+          text = open(sys.argv[1]).read()
+          found = [body for tag, body in re.findall(r"^```sh (\w+)\n(.*?)^```$", text, re.M | re.S) if tag == sys.argv[2]]
+          print("".join(reversed(found) if sys.argv[3:] == ["reversed"] else found))
+          PY
+          }
+          phase() { printf 'echo %s > /tmp/by-hand/phase\n' "$1"; }
+          settings() {
+            echo 'set -euxo pipefail'
+            echo 'PS4='"'"'+ ${EPOCHREALTIME} '"'"
+            printf 'COMMIT=%s NAME=viewer.test ADDR=127.0.0.1 LISTEN=443 SITES=%s FROM=/opt/series SERIES=us_cine_smoke NEW=%s\n' "$1" "$SITES" "$NEW"
+            printf 'CHAIN=/etc/ssl/host/viewer.test.chain KEY=/etc/ssl/host/viewer.test.key CORES=%q VISIT_REPORTS=%s INNER=%s\n' "$CORES" "$VISIT_REPORTS" "$INNER"
+            blocks session
+            cat /tmp/proof.sh
+          }
+          cat > /tmp/proof.sh <<'EOF'
+          # A renewal as certbot makes one: a new leaf where CHAIN and KEY are, then the hook for another lineage and for CHAIN's.
+          renew() {
+            (cd /tmp/ca &&
+              openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr 2>/dev/null &&
+              openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out renewed.crt 2>/dev/null &&
+              cat renewed.crt ca.pem > "$CHAIN" && install -m 0600 renewed.key "$KEY")
+            RENEWED_LINEAGE=/etc/letsencrypt/live/other.test /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+            if cmp -s "$CHAIN" /etc/wt-pacs/tls/cert.pem; then echo "the hook acted on another lineage"; return 1; fi
+            RENEWED_LINEAGE="$(dirname "$CHAIN")" /etc/letsencrypt/renewal-hooks/deploy/wt-pacs && healthy
+            served=$(openssl s_client -connect "$ADDR:4433" -servername "$NAME" </dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256)
+            [ "$served" = "$(openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256)" ]
+          }
+          # The profile on disk marked (defaultErrnoRet 38, which no commit serves) and the server recreated under it,
+          # so the update is seen to start under NEW's and the way back to keep the profile its container was created with.
+          stale_profile() {
+            python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); d["defaultErrnoRet"] = 38; print(json.dumps(d))' \
+              /etc/wt-pacs/seccomp-uring.json > /tmp/stale.json && install -m 0644 /tmp/stale.json /etc/wt-pacs/seccomp-uring.json
+            docker rm -f wt-pacs-server && start "$COMMIT" && healthy && profile stale
+          }
+          # $1 stale: the running server holds the marked profile; new: it holds one with io_uring and without the mark.
+          profile() {
+            local held; held=$(docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server)
+            if [ "$1" = stale ]; then grep -Eq '"defaultErrnoRet": ?38' <<< "$held"
+            else ! grep -Eq '"defaultErrnoRet": ?38' <<< "$held" && grep -q io_uring_setup <<< "$held"; fi
+          }
+          # A team's report and an automated one sent; $1 the team's reports kept so far, none when the page offers none.
+          reports() {
+            local want=204; [ "$VISIT_REPORTS" = 1 ] || want=404
+            for from in team automated; do
+              curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data "{\"schema\":4,\"from\":\"$from\",\"visit\":\"by-hand\"}" "https://$NAME/visit-report" | grep -x "$want"
+            done
+            [ "$(cat /var/lib/wt-pacs-reports/visits.log 2>/dev/null | wc -l)" = $(( $1 * VISIT_REPORTS )) ]
+            if grep -q automated /var/lib/wt-pacs-reports/visits.log 2>/dev/null; then echo "an automated visit kept"; return 1; fi
+          }
+          # A rotation as the page gives it: the log renamed, nginx reopens, a team's report lands in the new file.
+          reopen() {
+            [ "$VISIT_REPORTS" = 1 ] || return 0
+            mv /var/lib/wt-pacs-reports/visits.log /var/lib/wt-pacs-reports/visits.log.1 && nginx -s reopen && sleep 2
+            curl -sS -o /dev/null -w '%{http_code}\n' -H "Origin: https://$NAME" --data '{"schema":4,"from":"team","visit":"reopen"}' "https://$NAME/visit-report" | grep -x 204
+            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log)" = 1 ]
+            [ "$(wc -l < /var/lib/wt-pacs-reports/visits.log.1)" = 2 ]
+            stat -c '%U %a' /var/lib/wt-pacs-reports /var/lib/wt-pacs-reports/visits.log
+            if grep -F '[emerg]' /var/log/nginx/error.log | grep -F visits.log; then return 1; fi
+          }
+          EOF
+          {
+            settings "$OLD"
+            phase install; blocks install
+            phase certbot; blocks certbot; echo renew
+            phase update; echo stale_profile; blocks update; echo 'profile new'; echo 'reports 1'
+            phase back; blocks back; echo 'profile stale'; echo 'reports 2'
+            phase update-again; blocks update
+            phase keep; blocks keep
+            phase reopen; echo reopen
+          } > /tmp/by-hand.sh
+          {
+            settings "$NEW"
+            phase undo; blocks undo reversed
+            echo 'sleep 3'
+            phase after
+          } > /tmp/by-hand-undo.sh
+          grep -c . /tmp/by-hand.sh /tmp/by-hand-undo.sh
+          sudo bash /tmp/by-hand.sh 2>&1 | tee /tmp/by-hand.log
+          # healthy polls every 2 s, so each figure is rounded up to its next poll.
+          awk '/^\++ [0-9.]+ docker stop wt-pacs-server$/ { s = $2 } s && /^\++ [0-9.]+ echo healthy$/ { printf "update: %.1f s from docker stop to healthy\n", $2 - s; s = 0 }' /tmp/by-hand.log | tee /tmp/without-transport.txt
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        if: matrix.browser
+        with:
+          node-version: 22.22.0
+
+      - name: The series in Chromium through the host's nginx, over WebTransport and over the WebSocket
+        if: matrix.browser
+        shell: bash
+        working-directory: new
+        run: |
+          set -euxo pipefail
+          sudo apt-get install -y -q libnss3-tools >/dev/null
+          mkdir -p ~/.pki/nssdb && certutil -d sql:"$HOME/.pki/nssdb" -N --empty-password
+          certutil -d sql:"$HOME/.pki/nssdb" -A -t C,, -n by-hand-ca -i /tmp/ca/ca.pem
+          npm i -g "playwright@$PLAYWRIGHT_VERSION" >/dev/null
+          npx -y "playwright@$PLAYWRIGHT_VERSION" install --with-deps chromium >/dev/null
+          echo browser > /tmp/by-hand/phase
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey" --decoder htj2k | tee /tmp/browser.log
+          NODE_PATH="$(npm root -g)" node client/viewer/check.mjs --url "https://viewer.test/?series=grey&client=ws" --decoder htj2k --client ws | tee -a /tmp/browser.log
+          [ "$(sudo cat /var/lib/wt-pacs-reports/visits.log | wc -l)" = 1 ]
+
+      - name: Every undo
+        shell: bash
+        run: sudo bash /tmp/by-hand-undo.sh 2>&1 | tee /tmp/by-hand-undo.log
+
+      - name: The host as it was found
+        shell: bash
+        run: |
+          sleep 3; pkill -f /tmp/watch.sh || true
+          sudo bash /tmp/snapshot.sh > /tmp/after.txt
+          diff /tmp/before.txt /tmp/after.txt
+          echo "the host is as found"
+          cut -d'|' -f1 /tmp/watch.log | sort | uniq -c
+          cut -d'|' -f2- /tmp/watch.log | sort | uniq -c | tee /tmp/answers.txt
+          test "$(wc -l < /tmp/answers.txt)" = 1
+
+      - name: What this nginx makes of http2
+        if: always()
+        shell: bash
+        run: |
+          printf 'events {}\nhttp { server { listen 127.0.0.1:9999; http2 on; } }\n' > /tmp/h2-on.conf
+          sudo nginx -t -c /tmp/h2-on.conf 2>&1 | tail -n2 || true
+          if [ "$NGINX" != no-http2 ]; then
+            printf 'server {\n  listen 443 ssl http2;\n  server_name legacy.test;\n  ssl_certificate /etc/ssl/host/viewer.test.chain;\n  ssl_certificate_key /etc/ssl/host/viewer.test.key;\n}\n' \
+              | sudo tee "$SITES/zz-legacy.conf" >/dev/null
+            echo "other site before: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"
+            sudo nginx -t 2>&1 | tail -n2 && sudo nginx -s reload && sleep 2
+            echo "other site beside a listen ... http2: $(curl -s -o /dev/null -w 'h%{http_version}' https://other.test/)"
+            sudo rm "$SITES/zz-legacy.conf" && sudo nginx -s reload
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: by-hand-${{ matrix.nginx }}-${{ matrix.runner }}-reports-${{ matrix.visit_reports }}-inner-${{ matrix.inner }}
+          path: |
+            /tmp/by-hand.sh
+            /tmp/by-hand.log
+            /tmp/by-hand-undo.sh
+            /tmp/by-hand-undo.log
+            /tmp/without-transport.txt
+            /tmp/browser.log
+            /tmp/watch.log
+            /tmp/before.txt
+            /tmp/after.txt
