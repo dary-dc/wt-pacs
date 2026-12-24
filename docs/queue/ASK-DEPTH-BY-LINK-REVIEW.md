@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:37 UTC
-heartbeat: 2026-12-24 23:37 UTC
+heartbeat: 2026-12-24 23:40 UTC
 by: pppDf8ne
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Blockers append fix rows (ASK-DEPTH-BY-LINK-FIX already exists for the overshoot
 
 ## Resume
 
+2026-12-24 23:40 UTC: 23:55 UTC: read PR 839 diff, server bound (planner ASKS_AHEAD 8 + channel 8), rows recomputed (match), pre-reg pushed 22:04:54 before first row 22:05:09; test passes, depth-4 mutant killed, clamp-removed mutant survives. Next: check the Jump-behind-owed cost, simpler form, write findings.
 2026-12-24 23:37 UTC: claimed. Next: the brief.
 
 ## Result
