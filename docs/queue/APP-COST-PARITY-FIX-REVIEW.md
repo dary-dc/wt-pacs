@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 22:41 UTC
 heartbeat: 2026-12-24 22:45 UTC
 by: btvLgKp8
-outputs: (none yet)
+outputs: docs/queue/APP-COST-PARITY-FIX-REVIEW/findings.md on claude/work-ledger; reviewed PR 837 895d61dea, PR 836 305014301
 
 ## Plan
 
@@ -23,3 +23,12 @@ Ends "ready to merge: branch, commit" per PR, or fix rows appended with their re
 2026-12-24 22:41 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker; ready to merge: claude/app-cost-parity-fix, 895d61dea (PR 837 into claude/app-client-cost); claude/app-cost-parity-store, 305014301 (PR 836 into claude/app-trial-compose). Not merged (the brief).
+* Re-derived from the 21 raw samples by a separate script (*derived*): processor K ÷ C 1.707 × (1.649–1.802), B ÷ C 1.730 × (1.681–1.751), B ÷ K 1.013 × (0.961–1.035), equal to the page and `verdict-rederived.json` at every digit; the dropped launches (Compose 207 and 219 ticks, Chrome 99) and the per-arm ranges as stated; the fix's `costs.py` output is identical to the committed JSON.
+* Code: 6 tests pass; five mutants of this review's, each killed; `run.sh`'s pre-launch sample checked by reading and against a stand-in `adb` (one line, then exit), not on an emulator.
+* D2 (K speaks WebSocket to the runner's relay, which holds the QUIC) and D3 (`Store::new(VIEW_MEMORY)`, 256 MiB, the store evicts past it; 217.7 MiB recomputed) hold. The Compose core not built here (needs the decoders' payload).
+* Scope: nothing outside the brief; comment budget ok; merged in a scratch tree, no conflict, line docs within size; no CI check runs on these branches; the whole gate not run (no WASM toolchain).
+* Minors m1 (the fallback would subtract a WebView renderer caught by a first sample; none was in this run), m2 (the cost tests are not in the gate, before this fix too), n1 (217.7 MiB not labelled derived): `docs/queue/APP-COST-PARITY-FIX-REVIEW/findings.md`.
+* Fixtures and limits: one emulator (API 36, x86_64, software paint) on one CI runner, `dbts_a1` 56 frames, 7 rounds; ratios hold on that runner only, no phone's time.
+* Plain words: the corrected numbers come out exactly the same when checked by hand from the raw readings. In an app, the web page uses about 1.7 times the processor of the fully native app, and every round falls between 1.65 and 1.8. The two other corrections are also right. Both fixes can be merged into their branches.
