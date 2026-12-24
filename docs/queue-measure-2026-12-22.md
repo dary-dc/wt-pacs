@@ -97,6 +97,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | VISIT-RECORDS-SWITCHES-FIX-REVIEW (appended by VISIT-RECORDS-SWITCHES-REVIEW, 12-24) | 12-24 04:30 | VISIT-RECORDS-SWITCHES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 02:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
 | APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 02:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED-FIX (appended by APP-CHANGE-WITH-FRAME-OWED-REVIEW, 12-24: M1 the port's bytes "paid" are the emulator NAT's; m1-m6) | 12-24 05:55 | — | `claude/app-change-frame-owed`, PR 806 updated | 12-27 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED-FIX-REVIEW (appended by APP-CHANGE-WITH-FRAME-OWED-REVIEW, 12-24) | 12-24 05:55 | APP-CHANGE-WITH-FRAME-OWED-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRUNCATED-FRAME-OWED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/truncated-frame-owed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | TRUNCATED-FRAME-OWED-REVIEW | 12-24 05:20 | TRUNCATED-FRAME-OWED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/old-session-closed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
@@ -5599,6 +5601,22 @@ again. Behaviour, no ranking by an emulator's times. The table's cells then move
 ### APP-CHANGE-WITH-FRAME-OWED-REVIEW
 
 Blind, §Reviews.
+
+### APP-CHANGE-WITH-FRAME-OWED-FIX (appended by APP-CHANGE-WITH-FRAME-OWED-REVIEW, 2026-12-24: M1; m1-m6)
+
+*From* `docs/queue/APP-CHANGE-WITH-FRAME-OWED-REVIEW/findings.md`. *Decided:* text only, on `claude/app-change-frame-owed`
+(PR 806); no run, no code. *Plan.* The simplest form: correct in place, a retraction where a claim goes
+(`docs/adr/disk-access.md` §2's model). M1: the port's 1.000 at Wi-Fi's loss is the relay's writes into the emulator's NAT on the
+runner, which a dead link would not carry; the page's §The port, its Verdict row and the line doc's mention say so, and that
+what a phone's network carries after the loss is not measured (theory: bounded by the server's window and timers). m1-m6 as the
+findings name them (README's Compose cell *theory*; 251-320 KiB at the change; 0.26-0.31 MB; the dialog in every shot; run
+`51294237620`'s branch and path; React Native, Flutter and Compose said once, *inferred*). Ruled out: rerunning anything.
+*Checked by:* each finding's place read against its rows; the comment budget and the line-doc size on a scratch merge onto
+`claude/app-options`.
+
+### APP-CHANGE-WITH-FRAME-OWED-FIX-REVIEW
+
+Blind, §Reviews: M1 and m1-m6 closed in place against the rows, nothing else changed. Not merged.
 
 ### TRUNCATED-FRAME-OWED (appended by APP-CHANGE-WITH-FRAME-OWED, 2026-12-24)
 
