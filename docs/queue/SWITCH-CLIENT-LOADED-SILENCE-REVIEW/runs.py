@@ -13,8 +13,9 @@ def drops():
 def launch(arm, args):
     return arm, time.time(), subprocess.Popen([f"{B}/{arm}.bin", *args], cwd="/home/user/wt-pacs/lab",
                                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-out = open(OUT, "w")
-out.write("round\tload\tarm\tresult\tseconds\tudp_rcvbuf_drops\tlongest_gap_us\tfailed tests\tmessages\n")
+out = open(OUT, "a")
+FIRST = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+if FIRST == 1: out.write("round\tload\tarm\tresult\tseconds\tudp_rcvbuf_drops\tlongest_gap_us\tfailed tests\tmessages\n")
 def finish(r, load, arm, t0, p, d0):
     o = p.communicate()[0]
     res = (re.findall(r"test result: .*?failed", o) or ["no result"])[-1]
@@ -35,6 +36,7 @@ if MODE == "cpu":
 elif MODE in ("twins", "gaps"):
     for r in range(1, 13 if MODE == "twins" else 19):
         arms = ["before", "after"]; rng.shuffle(arms)
+        if r < FIRST: continue
         for arm in arms:
             d0 = drops(); ps = [launch(arm, [] if MODE == "twins" else ["--nocapture"]) for _ in range(2)]
             for a, t0, p in ps: finish(r, MODE, a, t0, p, d0)
