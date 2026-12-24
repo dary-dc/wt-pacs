@@ -1,6 +1,6 @@
 # The transport on the host's network, no userspace hop on the data path; web stays published. deploy/README.md §Run it
 # The host's ports are the server's own, so it binds PUBLISH_ADDR itself and the exact server takes 4434.
-# The WebSocket stays on the server's own TCP 4433, out of web's reach, named by WS_URL only when WT_PORT=443:
+# The WebSocket stays on the server's own TCP 4433, out of web's reach, named by WS_URL (and in web's CSP) only when WT_PORT=443:
 # deploy/README.md §The WebSocket on 443.
 services:
   server:
@@ -20,3 +20,4 @@ services:
   web:
     environment:
       WS_UPSTREAM: ""
+      WS_URL: "${WS_URL:-}"

@@ -1,10 +1,15 @@
 #!/bin/sh
 # Substitute only SERIES, EXACT_SERIES, HTTP_LISTEN, TLS_LISTEN, WT_ORIGINS, VISIT_REPORT and WEBSOCKET, so nginx's own $uri survives envsubst. TLS when /tls holds a certificate.
 set -eu
-: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}"
+: "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${EXACT_SERIES:=}" "${EXACT_WT_URL:=https://127.0.0.1:4434/}" "${WS_UPSTREAM:=}" "${WS_URL:=}"
 # The WebSocket client (`?client=ws`) dials the same host and port as wss:, which Chromium's connect-src does not take from https:.
 origin() { printf '%s' "$1" | sed -E 's#^https://([^/]+).*#https://\1 wss://\1#'; }
 WT_ORIGINS=$(origin "$WT_URL")
+# WS_URL, when web is given it, is the WebSocket on another port than WT_URL's: deploy/README.md §The WebSocket on 443.
+if [ -n "$WS_URL" ]; then
+  printf '%s' "$WS_URL" | grep -Eqx 'wss://[A-Za-z0-9.-]+(:[0-9]{1,5})?/?' || { echo "WS_URL \"$WS_URL\" is not wss://host[:port]/" >&2; exit 1; }
+  WT_ORIGINS="$WT_ORIGINS ${WS_URL%/}"
+fi
 if [ -n "$EXACT_SERIES" ]; then
   printf '%s' "$EXACT_SERIES" | grep -Eqx '[A-Za-z0-9_.-]+' && [ "$EXACT_SERIES" != . ] && [ "$EXACT_SERIES" != .. ] \
     || { echo "EXACT_SERIES \"$EXACT_SERIES\" is not a series id" >&2; exit 1; }
