@@ -5615,6 +5615,9 @@ once the path is back (the client). Simplest form: the fixture made to hold unde
 then no longer checks); a fix row of its own if the client. Checked by: the suite 18 rounds alone and paired, before and
 after interleaved, the counts in `shared-switch-parts.md` §7; the fixed test mutated against its claim. Then say in one
 line whether `cargo test -p switch-client` joins `scripts/gate.sh`. No phone.
+Also, from SWITCH-CLIENT-REASK-FLAKE-REVIEW: `the_native_reconnect_is_answered_what_it_owed` failed paired only, 2 of 18
+before and 1 of 18 after in `reask-runs.tsv`, and 0 of 18 before and 1 of 18 after in
+`docs/queue/SWITCH-CLIENT-REASK-FLAKE-REVIEW/reask-rerun.tsv`, unexplained; catch its message and say which side it is.
 
 ### SWITCH-CLIENT-LOADED-SILENCE-REVIEW (appended by SWITCH-CLIENT-REASK-FLAKE, 2026-12-24)
 
