@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:35 UTC
-heartbeat: 2026-12-24 23:35 UTC
+heartbeat: 2026-12-24 23:37 UTC
 by: tsxETimT
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Fixtures: documents and code read, nothing run on a phone or the host.
 
 ## Resume
 
+2026-12-24 23:37 UTC: findings pushed (no blocker, n1-n3 minors); next: line doc on claude/native-transport-decision? (review: not merged, no push there), then ledger.py done
 2026-12-24 23:35 UTC: claimed. Next: the brief.
 
 ## Result
