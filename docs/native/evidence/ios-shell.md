@@ -127,7 +127,8 @@ Raw rows of both pilots: [`ios-shell/`](ios-shell/).
 `python3 lab/devices/ios-shell-probe/verdict.py` on it gives the table. Every check gave **one outcome in all three rounds
 on both runtimes**; the two runtimes agree on every check. Fixtures as above: iPhone 16 simulator, runtimes iOS 18.6 and
 iOS 26.2, the app built against the iOS 18.5 SDK (Xcode 16.4) on a `macos-15` runner. The iOS 26.2 runtime's user agent
-reads "iPhone OS 18_7", so the WebKit version is not read from it.
+reads "iPhone OS 18_7", so the WebKit version is not read from it. *Scoped 2026-12-23*: iOS 18.6 is below the versions the
+product assumes ([`../../CLIENTS.md`](../../CLIENTS.md) §Apple versions the product assumes); only iOS 26.2 speaks for a target.
 
 | check | outcome on both runtimes, 3 of 3 | verdict |
 | --- | --- | --- |

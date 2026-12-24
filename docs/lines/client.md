@@ -1,12 +1,12 @@
 # Client
 
-Last verified 2026-12-16 against `claude/release-v0` `2c19d4a57` (CLIENT-TRIM-FIX); removed entries: each a line of
-`claude/work-ledger:docs/queue/LINE-DOCS-CLIENT/map.md`, `.../CLIENT-TRIM/map.md` or `.../CLIENT-TRIM-FIX/map.md`. The product:
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+`LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
 ## Plan
 
-Not written: the owner's design session writes it (worker-usage.md N2) from the open items below.
+Not written: the owner's design session writes it from the open items below.
 
 ## Goal
 
@@ -19,24 +19,26 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view on phones and desktops (PR 466, 2026-12-02); the page view and its paths are gone,
-its last commit `23367a270`, tag `view/page-last`.
+The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
-Nothing is being built at `2c19d4a57`. Branches named here and outside `claude/release-v0` wait for the owner: the two
-APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+12-22: the reviewed fixes: `claude/release-gather-fixes` (#679, `release.md`). Branches outside `claude/release-v0` wait on the owner: the two
+APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
+12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
+
+Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
+#684 (page messages trimmed, #751) in `claude/release-gather-5`.
 
 **Known, not carried by a row:**
 
 * `?series=0` lists, not opens: nginx's `if ($arg_series)` is false for `0` (PR 476 §Fix review).
 * A browser mutant leaving the metrics panel hidden survives: the check reads its text shown or not (PR 470, m1).
 * `again()`'s failed re-dial after a decoder loss is named, not changed (PR 438 §Re-review 2).
-* `claude/device-round-3:lab/devices/release-page.js`'s `losslessTwice` waits for a second lossless press, a button
-  gone since LOSSLESS-STAYS.
+* `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty, lost with the element's shelving (minor).
+* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (minor).
 * Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
   2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
   for their depth read alike).
@@ -44,34 +46,37 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 ## PRs
 
-All drafts; merging or closing each is the owner's.
-
 | PR | what |
 | --- | --- |
-| #367 | the demo tip into `claude/core` |
-| #382 | the unified branch's review record |
-| #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the client load report, superseded by the visit report (in `claude/release-v0`) |
+| #808 | cine's paints kept only for a lab; review owed |
+| #774 | the next run once a run's frames land; rerun 12-23, review owed |
+| #367 | demo tip into `claude/core` |
+| #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
+| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
+| #382 | unified branch's review record |
+| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #370 | the load report, superseded by the visit report |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
-| #369 | a separate proposal, kept out of the unified branch |
+| #369 | a proposal kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
-| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each branch in `claude/release-v0` by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #481, #483, #438, #393, #384, #387, #392 | window strip, visit report, refused frame withheld, hardware-decode probe, documentation round, hardware decode re-read, 10-bit hardware routes: each in the release by another merge |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `cache-arms`, `report-arms`, `mobile-decode`, `phone-round`: the owner's 11-14 to 16 decisions ([design](../client/design.md) §Open); none in the release |
 
 ## Owed runs
 
+* **One downloader or two** ([`one-downloader.md`](../client/evidence/one-downloader.md) §5, 2026-12-22, theory): the lab's
+  one-connection C (`claude/exact-race-run` `6941f78f6`) re-run under BBR (the relay's too) against A and A with the pause's adopted arm, on the
+  pause's tree, after the pause's verdict; nothing to build first.
 * **Shared against transferred frames on a phone** (C9): pre-registered, cell M of `lab/phone/viewer_cells.py`
   ([`exact-decode-and-frame-memory-on-a-phone.md`](../client/evidence/exact-decode-and-frame-memory-on-a-phone.md) §1 Q2;
   #606, gathered into #624); the phone sitting runs it.
-* **The next phone round** (amendment by a session that will not run it, [`devices.md`](../devices.md) §7): records
-  the decoder route and per-frame arrivals, varies the decoder count; decides the target view and what bounds a fill.
-  Its cells: the device model's prediction ([`device-model.md`](../decode/mobile/device-model.md)), G-scroll
-  ([`cache-plan.md`](../client/evidence/cache-plan.md) §11.16), memory churn's M2 and why the phone's loads after its two
-  worker-view loads grew ~1.5 GiB each where the cloud's did not ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
+* **The next phone round** ([`devices.md`](../devices.md) §7): the decoder route and per-frame arrivals by decoder
+  count; cells: [`device-model.md`](../decode/mobile/device-model.md)'s prediction, G-scroll (cache-plan.md §11.16),
+  memory churn's M2 and the phone's ~1.5 GiB growth ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
 * **A hand on a device**: the phone's screen on an iPhone, a tablet, Firefox on a phone; full screen on a phone, an iPad ([`full-screen.md`](../client/evidence/full-screen.md)); a finger's scroll
   ([`finger-scroll.md`](../client/evidence/finger-scroll.md)); the window strip; the three deliveries on a phone and a
   real link; the visit report on a phone; `recycleAtBytes` (until an Apple device is checked,
@@ -87,8 +92,7 @@ All drafts; merging or closing each is the owner's.
 * **The delivery comparison** ([the design](../client/design.md) §Open; no protocol yet). Theory only
   ([`link-profiles.md`](../transport/link-profiles.md), 2026-11-14): the view decode-bound above ~83 Mbit/s, HTJ2K
   wire-bound below ~470–660 if its unmeasured phone decode keeps the cloud's ratio; that decode is the first phone cell.
-* dav1d fetched only where WebCodecs refuses (a protocol with an A/A arm, not started); a wake before `l` asks (its
-  phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
+* A wake before `l` asks (its phone row); the WebGL painter on a real GPU (the owner's machine); Firefox and WebKit.
 * **Local**: PHONE-PROBE-RUN (the phone's AV1 codec list, whether `logcat` names the component and `adb` reads
   Chrome's `/proc`; needs the phone on the laptop) and PHONE-DRY-RUN, no status file; `dev-server.py --revalidate`,
   which no device round carries until `claude/phone-run` does
@@ -102,9 +106,6 @@ All drafts; merging or closing each is the owner's.
 
 ## Waits for the owner
 
-* The product's modules revalidated on every open (`no-cache`, one line) or served under a build key: a browser can
-  run client code older than the server's for a tenth of the build's age (2026-11-23,
-  [`stale-client-code.md`](../client/evidence/stale-client-code.md)).
 * Any merge, close or removal (the frame clock's: `git revert 24b80bcd`, [`release.md`](release.md) §Open 7); which
   view is the target; the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
   against never skipping, the cache file's questions 3 and 4) and its settings awaiting a default; the coded-bytes

@@ -53,7 +53,7 @@ a round trip at the start (**theory**), and it needs a real certificate where th
 HTTP/3 `fetch` a frame at a time: the same QUIC stack in Chromium, untested here. One stream a frame: lost **5.76×**
 more time at 250 KB on a real path, from quinn's retransmit order, when the streams are not ranked (**measured**,
 [`stream-shape.md`](../adr/stream-shape.md)); ranked, with asks first, it is the shape since 12-02 (§Asks first there).
-A race of both carriers: built (`race-session.ts`), opt-in, unmeasured on a field failure rate.
+A race of both carriers: built, reached by no page, removed 2026-12-22 for the WebSocket after a failed dial or a silent session ([`../transport/evidence/websocket-fallback.md`](../transport/evidence/websocket-fallback.md)).
 
 **Timed since, 12-02** (**measured**, `dbts_b1-q8-g8`, 11 rounds a profile against an A/A, the cloud stand-in on a
 userspace packet relay, [WS-VS-WT-CELLS](https://github.com/dary-dc/wt-pacs/blob/e1f56458408749b092ebdc3298a5e54042adfd4c/docs/queue/WS-VS-WT-CELLS.md)):
@@ -154,7 +154,8 @@ session gets, plus its round trip; the loss a radio leaves surfaces mostly as de
 delivery page's matter ([`delivery.md`](delivery.md) §1). An exact frame asked after a silence is round trips more
 than bytes: slow start from quinn's 12 000 B initial window, 0.04–0.53 s across the profiles (**derived**).
 
-**Alternatives.** The congestion controller is `cubic-restart` by default, `bbr` an option: BBR filled in 0.11–0.12
+**Alternatives.** The congestion controller is `cubic-restart` by default, `bbr` an option (*superseded 2026-12-11*: `bbr` is the
+default, `cubic-restart` an option, [`transport/design.md`](../transport/design.md) §Decided): BBR filled in 0.11–0.12
 of Cubic's time under 1 % random loss on the lab's relay, but on the phone's Wi-Fi the loss was congestive and
 `cubic-restart` faster in 9 of 10 pairs (**measured**, [`transport/design.md`](../transport/design.md) §Open). A
 32-packet initial window: −28 to −33 % on a fresh session's first ask (**measured**), kept an opt-in. Both are next

@@ -1,6 +1,5 @@
 //! An exam tree as the PCS writes it, and readers for the packages built from it.
 #![allow(dead_code)]
-use sender::package::ZSTD_MAGIC;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -8,6 +7,8 @@ use xxhash_rust::xxh3::xxh3_64;
 
 pub const STUDY: &str = "Ex01";
 pub const UNIT: &str = "Se01";
+/// A zstd frame's first four bytes (RFC 8878 §3.1.1).
+pub const ZSTD_MAGIC: [u8; 4] = [0x28, 0xB5, 0x2F, 0xFD];
 
 /// A scratch directory; on tmpfs when there is one, whose listing order follows creation order.
 pub fn scratch(label: &str) -> PathBuf {
@@ -78,12 +79,9 @@ impl Package {
         }
     }
 
-    /// The inner tar, decompressed when it begins with zstd's magic.
+    /// The inner tar, decompressed.
     pub fn inner(&self) -> Vec<u8> {
-        match self.metadata.starts_with(&ZSTD_MAGIC) {
-            true => zstd::decode_all(&self.metadata[..]).unwrap(),
-            false => self.metadata.clone(),
-        }
+        zstd::decode_all(&self.metadata[..]).unwrap()
     }
 
     /// The inner tar's member names, in order.

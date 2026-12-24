@@ -70,7 +70,7 @@ mod tests {
     /// The longest message a client sends, a fill with both ends at `u32::MAX`, fits under the cap.
     #[test]
     fn the_longest_client_message_fits() {
-        let longest = FodMsg::StreamFrames { from: Some(u32::MAX), to: Some(u32::MAX) };
+        let longest = FodMsg::StreamFrames { from: u32::MAX, to: u32::MAX };
         let bytes = encode_fod_msg(&longest).unwrap();
         check_fod_len(bytes.len() - 4).unwrap();
         assert_eq!(decode_fod_body(&bytes[4..]).unwrap(), longest);

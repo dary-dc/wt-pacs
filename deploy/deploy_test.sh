@@ -2,7 +2,8 @@
 # deploy/deploy.sh on a copy of the clone's deploy/ with docker, git and curl stubbed: a malformed commit, one on no
 # release branch and one CI has not built are each refused before anything changes; a good commit is pulled, the running
 # images kept as :previous, started and checked; a failed check or start puts :previous and the deploy files back, starts
-# and checks them, and exits non-zero naming the check; with no images before, nothing is put back.
+# and checks them, and exits non-zero naming the check; with no images before, nothing is put back; the transport file
+# names deploy/.env's WT_URL, the WebSocket is checked where the page dials it, and a transport on UDP 443 refuses a page that offers HTTP/3 there too.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 T="$(mktemp -d)"
@@ -31,7 +32,7 @@ case "\$1" in
   pull) ! grep -qxF "\$3" "$T/unbuilt" 2>/dev/null ;;
   image) [ -e "$T/tags/wt-pacs-server" ] ;;
   tag) if [ -e "$T/tags/\$(key "\$2")" ]; then cp "$T/tags/\$(key "\$2")" "$T/tags/\$(key "\$3")"; else echo "\$2" > "$T/tags/\$(key "\$3")"; fi ;;
-  compose) cp "$T/tags/wt-pacs-server" "$T/running"; ! grep -qxF "\$(cat "$T/running")" "$T/up-fails" 2>/dev/null ;;
+  compose) case " \$* " in *" up "*) ;; *) exit 0 ;; esac; cp "$T/tags/wt-pacs-server" "$T/running"; ! grep -qxF "\$(cat "$T/running")" "$T/up-fails" 2>/dev/null ;;
 esac
 STUB
 # Each answer as README §The checks from outside expects; the URL named in broken answers wrongly while NEW runs.
@@ -42,18 +43,21 @@ echo "curl \$url" >> "$T/calls"
 echo "curl: (7) Failed to connect to 203.0.113.9" >&2
 if grep -qxF "\$url" "$T/broken" 2>/dev/null && grep -qxF "$R/wt-pacs-server:$NEW" "$T/running"; then echo wrong; exit 0; fi
 case "\$url" in
-  https://pacs.example/) printf 'HTTP/2 200\r\ncross-origin-embedder-policy: require-corp\r\nstrict-transport-security: max-age=31536000\r\n' ;;
+  https://pacs.example/) printf 'HTTP/2 200\r\ncross-origin-embedder-policy: require-corp\r\nstrict-transport-security: max-age=31536000\r\n'
+    [ ! -e "$T/h3" ] || printf 'alt-svc: h3=":443"; ma=86400\r\n' ;;
   http://pacs.example:8765/) exit "\$(cat "$T/plain" 2>/dev/null || echo 7)" ;;
   */index.json) echo '["s0","s1"]' ;;
   */dev-transport.json) hash=; grep -qxF "$R/wt-pacs-server:$NEW" "$T/running" && [ -e "$T/pinned" ] && hash=ab12
-    echo '{"wt_url": "https://pacs.example:4433/id/s1", "cert_sha256": "'\$hash'", "client": "ts"}' ;;
-  https://pacs.example:4433/) printf 101 ;;
+    ws=; [ ! -e "$T/ws" ] || ws=', "ws_url": "'\$(cat "$T/ws")'/id/s1"'
+    echo '{"wt_url": "'\$(cat "$T/wt" 2>/dev/null || echo https://pacs.example:4433)'/id/s1"'\$ws', "cert_sha256": "'\$hash'", "client": "ts"}' ;;
+  https://pacs.example:4433/id/s1) printf 101 ;;
+  https://pacs.example/id/s1) printf 404 ;;
 esac
 STUB
 chmod +x "$T/bin/git" "$T/bin/docker" "$T/bin/curl"
 failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
-fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned" "$T/plain"
+fresh() { rm -rf "$T/calls" "$T/tags" "$T/running" "$T/broken" "$T/up-fails" "$T/unbuilt" "$T/foreign" "$T/dirty" "$T/pinned" "$T/plain" "$T/wt" "$T/ws" "$T/h3"
   mkdir "$T/tags" && echo "$OLD" > "$T/head" && touch "$T/calls"; }
 running() { echo "wt-pacs-$1:$OLD" > "$T/tags/wt-pacs-$1"; }
 deploy() { if PATH="$T/bin:$PATH" bash "$T/clone/deploy/deploy.sh" "$@" < /dev/null > "$T/out" 2>&1; then echo 0; else echo $?; fi; }
@@ -76,7 +80,8 @@ check "$(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/he
   "its images run under the names compose starts, its deploy files checked out"
 check "$(cat "$T/tags/wt-pacs-server_previous") $(cat "$T/tags/wt-pacs-web_previous")" "wt-pacs-server:$OLD wt-pacs-web:$OLD" \
   "the images before kept as :previous"
-check "$(grep 'compose' "$T/calls")" "docker compose up -d --wait --no-build" "started on the host's network, waiting for health, never built"
+check "$(grep 'compose' "$T/calls")" "docker compose run -q --rm --no-deps --user 0 --entrypoint chown server 10001 /reports
+docker compose up -d --wait --no-build" "the reports' folder handed to the server, then started on the host's network, waiting for health, never built"
 check "$(grep -c '^curl' "$T/calls")" 5 "the five checks run"
 check "$(grep -c 203.0.113 "$T/out" || true)" 0 "no address beyond deploy/.env's printed"
 
@@ -91,7 +96,7 @@ done <<EOF
 EOF
 while IFS='|' read -r url name; do
   fresh && running server && running web && echo "$url" > "$T/broken"
-  check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose' "$T/calls")" \
+  check "$(deploy "$NEW") $(cat "$T/tags/wt-pacs-server") $(cat "$T/tags/wt-pacs-web") $(cat "$T/head") $(grep -c 'compose up' "$T/calls")" \
     "1 wt-pacs-server:$OLD wt-pacs-web:$OLD $OLD 2" "a failed check at $url: the images and deploy files before put back and started"
   check "$(tail -n 1 "$T/out")" "failed: $name; the images before are running and checked" "the rollback checked, $name named"
 done <<EOF
@@ -99,7 +104,7 @@ https://pacs.example/|the page
 http://pacs.example:8765/|no plain-HTTP copy
 https://pacs.example/series/index.json|the list
 https://pacs.example/wt/s1/dev-transport.json|a series' transport
-https://pacs.example:4433/|the WebSocket
+https://pacs.example:4433/id/s1|the WebSocket
 EOF
 fresh && running server && running web && touch "$T/pinned"
 check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 a series' transport" \
@@ -114,6 +119,27 @@ check "$(deploy "$NEW") $(tail -n 1 "$T/out")" \
 fresh && echo https://pacs.example/ > "$T/broken"
 check "$(deploy "$NEW") $(tail -n 1 "$T/out") $(ls "$T/tags" | grep -c previous || true)" \
   "1 failed: the page; no images before this deploy to put back 0" "a first deploy that fails: nothing to put back, said"
+echo WEB_HOST_NETWORK=1 >> "$T/clone/deploy/.env"
+fresh && running server && running web
+check "$(deploy "$NEW") $(grep -c '^docker compose -f deploy/compose.web-host.yml \(run\|up\) ' "$T/calls")" "0 2" \
+  "WEB_HOST_NETWORK=1: web on the host's network too, compose.web-host.yml named in both calls"
+sed -i '/^WEB_HOST_NETWORK=/d' "$T/clone/deploy/.env"
+cp "$T/clone/deploy/.env" "$T/env-4433" && sed -i 's#^WT_URL=.*#WT_URL=https://pacs.example/#' "$T/clone/deploy/.env"
+fresh && running server && running web && echo https://pacs.example > "$T/wt" && echo wss://pacs.example:4433 > "$T/ws"
+check "$(deploy "$NEW") $(grep -c '^curl https://pacs.example:4433/id/s1$' "$T/calls")" "0 1" \
+  "WT_URL on 443, the transport file naming it and the WebSocket on 4433: deployed, the WebSocket dialled where the page dials"
+fresh && running server && running web && echo https://pacs.example > "$T/wt"
+check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 the WebSocket" \
+  "WT_URL on 443 and no ws_url: the page's WebSocket dials nginx's 443, which has no /id/ on the host's network, so the check fails"
+fresh && running server && running web
+check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 a series' transport" \
+  "WT_URL on 443 and a transport file still naming 4433: the transport's check fails"
+fresh && running server && running web && echo https://pacs.example > "$T/wt" && touch "$T/h3"
+check "$(deploy "$NEW") $(sed -n 's/^failed: //p' "$T/out" | head -n 1)" "1 UDP 443 for one of two" \
+  "WT_URL on 443 and a page offering HTTP/3 on 443: refused, both want UDP 443"
+cp "$T/env-4433" "$T/clone/deploy/.env"
+fresh && running server && running web && touch "$T/h3"
+check "$(deploy "$NEW")" 0 "the transport on 4433 and a page offering HTTP/3: deployed"
 # The hand-over, in a clone made as README's of a real origin: old and new on claude/release-v0, foreign on a branch of neither.
 G="git -c user.name=t -c user.email=t@t"
 mkdir "$T/origin" "$T/real-bin" && cp "$T/bin/docker" "$T/bin/curl" "$T/real-bin/"

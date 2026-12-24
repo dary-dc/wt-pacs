@@ -1,0 +1,11 @@
+node_modules/
+visit.json
+android/.gradle/
+android/app/build/
+android/build/
+android/app/src/main/jniLibs/
+ios/Pods/
+ios/build/
+ios/core/lib/
+ios/RnApp.xcworkspace/
+out/

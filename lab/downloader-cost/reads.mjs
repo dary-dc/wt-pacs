@@ -17,6 +17,7 @@ import { createRequire } from "node:module";
 import { throttleTree } from "../scripts/cpu_throttle.mjs";
 import { sampleTree } from "../scripts/proc_sampler.mjs";
 import { leadsByPredecessor, order } from "../order.mjs";
+import { visitRow } from "./row.js";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
@@ -115,10 +116,7 @@ async function visit(variant, throttle) {
   // The downloader is the renderer's first worker; its decoders start after it.
   const downloader = each.filter((t) => t.kind === "renderer" && /DedicatedWorker/.test(t.name)).sort((a, b) => a.tid - b.tid)[0];
   const truth = (variant.decode ? pixelSha : wireSha).slice(0, FILL);
-  return { fillMs: r.last_frame_ms, frame0Ms: r.received_ms[0], delivered: r.delivered,
-    wrong: truth.filter((h, i) => r.digests?.[i] !== h).length, reads: r.stats.mediaReads / FILL,
-    cpuMs: downloader?.cpu_ms ?? NaN, vcs: downloader?.vcs ?? NaN, rendererMb: kinds.renderer?.pss_mb ?? NaN,
-    resumes: r.stats.resumedAt?.length ?? 0 };
+  return visitRow(r, truth, downloader, kinds, FILL);
 }
 
 const label = (a) => `${a.decode ? "Dd" : "Dw"} ${a.k === 0 ? "default" : a.k === WHOLE ? "whole" : `${a.k / 1024}K`}`;

@@ -1,0 +1,84 @@
+[7466:7496:1223/051747.558062:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7496:1223/051747.565021:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7496:1223/051747.574048:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7502:1223/051747.595363:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7502:1223/051747.595396:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7502:1223/051747.595406:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7496:1223/051747.768714:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7496:1223/051747.908732:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.402426:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7496:1223/051748.402524:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.402804:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7496:1223/051748.402935:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.409368:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7466:1223/051748.439354:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7466:1223/051748.474812:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7466:1223/051748.496920:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7496:1223/051748.497262:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.530678:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7496:1223/051748.530789:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.533137:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files
+[7466:7466:1223/051748.606632:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[7466:7496:1223/051748.606747:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+[7466:7466:1223/051748.675563:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+Created TensorFlow Lite XNNPACK delegate for CPU.
+[7516:7529:1223/051959.203611:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 4ad4b6fa-6815-4733-bd9e-e252becd865f.local., errorcode: -105
+[7516:7529:1223/051959.203863:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 95db0171-9641-421f-86dd-60678f1ab18f.local., errorcode: -105
+[7595:9920:1223/052058.527862:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport0->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/052058.528360:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/052105.341971:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/052241.426898:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 5555fc93-1dac-425d-9e9a-8635fbfbfdf7.local., errorcode: -105
+[7516:7529:1223/052241.426967:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 2bce62f8-1996-4c9c-9cd8-24a940654290.local., errorcode: -105
+[7516:7529:1223/052248.687372:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for d76d69bb-d134-497f-9e3d-581528c6dd20.local., errorcode: -105
+[7516:7529:1223/052248.687402:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for d76d69bb-d134-497f-9e3d-581528c6dd20.local., errorcode: -105
+[7516:7529:1223/052248.687423:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 2bce62f8-1996-4c9c-9cd8-24a940654290.local., errorcode: -105
+[7516:7529:1223/052248.687433:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 2bce62f8-1996-4c9c-9cd8-24a940654290.local., errorcode: -105
+[7595:9920:1223/052340.710438:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport1->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/052340.710866:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/052345.998238:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/052523.019531:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 621d95eb-b33a-450d-a6a4-066cd8637ac5.local., errorcode: -105
+[7516:7529:1223/052523.021402:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for fc0283ca-83a5-47e0-891f-a66eed618fdf.local., errorcode: -105
+[7516:7529:1223/052543.456672:ERROR:services/network/p2p/socket_udp.cc:369] Received unexpected data packet from 10.1.0.x:42867 before STUN binding is finished.
+[7595:9920:1223/052622.282902:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport2->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/052622.283268:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/052628.201375:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/052804.484188:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 1917b5b2-98df-4db2-a706-7106a7f5b0f2.local., errorcode: -105
+[7516:7529:1223/052804.484359:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 6f05ece9-404c-4437-828a-6986871c81a8.local., errorcode: -105
+[7595:9920:1223/052824.943556:ERROR:third_party/webrtc/p2p/base/port.cc:372] Port[1150700:0:1:0:host:Net[any:0.0.0.x/0:Wildcard:id=0]]: Received non-STUN packet from unknown address: 10.1.0.x:42986
+[7595:9920:1223/052903.749729:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport3->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/052903.749965:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/052909.607618:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/053045.992372:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for d46279b8-ba97-461c-9a5f-a1a16f1282ec.local., errorcode: -105
+[7516:7529:1223/053045.992411:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 06d33452-73b2-4539-9695-199fe14dc358.local., errorcode: -105
+[7595:9920:1223/053145.367904:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport4->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/053145.368112:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/053151.498264:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/053327.064362:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 7de7bf15-e413-4251-b94b-2844664930b4.local., errorcode: -105
+[7516:7529:1223/053327.064401:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 8e6bd083-1f90-4358-8067-50a98340002e.local., errorcode: -105
+[7595:9920:1223/053426.430217:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport5->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/053426.430405:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/053432.888911:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/053448.295056:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for ea8152f8-4064-4226-b951-9945d3859284.local., errorcode: -105
+[7516:7529:1223/053448.295092:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 1c85835d-56f7-4803-b48d-7a356049c936.local., errorcode: -105
+[7595:9920:1223/053547.572495:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport6->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/053547.572698:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/053553.248233:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/053729.323993:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 42fba17b-e426-4b7b-9c13-eb96ff170fa6.local., errorcode: -105
+[7516:7529:1223/053729.324211:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 3033fbb2-1cc2-4b3e-a06a-df54dd5fcef0.local., errorcode: -105
+[7595:9920:1223/053828.647796:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport7->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/053828.648043:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/053836.310743:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/054131.785651:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 379216c3-2f9a-4497-b104-13d613ae80a6.local., errorcode: -105
+[7516:7529:1223/054131.786638:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 6eb7d25d-3e80-48fb-aa2b-244838b37db4.local., errorcode: -105
+[7516:7529:1223/054139.016733:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for ed3e2d8b-e52c-4d63-b2fc-24d23d6b2192.local., errorcode: -105
+[7516:7529:1223/054139.016761:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for ed3e2d8b-e52c-4d63-b2fc-24d23d6b2192.local., errorcode: -105
+[7516:7529:1223/054139.016779:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 379216c3-2f9a-4497-b104-13d613ae80a6.local., errorcode: -105
+[7516:7529:1223/054139.016787:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 379216c3-2f9a-4497-b104-13d613ae80a6.local., errorcode: -105
+[7595:9920:1223/054231.021415:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport8->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/054231.021883:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/054236.310752:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.
+[7516:7529:1223/054253.363670:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 5fad9013-1210-427c-b8d3-e1d7f2753225.local., errorcode: -105
+[7516:7529:1223/054253.363707:ERROR:services/network/p2p/socket_manager.cc:145] Failed to resolve address for 0bd8a632-8851-4e4a-be55-aee49898d055.local., errorcode: -105
+[7595:9920:1223/054352.626725:ERROR:third_party/webrtc/media/sctp/dcsctp_transport.cc:560] DcSctpTransport9->OnAborted(error=PEER_REPORTED, message=User-Initiated Abort, reason=Close called).
+[7595:7595:1223/054352.627061:ERROR:third_party/blink/renderer/modules/peerconnection/rtc_data_channel.cc:739] DataChannel error: "User-Initiated Abort, reason=Close called", code: 12
+[7595:9920:1223/054358.029510:ERROR:third_party/webrtc/p2p/dtls/dtls_transport.cc:867] DtlsTransport[0|1|__]: OnWritableState() called in state DtlsTransportState::kClosed.

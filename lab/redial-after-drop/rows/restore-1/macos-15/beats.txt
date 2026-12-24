@@ -1,0 +1,36 @@
+500ms order 0 safari 27.2
+  decoder.js:1jca: longest silence 0.41 s from 33.23
+  decoder.js:i3zg: longest silence 0.41 s from 33.23
+  decoder.js:r4g4: longest silence 0.41 s from 33.23
+  downloader.js:jx0p: longest silence 0.41 s from 33.23
+  view-worker.js:i20y: longest silence 15.56 s from 0.03; lost at 15.58, draws after it: yes, by 15.69
+500ms order 3 safari 27.2
+  decoder.js:0v3o: longest silence 0.12 s from 33.30
+  decoder.js:ahzc: longest silence 0.12 s from 33.30
+  decoder.js:q4ye: longest silence 0.12 s from 33.30
+  downloader.js:pkhb: longest silence 0.13 s from 33.30
+  view-worker.js:jl5p: longest silence 15.06 s from 0.02; lost at 15.63, draws after it: yes, by 15.73
+after-restore order 1 safari 27.2
+  decoder.js:0tmu: longest silence 0.11 s from 38.54
+    after the restore: steps again from 16.04, longest silence 0.11 s from 38.54
+  decoder.js:1j0a: longest silence 0.11 s from 17.64
+    after the restore: steps again from 16.04, longest silence 0.11 s from 17.64
+  decoder.js:tnet: longest silence 0.11 s from 38.54
+    after the restore: steps again from 16.04, longest silence 0.11 s from 38.54
+  downloader.js:g04b: longest silence 0.11 s from 17.64
+    after the restore: steps again from 16.04, longest silence 0.11 s from 17.64
+  view-worker.js:884v: longest silence 15.05 s from 0.00; lost at 15.74, draws after it: yes, by 15.84
+    after the restore: steps again from 16.04, longest silence 15.03 s from 16.05
+    gl.getShaderParameter 24 ms from 15.78
+after-restore order 2 safari 27.2
+  decoder.js:45er: longest silence 0.15 s from 49.01
+    after the restore: steps again from 15.90, longest silence 0.15 s from 49.01
+  decoder.js:cjag: longest silence 0.15 s from 49.01
+    after the restore: steps again from 15.90, longest silence 0.15 s from 49.01
+  decoder.js:n6m8: longest silence 0.15 s from 49.01
+    after the restore: steps again from 15.90, longest silence 0.15 s from 49.01
+  downloader.js:qfit: longest silence 0.15 s from 49.01
+    after the restore: steps again from 15.90, longest silence 0.15 s from 49.01
+  view-worker.js:dotg: longest silence 15.10 s from 15.89; lost at 15.07, draws after it: yes, by 15.79
+    after the restore: steps again from 15.90, longest silence 15.08 s from 15.90
+    after postMessage 632 ms from 15.07

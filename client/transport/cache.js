@@ -69,11 +69,11 @@ export async function openCache({ key, identity }, { quiet = async () => {}, roo
     const current = () => pending.get(i) === bytes;
     try {
       if (!onDisk) throw new DOMException("the store is full", "QuotaExceededError");
-      const file = new Uint8Array(bytes.length + DIGEST);
-      file.set(bytes);
-      new DataView(file.buffer).setBigUint64(bytes.length, digest(bytes));
+      const sum = new Uint8Array(DIGEST);
+      new DataView(sum.buffer).setBigUint64(0, digest(bytes));
       const out = await (await dir.getFileHandle(String(i), { create: true })).createWritable();
-      await out.write(file);
+      await out.write(bytes);
+      await out.write(sum);
       await out.close();
       if (current()) listed.add(i);
       else await dir.removeEntry(String(i)).catch(() => {});

@@ -3,7 +3,8 @@
 8-bit grey coded as full-range 4:2:0 with mid-grey chroma instead of 4:0:0, so Firefox's WebCodecs returns it
 exactly (row XENGINE: Firefox refuses monochrome, and expands limited-range grey on its way to RGB). Queue row 80
 (GREY420) of [`docs/av1/queue.md`](../../../../docs/av1/queue.md); the decision is in
-[`docs/av1/payload-format.md`](../../../../docs/av1/payload-format.md) §8-bit grey as 4:2:0.
+[`docs/av1/payload-format.md`](../../../../docs/av1/payload-format.md) §8-bit grey as 4:2:0. Run it at `55da266aa`:
+`--grey8 420` and every decoder's 4:2:0 grey have since left the ingest and the client.
 
 ```bash
 lab/av1/tools/tools.sh && VARIANTS=simd client/decode/wasm/dav1d/build.sh

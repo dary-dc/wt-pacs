@@ -366,6 +366,13 @@ URL). Each row records the WebView version and `isFeatureSupported` for three fe
 | M1 | `JavaScriptReplyProxy.postMessage(byte[])` of 64 KiB–4 MiB | arrives as `ArrayBuffer`, sizes exact | refused, or arrives as a string |
 | M2 | the `SharedArrayBuffer` message, if `WEB_MESSAGE_SHARED_ARRAY_BUFFER` is supported | the page sees the app's later writes without a new message | a copy, or not offered on ≥ 159 |
 
+*Run once, 2026-12-22* (one S23, Android 16, WebView 159.0.8154.107, `targetSdk` 37; rows `claude/work-ledger:docs/phone-rows/raw/2026-12-22/phone-sitting-1/``app-shell-probe/`):
+I4 false, I1 true (`SharedArrayBuffer`, a shared WebAssembly memory, `Atomics.wait` in a worker), I3 false, S1 chunks before
+the end, M1 exact at 64 KiB–4 MiB, `WEB_MESSAGE_SHARED_ARRAY_BUFFER` offered: each as predicted. **W1 and W2 are not
+answered**: the probe's echo server listened on `InetAddress.getLoopbackAddress()`, `::1` on this phone, and the page
+dialled `127.0.0.1`, refused outside any WebView too, so the 1006 says nothing of cleartext or isolation. I2 and M2 were
+not asked. Timed links: [`local-link-cost.md`](local-link-cost.md) §6.
+
 iOS, when a device and a Mac are at hand (not this probe): **i1** a page on the app's scheme with COOP + COEP,
 recording `crossOriginIsolated`, `typeof SharedArrayBuffer`, and a `WebAssembly.Memory({initial: 1, maximum: 1,
 shared: true})` whose `buffer` is posted to a dedicated worker that runs `Atomics.wait` on it with a timeout while the

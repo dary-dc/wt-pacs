@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Server arms switched on the host's clock inside one job, every server recreated for each slot, a switch log of when
+"""Server arms switched on the host's clock inside one job, the server recreated for each slot, a switch log of when
 each arm served; the deploy is put back as deployed at the end, whatever happened. docs/design/lab-host.md §5.
 
   arms.sh slot_s=<s> blocks=<n> [stats] <arm>...    an arm: LABEL, or LABEL:<flag>[=<value>], one token a flag
@@ -21,7 +21,6 @@ FLAGS = {
     "send-window-follows-cwnd": None,
 }
 LABEL = re.compile(r"[A-Z]{1,3}")
-SERVERS = ("server", "exact")
 
 
 def parsed(args):
@@ -85,24 +84,23 @@ class Deploy:
         files = ["deploy/compose.yml", "deploy/compose.host.yml"] + (["lab/host/compose.stats.yml"] if stats else [])
         self.compose = ["docker", "compose", "-p", "wt-pacs"] + [a for f in files for a in ("-f", str(Path(src, f)))]
         running = self.run("ps", "--services", "--status", "running").split()
-        self.servers = [s for s in SERVERS if s in running]
-        if "server" not in self.servers:
+        if "server" not in running:
             raise RuntimeError("no running server: deploy first (lab/host/deploy.sh <commit> [stats])")
         config = json.loads(self.run("config", "--format", "json"))
-        self.commands = {s: config["services"][s]["command"] for s in self.servers}
+        self.command = config["services"]["server"]["command"]
 
     def run(self, *args, extra=()):
         return subprocess.run([*self.compose, *extra, *args], check=True, capture_output=True, text=True).stdout
 
     def serve(self, flags, scratch):
-        """Every server recreated with its deployed command plus `flags`; returns once each is healthy."""
+        """The server recreated with its deployed command plus `flags`; returns once it is healthy."""
         override = Path(scratch, "arm.json")
-        override.write_text(json.dumps({"services": {s: {"command": self.commands[s] + flags} for s in self.servers}}))
-        self.run("up", "-d", "--wait", "--no-build", "--no-deps", "--force-recreate", *self.servers, extra=("-f", str(override)))
+        override.write_text(json.dumps({"services": {"server": {"command": self.command + flags}}}))
+        self.run("up", "-d", "--wait", "--no-build", "--no-deps", "--force-recreate", "server", extra=("-f", str(override)))
 
 
 def collect(results, slot, label):
-    """The slot's path rows, before its servers are recreated: lab/host/path-stats.sh into $RESULTS/slot-<n>-<label>/."""
+    """The slot's path rows, before its server is recreated: lab/host/path-stats.sh into $RESULTS/slot-<n>-<label>/."""
     out = Path(results, f"slot-{slot:03d}-{label}")
     out.mkdir()
     subprocess.run(["bash", str(HERE / "path-stats.sh")], env={**os.environ, "RESULTS": str(out)}, check=True)
@@ -117,7 +115,7 @@ def main(args):
     results = os.environ["RESULTS"]
     deploy = Deploy(os.environ["LAB_SRC"], stats)
     log = Path(results, "switch.jsonl")
-    print(f"servers {' '.join(deploy.servers)}; arms {json.dumps(arms)}; {blocks} blocks of {slot_s} s a slot", flush=True)
+    print(f"arms {json.dumps(arms)}; {blocks} blocks of {slot_s} s a slot", flush=True)
     # The runner's timeout sends SIGTERM: leaving through `finally` puts the deploy back.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     with tempfile.TemporaryDirectory() as scratch, open(log, "a") as switches:

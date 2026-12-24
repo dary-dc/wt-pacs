@@ -1,1 +1,1 @@
-{"frameCount": 1, "width": 64, "height": 48, "channels": 3, "bitsStored": 8, "signed": false, "photometric": "RGB", "codec": "av1", "representation": "plain", "digests": {"algorithm": "xxh3-64", "frames": ["9a8bc36554ab76a3"]}}
+{"frameCount": 1, "width": 160, "height": 160, "channels": 3, "bitsStored": 8, "signed": false, "photometric": "RGB", "codec": "htj2k", "digests": {"algorithm": "xxh3-64", "frames": ["5f99dd7c0b2fc5e9"]}}

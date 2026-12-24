@@ -162,11 +162,11 @@ async fn a_newer_request_ends_an_open_one() {
 async fn a_duplicate_upload_is_idempotent() {
     let setup = Setup::start("duplicate", STALL).await;
     let bytes = package(5000);
-    let first = one_shot(&setup, &setup.site_a, NAME, &bytes).await;
+    let first = send(&setup, &setup.site_a, NAME, &bytes).await;
     assert_eq!((first.status, first.body.as_str()), (202, "received\n"));
 
     let other_bytes = package(6000);
-    let again = one_shot(&setup, &setup.site_a, NAME, &other_bytes).await;
+    let again = send(&setup, &setup.site_a, NAME, &other_bytes).await;
     assert_eq!(
         (
             again.status,
@@ -175,8 +175,6 @@ async fn a_duplicate_upload_is_idempotent() {
         ),
         (200, "received\n", Some("?1"))
     );
-    let careful = create(&setup, &setup.site_a, NAME, bytes.len()).await;
-    assert_eq!((careful.status, careful.body.as_str()), (200, "received\n"));
     assert_eq!(
         std::fs::read(setup.root.incoming(&setup.name())).unwrap(),
         bytes
@@ -188,7 +186,7 @@ async fn a_duplicate_upload_is_idempotent() {
         .write_verdict(&setup.name(), &Verdict::Committed)
         .unwrap();
     std::fs::remove_file(setup.root.incoming(&setup.name())).unwrap();
-    let after = one_shot(&setup, &setup.site_a, NAME, &bytes).await;
+    let after = send(&setup, &setup.site_a, NAME, &bytes).await;
     assert_eq!((after.status, after.body.as_str()), (200, "committed\n"));
     assert!(!setup.root.incoming(&setup.name()).exists());
 }
@@ -198,7 +196,7 @@ async fn a_duplicate_upload_is_idempotent() {
 async fn another_hash_for_a_committed_revision_conflicts() {
     let setup = Setup::start("conflict", STALL).await;
     assert_eq!(
-        one_shot(&setup, &setup.site_a, NAME, &package(100))
+        send(&setup, &setup.site_a, NAME, &package(100))
             .await
             .status,
         202
@@ -207,7 +205,7 @@ async fn another_hash_for_a_committed_revision_conflicts() {
         .root
         .write_verdict(&setup.name(), &Verdict::Committed)
         .unwrap();
-    let rival = one_shot(
+    let rival = send(
         &setup,
         &setup.site_a,
         "U1.1.fedcba9876543210.tar",
@@ -269,7 +267,7 @@ async fn only_an_enrolled_certificate_of_the_owning_site_gets_in() {
             .status,
         404
     );
-    let taken = one_shot(&setup, &setup.site_b, NAME, &package(10)).await;
+    let taken = send(&setup, &setup.site_b, NAME, &package(10)).await;
     assert_eq!(
         (taken.status, taken.body.as_str()),
         (403, "refused final not-authorised\n")
@@ -378,11 +376,29 @@ async fn lengths_are_held_to() {
     );
 }
 
-struct Whole(Option<bytes::Bytes>);
+/// A `POST` that is not the careful creation is refused with 400 and leaves nothing behind:
+/// `Upload-Complete: ?1` or none (the one-shot upload, refused even empty), or `?0` with content.
+#[tokio::test]
+async fn only_the_careful_creation_is_taken() {
+    let setup = Setup::start("careful", STALL).await;
+    let bytes = package(100);
+    let length = bytes.len().to_string();
+    let path = format!("/packages/{NAME}");
+    for (complete, body) in [(Some("?1"), &b""[..]), (None, b""), (Some("?0"), &bytes)] {
+        let mut headers = vec![DRAFT, ("upload-length", length.as_str())];
+        headers.extend(complete.map(|complete| ("upload-complete", complete)));
+        let reply = request(setup.addr, &setup.site_a, "POST", &path, &headers, body).await;
+        assert_eq!(reply.status, 400, "{complete:?}, {} bytes", body.len());
+    }
+    assert!(!setup.root.partial(&setup.name()).exists());
+    assert_eq!(get(&setup, &setup.site_a, &path).await.status, 404);
+}
 
-impl carrier::upload::Content for Whole {
+struct Empty;
+
+impl carrier::upload::Content for Empty {
     async fn chunk(&mut self) -> Option<std::io::Result<bytes::Bytes>> {
-        self.0.take().map(Ok)
+        None
     }
 }
 
@@ -401,11 +417,12 @@ async fn a_new_units_revisions_sent_at_once_all_start() {
                     "/packages/N{unit}.{revision}.0123456789abcdef.tar"
                 ))
                 .header("upload-draft-interop-version", "10")
-                .header("upload-complete", "?1")
+                .header("upload-complete", "?0")
+                .header("upload-length", "7")
                 .body(())
                 .unwrap()
                 .into_parts();
-                let content = Whole(Some(bytes::Bytes::from_static(b"package")));
+                let content = Empty;
                 carrier
                     .handle("site-a", parts, content)
                     .await
@@ -415,5 +432,5 @@ async fn a_new_units_revisions_sent_at_once_all_start() {
         }
     }
     let statuses = sends.join_all().await;
-    assert!(statuses.iter().all(|&status| status == 202), "{statuses:?}");
+    assert!(statuses.iter().all(|&status| status == 201), "{statuses:?}");
 }

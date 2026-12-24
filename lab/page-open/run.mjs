@@ -14,6 +14,7 @@
  * OWN_HOST=1 runs the product page reading the transport file against the same page dialling its own host.
  * RELAY_CPU=N runs every relay on core N alone, out of the reach of the browser's threads.
  * HOST=dns runs as root: it binds 443 and 53 and gives the browser its own resolv.conf.
+ * NGINX_ROOTFS=DIR (with HOST=dns) serves the page from the release image's nginx, unpacked at DIR, in place of h3-host.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -42,8 +43,19 @@ const STAGES = process.env.STAGES?.split(",");
 // OWN_HOST: both pages rendered by client/viewer/page.sh, the certificate trusted for both, pinned by the file's alone.
 const OWN_HOST = Boolean(process.env.OWN_HOST);
 const RENDERED = ["viewer-file", "viewer-own-host"];
+// NGINX: static.test speaks HTTP/2 alone, alt.test adds Alt-Svc for HTTP/3, h3.test Alt-Svc and an HTTPS record;
+// a transport on 443 listens on wtIp, since nginx's HTTP/3 holds UDP 443 on the page's address.
+const NGINX = process.env.NGINX_ROOTFS;
+const RELEASE_PLANES = {
+  today: { page: "static.test", wt: "static.test" },
+  "h3-alt-svc": { page: "alt.test", wt: "alt.test" },
+  "h3-record": { page: "h3.test", wt: "h3.test" },
+  "h3-record+wt-443": { page: "h3.test", wt: "wt.test", wtPort: 443, wtIp: "127.0.0.2" },
+  "h3-record+wt-443+hint": { page: "h3.test", wt: "wt.test", wtPort: 443, wtIp: "127.0.0.2", hint: true },
+  "today+wt-443": { page: "static.test", wt: "static.test", wtPort: 443, wtIp: "127.0.0.1" },
+};
 // HOST=dns names each variant's page host and transport host; only h3.test has an HTTPS record.
-const PLANES = {
+const PLANES = NGINX ? RELEASE_PLANES : {
   h2: { page: "static.test", wt: "static.test" },
   "h2+wt-ip": { page: "static.test", wt: "127.0.0.1" },
   "h2+wt-host": { page: "static.test", wt: "wt.test" },
@@ -71,7 +83,7 @@ const VARIANTS = STAGES
   : HOST === "dns"
   ? Object.fromEntries(Object.entries(PLANES).map(([variant, p]) => [variant, (_, s) => {
       const q = new URLSearchParams();
-      if (p.hint) q.set("dns", `https://${p.wt}:${s.inn}`);
+      if (p.hint) q.set("dns", `https://${p.wt}:${p.wtPort ?? s.inn}`);
       if (p.meta) q.set("meta", `/${META}`);
       return `https://${p.page}/lab/page-open/${p.meta ?? "downloader.html"}?${q}`;
     }]))
@@ -142,7 +154,7 @@ execFileSync("bash", ["-c", `openssl req -x509 -newkey ec -pkeyopt ec_paramgen_c
   -keyout ${T}/key.pem -out ${T}/cert.pem -days 2 -nodes -subj '/CN=localhost' \
   -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
   -addext 'extendedKeyUsage=serverAuth' \
-  -addext 'subjectAltName=DNS:localhost,DNS:static.test,DNS:h3.test,DNS:wt.test,IP:127.0.0.1' 2>/dev/null`]);
+  -addext 'subjectAltName=DNS:localhost,DNS:static.test,DNS:alt.test,DNS:h3.test,DNS:wt.test,IP:127.0.0.1' 2>/dev/null`]);
 // A HOST page is served on this certificate, trusted through an NSS store of the browser's own:
 // Chrome caches nothing whose certificate had an error, so ignoring the error would re-fetch every
 // worker script on the page's path.
@@ -195,6 +207,8 @@ for (const s of SERVERS) {
     "--cert-pem", path.join(T, "cert.pem"), "--key-pem", path.join(T, "key.pem"),
     // Inert for a variant that sends no `?ask=`, so every variant runs on one server. R1's variant needs it.
     "--opening-ask",
+    // A transport on a name of its own admits the page origins, as its deploy would have to; a list replaces the default.
+    ...(NGINX ? ["static", "alt", "h3"].flatMap((n) => ["--allow-origin", `https://${n}.test`]) : []),
   ], fs.openSync(path.join(T, `server${s.name}.log`), "a"));
 }
 if (HOST === "dev") {
@@ -207,9 +221,12 @@ if (HOST === "dev") {
   if (!page.includes(config)) throw new Error("downloader.html has no config preload to put the metadata ahead of");
   fs.writeFileSync(path.join(ROOT, META_FIRST),
     page.replace(config, `  <link rel="preload" as="fetch" href="/${META}" crossorigin="anonymous" />\n${config}`));
-  execFileSync("go", ["build", "-o", path.join(T, "h3-host"), "."], { cwd: path.join(ROOT, "lab/page-open/h3-host") });
-  start(path.join(T, "h3-host"), [ROOT, `127.0.0.1:${TCP_SRV}`, `${T}/cert.pem`, `${T}/key.pem`],
-    fs.openSync(path.join(T, "static.log"), "a"));
+  if (NGINX) releaseNginx();
+  else {
+    execFileSync("go", ["build", "-o", path.join(T, "h3-host"), "."], { cwd: path.join(ROOT, "lab/page-open/h3-host") });
+    start(path.join(T, "h3-host"), [ROOT, `127.0.0.1:${TCP_SRV}`, `${T}/cert.pem`, `${T}/key.pem`],
+      fs.openSync(path.join(T, "static.log"), "a"));
+  }
   fs.writeFileSync(path.join(T, "resolv.conf"), "nameserver 127.0.0.1\n");
   fs.writeFileSync(path.join(T, "chrome"), `#!/bin/sh\nexec unshare -m sh -c 'mount --bind ${T}/resolv.conf ` +
     `/etc/resolv.conf && exec "$0" "$@"' ${process.env.CHROME_PATH || chromium.executablePath()} "$@"\n`, { mode: 0o755 });
@@ -227,13 +244,41 @@ if (HOST === "dev") {
     `  include ${T}/site.conf;\n}\n`);
   start("nginx", ["-c", path.join(T, "nginx.conf"), "-g", "daemon off;"], fs.openSync(path.join(T, "static.log"), "a"));
 }
+/** The deploy template as entrypoint.sh renders it with TLS, once per page name, HTTP/2 and HTTP/3 on one port. */
+function releaseNginx() {
+  const [head, body] = fs.readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template"), "utf8")
+    .replace("alias /srv/wt-pacs/wt/dev-transport.json", `alias ${CFG}`)
+    .replace(/\/srv\/wt-pacs/g, ROOT)
+    .replace("/etc/nginx/mime.types", `${NGINX}/etc/nginx/mime.types`)
+    .replace(/\$\{SERIES\}/g, "us_cine_smoke")
+    .replace("${WT_ORIGINS}", ["static", "alt", "h3", "wt"].map((n) => `https://${n}.test:*`).join(" "))
+    .replace("${VISIT_REPORT}", "").replace("${WEBSOCKET}", "")
+    // The downloader's inline script is not 'self': the policy goes, as h3-host sent none.
+    .replace(/^\s*add_header Content-Security-Policy .*\n/m, "")
+    .split(/^(?=server \{)/m);
+  const listen = `listen 127.0.0.1:${TCP_SRV} ssl; listen 127.0.0.1:${TCP_SRV} quic reuseport;`;
+  const site = (name, altSvc, first) => body
+    .replace(/listen\s+\$\{HTTP_LISTEN\};\s*\$\{TLS_LISTEN\}/, `${first ? listen : `listen 127.0.0.1:${TCP_SRV} ssl; listen 127.0.0.1:${TCP_SRV} quic;`}\n` +
+      `    http2 on; ssl_certificate ${T}/cert.pem; ssl_certificate_key ${T}/key.pem;` +
+      (altSvc ? `\n    add_header Alt-Svc 'h3=":443"; ma=86400' always;` : ""))
+    .replace("server_name  _;", `server_name  ${name};`);
+  fs.writeFileSync(path.join(T, "site.conf"), head + site("static.test", false, true) + site("alt.test", true) + site("h3.test", true));
+  fs.mkdirSync(path.join(T, "ngx"));
+  fs.writeFileSync(path.join(T, "nginx.conf"),
+    `user root;\npid ${T}/nginx.pid;\nerror_log ${T}/nginx-error.log error;\nevents {}\nhttp {\n  access_log off;\n` +
+    ["client_body", "proxy", "fastcgi", "uwsgi", "scgi"].map((d) => `  ${d}_temp_path ${T}/ngx;\n`).join("") +
+    `  include ${T}/site.conf;\n}\n`);
+  start(path.join(NGINX, "lib/ld-musl-x86_64.so.1"), ["--library-path", `${NGINX}/lib:${NGINX}/usr/lib`,
+    path.join(NGINX, "usr/sbin/nginx"), "-e", path.join(T, "nginx-error.log"), "-c", path.join(T, "nginx.conf"), "-g", "daemon off;"],
+    fs.openSync(path.join(T, "static.log"), "a"));
+}
 // Chrome takes QUIC only from a known root, except for hosts named here; port 9 is never visited,
 // so it lifts that check for h3.test without forcing QUIC on it.
-const DNS_ARGS = HOST === "dns" ? ["--origin-to-force-quic-on=h3.test:9"] : [];
+const DNS_ARGS = HOST === "dns" ? [`--origin-to-force-quic-on=h3.test:9${NGINX ? ",alt.test:9" : ""}`] : [];
 const DNS_ENV = HOST === "dns" ? { no_proxy: `${process.env.no_proxy ?? ""},.test`, NO_PROXY: `${process.env.NO_PROXY ?? ""},.test` } : {};
 // An hour old, as a deployed config would be: one written seconds ago is revalidated (rig-limits.md §6).
-function pointAt(s, host = "127.0.0.1") {
-  fs.writeFileSync(CFG, JSON.stringify({ wt_url: `https://${host}:${s.inn}/`, cert_sha256: hash }) + "\n");
+function pointAt(s, host = "127.0.0.1", port = s.inn) {
+  fs.writeFileSync(CFG, JSON.stringify({ wt_url: `https://${host}:${port}/`, cert_sha256: hash }) + "\n");
   const then = new Date(Date.now() - 3600e3);
   fs.utimesSync(CFG, then, then);
 }
@@ -321,7 +366,7 @@ function viewerOpen(variant, r, landed) {
 }
 
 // A relay per visit: its self-timing tally is the visit's, and a visit it was late for is VOID.
-async function relaysUp(rtt, tag) {
+async function relaysUp(rtt, tag, plane = {}) {
   const logs = [];
   // Real-time, so a fill's decoders on every core do not preempt the instrument.
   const relay = (args, name) => {
@@ -332,16 +377,19 @@ async function relaysUp(rtt, tag) {
   };
   const procs = SERVERS.map((s, i) => relay([
     "lab/scripts/link_impair.py", "--self-timing",
-    "--udp", `${s.inn}:${s.srv}`,
+    "--udp", `${plane.wtPort ?? s.inn}:${s.srv}`, ...(plane.wtIp ? ["--listen-ip", plane.wtIp] : []),
     ...(i || HOST === "dns" ? [] : ["--tcp", `${TCP_IN}:${TCP_SRV}`]),
     "--delay-ms", String(rtt / 2), ...RELAY_ARGS,
   ], `relay${i}`));
   if (HOST === "dns") {
     procs.push(relay([
-      "lab/scripts/link_impair.py", "--self-timing", "--udp", `${TCP_IN}:${TCP_SRV}`, "--tcp", `${TCP_IN}:${TCP_SRV}`,
+      "lab/scripts/link_impair.py", "--self-timing", "--tcp", `${TCP_IN}:${TCP_SRV}`,
+      // The transport on the page's own address and port takes UDP 443 from the page's HTTP/3.
+      ...(plane.wtIp === "127.0.0.1" && plane.wtPort === TCP_IN ? [] : ["--udp", `${TCP_IN}:${TCP_SRV}`]),
       "--delay-ms", String(rtt / 2),
     ], "relay-page"));
-    procs.push(start("python3", ["lab/page-open/stub_dns.py", "--delay-ms", String(rtt), "--h3", "h3.test"],
+    procs.push(start("python3", ["lab/page-open/stub_dns.py", "--delay-ms", String(rtt), "--h3", "h3.test",
+      ...(NGINX ? ["--a", "wt.test=127.0.0.2"] : [])],
       fs.openSync(path.join(T, `dns-${tag}.log`), "a")));
   }
   await new Promise((r) => setTimeout(r, 1000));
@@ -357,9 +405,10 @@ for (const rtt of RTTS) {
   for (let round = 0; round < ROUNDS; round++) {
     let prev = null;
     for (const { variant, server } of order(CELLS, round)) {
-      pointAt(server, HOST === "dns" ? PLANES[variant]?.wt : undefined);
+      const plane = HOST === "dns" ? PLANES[variant] : undefined;
+      pointAt(server, plane?.wt, plane?.wtPort);
       const name = label(variant, server);
-      const relaysDown = await relaysUp(rtt, `${name}-${rtt}-${round}`);
+      const relaysDown = await relaysUp(rtt, `${name}-${rtt}-${round}`, plane);
       // A fresh profile is what makes the cold variant cold: no HTTP cache, no compiled-code cache.
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), "r2p-"));
       const netlog = process.env.NETLOG

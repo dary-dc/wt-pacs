@@ -34,8 +34,14 @@ export class TransportSession extends FrameSession {
     const fill = options.fill;
     // No hash: a CA-signed certificate, verified as any page's is. docs/devices.md §4
     const pinned = certSha256 ? { serverCertificateHashes: [{ algorithm: "sha-256", value: hexToBytes(certSha256) }] } : {};
-    const transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
-    await settleWithin(transport.ready, () => transport.close(), options.dialMs);
+    let transport: WebTransport;
+    try {
+      transport = new WebTransport(fill ? openingAskUrl(wtUrl, fill) : wtUrl, pinned);
+      await settleWithin(transport.ready, () => transport.close(), options.dialMs);
+    } catch (e) {
+      // The server never reached, as against a series refused behind `ready`: the downloader may dial the WebSocket.
+      throw Object.assign(e as Error, { unreached: true });
+    }
 
     // A series refused at open is closed right behind `ready`: its code, not the stream's error. docs/WIRE.md §Refusing a series
     const bi = await transport.createBidirectionalStream().catch(async (err) => {

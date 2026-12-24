@@ -2,7 +2,7 @@
 // the fill, in the worker view, through one relay that carries both planes. WINDOW-V0-TIMED's jump.mjs, two servers
 // in place of two pages. docs/adr/stream-shape.md §Asks first.
 //
-//   PARENT_BIN=… AF_BIN=… TREE=… DIR=demo-series ID=dbts_b1-q8-g8 FORMS=LTE CELLS=J1 RUNS=7 OUT=rows.jsonl \
+//   PARENT_BIN=… AF_BIN=… (a `lab-levers` build, for A6's `--send-window-bytes`) TREE=… DIR=demo-series ID=dbts_b1-q8-g8 FORMS=LTE CELLS=J1 RUNS=7 OUT=rows.jsonl \
 //     NODE_PATH=$(npm root -g) taskset -c 0-2 node run.mjs
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";

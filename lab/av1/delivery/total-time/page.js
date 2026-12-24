@@ -50,7 +50,8 @@ async function finish(client) {
       failures.push({ i, reason: String(e?.message ?? e) });
     }
   }
-  const { resumedAt, exact: checked } = client.stats();
+  const { exact: checked } = client.stats();
+  const { resumedAt } = await client.telemetry();
   // Decode pacing: the harness reads the decoders' threads while they still exist.
   if (q.get("post")) await fetch(`${q.get("post")}filled`, { method: "POST" });
   client.close();
@@ -76,12 +77,6 @@ const client = await DownloaderClient.connect(q.get("wt"), q.get("hash"), {
     const { lastByte, decoder, decodeStart: start, decodeEnd: end } = f.info.stamps;
     frames.push({ i, page: at(), lastByte, decoder, start, end, exact: f.info.exact, path: f.info.route });
     pixels.set(i, f.bytes);
-    settled(client);
-  },
-  // A base decoded after its exact frame must not replace it: it is counted, never shown.
-  onPreview: (f) => {
-    previews.push({ i: f.frameIndex, page: at(), late: pixels.has(f.frameIndex) });
-    previewPixels.set(f.frameIndex, f.bytes);
     settled(client);
   },
   onError: (e) => {
