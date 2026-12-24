@@ -1,0 +1,77 @@
+# round 1 after
+1	1	test result: ok. 30 passed; 0 failed	28.7	204176	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	28.7	204176	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	28.7	204176	0				0		 failed: 
+# round 1 before
+1	1	test result: ok. 30 passed; 0 failed	33.0	245792	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	33.1	245792	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	33.1	245792	0				0		 failed: 
+# round 2 after
+1	1	test result: ok. 30 passed; 0 failed	31.8	235287	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	31.8	235287	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	31.8	235287	0				0		 failed: 
+# round 2 before
+1	1	test result: ok. 30 passed; 0 failed	28.6	183391	0				10		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	28.6	183391	0				9		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	28.6	183391	0				0		 failed: 
+# round 3 before
+1	1	test result: ok. 30 passed; 0 failed	30.8	236289	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	33.8	241955	0				99		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	33.8	241955	0				0		 failed: 
+# round 3 after
+1	1	test result: ok. 30 passed; 0 failed	28.6	197045	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	28.6	197045	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	28.6	197045	0				0		 failed: 
+# round 4 after
+1	1	test result: ok. 30 passed; 0 failed	30.9	235713	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	30.9	235713	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	32.6	242453	0				0		 failed: 
+# round 4 before
+1	1	test result: ok. 30 passed; 0 failed	30.9	252462	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	32.8	254546	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	32.8	254546	0				0		 failed: 
+# round 5 after
+1	1	test result: ok. 30 passed; 0 failed	30.6	273916	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	30.6	273919	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	32.6	280908	0				0		 failed: 
+# round 5 before
+1	1	test result: ok. 30 passed; 0 failed	26.6	223176	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	29.1	233993	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	29.1	233993	0				0		 failed: 
+# round 6 before
+1	1	test result: ok. 30 passed; 0 failed	26.0	191939	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	28.8	207418	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	29.9	208723	0				0		 failed: 
+# round 6 after
+1	1	test result: ok. 30 passed; 0 failed	25.1	197321	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	25.9	197900	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	25.9	197900	0				0		 failed: 
+# round 7 before
+1	1	test result: ok. 30 passed; 0 failed	26.8	236532	0				33		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	28.0	245705	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	28.0	245705	0				0		 failed: 
+# round 7 after
+1	1	test result: ok. 30 passed; 0 failed	32.5	251366	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	32.5	251366	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	32.5	251366	0				0		 failed: 
+# round 8 before
+1	1	test result: ok. 30 passed; 0 failed	25.7	209137	0				0		 failed: 
+1	2	test result: FAILED. 29 passed; 1 failed	30.3	209137	1						switch-client/src/run.rs:730:83: / run: handshake /  / Caused by: /     timed out failed: run::tests::a_frame_slower_than_the_silence_is_no_change
+1	3	test result: ok. 30 passed; 0 failed	30.3	209137	0				0		 failed: 
+# round 8 after
+1	1	test result: ok. 30 passed; 0 failed	33.6	250302	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	33.6	250302	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	33.6	250302	0				0		 failed: 
+# round 9 after
+1	1	test result: ok. 30 passed; 0 failed	34.9	260846	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	34.9	260846	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	34.9	260846	0				0		 failed: 
+# round 9 before
+1	1	test result: ok. 30 passed; 0 failed	34.7	267483	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	34.7	267483	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	34.7	267483	0				0		 failed: 
+# round 10 after
+1	1	test result: ok. 30 passed; 0 failed	30.9	220750	0				0		 failed: 
+1	2	test result: ok. 30 passed; 0 failed	30.9	220753	0				0		 failed: 
+1	3	test result: ok. 30 passed; 0 failed	33.9	227874	0				0		 failed: 
+# round 10 before
