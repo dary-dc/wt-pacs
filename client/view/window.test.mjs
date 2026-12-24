@@ -7,8 +7,13 @@ globalThis.addEventListener ??= () => {};
 Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4 }, configurable: true });
 
 const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) => setTimeout(r, 0)); };
-/** As `settle`, where no timer is due: instant decodes and an unpaused wire. */
-const drain = async () => { for (let k = 0; k < 40; k++) await new Promise((r) => setImmediate(r)); };
+/** As `settle`, where no timer is due but the messages to the downloader, each its own task: instant decodes and an unpaused wire. */
+const drain = async (w) => {
+  do {
+    await new Promise((r) => setTimeout(r));
+    for (let k = 0; k < 40; k++) await new Promise((r) => setImmediate(r));
+  } while (w.posted() > 0);
+};
 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
@@ -51,7 +56,8 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
   };
   let c;
   // Each message its own task, as between workers: called in place, an ack would overtake the want sent before it.
-  const downloader = (m) => new Promise((r) => setTimeout(() => r(globalThis.onmessage({ data: m }))));
+  let posted = 0;
+  const downloader = (m) => (posted++, new Promise((r) => setTimeout(() => (posted--, r(globalThis.onmessage({ data: m }))))));
   globalThis.Worker = class {
     postMessage(m) {
       if (m.kind === "init") queueMicrotask(() => this.onmessage({ data: { kind: "ready" } }));
@@ -83,7 +89,7 @@ async function world(tag, { n, g, budget, pauseAt = -1, decoders }) {
     dialHeld = new Promise((r) => (release = r));
     return () => ((closed = null), (dialHeld = null), release());
   };
-  return { c, wire, failed, decoded, downloader, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms), drop };
+  return { c, wire, failed, decoded, downloader, posted: () => posted, resume: () => paused?.(), decodeIn: (ms) => (decodeMs = ms), drop };
 }
 
 /** Steps `path` one frame at a time, each step's frame here before the next: the frames the wire delivered meanwhile, in order. */
@@ -284,7 +290,7 @@ test("the window held at every frame is the one promised", async () => {
         last = step;
         prev = c;
         w.c.show(c);
-        await drain();
+        await drain(w);
         const p = promised(c, n, budget, turn ? 0 : dir);
         const h = heldAt(w.c.store, c, n, dir);
         const kinds = mismatch(p, h);
