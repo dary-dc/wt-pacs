@@ -225,6 +225,10 @@ export function start(offscreen, onLost, onRestored = () => {}) {
     lost = "WebGL2 is not available";
     throw new Error(lost);
   }
+  if (gl.isContextLost()) {
+    lost = "the WebGL2 context was lost";
+    throw new Error(lost);
+  }
   prepare();
   // Pass 1 uploads the frame and windows it whole, so a side is bounded by the texture and the viewport alike.
   largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));

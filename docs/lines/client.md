@@ -26,6 +26,8 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 
+12-24: a context lost before the first paint is named as lost, not as a renderer error (`claude/painter-start-lost`, draft into `claude/release-v0`; its review owed).
+
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 **Known, not carried by a row:**
