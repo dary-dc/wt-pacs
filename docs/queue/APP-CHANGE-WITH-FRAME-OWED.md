@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 03:57 UTC
-heartbeat: 2026-12-24 05:11 UTC
+heartbeat: 2026-12-24 05:18 UTC
 by: ocy4rtqY
-outputs: claude/app-change-frame-owed 125e228af
+outputs: claude/app-change-frame-owed d42cd7d06, PR 806
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: claude/app-change-frame-owed 125e228af
 2026-12-24 03:57 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-24. Android 16 emulator, a network change with a frame on the wire, page pushed at 8bbbe845c before the counted run 51510111210 (884774e2c); dbts_a1, the cut leg through a 4 844 kbit/s token bucket on the runner's loopback (stand-in: the part is TCP to a host relay; no time is a phone's).
+- The port (c, and the part a/b share): Wi-Fi lost, the frame on the wire LOST 6 of 6 (failed as truncated, not asked again, view black; 1.000 bytes sent per byte of its twin, paid for nothing). Wi-Fi back: exact, once, 1.001.
+- The WebView's HTTP/3 (e): read from run 51294237620: a body on the wire at 40 of 40 changes, moved, 0 of 600 frames wrong, nothing asked again (stand-in page).
+- Compose (the no-web-view ways): exact 56 of 56 at both changes, 3 of 3 pairs, but 1.37-1.49 bytes sent per byte needed, the excess after Wi-Fi's return (theory: the old connection never closed).
+- iOS: not possible on the simulator.
+Fix rows appended with reviews: TRUNCATED-FRAME-OWED, OLD-SESSION-CLOSED. README cells moved in place, line doc updated. Draft PR 806 into claude/app-options.
+Gate not run here: the container lacks the WASM client's build (gate.log); comment budget and line-doc size checked by hand; CI ran the drivers.
+In plain words: Android's web view on HTTP/3 carried on; the kept page with a native part dropped the half-sent picture when Wi-Fi went and never asked again; the no-web-view app got every picture but downloaded ~40% of the series twice when Wi-Fi came back. Both are small fixes, queued.
