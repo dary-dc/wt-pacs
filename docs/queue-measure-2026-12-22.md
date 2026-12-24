@@ -118,6 +118,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-NETWORK-CALLBACK-TIMES-FIX-REVIEW (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL (appended by PHONE-PLAN-NATIVE, 12-24: the viewer shell and the app's cost have run on an emulator only) | 12-24 20:35 | — | `claude/app-shell-phone-cell` from `claude/app-client-cost` with `claude/release-v0` merged: the phone's commands, the APKs from CI; draft PR into `claude/release-v0` | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-SHELL-PHONE-CELL done | blind, §Reviews; not merged | 12-28 20:00 |
+| APP-SHELL-PHONE-CELL-FIX (appended by APP-SHELL-PHONE-CELL-REVIEW, 12-24: B1 §A5 not built, B2 other apps' web view processes in the page kept's cost and kills) | 12-24 23:55 | — | `claude/app-shell-phone-cell`, PR 844 updated | 12-28 12:00 |
+| APP-SHELL-PHONE-CELL-FIX-REVIEW (appended by APP-SHELL-PHONE-CELL-REVIEW, 12-24) | 12-24 23:55 | APP-SHELL-PHONE-CELL-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
@@ -7079,6 +7081,29 @@ Blind, §Reviews: B1, M1 and m1 to m3 closed as the findings ask, the mutants re
 ### APP-SHELL-PHONE-CELL-REVIEW
 
 Blind, §Reviews. Attack first any step where the phone's run would differ from the protocol as pushed.
+
+### APP-SHELL-PHONE-CELL-FIX (appended by APP-SHELL-PHONE-CELL-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/APP-SHELL-PHONE-CELL-REVIEW/findings.md`): B1, §A5 not built; B2, the page kept's samples and `kills`
+take every `com.google.android.webview…` process, other apps' included (measured in the dry run's rows: 7.4 % of the
+`dbts_a1` peak; 3.5–4.1 % in the counted emulator run); M1, the frames from the laptop where the plan and the brief say
+the lab host; M2, A3's table against the plan's bound, a processor bound the plan rules out, two outcomes for one result.
+*Plan, simplest first.* (1) B2: pids of the arm's prefixes alive after the force-stops and before the launch are not the
+arm's, in `sample.py`'s rows or `costs.py`; a kill by package counts only the arm's own package, the web view's processes
+by pid only; one test each, mutated; the emulator's counted ratios recomputed from their rows with the rule, said on the
+page beside the bounds that lean on them. (2) M2: one table, one outcome per result, the PSS bound named against the
+plan's 2.5 × with its reason, processor reported without a bound unless the plan is amended in the same push. (3) M1: the
+commands take the lab host's server as the plan says, or the plan's §A is corrected with the reason in the same push;
+nothing else moves. (4) B1: §A5's commands as the plan writes them (the shell as in A1, the server's UDP port dropped by
+a firewall rule added and removed by the commands, 5 visits, void when the server's lines show a QUIC session), and
+whether the shell lets the page fall back to its WebSocket, read in the code and run once on the emulator with UDP
+dropped. (5) m1, m2 if small; the dry run rerun in CI; the gate read (a push to a `claude/release-*` name, or said
+owed). *Checked by:* the dry run's rows; nothing timed quoted as a phone's. Ends with the plain-prose explanation.
+
+### APP-SHELL-PHONE-CELL-FIX-REVIEW
+
+Blind, §Reviews: B1, B2, M1, M2 closed against the findings; the new tests mutated; nothing else changed; ends "ready to
+merge: branch, commit" or fix rows.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
