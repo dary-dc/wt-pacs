@@ -48,6 +48,7 @@ export class DownloaderClient {
   #closedReason = null;
   #onFrame;
   #onError;
+  #onEnded;
   #ready;
   #resolveReady;
   #rejectReady;
@@ -71,6 +72,7 @@ export class DownloaderClient {
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
+    this.#onEnded = opts.onEnded ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The downloader is the page's, linked here by a port; the page sees its script fail. docs/client/evidence/frame-store-owner.md §3, *Built*
     this.#worker = opts.port;
@@ -83,9 +85,9 @@ export class DownloaderClient {
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone; `dialled`: the page started it (docs/client/evidence/frame-store-owner.md §3). */
   static async connect(url, certHash, opts) {
-    const { onFrame, onError, port, heldAcks, dialled, ...rest } = opts;
+    const { onFrame, onError, onEnded, port, heldAcks, dialled, ...rest } = opts;
     const config = configOf(rest);
-    const c = new DownloaderClient({ onFrame, onError, port, heldAcks });
+    const c = new DownloaderClient({ onFrame, onError, onEnded, port, heldAcks });
     try {
       if (!dialled) await startAndDial(c.#worker, url, certHash, config);
       await c.#ready;
@@ -114,6 +116,7 @@ export class DownloaderClient {
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
+    if (m.kind === "ended") return void this.#onEnded({ cause: m.cause, code: m.code });
     if (m.kind === "resumed") return void this.#resumedAt.push(now());
     if (m.kind === "recycled") return void this.#recycledAt.push(now());
     if (m.kind === "carrier") return void (this.#overWebSocket = m.overWebSocket);

@@ -1,6 +1,6 @@
 /** Telemetry: what the page already computed of this visit, sent to the host by the user's choice or the address's, and theirs to download. docs/adr/telemetry-in-production.md §8 */
 
-export const SCHEMA = 4;
+export const SCHEMA = 5;
 /** The most bytes a report's body holds, its steps cut to fit: the receiver's limit, deploy/nginx/visit-report.conf. */
 export const MOST_BYTES = 16 * 1024;
 /** Steps kept in memory; more could never fit in MOST_BYTES, each being at least 8 bytes. */
@@ -69,6 +69,36 @@ export function stepsOf(openedAt) {
   };
 }
 
+/** Breaks kept in memory: each under 40 bytes, all of them fit in MOST_BYTES beside the rest. */
+export const MOST_BREAKS = 64;
+
+/** The visit's breaks, `[atMs, cause, detail, owed, waitMs]`, waitMs null until the next picture and kept for an owed frame only: §8, `breaks`. */
+export function breaksOf(openedAt) {
+  const list = [];
+  let waiting = [];
+  let past = 0;
+  return {
+    list,
+    get past() {
+      return past;
+    },
+    add(at, cause, detail, owed) {
+      if (list.length === MOST_BREAKS) return void (past += 1);
+      const record = [Math.round(at - openedAt), cause, detail, owed, null];
+      list.push(record);
+      if (owed) waiting.push({ at, record });
+    },
+    painted(at) {
+      for (const w of waiting) if (w.at <= at) w.record[4] = Math.round(at - w.at);
+      waiting = waiting.filter((w) => w.at > at);
+    },
+  };
+}
+
+const LINK_TYPES = ["bluetooth", "cellular", "ethernet", "mixed", "none", "other", "unknown", "wifi", "wimax"];
+/** A connection's type as the report holds it: the Network Information API's word, `other` for any other, null where the browser has none. */
+export const linkTypeOf = (type) => (type === undefined ? null : LINK_TYPES.includes(type) ? type : "other");
+
 /** Whether this host keeps reports; asked once, after the first picture. */
 export const offered = (get = fetch) => get(ENDPOINT, { cache: "no-store" }).then((r) => r.status === 204, () => false);
 
@@ -103,7 +133,7 @@ export function shownAt(visit, { drawnMs, exact }) {
 const ms = (x) => (x === null || x === undefined ? null : Math.round(x));
 
 /** This visit's report so far, from the page's own state `page` and the view's last `telemetry()` (null before one): its fields, docs/adr/telemetry-in-production.md §8. */
-export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device, steps = { list: [], past: 0 } }) {
+export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device, steps = { list: [], past: 0 }, breaks = { list: [], past: 0 } }) {
   const errors = {};
   for (const e of page.errors) errors[errorCode(e)] = (errors[errorCode(e)] ?? 0) + 1;
   const { seen } = page.progress;
@@ -123,6 +153,8 @@ export function reportOf({ visit, openedAt, at, sent, page, telemetry: t, device
       packetsLost: t.link?.packetsLost ?? null, packetsSent: t.link?.packetsSent ?? null,
     },
     device,
+    breaks: breaks.list.map((b) => [...b]),
+    breaksLeftOut: breaks.past,
     steps: [],
     stepsLeftOut: steps.list.length + steps.past,
   };
