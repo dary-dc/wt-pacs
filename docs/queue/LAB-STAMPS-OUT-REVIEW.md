@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:18 UTC
-heartbeat: 2026-12-24 05:18 UTC
+heartbeat: 2026-12-24 05:21 UTC
 by: S6Evjkm8
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-24 05:21 UTC: 05:40 UTC: diff read, 7 test files rerun green, 6 mutants all killed (one by hand), scratch merge on release-v0 fb0785a0e: docs/lines/client.md 12451 bytes, over 12288 (m1). Next: gate --quick on the merged tree (/tmp/claude-0/merge), then findings and done.
 2026-12-24 05:18 UTC: claimed. Next: the brief.
 
 ## Result
