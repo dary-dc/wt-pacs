@@ -1,0 +1,55 @@
+# The check of docs/native/evidence/shared-switch-parts.md §2 on a runner whose kernel has sch_netem: every cell's 12
+# rounds of the harness's reconnect and client/native's, interleaved by the seed. Rows leave as an artifact; nothing is timed for a phone.
+name: native-shared-switch-parts
+
+on:
+  push:
+    branches: [claude/native-shared-switch-parts]
+    paths: [.github/workflows/native-shared-switch-parts.yml]  # a run is asked by changing this file
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  SEED: 20261224
+
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - run: |
+          cargo build --release -p series-server -p pack-series
+          (cd lab && cargo build --release -p switch-client)
+          mkdir bin && cp target/release/{series-server,pack-series,switch-client} bin/
+      - name: The host
+        run: |
+          sudo apt-get install -y -q iproute2 nftables >/dev/null
+          sudo modprobe sch_netem
+          mkdir -p out
+          { uname -a; nproc; grep -m1 'model name' /proc/cpuinfo; ip -V; tc -V; git rev-parse HEAD; } | tee out/host.txt
+      - name: Every cell, 12 rounds
+        run: |
+          sudo python3 lab/switch-client/first_version.py out --seed "$SEED" --rounds 12 --bin bin --arms reconnect,native || echo "exit $?" >out/failed
+          sudo chown -R "$USER" out
+          (cd lab/switch-client && { python3 first_version_rows.py ../../out >/dev/null || true; } && python3 shared_parts_rows.py ../../out) | tee out/summary.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: shared-switch-parts
+          path: |
+            out/
+            !out/series/
+            !out/key.pem
