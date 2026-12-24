@@ -76,4 +76,22 @@ fewer than 8, refutes the message rows.
 
 ## Results
 
-*Not run yet.*
+### The count (2026-12-24, at `c8e81b695`)
+
+Non-blank lines, comments included, product code only; *added* is what the key's build adds, *would go* what C
+leaves unused, named. The lab-only tallies that measure (the downloader's messages sent, +12 with the controller's
+pass-through; the server's written tally, +28) are neither.
+
+| | added | would go | §5 said | margins |
+| --- | --- | --- | --- | --- |
+| **client** | **46**: `sendWant` 16 and `ranges` 10 (`downloader.js`), three switches on the key 3; `want` 12 and the fill's arming split +3 (`frame-session.ts`); the message type 1; the lab key 1 | **142**: `serveWant`'s runs and asks 25, `fillHandlers` 26, `ask`'s hold and release 11, `forgetEnded` 10, `issueFill` 9, `addToFill` 7, `nextRun` 6, `runEnd` 6, `waitedOn` 5, `owes` 1, the state `asksInFlight`, `runs`, `ended` 5, the opening run in `connect` 5, three calls 3; `fillFrames` 17 and `endStream` 4 (`frame-session.ts`); two message types | +25, −130 | added ≤ 37: **over** (46); would go ≥ 87: within |
+| **server** | **41**: the walk and its range 20, `Command::Want`, the walk's state, its call and the `want` arm 14 (`planner.rs`); the message 5 (`fod`); its reading 2 (`server.rs`) | **117**: `planner.rs` 88 (`Fill` and its impl 27, `fill_step` 15, `fill_range` 12, the list's handling in `next` 19, the lab lever `fill_resumes` and the fill's state 11, the `Fill` and `EndStream` commands and `Next::Fill` 4); the opening list, the messages read and the lever 11 (`server.rs`); `--fill-resumes-after-asks` 9 (`lab_levers.rs`); `StreamFrames`, `EndStream`, `EndSession` 9 (`fod`) | +50, −90 | added ≤ 75: within; would go ≥ 60: within |
+| tests | 6 new (5 of the walk, 1 of the message), 67 lines; each mutated and seen to fail | 12 of `planner.rs`'s 25 tests name a list; 15 lines of `downloader.test.mjs` name `fillFrames`, `stream_frames` or `end_stream` | about 8 planner tests | |
+
+Of the client's 46, the three switches and the key (4) would not be in a product C; 42 is still over 37. **Not built,
+so not in the 46** (*read*): the opening want riding the dial (C here sends its first want after the session opens,
+where today's first list rides the address); the keep part of the *wider* preset, which C leaves unserved here and
+which times the link by a list's frames (`goodput`, set in `fillHandlers`), so it needs another timing; the WASM and
+native clients. Of the server's 41, 9 are `cfg` lines a product would not have. **Not in the 117:** the fill reader
+(`FillReader`, about 100 lines of `read_path.rs`, and its branch in the pipeline), which could go too if the walk
+read every frame by name, as it does here (the tile reader); whether it should is the read path's question.
