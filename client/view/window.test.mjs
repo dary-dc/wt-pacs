@@ -91,14 +91,18 @@ const once = (delivered) => new Set(delivered).size === delivered.length;
 const tests = [];
 const test = (name, fn) => tests.push([name, fn]);
 
-/** A 50-frame series in groups of 8 under a 15-frame budget, stepped forward once then back once: each pass puts each frame on the wire once at most. docs/client/evidence/what-a-view-asks-for.md, *M, the budget* */
+/**
+ * A 50-frame series in groups of 8 under a 15-frame budget, stepped forward once then back once: each pass puts each frame on the wire once at
+ * most, but for the frames below a window the series' end leaves no room to begin on a keyframe, fewer than a group. docs/client/evidence/nearby-window.md §2
+ */
 test("a pass over a series in groups puts each frame on the wire once", async () => {
-  const n = 50;
-  const w = await world("pass", { n, g: 8, budget: 15 });
+  const n = 50, g = 8;
+  const w = await world("pass", { n, g, budget: 15 });
   const forward = await walk(w, Array.from({ length: n }, (_, i) => i));
   const backward = await walk(w, Array.from({ length: n }, (_, i) => n - 1 - i));
+  const again = (delivered) => delivered.filter((i, k) => delivered.indexOf(i) !== k);
   assert.ok(once(forward), `forward: ${forward.length} frames on the wire for ${n} steps`);
-  assert.ok(once(backward), `backward: ${backward.length} frames on the wire for ${n} steps`);
+  assert.ok(again(backward).length < g, `backward, on the wire again: ${again(backward)}`);
 });
 
 /** A reader rocking across a group boundary holds both groups: past the first, nothing crosses the wire again. */
@@ -181,10 +185,12 @@ test("a decoder owed the rest of a wanted group takes no keyframe meanwhile", as
 /**
  * The window a reader is promised at frame `c` of `n` under a window of `w` frames, for any group length: every frame when `w` ≥ `n`; else `w`
  * frames in one run around `c`, and once the reading direction is set, ⌊(w + 1) / 4⌋ of them behind and the rest ahead, a side the series ends
- * giving its share to the other. `dir` 0 (no direction yet, or a one-step turn) promises the run and its length only. docs/client/evidence/nearby-window.md §1
+ * giving its share to the other. `dir` 0 (no direction yet, or a one-step turn) promises the run and its length only; so does reading toward
+ * the lower frames in groups (`g` > 1), where the run's lower end rests on a keyframe, and promises the next frame ahead. docs/client/evidence/nearby-window.md §1
  */
-function promised(c, n, w, dir) {
+function promised(c, n, w, dir, g) {
   if (w >= n) return { ahead: null, behind: null, total: n };
+  if (dir < 0 && g > 1) return { ahead: c > 0 ? 1 : 0, behind: null, total: w, least: true };
   if (!dir) return { ahead: null, behind: null, total: w };
   const room = { ahead: dir > 0 ? n - 1 - c : c, behind: dir > 0 ? c : n - 1 - c };
   let behind = Math.min(Math.floor((w + 1) / 4), room.behind);
@@ -205,14 +211,15 @@ function heldAt(store, c, n, dir) {
   return { here: has(c), ahead: run(by), behind: run(-by), total: [...store.keys()].length };
 }
 
-/** Each place's mismatch with the promise, named: a short window, more than the window, a split other than three ahead for one behind, frames held outside the run. */
+/** Each place's mismatch with the promise, named: a short window, more than the window, a split other than three ahead for one behind, frames held outside the run, none ahead. */
 function mismatch(p, h) {
   const out = [];
   if (!h.here) out.push("not-here");
   if (h.total < p.total) out.push("short");
   if (h.total > p.total) out.push("over");
   if (h.ahead + h.behind + 1 < h.total) out.push("strays");
-  if (p.ahead !== null && (h.ahead !== p.ahead || h.behind !== p.behind)) out.push("split");
+  if (p.least && h.ahead < p.ahead) out.push("none-ahead");
+  if (!p.least && p.ahead !== null && (h.ahead !== p.ahead || h.behind !== p.behind)) out.push("split");
   return out;
 }
 
@@ -236,7 +243,7 @@ test("the window held at every frame is the one promised", async () => {
         prev = c;
         w.c.show(c);
         await drain();
-        const p = promised(c, n, budget, turn ? 0 : dir);
+        const p = promised(c, n, budget, turn ? 0 : dir, g);
         const h = heldAt(w.c.store, c, n, dir);
         const kinds = mismatch(p, h);
         if (process.env.WINDOW_ROWS) console.log(JSON.stringify({ g, w: budget, c, dir, promised: p, held: h, kinds }));
