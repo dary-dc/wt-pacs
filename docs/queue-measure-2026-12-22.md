@@ -107,6 +107,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | TRUNCATED-FRAME-OWED-FIX-REVIEW | 12-24 06:30 | TRUNCATED-FRAME-OWED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/old-session-closed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
+| IDLE-SESSION-REDIAL (appended by OLD-SESSION-CLOSED, 12-24) | 12-24 06:25 | — | `claude/idle-session-redial`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| IDLE-SESSION-REDIAL-REVIEW | 12-24 06:25 | IDLE-SESSION-REDIAL done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL-REVIEW | 12-24 02:16 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
 | WANT-MESSAGE-TRIAL-FIX (appended by WANT-MESSAGE-TRIAL-REVIEW, 12-24: B1 C's re-sends are the server's bytes ahead and the want naming frames on their way, C not at its best; M1) | 12-24 06:20 | — | `claude/want-message-trial`; page, rows; PR 812 updated | 12-28 20:00 |
@@ -5689,6 +5691,25 @@ by:* a core test that a network word leaves one connection open after the grace 
 change pairs rerun with `lab/app-change-frame/compose_change.sh`, 3 pairs: change ÷ twin at most 1.06; the gate.
 
 ### OLD-SESSION-CLOSED-REVIEW
+
+Blind, §Reviews.
+
+### IDLE-SESSION-REDIAL (appended by OLD-SESSION-CLOSED, 2026-12-24)
+
+*From* `docs/native/evidence/old-connection-after-change.md` §Counted run, *Beside the question* (PR 813): in every plain
+twin the idle session ends by QUIC's idle timeout and the trial core (`sessions`, the same loop in `lab/compose-app/core`,
+`lab/rn-app/core`, `lab/flutter-app/core`) dials again at once, every 30.5 s, each new connection 10–12 datagrams, asked
+nothing, ended by the server as "accept control bidi: timed out": a handshake every 30 s the server pays for a reader
+who is not reading. *Plan, simplest first.* (a) After a session ends, dial again only once the want holds a frame not
+held (the loop waits on `want.changed()`); (b) keep the one session with quinn's keep-alive (`TransportConfig::keep_alive_interval`
+under the idle timeout) in `client/native/src/transport.rs`. Theory: (a) costs nothing idle and a handshake on the next
+ask; (b) one small packet each way per interval and no handshake. Decided by the reader: the next ask's wait after 60 s
+idle, (a) against (b), on the emulator interleaved, behaviour only (no time quoted as a phone's); the simpler wins a tie.
+*Checked by:* a core or `native-client` test that an idle viewer makes no new connection in 3 idle timeouts (mutated:
+the old loop fails it) and the next ask is answered; Compose's plain visits rerun with `.github/workflows/change-old-connection.yml`'s
+`sessions.py`: no "accept control bidi: timed out" session; the gate.
+
+### IDLE-SESSION-REDIAL-REVIEW
 
 Blind, §Reviews.
 
