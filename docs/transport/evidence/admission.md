@@ -287,8 +287,12 @@ place at its upgrade request, by that address (400 naming none, 503 past the bou
 exempting nginx's address from the per-address bound was simpler in code but leaves one reader free to take all 256
 places; this one keeps the bound per reader and adds a flag, a header read and a second point where a place is taken.
 What it moves: behind the proxy a place is taken after TLS, not before it, so TLS handshakes in flight are bounded by
-nginx's upstream connections rather than by the 256. Tests, each mutated: `behind_a_proxy_each_named_reader_is_bounded_by_its_own_address`
-and `a_named_reader_is_ignored_unless_behind_a_proxy` (`server.rs`); `OnlyATunnelledServerTakesTheReaderFromItsProxy`
+nginx's upstream connections rather than by the 256. *Theory*, not measured: the bound is the nginx image's default
+`worker_connections 1024` per worker (`worker_processes auto`, one per CPU; read from the pinned
+`nginx:1.29-alpine-slim` image's `/etc/nginx/nginx.conf`), two connections a tunnel, each held at most the server's
+10 s handshake deadline (`websocket.rs` `HANDSHAKE`). Tests, each mutated:
+`behind_a_proxy_each_named_reader_is_bounded_by_its_own_address`,
+`a_named_reader_is_ignored_unless_behind_a_proxy` and `a_named_reader_takes_no_place_unless_behind_a_proxy` (`server.rs`); `OnlyATunnelledServerTakesTheReaderFromItsProxy`
 (`deploy/compose_test.py`). The origin check is unchanged (its test, `a_page_from_another_origin_is_refused_on_both_wires`, untouched and green).
 
 **Scope.** Docker compose on a GitHub runner, one runner address and one container address; nginx's `$remote_addr` is

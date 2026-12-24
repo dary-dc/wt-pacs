@@ -314,7 +314,10 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   dial naming none and 503 past the bound, which nginx passes on. The flag trusts every dial on the listener, so it is
   given only where nothing but nginx reaches TCP 4433: not to `exact` (TCP 4434 published), not under `compose.host.yml`
   (`compose_test.py`). The place is taken after TLS, so dials in TLS at once are bounded by nginx's upstream connections,
-  not the server's 256. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
+  not the server's 256. *Theory*, not measured: the bound is the nginx image's default `worker_connections 1024` per
+  worker (`worker_processes auto`, one per CPU; read from the pinned `nginx:1.29-alpine-slim` image's
+  `/etc/nginx/nginx.conf`), two connections a tunnel, each held at most the server's 10 s handshake deadline
+  (`websocket.rs` `HANDSHAKE`). The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
   `WS_UPSTREAM` is emptied and `WS_URL` is `deploy/.env`'s, empty but with `WT_PORT=443` (§The transport on UDP 443). web, published from Docker's bridge, cannot reach a server bound on the host's
   `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
