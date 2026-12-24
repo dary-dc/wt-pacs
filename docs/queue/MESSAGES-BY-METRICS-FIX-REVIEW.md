@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 22:11 UTC
-heartbeat: 2026-12-24 22:14 UTC
+heartbeat: 2026-12-24 22:16 UTC
 by: 2wDMGes3
-outputs: (none yet)
+outputs: claude/work-ledger, 1efc8ffbd, findings for PR 826
 
 ## Plan
 
@@ -20,3 +20,10 @@ Ends "ready to merge: branch, commit" or fix rows appended. Nothing run beyond c
 2026-12-24 22:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of `docs/design/protocol-metrics.md` at `26fc4090f` (PR 826 into `claude/ideal-protocol`), not merged; findings in `docs/queue/MESSAGES-BY-METRICS-FIX-REVIEW/findings.md` (1efc8ffbd on the ledger). Nothing measured.
+Holds: only the page and its line doc changed; scratch merge onto `claude/ideal-protocol` 68db0d66a clean, line docs within size; the quinn 0.11.11 `stopped()` quote verbatim (source); every slowest step, sum and ratio recomputed from `lab/want-message/rows/best.jsonl` by its `summary.py`, the 18 K/T cells, and the whole-series ranges by the product's `wantOrder` (1 998 at 2 000, largest fit 1 026, 2 or 3 lists) (derived). The first review's B2 and B3 are closed.
+B1 (stopped(), attack first): no frame is lost for good, but the rescue the page names for a frame let go and named again while still unacknowledged is the 3 s stall, which in the product moves the session to the WebSocket on an unmoved network (`downloader.js` `watch`/`lost`, `fallback` set for the `ts` client, read); a still reader whose last owed frame is the one let go sends no next want under §6's loop (theory).
+B2 (the recommendation): rescored by the slowest step, the measured best on r150 is A held (A+, 1.2 s against 2.7–3.1 s unheld), yet the page keeps A unheld without saying why; and its claim that theory gives the unbuilt list the held step contradicts its own §3.2 (the slow unheld steps unexplained).
+Minors n1–n3 in the findings. Fix rows appended: MESSAGES-BY-METRICS-FIX-2 and its review. MESSAGES-LIST-OR-RANGES unaffected.
+For the owner: the corrections hold up and the arithmetic checks. Your list still loses no image for good, but in one rare case (an image thrown away and asked again within a round trip) the page as it works today would wait three seconds and then switch the whole session to the slower WebSocket connection. And by the page's own new yardstick, the longest single wait, today's messages with the server held back did best on the slow link; the page should say why it still keeps them unheld.
