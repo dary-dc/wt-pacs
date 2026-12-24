@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:33 UTC
-heartbeat: 2026-12-24 04:56 UTC
+heartbeat: 2026-12-24 05:06 UTC
 by: VuZJvVTZ
 outputs: claude/nearby-play-time, a319aa9a8
 
 ## Resume
 
+2026-12-24 05:06 UTC: campaign running, 35 of 64 runs landed (rows.jsonl uncommitted while it appends); next: summary, result, design.md line, line doc
 2026-12-24 04:56 UTC: campaign running (64 runs, 17 landed and pushed at a319aa9a8); if stalled: restart serve.sh then campaign.sh into a new rows file for the rounds missing; next: summary, result section, design.md line, line doc
 2026-12-24 04:56 UTC: campaign running (64 runs, 17 landed and pushed at a319aa9a8); if stalled: restart serve.sh then campaign.sh into a new rows file for the rounds missing; next: summary, result section, design.md line, line doc
 2026-12-24 04:46 UTC: protocol pushed at 5de9c9e34 (docs/client/evidence/play-outruns-decode.md); next: the 64 counted runs, hosts: lab/viewer/play-lag/serve.sh /home/user/data/series dbts_b1 /home/user/release (release worktree at 8d8f81d40; series by scripts/demo-series.sh from dbts_b1), then lab/viewer/play-lag/campaign.sh docs/client/evidence/raw/play-outruns-decode/rows.jsonl; summary.py reads them
