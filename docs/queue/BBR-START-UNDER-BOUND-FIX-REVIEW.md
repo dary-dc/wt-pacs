@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:42 UTC
-heartbeat: 2026-12-24 05:45 UTC
+heartbeat: 2026-12-24 05:46 UTC
 by: uypU7Sa7
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Decides: whether PR 803 (`claude/bbr-bound-first-round`) and PR 785's §8 correc
 
 ## Resume
 
+2026-12-24 05:46 UTC: Draft quotes verbatim (date is 2 Nov 2026, not 11-18); bursts.py/recompute.py reproduce every corrected §8 number. Next: gate on both tips (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/BBR-START-UNDER-BOUND-FIX-REVIEW/gate-*.log), line-doc size on scratch merges, findings.
 2026-12-24 05:45 UTC: Tests fail on parent; 4 of 5 mutants caught, e_strict_floor survives (docs/queue/BBR-START-UNDER-BOUND-FIX-REVIEW/mut.txt). Next: draft quote check, bursts.py/recompute.py on run rows vs §8, gate steps.
 2026-12-24 05:43 UTC: Plan pushed; diffs read (code: loss_bound.rs + transport-conclusions.md §1 + line doc; page: 6cf1d9535). Next: cargo test loss_bound on 5d1453d3a and on parent with the new tests (git checkout origin/claude/release-v0 -- server/src/transport/loss_bound.rs keeping tests), mutants, then bursts.py/recompute.py on the run rows.
 2026-12-24 05:42 UTC: claimed. Next: the brief.
