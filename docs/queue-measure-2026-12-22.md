@@ -7,7 +7,7 @@ a review ends "ready to merge: branch, commit"; a review's blockers append their
 
 Closes 2026-12-29 23:59 UTC.
 
-Starter woken: 2026-12-23 23:53 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
+Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the ready rows; GitHub's own timer fires hours late).
 
 ## Rules of this file
 
@@ -34,6 +34,24 @@ Starter woken: 2026-12-23 23:53 UTC (a push that changes this line starts the re
 
 | row | not before | needs | output | latest |
 | --- | --- | --- | --- | --- |
+| SAFARI-DRAWS-RELEASE (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/safari-draws-release`, rows and a verdict; no product change | 12-24 12:00 |
+| SAFARI-DRAWS-RELEASE-REVIEW | 12-24 00:14 | SAFARI-DRAWS-RELEASE done | blind, §Reviews; not merged | 12-24 16:00 |
+| REPORTS-IN-SERVER-DESIGN (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/reports-in-server`, the ADR proposed, a draft PR | 12-24 12:00 |
+| REPORTS-IN-SERVER-DESIGN-REVIEW | 12-24 00:14 | REPORTS-IN-SERVER-DESIGN done | blind, §Reviews; not merged | 12-24 16:00 |
+| MAIN-BY-PR-BUILD (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/main-by-pr`, a draft PR into `claude/release-v0` | 12-25 12:00 |
+| MAIN-BY-PR-BUILD-REVIEW | 12-24 00:14 | MAIN-BY-PR-BUILD done | blind, §Reviews; not merged | 12-26 12:00 |
+| NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 12-24) | 12-24 00:14 | — | `claude/native-shared-switch-parts`, a draft PR | 12-27 12:00 |
+| NATIVE-SHARED-SWITCH-PARTS-REVIEW | 12-24 00:14 | NATIVE-SHARED-SWITCH-PARTS done | blind, §Reviews; not merged | 12-28 12:00 |
+| RELEASE-GATHER-5 (the coordinating session, 12-24) | 12-24 00:14 | RELEASE-GATHER-4-REVIEW done | `claude/release-gather-5`, a draft PR | 12-26 12:00 |
+| RELEASE-GATHER-5-REVIEW | 12-24 00:14 | RELEASE-GATHER-5 done | blind, §Reviews; not merged | 12-26 20:00 |
+| VISIT-RECORDS-SWITCHES (the coordinating session, 12-24) | 12-24 04:00 | REPORTS-IN-SERVER-DESIGN done | `claude/visit-records-switches`, a draft PR into `claude/release-v0` | 12-26 12:00 |
+| VISIT-RECORDS-SWITCHES-REVIEW | 12-24 04:00 | VISIT-RECORDS-SWITCHES done | blind, §Reviews; not merged | 12-27 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 12-24) | 12-24 04:00 | — | `claude/app-change-frame-owed`, a draft PR | 12-28 12:00 |
+| APP-CHANGE-WITH-FRAME-OWED-REVIEW | 12-24 04:00 | APP-CHANGE-WITH-FRAME-OWED done | blind, §Reviews; not merged | 12-29 12:00 |
+| WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 08:00 | — | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
+| WANT-MESSAGE-TRIAL-REVIEW | 12-24 08:00 | WANT-MESSAGE-TRIAL done | blind, §Reviews; not merged | 12-29 12:00 |
+| SIMPLIFY-SEARCH-12-24 (the coordinating session, 12-24) | 12-24 08:00 | RELEASE-GATHER-5-REVIEW done | `claude/simplify-search-1224`, one page | 12-27 12:00 |
+| SIMPLIFY-SEARCH-12-24-REVIEW | 12-24 08:00 | SIMPLIFY-SEARCH-12-24 done | blind, §Reviews; not merged | 12-28 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | ONE-DOWNLOADER-RECOUNT (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/one-downloader-trial`, PR 771 updated | 12-27 12:00 |
@@ -5282,5 +5300,128 @@ applies a `diff --git`-headed patch into a directory under `target/` through the
 `claude/release-v0`'s script; mutated by removing the line.
 
 ### PATCH-APPLY-SILENT-FIX-REVIEW
+
+Blind, §Reviews.
+
+### SAFARI-DRAWS-RELEASE (the coordinating session, 2026-12-24)
+
+*Decides:* whether the next release may go to a host that Safari readers open. RELEASE-GATHER-3's stand-in for Safari (WebKit on Linux) took
+every frame and could not draw. *Plan, simplest first.* On GitHub's macOS runners, by the harness of the Safari rows already run
+(`docs/queue/SAFARI-*.md`), Safari itself at each version the runners hold, opens a committed series at `claude/release-gather-4`'s tip
+(PR 782), with WebTransport where that Safari has it and over the WebSocket: every frame exact and drawn, a jump, a return from another
+tab. Named by version: 26.0 to 26.3 if a runner has one, else say none does. *Outcomes:* draws at every version, the release is fit for
+Safari; a failure is traced to the release or to the fixture (the runners' virtual GPU) before it is called a fault. Not a phone.
+
+### SAFARI-DRAWS-RELEASE-REVIEW
+
+Blind, §Reviews.
+
+### REPORTS-IN-SERVER-DESIGN (the coordinating session, 2026-12-24)
+
+*The owner, 2026-12-24:* nginx should serve files only, and user data be received and controlled by our server; is an endpoint of the
+server's, a REST one perhaps, the right shape? *Decides:* where a visit report is received and kept. *Plan.* Nothing built. The ADR
+(`docs/adr/telemetry-in-production.md` §4, §9, PR 570) judged again under this goal, from zero, each option at its best and in one frame
+(what runs, what the page does, what a host must open, what is lost when the page closes, the native client, lines added and removed,
+what a stranger can do to it): (1) `POST` of one report to the server's own HTTPS listener on TCP 4433, the one the WebSocket uses, its
+answer 204; (2) the session's own stream, whose loss at a page closed is the reason it was refused: read again what `sendBeacon` and
+`fetch` with `keepalive` promise at `pagehide` in the three engines against a stream's write; (3) nginx handing the request to the
+server; (4) a receiver program of its own; (5) nginx as today (PR 772's form). For (1), read and name: whether one HTTP/1.1 library
+(`hyper`, in the lock file already) can serve both the `POST` and the WebSocket's upgrade in fewer lines than two paths; the origin rule
+and the admission bound the listener has; a beacon to another port of the same host (no preflight for text, the page's CSP and
+isolation headers); that the page learns the address from the transport file the server writes, so a host that keeps none offers none and
+the `GET` that asks goes away; validation by type in place of the regular expressions; one file a day, written by one task off the
+sessions' loop; what a reader whose network lets only 443 pass loses, and how a host that wants those says so. What leaves nginx and the
+entrypoint, counted. The switch, step by step, with the reports already kept untouched. Which later data would use the same door
+(an exactness failure's report, `docs/adr/exactness-in-production.md` §5) and which would not. A recommendation the owner can answer yes or no.
+
+### REPORTS-IN-SERVER-DESIGN-REVIEW
+
+Blind, §Reviews.
+
+### MAIN-BY-PR-BUILD (the coordinating session, 2026-12-24)
+
+*The owner, 2026-12-24:* `main` should move by a pull request, not by a push. *Decides:* whether it can, the images included. *Plan.* The
+reviewed design `docs/deploy/evidence/main-by-pr.md` (PR 578, `558d88bbf`), its option (b), as written: a job that runs when `main` moves
+and, where `main`'s tree equals the release commit's whose images exist, gives those images `main`'s commit as a second name; where it
+does not, it fails and says which. No image is rebuilt. The ruleset's change (a pull request required, the merge type "merge") is the
+owner's click: the exact settings, one line each, in the PR's body. Shown on throwaway names, never on `main` nor on the released tags.
+Checked by: equal trees copied, unequal refused, a missing image refused, each mutated.
+
+### MAIN-BY-PR-BUILD-REVIEW
+
+Blind, §Reviews.
+
+### NATIVE-SHARED-SWITCH-PARTS (the coordinating session, 2026-12-24)
+
+*Decides:* nothing between moving and reconnecting; it builds what both need, so that the choice costs less later.
+`docs/native/evidence/switch-cases.md` (PR 762) counts seven parts both orders share: the dial, the asks owed asked again, the silence rule and
+the rest it names. *Plan, simplest first.* Those seven in `client/native`, from `claude/native-nearby-depth` (PR 778, which holds the trial and
+the start fix), taken from `lab/switch-client` where they are proven, no more. *nearby*'s frames held ahead as they are. What each order would
+add on top, in lines, once the shared parts exist. Checked by: each part's test mutated; the trial's emulated switches run on `client/native`
+itself: every frame exact, none missed, the wait against the harness's rows. No phone. Nothing in the browser's client changes.
+
+### NATIVE-SHARED-SWITCH-PARTS-REVIEW
+
+Blind, §Reviews.
+
+### RELEASE-GATHER-5 (the coordinating session, 2026-12-24)
+
+*Decides:* whether the reviewed simplifications go in as one batch. From `claude/release-gather-4`'s tip: PR 750 (`c359e3427`, the wire's
+asks trimmed), PR 751 (`e7fc1e539`, the page messages nobody reads), PR 752 (`e51f8915c`), PR 760 (`aea4cd3fa`), and the deploy pages PR 758 and
+PR 769 at their tips; nothing else. A conflict that asks for a choice of behaviour leaves its branch out, named. The Result: lines and message
+kinds removed, client and server apart. Checked and written as RELEASE-GATHER-4. Not merged.
+
+### RELEASE-GATHER-5-REVIEW
+
+Blind, §Reviews.
+
+### VISIT-RECORDS-SWITCHES (the coordinating session, 2026-12-24)
+
+*Decides:* reconnect first or move first, by how often each case happens: `docs/native/evidence/switch-cases.md` §2 has one 2016 study and
+seven cells "not known", and names this record as what would tell. *Plan, simplest first.* In the report a user chose to send, one short
+list: each end of a session or change of network with its time, its cause as the page can know it (the close's code, silence, `online`/`offline`,
+the connection type's change, a return from hidden with the time away), whether a frame was owed, and the wait until the next picture. Within
+the report's 16 KiB. The ADR's §8 names each field; no address, no network name. What a page cannot tell from another cause is said as such.
+Checked by: the emulated drops of `viewer-across-drops` each give the right cause; each field mutated. Whether users are asked their yes again
+is the owner's: say what changed in the words they agreed to.
+
+### VISIT-RECORDS-SWITCHES-REVIEW
+
+Blind, §Reviews.
+
+### APP-CHANGE-WITH-FRAME-OWED (the coordinating session, 2026-12-24)
+
+*Decides:* what is still owed in the app routes' frame (`docs/app/README.md`, *not known, the cheapest settlement*): every way was seen at a
+network change with nothing left to fetch. *Plan.* On the Android 16 emulator, the change made while a frame is on the wire, for the ways
+whose trials exist: the page kept with the port, the scheme's or loopback's part, the WebView's own HTTP/3, Compose (it stands for the ways
+with no web view, one Rust session under all three). Each: the frame arrives exact, once; what the reader would see meanwhile; the bytes sent
+again. Behaviour, no ranking by an emulator's times. The table's cells then moved in place. iOS: said not possible on a simulator, once.
+
+### APP-CHANGE-WITH-FRAME-OWED-REVIEW
+
+Blind, §Reviews.
+
+### WANT-MESSAGE-TRIAL (the coordinating session, 2026-12-24)
+
+*Decides:* whether the messages proposal's C (`docs/design/protocol.md`, PR 763) is as small in code as it says; the team decides the
+messages, this gives them a real count in place of a derived one. *Plan, simplest first.* Under a lab key, from `claude/release-v0`'s tip: the one
+`want` message, the server walking it and remembering what it sent, `request_frame` kept; the downloader's translation into asks and runs not
+used under the key. Counted: lines added, lines that would go, client and server apart. Then a jump, a turn back and a steady scroll on
+two links, interleaved with today's: the wait, messages and bytes up, bytes as sent per byte needed. A page with its margins pushed before
+the count. No default changes. If the owner chooses one downloader meanwhile, say in one paragraph how the exact frames sit in it.
+
+### WANT-MESSAGE-TRIAL-REVIEW
+
+Blind, §Reviews.
+
+### SIMPLIFY-SEARCH-12-24 (the coordinating session, 2026-12-24)
+
+*Decides:* the next simplifications of the product, by design and not by patches. *Plan.* From zero at `claude/release-gather-5`'s tip, reading the
+census of the surface (PR 677) and the names' proposal (PR 688) only afterwards: each program and module in one line (what it is for, what
+would break without it), then the parts that exist for a need no longer there, two mechanisms that do one job, settings no deployment sets,
+messages nobody reads. Ranked by parts removed at run time first, lines second, risk third; the five best each with its design in ten
+lines, its test, and what it would cost a reader. One page; nothing built.
+
+### SIMPLIFY-SEARCH-12-24-REVIEW
 
 Blind, §Reviews.
