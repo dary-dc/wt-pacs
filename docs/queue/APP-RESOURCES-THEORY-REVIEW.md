@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 21:39 UTC
-heartbeat: 2026-12-24 21:39 UTC
+heartbeat: 2026-12-24 21:42 UTC
 by: asUHr88o
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blocker: a claim the page's own sources contradict, a sum that does not close, a
 
 ## Resume
 
+2026-12-24 21:42 UTC: 2026-12-24 21:42 UTC: plan pushed; rows recomputed (all medians, K/C 1.707, D1 hold; outside-frames after 2.78 not 2.7); code reads checked; most §Sources quotes are nowhere else in the repo (the page says they are in raw §8-9): checking them on the web. Next: findings.md in docs/queue/APP-RESOURCES-THEORY-REVIEW/ on the ledger, then done.
 2026-12-24 21:39 UTC: claimed. Next: the brief.
 
 ## Result
