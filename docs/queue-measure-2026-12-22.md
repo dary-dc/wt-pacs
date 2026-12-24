@@ -84,6 +84,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | PHONE-SWITCH-FRAMES-OWED-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | PHONE-SWITCH-FRAMES-OWED done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-NETWORK-CALLBACK-TIMES (appended by PHONE-PLAN-NATIVE, 12-24: `D_os` has no row and sets the native nearby depth) | 12-24 20:35 | — | `claude/app-network-callback-times` from `claude/release-v0`: an Android logger, its page, an emulator behaviour run; draft PR into it | 12-27 12:00 |
 | APP-NETWORK-CALLBACK-TIMES-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-NETWORK-CALLBACK-TIMES done | blind, §Reviews; not merged | 12-27 20:00 |
+| APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24: B1 a move to no network counted unheard; M1 the clock join unchecked) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-REVIEW done | `claude/app-network-callback-times-fix` from `claude/app-network-callback-times` 33bb68470, a draft PR into it | 12-27 20:00 |
+| APP-NETWORK-CALLBACK-TIMES-FIX-REVIEW (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 12-24) | 12-24 22:15 | APP-NETWORK-CALLBACK-TIMES-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL (appended by PHONE-PLAN-NATIVE, 12-24: the viewer shell and the app's cost have run on an emulator only) | 12-24 20:35 | — | `claude/app-shell-phone-cell` from `claude/app-client-cost` with `claude/release-v0` merged: the phone's commands, the APKs from CI; draft PR into `claude/release-v0` | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | APP-SHELL-PHONE-CELL done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
@@ -6942,6 +6944,16 @@ Blind, §Reviews. Attack first whether a round the rule calls valid can still ha
 ### APP-NETWORK-CALLBACK-TIMES-REVIEW
 
 Blind, §Reviews. Attack first whether the two clocks are the same clock.
+
+### APP-NETWORK-CALLBACK-TIMES-FIX (appended by APP-NETWORK-CALLBACK-TIMES-REVIEW, 2026-12-24)
+
+*Found:* `docs/queue/APP-NETWORK-CALLBACK-TIMES-REVIEW/findings.md` B1, M1, m1 to m3. *Decides:* whether the reader can be run on the phone's sitting as pre-registered.
+*Plan, simplest first.* (1) B1: for a move to no network, the default `onLost` within `LOSS_BEFORE_S` before the line counts as heard (its `d_os_s` may be negative), kept out of `k`; nothing else in `switches()` changes. (2) M1: one check, no flag: the reader voids the sitting ("the log's clock is not the app's wall clock") when a `clock` row's logcat stamp minus its `wall_ms` is outside 0 to a few ms (the emulator's 111: 0 to 1 ms); the test's `app()` gives the logcat stamp a delay so the app's own read is what `D_os` uses; the page's §On the phone records `ro.build.version.sdk`, `persist.logd.timestamp` and `ro.logd.timestamp`, and cites Android 11's `android_log_clockid()` beside main's `CLOCK_REALTIME`. (3) m1 and m2 in the page in place (the second line is system_server's; `D_os` is anchored on the first line, the gap to the second printed by the reader); m3's three mutants killed by a test each. The page's decision, prediction and table do not change; the emulator rows are read again, not rerun.
+*Checked by:* each new test fails on `33bb68470` and on its mutant. Ends with the plain-prose explanation for the owner.
+
+### APP-NETWORK-CALLBACK-TIMES-FIX-REVIEW
+
+Blind, §Reviews: B1, M1 and m1 to m3 closed as the findings ask, the mutants redone, the page's decision unchanged, nothing else changed.
 
 ### APP-SHELL-PHONE-CELL (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
