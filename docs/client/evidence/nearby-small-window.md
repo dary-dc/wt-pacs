@@ -98,10 +98,20 @@ another" is read, not measured: the store and the paint key every frame by its i
   designed: one group alone would let the reader's own group go at every boundary. At the default window this is at most
   one frame over the 256 MiB (`dbts_b1`: 15 frames fit, 16 held, 17 MB a frame, *derived*).
 * *The test harness.* `client/view/window.test.mjs` called the downloader in place, so an ack could overtake the want
-  sent before it, which between workers it cannot (`consumer.js` posts both on one port). So called, a burst of steps
-  re-asked a group from its keyframe (frames 32–38 twice); with each message its own task it does not, in the harness
-  and in all 40 runs. Fixed on this branch: the harness's messages are tasks, and *a burst of steps faster than the
-  frames land fetches no frame twice* fails on the old harness and on a downloader that ends its run at every want.
+  sent before it; a burst of steps so called re-asked a group from its keyframe (frames 32–38 twice). The harness's
+  messages are now tasks, as between workers. **Corrected 2026-12-24** (the fix review): this page said the burst test
+  *fails on the old harness*; the review measured it passing there, 5 of 5, and under every faster burst it tried, and
+  its one mutant is killed by an older test. The test is removed; the re-ask it meant is the next item's.
+* *A want held by a dial* (found by the review, reproduced by the fix). The downloader set a `want` only after `await
+  live()`, while an `ack` is handled at once. Whenever `live()` waits (a session resuming after a silence, a network
+  change, a re-dial), acks sent after a want are applied before it, and the want then asks again the frames they let
+  go. *Measured, Node harness:* steps while the re-dial is held, decodes at 20 ms: frame 16 on the wire twice at W = 16
+  on `2ef69c294`; with the dial not held it passes, so the dial is the cause. **Fixed** (`client/transport/downloader.js`,
+  `command`): the want is set at once, in its place among the acks, and only its serving waits on the session.
+  Tests: *a want held by a re-dial asks no acknowledged frame again* (fails on `2ef69c294`) and *a want held by a
+  re-dial is served once the session is back* (kills the mutant that sets the want but serves it only at the next want).
+  A browser's order is the harness's (each message a task); no browser run holds a dial, so the fault is not shown
+  there, nor whether the owner's report is this.
 
 **As designed, and may look wrong to a reader.** At G 8 the window is whole groups, so how much is ready behind depends on
 the place in the group (reading forward, *derived* from `wantOrder` and `decodedCount`):
@@ -128,3 +138,22 @@ network. Two things can look like faults and are not: with pictures coded in gro
 whole groups (so a "small" window can hold more than asked), and right after entering a new group nothing behind you is
 kept, so the first step back waits a moment. We could not reproduce "not working correctly": the series, the device
 and the movement where you saw it would let the next run aim at it.
+
+## Rerun: the exact series over the slow link (pre-registered 2026-12-24, by the fix's session, before its first run)
+
+**Decides.** Whether *nearby* still fetches each frame once and holds the decoded part when frames land slower than the
+steps, which the first runs did not reach (their slow arm's frames crossed in about 15 ms). A frame twice, a held set not
+the decoded part, or a frame left coming is a fault: a failing test and its fix, or its own row. None: the verdict's scope
+gains a link slower than the steps, for this series.
+
+**Fixture and hosts.** As §Protocol, the exact series `usb_cine` (HTJ2K, G 1, 4 995 047 bytes) alone, now also through
+`serve.sh`'s link (8768: 4 Mbit/s, 20 ms each way, WebTransport). Built on this branch at the fix (`client/transport/downloader.js`
+as *A want held by a dial* says). One cloud container, headless Chromium; behaviour and order only.
+
+**Arms.** Windows 4 and 16, `?client=ts`, each twice, in `order.py exact-slow-link`'s order (seed 20261224); each run is
+§Protocol's, by the same `run.mjs`, into `rows/2026-12-24-exact-slow-link.jsonl`.
+
+**Predictions (*derived*).** A frame is 78 kB (4 995 047 / 64), about 156 ms on the link: slower than the slow scroll's
+150 ms a step and far slower than the fast keys, so the link falls behind. P1 to P4 hold as in §Protocol: held = decoded
+part after every gesture, nothing coming, each frame once a run (64 less the opening's window), no failure. P6, many
+steps over 50 ms (a reader waits on the link), none quoted as a reader's time. **Refuted by** any row breaking P1 to P4.
