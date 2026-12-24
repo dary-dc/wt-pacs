@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (the native decision written). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (the native decision corrected after its review). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -30,8 +30,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 * **The native decision** (2026-12-24): [`../app/decision.md`](../app/decision.md), each step's pros and cons, theory
-  first; `claude/native-transport-decision`, a draft PR into `claude/app-options`; its blind review next. What it owes
-  on a phone is its §Owed.
+  first; `claude/native-transport-decision`, PR 823, a draft into `claude/app-options`; reviewed, corrected in place
+  (iOS's page on one thread, noticing net of Android's `change`), its fix review next. What it owes on a phone is its
+  §Owed.
 
 ## Owed
 
