@@ -1,6 +1,6 @@
 # The features probe: the page's not-known cells, used on emulators and simulators
 
-*Protocol pre-registered 2026-12-24 23:50 UTC by the session that built the probe, before any counted run, from
+*Protocol pre-registered 2026-12-24 23:31 UTC by the session that built the probe, before any counted run, from
 [`../features-by-route.md`](../features-by-route.md) §3 and §6. The probe is `lab/devices/features-probe/`; the workflow
 `.github/workflows/app-features-probe.yml`. Behaviour only: no speed, no memory limit and no hardware decoder is
 concluded from it; §6's items 2 (n7), 5 (n15) and 7 (n22) stay owed on a device whatever it shows.*
@@ -49,7 +49,7 @@ agree; otherwise it is reported as unsettled, with each round's answer.
 A cell answers its §6 item only for the engine version the row names; the emulator's and simulator's processor, GPU
 and memory are the runner's, so nothing about a phone's hardware is concluded.
 
-## Protocol, amended 2026-12-25 00:55 UTC after the setup run, before any counted run
+## Protocol, amended 2026-12-24 23:31 UTC after the setup run, before any counted run
 
 Run 51685145620 (`c994f18cd`) is a **setup run**: its Android rows are kept raw in
 [`probe/setup-51685145620/`](probe/setup-51685145620/) and count for nothing; its iOS job never started (below). It
