@@ -1,0 +1,24 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+== gate stopped at prerequisites: wasm-pack absent in this container (not installed, by the procedure step 6); the steps below run by hand on ad5196b11
+-- node client/paint/voi.test.mjs
+voi: 15/15 passed
+exit 0
+-- node client/paint/paint-worker.test.mjs
+paint-worker: 3 passed
+exit 0
+-- node client/view/view-worker.test.mjs
+view worker: 4/4 passed
+exit 0
+-- node client/view/view.test.mjs
+view: 17/17 passed
+exit 0
+-- node client/view/depth-cut.test.mjs
+depth-cut: ok
+exit 0
+-- node client/view/controller.test.mjs
+controller: 82/82 passed
+exit 0
+-- comment budget
+comment budget ok
