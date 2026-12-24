@@ -881,6 +881,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SWITCH-CLIENT-SLOW-LINK-LOADED done | blind, §Reviews; not merged | 12-29 20:00 |
 | VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24: B1 the page kept on an iPhone is relaxed and single-threaded, its decode cost unowed; B2 noticing weighed without Android's `change` and the client's dial on it) | 12-24 21:15 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 
 ## The phone: one sitting
 
@@ -6899,3 +6901,18 @@ Blind, §Reviews. Attack first whether arm `F` on the phone is the code `first-v
 ### ZERO-RTT-ARM-REVIEW
 
 Blind, §Reviews. Attack first any replay the server change admits.
+
+### NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/NATIVE-TRANSPORT-DECISION-REVIEW/findings.md` B1 and B2, on `claude/native-transport-decision` (PR 823), corrected in
+place; nothing built or run. B1: the plain words, §4 and §6 say that on iOS the page kept is the page with its start-up guard relaxed and its
+decoders on one thread (`ios-shell.md`: the relay or shared memory, not both), the guard an owner decision still open; the single-threaded
+decode on an iPhone added to §Owed item 3 and step 4's cheapest thing; no iPhone at hand, so iOS stays undecided until one is. B2: step 1's
+gain stated per platform net of the browser's: Android against the page's dial on `change` (`cfg.networkChange`, untimed on a phone), iOS
+against nothing; that dial on the phone named as the cheapest thing for Android; Android-first argued from what it rests on; the plain words'
+split corrected to `network-change.md` §8 (the OS ≤ about 0.2 s), and `S` credited to holding mobile up (*NM* §4's `S_b`). m1–m3 if a
+clause each. *Checked by:* the review rereading the frames; the line-doc size step on the merged tree.
+
+### NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 and B2 closed in place, nothing else changed; attack first whether Android-first still has a stated reason.
