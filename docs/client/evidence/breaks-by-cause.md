@@ -102,7 +102,8 @@ or its next ask) gave two breaks; now only the view's session reports its ends (
 
 *Measured, on this container* ([`lab/visit-report/pair-drop.mjs`](../../../lab/visit-report/pair-drop.mjs), Linux x86-64, headless
 Chromium 159.0.8154.112, both `series-server`s and `dev-server.py` on 127.0.0.1): the pair `lab/redial-after-drop/pair.py` makes (an
-80-frame AV1 depth-cut view of synthetic grey at Q 24, G 8, through ffmpeg's libaom; its exact series the 80 grey frames of §2), lossless
+80-frame AV1 depth-cut view of synthetic grey, G 8, coded here by ffmpeg's libaom at CRF 24, `pair.py` at `8964d0f0e`; the macOS round's
+by aomenc at the ingest's settings, Q 24, as no ffmpeg there carries libaom; its exact series the 80 grey frames of §2), lossless
 pressed, both servers stopped 16 s (`SIGSTOP`) while the reader stepped and pressed lossless again. Arms interleaved fix, mutant,
 mutant, fix, fix, mutant; the mutant restores the exact client's `onEnded`. Fix: one `silent` break, owed, 3 of 3. Mutant: two, the
 second the exact session's 4.6 s later, 3 of 3. Rows: [`rows/breaks/2026-12-24-pair.txt`](../../../lab/visit-report/rows/breaks/2026-12-24-pair.txt).

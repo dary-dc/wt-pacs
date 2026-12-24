@@ -1,6 +1,6 @@
 """An optimal-quality pair for run.sh's PAIR=1: the exact series (the frames run.sh wrote) and an AV1 depth-cut view of
-synthetic grey at Q 24, G 8, through ffmpeg's libaom. The view's pictures are not of the exact series' source: nothing
-here checks a picture. docs/client/evidence/breaks-by-cause.md §7
+synthetic grey at Q 24, G 8, by aomenc at the ingest's settings (`lossy_args` in ingest/coded-frames/ingest.py). The view's
+pictures are not of the exact series' source: nothing here checks a picture. docs/client/evidence/breaks-by-cause.md §7
 
 usage: pair.py RUN FRAMES WIDTH HEIGHT"""
 import json
@@ -11,6 +11,10 @@ from pathlib import Path
 
 Q, G, CUT = 24, 8, 10
 FINGERPRINT = "0123456789abcdef"
+AOMENC = ["--ivf", "--disable-warning-prompt", "--good", "--cpu-used=6", "--threads=1", "--passes=1", "--tune=psnr", "--end-usage=q",
+          f"--cq-level={Q}", f"--min-q={Q}", f"--max-q={Q}", "--deltaq-mode=0", "--aq-mode=0", "--denoise-noise-level=0",
+          "--lag-in-frames=0", "--auto-alt-ref=0", f"--kf-min-dist={G}", f"--kf-max-dist={G}", "--monochrome", "--profile=0",
+          f"--bit-depth={CUT}", f"--input-bit-depth={CUT}"]
 
 
 def units(ivf):
@@ -30,12 +34,12 @@ def main():
     view = {k: v for k, v in exact.items() if k != "digests"}
     (run / "view.metadata.json").write_text(json.dumps({**view, **common, "codec": "av1", "exactSeries": "exact",
                                                         "lossy": {"q": Q, "g": G, "depth": CUT, "bitsStored": 16}}))
-    ivf = run / "view.ivf"
+    y4m, ivf, coded = run / "view.y4m", run / "view.ivf", []
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={width}x{height}:rate=25",
-                    "-frames:v", str(frames), "-pix_fmt", "gray10le", "-c:v", "libaom-av1", "-crf", str(Q), "-b:v", "0",
-                    "-g", str(G), "-keyint_min", str(G), "-lag-in-frames", "0", "-auto-alt-ref", "0", "-cpu-used", "6",
-                    "-threads", "1", "-f", "ivf", str(ivf)], check=True)
-    coded = units(ivf)
+                    "-frames:v", str(frames), "-pix_fmt", "yuv420p10le", "-strict", "-1", str(y4m)], check=True)
+    for k in range(0, frames, G):
+        subprocess.run(["aomenc", "-q", "-o", str(ivf), f"--skip={k}", f"--limit={G}", *AOMENC, str(y4m)], check=True)
+        coded += units(ivf)
     if len(coded) != frames:
         sys.exit(f"{len(coded)} units for {frames} frames")
     out = run / "view-frames"
