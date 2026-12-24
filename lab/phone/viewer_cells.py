@@ -48,7 +48,7 @@ WIFI_SWITCH = ((8, "disable"), (20, "enable"))
 # Cell O's loss: Wi-Fi off once the page meets the first condition and the delay in s has passed, the view read once the
 # command has returned and the page meets the second; on again WIFI_BACK_S after the command. frames-owed-at-a-network-loss.md §2
 AT_THE_WALKS_START = ("Number(document.getElementById('slice').value) >= 1", 0, "true")
-INSIDE_FRAME_8S_ASK = ("Number(document.getElementById('slice').value) >= 7", 0.437, "Number(document.getElementById('slice').value) >= 8")
+AT_FRAME_8S_ASK = ("Number(document.getElementById('slice').value) >= 8", 0, "true")
 WIFI_BACK_S = 12
 # bytes a second: the 2026-12-22 phone's highest Wi-Fi fill rate; s: the disable command's return to Wi-Fi's address going.
 FASTEST_FILL, LOSS_AFTER_RETURN_S = 44.2e6 / 8, 0.31
@@ -65,7 +65,7 @@ CELLS = {
     # The product's viewer at reading pace across Wi-Fi lost and back; on-demand has no fill to wait for.
     "S": [arm("nearby", "f937", preset="nearby", switch=WIFI_SWITCH), arm("on-demand", "f937", preset="on-demand", switch=WIFI_SWITCH)],
     # S with frames still owed at the loss: Wi-Fi off inside the fill, or inside frame 8's ask.
-    "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_WALKS_START), arm("on-demand", "f937", preset="on-demand", loss=INSIDE_FRAME_8S_ASK)],
+    "O": [arm("nearby", "f937", preset="nearby", loss=AT_THE_WALKS_START), arm("on-demand", "f937", preset="on-demand", loss=AT_FRAME_8S_ASK)],
     # Its origins are one server each, one controller each; slice 40 asked as the first picture shows, as sent-bytes.md's jump.
     "C": [arm("jump", "", delivery="exact", during="j40")],
 }

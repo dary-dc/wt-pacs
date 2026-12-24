@@ -29,18 +29,18 @@ one every 937 ms (`f937`), the walk starting at the first picture in both arms (
 **Where the loss falls.** Wi-Fi's address goes about 0.31 s *after* the command returns (cell S's rows, *derived*), and
 the command takes its own time (each row gives it, `switches`). A command issued at frame 8's ask + 0.1 s therefore puts
 the loss about 0.6 s or more after the ask, when at 44.2 Mbit/s the 3.7 MB group is nearly in (it takes at least 0.67 s,
-*derived*): most rounds would be void. So the command is issued **before** the moment the loss is aimed at:
+*derived*): most rounds would be void. So the command is issued no later than the moment the loss is aimed at:
 
 * ***nearby***: the command as the walk starts (the first step after the first picture). On `dbts_b1-q8-g8` (23.2 MB;
   its window about two groups of 8, about 7.4 MB) the window cannot have arrived by `t` ≤ 0.67 s at the fastest rate this
   phone has shown, 44.2 Mbit/s (window bytes ≥ 2 × 44.2 Mbit/s × `t`, *derived*); the whole series cannot be held before
   4.2 s. The read's moment after the first picture is in each row (`atLoss.afterFirstPictureMs`).
-* ***on demand***: the command 0.5 s before frame 8 is asked (0.437 s after frame 7's step), so the loss is aimed at
-  about 0.1 s into frame 8's ask with a 0.3 s command, inside its group's transfer. The row gives Wi-Fi off after frame
-  8's step and the command's own time.
+* ***on demand***: the command as frame 8 is asked, so the loss falls at least 0.31 s into the ask, whatever the
+  command's own time, inside its group's transfer if the group is not in by then. A command issued before the ask (as
+  first written here, 0.5 s before) loses Wi-Fi before the ask wherever the command is fast: the emulator's took 20 ms
+  (§7). The row gives Wi-Fi off after frame 8's step and the command's own time.
 
-**The check in the rows.** Once the command has returned (and, on demand, once frame 8 is asked), on a DevTools
-connection of its own, the driver reads the report's `view` (`atLoss`; `readFrom`, `readTo`): `window` (the frames wanted), `linkFrames` (the frames arrived), `bytes`, and **`view.linkOwed`**, added for this
+**The check in the rows.** Once the command has returned, on a DevTools connection of its own, the driver reads the report's `view` (`atLoss`; `readFrom`, `readTo`): `window` (the frames wanted), `linkFrames` (the frames arrived), `bytes`, and **`view.linkOwed`**, added for this
 cell: the frames asked of the link whose bytes have not come (`docs/adr/telemetry-in-production.md` §8). The report had
 no count of frames on the way (its `held` counts frames decoded into the store, and on demand its `window` is one frame),
 so `linkOwed` is the smallest client field that gives it. Cell S's "steps painted after Wi-Fi off", which counts steps
@@ -94,5 +94,22 @@ Android emulator shows behaviour only: no time from it is a phone's (§7).
 
 ## 7. Behaviour on the Android emulator
 
-To be added: the workflow `.github/workflows/frames-owed-on-android.yml` runs cell O in the emulator's Chrome against the
-release images on two series, one small enough to arrive before the loss (void), one that cannot (valid).
+`.github/workflows/frames-owed-on-android.yml` runs cell O in the emulator's Chrome (Android 16 `google_apis` x86_64
+image, Chrome 133, 4 GiB) on a GitHub runner against the commit's own images, two pairs on two synthetic HTJ2K series:
+`ramp` (160 frames of 1024², lossless) and `small` (24 frames of 128²). Its first step runs the tests and requires a
+mutant of the void rule (`owed == 0` never void) to fail them. **Behaviour only: no time here is a phone's.**
+
+**Run 1** (2026-12-24, run 51666156095, commit `a7fa4083d`, on demand's command 0.5 s before frame 8's ask): 8 opens,
+none failed (`raw/frames-owed-at-a-network-loss/emulator-1/`).
+
+| arm, series | void by the rule | valid | at the read |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame owed* | 0 | the whole series in |
+| *nearby*, `ramp` | 0 | 2 of 2 | 154–156 of the window's 160 frames owed, the read 273–280 ms after the first picture |
+| *on demand*, `small` | 1 of 2, *no frame owed* | 1 | 1 owed |
+| *on demand*, `ramp` | 0 | 2 of 2 | 1 owed |
+
+What it shows: the read lands at the command, the void rule separates a series held before the loss from one that
+cannot be, and the rows and `--read` carry both. What it showed wrong: the emulator's `svc wifi disable` took 20 ms
+(53–89 ms on *nearby*), so on demand's Wi-Fi went about 0.5 s **before** frame 8 was asked, and the rule called those
+rounds valid; the command now goes at the ask itself (§2). Run 2 checks that form.
