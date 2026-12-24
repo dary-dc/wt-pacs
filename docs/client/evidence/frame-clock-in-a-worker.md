@@ -239,5 +239,5 @@ does not tell a slow per-paint allocation from the heap's settling.
 **Verdict: outcome (a)**, scope: this series and container, the product page's cine. The log was the reader's cine's growth,
 about 7.9 MB an hour at 30 frames/s in this Chromium (derived from the 10 minutes, linear); it is gone from the reader's cine. The
 lab's cine lever still reads its paints: a `?post=…&cine=2` page on the same series returned 60 draws at a 33.3 ms period.
-What the new arm's residual is would need a run of an hour or more; nothing is appended for it, a tenth of a megabyte an hour
-being below what one 10-minute run resolves.
+What the new arm's residual is would need a run of an hour or more; nothing is appended for it: at 0.2–0.3 MB an hour if linear
+(derived), it is below what one 10-minute run resolves.
