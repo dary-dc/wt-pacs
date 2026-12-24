@@ -18,7 +18,8 @@ LINGER=15
 source "$ROOT/lab/viewer-shell/serve.sh"
 trap 'kill "${SERVED[@]}" 2>/dev/null || true; wait "${SERVED[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
 serve "$SBND" "$METADATA" "$OUT/host-$LABEL"
-adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
+# Refused now and then, "cannot bind listener: Address already in use" (setup run 4), so asked again.
+for _ in 1 2 3 4 5 6 7 8 9 10; do adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT" && break; sleep 3; done
 
 apk="$OUT/build/viewer-tauri.apk"
 if [[ ! -f $apk ]]; then
