@@ -219,7 +219,13 @@ So on the fixtures measured here (frames of 0.46–2.2 MB) the limit costs nothi
 links it halves the fill or worse (derived; no small-frame fixture has been run). *Corrected (the advocate):* the fix is
 inside A and already decided in principle: `askDepth` = D_min by the link (`docs/adr/client-window-depth.md`, §3.3's
 last column), no new message, the server unchanged (asks past its 8 in hand wait in its channel and the control
-stream's flow control, read). Its fix row is appended to the queue (ASK-DEPTH-BY-LINK).
+stream's flow control, read). Its fix row is appended to the queue.
+
+*Corrected 2026-12-24 (measured):* built (`askDepth` by the link, `claude/ask-depth-by-link`) and run on this rig, 50 kB
+frames at r150: the jump's window refill took 0.74 of the fixed 4's wait, the depth 9 as derived; at r40 and on every
+scroll, a tie; on `dbts_b1`'s sizes the waits tie but the depth overshot to 16 where the formula gives 4. So the four-asks
+cost is real where §4 derived it, and smaller than "halves the fill": a quarter of one gesture's refill on this stand-in
+(`docs/client/evidence/ask-depth-by-link.md` on that branch; rows `lab/want-message/rows/ask-depth.jsonl`).
 
 ## 5 · What the build already said
 
