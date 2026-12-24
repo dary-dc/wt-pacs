@@ -1,0 +1,5 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+# SWITCH-CLIENT-PORT-RACE, 2026-12-24 12:12 UTC: scripts/gate.sh --quick stops at its prerequisites (the WASM client not built in this container; building it changes what the gate runs, not done). This row changes two docs only since 9926a3b53, whose CI gate run 51574417642 is green. The line-doc size step on a scratch merge of a8119b19f onto claude/native-nearby-depth: within 12 288 bytes (native.md 12 279).
