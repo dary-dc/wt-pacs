@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 16:15 UTC
-heartbeat: 2026-12-24 16:31 UTC
+heartbeat: 2026-12-24 16:46 UTC
 by: fzf5vso5
-outputs: claude/release-redial-fill-once-review 06c42fd83 (merged tree for CI)
+outputs: reviewed claude/redial-fill-once 108296801 (PR 822); merged tree claude/release-redial-fill-once-review 06c42fd83, CI 51623536206 green; findings docs/queue/REDIAL-FILL-ONCE-REVIEW/findings.md
 
 ## Plan
 
@@ -24,3 +24,10 @@ naming any step this container cannot run. Ends "ready to merge: branch, commit"
 2026-12-24 16:15 UTC: claimed. Next: the brief.
 
 ## Result
+
+No blocker. ready to merge: claude/redial-fill-once, 108296801 (draft PR 822 into claude/release-v0).
+Code (measured, this container): the new test passes on the branch and fails 4 checks on the release's downloader (run 48-63 issued 13 times, groups of 8, behind the first dial and behind a re-dial); the no-fill mutant fails. The hunk reviewed: the fill is issued once inside the shared dial, nothing else changes order, no simpler form found. Nothing outside the brief changed.
+Measurement: the protocol 462e0f0d6 was pushed before the rows 932aaa36a; dfabd2a27 only adds a row field. REL 1.292x [1.125, 1.750] and FIX 1.062x [1.000, 1.292] recomputed from rows-1224 (20 of 20 kept, interleaved by seed); the diagnostic rows show REL repeating frames in 4 of 4 tries and FIX in 0 of 4. Fixture: one cell, 20 Mbit/s and 60 ms, 100 000 B frames, Chromium headless. Not rerun here.
+Gate: the merged tree 06c42fd83 (pushed to claude/release-redial-fill-once-review) is green in CI run 51623536206, all five jobs. Locally the gate stops at the WASM prerequisite. By hand it was green, except for 3 unresolved links that the release has too.
+Minors, none blocks (docs/queue/REDIAL-FILL-ONCE-REVIEW/findings.md): m1, no test holds the `if (!opening)` guard (the unconditional mutant survives); m2, a stray blank line in the test; m3, design.md's "0 of 4 against 4 of 4" comes from the uncounted diagnostic run.
+For the owner: the fix is small and correct. When the connection is reopening and the reader steps, the old code asked the server for the same frames once per step; the new code asks once. The test proves it, and CI's full gate passes on the release with the fix merged in. Today's viewer rarely takes this path, so the gain is mostly insurance. In the measured cell the extra data fell from about 29% to about 6%. That 6% is frames the reader had already scrolled past, a separate cost.
