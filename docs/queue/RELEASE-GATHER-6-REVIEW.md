@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 10:16 UTC
-heartbeat: 2026-12-24 10:16 UTC
+heartbeat: 2026-12-24 10:18 UTC
 by: LxuczAht
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Decided: whether PR 816 (`claude/release-gather-6` f177083f8) is the batch its b
 
 ## Resume
 
+2026-12-24 10:18 UTC: 10:35 UTC: merge parents = PR heads = reviewed commits (15); left-out four conflict on trial merge at reviewed commits; code resolutions (811x791 entrypoint, 802 view/viewer lab fields) are unions. Next: cargo/client tests, mutants of the ported test, CI read, scratch merge
 2026-12-24 10:16 UTC: claimed. Next: the brief.
 
 ## Result
