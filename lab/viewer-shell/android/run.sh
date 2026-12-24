@@ -61,7 +61,7 @@ ask() {
 change() {
   local round=$1 first off on20 back on40
   adb shell svc wifi enable && default_is WIFI >/dev/null
-  start -S "/client/viewer/index.html?fill=0" change
+  start -S "/client/viewer/index.html?preset=on-demand" change
   first=$(wait_for change 240)
   adb shell svc wifi disable
   off=$(default_is CELLULAR)
@@ -107,6 +107,6 @@ for round in $(seq "$ROUNDS"); do
   tail -1 "$OUT/rows.jsonl" | grep -q '"result": {"timeout"' && break
   visit "$round" again check "$CHECK"
   adb shell pm clear "$PKG" >/dev/null
-  visit "$round" return return "/client/viewer/index.html?fill=0"
+  visit "$round" return return "/client/viewer/index.html?preset=on-demand"
   [[ $LINK == ws ]] || change "$round"
 done

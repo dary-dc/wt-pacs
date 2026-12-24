@@ -38,6 +38,13 @@ class Cost(unittest.TestCase):
         self.assertFalse(exact_page({"page": {"n": 56, "received": 56, "exact": 55, "inexact": 1}}))
         self.assertFalse(exact_page({"timeout": None}))
 
+    def test_a_fill_ended_at_the_pages_window_is_exact(self):
+        """A fill the page ended at its memory window counts when every frame it took matched; one still filling does not."""
+        window = {"n": 53, "received": 9, "exact": 9, "inexact": 0, "status": "frame 1 of 53 · received 9 · fill 5410 ms"}
+        self.assertTrue(exact_page({"page": window}))
+        self.assertFalse(exact_page({"page": {**window, "status": "frame 1 of 53 · received 9 · filling"}}))
+        self.assertFalse(exact_page({"page": {**window, "exact": 8, "unchecked": 1}}))
+
     def test_ratios_pair_rounds_and_skip_misses(self):
         """A round counts only where both arms were exact; the median is over those rounds."""
         rows = [
@@ -60,10 +67,11 @@ class Kills(unittest.TestCase):
         self.assertEqual(len(kills(events, self.SAMPLES, None)), 2)
 
     def test_other_processes_and_spare_renderers_are_not_kills(self):
-        """A kill of another package's process, killinfo of an unsampled pid, or a spare renderer let go is no kill."""
+        """Another package's kill, killinfo of an unsampled pid, a spare renderer let go, or the run's own stop is no kill."""
         events = ("1766610000.100  1000   600 I killinfo: [55,10011,900,800,512000,3]\n"
                   "1766610001.200  1000   700 I am_kill : [0,56,com.other,906,empty #17]\n"
-                  "1766610002.300  1000   700 I am_kill : [0,11,com.web.view:sandboxed_process0:x,100,isolated not needed]\n")
+                  "1766610002.300  1000   700 I am_kill : [0,11,com.web.view:sandboxed_process0:x,100,isolated not needed]\n"
+                  "1766610003.400  1000   700 I am_kill : [0,10,net.app,905,stop net.app due to from pid 9094,118552]\n")
         self.assertEqual(kills(events, self.SAMPLES, None), [])
 
     def test_the_shells_lost_renderer_counts(self):

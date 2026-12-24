@@ -239,6 +239,8 @@ jobs:
             python3 -I lab/app-client-cost/costs.py "$d" > "$d/rows.jsonl" 2> "$d/verdict.json" || true
             cat "$d/verdict.json" || true
           done
+          (cd lab/viewer-shell/android && python3 -B bench_read_test.py) || true
+          for d in out/bench-*; do python3 -I lab/viewer-shell/android/bench_read.py "$d" | tee "$d/verdict.jsonl" || true; done
           cp emulator.log out/ 2> /dev/null || true
           timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
           timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
@@ -261,5 +263,6 @@ jobs:
             out/cost-*/*-*/events.txt
             out/cost-*/host-*/*.log
             out/bench-*/*.json
+            out/bench-*/verdict.jsonl
             out/bench-*/*.txt
             out/bench-*/*.log

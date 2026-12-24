@@ -42,17 +42,21 @@ def kills(events: str, samples: list, result) -> list:
         if m and m.group(1) == "killinfo" and f[0].isdigit() and int(f[0]) in pids:
             found.append(line.strip())
         elif m and m.group(1) == "am_kill" and len(f) >= 5 and f[1].isdigit() and (int(f[1]) in pids or f[2].partition(":")[0] in packages):
-            if "isolated not needed" not in ",".join(f[4:]):
+            reason = ",".join(f[4:])
+            if "isolated not needed" not in reason and not reason.startswith("stop "):
                 found.append(line.strip())
-    native = (result.get("native") or {}) if isinstance(result, dict) else {}
-    found += [e for e in native.get("events", []) if "render process gone" in e]
+    native = result.get("native") if isinstance(result, dict) else None
+    events = native.get("events", []) if isinstance(native, dict) else []
+    found += [e for e in events if isinstance(e, str) and "render process gone" in e]
     return found
 
 
 def exact_page(result: dict) -> bool:
+    """Every frame the fill took matched; the fill whole, or ended at the page's memory window (its status's `fill N ms`)."""
     p = (result or {}).get("page") or {}
-    n = p.get("n")
-    return bool(n) and not p.get("error") and not p.get("errors") and p.get("received") == n and p.get("exact") == n and p.get("inexact") == 0
+    n, got = p.get("n"), p.get("received")
+    whole = got == n or (bool(got) and " · fill " in (p.get("status") or ""))
+    return bool(n) and whole and not p.get("error") and not p.get("errors") and p.get("exact") == got and p.get("inexact") == 0
 
 
 def rows(out: Path):
