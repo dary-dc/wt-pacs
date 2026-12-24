@@ -41,7 +41,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone,
   [`client-cost-emulated.md`](../app/evidence/client-cost-emulated.md) §On a phone (its phone decision table and kill
   rule, pre-registered) and [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md) (pre-registered),
-  each run once on an emulator; nothing on a phone; its blind review next.
+  each run once on an emulator (run 51681425642: every command ran; one finding acted on in the release's serve.sh); draft PR
+  844 into `claude/release-v0`; nothing on a phone; its blind review next.
 
 ## Owed
 
