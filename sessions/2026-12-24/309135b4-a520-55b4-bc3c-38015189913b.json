@@ -1,0 +1,28 @@
+{
+ "input": 141,
+ "read": 7092763,
+ "w5m": 0,
+ "w1h": 110566,
+ "out": 38960,
+ "requests": 74,
+ "side_requests": 0,
+ "start_load": 44241,
+ "peak_context": 139977,
+ "idle_over_5m": 0,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 3.0828,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T22:29:25.965Z",
+ "through": "2026-12-24T22:51:39.787Z",
+ "session_id": "309135b4-a520-55b4-bc3c-38015189913b",
+ "line": "usage: 74 requests (0 subagent), read 7093k, write 0 5m + 111k 1h, input 141, output 39k, start load 44k, peak context 140k, 0 misses (0 rewritten), 0 waits over 5 min, 0 compactions, ~$3.08 at list price, claude-opus-5-5, through 2026-12-24 22:51 UTC",
+ "branch": "claude/native-keep-alive-arm",
+ "remote_session": "cse_01BSzJmy5iqHyXmF2b6DEusP",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
