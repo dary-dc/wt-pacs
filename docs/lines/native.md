@@ -35,7 +35,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   The seven parts both orders share, the plain reconnect, in `client/native` (`claude/native-shared-switch-parts`, from
   *nearby*'s tip, draft PR 788 into it; [`shared-switch-parts.md`](../native/evidence/shared-switch-parts.md)): the trial's
   cells on it as the harness's reconnect, every frame exact. Its review's fix (2026-12-24): the tries as the browser's
-  (§6), the lab's relays (§7; the slow-link relay's drops, 0 since `6eabff2de`, §7.2; the native silence test's second silence was those drops, §7.3; the reconnect test's third dial a 300 ms silence under load, now 3 s, §7.4); CI's gate on
+  (§6), the lab's relays (§7; the slow-link relay's drops, 0 since `6eabff2de`, §7.2; the native silence test's second silence was those drops, §7.3; the reconnect test's third dial a 300 ms silence under load, now 3 s, §7.4, and its port race, the server's to fix); CI's gate on
   `claude/release-native-shared-switch-parts`.
   The fixes' blind reviews next.
 

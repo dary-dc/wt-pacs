@@ -239,9 +239,13 @@ rows after the new connection's handshake, an upper bound on the read gap:
 This container's two suites at once did not reach the review's load; three did. With the 3 s silence the test no longer
 checks that a new session restarts the silence (that mutant now passes it); §7.3's test still does (3 of 3 failed). A
 forced change that dials twice fails it 3 of 3. Also seen: `a_dark_path_changes_once_per_silence` failed twice, once on
-another server's certificate (`UnknownIssuer`), once on a handshake timeout; the tests' server takes a port that a probe
-socket freed, so a suite running beside it can take the same port (*derived*, not shown), a fix of its own.
-Raw rows: `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/` on `claude/work-ledger` at `15bc1da78`.
+another server's certificate (`UnknownIssuer`), once on a handshake timeout. The tests' server is given a port that a probe
+socket bound and freed. *Measured*, same container: that port taken before the server binds it, by another server, fails
+that test with `UnknownIssuer` 3 of 3; by a plain socket, with the handshake timed out 3 of 3; untaken, 0 of 3. In 54
+suites run three at once (1 242 servers), one port was probed by two suites in one round and no bind failed: the race
+is real but rare here, and a natural collision was not caught. The server cannot be bound on port 0 with its address
+read back, so the fix is the server's. Raw rows: `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/` on `claude/work-ledger`
+at `15bc1da78`; the collision's, `docs/queue/SWITCH-CLIENT-PORT-RACE/` at `cc73b14d4`.
 
 ## For the owner, in plain words
 
