@@ -28,7 +28,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
-12-24: *nearby*'s window in frames, `claude/nearby-strip-design` (PR 799; B1, M1 fixed, review owed): [`nearby-window.md`](../client/evidence/nearby-window.md) §4 owed.
+12-24: *nearby*'s window in frames, PR 799 (B1, M1 fixed, review owed); play decode-bound, G 1's lateness both trees' ([`play-outruns-decode.md`](../client/evidence/play-outruns-decode.md), #809, fix review owed).
 
 **Known, not carried by a row:**
 
@@ -38,11 +38,11 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty since the element's shelving (minor).
-* Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
-  2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
-  for their depth read alike).
-* The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
+* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element was shelved (minor).
+* Minors: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
+  2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing
+  only in depth read alike).
+* The documentation round's next fold, round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
 
 ## PRs
 
@@ -51,19 +51,19 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | the demo tip into `claude/core` |
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #502 | modules revalidated on every open: dropped from V0 by the owner 12-15, left open |
+| #502 | modules revalidated on every open: out of V0 (owner, 12-15), open |
 | #382 | the unified branch's review record |
-| #401 | merge queue stage A: the client line's 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
-| #370 | the client load report, superseded |
+| #401 | merge queue stage A: 62 client branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #370 | the client load report, replaced |
 | #368 | the integrity and coding-error check on the label ([`codecs.md`](codecs.md#optimal-quality) §Optimal quality) |
-| #369 | a separate proposal, kept out of the unified branch |
+| #369 | a proposal kept out of the unified branch |
 | #303 | the one-pass AV1 merge, not in `core` |
 | #496 | the native protocol off by default ([`api-v0.md`](../design/api-v0.md)), into `claude/release-2026-12-04` |
 | #359 | the next phone round's protocol, `claude/phone-protocol` |
 | #385 | the plan to choose the cache's store empirically |
 | #414 | the device model ([`device-model.md`](../decode/mobile/device-model.md)) |
 | #481, #483, #438, #393, #384, #387, #392 | each in the release by another merge |
-| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 2026-11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
+| #389, #394, #395, #397, #400 | `claude/depth8`, `claude/cache-arms`, `claude/report-arms`, `claude/mobile-decode`, `claude/phone-round`: the rows carrying the owner's decisions of 11-14 to 16 ([the design](../client/design.md) §Open); none in `claude/release-v0` |
 
 ## Owed runs
 
