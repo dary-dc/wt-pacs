@@ -1,0 +1,4 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+Steps not run: the gate stops at its prerequisites (no WASM pkg, no wasm toolchain in the container, none installed). Run directly on d-tip: comment budget ok, line docs within 12 288 bytes, links 3 unresolved (the same 3 as before the change, docs/av1/queue.md and docs/cloud-queue.md), node --test client/viewer/*.test.mjs 29/29.
