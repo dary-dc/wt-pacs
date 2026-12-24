@@ -75,7 +75,8 @@ skipped). They set P1 and P2; their rows are in [`raw/play-outruns-decode/pilot.
 frames in the device's cache before its play and took nothing more from the link (50 frames across it a run, all in
 the scroll). Rows: [`raw/play-outruns-decode/rows.jsonl`](raw/play-outruns-decode/rows.jsonl), read by `summary.py`.
 *Rate*: the refills' frames a second, each run's second and third, lowest to highest; *late*: ticks whose paint ended
-over 50 ms after the tick, of 40 a run; *skipped*: ticks the cine passed over; *late steps*: key steps over 50 ms, of 20
+over 50 ms after the tick, of 40 a run, the tick being when the clock fired, not when its frame was due, so a clock
+that fires late shows only as *skipped*: ticks the cine passed over; *late steps*: key steps over 50 ms, of 20
 a run; *hand-over*: median ms a frame read from the cache waited for a decoder in the downloader's queue.
 
 | cores | step | tree | G | rate /s | late ticks | skipped | late steps | slowest step ms | hand-over ms |
@@ -100,25 +101,46 @@ a run; *hand-over*: median ms a frame read from the cache waited for a decoder i
 The split of a frame decoded during a play, on four cores (medians over the cell's runs, ms): cache read 2 to 6,
 hand-over as above, to the decoder 0.2 (36 on the release at G 8), decode 84 to 89, to the view worker 0.2 to 13, ack
 0.1; each frame landed in the view worker a median 820 to 930 ms before its tick at 100 ms (1.5 to 1.9 s at 200 ms), at
-the latest 690 ms before, and each tick's paint ended at most 10 ms after the tick. A frame decoded behind the reader with its whole group behind: none in any run. Two frames of one release run (one
-core, 100 ms, G 8) were handed to a decoder after the reader had passed them, each with later frames of its group still
-ahead, whose chain needs it: the protocol's *decoded behind* did not except these; they are no fault of the order.
+the latest 690 ms before, and each tick's paint ended at most 10 ms after the tick. *Decoded behind*, as pre-registered: 2 frames, in one run (line 4 of the rows, release, G 8, 100 ms, one core),
+frames 36 and 38 of the group 32 to 39, handed to a decoder when the reader was at 37 and at 39, each with later frames
+of its group still ahead (37 to 39, and 39). The count that excepts such a frame (`group_behind` in `summary.py`) was
+added at `3af24714e`, after this run was seen: a correction made after the data, not the protocol's. Their chain needed
+both: the views are coded with no look-ahead and no alternate reference (`--lag-in-frames=0 --auto-alt-ref=0`,
+`ingest/coded-frames/ingest.py`), so a frame of a group decodes only after the one before it; the rows show 32 to 39 on
+one decoder in order, 37 decoded next after 36 and 39 after 38, and both painted at their ticks (*measured*, the
+`decoder` and `decodeStart` stamps). Outcome C's fix row is declined for these two: no frame was decoded behind with its
+whole group behind, in any run.
 
-**Verdict, with its scope.** P1 holds: on four cores the decode rate is two to six times the play's, and neither tree's
+*The order owed frames are asked* (the `want`s in the rows, read 2026-12-24 by NEARBY-PLAY-TIME-FIX's session;
+*derived*). In the 48 runs outside one core at 100 ms, each want's decode part is ascending ahead of the reader (1 316 wants).
+Where the reader overtook the decoded frames (one core, 100 ms), the want starts at the reader's frame and takes
+frames below it in turn: the branch and the release at G 1 ask `i, i+1, i−1, i+2, …` (*nearby*'s order around the
+frame), the release at G 8 asks `i`, then its group's frames below `i`, then ahead. Those frames below were asked and
+not decoded: no frame but the two above was handed to a decoder behind the reader. *The owner's state* (a tick whose
+frame had not landed with at least half its want owed, every frame in the cache; *held* read as landed since the play
+began or among frames 0 to 14 at rest, the strip not being stamped per tick): 6 to 14 ticks of 40 in each of the 16
+one-core runs at 100 ms, on both trees; none in any other run.
+
+**Verdict, with its scope** (corrected 2026-12-24 by NEARBY-PLAY-TIME-FIX in place: P3 and the release's G 1 lateness
+were misread at first). P1 holds: on four cores the decode rate is two to six times the play's, and neither tree's
 play nor its steps fell behind once in 32 runs, at G 8 or G 1, at 100 or 200 ms. P2 holds at 100 ms on one core, where
 the rate is the play's (7.9 to 10.4 a second against 10): both trees fall behind alike, G 8 and G 1 (27 to 46 late ticks
-in 160 a cell, the slowest step a second). P3 holds. P2 is **refuted on the release alone** at 200 ms on one core: its
-rate beats the play two to one, yet 3 of its 8 runs have a late key step (up to 162 ms) and 2 skipped ticks; the branch
-has none in its 8 (slowest step 31 ms). The release's queue is where its time goes: at G 8 it hands a group's frames to
-a decoder at once, so a frame read from the cache waits 144 to 347 ms for one (0 on the branch); its late steps at G 1
-were not split (the steps' frames are not stamped; *not measured*). So the play the owner saw outrun is **decode-bound**
-(outcome A): on this container, the order, the hand-over and the ack keep the frames ahead decoded wherever decode beats
-the play, and where it does not, the release and the branch fall behind alike. What it leaves open is the owner's
-machine's decode rate, which no run here measured. The release's late steps where decode beats the play are gone on
-the branch, which carries their fix already (PR 799, its review owed): nothing new to fix. Scope: one series (2560 ×
-3328, 10 bits), loopback, every frame in the cache, a software decode of about 85 ms a frame, Chromium headless, one
-4-core container with the browser on four cores or one; one core stands in for a slower machine and its times are not
-any phone's.
+in 160 a cell, the slowest step a second). **P3 is refuted as written**: two frames were decoded behind, both needed by
+their group's frames still ahead (above); no fix row for them. P2 is **refuted on the release** at 200 ms on one core,
+where the rate beats the play two to one (outcome B as written): at G 8, 4 late key steps in 2 of 4 runs (slowest 99
+ms); at G 1, 4 skipped ticks in 2 of 4 runs and 4 late key steps in one (77 to 162 ms); the branch has none in its 8
+(slowest step 31 ms). At G 8 the release's queue is where its time goes: it hands a group's frames to a decoder at
+once, so a frame read from the cache waits 144 to 347 ms for one (0 on the branch, whose fix is PR 799). **At G 1 the
+queue is not the cause**: `wholeGroups` returns its input unchanged at G 1 on both trees and the hand-over is 0 ms;
+in its two runs with skips the view worker's clock fired over 220 ms apart 20 times (222 to 311 ms) against its 200
+(*derived* from the cine's `tick`s): the clock was late, and a skip is its catch-up; why, and whether the branch differs there, four
+runs a tree cannot show (0 of 4 against 2 of 4): *not explained*, and its rerun is §Addendum. So the play the owner saw
+outrun is **decode-bound** (outcome A) in what these runs can show: where decode does not beat the play, the release
+and the branch fall behind alike; where it beats it, the release alone was late, at G 8 by its queue and at G 1 for a
+reason not yet shown. What it leaves open is the owner's machine's decode rate, which no run here measured. Scope: one series
+(2560 × 3328, 10 bits), loopback, every frame in the cache, a software decode of about 85 ms a frame, Chromium headless,
+one 4-core container with the browser on four cores or one; one core stands in for a slower machine and its times are
+not any phone's.
 
 ## Limits
 
@@ -130,11 +152,15 @@ reads messages in the view worker; it adds a copy of each frame's stamps and not
 
 When the viewer plays a tomosynthesis series, each picture has to be decoded before it can be shown. On this machine a
 picture takes about a twelfth of a second to decode, and the viewer decodes two or three at once, so it can prepare 20
-to 30 a second; a play needs 10. On four processors every picture of every play here was ready more than half a second before it was due, on the
-release and on the fix alike: nothing in how the viewer orders, hands over or acknowledges its pictures made a play fall
-behind. When the browser was held to one processor, so it could prepare only about 10 a second, a play at 10 a second
-fell behind on both alike, which is what you saw. So the play that outran your decoded frames was your machine decoding
-more slowly than the play, not a fault in the order: by arithmetic, not by a run, a larger memory window would only delay it, and faster decoding
-(the hardware's) is what removes it. One small fault was found on the release only: on a slow machine stepping at half
-that speed, some steps waited up to a sixth of a second because the release queues whole groups for one decoder; the
-fix awaiting review already removes it.
+to 30 a second; a play needs 10. On four processors every picture of every play here was ready more than half a second
+before it was due, on the release and on the fix alike: nothing in how the viewer orders, hands over or acknowledges
+its pictures made a play fall behind. When the browser was held to one processor, so it could prepare only about 10 a
+second, a play at 10 a second fell behind on both alike, in the same state you saw: the picture due not ready, most of
+those asked still owed, all of them on the device. So the explanation these runs are consistent with is that your
+machine decoded more slowly than the play, not a fault in the order; they do not show it, because your machine's decode
+rate was not measured, and the measurement that would is the same refill timed on your machine (its frames decoded a
+second, `refill_per_s`). By arithmetic, not by a run, a larger memory window would only delay the outrun, and faster
+decoding (the hardware's) is what removes it. On one processor stepping at half that speed, the release alone was
+sometimes late: in groups of 8, because it queues whole groups for one decoder, which the fix under review removes;
+with every picture its own group, its play's clock itself fired late, for a reason not yet found, and a rerun with
+more plays of each is under way to say whether the fix differs there.
