@@ -37,13 +37,15 @@ mkdir -p "$OUT/drive" && cp "$KEPT_ROOT/lab/viewer-shell/drive.js" "$OUT/drive/"
 (cd "$KEPT_ROOT/lab/viewer-shell/android" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
 adb install -r "$KEPT_ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
 
-# B: the same page tree in Chrome, its frames by WebTransport to a server of its own.
+# B: the same page tree in Chrome from localhost (a secure context), its frames by WebTransport to a server of its own that
+# admits that origin.
 B="$OUT/host-browser" && mkdir -p "$B"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$B/key.pem" -out "$B/cert.pem" -days 2 -nodes \
   -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
   -addext 'extendedKeyUsage=serverAuth' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
 hash="$(openssl x509 -in "$B/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
 "$KEPT_ROOT/target/release/series-server" --port "$BROWSER_WT_PORT" --series "$SBND" --cert-pem "$B/cert.pem" --key-pem "$B/key.pem" \
+  --allow-origin "http://localhost:$PAGE_PORT" \
   >"$B/server.out" 2>"$B/server.log" &
 PIDS+=($!)
 until grep -q '^cert_sha256=' "$B/server.out"; do kill -0 "${PIDS[-1]}" || { cat "$B/server.log"; exit 1; }; sleep 0.2; done
