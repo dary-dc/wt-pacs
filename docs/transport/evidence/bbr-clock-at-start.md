@@ -1,7 +1,7 @@
 # Does the release's server start BBR's min-RTT clock with the connection?
 
 *2026-12-24, by the session that writes the patch and runs its check. §1–§4 are fixed before any counted row; §5 holds the
-results. Each claim is labelled source, theory, derived or measured.*
+results; §7, the same check under the loss bound, is fixed before its counted run, and §8 holds its results. Each claim is labelled source, theory, derived or measured.*
 
 ## 1 · The decision
 
@@ -182,3 +182,53 @@ series of one DBT volume (`dbts_b1`, frames 0–15, 34.4 MB, and frame 40); time
 interleaved on one runner, never quoted as a reader's wait on a real link. The browser study's caveat holds: the tbf's drop
 count may read a GSO send as one drop (`late-quic-start.md` §16 on `claude/wt-start-window-read`), so drops are compared
 between arms, not read as packets.
+
+## 7 · Under BBRv3's loss bound: protocol (pre-registered, 2026-12-24)
+
+*Fixed before its first counted run by the session that runs it; §8 will hold the results.*
+
+**The decision.** §5's patch costs bytes because its Startup overshoots sooner and quinn's BBR does not leave Startup on
+loss. The server already has an option that bounds that overshoot, `--congestion bbr-bound` (`server/src/transport/loss_bound.rs`:
+a round losing over 2 % caps the window at 0.85 of the in-flight it reached; opt-in, the release's default is `bbr`). Does
+the patch go into the release under that bound, or is the overshoot the controller's question (`design.md` Open, T1) and
+the patch waits for it?
+
+| outcome (the tests below) | leads to |
+| --- | --- |
+| A and B pass in both cells | recommended under the bound: the patch and `bbr-bound` as the release's controller, together, for the owner (the default is the owner's word) |
+| A passes and B fails | the bound pays the clock's extra but the pair loses to today's release on the failing reading: named; the patch waits for T1 |
+| A fails on bytes or drops | the bound does not remove the clock's extra: the overshoot is T1's, and the patch waits for it |
+| test (1) fails in A and B in both cells | the bound takes the first image's gain: the patch waits for T1 |
+| REL-B not late in at least 5 of 10 plain visits in a cell | A's gain cannot be read in that cell; its harm tests and B still read |
+
+* **Arms**, four: **REL** and **FIX** as §4 (`f893d7743` and `672cece23`, the same binaries' commits), and **REL-B** and
+  **FIX-B**, the same two builds started with `--congestion bbr-bound`. No new server code: the run branch's `run.mjs` passes
+  an arm's controller to the server and stops the cell if the server's banner does not read it (`congestion=bbr-bound`
+  for the bound's arms, `congestion=bbr` for the others).
+* **Rig, cells, readings** as §4: `1000-40-q10` and `300-40-l1`, the same runner image, page, series and check 1.
+* **Order.** Ten rounds a cell, each arm's plain and jump visits back to back, the four arms' order drawn from the seed
+  `bbr-start-under-bound-2026-12-24` and the kind first flipped every round: 80 visits a cell, 10 a kind and arm. A smoke
+  (one round a cell) first, not counted. REL and FIX run again here, so A, B and §5's pair are read from one run.
+* **The bound's arms' modes** (derived, from the code): the trace reads BBR's mode by downcasting the controller to quinn's
+  `Bbr` (`server/telemetry/src/cc_trace.rs`), which `LossBound` is not, so under the bound every trace row's mode is empty.
+  For REL-B and FIX-B, **ProbeRtt** is read as a window of at most 8 packets (9 600 B) anywhere in the visit, and **held** as
+  a window under 1 MB at the visit's end; for REL and FIX both are read from the mode as §4. *Measured on §5's rows:* every
+  visit with ProbeRtt in its trace had a smallest window of 4 800–5 680 B, every visit without one at least 135 036 B (80 of
+  80). *Limit:* the bound's own floor is 4 packets, so a cap that low would read as ProbeRtt; at these cells' bandwidth ×
+  round trip (1.5 and 5 MB) a cap is 0.85 × at least 0.7 of it.
+* **Tests, the six of §4 with their margins**, each cell, twice: **A**, FIX-B against REL-B (the clock alone, under the
+  bound); **B**, FIX-B against REL (what the release would ship, against what it ships). Reported, not judged: §5's pair
+  again, and REL-B against REL.
+* **Predictions** (theory, from `loss_bound.rs` and §5's traces):
+  * REL-B late as REL (F0 ≥ 350 ms in 7 or more of 10 plain visits a cell, ProbeRtt in all its visits): the bound passes
+    every event to the inner BBR, whose first ProbeRtt comes before any loss. FIX-B none in ProbeRtt; F0 median 260–310 ms
+    at `1000-40-q10` and 270–330 ms at `300-40-l1`: frame 0 lands in the first rounds, mostly before the first lossy round.
+  * Bytes for each byte needed: REL-B and FIX-B below REL's (1.275× and 1.369× in §5), at 1.05–1.25× at `1000-40-q10`,
+    where the shallow queue's overshoot losses cross the 2 % threshold and the cap stops them in two or three rounds, and
+    1.10–1.30× at `300-40-l1`, where 1 % random loss alone stays under it and only the overshoot rounds cap; FIX-B within
+    0.02 of REL-B. So A passes (1)–(6) and B passes (2)–(6) in both cells; B's (1) passes at `300-40-l1` and may fail at
+    `1000-40-q10` as §5's did, by REL's few lucky starts.
+  * Plain fill: FIX-B within 10 % of FIX's, at most 10 % above REL-B's and REL's.
+  * **Refuted by** any of A's or B's tests failing but B's (1) at `1000-40-q10`, REL-B not late, or a B arm's bytes at or
+    above its unbounded twin's.
+* **Not read here:** what §4 does not read; `cubic-restart`; the bound on a phone or a real link (T1's).
