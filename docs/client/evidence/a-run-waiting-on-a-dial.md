@@ -62,6 +62,34 @@ an ask of frame 1, which re-dials, and twelve steps from frame 40 one every 16 m
 * **Limits.** One cell, one frame size, one step rate: the multiplier scales with the steps a dial holds, so it is this
   cell's, not the reader's. A cloud container's times are not quoted; only bytes.
 
-## Results
+## Results (measured 2026-12-24, this container)
 
-Not yet run.
+Counted run: seed 1224, ten rounds, at the protocol's commit `462e0f0d6` (`dfabd2a27` adds a failure reason to the rows,
+nothing else). All 20 tries kept: frames 1 and 48–63 posted, no VOID relay, one dial after the ask; 24 frames posted in
+each (0–7, the ask's group, and 48–63). Rows: [`lab/redial-fill-once/rows/rows-1224.jsonl`](../../../lab/redial-fill-once/rows/rows-1224.jsonl).
+
+| arm | bytes read for each byte needed: median [min, max] | frames' worth read past the 24 needed: median [min, max] |
+|---|---|---|
+| REL | **1.29×** [1.13, 1.75] | 7 [3, 18] |
+| FIX | **1.06×** [1.00, 1.29] | 1.5 [0, 7]; 0 in 5 of 10 |
+
+**Verdict by the protocol: the third outcome.** FIX's median is above 1.02×, so the fix is not proposed on the first
+outcome's number, and the rows were read for the cause.
+
+**What the rows show (a diagnostic run, not counted).** The counted rows count bytes, not frames, so
+`lab/redial-fill-once/count.js` was added to read each envelope's index off the media streams, and four more rounds ran
+(seed 99, [`rows/diagnostic-99.jsonl`](../../../lab/redial-fill-once/rows/diagnostic-99.jsonl)):
+
+| arm | tries with a frame read twice | frames read twice | frames read and never posted |
+|---|---|---|---|
+| REL | 4 of 4 | 40–42; 40, 41; 40, 48–51; 40, 48–54 | 40–43; 40–46; 40–47; 40–47 |
+| FIX | 0 of 4 | none | 40; none; none; none |
+
+FIX repeats no frame. Its bytes past 1.00× are frames of group 40 that crossed once and were never posted: the run the
+reader asked while at group 40, ended by the step into group 48 while its frames were in flight. That is the cost of
+leaving a run before it lands (`docs/WIRE.md` §An ask during a fill, its Candidate 1), the same on both arms; REL pays it
+and, on top, sends the run's first frames again for each command that waited on the dial.
+
+**Scope.** One cell (20 Mbit/s, 60 ms), one frame size (100 000 B), twelve steps 16 ms apart, the downloader driven by the
+page as the view's store drives it, after an ask; on `claude/release-v0` the viewer itself does not start a dial with an ask
+(§The defect, Scope). Bytes only; no time is quoted from this container.
