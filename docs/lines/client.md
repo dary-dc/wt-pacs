@@ -29,7 +29,7 @@ APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
-12-24: the report's breaks, schema 6 with `memory` (#816 in): PR 798, fixed for a pair; [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
+12-24: the report's breaks, schema 6, all asked again (owner, 12-24): PR 798, #795 in; [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
 
 **Known, not carried by a row:**
 
