@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 20:37 UTC
-heartbeat: 2026-12-24 20:37 UTC
+heartbeat: 2026-12-24 20:38 UTC
 by: NLo5a6i1
 outputs: (none yet)
 
@@ -14,6 +14,7 @@ Ends "not merged" with findings in docs/queue/NATIVE-TRANSPORT-DECISION-REVIEW/f
 
 ## Resume
 
+2026-12-24 20:38 UTC: 20:45 plan pushed 22332bad5; decision.md read (985f1eb9a). Next: trace numbers and quotes to the evidence pages, attack the iPhone claim and migration-vs-early credits.
 2026-12-24 20:37 UTC: claimed. Next: the brief.
 
 ## Result
