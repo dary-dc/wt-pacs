@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (E from two files); 2026-12-23 (the studies gathered, #624 over #623; the short sittings, #627); the rest
+Last verified 2026-12-24 (E from two files), 2026-12-23 (#624 over #623; the short sittings, #627); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -88,7 +88,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   forms for the relay; admission and overload at accept; ECN; a data-use policy on metered links.
 * **Press behind the fill** (12-22): P 0, P+R −0.8/−1.3 s, owner: [page](../client/evidence/exact-frame-behind-the-fill.md).
   E with PRS (12-24): passes but LOSS (19/48 J1 tail: `bbr`'s bursts): [page](../client/evidence/exact-frames-as-further-indexes.md).
-  E from two files (`claude/exact-own-file`, 12-24): ties one bundle; the dial's wait for the pair queued to fix.
+  E from two files (12-24): ties one bundle; the dial's wait for the pair, fix queued.
 * **The transport stacks compared** (PR 403, 2026-11-18/19): fills tie on clean links; H3 and H2 `fetch` answer an ask
   during a fill faster than WebTransport's TS client (**measured**, one container;
   `claude/transport-design:docs/transport/evidence/stacks.md` §6). Next: a decision page.
@@ -98,9 +98,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **The exact frames under loss at mobile round trips** (#603, protocol and pilots): not gathered, since it adds a
   `lab-get` path to `server/src`; waits for the owner.
 * **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (unrun).
-* **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 (PRs 592,
-  583, 590, 591, 586, 585, 584) with #614, #602, #615, #617, and #606, #600, #599, #597, #595, #598, #607, #608, #610, #611,
-  #612, #613, #616, #618, each at its reviewed commit; the phone sitting's build is its tip. Draft PR #624, review next.
+* **The lab's tools and studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds #601 and the
+  12-22 studies (listed in PR #624), each at its reviewed commit; the phone sitting's build is its tip. Review next.
 
 ## PRs
 
