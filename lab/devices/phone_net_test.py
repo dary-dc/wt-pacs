@@ -43,9 +43,9 @@ def main():
         rows = [json.loads(l) for l in out.read_text().splitlines()]
         calls = (Path(tmp) / "calls").read_text().splitlines()
     logcat = [c for c in calls if "logcat" in c]
-    check(len(logcat) == 1 and "logcat -v epoch -T 1 -s ConnectivityService" in logcat[0], f"logcat asked for epoch times from now on ({logcat})")
+    check(len(logcat) == 1 and "logcat -v epoch -T 1 -s ConnectivityService NetworkCallbacks" in logcat[0], f"logcat asked for epoch times from now on ({logcat})")
     ip = [c for c in calls if " ip " in f" {c} "]
-    check(len(ip) == 1 and "ip -timestamp monitor" in ip[0], f"ip monitor asked for its timestamps ({ip})")
+    check(len(ip) == 1 and "TZ=UTC ip -timestamp monitor" in ip[0] and ip[0].endswith(" rule"), f"ip monitor asked for its timestamps in UTC, rules too ({ip})")
     clocks = [r for r in rows if r["source"] == "clock"]
     check(len(clocks) == 2 and all(r["phone_ms"] == 1797000000250.0 for r in clocks), f"a clock check at start and end ({clocks})")
     check(all(r["host_before_ms"] <= r["host_after_ms"] for r in clocks), "each clock check is bracketed by the host's")

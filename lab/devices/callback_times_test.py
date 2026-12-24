@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""callback_times.py's claims, on hand-made phone_net.py rows: `D_os` is the app's first default onAvailable for the
+switch's network after ConnectivityService's line, on one wall clock; repeated lines for one network are one switch; a
+switch the app was neither in front for nor in its service for, one across a wall-clock step, and a callback no OS
+event explains are void; a switch never heard is counted apart; ip's UTC timestamps place Wi-Fi's address loss; `k`
+follows docs/native/evidence/first-version.md §2's limits.
+Run: python3 lab/devices/callback_times_test.py"""
+
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import callback_times as ct  # noqa: E402
+
+T0 = 1797000000000.0
+BOOT_OFFSET_MS = T0 - 50_000
+failed = 0
+
+
+def check(ok, what):
+    global failed
+    print(("ok: " if ok else "FAIL: ") + what)
+    failed += not ok
+
+
+def app(at_ms, event, step_ms=0.0, **fields):
+    row = {"event": event, "wall_ms": T0 + at_ms, "boot_ns": int((T0 + at_ms - BOOT_OFFSET_MS - step_ms) * 1e6), **fields}
+    return {"source": "logcat", "phone_ms": T0 + at_ms, "line": f"{(T0 + at_ms) / 1000:.3f}  4321  4321 I NetworkCallbacks: {json.dumps(row)}"}
+
+
+def os_switch(at_ms, to):
+    using = "null" if to is None else f"NetworkAgentInfo{{network{{{to}}}  handle{{1}}  ni{{MOBILE CONNECTED}}}}"
+    line = f"{(T0 + at_ms) / 1000:.3f}  1000  1200 D ConnectivityService: Switching to new default network for: [ NetworkRequest [ REQUEST id=1 ] ] using {using}"
+    return {"source": "logcat", "phone_ms": T0 + at_ms, "line": line}
+
+
+def ip_loss(at_ms):
+    from datetime import datetime, timezone
+    t = datetime.fromtimestamp((T0 + at_ms) / 1000, timezone.utc)
+    stamp = f"Timestamp: {t.strftime('%a %b')} {t.day:2d} {t.strftime('%H:%M:%S %Y')} {t.microsecond} usec"
+    return [{"source": "ip", "line": stamp}, {"source": "ip", "line": "Deleted 30: wlan0    inet 10.0.2.16/24 brd 10.0.2.255 scope global wlan0"}]
+
+
+def watched(at_ms=-1000):
+    return [app(at_ms, "service.start"), app(at_ms + 1, "front.resumed")]
+
+
+def read(rows):
+    return ct.switches(ct.events(rows))
+
+
+def main():
+    os.environ["TZ"] = "Asia/Kolkata"
+    time.tzset()
+    rows = read(watched() + ip_loss(-150) + [app(-100, "wifi.lost", net="100"), os_switch(0, "101"), os_switch(2, "101"),
+                                            app(120, "default.available", net="101", transports="CELLULAR")])
+    check(len(rows) == 1, f"two lines naming one network are one switch ({rows})")
+    r = rows[0]
+    check(r["void"] is None and r["d_os_s"] == 0.12, f"D_os is the first matching callback after the line, 0.12 s ({r})")
+    check(r.get("loss_to_switch_s") == 0.15, f"Wi-Fi's address loss read from ip's UTC timestamp, 0.15 s before ({r})")
+    check(r.get("wifi_lost_s") == -0.1, f"onLost(Wi-Fi) before the switch kept, negative ({r})")
+
+    rows = read(watched() + [os_switch(0, "101"), app(50, "default.available", net="100"), app(300, "default.available", net="101")])
+    check(rows[0]["d_os_s"] == 0.3, f"a callback for another network is not the switch's ({rows[0]})")
+    check(rows[1]["void"] == "no OS event", f"a default onAvailable no switch explains is void ({rows[1:]})")
+
+    rows = read(watched() + [app(-50, "default.available", net="101"), os_switch(0, "101"), app(200, "default.available", net="101")])
+    check(rows[0]["d_os_s"] == 0.2, f"a callback before its switch is not its D_os ({rows})")
+
+    rows = read(watched() + [app(-500, "front.paused"), app(-400, "service.stop"), os_switch(0, "101"), app(90, "default.available", net="101")])
+    check(rows[0]["void"] == "app neither in front nor in its service", f"neither in front nor in its service: void ({rows[0]})")
+    rows = read(watched() + [app(-500, "front.paused"), os_switch(0, "101"), app(90, "default.available", net="101")])
+    check(rows[0]["void"] is None, f"in the background with its service running: valid ({rows[0]})")
+    rows = read([os_switch(0, "101"), app(90, "default.available", net="101")])
+    check(rows[0]["void"] == "app neither in front nor in its service", f"no state row before the switch: void ({rows[0]})")
+
+    rows = read(watched() + [app(-10, "clock"), os_switch(0, "101"), app(90, "default.available", step_ms=1000, net="101")])
+    check(rows[0]["void"] == "wall clock stepped", f"a wall-clock step between the app's rows around a switch: void ({rows[0]})")
+    rows = read(watched() + [app(-10, "clock"), os_switch(0, "101"), app(90, "default.available", step_ms=4, net="101")])
+    check(rows[0]["void"] is None, f"4 ms of the two clocks' jitter is not a step ({rows[0]})")
+
+    rows = read(watched() + [os_switch(0, "101"), os_switch(20_000, None), app(20_040, "default.lost", net="101")])
+    check(not rows[0]["heard"] and rows[0]["void"] is None, f"a switch whose callback never came is unheard, not void ({rows[0]})")
+    check(rows[1]["to"] is None and rows[1]["d_os_s"] == 0.04, f"no default: heard by the default's onLost ({rows[1]})")
+    s = ct.summary(rows)
+    check(s["valid"] == 0 and s["void"] == 0 and s["unheard"] == 1 and s["to_none"] == 1 and "k" not in s, f"a move to no network sets no k ({s})")
+
+    rows = read(watched() + [os_switch(0, "101"), app(100, "default.available", net="101"),
+                             os_switch(5000, "100"), app(5600, "default.available", net="100")])
+    s = ct.summary(rows)
+    check(s["valid"] == 2 and s["d_os_max_s"] == 0.6 and s["d_os_median_s"] == 0.35 and s["k"] == 2, f"the summary takes k from the largest ({s})")
+    check([ct.k_for(x) for x in (0.18, 0.19, 1.09, 1.1)] == [1, 2, 2, None], "k = 1 below 0.19 s, 2 below 1.1 s, none past")
+    check(ct.netid("for: x using NetworkAgentInfo{network{104}  handle{9}}") == "104" and ct.netid("for: x using null") is None, "the switch's netId after `using`")
+    check(ct.ip_wall_ms("Timestamp: Thu Dec  4 20:50:33 2026 123456 usec") == 1796417433123.456, "ip's padded day read as UTC with its microseconds, whatever this host's zone")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
