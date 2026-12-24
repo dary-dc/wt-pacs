@@ -109,6 +109,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | LAB-STAMPS-OUT-REVIEW | 12-24 04:35 | LAB-STAMPS-OUT done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | TLS-READ-ONCE (appended by SIMPLIFY-SEARCH-12-24-REVIEW, 12-24) | 12-24 04:35 | — | `claude/tls-read-once`, a draft PR into `claude/release-v0` | 12-28 12:00 |
 | TLS-READ-ONCE-REVIEW | 12-24 04:35 | TLS-READ-ONCE done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
+| ONE-SERVER-PAIR (appended by SIMPLIFY-SEARCH-12-24-FIX-REVIEW, 12-24) | 12-24 05:05 | — | `claude/one-server-pair`, a draft PR into `claude/release-v0` | 12-28 12:00 |
+| ONE-SERVER-PAIR-REVIEW | 12-24 05:05 | ONE-SERVER-PAIR done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | RELEASE-GATHER-4 (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/release-gather-4`, a draft PR into `claude/release-v0` | 12-26 12:00 |
 | RELEASE-GATHER-4-REVIEW | 12-23 23:48 | RELEASE-GATHER-4 done | blind, §Reviews; not merged: the owner's word | 12-26 20:00 |
 | CHECK-WINDOWED-SERIES-FIX (RELEASE-GATHER-4, 12-24) | 12-24 00:40 | — | `claude/check-windowed-series-fix`, a draft PR into `claude/release-v0` | 12-26 12:00 |
@@ -5673,6 +5675,28 @@ tests pass; a new test that starts both listeners from one PEM pair and reads on
 path fails once with its path named (mutated: a second parse of a different path fails it); the gate.
 
 ### TLS-READ-ONCE-REVIEW
+
+Blind, §Reviews.
+
+### ONE-SERVER-PAIR (appended by SIMPLIFY-SEARCH-12-24-FIX-REVIEW, 2026-12-24)
+
+*From* `docs/proposals/next-simplifications.md` §3 item 3, form (a), on `claude/simplify-search-1224` `413fb5533`, with
+`docs/queue/SIMPLIFY-SEARCH-12-24-FIX-REVIEW/findings.md` n1–n3. *Plan.* The simplest form, as the page designs it: the
+`exact` service, the `exact-transport` volume, the `pair` profile, the `EXACT_*` variables, the entrypoint's check and the
+template's exact locations go; a pair is served by the one `--root` server under `EVERY_SERIES`; `lab/host/deploy.sh` loses
+`pair` and its `up` gains `--remove-orphans`; each reader the page names changes as it says. Also: R5's nginx arm
+(`lab/proposals/r5_cells.mjs:53-74`) writes the exact's `metadata.json` and `dev-transport.json` into `${T}/wt/<exact id>/`
+in place of `exact-wt` (n1); the dead `${EXACT_SERIES}` substitutions in `lab/page-open/{run,list-click,list-warm,manifest-preload}.mjs`
+and `lab/visit-report/check.mjs` go (n2); n3's words. Left out: `server-start.sh`'s single-series branch. Removes a
+container, a port, a volume, two locations and a check; adds nothing. Ruled out if a run of R5's nginx arm cannot be made
+whole by n1's two files: then stop and say why. Cross-cut: PR 795 changes the `exact` service's reports; rebase on whichever
+lands first. *Checked by:* `compose_test.py` (one server service, `--websocket`; mutated: `exact` back fails it);
+`check_equivalence.sh --local` and the gate's deploy-image check through the `--root` tree, the CSP naming one origin
+(mutated: the template's `/wt/<id>/` location removed fails it); `runner_test.py` (`deploy.sh <commit> pair a b` exits 2);
+R5's nginx arm rendered and its exact paths answered 200 (behaviour only, no time quoted); `git grep` for `EXACT_SERIES`,
+`EXACT_WT`, `exact-wt` and `profile pair` empty outside dev-server's `--exact-*` and history; the gate.
+
+### ONE-SERVER-PAIR-REVIEW
 
 Blind, §Reviews.
 
