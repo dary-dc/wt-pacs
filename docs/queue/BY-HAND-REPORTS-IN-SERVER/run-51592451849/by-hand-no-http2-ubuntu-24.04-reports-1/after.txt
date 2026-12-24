@@ -1,0 +1,37 @@
+/etc/letsencrypt d 755 0 4096 
+/etc/letsencrypt/renewal-hooks d 755 0 4096 
+/etc/letsencrypt/renewal-hooks/deploy d 755 0 4096 
+/etc/nginx d 755 0 4096 
+/etc/nginx/conf.d d 755 0 4096 
+/etc/nginx/conf.d/other.test.conf f 644 0 176 
+/etc/nginx/fastcgi.conf f 644 0 1077 
+/etc/nginx/fastcgi.conf.default f 644 0 1077 
+/etc/nginx/fastcgi_params f 644 0 1007 
+/etc/nginx/fastcgi_params.default f 644 0 1007 
+/etc/nginx/koi-utf f 644 0 2837 
+/etc/nginx/koi-win f 644 0 2223 
+/etc/nginx/mime.types f 644 0 5349 
+/etc/nginx/mime.types.default f 644 0 5349 
+/etc/nginx/nginx.conf f 644 0 88 
+/etc/nginx/nginx.conf.default f 644 0 2656 
+/etc/nginx/scgi_params f 644 0 636 
+/etc/nginx/scgi_params.default f 644 0 636 
+/etc/nginx/uwsgi_params f 644 0 664 
+/etc/nginx/uwsgi_params.default f 644 0 664 
+/etc/nginx/win-utf f 644 0 3611 
+/opt/series d 755 0 4096 
+/opt/series/grey.metadata.json f 644 0 264 
+/opt/series/grey.sbnd f 644 0 115309 
+/opt/series/us_cine_smoke.metadata.json f 644 0 42 
+/opt/series/us_cine_smoke.sbnd f 644 0 151 
+/srv d 755 0 4096 
+/srv/other d 755 0 4096 
+/srv/other/index.html f 644 0 22 
+ghcr.io/dependabot/dependabot-updater-core:latest 151f0aecd116
+ghcr.io/github/gh-aw-firewall/agent:latest 6e8b1a030c06
+ghcr.io/github/gh-aw-firewall/api-proxy:latest 00a76fa7c38c
+ghcr.io/github/gh-aw-firewall/squid:latest 4c45093b75f9
+ghcr.io/github/gh-aw-mcpg:latest bb046d3e0e67
+ghcr.io/github/github-mcp-server:latest f590a28965b6
+tcp 0.0.0.0:443
+5b83eb68cc7f8f58de3d644e783e0690c15eab35c4f99348d4a3d4481ad9b244  -

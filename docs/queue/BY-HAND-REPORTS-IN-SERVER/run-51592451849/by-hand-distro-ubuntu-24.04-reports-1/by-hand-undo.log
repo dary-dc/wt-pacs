@@ -1,0 +1,53 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798118396.599775 COMMIT=6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118396.599781 NAME=viewer.test
++ 1798118396.599783 ADDR=127.0.0.1
++ 1798118396.599785 LISTEN=443
++ 1798118396.599787 SITES=/etc/nginx/sites-enabled
++ 1798118396.599790 FROM=/opt/series
++ 1798118396.599792 SERIES=us_cine_smoke
++ 1798118396.599794 NEW=6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118396.599801 CHAIN=/etc/ssl/host/viewer.test.chain
++ 1798118396.599804 KEY=/etc/ssl/host/viewer.test.key
++ 1798118396.599807 CORES='--cpus 2'
++ 1798118396.599810 VISIT_REPORTS=1
++ 1798118396.599816 set -o pipefail
++ 1798118396.599822 H2=
+++ 1798118396.600247 nginx -v
+++ 1798118396.600320 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
++ 1798118396.601744 v=1.24.0
++ 1798118396.602018 nginx -V
++ 1798118396.602027 grep -q -- --with-http_v2_module
+++ 1798118396.603637 printf '1.25.1\n%s\n' 1.24.0
+++ 1798118396.603695 sort -V
+++ 1798118396.603774 head -n1
++ 1798118396.604902 '[' 1.24.0 = 1.25.1 ']'
++ 1798118396.604942 echo 'nginx 1.24.0; HTTP/2 for this site: no'
+nginx 1.24.0; HTTP/2 for this site: no
++ 1798118396.605296 echo undo
++ 1798118396.605402 rm -f /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ 1798118396.606109 nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ 1798118396.610254 nginx -s reload
+2026/12/24 13:19:56 [notice] 19544#19544: signal process started
++ 1798118396.614025 docker rm -f wt-pacs-server
++ 1798118396.614051 '[' 'rm -f' = 'pull -q' ']'
++ 1798118396.614065 command docker rm -f wt-pacs-server
+wt-pacs-server
++ 1798118400.672579 rm -f /srv/wt-pacs
++ 1798118400.673513 rm -rf /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf /etc/wt-pacs/site-6280cb2bfde1313d7d8f60c892727e31a05aa5cf.conf
++ 1798118400.674998 docker rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118400.675017 '[' 'rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf' = 'pull -q' ']'
++ 1798118400.675033 command docker rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
+Untagged: ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
+Deleted: sha256:87e9a3c4db4f51ba346dae7bdd5bc95ae852f8b280f8758a2efe45025d8fd5ab
++ 1798118400.686803 rm -f /etc/wt-pacs/seccomp-uring.json
++ 1798118400.687613 rm -f /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798118400.688396 rm -f /etc/wt-pacs/tls/cert.pem /etc/wt-pacs/tls/key.pem
++ 1798118400.689114 find /srv/wt-pacs-studies -mindepth 1 -delete
++ 1798118400.690050 rm -rf /var/lib/wt-pacs-reports
++ 1798118400.690842 rm -rf /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages /srv/wt-pacs-wt
++ 1798118400.691768 rm -f /tmp/wt-pacs-default.before
++ 1798118400.692456 sleep 3
++ 1798118403.693448 echo after

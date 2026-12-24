@@ -1,0 +1,41 @@
+/etc/letsencrypt d 755 0 4096 
+/etc/letsencrypt/renewal-hooks d 755 0 4096 
+/etc/letsencrypt/renewal-hooks/deploy d 755 0 4096 
+/etc/nginx d 755 0 4096 
+/etc/nginx/conf.d d 755 0 4096 
+/etc/nginx/fastcgi.conf f 644 0 1125 
+/etc/nginx/fastcgi_params f 644 0 1055 
+/etc/nginx/koi-utf f 644 0 2837 
+/etc/nginx/koi-win f 644 0 2223 
+/etc/nginx/mime.types f 644 0 5465 
+/etc/nginx/modules-available d 755 0 4096 
+/etc/nginx/modules-enabled d 755 0 4096 
+/etc/nginx/nginx.conf f 644 0 1446 
+/etc/nginx/proxy_params f 644 0 180 
+/etc/nginx/scgi_params f 644 0 636 
+/etc/nginx/sites-available d 755 0 4096 
+/etc/nginx/sites-available/default f 644 0 2412 
+/etc/nginx/sites-enabled d 755 0 4096 
+/etc/nginx/sites-enabled/default l 777 0 34 /etc/nginx/sites-available/default
+/etc/nginx/sites-enabled/other.test.conf f 644 0 176 
+/etc/nginx/snippets d 755 0 4096 
+/etc/nginx/snippets/fastcgi-php.conf f 644 0 423 
+/etc/nginx/snippets/snakeoil.conf f 644 0 217 
+/etc/nginx/uwsgi_params f 644 0 664 
+/etc/nginx/win-utf f 644 0 3071 
+/opt/series d 755 0 4096 
+/opt/series/us_cine_smoke.metadata.json f 644 0 42 
+/opt/series/us_cine_smoke.sbnd f 644 0 151 
+/srv d 755 0 4096 
+/srv/other d 755 0 4096 
+/srv/other/index.html f 644 0 22 
+ghcr.io/dependabot/dependabot-updater-core:latest 151f0aecd116
+ghcr.io/github/gh-aw-firewall/agent:latest 6e8b1a030c06
+ghcr.io/github/gh-aw-firewall/api-proxy:latest 00a76fa7c38c
+ghcr.io/github/gh-aw-firewall/squid:latest 4c45093b75f9
+ghcr.io/github/gh-aw-mcpg:latest bb046d3e0e67
+ghcr.io/github/github-mcp-server:latest f590a28965b6
+tcp 0.0.0.0:443
+tcp 0.0.0.0:80
+tcp [::]:80
+cca4c34a2b9437c84ec9fd3aa67857a95524988de552cc7287c3af65e495467f  -

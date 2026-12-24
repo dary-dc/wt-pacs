@@ -1,0 +1,659 @@
++ PS4='+ ${EPOCHREALTIME} '
++ 1798118343.311827 COMMIT=8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.311834 NAME=viewer.test
++ 1798118343.311837 ADDR=127.0.0.1
++ 1798118343.311839 LISTEN=443
++ 1798118343.311842 SITES=/etc/nginx/sites-enabled
++ 1798118343.311845 FROM=/opt/series
++ 1798118343.311847 SERIES=us_cine_smoke
++ 1798118343.311852 NEW=6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118343.311861 CHAIN=/etc/ssl/host/viewer.test.chain
++ 1798118343.311863 KEY=/etc/ssl/host/viewer.test.key
++ 1798118343.311866 CORES='--cpus 2'
++ 1798118343.311868 VISIT_REPORTS=1
++ 1798118343.311874 set -o pipefail
++ 1798118343.311879 H2=
+++ 1798118343.312172 nginx -v
+++ 1798118343.312276 sed -n 's#^nginx version: nginx/\([0-9.]*\).*#\1#p'
++ 1798118343.313595 v=1.24.0
++ 1798118343.313835 nginx -V
++ 1798118343.313930 grep -q -- --with-http_v2_module
+++ 1798118343.315313 printf '1.25.1\n%s\n' 1.24.0
+++ 1798118343.315416 sort -V
+++ 1798118343.315484 head -n1
++ 1798118343.316587 '[' 1.24.0 = 1.25.1 ']'
++ 1798118343.316624 echo 'nginx 1.24.0; HTTP/2 for this site: no'
+nginx 1.24.0; HTTP/2 for this site: no
++ 1798118343.316936 echo install
++ 1798118343.317010 uname -m
+x86_64
++ 1798118343.317698 docker version -f 'docker {{.Server.Version}}'
++ 1798118343.317724 '[' 'version -f' = 'pull -q' ']'
++ 1798118343.317733 command docker version -f 'docker {{.Server.Version}}'
+docker 28.0.4
++ 1798118343.331858 nproc
+4
++ 1798118343.333650 free -m
++ 1798118343.333682 sed -n 2p
+Mem:           15701        1418        6922          48        7745       14283
++ 1798118343.337919 nginx -V
++ 1798118343.337958 head -n1
+nginx version: nginx/1.24.0 (Ubuntu)
++ 1798118343.339218 nginx -V
++ 1798118343.339280 grep -o -- --with-http_v2_module
+--with-http_v2_module
++ 1798118343.340558 nginx -T
++ 1798118343.340608 grep -E '^\s*include |listen[^;]*\b443\b'
+include /etc/nginx/modules-enabled/*.conf;
+	include /etc/nginx/mime.types;
+	include /etc/nginx/conf.d/*.conf;
+	include /etc/nginx/sites-enabled/*;
+	# listen 443 ssl default_server;
+	# listen [::]:443 ssl default_server;
+  listen 443 ssl;
++ 1798118343.344607 empty 'ss -Hlntu | grep -E ":4433\s"'
++ 1798118343.344630 local out
+++ 1798118343.344872 eval 'ss -Hlntu | grep -E ":4433\s"'
++++ 1798118343.345055 ss -Hlntu
++++ 1798118343.345149 grep -E ':4433\s'
++ 1798118343.350800 out=
++ 1798118343.350817 true
++ 1798118343.350827 '[' -z '' ']'
++ 1798118343.350857 empty 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
++ 1798118343.350866 local out
+++ 1798118343.351097 eval 'docker ps -a --format "{{.Names}}" | grep -E "^wt-pacs-"'
++++ 1798118343.351296 docker ps -a --format '{{.Names}}'
++++ 1798118343.351355 '[' 'ps -a' = 'pull -q' ']'
++++ 1798118343.351382 command docker ps -a --format '{{.Names}}'
++++ 1798118343.351388 grep -E '^wt-pacs-'
++ 1798118343.361340 out=
++ 1798118343.361359 true
++ 1798118343.361369 '[' -z '' ']'
++ 1798118343.361402 empty 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
++ 1798118343.361412 local out
+++ 1798118343.361605 eval 'ls -d /srv/wt-pacs /srv/wt-pacs-* /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs 2>/dev/null'
++++ 1798118343.361676 ls -d /srv/wt-pacs '/srv/wt-pacs-*' /etc/wt-pacs /var/lib/wt-pacs-reports /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798118343.362613 out=
++ 1798118343.362629 true
++ 1798118343.362638 '[' -z '' ']'
++ 1798118343.362666 empty 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|hsts)\b"'
++ 1798118343.362676 local out
+++ 1798118343.362844 eval 'nginx -T 2>/dev/null | grep -E "server_name[^;]*[[:space:]]$NAME[[:space:];]|\\\$(revalidate|hsts)\b"'
++++ 1798118343.362990 nginx -T
++++ 1798118343.363105 grep -E 'server_name[^;]*[[:space:]]viewer.test[[:space:];]|\$(revalidate|hsts)\b'
++ 1798118343.367179 out=
++ 1798118343.367195 true
++ 1798118343.367205 '[' -z '' ']'
++ 1798118343.367238 openssl x509 -in /etc/ssl/host/viewer.test.chain -noout -subject -ext subjectAltName -enddate
+subject=CN = viewer.test
+X509v3 Subject Alternative Name: 
+    DNS:viewer.test
+notAfter=Dec 26 13:15:44 2026 GMT
++ 1798118343.381490 test -r /etc/ssl/host/viewer.test.key
++ 1798118343.381517 ls -l /opt/series/us_cine_smoke.sbnd /opt/series/us_cine_smoke.metadata.json
+-rw-r--r--+ 1 root root  42 Dec 24 13:15 /opt/series/us_cine_smoke.metadata.json
+-rw-r--r--+ 1 root root 151 Dec 24 13:15 /opt/series/us_cine_smoke.sbnd
++ 1798118343.382641 curl -skv https://127.0.0.1/ -o /dev/null
++ 1798118343.382677 grep -E '^< HTTP|subject:'
++ 1798118343.389180 cat /tmp/wt-pacs-default.before
+*  subject: CN=other.test
+< HTTP/1.1 200 OK
++ 1798118343.389906 install -d -m 0755 /etc/wt-pacs /srv/wt-pacs-studies /srv/wt-pacs-pages
++ 1798118343.390879 install -d -o 10001 -m 0755 /srv/wt-pacs-wt
++ 1798118343.392007 install -d -o 10001 -m 0700 /etc/wt-pacs/tls /var/lib/wt-pacs-reports
++ 1798118343.393139 install -m 0644 /opt/series/grey.sbnd /opt/series/us_cine_smoke.sbnd /opt/series/grey.metadata.json /opt/series/us_cine_smoke.metadata.json /srv/wt-pacs-studies/
++ 1798118343.394080 ls /srv/wt-pacs-studies
+grey.metadata.json
+grey.sbnd
+us_cine_smoke.metadata.json
+us_cine_smoke.sbnd
++ 1798118343.394855 install -o 10001 -m 0644 /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
++ 1798118343.395925 install -o 10001 -m 0600 /etc/ssl/host/viewer.test.key /etc/wt-pacs/tls/key.pem
++ 1798118343.397090 cmp /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
++ 1798118343.397816 cmp /etc/ssl/host/viewer.test.key /etc/wt-pacs/tls/key.pem
++ 1798118343.398481 ls -l /etc/wt-pacs/tls
+total 8
+-rw-r--r-- 1 10001 root 1218 Dec 24 13:19 cert.pem
+-rw------- 1 10001 root  241 Dec 24 13:19 key.pem
++ 1798118343.399823 curl -fsSL https://raw.githubusercontent.com/dary-dc/wt-pacs/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8/deploy/seccomp-uring.json -o /etc/wt-pacs/seccomp-uring.json
++ 1798118343.581031 grep -c io_uring_setup /etc/wt-pacs/seccomp-uring.json
+1
++ 1798118343.582035 docker pull -q ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.582065 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118343.582307 tr /: __
++ 1798118343.583109 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-server_8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.647444 page 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.647478 docker pull -q ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.647495 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118343.647708 tr /: __
++ 1798118343.648617 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-web_8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.671428 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.671460 '[' 'create --name' = 'pull -q' ']'
++ 1798118343.671471 command docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.696593 install -d /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118343.697661 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8/
++ 1798118343.697681 '[' 'cp wt-pacs-page:/srv/wt-pacs/.' = 'pull -q' ']'
++ 1798118343.697693 command docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8/
++ 1798118343.719078 rmdir /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8/wt
++ 1798118343.720706 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8/wt
++ 1798118343.721686 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118343.721739 '[' 'run --rm' = 'pull -q' ']'
++ 1798118343.721720 sed -e 's/server_name  _;/server_name viewer.test;/' -e 's#alias /studies/#alias /srv/wt-pacs-studies/#'
++ 1798118343.721768 command docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118344.281967 docker rm wt-pacs-page
++ 1798118344.282005 '[' 'rm wt-pacs-page' = 'pull -q' ']'
++ 1798118344.282019 command docker rm wt-pacs-page
++ 1798118344.294785 docker rmi ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118344.294822 '[' 'rmi ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8' = 'pull -q' ']'
++ 1798118344.294833 command docker rmi ghcr.io/dary-dc/wt-pacs-web:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118344.305747 link 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118344.305766 ln -sfn /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 /srv/wt-pacs.next
++ 1798118344.306512 mv -T /srv/wt-pacs.next /srv/wt-pacs
++ 1798118344.307356 ls /srv/wt-pacs/client/viewer/index.html
+/srv/wt-pacs/client/viewer/index.html
++ 1798118344.308111 readlink /srv/wt-pacs/wt
+/srv/wt-pacs-wt
++ 1798118344.308761 grep -n 'server_name\|listen' /etc/wt-pacs/site-8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.conf
+19:    listen       443 ssl;
+21:    server_name viewer.test;
++ 1798118344.309594 start 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118344.309651 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 --bind 127.0.0.1 --websocket
++ 1798118344.309670 '[' 'run -d' = 'pull -q' ']'
++ 1798118344.309695 command docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 --bind 127.0.0.1 --websocket
+e1eb12b95924d90fbf50728ee072e85cb168a177254d80c061e08ffc2b43b57b
++ 1798118344.377736 healthy
+++ 1798118344.377950 seq 30
++ 1798118344.378602 for _ in $(seq 30)
+++ 1798118344.378803 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118344.378833 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118344.378842 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118344.390490 '[' starting = healthy ']'
++ 1798118344.390515 sleep 2
++ 1798118346.391395 for _ in $(seq 30)
+++ 1798118346.391661 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118346.391700 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118346.391735 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118346.404727 '[' starting = healthy ']'
++ 1798118346.404750 sleep 2
++ 1798118348.405599 for _ in $(seq 30)
+++ 1798118348.405944 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118348.405994 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118348.406012 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118348.420090 '[' healthy = healthy ']'
++ 1798118348.420118 echo healthy
+healthy
++ 1798118348.420127 return
++ 1798118348.420387 docker logs wt-pacs-server
++ 1798118348.420477 grep -E '^(root|bind)='
+root=/run/wt-pacs/root
+bind=127.0.0.1
++ 1798118348.433922 docker inspect -f '{{.HostConfig.SecurityOpt}}' wt-pacs-server
++ 1798118348.433952 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118348.433968 command docker inspect -f '{{.HostConfig.SecurityOpt}}' wt-pacs-server
+[seccomp={"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":1,"archMap":[{"architecture":"SCMP_ARCH_X86_64","subArchitectures":["SCMP_ARCH_X86","SCMP_ARCH_X32"]},{"architecture":"SCMP_ARCH_AARCH64","subArchitectures":["SCMP_ARCH_ARM"]},{"architecture":"SCMP_ARCH_MIPS64","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64N32"]},{"architecture":"SCMP_ARCH_MIPS64N32","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64"]},{"architecture":"SCMP_ARCH_MIPSEL64","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64N32"]},{"architecture":"SCMP_ARCH_MIPSEL64N32","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64"]},{"architecture":"SCMP_ARCH_S390X","subArchitectures":["SCMP_ARCH_S390"]},{"architecture":"SCMP_ARCH_RISCV64","subArchitectures":null},{"architecture":"SCMP_ARCH_LOONGARCH64","subArchitectures":null}],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","getxattrat","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listmount","listxattr","listxattrat","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","map_shadow_stack","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","mseal","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","removexattrat","rename","renameat","renameat2","restart_syscall","riscv_hwprobe","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","setxattrat","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statmount","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","uretprobe","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"minKernel":"4.8"}},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":38,"op":"SCMP_CMP_LT"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":39,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_GT"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["sync_file_range2","swapcontext"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["ppc64le"]}},{"names":["arm_fadvise64_64","arm_sync_file_range","sync_file_range2","breakpoint","cacheflush","set_tls"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["arm","arm64"]}},{"names":["arch_prctl"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32"]}},{"names":["modify_ldt"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32","x86"]}},{"names":["s390_pci_mmio_read","s390_pci_mmio_write","s390_runtime_instr"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["s390","s390x"]}},{"names":["riscv_flush_icache"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["riscv64"]}},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_DAC_READ_SEARCH"]}},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","lsm_get_self_attr","lsm_list_modules","lsm_set_self_attr","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"excludes":{"caps":["CAP_SYS_ADMIN"],"arches":["s390","s390x"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"comment":"s390 parameter ordering for clone is different","includes":{"arches":["s390","s390x"]},"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38,"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["reboot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_BOOT"]}},{"names":["chroot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_CHROOT"]}},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_MODULE"]}},{"names":["acct"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PACCT"]}},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PTRACE"]}},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_RAWIO"]}},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TIME"]}},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TTY_CONFIG"]}},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_NICE"]}},{"names":["syslog"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYSLOG"]}},{"names":["bpf"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_BPF"]}},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_PERFMON"]}},{"names":["io_uring_enter","io_uring_register","io_uring_setup"],"action":"SCMP_ACT_ALLOW"}]}]
++ 1798118348.445509 docker inspect -f 'quota={{.HostConfig.NanoCpus}} pin={{.HostConfig.CpusetCpus}}' wt-pacs-server
++ 1798118348.445532 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118348.445543 command docker inspect -f 'quota={{.HostConfig.NanoCpus}} pin={{.HostConfig.CpusetCpus}}' wt-pacs-server
+quota=2000000000 pin=
+++ 1798118348.456744 docker inspect -f '{{.State.Pid}}' wt-pacs-server
+++ 1798118348.456773 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118348.456789 command docker inspect -f '{{.State.Pid}}' wt-pacs-server
++ 1798118348.466754 grep Cpus_allowed_list /proc/13503/status
+Cpus_allowed_list:	0-3
++ 1798118348.467680 site 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118348.467708 install -m 0644 /etc/wt-pacs/site-8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ 1798118348.468699 nginx -t
+2026/12/24 13:19:08 [warn] 13878#13878: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:39
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
++ 1798118348.475399 nginx -s reload
+2026/12/24 13:19:08 [warn] 13879#13879: duplicate extension "js", content type: "text/javascript", previous content type: "application/javascript" in /etc/nginx/sites-enabled/zz-wt-pacs.conf:39
+2026/12/24 13:19:08 [notice] 13879#13879: signal process started
++ 1798118348.482047 sleep 2
++ 1798118350.483456 nginx -T
++ 1798118350.483524 grep -E '^# configuration file .*zz-wt-pacs.conf'
+# configuration file /etc/nginx/sites-enabled/zz-wt-pacs.conf:
++ 1798118350.490585 curl -skv https://127.0.0.1/ -o /dev/null
++ 1798118350.490678 grep -E '^< HTTP|subject:'
++ 1798118350.490760 diff /tmp/wt-pacs-default.before -
++ 1798118350.497688 check 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118350.497927 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118350.497978 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118350.497998 command docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118350.498017 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8'
+true ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
+++ 1798118350.510876 readlink /srv/wt-pacs
++ 1798118350.511692 '[' /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 = /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 ']'
+++ 1798118350.511937 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798118350.538385 transport='{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}'
++ 1798118350.538686 grep -F '"wt_url": "https://viewer.test:4433/id/'
++ 1798118350.539475 grep -F '"cert_sha256": ""'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}
++ 1798118350.540416 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798118350.540507 grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ 1798118350.559595 curl -fsS https://viewer.test/series/metadata
++ 1798118350.559639 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
+++ 1798118350.578618 sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p'
++ 1798118350.579843 reports_url=https://viewer.test:4433/visit-report
++ 1798118350.579862 '[' 1 = 1 ']'
++ 1798118350.580052 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated"}' https://viewer.test:4433/visit-report
++ 1798118350.580115 grep -x 204
+204
++ 1798118350.599419 echo certbot
++ 1798118350.599533 cat
+++ 1798118350.600000 dirname /etc/ssl/host/viewer.test.chain
++ 1798118350.601324 chmod 0755 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798118350.602063 renew
++ 1798118350.602301 cd /tmp/ca
++ 1798118350.602376 openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -subj /CN=viewer.test -keyout renewed.key -out renewed.csr
++ 1798118350.607026 openssl x509 -req -in renewed.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 2 -extfile ext.viewer -out renewed.crt
++ 1798118350.624504 cat renewed.crt ca.pem
++ 1798118350.625416 install -m 0600 renewed.key /etc/ssl/host/viewer.test.key
++ 1798118350.626387 RENEWED_LINEAGE=/etc/letsencrypt/live/other.test
++ 1798118350.626397 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
++ 1798118350.627079 cmp -s /etc/ssl/host/viewer.test.chain /etc/wt-pacs/tls/cert.pem
+++ 1798118350.628059 dirname /etc/ssl/host/viewer.test.chain
++ 1798118350.628667 RENEWED_LINEAGE=/etc/ssl/host
++ 1798118350.628678 /etc/letsencrypt/renewal-hooks/deploy/wt-pacs
+wt-pacs-server
++ 1798118350.778126 healthy
+++ 1798118350.778460 seq 30
++ 1798118350.779249 for _ in $(seq 30)
+++ 1798118350.779549 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118350.779584 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118350.779600 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118350.790626 '[' starting = healthy ']'
++ 1798118350.790643 sleep 2
++ 1798118352.791417 for _ in $(seq 30)
+++ 1798118352.791685 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118352.791726 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118352.791742 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118352.805258 '[' starting = healthy ']'
++ 1798118352.805286 sleep 2
++ 1798118354.806491 for _ in $(seq 30)
+++ 1798118354.806806 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118354.806849 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118354.806868 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118354.818512 '[' healthy = healthy ']'
++ 1798118354.818537 echo healthy
+healthy
++ 1798118354.818544 return
+++ 1798118354.819028 openssl s_client -connect 127.0.0.1:4433 -servername viewer.test
+++ 1798118354.819080 openssl x509 -noout -fingerprint -sha256
++ 1798118354.843491 served='sha256 Fingerprint=5C:23:DC:F1:BB:3F:B6:FE:81:47:9B:30:E9:7F:D8:6F:DB:41:BD:50:E1:40:31:06:EE:8C:4B:42:C0:0F:9F:F9'
+++ 1798118354.843808 openssl x509 -in /tmp/ca/renewed.crt -noout -fingerprint -sha256
++ 1798118354.858414 '[' 'sha256 Fingerprint=5C:23:DC:F1:BB:3F:B6:FE:81:47:9B:30:E9:7F:D8:6F:DB:41:BD:50:E1:40:31:06:EE:8C:4B:42:C0:0F:9F:F9' = 'sha256 Fingerprint=5C:23:DC:F1:BB:3F:B6:FE:81:47:9B:30:E9:7F:D8:6F:DB:41:BD:50:E1:40:31:06:EE:8C:4B:42:C0:0F:9F:F9' ']'
++ 1798118354.858457 echo update
++ 1798118354.858571 stale_profile
++ 1798118354.858606 python3 -I -c 'import json, sys; d = json.load(open(sys.argv[1])); d["defaultErrnoRet"] = 38; print(json.dumps(d))' /etc/wt-pacs/seccomp-uring.json
++ 1798118354.874898 install -m 0644 /tmp/stale.json /etc/wt-pacs/seccomp-uring.json
++ 1798118354.875993 docker rm -f wt-pacs-server
++ 1798118354.876018 '[' 'rm -f' = 'pull -q' ']'
++ 1798118354.876027 command docker rm -f wt-pacs-server
+wt-pacs-server
++ 1798118354.911995 start 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118354.912058 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 --bind 127.0.0.1 --websocket
++ 1798118354.912086 '[' 'run -d' = 'pull -q' ']'
++ 1798118354.912121 command docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 --bind 127.0.0.1 --websocket
+4a0b6590a1d772c9e5173babf6eb3ca1e485b4dad11806589348f83911a5c6a8
++ 1798118354.986409 healthy
+++ 1798118354.986634 seq 30
++ 1798118354.987293 for _ in $(seq 30)
+++ 1798118354.987543 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118354.987577 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118354.987590 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118354.997695 '[' starting = healthy ']'
++ 1798118354.997722 sleep 2
++ 1798118356.998534 for _ in $(seq 30)
+++ 1798118356.998895 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118356.998936 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118356.998955 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118357.013157 '[' starting = healthy ']'
++ 1798118357.013188 sleep 2
++ 1798118359.014225 for _ in $(seq 30)
+++ 1798118359.014626 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118359.014667 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118359.014688 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118359.026491 '[' healthy = healthy ']'
++ 1798118359.026515 echo healthy
+healthy
++ 1798118359.026522 return
++ 1798118359.026544 profile stale
++ 1798118359.026556 local held
+++ 1798118359.026859 docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
+++ 1798118359.026900 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118359.026920 command docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
++ 1798118359.037267 held='seccomp={"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":38,"archMap":[{"architecture":"SCMP_ARCH_X86_64","subArchitectures":["SCMP_ARCH_X86","SCMP_ARCH_X32"]},{"architecture":"SCMP_ARCH_AARCH64","subArchitectures":["SCMP_ARCH_ARM"]},{"architecture":"SCMP_ARCH_MIPS64","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64N32"]},{"architecture":"SCMP_ARCH_MIPS64N32","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64"]},{"architecture":"SCMP_ARCH_MIPSEL64","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64N32"]},{"architecture":"SCMP_ARCH_MIPSEL64N32","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64"]},{"architecture":"SCMP_ARCH_S390X","subArchitectures":["SCMP_ARCH_S390"]},{"architecture":"SCMP_ARCH_RISCV64","subArchitectures":null},{"architecture":"SCMP_ARCH_LOONGARCH64","subArchitectures":null}],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","getxattrat","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listmount","listxattr","listxattrat","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","map_shadow_stack","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","mseal","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","removexattrat","rename","renameat","renameat2","restart_syscall","riscv_hwprobe","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","setxattrat","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statmount","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","uretprobe","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"minKernel":"4.8"}},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":38,"op":"SCMP_CMP_LT"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":39,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_GT"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["sync_file_range2","swapcontext"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["ppc64le"]}},{"names":["arm_fadvise64_64","arm_sync_file_range","sync_file_range2","breakpoint","cacheflush","set_tls"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["arm","arm64"]}},{"names":["arch_prctl"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32"]}},{"names":["modify_ldt"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32","x86"]}},{"names":["s390_pci_mmio_read","s390_pci_mmio_write","s390_runtime_instr"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["s390","s390x"]}},{"names":["riscv_flush_icache"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["riscv64"]}},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_DAC_READ_SEARCH"]}},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","lsm_get_self_attr","lsm_list_modules","lsm_set_self_attr","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"excludes":{"caps":["CAP_SYS_ADMIN"],"arches":["s390","s390x"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"comment":"s390 parameter ordering for clone is different","includes":{"arches":["s390","s390x"]},"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38,"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["reboot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_BOOT"]}},{"names":["chroot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_CHROOT"]}},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_MODULE"]}},{"names":["acct"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PACCT"]}},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PTRACE"]}},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_RAWIO"]}},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TIME"]}},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TTY_CONFIG"]}},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_NICE"]}},{"names":["syslog"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYSLOG"]}},{"names":["bpf"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_BPF"]}},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_PERFMON"]}},{"names":["io_uring_enter","io_uring_register","io_uring_setup"],"action":"SCMP_ACT_ALLOW"}]}'
++ 1798118359.037299 '[' stale = stale ']'
++ 1798118359.037309 grep -Eq '"defaultErrnoRet": ?38'
++ 1798118359.038424 docker pull -q ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.038439 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118359.038628 tr /: __
++ 1798118359.039511 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-server_6280cb2bfde1313d7d8f60c892727e31a05aa5cf.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.104951 page 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.104989 docker pull -q ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.105005 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118359.105323 tr /: __
++ 1798118359.106529 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-web_6280cb2bfde1313d7d8f60c892727e31a05aa5cf.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.132305 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.132381 '[' 'create --name' = 'pull -q' ']'
++ 1798118359.132394 command docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.153901 install -d /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.154841 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/
++ 1798118359.154863 '[' 'cp wt-pacs-page:/srv/wt-pacs/.' = 'pull -q' ']'
++ 1798118359.154875 command docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/
++ 1798118359.173993 rmdir /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/wt
++ 1798118359.174787 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/wt
++ 1798118359.175676 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118359.175722 '[' 'run --rm' = 'pull -q' ']'
++ 1798118359.175717 sed -e 's/server_name  _;/server_name viewer.test;/' -e 's#alias /studies/#alias /srv/wt-pacs-studies/#'
++ 1798118359.175751 command docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118359.303464 docker rm wt-pacs-page
++ 1798118359.303511 '[' 'rm wt-pacs-page' = 'pull -q' ']'
++ 1798118359.303524 command docker rm wt-pacs-page
++ 1798118359.315353 docker rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.315387 '[' 'rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf' = 'pull -q' ']'
++ 1798118359.315396 command docker rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.325937 curl -fsSL https://raw.githubusercontent.com/dary-dc/wt-pacs/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/deploy/seccomp-uring.json -o /etc/wt-pacs/seccomp-uring.json
++ 1798118359.497191 docker stop wt-pacs-server
++ 1798118359.497225 '[' 'stop wt-pacs-server' = 'pull -q' ']'
++ 1798118359.497236 command docker stop wt-pacs-server
+wt-pacs-server
++ 1798118359.534200 docker rename wt-pacs-server wt-pacs-server-previous
++ 1798118359.534225 '[' 'rename wt-pacs-server' = 'pull -q' ']'
++ 1798118359.534237 command docker rename wt-pacs-server wt-pacs-server-previous
++ 1798118359.545093 start 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118359.545154 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf --bind 127.0.0.1 --websocket
++ 1798118359.545176 '[' 'run -d' = 'pull -q' ']'
++ 1798118359.545209 command docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf --bind 127.0.0.1 --websocket
+5d03c1495e7475ce8684d19122cc739238ee9bac0d83cbbe4cfc22fbed931d59
++ 1798118359.617504 healthy
+++ 1798118359.617769 seq 30
++ 1798118359.618593 for _ in $(seq 30)
+++ 1798118359.618999 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118359.619042 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118359.619054 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118359.630371 '[' starting = healthy ']'
++ 1798118359.630485 sleep 2
++ 1798118361.631397 for _ in $(seq 30)
+++ 1798118361.631798 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118361.631854 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118361.631872 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118361.644909 '[' starting = healthy ']'
++ 1798118361.644932 sleep 2
++ 1798118363.646125 for _ in $(seq 30)
+++ 1798118363.646479 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118363.646514 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118363.646526 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118363.657764 '[' healthy = healthy ']'
++ 1798118363.657788 echo healthy
+healthy
++ 1798118363.657795 return
++ 1798118363.657826 link 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118363.657841 ln -sfn /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf /srv/wt-pacs.next
++ 1798118363.658644 mv -T /srv/wt-pacs.next /srv/wt-pacs
++ 1798118363.659562 cmp -s /etc/wt-pacs/site-6280cb2bfde1313d7d8f60c892727e31a05aa5cf.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ 1798118363.660243 check 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118363.660466 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118363.660517 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118363.660536 command docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118363.660582 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf'
+true ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
+++ 1798118363.671166 readlink /srv/wt-pacs
++ 1798118363.671831 '[' /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf = /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf ']'
+++ 1798118363.672040 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798118363.691850 transport='{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}'
++ 1798118363.692124 grep -F '"cert_sha256": ""'
++ 1798118363.692130 grep -F '"wt_url": "https://viewer.test:4433/id/'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}
++ 1798118363.693199 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798118363.693267 grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ 1798118363.712253 curl -fsS https://viewer.test/series/metadata
++ 1798118363.712306 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
+++ 1798118363.732709 sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p'
++ 1798118363.734172 reports_url=https://viewer.test:4433/visit-report
++ 1798118363.734202 '[' 1 = 1 ']'
++ 1798118363.734445 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated"}' https://viewer.test:4433/visit-report
++ 1798118363.734506 grep -x 204
+204
++ 1798118363.760453 profile new
++ 1798118363.760466 local held
+++ 1798118363.760707 docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
+++ 1798118363.760742 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118363.760753 command docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
++ 1798118363.771103 held='seccomp={"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":1,"archMap":[{"architecture":"SCMP_ARCH_X86_64","subArchitectures":["SCMP_ARCH_X86","SCMP_ARCH_X32"]},{"architecture":"SCMP_ARCH_AARCH64","subArchitectures":["SCMP_ARCH_ARM"]},{"architecture":"SCMP_ARCH_MIPS64","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64N32"]},{"architecture":"SCMP_ARCH_MIPS64N32","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64"]},{"architecture":"SCMP_ARCH_MIPSEL64","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64N32"]},{"architecture":"SCMP_ARCH_MIPSEL64N32","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64"]},{"architecture":"SCMP_ARCH_S390X","subArchitectures":["SCMP_ARCH_S390"]},{"architecture":"SCMP_ARCH_RISCV64","subArchitectures":null},{"architecture":"SCMP_ARCH_LOONGARCH64","subArchitectures":null}],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","getxattrat","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listmount","listxattr","listxattrat","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","map_shadow_stack","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","mseal","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","removexattrat","rename","renameat","renameat2","restart_syscall","riscv_hwprobe","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","setxattrat","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statmount","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","uretprobe","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"minKernel":"4.8"}},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":38,"op":"SCMP_CMP_LT"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":39,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_GT"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["sync_file_range2","swapcontext"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["ppc64le"]}},{"names":["arm_fadvise64_64","arm_sync_file_range","sync_file_range2","breakpoint","cacheflush","set_tls"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["arm","arm64"]}},{"names":["arch_prctl"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32"]}},{"names":["modify_ldt"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32","x86"]}},{"names":["s390_pci_mmio_read","s390_pci_mmio_write","s390_runtime_instr"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["s390","s390x"]}},{"names":["riscv_flush_icache"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["riscv64"]}},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_DAC_READ_SEARCH"]}},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","lsm_get_self_attr","lsm_list_modules","lsm_set_self_attr","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"excludes":{"caps":["CAP_SYS_ADMIN"],"arches":["s390","s390x"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"comment":"s390 parameter ordering for clone is different","includes":{"arches":["s390","s390x"]},"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38,"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["reboot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_BOOT"]}},{"names":["chroot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_CHROOT"]}},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_MODULE"]}},{"names":["acct"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PACCT"]}},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PTRACE"]}},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_RAWIO"]}},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TIME"]}},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TTY_CONFIG"]}},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_NICE"]}},{"names":["syslog"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYSLOG"]}},{"names":["bpf"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_BPF"]}},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_PERFMON"]}},{"names":["io_uring_enter","io_uring_register","io_uring_setup"],"action":"SCMP_ACT_ALLOW"}]}'
++ 1798118363.771134 '[' new = stale ']'
++ 1798118363.771145 grep -Eq '"defaultErrnoRet": ?38'
++ 1798118363.772201 grep -q io_uring_setup
++ 1798118363.773115 reports 1
++ 1798118363.773148 local want=204 kept=1
++ 1798118363.773160 '[' 1 = 1 ']'
++ 1798118363.773167 for from in team automated
++ 1798118363.773390 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"by-hand"}' https://viewer.test:4433/visit-report
++ 1798118363.773444 grep -x 204
+204
++ 1798118363.793818 for from in team automated
++ 1798118363.794056 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"by-hand"}' https://viewer.test:4433/visit-report
++ 1798118363.794103 grep -x 204
+204
+++ 1798118363.814162 seq 10
++ 1798118363.814829 for _ in $(seq 10)
+++ 1798118363.815268 cat /var/lib/wt-pacs-reports/visits-2026-12-24.log
+++ 1798118363.815282 wc -l
++ 1798118363.816120 '[' 1 = 1 ']'
++ 1798118363.816138 break
+++ 1798118363.816576 cat /var/lib/wt-pacs-reports/visits-2026-12-24.log
+++ 1798118363.816595 wc -l
++ 1798118363.817428 '[' 1 = 1 ']'
++ 1798118363.817469 grep -q automated /var/lib/wt-pacs-reports/visits-2026-12-24.log
++ 1798118363.818285 stat -c '%u %a' /var/lib/wt-pacs-reports
+10001 700
++ 1798118363.820505 echo back
++ 1798118363.820606 docker rm -f wt-pacs-server
++ 1798118363.820619 '[' 'rm -f' = 'pull -q' ']'
++ 1798118363.820626 command docker rm -f wt-pacs-server
+wt-pacs-server
++ 1798118363.854470 docker rename wt-pacs-server-previous wt-pacs-server
++ 1798118363.854492 '[' 'rename wt-pacs-server-previous' = 'pull -q' ']'
++ 1798118363.854501 command docker rename wt-pacs-server-previous wt-pacs-server
++ 1798118363.865478 docker start wt-pacs-server
++ 1798118363.865498 '[' 'start wt-pacs-server' = 'pull -q' ']'
++ 1798118363.865506 command docker start wt-pacs-server
+wt-pacs-server
++ 1798118363.929128 healthy
+++ 1798118363.929430 seq 30
++ 1798118363.930130 for _ in $(seq 30)
+++ 1798118363.930450 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118363.930496 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118363.930508 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118363.941916 '[' starting = healthy ']'
++ 1798118363.941935 sleep 2
++ 1798118365.942857 for _ in $(seq 30)
+++ 1798118365.943179 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118365.943222 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118365.943236 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118365.957445 '[' starting = healthy ']'
++ 1798118365.957473 sleep 2
++ 1798118367.958377 for _ in $(seq 30)
+++ 1798118367.958688 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118367.958729 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118367.958743 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118367.970869 '[' healthy = healthy ']'
++ 1798118367.970898 echo healthy
+healthy
++ 1798118367.970906 return
++ 1798118367.970952 link 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118367.970966 ln -sfn /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 /srv/wt-pacs.next
++ 1798118367.971835 mv -T /srv/wt-pacs.next /srv/wt-pacs
++ 1798118367.973118 cmp -s /etc/wt-pacs/site-8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ 1798118367.973884 check 8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118367.974096 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118367.974154 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118367.974171 command docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118367.974219 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8'
+true ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
+++ 1798118367.986570 readlink /srv/wt-pacs
++ 1798118367.987351 '[' /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 = /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 ']'
+++ 1798118367.987626 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798118368.007602 transport='{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}'
++ 1798118368.007865 grep -F '"cert_sha256": ""'
++ 1798118368.007874 grep -F '"wt_url": "https://viewer.test:4433/id/'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}
++ 1798118368.009000 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798118368.009043 grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ 1798118368.028255 curl -fsS https://viewer.test/series/metadata
++ 1798118368.028315 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
+++ 1798118368.049233 sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p'
++ 1798118368.051088 reports_url=https://viewer.test:4433/visit-report
++ 1798118368.051111 '[' 1 = 1 ']'
++ 1798118368.051382 grep -x 204
++ 1798118368.051407 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated"}' https://viewer.test:4433/visit-report
+204
++ 1798118368.071673 rm -rf /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf /etc/wt-pacs/site-6280cb2bfde1313d7d8f60c892727e31a05aa5cf.conf
++ 1798118368.073222 docker rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.073251 '[' 'rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf' = 'pull -q' ']'
++ 1798118368.073262 command docker rmi ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
+Untagged: ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.084092 profile stale
++ 1798118368.084107 local held
+++ 1798118368.084388 docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
+++ 1798118368.084420 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118368.084433 command docker inspect -f '{{range .HostConfig.SecurityOpt}}{{println .}}{{end}}' wt-pacs-server
++ 1798118368.095078 held='seccomp={"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":38,"archMap":[{"architecture":"SCMP_ARCH_X86_64","subArchitectures":["SCMP_ARCH_X86","SCMP_ARCH_X32"]},{"architecture":"SCMP_ARCH_AARCH64","subArchitectures":["SCMP_ARCH_ARM"]},{"architecture":"SCMP_ARCH_MIPS64","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64N32"]},{"architecture":"SCMP_ARCH_MIPS64N32","subArchitectures":["SCMP_ARCH_MIPS","SCMP_ARCH_MIPS64"]},{"architecture":"SCMP_ARCH_MIPSEL64","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64N32"]},{"architecture":"SCMP_ARCH_MIPSEL64N32","subArchitectures":["SCMP_ARCH_MIPSEL","SCMP_ARCH_MIPSEL64"]},{"architecture":"SCMP_ARCH_S390X","subArchitectures":["SCMP_ARCH_S390"]},{"architecture":"SCMP_ARCH_RISCV64","subArchitectures":null},{"architecture":"SCMP_ARCH_LOONGARCH64","subArchitectures":null}],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","getxattrat","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listmount","listxattr","listxattrat","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","map_shadow_stack","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","mseal","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","removexattrat","rename","renameat","renameat2","restart_syscall","riscv_hwprobe","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","setxattrat","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statmount","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","uretprobe","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"minKernel":"4.8"}},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":38,"op":"SCMP_CMP_LT"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":39,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_GT"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["sync_file_range2","swapcontext"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["ppc64le"]}},{"names":["arm_fadvise64_64","arm_sync_file_range","sync_file_range2","breakpoint","cacheflush","set_tls"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["arm","arm64"]}},{"names":["arch_prctl"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32"]}},{"names":["modify_ldt"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["amd64","x32","x86"]}},{"names":["s390_pci_mmio_read","s390_pci_mmio_write","s390_runtime_instr"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["s390","s390x"]}},{"names":["riscv_flush_icache"],"action":"SCMP_ACT_ALLOW","includes":{"arches":["riscv64"]}},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_DAC_READ_SEARCH"]}},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","lsm_get_self_attr","lsm_list_modules","lsm_set_self_attr","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"excludes":{"caps":["CAP_SYS_ADMIN"],"arches":["s390","s390x"]}},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}],"comment":"s390 parameter ordering for clone is different","includes":{"arches":["s390","s390x"]},"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38,"excludes":{"caps":["CAP_SYS_ADMIN"]}},{"names":["reboot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_BOOT"]}},{"names":["chroot"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_CHROOT"]}},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_MODULE"]}},{"names":["acct"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PACCT"]}},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_PTRACE"]}},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_RAWIO"]}},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TIME"]}},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_TTY_CONFIG"]}},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYS_NICE"]}},{"names":["syslog"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_SYSLOG"]}},{"names":["bpf"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_BPF"]}},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW","includes":{"caps":["CAP_PERFMON"]}},{"names":["io_uring_enter","io_uring_register","io_uring_setup"],"action":"SCMP_ACT_ALLOW"}]}'
++ 1798118368.095111 '[' stale = stale ']'
++ 1798118368.095122 grep -Eq '"defaultErrnoRet": ?38'
++ 1798118368.096327 reports 2
++ 1798118368.096382 local want=204 kept=2
++ 1798118368.096395 '[' 1 = 1 ']'
++ 1798118368.096402 for from in team automated
++ 1798118368.096626 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"team","visit":"by-hand"}' https://viewer.test:4433/visit-report
++ 1798118368.096689 grep -x 204
+204
++ 1798118368.117127 for from in team automated
++ 1798118368.117364 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated","visit":"by-hand"}' https://viewer.test:4433/visit-report
++ 1798118368.117401 grep -x 204
+204
+++ 1798118368.136585 seq 10
++ 1798118368.137284 for _ in $(seq 10)
+++ 1798118368.137745 cat /var/lib/wt-pacs-reports/visits-2026-12-24.log
+++ 1798118368.137770 wc -l
++ 1798118368.138646 '[' 2 = 2 ']'
++ 1798118368.138664 break
+++ 1798118368.139104 cat /var/lib/wt-pacs-reports/visits-2026-12-24.log
+++ 1798118368.139135 wc -l
++ 1798118368.139942 '[' 2 = 2 ']'
++ 1798118368.139982 grep -q automated /var/lib/wt-pacs-reports/visits-2026-12-24.log
++ 1798118368.140857 stat -c '%u %a' /var/lib/wt-pacs-reports
+10001 700
++ 1798118368.141655 echo update-again
++ 1798118368.141794 docker pull -q ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.141812 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118368.142007 tr /: __
++ 1798118368.142824 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-server_6280cb2bfde1313d7d8f60c892727e31a05aa5cf.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.216715 page 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.216749 docker pull -q ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.216765 '[' 'pull -q' = 'pull -q' ']'
+++ 1798118368.217024 tr /: __
++ 1798118368.218008 command docker load -q -i /tmp/images/ghcr.io_dary-dc_wt-pacs-web_6280cb2bfde1313d7d8f60c892727e31a05aa5cf.tar
+Loaded image: ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.238803 docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.238831 '[' 'create --name' = 'pull -q' ']'
++ 1798118368.238843 command docker create --name wt-pacs-page ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.256783 install -d /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.257780 docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/
++ 1798118368.257803 '[' 'cp wt-pacs-page:/srv/wt-pacs/.' = 'pull -q' ']'
++ 1798118368.257816 command docker cp wt-pacs-page:/srv/wt-pacs/. /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/
++ 1798118368.284961 rmdir /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/wt
++ 1798118368.285740 ln -s /srv/wt-pacs-wt /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/wt
++ 1798118368.286662 docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118368.286703 '[' 'run --rm' = 'pull -q' ']'
++ 1798118368.286732 command docker run --rm --entrypoint sh -e SERIES=us_cine_smoke -e 'HTTP_LISTEN=443 ssl' -e 'TLS_LISTEN= ssl_certificate /etc/ssl/host/viewer.test.chain; ssl_certificate_key /etc/ssl/host/viewer.test.key;' -e 'WT_ORIGINS=https://viewer.test:4433 wss://viewer.test:4433' -e WEBSOCKET= ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf -c 'envsubst "\${SERIES} \${HTTP_LISTEN} \${TLS_LISTEN} \${WT_ORIGINS} \${WEBSOCKET}" < /etc/nginx/templates/wt-pacs.conf.template'
++ 1798118368.286719 sed -e 's/server_name  _;/server_name viewer.test;/' -e 's#alias /studies/#alias /srv/wt-pacs-studies/#'
++ 1798118368.404229 docker rm wt-pacs-page
++ 1798118368.404266 '[' 'rm wt-pacs-page' = 'pull -q' ']'
++ 1798118368.404277 command docker rm wt-pacs-page
++ 1798118368.416871 docker rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.416895 '[' 'rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf' = 'pull -q' ']'
++ 1798118368.416904 command docker rmi ghcr.io/dary-dc/wt-pacs-web:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.428298 curl -fsSL https://raw.githubusercontent.com/dary-dc/wt-pacs/6280cb2bfde1313d7d8f60c892727e31a05aa5cf/deploy/seccomp-uring.json -o /etc/wt-pacs/seccomp-uring.json
++ 1798118368.465750 docker stop wt-pacs-server
++ 1798118368.465774 '[' 'stop wt-pacs-server' = 'pull -q' ']'
++ 1798118368.465782 command docker stop wt-pacs-server
+wt-pacs-server
++ 1798118368.498322 docker rename wt-pacs-server wt-pacs-server-previous
++ 1798118368.498386 '[' 'rename wt-pacs-server' = 'pull -q' ']'
++ 1798118368.498397 command docker rename wt-pacs-server wt-pacs-server-previous
++ 1798118368.508895 start 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118368.508951 docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf --bind 127.0.0.1 --websocket
++ 1798118368.508974 '[' 'run -d' = 'pull -q' ']'
++ 1798118368.509003 command docker run -d --name wt-pacs-server --restart unless-stopped --network host --cpus 2 --ulimit memlock=67108864 --ulimit nofile=65535 --security-opt seccomp=/etc/wt-pacs/seccomp-uring.json -e EVERY_SERIES=1 -e SERIES=us_cine_smoke -e WT_URL=https://viewer.test:4433/ -e VISIT_REPORTS=1 -v /srv/wt-pacs-studies:/studies:ro -v /srv/wt-pacs-wt:/run/wt-pacs -v /etc/wt-pacs/tls:/supplied:ro -v /var/lib/wt-pacs-reports:/reports --health-cmd 'series-probe --addr 127.0.0.1:4433 --cert-pem /certs/serving.pem' --health-interval 2s --health-timeout 2s --health-retries 15 ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf --bind 127.0.0.1 --websocket
+955b0767a98f180753814eb67a1e8c9de76a8b44608a405429f86d8a853c4821
++ 1798118368.575373 healthy
+++ 1798118368.575631 seq 30
++ 1798118368.576304 for _ in $(seq 30)
+++ 1798118368.576619 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118368.576658 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118368.576669 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118368.587244 '[' starting = healthy ']'
++ 1798118368.587267 sleep 2
++ 1798118370.588065 for _ in $(seq 30)
+++ 1798118370.588414 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118370.588466 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118370.588481 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118370.600186 '[' starting = healthy ']'
++ 1798118370.600210 sleep 2
++ 1798118372.601322 for _ in $(seq 30)
+++ 1798118372.601708 docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
+++ 1798118372.601745 '[' 'inspect -f' = 'pull -q' ']'
+++ 1798118372.601760 command docker inspect -f '{{.State.Health.Status}}' wt-pacs-server
++ 1798118372.614071 '[' healthy = healthy ']'
++ 1798118372.614095 echo healthy
+healthy
++ 1798118372.614102 return
++ 1798118372.614128 link 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118372.614144 ln -sfn /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf /srv/wt-pacs.next
++ 1798118372.614934 mv -T /srv/wt-pacs.next /srv/wt-pacs
++ 1798118372.616017 cmp -s /etc/wt-pacs/site-6280cb2bfde1313d7d8f60c892727e31a05aa5cf.conf /etc/nginx/sites-enabled/zz-wt-pacs.conf
++ 1798118372.617052 check 6280cb2bfde1313d7d8f60c892727e31a05aa5cf
++ 1798118372.617276 docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118372.617363 '[' 'inspect -f' = 'pull -q' ']'
++ 1798118372.617382 command docker inspect -f '{{.State.Running}} {{.Config.Image}}' wt-pacs-server
++ 1798118372.617412 grep -Fx 'true ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf'
+true ghcr.io/dary-dc/wt-pacs-server:6280cb2bfde1313d7d8f60c892727e31a05aa5cf
+++ 1798118372.629145 readlink /srv/wt-pacs
++ 1798118372.629822 '[' /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf = /srv/wt-pacs-pages/6280cb2bfde1313d7d8f60c892727e31a05aa5cf ']'
+++ 1798118372.630024 curl -fsS https://viewer.test/wt/us_cine_smoke/dev-transport.json
++ 1798118372.651604 transport='{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}'
++ 1798118372.651870 grep -F '"cert_sha256": ""'
++ 1798118372.651873 grep -F '"wt_url": "https://viewer.test:4433/id/'
+{"wt_url": "https://viewer.test:4433/id/75735f63696e655f736d6f6b65", "reports_url": "https://viewer.test:4433/visit-report", "cert_sha256": "", "client": "ts"}
++ 1798118372.652899 curl -fsS -o /dev/null -D - https://viewer.test/
++ 1798118372.652996 grep -i '^cross-origin-embedder-policy: require-corp'
+Cross-Origin-Embedder-Policy: require-corp
++ 1798118372.672224 curl -fsS https://viewer.test/series/metadata
++ 1798118372.672283 cmp - /srv/wt-pacs-studies/us_cine_smoke.metadata.json
+++ 1798118372.693099 sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p'
++ 1798118372.694784 reports_url=https://viewer.test:4433/visit-report
++ 1798118372.694809 '[' 1 = 1 ']'
++ 1798118372.695079 curl -sS -o /dev/null -w '%{http_code}\n' -H 'Origin: https://viewer.test' --data '{"schema":4,"from":"automated"}' https://viewer.test:4433/visit-report
++ 1798118372.695964 grep -x 204
+204
++ 1798118372.720528 echo keep
++ 1798118372.720627 docker rm wt-pacs-server-previous
++ 1798118372.720686 '[' 'rm wt-pacs-server-previous' = 'pull -q' ']'
++ 1798118372.720696 command docker rm wt-pacs-server-previous
+wt-pacs-server-previous
++ 1798118372.732441 docker rmi ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118372.732459 '[' 'rmi ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8' = 'pull -q' ']'
++ 1798118372.732470 command docker rmi ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
+Untagged: ghcr.io/dary-dc/wt-pacs-server:8c14ea0d58a7cd5011741e2a888addae8a9f1cb8
++ 1798118372.742659 rm -rf /srv/wt-pacs-pages/8c14ea0d58a7cd5011741e2a888addae8a9f1cb8 /etc/wt-pacs/site-8c14ea0d58a7cd5011741e2a888addae8a9f1cb8.conf
++ 1798118372.744185 COMMIT=6280cb2bfde1313d7d8f60c892727e31a05aa5cf
