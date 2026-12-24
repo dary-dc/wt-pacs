@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 21:29 UTC
-heartbeat: 2026-12-24 21:31 UTC
+heartbeat: 2026-12-24 21:34 UTC
 by: qb75cjie
-outputs: (none yet)
+outputs: docs/queue/APP-ON-COMPUTERS-REVIEW/findings.md (claude/work-ledger 6ddc2a055); reviewed claude/app-on-computers 65330a87b, PR 831; no fix row
 
 ## Plan
 
@@ -21,3 +21,12 @@ recommendation), m (minor), n (note). Blockers append a fix row and its review t
 2026-12-24 21:29 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of PR 831 (`claude/app-on-computers` `65330a87b`, `docs/app/evidence/app-on-computers.md`): **no blocker; not merged** (the brief).
+All 36 quotations of S1–S15 found verbatim on the official pages fetched again 2026-12-24 21:30 UTC, each in its sense; every measured
+number traced to its page with its scope (engines.md, client/design.md, safari-draws-the-release.md, ios-shell.md, routes-compared.md,
+decision.md §4 unreviewed, readers-devices.md). Three files changed, docs only; on `claude/app-options` merged in scratch, line docs within
+12 288 bytes, links the base's own three unresolved. Minors for the gathering row, no fix row: m1 Electron's MSIX updater (S5) omitted and
+"per-user" not in S5; m2 three ways miss install/update; m3 a few platform claims unquoted; m4 two attributions. Notes: n1 WebKit bug 269208
+(GLib ports keep `SharedArrayBuffer` off; an env-var lever), n2 the Mac hold is Safari's only. Findings:
+`docs/queue/APP-ON-COMPUTERS-REVIEW/findings.md`, with the plain-prose explanation for the owner. The line doc is the reviewed branch's; untouched.
