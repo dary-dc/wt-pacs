@@ -52,9 +52,11 @@ const server = path.join(tip, "target/release/series-server");
 const lossy = run(server, ["--port", "4433", "--series", path.join(dir, `${id}.sbnd`), ...cert]);
 const exact = run(server, ["--port", "4434", "--series", path.join(dir, `${exactId}.sbnd`), ...cert]);
 const transport = readFileSync(path.join(tip, "client/dev-transport.json"), "utf8");
-mkdirSync(`${T}/wt`), mkdirSync(`${T}/exact-wt`);
+// The exact series by its id, as the template's EVERY_SERIES locations find it: deploy/README.md §Several series.
+mkdirSync(`${T}/wt/${exactId}`, { recursive: true });
 writeFileSync(`${T}/wt/dev-transport.json`, transport.replace(":4433", ":5433"));
-writeFileSync(`${T}/exact-wt/dev-transport.json`, transport.replace(":4433", ":5434"));
+writeFileSync(`${T}/wt/${exactId}/dev-transport.json`, transport.replace(":4433", ":5434"));
+writeFileSync(`${T}/wt/${exactId}/metadata.json`, readFileSync(path.join(dir, `${exactId}.metadata.json`)));
 const relay = run("python3", [path.join(HERE, "../scripts/link_impair.py"), "--udp", "5433:4433", "--udp", "5434:4434",
   "--tcp", "8443:8765", "--tcp-rate", "shared", ...words(arg("--link"))]);
 let host;
@@ -62,15 +64,15 @@ let requests = () => [];
 if (STATIC === "dev") {
   host = run("python3", [path.join(ROOT, "server/dev-server.py"), "--port", "8765", "--log-requests",
     "--metadata", path.join(dir, `${id}.metadata.json`), "--transport", `${T}/wt/dev-transport.json`,
-    "--exact-metadata", path.join(dir, `${exactId}.metadata.json`), "--exact-transport", `${T}/exact-wt/dev-transport.json`]);
+    "--exact-metadata", path.join(dir, `${exactId}.metadata.json`), "--exact-transport", `${T}/wt/${exactId}/dev-transport.json`]);
   await started(host, /port=8765/);
   requests = () => host.out.split("\n").filter((l) => l.startsWith("GET ")).map((l) => ({ path: l.slice(4), bytes: null }));
 } else {
   // The deploy template as deploy/check_equivalence.sh --local runs it, its access log on, and /lab/ for the lab gate.
   const conf = readFileSync(path.join(tip, "deploy/nginx/wt-pacs.conf.template"), "utf8")
-    .replaceAll("${SERIES}", id).replaceAll("${EXACT_SERIES}", exactId).replaceAll("${TLS_LISTEN}", "")
+    .replaceAll("${SERIES}", id).replaceAll("${TLS_LISTEN}", "")
     .replaceAll("${WT_ORIGINS}", "https://127.0.0.1:5433 https://127.0.0.1:5434")
-    .replaceAll("/srv/wt-pacs/wt/", `${T}/wt/`).replaceAll("/srv/wt-pacs/exact-wt/", `${T}/exact-wt/`)
+    .replaceAll("/srv/wt-pacs/wt/", `${T}/wt/`)
     .replaceAll("/srv/wt-pacs", ROOT).replaceAll("/studies/", `${dir}/`)
     .replace(/listen +8765;/, "listen 127.0.0.1:8765;")
     .replace("    location / { return 404; }", "    location /lab/ { try_files $uri =404; }\n    location / { return 404; }");

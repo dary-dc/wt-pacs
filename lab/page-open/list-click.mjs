@@ -109,7 +109,7 @@ const conf = fs.readFileSync(path.join(ROOT, "deploy/nginx/wt-pacs.conf.template
   .replace(/listen\s+8765;/, `listen 127.0.0.1:${TCP_SRV} ssl http2;\n    ssl_certificate ${T}/cert.pem;\n    ssl_certificate_key ${T}/key.pem;`)
   .replace("${TLS_LISTEN}", "").replace("${VISIT_REPORT}", "")
   .replace("${WT_ORIGINS}", `https://127.0.0.1:${UDP_IN} ${POST.slice(0, -1)}`)
-  .replace(/\$\{SERIES\}/g, "s1-q8-g8").replace(/\$\{EXACT_SERIES\}/g, "none")
+  .replace(/\$\{SERIES\}/g, "s1-q8-g8")
   .replace(/\/studies\//g, `${studies}/`).replace(/\/srv\/wt-pacs/g, site)
   .replace("location /client/ { try_files $uri =404; }", "location /client/ { try_files $uri =404; }\n    location /lab/ { try_files $uri =404; }");
 fs.writeFileSync(path.join(T, "site.conf"), conf);
