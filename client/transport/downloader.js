@@ -868,10 +868,16 @@ async function followTransportFile() {
     const r = await fetch(cfg.transportFile, { cache: "no-store", signal: AbortSignal.timeout(deadlines.dialMs) });
     if (!r.ok) return;
     const { wt_url, ws_url, cert_sha256 } = await r.json();
-    dial = { url: wt_url ?? dial.url, certHash: cert_sha256 ?? dial.certHash, wsUrl: ws_url };
+    dial = { url: wt_url ? keepExact(wt_url, dial.url) : dial.url, certHash: cert_sha256 ?? dial.certHash, wsUrl: keepExact(ws_url, dial.url) };
   } catch {
     /* unread, the pair stays: this dial fails as before and the next try reads again */
   }
+}
+
+/** `url` with `from`'s `exact=`: a transport file names the view alone, and every session of a paired view reads its exact file. */
+function keepExact(url, from) {
+  const exact = from.match(/[?&](exact=[^&#]*)/)?.[1];
+  return url && exact ? `${url}${url.includes("?") ? "&" : "?"}${exact}` : url;
 }
 
 async function openSession(opening) {
@@ -970,7 +976,7 @@ async function command(e) {
     if (m.kind === "start") return void (await start(m));
     if (m.kind === "dial") {
       boot.dialReceived = now();
-      dial = { url: m.url, certHash: m.certHash, wsUrl: cfg.wsUrl };
+      dial = { url: m.url, certHash: m.certHash, wsUrl: keepExact(cfg.wsUrl, m.url) };
       await opened;
       await firstDial();
       serveWant();

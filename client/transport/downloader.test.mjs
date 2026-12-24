@@ -1868,13 +1868,14 @@ await aLostDecodeWhoseRedialFailsIsLost();
 
 
 /** A downloader on a fake transport whose dials `answer(n)` makes, with a network that fires `change`, and a worker scope `online` and `offline`, on demand. */
-async function changeWorld(name, config, answer, type) {
+async function changeWorld(name, config, answer, type, firstUrl = "https://x.invalid/") {
   const network = Object.assign(new EventTarget(), { type });
   const scope = new EventTarget();
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 2, connection: network }, configurable: true });
-  const w = { dials: [], closedAt: [] };
+  const w = { dials: [], wsUrls: [], closedAt: [] };
   globalThis.fakeTransport = {
-    connect: async (url) => {
+    connect: async (url, _certHash, options) => {
+      w.wsUrls.push(options.wsUrl);
       const n = w.dials.push(url);
       const s = await answer(n, url);
       return { ...s, close: () => w.closedAt.push([n, w.dials.length]) };
@@ -1887,7 +1888,7 @@ async function changeWorld(name, config, answer, type) {
   await import(`./downloader.js?${name}`);
   globalThis.addEventListener = quietScope;
   await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 }, ...config } } });
-  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  await onmessage({ data: { kind: "dial", url: firstUrl, certHash: "ab" } });
   w.change = () => network.dispatchEvent(new Event("change"));
   w.fire = (type) => scope.dispatchEvent(new Event(type));
   return w;
@@ -2056,7 +2057,7 @@ async function onlyANewNetworkRecycles() {
 await onlyANewNetworkRecycles();
 
 /** A session lost to a timed-out ask, then re-dials as `answer` says, with a transport file that names `fresh`: the URLs dialled and the reads. */
-async function transportFileWorld(name, config, answer, read = async () => new Response(JSON.stringify({ wt_url: "https://fresh.invalid/", cert_sha256: "cd" }))) {
+async function transportFileWorld(name, config, answer, read = async () => new Response(JSON.stringify({ wt_url: "https://fresh.invalid/", cert_sha256: "cd" })), firstUrl = undefined) {
   let reads = 0;
   globalThis.fetch = () => {
     reads++;
@@ -2065,10 +2066,10 @@ async function transportFileWorld(name, config, answer, read = async () => new R
   const w = await changeWorld(name, { transportFile: "https://x.invalid/wt/dev-transport.json", ...config }, async (n) => {
     if (n === 1) return { ...alive(false), requestFrame: (i) => Promise.reject(Object.assign(new Error(`timeout waiting for frame ${i}`), { name: "FrameTimeoutError" })) };
     return answer(n);
-  });
+  }, undefined, firstUrl);
   await onmessage({ data: { kind: "ask", index: 0 } });
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
-  return { dials: w.dials, reads: () => reads };
+  return { dials: w.dials, wsUrls: w.wsUrls, reads: () => reads };
 }
 
 /** With `transportFileOnFailure`, a re-dial uses the pair in hand and reads the transport file only after a dial fails; without it, before each re-dial. Mutant: the read before each re-dial kept. */
@@ -2095,5 +2096,14 @@ async function aHungReadHoldsNoRedial() {
 }
 await aHungReadHoldsNoRedial();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a lost decode whose re-dial fails, an exact entry asked beside the fill: ok");
+/** A re-dial after a lost session keeps the first dial's `exact=` on the transport file's URLs, WebSocket's included: the file names the view alone. Mutant: `keepExact` returns `url`. */
+async function aRedialKeepsTheExactFile() {
+  const fresh = async () => new Response(JSON.stringify({ wt_url: "https://fresh.invalid/v?digest=00", ws_url: "wss://fresh.invalid/v", cert_sha256: "cd" }));
+  const w = await transportFileWorld("file-exact", {}, async () => alive(true), fresh, "https://x.invalid/v?exact=EXAC");
+  check(w.dials[1] === "https://fresh.invalid/v?digest=00&exact=EXAC", `a re-dial kept exact= (${w.dials})`);
+  check(w.wsUrls[1] === "wss://fresh.invalid/v?exact=EXAC", `its WebSocket URL kept exact= (${w.wsUrls})`);
+}
+await aRedialKeepsTheExactFile();
+
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, the transport file read after a failed dial and not waited on, a re-dial keeping exact=, a lost decode whose re-dial fails, an exact entry asked beside the fill: ok");
 process.exit(failed ? 1 : 0);
