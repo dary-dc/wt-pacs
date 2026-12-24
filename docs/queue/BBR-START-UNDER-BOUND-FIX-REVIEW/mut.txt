@@ -1,0 +1,9 @@
+BBR-START-UNDER-BOUND-FIX-REVIEW, 2026-12-24, claude/bbr-bound-first-round 5d1453d3a; `cd server && cargo test --lib loss_bound`
+fix tip: 8 passed
+parent (release-v0's code above `mod tests`, the fix's tests): one_small_loss_in_the_first_round_sets_no_cap FAILED, the_cap_reads_the_in_flight_of_the_closing_batch FAILED
+mutants (each on the fix tip):
+a_no_floor (round closes without the floor): one_small_loss_in_the_first_round_sets_no_cap FAILED
+b_floor_1pkt (floor 1 packet): one_small_loss_in_the_first_round_sets_no_cap FAILED
+c_never_cleared (round_ends not reset): 4 FAILED
+d_judge_before_inflight (end_round before in_flight is set): the_cap_reads_the_in_flight_of_the_closing_batch FAILED
+e_strict_floor (round needs over 2x the floor): SURVIVES, 8 passed
