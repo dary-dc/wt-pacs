@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 06:10 UTC
-heartbeat: 2026-12-24 06:10 UTC
+heartbeat: 2026-12-24 06:13 UTC
 by: wiFrySiY
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ wording of §7–§9, design.md, the two comments; comment budget; line docs wit
 
 ## Resume
 
+2026-12-24 06:13 UTC: 06:30: check and mutants rerun at 4836f5ec9 (equal to the fix's log, base's plus the resize mutant); resize mutant redone by hand, caught only by check.html's size guard (guard off: 276/276 ok). Next: round_test.py, wording, budget, line docs, findings.md
 2026-12-24 06:10 UTC: claimed. Next: the brief.
 
 ## Result
