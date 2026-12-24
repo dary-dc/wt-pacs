@@ -1,6 +1,6 @@
 # Client
 
-Last verified 2026-12-23 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
+Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); removed entries: each a line of `claude/work-ledger:docs/queue/` +
 `LINE-DOCS-CLIENT/map.md`, `CLIENT-TRIM/map.md` or `CLIENT-TRIM-FIX/map.md`. The product:
 [`ARCHITECTURE.md`](../ARCHITECTURE.md) §The product; [the design](../client/design.md) and its open questions; the findings: [`evidence/`](../client/evidence/).
 
@@ -25,6 +25,8 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 
 12-22: the reviewed client fixes (§PRs) are on `claude/release-gather-fixes` (#679, `release.md` §In flight). Branches here and outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
+12-24: the report's `memory` (schema 5: the window, a decoded frame, Chrome's tab total, a discarded tab) on `claude/view-memory-report`, a draft into
+`claude/release-v0`, review owed; it answers `memory-window-by-device.md` §5 (PR 801) on real devices.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
