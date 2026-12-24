@@ -176,6 +176,7 @@ if part product; then
   run 1 python3 server/dev-server.test.py
   run 1 bash server/scripts/gen_dev_cert_test.sh
   run 1 node client/paint/voi.test.mjs
+  run 1 node client/paint/paint-worker.test.mjs
   run 1 node client/view/controller.test.mjs
   run 1 node client/view/window.test.mjs
   run 1 node client/viewer/list.test.mjs
