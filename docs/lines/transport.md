@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (the messages corrected, #763; T7, decided 12-22, left: #608; the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (#763); 2026-12-23 (#779, #781); 2026-12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -38,8 +38,8 @@ WebTransport wire whose open choices are each decided by evidence on a real link
 Sources: [`../transport/design.md`](../transport/design.md) §What it is, §Rules; [`../design/wire.md`](../design/wire.md)
 §1, §2; `deploy/compose.yml`; `client/transport/downloader.js` (the deadlines). Decided, one line each with its evidence:
 [`../transport/design.md`](../transport/design.md) §Decided. Since 2026-12-12 a stop on a media stream ends that stream
-only (the owner; `claude/stream-stop`, PR 527, in the release). A dial deadline that doubles up to 120 s
-(`claude/release-2026-12-07`, in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
+only (the owner; PR 527). A dial deadline that doubles up to 120 s
+(in the release): [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §Re-dial and re-issue.
 
 **The lab host** (since 2026-12-08, [`../design/lab-host.md`](../design/lab-host.md)): one small VM, rootful Docker, about
 53 Mbit/s each way over UDP and 45–47 over TCP from GitHub-hosted runners at RTT 114–161 ms, capped outside both kernels
@@ -63,8 +63,13 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
-* **The messages** (the owner, 12-24): a frame asked again is sent again, memory for reports only; today's
-  messages, `end_session` out, `fill_ended` in (#667); C withdrawn; not built ([`../design/protocol.md`](../design/protocol.md), #763).
+* **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
+  `claude/ws-dead-reader-run` §7.1); 12 s behind nginx.
+* **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
+  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+* **The messages** (12-24, #763): a frame asked again is sent again; server memory for reports only;
+  `end_session` out, `fill_ended` in (#667); not built ([`../design/protocol.md`](../design/protocol.md)).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
@@ -88,9 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **Short transfers against nginx's HTTP/3** (#610, a namespace rig, not the real path): against a cold nginx W is 5.4 %
   behind, all of it pacing; W's frame 0 behind every frame's first packet
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
-* **The lab host's results not yet read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run against it).
-* **Gathered** (2026-12-22): the lab's tools and studies in the release (#623, #624); the 12-22 fixes and studies on
-  `claude/release-gather-fixes`, draft #679 ([`release.md`](release.md) §In flight).
+* **The lab host's results not read**: the `-stats` image's path rows; `lab/host/arms.sh` (nothing run on it).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
@@ -102,7 +105,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #391 | the transport's design, an inventory (`claude/transport-design`, outside the release) | draft |
 | #403 | the transport arms, the stacks compared (`claude/transport-arms`, outside the release) | draft |
 | #473 | asks first: a stream a frame, asks ranked above the fill (branch in the release) | draft, held by its rule (T3) |
-| #589, #609, #604, #619, #601 | the port-only change, telemetry, the test gaps, the lab's tools and studies | in the release (#623, #624) |
+| #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 
 ## Owed runs
@@ -137,6 +140,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (the owner's phone on
-its SIM against the lab host; its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
 `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.

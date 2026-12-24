@@ -40,9 +40,11 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 * Past half of either bound, a dial whose address is not proved is asked to retry before it takes a place.
 * A client's goodbye (close, a stop or FIN on the control stream, WebSocket Close) is a normal end, never a WARN.
 * A stop on a media stream ends that stream only: the server drops the rest of that frame and the session serves on.
+* A WebSocket peer silent 30 s, written to or probed, ends its session, as QUIC's idle timeout does ([`../WIRE.md`](../WIRE.md) §The WebSocket mapping).
 * The WebSocket's writer yields once a frame, so a Close mid-fill is read before the next frame ([`evidence/websocket-close-mid-fill.md`](evidence/websocket-close-mid-fill.md)).
 * One endpoint serves WebTransport and raw QUIC from the same code below the first FoD message.
 * Every option still under investigation is a flag whose default is the tip's behaviour, until its rule decides it.
+* Behind nginx, keep-alive on its 443 listener ends a WebSocket tunnel whose reader vanished while idle ([`../../deploy/README.md`](../../deploy/README.md) §The WebSocket on 443).
 
 ## Decided
 
@@ -60,7 +62,7 @@ native client (client/native)  ═ raw QUIC, ALPN wt-pacs/1 ══════�
 | One endpoint on the multi-thread runtime; per-core endpoints parked (they drop rebinds) | 2026-09 | measured | [`transport-conclusions.md`](transport-conclusions.md) §6 |
 | An IPv4 client whose port alone changes keeps its congestion window and RTT on the dual-stack socket too (a build-time quinn-proto patch); a new address resets them; an IPv6 client's port-only change resets them, as quinn has it | 2026-12-21 | measured, loopback, dual-stack emulated; reviewed blind 2026-12-21, no blocker; on a real `[::]` socket with IPv4 and IPv6 clients 2026-12-22 | [`evidence/port-only-change.md`](evidence/port-only-change.md) |
 | Raw QUIC (`wt-pacs/1`) for the native client, beside WebTransport on the same endpoint | 2026-10-26 | the owner | [`../native/quic.md`](../native/quic.md) §5; [`../client/evidence/native-client-wire-parity.md`](../client/evidence/native-client-wire-parity.md) (a tie) |
-| The WebSocket after a WebTransport dial that never reached the server, remembered for the host a day (the page's first dial only) unless a WebTransport probe beside it reaches the server, and after a session proved silent, for the rest of the page; a refusal or both carriers down moves nothing; the race removed. Before: built, off by default (2026-10-02; 2026-11-11) | 2026-12-22 | the owner | [`evidence/websocket-fallback.md`](evidence/websocket-fallback.md) §Built; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback |
+| The WebSocket after a WebTransport dial that never reached the server, remembered for the host a day (the page's first dial only) unless a WebTransport probe beside it reaches the server, and after a session proved silent with no network switch (a new connection type, `offline`) since the session before it was dropped, its dial included, for the rest of the page (the switch's exception 2026-12-23, [`../client/evidence/release-on-an-android-emulator.md`](../client/evidence/release-on-an-android-emulator.md) §Rerun); a refusal or both carriers down moves nothing; the race removed. Before: built, off by default (2026-10-02; 2026-11-11) | 2026-12-22 | the owner | [`evidence/websocket-fallback.md`](evidence/websocket-fallback.md) §Built; [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §The TCP fallback |
 | The default origin rule kept; DNS rebinding under a hash-pinned certificate documented, not fixed: it needs a private-network server and the visitor's yes to Chromium's prompts, and a study's access control would close it | 2026-12-08 | proposed for V0, the owner informed | [`evidence/origin-rebinding.md`](evidence/origin-rebinding.md) (theory) |
 | The per-address bound keyed on the socket's address; a forward that rewrites it (rootless podman, UDP) documented with its two ways out, nothing built | 2026-12-08 | proposed for V0, the owner informed | [`evidence/admission.md`](evidence/admission.md) §2026-12-08 (sources, not run) |
 | Host networking for the servers (`deploy/compose.host.yml`), rootless: rootless publish through pasta dropped datagrams at its tap, read as loss, in 14 of 36 loads at 0.8–2.9 Gbit/s; none at 218 Mbit/s and 10 ms, where the fills tie | 2026-12-01; measured 2026-12-22 | the owner; measured | [`evidence/rootless-publish.md`](evidence/rootless-publish.md); [`network-mode.md`](network-mode.md) §1, §2, §7 |
@@ -154,6 +156,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **Reachability and the fallback:** by report 3–5 % of networks impair UDP; the fallback is built (§Decided) and a
   swallowed dial costs 4 s once a day a host. A field rate of failed dials decides whether a head start pays; a rate of
   stall switches off macOS 15 whether the stall rule moves too many. [`evidence/websocket-fallback.md`](evidence/websocket-fallback.md) §What would change it.
+  It moved Wi-Fi's loss on an Android emulator (a false error, a stall); since 2026-12-23 a switch the browser names (a new
+  connection type, `offline`) keeps the page on WebTransport: 0 of 6 visits moved against the release's 1 of 6, every
+  check passing (*measured*; the rule's own proof is the node tests; Safari's and Firefox's switches between live
+  networks still move, *derived*), [`../client/evidence/release-on-an-android-emulator.md`](../client/evidence/release-on-an-android-emulator.md) §Rerun results.
 * **A handover:** no browser's WebTransport migrates (Chromium 159–160, Firefox 162, WebKit *derived*, read 2026-12-20; HTTP/3 `fetch`
   only in Chromium on Android with a request open; Apple's and Android's native stacks only when an app opts in, with no
   WebTransport: [`evidence/connection-migration.md`](evidence/connection-migration.md) §6), so every handover

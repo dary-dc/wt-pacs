@@ -1,0 +1,6 @@
+# The server mints its own certificate and the page pins its hash, while web serves TLS_DIR's: a WebTransport session
+# needs a root Chromium knows, a hash does not. docs/client/evidence/release-on-an-android-emulator.md §Fixtures
+services:
+  server:
+    volumes:
+      - "${NO_TLS:?an empty directory}:/supplied:ro"

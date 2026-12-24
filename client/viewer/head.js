@@ -31,12 +31,14 @@
     if (!r.ok) throw new Error(`refused: ${r.url} answered ${r.status}`);
     return r.json();
   }));
+  // Without WebTransport (Safari before 26.4) the WebSocket is the client a link does not name: docs/CLIENTS.md §Choosing the client.
+  const webTransport = typeof WebTransport !== "undefined";
   // A dialling link dials before the transport file lands, which then checks the link's port: viewer/dial-link.js.
-  const dialling = q.has("port") && (q.get("delivery") ?? "view") === "view";
+  const dialling = webTransport && q.has("port") && (q.get("delivery") ?? "view") === "view";
   // Read only once the metadata lands; a page refused before then leaves its failure unread.
   if (dialling) globalThis.viewerTransportFile.catch(() => {});
   globalThis.viewerTransport = (dialling ? globalThis.viewerLab.then((lab) => lab.transport ?? {}) : globalThis.viewerTransportFile).then((t) => {
-    const client = q.get("client") ?? t.client ?? "ts";
+    const client = q.get("client") ?? (webTransport ? t.client ?? "ts" : "ws");
     if (!Object.hasOwn(CLIENTS, client)) throw new Error(`refused: client ${JSON.stringify(client)} — ts, wasm or ws`);
     if (client === "wasm") for (const f of CLIENTS.wasm) link("preload", f, f.endsWith(".wasm") ? "fetch" : "script");
     return { ...t, client, module: CLIENTS[client][0], fallback: client === "ts" ? CLIENTS.ws[0] : undefined };

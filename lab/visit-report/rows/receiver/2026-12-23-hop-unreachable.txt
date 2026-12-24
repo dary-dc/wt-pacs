@@ -1,0 +1,17 @@
+# Today's form (claude/release-v0 f893d7743) on nginx 1.31.11 with its hop unmade: the site on 18765, nothing on 127.0.0.1:8765
+nginx version: nginx/1.31.11 
+ok: a GET says reports are kept, keeps nothing
+FAIL: a user's report kept: got '502 0', want '204 1'
+FAIL: its body is the line's report: got '0', want '1'
+FAIL: an automated report answered, not kept: got '502 0', want '204 1'
+FAIL: another site's POST refused, not kept: got '403 0', want '403 1'
+FAIL: a body of 16 KiB kept: got '502 0', want '204 2'
+FAIL: a body over 16 KiB refused, not kept: got '413 0', want '413 2'
+ok: no report request reaches the address-keeping log
+FAIL: after a reload, a team's report kept: got '502 0', want '204 3'
+FAIL: after a rotation, kept in the new file: got '502 0 0', want '204 1 3'
+FAIL: one address: 6 at once, the 7th limited: got '502 502 502 502 502 502 429 ', want '204 204 204 204 204 204 429 '
+FAIL: the host: 31 at once from any addresses: got '6', want '31'
+FAIL: each one admitted kept: got '0', want '31'
+ok: no emerg or alert in nginx's error log
+exit 1
