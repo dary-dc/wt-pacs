@@ -1,0 +1,9 @@
+thread 'run::tests::a_frame_slower_than_the_silence_is_no_change' (13456) panicked at switch-client/src/run.rs:968:9:
+assertion `left == right` failed
+--
+thread 'run::tests::a_frame_slower_than_the_silence_is_no_change' (13464) panicked at switch-client/src/run.rs:968:9:
+assertion `left == right` failed
+--
+thread 'run::tests::a_frame_slower_than_the_silence_is_no_change' (13472) panicked at switch-client/src/run.rs:968:9:
+assertion `left == right` failed
+--
