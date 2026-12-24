@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 07:51 UTC
-heartbeat: 2026-12-24 08:31 UTC
+heartbeat: 2026-12-24 08:48 UTC
 by: JYD23qdH
-outputs: (none yet)
+outputs: claude/native-shared-switch-parts, 49d5e43e4, PR 788; gate run 51546000197
 
 ## Resume
 
@@ -14,3 +14,12 @@ outputs: (none yet)
 2026-12-24 07:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done on `claude/native-shared-switch-parts` at `49d5e43e4` (PR 788, not merged): fix `223527ed5`, page `docs/native/evidence/shared-switch-parts.md` §7.1.
+Cause: the test's fixture. The failing handshake was the first connection's, timing out at 30 s ("run: handshake: timed out"). `serve` returns before the server listens. The held relay forwarded the first Initial and the kernel answered port unreachable. The relay's task toward the client read that as an error and ended, so nothing reached the client again. The client is not changed.
+Shown: with the server started 50 ms late, the test failed 1 of 1 before the fix and passed 3 of 3 after it. The fixed test fails under three mutants: make-before-break off, the dial awaited in the loop, and the relay holding nothing.
+Measured: 18 whole-suite rounds per arm, interleaved by seed 20261224, alone and then both suites at once, on one 4-CPU cloud container (debug build). Before `14cbe3380` the test failed 3/18 alone and 6/18 at once. After the fix it failed 0/18 alone and 0/18 at once. Raw rows: `docs/queue/SWITCH-CLIENT-REASK-FLAKE/reask-runs.tsv` at `280ea4fad`.
+Found: with both suites at once, `a_native_silence_dials_once_with_the_old_dropped` counted two silences in 9 of 18 rounds in each arm, and it is older than this fix. SWITCH-CLIENT-LOADED-SILENCE and its review are appended (`32d00f05a`).
+Gate: `cargo test -p switch-client` stays out of `scripts/gate.sh` until that test holds under load.
+CI's gate run 51546000197 on `49d5e43e4` (`claude/release-native-shared-switch-parts`) is green: parts, lab, product and deploy. The local gate stops at prerequisites because this container has no WASM build (`gate.log` at `0ead94027`).
+For the owner: a lab test failed now and then because its own simulated network gave up when the test server started a moment late. The test's simulated network now keeps going, and the test no longer fails. The native client did not change. A second, unrelated test fails when the machine is busy, and a row to find out why is queued. No decision is asked of you.
