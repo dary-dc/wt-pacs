@@ -46,3 +46,35 @@ idle, or **b**'s session ends during the idle.
   not reach the visits (a build or boot failure) is not counted.
 * Workflow: `.github/workflows/idle-session-redial.yml` on `claude/idle-session-redial`; raw rows in
   [`idle-session-redial/`](idle-session-redial/).
+
+## Counted run (2026-12-24, run 51528024948 at `144119210`, the protocol at `cb8205506`)
+
+*Measured*, behaviour only; fixtures as §Protocol; all 12 idle visits and 3 plain visits ran, none missed or in error.
+Raw rows: [`idle-session-redial/run-51528024948-144119210/`](idle-session-redial/run-51528024948-144119210/)
+(`idle/idle.jsonl` a row per visit, `*/host/server.out` the server's log).
+
+| arm | next ask's wait, ms (6 visits, sorted) | median | sessions a visit | ended in the idle | server datagrams a visit, median |
+| --- | --- | --- | --- | --- | --- |
+| **a** | 151.3, 151.4, 151.5, 151.7, 151.8, 252.1 | 151.6 | 2, all 6 | at 30.4–30.7 s, all 6 | 1 849 |
+| **b** | 151.4, 151.5, 151.6, 201.8, 201.9, 302.8 | 176.7 | 1, all 6 | none | 1 844 |
+
+* *Limit of the instrument:* the visit polls for the frame every 50 ms, so the waits fall on 50 ms steps and a
+  handshake on this loopback (well under 50 ms, *theory*) cannot show. Read as: no difference this fixture can see.
+* The predictions hold: **a** dialled only for the ask (no dial while idle), **b**'s session never ended while the app
+  ran and ended on the server 30 s after the app was stopped. The datagrams are a frame's (about 900 a frame) and
+  the same in both arms (b/a 1.00×); **b**'s pings do not show against them.
+* **The plain visits on a** (three, as PR 813's): each one session of 47 800–47 914 datagrams carrying all 56 frames,
+  and no other; PR 813's plain twins had the same session and then four connections each, 10–12 datagrams, ended
+  "accept control bidi: timed out". *Pass.*
+
+## Verdict (scope: one emulator, Compose, loopback, the wait read to 50 ms)
+
+**a**: a session that ends is dialled again only when the want is not empty. **b** did not answer sooner (its median
+is the higher, 2 of its 6 waits under **a**'s median), so the rule gives the tie to the simpler; **b** would also hold
+a server session for as long as an idle app runs. Not decided here: the wait on a phone, where the handshake **a** adds
+after an idle timeout is one round trip and more (*theory*) and could be measured with a finer clock than the visit's.
+
+*For the owner.* When nobody is looking at new images, the app used to reconnect to the server every 30 seconds for
+nothing; now it reconnects only when the reader asks for an image it does not have. Keeping one connection alive
+instead was tried side by side on an emulator and was no faster there, so the simpler fix stays. On a real phone the
+first image after a long pause may wait one extra round trip; that is not measured.
