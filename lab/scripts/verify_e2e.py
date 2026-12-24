@@ -275,9 +275,9 @@ def main() -> int:
 
         paths = []
         if args.harness in ("wasm", "both"):
-            paths.append(("/harness/cell.html?transport=wasm", "wasm"))
+            paths.append(("/lab/harness/cell.html?transport=wasm", "wasm"))
         if args.harness in ("ts", "both"):
-            paths.append(("/harness/cell.html?transport=ts", "ts"))
+            paths.append(("/lab/harness/cell.html?transport=ts", "ts"))
 
         schedule = [(path, label, rep) for path, label in paths for rep in range(args.repeats)]
 

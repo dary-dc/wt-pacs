@@ -70,9 +70,6 @@ class Handler(SimpleHTTPRequestHandler):
             return str(self.metadata or ROOT / "fixtures" / self.series_name / "metadata.json")
         if path.startswith("/wt/dev-transport.json"):
             return str(self.transport or ROOT / "client" / "dev-transport.json")
-        if path == "/harness" or path.startswith("/harness/"):
-            rel = path[len("/harness") :].lstrip("/") or "index.html"
-            return super().translate_path("/lab/harness/" + rel)
         return super().translate_path(path)
 
     def do_POST(self):

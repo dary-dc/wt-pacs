@@ -179,10 +179,7 @@ async fn one_round(args: &Args) -> Result<(f64, f64, usize, f64, Vec<f64>)> {
     } else if args.state != State::Fresh {
         control
             // `from..=to` is inclusive, so this is exactly `warm` frames and the ask is the next one.
-            .write_all(&encode_fod_msg(&FodMsg::StreamFrames {
-                from: Some(0),
-                to: Some(args.warm - 1),
-            })?)
+            .write_all(&encode_fod_msg(&FodMsg::StreamFrames { from: 0, to: args.warm - 1 })?)
             .await
             .context("stream_frames")?;
         blackout_at(args, 0)?;
