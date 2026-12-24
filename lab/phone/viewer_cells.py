@@ -57,7 +57,8 @@ AT_FRAME_8S_ASK = "Number(document.getElementById('slice').value) >= 8"
 WIFI_BACK_S, POLL_S, CLOCK_EVERY_S = 12, 0.1, 10
 # s: bytes the phone held this long after the loss without the page counting them are what rule 5 cannot exclude.
 RESIDUE_DRAIN_S = 0.2
-WIFI_INTERFACE = "wlan0"
+# s: Wi-Fi's address removals this close to its first are one loss.
+WIFI_INTERFACE, ADDRESSES_GONE_S = "wlan0", 1.0
 
 
 # The cells of docs/phone-rows/round-3-mobile.md; a step of 106 ms is a reader's 9.4 slices a second.
@@ -485,11 +486,11 @@ ADDRESS_DELETED = re.compile(r"^Deleted \d+: (\S+)\s+inet6? ")
 
 
 def loss_at(events, after_ms, interface=WIFI_INTERFACE):
-    """Wi-Fi's first address removal received after `after_ms` in the phone's events (phone_net.py's rows), on this host's
-    clock: its `ip -timestamp` stamp, local time whose zone its receipt gives, through the nearest clock check, no later
-    than its receipt here; None where the events lack it."""
+    """Wi-Fi's address removals received after `after_ms` in the phone's events (phone_net.py's rows), on this host's clock,
+    from the first to the last received within ADDRESSES_GONE_S of it: each `ip -timestamp` stamp, local time whose zone its receipt
+    gives, through the nearest clock check, no later than its receipt here; None where the events lack them."""
     clocks = [e for e in events if e.get("source") == "clock" and "phone_ms" in e]
-    stamp = None
+    stamp, gone = None, []
     for e in events:
         if e.get("source") != "ip":
             continue
@@ -500,10 +501,13 @@ def loss_at(events, after_ms, interface=WIFI_INTERFACE):
             zone = round((stamp - e["host_ms"]) / 900_000) * 900_000
             c = min(clocks, key=lambda c: abs(c["host_before_ms"] - e["host_ms"]))
             since_check = stamp - zone - c["phone_ms"]
-            return {"hostMs": [since_check + c["host_before_ms"], min(since_check + c["host_after_ms"], e["host_ms"])], "line": line}
+            gone.append(([since_check + c["host_before_ms"], min(since_check + c["host_after_ms"], e["host_ms"])], e["host_ms"], line))
         else:
             stamp = None
-    return None
+    if not gone:
+        return None
+    gone = [g for g in gone if g[1] <= gone[0][1] + ADDRESSES_GONE_S * 1000]
+    return {"hostMs": [gone[0][0][0], max(ms[1] for ms, _, _ in gone)], "lines": [line for _, _, line in gone]}
 
 
 def run_open(browser, base, arm, series):

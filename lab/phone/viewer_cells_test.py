@@ -493,18 +493,19 @@ def owed_row(arm="nearby", loss=(10_220, 10_400), **view):
     """Polls every 100 ms from 10 000 on this host's ms, each 20 ms long but 10 900's, 80 ms with the page's clock off its middle; bytes rise after 10 100 and after 10 600; Wi-Fi's
     address gone between 10 220 and 10 400, the steps' clock 8 710 ms behind this host's."""
     return {"cell": "O", "arm": arm, "ok": True, "firstPictureMs": 900, "polls": [poll_at(t, **view) for t in range(10_000, 12_001, 100)],
-            "loss": {"hostMs": list(loss), "line": "Deleted 30: wlan0    inet 192.0.2.7/24 scope global wlan0"},
+            "loss": {"hostMs": list(loss), "lines": ["Deleted 30: wlan0    inet 192.0.2.7/24 scope global wlan0"]},
             "switches": [{"what": "disable", "issuedMs": 10_050, "returnedMs": 10_110}, {"what": "enable", "issuedMs": 22_050, "returnedMs": 22_100}],
             "phases": [{"step": "f937", "from": 0, "to": 4, "startMs": 1000, "presses": []}],
             "report": {"steps": [[1000, 1, 20], [1937, 2, 400], [2874, 3, None], [3811, 4, 30]], "errors": {}}}
 
 
-def ip_rows(event_ms, receipt_ms, zone_ms=3_600_000, interface="wlan0"):
-    """`ip -timestamp monitor`'s two lines for an address removal at `event_ms` on the phone's clock, stamped in a zone `zone_ms` ahead of UTC."""
+def ip_rows(event_ms, receipt_ms, zone_ms=3_600_000, interface="wlan0", family="inet 192.0.2.7/24"):
+    """`ip -timestamp monitor`'s lines for an address removal at `event_ms` on the phone's clock, stamped in a zone `zone_ms` ahead of UTC."""
     local = event_ms + zone_ms
     stamp = time.strftime("%a %b %e %H:%M:%S %Y", time.gmtime(local // 1000)) + f" {int(local % 1000 * 1000)} usec"
     return [{"source": "ip", "line": f"Timestamp: {stamp}", "host_ms": receipt_ms},
-            {"source": "ip", "line": f"Deleted 30: {interface}    inet 192.0.2.7/24 scope global {interface}", "host_ms": receipt_ms}]
+            {"source": "ip", "line": f"Deleted 30: {interface}    {family} scope global {interface}", "host_ms": receipt_ms},
+            {"source": "ip", "line": "       valid_lft forever preferred_lft forever", "host_ms": receipt_ms}]
 
 
 HOST = 1_766_000_000_000
@@ -567,6 +568,16 @@ class FramesOwed(unittest.TestCase):
         self.assertIsNone(v.loss_at(ip_rows(event - 3000, event + 15), HOST), "no clock check")
         far = {**CLOCK, "phone_ms": CLOCK["phone_ms"] + 60_000 - 40, "host_before_ms": HOST + 60_000, "host_after_ms": HOST + 60_100}
         self.assertEqual(round(v.loss_at([far, CLOCK, *ip_rows(event - 3000, event + 50)], HOST)["hostMs"][0]), round(event - 10), "the nearest check")
+
+    def test_the_loss_runs_from_wifis_first_address_removal_to_its_last_within_a_second(self):
+        """The emulator removes its IPv6 addresses, then its IPv4 one 35–103 ms later: the loss spans them; a removal received
+        over ADDRESSES_GONE_S after the first is another loss's."""
+        event = HOST + 5000
+        six, four, later = (ip_rows(event - 3000 + d, event + d + 15, family=f) for d, f in
+                            ((0, "inet6 fec0::1/64"), (90, "inet 10.0.2.16/24"), (1100, "inet 10.0.2.17/24")))
+        got = v.loss_at([CLOCK, *six, *four, *later], HOST)
+        self.assertEqual([round(x) for x in got["hostMs"]], [event - 10, event + 100])
+        self.assertEqual([line.split()[4] for line in got["lines"]], ["fec0::1/64", "10.0.2.16/24"])
 
     def test_the_rule_counts_void_rounds_apart_and_gives_nearbys_verdict_from_ten_valid(self):
         """Void rounds are named and left out of the verdict; nearby rides out the loss with 9 of 10 valid unharmed."""
@@ -638,7 +649,7 @@ class FramesOwed(unittest.TestCase):
         self.assertFalse([p for m, p in page.calls if "__cells.fillMs !== null" in p.get("expression", "")], "no wait for a fill")
         self.assertEqual(row["polls"][0]["view"], poll_at(0)["view"])
         self.assertEqual(b.switched, ["disable", "enable"])
-        self.assertEqual(row["loss"]["line"].split()[2], "wlan0")
+        self.assertEqual(row["loss"]["lines"][0].split()[2], "wlan0")
         self.assertIn("preset=nearby", next(p["url"] for m, p in page.calls if m == "Page.navigate"))
 
 
