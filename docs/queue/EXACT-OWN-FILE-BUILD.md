@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 20:27 UTC
-heartbeat: 2026-12-24 21:12 UTC
+heartbeat: 2026-12-24 21:20 UTC
 by: GDBfhEJW
 outputs: claude/exact-own-file 49b137e2b
 
 ## Resume
 
+2026-12-24 21:20 UTC: gate: fails on 3 links broken at a7a7cad43 already (docs/av1/queue.md:180, docs/cloud-queue.md:9,230); the rest running with those three unlinked in the work tree only (not committed). Then PR, fix rows push, done.
 2026-12-24 21:12 UTC: gate running on 49b137e2b (after building the WASM client and fetching the decoder vendor and xxh3, the gate's prerequisites); line doc trimmed. Fix row EXACT-OWN-FILE-DIAL-FIX and its review drafted in the ledger tree, not yet pushed. Next: gate result, PR, push the fix rows, done.
 2026-12-24 21:08 UTC: result pushed ca2ff97ff (EF ties E; first picture +0.1 s on LOSS from the dial waiting for the pair). Next: the gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/EXACT-OWN-FILE-BUILD/gate.log), the line-doc size step on the merged tree, the PR into claude/one-downloader-trial, the fix row and its review, done.
 2026-12-24 21:01 UTC: LOSS rounds 12-47 running (FORMS=LOSS bash /tmp/claude-0/s/count.sh 12 36); rows pushed as they land.
