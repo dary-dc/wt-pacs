@@ -1,0 +1,143 @@
+# Which phones and computers do our readers use?
+
+Researched 2026-12-24 from public sources only; nothing measured. No source counts the readers of this product, and none
+counts radiologists' phones in the last ten years. The one count of our own readers is a deployment's visit reports
+(§Our own readers): the command is written and tested here; it has not been run on any deployment's reports.
+
+## In plain words
+
+Among people at large, iPhones are the majority only in North America (55 %) and Oceania (59 %); elsewhere they are 14 to 37 %.
+In each survey that splits the two, doctors' iPhone share is above today's figure for their region (*derived*: other years, a region and not the country), but every survey that splits the two is old (2011 to 2015),
+small or self-selected, and they range from 26 % to 75 % iPhone, so whether iPhones lead among *our* readers depends mostly on
+where they work, which is ours to count, not to guess.
+
+* **If iPhones are about 30 % of our readers' phones:** Android first is right. An iPhone's limit does not rule a design out,
+  but a design must still leave iPhone readers a working path (today's page), and the native part may come to iPhones second.
+* **About 50 %:** neither can be second. A design an iPhone forbids is ruled out, the native part is built for both from its first
+  version, and no design is decided before it runs on an Apple device (none is at hand today).
+* **About 70 %:** the iPhone first. Each design is tried on an iPhone before an Android phone, and an iPhone's limit rules a
+  design out on its own.
+
+On computers the answer is clearer: Windows is two thirds or more of computers everywhere a source counts, and the two reading-workstation
+requirement sheets found ask for Windows 11 (one admits macOS 15 too). Of iPhones, 79 % run iOS 26 (Apple, 2026-06-07).
+
+## Sources
+
+Each figure is quoted from its source (*sourced*); a sum or a ratio is labelled *derived*.
+
+### People at large: the phone systems by region
+
+StatCounter, "Mobile Operating System Market Share", November 2026, read 2026-12-24. Its basis, from its FAQ
+(<https://gs.statcounter.com/faq>): "more than 3 billion page views per month", "installed on more than 1 million sites",
+"we measure internet usage", of "third party visitors to our member websites"; tablets are counted apart from phones ("mobile").
+So these are shares of page views from phones, not of people or of devices sold.
+
+| Region | Android | iOS | Address |
+|---|---|---|---|
+| Worldwide | 72.06 % | 27.92 % | <https://gs.statcounter.com/os-market-share/mobile/worldwide> |
+| North America | 44.72 % | 55.26 % | <https://gs.statcounter.com/os-market-share/mobile/north-america> |
+| Oceania | 41.44 % | 58.56 % | <https://gs.statcounter.com/os-market-share/mobile/oceania> |
+| Europe | 62.71 % | 37.27 % | <https://gs.statcounter.com/os-market-share/mobile/europe> |
+| Asia | 82.01 % | 17.95 % | <https://gs.statcounter.com/os-market-share/mobile/asia> |
+| Africa | 84.07 % | 15.89 % | <https://gs.statcounter.com/os-market-share/mobile/africa> |
+| South America | 86.02 % | 13.97 % | <https://gs.statcounter.com/os-market-share/mobile/south-america> |
+
+Countries within a region differ more than regions do. None is singled out here, and the reader's country can be read on the same
+site by its address.
+
+### People at large: computers
+
+StatCounter, "Desktop Operating System Market Share", November 2026 (laptops counted as desktops, by its FAQ). "OS X" and
+"macOS" are two rows of the source, summed here (*derived*).
+
+| Region | Windows | OS X + macOS | Linux | Chrome OS | Address |
+|---|---|---|---|---|---|
+| Worldwide | 76 % | 16.1 % | 6.12 % | 1.78 % | <https://gs.statcounter.com/os-market-share/desktop/worldwide> |
+| North America | 65.21 % | 26.0 % | 4.85 % | 3.95 % | <https://gs.statcounter.com/os-market-share/desktop/north-america> |
+| Europe | 76.59 % | 16.7 % | 5.38 % | 1.33 % | <https://gs.statcounter.com/os-market-share/desktop/europe> |
+
+### Physicians in general
+
+| Date of survey | Country | Who, how many | iPhone or iOS | Android | Source |
+|---|---|---|---|---|---|
+| 2011 | United States | 341 respondents, a vendor's survey | "61 percent of healthcare professionals (HCPs) will be using an iPhone" (a projection) | "9 percent Google's Android platform" | <https://www.mobihealthnews.com/news/survey-61-percent-physicians-use-iphones> (refused our reader with 403; quoted as the search engine's copy gives it, not read on the page) |
+| Oct–Dec 2014 | China, one city | 125 general practitioners in 6 randomly chosen centres, 100 % response | "48.7% owning an iPhone" | "47.8% owning an Android phone" | <https://pmc.ncbi.nlm.nih.gov/articles/PMC4897301/> (JMIR mHealth uHealth, 2016) |
+| Jan 2015 | Iran, one teaching hospital | 65 emergency medicine residents and interns of 75 | "IOS (… 25.8%)" | "Android was more popular than IOS (67.7% against 25.8%)" | <https://pmc.ncbi.nlm.nih.gov/articles/PMC5325882/> (Emerg (Tehran), 2017) |
+
+The United States row is a vendor survey reported by trade press; its sampling is not published there. A 2022 German survey
+of 343 residents (<https://pmc.ncbi.nlm.nih.gov/articles/PMC9779689/>) reports no operating system.
+
+### Radiologists
+
+| Date of survey | Where | Who, how many | iOS | Android | Source |
+|---|---|---|---|---|---|
+| Sep 2013 – Mar 2014 | Turkey, nationwide | 176 radiology residents (550 invited by e-mail, others at three meetings); 153 with a smartphone | "70 (45.8%) had an “iOS Apple” OS phone" | "80 (52.3%) had a phone with the “Android” operating system" | <https://pmc.ncbi.nlm.nih.gov/articles/PMC4750626/> (Eur J Radiol Open, 2015) |
+| 2014, shown at a European congress | 85 % Europe, the rest four continents | 202 responses, an open online survey | iOS "used by 75% of respondents" | "utilized by 11% of respondents, while 15% did not indicate" | trade press of the talk, <https://www.auntminnieeurope.com/clinical-news/article/15647179/mobile-devices-look-set-to-drive-image-sharing-communication> (refused our reader with 403; the figures are as the search engine's copy quotes them, not read on the page) |
+
+The Turkish paper's abstract gives Android as "70 (45.8%)", which its results contradict; its table gives 69 (39 %) and 61 (35 %) of
+all 176. The 2014 survey counts phones and tablets together and was answered by those who chose to, so its 75 % is an upper reading.
+
+### What reading workstations run
+
+* A commercial PACS/RIS's system requirements, version 34.1.7, dated 2026-06-30
+  (<https://healthcare.konicaminolta.us/sites/default/files/2026-08/500-001177A_EPR_34.1.7_SR.pdf>): every workstation class,
+  "Diagnostic, Advanced: Mammo, PET, 3D Recon, and others" included, lists "Operating System … Windows 11 Pro".
+* A browser-based RIS/PACS's platform requirements (<https://www.lifetrackmed.com/platform-requirements>, hardware document v1.0
+  of 2026-09-29), "Standard radiology reading station": "Windows 11 (24H2+) / macOS 15+", browser "Google Chrome (Latest)".
+
+Two sheets are not a survey: no source found counts the systems on installed reading workstations.
+
+### iOS versions in use
+
+Apple, <https://developer.apple.com/support/app-store/>, "As measured by devices that transacted on the App Store on June 7, 2026":
+"79 [%] of all devices use iOS 26", "86 [%] of all devices introduced in the last four years use iOS 26"; iPad: "68 [%] of all
+devices use iPadOS 26". The page's figures were read without their percent signs. So about one iPhone in five runs iOS 18 or older
+(*derived*). Apple publishes no finer split, and a counter that reads the user agent cannot give one (below).
+
+## What no source covers
+
+* Radiologists' or physicians' phones after 2015, anywhere; any survey of the readers of a web viewer.
+* The split between phones and tablets among radiologists today; the 2014 survey merged them.
+* What a reader uses off duty against on call, and whose device it is (the German residents: "only 4.5%" received one from their
+  employer, not counted here as it names no system).
+* The country of our readers. The regional tables above show that it decides more than the profession does.
+
+## Our own readers
+
+**What a visit report records** (`client/viewer/telemetry.js` `deviceOf`; `docs/adr/telemetry-in-production.md` §8): the engine and its
+major version, the system's family (`android`, `ios`, `windows`, `macos`, `linux`, `other`), whether the user agent says mobile, cores,
+memory, link, screen and renderer kind. A report is sent only by a reader who chose *Send*, or by a lab run; each page load is a new
+`visit`, and nothing links two, so the count is of **visits, not readers**: a reader who opens ten series weighs ten.
+
+**The command**, from the deployment's folder (`deploy/README.md` §Visit reports):
+
+```bash
+docker compose exec server sh -c 'cat /reports/visits*.log' | python3 -I deploy/visit_devices.py
+```
+
+It keeps each visit's last line (its fullest), leaves out `team` visits and lines that do not parse (and says how many), and prints
+the share of visits by system and kind (phone or tablet, computer) and by engine and major version. Tested on synthetic lines shaped as
+`server/src/transport/reports.rs` writes them (`deploy/visit_devices_test.py`, in the gate; four mutants of the script each failed it).
+It reads `visits.log`, nginx's file before the server kept reports, with the day files.
+
+**What the count gets wrong today** (*theory*, from the sources and the code; not run on a device):
+
+* **An iPad is counted as a Mac computer.** "With the exception of iPad mini, Safari on iPad will now send a user-agent string that
+  is identical to Safari on macOS" (<https://webkit.org/blog/9674/new-webkit-features-in-safari-13/>, 2019-12-20). `deviceOf` reads the
+  user agent alone, so an iPad's visit lands in `macos / computer`.
+* **An iPhone on iOS 26 is counted as iOS 18.** "Safari now reports a frozen OS version in its user agent string on iOS 26 and
+  iPadOS 26, showing the last version released before iOS 26" (Safari 26.0 release notes,
+  <https://developer.apple.com/tutorials/data/documentation/safari-release-notes/safari-26-release-notes.md>, 2025-09-15). On iOS
+  `deviceOf` takes the major version from `OS (\d+)_`, so Safari on iOS 26 reports `webkit 18`. The share of iPhones is right; their
+  versions are not.
+
+Both are fixed by `deviceOf` alone; the fix and its review are queued in the work ledger. Until then, read `macos / computer` as Macs
+and iPads together, and `webkit 18` on `ios` as iOS 18 or later.
+
+## Verdict and its scope
+
+Not decidable from public sources for this product's readers: the sources put iOS between a quarter and three quarters of doctors'
+phones, set by country more than by profession, and none is recent. *Derived:* iOS leads only where it already leads among people
+at large (North America, Oceania) or where a radiologists' survey is self-selected. The order of work follows our own count, by the
+plain-words section's three cases. Computers: Windows first is supported by every source found; macOS is a sixth to a quarter of
+computers and is admitted by one of two workstation sheets.
