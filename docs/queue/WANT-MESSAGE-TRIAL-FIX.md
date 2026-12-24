@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 06:22 UTC
-heartbeat: 2026-12-24 08:49 UTC
+heartbeat: 2026-12-24 08:50 UTC
 by: Jaim7n23
-outputs: (none yet)
+outputs: claude/want-message-trial, 06a6d5dcc, PR 812
 
 ## Resume
 
@@ -22,3 +22,14 @@ outputs: (none yet)
 2026-12-24 06:22 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: B1, M1 and m1–m3 closed on `claude/want-message-trial` (PR 812 updated); page `docs/transport/evidence/want-on-the-wire.md` §Addendum, pre-registered at 788041104, its r150 window amended at 5eb6b7e7e before the counted rows (the derived 437 500 B made A+ 4.2 × slower; calibrated to 1 750 000 B, r40 kept at 162 500 B).
+C+ = C with `--send-window-bytes` and the client leaving out of the want the frames whose head has arrived (+5 session lines, kept owed; `ranges` tested, its unreachable direction check removed). Each new line mutated and seen to fail, but for the `"lessArriving"` switch's always-on mutant, which no test kills.
+Measured (64 visits, rows at 259c87c85, interleaved, none failed or VOID; a first start cut at 22 visits, round 1's six set aside): C+ wrote 1.000–1.010 × the bytes needed (medians, 3 frames twice in 16 visits, all r150) against C's 1.46–1.52 ×, in A+'s time (C+/A+ 1.000–1.050), no step over 3 s.
+Verdict: C+ within §7's bound (1.05 / 1.17) in every cell, so C lost to its build; the verdict and plain words corrected in place. A+ against A: within 10 % on three cells, +14.5 % on r150's scroll (the window's own cost). The two changes ran together: which did the work is not separated.
+M1: the page now says what the rows show (66 of C's 640 moving steps over 3 s, 9.4–13.1 MB written twice a burst) and leaves the cause unseparated.
+Fixtures and limits: 50 frames at `dbts_b1`'s sizes as padded 16×16 HTJ2K (trivial decode, groups of one), userspace relay at 20 Mbit/s, 40 and 150 ms, no loss; headless Chromium in one 4-core cloud container, times between interleaved arms only; nearby preset; RETURN and SCROLL only; the window set by one calibration visit each; why r150 needs about 4 × its BDP is not known.
+Gate: stops at its prerequisites here (no wasm-pack, nothing installed); comment budget, ts tests and build pin, downloader/consumer/cache/controller tests, type-check, line-doc size on a scratch merge onto claude/release-v0 pass; links: 3 unresolved, the same 3 before this row (gate log on the ledger).
+Nothing to fix in the product: C and C+ are lab-only behind their key and feature; nothing ships the waste.
+In plain words: the one-message idea first looked wasteful, but that was our build. Fixed in two small ways it sent each image once and was as fast as today's messages under the same server setting, a setting that slows the slower link's scroll by about a seventh.
+Owner decision: whether the team reopens the messages proposal's C, now that §7's reason for withdrawing it does not hold at its best (its cost: +50 client lines and a bounded send window).
