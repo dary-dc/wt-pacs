@@ -1,6 +1,6 @@
 # ZERO-RTT-ARM-REVIEW: findings
 
-Reviewed 2026-12-24 21:20–22:05 UTC, blind (this session wrote none of ZERO-RTT-ARM, `decision.md` or `reconnect-0rtt`).
+Reviewed 2026-12-24 21:17–21:23 UTC, blind (this session wrote none of ZERO-RTT-ARM, `decision.md` or `reconnect-0rtt`).
 The work under review: ZERO-RTT-ARM's verdict, "no 0-RTT arm for N; nothing built" (`docs/queue/ZERO-RTT-ARM.md` §Result).
 Nothing was built, so there are no tests to rerun and no mutants to redo; the review rereads the reading.
 

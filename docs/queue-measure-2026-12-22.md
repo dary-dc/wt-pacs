@@ -905,8 +905,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
 | MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
-| ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 22:05 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
-| ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 22:05 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
+| ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 12-24: decision §3 omits 0-RTT with an address token at the open, one `R` for any frame, theory) | 12-24 21:24 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, `docs/app/decision.md` §3 and its table row corrected in place, PR 823 updated | 12-28 12:00 |
+| ZERO-RTT-AT-OPEN-REVIEW (appended by ZERO-RTT-ARM-REVIEW, 12-24) | 12-24 21:24 | ZERO-RTT-AT-OPEN done | blind, §Reviews; not merged | 12-28 20:00 |
 
 ## The phone: one sitting
 
