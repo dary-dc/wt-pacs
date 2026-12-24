@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 02:56 UTC
-heartbeat: 2026-12-24 03:20 UTC
+heartbeat: 2026-12-24 03:23 UTC
 by: HXJSYPen
-outputs: claude/release-main-by-pr-checks-review (scratch runs)
+outputs: review of PR 793 at 43ffb8118: ready to merge; scratch runs on claude/release-main-by-pr-checks-review (bda765e12, f35efdad2, b1d647bfb); docs/queue/MAIN-BY-PR-CHECKS-FIX-REVIEW/findings.md
 
 ## Plan
 
@@ -26,3 +26,16 @@ Ends "ready to merge: branch, commit" or fix rows.
 2026-12-24 02:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, no blocker. ready to merge: claude/main-by-pr-checks, 43ffb8118 (PR 793, into claude/main-by-pr).
+Claims rerun: runs 51484885518, 51487864040, 51488012578 read from the API as the fix states; 3c5473047 is a one-step
+mutant; 2c51990a5's tree equals 8b2e2e402's.
+Mutants redone on scratch claude/release-main-by-pr-checks-review (never merged; GitHub ubuntu-24.04 runners, one run
+each): A bda765e12 all legs, gate-passed success; B f35efdad2 docs only, only gate (product) made, gate-passed success
+(the fix's unshown fewer-legs case); C b1d647bfb parts exit 1, gate skipped, gate-passed failure. All as predicted.
+Nothing outside the brief; the simpler job-level if: is ruled out by GitHub's "A job that is skipped will report its
+status as "Success"" (quoted). Line doc 12 286 bytes on the merged tree.
+Minors to the gathering row: m1 §4 sentence wording, n1 gate.yml comment as a pointer, n2 §9 Limits may cite run B.
+Findings: docs/queue/MAIN-BY-PR-CHECKS-FIX-REVIEW/findings.md.
+In plain words: the gate's one final check passes only when every part that ran passed; shown on five runs both ways.
+Owner: merge PR 793 into claude/main-by-pr, then require gate-passed on the ruleset (PR 784 item 4).
