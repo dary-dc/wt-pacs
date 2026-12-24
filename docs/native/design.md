@@ -45,7 +45,17 @@ their reviewed commits, none merged yet.
 ## First version
 
 Decided by the owner 2026-12-23; the events, waits, rules and trial in
-[`evidence/first-version.md`](evidence/first-version.md) (*theory*, nothing built or run).
+[`evidence/first-version.md`](evidence/first-version.md) (*theory*, nothing built or run). **The order is open again**
+(the owner, 2026-12-23): reconnect first, as below, or move first with the plainest reconnect behind it. Weighed in
+[`evidence/switch-cases.md`](evidence/switch-cases.md) (*theory*): a tie at the fixtures. The reconnect-only cases weigh
+the same in both orders; on a switch with a frame owed the reader's wait ties (+0.000 s a wait at the default weights,
+`switch_cases.py`); beyond seven shared parts the move adds two, make-before-break four. It flips to the move below about
+8 Mbit/s for a 607 kB frame (or to an ask by offset), and to the reconnect when moves fail unseen in over 3 % of switches,
+on an iOS client on the system's own QUIC, or behind a balancer by address and port. A change of address family can come
+with Wi-Fi's loss; a check of the new network before moving makes it a dial. How often
+([`evidence/switches-how-often.md`](evidence/switches-how-often.md), sources and *derived*): 0.74–2.53 switches an hour,
+all hours; the move saves at most 0.042 s per reading hour over make-before-break at those rates, and no rate changes the
+order, only a wait's own cost.
 
 * On the system's word that the connection's network is going or gone, dial a new connection on a socket bound to the
   new network; every ask not yet answered is asked again there. It does not move its connection.
@@ -65,7 +75,7 @@ Decided by the owner 2026-12-23; the events, waits, rules and trial in
 | a native client speaks raw QUIC with its own ALPN, `wt-pacs/1`, beside WebTransport for the browser | 2026-10-26, the owner | [`quic.md`](quic.md) §5 item 2, [`README.md`](README.md) §8 |
 | the native path is paused; the web's mobile options are explored first | 2026-11-15, the owner | [`../lines/native.md`](../lines/native.md) |
 | the server offers `wt-pacs/1` only under `--raw-quic` | 2026-12-05, the release | [`../WIRE.md`](../WIRE.md) §The raw QUIC mapping |
-| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md) |
+| the first native version reconnects (make-before-break where the old path lives) and does not move; *nearby* covers the rest; **reopened the same day**: reconnect first or move first ([§First version](#first-version)) | 2026-12-23, the owner | [`evidence/first-version.md`](evidence/first-version.md), [`evidence/switch-cases.md`](evidence/switch-cases.md) |
 
 The owner's other open decisions (app shape, the cache's policy, intended use, distribution, the QUIC stack per
 platform) stay where they are: [`README.md`](README.md) §7, [`quic.md`](quic.md) §5.
