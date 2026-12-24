@@ -54,6 +54,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | MESSAGES-BY-METRICS-REVIEW | 12-24 20:00 | MESSAGES-BY-METRICS done | blind, §Reviews; not merged | 12-27 12:00 |
 | READERS-DEVICES (the coordinating session, 12-24: asked before by the owner and never queued) | 12-24 20:00 | — | `claude/readers-devices` from `claude/release-v0`, `docs/app/evidence/readers-devices.md`, a draft PR into it | 12-26 12:00 |
 | READERS-DEVICES-REVIEW | 12-24 20:00 | READERS-DEVICES done | blind, §Reviews; not merged | 12-27 12:00 |
+| REPORT-APPLE-DEVICES (READERS-DEVICES, 12-24: found) | 12-24 21:00 | — | `claude/report-apple-devices` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
+| REPORT-APPLE-DEVICES-REVIEW | 12-24 21:00 | REPORT-APPLE-DEVICES done | blind, §Reviews; not merged | 12-28 12:00 |
 | PHONE-PLAN-NATIVE (the coordinating session, 12-24: long sittings are possible now, and the direction changed) | 12-24 20:00 | — | `docs/queue/PHONE-PLAN-NATIVE/page.md` on the ledger | 12-25 12:00 |
 | PHONE-PLAN-NATIVE-REVIEW | 12-24 20:00 | PHONE-PLAN-NATIVE done | blind, §Reviews | 12-25 20:00 |
 | DOCS-MOBILE-FIRST (the coordinating session, 12-24: the pages an agent reads still say computers first) | 12-24 20:00 | — | `claude/docs-mobile-first` from `claude/release-v0`, a draft PR into it | 12-26 12:00 |
@@ -6797,6 +6799,15 @@ Two or three plain sentences at the top: how likely iOS leads, and what follows 
 ### READERS-DEVICES-REVIEW
 
 Blind, §Reviews.
+
+### REPORT-APPLE-DEVICES (READERS-DEVICES, 2026-12-24)
+
+*Found* (`docs/app/evidence/readers-devices.md` §Our own readers, on `claude/readers-devices`, *theory* from two quoted Apple sources and the code): `deviceOf` in `client/viewer/telemetry.js` counts an iPad as `macos` and not mobile (Safari on iPad sends the Mac's user agent), and Safari on iOS 26 as `webkit 18` (its user agent's OS version is frozen at the last before 26), so the one count of our own readers misplaces Apple's. *Decides:* whether that count can be read without a caveat.
+*Plan, simplest first.* (1) On iOS take the major from `Version/(\d+)` where the agent has it (Safari's own version, the system's on iOS), else from `OS (\d+)_` as now; (2) a Mac agent with `navigator.maxTouchPoints > 1` is `ios`, mobile (no Mac has a touch screen: say where that is sourced, or label it theory). Both in `deviceOf` alone, its one argument already the navigator; nothing added to the report. Rules out: reading `userAgentData` (not in WebKit). *Checked by:* `client/viewer/telemetry.test.mjs` with agents quoted from their sources, each new test failing on the code before and on one mutant; `deploy/visit_devices.py`'s line in the evidence page corrected in place. Remove the evidence page's caveat for the case fixed.
+
+### REPORT-APPLE-DEVICES-REVIEW
+
+Blind, §Reviews. Attack first whether a desktop browser with a touch screen (a Windows tablet's Chrome, a touch Linux laptop) can now be counted as `ios`.
 
 ### PHONE-PLAN-NATIVE (the coordinating session, 2026-12-24)
 
