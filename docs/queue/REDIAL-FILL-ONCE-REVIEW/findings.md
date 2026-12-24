@@ -35,8 +35,8 @@ session wrote none of it), 2026-12-24.
   `wasm-pack`, not installed; not installed by this row). By hand there: comment budget, line-doc sizes, the downloader
   test three times, consumer, cache and controller tests green; `check_links.py` 3 unresolved, the same 3 on
   `c5089e005` alone (not this change).
-* CI: the merged tree pushed to `claude/release-redial-fill-once-review` (`06c42fd83`), gate run `51623536206`: see the
-  status file's Result.
+* CI: the merged tree pushed to `claude/release-redial-fill-once-review` (`06c42fd83`), gate run `51623536206`
+  green, all five jobs (product, lab, native, parts, deploy), 2026-12-24 16:45 UTC.
 
 ## Minors (none blocks)
 
