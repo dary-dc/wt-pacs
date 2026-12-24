@@ -1,0 +1,9 @@
+runs 168, misses 0: 
+B-dead native - reconnect late_s (s): [-0.004, 0.001, 0.005, 0.0, -0.002, -0.002, -0.002, 0.003, 0.0, -0.003, -0.004, 0.0]; beyond 0.1 s either way: 0 of 12
+B-jump native - reconnect jump_wait_s (s): [-0.006, -0.005, 0.0, -0.003, 0.002, 0.007, 0.004, -0.0, -0.007, 0.003, 0.001, -0.001]; beyond 0.1 s either way: 0 of 12
+B-read native - reconnect late_s (s): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; beyond 0.1 s either way: 0 of 12
+W-early native - reconnect late_s (s): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; beyond 0.1 s either way: 0 of 12
+W-jump native - reconnect jump_wait_s (s): [0.004, -0.001, 0.007, 0.004, 0.006, -0.0, -0.007, 0.001, -0.001, 0.002, -0.001, -0.001]; beyond 0.1 s either way: 0 of 12
+W-read native - reconnect late_s (s): [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; beyond 0.1 s either way: 0 of 12
+W-read-edge native - reconnect late_s (s): [0.001, 0, 0, 0, 0.002, 0, 0.002, 0, 0, 0.001, 0, 0]; beyond 0.1 s either way: 0 of 12
+native frames whole: 888 exact, 0 not

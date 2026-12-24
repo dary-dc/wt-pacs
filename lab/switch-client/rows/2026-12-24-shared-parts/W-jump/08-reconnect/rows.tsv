@@ -1,0 +1,71 @@
+t_us	event	frame	bytes	note
+0	clock	-	-	monotonic_ns=578570077368
+403	dial	-	-	conn=0 socket=0 src=10.1.0.2 bound=10.1.0.2
+82754	handshake	-	-	conn=0 1rtt
+82383	answered	-	-	socket=0
+1019769	due	0	-	-
+83883	ask	0	-	conn=0
+172677	first_byte	0	-	-
+298635	half	0	314080	-
+422686	last_byte	0	607240	-
+1000684	cpu	-	-	us=10618
+1956769	due	1	-	-
+1021297	ask	1	-	conn=0
+1107997	first_byte	1	-	-
+1234023	half	1	313740	-
+1357899	last_byte	1	607240	-
+2893769	due	2	-	-
+1957700	ask	2	-	conn=0
+2000945	cpu	-	-	us=7963
+2050513	first_byte	2	-	-
+2170090	half	2	312322	-
+2294138	last_byte	2	607240	-
+3830769	due	3	-	-
+2894548	ask	3	-	conn=0
+2984910	first_byte	3	-	-
+3000845	cpu	-	-	us=7859
+3103241	half	3	303807	-
+3230948	last_byte	3	607240	-
+3230948	jump	32	-	from=3
+3230948	due	32	-	-
+3232071	ask	32	-	conn=0
+3326914	first_byte	32	-	-
+3449831	half	32	325101	-
+3450095	switch	32	-	kill -USR1 4886
+3451043	switch_exit	-	-	exit status: 0
+3452132	netlink	-	-	del_addr
+3452138	netlink	-	-	del_route
+3452139	netlink	-	-	del_route
+3452140	netlink	-	-	del_route
+3654060	netlink	-	-	new_route
+3654060	change	-	-	os src=10.1.0.2->10.2.0.2
+3654060	in_flight	-	-	32:325093
+3654220	dial	-	-	conn=1 socket=1
+3736595	ask	32	-	conn=1
+3654243	send_error	-	-	socket=0 Network is unreachable (os error 101)
+3654260	broken	32	325101	conn=0 connection lost
+3736306	answered	-	-	socket=1
+3654268	closed	-	-	conn=0 closed
+3736565	handshake	-	-	conn=1 1rtt
+3826379	first_byte	32	-	-
+3949548	half	32	307235	-
+4000377	cpu	-	-	us=10820
+4076551	last_byte	32	607240	-
+5104948	due	33	-	-
+4168346	ask	33	-	conn=1
+4254963	first_byte	33	-	-
+4380367	half	33	312322	-
+4504547	last_byte	33	607240	-
+5000498	cpu	-	-	us=8791
+6041948	due	34	-	-
+5106248	ask	34	-	conn=1
+5193602	first_byte	34	-	-
+5319617	half	34	315159	-
+5442817	last_byte	34	607240	-
+6000788	cpu	-	-	us=7932
+6978948	due	35	-	-
+6043248	ask	35	-	conn=1
+6136259	first_byte	35	-	-
+6254497	half	35	309484	-
+6380009	last_byte	35	607240	-
+6380050	end	-	-	done twice=325101 udp_rx=5321761 conns=2

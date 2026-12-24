@@ -1,0 +1,2 @@
+cert_sha256=427ac8ed6f6c069f1e84da1c0f3d1dd9ca56f29f730b0404aa223465e579b1a9
+[2m2026-12-24T01:00:54.863580Z[0m [35mTRACE[0m [1mrecv[0m[1m{[0m[3mspace[0m[2m=[0mData [3mpn[0m[2m=[0m232[1m}[0m[2m:[0m [2mquinn_proto::connection[0m[2m:[0m migration initiated [3mremote[0m[2m=[0m[::ffff:10.1.0.2]:54836
