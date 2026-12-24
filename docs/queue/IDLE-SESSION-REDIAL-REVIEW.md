@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 07:25 UTC
-heartbeat: 2026-12-24 07:25 UTC
+heartbeat: 2026-12-24 07:27 UTC
 by: Sae4WN9f
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-24 07:27 UTC: 07:40 UTC: code read (loops identical but for the want wait). Building ingest/tools.sh's decoders into /tmp/claude-0/ingest (meson 1.6.0 from a scratch wheel, PATH only) to rerun the view test and mutant. Next: measurement recompute from docs/native/evidence/idle-session-redial/.
 2026-12-24 07:25 UTC: claimed. Next: the brief.
 
 ## Result
