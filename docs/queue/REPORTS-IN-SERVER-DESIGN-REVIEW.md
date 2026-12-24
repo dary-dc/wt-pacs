@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 00:36 UTC
-heartbeat: 2026-12-24 00:38 UTC
+heartbeat: 2026-12-24 00:40 UTC
 by: KQj6fTc2
-outputs: (none yet)
+outputs: docs/queue/REPORTS-IN-SERVER-DESIGN-REVIEW/findings.md; fix rows REPORTS-IN-SERVER-DESIGN-FIX(-REVIEW); reviewed claude/reports-in-server 6654ffa76, PR 783
 
 ## Plan
 Blind review (§Reviews) of PR 783, `claude/reports-in-server` 6654ffa76: ADR telemetry-in-production §10 and the sketch lab/reports-in-server.
@@ -19,3 +19,11 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-24 00:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: two blockers, fix rows appended; not ready to merge. Findings: `docs/queue/REPORTS-IN-SERVER-DESIGN-REVIEW/findings.md`, on PR 783 `claude/reports-in-server` `6654ffa76`.
+Holding: every brief item placed; the Beacon, Fetch and HTML quotes fetched again and verbatim, so (2)'s refusal stands; the sketch rebuilt and rerun (Node 22, loopback, plain TCP, behaviour only): every row reproduced, a mutant (automated kept) caught; the counts of nginx's receiver and tests, the limits, admission and the origin rule read and true; line docs and comment budget pass on the merged tree; no CI ran (not a `claude/release-*` branch).
+B1: option (3) judged below its best: the host-mode hop is called absent, but UDP-PORT-REACH's H2/H3 (web on the host network, or a bridge rule) already design it, and with it the 443-only reader's report still arrives, the very loss §10.6 asks the owner to accept.
+B2: "19 lines against 29" compares a sketch without the origin check, the message-size config and the deadline against code with them; like for like about equal (derived). "One parser, hyper" holds.
+Minors m1-m3 (a count of 17 for 18, the report's path, `from` at schema 4) for the gathering row.
+Appended: REPORTS-IN-SERVER-DESIGN-FIX and its review, not before 12-24 00:40. The line doc moves with the fix (this review owns no branch).
+In plain words: the design is sound in its sources and its sketch works, but it asks you to accept losing reports from readers whose network passes only port 443 without saying that the hop already sketched for the WebSocket on 443 would keep them. The fix row puts that choice in the frame so your yes or no is between the two real options.
