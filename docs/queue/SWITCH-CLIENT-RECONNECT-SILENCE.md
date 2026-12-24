@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 10:37 UTC
-heartbeat: 2026-12-24 11:15 UTC
+heartbeat: 2026-12-24 11:17 UTC
 by: LpPLNPq8
-outputs: claude/native-shared-switch-parts, bf295642b, PR 788
+outputs: claude/native-shared-switch-parts, 9926a3b53, PR 788
 
 ## Resume
 
+2026-12-24 11:17 UTC: §7.4 and line doc pushed; mutants on ledger e2ea0dd0e. Next: append SWITCH-CLIENT-PORT-RACE + review to docs/queue-measure-2026-12-22.md, gate on the branch, scratch merge onto PR 788's base for the line-doc size, PR 788 body, done.
 2026-12-24 11:15 UTC: triple-runs.tsv pushed: before 12 of 54 failed, each with 301-352 ms since the last media row at its silence, 13 over 300 ms; after 0 of 54, 7 over 300 ms. New: a_dark_path_changes_once_per_silence failed UnknownIssuer/handshake timeout (free-port race in serve(), derived): fix row to append. Next: mut.py twice/up/none 3 runs each on a clean scratch tree, §7.4, line doc, PR 788.
 2026-12-24 11:05 UTC: triple-runs.tsv rounds 1-9 pushed: before failed 5 of 27, each with 303-352 ms since the last media row at its silence (a real read gap); after 0 of 27 with gaps to 344 ms. m1 pushed ca3a8a838. Running rounds 10-18 (bg); next: mut.py twice/up against the fixed test 3 runs each, §7.4, line doc, PR 788 body.
 2026-12-24 10:55 UTC: gaps-runs.tsv (ledger 28c6310c3): two suites at once 18 rounds, 0 reconnect failures either arm, longest wait 28-285 ms before, 7-285 ms after: no failure to read the cause from. Running three suites at once, 18 rounds, bins rebuilt with RQUIET: runs.py <scratch>/bin triple-runs.tsv 1 3. Next: §7.4, m1 done on branch (unpushed), line doc, PR 788.
