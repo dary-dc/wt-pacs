@@ -1,0 +1,63 @@
+round	arm	result	failed tests
+1	fix	test result: ok. 30 passed; 0 failed	
+1	base	test result: ok. 33 passed; 0 failed	
+1	fixmt	test result: ok. 30 passed; 0 failed	
+1	tip	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+2	fix	test result: ok. 30 passed; 0 failed	
+2	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+2	fixmt	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+2	tip	test result: ok. 30 passed; 0 failed	
+3	fix	test result: ok. 30 passed; 0 failed	
+3	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+3	fixmt	test result: ok. 30 passed; 0 failed	
+3	tip	test result: ok. 30 passed; 0 failed	
+4	fix	test result: ok. 30 passed; 0 failed	
+4	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+4	fixmt	test result: ok. 30 passed; 0 failed	
+4	tip	test result: ok. 30 passed; 0 failed	
+5	fix	test result: ok. 30 passed; 0 failed	
+5	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+5	fixmt	test result: FAILED. 29 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+5	tip	test result: ok. 30 passed; 0 failed	
+6	fix	test result: ok. 30 passed; 0 failed	
+6	base	test result: FAILED. 32 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+6	fixmt	test result: ok. 30 passed; 0 failed	
+6	tip	test result: ok. 30 passed; 0 failed	
+7	fix	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+7	base	test result: ok. 33 passed; 0 failed	
+7	fixmt	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+7	tip	test result: ok. 30 passed; 0 failed	
+8	fix	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+8	base	test result: FAILED. 31 passed; 2 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change     run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+8	fixmt	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+8	tip	test result: ok. 30 passed; 0 failed	
+1	fix	test result: ok. 30 passed; 0 failed	
+1	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+1	tip	test result: ok. 30 passed; 0 failed	
+2	fix	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+2	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+2	tip	test result: ok. 30 passed; 0 failed	
+3	fix	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+3	base	test result: FAILED. 32 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+3	tip	test result: ok. 30 passed; 0 failed	
+4	fix	test result: ok. 30 passed; 0 failed	
+4	base	test result: FAILED. 32 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+4	tip	test result: FAILED. 29 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+5	fix	test result: ok. 30 passed; 0 failed	
+5	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+5	tip	test result: ok. 30 passed; 0 failed	
+6	fix	test result: ok. 30 passed; 0 failed	
+6	base	test result: FAILED. 32 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+6	tip	test result: ok. 30 passed; 0 failed	
+7	fix	test result: ok. 30 passed; 0 failed	
+7	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+7	tip	test result: FAILED. 29 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+8	fix	test result: ok. 30 passed; 0 failed	
+8	base	test result: FAILED. 32 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+8	tip	test result: FAILED. 28 passed; 2 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change     run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
+9	fix	test result: ok. 30 passed; 0 failed	
+9	base	test result: ok. 33 passed; 0 failed	
+9	tip	test result: FAILED. 29 passed; 1 failed	    run::tests::a_frame_slower_than_the_silence_is_no_change 
+10	fix	test result: ok. 30 passed; 0 failed	
+10	base	test result: ok. 33 passed; 0 failed	
+10	tip	test result: FAILED. 29 passed; 1 failed	    run::tests::the_reader_keeps_asking_on_the_old_connection_while_the_new_one_dials 
