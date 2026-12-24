@@ -909,6 +909,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
 | NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24: B1 the page kept on an iPhone is relaxed and single-threaded, its decode cost unowed; B2 noticing weighed without Android's `change` and the client's dial on it) | 12-24 20:40 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 20:40 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX-2 (appended by NATIVE-TRANSPORT-DECISION-FIX-REVIEW, 12-24: B1 Android's gain past noticing is under a second by the page's own numbers, unstated, and neither outcome of the dial's timing tied to building) | 12-24 21:55 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX-2-REVIEW (appended by NATIVE-TRANSPORT-DECISION-FIX-REVIEW, 12-24) | 12-24 21:55 | NATIVE-TRANSPORT-DECISION-FIX-2 done | blind, §Reviews; not merged | 12-27 20:00 |
 | ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 12-24: at `askDepth` 4 the link idles on small frames, 0.47 of 20 Mbit/s at 50 kB and 150 ms, derived; the ADR's D_min not built in the browser) | 12-24 21:30 | MESSAGES-BY-METRICS-REVIEW done | `claude/ask-depth-by-link` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
 | MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
@@ -7044,6 +7046,22 @@ Fetch both again before quoting. No official sentence was found that says Safari
 ### NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 2026-12-24)
 
 Blind, §Reviews: B1 and B2 closed in place, nothing else changed; attack first whether Android-first still has a stated reason.
+
+### NATIVE-TRANSPORT-DECISION-FIX-2 (appended by NATIVE-TRANSPORT-DECISION-FIX-REVIEW, 2026-12-24)
+
+*Plan.* `docs/queue/NATIVE-TRANSPORT-DECISION-FIX-REVIEW/findings.md` B1, on `claude/native-transport-decision` (PR 823), corrected in place;
+nothing built or run. In §1 and the plain words: Android's gain past noticing as a derived bound with its fixture (`S` at most about
+0.2 s, its condition; `T + 2.1R` 0.20–0.57 s, *WA* §5.0; the choice of network unpriced); each outcome of timing the page's dial on
+`change` and what it leads to for building on Android; if Android-first is kept when the dial is fast, say it is for building and
+trying the shared Rust part where a phone is at hand, the gain being the iPhone's. Correct "by seconds" (Android only if the dial is
+slow), "an app's gain there is that dial's delay at most" (noticing's gain, not the app's), and "the whole wait" on iOS (less a
+native re-dial's `D_os + R + X(F)`). Simplest form: a clause each, the table's row 1 and step 1's cheapest thing in step. m1, m2 if a
+clause each. *Checked by:* the review recomputing the bound; the line-doc size step on the merged tree.
+
+### NATIVE-TRANSPORT-DECISION-FIX-2-REVIEW (appended by NATIVE-TRANSPORT-DECISION-FIX-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1 closed in place, nothing else changed; attack first whether the recommendation now says what each outcome of the
+Android dial's timing leads to.
 
 ### ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 2026-12-24)
 
