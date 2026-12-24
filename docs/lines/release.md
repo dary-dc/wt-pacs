@@ -91,7 +91,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
   (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
-  (2026-12-24): 772, 774, 779, 781, 773 merged, its review next; by-hand's `INNER` goes once 772's image is out.
+  (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
+  by-hand's `INNER` goes once 772's image is out.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 2026-12-18 17:56 UTC, outside checks passed; a phone over cellular
   is owed; the deploy agent not installed.
@@ -107,7 +108,7 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 | --- | --- | --- |
 | #509 | `claude/release-v0` into `main` | merged 2026-12-17 at `91c73b8b4`; `main` forwarded to `52b4bf95c` 12-18 |
 | #623, #624 | the 12-22 product changes, then lab tools and studies, gathered | in the release (`524e57ed0`) |
-| #679, #699 | the 12-22 queue's reviewed fixes gathered; two flaky server tests and the deploy check's list-page read | in this branch (2026-12-23) |
+| #679, #699 | the 12-22 reviewed fixes; two flaky server tests, the deploy check's list-page read | in this branch (2026-12-23) |
 | — | the 12-23 gather (`claude/release-gather-2`; its list on the ledger) | draft; its review next |
 | #473 | asks first, a stream a frame (`claude/release-asks-first`, its branch in the release) | draft into `claude/eval-release`; held by its rule |
 | #420 | the VL criterion (`claude/vl-criterion`, outside the release; VL-READS' commits after its last review) | draft into `claude/unified` |
@@ -119,8 +120,8 @@ join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draf
 ## Owed runs
 
 * The demo on a phone over cellular (§In flight).
-* Before the release, from CACHE-BUILD-MINIMAL-REVIEW (2026-12-02): the cache of coded frames on the DBT volumes at
-  CLEAN and LTE, the gain cells, Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
+* Before the release (2026-12-02): the cache of coded frames on the DBT volumes at CLEAN and LTE, the gain cells,
+  Firefox, a phone. §V0's *Not measured* and *Never run* (Firefox, WebKit, nginx here).
 
 ## Waits for the owner
 
