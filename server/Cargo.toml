@@ -55,6 +55,8 @@ tokio-tungstenite = { version = "0.28", default-features = false, features = ["h
 # One HTTP/1.1 parser for the WebSocket's upgrade and a visit report's POST: docs/adr/telemetry-in-production.md §10.
 hyper = { version = "1.12", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+# A visit report's UTC day and second; already in the tree through x509-parser.
+time = { version = "0.3", default-features = false, features = ["std"] }
 futures-util = { version = "0.3", default-features = false, features = ["sink"] }
 # `all`: TCP_USER_TIMEOUT on the WebSocket's listener.
 socket2 = { version = "0.6", features = ["all"] }
@@ -67,4 +69,3 @@ server-telemetry = { path = "telemetry", optional = true }
 [dev-dependencies]
 rcgen = "0.13"
 sha2 = "0.10"
-time = "0.3"
