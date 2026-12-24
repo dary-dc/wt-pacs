@@ -1,0 +1,13 @@
+wt_url=https://10.9.0.1:4433/
+cert_sha256=ba5f441507d53c3ab06cb44fc33eb0bdec39d53b5bc4305a60a2b35a532000f8
+series=/home/user/wt-pacs/lab/switch-client/rows/2026-12-24-keep-alive/12-E-err/series/s.sbnd
+frames=64
+read_fast_path=preadv2
+read_ring=available
+bind=10.9.0.1
+transport=congestion=bbr
+telemetry=absent
+[2m2026-12-24T22:37:45.747924Z[0m [32m INFO[0m [2mseries_server::transport::banner[0m[2m:[0m series-server ready (Media-complete) [3mwt_url[0m[2m=[0mhttps://10.9.0.1:4433/ [3mseries[0m[2m=[0m/home/user/wt-pacs/lab/switch-client/rows/2026-12-24-keep-alive/12-E-err/series/s.sbnd
+[2m2026-12-24T22:37:46.177434Z[0m [32m INFO[0m [2mseries_server::transport::pipeline[0m[2m:[0m session reads [3mhits[0m[2m=[0m64 [3mmisses[0m[2m=[0m0 [3mmiss_rate[0m[2m=[0m0.0 [3mfill_hits[0m[2m=[0m64 [3mfill_misses[0m[2m=[0m0 [3mtile_hits[0m[2m=[0m0 [3mtile_misses[0m[2m=[0m0 [3mnamed[0m[2m=[0m2 [3min_flight[0m[2m=[0m0 [3mring[0m[2m=[0mfalse [3mfills[0m[2m=[0m1
+[2m2026-12-24T22:37:46.177523Z[0m [32m INFO[0m [2mseries_server::transport::server[0m[2m:[0m session path [3mmtu[0m[2m=[0m1389 [3mrtt_us[0m[2m=[0m1330 [3mcwnd[0m[2m=[0m11819198 [3msent[0m[2m=[0m13341 [3mlost[0m[2m=[0m380 [3mcongestion_events[0m[2m=[0m1 [3mdatagrams_tx[0m[2m=[0m13341 [3msendmsg[0m[2m=[0m575
+[2m2026-12-24T22:37:46.179205Z[0m [32m INFO[0m [2mseries_server[0m[2m:[0m shutdown signal received

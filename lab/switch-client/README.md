@@ -13,7 +13,7 @@ modes (`docs/native/evidence/native-migration.md` §4–§5 on `claude/native-mi
 
 ```bash
 cd lab && cargo build --release -p switch-client        # ../target/release/switch-client
-switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|plain-reconnect|none|native [--zero-rtt] \
+switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnect|plain-reconnect|none|native [--zero-rtt] [--keep-alive-ms MS] \
   --trigger os|stall [--silence-ms 300] --ask pace|fill [--pace-ms 100] --frames 0-63 [--rows FILE] [--timeout-s 120] \
   [--network NETID] [--standby NETID] [--switch MS=CMD | --switch first_byte:F=CMD ...]
 ```
@@ -22,6 +22,7 @@ switch-client --url https://HOST:4433/ --cert-sha256 HEX --mode migrate|reconnec
 | --- | --- |
 | `--mode` | `reconnect`, `plain-reconnect`, `migrate`, or `none`: an unbound socket, and on a change only the `change` row; `native`: `client/native`'s own reconnect (`native_client::redial`), its silence rule always on, with `--bundle FILE` each frame compared with the bundle's (`docs/native/evidence/shared-switch-parts.md`) |
 | `--zero-rtt` | reconnect only: the new connection's first ask in 0-RTT when the session ticket allows it |
+| `--keep-alive-ms` | not `native`: quinn's `keep_alive_interval`, a PING once nothing has been received for that long; none when absent (`docs/native/evidence/quic-part-levers.md` §1.6) |
 | `--trigger os` | an rtnetlink message (links, addresses, routes, policy rules) after which the route to the server leaves from another address |
 | `--trigger stall` | `--silence-ms` with a frame owed and no media byte since the oldest owed ask was written; the connection closed; a failed write on the control stream; or a failed send on the current socket |
 | `--ask pace` | one `request_frame` every `--pace-ms`, each frame of `--frames` once, in order: the viewer's one-at-a-time ask |
@@ -64,7 +65,7 @@ stamp): sort by `t_us`.
 | `switch`, `switch_exit` | a `--switch` command started (its frame for `first_byte:F`), and ended | the command; its exit status and output |
 | `refused`, `closed`, `write_error`, `error` | as named | the reason |
 | `cpu` | each second from the run's start, read apart from the run so a dial does not delay it | `us=`: the process's user+system CPU time since the last `cpu` row (`getrusage(RUSAGE_SELF)`, every thread) |
-| `end` | the run ended | `twice=` bytes received twice (frames `again`, and a `broken` part once its frame is whole), `udp_rx=` UDP bytes in over every connection, `conns=` |
+| `end` | the run ended | `twice=` bytes received twice (frames `again`, and a `broken` part once its frame is whole), `udp_rx=` UDP bytes in over every connection, `pings=` PING frames sent over every connection (the keep-alive's, a move's and the loss probes'), `conns=` |
 
 ## The emulated switch (`emulate.sh`)
 
@@ -149,7 +150,7 @@ is not checked here (`--trigger stall` needs none).
 
 `phone.py` runs `docs/native/evidence/native-migration.md` §5.3 over adb: it reads `mobile_data_always_on` and
 `wifi_on`, runs the four conditions (pace or fill, the setting 1 or 0) in blocks that hold each once, each round's
-arms (C0 `--mode none`; D1 `reconnect --trigger os`; E-os `migrate --trigger os`; E-err `migrate --trigger stall`) in
+arms (C0 `--mode none`; D1 `reconnect --trigger os`; E-os `migrate --trigger os`; E-err `migrate --trigger stall`; E-os-ka E-os with `--keep-alive-ms 1500`) in
 a fresh order, both orders from `--seed`, one arm per Wi-Fi off/on cycle. After each change of the setting it waits until
 `dumpsys connectivity` shows the cellular network present (1) or absent (0) while Wi-Fi is the default, at most 60 s, then
 10 s more. Before each cycle it waits for Wi-Fi to be the default again (at most 60 s); if it is not, the cycle is a `skipped` row and

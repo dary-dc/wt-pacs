@@ -59,6 +59,9 @@ pub struct Args {
     /// Reconnect only: send the first ask in 0-RTT when the session ticket allows it.
     #[arg(long)]
     pub zero_rtt: bool,
+    /// Not native: quinn's `keep_alive_interval`, one PING once nothing is received for this long; none when absent.
+    #[arg(long)]
+    pub keep_alive_ms: Option<u64>,
     #[arg(long, value_enum, default_value = "pace")]
     pub ask: Ask,
     #[arg(long, default_value_t = 100)]
@@ -132,6 +135,9 @@ fn main() -> Result<()> {
     let args = Args::parse();
     if args.zero_rtt && !matches!(args.mode, Mode::Reconnect | Mode::PlainReconnect) {
         bail!("--zero-rtt is for a reconnect");
+    }
+    if args.keep_alive_ms.is_some() && args.mode == Mode::Native {
+        bail!("--keep-alive-ms is not the native client's");
     }
     let start = Instant::now();
     let mono_ns = rows::monotonic_ns();

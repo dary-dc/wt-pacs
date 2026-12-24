@@ -312,11 +312,34 @@ action.
   server as built with `--raw-quic` (its dual-stack bind) on the one internet host, `dbts_a1`'s frames.
 * **The build** (*stated* from the code, 2026-12-24): D1 is the first version's reconnect (`first-version.md` §1),
   the switch client's `reconnect` mode on the OS's signal, its flags those of the emulated trial's make-before-break
-  (`lab/switch-client/phone_test.py` holds them equal): on Wi-Fi appearing, while the old address stays, the old
+  (`lab/switch-client/phone_test.py` holds them equal), plus the phone's binding (`--network`, `--standby`, Android's
+  `set_network`), which the emulation never ran: on Wi-Fi appearing, while the old address stays, the old
   connection finishes what it owes (since `f5433b1d7`) and the reader keeps asking on it while the new one dials
   (since `8dc203456`). The build of `8cf66ed85` (CI run 51086969229) predates the second and pauses the reader for the
-  dial, so it is not the first version; the run uses `09deceb9c`'s, CI run 51666172183, SHA-256
-  `23bf891b90e4a115dfc351f4550039bc27f254facc19f6d887456474f383303a`. The rule below is unchanged.
+  dial, so it is not the first version; `09deceb9c`'s (CI run 51666172183) is, but has no keep-alive. The run uses
+  `a8dd1c378`'s, CI run 51673069305, SHA-256 `7a3616ad74da107d6079c2ddd3e538c69e41a665222fdfd48886b8dada027ea9`
+  (ELF aarch64, `/system/bin/linker64`, NDK 27.3.13750724, Rust 1.97.0), whose D1 and E-os are `09deceb9c`'s. The
+  rule below is unchanged.
+* **The keep-alive arm** (added 2026-12-24 for the native decision's "against migration with a keep-alive"): `E-os-ka`
+  is E-os with `--keep-alive-ms 1500` (quinn's `keep_alive_interval`, `quic-part-levers.md` §1.6), bound as E-os,
+  reported beside E-os, no rule of its own; the end row's `pings=` counts the PINGs sent. *The interval, theory:* quinn
+  sends the PING once nothing has been received for the interval, and it is effective only under both peers' idle
+  timeout (30 s each: quinn's default, which the server keeps without `--max-idle-timeout-ms`). 1 500 ms is above the 937 ms pace plus a round trip, so a healthy pace
+  round's gaps send none and the arm differs from E-os only where the path goes quiet. *Corrected 2026-12-24, after
+  the arm's review:* it bounds nothing on the new path. quinn-proto 0.11.19 arms the timer only on a packet received
+  (`on_packet_authenticated` → "`self.reset_keep_alive(now);`", `connection/mod.rs:1946`, the only caller, `:2003`) and
+  its firing sends one PING (`Timer::KeepAlive`, `:1205`) without re-arming it: one PING 1.5 s after the last packet
+  received, from whatever socket is bound then. For E-os that is the old one if the OS's signal comes later, and the
+  rebind's own PING has already left on the new one if it comes sooner. *Was:* "it bounds the quiet after a change, a
+  fill's above all, where nothing is asked, to about 1.5 s before a packet leaves on the new path."
+  *Prediction, stated from source and theory:* E-os-ka ties E-os. quinn's rebind already sends a PING on the new
+  socket (`quinn` 0.11.11 `connection.rs` `ConnectionEvent::Rebind` → quinn-proto 0.11.19 `local_address_changed`:
+  "`self.update_rem_cid(); self.ping();`"), and E-os rebinds at the OS's signal, so the keep-alive adds a packet on
+  the new path only where the move's PING and its probes are lost. Refuted if E-os-ka's fill wait at Wi-Fi lost is
+  below E-os's by more than 0.15 s in at least 9 of 12 rounds. *Corrected 2026-12-24:* the run does not
+  run it. Its own case, C0 with the keep-alive on a fill at Wi-Fi lost, was emulated
+  ([`client-keep-alive.md`](client-keep-alive.md)): C0 died in only 4 of 20, so by that page's pre-registered table no
+  keep-alive arm is chosen and the command is `--arms D1,E-os` (*was* `--arms D1,E-os,E-os-ka`).
 * **Bindings** (§4): C0 unbound; D1, E-os and E-err bound by `android_setsocknetwork` to the `netId` of the network in
   use before the switch, read from `dumpsys connectivity` before each cycle and logged.
 * **Switches**: Wi-Fi lost (`svc wifi disable` at 8 s) and Wi-Fi appears (`svc wifi enable` at 20 s), the 2026-12-10

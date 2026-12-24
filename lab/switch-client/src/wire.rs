@@ -5,7 +5,7 @@ use anyhow::{Context, Result};
 use fod::{check_fod_len, decode_fod_body, encode_fod_msg, FodMsg};
 use frame_envelope::{envelope_len, FRAME_HEAD_LEN};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::sync::mpsc::UnboundedSender;
 use wtransport::quinn;
 use wtransport::tls::client::{build_default_tls_config, ServerHashVerification};
@@ -27,12 +27,16 @@ pub enum Net {
 }
 
 /// One client configuration for every dial, so its session tickets carry from one connection to the next.
-pub fn client_config(cert_sha256: [u8; 32], zero_rtt: bool) -> Result<quinn::ClientConfig> {
+pub fn client_config(cert_sha256: [u8; 32], zero_rtt: bool, keep_alive: Option<Duration>) -> Result<quinn::ClientConfig> {
     let pin = ServerHashVerification::new([Sha256Digest::new(cert_sha256)]);
     let mut tls = build_default_tls_config(Arc::new(RootCertStore::empty()), Some(Arc::new(pin)));
     tls.alpn_protocols = vec![ALPN.to_vec()];
     tls.enable_early_data = zero_rtt;
-    Ok(quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?)))
+    let mut transport = quinn::TransportConfig::default();
+    transport.keep_alive_interval(keep_alive);
+    let mut config = quinn::ClientConfig::new(Arc::new(quinn::crypto::rustls::QuicClientConfig::try_from(tls)?));
+    config.transport_config(Arc::new(transport));
+    Ok(config)
 }
 
 pub struct Session {
