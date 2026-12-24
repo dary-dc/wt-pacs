@@ -881,8 +881,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | SWITCH-CLIENT-SLOW-LINK-LOADED-REVIEW (appended by SWITCH-CLIENT-PORT-RACE, 12-24) | 12-24 12:45 | SWITCH-CLIENT-SLOW-LINK-LOADED done | blind, §Reviews; not merged | 12-29 20:00 |
 | VISIT-RECORDS-MACOS-BUILD (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24: B1, the merge left a macOS build swap for a function 816 removed) | 12-24 10:58 | — | `claude/visit-records-switches`, its macOS build step green again; PR 798 updated | 12-27 12:00 |
 | VISIT-RECORDS-MACOS-BUILD-REVIEW (appended by GATHER-6-LEFT-OUT-REVIEW, 12-24) | 12-24 10:58 | VISIT-RECORDS-MACOS-BUILD done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-27 20:00 |
-| NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24: B1 the page kept on an iPhone is relaxed and single-threaded, its decode cost unowed; B2 noticing weighed without Android's `change` and the client's dial on it) | 12-24 21:15 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
-| NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24: B1 the page kept on an iPhone is relaxed and single-threaded, its decode cost unowed; B2 noticing weighed without Android's `change` and the client's dial on it) | 12-24 20:40 | — | `claude/native-transport-decision`, `docs/app/decision.md` corrected in place, PR 823 | 12-26 20:00 |
+| NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 20:40 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 
 ## The phone: one sitting
 
