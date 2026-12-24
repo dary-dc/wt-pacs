@@ -37,7 +37,7 @@ Refuted if the measured tree's excess is on the new connection, or the closed tr
 
 ## The fixture
 
-PR 806's (`docs/app/evidence/change-with-frame-on-wire.md` §The fixture, on
+PR 806's (`docs/app/evidence/change-with-frame-on-wire.md` at `88b308072`, §The fixture, on
 `claude/app-change-frame-owed`): `dbts_a1`, 56 frames of 1142 × 1785, 12-bit HTJ2K, one x86_64 Android 16 emulator
 (`google_apis`, Pixel 6) on a GitHub Linux runner, the server's leg (port 4433) through a token bucket at the rate that
 holds a mean frame 2 s on the wire; Wi-Fi off once 64 KiB of the fill have left, on 20 s later. Its drivers at
