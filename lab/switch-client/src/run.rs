@@ -546,13 +546,24 @@ mod tests {
 
     /// A UDP relay to `server` that drops every datagram either way while `dark` is set or, if `slow`, queues each
     /// datagram toward the client and sends one a millisecond (about 1 MB/s), losing none; the address to dial.
+    /// The server's datagrams are read on a thread of their own: a task waits on the test's one runtime thread.
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        let far = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
-        far.connect(server).await.unwrap();
+        let far = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
+        far.connect(server).unwrap();
+        let (to_relay, mut from_server) = unbounded_channel();
+        let reader = far.try_clone().unwrap();
+        std::thread::spawn(move || {
+            let mut down = vec![0u8; 1 << 16];
+            while let Ok(n) = reader.recv(&mut down) {
+                if to_relay.send(down[..n].to_vec()).is_err() {
+                    return;
+                }
+            }
+        });
         let addr = near.local_addr().unwrap();
         tokio::spawn(async move {
-            let (mut up, mut down) = (vec![0u8; 1 << 16], vec![0u8; 1 << 16]);
+            let mut up = vec![0u8; 1 << 16];
             let mut client = None;
             let mut queue = std::collections::VecDeque::new();
             let mut pace = tokio::time::interval(Duration::from_millis(1));
@@ -562,14 +573,14 @@ mod tests {
                     Ok((n, from)) = near.recv_from(&mut up) => {
                         client = Some(from);
                         if !dark.load(Ordering::Relaxed) {
-                            let _ = far.send(&up[..n]).await;
+                            let _ = far.send(&up[..n]);
                         }
                     }
-                    Ok(n) = far.recv(&mut down) => {
+                    Some(datagram) = from_server.recv() => {
                         if slow {
-                            queue.push_back(down[..n].to_vec());
+                            queue.push_back(datagram);
                         } else if let (Some(to), false) = (client, dark.load(Ordering::Relaxed)) {
-                            let _ = near.send_to(&down[..n], to).await;
+                            let _ = near.send_to(&datagram, to).await;
                         }
                     }
                     _ = pace.tick(), if !queue.is_empty() => {
