@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:06 UTC
-heartbeat: 2026-12-24 02:39 UTC
+heartbeat: 2026-12-24 02:41 UTC
 by: 1C2vjExw
-outputs: claude/reports-in-server-build 49dd6477d, PR 795
+outputs: claude/reports-in-server-build f8c52d05b, PR 795
 
 ## Resume
 
+2026-12-24 02:41 UTC: Run 1 pushed f8c52d05b; run 2 (60 rounds) pre-registered, running: lab/reports-in-server/ws-timed.sh /tmp/claude-0/parent-target/release/series-server 60 60 > lab/reports-in-server/rows/ws-timed-1224-run2.tsv
 2026-12-24 02:39 UTC: PR 795 open (draft). Protocol pushed 49dd6477d (docs/transport/evidence/websocket-upgrade-on-hyper.md); counted run: lab/reports-in-server/ws-timed.sh /tmp/claude-0/parent-target/release/series-server 60 18 > lab/reports-in-server/rows/ws-timed-1224.tsv. Next: verdict into evidence + ADR §10.7, then done.
 2026-12-24 02:29 UTC: All steps pushed c4c194385 incl. docs; 27 mutants caught (ledger docs/queue/REPORTS-IN-SERVER-BUILD/mutants.txt). Next: gate --brief --log ledger gate.log, line doc, draft PR into claude/release-v0, done.
 2026-12-24 02:25 UTC: Steps 1-5 pushed 8d0c61094: server, start, deploy, page, dev host, lab/visit-report/check.mjs passing (rows/check-1224-in-server.txt). Next: series-check.mjs run, shell mutants, docs (ADR §10 built, deploy/README §Visit reports, defaults, line doc), gate, PR.
