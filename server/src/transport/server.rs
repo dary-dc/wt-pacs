@@ -2020,6 +2020,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            reports: None,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(move || Some(Tap::new(1, Some(tx.clone()), &Live::default()))),
@@ -2149,6 +2150,7 @@ mod tests {
             read_mode: ReadMode::Auto,
             opening_ask: true,
             origins: Origins::SameHost,
+            reports: None,
             #[cfg(feature = "lab-levers")]
             lab: SessionLevers::default(),
             taps: Arc::new(|| None),

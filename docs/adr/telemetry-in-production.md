@@ -166,7 +166,7 @@ after which it does not start ("bind() … failed (98: Address already in use)",
 whose nginx serves other sites, every site. Not used: `client_body_early_read` (nginx 1.31.5, server-wide body settings, so
 `return 204` keeps the body): it works on 1.31.11, and 1.28.3 refuses it ("unknown directive"). The new form, today's form
 and the mutant that never reads the body, through the template on 1.24.0, 1.28.3 (no HTTP/2) and 1.31.11
-(`lab/visit-report/receiver.sh`, built from nginx.org's sources in a Linux container): both forms keep a user's and a team's
+(`lab/visit-report/receiver.sh`, removed 2026-12-24 with the receiver (§10.7), built from nginx.org's sources in a Linux container): both forms keep a user's and a team's
 report, not an automated one, refuse another site's POST (403) and a body over 16 KiB (413), keep a body of 16 KiB, admit 6 at
 once from an address and 31 from the host, keep after a reload and in the new file after a rotation; the mutant keeps none.
 One report over HTTP/2 and TLS on 1.31.11 is kept. A build without the proxy module refuses the configuration, as it refused
@@ -556,10 +556,10 @@ goal. Marks as above: **(S)** a source, quoted, read 2026-12-24; **(R)** read in
 
 | file | leaves |
 | --- | --- |
-| `deploy/nginx/visit-report.conf` | the whole file, 20 lines |
+| `deploy/nginx/visit-report.conf` (removed, §10.7) | the whole file, 20 lines |
 | `deploy/nginx/wt-pacs.conf.template` | `log_format visit_report`, `$visit_kept`, `$visit_foreign`, both `limit_req_zone`s and their comments, `${VISIT_REPORT}` (line 109): 18 lines; `VISIT_REPORT` from the line-2 comment |
 | `deploy/nginx/entrypoint.sh` | the `VISIT_REPORTS` case and its comment, 6 lines; "and the visit report's hop" from a comment |
-| `deploy/entrypoint_test.sh`, `deploy/visit_kept_test.py` | both, 25 and 39 lines, and their two lines in `scripts/gate.sh` |
+| `deploy/entrypoint_test.sh`, `deploy/visit_kept_test.py` (removed, §10.7) | both, 25 and 39 lines, and their two lines in `scripts/gate.sh` |
 | `deploy/compose.yml` | web's `VISIT_REPORTS` and its `/reports` mount move to the server |
 | `deploy/Containerfile` | `visit-report.conf` from the `COPY` |
 
