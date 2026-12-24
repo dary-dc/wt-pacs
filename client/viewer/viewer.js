@@ -1,7 +1,7 @@
 /** The product's page: metadata → fill → exactness → paint, with step, cine and a status line. client/README.md §The viewer */
 import { built } from "/client/decode/wasm-glue.js";
 import { now } from "/client/view/clock.js";
-import { FIT, memoryWindow, openingWant } from "/client/view/controller.js";
+import { decodedBytes, FIT, memoryWindow, openingWant } from "/client/view/controller.js";
 import { presetOf } from "/client/view/presets.js";
 import { View } from "/client/view/view.js";
 import { fullScreenOn } from "/client/viewer/fullscreen.js";
@@ -10,7 +10,7 @@ import { checkPair, deliveryOf, levelOn, pairOf } from "/client/viewer/pair.js";
 import { cacheText, labelOf, losslessAskable, lastError, markOf, numberOf, overlayText, panelOn, telemetryText, unfoldOnTap, withExtras } from "/client/viewer/screen.js";
 import { RANGE_KEYS, sliceSlider } from "/client/viewer/slider.js";
 import { touchOn } from "/client/viewer/touch.js";
-import { byAddress, choice, choose, deviceOf, download, fromOf, offered, reportOf, send, shownAt, softwareRenderer, stepsOf } from "/client/viewer/telemetry.js";
+import { byAddress, choice, choose, deviceOf, download, fromOf, reportOf, send, shownAt, softwareRenderer, stepsOf, tabBytes } from "/client/viewer/telemetry.js";
 
 // The page: its elements and the link's switches; nothing fetched.
 const q = new URLSearchParams(location.search);
@@ -73,7 +73,7 @@ const n = meta.frameCount;
 /** Under a level series, its level pictures' decode: client/README.md §Deliveries. */
 const levels = meta.resolutionPreview && { frames: meta.frameCount, level: meta.resolutionPreview.level };
 const cineFps = 1000 / (meta.frameTimeMs ?? (meta.cineRate ? 1000 / meta.cineRate : 100));
-const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module } : headTransport;
+const transport = delivery.transport ? { ...delivery.transport, client: headTransport.client, module: headTransport.module, fallback: headTransport.fallback } : headTransport;
 const pairing = pairFetched(meta);
 // Handled here too: a refusal usually settles while the session dials, and is reported after it.
 pairing.catch(() => {});
@@ -84,6 +84,7 @@ document.body.classList.toggle("paired", meta.lossy !== undefined);
 let progress = { have: 0, total: n, seen: { exact: 0, inexact: 0, unchecked: 0, routes: {} }, fillMs: null };
 let shown = null;
 const errors = [];
+const errorsWhenShown = new Map();
 let rendererName = "starting";
 let userVoi = null;
 let pose = FIT;
@@ -92,14 +93,18 @@ let view = null;
 /** Set once the exact series is connected: the lossless button shows only then. */
 let exactConnected = false;
 const openedAt = now();
-const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
+const visit = { id: crypto.randomUUID(), openedAt, from: fromOf(q), steps: stepsOf(openedAt), losslessPresses: 0, sent: 0, firstPictureMs: null, firstExactMs: null, telemetry: null, tabBytes: null, by: byAddress(q) ? "address" : null, sending: false, asked: false, polling: false, filled: false, fillSent: false };
 hooks?.arm(() => ({ received: progress.have, errors }));
 watchRoom();
 const follow = sliceSlider(sliceEl, n, { show, pause: () => view.playing && toggleCine() });
 const on = viewEvents();
 
 boot.viewWorker = now();
-view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check } });
+view = new View(booted, canvas, { meta, decode: preset.decode, keepMs: preset.keepMs, size: size(), emit: (type, event) => on[type](event), lab: { watch: hooks?.watch, settle: levers.settle, check: hooks?.check, logCine: Boolean(levers.cine), held: levers.held } });
+// A browser may end a left page's sessions only at the idle timeout, and a page restored from the back-forward cache has
+// none: docs/transport/evidence/admission.md §2026-12-22.
+addEventListener("pagehide", () => view.close());
+addEventListener("pageshow", (e) => e.persisted && location.reload());
 await connectView();
 // A refused pair leaves the view, the reason on the status line and no lossless button.
 const pair = await pairing.catch((e) => {
@@ -209,13 +214,14 @@ addEventListener("resize", () => view.resize(size()));
 function report() {
   const page = { frames: n, codec: meta.codec ?? "htj2k", delivery: delivery.name, client: transport.client, preset: preset.name,
     fillFrames: preset.decode === 1 ? null : progress.total, from: visit.from, by: visit.by, firstPictureMs: visit.firstPictureMs,
-    firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses };
+    firstExactMs: visit.firstExactMs, progress, errors, losslessPresses: visit.losslessPresses,
+    memory: { windowFrames: memoryWindow(meta), frameBytes: decodedBytes(meta), tabBytes: visit.tabBytes, discarded: document.wasDiscarded } };
   const device = deviceOf(navigator, { width: screen.width, height: screen.height, dpr: self.devicePixelRatio || 1 }, rendererName === "starting" ? null : rendererName);
   return reportOf({ visit: visit.id, openedAt: visit.openedAt, at: now(), sent: visit.sent, page, telemetry: visit.telemetry, device, steps: visit.steps });
 }
 function sendNow() {
   visit.sent += 1;
-  send(report());
+  send(report(), transport.reports_url);
 }
 /** Telemetry on or off, `by` the user, whose choice is kept on this device, or the address, which keeps nothing. */
 function sending(on, by = "user") {
@@ -232,18 +238,19 @@ function sending(on, by = "user") {
 async function sendFilled() {
   if (!visit.filled || !visit.sending || visit.fillSent) return;
   visit.fillSent = true;
+  // Asked at rest, never at a hide: it resolves at a garbage collection, after that hide's beacon is gone.
+  tabBytes().then((b) => (visit.tabBytes = b));
   visit.telemetry = await view.telemetry().catch(() => visit.telemetry);
   sendNow();
 }
 function askOnce() {
   if (visit.asked || visit.by === "address") return;
   visit.asked = true;
-  offered().then((yes) => {
-    if (!yes) return;
-    const chosen = choice();
-    if (chosen === null) askEl.hidden = false;
-    else sending(chosen);
-  });
+  // Offered only where the transport file names where reports are kept: docs/adr/telemetry-in-production.md §10.
+  if (!transport.reports_url) return;
+  const chosen = choice();
+  if (chosen === null) askEl.hidden = false;
+  else sending(chosen);
 }
 document.getElementById("ask-send").onclick = () => sending(true);
 document.getElementById("ask-keep").onclick = () => sending(false);
@@ -269,8 +276,6 @@ function refuse(why, hooks) {
 }
 /** The link's preset, and its dial, null for a link that does not dial or where the lab pins the transport; throws the first of the page's own refusals. */
 function dialChecked(transport) {
-  // The frames are held and painted in the view worker alone; the page view's last commit: docs/lines/client.md §One view.
-  if (q.has("view") && q.get("view") !== "worker") throw new Error(`refused: view ${JSON.stringify(q.get("view"))} — the view worker is the one view`);
   return { preset: presetOf(q), dial: transport.wt_url === undefined ? dialOf(q, q.get("series"), location.hostname) : null };
 }
 /** The downloader started and dialled on the link's fields alone, its own host's certificate trusted, before the view exists. */
@@ -283,14 +288,16 @@ async function dialEarly({ url, meta: m }) {
 /** What the downloader of series `m` at `url` starts with: its decoder, digests, groups and cache, and the view worker's first want. */
 async function startOf(m, url, file, levels) {
   const { refuseWebCodecs, ...forDownloader } = options;
+  // An optimal-quality series is grey and unsplit at its depth: docs/av1/payload-format.md §Optimal quality
   const decoder = forDownloader.decoder ?? (m.codec === "av1"
-    ? { codec: "av1", refuseWebCodecs, ...(await builds.dav1d) }
+    ? { codec: "av1", refuseWebCodecs, ...(m.lossy?.depth && { layouts: [`g${m.lossy.depth}`] }), ...(await builds.dav1d) }
     : { ...(await builds.openjph), levels });
   const n = m.frameCount;
   // By entry: a level series' level pictures have none, its wholes their frame's.
   const digests = m.digests?.algorithm !== "xxh3-64" ? undefined : levels ? [...Array(n).fill(null), ...m.digests.frames] : m.digests.frames;
   return {
     transport: headTransport.module,
+    fallback: headTransport.fallback,
     // The file follows a restarted server; a pair the lab named stays pinned. Absolute: the downloader would resolve it against its own script.
     transportFile: levers.transport ? undefined : new URL(file, location).href,
     digests,
@@ -300,7 +307,7 @@ async function startOf(m, url, file, levels) {
     keepMs: preset.keepMs,
     ...forDownloader,
     decoder,
-    firstWant: openingWant(n, preset, memoryWindow(m), m.lossy?.g),
+    firstWant: openingWant(n, preset, levers.held ?? memoryWindow(m), m.lossy?.g),
   };
 }
 /** The series `name` delivers of the one served: client/README.md §Deliveries. A level series whose frame fits the canvas falls back to the exact series. */
@@ -341,7 +348,7 @@ async function pairFetched(meta) {
 /** The view joins the early dial, or starts its downloader and dials now; a failure is shown and stops the page. */
 async function connectView() {
   try {
-    if (dialled) await view.connect(dial.url, "", dialled.config, issuedAt, dialled);
+    if (dialled) await view.join(dialled, issuedAt);
     else {
       const opts = { ...(await startOf(meta, transport.wt_url, delivery.transportFile, levels)), wsUrl: transport.ws_url };
       // A lab harness slows the CPU from here: lab/viewer/levers.js.
@@ -350,7 +357,6 @@ async function connectView() {
       await view.connect(transport.wt_url, transport.cert_sha256, opts, issuedAt);
     }
   } catch (e) {
-    dialled?.downloader?.terminate();
     fail(`connect: ${e.message}`);
     hooks?.failed(String(e.message));
     throw e;
@@ -360,6 +366,7 @@ async function connectView() {
 async function connectExact(pair) {
   const opts = {
     transport: transport.module,
+    fallback: transport.fallback,
     transportFile: new URL(`/wt/${pair.id}/dev-transport.json`, location).href,
     digests: pair.meta.digests.frames,
     cache: cacheOf(pair.transport.wt_url, pair.meta),
@@ -382,7 +389,8 @@ function panelsOn() {
     telemetryEl.hidden = false;
     sending(true, "address");
     // The bar's box, which says it sends, only where the host keeps reports.
-    offered().then((kept) => (kept ? (sendingEl.hidden = false) : sending(false, "address")));
+    if (transport.reports_url) sendingEl.hidden = false;
+    else sending(false, "address");
   }
   if (q.get("strip") === "1") import("/client/viewer/strip.js").then(({ runStrip }) => runStrip(document.getElementById("strip"), countsEl, barEl, view));
 }
@@ -401,6 +409,7 @@ function viewEvents() {
     },
     shown: (s) => {
       shown = s;
+      errorsWhenShown.set(s.i, errors.length);
       shownAt(visit, s);
       visit.steps.painted(s.drawnMs + issuedAt, s.i);
       const mark = markOf(s);
@@ -453,7 +462,7 @@ function status() {
     `renderer ${rendererName}${soft}`,
     ...(shown?.firstShownMs != null ? [`first picture ${Math.round(shown.firstShownMs)} ms`] : []),
     progress.fillMs !== null ? `fill ${Math.round(progress.fillMs)} ms` : preset.decode === 1 ? "on demand" : "filling",
-    ...[lastError(errors, shown)].filter(Boolean).map((e) => `error: ${e}`),
+    ...[lastError(errors, shown, errorsWhenShown)].filter(Boolean).map((e) => `error: ${e}`),
   ].join(" · ");
 }
 function size() {

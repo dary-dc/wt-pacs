@@ -1,50 +1,50 @@
 
-# cell	arm	runs	done	moved_or_dialled	bound_early	saturated	inside	median_action_ms	median_wait_ms	median_pred_lo_hi_ms
-appears-loss0-fill	C0	20	20	20	0	0	0/20	22	22	82-257
-appears-loss0-fill	D1	20	20	20	0	0	20/20	0	100	80-215
-appears-loss0-fill	E-err	20	20	0	0	0	0/20		24	94-214
-appears-loss0-fill	E-os	20	20	20	0	0	0/20	0	22	80-255
-appears-loss0-pace	C0	20	20	20	0	0	19/20	660	98	95-256
-appears-loss0-pace	D1	20	20	20	0	0	20/20	0	58	54-174
-appears-loss0-pace	E-err	20	20	20	0	0	18/20	5414	95	94-214
-appears-loss0-pace	E-os	20	20	20	0	0	20/20	0	58	54-174
-appears-loss1-fill	C0	20	20	20	0	0	6/20	24	20	84-258
-appears-loss1-fill	D1	20	20	20	0	0	20/20	0	100	80-215
-appears-loss1-fill	E-err	20	20	0	0	0	1/20		21	94-214
-appears-loss1-fill	E-os	20	20	20	0	0	1/20	0	20	80-255
-appears-loss1-pace	C0	20	20	20	0	0	19/20	549	99	95-256
-appears-loss1-pace	D1	20	20	20	0	0	20/20	0	58	54-174
-appears-loss1-pace	E-err	20	20	20	0	0	19/20	5340	95	94-214
-appears-loss1-pace	E-os	20	20	20	0	0	20/20	0	58	54-174
-lost-0-loss0-fill	C0	20	1	1	0	0	1/1	65	210	185-399
-lost-0-loss0-fill	D1	20	20	20	0	0	20/20	2	194	162-296
-lost-0-loss0-fill	E-err	20	20	20	0	0	20/20	302	486	462-677
-lost-0-loss0-fill	E-os	20	20	20	0	0	20/20	2	184	162-376
-lost-0-loss0-pace	C0	20	20	20	0	0	20/20	404	190	176-376
-lost-0-loss0-pace	D1	20	20	20	0	0	19/20	2	107	94-214
-lost-0-loss0-pace	E-err	20	20	20	0	0	19/20	82	199	174-375
-lost-0-loss0-pace	E-os	20	20	20	0	0	19/20	2	107	94-214
-lost-0-loss1-fill	C0	20	1	1	0	0	1/1	67	207	187-401
-lost-0-loss1-fill	D1	20	20	20	0	0	19/20	2	194	162-296
-lost-0-loss1-fill	E-err	20	20	20	0	0	20/20	306	489	466-680
-lost-0-loss1-fill	E-os	20	20	20	0	0	20/20	2	185	162-376
-lost-0-loss1-pace	C0	20	20	20	0	0	20/20	400	190	176-376
-lost-0-loss1-pace	D1	20	20	20	0	0	20/20	1	108	94-214
-lost-0-loss1-pace	E-err	20	20	20	0	0	18/20	332	199	174-375
-lost-0-loss1-pace	E-os	20	20	20	0	0	17/20	1	108	94-214
-lost-500-loss0-fill	C0	20	0	0	0	0	0/0			-
-lost-500-loss0-fill	D1	20	20	20	0	0	20/20	502	694	662-797
-lost-500-loss0-fill	E-err	20	20	20	0	0	20/20	608	793	768-982
-lost-500-loss0-fill	E-os	20	20	20	0	0	20/20	502	686	662-877
-lost-500-loss0-pace	C0	20	20	20	0	0	19/20	688	462	448-648
-lost-500-loss0-pace	D1	20	20	20	0	0	20/20	502	108	94-214
-lost-500-loss0-pace	E-err	20	20	20	0	0	20/20	616	200	174-375
-lost-500-loss0-pace	E-os	20	20	20	0	0	19/20	502	190	114-314
-lost-500-loss1-fill	C0	20	0	0	0	0	0/0			-
-lost-500-loss1-fill	D1	20	20	20	0	0	18/20	502	694	662-797
-lost-500-loss1-fill	E-err	20	20	20	0	0	19/20	612	795	772-986
-lost-500-loss1-fill	E-os	20	20	20	0	0	19/20	502	688	662-877
-lost-500-loss1-pace	C0	20	20	20	0	0	20/20	606	190	176-376
-lost-500-loss1-pace	D1	20	20	20	0	0	19/20	503	108	94-214
-lost-500-loss1-pace	E-err	20	20	20	0	0	19/20	632	473	454-654
-lost-500-loss1-pace	E-os	20	20	20	0	0	19/20	503	315	300-500
+# cell	arm	runs	done	moved_or_dialled	bound_early	saturated	inside	median_action_ms	median_wait_ms	median_land_ms	median_pred_lo_hi_ms
+appears-loss0-fill	C0	20	20	20	0	0	0/20	22	22	22	82-257
+appears-loss0-fill	D1	20	20	20	0	0	20/20	0	100	100	80-215
+appears-loss0-fill	E-err	20	20	0	0	0	0/20		24	24	94-214
+appears-loss0-fill	E-os	20	20	20	0	0	0/20	0	22	22	80-255
+appears-loss0-pace	C0	20	20	20	0	0	19/20	660	98	737	95-256
+appears-loss0-pace	D1	20	20	20	0	0	20/20	0	58	382	54-174
+appears-loss0-pace	E-err	20	20	20	0	0	18/20	5414	95	448	94-214
+appears-loss0-pace	E-os	20	20	20	0	0	20/20	0	58	445	54-174
+appears-loss1-fill	C0	20	20	20	0	0	6/20	24	20	20	84-258
+appears-loss1-fill	D1	20	20	20	0	0	20/20	0	100	100	80-215
+appears-loss1-fill	E-err	20	20	0	0	0	1/20		21	21	94-214
+appears-loss1-fill	E-os	20	20	20	0	0	1/20	0	20	20	80-255
+appears-loss1-pace	C0	20	20	20	0	0	19/20	549	99	627	95-256
+appears-loss1-pace	D1	20	20	20	0	0	20/20	0	58	369	54-174
+appears-loss1-pace	E-err	20	20	20	0	0	19/20	5340	95	412	94-214
+appears-loss1-pace	E-os	20	20	20	0	0	20/20	0	58	486	54-174
+lost-0-loss0-fill	C0	20	1	1	0	0	1/1	65	210	210	185-399
+lost-0-loss0-fill	D1	20	20	20	0	0	20/20	2	194	194	162-296
+lost-0-loss0-fill	E-err	20	20	20	0	0	20/20	302	486	486	462-677
+lost-0-loss0-fill	E-os	20	20	20	0	0	20/20	2	184	184	162-376
+lost-0-loss0-pace	C0	20	20	20	0	0	20/20	404	190	552	176-376
+lost-0-loss0-pace	D1	20	20	20	0	0	19/20	2	107	594	94-214
+lost-0-loss0-pace	E-err	20	20	20	0	0	19/20	82	199	276	174-375
+lost-0-loss0-pace	E-os	20	20	20	0	0	19/20	2	107	482	94-214
+lost-0-loss1-fill	C0	20	1	1	0	0	1/1	67	207	207	187-401
+lost-0-loss1-fill	D1	20	20	20	0	0	19/20	2	194	194	162-296
+lost-0-loss1-fill	E-err	20	20	20	0	0	20/20	306	489	489	466-680
+lost-0-loss1-fill	E-os	20	20	20	0	0	20/20	2	185	185	162-376
+lost-0-loss1-pace	C0	20	20	20	0	0	20/20	400	190	588	176-376
+lost-0-loss1-pace	D1	20	20	20	0	0	20/20	1	108	556	94-214
+lost-0-loss1-pace	E-err	20	20	20	0	0	18/20	332	199	562	174-375
+lost-0-loss1-pace	E-os	20	20	20	0	0	17/20	1	108	554	94-214
+lost-500-loss0-fill	C0	20	0	0	0	0	0/0				-
+lost-500-loss0-fill	D1	20	20	20	0	0	20/20	502	694	694	662-797
+lost-500-loss0-fill	E-err	20	20	20	0	0	20/20	608	793	793	768-982
+lost-500-loss0-fill	E-os	20	20	20	0	0	20/20	502	686	686	662-877
+lost-500-loss0-pace	C0	20	20	20	0	0	19/20	688	462	836	448-648
+lost-500-loss0-pace	D1	20	20	20	0	0	20/20	502	263	692	248-368
+lost-500-loss0-pace	E-err	20	20	20	0	0	20/20	616	200	815	174-375
+lost-500-loss0-pace	E-os	20	20	20	0	0	19/20	502	190	693	114-314
+lost-500-loss1-fill	C0	20	0	0	0	0	0/0				-
+lost-500-loss1-fill	D1	20	20	20	0	0	18/20	502	694	694	662-797
+lost-500-loss1-fill	E-err	20	20	20	0	0	19/20	612	795	795	772-986
+lost-500-loss1-fill	E-os	20	20	20	0	0	19/20	502	688	688	662-877
+lost-500-loss1-pace	C0	20	20	20	0	0	20/20	606	190	773	176-376
+lost-500-loss1-pace	D1	20	20	20	0	0	19/20	503	217	725	94-214
+lost-500-loss1-pace	E-err	20	20	20	0	0	19/20	632	473	826	454-654
+lost-500-loss1-pace	E-os	20	20	20	0	0	19/20	503	315	693	300-500

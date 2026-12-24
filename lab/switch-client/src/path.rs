@@ -206,4 +206,11 @@ mod tests {
         assert_eq!(route(server, Some(100)).unwrap_err().kind(), io::ErrorKind::Unsupported);
         assert_eq!(Path { source: [10, 0, 0, 2].into(), network: Some(100) }.to_string(), "10.0.0.2@net100");
     }
+
+    /// An address stays while the host still has it: loopback does, a documentation address never does.
+    #[test]
+    fn an_address_stays_while_the_host_has_it() {
+        assert!(still_assigned([127, 0, 0, 1].into()));
+        assert!(!still_assigned([192, 0, 2, 1].into()));
+    }
 }

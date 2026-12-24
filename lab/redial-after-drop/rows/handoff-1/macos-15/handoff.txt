@@ -1,0 +1,12 @@
+chrome-bitmap order 0 159.0.8154.59: painted ['-0.57', '0.01', '0.62', '1.20', '1.75', '2.30', '2.86', '3.45']; worker's longest silence 0.26 s from 5.18; lost, restored at never
+bitmap order 1 27.2: painted ['-0.55', '0.03', '0.62', '1.27', '1.88', '2.52', '3.18', '3.81']; worker's longest silence 0.12 s from 33.05; lost, restored at never
+chrome-bitmap order 2 159.0.8154.59: painted ['-1.06', '0.02', '0.67', '1.31', '1.85', '2.38', '3.02', '3.66']; worker's longest silence 0.25 s from 4.05; lost, restored at never
+transferred order 3 27.2: painted ['-1.09', '0.02', '15.06', '15.06', '15.07', '15.07', '15.08', '15.08']; worker's longest silence 15.55 s from 0.00; lost, restored at ['15.55', '15.57']
+chrome-transferred order 4 159.0.8154.59: painted ['-1.01', '0.01', '0.67', '1.32', '1.97', '2.67', '3.31', '3.96']; worker's longest silence 0.28 s from 2.37; lost, restored at never
+transferred order 5 27.2: painted ['-1.10', '0.01', '15.05', '15.05', '15.05', '15.05', '15.05', '15.06']; worker's longest silence 15.34 s from 0.00; lost, restored at ['15.06', '15.37']
+chrome-bitmap order 6 159.0.8154.59: painted ['-1.00', '0.01', '0.52', '1.16', '1.82', '2.39', '2.94', '3.50']; worker's longest silence 0.26 s from 19.36; lost, restored at never
+bitmap order 7 27.2: painted ['-1.10', '0.01', '0.67', '1.23', '1.83', '2.42', '3.08', '3.74']; worker's longest silence 0.12 s from 23.22; lost, restored at never
+transferred order 8 27.2: painted ['-1.12', '0.01', '15.04', '15.04', '15.04', '15.05', '15.05', '15.05']; worker's longest silence 15.53 s from 0.00; lost, restored at ['15.53', '15.55']
+chrome-transferred order 9 159.0.8154.59: painted ['-1.06', '0.01', '0.61', '1.14', '1.75', '2.40', '3.02', '3.59']; worker's longest silence 0.26 s from 30.15; lost, restored at never
+chrome-transferred order 10 159.0.8154.59: painted ['-1.12', '0.01', '0.59', '1.24', '1.89', '2.40', '2.97', '3.51']; worker's longest silence 0.26 s from 25.03; lost, restored at never
+bitmap order 11 27.2: painted ['-1.03', '0.02', '0.68', '1.33', '1.98', '2.65', '3.29', '3.91']; worker's longest silence 0.12 s from 33.27; lost, restored at never

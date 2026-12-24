@@ -1,0 +1,74 @@
+500ms order 8 safari 27.2
+  decoder.js:4nia: longest silence 0.12 s from 25.21
+  decoder.js:lhgq: longest silence 0.12 s from 22.27
+  decoder.js:n6j1: longest silence 0.12 s from 25.21
+  downloader.js:unys: longest silence 0.12 s from 22.27
+  view-worker.js:2kvr: longest silence 15.06 s from 0.00; lost at 15.07, draws after it: yes, by 15.42
+    after postMessage 319 ms from 15.07
+500ms order 9 safari 27.2
+  decoder.js:ddab: longest silence 0.12 s from 26.14
+  decoder.js:erbo: longest silence 0.12 s from 26.14
+  decoder.js:oe4f: longest silence 0.12 s from 26.14
+  downloader.js:fb6b: longest silence 0.12 s from 26.14
+  view-worker.js:eatr: longest silence 15.06 s from 0.00; lost at 15.49, draws after it: yes, by 15.60
+500ms-preserve order 0 safari 27.2
+  decoder.js:2gp8: longest silence 0.35 s from 33.20
+  decoder.js:q40n: longest silence 0.35 s from 33.20
+  decoder.js:uw2k: longest silence 0.35 s from 33.20
+  downloader.js:1p3n: longest silence 0.35 s from 33.20
+  view-worker.js:fjcn: longest silence 15.46 s from 0.22; lost at 15.69, draws after it: yes, by 15.79
+500ms-preserve order 11 safari 27.2
+  decoder.js:ackr: longest silence 0.12 s from 30.98
+  decoder.js:bdu5: longest silence 0.12 s from 30.98
+  decoder.js:caaz: longest silence 0.12 s from 30.98
+  downloader.js:54hr: longest silence 0.12 s from 30.98
+  view-worker.js:foqu: longest silence 15.06 s from 0.00; lost at 15.44, draws after it: yes, by 15.54
+chrome-500ms order 4 chrome 159.0.8154.59
+  decoder.js:00df: longest silence 0.27 s from 33.28
+  decoder.js:spet: longest silence 0.27 s from 33.28
+  decoder.js:udhc: longest silence 0.27 s from 33.28
+  downloader.js:e7hm: longest silence 0.27 s from 33.28
+  view-worker.js:055p: longest silence 0.27 s from 33.28
+chrome-500ms order 5 chrome 159.0.8154.59
+  decoder.js:437v: longest silence 0.24 s from 24.57
+  decoder.js:4nig: longest silence 0.24 s from 24.57
+  decoder.js:cc5l: longest silence 0.21 s from 13.60
+  downloader.js:vcs1: longest silence 0.23 s from 12.73
+  view-worker.js:74y4: longest silence 0.23 s from 11.81
+chrome-500ms-preserve order 1 chrome 159.0.8154.59
+  decoder.js:hwnx: longest silence 0.66 s from 33.34
+  decoder.js:j8j1: longest silence 0.66 s from 33.34
+  decoder.js:qqne: longest silence 0.66 s from 33.34
+  downloader.js:36jf: longest silence 0.66 s from 33.34
+  view-worker.js:z3t4: longest silence 0.66 s from 33.34
+chrome-500ms-preserve order 2 chrome 159.0.8154.59
+  decoder.js:cu3s: longest silence 0.25 s from 33.40
+  decoder.js:fh2z: longest silence 0.25 s from 33.40
+  decoder.js:m5pr: longest silence 0.32 s from 33.33
+  downloader.js:g8fo: longest silence 0.25 s from 33.40
+  view-worker.js:ax6w: longest silence 0.25 s from 33.40
+one order 3 safari 27.2
+  decoder.js:7w08: longest silence 0.12 s from 30.29
+  decoder.js:fis0: longest silence 0.12 s from 30.29
+  decoder.js:ifrh: longest silence 0.12 s from 30.29
+  downloader.js:xjoj: longest silence 0.12 s from 30.29
+  view-worker.js:tyds: longest silence 15.06 s from 0.01; lost at 15.07, draws after it: yes, by 16.56
+one order 10 safari 27.2
+  decoder.js:jp9z: longest silence 0.12 s from 6.35
+  decoder.js:km93: longest silence 0.12 s from 6.35
+  decoder.js:z7cg: longest silence 0.12 s from 11.66
+  downloader.js:g8zx: longest silence 0.12 s from 6.35
+  view-worker.js:w8j2: longest silence 15.06 s from 0.00; lost at 15.42, draws after it: yes, by 15.53
+one-preserve order 6 safari 27.2
+  decoder.js:lcmt: longest silence 0.15 s from 30.30
+  decoder.js:oxbf: longest silence 0.15 s from 30.30
+  decoder.js:yqpa: longest silence 0.15 s from 30.30
+  downloader.js:4ehe: longest silence 0.15 s from 30.30
+  view-worker.js:ovsg: longest silence 15.10 s from 0.02; lost at 15.53, draws after it: yes, by 15.63
+one-preserve order 7 safari 27.2
+  decoder.js:0at5: longest silence 0.12 s from 3.49
+  decoder.js:o66c: longest silence 0.12 s from 3.49
+  decoder.js:smwt: longest silence 0.12 s from 3.49
+  downloader.js:qx4n: longest silence 0.12 s from 3.65
+  view-worker.js:4lta: longest silence 15.07 s from 0.00; lost at 15.39, draws after it: yes, by 15.50
+    gl.getShaderParameter 21 ms from 15.42

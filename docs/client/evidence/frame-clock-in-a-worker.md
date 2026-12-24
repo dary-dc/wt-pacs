@@ -9,7 +9,7 @@ findings shape is [`../design.md`](../design.md).*
 
 ## A frame clock in the view worker (2026-10-28)
 
-*Theory and a pre-registered protocol; the harness built 2026-10-30 (`lab/frame-clock/`) and smoke-run, nothing timed as a result; its arms, page, driver and README removed 2026-11-19 (`git revert 24b80bcd`), its score, busy page, phase and rows kept.* The owner's next client shape: the page holds no
+*Theory and a pre-registered protocol; the harness built 2026-10-30 (`lab/frame-clock/`) and smoke-run, nothing timed as a result; its arms, page, driver and README removed 2026-11-19 (`git revert 24b80bcd`), its score, busy page, phase and rows kept; the `raf`, `channel` and `wait` sources, uncalled since, deleted 2026-12-22 (last at `b1c7a996f`, `lab/frame-clock/sources.js`).* The owner's next client shape: the page holds no
 frame; one dedicated **view worker**, started by the page, holds the frame store, a controller and the WebGL2 paint on a
 transferred `OffscreenCanvas`. How its frames reach the screen without the page is §2's last bullet; this section asks
 only **which clock** the worker can run cine on. Sources are pinned as in §9, plus MDN's compat data and page, all in
@@ -191,3 +191,53 @@ real display for any presented-on-time claim, which this run does not make.
 *Folded 2026-11-14 from `claude/core-clock:docs/adr/frame-path.md` §A frame clock (d6757686, f36f907e), word for word.
 The same branch moved `client/view/clock.test.mjs`'s timeout and channel sources onto a fake clock after a preemption
 failed them, 1 in 60 runs quiet and 23 in 60 with the cores loaded (7c88e49a).*
+
+## The cine's paints kept only for a lab (2026-12-24)
+
+*Protocol, pre-registered 2026-12-24 by the session that made the change, before the first counted run.*
+
+**The change.** `Cine` kept one entry a paint in `log` for every cine, read only by the lab's cine lever (`lab/viewer/levers.js`,
+`view.cine()`). It now keeps them only in an array it is given: the view worker gives one when the page's `lab.logCine`
+asked at start, which `client/viewer/viewer.js` sets only when the levers' cine is on.
+
+**Decision.** Whether the change removes the reader's per-paint allocation. Outcomes: (a) the old code's worker heap grows
+past the new one's by about the log's size and the new one's is flat after warm-up: the change stands as made; (b) the
+two grow alike: the log was not what grew, the saving is retracted here and the change stands on simplicity alone; (c) the
+new one still grows linearly over the 10 minutes: something else allocates per paint, and a fix row is appended for it.
+
+**Prediction (derived, not measured).** An entry is a 5-field object with three non-Smi numbers, about 70 B with its array
+slot; 30 frames/s × 600 s = 18 000 entries, so the old arm ends **1.0–1.8 MB** above the new one (the proposal's 6–11 MB an
+hour). Refuted below 0.5 MB. The new arm's growth after its first minute: no prediction.
+
+**Fixture and limits.** `run_check.sh`'s series: the contract's 16-bit grey codestream (`client/contract/frames/grey-16.j2c`)
+three times, `frameTimeMs` 33.3 (30 frames/s), the TypeScript client over loopback; headless Chromium 159.0.8154.112 (playwright's,
+SwiftShader), 4 cores of a cloud container. The product page with no lab parameter, its cine button pressed 5 s after
+load. Measured: the view worker's `Runtime.getHeapUsage` `usedSize` after `HeapProfiler.collectGarbage`, at the press and every
+60 s to 600 s. A container's heap, behaviour not a phone's; the paints themselves are not counted, so a cine that stalls would
+read as no growth (the button's state is recorded).
+
+**Arms and order.** before: `claude/release-v0` `8d8f81d40`; after: `claude/cine-log-on-ask` at this protocol's commit. Three
+pairs, each pair in its seeded order (`lab/frame-clock/cine-heap.mjs`, seed 20261224): after before, before after, before after.
+
+**Pilot** (60 s, AABB order, not counted; `lab/frame-clock/rows/cine-heap-pilot-2026-12-24.csv`): before grew 311 kB both runs,
+after 179 and 188 kB. The difference, about 125 kB a minute, is the log's derived size; the after arm's own growth is the
+open part (c) reads.
+
+**Results (measured, 2026-12-24, at `044e5ffc4`, rows `lab/frame-clock/rows/cine-heap-2026-12-24.csv`).** Six runs in the
+pre-registered order, the cine playing at every sample of every run. The view worker's heap after a collection:
+
+| arm | runs | growth 0–600 s | growth 60–600 s |
+| --- | --- | --- | --- |
+| before | 3 | 1 531, 1 531, 1 538 kB | 1 221, 1 221, 1 227 kB |
+| after | 3 | 222, 215, 215 kB | 42, 35, 27 kB |
+
+The old arm ends **1.31–1.32 MB** above the new one, inside the predicted 1.0–1.8 MB; at 18 000 paints (30 frames/s held, not
+counted) that is about 73 B an entry (derived). Both arms take about 180 kB in the first minute; past it the new arm's 27–42 kB in
+nine minutes is about 3 % of the old arm's and within the minute-to-minute steps of its own curve (0 to 20 kB), so this run
+does not tell a slow per-paint allocation from the heap's settling.
+
+**Verdict: outcome (a)**, scope: this series and container, the product page's cine. The log was the reader's cine's growth,
+about 7.9 MB an hour at 30 frames/s in this Chromium (derived from the 10 minutes, linear); it is gone from the reader's cine. The
+lab's cine lever still reads its paints: a `?post=…&cine=2` page on the same series returned 60 draws at a 33.3 ms period.
+What the new arm's residual is would need a run of an hour or more; nothing is appended for it: at 0.2–0.3 MB an hour if linear
+(derived), it is below what one 10-minute run resolves.

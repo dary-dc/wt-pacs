@@ -1,0 +1,39 @@
+# The unix-socket hop (option 1), its config, D a scratch folder; run, this container (Linux), 2026-12-23
+user root; worker_processes 1; pid D/nginx.pid; error_log D/error.log;
+events {}
+http {
+  log_format b escape=json '$status "$request_body"';
+  client_body_temp_path D/body; proxy_temp_path D/proxy;
+  server { listen 18081; access_log D/kept.log b; location = /visit-report { client_body_buffer_size 16k; proxy_pass http://unix:D/r.sock:/visit-report-kept; } }
+  server { listen unix:D/r.sock; access_log off; location = /visit-report-kept { return 204; } }
+}
+== 1.24.0
+POST: 204; socket mode: srw-rw-rw-
+after reload POST: 204
+after a clean stop, socket file: No such file or directory
+after SIGKILL, socket file: D/r.sock
+restart:
+nginx: [emerg] bind() to unix:D/r.sock failed (98: Address already in use)
+nginx: [emerg] still could not bind()
+restart exit 1
+kept: 204 "{\"a\":1}" 204 "{\"a\":2}" 
+== 1.28.3
+POST: 204; socket mode: srw-rw-rw-
+after reload POST: 204
+after a clean stop, socket file: No such file or directory
+after SIGKILL, socket file: D/r.sock
+restart:
+nginx: [emerg] bind() to unix:D/r.sock failed (98: Address already in use)
+nginx: [emerg] still could not bind()
+restart exit 1
+kept: 204 "{\"a\":1}" 204 "{\"a\":2}" 
+== 1.31.11
+POST: 204; socket mode: srw-rw-rw-
+after reload POST: 204
+after a clean stop, socket file: No such file or directory
+after SIGKILL, socket file: D/r.sock
+restart:
+nginx: [emerg] bind() to unix:D/r.sock failed (98: Address already in use)
+nginx: [emerg] still could not bind()
+restart exit 1
+kept: 204 "{\"a\":1}" 204 "{\"a\":2}" 

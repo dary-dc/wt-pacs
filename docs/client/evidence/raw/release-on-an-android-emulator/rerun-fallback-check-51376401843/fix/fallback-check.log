@@ -1,0 +1,28 @@
+a healthy network
+  ok  stays on WebTransport (WebTransport, first picture 163 ms, 40/40 frames exact, 0 re-dials)
+UDP swallowed
+  ok  the first open fills over the WebSocket (WebSocket, first picture 4141 ms, 40/40 frames exact, 0 re-dials)
+  ok  a reopen dials the WebSocket first, without WebTransport's wait (WebSocket, first picture 142 ms, 40/40 frames exact, 0 re-dials)
+  ok  once UDP passes, the page still opens over the WebSocket (WebSocket, first picture 128 ms, 40/40 frames exact, 0 re-dials)
+  ok  and its probe forgets the host: the next page dials WebTransport (WebTransport, first picture 140 ms, 40/40 frames exact, 0 re-dials)
+a session gone silent
+  ok  the page finishes over the WebSocket (WebSocket, first picture 124 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 152 ms, 40/40 frames exact, 0 re-dials)
+both down
+  ok  the page fails (WebTransport, first picture null ms, 0/40 frames exact, 0 re-dials, error the downloader failed to start: Opening handshake failed.)
+  ok  nothing remembered: the next page dials WebTransport (WebTransport, first picture 148 ms, 40/40 frames exact, 0 re-dials)
+both down for 1 s as the page opens
+  ok  the page fills once the network is back (WebTransport, first picture 2247 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 146 ms, 40/40 frames exact, 0 re-dials)
+both down for 3 s as the page opens
+  ok  the page fills once the network is back (WebSocket, first picture 4147 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 143 ms, 40/40 frames exact, 0 re-dials)
+both down for 5 s as the page opens
+  ok  the page fills once the network is back (WebSocket, first picture 5093 ms, 40/40 frames exact, 0 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 155 ms, 40/40 frames exact, 0 re-dials)
+both down for 5 s mid-fill (an outage)
+  ok  the page fills after the outage (WebSocket, first picture 140 ms, 40/40 frames exact, 1 re-dials)
+  ok  not remembered: the next page dials WebTransport (WebTransport, first picture 136 ms, 40/40 frames exact, 0 re-dials)
+no WebTransport in the browser
+  ok  fills over the WebSocket at once (WebSocket, first picture 203 ms, 40/40 frames exact, 0 re-dials)
+fallback check: ok

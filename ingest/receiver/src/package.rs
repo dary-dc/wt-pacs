@@ -64,7 +64,6 @@ pub fn hex(hash: u64) -> String {
 pub enum Kind {
     Series,
     Addition,
-    Update,
 }
 
 impl Kind {
@@ -72,7 +71,6 @@ impl Kind {
         match self {
             Kind::Series => "series",
             Kind::Addition => "addition",
-            Kind::Update => "update",
         }
     }
 }
@@ -107,8 +105,8 @@ impl Header {
         let kind = match field(1, "kind")? {
             "series" => Kind::Series,
             "addition" => Kind::Addition,
-            "update" => Kind::Update,
-            other => bail!("kind {other:?} is not series, addition or update"),
+            "update" => bail!("kind \"update\": no sender writes it"),
+            other => bail!("kind {other:?} is not series or addition"),
         };
         let study = field(2, "study")?;
         let unit = field(3, "unit")?;
@@ -271,18 +269,17 @@ pub fn stage(package: &Path, header: &Header, work: &Path) -> Result<Staged> {
     Ok(staged)
 }
 
-/// The metadata member: an inner tar of the groups, as it is or as one zstd frame.
+/// The metadata member: an inner tar of the groups, as one zstd frame.
 fn stage_groups(member: &mut impl Read, header: &Header, work: &Path) -> Result<Vec<Group>> {
     let mut magic = [0u8; 4];
     member
         .read_exact(&mut magic)
         .context("the metadata member is cut short")?;
-    let whole = Cursor::new(magic).chain(member);
-    let inner: Box<dyn Read + '_> = if magic == ZSTD_MAGIC {
-        Box::new(zstd::stream::read::Decoder::new(whole)?)
-    } else {
-        Box::new(whole)
-    };
+    ensure!(
+        magic == ZSTD_MAGIC,
+        "the metadata member is not a zstd frame"
+    );
+    let inner = zstd::stream::read::Decoder::new(Cursor::new(magic).chain(member))?;
     let mut archive = Archive::new(Bounded {
         inner,
         left: MAX_METADATA_LEN,
@@ -376,30 +373,22 @@ fn check_set(header: &Header, staged: &Staged) -> Result<()> {
         .filter(|g| g.level == Level::Instance)
         .map(|g| g.uid.as_str())
         .collect();
-    let whole_study = header.kind == Kind::Update && header.unit == header.study;
-    let carries_bundle = header.kind != Kind::Update;
     for g in &staged.groups {
         let series = match g.level {
             Level::Exam => None,
             Level::Series => Some(g.uid.as_str()),
             Level::Instance | Level::Private => g.series.as_deref(),
         };
-        match series {
-            _ if whole_study => {}
-            Some(series) => ensure!(
+        if let Some(series) = series {
+            ensure!(
                 series == header.unit,
                 "{} {} is outside the unit {}",
                 g.level.table(),
                 g.uid,
                 header.unit
-            ),
-            None => ensure!(
-                carries_bundle,
-                "an exam group in an update of series {}",
-                header.unit
-            ),
+            );
         }
-        if g.level == Level::Private && carries_bundle {
+        if g.level == Level::Private {
             ensure!(
                 instances.contains(g.uid.as_str()),
                 "private group {} has no instance group",
@@ -408,32 +397,24 @@ fn check_set(header: &Header, staged: &Staged) -> Result<()> {
         }
     }
     let kind = header.kind.name();
-    match header.kind {
-        Kind::Series | Kind::Addition => {
-            ensure!(
-                count(Level::Exam) == 1 && count(Level::Series) == 1,
-                "{kind} package without one exam and one series group"
-            );
-            ensure!(
-                !instances.is_empty(),
-                "{kind} package without instance groups"
-            );
-            let bundle = staged
-                .bundle
-                .as_ref()
-                .with_context(|| format!("{kind} package without its bundle"))?;
-            ensure!(
-                bundle.series == header.unit,
-                "the bundle is series {}, the unit {}",
-                bundle.series,
-                header.unit
-            );
-        }
-        Kind::Update => {
-            ensure!(staged.bundle.is_none(), "an update carries no bundle");
-            ensure!(!staged.groups.is_empty(), "an update with no group");
-        }
-    }
+    ensure!(
+        count(Level::Exam) == 1 && count(Level::Series) == 1,
+        "{kind} package without one exam and one series group"
+    );
+    ensure!(
+        !instances.is_empty(),
+        "{kind} package without instance groups"
+    );
+    let bundle = staged
+        .bundle
+        .as_ref()
+        .with_context(|| format!("{kind} package without its bundle"))?;
+    ensure!(
+        bundle.series == header.unit,
+        "the bundle is series {}, the unit {}",
+        bundle.series,
+        header.unit
+    );
     Ok(())
 }
 

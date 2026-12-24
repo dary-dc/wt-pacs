@@ -93,7 +93,7 @@ async function run(arm, round, mode) {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
   try {
     const tab = await context.newPage();
-    await tab.goto(`${pages[tree]}?post=${encodeURIComponent(`${postUrl}${tag}/`)}&trace=sawtooth${mode === "asks" ? "&fill=0" : ""}${query}`);
+    await tab.goto(`${pages[tree]}?post=${encodeURIComponent(`${postUrl}${tag}/`)}&trace=sawtooth${mode === "asks" ? "&preset=on-demand" : ""}${query}`);
     const r = await result;
     const cells = r.error || r.failures?.length ? ["VOID", "VOID", "VOID", "VOID"]
       : [r.firstShown - r.issuedAt, r.fillMs ?? "NA", r.trace?.missingMs, r.painted?.forwardMs].map((x) => (typeof x === "number" ? x.toFixed(1) : String(x)));

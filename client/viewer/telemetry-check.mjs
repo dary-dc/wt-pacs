@@ -1,16 +1,17 @@
 /**
  * Telemetry offered only where the host keeps reports, in headless Chromium against a host of several series at `--url`.
  * `--kept 1`: the list offers its box; ticked, a series opened from it and the tab hidden, the visit's line is kept; a person's
- * *Send* in the viewer the same; `?telemetry=1` hidden before the host answers sends at the hide. `--kept 0`: no box on the
+ * *Send* in the viewer the same; `?telemetry=1` hidden sends at the hide, to the server the transport file names. `--kept 0`: no box on the
  * list, no question or box in the viewer, and `?telemetry=1` typed by hand shows its panel, claims no send, and leaves no line.
- * `--lines` is a shell command printing the host's kept lines.
+ * `--lines` is a shell command printing the server's kept lines; CHROME_ARGS, flags such as the server certificate's
+ * `--ignore-certificate-errors-spki-list=…`, which a beacon needs.
  * Every visit poses as a person's browser (`navigator.webdriver` false), kept as a user's. `--kept 1 --who`, on a receiver whose rate
  * limits are fresh: an automated visit is not kept, and a scripted scroll on a device marked by `?team=1` gives its known steps, kept
  * and marked the team's; a step left for cine before its picture keeps no wait.
- * docs/adr/telemetry-in-production.md §8
+ * docs/adr/telemetry-in-production.md §8, §10
  *
  *   NODE_PATH=$(npm root -g) node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --kept 1 \
- *     --lines 'docker compose -f deploy/compose.yml exec -T web cat /reports/visits.log'
+ *     --lines 'docker compose -f deploy/compose.yml exec -T server sh -c "cat /reports/visits-*.log"'
  */
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -31,7 +32,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const failures = [];
 const say = (ok, why) => (ok ? console.log(`ok: ${why}`) : (failures.push(why), console.log(`FAIL: ${why}`)));
 
-const browser = await createRequire(import.meta.url)("playwright").chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
+const browser = await createRequire(import.meta.url)("playwright").chromium.launch({
+  executablePath: process.env.CHROME_PATH || undefined, args: (process.env.CHROME_ARGS ?? "").split(" ").filter(Boolean),
+});
 /** A context of its own, so no choice is kept from an earlier visit; a person's browser unless `automated`; `before` readies the context. */
 async function fresh(path, { automated = false, before = async () => {} } = {}) {
   const context = await browser.newContext({ acceptDownloads: true });
@@ -96,7 +99,7 @@ if (a.who) {
   say((await box.isVisible()) === kept, kept ? "the list offers telemetry" : "the list offers no telemetry");
   if (kept) {
     await box.check();
-    await link(tab).click();
+    await Promise.all([tab.waitForURL(/[?&]series=/), link(tab).click()]);
     await pictured(tab);
     await sleep(1500);
     say((await tab.locator("#sending").isVisible()) && (await tab.locator("#sending input").isChecked()), "opened from the list ticked: the viewer's box shows it sends");
@@ -111,14 +114,10 @@ if (a.who) {
     const sent = await visitOf(tab);
     say(await leave(tab, sent), `the viewer's Send, the tab hidden: visit ${sent} kept`);
 
-    // The host's answer held past a hide the page is told of; its sends answered here, so the receiver's rate limits are not spent.
+    // Its sends answered here, so the receiver's rate limits are not spent: each goes to the transport file's reports_url.
     const posted = [];
-    let answer;
-    const answered = new Promise((r) => (answer = r));
     tab = await fresh(`/?series=${a.series}&telemetry=1`, {
-      before: (c) => c.route("**/visit-report", (r) => (r.request().method() === "GET"
-        ? answered.then(() => r.fulfill({ status: 204 }).catch(() => {}))
-        : (posted.push(JSON.parse(r.request().postData())), r.fulfill({ status: 204 })))),
+      before: (c) => c.route("**/visit-report", (r) => (posted.push([r.request().url(), JSON.parse(r.request().postData())]), r.fulfill({ status: 204 }))),
     });
     await pictured(tab);
     await sleep(1500);
@@ -128,8 +127,10 @@ if (a.who) {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     for (let i = 0; i < 50 && posted.length === before; i++) await sleep(100);
-    say(posted.length === before + 1 && posted.at(-1).by === "address", `?telemetry=1 hidden before the host answered whether it keeps reports: sent at the hide (${before} sends before it)`);
-    answer();
+    const [to, report] = posted.at(-1) ?? [];
+    const named = await tab.evaluate(async (series) => (await (await fetch(`/wt/${series}/dev-transport.json`)).json()).reports_url, a.series);
+    say(posted.length === before + 1 && report.by === "address" && to === named,
+      `?telemetry=1 hidden: sent at the hide to the reports_url the transport file names, ${named} (${before} sends before it, the last to ${to})`);
     await tab.context().close();
   } else {
     await tab.context().close();

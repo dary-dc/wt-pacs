@@ -59,7 +59,7 @@ constraint that removes it where one exists. *Removed* means for that platform o
 | migration across an address family | every client | a client may not change the server's address (RFC 9000 §9, in *NC* §3) | every candidate reconnects there |
 | multipath (RFC 10069) | not a candidate today | released only in noq, a quinn fork ([`../quic.md`](../quic.md) §2 Mobility; *MM* answer (2)) | an option inside A or C later, the owner's decision 3 in [`../quic.md`](../quic.md) §5 |
 
-Not removed, though each costs something: the dual-stack server resets every move (a server option), `--raw-quic` off
+Not removed, though each costs something: the dual-stack server resets every move (a server option; *corrected 2026-12-24*: since 2026-12-21 the server keeps an IPv4 client's window across a port-only change on its default dual-stack bind (patched quinn-proto, *measured* on loopback and on a real `[::]` socket, [`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md)); an IPv6 client's still resets), `--raw-quic` off
 by default (a flag), quinn's missing iOS CI (untested, not a constraint), the App Review rules on downloaded code (review
 judgements, *AS* §6), the WebView's cross-origin isolation (the product needs only its start-up guard, *AS* §9.1).
 
@@ -68,7 +68,8 @@ judgements, *AS* §6), the WebView's cross-origin isolation (the product needs o
 Each written at its best on the evidence, as its advocate would: the parts, who owns what, what of the client is kept.
 Shared by every candidate but D: the server offers `wt-pacs/1` (`--raw-quic`, off today,
 [`../../WIRE.md`](../../WIRE.md) §The raw QUIC mapping), and should bind so that a port-only move keeps its window (on the
-default dual-stack bind quinn resets on every move, *MM* §3, *NM* §2, derived; checked by the switch client's I2).
+default dual-stack bind quinn resets on every move, *MM* §3, *NM* §2, derived; checked by the switch client's I2;
+*corrected 2026-12-24*: since 2026-12-21 the server keeps an IPv4 client's window across a port-only change on its default dual-stack bind (patched quinn-proto, *measured* on loopback and on a real `[::]` socket, [`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md)); an IPv6 client's still resets).
 
 ### A. The page in an app over a native QUIC part
 
@@ -214,7 +215,7 @@ part of it a client bound to the new network still waits (0 with mobile kept up,
 asks it whole (*NM* §4, *MM* §5, derived). No row has a fill crossing a switch on the phone, so `ΔX` has no band there
 (*NM* §Fixtures). This is the one state where migration (A, B, C) can beat a re-dial (C, A, D) by more than its cost.
 
-**Mobile to Wi-Fi (the old path alive for `L`):** D with a make-before-break dial, no wait beyond the pre-switch median
+**Mobile to Wi-Fi (the old path alive for `L`, 1.70–2.08 s on one phone at `mobile_data_always_on` 0, *NC* §8):** D with a make-before-break dial, no wait beyond the pre-switch median
 76–102 ms (*theory*, *NC* §4: the new dial must take the new default network, not read in Chromium); C or A re-dialling
 before `L` ends, 0.13–0.30 s for a new ask and nothing for one in flight; moving, the same for a new ask and
 `[2R_w, 3R_w] + X(f)` for one in flight, so **re-dial ≤ move on this switch** (*NM* §4, theory); B on Android, Chromium
@@ -222,7 +223,7 @@ probes back to the default network (*MM* §4, source code); B on iOS, `.handover
 (document), what the primary is here: not documented.
 
 **A carrier NAT rebinding:** passive migration for every QUIC candidate alike, `[2R, 3R] + X(f)`; on the default
-dual-stack bind the window resets (*NM* §4, *MM* §3, derived); WebTransport survives it today (port-only, lab relay, 44–49
+dual-stack bind the window resets (*NM* §4, *MM* §3, derived; *corrected 2026-12-24*: since 2026-12-21 the server keeps an IPv4 client's window across a port-only change on its default dual-stack bind (patched quinn-proto, *measured* on loopback and on a real `[::]` socket, [`../../transport/evidence/port-only-change.md`](../../transport/evidence/port-only-change.md)); an IPv6 client's still resets); WebTransport survives it today (port-only, lab relay, 44–49
 ms, *NC* §4, *measured*, not on a phone). **IPv4 ↔ IPv6:** every candidate reconnects (§1). **Wi-Fi fading, VPN, the
 device's address renewed:** no band for any candidate (*NC* §4, *NM* §4: no `S`, `D` or `L` row).
 

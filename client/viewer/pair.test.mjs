@@ -9,7 +9,10 @@ const exact = { ...source, digests: { algorithm: "xxh3-64", frames: ["0123456789
 
 /** A series without `lossy` is not paired: today's path, untouched. */
 assert.equal(pairOf({ frameCount: 3 }), null);
-assert.equal(pairOf({ frameCount: 3, codec: "av1" }), null);
+assert.equal(pairOf({ frameCount: 3, codec: "htj2k" }), null);
+
+/** An AV1 series without `lossy` is lossless AV1, the lab's: refused by name before anything is fetched or decoded. */
+assert.throws(() => pairOf({ frameCount: 3, codec: "av1" }), /refused: a lossless AV1 series \(codec "av1" without "lossy"\), decoded in the lab only/);
 
 /** An optimal-quality series names where its exact series' metadata and transport file are served, by its id. */
 assert.deepEqual(pairOf(optimal), { id: "1.2.840.5", metadata: "/series/1.2.840.5/metadata", transport: "/wt/1.2.840.5/dev-transport.json" });

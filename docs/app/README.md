@@ -4,7 +4,8 @@ A subproject started 2026-12-23 at the owner's word; documents and lab trials on
 Android and Apple devices, so that it goes on across a network change. It starts from zero and is not the October
 native client ([`../native/README.md`](../native/README.md)), whose goal was a faster client than the browser's. The
 evidence: [`evidence/ways-into-an-app.md`](evidence/ways-into-an-app.md) (*WA*); each way judged on what it keeps, costs,
-rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). The work in flight:
+rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md); whether to build the network part
+native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal
@@ -74,6 +75,6 @@ Nothing yet.
    or Nitro, or hand-written JSI.
 4. **The iOS page's start-up guard** in an app, already asked in
    [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md): every kept way on iOS needs the answer.
-5. **Which family to carry on**, after the trials: the page kept keeps every line and one client; no web view keeps
+5. **Which family to carry on** ([`decision.md`](decision.md): the page kept, the network native, provisional until an iPhone runs the page), after the trials: the page kept keeps every line and one client; no web view keeps
    the Rust and adds every screen, a second client to keep beside the browser's.
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.

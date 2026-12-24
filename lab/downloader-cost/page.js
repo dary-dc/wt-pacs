@@ -92,7 +92,7 @@ async function downloaderVariant(cfg, decode) {
       c.want(Array.from({ length: FILL }, (_, i) => i));
     },
     ask: async (i) => (await c.requestFrame(i)).bytes,
-    stats: () => ({ ...c.stats(), mediaReads }),
+    stats: async () => ({ ...c.stats(), resumedAt: (await c.telemetry()).resumedAt, mediaReads }),
     close: () => c.close(),
   };
 }
@@ -181,7 +181,7 @@ async function main() {
   result.handler_ms = handlerMs;
   result.js_heap_peak = heapPeak;
   result.checksum = checksum;
-  result.stats = rig.stats();
+  result.stats = await rig.stats();
   // The driver stops tracing here: the memory measurement below forces a GC that must not count.
   globalThis.__wtpacsScenarioDone = true;
   while (!globalThis.__wtpacsMeasure) await sleep(5);

@@ -10,7 +10,7 @@ const GLUE = `var OpenJPHModule = () => ({ HTJ2KDecoder: class {
 } });`;
 // A 1×1 10-bit grey dav1d: every unit decodes to sample 7.
 const DAV1D = `var Dav1dModule = () => ({ HEAPU8: new Uint8Array(1 << 16), HEAPU16: Uint16Array.of(7), _malloc: () => 0, _free() {},
-  _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layer: () => 0, _av1_layout: () => 0,
+  _av1_open: () => 0, _av1_flush() {}, _av1_decode: () => 0, _av1_top_layer: () => 0, _av1_layout: () => 0,
   _av1_bits: () => 10, _av1_plane: () => 0, _av1_stride: () => 1, _av1_width: () => 1, _av1_height: () => 1, _av1_matrix: () => 0 });`;
 // The digest check's hasher and its manifest are the built ones, read from disk.
 const BUILT = /manifest\.sha256$|xxh3\.wasm$/;
@@ -124,6 +124,40 @@ export async function decodeFrame(bytes, unit, avoid, out) {
   open();
   await new Promise((r) => setTimeout(r, 20));
   check(replies.join() === "ready,done,done", `then both are delivered (${replies})`);
+}
+
+/** A frame that misses its digest on its first route is decoded again avoiding that route: a match there reaches the consumer as
+ * that second picture, exact, naming the route that missed; a second miss stays not exact and names both routes. */
+{
+  const STUB = `export async function init() {}
+export async function decodeFrame(bytes, unit, avoid) {
+  const route = avoid === "first" ? "second" : "first";
+  return { info: { width: 1, height: 1, bitsPerSample: 8, componentCount: 1, isSigned: false }, pixels: Uint8Array.of(route === "second" ? 2 : 1).buffer,
+    byteCount: 1, range: { min: 0, max: 0 }, route };
+}`;
+  const { register } = await import("node:module");
+  register(`data:text/javascript,${encodeURIComponent(`export async function resolve(s, c, next) {
+  return c.parentURL?.endsWith("?mended") && s === "./av1.js" ? { url: "data:text/javascript,${encodeURIComponent(STUB)}", shortCircuit: true } : next(s, c);
+}`)}`);
+  const { hasher } = await import("./xxh3.js");
+  const second = (await hasher()).init().update(Uint8Array.of(2)).digest("hex");
+  await import("./decoder.js?mended");
+  const sent = [];
+  const ready = next();
+  onmessage({ data: { kind: "init", toConsumer: { postMessage: (m) => sent.push(m) }, decoder: { codec: "av1" }, digests: [second, "0123456789abcdef"] } });
+  check((await ready).kind === "ready", "a decoder over two routes starts");
+  const done = [];
+  for (const index of [0, 1]) {
+    const d = next();
+    onmessage({ data: { kind: "decode", index, bytes: new Uint8Array(4), stamps: {} } });
+    done.push(await d);
+  }
+  const [mended, missed] = sent;
+  check(new Uint8Array(mended.pixels).join() === "2" && mended.route === "second", `the consumer gets the second route's picture (${new Uint8Array(mended.pixels)}, ${mended.route})`);
+  check(mended.exact === true && done[0].exact === true, `the mended frame is exact (${mended.exact}, ${done[0].exact})`);
+  check(mended.mismatchOn === "first", `the mended frame names the route that missed (${mended.mismatchOn})`);
+  check(missed.exact === false && done[1].exact === false, `a frame both routes miss is not exact (${missed.exact}, ${done[1].exact})`);
+  check(/first gave/.test(missed.reason) && /second gave/.test(missed.reason), `its reason names both routes (${missed.reason})`);
 }
 
 console.log(failed ? `${failed} failed` : "decoder frame buffer: ok");

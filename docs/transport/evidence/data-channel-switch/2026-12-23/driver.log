@@ -1,0 +1,48 @@
+05:17:47 networks
+05:17:48 cellular's holders disabled
+05:17:48 default following svc wifi
+05:18:06 browser
+05:18:11 DevTools refuses a new tab (Could not create new page): tabs open by intent
+05:18:11 diagnosis load, not counted: the page's console for 20 s
+05:18:36 before round 0: cellular down
+05:18:36 handover run
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 0 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 1 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 2 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 3 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 4 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 5 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 6 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 7 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 8 built: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 8 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 9 datachannel: network wifi, done
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+round 9 built: network wifi, done

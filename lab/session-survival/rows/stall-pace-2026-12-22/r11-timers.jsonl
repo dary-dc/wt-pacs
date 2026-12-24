@@ -1,0 +1,6 @@
+{"arm": "built", "visit": "cold", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5}}
+{"arm": "built", "visit": "reopen", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5}}
+{"arm": "release", "visit": "cold", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5, "setTimeout client/transport/downloader.js:600 watch": 1}}
+{"arm": "release", "visit": "reopen", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5}}
+{"arm": "built", "visit": "cold", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5}}
+{"arm": "built", "visit": "reopen", "frames": 600, "firedWhileStill": {"setTimeout client/viewer/viewer.js:485 poll": 5}}
