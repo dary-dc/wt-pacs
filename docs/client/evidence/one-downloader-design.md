@@ -11,6 +11,12 @@ It answers the count of [`one-connection-for-both-series.md`](one-connection-for
 trial runs on one that is not. Outcomes: one exists, so the trial runs on it (§5's step 3 under a lab key); or none
 does, so two downloaders stay and the choice left is the pause's (U:§For the owner).
 
+**Corrected 2026-12-24.** The page recommended **one bundle**: the exact frames appended to the view's file as entries
+N..2N−1. The owner set that aside the next day ("at least we should have separate files", §6), so the recommendation is
+now **the exact frames as further indexes of the view's session, read from their own file**, the two files named by
+the manifest ingest already writes (§6). What changed is the owner's constraint, not a measurement: everything above
+the store is the same in both, and §6 says what that costs and what stands.
+
 ## The picture
 
 ```mermaid
@@ -72,7 +78,7 @@ touches all of them.
 
 Candidates, simplest at run time first:
 
-* **One bundle (recommended).** Ingest writes the view's bundle with the exact frames appended as entries N..2N−1 (the
+* **One bundle (recommended 2026-12-23; set aside 2026-12-24 by the owner's separate files, §6).** Ingest writes the view's bundle with the exact frames appended as entries N..2N−1 (the
   metadata keeps `frameCount` N, as a level series does; it adds `exactFrom: N` and digests `[null × N, exact…]`). One
   URL, one `?digest=` (the bundle's own), one file: no pairing at the server. The page asks `requestFrame(N + i)` on the
   one downloader, which sends it **on a side path**: straight to the session and to one OpenJPH decoder, never into the
@@ -88,7 +94,9 @@ Candidates, simplest at run time first:
   planner) and is not cheaper.
 * **Further indexes, paired at the server** (U:§1's E). The same index grammar over two files: §1's store, pair check
   and digest on top of one bundle's parts. Dominated by one bundle unless the exact bytes must not be stored twice
-  (§3).
+  (§3). *Corrected 2026-12-24:* with the exact frames in their own file this is the design, and neither the pair
+  check at the server nor a new digest is needed: the page's pair check and each frame's digest already prove the
+  pair (§6.2).
 * **An index and a quality** (`request_frame {frame, quality}`). A field on the ask *and* on the media stream's head
   (the envelope names an index only, `link.rs:68`), so `wire.ts`, `common/fod`, the WASM and native clients, both
   waiters' keys and the cache's key change: **adds more than it removes**, and gives nothing one bundle does not.
@@ -137,6 +145,8 @@ Lines are source lines; tests apart. Removed lines are **read**; added lines are
 | state the server holds | a planner a session | the same | + N | + N, a band counter | + a second store | + a quality an ask |
 | tests that go | — | — | `view.test.mjs`'s `connectExact` case; 14 controller fakes of `exactClient` changed | the same | the same | the same |
 
+The E column is recounted in §6.1 without the pair check and the pair digest, which §6.2 shows are not needed.
+
 The minimal one bundle is the only candidate that removes a worker, a session, an admission place, a dial and two
 fetches **and** does not grow the code; curing J1 costs it about 21 lines. Its new tests (theory): an ask `≥ N` keeps
 the fill and is not asked again; it reaches the OpenJPH decoder and is checked against digest `N + i`; a lost one is
@@ -177,7 +187,8 @@ served from one bundle, 1.00×.
    more; an ask `≥ exactFrom` goes before the fill without ending it (with the cure: its band and the write that does
    not hold the loop). No store has `exactFrom` yet: nothing changes.
 2. **Ingest** appends the exact frames to the view's bundle with `exactFrom` and the offset digests; the fixtures are
-   re-ingested. Today's clients name both ends of every fill (`frame-session.ts:459`) and the server caps a `{}`, so
+   re-ingested. *Corrected 2026-12-24:* with the exact frames in their own file this step goes; the server opens the
+   two files the manifest names (§6.4). Today's clients name both ends of every fill (`frame-session.ts:459`) and the server caps a `{}`, so
    they ask only 0..N−1 and still dial the exact series apart: nothing changes for a reader.
 3. **The client, under a lab key**: the downloader's side path, the page's `exact` config, the controller asking
    `client.requestFrame(N + i)` where the metadata has `exactFrom`. The trial runs here, against today and the pause.
@@ -186,9 +197,100 @@ served from one bundle, 1.00×.
    envelope's "the series' metadata names the codec" → by index range, `exactFrom`), `docs/client/design.md` §Rules ("the controller asks the
    exact series' downloader itself") rewritten.
 
+## 6 · The exact frames in their own file (2026-12-24)
+
+*The owner, 2026-12-24 (the coordinating session's words):* not one custom file holding optimal and exact frames; the
+team has agreed standard containers, such as MP4 for AV1 and MXF for HTJ2K; following the standard completely is not
+practical now, "but I think at least we should have separate files". The goal stays: one session and one downloader for
+the reader. **Theory and read**; code read at `claude/one-downloader-trial` `84c71627d` (E as built, PR 771), cited
+`file:line` there; every added line count is theory.
+
+### 6.1 · Three forms, simplest first
+
+Above the store all three are E as built: the open fill capped at N − 1, an ask `≥ N` keeping the fill, the band, the
+write out of the loop, the downloader's side path, the controller's `N + i`
+([`exact-frames-as-further-indexes.md`](exact-frames-as-further-indexes.md) §What was built). They differ in which two
+files a session reads and who names them.
+
+| | (a) the operator pairs | (b) the manifest pairs (**recommended**) | (c) MP4 and MXF stored |
+| --- | --- | --- | --- |
+| what pairs the files | `--exact-series PATH` beside `--series`; under `--root` a sibling name, `<Series>.exact.sbnd` in `series_path` | the view's metadata's `exactSeries`, which ingest already writes (`lab/av1/tools/ingest_coded.py:61`, `ingest/from-parser/same.py:69`) and the page already reads (`pair.js:5-20`); the session's URL carries the exact series' path as `?exact=`, from the exact transport file the page already fetches (`viewer.js:330-339`) | as (b), each file a standard container |
+| server added | about 30: the second store at open (6), the pipeline reading entry `≥ N` from it at `i − N` through a reader of its own (12, `pipeline.rs:121`), `N` from the view's store instead of the lab lever and the planner's count N + M (4), the flag or the sibling rule (8) | about 28: as (a) with `?exact=` parsed as a series name and found as the view is (`server.rs:220`, `series_tree.rs:125`) in place of the flag or rule | (b)'s 28, and each container's index parsed at open: MP4 about 100 (`lab/container-bench/src/parse.rs:93-192`), MXF about 110 (`:428-542`) |
+| ingest added | the sibling name written beside the manifest's: a second statement of the pair | **0** | the MP4 writer for AV1 and the MXF writer for HTJ2K (the lab's own packer did both; FFmpeg could not pack the AV1, `docs/disk-layout/containers.md` §Verdict) |
+| client added | 0 | 2: `?exact=` on the dial | 2 |
+| deploying a series | the two files and the flag or name | the two files ingest writes today: nothing new; the `pair` profile's second server on 4434 (`deploy/README.md` §An optimal-quality series) goes once the second downloader does | the two containers, re-ingested |
+| what proves the pair | §6.2 | §6.2 | §6.2; neither container has a field for the frames' digests or the fingerprint, which stay in the metadata (`containers.md` §Verdict, read) |
+| an exact file missing | the view served; the planner counts N and refuses an ask `≥ N` as out of range (`planner.rs:163`, no new line); the page's fetch of the exact metadata fails first, so the lossless button never shows (`viewer.js:333-335`, `:450`) | the same | the same |
+| an exact file replaced | a session keeps the store it opened (the tree holds it while one reads, `series_tree.rs:146-169`); a new session opens the new file; a page holding the old metadata gets digests that do not match, so no frame is called *lossless* (§6.2) | the same | the same |
+| when a file becomes standard | the store's open for that file only: `FrameStore::with_index` already takes another container's table (`frame_store.rs:53`) | the same | done |
+
+**(b) is recommended.** It adds no ingest line, no deploy step and no naming rule, because the pair is already named
+once, by ingest, in the manifest, and read once, by the page. (a) states the same pair a second time (a flag or a
+name), which can disagree with the manifest. (c) is (b) plus the containers' parsers and writers; the measured
+verdict of 2026-10-13 kept the `.sbnd` (`containers.md` §Verdict: no container met all four rules; MXF as the lab
+wrote it opened cold in 14.7 ms at N = 335 against the `.sbnd`'s 0.16 ms, *measured* on one host, five series), and
+the owner says following the standard completely is not practical now. Under (b) the move to a standard container
+later is one file's open, with nothing above the store changed; under one bundle it would first undo the bundle.
+
+**Counted against E as built and one bundle** (theory; E's own count read from its page):
+
+| | one bundle (E as built) | (b) the manifest pairs |
+| --- | --- | --- |
+| server, above E's parts | 0 (the lab lever `--exact-from` names N) | about +28 (N read from the view's store, the lever removed) |
+| ingest | about +12 (the append) | 0 |
+| bytes on disk, a pair | 1.00× served from one bundle; 1.82× with the exact bundle kept (§4, derived) | **1.00×**: the two files ingest writes today |
+| the send window under `--send-window-follows-cwnd` | sized by the exact frame (§Fixtures) | sized by the view's store, as today (`server.rs:155-157`) |
+| at load, at run time | one dial, one session | the same, the second file opened at the session's start |
+
+### 6.2 · What proves the two files are one series
+
+**Read.** The page already checks the pair before the lossless button shows (`pair.js:25-38`): the exact series is
+HTJ2K, has the view's frame count, size, bits and sign, is read the same way, carries the **same 16-hex
+`sourceFingerprint`** (XXH3-64 over the source's frame digests, `ingest.py:360`), and has an xxh3-64 digest for each
+frame. Each exact frame decoded is then hashed against its digest (`decoder.js:32-42`), and *lossless* is shown only
+on a frame that came from the exact series **and** whose digest matched (`controller.js:385`). So the source
+fingerprint the brief asks about is already the proof, and the clinical rule rests on each frame's digest, which a
+wrong, stale or replaced file fails. **Theory:** the server needs neither the pair check nor the pair digest that the
+12-23 count gave E (§3); a server that joins a wrong pair costs the reader the lossless label on those frames, never
+a false one. The tests owed: a session with `?exact=` naming another series' file shows no frame *lossless*; one
+naming a missing file still serves the view and refuses each ask `≥ N`; each mutated.
+
+### 6.3 · What built or measured for E depends on one file
+
+**Read** (`exact-frames-as-further-indexes.md` §What was built, §The recount on the fixed build): only the store. The
+bundle is written by `lab/one-bundle/one-bundle.mjs` and N given by the lab lever; the planner, the ranks, the
+write out of the loop, the wire and the client "see the same indexes" in either form. So every part built stands,
+with its tests, and so does every reading of the recount: E passes on DEEP18, LTE and CLEAN, LOSS not decided.
+**Theory**, what two files could move: the second file opened at the session's start (under 1 ms, the E page's own
+term, and REL already opens two), and an exact ask read through its own reader rather than the view's ring (both files
+in the page cache in every run). Neither is expected beyond the container's resolution; the build's row checks it
+with E's one bundle against the two files, interleaved, on CLEAN and LOSS, the press and the first picture, the
+protocol pushed before its first counted visit.
+
+### 6.4 · Where optimal and exact are told apart
+
+| | today, the release (two downloaders) | after (b) |
+| --- | --- | --- |
+| ingest | two files and `exactSeries` (`ingest_coded.py:61`) | unchanged |
+| the page | `pairOf` and `checkPair` (`pair.js:5-38`); `pairFetched`, `connectExact` (`viewer.js:330`, `:359-378`) | `pairOf` and `checkPair` unchanged; `connectExact` gone; `?exact=` on the one dial |
+| the controller | `exactClient`, a second client; `#exactFrames` and the label (`controller.js:128-133`, `:385`) | `exactClient` maps slice *i* to `N + i` of the one client (`view-worker.js:131-135`); the label unchanged |
+| the downloader | a second instance | one side path: an ask `≥ N` (`downloader.js:787-800`) |
+| the decoder | by route, AV1 or HTJ2K (`controller.js:15`) | unchanged |
+| the server | nothing: two series | one rule, **an entry `≥ N` is exact**, N the view file's frame count: the pipeline picks the file, the planner caps the open fill and keeps it, the link ranks the band (`planner.rs:85`, `:119`; `link.rs:143-157`) |
+
+**One place?** One rule each side, from one fact (N): the server from the view's file, the client from the view's
+metadata. They cannot be one place, being two processes; the client's rule is set once (`exactOn`'s `from`) and the
+server's once, at the session's open. The codecs stay apart in the decoder, since an AV1 frame and an HTJ2K frame need
+two decoders. The clinical rule is not moved: *lossless* only on a frame of the exact series whose digest matched.
+
+### 6.5 · The build
+
+Small: about 28 server and 2 client lines over E as built, no ingest, the lab's one-bundle script and its lever then
+unused. Its row is appended to the work ledger **held** for the owner; the release is unchanged.
+
 ## Fixtures and limits
 
-Theory only. Code read at `d9e6158a4`; the lab lever `--send-window-follows-cwnd` sizes the send window by the
+Theory only. Code read at `d9e6158a4`, and for §6 at `84c71627d`; the lab lever `--send-window-follows-cwnd` sizes the send window by the
 store's largest frame (`server.rs:155-157,210`), on one bundle an exact frame's 2 × 2.11 MB instead of 2 × 0.46 MB, so
 a trial using it gives its arms different windows and its page says so; the release at `f893d7743` has the same two downloaders and no pause. Every
 added line count is an estimate from the parts named, to be counted by the build. Times and bytes derived from
@@ -196,14 +298,22 @@ added line count is an estimate from the parts named, to be counted by the build
 
 ## For the owner
 
-You expected one downloader to make the code simpler and the count said otherwise. The reason is that the second
-downloader was never a second design: it is a second copy of the first, started with different settings, so it costs
-only the 30 lines that start it. Folding it into one means teaching every layer that was written for one series about a
-second, and that costs more than 30 lines. The way out is not to have a second series at all: ingest can write the
-lossless frames into the view's own file as frames N to 2N−1, as it already does for the resolution preview, and the
-page then asks for frame N + i on its one connection, through a short side path that never mixes with the view's
-frames. That removes a worker, a connection, a server slot, a dial and two downloads at load, and comes out about even
-in lines. The server also has to stop a request for "the whole series" from running on into the lossless frames, one
-line. One choice is yours: a jump made right after a lossless press then waits for the lossless frame (up to about
-0.8 s on the slowest link), which you said is acceptable; making it not wait costs about 21 more server lines.
-Nothing here was built or run.
+*Rewritten 2026-12-24.* On 12-23 this page told you one downloader could be had at about even lines by writing the
+lossless frames into the view's own file. You asked instead for the lossless frames to stay in their own file, so that
+is no longer the recommendation.
+
+The two files stay as ingest writes them today. Ingest also writes, in the view's description, the name of its
+lossless series, and the page already reads that name to fetch the lossless series' description and check it. The
+change is to put that name on the one connection as well. The server then opens both files for that connection. It
+serves the view's frames as frames 0 to N−1, and the lossless file's frame *i* as frame N + i. Everything the trial
+built and measured on the one-file stand-in sits above that point and stays as it is: E passed on three of the four
+links and is not decided on the lossy one. About 28 server lines and 2 page lines are added. Nothing changes in
+ingest and no new deploy step is needed; the second server on port 4434 can go once the second downloader goes.
+
+No new check is needed to prove the two files belong together. The page already compares their sources'
+fingerprints, and it calls a frame *lossless* only when that frame's own checksum matches. A wrong or replaced file
+therefore loses the label and never gets it falsely. MP4 and MXF would add about 210 lines of parsers plus their
+writers, and the October measurement kept our own file format. With separate files, though, switching one file to a
+standard container later changes only how that one file is opened.
+
+The build is queued and held for you. Nothing was built or run for this section.
