@@ -74,6 +74,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
 | MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
 | MIGRATION-WHOLE-ACCOUNT-REVIEW | 12-24 22:30 | MIGRATION-WHOLE-ACCOUNT done | blind, §Reviews; not merged | 12-27 12:00 |
+| MIGRATION-WHOLE-ACCOUNT-FIX (appended by MIGRATION-WHOLE-ACCOUNT-REVIEW, 12-24: B1 read-ahead kept in the page cache, B2 no changed series is refused today, B3 the move's wait under *NM* §4, m1–m4) | 12-24 23:45 | — | `claude/native-transport-decision`, a commit on PR 823 | 12-28 12:00 |
+| MIGRATION-WHOLE-ACCOUNT-FIX-REVIEW | 12-24 23:45 | MIGRATION-WHOLE-ACCOUNT-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | SAFARI-MIGRATION-OFFICIAL (the coordinating session, 12-24: the owner wants official words, not our reading of the code) | 12-24 22:30 | — | `claude/safari-migration-official` from `claude/release-v0`; a section of `docs/transport/evidence/apple-network-change.md`, a draft PR into it | 12-26 20:00 |
 | SAFARI-MIGRATION-OFFICIAL-REVIEW | 12-24 22:30 | SAFARI-MIGRATION-OFFICIAL done | blind, §Reviews; not merged | 12-27 12:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
@@ -7398,6 +7400,16 @@ Also correct `docs/native/evidence/migrating-client.md` and `candidate-discovery
 ### MIGRATION-WHOLE-ACCOUNT-REVIEW
 
 Blind, §Reviews. Attack first each "lost" and each "kept": show the line of code or the RFC sentence.
+
+### MIGRATION-WHOLE-ACCOUNT-FIX (appended by MIGRATION-WHOLE-ACCOUNT-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/MIGRATION-WHOLE-ACCOUNT-REVIEW/findings.md`, each with its line): B1 a fill's read-ahead is `posix_fadvise` and tiles read through the page cache, so what a session read ahead survives a reconnect in the host's cache; only its buffers are lost. B2 no changed series is refused today: any `?digest=` is refused, no client sends one, and a re-dial opens whatever file is at the name; a move keeps serving the file it opened. B3 the table and the plain words price a move's and a port-only change's wait at about one `R`, *NM* §4 at `[2R, 3R] + X(f)` for any frame over one datagram. m1 tickets (resumption; no address token in this build, so every crowded reconnect pays the Retry), m2 the 30 s as the minimum of both peers', m3 "every QUIC client" labelled, m4 `native-migration.md`'s bracketed correction.
+*Plan, simplest first.* (1) B1: the read-ahead row says the bytes stay in the host's page cache (*theory*), the session's buffers and reads in flight lost. (2) B2: read what the page does with `cfg.digests` (`downloader.js:851` and the worker); the series row, the balance and the plain words say what the code does: a move serves the file it opened, a reconnect the file now at the name, unrefused, noticed by the page only if (1) shows so. (3) B3: the wait row, the balance and the plain words take *NM* §4's `[2R, 3R] + X(f)`, or say why it does not apply; the reconnect's side checked the same way. (4) m1–m4 in their cells. Correct in place, dated; nothing else on the page changed.
+*Checked by:* each changed cell's line of code or RFC sentence quoted; the plain words and row 1 agree with the table.
+
+### MIGRATION-WHOLE-ACCOUNT-FIX-REVIEW
+
+Blind, §Reviews: B1–B3 and m1–m4 closed or answered, each with its line read again, nothing else changed.
 
 ### SAFARI-MIGRATION-OFFICIAL (the coordinating session, 2026-12-24)
 
