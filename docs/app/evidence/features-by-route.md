@@ -18,12 +18,18 @@ corrections (C5). Nothing else changed.*
 (C7c); what item 11's device check passes on (C7d); Lockdown Mode as theory where it read as fact (C7e); the decoders'
 glue and a content policy (C7f). Nothing else changed.*
 
+*Corrected a third time 2026-12-24 after its third review, each place marked: the page's CSS is a need, n36, and its
+slice slider's vertical form needs WebView 124; the floor stays 120 with that cost named, by the page's own rule (C8);
+`viewport-fit=cover` needs WebView 135, a cell per route (C9); `@starting-style`, the slider's styling on iOS and the
+files the CSS was read from (C10). Nothing else changed.*
+
 ## In short
 
 **No need rules out a route that keeps the page from reading alone, but one measured fault on WebKit could**
 (*corrected 2026-12-24*, C2; it read "No need rules out a route that keeps the page"). Every need the product has today
 is met, or done without at a cost we can name, in Android's WebView (current, 159; and back to 120, set by
-`URL.canParse`, n35; *corrected 2026-12-24*, C6: it read 119, and before C1 109) and in WKWebView on iOS 26 and 27, but for the
+`URL.canParse`, n35; *corrected 2026-12-24*, C6: it read 119, and before C1 109; on 120 to 123 at the slice slider's
+cost, n36, C8) and in WKWebView on iOS 26 and 27, but for the
 paint (n2) on WebKit: Safari's view worker stalls about 15 s after a paint and loses its WebGL2 context on every round
 on GitHub's macOS runners, and stalls again after a restore (a second loss not read; C7a) (*measured*, [`safari-draws-the-release.md`](../../client/evidence/safari-draws-the-release.md)
 §5), the one fix found is not built, and whether a real Apple GPU does the same is not known. Today's product no
@@ -32,6 +38,18 @@ the one need that differed most between web views.
 
 **What a route loses, need by need, is small but real:**
 
+* **The slice slider on Android WebView 120 to 123** (*added 2026-12-24*, C8). The slider is turned upright by
+  `writing-mode: vertical-lr` on a range input (`client/viewer/index.html:64`), which WebView takes for a range slider
+  from 124 (*source*: MDN); below it the slider stays horizontal inside its 2 em column at the right edge, a control a
+  finger cannot drag along the series (*theory*, not run). The reader still steps through every slice: one finger on the
+  picture scrolls the slices by default (`client/viewer/touch.js`, "finger: slices"), and the slice's number is shown
+  on a touch screen; what is lost is the jump to a far slice and the slider's position. That is a cost we can name, so
+  the floor stays 120 (the rule of this section: met, or done without at a cost we can name), not 124.
+* **The bar's place under Android's system bars below WebView 135** (*added 2026-12-24*, C9). The viewer asks
+  `viewport-fit=cover` and places the bar, the slider and the overlay by `env(safe-area-inset-*)`; WebView reads
+  `viewport-fit` from 135 (*source*: MDN). An app targeting Android 15 is drawn edge to edge (*source*, P10), so on an
+  older WebView the bar may sit under the navigation bar unless the app insets its view (*theory*: what WebView reports
+  as the insets below 135 is not read). It is a shell's choice, not a floor: the native part can inset the view.
 * **The full-screen control on iOS.** WKWebView's page has no Fullscreen API (*source*: MDN, `webview_ios: false`); the
   viewer already hides the control where `fullscreenEnabled` is false (`client/viewer/fullscreen.js`). An app owns its
   whole screen anyway, so in an app this loses nothing; in Safari on an iPhone it is already lost.
@@ -113,10 +131,11 @@ in `docs/`). **Without it**: what the code does today where the feature is missi
 | n32 | links that open the viewer (a dialling link, `dial-link.js`), and links that open the app | `client/viewer/dial-link.js`, `head.js` | product (the link); next (the app's) | the link opens the browser, not the app |
 | n33 | a secure context (every need above marked so: n6, n8, n12, n29, n5) | where the page is served | product | none of those |
 | n34 | the WebGL2 context lost and restored on an `OffscreenCanvas` in a worker: `webglcontextlost` with `preventDefault`, `webglcontextrestored` (*added 2026-12-24*, C2) | `client/paint/paint-worker.js:215`, `:220`; `client/view/view-worker.js:66` repaints on the restore | product | after a loss the view stays black and the worker reports it failed (`view-worker.js:65`) |
+| n36 | the CSS and HTML the controls need (*added 2026-12-24*, C8, C9, C10): a range input turned upright by `writing-mode: vertical-lr`; `viewport-fit=cover` with `env(safe-area-inset-*)`; `@starting-style` for the bar's fade; `::-webkit-slider-runnable-track` and `::-webkit-slider-thumb` for the slider's touch styling | `client/viewer/index.html:64` (`#slice`, the input at `:122`); `:5`, `:31`; `:72`; `:95`, `:96` | product | the slider horizontal in a 2 em column, not draggable along the series (one finger on the picture still scrolls the slices); the bar under the system's bars where the shell draws edge to edge and does not inset the view; the bar shown without its fade; the default slider thumb (*theory*, not run) |
 | n35 | the language and platform built-ins the code calls (*added 2026-12-24*, C1): `Promise.withResolvers`; `AbortSignal.timeout`; `structuredClone`; `Object.hasOwn`; `Array.prototype.findLast`; `crypto.randomUUID`; an async iterator over a directory handle; `URL.canParse` (*added 2026-12-24*, C6); top-level `await` in the two entry modules (*added 2026-12-24*, C7b) | `client/view/view.js:67` (at the viewer's start), `view-worker.js:27`, `store.js:102`, `downloader.js:753`; `downloader.js:910`; `consumer.js:206`; `head.js:42`; `client/viewer/screen.js:27`; `viewer.js:96`; `cache.js:112`; `client/viewer/list.js:90` (`dialPort`, at `:106` each time the series list loads) and `dial-link.js:62` (`href`, on a dialling link); `viewer.js:49`, `:63`, `:64`, `:66`, `:110` and `list.js:105` | product | no polyfill in `client/` (*derived*: grep): below `URL.canParse`'s version the series list shows "error: URL.canParse is not a function" and draws no series, and a dialling link refuses; below `Promise.withResolvers`'s `dial` throws a `TypeError` and the viewer does not open (*theory*, not run; C6) |
 
 Added to the brief's list from the code: n10's three sessions, n14, n20's IndexedDB in a worker, n22–n24, n29, n30 and
-n33; after the review (*added 2026-12-24*), n34, n35, and three that move no cell (C5, `bcd.txt`): `pageshow` with
+n33; after the review (*added 2026-12-24*), n34, n35, n36 (C8), and three that move no cell (C5, `bcd.txt`): `pageshow` with
 `persisted` reloads the page (`viewer.js:107`; everywhere); `document.wasDiscarded` in the report (`viewer.js:218`;
 Chromium's only, `null` on iOS); `contextmenu` suppressed on the canvas (`viewer.js:210`; `webview_ios` `false`, so a
 long press on iOS is not stopped by it, *theory*). And one that moves no cell (*added 2026-12-24*, C7f):
@@ -158,7 +177,14 @@ viewer's start; the cache 109 (n8); a pinned
 certificate hash 100 (n12); the transport 97; every other product need is older (*derived* from §3's source;
 *corrected 2026-12-24*, C1: it read "the cache needs 109 (n8), the transport 97 (n12)"). `AbortSignal.timeout` from 103
 aborts with an `AbortError`, not a `TimeoutError`, before 124 (*source*); the code catches either alike
-(`downloader.js:914`, *derived*). On iOS every n35 built-in is 17.4 or older (*source*), so none moves iOS below 26. Top-level `await` is
+(`downloader.js:914`, *derived*). The page's CSS (n36; *added 2026-12-24*, C8) holds one need past 120: the slice
+slider's vertical form, 124 for a range input (*source*: MDN, "Supported for select, button, textarea, textual input,
+range slider, meter, and progress elements." from 124; 121–123 "Supported for select, button, textarea and textual
+input elements."; 119–120 "Only supported for select and button elements."); the floor stays 120 because the slices are
+still stepped by a finger on the picture, and the cost on 120 to 123 is named in §In short; `viewport-fit` (135) is a
+cell per route, not a floor (C9). On iOS every n35 built-in is 17.4 or older (*source*), so none moves iOS below 26; of
+the CSS, `@starting-style` is 17.5 and the slider's `::-webkit-slider-*` styling 18 (*source*), so none moves iOS
+below 26 either (C10). Top-level `await` is
 `webview_ios` partial from 15 to 26.6, full from 27: "Doesn't support multiple modules simultaneously importing a module
 containing a top-level await (see … bug 242740)" (*source*, MDN 8.1.14); the product's two such modules are entries,
 `viewer.js` (`index.html:126`) and `list.js` (`list.html:41`), each loaded once and imported by no other module
@@ -211,6 +237,7 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | n32 links that open the app | App Links (*AS* S20, S) open the app, which loads the page | as A-net | the TWA is opened by its verified site (*AS* §5, S) | Universal Links (*AS* §5, S) | as I-net | the browser opens instead |
 | n33 secure context | yes, https | yes: https (P1), and the loopback (**M** VS) | yes | yes | yes (**M** IS i1) | none of n5, n6, n8, n12, n29 |
 | n34 context lost and restored (C2) | **not known**: MDN has no WebGL row for `OffscreenCanvas` (its `contextlost_event` is the 2D one, 99); on an element 4.4 (S) | as A-net | as A-net | **partly**: lost and restored, then stalled again, a second loss not read (*corrected 2026-12-24*, C7a: it read "then lost again"), on Safari 27.2 on macOS runners (**M** `where-safari-holds-the-asks.md` §9, §13); on `macos-15-intel`, which has WebGL2 for neither browser, "Safari there lost its context before the first paint, every round of every arm" and the painter's start failed on a `TypeError` (**M** `safari-draws-the-release.md` §5), fixed by reading the limits in `prepare` (`ad5196b11`, in `2b7610d05`; *added 2026-12-24*, C7c); MDN no row, `OffscreenCanvas.contextlost_event` `false` (S) | **not known** (not run) | a black view after a loss |
+| n36 CSS for the controls (C8, C9) | the upright slider from 124 (S), horizontal in its column on 120–123 (*theory*); `viewport-fit` from 135 (S): below it, edge to edge (P10) the bar may sit under the navigation bar unless the shell insets the view (*theory*); `@starting-style` 117 (S) | as A-net | as A-net: Chrome for Android's own versions, the same 124 and 135 (S) | yes: the upright slider 17.4, `viewport-fit` 11, `@starting-style` 17.5, `::-webkit-slider-*` 18 (S) | as I-net | the slider not draggable (the finger on the picture still steps); the bar under the system's bars; no fade |
 | n35 built-ins (C1, C6) | from 120 (S: `URL.canParse`; `Promise.withResolvers` 119; the others 89–109; *corrected 2026-12-24*, C6: it read "from 119") | as A-net | as A-net | from 17.4 (S); top-level `await` partial to 26.6, its bug's condition not met (C7b, *theory*) | as I-net | the series list or the viewer does not open |
 
 **Controls** (*source*, the same raw rows): Chrome for Android has every row that A-net has, plus isolation by COOP and
@@ -281,6 +308,9 @@ device whatever the probe shows:
     WKWebView shell (VS's) answers I-app's own cell; that the two agree is *theory* (*added 2026-12-24*, C7d).
 12. Lockdown Mode (C4): whether WebAssembly and WebGL2 run in WKWebView with it on, on a simulator if it can be set
     there, else — *device*.
+13. n36 (*added 2026-12-24*, C8, C9): on an emulator whose WebView is 120 to 123, whether the slice slider is drawn
+    horizontal and cannot be dragged along the series, and whether one finger on the picture steps the slices; in an
+    edge-to-edge shell on a WebView below 135, where the bar sits and what `env(safe-area-inset-bottom)` reads.
 
 ## Fixtures and limits
 
@@ -292,7 +322,12 @@ change, over loopback; none gives a phone's time, memory or hardware decoder. No
 WebKit cells rest on Safari 27.2 on GitHub's Apple-silicon macOS runners, virtual GPUs, one 16-bit grey frame copied 80
 times, loopback (those pages' scope); no WKWebView and no Apple GPU there. Lockdown Mode is read from WebKit's main
 branch, not from a shipped iOS. The needs are from
-the product's files at `2b7610d05`; lab rigs, tests and checks are left out but where §1 marks *lab*.
+the product's files at `2b7610d05`; lab rigs, tests and checks are left out but where §1 marks *lab*. n36's rows were
+read from every identifier, CSS and HTML name of the product's scripts, its two pages (`client/viewer/index.html` and
+`list.html`, where the CSS lives) and the decoders' built glue (`client/decode/wasm/built/*/*.js`), each row past WebView
+120 or iOS 17.4 in MDN 8.1.14 read by hand: most are keyword values the CSS does not use (`anchor-size`, `stretch`,
+`white-space: collapse` and the like); the four used are n36's (*derived*; *added 2026-12-24*, C10). The decoders'
+glue gave no row past the floor.
 
 ## Sources (fetched 2026-12-24 UTC)
 
@@ -308,6 +343,9 @@ the product's files at `2b7610d05`; lab rigs, tests and checks are left out but 
 * P8 https://support.apple.com/en-us/105120 (About Lockdown Mode): "Certain complex web technologies are blocked, which
   might cause some websites to load more slowly or not operate correctly"; "You can exclude an app on iOS or iPadOS so
   that the web content limits are removed for that app." It names neither WebGL nor WebAssembly.
+* P10 https://developer.android.com/about/versions/15/behavior-changes-15 (Edge-to-edge enforcement): "Apps are
+  edge-to-edge by default on devices running Android 15 if the app is targeting Android 15 (API level 35)." (*added
+  2026-12-24*, C9)
 * P9 https://developer.apple.com/documentation/webkit/wkwebpagepreferences/islockdownmodeenabled (iOS 16.0): "By default,
   this reflects whether the user has enabled Lockdown Mode on the device."
 * W1 WebKit's `Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml` at `main` `2136abd80`, applied by
@@ -320,13 +358,17 @@ the product's files at `2b7610d05`; lab rigs, tests and checks are left out but 
 ## For the owner, in plain words
 
 The question was whether anything our web page needs is missing from any of the ways to put it in a phone app. I went
-through the page's code and listed 35 things it uses (33 at first, two added after the review) — workers, the GPU painting, the compiled decoders, the video
+through the page's code and listed 36 things it uses (33 at first, three added after the reviews) — workers, the GPU painting, the compiled decoders, the video
 decoder, the file cache, the network connections, gestures, the report at close and so on — and checked each one in
 Android's built-in browser view and in the iPhone's, as served from our server or from inside the app.
 
 Nothing on that list rules out keeping the page on paper, but one thing we have already seen could. Every thing the
 shipped viewer needs is there on Android's web view from version 120 (not 109 as first written, nor 119 as corrected:
-a small JavaScript helper the series list calls each time it loads needs 120) and on iOS 26 and 27, or the page already copes without it — except
+a small JavaScript helper the series list calls each time it loads needs 120) and on iOS 26 and 27, or the page already copes without it. On
+Android's web view 120 to 123 one control is drawn wrong: the slice slider on the right stays sideways and too narrow
+to drag, though a finger on the picture still steps through every slice — so we keep 120 and name that loss rather than
+raise the bar to 124. And in an Android app drawn edge to edge, a web view older than 135 may put our bottom bar under
+the phone's own buttons unless the app leaves room for them, which the app can do. The exception is
 the drawing on Apple's engine: on GitHub's Mac test machines Safari freezes our drawing for about 15 seconds every
 picture or two, the fix found is not built, and we do not know whether a real iPhone does the same. If it does, every
 iPhone app that keeps our page needs that fix first. And by WebKit's own source, though not yet tried on a shipped iPhone, an iPhone in Lockdown Mode

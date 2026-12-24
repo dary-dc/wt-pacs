@@ -71,3 +71,9 @@ api.Document.wasDiscarded	68	68	False	False
 api.Element.contextmenu_event	18	4.4	False	False
 api.URL.canParse_static	120	120	17	17
 javascript.operators.await.top_level	89	89	27; 15-27 (partial) "Doesn't support multiple modules simultaneously importing a module containing a top-level await (see <a href="https://webkit.org/b/242740">bug 242740</a>)."	27; 15-27 (partial) "Doesn't support multiple modules simultaneously importing a module containing a top-level await (see <a href="https://webkit.org/b/242740">bug 242740</a>)."
+css.properties.writing-mode.vertical_oriented_form_controls	124 "Supported for select, button, textarea, textual input, range slider, meter, and progress elements."; 121-124 (partial) "Supported for select, button, textarea and textual input elements."; 119-121 (partial) "Only supported for select and button elements."	124 "Supported for select, button, textarea, textual input, range slider, meter, and progress elements."; 121-124 (partial) "Supported for select, button, textarea and textual input elements."; 119-121 (partial) "Only supported for select and button elements."	17.4; 16.5-17.4 (partial) "Support for range sliders, textual inputs, and textareas only"	17.4; 16.5-17.4 (partial) "Support for range sliders, textual inputs, and textareas only"
+html.elements.meta.name.viewport.viewport-fit	135	135	11	11
+css.types.env.safe-area-inset-bottom	69	69	11	11
+css.at-rules.starting-style	117	117	17.5	17.5
+css.selectors.-webkit-slider-thumb	32	4.4.3	18	18
+css.selectors.-webkit-slider-runnable-track	26	4.4	18	18
