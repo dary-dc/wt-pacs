@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 15:41 UTC
-heartbeat: 2026-12-24 15:41 UTC
+heartbeat: 2026-12-24 15:42 UTC
 by: w1AFMZHE
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends with findings and fix rows if blockers; minors gathered as the file's rules
 
 ## Resume
 
+2026-12-24 15:42 UTC: 2026-12-24 15:42 UTC: plan pushed; §2 code and arithmetic checked (floor ~374 not ~340 MiB; AV1 out copy N×4P uncounted; cache optional). Next: sources §1, then findings file docs/queue/MEMORY-BUDGET-FROM-DEVICE-REVIEW/findings.md
 2026-12-24 15:41 UTC: claimed. Next: the brief.
 
 ## Result
