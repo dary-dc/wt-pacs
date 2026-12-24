@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 23:53 UTC
-heartbeat: 2026-12-24 23:56 UTC
+heartbeat: 2026-12-24 23:57 UTC
 by: PFqqrbJx
-outputs: claude/native-keep-alive-late-route d1c2ee891
+outputs: claude/native-keep-alive-late-route b231eb140
 
 ## Plan
 
@@ -15,6 +15,7 @@ Decided first (the brief's amendment): the knob or the simpler form. No source s
 
 ## Resume
 
+2026-12-24 23:57 UTC: 23:57 UTC: workflow pushed b231eb140, CI run 51690059903 in progress (the counted run). Next: wait for it (gh api repos/dary-dc/wt-pacs/actions/runs/51690059903), download artifact client-keep-alive-netem into lab/switch-client/rows/2026-12-25-keep-alive-netem/ (drop pcaps), results, verdict
 2026-12-24 23:56 UTC: 23:56 UTC: page pre-registered and pushed (1da9f5afc, 23:56); emulated.py C0-ka + round --arms; keep_alive_rows.py both layouts, test mutated. Next: .github/workflows/client-keep-alive-netem.yml push (the run), then rows from its artifact
 2026-12-24 23:54 UTC: 23:54 UTC: chose the simpler form (no knob; plan in this file); sentence corrected 8091e8376 on claude/native-keep-alive-late-route. Next: emulated.py C0-ka + round --arms, keep_alive_rows.py on emulated layout, the page, then the workflow
 2026-12-24 23:53 UTC: claimed. Next: the brief.
