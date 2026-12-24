@@ -18,7 +18,7 @@ run_server         load the TLS identity, print its SHA-256 for the client to pi
    │               --root:   SeriesTree::new — nothing opened until a session names a series
    │               banner::print (wt_url=, cert_sha256=, frames= or root=, read_fast_path=, transport=, …);
    │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1
-   │               Sessions::new { series, read_mode, mode, opening_ask, stall, cwnd_ahead },
+   │               Sessions::new { series, read_mode, mode, opening_ask, lab },
    │                 warning for each lab lever that is on
    ├─▶ WebSocket accept loop (its own task)   one task per TCP connection
    └─▶ QUIC accept loop                       one task per session
@@ -45,7 +45,7 @@ QUIC: handle_incoming                            WebSocket: websocket::session
                                  ▼
 Sessions::serve(pipeline, opening ask, reader)
    ask reader task:  control stream ─ read_fod_msg ─ forward ─▶ Command ─▶ mpsc channel (ASKS_AHEAD)
-                     RequestFrame → Frame · StreamFrames → Fill · EndStream · EndSession
+                     RequestFrame → Frame · StreamFrames → Fill · EndStream
                      a clean end of the stream stops the reader; a bad message becomes Command::Failed
    session task:     drive → steps, the loop below; then finish; then the reader is stopped
 ```
@@ -91,7 +91,8 @@ registered that store's file and its slots key on that store's offsets.
 
 ## How a session ends
 
-* The client sends `EndSession`, or closes the control stream: the loop ends when it next waits.
+* The client finishes the control stream or sends a WebSocket Close: the loop ends before its next
+  frame, mid-fill too.
 * A write fails because the client went — it closed the session or stopped the stream: logged at
   info, `session closed by peer`. Any other failure: a WARN, `session ended`. Both print the whole
   error chain; what counts as the client going is [`docs/WIRE.md`](../docs/WIRE.md) §FoD messages.
@@ -144,13 +145,16 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 ## Lab only
 
 Off in a deployment, and documented where they are measured: the `lab-frame-cache` feature
-(`LAB_FRAME_CACHE_BYTES`). Eight flags exist only in a build with the `lab-levers` feature
+(`LAB_FRAME_CACHE_BYTES`). Nine flags exist only in a build with the `lab-levers` feature
 (`cargo build -p series-server --features lab-levers`, as every rig that passes one does), and a default build
 refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dial that never settles),
 `--stall-after-bytes` (a session that stops sending), `--segmentation-offload false` (netem drops datagrams,
-not GSO batches), `--send-window-follows-cwnd`, `--reply-repeated-initial`,
-`--advise-tile-names` (row 259's arm T1, not adopted) and `--fill-resumes-after-asks` (an
-ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)). Their wiring is `transport/lab_levers.rs`. `--congestion cubic-classify` is not in a default build at all:
+not GSO batches), `--send-window-follows-cwnd`,
+`--advise-tile-names` (row 259's arm T1, not adopted), `--fill-resumes-after-asks` (an
+ask during a fill, [`docs/client/evidence/ask-during-a-fill.md`](../docs/client/evidence/ask-during-a-fill.md)), and
+`--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;
+since 2026-12-22 the state they set in the product's types (the planner's `served` set, the link's stall and window,
+the tile and fill readers' advice) is compiled only under `lab-levers` too. `--congestion cubic-classify` is not in a default build at all:
 its controller is the lab's crate [`lab/cc-classify`](../lab/cc-classify/README.md), which the `lab-classify` feature
 compiles in, and the server holds only the flag's wiring. The `telemetry` feature, off by default, compiles in the crate [`telemetry/`](telemetry/) (the Tap and its report, path sampling,
 the controller traces `WTPACS_CC_TRACE` and `WTPACS_LOSS_TRACE`), and the server holds `RecordedPipeline` and the tap's call sites;

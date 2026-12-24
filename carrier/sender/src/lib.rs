@@ -4,7 +4,7 @@ pub mod package;
 pub mod tree;
 
 use anyhow::{ensure, Context, Result};
-use outbox::{Carried, Outbox};
+use outbox::Outbox;
 use package::Plan;
 use std::collections::BTreeSet;
 use std::fmt;
@@ -34,12 +34,12 @@ pub fn unpackable(why: String) -> anyhow::Error {
 
 /// Steps 2 and 3 of §15.2: the series' next revision built, kept and recorded, if the tree has
 /// instances no earlier revision carried.
-pub fn next(outbox: &Outbox, exam: &Path, unit: &str, compressed: bool) -> Result<Option<u64>> {
+pub fn next(outbox: &Outbox, exam: &Path, unit: &str) -> Result<Option<u64>> {
     let series = tree::read(exam, unit)?;
     let revisions = outbox.revisions(unit)?;
     let mut carried = BTreeSet::new();
     for &n in &revisions {
-        for group in outbox.carried(unit, n)?.groups {
+        for group in outbox.carried(unit, n)? {
             if let [_, instance, _] = group.split('/').collect::<Vec<_>>()[..] {
                 carried.insert(instance.to_string());
             }
@@ -56,10 +56,10 @@ pub fn next(outbox: &Outbox, exam: &Path, unit: &str, compressed: bool) -> Resul
     let mut groups = vec![series.exam_group.clone(), series.series_group.clone()];
     groups.extend(new.flat_map(|(_, groups)| groups.iter().cloned()));
     let n = revisions.last().map_or(1, |n| n + 1);
-    let plan = plan(exam, unit, n, Carried { compressed, groups })?;
+    let plan = plan(exam, unit, n, groups)?;
     outbox.forget(unit, n)?;
     package::build(exam, &plan, outbox.path())?;
-    outbox.write_carried(unit, n, &plan.carried)?;
+    outbox.write_carried(unit, n, &plan.groups)?;
     Ok(Some(n))
 }
 
@@ -84,7 +84,7 @@ pub fn kept_or_rebuilt(outbox: &Outbox, exam: &Path, unit: &str, n: u64) -> Resu
     Ok(rebuilt)
 }
 
-fn plan(exam: &Path, unit: &str, revision: u64, carried: Carried) -> Result<Plan> {
+fn plan(exam: &Path, unit: &str, revision: u64, groups: Vec<String>) -> Result<Plan> {
     let study = exam
         .file_name()
         .and_then(|n| n.to_str())
@@ -97,6 +97,6 @@ fn plan(exam: &Path, unit: &str, revision: u64, carried: Carried) -> Result<Plan
         study: study.to_string(),
         unit: unit.to_string(),
         revision,
-        carried,
+        groups,
     })
 }

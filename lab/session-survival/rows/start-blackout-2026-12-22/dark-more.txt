@@ -1,0 +1,12 @@
+cell dark: relay --delay-ms 40 --rate-kbit 20000 --queue-pkts 200
+round 0 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 162109 ms)
+round 0 stall noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 9 resumes, 60049 ms)
+round 1 stall noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 65660 ms)
+round 1 release noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 161670 ms)
+round 2 release noticed  never ms  first frame after the cut  never ms  (0 before, 56/80 delivered and unfinished, 0 failed, 0 resumes, 300059 ms)
+round 2 stall noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 65967 ms)
+round 3 stall noticed  never ms  first frame after the cut  never ms  (80 before, 80/80 delivered, 0 failed, 10 resumes, 65559 ms)
+round 3 release noticed  never ms  first frame after the cut  never ms  (0 before, 72/80 delivered and unfinished, 0 failed, 0 resumes, 300058 ms)
+ms from the cut, 4 rounds, interleaved
+  release noticed never                  first frame never                  took 300058 [161670 … 300059]   resumes 10,10,0,0 failed 0,0,0,0 n=4, completed 2/4
+  stall noticed never                  first frame never                  took 65660 [60049 … 65967]      resumes 9,10,10,10 failed 0,0,0,0 n=4, completed 4/4

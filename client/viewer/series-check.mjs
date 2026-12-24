@@ -76,12 +76,14 @@ const [key, cert] = [`${T}/key.pem`, `${T}/cert.pem`];
 execFileSync("openssl", ["req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-keyout", key, "-out", cert,
   "-days", "2", "-nodes", "-subj", "/CN=localhost", "-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"], { stdio: "ignore" });
 const hash = execFileSync("openssl", ["dgst", "-sha256", "-r"], { input: execFileSync("openssl", ["x509", "-in", cert, "-outform", "DER"]) }).toString().split(" ")[0];
-/** The one `--root` server on a fresh port, each series' transport file naming it. */
-async function serve() {
+/** The one `--root` server on a fresh port, each series' transport file naming it; keeping visit reports in `reports` when named. */
+async function serve(reports) {
   const udp = await freeUdpPort();
-  execFileSync("sh", [path.join(ROOT, "scripts/series-root.sh"), `${T}/studies`, `${T}/out`, `https://127.0.0.1:${udp}/`, hash]);
+  const kept = reports ? ["", `https://127.0.0.1:${udp}/visit-report`] : [];
+  execFileSync("sh", [path.join(ROOT, "scripts/series-root.sh"), `${T}/studies`, `${T}/out`, `https://127.0.0.1:${udp}/`, hash, "ts", ...kept]);
   const server = spawn(path.resolve(ROOT, process.env.CARGO_TARGET_DIR || "target", "release/series-server"),
-    ["--port", String(udp), "--bind", "127.0.0.1", "--root", `${T}/out/root`, "--cert-pem", cert, "--key-pem", key], { stdio: ["ignore", "pipe", "inherit"] });
+    ["--port", String(udp), "--bind", "127.0.0.1", "--root", `${T}/out/root`, "--cert-pem", cert, "--key-pem", key,
+      ...(reports ? ["--websocket", "--reports", reports] : [])], { stdio: ["ignore", "pipe", "inherit"] });
   children.push(server);
   await started(server, /transport=/);
   return server;
@@ -140,8 +142,8 @@ for (const [id, why] of [["a.b", /error: refused: series "a.b"/], ["..%2Fx", /er
 {
   const tab = await (await browser.newContext()).newPage();
   const reads = (text) => tab.waitForFunction((t) => document.getElementById("status").textContent.includes(t), text, { timeout: 20_000 }).then(() => true, () => false);
-  await tab.goto(`${base}?series=grey-5&fill=0`);
-  say(await reads("received 1, exact 1"), `?series=grey-5&fill=0 before the restart: ${await tab.textContent("#status")}`);
+  await tab.goto(`${base}?series=grey-5&preset=on-demand`);
+  say(await reads("received 1, exact 1"), `?series=grey-5&preset=on-demand before the restart: ${await tab.textContent("#status")}`);
   server.kill("SIGKILL");
   server = await serve();
   await tab.keyboard.press("End");
@@ -194,11 +196,16 @@ say(new RegExp(`frame 1 of ${FAM} .*received ${FAM}, exact 0`).test(refused.stat
   say(linked.preset === "wider", `?preset=wider did not win over the kept choice: ${JSON.stringify(linked)}`);
 }
 await browser.close();
-// Telemetry offered where the dev host keeps reports, and not where it keeps none.
-for (const [kept, args] of [[1, ["--visit-reports", `${T}/visits.log`]], [0, []]]) {
-  const at = await host("--series-dir", `${T}/out`, ...args);
+// Telemetry offered where the server keeps reports, its transport file naming them, and not where it keeps none.
+const spki = execFileSync("openssl", ["dgst", "-sha256", "-binary"], { input: execFileSync("openssl", ["pkey", "-pubin", "-outform", "DER"], { input: execFileSync("openssl", ["x509", "-in", cert, "-pubkey", "-noout"]) }) }).toString("base64");
+for (const kept of [1, 0]) {
+  server.kill("SIGKILL");
+  mkdirSync(`${T}/reports`, { recursive: true });
+  server = await serve(kept ? `${T}/reports` : undefined);
+  const at = await host("--series-dir", `${T}/out`, "--transport", `${T}/out/grey3/dev-transport.json`);
   try {
-    execFileSync("node", [path.join(ROOT, "client/viewer/telemetry-check.mjs"), "--url", at, "--series", "grey3", "--kept", String(kept), "--lines", `cat ${T}/visits.log`], { stdio: "inherit" });
+    execFileSync("node", [path.join(ROOT, "client/viewer/telemetry-check.mjs"), "--url", at, "--series", "grey3", "--kept", String(kept), "--lines", `cat ${T}/reports/*.log`],
+      { stdio: "inherit", env: { ...process.env, CHROME_ARGS: `--ignore-certificate-errors-spki-list=${spki}` } });
   } catch {
     failures.push(`telemetry check, kept ${kept}`);
   }

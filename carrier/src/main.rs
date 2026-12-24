@@ -18,9 +18,9 @@ struct Config {
     #[arg(long, default_value = "[::]:443")]
     tcp: SocketAddr,
     #[arg(long)]
-    cert: PathBuf,
+    cert_pem: PathBuf,
     #[arg(long)]
-    key: PathBuf,
+    key_pem: PathBuf,
     /// `<site> <sha256-hex>` per line, one line per PCS certificate.
     #[arg(long)]
     allow: PathBuf,
@@ -40,7 +40,7 @@ async fn main() -> Result<()> {
         .with_context(|| format!("{}", config.allow.display()))?;
     let allow =
         Arc::new(AllowList::parse(&text).with_context(|| format!("{}", config.allow.display()))?);
-    let tls = tls::server_config(&config.cert, &config.key, allow.clone())?;
+    let tls = tls::server_config(&config.cert_pem, &config.key_pem, allow.clone())?;
     let limits = Limits {
         max_size: config.max_size,
         stall: Duration::from_secs(config.stall_secs),
@@ -52,4 +52,27 @@ async fn main() -> Result<()> {
     tracing::info!(addr = %config.tcp, "listening, HTTP/1.1 over TLS on TCP");
     carrier::tcp::serve(listener, tls, allow, carrier).await;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The carrier names its PEM files as series-server does, and the old names are refused.
+    #[test]
+    fn the_pem_flags_are_the_server_s_names() {
+        let base = ["carrier", "--root", "r", "--allow", "a"];
+        let config = Config::try_parse_from(
+            [&base[..], &["--cert-pem", "c.pem", "--key-pem", "k.pem"]].concat(),
+        )
+        .expect("parses");
+        assert_eq!(
+            (config.cert_pem.to_str(), config.key_pem.to_str()),
+            (Some("c.pem"), Some("k.pem"))
+        );
+        assert!(Config::try_parse_from(
+            [&base[..], &["--cert", "c.pem", "--key", "k.pem"]].concat()
+        )
+        .is_err());
+    }
 }

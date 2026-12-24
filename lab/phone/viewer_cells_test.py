@@ -2,6 +2,7 @@
 import argparse
 import contextlib
 import io
+import itertools
 import json
 import os
 import shutil
@@ -10,6 +11,7 @@ import sys
 import tempfile
 import time
 import unittest
+import urllib.error
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -69,6 +71,17 @@ class Plan(unittest.TestCase):
         for block in range(3):
             self.assertEqual(sorted(firsts[2 * block:2 * block + 2]), ["shared", "transferred"])
 
+    def test_controller_cell_opens_its_servers_in_every_order_once_a_block(self):
+        """Cell C: each pair one open a server, each block of six pairs every order of the three once, its own arm as warm-up."""
+        servers = ["bbr", "bbr-bound", "cubic-restart"]
+        p = v.plan(["C"], 12, servers, "s", ["dbts_a1"])
+        self.assertEqual([o["origin"] for o in p[:3]], servers)
+        self.assertEqual({o["arm"] for o in p}, {"jump"})
+        orders = [tuple(o["origin"] for o in p if o["cell"] == "C" and o["pair"] == k) for k in range(12)]
+        for block in (orders[:6], orders[6:]):
+            self.assertEqual(sorted(block), sorted(itertools.permutations(servers)))
+        self.assertNotEqual(orders[:6], orders[6:], "each block's orders shuffled again")
+
     def test_an_unknown_cell_is_refused(self):
         with self.assertRaises(SystemExit):
             v.plan(["Q"], 1, ["lab"], "s")
@@ -81,6 +94,10 @@ class Url(unittest.TestCase):
         self.assertEqual(url, "https://h/?client=ws&run=n1")
         self.assertEqual(v.page_url("https://h", v.CELLS["D"][2], "s1", "n2"), "https://h/?series=s1&delivery=level&run=n2")
         self.assertEqual(v.page_url("https://h", v.CELLS["T"][0], None, "n3"), "https://h/?run=n3")
+
+    def test_the_controller_cell_reads_the_exact_series(self):
+        self.assertIn("delivery=exact", v.page_url("https://h", v.CELLS["C"][0], "dbts_a1", "n"))
+        self.assertEqual(v.CELLS["C"][0]["during"], "j40")
 
     def test_frame_memory_arms_differ_by_pixels_alone(self):
         """Both of M's arms pass the lab's opts, so both take the lab's path; only `pixels` differs."""
@@ -284,8 +301,9 @@ END_REPORT = {"fillMs": 1400, "steps": [[0, 0, 5]], "view": {"bytes": 9e6, "at":
 class FakePage:
     """The page an open drives, answering each of the driver's expressions as the viewer would."""
 
-    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT):
+    def __init__(self, wiped_left=0, viewer=True, seen=None, report=END_REPORT, step=None):
         self.calls, self.wiped_left, self.viewer, self.report = [], wiped_left, viewer, report
+        self.step = step or {"step": "j20", "from": 0, "to": 1, "presses": []}
         self.seen = seen or {"firstPictureMs": 900.0, "fillMs": 1500.0, "errors": [], "hidden": False}
 
     def call(self, method, **params):
@@ -298,7 +316,7 @@ class FakePage:
         if e in answers:
             return {"result": {"value": answers[e]}}
         if e.startswith("(async () =>"):
-            return {"result": {"value": self.report if e.endswith("return await report(); })()") else {"step": "j20", "from": 0, "to": 1, "presses": []}}}
+            return {"result": {"value": self.report if e.endswith("return await report(); })()") else self.step}}
         return {"result": {"value": True}}
 
 
@@ -371,6 +389,12 @@ class Open(unittest.TestCase):
         self.assertEqual(row["report"]["view"]["bytes"], 9e6)
         self.assertAlmostEqual(v.goodput(row), 2.5e6 * 8 / 1400e3)
 
+    def test_a_report_without_steps_is_named_with_its_schema(self):
+        """A viewer whose report has no steps fails the open by that cause and its schema, before any step is timed."""
+        row = opened(FakePage(step={"schema": 3}))
+        self.assertTrue(row["failure"].startswith(v.NO_STEPS))
+        self.assertIn("schema 3", row["failure"])
+
     def test_a_page_that_is_not_the_viewer_is_named(self):
         """On a host whose / is its list, the open fails saying which page loaded."""
         row = opened(FakePage(viewer=False))
@@ -397,6 +421,15 @@ class Switch(unittest.TestCase):
             done()
             self.assertEqual(b.switched[-1], "enable")
 
+    def test_each_switch_keeps_when_its_command_was_issued_and_returned(self):
+        """The command's own time is bounded: issued before it ran, returned after."""
+        b = FakeBrowser()
+        b.switch_wifi = lambda what: (time.sleep(0.05), b.switched.append(what))
+        done = v.switching(b, ((0.0, "disable"),))
+        time.sleep(0.3)
+        first = done()[0]
+        self.assertGreaterEqual(first["s"] - first["issued"], 0.05)
+
     def test_on_demand_opens_without_a_fill_and_carries_its_preset(self):
         """S's on-demand arm waits for the first picture alone, names its preset in the URL, and keeps its switches."""
         b = FakeBrowser()
@@ -413,21 +446,33 @@ class Switch(unittest.TestCase):
         self.assertIn("preset=nearby", v.page_url("https://h", v.CELLS["S"][0], None, "n"))
 
     def test_across_the_switch_reads_the_steps_from_wifi_off_to_the_walks_end(self):
-        """Waits before Wi-Fi off are the baseline; the frames held are the steps after it until one waits over 100 ms or goes unpainted."""
+        """Waits before Wi-Fi off are the baseline; the steps painted are those after it until one waits over 100 ms or goes unpainted."""
         steps = [[1000 + 937 * k, k + 1, 20] for k in range(40)]
         steps[10][2], steps[12][2], steps[30][2], steps[38][2] = 60, 2400, None, 900
         row = {"phases": [{"step": "f937", "from": 0, "to": 40, "startMs": 1000, "presses": []}],
-               "switches": [{"what": "disable", "s": 8.0}, {"what": "enable", "s": 20.0}], "report": {"steps": steps, "errors": {"session": 1}}}
+               "switches": [{"what": "disable", "issued": 7.9, "s": 8.0}, {"what": "enable", "issued": 19.9, "s": 20.0}],
+               "report": {"steps": steps, "errors": {"session": 1}}}
         m = v.across_switch(row)
         self.assertEqual(m["S: longest wait before the switch, ms"], 20)
         self.assertEqual(m["S: longest wait across it, ms"], 2400)
         self.assertEqual(m["S: steps across it over 100 ms"], 2)
         self.assertEqual(m["S: steps across it passed by unpainted"], 1)
-        self.assertEqual(m["S: frames held at Wi-Fi off"], 3)
+        self.assertEqual(m["S: steps painted after Wi-Fi off"], 3)
         self.assertEqual(m["S: errors"], 1)
-        self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "s": 8.0}]}), {"S: switches done": 1})
+        self.assertEqual(v.across_switch({**row, "switches": [{"what": "disable", "issued": 7.9, "s": 8.0}]}), {"S: switches done": 1})
         steps[11][2] = None
-        self.assertEqual(v.across_switch(row)["S: frames held at Wi-Fi off"], 2, "an unpainted step ends the frames held")
+        self.assertEqual(v.across_switch(row)["S: steps painted after Wi-Fi off"], 2, "an unpainted step ends the steps painted")
+
+    def test_a_wait_asked_while_the_switch_ran_is_counted_after_it(self):
+        """The split is at the command's issue, not its return: a step asked between the two counts across the switch."""
+        steps = [[1000 + 160 * k, k + 1, 20] for k in range(60)]
+        steps[41][2] = 2400
+        row = {"phases": [{"step": "f160", "from": 0, "to": 60, "startMs": 1000, "presses": []}],
+               "switches": [{"what": "disable", "issued": 6.4, "s": 6.9}, {"what": "enable", "issued": 8.0, "s": 8.2}],
+               "report": {"steps": steps}}
+        m = v.across_switch(row)
+        self.assertEqual((steps[41][0] - 1000) / 1000, 6.56)
+        self.assertEqual((m["S: longest wait before the switch, ms"], m["S: longest wait across it, ms"]), (20, 2400))
 
 
 class Drive(unittest.TestCase):
@@ -436,7 +481,7 @@ class Drive(unittest.TestCase):
         self.out = os.path.join(self.dir, "rows.jsonl")
         self.addCleanup(shutil.rmtree, self.dir)
 
-    def drive(self, run_open, phone_wifi=False, **flags):
+    def drive(self, run_open, phone_wifi=False, tabs=lambda port: [], **flags):
         a = argparse.Namespace(origin=["lab=https://h"], out=self.out, cells="J", pairs=1, seed="s", series=None, most_mb=2000,
                                desktop=True, port=1, adb="adb", wifi=False, read=None)
         a.__dict__.update(flags)
@@ -447,7 +492,7 @@ class Drive(unittest.TestCase):
             return run_open(len(opens))
 
         with mock.patch.object(v, "Desktop", lambda port: FakeBrowser(phone_wifi)), mock.patch.object(v, "run_open", counted), \
-             mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
+             mock.patch.object(v.devtools, "tabs", tabs), mock.patch.object(v, "GAP_S", 0), contextlib.redirect_stdout(io.StringIO()):
             v.drive(a)
         return opens
 
@@ -469,6 +514,30 @@ class Drive(unittest.TestCase):
         with self.assertRaises(SystemExit) as e:
             self.drive(lambda k: {"ok": False, "failure": f"{v.NOT_THE_VIEWER}: \"wt-pacs series\" at /"})
         self.assertIn("--series", str(e.exception))
+
+    def test_a_client_without_steps_refuses_the_run_in_plain_words(self):
+        """An open on a client older than telemetry schema 4 stops the run, naming the cause and the remedy, not a TypeError."""
+        with self.assertRaises(SystemExit) as e:
+            self.drive(lambda k: {"ok": False, "failure": f"{v.NO_STEPS} (its schema 3): the deploy's client is older"})
+        self.assertIn("deploy a newer client", str(e.exception))
+
+    def test_devtools_that_do_not_answer_refuse_the_run_in_plain_words(self):
+        """Chrome's DevTools silent at the start, or at an open after one row, stop the run with the remedy; the row written is kept."""
+        def silent(port):
+            raise urllib.error.URLError("timed out")
+        with self.assertRaises(SystemExit) as e:
+            self.drive(lambda k: {"ok": True, "failure": None}, tabs=silent)
+        self.assertIn("bring Chrome to the front", str(e.exception))
+
+        def second_silent(k):
+            if k == 2:
+                raise urllib.error.URLError("timed out")
+            return {"ok": True, "failure": None}
+        with self.assertRaises(SystemExit) as e:
+            self.drive(second_silent)
+        self.assertIn("bring Chrome to the front", str(e.exception))
+        with open(self.out) as f:
+            self.assertEqual(sum('"kind": "open"' in line for line in f), 1)
 
     def test_a_hot_battery_pauses_the_pair_until_cool_and_says_so(self):
         """Over 40 °C at a pair's start: no open until under 38 °C, and the pause is a row; at 40 °C or none read, no pause."""
@@ -501,6 +570,12 @@ class Drive(unittest.TestCase):
         self.assertEqual(sorted(self.drive(ok, phone_wifi=True, cells="S", wifi=True)[-2:]), ["nearby", "on-demand"])
         with open(self.out) as f:
             self.assertIn('"mobileDataAlwaysOn": "0"', f.readline())
+
+    def test_controller_cell_runs_alone(self):
+        """Cell C's origins are servers, not hosts: refused beside another cell."""
+        with self.assertRaises(SystemExit):
+            self.drive(lambda k: {"ok": True, "failure": None}, cells="C,J")
+        self.assertEqual(self.drive(lambda k: {"ok": True, "failure": None}, cells="C"), ["jump", "jump"])
 
     def test_wifi_on_refuses_the_run(self):
         """The cells are cellular: a phone with Wi-Fi on is refused unless --wifi says so."""

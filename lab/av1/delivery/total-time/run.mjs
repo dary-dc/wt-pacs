@@ -379,7 +379,7 @@ async function visit(engine, set, variant, linkName, impairment, throttle, round
 
   const errors = [];
   if ((BUSY || CINE) && !a.viewer) throw new Error(`${set.name} ${variantName}: --busy and --cine are the viewer's`);
-  const q = new URLSearchParams({ opts: JSON.stringify(a.opts), fill, after: AFTER, ...(BUSY && { busy: 1 }), ...(CINE && { cine: CINE }), wt: `https://127.0.0.1:${relayPort}/`, hash: HASH,
+  const q = new URLSearchParams({ opts: JSON.stringify(a.opts), ...(a.viewer ? fill === 0 && { preset: "on-demand" } : { fill }), after: AFTER, ...(BUSY && { busy: 1 }), ...(CINE && { cine: CINE }), wt: `https://127.0.0.1:${relayPort}/`, hash: HASH,
     ...(orderName === "prio" ? { asks: need.join(",") } : {}), ...(MUTATE === "sample" ? { mutate: "sample" } : {}),
     // The viewer: the product's page on the variant's metadata, and both pages timed from navigation.
     ...(a.viewer && { metadata: `/${FRAMES}/${set.name}/${a.viewer}` }), ...(a.view && { view: a.view }), ...(a.settle && { settle: a.settle }), ...(arg("--origin") && { origin: arg("--origin") }),

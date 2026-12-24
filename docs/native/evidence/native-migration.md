@@ -292,7 +292,8 @@ action.
   side of each link: `wifi` 20 ms each way, `cell` 40 ms each way (`R` 40 and 80 ms, inside the phone's measured
   33–48 and 49–111 ms); loss 0 and 1 % on `cell`; rate 50 Mbit/s on both.
 * **The switch, scripted**: Wi-Fi lost = remove `wifi`'s address and routes, then after `S_emul` add the default via
-  `cell` (`S_emul` 0 and 500 ms); Wi-Fi appears = add `wifi` and move the default to it, keep `cell` for `L` = 5 s,
+  `cell` (`S_emul` 0 and 500 ms); Wi-Fi appears = add `wifi` and move the default to it, keep `cell` for `L` = 5 s (the phone's, measured
+  2026-12-22 at `mobile_data_always_on` 0: 1.70–2.08 s, [`network-change.md`](../../transport/evidence/network-change.md) §8),
   then remove `cell`'s default.
 * **Load**: asks one at a time every 937 ms (the phone's pace); and a fill, for the "a download running" state. Frames:
   `dbts_a1`'s, fixed order; the client logs each frame's bytes.

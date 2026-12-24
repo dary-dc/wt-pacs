@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-24 (each way judged on cost, upkeep and exposure; its cost to the device on an emulator). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -29,9 +29,17 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
   maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+* **What each family costs the device** (2026-12-24): [`../app/evidence/client-cost-emulated.md`](../app/evidence/client-cost-emulated.md),
+  the page kept, Compose and the viewer in Chrome on one emulator, PSS and processor per visit, ratios only;
+  `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run;
+  measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.73 × its processor, Chrome the same;
+  its blind review next.
+* **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md),
+  theory on the run's per-process rows and the code: the gap is the second engine, not the decoders; three defects of the
+  run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`, PR 832. Reviewed blind, one blocker (R1's rule-out bound) and the coded size, corrected in place 2026-12-24 (its §Corrected); the fix's own blind review next.
 
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
-  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed, and its memory and processor (the emulator's ratios to check); §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.

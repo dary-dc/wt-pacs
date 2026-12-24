@@ -4,7 +4,7 @@ ARG REGISTRY=docker.io/library
 
 FROM ${REGISTRY}/debian:bookworm-slim@sha256:7c7b2c966bc9ee8cedfeef67e0e279108992c77681fa595db4a9d65c06ccc587 AS server
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
-RUN useradd -r -u 10001 wtpacs && install -d -o 10001 -g 10001 -m 0700 /certs && install -d -o 10001 -g 10001 -m 0755 /run/wt-pacs
+RUN useradd -r -u 10001 wtpacs && install -d -o 10001 -g 10001 -m 0700 /certs && install -d -o 10001 -g 10001 -m 0755 /run/wt-pacs && install -d -o 10001 -g 10001 -m 0750 /reports
 COPY series-server /usr/local/bin/series-server
 COPY series-probe /usr/local/bin/series-probe
 COPY server-start.sh /usr/local/bin/server-start.sh

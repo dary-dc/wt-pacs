@@ -1,0 +1,182 @@
+# A network change on an Android emulator under Compose, each connection as the server's log counts it: the
+# trial's tree as PR 806 measured it, and the same with this branch's session, which closes on drop. Behaviour only,
+# no time from it is a phone's. docs/native/evidence/old-connection-after-change.md
+name: change-old-connection
+
+on:
+  push:
+    branches: [claude/old-session-closed]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: change-old-connection-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  TRIAL_TREE: 91cd4ac4ea234e13096a524af6762fb366209ed3
+  DRIVERS: d42cd7d0611dd863b5adb2988fe7fd5d9505378d
+  # docs/app/evidence/change-with-frame-on-wire.md §Protocol's seeded order on PR 806; "[setup]" in the message: one pair.
+  COMPOSE_ORDER: ${{ contains(github.event.head_commit.message, '[setup]') && 'change plain' || 'plain change plain change plain change' }}
+
+jobs:
+  series:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.TRIAL_TREE }}
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: The demo's first set, dbts_a1, as scripts/demo-series.sh makes it
+        run: |
+          sudo apt-get install -y -q nasm ninja-build > /dev/null
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install -q meson
+          /tmp/venv/bin/pip install -q --require-hashes -r ingest/requirements.txt
+          /tmp/venv/bin/pip install -q --require-hashes -r lab/av1/requirements.txt
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          PATH="/tmp/venv/bin:$PATH" VENV=/tmp/venv scripts/demo-series.sh demo dbts_a1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-series
+          path: |
+            demo/dbts_a1.sbnd
+            demo/dbts_a1.metadata.json
+
+  compose:
+    needs: series
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - tree: measured
+          - tree: closed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    env:
+      IMAGE: system-images;android-36;google_apis;x86_64
+      NDK_VERSION: 27.1.12297006
+      GRADLE_DIST: gradle-8.14.3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.TRIAL_TREE }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.DRIVERS }}
+          path: frame
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: own
+      - name: The closed tree is the measured one with this branch's session
+        if: ${{ matrix.tree == 'closed' }}
+        run: cp own/client/native/src/transport.rs client/native/src/transport.rs && git diff --stat
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: demo-series
+          path: demo
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: SDK, NDK, image and AVD
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME=$HOME/.android ANDROID_AVD_HOME=$HOME/.android/avd
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 ninja-build > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-36" "build-tools;36.0.0" "ndk;$NDK_VERSION" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n app -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "NDK=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          echo "JDK=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd app -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect -partition-size 8192 -memory 4096 \
+            -camera-back none > emulator.log 2>&1 &
+      - name: The server, the decoders and the core, and UniFFI's Kotlin from it
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add x86_64-linux-android
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q meson
+          cargo build -q --release -p series-server
+          PATH="/tmp/venv/bin:$PATH" lab/compose-app/core/decoders.sh android /tmp/decoders
+          BIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android24-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android24-clang" INGEST_BUILD=/tmp/decoders \
+            cargo rustc -q --release -p compose-app-core --target x86_64-linux-android --crate-type cdylib)
+          LIBS=lab/compose-app/app/src/androidMain/jniLibs/x86_64
+          mkdir -p "$LIBS" && cp target/x86_64-linux-android/release/libcompose_app_core.so /tmp/decoders/payload/libdecode.so "$LIBS/"
+          (cd lab && cargo run -q -p compose-app-bindgen -- generate --library ../target/x86_64-linux-android/release/libcompose_app_core.so \
+            --language kotlin --no-format --out-dir compose-app/app/build/generated/uniffi)
+      - name: Gradle
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          echo "GRADLE=env JAVA_HOME=$JDK /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle" >> "$GITHUB_ENV"
+      - name: The app
+        run: cd lab/compose-app && $GRADLE assembleRelease
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check package | grep -q ": found" && adb shell pm path android | grep -q package:; do sleep 2; done'
+          sleep 20
+          mkdir -p out
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } > out/device.txt
+      - name: The visits
+        run: |
+          python3 frame/lab/app-change-frame/rate.py demo/dbts_a1.sbnd demo/dbts_a1.metadata.json | tee out/rate.txt
+          KBIT=$(cat out/rate.txt) OUT=out frame/lab/app-change-frame/compose_change.sh demo/dbts_a1.sbnd demo/dbts_a1.metadata.json \
+            lab/compose-app/app/build/outputs/apk/release/app-release.apk "$COMPOSE_ORDER"
+          python3 frame/lab/app-change-frame/verdict.py compose out > out/verdict.jsonl
+          python3 own/lab/app-change-frame/sessions.py out > out/sessions.jsonl
+          cat out/verdict.jsonl out/sessions.jsonl
+      - if: always()
+        run: |
+          cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: old-connection-${{ matrix.tree }}
+          path: |
+            out/*.txt
+            out/*.jsonl
+            out/host/*.log
+            out/host/server.out
+            out/*-*/*.json
+            out/*-*/*.jsonl
+            out/*-*/*.txt
+            out/*-*/*.png
+            out/emulator.log

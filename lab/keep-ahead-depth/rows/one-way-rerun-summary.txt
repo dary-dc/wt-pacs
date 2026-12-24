@@ -1,0 +1,35 @@
+128 visits, 128 kept, 0 void or failed
+
+| cell | arm | n | wait ms | − N | steps ≥ 100 ms | MB | − N MB | never shown MB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SCROLL | N | 8 | 2930 | +0 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | N2 | 8 | 2926 | -4 | 4 | 23.2 | +0.0 | 0.0 |
+| SCROLL | K2C | 8 | 1905 | -1026 | 0 | 23.2 | +0.0 | 0.0 |
+| SCROLL | K2O | 8 | 2130 | -800 | 1 | 23.2 | +0.0 | 0.0 |
+| SIL17 | N | 8 | 1400 | +0 | 1 | 23.2 | +0.0 | 0.0 |
+| SIL17 | N2 | 8 | 1348 | -53 | 0 | 23.2 | +0.0 | 0.0 |
+| SIL17 | K2C | 8 | 1358 | -43 | 0 | 23.2 | +0.0 | 0.0 |
+| SIL17 | K2O | 8 | 1326 | -75 | 0 | 23.2 | +0.0 | 0.0 |
+| JUMP | N | 8 | 554 | +0 | 1 | 11.0 | +0.0 | 10.1 |
+| JUMP | N2 | 8 | 554 | +0 | 1 | 11.0 | +0.0 | 10.1 |
+| JUMP | K2C | 8 | 633 | +78 | 1 | 12.4 | +1.4 | 11.5 |
+| JUMP | K2O | 8 | 554 | -0 | 1 | 11.0 | +0.0 | 10.1 |
+| JUMPMOVE | N | 8 | 553 | +0 | 1 | 15.3 | +0.0 | 8.8 |
+| JUMPMOVE | N2 | 8 | 550 | -3 | 1 | 15.3 | +0.0 | 8.8 |
+| JUMPMOVE | K2C | 8 | 633 | +80 | 1 | 22.3 | +7.0 | 15.8 |
+| JUMPMOVE | K2O | 8 | 550 | -2 | 1 | 19.0 | +3.8 | 12.5 |
+
+| jump cell | arm | in the slow mode (≥ 900 ms) | the fast mode's median ms |
+| --- | --- | --- | --- |
+| JUMP | N | 0 of 8 | 554.5 |
+| JUMP | N2 | 0 of 8 | 554.5 |
+| JUMP | K2C | 0 of 8 | 633.0 |
+| JUMP | K2O | 0 of 8 | 554.0 |
+| JUMPMOVE | N | 0 of 8 | 553.0 |
+| JUMPMOVE | N2 | 0 of 8 | 550.0 |
+| JUMPMOVE | K2C | 0 of 8 | 633.0 |
+| JUMPMOVE | K2O | 0 of 8 | 550.5 |
+
+The rule (§1): a wait of 100 ms or more removed in a cell, no jump more than 50 ms later, beyond the noise floor.
+K2C: fails; removes SCROLL -1026; costs JUMP +78, JUMPMOVE +80
+K2O: passes; removes SCROLL -800; costs nothing

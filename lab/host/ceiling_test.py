@@ -40,6 +40,17 @@ def test_both_sides_agree():
     assert echo["rtt_ms_min"] is not None and echo["host_cpu_busy_pct"] is not None, echo
 
 
+def test_gso_sends_whole_datagrams():
+    """With many datagrams a send, each arrives on its own at PAYLOAD bytes, numbered, and both sides count the same."""
+    port = free_port()
+    server(port)
+    rows = {t: ceiling.ask("127.0.0.1", port, t, 1, 20, gso=10) for t in ("udp_up", "udp_down")}
+    up, down = rows["udp_up"], rows["udp_down"]
+    assert up["datagrams_unique"] == up["highest_seq"] == up["client_sent_datagrams"] > 2000, up
+    assert down["datagrams_unique"] == down["highest_seq"] == down["host_sent_datagrams"] > 2000, down
+    assert down["gso"] == 10 and down["client_received"]["bytes"] == ceiling.PAYLOAD * down["datagrams_unique"], down
+
+
 def test_udp_only_to_the_control_address():
     """A datagram carrying the token from another address than the control connection's gets nothing sent to it."""
     port = free_port()
