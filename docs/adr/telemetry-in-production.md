@@ -361,7 +361,7 @@ proves it. A change of network with no event and no frame owed leaves no break u
 all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
 Only the view's session is recorded: an optimal-quality series' exact series has a session of its own on the same path, which a drop
 ends too, so recording both would count one drop twice; the exact session's end alone (its own idle timeout) is not recorded. Checked on
-emulated drops and the other causes: [`client/evidence/breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).
+emulated drops and the other causes: [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).
 
 **Never in it**: an address or a network's name (a break holds a connection's type at most), pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
