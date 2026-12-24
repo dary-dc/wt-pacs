@@ -246,6 +246,36 @@ sent twice on LTE (461 454 B, both arms) is the release's opening run, whose fix
 interleaved arms, a mechanism's, never a reader's wait. Not rerun at the fix: the press, the first picture, bytes, LOSS and
 CLEAN.
 
+## The recount on the fixed build (2026-12-24, pre-registered before its first counted visit)
+
+*Why:* E's J1 passes at the fix (`e13999f2f`), but its press, first picture and bytes are of the trial's build, LOSS and CLEAN
+are not decided, and PRS (PR with the exact stream stopped on leaving its slice, `exact-stream-stopped-on-leaving.md`) was never
+interleaved with E. *Decides:* the outcome table of §The decision, read again on one build, with PRS beside it for the owner's
+choice between one downloader (E) and two with the pause (PR, PRS). The protocol and margins are §The trial's, unchanged.
+
+* **The tree**: `claude/pr-stop-on-leave` `3c720971d` (E's fix merged in, and PRS's lab key `stopOnLeave` with its review's fix)
+  with `lab/one-bundle/log.patch`, servers built `--features lab-levers`; `dbts_b1-q8-g8`, `dbts_b1` and the one bundle
+  `dbts_b1-one` coded here as §Fixtures and limits (23 206 924 + 107 407 602 B, the same figures).
+* **Arms**, Williams order over four: **REL**, **PR**, **PRS**, **E**; cells nearby X and XJ; LOSS, DEEP18, LTE, CLEAN;
+  every reading of §The trial (`REFILL_XJ` off, as E's trial ran).
+* **Rounds**: 12 of each; then, form by form, 12 more while E's press or J1 interval against PR is wider than twice its margin,
+  up to a cap. DEEP18 and LTE: 48, as written. **LOSS and CLEAN, from the rows' spread** (`lab/one-bundle/rounds.py`: n pairs
+  drawn from the trial's own E − PR deltas, the smallest multiple of 12 at which the interval is at most twice its margin with
+  chance 0.9; derived): CLEAN's press 24, J1 108, so **CLEAN's cap is 108** (about 62 min of runner time at its 4.3 s a visit).
+  LOSS's J1 84, but **LOSS's press is not decided in a day**: E's press there is bimodal (§Results), the median falls between
+  the modes, and at 1 290 rounds (a day at 67 s a round) the interval is within twice its margin in 12 of 30 draws (derived).
+  **LOSS is named not decided before the count**; it runs to the page's 48 for its readings, ruled as written and reported.
+* **The rule**: `lab/one-bundle/rule.py` as written (E against PR; the first picture against REL). Reported, not ruled, by
+  the same script and margins: PRS against PR (`ARM=PRS`), and E against PRS (`REF=PRS`).
+* **Bytes** as sent for each byte needed, each arm, X (fill done) and XJ: the median of `linkBytes` over this run's REL median
+  on CLEAN X (derived). Server CPU: the sum of the visit's servers' (`cpu`).
+* *Predictions* (theory): the fix changes only E's band against the fill's stream headers, so E's press, first picture and
+  bytes are where the trial had them, the press perhaps a little later (the review's M1: each fill stream's first packet now
+  goes ahead of the exact frame), within its margin; E's J1 ties or beats PR's on every form; PRS ties E on the press and J1.
+  *Refuted by* any ruled reading of E failing on a decided form.
+* *Leads to*: the outcome table of §The decision. E against PRS goes to the owner as a table, with the code each adds and
+  removes once the pause is gone.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in

@@ -3,16 +3,19 @@ round-paired median Δ, its 95 % bootstrap interval, n, the margin (10 % of the 
 whether the form is decided, or needs rounds (an interval against PR wider than twice its margin), or is short of 8 pairs.
 
     python3 lab/one-bundle/rule.py rows.jsonl [more.jsonl ...]
+    ARM=PRS REF=E python3 lab/one-bundle/rule.py rows.jsonl   # another arm, against another arm in PR's place
 """
 import json
+import os
 import random
 import statistics
 import sys
 
 BOOT = 10000
+ARM, REF = os.environ.get("ARM", "E"), os.environ.get("REF", "PR")
 # (reading, cells pooled, reference, ruled against a margin); link bytes: not above the reference beyond the interval.
-RULED = [("xMs", ("X",), "PR", True), ("jumpMs", ("XJ",), "PR", True), ("firstShown", ("X", "XJ"), "REL", True),
-         ("linkBytes", ("X",), "PR", False)]
+RULED = [("xMs", ("X",), REF, True), ("jumpMs", ("XJ",), REF, True), ("firstShown", ("X", "XJ"), "REL", True),
+         ("linkBytes", ("X",), REF, False)]
 
 
 def value(row, key):
@@ -36,7 +39,7 @@ def main(paths):
             here = [r for r in good if r["form"] == form and r["cell"] in cells]
             base = {(r["cell"], r["round"]): r for r in here if r["label"] == ref}
             pairs = [(value(r, key), value(base[(r["cell"], r["round"])], key)) for r in here
-                     if r["label"] == "E" and (r["cell"], r["round"]) in base]
+                     if r["label"] == ARM and (r["cell"], r["round"]) in base]
             pairs = [(e, b) for e, b in pairs if e is not None and b is not None]
             if len(pairs) < 2:
                 print(f"{form} {key} vs {ref}: n {len(pairs)}")
@@ -47,13 +50,13 @@ def main(paths):
             med_ref = statistics.median(b for _, b in pairs)
             margin = 0.1 * med_ref
             ok = hi < margin if margined else lo <= 0
-            if margined and ref == "PR" and hi - lo > 2 * margin:
+            if margined and ref == REF and hi - lo > 2 * margin:
                 wide = True
             short |= len(pairs) < 8
             verdicts.append(ok)
             m = f" margin {margin:.0f} width {hi - lo:.0f}" if margined else ""
             print(f"{form} {key} vs {ref}: n {len(pairs)} ref median {med_ref:.0f} Δ {statistics.median(deltas):.0f} [{lo:.0f}, {hi:.0f}]{m} {'pass' if ok else 'FAIL'}")
-        state = "short of 8 pairs" if short else "wide: add rounds" if wide else ("E passes" if all(verdicts) else "E fails")
+        state = "short of 8 pairs" if short else "wide: add rounds" if wide else (f"{ARM} passes" if all(verdicts) else f"{ARM} fails")
         print(f"{form}: {state}; kept {sum(1 for r in good if r['form'] == form)} of {sum(1 for r in rows if r['form'] == form)}")
 
 
