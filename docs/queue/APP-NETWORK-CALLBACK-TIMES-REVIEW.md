@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 21:37 UTC
-heartbeat: 2026-12-24 21:41 UTC
+heartbeat: 2026-12-24 21:43 UTC
 by: z1pexymc
-outputs: (none yet)
+outputs: docs/queue/APP-NETWORK-CALLBACK-TIMES-REVIEW/findings.md on claude/work-ledger; reviewed claude/app-network-callback-times 33bb68470 (PR 830), not merged; fix row APP-NETWORK-CALLBACK-TIMES-FIX appended
 
 ## Plan
 
@@ -20,3 +20,11 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 2026-12-24 21:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blocked from merge: one blocker, so not ready to merge; APP-NETWORK-CALLBACK-TIMES-FIX and its review appended. Findings: `docs/queue/APP-NETWORK-CALLBACK-TIMES-REVIEW/findings.md`.
+The two clocks: one clock on Android 12+ (liblog main `21819e996178` and android-12.0.0_r1 stamp `CLOCK_REALTIME`) and on the emulator (111 clock rows, logcat stamp minus the app's wall_ms 0 to 1 ms, measured from the committed rows). On Android 11 and older the log's clock follows `persist.logd.timestamp`/`ro.logd.timestamp` and can be the boot clock (source, android-11.0.0_r1).
+B1: a move to no network whose onLost precedes the decision line (the order the run itself showed at Wi-Fi off, 8 of 8) is counted unheard, and the page's table sends unheard to "§2's cover reopened".
+M1: the reader never checks the clock join its rows carry; a boot-clock log voids every switch as "app neither in front nor in its service"; the test sets the logcat stamp equal to wall_ms, so using the wrong stamp survives (up to 0.23 s on these rows).
+m1 the second line is system_server's, not the app's; m2 D_os's anchor (first of two lines 89-285 ms apart) unstated; m3 three mutants survive (step 5→50 ms, window 10→1 s, the callback-time watch check).
+Checked right: page pushed before the first run; reader rerun reproduces switches.jsonl and summary.json; behaviour counts recomputed; workflow as §CI machines asks; merges clean onto release-v0 c5089e005; line doc 11 607 bytes. The whole local gate was not run here; the line doc is the fix row's to update.
+In plain words: the tool compares two times on the phone, and on modern Android they come from the same clock, so the comparison holds; on older Android it may not, and the tool should check that itself. It also miscounts one case (Wi-Fi off with nothing to fall back to) in a way that would wrongly reopen the decision. Both are small fixes before the phone run.
