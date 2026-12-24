@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 21:58 UTC
-heartbeat: 2026-12-24 22:45 UTC
+heartbeat: 2026-12-24 22:54 UTC
 by: Jn2jA47G
 outputs: claude/exact-own-file-dial 92f58ab4d
 
 ## Resume
 
+2026-12-24 22:54 UTC: gate red twice on an_ask_finishes_ahead_of_the_fill_queued_before_it (timing; fails too on a clean 5ada02cb4 worktree, passes 5 of 6 outside the gate on this branch); third gate run now
 2026-12-24 22:45 UTC: gate run 1: series-server test an_ask_finishes_ahead_of_the_fill_queued_before_it failed once under the full suite, passes 3/3 alone (untouched path); re-running the gate (PYTHON=.venv/bin/python, unshallowed clone)
 2026-12-24 22:29 UTC: result 92f58ab4d pushed; prerequisites built (README); running scripts/gate.sh --brief, log in the ledger tree; next: draft PR into claude/exact-own-file, done
 2026-12-24 22:23 UTC: result pushed; next: gate --brief on the branch, draft PR into claude/exact-own-file, done
