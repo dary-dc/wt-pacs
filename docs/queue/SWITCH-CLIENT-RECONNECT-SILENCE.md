@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 10:37 UTC
-heartbeat: 2026-12-24 11:23 UTC
+heartbeat: 2026-12-24 11:40 UTC
 by: LpPLNPq8
 outputs: claude/native-shared-switch-parts, 9926a3b53, PR 788
 
 ## Resume
 
+2026-12-24 11:40 UTC: all work pushed; waiting on CI gate run 51574417642 (claude/release-reconnect-silence, 9926a3b53); result drafted in scratch; then ledger.py done --state done.
 2026-12-24 11:23 UTC: PORT-RACE rows appended (7b232b75d), gate log 9a39c5ff4 (quick, lab+native green; full stops at WASM prereq), PR 788 body updated. CI gate run 51574417642 on claude/release-reconnect-silence at 9926a3b53 in progress. Next: read it, write the result, ledger.py done.
 2026-12-24 11:17 UTC: §7.4 and line doc pushed; mutants on ledger e2ea0dd0e. Next: append SWITCH-CLIENT-PORT-RACE + review to docs/queue-measure-2026-12-22.md, gate on the branch, scratch merge onto PR 788's base for the line-doc size, PR 788 body, done.
 2026-12-24 11:15 UTC: triple-runs.tsv pushed: before 12 of 54 failed, each with 301-352 ms since the last media row at its silence, 13 over 300 ms; after 0 of 54, 7 over 300 ms. New: a_dark_path_changes_once_per_silence failed UnknownIssuer/handshake timeout (free-port race in serve(), derived): fix row to append. Next: mut.py twice/up/none 3 runs each on a clean scratch tree, §7.4, line doc, PR 788.
