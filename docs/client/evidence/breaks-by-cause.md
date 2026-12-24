@@ -93,6 +93,24 @@ interface that stays up; two releases; three rounds a cell; a step every 500 ms;
 Mutants of the page's wiring, each killed by the restart's run: no paint closing a wait (wait `null`), `owed` always false, the view
 worker's end ignored (no break). Not exercised by any browser here: `type`, which only Chromium on Android reports.
 
+## 7. A pair's two sessions (2026-12-24, the fix of the record; behaviour only)
+
+*Question.* An optimal-quality series runs two sessions, the view's and its exact series' (`connectExact` in
+`client/view/view-worker.js`); one drop ends both. Is one drop one break? §4 and §6 served a one-session HTJ2K series, so they could not
+tell. *Theory, from the code:* before this fix each session posted its end, so a drop the exact session also saw (an exact frame owed,
+or its next ask) gave two breaks; now only the view's session reports its ends (ADR §8), so it gives one.
+
+*Measured, on this container* ([`lab/visit-report/pair-drop.mjs`](../../../lab/visit-report/pair-drop.mjs), Linux x86-64, headless
+Chromium 159.0.8154.112, both `series-server`s and `dev-server.py` on 127.0.0.1): the pair `lab/redial-after-drop/pair.py` makes (an
+80-frame AV1 depth-cut view of synthetic grey at Q 24, G 8, through ffmpeg's libaom; its exact series the 80 grey frames of §2), lossless
+pressed, both servers stopped 16 s (`SIGSTOP`) while the reader stepped and pressed lossless again. Arms interleaved fix, mutant,
+mutant, fix, fix, mutant; the mutant restores the exact client's `onEnded`. Fix: one `silent` break, owed, 3 of 3. Mutant: two, the
+second the exact session's 4.6 s later, 3 of 3. Rows: [`rows/breaks/2026-12-24-pair.txt`](../../../lab/visit-report/rows/breaks/2026-12-24-pair.txt).
+
+*Pre-registered before its run, for the macOS round* (`breaks-pair-drop.yml`: `PAIR=1 run.sh --pair`, Chrome, `removed-3s`, one round,
+lossless pressed before the cut and again 0.5 s before the restore): one `closed` without code or `silent` break between the cut and the
+paint, owed, and no second; `breaks_summary.py` fails a pair's round with more than one. Behaviour only: no time from it is a reader's.
+
 ## Fixtures and limits
 
 One GitHub-hosted macOS runner; loopback; an address removed from an interface that stays up, which is not a change of network; and one

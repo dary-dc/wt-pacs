@@ -27,6 +27,8 @@ for row in map(json.loads, (Path(sys.argv[1]) / "rows.jsonl").read_text().splitl
                 and (b["cause"] == "silent" or (b["cause"] == "closed" and b["detail"] is None))]
         if not lost:
             why.append("no closed-without-code or silent break between the cut and the paint")
+        if row.get("pair") and len(lost) > 1:
+            why.append(f"{len(lost)} breaks for one cut")
         for b in lost:
             at = cut + b["t"] * 1000
             # Painted: the status line shows a frame without its waiting mark, the rig's own reading (drive.py, PAINTED).
