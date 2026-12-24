@@ -1,6 +1,6 @@
 # The features probe: the page's not-known cells, used on emulators and simulators
 
-*Protocol pre-registered 2026-12-24 23:31 UTC by the session that built the probe, before any counted run, from
+*Protocol pre-registered 2026-12-24 23:18 UTC (`ef73e4623`) by the session that built the probe, before any counted run, from
 [`../features-by-route.md`](../features-by-route.md) §3 and §6. The probe is `lab/devices/features-probe/`; the workflow
 `.github/workflows/app-features-probe.yml`. Behaviour only: no speed, no memory limit and no hardware decoder is
 concluded from it; §6's items 2 (n7), 5 (n15) and 7 (n22) stay owed on a device whatever it shows.*
