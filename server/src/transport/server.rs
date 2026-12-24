@@ -1744,6 +1744,20 @@ mod tests {
         .await;
     }
 
+    /// **A named reader takes no place unless behind a proxy**: without `--websocket-behind-proxy`,
+    /// two places in all hold two dials that both name one reader, each taking only its socket's place.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_named_reader_takes_no_place_unless_behind_a_proxy() {
+        let fx = Fixture::new(1);
+        let two = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 10 };
+        let server = tokio::spawn(run_server(ServeConfig { admission: two, websocket: true, ..fx.config() }));
+        against(server, async {
+            let held = [ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await, ws_naming(fx.port, &fx.cert_pem, Some("192.0.2.1")).await];
+            assert!(held.iter().all(Result::is_ok), "a dial's named reader took a place of the two without the flag");
+        })
+        .await;
+    }
+
     /// **Initials from addresses nobody has proved cannot lock out an honest dial**: four silent
     /// dials, each one Initial forwarded from its own address and nothing after, fill a bound of
     /// four places while their handshakes wait out the idle timeout; an honest dial still opens.
