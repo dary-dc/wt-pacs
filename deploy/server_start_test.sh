@@ -31,16 +31,19 @@ rm -f "$T/certs/cert.pem" "$T/certs/key.pem"
 mkdir -p "$T/supplied"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/supplied/key.pem" \
   -out "$T/supplied/cert.pem" -days 1 -nodes -subj /CN=h 2>/dev/null
-args="$(PATH="$T/bin:$PATH" CLIENT=wasm WS_URL=wss://h/ sh "$T/start.sh")"
+args="$(PATH="$T/bin:$PATH" sh "$T/start.sh")"
+check "$(grep -c reports_url "$T/run/dev-transport.json") ${args##* }" "0 $T/supplied/key.pem" \
+  "VISIT_REPORTS unset, as the exact server runs: no reports_url, no --reports"
+args="$(PATH="$T/bin:$PATH" CLIENT=wasm WS_URL=wss://h/ VISIT_REPORTS=1 sh "$T/start.sh")"
 check "$(field cert_sha256)" "" "a certificate supplied: no hash, so the browser verifies its chain"
 check "$(field ws_url)" "wss://h/id/" "WS_URL: one series' WebSocket under nginx's /id/"
 check "$(field client)" "wasm" "CLIENT=wasm: the transport file names it"
 check "$args" "after 0 --series /studies/us_cine_smoke.sbnd --cert-pem $T/supplied/cert.pem --key-pem $T/supplied/key.pem --reports /reports" \
-  "the server takes the supplied certificate, with no timed restart, and keeps the visit reports"
+  "VISIT_REPORTS=1: the server takes the supplied certificate, with no timed restart, and keeps the visit reports"
 check "$(field reports_url)" "https://h/id/visit-report" "WS_URL: the report goes where the WebSocket does, through nginx's /id/"
 check "$(ls "$T/certs")" "serving.pem" "nothing minted"
 check "$(readlink "$T/certs/serving.pem")" "$T/supplied/cert.pem" "the probe's link names the supplied certificate"
-args="$(PATH="$T/bin:$PATH" WT_URL=https://h:4433/ sh "$T/start.sh")"
+args="$(PATH="$T/bin:$PATH" WT_URL=https://h:4433/ VISIT_REPORTS=1 sh "$T/start.sh")"
 check "$(field reports_url)" "https://h:4433/visit-report" "no WS_URL: the report goes to the server's own TCP 4433"
 args="$(PATH="$T/bin:$PATH" VISIT_REPORTS=0 sh "$T/start.sh")"
 check "$(grep -c reports_url "$T/run/dev-transport.json") ${args##* }" "0 $T/supplied/key.pem" "VISIT_REPORTS=0: no reports_url, no --reports"
@@ -61,7 +64,7 @@ check "$(ls "$T/run")" "$(printf 'a1\nb2\ndev-transport.json\nindex.json\nroot')
 # nginx reads the volume as another user: deploy/README.md §Several series.
 check "$(stat -c %a "$T/run/dev-transport.json")" "644" "EVERY_SERIES: the default transport file is readable by the web container"
 mkdir -p "$T/supplied" && cp "$T/certs/cert.pem" "$T/certs/key.pem" "$T/supplied/"
-args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 SERIES=b2 WT_URL=https://h:4433/ sh "$T/every.sh")"
+args="$(PATH="$T/bin:$PATH" EVERY_SERIES=1 VISIT_REPORTS=1 SERIES=b2 WT_URL=https://h:4433/ sh "$T/every.sh")"
 check "$(sed -n 's/.*"reports_url": "\([^"]*\)".*/\1/p' "$T/run/a1/dev-transport.json") ${args##* }" "https://h:4433/visit-report /reports" \
   "EVERY_SERIES and a supplied certificate: each series' file names the one reports_url, and the root server keeps them"
 rm -rf "$T/supplied"

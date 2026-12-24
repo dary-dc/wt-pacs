@@ -4,7 +4,7 @@
 # A certificate at /supplied (cert.pem, key.pem) is used instead, with no hash and no timer: deploy/renew.sh renews it.
 set -eu
 : "${SERIES:=us_cine_smoke}" "${WT_URL:=https://127.0.0.1:4433/}" "${RESTART_AFTER:=9d}" "${CLIENT:=ts}" "${EVERY_SERIES:=}" "${WS_URL:=}"
-case "${VISIT_REPORTS:-1}" in 0 | 1) ;; *) echo "VISIT_REPORTS \"$VISIT_REPORTS\" is neither 0 nor 1" >&2; exit 1 ;; esac
+case "${VISIT_REPORTS:-0}" in 0 | 1) ;; *) echo "VISIT_REPORTS \"$VISIT_REPORTS\" is neither 0 nor 1" >&2; exit 1 ;; esac
 umask 077
 # Emptied on every start, so no series of an earlier EVERY_SERIES start stays listed or served.
 find /run/wt-pacs/ -mindepth 1 -delete
@@ -22,7 +22,7 @@ fi
 ln -sf "$cert" /certs/serving.pem
 # Kept only on a certificate the browser trusts, which a beacon needs: deploy/README.md §Visit reports.
 reports="" reports_url=""
-if [ "${VISIT_REPORTS:-1}" = 1 ] && [ -z "$hash" ]; then
+if [ "${VISIT_REPORTS:-0}" = 1 ] && [ -z "$hash" ]; then
   reports="--reports /reports"
   reports_url="${WT_URL%/}/visit-report"
   ws_host=${WS_URL#*://}

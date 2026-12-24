@@ -42,7 +42,7 @@ class EveryServerServesTheWebSocket(unittest.TestCase):
 class TheServerKeepsTheVisitReports(unittest.TestCase):
     def test_the_server_mounts_the_reports_and_web_does_not(self):
         """In either mode the `visit-reports` volume is mounted in `server` at `/reports`, with `VISIT_REPORTS` 1 unless
-        set, and in no other service: nginx keeps no report."""
+        set, and in no other service: nginx keeps no report, and the exact server is not asked to keep any."""
         for files in (("compose.yml",), ("compose.yml", "compose.host.yml")):
             with self.subTest(files=files):
                 found = services(*files)
@@ -50,6 +50,8 @@ class TheServerKeepsTheVisitReports(unittest.TestCase):
                 self.assertEqual(mounts, {"server": {"/reports"}, "exact": set(), "web": set()})
                 self.assertEqual(found["server"]["environment"]["VISIT_REPORTS"], "1")
                 self.assertNotIn("VISIT_REPORTS", found["web"]["environment"])
+        exact = services("compose.yml", "compose.host.yml")["exact"]
+        self.assertNotEqual(exact["environment"].get("VISIT_REPORTS"), "1")
 
     def test_web_on_the_hosts_network(self):
         """compose.web-host.yml puts web on the host's network, publishing nothing, its tunnel to the server's own address
