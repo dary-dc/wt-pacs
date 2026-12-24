@@ -343,6 +343,27 @@ build (a send order, a rank), and so whether LOSS can decide E against PRS. *Rea
   cause gets its fix, tested and mutated, and LOSS's J1 rerun pre-registered here first; a cause in one connection is written
   as the reason, with nothing to fix, and LOSS is read as the cost of sharing one connection's congestion state.
 
+**The trace's reading** (measured, not counted; `rows/tail-trace-1224.jsonl`, `tail-trace-1224.txt`; 12 visits each, one of E's
+void). Every jump's frames are asked at +23 to +25 ms and ranked in order (48 over 49 over 40 over 41, the exact frame under
+them), and 48's first byte reaches the page at +115 to +180 ms in both arms (E's two at +317 and +320): **the jump does not wait
+behind the exact frame.** Both arms have visits in a loss burst, the connection's cwnd at the jump 0.4 to 1.2 MB on a path that
+holds about 0.4 MB (20 Mbit/s × 40 ms plus 200 packets, derived): PRS 6 of 12, losing 692 to 1 772 packets over the jump, J1 1.07
+to 1.26 s; E 9 of 11, losing 380 to 5 424, J1 1.12 to 2.14 s. Outside them J1 is 0.68 to 0.75 s (PRS) and 0.75 to 0.85 s (E).
+Under E the exact frame of the slice left is acknowledged only at +0.8 to +2.2 s, after J1: it is still sent during the jump
+whenever the jump's frames have nothing queued (waiting on their losses), and E sends 1.0 to 8.6 thousand packets over the jump
+against PRS's 0.9 to 3.2 thousand; PRS has stopped that frame (its key `stopOnLeave`). In 4 of E's bursts 49 ends before 48.
+*Reading* (theory): the tail is the loss burst, made longer by the exact frame still sent on the jump's connection; that
+frame goes on because E never stops an exact frame on leaving, which is E's build, not one connection's.
+
+**The check, pre-registered here before its first visit** (not counted): arm **ES**, E with `stopOnLeave` (the exact frame's
+ask cancelled and its stream stopped once the reader leaves its slice, as PRS; on E's tree two lines: the view worker's exact
+client passes `cancel` to the view's downloader as `N + i`, and that downloader's exact ask treats a cancel as no failure),
+against E and PRS, LOSS XJ, 12 rounds interleaved, rows `rows/tail-check-1224.jsonl`. *Predictions:* if stopping the left frame
+removes E's tail, ES's J1 and packets over the jump fall to PRS's (its bursts' J1 about 1.1 to 1.3 s, none past 1.4 s) while
+E's stay; if ES keeps E's tail, the cause is the burst on one connection and stopping is not the fix. *Leads to:* the first
+makes the fix E's exact frame stopped on leaving, with its tests and mutants, and LOSS's J1 rerun pre-registered on this page;
+the second writes the burst as the reason.
+
 ## For the owner
 
 You asked whether one downloader could win on simplicity once a tie counts as a win. It was built as you would ship it, in

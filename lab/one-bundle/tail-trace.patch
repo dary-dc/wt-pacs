@@ -1,5 +1,5 @@
 diff --git a/client/transport/downloader.js b/client/transport/downloader.js
-index df8b936f6..862f54517 100644
+index df8b936f6..a9fd404fd 100644
 --- a/client/transport/downloader.js
 +++ b/client/transport/downloader.js
 @@ -11,6 +11,7 @@ let TransportSession = null;
@@ -18,8 +18,12 @@ index df8b936f6..862f54517 100644
    rec.stamps.wireMs = lastByteAt - Math.max(rec.stamps.ask, since);
    rec.stamps.mediaReads = session?.stats().mediaReads;
    inHand(index, rec, frame.bytes);
-@@ -797,6 +799,7 @@ async function askExact(index) {
-   const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
+@@ -794,9 +796,10 @@ async function askExact(index) {
+   const d = exact.decoder;
+   const stamps = { ask: now(), lastByte: 0, dispatched: 0, decodeStart: 0, decodeEnd: 0 };
+   const s = await live();
+-  const frame = await requestOnce(s, index).catch((e) => void fail(index, String(e?.message ?? e), s.stats().closed));
++  const frame = await requestOnce(s, index).catch((e) => void (e?.name !== "FrameCancelledError" && fail(index, String(e?.message ?? e), s.stats().closed)));
    if (!frame) return;
    stamps.lastByte = stamps.dispatched = now();
 +  stamps.head = globalThis.__heads.get(index);
@@ -58,11 +62,41 @@ index 1c2f7ffdb..a9c5f73cc 100644
        this.#timeDecode(info);
        if (info.exact !== true) failed = info.exact === false ? `not exact: ${info.reason}` : "the exact series has no digest for this frame";
        else if (this.#asked.get(i) === slice) {
+diff --git a/client/view/view-worker.js b/client/view/view-worker.js
+index 5d1b2cef4..06236d8da 100644
+--- a/client/view/view-worker.js
++++ b/client/view/view-worker.js
+@@ -132,7 +132,7 @@ const CALLS = {
+   exactOnView: ({ exact }) => {
+     downloader.postMessage({ kind: "exact", ...exact });
+     const { client } = controller;
+-    controller.exactClient = { requestFrame: (i) => client.requestFrame(exact.from + i), check() {}, close() {} };
++    controller.exactClient = { requestFrame: (i) => client.requestFrame(exact.from + i), cancel: (i) => client.cancel(exact.from + i), check() {}, close() {} };
+   },
+   repaint: () => controller.repaint(),
+   valueAt: ({ x, y }) => controller.valueAt(x, y),
 diff --git a/lab/exact-pauses/run.mjs b/lab/exact-pauses/run.mjs
-index b8eb10c96..0578a4de6 100644
+index b8eb10c96..20187c2c2 100644
 --- a/lab/exact-pauses/run.mjs
 +++ b/lab/exact-pauses/run.mjs
-@@ -123,7 +123,7 @@ function watch() {
+@@ -36,6 +36,7 @@ const ARMS = {
+   PK: { pause: "keep", cwnd: false },
+   C: { pause: null, cwnd: false, one: true },
+   E: { pause: null, cwnd: false, exact: true },
++  ES: { pause: null, cwnd: false, exact: true, stopOnLeave: true },
+ };
+ const ARMS_ASKED = env.ARMS?.split(",");
+ // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
+@@ -85,7 +86,7 @@ const certArgs = ["--cert-pem", path.join(TREE, "server/dev-cert/cert.pem"), "--
+ const LOG = { lossy: path.join(RUN, "lossy.log"), cwnd: path.join(RUN, "cwnd.log"), exact: path.join(RUN, "exact.log"), entries: path.join(RUN, "entries.log") };
+ const PORT = { lossy: 4433, cwnd: 4435, entries: 4437 };
+ const ONE_ID = env.ONE_ID || `${EXACT}-one`;
+-const E = ARMS_ASKED?.includes("E") ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
++const E = ARMS_ASKED?.some((a) => ARMS[a]?.exact) ? [[4437, ONE_ID, "entries", ["--exact-from", String(N)]]] : [];
+ const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-follows-cwnd"]], [4434, EXACT, "exact", []], ...E].map(([port, id, name, extra]) =>
+   run("taskset", ["-c", "0-2", env.SERVER_BIN ?? path.join(TREE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, `${id}.sbnd`), ...certArgs, ...extra],
+     TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug,series_server::transport::server=debug" }));
+@@ -123,7 +124,7 @@ function watch() {
      set(fn) {
        d.set.call(this, fn && function (e) {
          const m = e.data;
@@ -71,7 +105,7 @@ index b8eb10c96..0578a4de6 100644
          return fn.call(this, e);
        });
      },
-@@ -159,8 +159,15 @@ function serialSend(text) {
+@@ -159,8 +160,15 @@ function serialSend(text) {
    const out = { asks: {}, held: [], dataBlocked: null };
    for (const line of text.replace(/\x1b\[[0-9;]*m/g, "").split("\n")) {
      const t = Date.parse(line.slice(0, 27));
@@ -88,7 +122,16 @@ index b8eb10c96..0578a4de6 100644
      const h = line.match(/write held the loop frame=(\d+) ms=([\d.]+) cwnd=(\d+) rtt_us=(\d+) data_blocked=(\d+)/);
      if (h) out.held.push({ t, frame: +h[1], ms: +h[2], cwnd: +h[3], rttUs: +h[4], dataBlocked: +h[5] });
      const b = line.match(/data_blocked=(\d+)/);
-@@ -220,7 +227,7 @@ async function visit(label, form, { preset, cell }) {
+@@ -187,7 +195,7 @@ async function visit(label, form, { preset, cell }) {
+   try {
+     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+     await page.addInitScript(watch);
+-    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause, ...(arm.stopOnLeave && { stopOnLeave: true }) } : arm.exact ? { oneDownloader: true } : {}));
++    const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause, ...(arm.stopOnLeave && { stopOnLeave: true }) } : arm.exact ? { oneDownloader: true, ...(arm.stopOnLeave && { stopOnLeave: true }) } : {}));
+     await page.goto(`http://127.0.0.1:9700/?view=worker&preset=${preset}&opts=${opts}`, { waitUntil: "commit" });
+     const first = await page.waitForFunction(() => {
+       const e = globalThis.__events ?? [];
+@@ -220,7 +228,7 @@ async function visit(label, form, { preset, cell }) {
          const x = jumpAt === null && e.find((v) => v.type === "shown" && v.exact === true && v.t >= press);
          if (x) return { pressDelay: Math.round(press - start), press, xMs: x.t - press, xFrame: x.i };
          const j = jumpAt !== null && e.find((v) => v.type === "shown" && v.i === jumpTo && v.t >= jumpAt);
@@ -97,7 +140,7 @@ index b8eb10c96..0578a4de6 100644
          const bad = e.find((v) => v.type === "failed" && v.t >= press);
          if (bad) return { error: `${bad.scope}: ${bad.reason}` };
          if (performance.now() - press > 60000) return { error: `no ${jumpAt === null ? "exact" : "jump"} paint in 60 s` };
-@@ -253,7 +260,8 @@ async function visit(label, form, { preset, cell }) {
+@@ -253,7 +261,8 @@ async function visit(label, form, { preset, cell }) {
    row.server = server;
    row.void = /VOID/.test(tally);
    row.udp = tally.match(/udp :\d+ [^\n]*/g)?.slice(-2);

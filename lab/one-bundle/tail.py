@@ -38,7 +38,7 @@ def visit(row):
         "head48": round(f.get(48, {}).get("head", float("nan"))),
         "last48": round(f.get(48, {}).get("lastByte", float("nan"))),
         "last49": round(f.get(49, {}).get("lastByte", float("nan"))),
-        "exact_acked": [round(acked[w["frame"]]["t"] - at) if w["frame"] in acked else None for w in exact],
+        "exact_acked_or_stopped": [round(acked[w["frame"]]["t"] - at) if w["frame"] in acked else None for w in exact],
         "view_before_49": [i for i in view if f[i]["lastByte"] < f.get(49, {}).get("lastByte", 0)],
         "ranks": {i: serial["asks"][str(i)].get("priority") for i in (48, 49, 40, 41) if str(i) in serial["asks"]},
     }
