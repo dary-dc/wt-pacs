@@ -22,7 +22,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **An idle viewer's session** (2026-12-24, `claude/idle-session-redial`): the trial cores' one loop moved to
   `native_client::view::sessions`, dialling again only when the want is not empty; keep-alive tied on the emulator
   ([`../native/evidence/idle-session-redial.md`](../native/evidence/idle-session-redial.md)). Its blind review next.
-* **The window's idle session** (2026-12-24, `claude/window-idle-session`, from `claude/idle-session-redial`): the
+* **The window's idle session** (2026-12-24, `claude/window-idle-session`, PR 815, from `claude/idle-session-redial`): the
   desktop window's downloader, `native_client::view::redialling`, dials again once the want is not empty; it exited
   after an idle timeout ([`../native/evidence/idle-session-redial.md`](../native/evidence/idle-session-redial.md)
   §The desktop window). Its blind review next.
