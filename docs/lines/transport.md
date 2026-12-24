@@ -93,7 +93,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **BBR's clock at the start** (2026-12-24, draft #785 into the release): #744's and #775's patches as one, both tests; against
   the release, first image ~200 ms sooner, more bytes sent: not recommended as is
   ([`../transport/evidence/bbr-clock-at-start.md`](../transport/evidence/bbr-clock-at-start.md) §5); the telemetry test reads Startup, merge-tree gate green.
-  Under `bbr-bound` (§7–§8, 12-24, run branch `claude/bbr-start-for-release-run`): the extra bytes shrink but stay; the patch waits for T1.
+  Under `bbr-bound` (§8): the extra bytes shrink but stay; the patch waits for T1.
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
 
