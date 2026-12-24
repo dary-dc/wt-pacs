@@ -6,7 +6,7 @@ POST /visit-report, text/plain body                         answer  kept
 {"schema":4,"from":"user","visit":"v1"}                      204     yes
 {"schema":4,"from":"automated","visit":"v2"}                 204     no
 {"schema":5,"from":"user"}                                   204     no
-{"from":"user","schema":4,"visit":"v3"}  (fields reordered)  204     yes   (today's regex keeps none of these)
+{"from":"user","schema":4,"visit":"v3"}  (fields reordered)  204     yes   (today's regex does not keep it)
 not json                                                     204     no
 {"schema":4,"x":"a"*17000}  (over 16 KiB)                    413     no
 GET /visit-report                                            404     -
