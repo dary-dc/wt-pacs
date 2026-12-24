@@ -139,7 +139,7 @@ def fast():
 
 
 def the_schedule():
-    """Each block holds every condition once, each round's arms are all four, and the seed alone fixes both orders."""
+    """Each block holds every condition once, each round runs every arm, and the seed alone fixes both orders."""
     plan = phone.schedule(7, 12)
     blocks = [{(e["ask"], e["always_on"]) for e in plan if e["block"] == b} for b in range(12)]
     check(len(plan) == 48 and all(b == set(phone.CONDITIONS) for b in blocks), "12 blocks of the four conditions, 48 rounds")
@@ -150,10 +150,15 @@ def the_schedule():
 
 def the_first_version_arms():
     """D1 and E-os run the switch client as the first version's emulated trial runs its make-before-break and its move
-    (docs/native/evidence/first-version.md §5), on the OS's signal, so the phone reads the version that would ship."""
+    (docs/native/evidence/first-version.md §5), on the OS's signal, so the phone reads the version that would ship;
+    E-os-ka is E-os and its keep-alive only, bound to the phone's networks as E-os is."""
     os_signal = ["--trigger", "os"]
     check(phone.ARMS["D1"] == first_version.ARMS["make-before-break"] + os_signal, f"D1 is make-before-break ({phone.ARMS['D1']})")
     check(phone.ARMS["E-os"] == first_version.ARMS["move"] + os_signal, f"E-os is the move ({phone.ARMS['E-os']})")
+    keep_alive = ["--keep-alive-ms", str(phone.KEEP_ALIVE_MS)]
+    check(phone.ARMS["E-os-ka"] == phone.ARMS["E-os"] + keep_alive, f"E-os-ka is E-os and the keep-alive ({phone.ARMS['E-os-ka']})")
+    check(0 < phone.KEEP_ALIVE_MS < 30_000 and phone.PACE_MS < phone.KEEP_ALIVE_MS, "the keep-alive above the pace, under the idle timeout")
+    check("E-os-ka" in phone.BOUND and "E-os" in phone.BOUND, "E-os-ka bound as E-os is")
 
 
 def a_cut_schedule():
@@ -193,7 +198,8 @@ def a_whole_run():
         phone.SETTLE_EXTRA_S = 0.0
         out, after, clients = rows(tmp), state(tmp), [c for c in calls(tmp) if c[0].endswith("switch-client")]
     cycles = [r for r in out if r["event"] == "cycle"]
-    check(code == 0 and len(clients) == 17 and len(cycles) == 17, f"16 cycles and one rerun ({len(clients)} client runs)")
+    each = len(phone.CONDITIONS) * len(phone.ARMS)
+    check(code == 0 and len(clients) == each + 1 == len(cycles), f"{each} cycles and one rerun ({len(clients)} client runs)")
     reruns = [r for r in cycles if r["attempt"] == 2]
     check(len(reruns) == 1 and reruns[0]["ask"] == "fill" and reruns[0]["straddles"], f"the fill that missed ran once more and counted ({reruns})")
     flags = {(r["arm"], r["ask"], r["always_on"]): r["flags"] for r in cycles}

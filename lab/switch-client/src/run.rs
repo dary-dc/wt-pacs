@@ -71,6 +71,7 @@ struct Run<'a> {
     /// The later of the last media read and the write of the oldest owed ask; the silence counts from it.
     quiet_since: Instant,
     udp_rx: u64,
+    pings: u64,
     switches: Vec<Switch>,
     switched: UnboundedSender<(Instant, String)>,
 }
@@ -82,7 +83,8 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
     let authority = args.url.strip_prefix("https://").context("the URL is not https://")?.trim_end_matches('/');
     let server = tokio::net::lookup_host(authority).await?.next().context("no address for the URL")?;
     let host = authority.rsplit_once(':').map_or(authority, |(h, _)| h).trim_matches(['[', ']']).to_string();
-    let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt)?;
+    let keep_alive = args.keep_alive_ms.map(Duration::from_millis);
+    let config = wire::client_config(cert_hash(&args.cert_sha256)?, args.zero_rtt, keep_alive)?;
     let path = route(server, args.network).context("no route to the server")?;
     let (cpu_rows, mut cpu) = unbounded_channel();
     tokio::spawn(cpu_each_second(rows.start, cpu_rows));
@@ -125,6 +127,7 @@ pub async fn run(args: &Args, mut rows: Rows, mut signals: UnboundedReceiver<Sig
         in_flight: HashMap::new(),
         quiet_since: Instant::now(),
         udp_rx: 0,
+        pings: 0,
         switches: args.switch.clone(),
         switched,
     };
@@ -273,7 +276,7 @@ impl Run<'_> {
         let Some(old) = self.old.take() else { return };
         self.rows.row(Instant::now(), "close", None, None, &format!("conn={}", old.conn));
         old.session.connection.close(0u32.into(), b"moved");
-        self.udp_rx += old.session.connection.stats().udp_rx.bytes;
+        self.tally(&old.session.connection);
         let paid = |f: &u32| self.frames.has(*f) || self.refused.contains(f);
         let owed: Vec<u32> = old.owed.into_iter().filter(|f| !paid(f)).collect();
         for frame in owed {
@@ -361,7 +364,7 @@ impl Run<'_> {
             return self.rows.row(started, "move", None, None, &format!("socket={}", self.sockets));
         }
         if let Some(old) = self.redial(started).await {
-            self.udp_rx += old.connection.stats().udp_rx.bytes;
+            self.tally(&old.connection);
             let owed: Vec<u32> = self.owed_frames().collect();
             self.ask_again(owed).await;
             self.path = next;
@@ -447,9 +450,17 @@ impl Run<'_> {
         }
     }
 
+    /// A connection left behind adds to the `end` row's sums.
+    fn tally(&mut self, left: &quinn::Connection) {
+        let stats = left.stats();
+        self.udp_rx += stats.udp_rx.bytes;
+        self.pings += stats.frame_tx.ping;
+    }
+
     fn end(&mut self, why: &str) {
-        let udp_rx = self.udp_rx + self.session.connection.stats().udp_rx.bytes;
-        let note = format!("{why} twice={} udp_rx={udp_rx} conns={}", self.frames.twice, self.conn + 1);
+        let stats = self.session.connection.stats();
+        let (udp_rx, pings) = (self.udp_rx + stats.udp_rx.bytes, self.pings + stats.frame_tx.ping);
+        let note = format!("{why} twice={} udp_rx={udp_rx} pings={pings} conns={}", self.frames.twice, self.conn + 1);
         self.rows.row(Instant::now(), "end", None, None, &note);
     }
 }
@@ -864,6 +875,20 @@ mod tests {
 
     /// Under the OS trigger, an rtnetlink message after which the route still leaves from the same address moves
     /// nothing.
+    /// With `--keep-alive-ms` under the reader's pace, a connection silent between asks sends a PING in each of its
+    /// three silences beyond the loss probes' PINGs a run without it sends.
+    #[tokio::test]
+    async fn a_keep_alive_pings_a_silent_connection() {
+        let slow = ["--ask", "pace", "--frames", "0-3", "--pace-ms", "600", "--mode", "migrate"];
+        let pings = |rows: &[Row]| {
+            let end = &rows[the(rows, "end", "done")].note;
+            end.split(' ').find_map(|f| f.strip_prefix("pings=")).unwrap().parse::<u64>().unwrap()
+        };
+        let kept = rows_of(4, 1000, &[&slow[..], &["--keep-alive-ms", "100"]].concat(), Then::Nothing).await;
+        let plain = rows_of(4, 1000, &slow, Then::Nothing).await;
+        assert!(pings(&kept) >= pings(&plain) + 3, "{}\n{}", log(&kept), log(&plain));
+    }
+
     #[tokio::test]
     async fn a_netlink_message_that_keeps_the_source_moves_nothing() {
         let rows = rows_of(40, 1 << 20, &[&FILL[..], &["--mode", "migrate"]].concat(), Then::Netlink).await;

@@ -28,7 +28,9 @@ ARMS = {
     "E-os": ["--mode", "migrate", "--trigger", "os"],
     "E-err": ["--mode", "migrate", "--trigger", "stall"],
 }
-BOUND = ("D1", "E-os", "E-err")
+KEEP_ALIVE_MS = 1500  # docs/native/evidence/native-migration.md §5.3: above the pace and a round trip, under 30 s idle
+ARMS["E-os-ka"] = ARMS["E-os"] + ["--keep-alive-ms", str(KEEP_ALIVE_MS)]
+BOUND = ("D1", "E-os", "E-err", "E-os-ka")
 PACE_MS = 937
 WIFI_OFF_MS, WIFI_ON_MS = 8000, 20000
 SETTLE_MAX_S, SETTLE_EXTRA_S = 60.0, 10.0
