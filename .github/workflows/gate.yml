@@ -250,17 +250,19 @@ jobs:
           echo "one reader: $(cat "$held"); another reader: $other; the first reader's 17th: $past"
           kill "$reader"
           [ "$(cat "$held")" = "opened=16 refused=0" ] && [ "$other" = "opened=1 refused=0" ] && [ "$past" = "opened=0 refused=1" ]
-      # deploy/README.md §Visit reports: kept unless VISIT_REPORTS=0, and kept across the web container made anew.
+      # deploy/README.md §Visit reports: kept by the server unless VISIT_REPORTS=0, on a supplied certificate, across the server made anew.
       - name: Telemetry offered and kept by default, neither at VISIT_REPORTS=0; an automated visit never, a team's marked
         run: |
-          up() { STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d --wait "$@"; }
-          lines='docker compose -f deploy/compose.yml exec -T web cat /reports/visits.log'
-          check() { NODE_PATH="$(npm root -g)" node client/viewer/telemetry-check.mjs --url http://127.0.0.1:8765/ --series grey --lines "$lines" "$@"; }
+          T="$RUNNER_TEMP/tls"
+          up() { STUDIES="$RUNNER_TEMP/studies" SERIES=grey EVERY_SERIES=1 TLS_DIR="$T" docker compose -f deploy/compose.yml up -d --wait "$@"; }
+          lines='docker compose -f deploy/compose.yml exec -T server sh -c "cat /reports/visits-*.log"'
+          spki=$(openssl x509 -in "$T/cert.pem" -pubkey -noout | openssl pkey -pubin -outform der | openssl dgst -sha256 -binary | base64)
+          check() { CHROME_ARGS="--ignore-certificate-errors-spki-list=$spki" NODE_PATH="$(npm root -g)" node client/viewer/telemetry-check.mjs --url https://127.0.0.1/ --series grey --lines "$lines" "$@"; }
           up
           check --kept 1
           kept=$(eval "$lines" | wc -l)
-          up --force-recreate web
-          [ "$(eval "$lines" | wc -l)" = "$kept" ] && [ "$kept" -ge 2 ] || { echo "::error::$kept lines before the web container was made anew, not kept after"; exit 1; }
+          up --force-recreate server
+          [ "$(eval "$lines" | wc -l)" = "$kept" ] && [ "$kept" -ge 2 ] || { echo "::error::$kept lines before the server was made anew, not kept after"; exit 1; }
           # Made anew, its rate limits start fresh for the next four sends.
           check --kept 1 --who
           kept=$(eval "$lines" | wc -l)
