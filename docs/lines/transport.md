@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-24 (#750; #763; #812; the metrics page); 2026-12-23 (#779, #781); 2026-12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+Last verified 2026-12-24 (#750, #763, #812); 2026-12-23 (#779, #781); 2026-12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -9,7 +9,7 @@ T1–T11 rests on) and [`../design/wire.md`](../design/wire.md); the bytes, [`..
 
 ## Plan
 
-Not written: it comes from the owner's design session (worker-usage.md N2); its input is the open items below.
+Not written: the owner's design session's (worker-usage.md N2), from the open items below.
 
 ## Goal
 
