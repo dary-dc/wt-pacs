@@ -1,0 +1,18 @@
+diff --git a/lab/switch-client/src/run.rs b/lab/switch-client/src/run.rs
+index 5c8476307..b50e861cd 100644
+--- a/lab/switch-client/src/run.rs
++++ b/lab/switch-client/src/run.rs
+@@ -538,7 +538,12 @@ mod tests {
+         let port_arg = port.to_string();
+         let args = ["s", "--series", &series, "--port", &port_arg, "--bind", "127.0.0.1", "--raw-quic", "--cert-pem", &cert];
+         let config = Server::parse_from([&args[..], &["--key-pem", &key]].concat()).serve;
+-        tokio::spawn(series_server::run_server(config, std::future::pending()));
++        println!("PORT {} serve {port}", std::process::id());
++        tokio::spawn(async move {
++            if let Err(err) = series_server::run_server(config, std::future::pending()).await {
++                println!("BINDFAIL {} {port} {err:#}", std::process::id());
++            }
++        });
+         let hash = identity.certificate_chain().as_slice()[0].hash();
+         let hex: String = hash.as_ref().iter().map(|b| format!("{b:02x}")).collect();
+         (([127, 0, 0, 1], port).into(), hex, bundle)
