@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:59 UTC
-heartbeat: 2026-12-24 06:02 UTC
+heartbeat: 2026-12-24 06:03 UTC
 by: WpXAVErv
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ or fix rows with their reviews.
 
 ## Resume
 
+2026-12-24 06:03 UTC: Port tree 6204ea562 read (one markClosed line + 1d6f2eec4's); run 51518750435 success, verdict.py port recomputes verdict.jsonl identically, 6/6 painted exact once; native has one dial (main.rs:127). m1: the run branch's 'went whole into the dead link (1.000)' contradicts 88b308072's retraction on claude/app-change-frame-owed (merges clean). Next: gate --brief --quick on claude/truncated-frame-owed 915c790df (already on release-v0's tip), log to /tmp/wt-ledger/docs/queue/TRUNCATED-FRAME-OWED-REVIEW/gate.log.
 2026-12-24 06:02 UTC: Claims rerun: downloader test passes, 3 downloader mutants fail it; clause passes ts and ws (wasm not built here), ws markClosed removed fails it, a ts markClosed on a cut fails it. Next: port branch 6204ea562 diff, run 51518750435 rows recomputed, native claim, type-check, merge onto release-v0 + gate --quick.
 2026-12-24 05:59 UTC: claimed. Next: the brief.
 
