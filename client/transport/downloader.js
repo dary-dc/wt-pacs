@@ -525,7 +525,7 @@ function sendWant(wire) {
   for (const i of wire) if (!records.has(i)) record(i, "fill", now());
   for (const i of wire) wanted.add(i);
   const ep = epoch;
-  const order = ranges(wire.filter((i) => !session.arriving.has(i)));
+  const order = ranges(cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
   session.want(order, (f) => ep === epoch && arrived(f.frameIndex, f), (i, reason) => ep === epoch && !lost() && wanted.has(i) && fail(i, reason));
   tally({ op: "want", order });
   wantSent = { session, frames: wire };

@@ -2652,7 +2652,7 @@ async function aWantOnWireIsRangesLessWhatIsArriving() {
   };
   const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // want-on-wire`;
   await import("./downloader.js?want-on-wire");
-  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: true } } });
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, wantOnWire: "lessArriving" } } });
   await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
   const sent = async (n) => {
     for (let k = 0; k < 100 && wants.length < n; k++) await new Promise((r) => setTimeout(r, 10));
