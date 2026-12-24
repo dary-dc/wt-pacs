@@ -24,8 +24,8 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **The server bound before it serves** (2026-12-24, `claude/server-bound-address`, draft PR into `claude/release-v0`):
   `BoundServer::bind` then `serve`; `--port 0` read back, so the native client's and the switch-client's test servers no
-  longer probe a port; `series-probe`'s test reads the port from the banner. The server's own test fixture still probes:
-  its fix row is queued.
+  longer probe a port; `series-probe`'s test reads the port from the banner. The server's own tests bind port 0 and dial the port read
+  back (2026-12-24, `claude/server-test-ports` on top of it, draft PR into `claude/server-bound-address`).
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
