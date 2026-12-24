@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-24 02:56 UTC
-heartbeat: 2026-12-24 02:56 UTC
+heartbeat: 2026-12-24 02:58 UTC
 by: HXJSYPen
-outputs: (none yet)
+outputs: claude/release-main-by-pr-checks-review (scratch runs)
 
 ## Plan
 
@@ -19,6 +19,7 @@ Ends "ready to merge: branch, commit" or fix rows.
 
 ## Resume
 
+2026-12-24 02:58 UTC: Claims 1 rerun: runs 51484885518, 51487864040, 51488012578 read as the fix states; trees equal. Pushed scratch claude/release-main-by-pr-checks-review: A bda765e12 (all legs), B f35efdad2 (docs only), C b1d647bfb (parts exit 1). Next: read their runs (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/release-main-by-pr-checks-review), then findings, line-doc check, done.
 2026-12-24 02:56 UTC: claimed. Next: the brief.
 
 ## Result
