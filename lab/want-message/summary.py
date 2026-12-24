@@ -27,7 +27,9 @@ rows = [json.loads(line) for line in open(sys.argv[1])]
 cells = defaultdict(lambda: defaultdict(list))
 bad = defaultdict(int)
 for r in rows:
-    if r.get("error") or r.get("void") or not r.get("written"):
+    # A tally of fewer bytes than the downloader took is another session's.
+    if r.get("error") or r.get("void") or not r.get("written") or len(r["written"]) > 1 \
+            or r["written"][0]["bytes"] < r["telemetry"]["arrivals"]["bytes"]:
         bad[(r["link"], r["cell"], r["arm"])] += 1
         continue
     cells[(r["link"], r["cell"])][r["arm"]].append(measures(r))
