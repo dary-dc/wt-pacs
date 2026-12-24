@@ -62,6 +62,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | ONE-DOWNLOADER-RECOUNT-REVIEW | 12-23 23:48 | ONE-DOWNLOADER-RECOUNT done | blind, §Reviews | 12-28 12:00 |
 | BBR-START-FOR-RELEASE (the coordinating session, 12-23) | 12-23 23:48 | — | `claude/bbr-start-for-release`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | BBR-START-FOR-RELEASE-REVIEW | 12-23 23:48 | BBR-START-FOR-RELEASE done | blind, §Reviews; not merged | 12-28 12:00 |
+| BBR-START-FOR-RELEASE-FIX (found by BBR-START-FOR-RELEASE-REVIEW, 12-24) | 12-24 01:05 | — | `claude/bbr-start-for-release`, PR 785 updated | 12-27 12:00 |
+| BBR-START-FOR-RELEASE-FIX-REVIEW | 12-24 01:05 | BBR-START-FOR-RELEASE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | BBR-START-UNDER-BOUND (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 02:45 | — | `claude/bbr-start-for-release-run`, rows and the page's new section on `claude/bbr-start-for-release` | 12-28 12:00 |
 | BBR-START-UNDER-BOUND-REVIEW | 12-24 02:45 | BBR-START-UNDER-BOUND done | blind, §Reviews | 12-29 12:00 |
 | PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 12-24) | 12-24 01:30 | — | `claude/patch-apply-silent-fix`, a draft PR into `claude/release-v0` | 12-28 12:00 |
@@ -5314,6 +5316,22 @@ Checked by: the unpatched build fails the test. In the Result: the gain and the 
 ### BBR-START-FOR-RELEASE-REVIEW
 
 Blind, §Reviews.
+
+### BBR-START-FOR-RELEASE-FIX (found by BBR-START-FOR-RELEASE-REVIEW, 2026-12-24)
+
+*Plan.* Appended by BBR-START-FOR-RELEASE-REVIEW (B1, `docs/queue/BBR-START-FOR-RELEASE-REVIEW/findings.md`): CI's gate on the
+merge tree (`claude/release-bbr-start-for-release` 48b786e10, run 51476328867) is red in `gate (lab)`:
+`server/telemetry/src/cc_trace.rs` `a_batch_writes_the_inner_window_and_mode` asserts mode `ProbeRtt` at the first batch, which
+is the pause the patch removes; it now reads `Startup`. Decided: the test keeps its claim (a traced BBR writes the inner window and
+its mode) and asserts `Startup`, its doc's clause "quinn's BBR enters ProbeRtt at its first batch" goes; nothing else in the crate
+changes. Optional, each its own commit: m1 (the design's theory clause names Startup's overshoot starting sooner). *Checked by:*
+`cargo test -p cc-classify -p server-telemetry` green; the test fails with the patch dropped from `patch_crate.sh`'s list (mutant);
+the fix merged onto `claude/release-v0`'s tip and pushed to `claude/release-bbr-start-for-release`, CI's gate read on that commit,
+every job green.
+
+### BBR-START-FOR-RELEASE-FIX-REVIEW
+
+Blind, §Reviews: CI's gate on the merge tree read, every job; the mutant redone. Ends "ready to merge: branch, commit" or fix rows.
 
 ### PATCH-APPLY-SILENT-FIX (found by BBR-START-FOR-RELEASE, 2026-12-24)
 

@@ -33,6 +33,16 @@ Blind review of PR 785 (`claude/bbr-start-for-release` 3fb8b6850 into `claude/re
 9. **Simpler form**: looked for. Reading the unset stamp as not expired instead would never enter ProbeRtt (quinn sets the
    stamp only on entering it); the two-line patch is the least that gives the behaviour.
 
+## Blocker
+
+* **B1.** CI's gate on the merge tree (run 51476328867 at 48b786e10) is red in `gate (lab)` alone (parts, deploy, product,
+  native green): `cargo test -p cc-classify -p server-telemetry` fails
+  `server/telemetry/src/cc_trace.rs:268` `a_batch_writes_the_inner_window_and_mode`, `left: String("Startup")`,
+  `right: "ProbeRtt"`. The test asserts the unpatched pause at the first batch (its doc: "quinn's BBR enters ProbeRtt at its
+  first batch, before it has an estimate"); with the patch the mode is Startup, which is the patch working. The row's gate ran
+  the touched steps only, and this crate's tests are not among the steps it named. Fix row: BBR-START-FOR-RELEASE-FIX, then
+  its review.
+
 ## Minors (no fix row, §Rules of this file: gathered at the end)
 
 * m1. `docs/transport/design.md`'s new Open line keeps "Theory: … changes nothing after it" beside the measured extra bytes,
@@ -46,4 +56,4 @@ Blind review of PR 785 (`claude/bbr-start-for-release` 3fb8b6850 into `claude/re
 `gate.sh --quick --no-browser` stops at its prerequisites here (the WASM client is not built; no tool installed); the
 steps it would run for these paths were run by hand (comment budget ok; line docs within 12 288; links: 3 unresolved,
 all in files this PR does not touch; server tests both features). CI's gate on the merge tree:
-`claude/release-bbr-start-for-release` 48b786e10, run 51476328867.
+`claude/release-bbr-start-for-release` 48b786e10, run 51476328867: red, B1.
