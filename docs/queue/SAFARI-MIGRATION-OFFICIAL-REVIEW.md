@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:19 UTC
-heartbeat: 2026-12-24 23:20 UTC
+heartbeat: 2026-12-24 23:22 UTC
 by: SxYnFpHL
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows (FIX and its REVIEW) appended 
 
 ## Resume
 
+2026-12-24 23:22 UTC: 2026-12-24 23:45 UTC: quotes refetched (all 8 Apple quotes, MPST, 26.4 notes, 26.5-27.4 notes, bug 300124, NetworkTransportSessionCocoa.mm) all verbatim; lead missed: forum threads 794613/795547/795553 (WKWebView vs multipath, a bare 'No.' of unknown author), unreadable here. Next: scratch-merge checks, CI run, findings.
 2026-12-24 23:20 UTC: 2026-12-24 23:24 UTC: plan pushed; read PR 843's diff (§6, design.md line, line doc). Next: refetch every §6 quote (WWDC21 10094, WWDC22 10078, WWDC25 250, tech talk 111378, MultipathServiceType page, Safari 26.4 notes, WebKit bug 300124, chromestatus), then links/budget on a scratch merge, CI run.
 2026-12-24 23:19 UTC: claimed. Next: the brief.
 
