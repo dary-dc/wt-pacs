@@ -76,8 +76,7 @@ $D down                              # stop; `restart: unless-stopped` brings bo
 
 ### Why each step
 
-* **The host's network for the transport** (the owner's decision, 2026-12-01): `compose.host.yml` puts `server` (and
-  `exact`) on it, binding `PUBLISH_ADDR` itself, with the WebSocket on (`--websocket`), so no userspace hop sits on the
+* **The host's network for the transport** (the owner's decision, 2026-12-01): `compose.host.yml` puts `server` on it, binding `PUBLISH_ADDR` itself, with the WebSocket on (`--websocket`), so no userspace hop sits on the
   data path ([`../docs/transport/network-mode.md`](../docs/transport/network-mode.md)). Without the override the ports
   are published as before. `web` is published either way: 443 for the page, and 8765, plain HTTP, which a phone cannot
   use (WebTransport needs a secure page) and which, published like 443, the firewall does not close (below).
@@ -101,7 +100,7 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   Docker starts instead, as the lab host does (`docs/design/lab-host.md` §6). `deploy/host-setup.sh` opens both, with 443
   (harmless where it opens itself) and 80, which certbot's own listener needs, not a container's.
 * **The lab host keeps `lab/host/deploy.sh`** apart from `deploy/deploy.sh`: its modes choose the compose files, the
-  `-dev` tags and the exact server per run, and a rollback there would let a measuring row time the commit before
+  `-dev` tags and the path sampler per run, and a rollback there would let a measuring row time the commit before
   instead of failing; the pull-by-commit is the one shared step, three lines.
 * **One certificate for the page and the sessions.** `TLS_DIR` is mounted into `web` and, at `/supplied`, into each
   server, which then pins no hash: the browser verifies the chain, as it must for a WebSocket. It must come from an
@@ -280,8 +279,7 @@ reload of a new certificate, and a reader on a real link across the restart.
 and nginx has no QUIC upstream, so the browser dials it directly, as in development. No data-path number can
 move because of anything here. The WebSocket fallback is on in both modes (`--websocket`): published, nginx tunnels it on
 443; with `compose.host.yml` the browser dials the server's own TCP 4433 (§The WebSocket on 443). A page
-chooses it with `?client=ws` (an optimal-quality series' exact frames too, so `exact` needs the flag as well, and keeps its
-own TCP 4434), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
+chooses it with `?client=ws` (an optimal-quality series' exact frames too, from the same server), and only on a certificate the browser trusts: a WebSocket cannot pin the dev
 certificate's hash ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client). UDP 4433 offers `h3` alone: the paused native client's
 `wt-pacs/1` needs `--raw-quic`, which nothing here passes ([`../docs/WIRE.md`](../docs/WIRE.md) §The raw QUIC mapping).
 
@@ -390,15 +388,8 @@ PUBLISH_ADDR=203.0.113.7 WT_URL=https://203.0.113.7:4433/ WS_URL=wss://203.0.113
   STUDIES=... SERIES=... docker compose -f deploy/compose.yml up -d     # https://203.0.113.7/
 ```
 
-An optimal-quality series ([`../client/README.md`](../client/README.md) §Optimal quality, exact on request) is
-served with its exact series, by a second server on 4434 under the `pair` profile; both series are in `STUDIES`, and
-`EXACT_SERIES` is the id the optimal-quality series' metadata names as `exactSeries` (web refuses to start otherwise):
-
-```bash
-STUDIES=... SERIES=dbts_a1-q8-g8-cut EXACT_SERIES=dbts_a1 docker compose -f deploy/compose.yml --profile pair up -d
-```
-
-Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
+An optimal-quality series ([`../client/README.md`](../client/README.md) §Optimal quality, exact on request) and its
+exact series are served by the one server under `EVERY_SERIES=1` (§Several series below), both in `STUDIES`.
 
 **Several series.** With `EVERY_SERIES=1` one server serves every `<id>.sbnd` of `STUDIES` that has its
 `<id>.metadata.json`: `/` lists them all and the page opens one by `?series=<id>`, with a link back to the list
@@ -410,7 +401,7 @@ Off this host, add `EXACT_WT_URL=https://203.0.113.7:4434/` beside `WT_URL`.
 `metadata.json` and `dev-transport.json`, and `index.json`, every file readable by the web container's user; nginx
 answers `/series/<id>/metadata`, `/wt/<id>/dev-transport.json` and `/series/index.json` from there and nothing else of
 it, and serves the list at `/` while `index.json` is there. An AV1 view's exact and level
-series are served by the same server, so neither `--profile pair` nor `EXACT_SERIES` is needed:
+series are served by the same server:
 
 ```bash
 STUDIES=... SERIES=dbts_b1-q8-g8 EVERY_SERIES=1 docker compose -f deploy/compose.yml up -d   # http://127.0.0.1:8765/
@@ -423,14 +414,12 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | --- | --- | --- |
 | `STUDIES` | `../fixtures/us_cine_smoke` | the host directory mounted read-only at `/studies` in both containers |
 | `SERIES` | `us_cine_smoke` | the series served: `$STUDIES/$SERIES.sbnd` and `$SERIES.metadata.json` |
-| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443, UDP 4433 and 4434 (UDP and TCP) are published on; with `compose.host.yml`, the address the servers bind |
+| `PUBLISH_ADDR` | `127.0.0.1` | the address 8765, 443 and UDP 4433 are published on; with `compose.host.yml`, the address the server binds |
 | `WT_URL` | `https://127.0.0.1:4433/` | the address the transport file tells the browser to dial, and an origin besides the page's that web's policy lets it connect to |
 | `WT_PORT` | `4433` | `443`: the browser dials UDP 443, sent to the server's 4433 by the host's firewall; read by `host-setup.sh`, which writes `WT_URL` from it (§The transport on UDP 443) |
 | `WS_URL` | `wss://127.0.0.1/` | published mode: the WebSocket's base, through nginx's 443, written as each transport file's `ws_url` (§The WebSocket on 443); with `compose.host.yml`, `deploy/.env`'s: `wss://$DOMAIN:4433/` from host-setup.sh's `WT_PORT=443`, else empty |
 | `EVERY_SERIES` | none | `1`: every series of `STUDIES` from one server, by `?series=<id>` (§Several series) |
-| `EXACT_SERIES` | none | with `--profile pair`, the exact series of the optimal-quality `SERIES`, served by the `exact` service on 4434 |
-| `EXACT_WT_URL` | `https://127.0.0.1:4434/` | the `exact` service's `WT_URL`, the second origin web's policy names when `EXACT_SERIES` is set |
-| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for each server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and each server mints its own; present, 8765 answers inside web's container alone |
+| `TLS_DIR` | `./no-tls` (none) | `cert.pem` (the chain) and `key.pem`, for the page and, at `/supplied`, for the server's sessions, which then pin no hash; it must name `WT_URL`'s host. Absent, web speaks HTTP on 8765 alone and the server mints its own; present, 8765 answers inside web's container alone |
 | `TLS_PORT` | `443` | the host port published for web's 443 |
 | `RESTART_AFTER` | `9d` | with no `TLS_DIR`, the server exits after this and is restarted with a new certificate; a supplied certificate runs with no timer |
 | `CLIENT` | `ts` | the client the page loads, `ts` or `wasm`, named in the transport file; a restart switches it ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §Choosing the client) |
@@ -438,7 +427,7 @@ checks the start's files and the server's arguments, and `check_equivalence.sh -
 | `REGISTRY` | `docker.io/library` | where the pinned base images are pulled from: a mirror serves the same digests |
 | `MEMLOCK` | `67108864` (64 MiB) | the server's locked-memory limit, soft and hard, which its rings are charged to (§Container settings) |
 | `NOFILE` | `65535` | the server's open-file limit, soft and hard; a ring holds one (two until row 250) |
-| `SERVER_CPUS` | `2` | the cores each server container may use, a CPU quota (§Container settings, *A CPU limit*) |
+| `SERVER_CPUS` | `2` | the cores the server container may use, a CPU quota (§Container settings, *A CPU limit*) |
 | `BUILD_CA` | `/dev/null` (none) | the CA of a TLS-inspecting proxy the build must go through, a build secret |
 
 ### With podman, rootless
@@ -632,8 +621,7 @@ default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-in
 connect-src 'self' ${WT_ORIGINS}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
 ```
 
-`WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, and `EXACT_WT_URL`'s when
-`EXACT_SERIES` is set; each also as `wss:`, which `?client=ws` dials on the server's own port: Chromium (Playwright's 1.63 build, 2026-12-02)
+`WT_ORIGINS` is `WT_URL`'s scheme, host and port, which the page dials over WebTransport, also as `wss:`, which `?client=ws` dials on the server's own port: Chromium (Playwright's 1.63 build, 2026-12-02)
 refused `wss://h:p/` under `connect-src https://h:p` and allowed it with `wss://h:p` listed (measured). Through nginx, published,
 the WebSocket is the page's own host and port, which `'self'` admits (the gate's deploy job, 2026-12-07).
 `'unsafe-eval'` is the decoders' glue, evaluated through `new Function` (`client/decode/wasm-glue.js`), and lets
@@ -649,17 +637,17 @@ never a frame; nothing in the deployment changes for that (the owner, 2026-12-15
 
 `check_equivalence.sh [STUDIES SERIES]` runs `dev-server.py` and the web image side by side, given the same studies
 and the same transport files, `SERIES` served as the exact series of an optimal-quality series made from its
-metadata. It checks five things:
+metadata, both by id from the one server's `--root` tree. It checks five things:
 
 * status, the three isolation headers, content type, `Cache-Control` and body bytes are equal on every path the
-  viewer loads (13, the exact series' metadata and transport file among them);
-* 22 paths that must not be served are 404: the lab and its viewer parameters, the fixtures, the checkout, a study's
-  bundle, the transport directory, the pair's paths under another series' id, and the files of `client/` the page does not load (the check pages, a test, a
+  viewer loads (21, both series' metadata and transport files by id among them);
+* 26 paths that must not be served are 404: the lab and its viewer parameters, the fixtures, the checkout, a study's
+  bundle, the transport directory, and the files of `client/` the page does not load (the check pages, a test, a
   TypeScript and a Rust source, two build scripts, the WASM client's manifest and its package's, a README);
 * the WASM client's glue and `.wasm`, built in the image and so not compared with the tree's, answer 200 with the
   isolation headers, as `text/javascript` and `application/wasm` (`--local` serves the tree's build);
 * gzip on a module, the WASM and the metadata;
-* the policy on the page and on the downloader's script, connecting to both servers of the pair, and the dev host's on the page
+* the policy on the page and on the downloader's script, connecting to the one server, and the dev host's on the page
   equal to it but for `connect-src`;
 * `Server` carries no version.
 

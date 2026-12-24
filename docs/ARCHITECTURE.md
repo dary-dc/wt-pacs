@@ -45,14 +45,12 @@ flowchart LR
     plan --> read["read path: preadv2(RWF_NOWAIT), misses to spawn_blocking;<br/>tiles: an io_uring ring of depth 4 on first miss"]
     read --> pool["frame pool (64 spare buffers kept for reuse)"] --> link["link: head, then body, on a uni stream of its own, asks ranked first"]
   end
-  srvx["series-server :4434, the exact HTJ2K series (a second process)"]
   disk[("ROOT/&lt;study&gt;/&lt;series&gt;.sbnd")] --> read
-  disk --> srvx
   ws["--websocket: the same bytes over TLS on the same TCP port (off by default)"] -.-> srv
 ```
 
-The two series of a pair are **two independent `series-server` processes** (`deploy/compose.yml`: `server` on 4433,
-`exact` on 4434); only the metadata's `exactSeries` links them, and the page's `checkPair` refuses a pair not of the
+The two series of a pair are **two series of one `--root` server** (`EVERY_SERIES`, `deploy/README.md` §Several
+series), each named by its own transport file; only the metadata's `exactSeries` links them, and the page's `checkPair` refuses a pair not of the
 same source. The server sends no manifest: the page fetches the metadata from the static host. Streams only, no
 datagrams; a frame is copied once, page cache into a pooled buffer, which quinn holds until acknowledged (WIRE §The
 send path). No measured cost of the read path or the receiver's steps is in these documents.
@@ -400,7 +398,7 @@ At `1fdb51eb`, checked again at `9be698166` and at `abc59e2c7` (2026-12-06, rows
 | 4 | *(closed 2026-12-06: `design.md` marks the rule decided and not built)* `design.md` §Rules: "at most K frames dispatched and unacked (credits)" | no credit count in the code: two outstanding a decoder (`perDecoder`), the slot freed at the decoder's `done`; the store's ack only ends the downloader's record |
 | 5 | `server.rs` line 1: "No server-side ask queue" | the planner keeps up to `ASKS_AHEAD` = 8 asks in hand (`planner.rs`); the line means no reordering queue (`reject-server-ordering.md`) and should say so |
 | 6 | *(closed 2026-12-22: `end_session` retired, refused by name)* WIRE §FoD messages lists `end_session` as a client message | WIRE's own text says no client sends it; the server still handles it |
-| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two processes and two sessions; the pair exists only in the metadata and the page's check |
+| 7 | §The product: "a frame comes whole from its exact HTJ2K series" reads as one service | two sessions, one per series (one server since the deploy's pair is served under `--root`); the pair exists only in the metadata and the page's check |
 | 8 | *(corrected 2026-12-06)* §The viewer: "frames stay in memory on the page by default" | and the want stops at the 256 MiB window (`controller.js` `want`), so a larger series is never whole in the tab's memory; since PR 458 a frame let go is read from the cache |
 
 ## The product

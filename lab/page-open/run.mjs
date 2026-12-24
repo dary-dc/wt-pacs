@@ -250,7 +250,7 @@ function releaseNginx() {
     .replace("alias /srv/wt-pacs/wt/dev-transport.json", `alias ${CFG}`)
     .replace(/\/srv\/wt-pacs/g, ROOT)
     .replace("/etc/nginx/mime.types", `${NGINX}/etc/nginx/mime.types`)
-    .replace(/\$\{SERIES\}/g, "us_cine_smoke").replace(/\$\{EXACT_SERIES\}/g, "")
+    .replace(/\$\{SERIES\}/g, "us_cine_smoke")
     .replace("${WT_ORIGINS}", ["static", "alt", "h3", "wt"].map((n) => `https://${n}.test:*`).join(" "))
     .replace("${VISIT_REPORT}", "").replace("${WEBSOCKET}", "")
     // The downloader's inline script is not 'self': the policy goes, as h3-host sent none.

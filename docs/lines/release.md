@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-24 (§In flight; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-24 (§In flight, one server for a pair added; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE (`git show 71550b59b:docs/lines/release.md`), each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -79,6 +79,12 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 join stopping its downloader, on `claude/exact-connect-worker` (2026-12-22, draft PR 662 into PR 634's branch), its review owed.
 
 ## In flight
+
+* **One server for a pair** (2026-12-24, `claude/one-server-pair`, a draft PR into `claude/release-v0`): the deploy's
+  `exact` service, its volume, the `pair` profile, the `EXACT_*` variables and nginx's exact locations removed; a pair is
+  the one `--root` server under `EVERY_SERIES`. Design: `claude/simplify-search-1224:docs/proposals/next-simplifications.md`
+  §3 item 3. Owed: CI's gate (the container could not build the WASM client), `check_equivalence.sh` against nginx with
+  its mutation, R5's nginx arm run once; then its review. Cross-cut: PR 795 (the `exact` service's reports).
 
 * **The reviewed work gathered again** (2026-12-23, `claude/release-gather-2` over `19b9465fa`): PRs at their reviewed commits
   (fixes that change no default, tests, CI, lab tools, evidence), some as documents only; out, each default or reader-facing
