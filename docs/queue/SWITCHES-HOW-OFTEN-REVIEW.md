@@ -17,6 +17,7 @@ Findings in `docs/queue/SWITCHES-HOW-OFTEN-REVIEW/findings.md`: blockers append 
 
 ## Resume
 
+2026-12-24 03:57 UTC: Checked: switch_cases.py table reproduces; quotes found but N18's word and RFC 8981's section; L10 daytime figures omitted; scratch merge: line docs and comment budget ok. Next: findings.md, then done.
 2026-12-24 03:57 UTC: Checked: switch_cases.py table reproduces; RFC, OpenAlex, R16, G19, A17, F20, M-S quotes found; L10 decoded (daytime figures omitted); scratch merge onto claude/native-first-version: line docs and comment budget ok. Next: findings.md in docs/queue/SWITCHES-HOW-OFTEN-REVIEW/, then done.
 2026-12-24 03:52 UTC: claimed. Next: the brief.
 
