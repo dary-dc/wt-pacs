@@ -1,8 +1,8 @@
-state: started
+state: blocked
 started: 2026-12-24 15:33 UTC
-heartbeat: 2026-12-24 15:37 UTC
+heartbeat: 2026-12-24 15:43 UTC
 by: XCZgEJGC
-outputs: (none yet)
+outputs: claude/visit-records-switches 59ecae3d8, PR 798 updated
 
 ## Resume
 
@@ -13,3 +13,10 @@ outputs: (none yet)
 2026-12-24 15:33 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blocked on the gate alone: the work is pushed (`claude/visit-records-switches` 59ecae3d8, PR 798 updated). The CI gate does not run on this branch, and pushing a `claude/release-*` mirror branch to start it was refused (auto mode, "destructive or unwanted"). The local gate stops at its prerequisite: wasm-pack is absent and, by rule, not installed. Log: `docs/queue/REPORT-ASKS-AGAIN/gate.log`.
+Done: `claude/release-v0` merged in (560854414). Nine conflicts resolved toward #795. The server's `reports.rs` keeps schema 1 to 6 and refuses an automated 6 and any 7. nginx's and the dev host's receivers are gone. New words and key (7b2d5e46a). ADR §7 records the decision (dated); §8 quotes the new words.
+Checked, run here (measured, this container): the telemetry tests pass (19). 4 mutants killed: the old key kept, the steps' no dropped, an old yes honoured, no answer read as no. cargo test: 181 + 13 passed. Every client/viewer test passes, as do viewer_cells_test and the comment budget. Not run here: the browser checks, decoders and absence checks.
+The words exactly as shown: "Send telemetry to this server when you leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The telemetry box in the bar turns it off." Buttons: Send, Don't send.
+In plain words: the page now says that the report includes when the connection dropped or changed and what kind of network it was. Anyone who said Send before is asked again and sends nothing until they answer. Anyone who said Don't send stays at Don't send. The choice is now kept under a new name in the browser (`wt-pacs.telemetry-breaks`). I added "or another kind" to the brief's "Wi-Fi or mobile" because the report also records ethernet, bluetooth and similar types.
+Owner: either allow the push of `claude/release-asks-again-798` (the 798 tip, which starts CI's gate), or let REPORT-ASKS-AGAIN-REVIEW run the gate on the merged tree.
