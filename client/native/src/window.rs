@@ -145,7 +145,11 @@ struct Series {
 }
 
 fn series(m: &Value) -> Result<(Series, f64, f64)> {
-    let int = |k: &str| m[k].as_u64().map(|v| v as u32).with_context(|| format!("metadata {k}"));
+    let int = |k: &str| {
+        m[k].as_u64()
+            .map(|v| v as u32)
+            .with_context(|| format!("metadata {k}"))
+    };
     let photometric = match m["photometric"].as_str().unwrap_or("MONOCHROME2") {
         "MONOCHROME1" => Photometric::Monochrome1,
         "MONOCHROME2" => Photometric::Monochrome2,
@@ -193,8 +197,17 @@ impl Gpu {
     }
 
     fn paint(&mut self, s: &Series, look: &Look, pixels: &[u8]) -> Result<()> {
-        let frame = Frame { pixels, width: s.width, height: s.height, bits: s.bits, components: s.components, signed: s.signed };
-        let (wgpu::CurrentSurfaceTexture::Success(texture) | wgpu::CurrentSurfaceTexture::Suboptimal(texture)) = self.surface.get_current_texture() else {
+        let frame = Frame {
+            pixels,
+            width: s.width,
+            height: s.height,
+            bits: s.bits,
+            components: s.components,
+            signed: s.signed,
+        };
+        let (wgpu::CurrentSurfaceTexture::Success(texture)
+        | wgpu::CurrentSurfaceTexture::Suboptimal(texture)) = self.surface.get_current_texture()
+        else {
             self.surface.configure(&self.painter.device, &self.config);
             return Ok(());
         };
@@ -211,7 +224,16 @@ impl Gpu {
             std::fs::write(dir.join(format!("{n:03}.rgba")), rgba)?;
             std::fs::write(dir.join(format!("{n:03}.raw")), pixels)?;
             let (width, height) = (self.config.width, self.config.height);
-            let exact = format!("{:?}", exact(pixels, self.digests.as_ref().and_then(|d| d.get(look.current).copied()))).to_lowercase();
+            let exact = format!(
+                "{:?}",
+                exact(
+                    pixels,
+                    self.digests
+                        .as_ref()
+                        .and_then(|d| d.get(look.current).copied())
+                )
+            )
+            .to_lowercase();
             let cell = json!({ "frame": look.current, "exact": exact, "center": look.center, "windowWidth": look.width, "fit": look.fit, "width": width, "height": height, "dpr": dpr });
             std::fs::write(dir.join(format!("{n:03}.json")), cell.to_string())?;
         }
@@ -219,8 +241,12 @@ impl Gpu {
         self.painter.queue.present(texture);
         if self.stamp {
             let (drained, wait) = std::sync::mpsc::channel();
-            self.painter.queue.on_submitted_work_done(move || drained.send(()).unwrap_or(()));
-            self.painter.device.poll(wgpu::PollType::wait_indefinitely())?;
+            self.painter
+                .queue
+                .on_submitted_work_done(move || drained.send(()).unwrap_or(()));
+            self.painter
+                .device
+                .poll(wgpu::PollType::wait_indefinitely())?;
             wait.recv()?;
             println!("painted frame={} at_ms={:.3}", look.current, since_start());
         }
@@ -265,8 +291,20 @@ impl Look {
             invert: false,
             slope: s.slope,
             intercept: s.intercept,
-            voi: Some(Voi { center: self.center, width: self.width, function: s.function }),
-            view: View { fit: self.fit, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
+            voi: Some(Voi {
+                center: self.center,
+                width: self.width,
+                function: s.function,
+            }),
+            view: View {
+                fit: self.fit,
+                zoom: 1.0,
+                pan_x: 0.0,
+                pan_y: 0.0,
+                rotate: 0,
+                flip_h: false,
+                flip_v: false,
+            },
         }
     }
 }
@@ -315,15 +353,25 @@ impl App {
 
     /// False when the frame shown is not held.
     fn paint(&mut self) -> Result<bool> {
-        let (Some(gpu), Some(Some(pixels))) = (&mut self.gpu, self.frames.get(self.look.current)) else { return Ok(false) };
+        let (Some(gpu), Some(Some(pixels))) = (&mut self.gpu, self.frames.get(self.look.current))
+        else {
+            return Ok(false);
+        };
         gpu.paint(&self.series, &self.look, pixels)?;
         Ok(true)
     }
 
     fn cine(&mut self) -> Result<()> {
-        let Some((slot, frame, passed)) = self.cine.as_mut().and_then(|c| c.tick(Instant::now())) else { return Ok(()) };
+        let Some((slot, frame, passed)) = self.cine.as_mut().and_then(|c| c.tick(Instant::now()))
+        else {
+            return Ok(());
+        };
         self.look.current = frame;
-        let on_time = self.paint()? && self.cine.as_ref().is_some_and(|c| c.on_time(slot, Instant::now()));
+        let on_time = self.paint()?
+            && self
+                .cine
+                .as_ref()
+                .is_some_and(|c| c.on_time(slot, Instant::now()));
         count::cine(u64::from(on_time), passed + u64::from(!on_time));
         Ok(())
     }
@@ -332,7 +380,13 @@ impl App {
     /// paints, the steps from a thread of their own.
     fn lab(&mut self) -> Result<()> {
         let (a, now) = (&self.args, Instant::now());
-        self.busy = (a.busy_ui_ms > 0).then(|| Busy::new(now, Duration::from_millis(a.busy_every_ms), Duration::from_millis(a.busy_ui_ms)));
+        self.busy = (a.busy_ui_ms > 0).then(|| {
+            Busy::new(
+                now,
+                Duration::from_millis(a.busy_every_ms),
+                Duration::from_millis(a.busy_ui_ms),
+            )
+        });
         if self.view.is_none() {
             self.cine = a.cine_hz.map(|hz| Cine::new(hz, self.series.count, now));
         }
@@ -349,34 +403,58 @@ impl App {
                 Box::new(move || drop(proxy.send_event(Sent::now(Note::Step))))
             }
         };
-        let (n, every, stamp) = (a.steps, Duration::from_millis(a.step_every_ms), a.stamp_painted);
-        std::thread::Builder::new().name("steps".into()).spawn(move || {
-            for _ in 0..n {
-                std::thread::sleep(every);
-                stamp_step(stamp);
-                step();
-            }
-        })?;
+        let (n, every, stamp) = (
+            a.steps,
+            Duration::from_millis(a.step_every_ms),
+            a.stamp_painted,
+        );
+        std::thread::Builder::new()
+            .name("steps".into())
+            .spawn(move || {
+                for _ in 0..n {
+                    std::thread::sleep(every);
+                    stamp_step(stamp);
+                    step();
+                }
+            })?;
         Ok(())
     }
 
     fn open(&mut self, event_loop: &ActiveEventLoop) -> Result<Gpu> {
-        let attributes = Window::default_attributes().with_title("wt-pacs").with_inner_size(winit::dpi::LogicalSize::new(512, 384));
+        let attributes = Window::default_attributes()
+            .with_title("wt-pacs")
+            .with_inner_size(winit::dpi::LogicalSize::new(512, 384));
         let window = Arc::new(event_loop.create_window(attributes)?);
         let surface = self.instance.create_surface(window.clone())?;
-        let options = wgpu::RequestAdapterOptions { compatible_surface: Some(&surface), ..Default::default() };
-        let adapter = pollster::block_on(self.instance.request_adapter(&options)).context("no wgpu adapter for the window")?;
+        let options = wgpu::RequestAdapterOptions {
+            compatible_surface: Some(&surface),
+            ..Default::default()
+        };
+        let adapter = pollster::block_on(self.instance.request_adapter(&options))
+            .context("no wgpu adapter for the window")?;
         let caps = surface.get_capabilities(&adapter);
-        let unorm = [wgpu::TextureFormat::Rgba8Unorm, wgpu::TextureFormat::Bgra8Unorm];
-        let format = *caps.formats.iter().find(|f| unorm.contains(f)).context("the surface offers no 8-bit unorm format")?;
+        let unorm = [
+            wgpu::TextureFormat::Rgba8Unorm,
+            wgpu::TextureFormat::Bgra8Unorm,
+        ];
+        let format = *caps
+            .formats
+            .iter()
+            .find(|f| unorm.contains(f))
+            .context("the surface offers no 8-bit unorm format")?;
         let size = window.inner_size();
-        let mut config = surface.get_default_config(&adapter, size.width.max(1), size.height.max(1)).context("the surface fits no adapter")?;
+        let mut config = surface
+            .get_default_config(&adapter, size.width.max(1), size.height.max(1))
+            .context("the surface fits no adapter")?;
         config.format = format;
         config.usage |= caps.usages & wgpu::TextureUsages::COPY_SRC;
         // The core thread receives between paints, so its present must not wait for a vblank: README §The single core.
         let never_waits = [wgpu::PresentMode::Mailbox, wgpu::PresentMode::Immediate];
         config.present_mode = match self.args.paint_thread {
-            PaintThread::Core => *never_waits.iter().find(|m| caps.present_modes.contains(m)).context("the surface has no present that never waits")?,
+            PaintThread::Core => *never_waits
+                .iter()
+                .find(|m| caps.present_modes.contains(m))
+                .context("the surface has no present that never waits")?,
             _ => wgpu::PresentMode::Fifo,
         };
         if self.args.check.is_some() && !config.usage.contains(wgpu::TextureUsages::COPY_SRC) {
@@ -384,9 +462,25 @@ impl App {
         }
         let painter = Painter::on(&adapter, format)?;
         surface.configure(&painter.device, &config);
-        println!("renderer {} surface {format:?} present {:?} paint_thread {:?}", painter.renderer, config.present_mode, self.args.paint_thread);
-        let (check, digests, stamp) = (self.args.check.clone(), digests(&self.metadata)?, self.args.stamp_painted);
-        Ok(Gpu { window, surface, config, painter, check, painted: 0, digests, stamp })
+        println!(
+            "renderer {} surface {format:?} present {:?} paint_thread {:?}",
+            painter.renderer, config.present_mode, self.args.paint_thread
+        );
+        let (check, digests, stamp) = (
+            self.args.check.clone(),
+            digests(&self.metadata)?,
+            self.args.stamp_painted,
+        );
+        Ok(Gpu {
+            window,
+            surface,
+            config,
+            painter,
+            check,
+            painted: 0,
+            digests,
+            stamp,
+        })
     }
 
     /// A view or core paint thread: the decoders, then the downloader and the view on their thread or threads.
@@ -394,23 +488,57 @@ impl App {
         let a = &self.args;
         let cache = match &a.cache {
             Some(root) => {
-                let cache = Cache::open(root, a.series.as_deref().unwrap_or_default(), a.version.as_deref().unwrap_or_default())?;
-                Some(Arc::new(cache.slow_writes(Duration::from_millis(a.cache_write_delay_ms))))
+                let cache = Cache::open(
+                    root,
+                    a.series.as_deref().unwrap_or_default(),
+                    a.version.as_deref().unwrap_or_default(),
+                )?;
+                Some(Arc::new(
+                    cache.slow_writes(Duration::from_millis(a.cache_write_delay_ms)),
+                ))
             }
             None => None,
         };
-        let n = a.decoders.unwrap_or_else(|| std::thread::available_parallelism().map_or(3, |c| c.get().min(3)));
-        println!("decoders={n} credits={} budget={} asks={} cache={}", a.credits, a.budget, a.asks, a.cache.as_ref().map_or("none".into(), |c| c.display().to_string()));
+        let n = a
+            .decoders
+            .unwrap_or_else(|| std::thread::available_parallelism().map_or(3, |c| c.get().min(3)));
+        println!(
+            "decoders={n} credits={} budget={} asks={} cache={}",
+            a.credits,
+            a.budget,
+            a.asks,
+            a.cache
+                .as_ref()
+                .map_or("none".into(), |c| c.display().to_string())
+        );
         let (intents, inbox) = mpsc::unbounded_channel();
         let (want, wanted) = watch::channel(Vec::new());
         let (jobs, queued) = mpsc::channel(a.credits);
         let (decoded, frames) = mpsc::channel(a.credits);
         let (done, finished) = mpsc::unbounded_channel();
-        decoders(n, &self.metadata, digests(&self.metadata)?, cache.clone(), queued, decoded, done)?;
+        decoders(
+            n,
+            &self.metadata,
+            digests(&self.metadata)?,
+            cache.clone(),
+            queued,
+            decoded,
+            done,
+        )?;
         let s = &self.series;
-        let frame_bytes = (s.width * s.height * s.components) as usize * if s.bits > 8 { 2 } else { 1 };
+        let frame_bytes =
+            (s.width * s.height * s.components) as usize * if s.bits > 8 { 2 } else { 1 };
         let cine = a.cine_hz.map(|hz| Cine::new(hz, s.count, Instant::now()));
-        let view = Viewer { gpu, series: s.clone(), look: self.look, store: Store::new(a.budget), frame_bytes, want, notes: self.proxy.clone(), cine };
+        let view = Viewer {
+            gpu,
+            series: s.clone(),
+            look: self.look,
+            store: Store::new(a.budget),
+            frame_bytes,
+            want,
+            notes: self.proxy.clone(),
+            cine,
+        };
         let (url, hash, asks) = (a.url.clone(), cert_hash(&a.cert_sha256)?, a.asks);
         let downloading = async move {
             let session = dial_bounded(&url, hash, &Windows::default(), 1).await?;
@@ -418,7 +546,9 @@ impl App {
         };
         let viewing = view.run(inbox, frames);
         match a.paint_thread {
-            PaintThread::Core => on_thread("core", async { tokio::try_join!(downloading, viewing).map(|_| ()) })?,
+            PaintThread::Core => on_thread("core", async {
+                tokio::try_join!(downloading, viewing).map(|_| ())
+            })?,
             _ => {
                 on_thread("downloader", downloading)?;
                 on_thread("view", viewing)?;
@@ -431,13 +561,17 @@ impl App {
 
 /// A thread running `work` on a runtime of its own; an error ends the process, as the UI paint thread's loader does.
 fn on_thread(name: &str, work: impl Future<Output = Result<()>> + Send + 'static) -> Result<()> {
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build()?;
-    std::thread::Builder::new().name(name.into()).spawn(move || {
-        if let Err(e) = runtime.block_on(work) {
-            eprintln!("{e:#}");
-            std::process::exit(1);
-        }
-    })?;
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?;
+    std::thread::Builder::new()
+        .name(name.into())
+        .spawn(move || {
+            if let Err(e) = runtime.block_on(work) {
+                eprintln!("{e:#}");
+                std::process::exit(1);
+            }
+        })?;
     Ok(())
 }
 
@@ -454,7 +588,11 @@ struct Viewer {
 }
 
 impl Viewer {
-    async fn run(mut self, mut inbox: mpsc::UnboundedReceiver<Sent<Intent>>, mut frames: mpsc::Receiver<Sent<Decoded>>) -> Result<()> {
+    async fn run(
+        mut self,
+        mut inbox: mpsc::UnboundedReceiver<Sent<Intent>>,
+        mut frames: mpsc::Receiver<Sent<Decoded>>,
+    ) -> Result<()> {
         self.ask();
         loop {
             tokio::select! {
@@ -491,26 +629,43 @@ impl Viewer {
 
     /// The want replaced: the frames the budget holds around the current one, less those held.
     fn ask(&self) {
-        let want = self.store.want(self.look.current as u32, self.series.count as u32, self.frame_bytes);
-        self.want.send_if_modified(|old| *old != want && {
-            *old = want;
-            true
+        let want = self.store.want(
+            self.look.current as u32,
+            self.series.count as u32,
+            self.frame_bytes,
+        );
+        self.want.send_if_modified(|old| {
+            *old != want && {
+                *old = want;
+                true
+            }
         });
     }
 
     /// False when the frame shown is not held.
     fn paint(&mut self) -> Result<bool> {
-        let Some(pixels) = self.store.get(self.look.current as u32) else { return Ok(false) };
+        let Some(pixels) = self.store.get(self.look.current as u32) else {
+            return Ok(false);
+        };
         self.gpu.paint(&self.series, &self.look, pixels)?;
-        let _ = self.notes.send_event(Sent::now(Note::Shown(self.look.current as u32)));
+        let _ = self
+            .notes
+            .send_event(Sent::now(Note::Shown(self.look.current as u32)));
         Ok(true)
     }
 
     fn cine(&mut self) -> Result<()> {
-        let Some((slot, frame, passed)) = self.cine.as_mut().and_then(|c| c.tick(Instant::now())) else { return Ok(()) };
+        let Some((slot, frame, passed)) = self.cine.as_mut().and_then(|c| c.tick(Instant::now()))
+        else {
+            return Ok(());
+        };
         self.look.current = frame;
         self.ask();
-        let on_time = self.paint()? && self.cine.as_ref().is_some_and(|c| c.on_time(slot, Instant::now()));
+        let on_time = self.paint()?
+            && self
+                .cine
+                .as_ref()
+                .is_some_and(|c| c.on_time(slot, Instant::now()));
         count::cine(u64::from(on_time), passed + u64::from(!on_time));
         Ok(())
     }
@@ -525,13 +680,15 @@ impl ApplicationHandler<Sent<Note>> for App {
         if self.gpu.is_some() || self.view.is_some() {
             return;
         }
-        let opened = self.open(event_loop).and_then(|gpu| match self.args.paint_thread {
-            PaintThread::Ui => {
-                self.gpu = Some(gpu);
-                Ok(())
-            }
-            _ => self.start(gpu),
-        });
+        let opened = self
+            .open(event_loop)
+            .and_then(|gpu| match self.args.paint_thread {
+                PaintThread::Ui => {
+                    self.gpu = Some(gpu);
+                    Ok(())
+                }
+                _ => self.start(gpu),
+            });
         if let Err(e) = opened.and_then(|()| self.lab()) {
             eprintln!("{e:#}");
             event_loop.exit();
@@ -546,7 +703,13 @@ impl ApplicationHandler<Sent<Note>> for App {
             eprintln!("{e:#}");
             event_loop.exit();
         }
-        let next = [self.busy.as_ref().map(Busy::next), self.cine.as_ref().map(Cine::next)].into_iter().flatten().min();
+        let next = [
+            self.busy.as_ref().map(Busy::next),
+            self.cine.as_ref().map(Cine::next),
+        ]
+        .into_iter()
+        .flatten()
+        .min();
         event_loop.set_control_flow(next.map_or(ControlFlow::Wait, ControlFlow::WaitUntil));
     }
 
@@ -590,21 +753,33 @@ impl ApplicationHandler<Sent<Note>> for App {
                     event_loop.exit();
                 }
             }
-            WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => match event.logical_key {
-                Key::Named(NamedKey::ArrowRight | NamedKey::ArrowDown) => self.step(1),
-                Key::Named(NamedKey::ArrowLeft | NamedKey::ArrowUp) => self.step(-1),
-                Key::Character(c) if c.eq_ignore_ascii_case("f") => self.input(Intent::Fit),
-                Key::Named(NamedKey::Escape) => event_loop.exit(),
-                _ => {}
-            },
+            WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
+                match event.logical_key {
+                    Key::Named(NamedKey::ArrowRight | NamedKey::ArrowDown) => self.step(1),
+                    Key::Named(NamedKey::ArrowLeft | NamedKey::ArrowUp) => self.step(-1),
+                    Key::Character(c) if c.eq_ignore_ascii_case("f") => self.input(Intent::Fit),
+                    Key::Named(NamedKey::Escape) => event_loop.exit(),
+                    _ => {}
+                }
+            }
             WindowEvent::MouseWheel { delta, .. } => {
                 let y = match delta {
                     MouseScrollDelta::LineDelta(_, y) => y as f64,
                     MouseScrollDelta::PixelDelta(p) => p.y,
                 };
-                self.step(if y < 0.0 { 1 } else if y > 0.0 { -1 } else { 0 });
+                self.step(if y < 0.0 {
+                    1
+                } else if y > 0.0 {
+                    -1
+                } else {
+                    0
+                });
             }
-            WindowEvent::MouseInput { state, button: MouseButton::Left, .. } => self.held = state == ElementState::Pressed,
+            WindowEvent::MouseInput {
+                state,
+                button: MouseButton::Left,
+                ..
+            } => self.held = state == ElementState::Pressed,
             WindowEvent::CursorMoved { position, .. } => {
                 if let (true, Some((x, y))) = (self.held, self.cursor) {
                     self.input(Intent::Drag(position.x - x, position.y - y));
@@ -618,23 +793,51 @@ impl ApplicationHandler<Sent<Note>> for App {
 
 /// Fills the series and hands each frame on once decoded; a frame that is not exact is never painted.
 /// With a cache, each frame's write and both fsyncs run before its hand-off, as the branches merged it.
-async fn load(args: Args, metadata: String, count: usize, proxy: EventLoopProxy<Sent<Note>>) -> Result<()> {
+async fn load(
+    args: Args,
+    metadata: String,
+    count: usize,
+    proxy: EventLoopProxy<Sent<Note>>,
+) -> Result<()> {
     let digests = digests(&metadata)?;
     let mut decoder = Decoder::new(&metadata)?;
     let cache = match &args.cache {
         Some(root) => {
-            let cache = Cache::open(root, args.series.as_deref().unwrap_or_default(), args.version.as_deref().unwrap_or_default())?;
+            let cache = Cache::open(
+                root,
+                args.series.as_deref().unwrap_or_default(),
+                args.version.as_deref().unwrap_or_default(),
+            )?;
             Some(cache.slow_writes(Duration::from_millis(args.cache_write_delay_ms)))
         }
         None => None,
     };
-    let mut session = dial(&args.url, cert_hash(&args.cert_sha256)?, &Windows::default()).await?;
+    let mut session = dial(
+        &args.url,
+        cert_hash(&args.cert_sha256)?,
+        &Windows::default(),
+    )
+    .await?;
     session.fill(0, count as u32 - 1).await?;
     for _ in 0..count {
-        match session.next().await.context("the session ended with frames owed")?? {
+        match session
+            .next()
+            .await
+            .context("the session ended with frames owed")??
+        {
             Event::Frame { index, body, .. } => {
                 count::copy(index, decoder.copies());
-                let checked = decoder.decode(&body).map(|s| (exact(&s, digests.as_ref().and_then(|d| d.get(index as usize).copied())), s));
+                let checked = decoder.decode(&body).map(|s| {
+                    (
+                        exact(
+                            &s,
+                            digests
+                                .as_ref()
+                                .and_then(|d| d.get(index as usize).copied()),
+                        ),
+                        s,
+                    )
+                });
                 match checked {
                     Ok((Exact::False, _)) => println!("frame={index} exact=false"),
                     Ok((e, samples)) => {
@@ -656,17 +859,25 @@ async fn load(args: Args, metadata: String, count: usize, proxy: EventLoopProxy<
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let bundle = std::fs::File::open(&args.bundle).with_context(|| format!("open {}", args.bundle.display()))?;
+    let bundle = std::fs::File::open(&args.bundle)
+        .with_context(|| format!("open {}", args.bundle.display()))?;
     let metadata = series_bundle::read_layout(&bundle)?.metadata;
     let (series, center, width) = series(&serde_json::from_str(&metadata)?)?;
     let event_loop = EventLoop::with_user_event().build()?;
-    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle_from_env(Box::new(event_loop.owned_display_handle())));
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle_from_env(
+        Box::new(event_loop.owned_display_handle()),
+    ));
     let proxy = event_loop.create_proxy();
     let mut app = App {
         instance,
         frames: vec![None; series.count],
         series,
-        look: Look { current: 0, center, width, fit: false },
+        look: Look {
+            current: 0,
+            center,
+            width,
+            fit: false,
+        },
         cursor: None,
         held: false,
         gpu: None,

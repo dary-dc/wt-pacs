@@ -19,8 +19,20 @@ struct Shape {
 type Decode = unsafe extern "C" fn(*const u8, usize, *mut i32, usize, *mut Shape) -> c_int;
 
 extern "C" {
-    fn av1_decode(unit: *const u8, len: usize, out: *mut i32, cap: usize, shape: *mut Shape) -> c_int;
-    fn htj2k_decode(codestream: *const u8, len: usize, out: *mut i32, cap: usize, shape: *mut Shape) -> c_int;
+    fn av1_decode(
+        unit: *const u8,
+        len: usize,
+        out: *mut i32,
+        cap: usize,
+        shape: *mut Shape,
+    ) -> c_int;
+    fn htj2k_decode(
+        codestream: *const u8,
+        len: usize,
+        out: *mut i32,
+        cap: usize,
+        shape: *mut Shape,
+    ) -> c_int;
     fn av1_threads(n: c_int);
     fn decoder_versions() -> *const c_char;
 }
@@ -28,7 +40,9 @@ extern "C" {
 /// "dav1d X, openjph Y", as linked.
 pub fn versions() -> String {
     // SAFETY: a pointer to a NUL-terminated static buffer.
-    unsafe { CStr::from_ptr(decoder_versions()) }.to_string_lossy().into_owned()
+    unsafe { CStr::from_ptr(decoder_versions()) }
+        .to_string_lossy()
+        .into_owned()
 }
 
 pub struct Decoder {
@@ -42,10 +56,17 @@ impl Decoder {
         static THREADS: Once = Once::new();
         // SAFETY: a plain store, made once and before any decode.
         THREADS.call_once(|| unsafe { av1_threads(0) });
-        let metadata: serde_json::Value = serde_json::from_str(metadata).context("metadata JSON")?;
+        let metadata: serde_json::Value =
+            serde_json::from_str(metadata).context("metadata JSON")?;
         let av1 = metadata["codec"] == "av1";
-        ensure!(!av1 || metadata.get("lossy").is_some(), r#"refused: a lossless AV1 series (codec "av1" without "lossy"), decoded in the lab only"#);
-        Ok(Self { av1, samples: Vec::new() })
+        ensure!(
+            !av1 || metadata.get("lossy").is_some(),
+            r#"refused: a lossless AV1 series (codec "av1" without "lossy"), decoded in the lab only"#
+        );
+        Ok(Self {
+            av1,
+            samples: Vec::new(),
+        })
     }
 
     /// Copies of the samples one decode makes on the CPU: narrowed into its `Vec`, and for AV1 offset into `out` first.
@@ -63,17 +84,32 @@ impl Decoder {
 
     /// Unclamped, unlike `htj2k_decoder.cpp`'s `pack`: a reversible codestream decodes in range. `docs/native/README.md` §8.4.
     fn codestream(&mut self, bytes: &[u8]) -> Result<Vec<u8>> {
-        let (shape, n) = self.alone(htj2k_decode, bytes).context("undecodable: htj2k")?;
+        let (shape, n) = self
+            .alone(htj2k_decode, bytes)
+            .context("undecodable: htj2k")?;
         Ok(narrow(self.samples[..n].iter().copied(), shape.bits > 8))
     }
 
     /// Sample = coded value − offset, one grey plane: the lossy view's payload. `docs/av1/payload-format.md`.
     fn payload(&mut self, bytes: &[u8]) -> Result<Vec<u8>> {
         let p = parse(bytes).context("undecodable: av1 payload")?;
-        let (pic, n) = self.alone(av1_decode, p.frame).context("undecodable: dav1d")?;
-        ensure!(pic.planes == 1, "undecodable: av1 payload: three planes: lossless AV1 colour, decoded in the lab only");
-        ensure!(pic.bits == p.depth, "undecodable: av1 payload: top stream {}-bit, header says {}", pic.bits, p.depth);
-        let out: Vec<i32> = self.samples[..n].iter().map(|v| v.wrapping_sub(p.offset)).collect();
+        let (pic, n) = self
+            .alone(av1_decode, p.frame)
+            .context("undecodable: dav1d")?;
+        ensure!(
+            pic.planes == 1,
+            "undecodable: av1 payload: three planes: lossless AV1 colour, decoded in the lab only"
+        );
+        ensure!(
+            pic.bits == p.depth,
+            "undecodable: av1 payload: top stream {}-bit, header says {}",
+            pic.bits,
+            p.depth
+        );
+        let out: Vec<i32> = self.samples[..n]
+            .iter()
+            .map(|v| v.wrapping_sub(p.offset))
+            .collect();
         Ok(narrow(out.into_iter(), p.wide()))
     }
 
@@ -82,7 +118,15 @@ impl Decoder {
         loop {
             let mut shape = Shape::default();
             // SAFETY: both buffers outlive the call, which writes at most `samples.len()` values.
-            let r = unsafe { decode(bytes.as_ptr(), bytes.len(), self.samples.as_mut_ptr(), self.samples.len(), &mut shape) };
+            let r = unsafe {
+                decode(
+                    bytes.as_ptr(),
+                    bytes.len(),
+                    self.samples.as_mut_ptr(),
+                    self.samples.len(),
+                    &mut shape,
+                )
+            };
             let n = shape.w as usize * shape.h as usize * shape.planes as usize;
             match r {
                 0 => return Ok((shape, n)),
@@ -121,7 +165,11 @@ impl Payload<'_> {
 
 /// One frame's payload, every refusal `av1-payload.js` makes, by its words; a lossless AV1 payload's by name.
 fn parse(bytes: &[u8]) -> Result<Payload<'_>> {
-    ensure!(bytes.len() >= 16, "{} bytes, under the 16-byte header", bytes.len());
+    ensure!(
+        bytes.len() >= 16,
+        "{} bytes, under the 16-byte header",
+        bytes.len()
+    );
     let u32_at = |at: usize| u32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
     let [version, bits, depth, split, flags] = [0, 1, 2, 3, 4].map(|i| bytes[i] as i32);
     let (signed, offset, count) = (flags & 1 != 0, u32_at(8), u32_at(12));
@@ -129,8 +177,14 @@ fn parse(bytes: &[u8]) -> Result<Payload<'_>> {
     ensure!(flags & !3 == 0, "unknown flag bits {flags:#x}");
     ensure!(bytes[5..8] == [0; 3], "pad bytes not zero");
     ensure!(flags & 2 == 0, "rct: lossless AV1, decoded in the lab only");
-    ensure!(split == 0, "split {split}: lossless AV1, decoded in the lab only");
-    ensure!(depth != 12, "depth 12: lossless AV1, decoded in the lab only");
+    ensure!(
+        split == 0,
+        "split {split}: lossless AV1, decoded in the lab only"
+    );
+    ensure!(
+        depth != 12,
+        "depth 12: lossless AV1, decoded in the lab only"
+    );
     ensure!([8, 10].contains(&depth), "depth {depth}, not 8 or 10");
     ensure!(offset == 0 || signed, "offset {offset} without signed");
     ensure!(bits <= depth, "bits {bits} over depth {depth}");
@@ -139,8 +193,18 @@ fn parse(bytes: &[u8]) -> Result<Payload<'_>> {
     ensure!(bytes.len() >= 20, "frame lengths overrun the payload");
     let len = u32_at(16) as usize;
     ensure!(len <= bytes.len() - 20, "frame 0 overruns the payload");
-    ensure!(len == bytes.len() - 20, "{} bytes past the last frame", bytes.len() - 20 - len);
-    Ok(Payload { bits, depth, signed, offset: offset as i32, frame: &bytes[20..] })
+    ensure!(
+        len == bytes.len() - 20,
+        "{} bytes past the last frame",
+        bytes.len() - 20 - len
+    );
+    Ok(Payload {
+        bits,
+        depth,
+        signed,
+        offset: offset as i32,
+        frame: &bytes[20..],
+    })
 }
 
 #[cfg(test)]
@@ -165,10 +229,24 @@ mod tests {
     /// `ingest.py`'s `wide` type it (`docs/av1/payload-format.md` §Built, *Corrected 2026-10-30*).
     #[test]
     fn a_signed_payload_is_wide_when_its_values_leave_a_byte() {
-        for (lo, hi) in [(-10, 200), (0, 200), (-200, 0), (-200, -100), (-129, -100), (-128, 127), (-5, 100)] {
+        for (lo, hi) in [
+            (-10, 200),
+            (0, 200),
+            (-200, 0),
+            (-200, -100),
+            (-129, -100),
+            (-128, 127),
+            (-5, 100),
+        ] {
             let offset = if lo < 0 { -lo } else { 0 };
             let bits = 32 - ((hi + offset) as u32).leading_zeros().min(31) as i32;
-            let p = Payload { bits, depth: 8, signed: true, offset, frame: &[] };
+            let p = Payload {
+                bits,
+                depth: 8,
+                signed: true,
+                offset,
+                frame: &[],
+            };
             assert_eq!(p.wide(), lo < -128 || hi > 127, "{lo}…{hi}");
         }
     }
@@ -182,18 +260,33 @@ mod tests {
     fn every_committed_frame_decodes_to_its_digest() {
         let (mut htj2k, mut av1) = (Decoder::new("{}").unwrap(), av1());
         let (mut checked, mut lossless) = (0, 0);
-        for dir in ["frames", "av1/payloads/plain", "av1/payloads/optimized", "av1/payloads/lossy"] {
-            let mut digests: Vec<_> = std::fs::read_dir(contract().join(dir)).unwrap().map(|e| e.unwrap().path()).collect();
+        for dir in [
+            "frames",
+            "av1/payloads/plain",
+            "av1/payloads/optimized",
+            "av1/payloads/lossy",
+        ] {
+            let mut digests: Vec<_> = std::fs::read_dir(contract().join(dir))
+                .unwrap()
+                .map(|e| e.unwrap().path())
+                .collect();
             digests.retain(|p| p.extension().is_some_and(|e| e == "xxh3"));
             for digest in digests {
-                let want = u64::from_str_radix(std::fs::read_to_string(&digest).unwrap().trim(), 16).unwrap();
+                let want =
+                    u64::from_str_radix(std::fs::read_to_string(&digest).unwrap().trim(), 16)
+                        .unwrap();
                 let (decoder, coded) = match digest.with_extension("j2c") {
                     j2c if j2c.exists() => (&mut htj2k, j2c),
                     _ => (&mut av1, digest.with_extension("av1")),
                 };
                 match decoder.decode(&std::fs::read(&coded).unwrap()) {
                     Ok(samples) => {
-                        assert_eq!(exact(&samples, Some(want)), Exact::True, "{}", coded.display());
+                        assert_eq!(
+                            exact(&samples, Some(want)),
+                            Exact::True,
+                            "{}",
+                            coded.display()
+                        );
                         checked += 1;
                     }
                     Err(e) if format!("{e:#}").contains("lossless AV1") => lossless += 1,
@@ -221,42 +314,82 @@ mod tests {
             b
         };
         let grey420 = std::fs::read(contract().join("av1/grey420.av1")).unwrap();
-        let header = [&[1u8, 8, 8, 0, 0, 0, 0, 0][..], &0u32.to_le_bytes(), &1u32.to_le_bytes(), &(grey420.len() as u32).to_le_bytes()].concat();
+        let header = [
+            &[1u8, 8, 8, 0, 0, 0, 0, 0][..],
+            &0u32.to_le_bytes(),
+            &1u32.to_le_bytes(),
+            &(grey420.len() as u32).to_le_bytes(),
+        ]
+        .concat();
         let cases = [
             (golden(g10)[..15].to_vec(), "under the 16-byte header"),
             (edit(g10, &[(0, 2)]), "version 2, not 1"),
             (edit(g10, &[(4, 4)]), "unknown flag bits 0x4"),
             (edit(g10, &[(6, 1)]), "pad bytes not zero"),
-            (golden("optimized/c8"), "rct: lossless AV1, decoded in the lab only"),
-            (golden("optimized/g12"), "split 2: lossless AV1, decoded in the lab only"),
-            (golden("plain/g12"), "depth 12: lossless AV1, decoded in the lab only"),
+            (
+                golden("optimized/c8"),
+                "rct: lossless AV1, decoded in the lab only",
+            ),
+            (
+                golden("optimized/g12"),
+                "split 2: lossless AV1, decoded in the lab only",
+            ),
+            (
+                golden("plain/g12"),
+                "depth 12: lossless AV1, decoded in the lab only",
+            ),
             (edit(g10, &[(2, 9)]), "depth 9, not 8 or 10"),
             (u32_at(8, 5), "offset 5 without signed"),
             (edit(g10, &[(1, 13)]), "bits 13 over depth 10"),
             (edit(g10, &[(1, 8)]), "depth 10 for 8 bits, not 8"),
             (u32_at(12, 2), "2 frames, 1 expected"),
             (u32_at(16, 1_000_000), "frame 0 overruns the payload"),
-            ([golden(g10), vec![0]].concat(), "1 bytes past the last frame"),
-            (edit("plain/g8", &[(1, 10), (2, 10)]), "top stream 8-bit, header says 10"),
-            (golden("plain/c8"), "three planes: lossless AV1 colour, decoded in the lab only"),
-            ([header, grey420].concat(), "a layout neither grey 4:0:0 nor 4:4:4"),
+            (
+                [golden(g10), vec![0]].concat(),
+                "1 bytes past the last frame",
+            ),
+            (
+                edit("plain/g8", &[(1, 10), (2, 10)]),
+                "top stream 8-bit, header says 10",
+            ),
+            (
+                golden("plain/c8"),
+                "three planes: lossless AV1 colour, decoded in the lab only",
+            ),
+            (
+                [header, grey420].concat(),
+                "a layout neither grey 4:0:0 nor 4:4:4",
+            ),
         ];
         let mut decoder = av1();
         for (bytes, want) in cases {
-            let got = decoder.decode(&bytes).map(|_| "decoded".to_string()).unwrap_or_else(|e| format!("{e:#}"));
+            let got = decoder
+                .decode(&bytes)
+                .map(|_| "decoded".to_string())
+                .unwrap_or_else(|e| format!("{e:#}"));
             assert!(got.contains(want), "want {want:?}, got {got:?}");
         }
         let want = std::fs::read_to_string(contract().join("av1/payloads/plain/g10.xxh3")).unwrap();
         let samples = decoder.decode(&golden(g10)).unwrap();
-        assert_eq!(exact(&samples, u64::from_str_radix(want.trim(), 16).ok()), Exact::True);
+        assert_eq!(
+            exact(&samples, u64::from_str_radix(want.trim(), 16).ok()),
+            Exact::True
+        );
     }
 
     /// **A lossless AV1 series is refused by name before any frame**: codec `av1` without `lossy`; with it, and
     /// HTJ2K, a decoder is made.
     #[test]
     fn a_lossless_av1_series_is_refused_by_name() {
-        let err = Decoder::new(r#"{"codec": "av1", "representation": "plain"}"#).err().expect("a lossless series decoded");
-        assert!(format!("{err:#}").contains(r#"a lossless AV1 series (codec "av1" without "lossy"), decoded in the lab only"#), "{err:#}");
+        let err = Decoder::new(r#"{"codec": "av1", "representation": "plain"}"#)
+            .err()
+            .expect("a lossless series decoded");
+        assert!(
+            format!("{err:#}").contains(
+                r#"a lossless AV1 series (codec "av1" without "lossy"), decoded in the lab only"#
+            ),
+            "{err:#}"
+        );
         assert!(Decoder::new(r#"{"codec": "htj2k"}"#).is_ok());
         av1();
     }

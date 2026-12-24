@@ -24,7 +24,10 @@ static CINE_LATE: AtomicU64 = AtomicU64::new(0);
 
 fn on(index: u32, f: impl FnOnce(&mut Frame)) {
     let mut frames = FRAMES.lock().unwrap_or_else(|e| e.into_inner());
-    let frame = frames.get_or_insert_with(HashMap::new).entry(index).or_default();
+    let frame = frames
+        .get_or_insert_with(HashMap::new)
+        .entry(index)
+        .or_default();
     frame.threads.insert(std::thread::current().id());
     f(frame);
 }
@@ -68,7 +71,10 @@ pub struct Sent<T> {
 
 impl<T> Sent<T> {
     pub fn now(message: T) -> Self {
-        Self { message, at: Instant::now() }
+        Self {
+            message,
+            at: Instant::now(),
+        }
     }
 
     /// The message, its send → receive time stamped under `hop`; on the receiving thread.
@@ -88,7 +94,11 @@ impl<T> std::ops::Deref for Sent<T> {
 /// A hop of `hop` sent at `sent` and received now.
 pub fn stamp(hop: &'static str, sent: Instant) {
     let us = sent.elapsed().as_secs_f64() * 1e6;
-    HOPS.lock().unwrap_or_else(|e| e.into_inner()).entry(hop).or_default().push(us);
+    HOPS.lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .entry(hop)
+        .or_default()
+        .push(us);
 }
 
 /// Cine frames painted before the next was due, and those that were not: passed over, not held, or painted late.
@@ -108,7 +118,12 @@ fn hops() -> String {
     let line = |(name, us): (&&str, &Vec<f64>)| {
         let mut us = us.clone();
         us.sort_by(f64::total_cmp);
-        format!("\nhop {name} n={} median_us={:.1} p99_us={:.1}", us.len(), quantile(&us, 0.5), quantile(&us, 0.99))
+        format!(
+            "\nhop {name} n={} median_us={:.1} p99_us={:.1}",
+            us.len(),
+            quantile(&us, 0.5),
+            quantile(&us, 0.99)
+        )
     };
     hops.iter().map(line).collect()
 }
