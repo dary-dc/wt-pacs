@@ -1,0 +1,50 @@
+# What do both orders of the native client's switch share, and does it switch as the harness's reconnect does once built in `client/native`?
+
+*2026-12-24. Follows [`switch-cases.md`](switch-cases.md) (on `claude/switch-cases`) §4, which counts seven parts every
+version needs, and [`first-version-trial.md`](first-version-trial.md), whose cells and server this check reruns.
+Emulation only: behaviour, and differences between arms interleaved on one runner, never a phone's times. Sections 1–2
+are **pushed before the first counted run**.*
+
+## 1. The decision
+
+None between moving and reconnecting: the seven shared parts are built in `client/native` so that either order costs
+less later. The check decides whether they stand as the product's code.
+
+| outcome | leads to |
+| --- | --- |
+| the native arm matches the harness's reconnect in every cell, every frame exact, none missed | the seven parts stand in `client/native`; each order's step on top is what §4 counts |
+| a cell differs beyond 0.1 s a wait, a frame is missed or not the bundle's | a defect in the parts or a difference §2 does not hold; read from the rows, fixed before either order builds on them |
+
+## 2. What was built, what theory predicts, the protocol
+
+The seven are the plain reconnect (*SC* §4: "plain reconnect parts 7"). Where each is, and where it was proven:
+
+| part | in `client/native` | from `lab/switch-client` |
+| --- | --- | --- |
+| the system's signal | `netlink.rs` (rtnetlink, Linux and Android) | moved whole |
+| the socket bound to its network | `path.rs` (`android_setsocknetwork`; a failed send reported) | moved whole |
+| the dial off the event loop, with its retries | `transport.rs` `Dialer` (one configuration, a session on a given endpoint); `redial.rs` spawns each dial, six tries 1 s apart, the deadline doubling | the spawned dial from make-before-break; the tries are the browser's (`docs/ARCHITECTURE.md` §Re-dial and re-issue), new here |
+| asks re-asked on a new connection | `redial.rs` `re_asks` | the plain reconnect's |
+| the silence rule, a dial with the old dropped | `redial.rs`, 3 s by default, counted only while a session is up | the stall trigger's |
+| the return check | `redial.rs` `returned`, `stale`, `boot_clock` (`CLOCK_BOOTTIME`) | new here: no lab code had it |
+| the old connection closed from the new socket | `redial.rs` `dial`: closed, the one endpoint rebound, then the dial | the plain reconnect's |
+
+`lab/switch-client --mode native` drives `native_client::redial` with the harness's reader and rows; each frame is compared
+byte for byte with the series bundle (`exact=` on its row). The harness's own `--mode plain-reconnect` is the
+**reconnect** arm.
+
+*Theory.* The two arms differ in four things, none of which reaches a wait at these fixtures: the native client's receive
+windows (6 MB a stream, 15 MB a connection) against quinn's defaults, with at most two 593 kB frames in flight; the dial
+off the loop, where the plain reconnect re-asks at the handshake either way; the silence rule at 3 s, longer than any
+cell's switch; and a failed send dials again on the default route, which in a Wi-Fi-lost cell has none until the
+OS's word. **Predicted**: per cell, `native − reconnect` within ±0.1 s in every paired round; no miss; every frame exact.
+**Refuted by**: a difference beyond 0.1 s in more than 2 of a cell's 12 rounds, any miss in the native arm, any frame not
+exact.
+
+*Protocol.* `first_version.py OUT --seed 20261224 --rounds 12 --arms reconnect,native`, every cell of
+[`first-version-trial.md`](first-version-trial.md) §1 as written there (R = 80 ms, 20 Mbit/s, 593 kB frames, the server
+with the BBR fix of its §6), the two arms in a seeded order per round; read by `shared_parts_rows.py OUT`
+(late frames' summed lateness, or the jump's wait in the jump cells, paired by round). One GitHub runner, the workflow
+`native-shared-switch-parts.yml` on this branch.
+
+*SC*: [`switch-cases.md`](switch-cases.md) at `claude/switch-cases`.
