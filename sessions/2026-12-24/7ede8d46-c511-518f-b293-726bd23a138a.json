@@ -1,0 +1,28 @@
+{
+ "input": 324,
+ "read": 28966670,
+ "w5m": 0,
+ "w1h": 239959,
+ "out": 103151,
+ "requests": 168,
+ "side_requests": 0,
+ "start_load": 44246,
+ "peak_context": 269370,
+ "idle_over_5m": 9,
+ "compactions": 0,
+ "misses": [],
+ "usd_list": 9.7773,
+ "unpriced_requests": 0,
+ "models": [
+  "claude-opus-5-5"
+ ],
+ "first": "2026-12-24T02:18:58.646Z",
+ "through": "2026-12-24T04:19:03.413Z",
+ "session_id": "7ede8d46-c511-518f-b293-726bd23a138a",
+ "line": "usage: 168 requests (0 subagent), read 28967k, write 0 5m + 240k 1h, input 324, output 103k, start load 44k, peak context 269k, 0 misses (0 rewritten), 9 waits over 5 min, 0 compactions, ~$9.78 at list price, claude-opus-5-5, through 2026-12-24 04:19 UTC",
+ "branch": "claude/safari-bitmap-handoff",
+ "remote_session": "cse_01BSzJmzZSyWpTzdh45S5hXB",
+ "account": "max",
+ "allowance": null,
+ "prompt_cache": null
+}
