@@ -715,6 +715,12 @@ mod tests {
         rows.iter().filter(|r| r.event == event && r.note.contains(note)).count()
     }
 
+    /// The rows but the per-byte ones, one a line, for an assertion's message.
+    fn log(rows: &[Row]) -> String {
+        let kept = rows.iter().filter(|r| !["first_byte", "half", "last_byte", "cpu"].contains(&&r.event[..]));
+        kept.map(|r| format!("{} {} {:?} {}\n", r.t, r.event, r.frame, r.note)).collect()
+    }
+
     fn the(rows: &[Row], event: &str, note: &str) -> usize {
         let at = rows.iter().position(|r| r.event == event && r.note.contains(note));
         at.unwrap_or_else(|| panic!("no {event} {note}"))
@@ -893,10 +899,10 @@ mod tests {
         let flags = ["--mode", "native", "--ask", "pace", "--pace-ms", "2", "--frames", "0-199", "--bundle", "BUNDLE"];
         let rows = rows_of(200, 64 << 10, &flags, Then::Force).await;
         let handshake = the(&rows, "handshake", "conn=1");
-        assert_eq!(count(&rows, "dial", "conn=1"), 1);
+        assert_eq!(count(&rows, "dial", "conn=1"), 1, "{}", log(&rows));
         assert!(rows[handshake..].iter().any(|r| r.event == "last_byte"));
-        assert_eq!(count(&rows, "last_byte", "exact=true"), 200);
-        assert_eq!(count(&rows, "end", "done twice=0 conns=2"), 1);
+        assert_eq!(count(&rows, "last_byte", "exact=true"), 200, "{}", log(&rows));
+        assert_eq!(count(&rows, "end", "done twice=0 conns=2"), 1, "{}", log(&rows));
     }
 
     /// A dark path under the native client's silence rule is one change, with the old connection dropped: no
@@ -905,7 +911,7 @@ mod tests {
     async fn a_native_silence_dials_once_with_the_old_dropped() {
         let flags = ["--mode", "native", "--silence-ms", "300", "--ask", "fill", "--frames", "0-39", "--bundle", "BUNDLE"];
         let rows = rows_of(40, 256 << 10, &flags, Then::Dark(Duration::from_millis(1000))).await;
-        assert_eq!(count(&rows, "change", "silence"), 1);
+        assert_eq!(count(&rows, "change", "silence"), 1, "{}", log(&rows));
         assert_eq!(count(&rows, "handshake", ""), 2);
         assert_eq!(count(&rows, "last_byte", "exact=true"), 40);
         assert_eq!(count(&rows, "end", "done"), 1);
