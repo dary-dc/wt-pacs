@@ -53,9 +53,9 @@ sub('''    async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool)
     }
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {''')
 sub('''        far.connect(server).unwrap();
-        let (to_relay''', '''        far.connect(server).unwrap();
+''', '''        far.connect(server).unwrap();
         if slow { FAR_PORT.store(far.local_addr().unwrap().port() as u64, Ordering::Relaxed); }
-        let (to_relay''')
+''')
 sub('''st.udp_rx.datagrams); }''', '''st.udp_rx.datagrams);
                         eprintln!("SFAR far_drops={}", tests::far_drops()); }''')
 sub('''        let rows = rows_of(2, 1 << 20, &flags, Then::Slow).await;
