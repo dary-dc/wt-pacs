@@ -60,7 +60,9 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | APP-ON-COMPUTERS-REVIEW | 12-24 21:15 | APP-ON-COMPUTERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-AT-NATIVE (the coordinating session, 12-24: what can be removed once the network part is native) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, a section of `docs/app/decision.md`, PR 823 updated | 12-27 12:00 |
 | SIMPLIFY-AT-NATIVE-REVIEW | 12-24 21:15 | SIMPLIFY-AT-NATIVE done | blind, §Reviews; not merged | 12-28 12:00 |
-| SIMPLIFY-NOW (**held**: the owner's yes to the removals; appended by SIMPLIFY-AT-NATIVE, 12-24: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| SIMPLIFY-AT-NATIVE-FIX (appended by SIMPLIFY-AT-NATIVE-REVIEW, 12-24: B1, M1–M3, m1) | 12-24 22:35 | SIMPLIFY-AT-NATIVE-REVIEW done | `claude/native-transport-decision`, §7 corrected in place, PR 823 updated; SIMPLIFY-NOW's brief in step | 12-27 12:00 |
+| SIMPLIFY-AT-NATIVE-FIX-REVIEW | 12-24 22:35 | SIMPLIFY-AT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
+| SIMPLIFY-NOW (**held**: the owner's yes to the removals; appended by SIMPLIFY-AT-NATIVE, 12-24: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-NOW-REVIEW (**held** with it) | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
 | NATIVE-TRANSPORT-DECISION (the coordinating session, 12-24: the owner wants the native decision written down with its pros and cons at every step) | 12-24 20:00 | — | `claude/native-transport-decision` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/decision.md`, a draft PR into `claude/app-options` | 12-26 12:00 |
 | NATIVE-TRANSPORT-DECISION-REVIEW | 12-24 20:00 | NATIVE-TRANSPORT-DECISION done | blind, §Reviews; not merged | 12-27 12:00 |
@@ -7185,6 +7187,17 @@ with: its lines on each side; what still uses it (the page's WebSocket fallback 
 ### SIMPLIFY-AT-NATIVE-REVIEW
 
 Blind, §Reviews.
+
+### SIMPLIFY-AT-NATIVE-FIX (appended by SIMPLIFY-AT-NATIVE-REVIEW, 2026-12-24)
+
+*Plan.* From `docs/queue/SIMPLIFY-AT-NATIVE-REVIEW/findings.md` (B1, M1–M3, m1), read at `a241c0f99`. Decided: §7's table, its order and the table's row 7 only; nothing else in `decision.md`. Simplest first.
+(B1) The recycle is also `cfg.networkChange`'s `"recycle"` arm (`downloader.js:708`, `lab/session-survival/page.js:29–30`): §7 says which of (a) `recycle()`/`startRecycle()` kept for that arm, only the byte-budget trigger, its `consumer.js` key, the clause and `--stall-after-bytes` going now; or (b) the `"recycle"` arm going with them, the change keeping one answer, with the evidence that lets it go (Owed item 4 names `"redial"` only; `docs/transport/evidence/network-change.md` §6 on its branch). Rules out (b) if any owed run or open question still asks for the arm.
+(M1) `--stall-after-bytes`'s users named (`recycle_cells.sh` and its `reactive` cell, the server's tests, the absence check), the "contract suite" clause corrected. (M2) `--opening-ask`'s bare callers named (`lab/page-open/run.mjs`, `lab/scripts/first_ask_cells.sh`, `first_ask.rs`). (M3) `end_stream`'s receivers and asserting clauses named. (m1) "two readers and two writers", the lab's named.
+Each correction in place and dated; SIMPLIFY-NOW's brief here changed to the same lists in the same push. *Checked by:* each list re-read by `git grep` at the fix's base, the line doc's size on a scratch merge into `claude/app-options`.
+
+### SIMPLIFY-AT-NATIVE-FIX-REVIEW
+
+Blind, §Reviews: B1, M1–M3 and m1 closed against the code; nothing else in §7 changed; SIMPLIFY-NOW's brief matches §7.
 
 ### SIMPLIFY-NOW (appended by SIMPLIFY-AT-NATIVE, 2026-12-24; held for the owner's yes)
 
