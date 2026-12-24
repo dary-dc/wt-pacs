@@ -216,6 +216,11 @@ the patch waits for it?
   visit with ProbeRtt in its trace had a smallest window of 4 800–5 680 B, every visit without one at least 135 036 B (80 of
   80). *Limit:* the bound's own floor is 4 packets, so a cap that low would read as ProbeRtt; at these cells' bandwidth ×
   round trip (1.5 and 5 MB) a cap is 0.85 × at least 0.7 of it.
+* **Amended after the smoke, before the counted run** (run 51491062643 at `4f25ea47b`, 16 visits, not counted: every banner
+  read its arm's controller; REL-B's smallest window 5 304 B, FIX-B's at least 231 697 B, as the ProbeRtt reading assumes).
+  At `300-40-l1` both bound arms ended under 1 MB (731 880 and 871 878 B): there the window under 1 MB is the bound's cap,
+  which **held** cannot tell from a stuck BBR without the mode. So for REL-B and FIX-B test (5) is **reported, not judged**;
+  what a held window costs the reader is read by test (2). Nothing else changes.
 * **Tests, the six of §4 with their margins**, each cell, twice: **A**, FIX-B against REL-B (the clock alone, under the
   bound); **B**, FIX-B against REL (what the release would ship, against what it ships). Reported, not judged: §5's pair
   again, and REL-B against REL.
