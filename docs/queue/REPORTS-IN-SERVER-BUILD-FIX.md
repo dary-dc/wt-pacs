@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 03:40 UTC
-heartbeat: 2026-12-24 03:56 UTC
+heartbeat: 2026-12-24 04:07 UTC
 by: AnmX7X57
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 04:07 UTC: all fixes pushed 146194f8d incl. lab/Cargo.lock (stale since 77ada80fa); rerunning gate --parts lab,native (product part needs the WASM client, not buildable here); next line doc, PR body, done
 2026-12-24 03:56 UTC: B1 B2 m1-m6 pushed 7770253e7; next gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/REPORTS-IN-SERVER-BUILD-FIX/gate.log), line doc, PR 795 body
 2026-12-24 03:55 UTC: B1 B2 m1-m5 pushed a6f417abc, 5 survivors now caught, dry run passed; next m6 wording, full server/deploy tests, gate, line doc
 2026-12-24 03:46 UTC: B1 B2 m3 m4 m5 pushed fdeb273b7; dry run running in scratch worktree; next m1 m2 tests, m6 wording
