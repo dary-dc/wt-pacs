@@ -64,6 +64,10 @@ lab's Tap shipped (the Tap patches `WebTransport`, writes a row per frame and st
   it, [`phone-run-method.md`](phone-run-method.md)); `statusFillMs` (beside it, deciding nothing); `labels`; `presses`;
   `errors` (`at`, `source`, `message` with every URL replaced by `<url>`); `rate`, `truncated`. The lab adds its own
   fields through the switch; the product sends none of them.
+  *2026-12-24, schema 5:* the report as built ([ADR §8](../../adr/telemetry-in-production.md)) also carries `memory`: the
+  memory window in frames and MiB, a decoded frame's bytes, Chrome's measured total for the tab (asked once at rest after
+  the fill, so a send before it resolves carries null) and `document.wasDiscarded`; the device's memory is `device.memoryGB`.
+  They let real devices answer `memory-window-by-device.md` §5 (on `claude/view-memory-by-device`, PR 801). Nothing is stored for them.
 * **Never in it:** a DICOM UID, a patient or user name, the page's URL or query, the transport URL or certificate
   hash, pixels, the client IP (the receiver's log format omits it); no cookie, no stored identifier, so two loads
   never link.
