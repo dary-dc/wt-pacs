@@ -63,7 +63,7 @@ A sampler on the runner, every 2 s from the launch to 15 s after the visit's end
   process at its last sample, summed over the visit's processes; a process gone before a sample counts to its last one.
 * **Exact**: the arm's own result per visit; a visit not exact is a miss, reported, and not counted.
 
-Every row in `client-cost-emulated/rows.jsonl`; the process list of each visit in its row.
+Every row in `client-cost-emulated/run-<run>-<commit>/rows.jsonl`; the process list of each visit in its row.
 
 ## Order and counting
 
@@ -93,6 +93,49 @@ Protocol at `e1ca95c94`. Three pilots of one round on the job as written, to mak
   provider's renderer, and its `webview_apk` and `webview_service` processes, which the app's web view starts; B's:
   Chrome, its privileged (GPU) process, two renderers and its zygote; C's: the app alone.
 
-## Results
+## Results (run 51510052099 at `4faf52b55`, 2026-12-24, *measured*)
 
-None yet: the counted run is the next push.
+Fixtures: the emulator as §The arms (`sdk_gphone64_x86_64` Android 16, API 36, emulator 37.3.10.0, 4 014 284 kB of
+memory), its Chrome and its Android System WebView both 133.0.6943.137, on one `ubuntu-24.04` runner of 4 processors;
+`dbts_a1`, 56 frames; 7 rounds, orders as drawn. **21 of 21 visits exact**: K and B 56 of 56 frames matched by digest,
+C's `verdict.mjs` passing first, fill, jump and scroll with every kept paint equal (worst |Δ| 0). No miss. Samples every
+2.0 s (median; the longest gap 3.8 s), 12 or 13 a visit.
+
+Each arm over Compose's, per round, the median and the range of 7 rounds (ratios on this runner only):
+
+| | PSS at peak | PSS after the visit | processor time |
+| --- | --- | --- | --- |
+| K, the page kept ÷ C | **1.98 ×** (1.78–2.12) | **1.56 ×** (1.55–1.68) | **1.73 ×** (1.65–3.56) |
+| B, Chrome ÷ C | 2.08 × (1.93–2.11) | 1.62 × (1.60–1.63) | 1.75 × (1.47–3.42) |
+| B ÷ K | 1.05 × (0.94–1.18) | 1.04 × (0.97–1.05) | 1.01 × (0.89–1.04) |
+
+Where it goes (*measured*, the median share of the peak's sum): K, the web view's renderer 78 %, the app's own process
+18 %, the provider's `webview_apk` and `webview_service` 4 %; B, the renderer 74 %, Chrome's own process 18 %, its GPU
+process 7 %, its zygote 1 %. C is its one process, whose PSS barely falls after the visit (peak and after within 3 %),
+where K's and B's fall by a fifth once the fill ends.
+
+C's processor time is two-valued: about 230 ticks in rounds 1 and 5, 425 to 461 in the other five, with no change in its
+memory or its result; not explained here. K's lies within 748–786 ticks in every round, B's 676–801. Every ratio's worst
+round still clears the predictions' bars.
+
+**Verdict.** P1 holds: the page kept's memory is 1.98 × Compose's at peak and 1.56 × after, every round above 1.5 × at
+peak and above 1.2 × after, the renderer most of it. P2 holds: 1.73 ×, every round at least 1.65 ×. P3 holds narrowly:
+Chrome costs what the page kept costs, 1.01 to 1.05 ×, one round's processor at 0.89 ×; the web view saves the device
+nothing over the browser. **Scope**: one emulator image, software paint on the runner's processor, one 56-frame series,
+cold visits; behaviour and ratios, no phone's number. By §The decision, memory and processor stay in the family choice,
+and the same three arms on a phone go to the owner's list.
+
+Nothing here is a defect to fix: the cost is the family's, and it is the choice §Open 5 puts to the owner.
+
+Raw rows: [`client-cost-emulated/run-51510052099-4faf52b55/`](client-cost-emulated/run-51510052099-4faf52b55/)
+(`rows.jsonl`, `verdict.json`, `compose-verdict.jsonl`, the devices, each visit's samples and result); screenshots and
+logs stay in the run's artifact.
+
+## For the owner, in plain words
+
+On one emulator, keeping our web page inside an app made the app use about twice the memory of the Compose app with no
+web page while the study opened, and about one and a half times once it settled, and about 1.7 times the processor
+work. Nearly all of it is the web page's own engine, and it is the same as opening the viewer in Chrome: the app with
+a web page costs the phone what the browser costs. Every frame was exact in every visit. This is an emulator, not a
+phone, so it shows the size of the gap, not what a phone would feel; whether that gap matters on a real phone is the
+check now on your list.

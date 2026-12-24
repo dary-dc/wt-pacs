@@ -75,5 +75,7 @@ Nothing yet.
 4. **The iOS page's start-up guard** in an app, already asked in
    [`../native/evidence/ios-shell.md`](../native/evidence/ios-shell.md): every kept way on iOS needs the answer.
 5. **Which family to carry on**, after the trials: the page kept keeps every line and one client; no web view keeps
-   the Rust and adds every screen, a second client to keep beside the browser's.
+   the Rust and adds every screen, a second client to keep beside the browser's. On one emulator the page kept costs
+   about 2 × Compose's memory and 1.7 × its processor, as much as Chrome (*measured*, ratios only,
+   [`evidence/client-cost-emulated.md`](evidence/client-cost-emulated.md)); a phone's check is owed.
 6. **Trials for .NET MAUI and full Rust** (*WA* §6 trials 6 and 7): each is named, none is planned.

@@ -1,0 +1,12 @@
+{"t": 1798087974.092, "procs": []}
+{"t": 1798087976.272, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 169507, "ticks": 347}]}
+{"t": 1798087978.634, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 297300, "ticks": 461}]}
+{"t": 1798087979.846, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325098, "ticks": 461}]}
+{"t": 1798087981.852, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087983.823, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087985.817, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087987.815, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087989.838, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087991.868, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087993.836, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
+{"t": 1798087995.833, "procs": [{"name": "net.wtpacs.composeapp", "pid": 6515, "pss_kb": 325066, "ticks": 461}]}
