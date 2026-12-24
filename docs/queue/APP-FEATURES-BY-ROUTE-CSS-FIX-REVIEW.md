@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 23:45 UTC
-heartbeat: 2026-12-24 23:45 UTC
+heartbeat: 2026-12-24 23:48 UTC
 by: 4j7EjNmQ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "not merged" (the row's output) with findings or none; a blocker appends it
 
 ## Resume
 
+2026-12-24 23:48 UTC: 2026-12-24 23:48 UTC: scan2.py rerun at 120/17.4 identical to scan2.txt; bcd.txt regenerated identical; CSS rows past the floor read by hand: four used, all in n36; floor stated with the slider's cost in all five places; P10 quote verified; scratch merge onto claude/app-options clean, line docs within size; no blocker, three minors. Next: findings.md, line doc on claude/app-features-by-route, done
 2026-12-24 23:45 UTC: claimed. Next: the brief.
 
 ## Result
