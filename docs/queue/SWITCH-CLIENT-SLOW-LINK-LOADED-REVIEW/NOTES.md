@@ -1,4 +1,4 @@
-# The review's rerun (written 2026-12-24 15:40 UTC, before its first counted run)
+# The review's rerun (written 2026-12-24 15:28 UTC, before its first counted run)
 
 Run as written by `docs/queue/SWITCH-CLIENT-SLOW-LINK-LOADED/protocol.md` and its addendum, in this order, on one cloud
 container (4 CPUs, debug builds, loopback, `net.core.rmem_max` 4 194 304, `rmem_default` 212 992):
