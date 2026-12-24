@@ -296,10 +296,15 @@ series, which answers on any path), from `WS_URL`. The page's `ws` client dials 
   (nginx.org, *WebSocket proxying*); the server sends nothing while the page reads. Past an hour of reading the tunnel
   closes and the next ask re-dials ([`../docs/CLIENTS.md`](../docs/CLIENTS.md) §A closed session is noticed at once), one
   handshake. The hour is a choice, not measured.
-* **One address behind nginx.** The server counts sessions by the address that connects, nginx's, so the per-address bound
-  (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions a server admits) becomes every WebSocket's together, and one
-  client can hold it. Not addressed here: the server would read the client's address from nginx (the PROXY protocol), or
-  nginx would bound each address. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
+* **Each reader counted by its own address.** The tunnel dials the server itself, so the server would count every
+  WebSocket by nginx's one address and the per-address bound (16, [`../docs/WIRE.md`](../docs/WIRE.md) §How many sessions
+  a server admits) would be every reader's together ([`../docs/transport/evidence/admission.md`](../docs/transport/evidence/admission.md)
+  §2026-12-24). So nginx sends the reader's address, `X-Real-IP $remote_addr`, and `server` starts with
+  `--websocket-behind-proxy`: it takes a WebSocket's place at the upgrade request by that address, answering 400 to a
+  dial naming none and 503 past the bound, which nginx passes on. The flag trusts every dial on the listener, so it is
+  given only where nothing but nginx reaches TCP 4433: not to `exact` (TCP 4434 published), not under `compose.host.yml`
+  (`compose_test.py`). The place is taken after TLS, so dials in TLS at once are bounded by nginx's upstream connections,
+  not the server's 256. The server's banner still prints its own listener, `ws_url=wss://…:4433/`.
 * **With `compose.host.yml`** nothing changes: the server, on the host's network, keeps the WebSocket on its own TCP 4433,
   `WS_UPSTREAM` is emptied and `WS_URL` is `deploy/.env`'s, empty but with `WT_PORT=443` (§The transport on UDP 443). web, published from Docker's bridge, cannot reach a server bound on the host's
   `PUBLISH_ADDR` (127.0.0.1 by default) without web on the host's network too, or a firewall rule for the bridge: neither
