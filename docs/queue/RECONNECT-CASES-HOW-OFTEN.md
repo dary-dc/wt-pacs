@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 15:32 UTC
-heartbeat: 2026-12-24 15:34 UTC
+heartbeat: 2026-12-24 15:37 UTC
 by: BV2zvHLq
-outputs: (none yet)
+outputs: claude/reconnect-cases 787dbfe96
 
 ## Resume
 
+2026-12-24 15:37 UTC: 787dbfe96: lab/visit-report/pauses.py and its test (in the gate), 5 of 6 mutants killed. Sources fetched in the session's scratch (sha256 noted). Next: write docs/native/evidence/reconnect-only-cases.md, the design.md Open 2 line, docs/lines/native.md, then the draft PR into claude/release-v0.
 2026-12-24 15:34 UTC: Read the brief, SC and SHO on claude/switch-cases, telemetry.js (schema 5 steps), idle-session-redial.md; branch claude/reconnect-cases from release-v0 local, nothing pushed yet. Next: sources (web), the page docs/native/evidence/reconnect-only-cases.md, lab/visit-report/pauses.py with a test on synthetic lines.
 2026-12-24 15:32 UTC: claimed. Next: the brief.
 
