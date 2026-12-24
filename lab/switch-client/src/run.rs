@@ -508,6 +508,7 @@ fn destination(route: impl Fn(Option<NetId>) -> std::io::Result<Path>, standby: 
 mod tests {
     use super::*;
     use clap::Parser;
+    use std::os::fd::AsRawFd;
     use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
     use std::sync::Mutex;
 
@@ -545,13 +546,14 @@ mod tests {
     }
 
     /// A UDP relay to `server` that drops every datagram either way while `dark` is set or, if `slow`, queues each
-    /// datagram toward the client and sends one a millisecond (about 1 MB/s), losing none; the address to dial.
-    /// The server's datagrams are read on a thread of their own, as a task waits on the test's one runtime thread;
-    /// a refusal read before the server listens ends nothing.
+    /// datagram toward the client and sends one a millisecond (about 1 MB/s); the address to dial. The server's
+    /// datagrams are read on a thread of their own, from a 4 MiB socket buffer that holds them while a loaded host
+    /// deschedules that thread; a refusal read before the server listens ends nothing.
     async fn relay(server: SocketAddr, dark: Arc<AtomicBool>, slow: bool) -> SocketAddr {
         let near = tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap();
         let far = std::net::UdpSocket::bind("127.0.0.1:0").unwrap();
         far.connect(server).unwrap();
+        four_mib_receive_buffer(&far);
         let (to_relay, mut from_server) = unbounded_channel();
         let reader = far.try_clone().unwrap();
         std::thread::spawn(move || {
@@ -595,6 +597,17 @@ mod tests {
             }
         });
         addr
+    }
+
+    /// Capped by `net.core.rmem_max`: docs/native/evidence/shared-switch-parts.md §7.5.
+    fn four_mib_receive_buffer(socket: &std::net::UdpSocket) {
+        let len: libc::c_int = 4 << 20;
+        // SAFETY: the descriptor is open while `socket` is borrowed, and `len` outlives the call.
+        let set = unsafe {
+            let at = (&len as *const libc::c_int).cast();
+            libc::setsockopt(socket.as_raw_fd(), libc::SOL_SOCKET, libc::SO_RCVBUF, at, size_of_val(&len) as libc::socklen_t)
+        };
+        assert_eq!(set, 0, "{}", std::io::Error::last_os_error());
     }
 
     /// A UDP relay to `server`, one upstream socket per client socket, that drops each datagram of every client socket
