@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 00:21 UTC
-heartbeat: 2026-12-24 00:57 UTC
+heartbeat: 2026-12-24 01:04 UTC
 by: Pt8Ww8TX
-outputs: claude/safari-draws-release 74fd07546
+outputs: claude/safari-draws-release 546ec050b
 
 ## Resume
 
+2026-12-24 01:04 UTC: 546ec050b: counted rows for macos-26 and macos-15 committed (run 51476198867; its run on 546ec050b cancelled, rows only). macos-15-intel's job failed at brew (coreutils download timed out), rerun as attempt 2. Next: §4-§6 of the page, design.md line, rows of intel when done, line doc, PR into claude/release-v0.
 2026-12-24 00:57 UTC: Counted run 51476198867 at 9a9421433 (pre-registration 74fd07546; its own run 51476160161 was cancelled pending by GitHub's concurrency, no job ran). Waiting. Next: rows to lab/safari-draws/rows/counted/<image>/, summary.py, §4-§6, design.md line, line doc, PR.
 2026-12-24 00:46 UTC: 74fd07546 pre-registers the probe (P5); counted run started by that push; setup rows committed. Next: wait on the counted run (gh api 'repos/dary-dc/wt-pacs/actions/runs?branch=claude/safari-draws-release'), copy its rows to lab/safari-draws/rows/counted/<image>/, summary.py, write §4-§6 of docs/client/evidence/safari-draws-the-release.md, line doc, PR, fix row.
 2026-12-24 00:34 UTC: 41630569a: macOS build fixed (TCP_USER_TIMEOUT swapped, lab only), macos-14 refused as unsupported, macos-15-intel added; setup run 51473580746 in its rounds (not counted). Next: read its artifacts (gh api repos/dary-dc/wt-pacs/actions/runs/51473580746/artifacts), fix the harness if needed, then the counted run; results into docs/client/evidence/safari-draws-the-release.md §4.
