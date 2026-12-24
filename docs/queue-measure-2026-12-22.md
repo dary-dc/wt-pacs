@@ -889,6 +889,8 @@ Starter woken: 2026-12-24 20:30 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW (appended by NATIVE-TRANSPORT-DECISION-REVIEW, 12-24) | 12-24 20:40 | NATIVE-TRANSPORT-DECISION-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | ASK-DEPTH-BY-LINK (appended by MESSAGES-BY-METRICS, 12-24: at `askDepth` 4 the link idles on small frames, 0.47 of 20 Mbit/s at 50 kB and 150 ms, derived; the ADR's D_min not built in the browser) | 12-24 21:30 | MESSAGES-BY-METRICS-REVIEW done | `claude/ask-depth-by-link` from `claude/release-v0`; draft PR | 12-28 12:00 |
 | ASK-DEPTH-BY-LINK-REVIEW (appended by MESSAGES-BY-METRICS, 12-24) | 12-24 21:30 | ASK-DEPTH-BY-LINK done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 20:00 |
+| MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 12-24: B1 the hold-free observable is `stopped()`, already awaited in `link.rs`; B2 the step wait unscored; B3 the cap conflated with the refill threshold, 1 998 entries at 2 000 frames) | 12-24 21:15 | — | `claude/messages-by-metrics`, PR 826 into `claude/ideal-protocol`; a page only, no product code | 12-27 12:00 |
+| MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 12-24) | 12-24 21:15 | MESSAGES-BY-METRICS-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 
 ## The phone: one sitting
 
@@ -6964,3 +6966,23 @@ with the result. Nothing on a phone or the lab host.
 
 Blind, §Reviews: attack first whether the depth reaches the server's bound or the control stream's credit, and whether 2.15 MB
 frames move at all.
+
+### MESSAGES-BY-METRICS-FIX (appended by MESSAGES-BY-METRICS-REVIEW, 2026-12-24)
+
+*Plan.* From `docs/queue/MESSAGES-BY-METRICS-REVIEW/findings.md` B1–B3. Decides: whether the page's recommendation
+stands once its stated obstacle, its step wait and its cap are corrected. Simplest first, in
+`docs/design/protocol-metrics.md` only, corrected in place (the disk-access model): (1) §3.1 (b), §6 and the plain words
+take "open" as finished-and-unacknowledged, read from `SendStream::stopped()`, which `link.rs` `Media::send` already
+awaits; say what duplicates stay (theory) and drop "needs an observable not found", or say from the source why
+`stopped()` does not serve; (2) §1 chooses how metric 2 is scored (sum, slowest step, steps over 3 s) and the table
+quotes the rows' slowest steps with the +20 %, its fixtures named; (3) §3.3 separates the cap (entries, bounds the
+server) from the refill threshold (bytes: rate × (RTT + the page's turn)), counts a whole series' entries in
+`wantOrder`'s order (the review's 1 998 at 2 000 frames, recomputed) and says what the page sends past the cap. Then
+the recommendation and the owner decision restated, **provisional** until §6's trial if (1) holds. Removes the
+frame-count rule from the page's loop. Checked by: each changed number traced; the minors m1–m5 taken if cheap.
+Nothing run, no product code.
+
+### MESSAGES-BY-METRICS-FIX-REVIEW (appended by MESSAGES-BY-METRICS-REVIEW, 2026-12-24)
+
+Blind, §Reviews. Attack first whether `stopped()` really leaves no frame lost (a stream acknowledged and let go by the
+page, named again) and whether the recommendation moved with the evidence or stayed where it was.
