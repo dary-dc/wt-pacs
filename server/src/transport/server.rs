@@ -227,10 +227,11 @@ impl Sessions {
         found.unwrap_or(Err(SeriesRefusal::Busy))
     }
 
-    /// The exact series `?exact=` names under `--root`, found as the view is; none, or not found, serves the view alone.
+    /// The exact series `?exact=` names by its coded UID in the view's study under `--root`; none, or not found, serves the view alone.
     pub(super) async fn exact_for(&self, url: &str) -> Option<Arc<FrameStore>> {
         let Series::Tree(tree) = &self.series else { return None };
-        let name = SeriesName::parse(query(url, "exact")?)?;
+        let view = SeriesName::parse(url.split('?').next().unwrap_or_default())?;
+        let name = view.beside(query(url, "exact")?)?;
         let tree = Arc::clone(tree);
         tokio::task::spawn_blocking(move || tree.find(&name, None).ok()).await.ok().flatten()
     }
@@ -656,7 +657,7 @@ mod tests {
     }
 
     /// The view's series with its exact one named, as the page dials it under `oneDownloader`.
-    const PAIRED: &str = "TOMG/TOMG?exact=/TOMG/EXAC";
+    const PAIRED: &str = "TOMG/TOMG?exact=EXAC";
 
     /// Each refusal under `--root`, as `(URL path and query, code, reason)`: docs/WIRE.md §Refusing a series.
     const REFUSED: [(&str, u32, &str); 4] = [
@@ -2430,7 +2431,7 @@ mod tests {
         let fx = Fixture::new(4);
         let server = tokio::spawn(run_server(fx.paired(4)));
         against(server, async {
-            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?exact=/TOMG/NONE").await;
+            let connection = dial(fx.port, fx.cert_hash, "TOMG/TOMG?exact=NONE").await;
             let (mut control, mut recv) = open_control(&connection).await;
             write_fod_msg(&mut control, &FodMsg::RequestFrame { frame: 2 }).await.expect("view ask");
             let mut media = tokio::time::timeout(Duration::from_secs(5), connection.accept_uni()).await.expect("no stream").expect("uni");

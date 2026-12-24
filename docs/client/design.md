@@ -184,7 +184,7 @@ header queued under the exact band) and, fixed, is 0.07 s and 0.13 s faster (§J
 PRS (*measured 2026-12-24*, §The recount's result): E passes on DEEP18, LTE and CLEAN; LOSS not decided, its J1 tail the
 controller's loss bursts on one connection, gone under `bbr-bound` (§E's LOSS J1 tail traced, uncounted). From the two files
 ingest writes (`?exact=`, *measured 2026-12-24*, §E from two files: the result) E ties its one bundle on CLEAN and LOSS, net +28
-server lines; its dial waiting for the pair costs LOSS's first picture ~0.1 s, fix queued.
+server lines; its dial, naming the exact series from the view's metadata, ties REL's first picture (*measured 2026-12-24*, §E's dial from the view's metadata).
 *Open:* the owner's choice between E and PRS.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable

@@ -38,6 +38,8 @@ const ARMS = {
   EF: { pause: null, cwnd: false, exact: true, files: true },
 };
 const ARMS_ASKED = env.ARMS?.split(",");
+// A smoke, never a counted run: the pair's two fetches held this long, to show whether the first picture waits for them.
+const HOLD_PAIR_MS = Number(env.HOLD_PAIR_MS ?? 0);
 // The press 1 s after frame 0 shown (X), or once wider's keep part runs (XK, READ-AHEAD-O1's K1 times); XJ jumps to the last frame 100 ms after the press.
 const K1_MS = { CLEAN: 1700, LTE: 2000, LOSS: 3700, DEEP18: 3600 };
 const CELLS = [
@@ -77,8 +79,11 @@ const ready = (c, re) => new Promise((ok, no) => {
 });
 
 const cert = JSON.parse(readFileSync(path.join(TREE, "client/dev-transport.json"))).cert_sha256;
-// Under --root the two files' paths, which a server under --series does not read.
+// Under --root the two files' paths, which a server under --series does not read; the page's metadata names the exact
+// series by its name there, as ingest names it by its file's stem.
 const ROOT = path.join(RUN, "root"), AT = { lossy: [ID, "DBTS/VIEW"], exact: [EXACT, "DBTS/EXAC"] };
+const PAGE_META = path.join(RUN, "view.metadata.json");
+writeFileSync(PAGE_META, JSON.stringify({ ...meta, exactSeries: "EXAC" }));
 mkdirSync(path.join(ROOT, "DBTS"), { recursive: true });
 for (const [name, port] of [["lossy", 5433], ["exact", 5434]]) {
   const [id, at] = AT[name];
@@ -98,7 +103,7 @@ const servers = [[4433, ID, "lossy", []], [4435, ID, "cwnd", ["--send-window-fol
     TREE, LOG[name], { RUST_LOG: "series_server::transport::link=debug,series_server::transport::server=debug" }));
 const exactServers = Object.fromEntries([...E, ...EF].map(([, , name], k) => [name, servers[3 + k]]));
 const host = run("taskset", ["-c", "0-2", "python3", "server/dev-server.py", "--port", "8765",
-  "--metadata", path.join(DIR, `${ID}.metadata.json`), "--transport", path.join(RUN, "lossy-transport.json"),
+  "--metadata", PAGE_META, "--transport", path.join(RUN, "lossy-transport.json"),
   "--exact-metadata", path.join(DIR, `${EXACT}.metadata.json`), "--exact-transport", path.join(RUN, "exact-transport.json")],
   TREE, path.join(RUN, "host.log"));
 const ONE = 4436;
@@ -195,6 +200,7 @@ async function visit(label, form, { preset, cell }) {
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
+    if (HOLD_PAIR_MS) await page.route(/\/(series\/EXAC\/metadata|wt\/EXAC\/dev-transport\.json)$/, (r) => setTimeout(() => r.continue(), HOLD_PAIR_MS));
     const opts = encodeURIComponent(JSON.stringify(arm.pause ? { pause: arm.pause } : arm.exact ? { oneDownloader: true } : {}));
     await page.goto(`http://127.0.0.1:9700/?view=worker&preset=${preset}&opts=${opts}`, { waitUntil: "commit" });
     const first = await page.waitForFunction(() => {

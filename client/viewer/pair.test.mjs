@@ -1,7 +1,7 @@
 // node client/viewer/pair.test.mjs — an optimal-quality series paired with its exact series, and every malformed pair refused by name.
 import assert from "node:assert/strict";
 import { cutShift } from "../decode/depth-cut.js";
-import { checkPair, deliveryOf, levelOn, pairOf } from "./pair.js";
+import { checkPair, deliveryOf, levelOn, pairOf, withExact } from "./pair.js";
 
 const source = { frameCount: 3, width: 4, height: 2, bitsStored: 10, signed: false, sourceFingerprint: "00000000f00df00d" };
 const optimal = { ...source, codec: "av1", lossy: { q: 30, g: 8, depth: 10 }, exactSeries: "1.2.840.5" };
@@ -23,6 +23,20 @@ for (const [bad, why] of [
   [{ exactSeries: undefined }, /exactSeries undefined/],
   [{ exactSeries: "../x" }, /exactSeries "\.\.\/x"/],
 ]) assert.throws(() => pairOf({ ...optimal, ...bad }), why);
+
+/**
+ * Under `oneDownloader` the view's dial URL names the exact series from the view's metadata alone: with every fetch held
+ * unsettled it is already a URL, not a promise, so the dial waits for neither of the pair's fetches.
+ */
+{
+  const held = globalThis.fetch;
+  globalThis.fetch = () => new Promise(() => {});
+  const view = { ...optimal, exactSeries: "EXAC" };
+  assert.equal(withExact("https://h:4433/TOMG/TOMG", view), "https://h:4433/TOMG/TOMG?exact=EXAC");
+  assert.equal(withExact("https://h:4433/TOMG/TOMG?digest=ab", view), "https://h:4433/TOMG/TOMG?digest=ab&exact=EXAC");
+  assert.equal(withExact("https://h:4433/TOMG/TOMG", { frameCount: 3 }), "https://h:4433/TOMG/TOMG", "no pair: the view alone");
+  globalThis.fetch = held;
+}
 
 /** The exact series must be HTJ2K, of the same source, and carry the digests a "Lossless" label needs. */
 checkPair(optimal, exact);
