@@ -48,7 +48,6 @@ pub struct Args {
     /// `https://host:port/`, the server's `wt_url=`; the server runs with `--raw-quic`.
     #[arg(long)]
     pub url: String,
-    /// The server's `cert_sha256=`.
     #[arg(long)]
     pub cert_sha256: String,
     #[arg(long, value_enum)]
