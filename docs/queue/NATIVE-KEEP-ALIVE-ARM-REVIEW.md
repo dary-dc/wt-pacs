@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 22:09 UTC
-heartbeat: 2026-12-24 22:09 UTC
+heartbeat: 2026-12-24 22:16 UTC
 by: pigmyDvp
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-24 22:16 UTC: 22:35 UTC: read the diff and quinn-proto 0.11.19's keep-alive and idle source; 31 switch-client tests pass; PING test mutant killed; 4 phone_test mutants killed. Next: phone_test flake check (a_sigterm_with_wifi_off failed once of 4), CI run SHA, line-doc size on merged tree, findings.md
 2026-12-24 22:09 UTC: claimed. Next: the brief.
 
 ## Result
