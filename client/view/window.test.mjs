@@ -7,6 +7,8 @@ globalThis.addEventListener ??= () => {};
 Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4 }, configurable: true });
 
 const settle = async () => { for (let k = 0; k < 20; k++) await new Promise((r) => setTimeout(r, 0)); };
+/** As `settle`, where no timer is due: instant decodes and an unpaused wire. */
+const drain = async () => { for (let k = 0; k < 40; k++) await new Promise((r) => setImmediate(r)); };
 
 /**
  * A controller over the real downloader on a series of `n` frames in groups of `g`, its window `budget` frames; `wire` counts each frame the
@@ -174,6 +176,76 @@ test("a decoder owed the rest of a wanted group takes no keyframe meanwhile", as
   await new Promise((r) => setTimeout(r, 200));
   assert.deepEqual(w.failed.map((m) => `${m.index}: ${m.reason}`), []);
   for (const i of [19, 20, 21, 22, 23, 32, 39]) assert.ok(w.decoded.includes(i), `frame ${i} decoded: ${w.decoded}`);
+});
+
+/**
+ * The window a reader is promised at frame `c` of `n` under a window of `w` frames, for any group length: every frame when `w` ≥ `n`; else `w`
+ * frames in one run around `c`, and once the reading direction is set, ⌊(w + 1) / 4⌋ of them behind and the rest ahead, a side the series ends
+ * giving its share to the other. `dir` 0 (no direction yet, or a one-step turn) promises the run and its length only. docs/client/evidence/nearby-window.md §1
+ */
+function promised(c, n, w, dir) {
+  if (w >= n) return { ahead: null, behind: null, total: n };
+  if (!dir) return { ahead: null, behind: null, total: w };
+  const room = { ahead: dir > 0 ? n - 1 - c : c, behind: dir > 0 ? c : n - 1 - c };
+  let behind = Math.min(Math.floor((w + 1) / 4), room.behind);
+  const ahead = Math.min(w - 1 - behind, room.ahead);
+  behind = w - 1 - ahead;
+  return { ahead, behind, total: w };
+}
+
+/** What is held at `c`: the run of held frames from it each way, in the reading direction `dir` (forward when 0), and every frame held. */
+function heldAt(store, c, n, dir) {
+  const has = (i) => i >= 0 && i < n && store.has(i);
+  const run = (by) => {
+    let k = 0;
+    while (has(c + by * (k + 1))) k += 1;
+    return k;
+  };
+  const by = dir || 1;
+  return { here: has(c), ahead: run(by), behind: run(-by), total: [...store.keys()].length };
+}
+
+/** Each place's mismatch with the promise, named: a short window, more than the window, a split other than three ahead for one behind, frames held outside the run. */
+function mismatch(p, h) {
+  const out = [];
+  if (!h.here) out.push("not-here");
+  if (h.total < p.total) out.push("short");
+  if (h.total > p.total) out.push("over");
+  if (h.ahead + h.behind + 1 < h.total) out.push("strays");
+  if (p.ahead !== null && (h.ahead !== p.ahead || h.behind !== p.behind)) out.push("split");
+  return out;
+}
+
+/**
+ * At every frame of a 50-frame series, read forward then back, then End, Home, a jump to frame 30 and End, under every window from 4 frames to the series, in groups of 1 and of 8, once each
+ * step's frames are here: the frames held are the window promised, in its run, its split once the direction is set. `WINDOW_ROWS=1` prints each place.
+ */
+test("the window held at every frame is the one promised", async () => {
+  const n = 50;
+  const faults = new Map();
+  for (const g of [1, 8]) {
+    for (let budget = 4; budget <= n; budget++) {
+      const w = await world(`promise-${g}-${budget}`, { n, g, budget });
+      const path = [...Array.from({ length: n - 1 }, (_, i) => i + 1), ...Array.from({ length: n - 1 }, (_, i) => n - 2 - i), n - 1, 0, 30, n - 1];
+      let last = 0, dir = 0, prev = 0;
+      for (const c of path) {
+        const step = Math.sign(c - prev);
+        if (step === last) dir = step;
+        const turn = dir !== 0 && step !== dir;
+        last = step;
+        prev = c;
+        w.c.show(c);
+        await drain();
+        const p = promised(c, n, budget, turn ? 0 : dir);
+        const h = heldAt(w.c.store, c, n, dir);
+        const kinds = mismatch(p, h);
+        if (process.env.WINDOW_ROWS) console.log(JSON.stringify({ g, w: budget, c, dir, promised: p, held: h, kinds }));
+        for (const k of kinds) faults.set(`g ${g} ${k}`, [...(faults.get(`g ${g} ${k}`) ?? []), `W ${budget} at ${c}${dir < 0 ? "↓" : "↑"}`]);
+      }
+    }
+  }
+  const said = [...faults].map(([k, at]) => `${k}: ${at.length} places, first ${at.slice(0, 3).join(", ")}`);
+  assert.deepEqual(said, []);
 });
 
 for (const [name, fn] of tests) {
