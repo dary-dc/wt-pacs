@@ -31,7 +31,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
   33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
-  not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Its blind review next, then the probe.
+  not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Reviewed 2026-12-24: two blockers (the oldest WebView, the paint on WebKit), its fix row next, then the probe.
 
 ## Owed
 
