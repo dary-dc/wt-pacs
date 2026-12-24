@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 01:10 UTC
-heartbeat: 2026-12-24 01:12 UTC
+heartbeat: 2026-12-24 01:13 UTC
 by: L5dtfqND
 outputs: (none yet)
 
@@ -18,6 +18,7 @@ Decided: whether `claude/release-gather-4` (PR 782) is ready to merge into `clau
 
 ## Resume
 
+2026-12-24 01:13 UTC: 01:35 UTC: CI green at 407396ba9 (gate product, deploy) and fceb14a2f (lab); rows recomputed (keepalive arm 11.5-13.1 s idle, 29.8-30.5 mid-fill; direct 29.4-31.0); run branch's tree differs from the gather (lab server code). Next: cargo test + node downloader test + mutants in /tmp/claude-0/rg4
 2026-12-24 01:12 UTC: 01:25 UTC: merges' parents are the named commits; remerge-diff: conflict answers only (docs + downloader test summary), nothing lost or added; 773's revert complete; post-merge commits docs only. Next: CI at 407396ba9 and the run branch, then local tests and mutants
 2026-12-24 01:10 UTC: claimed. Next: the brief.
 
