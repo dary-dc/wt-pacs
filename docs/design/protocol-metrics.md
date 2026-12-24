@@ -9,6 +9,10 @@ the ideal one; a design is not judged by the faults of one build of it. Written 
 **read** (code or a page here), **source** (quoted from outside, dated), **derived** (arithmetic shown), **theory**,
 **measured** (a run, named). Nothing was run for this page. It extends [`protocol.md`](protocol.md), which it does not
 repeat; the build it cites is [`../transport/evidence/want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md).
+*Corrected in place 2026-12-24 after a blind review:* the observable the first recommendation said was missing exists
+(§3.1), metric 2 is now scored by a cell's slowest step (§1), and the cap is kept apart from the refill threshold (§3.3).
+Every measured number here is from one 4-core cloud container, headless Chromium, `dbts_b1`'s sizes as padded
+codestreams, medians of 4 visits a cell, a userspace relay at r40 and r150: a function of that rig, not a phone's.
 
 ## In plain words, first
 
@@ -16,16 +20,18 @@ Five ways to say what the reader wants were scored against the same measures. Th
 page tells the server the frames it still lacks, in order, and each new list replaces the old one. The owner's list of
 indexes, the list as ranges we built (C+), and today's asks with a running list that is not ended by an ask all say the
 same thing; they differ in how they write it down. Written as ranges, an ascending whole series is one entry; in the
-nearby order most ranges are single frames, so the list must hold at least a round trip's worth of frames or the link
-goes idle between lists, which on small frames and fast links is tens of frames (the table in §3).
+nearby order most ranges are single frames, so the page must send the next list while the server still has a round
+trip's bytes of this one to send, or the link goes idle between lists (§3.3).
 
 What the build showed: the list sends each frame once and is as fast as today's messages held back the same way,
-**but only with the server held back from running far ahead**. Today's messages need no such hold (they sent each frame
-once at the library's default), and against them unheld the held-back list took a fifth longer on the slower test
-link's scroll (32.2 s against 26.8 s, measured). So the price of the list is how the server is kept from writing too
-far ahead. This page explains why that hold is costly (the QUIC library counts bytes already delivered against it, and a
-held-back sender stops growing its congestion window: §3.2, theory), and finds no way yet to drop the hold: the library
-does not say which written bytes are still unsent (§3.1).
+**but it was built only with the server held back from running far ahead**. Today's messages sent each frame once with
+no hold. On the slower test link the two trade: unheld, today's messages finished the scroll's steps sooner (26.8 s in
+all against the held list's 32.2 s), but their slowest step was longer (3.1 s against 1.8 s; on the return 2.7 s against
+1.2 s), and held back the same way they matched the list (measured, §1's metric 2). So the hold hurts the sum and helps
+the step the reader waits on, for both designs. The hold is costly for the list (the QUIC library counts bytes already
+delivered against it, and a held-back sender stops growing its congestion window: §3.2, theory), and the list can do
+without it: the server already learns, for each frame's stream, when the page's QUIC has acknowledged all of it (§3.1),
+so a frame named again while unacknowledged need not be written again. That design is not built.
 
 Today's messages have one cost the list does not: at most four frames are asked at a time, which on small frames and
 long or fast links leaves the link idle half the time or more (§4, derived). That has a fix inside today's messages,
@@ -38,43 +44,48 @@ sends a new list only when what the server will send next changes, which theory 
 | | today (A) | owner's list (L) | list as ranges (C+, built) | one queue, asks first (D) | reader's position (B) |
 | --- | --- | --- | --- | --- | --- |
 | **wait at a jump** | J behind ≤ D − 1 held asks (theory); 1.46 s / 3.47 s (r40 / r150, measured) | J passes unwritten frames, but waits behind cwnd in flight (theory) | 0.90 s / 3.85 s for C (measured; C+ not run on JUMP) | as A | as L |
-| **link idle while frames are wanted** | at `askDepth` 4, yes when 4 frames < a round trip's bytes (§4: 47 % of the link at 50 kB, r150, derived); at the ADR's D_min, no (theory) | no if the cap ≥ §3's smallest safe cap | no | no (the list runs on) | no |
+| **slowest step**, RETURN · SCROLL, r40 / r150 | unheld: 1 160 · 856 / **2 734 · 3 114** ms, 2 steps over 3 s on r150's SCROLL; held as C+ (A+): 992 · 990 / 1 178 · 1 230, none (measured) | not built | held: 995 · 996 / 1 157 · 1 796 ms, none over 3 s (measured); unheld on `stopped()` (I) not built | as A | not built |
+| **link idle while frames are wanted** | at `askDepth` 4, yes when 4 frames < a round trip's bytes (§4: 47 % of the link at 50 kB, r150, derived); at the ADR's D_min, no (theory) | no if each list is sent again at §3.3's refill threshold (theory) | no | no (the list runs on) | no |
 | **bytes sent for each byte needed** | 1.000 (measured, trial cells); 1.00 on a jump with `fill_ended` (measured, PR 667) | as C+ (theory) | 1.000–1.010 with the held-back server (measured) | 1.00 (theory) | needs a memory of what was sent (refused, protocol.md §7) |
 | **ways to lose a frame** | 0 | 0 if each list names what the page lacks (theory) | 0 (read) | 0 | as many as its memory skips (protocol.md §7) |
 | **server holds a session, bound** | ≤ 16 commands (8 in hand, 8 in the channel) + a list's two ends (read) | one list ≤ cap | one list ≤ cap entries | asks + a list | a few numbers, and the order's rule |
-| **cost found** | the 4-ask limit (§4), fixed by D_min in the ADR, not built | the cap against an idle link (§3) | needs the hold: +20 % against A on r150's scroll (32.2 s against 26.8, measured) | three message kinds, the client's run logic | a second copy of the order (ordering ADR) |
+| **cost found** | the 4-ask limit (§4), fixed by D_min in the ADR, not built; unheld, r150's slowest steps 2.3 and 2.5 × A held (not explained, §3.2) | the cap and the refill threshold (§3.3) | built held: the sum of r150 SCROLL's steps +20 % against unheld A (32.2 s against 26.8), +5 % against A+, its slowest step 1.46 × A+'s; unheld, frames buffered and no longer named still go out (§3.1, theory) | three message kinds, the client's run logic | a second copy of the order (ordering ADR) |
 
-The deciding metrics are the first five rows; why, §1. **The recommendation, corrected after the advocate (below):
-today's messages at their best** — `askDepth` set by the link (the ADR's D_min), `fill_ended` (PR 667), quinn's own
-window — meet every deciding metric on today's evidence, with x 1.000 measured and no hold. The list is the
-candidate to beat: it wins only if a trial shows it sending each frame once **without** the hold (§6), and its one
-claimed gain over A at its best is then messages and lines, not the reader's wait.
+The deciding metrics are §1's 1–6; the table has rows for 2 to 6 (metric 1 ties: every candidate's opening rides the
+address). **The recommendation, corrected after the review, provisional until §6's trial:** no candidate meets every
+deciding metric on today's evidence. Unheld, today's messages send each frame once but leave r150's slowest steps at
+2.7–3.1 s; held, both designs bring them to 1.2–1.8 s and lengthen the sum. Today's messages at their best (`askDepth`
+set by the link, the ADR's D_min; `fill_ended`, PR 667) stay what runs; the list without the hold, on `stopped()`
+(§3.1), is now buildable and is the one candidate theory gives both the held step and the unheld x; §6's trial, with an
+arm of A held, decides between them.
 
 ## 1 · The metrics, before any candidate is scored
 
-Each: its unit, how it is computed, why a reader or we care. **D** = decides; **T** = only breaks a tie.
+Each: its unit, how it is computed, why a reader or we care. **D** = decides; **T** = only breaks a tie. The table went
+up in the same commit as the first scores (`6280a3e9d`), so "before" is the page's order, not shown by its history.
 
 | # | metric | unit, computed as | why | |
 | --- | --- | --- | --- | --- |
 | 1 | round trips to the first frame | RTTs from the dial to the first frame's last byte, less the frame's own time on the link | the first picture (`README.md` §Purpose: "a fast first picture") | D |
-| 2 | the wait at a step, a jump, the open | ms from the gesture to its picture (the viewer's `steps`) | what the reader feels: "low latency on every jump" | D |
+| 2 | the wait at a step, a jump, the open | ms from the gesture to its picture (the viewer's `steps`); a cell scored by its **slowest step** (the median over visits of each visit's longest), its steps over 3 s and the sum of its steps quoted beside it. Chosen 2026-12-24 after the rows were read, on the review's finding that the sum hid the step: post hoc | what the reader feels: "low latency on every jump", which is each step's, not their total | D |
 | 3 | can the link idle while frames are wanted | yes/no, and the fraction of the link rate reached (derived) | "a fast full fill"; idle seconds are a fill the reader waits for | D |
-| 4 | bytes sent for each byte needed | frame bytes the server wrote ÷ bytes of the frames the preset keeps (the owner's rule, 12-23); every x quoted here divides by distinct frames written, so a frame sent once and not needed counts 1.000 there | data and battery on a phone; a frame should be sent once | D |
+| 4 | bytes sent for each byte needed | frame bytes the server wrote ÷ bytes of the frames the preset keeps (the owner's rule, 12-23); every x quoted here divides by distinct frames written, so a frame sent once and not needed counts 1.000 there; the owner's form is not measured here, and it counts against whichever candidate runs further ahead | data and battery on a phone; a frame should be sent once | D |
 | 5 | ways to lose a frame | count of paths where a frame named is never sent | the owner, 12-24: "the server must not become a way to lose a frame" | D, must be 0 |
 | 6 | what the server holds a session, and its bound | bytes, and whether a client can make it grow | the server is protected only if every session is bounded | D, must be bounded |
 | 7 | how long what is already written delays a jump | bytes written ahead of a jump's frame ÷ the link rate | the part of metric 2 the protocol sets | T, it feeds 2 |
 | 8 | where frames queue | the server's queue, quinn's buffer, the network, the client | says which of 7's bytes can still be re-ordered | T |
-| 9 | messages and bytes up a gesture | count and B, sent from the gesture to one second after | the owner's "fewer asks"; bytes up are under 0.1 % of a frame's (protocol.md, its advocate for A) | T |
+| 9 | messages and bytes up a gesture | count and B, sent from the gesture to one second after | the owner's "fewer asks"; bytes up are under 0.1 % of a frame's (protocol.md, its advocate for A); the server's work a message is not measured here | T |
 | 10 | what happens when a list, a frame or the connection is lost or crosses another | the case table (§3) | each case is either a loss (5) or a waste (4) | T, it feeds 4 and 5 |
 | 11 | what the server knows ahead for its reads | frames the disk can read ahead of the send | a read that starts sooner hides the disk; today 8 asks (`ASKS_AHEAD`) or a list | T |
 | 12 | message kinds, states and lines on each side | counted, with tests | the code a newcomer must keep true | T |
 | 13 | how it reads to a newcomer | the rule in one sentence, or not | the same | T |
 | 14 | the same over WebTransport, raw QUIC and WebSocket | does each property hold on all three | one protocol, three wires; a WebSocket is one ordered stream | T |
 
-*Why these five decide:* metrics 1–3 are the reader's (the product's stated purpose), 4 and 5 are the owner's rules,
+*Why these six decide:* metrics 1–3 are the reader's (the product's stated purpose), 4 and 5 are the owner's rules,
 6 is the server's safety. Messages up (9) do not decide: tens of bytes against megabytes of frames (measured: under
 1.3 kB a visit up against 50–160 MB written, want-on-the-wire.md). Lines (12) decide only between candidates that tie
-on 1–6, which is where the evidence puts L, C+ and A today.
+on 1–6; held the same way, C+ and A+ tie on r150's RETURN and C+ loses r150's SCROLL step (1 796 against 1 230 ms,
+measured), so lines decide nothing yet.
 
 ## 2 · The candidates at their best
 
@@ -111,14 +122,27 @@ once its head has crossed; a frame the server has written whose head is still on
 again, at most the bytes the server writes in about a one-way delay (theory). *(b) Known to the server as the one it is
 writing:* a frame named in the new list whose stream still has bytes the server has not handed over is not started
 again; the stream is re-ranked to its new place (`SendStream::set_priority`, read in quinn 0.11.11). This needs no
-memory of the session, only of open streams, so it adds no way to lose a frame as long as "open" means **bytes not yet
-handed to quinn**: a stream whose bytes are all handed over may already have landed and been let go by the page, and a
-frame named then must be sent again (theory). (a) and (b) together leave as duplicates only frames written in full
-whose head has not arrived. *Corrected (the advocate):* that is the flaw of (b) at quinn's 10 MB: `write_all_chunks`
-returns once quinn **buffers** the frame, not once it is sent (read), so a frame buffered and unsent is neither open
-nor arrived, is named again and written again: C's mechanism with the hold removed (theory). (b) holds only with an
-observable for "bytes not yet sent", which quinn's public API was not found to offer (read: `SendStream` has
-`set_priority`, `reset`, `stopped`, no unsent count); without one the list needs a hold.
+memory of the session, only of open streams. *Corrected (the advocate):* with "open" as bytes not yet handed to quinn,
+(b) fails at quinn's 10 MB: `write_all_chunks` returns once quinn **buffers** the frame, not once it is sent (read), so a
+frame buffered and unsent is not open, is named again and written again: C's mechanism with the hold removed (theory).
+*Corrected (the review), retracting "(b) needs an observable quinn was not found to offer; without one the list needs a
+hold":* "open" is **finished and not yet acknowledged**, and quinn gives it per stream: `stopped()` "Yields `None` if the
+local side `finish()`es the stream and then the peer acknowledges receipt of all stream data (although not necessarily
+the processing of it)" (source: quinn 0.11.11 `send_stream.rs`, read 2026-12-24). The server already awaits it for every
+whole frame (`server/src/transport/link.rs`, `Media::send`: `finish()`, then `stopped().await`, read), in an anonymous
+`JoinSet`; (b) needs it keyed by frame index. Under it (theory, not measured):
+
+* a frame buffered and unsent, or in flight, is open and not written again, whatever quinn's window: the hold goes;
+* what stays a duplicate is a frame acknowledged before the new list reached the server yet not read by the page when it
+  built the list: the browser's own read delay past the acknowledgement's, not a one-way delay;
+* no frame is lost for good, but one can wait: a frame the page held whole and let go (a decoder replaced, `again` in
+  `downloader.js`) and names again before its acknowledgement reaches the server is skipped as open. The next want
+  after the acknowledgement writes it; if none comes, the page's 3 s silence re-dial (`stallMs`) does, on a session with
+  no open stream. The window is the acknowledgement's way back, up to the browser's QUIC ack delay plus a one-way delay; if the trial
+  sees it, the simplest rule is the page's: a frame let go is named again no sooner than a round trip after it landed;
+* a frame written to quinn's buffer and no longer named is re-ranked last and still goes out (up to the window's 10 MB at
+  a jump): not a duplicate, but bytes not needed, which the owner's form of metric 4 counts and the x quoted here does
+  not.
 
 **3.2 The pace, and r150's 14 %.** A server that writes far ahead makes a jump wait behind what it wrote, unless what it
 wrote can still be re-ordered: frames in quinn's buffer are re-ranked by priority, bytes in the network are not (theory,
@@ -153,16 +177,24 @@ used here to bound the third. Two consequences:
    not tested.** The check: the `session path` line's cwnd samples on r150 at the two windows, two visits each.
 
 Either way the conclusion holds: **the send window is the wrong lever for the list**, because it bounds what is
-delivered as well as what is unsent. The ideal bounds what is unsent only, through 3.1 (b), and leaves quinn's window
-at its 10 MB (theory).
+delivered as well as what is unsent. The ideal bounds no bytes: through 3.1 (b) a frame not yet acknowledged is not
+written again, and quinn's window stays at its 10 MB (theory). A's own slowest steps at r150 unheld (2.7–3.1 s against
+1.2 s held, the table) are not explained by this page's theory, which puts a step's frame behind at most cwnd in flight
+(about 250 ms at r150, §3.4) plus its own 0.86 s at 2.15 MB; whatever causes them may reach an unheld list too.
 
-**3.3 The cap against an idle link.** The server runs dry if its list ends before the next one arrives. The page sends
-the next list once it sees what landed, so the list must hold, past the frame being sent, the bytes sent in a round trip
-and the page's own turn: smallest safe cap K = ⌈rate × (RTT + 16 ms) ÷ frame⌉ + 1 (derived; 16 ms one animation frame,
-*assumed*; RTT idle, as a held-back sender does not fill the queue). *Corrected (the advocate):* the first draft added
-QUIC's 25 ms ack delay, which releases a sender's window, not the page's next list.
+**3.3 The cap, and the refill threshold.** Two bounds, which the first draft gave one name (*corrected, the review*).
+The **cap** bounds the server: entries a list may hold. The **refill threshold** keeps the link busy: the server runs dry
+if its list ends before the next one arrives, and the page sends the next list once it sees what landed, so when it
+sends, what the list still names and has not landed must cover the bytes sent in a round trip and the page's own turn,
+T = rate × (RTT + 16 ms), plus the next frame, since the page checks only as frames land (derived; 16 ms one animation
+frame, *assumed* on a desktop; RTT idle, as a held-back sender does not fill the queue). In frames of the median size,
+K = ⌈T ÷ frame⌉ + 1, the table's first three columns. The rule is in bytes, not frames: a run of frames under the
+median drains sooner (on the fixtures by little: the smallest 449 154 B against the median 462 928 B, 2 080 445 against
+2 150 822, read in `sizes.json`). *Corrected (the advocate):* the first draft added QUIC's 25 ms ack delay, which
+releases a sender's window, not the page's next list. A phone's turn under decode load is not measured: each 16 ms more
+adds rate × 16 ms to T, 40 kB at 20 Mbit/s and 618 kB at 309 Mbit/s (derived).
 
-| link (rate, idle RTT) | 50 kB frame (*assumed*, no fixture here) | 463 kB (`dbts_b1` lossy, median) | 2.15 MB (`dbts_b1` exact, median) | bytes over RTT + 16 ms | A's D_min at 50 kB (the ADR's rule) |
+| link (rate, idle RTT) | K at 50 kB (*assumed*, no fixture here) | K at 463 kB (`dbts_b1` lossy, median) | K at 2.15 MB (`dbts_b1` exact, median) | T, bytes over RTT + 16 ms | A's D_min at 50 kB (the ADR's rule) |
 | --- | --- | --- | --- | --- | --- |
 | r40 (20 Mbit/s, 40 ms) | 4 | 2 | 2 | 140 kB | 3 |
 | r150 (20 Mbit/s, 150 ms) | 10 | 2 | 2 | 415 kB | 9 |
@@ -176,20 +208,35 @@ Rates and RTTs: [`../transport/link-conditions.md`](../transport/link-conditions
 251 ms, the same table), but those bytes are in the network queue, already written: they lengthen the jump's wait
 (metric 7), not the cap.
 
-So "one ask a gesture" holds for a window that fits in the cap, and fails for **a whole series** written as indexes:
-the page must send a new list every K − (frames a round trip) frames, ⌈N ÷ (K − b)⌉ lists for N frames (derived).
-**Written as ranges, an ascending whole series is one entry**, as it is one `stream_frames` under A; under *nearby*'s
-alternating order the ranges are mostly single frames (protocol.md §2 C), so there ranges do not lift the cap, and A at
-D_min keeps the link as busy as the list (theory). The cap bounds the server's memory (8 B an entry, derived); a want
-over the cap must be refused with an answer, not cut, or the cut frames are lost. So the
-cap is counted in entries, a range being one: 1 024 entries is 8 KiB a session (derived) and holds any window
-*nearby* makes (33–65 ranges at 65 frames, protocol.md §2 C).
+The cap bounds the server's memory (8 B an entry, derived); a want over the cap must be refused with an answer, not
+cut, or the cut frames are lost. So the cap is counted in entries, a range being one: 1 024 entries is 8 KiB a session
+(derived). A list that fits is one message a gesture; the refill threshold then asks nothing more, since the list runs
+to the series' end. *Corrected (the review):* the first draft said the page must send a new list every K − b frames;
+that holds only for a cap of K, which this page does not choose.
+
+**A whole series in the product's own order** (derived: `wantOrder` in `client/view/controller.js`, groups of 1, and
+the downloader's `ranges`, run on node 22, 2026-12-24):
+
+| frames N | at the series' end | still, at the middle | moving (`toward` 1), at the middle |
+| --- | --- | --- | --- |
+| 65 | 1 range | 64 | 24 |
+| 300 | 1 | 298 | 102 |
+| 1 000 | 1 | 998 | 334 |
+| 2 000 | 1 | **1 998** | 668 |
+
+*Corrected (the review):* the first draft said 1 024 entries hold any window *nearby* makes, shown for 65 frames only.
+A still reader at a series' middle alternates sides, so its ranges are single frames: the largest series that fits
+is 1 026 frames. Past it, the page sends the list's first 1 024 entries, nearest first, and the refill threshold sends
+the next head as frames land: a still reader at 2 000 frames is 2 lists, 3 at the worst pairing with 50 kB frames
+(K 54), by the same functions with frames landing in the list's order (derived). Under A the same series is about one ask a
+frame, since *nearby* makes no ascending run there (protocol.md §2 A, theory), so the list's two or three are fewer.
 
 **3.4 A list that crosses frames landing.** The list names frames whose head had not arrived when it was built; those
-landing meanwhile are named again. With 3.1 (a) and (b) the frames written again are those written in full whose head was
-still on the way: at the C+ windows, 3 frames in 16 visits, all on r150 (measured). Without the hold, bytes in flight
-are cwnd: up to the BDP plus the relay's queue (375 + 255 kB at r150, derived: 170 packets of about 1.5 kB), under a
-frame of 2.15 MB, so at most one frame a list and mostly one already arriving (theory).
+landing meanwhile are named again. With 3.1 (a) and the hold (C+), the frames written again are those written in full
+whose head was still on the way: at the C+ windows, 3 frames in 16 visits, all on r150 (measured). With (a) alone and no
+hold, bytes in flight are cwnd: up to the BDP plus the relay's queue (375 + 255 kB at r150, derived: 170 packets of about
+1.5 kB), under a frame of 2.15 MB, so at most one frame a list and mostly one already arriving (theory). With (b) on
+`stopped()`, only the frames acknowledged before the list arrived and unread when it was built (§3.1; theory).
 
 **3.5 Several gestures in one round trip.** Each list replaces the last; the server acts on the newest it has read, as
 MoQ allows ("A receiver of multiple REQUEST_UPDATE messages on the same stream MAY coalesce their processing by applying
@@ -233,8 +280,8 @@ same on SCROLL (35); one against 6–8 on JUMP (measured).
 *When "fewer asks" holds* (theory, from the rows' counts). A sends an ask only for a frame the window gains and nobody
 owes; C sends a list at every change of the window, including a turn whose frames are already owed. Fewer holds on a
 jump (the whole new window in one list) and on the opening (one list; today's opening rides the address, 0 messages);
-it fails on steps that only re-order owed frames. The ideal (§6) sends a list only when its first K entries (§3.3)
-change, the part the server will send before it could hear again: on a turn over owed frames that is 0 messages,
+it fails on steps that only re-order owed frames. The ideal (§6) sends a list only when its head changes, the frames
+the server will send before it could hear again (T's bytes, §3.3): on a turn over owed frames that is 0 messages,
 not one (theory; it would bring RETURN's 27 to at most A's 20, a prediction for the trial).
 
 Computing the list costs little (measured, 2026-12-24, node 22 on one desktop core, `wantOrder` with the first 64
@@ -243,8 +290,8 @@ written as JSON, median of 400: 0.015 ms at 50 frames, 0.48 ms at 2 000 in group
 
 ## 6 · The ideal one, written out
 
-The list at its best, as theory gives it; after the advocate it is the candidate to beat, not the recommendation
-(the table above): it needs one observable the library was not found to offer (§3.1).
+The list at its best, as theory gives it; the candidate to beat (the table above), buildable now that "open" is read
+from `stopped()` (§3.1).
 
 **On the wire.** Up, one kind: `{"op":"want","order":[e, …]}`, `e` a frame `n` or a range `[a, b]` (descending when
 `a > b`), at most 1 024 entries, replacing the last. Down: the frame's envelope (unchanged), `frame_error` for a frame
@@ -258,39 +305,48 @@ want), about 4 B an index more (derived).
 ```
 on want(order):            queue = order; over 1 024 entries refused with an answer, never cut; the disk reader reads ahead along it
 loop:
-  next = first frame of queue not sent since the last want, nor open (bytes not yet sent: needs an observable, §3.1)
+  next = first frame of queue not sent since the last want, nor open (finished, stopped() pending, §3.1)
   an open frame named in queue: re-rank its stream to its place (set_priority); never start it twice
-  write next on a stream of its own, ranked by its place; quinn's window at its own 10 MB if "open" is observable, else the hold
+  an open frame not named: re-rank it last; never reset a stream started (stream-shape ADR)
+  write next on a stream of its own, ranked by its place; quinn's window at its own 10 MB, no hold
 on frame out of range:     frame_error, go on
 ```
 
 "Sent since the last want" is the walk's position in the current list, discarded with it; nothing of the session's past
-decides what is sent, so a frame named again is sent again (the owner's rule) unless its first copy is still open.
+decides what is sent, so a frame named again is sent again (the owner's rule) unless its first copy is still open. The
+server's one new state is a map from frame index to its open stream, filled at `finish()` and emptied at `stopped()`;
+today's `JoinSet` holds the same streams without the index (read; its lines not counted).
 
 **The page's loop** (theory):
 
 ```
 on gesture:   build the order (wantOrder, as today); drop frames held, and frames whose head has arrived (kept owed)
-              send want if its first K entries (§3.3) or its set differ from the last sent; at most one an animation frame
-on land:      the frame is held; if the list's remaining unsent part is under K frames, send it again
+              send want if its head (T's bytes, §3.3) or its set differ from the last sent; at most 1 024 entries,
+              nearest first; at most one an animation frame
+on land:      the frame is held; if what the last want names and has not landed is under T + the next frame's bytes,
+              and owed frames lie past it, send the want again
 on fail, stop, timeout, decoder lost, cache let go:  the frame is no longer owed; the next want names it
 on re-dial:   send the want, whole, on the new session
 ```
 
 **The metrics it should meet** (predictions, *theory*): round trips to the first frame as today (the list rides the
-address); a jump's wait no more than A's on the trial's cells, beyond the A/A spread; the link never idle while the
-list has frames (no cap below §3.3's, ranges for a whole series); x ≤ 1.05 on RETURN and SCROLL at r40 and r150
-**without** the send-window lever; 0 frames owed when a session ends that never landed nor failed (no loss); one list
-≤ 8 KiB a session; messages up on RETURN ≤ A's 20; the same on WebSocket and raw QUIC, where on a WebSocket "open" is
-the frame being written to the socket and nothing re-ranks.
+address); a jump's wait no more than A's on the trial's cells, beyond the A/A spread; a cell's slowest step no more than
+A held's (A+) by 10 %, none over 3 s; the link never idle while the list has frames (the refill threshold of §3.3);
+x ≤ 1.05 on RETURN and SCROLL at r40 and r150 **without** the send-window lever, and the owner's form (bytes sent ÷
+bytes of the frames needed) reported beside it; 0 frames owed when a session ends that never landed nor failed (no
+loss), and every frame skipped as open and waited past a round trip counted; one list ≤ 8 KiB a session; messages up
+on RETURN ≤ A's 20; the same on WebSocket and raw QUIC, where on a WebSocket "open" is the frame being written to the
+socket and nothing re-ranks.
 
-**The smallest trial that could refute it.** The trial's rig and links (`lab/want-message/`), arms A, **A at its best** (`askDepth` = D_min, `fill_ended`) and I (C+
-with the window lever off, rule 3.1 (b) on an observable for unsent bytes, and the send rule above), cells JUMP, RETURN
-and SCROLL on `dbts_b1`'s sizes **and a small-frame cell** (about 50 kB at r150, where §4 derives A at 4 asks to 0.47
-of the link: at 2.15 MB the trial could show at best a tie), 4 rounds, interleaved by `lab/order.mjs`, pre-registered
-before its first counted row. I is refuted by any of: x over 1.05 in a cell's median; a wait over A at its best's by
-more than 10 %; any frame owed and never landed; messages up over A's on RETURN. If no observable for unsent bytes is
-found, I is not built and A at its best stands. The build is its own row, after the owner reads this.
+**The smallest trial that could refute it.** The trial's rig and links (`lab/want-message/`), arms A, **A at its best**
+(`askDepth` = D_min, `fill_ended`), A+ (A at its best under C+'s windows, to show whether the hold or the message sets
+the slowest step) and I (C+ with the window lever off, rule 3.1 (b) on `stopped()`, and the send rule above), cells
+JUMP, RETURN and SCROLL on `dbts_b1`'s sizes **and a small-frame cell** (about 50 kB at r150, where §4 derives A at 4
+asks to 0.47 of the link: at 2.15 MB the trial could show at best a tie), 4 rounds, interleaved by `lab/order.mjs`,
+pre-registered before its first counted row. I is refuted by any of: x over 1.05 in a cell's median; a slowest step
+over the best other arm's by more than 10 %, or any step over 3 s where that arm has none; the sum of a cell's steps
+over A at its best's by more than 10 %; any frame owed and never landed; messages up over A's on RETURN. The build is
+its own row, after the owner reads this.
 
 ## Advocate for today's messages
 
@@ -319,6 +375,10 @@ list that cuts drops named frames unless refused with an answer. (6) A's bound i
 the client must respect. Tie-breakers: messages up 20 against 27 (measured). Unbuilt and uncounted: 3.1 (b)'s
 open-stream map and re-rank, the K send rule, the opening want, *wider*'s keep part, WASM, native.
 
+*Corrected (the review):* (4)'s buffered, unsent frame is open under "finished and not yet acknowledged" (§3.1), so it
+is not written again; and on (2), A's own slowest steps at r150 were 2.7–3.1 s unheld against 1.2 s held (measured,
+2.15 MB frames), which the case did not weigh.
+
 *Would change its mind:* in §6's trial, I at quinn's 10 MB with x ≤ 1.05 on RETURN and SCROLL on both links, waits
 within A's A/A spread, and RETURN's messages ≤ 20. The trial also needs an arm of A at its best and a small-frame cell
 (about 50 kB at r150): at `dbts_b1`'s 2.15 MB §4 derives A at 1.00, so the trial could show at best a tie. If I beats
@@ -330,12 +390,20 @@ We wrote down first what a good set of messages must achieve: the first picture 
 a short wait on every step and jump, a network never left idle while images are still wanted, each image sent once,
 no way for an image to be lost, and a server whose memory per reader is bounded. Fewer messages and less code only break
 ties. Against those, your list (each gesture sends the ordered frames the page still lacks, and it replaces the last)
-is the same idea as the range list we built and measured, and that build sent each image once and was as fast as
-today's messages only when the server was held back from running ahead; held back, it took about a fifth longer on the
-slow test link's scroll than today's messages, which need no such hold. Today's messages have their own weakness, four
-images asked at a time, which would leave a fast network idle on small images; but the fix for that is already decided
-in principle (ask as many at once as the link needs) and needs no new message. So the recommendation is to keep
-today's messages, add the one short message that says where the server stopped a batch, and size the asks by the link;
-your list stays the candidate to beat, worth building only if a trial shows it sending each image once without holding
-the server back, which needs the QUIC library to tell us which written bytes it has not yet sent. Computing the list is
-cheap (under half a millisecond for 2 000 frames, measured on a desktop core, not a phone).
+is the same idea as the range list we built and measured. That build sent each image once only with the server held
+back from running ahead. Held back, it and today's messages both kept the longest single step on the slow test link
+between one and two seconds, where today's messages unheld let it reach three seconds; but held back, the whole scroll
+took longer, about a fifth longer for the list than for today's messages unheld. A first version of this page said the
+list could not drop the hold because the QUIC library does not say which bytes are still unsent. That was wrong: the
+server already learns when the phone's side has received each image in full, and an image named again before then
+need not be sent again. So the list without the hold can now be built and tried; theory says it could keep both the
+short longest step and each image sent once, and one case (an image the page threw away and asked again within a round
+trip) costs a wait, not a loss. Today's messages have their own weakness, four images asked at a time, which would
+leave a fast network idle on small images; its fix is already decided in principle (ask as many at once as the link
+needs). A list holds at most 1 024 entries; a reader standing still in a series of more than about a thousand images
+needs two or three lists, not one. Computing the list is cheap (under half a millisecond for 2 000 frames, measured on
+a desktop core, not a phone).
+
+**Your decision** (provisional until the trial): keep today's messages at their best as what runs, and say whether to
+build the trial of §6, the list without the hold against today's messages unheld and held, scored by the longest step
+first. If it meets its predictions, the list replaces today's messages; if not, today's messages at their best stay.
