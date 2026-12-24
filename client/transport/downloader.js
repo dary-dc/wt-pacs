@@ -116,7 +116,8 @@ let headMs = Infinity;
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
   if (runGaps.length < 8 || headMs === Infinity) return 4;
-  const frameMs = [...runGaps].sort((a, b) => a - b)[4];
+  // The second shortest: a run's fastest, but for one frame read late with the next. docs/client/evidence/ask-depth-by-link.md
+  const frameMs = [...runGaps].sort((a, b) => a - b)[1];
   return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + headMs / frameMs))));
 }
 
