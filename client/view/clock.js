@@ -5,15 +5,17 @@ export const now = () => performance.timeOrigin + performance.now();
 
 /** Each tick paints the frame due at that time, so a late tick skips frames rather than falling behind. */
 export class Cine {
-  /** One entry a paint: the frame's unwrapped index, the tick's time, its vsync time when the clock has one, the paint's start and end. */
-  log = [];
   stopped = false;
   #show;
   #last = -1;
 
-  /** `source`: `timeout`, or `posted` for ticks sent from outside; `t0` is when frame 0 is due, on `now()`'s clock. */
-  constructor({ fps, t0, show, source }) {
+  /**
+   * `source`: `timeout`, or `posted` for ticks sent from outside; `t0` is when frame 0 is due, on `now()`'s clock. `log`, a lab's
+   * array, gets one entry a paint: the frame's unwrapped index, the tick's time, its vsync time when the clock has one, the paint's start and end.
+   */
+  constructor({ fps, t0, show, source, log = null }) {
     this.period = 1000 / fps;
+    this.log = log;
     this.t0 = t0;
     this.#show = show;
     if (source !== "posted") SOURCES[source](this);
@@ -31,7 +33,7 @@ export class Cine {
     const start = now();
     // A `show` may return its draw's own end, where its reply waits on a busy thread.
     const end = (await this.#show(i)) ?? now();
-    this.log.push({ i, tick: t, vsync, start, end });
+    this.log?.push({ i, tick: t, vsync, start, end });
   }
 
   stop() {

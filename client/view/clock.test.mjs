@@ -25,7 +25,7 @@ function manual(at = 1000) {
 
 /** A paint that returns its draw's end is logged with that end, not when its reply came back; one returning nothing, with now. */
 test("a paint's own end is logged where it gives one", async () => {
-  const c = new Cine({ fps: 50, t0: 1000, source: "posted", show: async (i) => (i === 0 ? 1003 : undefined) });
+  const c = new Cine({ fps: 50, t0: 1000, source: "posted", show: async (i) => (i === 0 ? 1003 : undefined), log: [] });
   await c.tick(1000);
   const before = now();
   await c.tick(1020);
@@ -36,7 +36,7 @@ test("a paint's own end is logged where it gives one", async () => {
 /** A tick paints the frame due at its time, a second tick in the same period paints nothing, and a late tick skips ahead. */
 test("a tick paints the frame due at its time, once", async () => {
   const shown = [];
-  const c = new Cine({ fps: 50, t0: 1000, source: "posted", show: async (i) => void shown.push(i) });
+  const c = new Cine({ fps: 50, t0: 1000, source: "posted", show: async (i) => void shown.push(i), log: [] });
   await c.tick(990);
   await c.tick(1000, 999);
   await c.tick(1019);
@@ -47,6 +47,19 @@ test("a tick paints the frame due at its time, once", async () => {
   c.stop();
   await c.tick(1100);
   assert.deepEqual(shown, [0, 2]);
+});
+
+/** A cine keeps an entry a paint only in the log a lab gave it: 1 000 paints with none hold nothing, with one hold 1 000. */
+test("a cine logs its paints only into a log it was given", async () => {
+  const ticks = async (c) => {
+    for (let i = 0; i < 1000; i++) await c.tick(1000 + i * 20);
+  };
+  const unlogged = new Cine({ fps: 50, t0: 1000, source: "posted", show: async () => {} });
+  await ticks(unlogged);
+  assert.equal(unlogged.log, null);
+  const log = [];
+  await ticks(new Cine({ fps: 50, t0: 1000, source: "posted", show: async () => {}, log }));
+  assert.equal(log.length, 1000);
 });
 
 /** worker-timeout: each timer is set for the next frame's due time from now, so lateness does not add up. */
