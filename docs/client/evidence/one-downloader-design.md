@@ -15,7 +15,9 @@ does, so two downloaders stay and the choice left is the pause's (U:§For the ow
 N..2N−1. The owner set that aside the next day ("at least we should have separate files", §6), so the recommendation is
 now **the exact frames as further indexes of the view's session, read from their own file**, the two files named by
 the manifest ingest already writes (§6). What changed is the owner's constraint, not a measurement: everything above
-the store is the same in both, and §6 says what that costs and what stands.
+the store is the same in both, and §6 says what that costs and what stands. **The decision under separate files**
+(theory, §6.1's count): one downloader is simpler than today at run time (one worker, one session, one admission place,
+no second dial) and **not in code**, about +59 lines net against today where one bundle was about −3.
 
 ## The picture
 
@@ -127,25 +129,26 @@ Candidates, simplest at run time first:
 
 Lines are source lines; tests apart. Removed lines are **read**; added lines are **theory**.
 
-| | today | the pause kept | one bundle, minimal | one bundle, J1 cured | paired at the server (E) | index and quality |
+| | today | the pause kept | one bundle, minimal | one bundle, J1 cured | E, the exact frames in their own file (§6.1 (b)) | index and quality |
 | --- | --- | --- | --- | --- | --- | --- |
-| first line | — | adds 68 lines, removes 4, and the built session (read: m1's command below) | **removes about as much as it adds** | **adds about 18 more than it removes** | adds more than it removes | adds more than it removes |
-| client removed | — | 0 | 53: the instance 30, `pairFetched` 14, its call sites 9 | 53 | 30 | 30 |
-| client added | — | 68 (4 removed) | about 28: the side path 20, its cache 5, the page's config 3; and changed, not counted, the controller's three uses of `exactClient` (`controller.js:396,404,423`) and its test fakes' shape | 28 | 28 and the pair's metadata | 28 and a second key in both waiters and the cache |
-| server added | — | 0 | about 10: `exactFrom` read at open, an ask `≥ N` keeps the fill, an open `to` capped at `exactFrom − 1` | about 31: and the band, and the write that does not hold the loop | 31 and the store over two files, the pair check | 31 and the quality parsed and sent on each stream |
-| ingest added | — | 0 | about 12: the exact frames appended, two fields | 12 | a pair digest | 0 |
-| net | 0 | +64 | **about −3** | **about +18** | one bundle's, cured, and the three server parts above | one bundle's, cured, and the field on every layer |
+| first line | — | adds 68 lines, removes 4, and the built session (read: m1's command below) | **removes about as much as it adds** | **adds about 18 more than it removes** | adds about 59 more than it removes | adds more than it removes |
+| client removed | — | 0 | 53: the instance 30, `pairFetched` 14, its call sites 9 | 53 | 30: the instance; `pairFetched` and its call sites stay, for the digests | 30 |
+| client added | — | 68 (4 removed) | about 28: the side path 20, its cache 5, the page's config 3; and changed, not counted, the controller's three uses of `exactClient` (`controller.js:396,404,423`) and its test fakes' shape | 28 | about 30: one bundle's 28 and `?exact=` on the dial 2 | 28 and a second key in both waiters and the cache |
+| server added | — | 0 | about 10: `exactFrom` read at open, an ask `≥ N` keeps the fill, an open `to` capped at `exactFrom − 1` | about 31: and the band, and the write that does not hold the loop | about 59: one bundle cured's 31 and §6.1's 28 (36 under `--series`) | 31 and the quality parsed and sent on each stream |
+| ingest added | — | 0 | about 12: the exact frames appended, two fields | 12 | 0 | 0 |
+| net | 0 | +64 | **about −3** | **about +18** | **about +59** (+67 under `--series`) | one bundle's, cured, and the field on every layer |
 | message kinds (wire; worker) | 5; unchanged | 5; + `pause` | 5; unchanged | 5; unchanged | 5; unchanged | 5 with a new field; unchanged |
 | downloader workers | 2 | 2 | **1** | **1** | 1 | 1 |
 | sessions = QUIC connections | 2 | 2 | **1** | **1** | 1 | 1 |
 | admission places a page | 2 (8 pages) | 2 | **1 (16 pages)** | **1** | 1 | 1 |
 | decoders | AV1 pool + 1 OpenJPH | the same | the same | the same | the same | the same |
-| at load, besides the view's | the exact series' metadata and transport file fetched, a second dial | the same | **none** | none | its metadata | none |
+| at load, besides the view's | the exact series' metadata and transport file fetched, a second dial | the same | **none** | none | the same as today but the second dial: the exact metadata (its digests) and transport file (its name) | none |
 | caches | 2 (256 MiB each in memory where OPFS refuses) | 2 | 1, shared: an exact frame displaces 4.6 view frames; where OPFS refuses, memory stops storing at 256 MiB (`cache.js:32`), about 120 presses (256 MiB ÷ 2.11 MB, derived), after which view frames go uncached and a revisit sends them again; two budgets under one key space keep today's | 1 | 1 | 1 |
-| state the server holds | a planner a session | the same | + N | + N, a band counter | + a second store | + a quality an ask |
+| state the server holds | a planner a session | the same | + N | + N, a band counter | + N, a band counter, a second store | + a quality an ask |
 | tests that go | — | — | `view.test.mjs`'s `connectExact` case; 14 controller fakes of `exactClient` changed | the same | the same | the same |
 
-The E column is recounted in §6.1 without the pair check and the pair digest, which §6.2 shows are not needed.
+*Corrected 2026-12-24:* the E column counted, on 12-23, a store over two files with a server pair check and an ingest
+pair digest, and gave no number; it is now form (b) of §6.1, counted there, without the two checks §6.2 shows are not needed.
 
 The minimal one bundle is the only candidate that removes a worker, a session, an admission place, a dial and two
 fetches **and** does not grow the code; curing J1 costs it about 21 lines. Its new tests (theory): an ask `≥ N` keeps
@@ -215,32 +218,55 @@ files a session reads and who names them.
 | | (a) the operator pairs | (b) the manifest pairs (**recommended**) | (c) MP4 and MXF stored |
 | --- | --- | --- | --- |
 | what pairs the files | `--exact-series PATH` beside `--series`; under `--root` a sibling name, `<Series>.exact.sbnd` in `series_path` | the view's metadata's `exactSeries`, which ingest already writes (`lab/av1/tools/ingest_coded.py:61`, `ingest/from-parser/same.py:69`) and the page already reads (`pair.js:5-20`); the session's URL carries the exact series' path as `?exact=`, from the exact transport file the page already fetches (`viewer.js:330-339`) | as (b), each file a standard container |
-| server added | about 30: the second store at open (6), the pipeline reading entry `≥ N` from it at `i − N` through a reader of its own (12, `pipeline.rs:121`), `N` from the view's store instead of the lab lever and the planner's count N + M (4), the flag or the sibling rule (8) | about 28: as (a) with `?exact=` parsed as a series name and found as the view is (`server.rs:220`, `series_tree.rs:125`) in place of the flag or rule | (b)'s 28, and each container's index parsed at open: MP4 about 100 (`lab/container-bench/src/parse.rs:93-192`), MXF about 110 (`:428-542`) |
+| server added | about 30: the second store at open (6), the pipeline reading entry `≥ N` from it at `i − N` through a reader of its own (12, `pipeline.rs:121`), `N` from the view's store instead of the lab lever and the planner's count N + M (4), the flag or the sibling rule (8) | about 28 under `--root`: as (a) with `?exact=` parsed as a series name and found as the view is (`server.rs:220`, `series_tree.rs:125`) in place of the flag or rule. Under `--series` the URL is not read (`server.rs:219-229`, read), so the exact file is named by (a)'s `--exact-series PATH`, about 36; there `?exact=` is not read, as the path is not, and with no flag the session serves the view and refuses each ask `≥ N` | (b)'s 28, and each container's index parsed at open: MP4 about 100 (`lab/container-bench/src/parse.rs:93-192`), MXF about 110 (`:428-542`) |
 | ingest added | the sibling name written beside the manifest's: a second statement of the pair | **0** | the MP4 writer for AV1 and the MXF writer for HTJ2K (the lab's own packer did both; FFmpeg could not pack the AV1, `docs/disk-layout/containers.md` §Verdict) |
 | client added | 0 | 2: `?exact=` on the dial | 2 |
-| deploying a series | the two files and the flag or name | the two files ingest writes today: nothing new; the `pair` profile's second server on 4434 (`deploy/README.md` §An optimal-quality series) goes once the second downloader does | the two containers, re-ingested |
+| deploying a series | the two files and the flag or name | under `--root` (`EVERY_SERIES=1`, which `deploy/host-setup.sh:58` writes): the two files ingest writes today, nothing new; the `pair` profile's second server on 4434 (`deploy/README.md` §An optimal-quality series) goes once the second downloader does. Under `--series` (`deploy/server-start.sh` without `EVERY_SERIES`, the lab harnesses' servers): the flag, as (a) | the two containers, re-ingested |
 | what proves the pair | §6.2 | §6.2 | §6.2; neither container has a field for the frames' digests or the fingerprint, which stay in the metadata (`containers.md` §Verdict, read) |
 | an exact file missing | the view served; the planner counts N and refuses an ask `≥ N` as out of range (`planner.rs:163`, no new line); the page's fetch of the exact metadata fails first, so the lossless button never shows (`viewer.js:333-335`, `:450`) | the same | the same |
 | an exact file replaced | a session keeps the store it opened (the tree holds it while one reads, `series_tree.rs:146-169`); a new session opens the new file; a page holding the old metadata gets digests that do not match, so no frame is called *lossless* (§6.2) | the same | the same |
 | when a file becomes standard | the store's open for that file only: `FrameStore::with_index` already takes another container's table (`frame_store.rs:53`) | the same | done |
 
-**(b) is recommended.** It adds no ingest line, no deploy step and no naming rule, because the pair is already named
-once, by ingest, in the manifest, and read once, by the page. (a) states the same pair a second time (a flag or a
-name), which can disagree with the manifest. (c) is (b) plus the containers' parsers and writers; the measured
-verdict of 2026-10-13 kept the `.sbnd` (`containers.md` §Verdict: no container met all four rules; MXF as the lab
-wrote it opened cold in 14.7 ms at N = 335 against the `.sbnd`'s 0.16 ms, *measured* on one host, five series), and
-the owner says following the standard completely is not practical now. Under (b) the move to a standard container
+**(b) is recommended.** Under `--root` it adds no ingest line, no deploy step and no naming rule, because the pair is
+already named once, by ingest, in the manifest, and read once, by the page; under `--series` it needs (a)'s flag. (a)
+states the same pair a second time (a flag or a name), which can disagree with the manifest. (c) is (b) plus the
+containers' parsers and writers; the verdict of 2026-10-13, *proposed* on measured rows, kept the `.sbnd`
+(`containers.md` §Verdict: no container met all four rules). For the view's file MP4 tied the `.sbnd` on cold open
+(159 µs against 168, line 511) and on bytes, failing only the round trip, the tool not packing the AV1 (line 545): so
+there (c)'s cost is the packer and the parser, not the open. For the exact file MXF as the lab wrote it opened cold in
+14.7 ms at N = 335 against the `.sbnd`'s 0.16 ms (line 519; *measured* on one host, five series). The owner says
+following the standard completely is not practical now. Under (b) the move to a standard container
 later is one file's open, with nothing above the store changed; under one bundle it would first undo the bundle.
 
 **Counted against E as built and one bundle** (theory; E's own count read from its page):
 
 | | one bundle (E as built) | (b) the manifest pairs |
 | --- | --- | --- |
-| server, above E's parts | 0 (the lab lever `--exact-from` names N) | about +28 (N read from the view's store, the lever removed) |
+| server, above E's parts | 0 (the lab lever `--exact-from` names N) | about +28 (N read from the view's store, the lever removed); +36 under `--series` |
 | ingest | about +12 (the append) | 0 |
 | bytes on disk, a pair | 1.00× served from one bundle; 1.82× with the exact bundle kept (§4, derived) | **1.00×**: the two files ingest writes today |
 | the send window under `--send-window-follows-cwnd` | sized by the exact frame (§Fixtures) | sized by the view's store, as today (`server.rs:155-157`) |
 | at load, at run time | one dial, one session | the same, the second file opened at the session's start |
+
+**Counted against today** (in §3's terms: removed lines read, added lines theory; E's parts are one bundle cured's 28
+client and 31 server lines, §3, and `pairFetched` stays under every form, for the digests, §6.4):
+
+| | today | (a) the operator pairs | (b) the manifest pairs | (c) MP4 and MXF stored |
+| --- | --- | --- | --- | --- |
+| client removed | — | 30, the instance | 30 | 30 |
+| client added | — | 28 | 30: 28 and `?exact=` 2 | 30 |
+| server added | — | about 61: 31 and 30 | about 59: 31 and 28; 67 under `--series` | about 269: 59 and the parsers' 210 |
+| ingest added | — | the sibling name under `--root`, not counted | 0 | the MP4 and MXF writers, not counted |
+| **net** | 0 | **about +59**, and the sibling name | **about +59**; +67 under `--series` | **about +269**, and the writers |
+| downloader workers | 2 | 1 | 1 | 1 |
+| sessions = QUIC connections | 2 | 1 | 1 | 1 |
+| admission places a page | 2 (8 pages) | 1 (16 pages) | 1 (16 pages) | 1 (16 pages) |
+| fetches at load, besides the view's | the exact metadata and transport file; a second dial | the same two; no second dial | the same two; no second dial | the same two; no second dial |
+
+So against one bundle minimal's about −3 and cured's +18 (§3), separate files cost about 60 lines more than today
+(theory). E as built counted more than its estimate (client +39 −2, server +94 −20 of which about 20 the trial's
+readings, read on its page), so from the built count (b) comes to about +91 (derived: client 37 + 2 − 30, server 54 + 28).
+**The page's decision, under separate files:** one downloader is simpler than today at run time and not in code.
 
 ### 6.2 · What proves the two files are one series
 
@@ -285,8 +311,8 @@ two decoders. The clinical rule is not moved: *lossless* only on a frame of the 
 
 ### 6.5 · The build
 
-Small: about 28 server and 2 client lines over E as built, no ingest, the lab's one-bundle script and its lever then
-unused. Its row is appended to the work ledger **held** for the owner; the release is unchanged.
+Small over E as built: about 28 server lines (36 under `--series`) and 2 client lines, no ingest; against today about
++59 net (§6.1). The lab's one-bundle script and its lever are then unused. Its row is appended to the work ledger **held** for the owner; the release is unchanged.
 
 ## Fixtures and limits
 
@@ -307,8 +333,12 @@ lossless series, and the page already reads that name to fetch the lossless seri
 change is to put that name on the one connection as well. The server then opens both files for that connection. It
 serves the view's frames as frames 0 to N−1, and the lossless file's frame *i* as frame N + i. Everything the trial
 built and measured on the one-file stand-in sits above that point and stays as it is: E passed on three of the four
-links and is not decided on the lossy one. About 28 server lines and 2 page lines are added. Nothing changes in
-ingest and no new deploy step is needed; the second server on port 4434 can go once the second downloader goes.
+links and is not decided on the lossy one. The change itself is about 28 server lines and 2 page lines, but the trial's
+own parts are not today's either: counted against today, one downloader with separate files adds about 60 lines more
+than it removes (about 90 from what the trial actually built), where the single file was about even. What it saves is
+at run time: one worker, one connection and one admission place a page, and the second dial. Nothing changes in ingest.
+On a server that serves every series no deploy step is new, and the second server on port 4434 can go once the second
+downloader goes; a server started for one series needs a flag naming the lossless file.
 
 No new check is needed to prove the two files belong together. The page already compares their sources'
 fingerprints, and it calls a frame *lossless* only when that frame's own checksum matches. A wrong or replaced file

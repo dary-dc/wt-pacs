@@ -181,7 +181,7 @@ one-downloader shape with no new field on any message, at a real build in the st
 own bytes over the rate. Why the count grew, *theory* ([`one-downloader-design.md`](evidence/one-downloader-design.md)): the second
 downloader is an instance, 30 lines; asked as entries N..2N−1 of the view's session on a side path, the exact frames drop a
 worker, a session and a dial. Since 2026-12-24 (the owner: separate files) they stay in their own file, which the server opens beside the view's
-by the manifest's `exactSeries`, about 28 server lines, no ingest change, no pair check (§6 there). *Open:* its trial; the owner's choice of P with R against the release.
+by the manifest's `exactSeries`, about 28 server lines over E, no ingest change, no pair check: about +59 lines net against today, simpler at run time and not in code (§6 there). *Open:* its trial; the owner's choice of P with R against the release.
 
 **Which delivery, on which link and series.** *Decided 2026-12-01* (§Decided): three deliveries, each selectable
 from the URL, the AV1 view first the default. *Open:* where each wins. *Theory*, nothing run
