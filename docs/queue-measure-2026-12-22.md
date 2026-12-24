@@ -68,8 +68,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-FIX-REVIEW (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-FIX done | blind, §Reviews; not merged | 12-27 12:00 |
-| APP-FEATURES-BY-ROUTE-FLOOR-FIX (appended by APP-FEATURES-BY-ROUTE-FIX-REVIEW, 12-24: B1 `URL.canParse` sets the WebView floor at 120; m1 to m6) | 12-24 23:55 | — | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-27 12:00 |
-| APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW | 12-24 23:55 | APP-FEATURES-BY-ROUTE-FLOOR-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
+| APP-FEATURES-BY-ROUTE-FLOOR-FIX (appended by APP-FEATURES-BY-ROUTE-FIX-REVIEW, 12-24: B1 `URL.canParse` sets the WebView floor at 120; m1 to m6) | 12-24 23:20 | — | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-27 12:00 |
+| APP-FEATURES-BY-ROUTE-FLOOR-FIX-REVIEW | 12-24 23:20 | APP-FEATURES-BY-ROUTE-FLOOR-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | APP-FEATURES-PROBE (the coordinating session, 12-24: the same list, run and not only read) | 12-24 22:30 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the probe under `lab/devices/`, its rows and a section of the page | 12-28 12:00 |
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
