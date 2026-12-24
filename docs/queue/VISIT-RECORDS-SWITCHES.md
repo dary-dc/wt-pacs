@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 02:20 UTC
-heartbeat: 2026-12-24 02:30 UTC
+heartbeat: 2026-12-24 02:36 UTC
 by: v4XWSpqH
 outputs: (none yet)
 
 ## Resume
 
+2026-12-24 02:36 UTC: pushed 214339c45: code, ADR §8, receivers at schema 5, breaks-by-cause.md pre-registered at 4c741bf43, workflow breaks-across-drops.yml (CI run on push); local headless check run (silent, offline, online, back, closed null over WT, 1006 over WS). Next: read the CI run (gh api actions/runs?branch=claude/visit-records-switches), commit rows, results, gate, PR
 2026-12-24 02:30 UTC: pushed 3f628b6a1 (code, tests), ADR §8 + glossary, receivers keep schema 5; next: local headless check (offline/online/back/server stop/SIGSTOP silent) and a CI macOS run of lab/redial-after-drop's drops reading each round's breaks; cargo build --release -p pack-series -p series-server
 2026-12-24 02:23 UTC: claimed; design read (ADR §8 on claude/reports-in-server, switch-cases §2 on claude/switch-cases); building on claude/visit-records-switches from release-v0 8d8f81d40: downloader posts ended{cause,code}, page records switches [ms,cause,detail,owed,waitMs] in telemetry.js, schema 5
 2026-12-24 02:20 UTC: claimed. Next: the brief.
