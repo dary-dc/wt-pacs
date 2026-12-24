@@ -48,3 +48,21 @@ with the BBR fix of its §6), the two arms in a seeded order per round; read by 
 `native-shared-switch-parts.yml` on this branch.
 
 *SC*: [`switch-cases.md`](switch-cases.md) at `claude/switch-cases`.
+
+## 3. What each order adds on top, in lines (*derived*, counted 2026-12-24)
+
+Code lines, neither blank nor comment, tests apart. The seven shared parts: `redial.rs` 281, `path.rs` 129, `netlink.rs` 64,
+and `transport.rs`'s `Dialer` and read hook, 74 added and 29 removed: about **520**, of which the lab no longer keeps its own
+copies of `path.rs` and `netlink.rs` (193).
+
+* **Reconnect first** (make-before-break, *SC* §4's four parts): the lab's beside-dial, the old connection that finishes
+  what it owes and the first copy kept (`run.rs`'s `Old`, `Dialing`, `Dialled`, `make_before_break`, `on_dialled`,
+  `retire_old`, `close_old_once_paid`; `rows.rs`'s `Frames`) are **99** lines, plus about 12 of fields and branches. That
+  is a floor: the lab has none of rule 1's take-back or abandon, the mobile callback that alone hears `maxMsToLive`, or
+  rule 2's re-ask at that deadline, none of which any code here counts.
+* **Move first** (*SC* §4's two parts): the rebind on the signal is the lab's migrate branch, **4** lines over the rebind
+  the shared parts already make (`redial.rs`'s `dial` without its close and its new connection); the reachability check
+  of *SC* §0 is built nowhere, so not counted.
+
+So once the shared parts exist, the move's step is the smaller by what the lab shows (about 4 against about 110 lines),
+and each order's uncounted part (the reachability check; take-back, the callback and the deadline) is the larger unknown.
