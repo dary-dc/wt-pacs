@@ -237,3 +237,64 @@ the patch waits for it?
   * **Refuted by** any of A's or B's tests failing but B's (1) at `1000-40-q10`, REL-B not late, or a B arm's bytes at or
     above its unbounded twin's.
 * **Not read here:** what §4 does not read; `cubic-restart`; the bound on a phone or a real link (T1's).
+
+## 8 · Under the loss bound: results (measured, 2026-12-24)
+
+Counted run 51492946401 at `d6f6c1237` on `claude/bbr-start-for-release-run`, page `4530b8889` (§7 as amended after the
+smoke 51491062643). GitHub `ubuntu-24.04`, the runner's Chrome headless; check 1 passed on UDP both ways in both cells;
+160 visits, none void, none timed out; every banner read its arm's controller (`congestion=bbr` for REL and FIX,
+`congestion=bbr-bound` for REL-B and FIX-B); the busiest core at most 0.60 of a core, so the host did not saturate. Rows,
+traces and the reading: `claude/bbr-start-for-release-run:lab/bbr-start/rows/` (`read-run-2.md`, by `read.py`).
+
+| cell | arm | late (F0 ≥ 350 ms) | F0 median (range), ms | plain F median (range), ms | J median, ms | sent ÷ needed, median (range) | shaper drops, median | quinn lost packets, median | ProbeRtt | held |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1000-40-q10 | REL | 8 of 10 | 499 (207–550) | 855 (536–901) | 114 | 1.302× (1.171–1.634) | 278 | 5 586 | 20 of 20 | 0 |
+| 1000-40-q10 | FIX | 0 of 10 | 277 (272–295) | 626 (596–697) | 115 | 1.424× (1.201–1.678) | 334 | 7 399 | 0 of 20 | 0 |
+| 1000-40-q10 | REL-B | 5 of 10 | 342 (181–685) | 771 (549–1 042) | 112 | 1.139× (1.072–1.425) | 132 | 2 742 | 20 of 20 | 0 |
+| 1000-40-q10 | FIX-B | 0 of 10 | 276 (271–287) | 635 (597–715) | 115 | **1.165×** (1.085–1.437) | 142 | 2 775 | 0 of 20 | 0 |
+| 300-40-l1 | REL | 8 of 10 | 482 (263–524) | 1 390 (1 180–1 449) | 345 | 1.398× (1.145–1.681) | 274 | 5 731 | 20 of 20 | 0 |
+| 300-40-l1 | FIX | 0 of 10 | 276 (269–320) | 1 211 (1 171–1 359) | 340 | 1.424× (1.213–1.784) | 356 | 7 348 | 0 of 20 | 0 |
+| 300-40-l1 | REL-B | 7 of 10 | 580 (210–765) | 1 584 (1 133–3 699) | 302 | 1.181× (1.025–1.405) | 90 | 1 450 | 20 of 20 | 11 |
+| 300-40-l1 | FIX-B | 3 of 10 | 326 (271–592) | **1 633** (1 180–3 704) | 250 | 1.122× (1.029–1.400) | 51 | 787 | 1 of 20 | 7 |
+
+**The tests (§7):** A, FIX-B against REL-B; B, FIX-B against REL. Test (5) for the bound's arms is reported (§7's amendment).
+
+| test | A, 1000-40-q10 | A, 300-40-l1 | B, 1000-40-q10 | B, 300-40-l1 |
+| --- | --- | --- | --- | --- |
+| (1) F0, interval wholly below 0 | −66 ms (−256 to **+60**): **fails** | −254 ms (−311 to **+28**): **fails** | −223 ms (−255 to −72): passes | −156 ms (−196 to −26): passes |
+| (2) fill within +10 % | 635 against 771 ms: passes | 1 633 against 1 584 ms: passes | 635 against 855 ms: passes | 1 633 against 1 390 ms: **fails** |
+| (3) bytes within +0.02× | 1.165× against 1.139×: **fails** | 1.122× against 1.181×: passes | 1.165× against 1.302×: passes | 1.122× against 1.398×: passes |
+| (4) drops within 25 % or 10 | 142 against 132: passes | 51 against 90: passes | 142 against 278: passes | 51 against 274: passes |
+| (5) none held, reported | 0 of 20 | 7 of 20 | 0 of 20 | 7 of 20 |
+| (6) no ProbeRtt | 0 of 20: passes | 1 of 20: **fails** | 0 of 20: passes | 1 of 20: **fails** |
+
+**Reported, not judged** (measured, the same rows):
+
+* **§5's pair again.** FIX against REL: F0 −222 and −206 ms (intervals below 0 in both cells this time), fill 626 against
+  855 and 1 211 against 1 390 ms, bytes 1.424× against 1.302× and 1.424× against 1.398× (test (3) fails in both cells
+  again), drops 334 against 278 and 356 against 274 (test (4) fails at `300-40-l1`, passed in §5).
+* **Bytes by kind**, sent for each byte needed, REL / FIX / REL-B / FIX-B: `1000-40-q10` plain 1.234 / 1.254 / 1.116 /
+  1.133×, jump 1.524 / 1.650 / 1.368 / 1.431×; `300-40-l1` plain 1.218 / 1.307 / 1.029 / 1.048×, jump 1.584 / 1.466 /
+  1.281 / 1.293×. The bound sends 0.12–0.28 less for each byte needed than the release's `bbr`, with or without the patch.
+* **The one FIX-B visit read as ProbeRtt** (`300-40-l1`, round 8, jump) is the limit §7 names: its window fell to 4 800 B
+  at 82 ms, after 46 packets lost against 1 301 delivered in its first round (3.4 %, over the bound's 2 %), so the bound's
+  cap went to its floor of 4 packets. *Derived from its trace*, not ProbeRtt: the patched BBR has none in its 40 traced
+  visits without the bound (§5, and FIX here).
+* **What the bound costs at 1 % loss.** 1 % random loss does cross the 2 % threshold: in a small early round a few losses
+  are over 2 % of it. 14 of 20 REL-B and 8 of 20 FIX-B visits there had a window under 200 kB after 300 ms, against 8 and 1
+  without the bound; the plain fill's tail reached 3.7 s in both bound arms (1.45 s without). At the shallow queue the bound
+  costs no fill: FIX-B 635 against FIX's 626 ms.
+* **Against §7's predictions:** REL-B late in 5 and 7 of 10 (predicted 7 or more: **miss** at `1000-40-q10`), ProbeRtt in
+  20 of 20 in both (hit); FIX-B F0 medians 276 and 326 ms (in 260–310 and 270–330), late in 3 of 10 at `300-40-l1`
+  (none predicted: **miss**); bytes below REL's in both bound arms and both cells and inside 1.05–1.25× and 1.10–1.30×
+  (hit), but FIX-B not within 0.02 of REL-B in either cell (+0.026 and −0.059: **miss**); A failing (1) in both cells and (3)
+  at `1000-40-q10` (**miss**); B failing (2) and (6) at `300-40-l1` (**miss**); FIX-B's fill within 10 % of FIX's at
+  `1000-40-q10` (hit), 35 % slower at `300-40-l1` (**miss**). §7's theory that 1 % random loss alone stays under the bound's
+  threshold is refuted by the early rounds.
+
+**Verdict, scoped** (§6's fixtures, two cells at 40 ms, the first 2 s of a connection): by §7's table, **A fails on bytes**
+(+0.026× at `1000-40-q10`, against a margin of 0.02): the bound does not remove the clock's extra bytes, it shrinks
+them, so the overshoot is the controller's question (T1) and **the patch waits for it**. Against today's release (B), the
+patch under the bound gives the first image 156–223 ms sooner and sends 0.14–0.28 less for each byte needed, but at 1 %
+random loss its fill is 17 % slower (1 633 against 1 390 ms) and its tail reaches 3.7 s: what the bound costs there is the
+bound's, not the clock's, and it is T1's to weigh (`design.md` Open). Not recommended as is; nothing to build here.
