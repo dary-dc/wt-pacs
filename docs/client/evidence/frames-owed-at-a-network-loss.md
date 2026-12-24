@@ -116,3 +116,18 @@ What it shows: the read lands at the command, the void rule separates a series h
 cannot be, and the rows and `--read` carry both. What it showed wrong: the emulator's `svc wifi disable` took 20 ms
 (53–89 ms on *nearby*), so on demand's Wi-Fi went about 0.5 s **before** frame 8 was asked, and the rule called those
 rounds valid; the command now goes at the ask itself (§2). Run 2 checks that form.
+
+**Run 2** (2026-12-24, run 51669513662, commit `b7c976153`, the command at frame 8's ask): 8 opens, none failed
+(`raw/frames-owed-at-a-network-loss/emulator-2/`).
+
+| arm, series | void by the rule | valid | at the read |
+| --- | --- | --- | --- |
+| *nearby*, `small` | 2 of 2, *no frame owed* | 0 | all 24 frames in |
+| *nearby*, `ramp` | 0 | 2 of 2 | 154 of 160 owed; no step over 100 ms or unpainted across the loss |
+| *on demand*, `small` | 2 of 2, *no frame owed* | 0 | frame 8 in |
+| *on demand*, `ramp` | 2 of 2, *what was owed could have come before Wi-Fi went* | 0 | 1 frame (0.64 MB) owed |
+
+What it shows: each void reason that a fast link produces, on its own round, beside valid *nearby* rounds; on demand's
+ask is a single frame in these series (no groups), so on the emulator's link it is in, or nearly, by the read. A valid
+*on demand* round in this form is not shown on the emulator; on the phone's series its group of 8 is the case §4
+derives near the rule's edge. The commands took 38–184 ms here, not the phone's.
