@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 05:29 UTC
-heartbeat: 2026-12-24 05:29 UTC
+heartbeat: 2026-12-24 05:31 UTC
 by: v9BkxvLx
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Findings in docs/queue/NEARBY-PLAY-TIME-REVIEW/findings.md; blockers append -FIX
 
 ## Resume
 
+2026-12-24 05:31 UTC: 05:50 reviewing PR 809 at 9763f5f2f: protocol unchanged since 5de9c9e34, table recomputed exact; B1 (P3 'holds' after post-hoc redefinition at 3af24714e, run 3 of the first 17), B2 (release G1 1-core 200 ms skips/162 ms step attributed to the G8 queue; downloader identical at G1). Next: budget, findings.md, fix rows.
 2026-12-24 05:29 UTC: claimed. Next: the brief.
 
 ## Result
