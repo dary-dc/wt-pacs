@@ -7211,6 +7211,9 @@ over 5. The fix removes what it replaces. Checked by: a downloader test on 2 MB 
 small r150 DOWN and big r150 DOWN, SCROLL on the rig at `claude/ask-depth-by-link-metrics`, A4 against L, interleaved,
 4 rounds, a dated rerun section pre-registered first. Also measure a JUMP after a SCROLL on big at L: what a reader pays
 while the depth's frames are owed. Nothing on a phone or the lab host.
+*Amended by ASK-DEPTH-BY-LINK-REVIEW (12-24):* also a downloader test that pins the bound at 16 (the clamp raised to 64 passes
+today's tests), and the rerun quotes bytes sent for each byte needed per cell (big r150 DOWN 1.13 at A4, to 1.20 at L, from
+the rows): `docs/queue/ASK-DEPTH-BY-LINK-REVIEW/findings.md`.
 
 ### ASK-DEPTH-BY-LINK-FIX-REVIEW (appended by ASK-DEPTH-BY-LINK, 2026-12-24)
 
