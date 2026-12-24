@@ -1,0 +1,37 @@
+# App
+
+Last verified 2026-12-24 (each way judged on cost, upkeep and exposure). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+[`../app/README.md`](../app/README.md).
+
+## Goal
+
+The reader's viewer in a phone app on Android and Apple devices, going on across a network change, frames exact, no
+slower than the browser's viewer, the least new code to keep, the browser a way back.
+
+## In flight
+
+* **The ways, from zero** (2026-12-23): [`../app/evidence/ways-into-an-app.md`](../app/evidence/ways-into-an-app.md),
+  `claude/app-options` from `claude/app-frameworks`, draft PR 707; reviewed blind, four blockers, corrected in place
+  2026-12-23 (its §7); the fix's own blind review next.
+* **The trials compared** (2026-12-23): the evidence's §5 rewritten as one frame a way, Android and iOS apart, each
+  way advocated before the table was final; the front page's table in step; on `claude/app-options`, PR 707. Reviewed
+  blind, five blockers (among them `Network.framework`'s documented QUIC move), corrected in place 2026-12-23 (its §7);
+  the fix's own blind review next. The page's own WebTransport's cells owed until its trial ends.
+* **iOS's buffers and our JavaScript on the platform's engine** (2026-12-23): the evidence's §8, 5.3's iOS column,
+  5.14 and 5.15; read, not run; on `claude/app-options`, PR 707. Blind review: Swift's buffer copies twice in the app
+  (5.3 corrected per API), the shipped engine itemised (5.14); fixed, its fix review next.
+* **Every way, from zero** (2026-12-23): the evidence's §9, the iPhone's ways from WebKit's public headers, Android's
+  shorter, the Rust bindings; read, not run; on `claude/app-options`, PR 707. Reviewed blind, three blockers; fixed
+  2026-12-23 (every way's copies to App Store, five rows added, an advocate per finalist), its fix review next. Two
+  trials queued from it: the named buffer on iOS 27, and the app's paint under a transparent page.
+
+* **Each way judged** (2026-12-24): [`../app/evidence/routes-compared.md`](../app/evidence/routes-compared.md), a row
+  per way and sub-option on what it keeps, its copies and decode, its transport's server cost (on both CPU bounds), who
+  maintains each dependency, the stores' rules, exposure and what breaks it; read, not run; on `claude/app-options`, PR
+  707. Reviewed blind, three blockers, corrected in place 2026-12-24 (its §10); the fix's own blind review next. The app's own memory and processor per way, on one emulator: a runner row queued.
+
+## Owed
+
+* The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
+  browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
+* The owner's choices: [`../app/README.md`](../app/README.md) §Open.
