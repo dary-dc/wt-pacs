@@ -54,6 +54,8 @@ Starter woken: 2026-12-24 21:18 UTC (a push that changes this line starts the re
 | APP-RESOURCES-THEORY-REVIEW | 12-24 21:15 | APP-RESOURCES-THEORY done | blind, §Reviews; not merged | 12-28 12:00 |
 | APP-COST-PARITY-FIX (appended by APP-RESOURCES-THEORY, 12-24: D1 ticks lose a launch caught by the first sample; D2 K's QUIC is on the runner; D3 the trial's store is unbounded) | 12-24 22:30 | — | `claude/app-cost-parity-fix` from `claude/app-client-cost`, a draft PR into it | 12-29 12:00 |
 | APP-COST-PARITY-FIX-REVIEW | 12-24 22:30 | APP-COST-PARITY-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-RESOURCES-THEORY-FIX (appended by APP-RESOURCES-THEORY-REVIEW, 12-24: B1 R1's rule-out bound, M1 the coded size, M2, M3) | 12-24 22:10 | — | `claude/app-resources-theory`, a commit on PR 832 | 12-28 12:00 |
+| APP-RESOURCES-THEORY-FIX-REVIEW | 12-24 22:10 | APP-RESOURCES-THEORY-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ON-COMPUTERS (the coordinating session, 12-24: with no product for a browser alone, how a reader on a computer is served) | 12-24 21:15 | — | `claude/app-on-computers` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/app-on-computers.md`, a draft PR into `claude/app-options` | 12-27 12:00 |
 | APP-ON-COMPUTERS-REVIEW | 12-24 21:15 | APP-ON-COMPUTERS done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-AT-NATIVE (the coordinating session, 12-24: what can be removed once the network part is native) | 12-24 21:15 | NATIVE-TRANSPORT-DECISION-FIX-REVIEW done | `claude/native-transport-decision`, a section of `docs/app/decision.md`, PR 823 updated | 12-27 12:00 |
@@ -7118,3 +7120,12 @@ Blind, §Reviews.
 ### ZERO-RTT-AT-OPEN-REVIEW
 
 Blind, §Reviews: quotes at their pins, the token's validity per address read in quinn-proto 0.11.19, nothing outside §3, its table row and §Owed changed.
+
+### APP-RESOURCES-THEORY-FIX (appended by APP-RESOURCES-THEORY-REVIEW, 2026-12-24)
+
+*Found* (`docs/queue/APP-RESOURCES-THEORY-REVIEW/findings.md`): B1 R1's "over 6 × … or over 600 MiB" does not follow from its derivation (the emulator's 410.2 + the transient 131.6 is 541.8 MiB, 5.4 ×) and leaves 5–6 × neither predicted nor refuting; M1 `dbts_a1`'s coded size is 34 MB in `switch-designs.md` and 67.8 MB in `docs/av1/snr-preview.md` §3, the page uses one for `dbts_a1` and the other for `dbts_b1`; M2 the quotes said to be in `raw/memory-window-by-device-sources.md` §8–§9 are mostly not; M3 R3 "at most 1.71 ×, and 1.3–1.9 ×", 2.2 × underived.
+*Plan, simplest first.* (1) M1: the coded size of each series from the bundle the emulator run served (read its input's size; no run), one figure per series, §1's cache, ring and residual rows and §6's saving redone from it. (2) B1: R1's bound re-derived from (1), or stated as a choice with its reason (a kill, a ceiling's headroom), the refuting range touching the predicted one; one line on how it sits beside A3's 2.5 ×. (3) M3: one predicted range and a refuting bound derived from it. (4) M2 and m1–m5 of the findings, in place, dated. Nothing built or run. *Checked by:* each changed number recomputed in the commit message's terms from the committed rows; nothing outside the page and its line doc changed.
+
+### APP-RESOURCES-THEORY-FIX-REVIEW
+
+Blind, §Reviews: B1, M1–M3 and m1–m5 closed or answered, every changed number recomputed from the run's rows, the coded size found in the bundle the run served, nothing else in the page changed.
