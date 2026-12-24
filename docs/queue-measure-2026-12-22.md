@@ -60,6 +60,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW | 12-24 02:16 | NEARBY-STRIP-AGAINST-DESIGN done | blind, §Reviews; not merged | 12-25 20:00 |
 | NEARBY-PLAY-TIME (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-STRIP-AGAINST-DESIGN-REVIEW done | `claude/nearby-play-time` from `claude/nearby-strip-design`; page, rows; draft PR into it | 12-27 20:00 |
 | NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 12-24) | 12-24 04:30 | NEARBY-PLAY-TIME done | blind, §Reviews; not merged | 12-28 20:00 |
+| NEARBY-PLAY-TIME-FIX (appended by NEARBY-PLAY-TIME-REVIEW, 12-24: B1 P3 redefined on seen data, B2 the release's G 1 lateness misattributed; M1, M2) | 12-24 06:00 | — | `claude/nearby-play-time`; page, rows; PR 809 updated | 12-27 20:00 |
+| NEARBY-PLAY-TIME-FIX-REVIEW (appended by NEARBY-PLAY-TIME-REVIEW, 12-24) | 12-24 06:00 | NEARBY-PLAY-TIME-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-FIX (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24: B1 the promise relaxed after the fix, "every place matches" against it; M1 a test re-recorded from the fix) | 12-24 03:15 | — | `claude/nearby-strip-design`, PR 799 updated | 12-26 20:00 |
 | NEARBY-STRIP-AGAINST-DESIGN-FIX-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 12-24) | 12-24 03:15 | NEARBY-STRIP-AGAINST-DESIGN-FIX done | blind, §Reviews; not merged | 12-27 20:00 |
 | VIEW-MEMORY-BY-DEVICE (the coordinating session, 12-24) | 12-24 02:16 | — | `claude/view-memory-by-device`, one page, a draft PR | 12-26 12:00 |
@@ -6120,6 +6122,26 @@ the play says so and times nothing past it. A fault: a failing test, the simples
 ### NEARBY-PLAY-TIME-REVIEW (appended by NEARBY-STRIP-AGAINST-DESIGN, 2026-12-24)
 
 Blind, §Reviews.
+
+### NEARBY-PLAY-TIME-FIX (appended by NEARBY-PLAY-TIME-REVIEW, 2026-12-24)
+
+*Decides:* whether the release's late play at G 1 on one core at 200 ms (decode 2× the play) is the release's alone, and the
+verdict's form. From `docs/queue/NEARBY-PLAY-TIME-REVIEW/findings.md`. *Plan, simplest first.* (B1) `play-outruns-decode.md`:
+P3 refuted as written (row 3, release G 8 100 ms 1 core, 2 frames handed over behind the reader), the two frames named with
+their group's frames still ahead, the exception stated as made after the data (`3af24714e`), outcome C declined only with the
+check that their chain needed them, else its fix row. (B2) The G 1 lateness is not the queue (`wholeGroups` is the identity at
+G 1 on both trees): correct the Result, the verdict, the plain words' "a sixth of a second because the release queues whole
+groups", and `design.md`'s line ("no tick or step was late, release or fix") in place; then an addendum pushed before its
+runs: the two cells `release g1 200 1` and `branch g1 200 1`, at least 12 runs each, seeded and interleaved, the clock's due
+time against its fired time recorded (in the tap, not the product), which says whether the branch differs; a fault found
+gets its fix row and review. (M1) the order owed groups are asked, from the `want`s already in the rows, and whether a
+one-core run showed the owner's state, or say not read. (M2) the plain words: the owner's cause as the explanation these
+runs are consistent with, and the measurement that would show it. Minors m1, m2 in place. Checked by: `summary.py` on the
+rows, the comment budget, a mutant of any new count.
+
+### NEARBY-PLAY-TIME-FIX-REVIEW (appended by NEARBY-PLAY-TIME-REVIEW, 2026-12-24)
+
+Blind, §Reviews: B1, B2, M1, M2 closed against the findings, the addendum pushed before its runs, nothing else changed. Not merged.
 
 ### NEARBY-STRIP-AGAINST-DESIGN-FIX (appended by NEARBY-STRIP-AGAINST-DESIGN-REVIEW, 2026-12-24)
 
