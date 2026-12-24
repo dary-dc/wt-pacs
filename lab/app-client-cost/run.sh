@@ -20,6 +20,7 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
 {
   echo "webview=$WEBVIEW"
   echo "clk_tck=$(adb shell getconf CLK_TCK | tr -d '\r')"
+  adb shell cat /proc/meminfo | head -1
   adb shell dumpsys package "$CHROME" | grep -m1 versionName
   adb shell dumpsys package "$WEBVIEW" | grep -m1 versionName
 } | tee "$OUT/device-arms.txt"

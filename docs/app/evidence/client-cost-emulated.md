@@ -81,6 +81,18 @@ the per-round ratios. A ratio is quoted only between arms on this runner in this
 * The sampler's `dumpsys` runs on the emulator for every arm alike.
 * One series of 56 frames; a larger series could move the ratios either way.
 
+## Pilots (one round each, not counted)
+
+Protocol at `e1ca95c94`. Three pilots of one round on the job as written, to make it run, none counted:
+
+* run 51501356995 (`b5a68623e`): stopped before any visit, the web view provider's name misread.
+* run 51503944924 (`cb625e6de`): K and C exact; B refused, `the downloader failed to start: Opening handshake
+  failed.`: the server admits only a page on its own host, and B's page is on `localhost`. Fixed by naming that origin
+  with the server's own `--allow-origin` (`e9809c40c`).
+* run 51506861310 (`e9809c40c`): all three exact, 56 of 56 frames each. K's processes as counted: the app, the
+  provider's renderer, and its `webview_apk` and `webview_service` processes, which the app's web view starts; B's:
+  Chrome, its privileged (GPU) process, two renderers and its zygote; C's: the app alone.
+
 ## Results
 
-None yet: this page is pushed before the first counted run.
+None yet: the counted run is the next push.
