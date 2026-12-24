@@ -892,11 +892,12 @@ mod tests {
         assert_eq!(count(&rows, "end", "done twice=0 "), 1);
     }
 
-    /// The native client's reconnect mid-pace dials one new connection and is answered there every frame it still
-    /// owed; every frame arrives whole, once.
+    /// The native client's reconnect mid-pace, under the product's silence, dials one new connection and is answered
+    /// there every frame it still owed; every frame arrives whole, once.
     #[tokio::test]
     async fn the_native_reconnect_is_answered_what_it_owed() {
-        let flags = ["--mode", "native", "--ask", "pace", "--pace-ms", "2", "--frames", "0-199", "--bundle", "BUNDLE"];
+        let silence = native_client::redial::SILENCE.as_millis().to_string();
+        let flags = ["--mode", "native", "--silence-ms", &silence, "--ask", "pace", "--pace-ms", "2", "--frames", "0-199", "--bundle", "BUNDLE"];
         let rows = rows_of(200, 64 << 10, &flags, Then::Force).await;
         let handshake = the(&rows, "handshake", "conn=1");
         assert_eq!(count(&rows, "dial", "conn=1"), 1, "{}", log(&rows));
