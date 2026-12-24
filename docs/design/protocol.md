@@ -18,7 +18,7 @@ message; everything is measured and tracked in the first version.
 | client → server | the opening ask on the address (`?ask=`); `request_frame`, one frame now, also the exact ask on the exact session; `stream_frames`, the list; `end_stream` and `end_session`, sent by no product client; a stop on a media stream; the close | the same, but `end_session` goes |
 | server → client | the envelope, one a frame; `frame_error`; the closes and their codes | the same, and **`fill_ended {next, to}`**: a list ended with frames left names the first it did not write (PR 667, built on `claude/fill-written-once`, not in the release) |
 | what the server remembers of what it sent | nothing (`planner.rs`) | nothing that changes what it sends; a bit a frame, for its report only |
-| how a frame crosses twice | the client names a frame still on its way: a jump during a list, the frames in flight, 24–29 % of the frame bytes needed (measured, §7); the next list issued before the last one's frames landed, 1.050 × sent for each byte needed (measured; 1.002 × with its fix, PR 774) | only if the client names a frame on its way, which `fill_ended` lets it know exactly: a jump during a list 1.00 × (measured, PR 667); the report counts every one |
+| how a frame crosses twice | the client names a frame still on its way: a jump during a list, the frames in flight, 1.24–1.29 × frame bytes written for each byte needed (measured, §7); the next list issued before the last one's frames landed, 1.050 × sent for each byte needed (measured; 1.002 × with its fix, PR 774) | only if the client names a frame on its way, which `fill_ended` lets it know exactly: a jump during a list 1.00 × (measured, PR 667); the report counts every one |
 | how a frame is lost | no way: every frame asked is sent | no way: the same |
 | a jump | an ask for its head, then one each time a frame lands; the ask ends a running list | the same asks; the list's frames written before `next` stay owed, those from `next` on are asked again; no message of its own (§8) |
 | tracked | the page's visit report: bytes, frames received, the reader's steps; the server's `session path` line | and frames and bytes written, written twice, lists ended early, asks by cause (§9) |
@@ -29,13 +29,15 @@ naming a frame on its way. Both duplicates measured today are the client mistaki
 not, and neither needs a server memory: one is fixed in the client alone (PR 774), the other by the server naming
 where it ended the list (PR 667, `fill_ended`), each measured at 1.00–1.002 ×.
 Memory that skips would hide them and adds five ways to lose a frame (§7); memory for the reports only shows them.
+A jump stays the same messages (§8); the first version counts what each side sent and why (§9); with one downloader
+the exact ask is the one-frame ask, `request_frame` for frame N + i (§10).
 
 *Corrected 2026-12-24:* the 2026-12-23 recommendation, **C, the want on the wire**, is withdrawn. It needs a server that
 remembers what it sent and skips it (its "bit a frame sent"), so a frame the device lacks and names again in a `want`
 is not sent: the owner's rule fails. Without that memory, a want that replaces the last cannot tell the client which of
 the last want's frames are on their way, so it sends some twice or loses others (§7). B, one message stating the
 window, has the same memory and the ordering ADR against it. Their analysis, §2 to §6 and the advocates, stays below as
-the record; A at its best, its advocate's case, is in substance what is now proposed.
+the record; of them, A at its best, its advocate's case, is the nearest to what is now proposed.
 
 ### The 2026-12-23 answer, withdrawn 2026-12-24
 

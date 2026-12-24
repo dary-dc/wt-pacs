@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-23 (the messages' proposal, #763; T7, decided 12-22, left: #608; the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
+Last verified 2026-12-24 (the messages' proposal amended, #763; T7, decided 12-22, left: #608; the stall fix, #668; the studies gathered, #624 over #623; the short sittings, #627; the WebSocket fallback built; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file and git keeps them (`git show
 71550b59b:docs/lines/transport.md`; the longer 12-22 text: `git show f09556301:docs/lines/transport.md`, then `7d564d6a4`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, and §The questions by number with every number
@@ -63,8 +63,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   by the protocol's rule; provisional on reading B, which the owner has not chosen.
 * **T6** the WebSocket fallback, built (#650, gathered in #679): what it costs the readers it moves, on a phone's real link
   (the cellular sitting's cell T).
-* **The messages** (the owner, 12-23): today's against ranges or a window; C recommended (it and B supersede
-  the cancel ADR, saving at most the frame being read); not built, not timed ([`../design/protocol.md`](../design/protocol.md), #763).
+* **The messages** (the owner, 12-24): a frame asked again is sent again, no server memory; today's messages,
+  `end_session` out, `fill_ended` in (#667); C withdrawn; not built ([`../design/protocol.md`](../design/protocol.md), #763).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
