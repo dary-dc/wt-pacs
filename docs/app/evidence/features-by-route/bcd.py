@@ -15,7 +15,13 @@ api.Document.visibilitychange_event api.Document.freeze_event api.Window.pagehid
 api.WebGL2RenderingContext.drawingBufferColorSpace api.WebGL2RenderingContext.drawingBufferStorage api.Window.devicePixelRatio
 api.Window.requestAnimationFrame api.DedicatedWorkerGlobalScope.requestAnimationFrame api.PointerEvent api.Element.setPointerCapture
 api.ResizeObserver api.Element.requestFullscreen api.Document.fullscreenEnabled api.WakeLock api.Navigator.sendBeacon
-api.Request.keepalive api.SubtleCrypto.digest api.BroadcastChannel api.MessageChannel""".split()
+api.Request.keepalive api.SubtleCrypto.digest api.BroadcastChannel api.MessageChannel
+javascript.builtins.Promise.withResolvers api.AbortSignal.timeout_static api.structuredClone javascript.builtins.Object.hasOwn
+javascript.builtins.Array.findLast api.Crypto.randomUUID api.WebTransport.WebTransport.options_serverCertificateHashes_parameter
+api.FileSystemDirectoryHandle.keys api.ReadableStreamBYOBReader api.ReadableStreamBYOBReader.read.options_min_parameter
+api.HTMLCanvasElement.webglcontextlost_event api.HTMLCanvasElement.webglcontextrestored_event api.OffscreenCanvas.contextlost_event
+api.OffscreenCanvas.transferToImageBitmap api.ImageBitmapRenderingContext api.Window.pageshow_event api.Document.wasDiscarded
+api.Element.contextmenu_event""".split()
 
 
 def support(data, path):

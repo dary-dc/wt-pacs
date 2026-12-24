@@ -8,10 +8,20 @@ checked), **not known** (searched, not found: a case for the probe). The needs a
 *WA* §3, [`../../native/evidence/app-shell-options.md`](../../native/evidence/app-shell-options.md) §2 (*AS*) and
 [`../../decode/engines.md`](../../decode/engines.md) (*EN*) hold apart, and repeats their sources by name only.*
 
+*Corrected 2026-12-24 after its review, each place marked: the oldest Android WebView is 119, not 109 (C1: the
+built-ins the code calls, n35); the paint on WebKit is a measured fault on macOS runners, not known on a device (C2: n2,
+n34); the AV1 decoder is asked for software (C3: n6, n7); Lockdown Mode turns WebGL off in WebKit (C4); and three minor
+corrections (C5). Nothing else changed.*
+
 ## In short
 
-**No need rules out a route that keeps the page.** Every need the product has today is met, or done without at a cost
-we can name, in Android's WebView (current, 159; and back to 109) and in WKWebView on iOS 26 and 27. Today's product no
+**No need rules out a route that keeps the page from reading alone, but one measured fault on WebKit could**
+(*corrected 2026-12-24*, C2; it read "No need rules out a route that keeps the page"). Every need the product has today
+is met, or done without at a cost we can name, in Android's WebView (current, 159; and back to 119, set by
+`Promise.withResolvers`, n35; *corrected 2026-12-24*, C1: it read 109) and in WKWebView on iOS 26 and 27, but for the
+paint (n2) on WebKit: Safari's view worker stalls about 15 s after a paint and loses its WebGL2 context on every round
+on GitHub's macOS runners (*measured*, [`safari-draws-the-release.md`](../../client/evidence/safari-draws-the-release.md)
+§5), the one fix found is not built, and whether a real Apple GPU does the same is not known. Today's product no
 longer needs cross-origin isolation (`client/transport/consumer.js` starts without it since `ad333f40f`), which removed
 the one need that differed most between web views.
 
@@ -27,6 +37,13 @@ the one need that differed most between web views.
   can report the link itself.
 * **WebTransport in WKWebView before iOS 26.4** (*source*: MDN gives 26.4; *EN* row 7 gives 26 where Network.framework
   loads, 27 unconditionally). Below it the page takes the WebSocket, as it does in a browser.
+* **Everything for a reader in Lockdown Mode on iOS** (*added 2026-12-24*, C4). WebKit's own preferences mark WebGL,
+  the origin's file system, its writable streams, IndexedDB, WebCodecs AV1 and WebTransport `disableInLockdownMode:
+  true` (*source*, W1), and an app's web view follows the device's setting by default (*source*, P9). So the page
+  paints nothing there, in Safari and in every iOS route that keeps it (*theory*: WebKit's main branch read, the shipped
+  iOS 26 and 27 not run); the app can exclude itself only by the reader's own choice in Settings (*source*, P8).
+  WebAssembly under Lockdown Mode is **not known** from Apple's or WebKit's pages. A route without a web view does
+  not depend on it (*theory*).
 
 **Pairs that cannot be had together** (*measured*, simulator and emulator):
 
@@ -37,7 +54,10 @@ the one need that differed most between web views.
 * **On Android, isolation and an older WebView.** The page is isolated only through the allowlist, which WebView 133
   lacks (*measured*, `viewer-in-app-shell.md`); 162 has it. A threaded decoder would need the newer WebView.
 
-**The cells that would change the decision, all not known, all the probe's cases:** whether WebCodecs AV1 runs in each
+**The cells that would change the decision, all not known, all the probe's cases:** whether the paint holds on
+WebKit on a real Apple GPU (n2, n34: on the runners it stalls about 15 s every step or two, *measured*; if a device
+stalls too, every iOS route that keeps the page needs the bitmap hand-off, a structural change to `client/view/`,
+before it can carry the product; *added 2026-12-24*, C2); whether WebCodecs AV1 runs in each
 web view and which iPhones decode it in hardware (none of our runs played the AV1 view in a shell); whether WebTransport
 in WKWebView on iOS 26.x and in Android's WebView carries a whole series (Safari stalls after 23 MiB on macOS 26,
 *measured*, `docs/transport/design.md` T9; WebView never run); how much memory one page may hold before the system ends
@@ -59,13 +79,13 @@ in `docs/`). **Without it**: what the code does today where the feature is missi
 | n3 | WebGL2 integer textures: `R16UI` read by a `usampler2D` | `client/paint/paint-worker.js` | product | no exact paint above 8 bits |
 | n4 | WebAssembly with fixed-width SIMD (OpenJPH, dav1d, XXH3 all built `-msimd128`) | `client/decode/wasm/build/README.md` | product | no HTJ2K, no dav1d, no frame check: no build without SIMD is kept |
 | n5 | shared memory and isolation: `SharedArrayBuffer`, `Atomics.wait`, threaded WASM | `client/decode/frame-buffer.js` (`pixels: "shared"`); dav1d `simd-mt` | lab; next (a threaded decoder) | the product starts without it (`ad333f40f`); one decoder thread each |
-| n6 | WebCodecs `VideoDecoder` for AV1, in a worker, by a per-layout probe | `client/decode/av1.js`, `av1-webcodecs.js` | product | dav1d-WASM takes the AV1 view (`av1.js`), exact, slower (*EN* row 2) |
-| n7 | AV1 decoded in hardware, by chip | through n6 | next (speed) | software decode in WebCodecs or dav1d |
+| n6 | WebCodecs `VideoDecoder` for AV1, in a worker, by a per-layout probe, configured `hardwareAcceleration: "prefer-software"` (*corrected 2026-12-24*, C3) | `client/decode/av1.js`, `av1-webcodecs.js:83` | product | dav1d-WASM takes the AV1 view (`av1.js`), exact, slower (*EN* row 2) |
+| n7 | AV1 decoded in hardware, by chip | not today's path: n6 asks for software (`av1-webcodecs.js:83`, `docs/av1/README.md`), so hardware needs that line changed (*corrected 2026-12-24*, C3: it read "through n6") | next (speed) | software decode in WebCodecs or dav1d |
 | n8 | the origin's private file system: `getDirectory`, `createWritable` | `client/transport/cache.js` | product | the cache holds bytes in memory only: a revisit refills from the wire |
 | n9 | storage quota, persistence and eviction (`estimate`, `persist`) | not called by the product | next (the cache's limits, `docs/client/evidence/cache-in-opfs.md`) | the system's eviction decides, unseen |
-| n10 | streams: `ReadableStream` readers, `WritableStream` | `client/transport/ts/session.ts`, `ws-session.ts`, `frame-session.ts` | product | no transport |
-| n11 | transferable buffers in `postMessage` | `downloader.js`, `decoder.js`, `view.js`, `painter.js` | product | each frame copied once more per hop |
-| n12 | `WebTransport` over HTTP/3 with `serverCertificateHashes` | `client/transport/ts/session.ts` | product | the page falls to the WebSocket and remembers the host a day (`downloader.js`, IndexedDB) |
+| n10 | streams: `ReadableStream` readers, `WritableStream`; a BYOB reader with `read(view, {min})` under the lab's `readMin` (*added 2026-12-24*, C1) | `client/transport/ts/session.ts`, `ws-session.ts`, `frame-session.ts:351`; the `wasm` client by `?client=wasm` (`client/viewer/head.js:28`) | product; lab (`readMin`, the `wasm` client) | no transport; without a BYOB reader the default one reads (`frame-session.ts:203`) |
+| n11 | transferable buffers in `postMessage`, `MessageChannel` between the workers (*added 2026-12-24*, C5) | `downloader.js`, `decoder.js`, `view.js:70`, `painter.js`, `downloader.js:848` | product | each frame copied once more per hop |
+| n12 | `WebTransport` over HTTP/3 with `serverCertificateHashes` when a hash is pinned | `client/transport/ts/session.ts:36` | product | the page falls to the WebSocket and remembers the host a day (`downloader.js`, IndexedDB) |
 | n13 | `WebSocket` in a worker, binary | `client/transport/ts/ws-session.ts` | product | no fallback transport |
 | n14 | `WebTransport.getStats()` | `session.ts` | product, read where present | the link's counters missing from the report |
 | n15 | memory for one page, and what happens at the limit | the decoded window, 256 MiB (`docs/client/design.md`) | product | the system ends the page's process (§3, row n15) |
@@ -87,9 +107,14 @@ in `docs/`). **Without it**: what the code does today where the feature is missi
 | n31 | sign-in and cookies | none in `client/` or the server today (*derived*: no cookie, header or token read) | next (a product with readers' accounts) | none today |
 | n32 | links that open the viewer (a dialling link, `dial-link.js`), and links that open the app | `client/viewer/dial-link.js`, `head.js` | product (the link); next (the app's) | the link opens the browser, not the app |
 | n33 | a secure context (every need above marked so: n6, n8, n12, n29, n5) | where the page is served | product | none of those |
+| n34 | the WebGL2 context lost and restored on an `OffscreenCanvas` in a worker: `webglcontextlost` with `preventDefault`, `webglcontextrestored` (*added 2026-12-24*, C2) | `client/paint/paint-worker.js:215`, `:220`; `client/view/view-worker.js:66` repaints on the restore | product | after a loss the view stays black and the worker reports it failed (`view-worker.js:65`) |
+| n35 | the language and platform built-ins the code calls (*added 2026-12-24*, C1): `Promise.withResolvers`; `AbortSignal.timeout`; `structuredClone`; `Object.hasOwn`; `Array.prototype.findLast`; `crypto.randomUUID`; an async iterator over a directory handle | `client/view/view.js:67` (at the viewer's start), `view-worker.js:27`, `store.js:102`, `downloader.js:753`; `downloader.js:910`; `consumer.js:206`; `head.js:42`; `client/viewer/screen.js:27`; `viewer.js:96`; `cache.js:112` | product | no polyfill in `client/` (*derived*: grep): below `Promise.withResolvers`'s version `dial` throws a `TypeError` and the viewer does not open (*theory*, not run) |
 
 Added to the brief's list from the code: n10's three sessions, n14, n20's IndexedDB in a worker, n22–n24, n29, n30 and
-n33. Nothing in `client/` uses service workers, WebGPU, `BroadcastChannel` outside telemetry's tests, notifications or
+n33; after the review (*added 2026-12-24*), n34, n35, and three that move no cell (C5, `bcd.txt`): `pageshow` with
+`persisted` reloads the page (`viewer.js:107`; everywhere); `document.wasDiscarded` in the report (`viewer.js:218`;
+Chromium's only, `null` on iOS); `contextmenu` suppressed on the canvas (`viewer.js:210`; `webview_ios` `false`, so a
+long press on iOS is not stopped by it, *theory*). Nothing in `client/` uses service workers, WebGPU, `BroadcastChannel` outside telemetry's tests, notifications or
 the clipboard (*derived*: grep over the product's files).
 
 ## 2. The routes
@@ -105,9 +130,10 @@ is served from, because a secure context, isolation and the links to a native pa
   loopback, as `viewer-in-app-shell.md` did (`http://127.0.0.1:47200/`, a secure context as a loopback origin, *theory*
   from the secure-contexts rule, measured to run there).
 * **TWA**: a Trusted Web Activity: "rendered by the user's browser, in exactly the same way as a user would see it in
-  their browser … except they are run fullscreen" (*source*, P2). Its cells are Chrome for Android's; the app has "no
-  direct access to web state such as cookies and `localStorage`" (P2), so no native part reaches the page but by the
-  network.
+  their browser … except they are run fullscreen" (*source*, P2). Its cells are Chrome for Android's; "The host app
+  doesn't have direct access to web content in a Trusted Web Activity or any other kind of web state, like cookies and
+  localStorage" (P2; *corrected 2026-12-24*, C5: the quote was not verbatim), so no native part reaches the page but by
+  the network.
 * **I-net**: WKWebView, the page from our server over https.
 * **I-app**: WKWebView, the page on the app's own scheme (`WKURLSchemeHandler`).
 * **Tauri** and **Capacitor** are A-app and I-app with their own schemes: Tauri "uses the system Android WebView",
@@ -117,8 +143,11 @@ is served from, because a secure context, isolation and the links to a native pa
 * **Controls**: Chrome for Android, Safari on iOS (the browsers of today), Electron (desktop Chromium; not a phone route).
 
 Versions: Android WebView current is 159 (MDN, released 2026-12-08); "the oldest we would take" is set by the needs, not
-chosen here: the cache needs 109 (n8), the transport 97 (n12), every other product need is older (*derived* from §3's
-source). iOS 26 and 27: MDN's current Safari on iOS is 27.3. No run of ours used iOS 27.
+chosen here: `Promise.withResolvers` needs 119 (n35), called at the viewer's start; the cache 109 (n8); a pinned
+certificate hash 100 (n12); the transport 97; every other product need is older (*derived* from §3's source;
+*corrected 2026-12-24*, C1: it read "the cache needs 109 (n8), the transport 97 (n12)"). `AbortSignal.timeout` from 103
+aborts with an `AbortError`, not a `TimeoutError`, before 124 (*source*); the code catches either alike
+(`downloader.js:914`, *derived*). On iOS every n35 built-in is 17.4 or older (*source*), so none moves iOS below 26. iOS 26 and 27: MDN's current Safari on iOS is 27.3. No run of ours used iOS 27.
 
 The routes without a web view (React Native, Flutter, Compose, .NET MAUI, full Rust) are §5.
 
@@ -134,12 +163,12 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | # | A-net | A-app | TWA (Chrome) | I-net | I-app | cost without it |
 | --- | --- | --- | --- | --- | --- | --- |
 | n1 module workers | yes, 80 (S); **M** VS 133, 162 | as A-net | yes, 80 (S) | yes, 15; nested 15.5, their script loading 16.4 (S) | yes (S); **M** VS iOS 18.6, 26.2 | the product does not run |
-| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | yes, 17 (S) | yes; **M** VS | no paint |
+| n2 `OffscreenCanvas` WebGL2 in a worker | yes, 69 (S) | yes; **M** VS | yes, 69 (S) | **partly** (*corrected 2026-12-24*, C2: it read "yes, 17 (S)"): 17 (S); Safari 27.2 on GitHub's macOS runners stalls the view worker about 15 s after a paint and loses the context, every round, again after a restore (**M** `safari-draws-the-release.md` §5, `where-safari-holds-the-asks.md` §13); a device's answer **not known** | **partly** (C2): painted on the iOS simulator in software (**M** VS; its steps waited up to 20 s each, so a 15 s stall would pass unseen, *derived*); as I-net otherwise | no paint; on WebKit, the bitmap hand-off (`where-safari-holds-the-asks.md` §11, proposed, not built) |
 | n3 `R16UI`, `usampler2D` | yes, WebGL2 58 (S: WebGL2 is integer textures by spec); **M** VS (painted, \|Δ\| ≤ 1 at a fractional DPR) | as A-net | yes (S) | yes, 15 (S) | yes; **M** VS (\|Δ\| 0) | no exact paint |
 | n4 WASM SIMD | yes, 91 (S) | yes; **M** VS (HTJ2K exact) | yes, 91 (S) | yes, 16.4 (S) | yes; **M** VS | no exact frame |
 | n5 isolation, `SharedArrayBuffer` | partly: `SharedArrayBuffer` `false`, `threads-and-atomics` `false` (S: MDN); the allowlist and `Document-Isolation-Policy` (S: *AS* S10, S11); **M** VS: no on 133, yes on 162 | as A-net; **M** VS, AE | yes, 89 (S) with COOP and COEP | yes, 15.2 (S); **M** IS i1b: isolated over https | **no** (**M** IS i1, VS: never isolated, COOP and COEP sent) | lab and next only: one thread per decoder |
-| n6 WebCodecs, AV1, in a worker | partly: `VideoDecoder` 94 (S); AV1 by codec **not known** in WebView; Chromium decodes AV1 with dav1d on every platform (*EN* E24, S) | as A-net | yes, 94 (S); AV1 exact on desktop Chromium (**M** *EN* row 1) | partly: `VideoDecoder` 16.4 (S); AV1 only where hardware exists (*EN* E9–E11, S) | as I-net | dav1d-WASM, exact, slower |
-| n7 AV1 in hardware | **not known** (by chip; *EN* E24: Android's hardware frames come as RGB, so the probe would refuse them) | as A-net | as A-net | **not known** which iPhones (*EN* note 1, U); 10-bit `format` `null` in one report (*EN* E25) | as I-net | software decode |
+| n6 WebCodecs, AV1, in a worker | partly: `VideoDecoder` 94 (S); AV1 by codec, asked `prefer-software` (C3), **not known** in WebView; Chromium decodes AV1 with dav1d on every platform (*EN* E24, S) | as A-net | yes, 94 (S); AV1 exact on desktop Chromium (**M** *EN* row 1) | partly: `VideoDecoder` 16.4 (S); AV1 only where hardware exists (*EN* E9–E11, S), so what `prefer-software` gives there is **not known** (C3) | as I-net | dav1d-WASM, exact, slower |
+| n7 AV1 in hardware | not asked today (C3: `prefer-software`); **not known** (by chip; *EN* E24: Android's hardware frames come as RGB, so the probe would refuse them) | as A-net | as A-net | **not known** which iPhones (*EN* note 1, U); 10-bit `format` `null` in one report (*EN* E25) | as I-net | software decode |
 | n8 private file system, `createWritable` | yes, 109 (S); **M** VS (56 of 56 from the cache) | yes; **M** VS | yes, 109 (S) | yes, 26 (S); none below | yes, 26 (**M** VS: 26.2 yes, 18.6 no) | no cache across visits |
 | n9 quota, `persist`, eviction | `estimate` 61, `persist` 55 (S); eviction **not known** | as A-net | as A-net | `estimate` 17, `persist` 15.2 (S); WebKit's deletion rules (*EN* row 10, `cache-in-opfs.md`) | **not known** for an app-scheme origin | unseen eviction |
 | n10 streams | yes, 43 (S) | yes; **M** VS | yes (S) | yes, 10.3 (S); transferable streams only from 27 (S), not used | yes; **M** IS i5, VS | no transport |
@@ -166,6 +195,8 @@ more. A number is the first version. **M** cells name the run (*VS* `viewer-in-a
 | n31 sign-in, cookies | the WebView's own cookie store (*theory*) | per origin (*theory*) | the browser's, shared with Chrome (P2: the app has no access) | the web view's store (*theory*) | an app scheme's cookies **not known** | none today |
 | n32 links that open the app | App Links (*AS* S20, S) open the app, which loads the page | as A-net | the TWA is opened by its verified site (*AS* §5, S) | Universal Links (*AS* §5, S) | as I-net | the browser opens instead |
 | n33 secure context | yes, https | yes: https (P1), and the loopback (**M** VS) | yes | yes | yes (**M** IS i1) | none of n5, n6, n8, n12, n29 |
+| n34 context lost and restored (C2) | **not known**: MDN has no WebGL row for `OffscreenCanvas` (its `contextlost_event` is the 2D one, 99); on an element 4.4 (S) | as A-net | as A-net | **partly**: lost and restored, then lost again, on Safari 27.2 on macOS runners (**M** `where-safari-holds-the-asks.md` §9, §13); MDN no row, `OffscreenCanvas.contextlost_event` `false` (S) | **not known** (not run) | a black view after a loss |
+| n35 built-ins (C1) | from 119 (S: `Promise.withResolvers`; the others 92–109) | as A-net | as A-net | from 17.4 (S) | as I-net | the viewer does not open |
 
 **Controls** (*source*, the same raw rows): Chrome for Android has every row that A-net has, plus isolation by COOP and
 COEP (n5: `SharedArrayBuffer` 89); Safari on iOS has I-net's rows but the Fullscreen API on iPhones; Electron is desktop
@@ -174,7 +205,9 @@ Chromium with its process isolation (*AS* §2, *theory*) and is no phone route.
 **Every "no" above** has its source: n5 I-app (**M** IS i1, VS), n13 I-net (**M** IS i4), n16 and n28 on iOS (S: MDN),
 n18 `freeze` on iOS (S: MDN), n21 `drawingBufferStorage` on iOS (S: MDN), n25 on iOS (S: MDN). None of them is a need of
 today's product that has no fallback (*derived* from §1's status column), so **no route that keeps the page is ruled
-out** (*derived*).
+out by a "no"** (*derived*). The "partly" of n2 on WebKit is a product need without a built fallback: it rules out no
+route from these runners, and it would hold up every iOS route that keeps the page if a device stalls too (*added
+2026-12-24*, C2). Lockdown Mode (§In short, C4) is a reader's setting, not a route's cell.
 
 ## 4. The link to a native part
 
@@ -195,7 +228,7 @@ counterpart", which is ours to write or already in `client/native` (*WA* §3, §
 | needs | Android | iOS | ours today |
 | --- | --- | --- | --- |
 | n1, n19, n11 workers, timers, transfer | threads | threads | `client/native`'s view on native threads (`view.rs`) |
-| n2, n3, n21, n22, n24 paint | GL ES or Vulkan through wgpu | Metal through wgpu | the wgpu painter, exact on lavapipe only (`docs/native/README.md` M1) |
+| n2, n3, n21, n22, n24, n34 paint | GL ES or Vulkan through wgpu | Metal through wgpu | the wgpu painter, exact on lavapipe only (`docs/native/README.md` M1) |
 | n4, n6, n7, n29 decode, check | OpenJPH, dav1d, XXH3 built natively; `MediaCodec` for AV1 hardware | the same; VideoToolbox | native decoders in `client/native`; no hardware path |
 | n8, n9, n20 storage | app files | app files | `cache.rs` |
 | n10, n12–n14 transport | quinn, or Cronet | quinn, or Network.framework | `transport.rs` on quinn |
@@ -213,7 +246,8 @@ Each is a case for APP-FEATURES-PROBE's page, run in A-app, I-app and the contro
 device whatever the probe shows:
 
 1. n6: `VideoDecoder.isConfigSupported` for the view's AV1 layouts in Android's WebView and in WKWebView, and whether a
-   decode is exact (the client's per-layout probe, as it is).
+   decode is exact (the client's per-layout probe, as it is, with `hardwareAcceleration: "prefer-software"`, and once
+   with `no-preference`, to see what WebKit, whose AV1 rests on hardware, answers to each; *corrected 2026-12-24*, C3).
 2. n7: AV1 in hardware, by chip — *device*.
 3. n12: WebTransport from A-app's loopback and https origins, and from I-app's scheme on iOS 26 and 27, carrying a whole
    series (past 23 MiB).
@@ -224,6 +258,11 @@ device whatever the probe shows:
 8. n25: whether `isElementFullscreenEnabled` gives WKWebView's page the element Fullscreen API.
 9. n27: `sendBeacon` from an app-scheme page to our server.
 10. n5 in Tauri's and Capacitor's own schemes (their documented headers, *AS* S5) on iOS: isolated or not.
+11. n2, n34 (*added 2026-12-24*, C2): in WKWebView on the iOS simulator, the steps of `where-safari-holds-the-asks.md`
+    §13 (one step, the loss, seven steps after the restore), each step's paint timed against a 2 s bound, not 20 s; on
+    a device, the owner's check that its §12 names (`?preset=on-demand`, the right arrow a few times) — *device*.
+12. Lockdown Mode (C4): whether WebAssembly and WebGL2 run in WKWebView with it on, on a simulator if it can be set
+    there, else — *device*.
 
 ## Fixtures and limits
 
@@ -231,7 +270,10 @@ Reading only: MDN's compatibility data is a third party's summary of the engines
 WebView iOS column is Safari's carried over (§3); Android WebView cells there are the Chromium version's, not a test of a
 WebView. The runs cited are behaviour on simulators (iPhone 16, iOS 18.6 and 26.2, Xcode 16.4, a `macos-15` runner) and
 one x86_64 Android 16 emulator (WebViews 133 and 162) with software GPUs, one HTJ2K series, no AV1 view, no network
-change, over loopback; none gives a phone's time, memory or hardware decoder. No iOS 27 run exists. The needs are from
+change, over loopback; none gives a phone's time, memory or hardware decoder. No iOS 27 run exists. n2's and n34's
+WebKit cells rest on Safari 27.2 on GitHub's Apple-silicon macOS runners, virtual GPUs, one 16-bit grey frame copied 80
+times, loopback (those pages' scope); no WKWebView and no Apple GPU there. Lockdown Mode is read from WebKit's main
+branch, not from a shipped iOS. The needs are from
 the product's files at `2b7610d05`; lab rigs, tests and checks are left out but where §1 marks *lab*.
 
 ## Sources (fetched 2026-12-24 UTC)
@@ -245,23 +287,38 @@ the product's files at `2b7610d05`; lab rigs, tests and checks are left out but 
 * P5 https://developer.android.com/reference/android/webkit/WebViewClient (`onRenderProcessGone`)
 * P6 https://developer.apple.com/documentation/webkit/wknavigationdelegate/webviewwebcontentprocessdidterminate(_:)
 * P7 https://developer.apple.com/documentation/webkit/wkpreferences/iselementfullscreenenabled
+* P8 https://support.apple.com/en-us/105120 (About Lockdown Mode): "Certain complex web technologies are blocked, which
+  might cause some websites to load more slowly or not operate correctly"; "You can exclude an app on iOS or iPadOS so
+  that the web content limits are removed for that app." It names neither WebGL nor WebAssembly.
+* P9 https://developer.apple.com/documentation/webkit/wkwebpagepreferences/islockdownmodeenabled (iOS 16.0): "By default,
+  this reflects whether the user has enabled Lockdown Mode on the device."
+* W1 WebKit's `Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml` at `main` `2136abd80`, applied by
+  `WebPage::adjustSettingsForLockdownMode` (`settings.disableFeaturesForLockdownMode()`): `disableInLockdownMode: true`
+  under `WebGLEnabled`, `FileSystemEnabled`, `FileSystemWritableStreamEnabled`, `IndexedDBAPIEnabled`,
+  `WebCodecsAV1Enabled`, `WebTransportEnabled`, among others; no WebAssembly preference carries it.
+* The release's Safari runs: `../../client/evidence/safari-draws-the-release.md`, `where-safari-holds-the-asks.md`.
 * *WA*, *AS*, *EN* and the runs *VS*, *IS*, *AE*, by their own source lists.
 
 ## For the owner, in plain words
 
 The question was whether anything our web page needs is missing from any of the ways to put it in a phone app. I went
-through the page's code and listed 33 things it uses — workers, the GPU painting, the compiled decoders, the video
+through the page's code and listed 35 things it uses (33 at first, two added after the review) — workers, the GPU painting, the compiled decoders, the video
 decoder, the file cache, the network connections, gestures, the report at close and so on — and checked each one in
 Android's built-in browser view and in the iPhone's, as served from our server or from inside the app.
 
-Nothing on that list rules out keeping the page. Every thing the shipped viewer needs is there on current Android and on
-iOS 26 and 27, or the page already copes without it: on an iPhone there is no full-screen API (an app is full screen
+Nothing on that list rules out keeping the page on paper, but one thing we have already seen could. Every thing the
+shipped viewer needs is there on Android's web view from version 119 (not 109 as first written: a small JavaScript
+helper the viewer calls at its start needs 119) and on iOS 26 and 27, or the page already copes without it — except
+the drawing on Apple's engine: on GitHub's Mac test machines Safari freezes our drawing for about 15 seconds every
+picture or two, the fix found is not built, and we do not know whether a real iPhone does the same. If it does, every
+iPhone app that keeps our page needs that fix first. And an iPhone in Lockdown Mode turns the 3D drawing off in every
+web page and app web view, so our page shows nothing there unless the reader exempts the app. Otherwise: on an iPhone there is no full-screen API (an app is full screen
 anyway), no network-type signal (in an app the native part can supply it), and fewer device numbers in the report. The
 one big difference between the two systems — shared memory between threads — no longer matters to today's product,
 which stopped requiring it; it matters only if we later want a decoder on several threads, and on the iPhone that
 cannot be combined with talking to the app's native part over a local socket.
 
-What could still change the choice is not known from reading: whether the AV1 video decoder works in each phone's web
+What could still change the choice is not known from reading: whether the drawing freezes on a real iPhone, whether the AV1 video decoder works in each phone's web
 view and which iPhones do it in hardware, whether WebTransport inside the web views carries a whole series, and how much
 memory a page may use before the phone closes it. The first two the probe row can test on emulators and simulators; the
 memory limit and the hardware decoder need a real phone. The ways without a web view lack nothing either: there every

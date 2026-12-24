@@ -51,3 +51,21 @@ api.Request.keepalive	66	66	13	13
 api.SubtleCrypto.digest	41; 37-41 (partial) "Before version 41, Chrome Android expected the <code>algorithm</code> parameter to be an object."	41; 37-41 (partial) "Before version 41, WebView Android expected the <code>algorithm</code> parameter to be an object."	7	7
 api.BroadcastChannel	54	54	15.4	15.4
 api.MessageChannel	18	4.4	4.2	4.2
+javascript.builtins.Promise.withResolvers	119	119	17.4	17.4
+api.AbortSignal.timeout_static	124; 103-124 (partial) "Always aborts with an <code>AbortError</code> on timeout, not a <code>TimeoutError</code>."	124; 103-124 (partial) "Always aborts with an <code>AbortError</code> on timeout, not a <code>TimeoutError</code>."	16	16
+api.structuredClone	98	98	15.4	15.4
+javascript.builtins.Object.hasOwn	93	93	15.4	15.4
+javascript.builtins.Array.findLast	97	97	15.4	15.4
+api.Crypto.randomUUID	92	92	15.4	15.4
+api.WebTransport.WebTransport.options_serverCertificateHashes_parameter	100	100	26.4	26.4
+api.FileSystemDirectoryHandle.keys	109	109	15.2	15.2
+api.ReadableStreamBYOBReader	89	89	26.4	26.4
+api.ReadableStreamBYOBReader.read.options_min_parameter	140	140	False	False
+api.HTMLCanvasElement.webglcontextlost_event	25	4.4	8	8
+api.HTMLCanvasElement.webglcontextrestored_event	25	4.4	8	8
+api.OffscreenCanvas.contextlost_event	99	99	False	False
+api.OffscreenCanvas.transferToImageBitmap	69	69	16.4	16.4
+api.ImageBitmapRenderingContext	66	66	11.3	11.3
+api.Window.pageshow_event	18	4.4	4.2	4.2
+api.Document.wasDiscarded	68	68	False	False
+api.Element.contextmenu_event	18	4.4	False	False
