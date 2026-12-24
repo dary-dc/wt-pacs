@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 23:55 UTC
-heartbeat: 2026-12-24 00:26 UTC
+heartbeat: 2026-12-24 00:35 UTC
 by: mWbLG2hJ
 outputs: claude/release-gather-4 fceb14a2f, PR 782; claude/release-gather-4-run 1f0408822
 
 ## Resume
 
+2026-12-24 00:35 UTC: run branch: direct path's vanished readers back in 30.2-31.0 s, 0 held, 2 rounds (hold clean check); waiting on the tunnel job and gate (product) at fceb14a2f
 2026-12-24 00:26 UTC: 773 left out (48a0da6f0 reverts its merge: stacks_end_to_end.sh's grep red on its new summary); fix row CHECK-WINDOWED-SERIES-FIX appended (a2ab9fc24); waiting on CI at fceb14a2f and the run branch; then PR body, done
 2026-12-24 00:17 UTC: draft PR 782 opened (body: PR body without check results yet); CI on b0faea90a and the run branch 1f0408822 running; next: read both, update PR body's Checked, line doc, done
 2026-12-24 00:12 UTC: CI gate red twice: line-doc size (trimmed f220283cf), then check_links on WIRE.md's 779 citations (commits named, b0faea90a); waiting on CI and the run branch; then PR
