@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 09:36 UTC
-heartbeat: 2026-12-24 09:59 UTC
+heartbeat: 2026-12-24 10:12 UTC
 by: gnbrjdT7
 outputs: claude/release-gather-6 f177083f8, draft PR 816 into claude/release-v0
 
@@ -18,6 +18,7 @@ Decided: the next batch over `claude/release-gather-5` `a4172890d` (reviewed rea
 
 ## Resume
 
+2026-12-24 10:12 UTC: waiting on CI gate (product) at f177083f8, run 51560086261 (0b19ac6b9: 51559675309); then PR body CI line and ledger.py done
 2026-12-24 09:59 UTC: PR 816 open at f177083f8; GATHER-6-LEFT-OUT and its review appended (f563f9ec5); Result drafted in the session's scratchpad; waiting on CI gate (product) run 51560086261 at f177083f8; then PR body CI line and ledger.py done
 2026-12-24 09:55 UTC: f177083f8 (line doc names PR 816) pushed; CI at 0b19ac6b9 run 51559675309 and at f177083f8 running; then PR body CI line, done --result
 2026-12-24 09:52 UTC: draft PR 816 opened at 0b19ac6b9; waiting on CI (gate product, lab, native); then PR body's CI line, done
