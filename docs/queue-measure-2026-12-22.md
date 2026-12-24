@@ -726,8 +726,8 @@ Starter woken: 2026-12-24 00:19 UTC (a push that changes this line starts the re
 | NATIVE-LOAD-RUN-FIX-REVIEW (appended by NATIVE-LOAD-RUN-REVIEW, 12-23) | 12-23 21:45 | NATIVE-LOAD-RUN-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | WS-CSP-PORT-443 (appended by REPORTS-IN-SERVER-DESIGN, 12-24: with `WT_PORT=443` the page's `connect-src` names no `:4433`, *derived*) | 12-24 01:40 | — | `claude/ws-csp-port-443`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | WS-CSP-PORT-443-REVIEW (appended by REPORTS-IN-SERVER-DESIGN, 12-24) | 12-24 01:40 | WS-CSP-PORT-443 done | blind, §Reviews; not merged | 12-28 12:00 |
-| WS-CSP-PORT-443-FIX (appended by WS-CSP-PORT-443-REVIEW, 12-24: B1, web's `WS_URL` in `compose.host.yml` untested) | 12-24 02:20 | — | `claude/ws-csp-port-443`, PR 791 updated | 12-28 12:00 |
-| WS-CSP-PORT-443-FIX-REVIEW (appended by WS-CSP-PORT-443-REVIEW, 12-24) | 12-24 02:20 | WS-CSP-PORT-443-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| WS-CSP-PORT-443-FIX (appended by WS-CSP-PORT-443-REVIEW, 12-24: B1, web's `WS_URL` in `compose.host.yml` untested) | 12-24 02:00 | — | `claude/ws-csp-port-443`, PR 791 updated | 12-28 12:00 |
+| WS-CSP-PORT-443-FIX-REVIEW (appended by WS-CSP-PORT-443-REVIEW, 12-24) | 12-24 02:00 | WS-CSP-PORT-443-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | REPORTS-IN-SERVER-DESIGN-FIX (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | — | `claude/reports-in-server`, §10 corrected in place, PR 783 | 12-25 12:00 |
 | REPORTS-IN-SERVER-DESIGN-FIX-REVIEW (appended by REPORTS-IN-SERVER-DESIGN-REVIEW, 12-24) | 12-24 00:40 | REPORTS-IN-SERVER-DESIGN-FIX done | blind, §Reviews; not merged | 12-25 20:00 |
 | WS-TUNNEL-ONE-ADDRESS (appended by REPORTS-IN-SERVER-DESIGN-FIX, 12-24: behind nginx's `/id/` tunnel every WebSocket's peer is nginx, so 16 an address caps the published deployment's WebSocket readers at 16 at once, *derived*) | 12-24 01:30 | — | `claude/ws-tunnel-one-address`, a draft PR into `claude/release-v0` | 12-28 12:00 |
