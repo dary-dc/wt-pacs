@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 04:17 UTC
-heartbeat: 2026-12-24 04:18 UTC
+heartbeat: 2026-12-24 04:20 UTC
 by: sorxuE5A
-outputs: (none yet)
+outputs: claude/host-by-hand, fe4a9c5ea, PR 758
 
 ## Resume
 
+2026-12-24 04:20 UTC: fe4a9c5ea pushed on claude/host-by-hand (page drops INNER; proof NEW=8d8f81d40, back to OLD checked unkept). Mutant branches claude/host-by-hand-no-inner-mutant-{listen,receiver} pushed. Next: read the three by-hand runs (gh api actions/workflows/by-hand.yml/runs), then server-alone.md section, line doc, PR 758 body.
 2026-12-24 04:18 UTC: Taken 04:20; release-v0 holds PR 772 at 8d8f81d40, image.yml green there. Next: on claude/host-by-hand drop INNER from deploy/BY-HAND.md and by-hand.yml (NEW=8d8f81d40), push, read the by-hand run, then the two mutants.
 2026-12-24 04:17 UTC: claimed. Next: the brief.
 
