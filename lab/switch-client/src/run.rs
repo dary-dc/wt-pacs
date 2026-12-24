@@ -585,6 +585,7 @@ mod tests {
 
     /// A UDP relay to `server`, one upstream socket per client socket, that drops each datagram of every client socket
     /// after the first for `hold` from its first datagram: a second connection's handshake waits for its probe timer.
+    /// A refusal read before the server listens ends nothing.
     async fn held_relay(server: SocketAddr, hold: Duration) -> SocketAddr {
         let near = Arc::new(tokio::net::UdpSocket::bind("127.0.0.1:0").await.unwrap());
         let addr = near.local_addr().unwrap();
@@ -598,8 +599,10 @@ mod tests {
                     let (down, near) = (far.clone(), near.clone());
                     tokio::spawn(async move {
                         let mut buf = vec![0u8; 1 << 16];
-                        while let Ok(n) = down.recv(&mut buf).await {
-                            let _ = near.send_to(&buf[..n], from).await;
+                        loop {
+                            if let Ok(n) = down.recv(&mut buf).await {
+                                let _ = near.send_to(&buf[..n], from).await;
+                            }
                         }
                     });
                     ups.push((from, far, Instant::now()));
