@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 20:51 UTC
-heartbeat: 2026-12-24 21:14 UTC
+heartbeat: 2026-12-24 21:20 UTC
 by: LD158GPq
-outputs: claude/app-network-callback-times, 917c5826d, PR 830
+outputs: claude/app-network-callback-times, 33bb68470, PR 830
 
 ## Resume
 
@@ -15,3 +15,12 @@ outputs: claude/app-network-callback-times, 917c5826d, PR 830
 2026-12-24 20:51 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `claude/app-network-callback-times` at `33bb68470`, draft PR 830 into `claude/release-v0`.
+Built: `lab/devices/network-callbacks/` (a minimal Android app; a foreground service logs the default network's and Wi-Fi's callbacks with the wall and boot clocks); `lab/devices/callback_times.py` (D_os per switch, from ConnectivityService's decision line to the first default onAvailable, all on the phone's wall clock; void if the app is neither in front nor in its service, if the wall clock stepped, or if no OS event explains a callback); its test is in the gate, 17 mutants killed; phone_net.py's ip monitor now runs in UTC and logs rules.
+Page `docs/native/evidence/network-callback-times.md`, pushed at `18462c23e` before the run.
+Emulator behaviour (Android 16, run 51665989757, rerun 51667972224): every event exists; front 8 and service 8 switches heard, none void; neither 8 void; at Wi-Fi off the default's onLost comes before the decision line in 8 of 8.
+No time from the emulator is a phone's. k stays open until the phone run beside sitting B's switches. iPhone: unknown, since no system line exists to anchor against.
+The local gate stopped at its prerequisites (the WASM package is not built in this container).
+Nothing to fix: the run found nothing wrong to fix. Its finding (onLost before the decision) is input for the review and for first-version §1.
+In plain words: we now have the tool that will tell us how fast Android tells an app that Wi-Fi went away. That decides whether the app keeps one image ready ahead or two. The tool works on the emulator. The number itself waits for the phone.
