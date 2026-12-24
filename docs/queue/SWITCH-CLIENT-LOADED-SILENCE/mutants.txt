@@ -1,4 +1,4 @@
-2026-12-24 11:50 UTC, at 6eabff2de plus the assertion messages, one cloud container (4 CPUs, debug build), the test alone:
+2026-12-24, committed 10:07 UTC (e46f405ec; the 11:50 UTC first written here was wrong, corrected by SWITCH-CLIENT-RECONNECT-SILENCE), at 6eabff2de plus the assertion messages, one cloud container (4 CPUs, debug build), the test alone:
 cargo test -q -p switch-client -- run::tests::a_native_silence_dials_once_with_the_old_dropped --exact, 3 runs each,
 each mutant applied to client/native/src/redial.rs by mut.py.
 dialling (the silence armed while no session is open, i.e. while dialling): 3 of 3 failed, 6 silence changes, not 1
