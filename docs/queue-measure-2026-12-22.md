@@ -103,6 +103,8 @@ Starter woken: 2026-12-24 02:18 UTC (a push that changes this line starts the re
 | APP-CHANGE-WITH-FRAME-OWED-FIX-REVIEW (appended by APP-CHANGE-WITH-FRAME-OWED-REVIEW, 12-24) | 12-24 05:55 | APP-CHANGE-WITH-FRAME-OWED-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | TRUNCATED-FRAME-OWED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/truncated-frame-owed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | TRUNCATED-FRAME-OWED-REVIEW | 12-24 05:20 | TRUNCATED-FRAME-OWED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
+| TRUNCATED-FRAME-OWED-FIX (appended by TRUNCATED-FRAME-OWED-REVIEW, 12-24: B1) | 12-24 06:30 | — | `claude/truncated-frame-owed` (PR 810) | 12-27 12:00 |
+| TRUNCATED-FRAME-OWED-FIX-REVIEW | 12-24 06:30 | TRUNCATED-FRAME-OWED-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 12-24) | 12-24 05:20 | — | `claude/old-session-closed`, a draft PR into `claude/release-v0` | 12-27 12:00 |
 | OLD-SESSION-CLOSED-REVIEW | 12-24 05:20 | OLD-SESSION-CLOSED done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-28 12:00 |
 | WANT-MESSAGE-TRIAL (the coordinating session, 12-24) | 12-24 02:16 | MESSAGES-COMPLETE-REVIEW done | `claude/want-message-trial`, a draft PR | 12-28 12:00 |
@@ -5657,6 +5659,20 @@ port's change visit rerun with `lab/app-change-frame/shell_change.sh` on the fix
 ### TRUNCATED-FRAME-OWED-REVIEW
 
 Blind, §Reviews.
+
+### TRUNCATED-FRAME-OWED-FIX (appended by TRUNCATED-FRAME-OWED-REVIEW, 2026-12-24: B1)
+
+*Plan.* From `docs/queue/TRUNCATED-FRAME-OWED-REVIEW/findings.md` B1: `scripts/check_links.py` fails PR 810's tree on
+`docs/CLIENTS.md:359`, a backticked `docs/app/evidence/change-with-frame-on-wire.md` that is not on `claude/release-v0`.
+The simplest form: the page's commit beside the path (on `claude/app-change-frame-owed`), so the checker reads it as
+history; nothing else changes. Ruled out: a new `PATHS_AS_WRITTEN` entry or any change to the checker. On
+`claude/truncated-frame-owed` (pulled first), pushed to PR 810. *Checked by:* `scripts/check_links.py` reports no
+`docs/CLIENTS.md` line (a shallow clone's `docs/cloud-queue.md` and `docs/av1/queue.md` lines are not this change's);
+the diff is that one line. A session that wrote neither the work (s3ZiR2hP) nor its review (WpXAVErv).
+
+### TRUNCATED-FRAME-OWED-FIX-REVIEW
+
+Blind, §Reviews: B1 closed, nothing else changed; the downloader test and the contract clause still pass.
 
 ### OLD-SESSION-CLOSED (appended by APP-CHANGE-WITH-FRAME-OWED, 2026-12-24)
 
