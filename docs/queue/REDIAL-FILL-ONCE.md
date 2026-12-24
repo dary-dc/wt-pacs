@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 15:36 UTC
-heartbeat: 2026-12-24 16:10 UTC
+heartbeat: 2026-12-24 16:13 UTC
 by: n1AFrUyh
-outputs: claude/redial-fill-once 08d971cb6
+outputs: claude/redial-fill-once 108296801, draft PR 822
 
 ## Resume
 
@@ -16,3 +16,12 @@ outputs: claude/redial-fill-once 08d971cb6
 2026-12-24 15:36 UTC: claimed. Next: the brief.
 
 ## Result
+
+Shown on claude/release-v0 (c5089e005): the downloader test aRunWaitingOnADialIsIssuedOnce (7c14a4e83) steps the reader 12 times while a dial is held. In groups of 8, run 48-63 goes to the server 13 times, behind the first dial and behind a re-dial started by an ask. With frames alone (asks) nothing goes twice.
+Fix: f04c01ae3's hunk alone (25b868ea5). The fill is issued inside the dial, once (2 lines added, 4 removed, one variable fewer). The test passes on it and fails on the release and on a no-fill mutant.
+Bytes (measured; product server and Chromium, 20 Mbit/s with a 60 ms round trip, 100 000 B random frames, 10 interleaved rounds, protocol pushed at 462e0f0d6). Bytes read for each byte needed: REL 1.29x [1.13, 1.75], FIX 1.06x [1.00, 1.29].
+That is the protocol's third outcome (FIX above 1.02x). The rows were read in a diagnostic run (4 rounds) that records each frame's index: FIX read no frame twice (0 of 4; REL 4 of 4). FIX's remaining bytes are frames of a run the reader left while they were in flight, the cost WIRE.md §An ask during a fill owns. REL pays it too, so it is not this row's to fix.
+Scope: the release's viewer does not start a dial with an ask, so on claude/release-v0 the downloader's commands reach the defect but the viewer as it is does not. PR 799's wholeGroups change would reach it (read, not run).
+Gate: it stops at its prerequisites here (the WASM pkg needs wasm-pack, not installed). CI runs no gate for this branch, so the review runs the gate on the merged tree. sessionsDyingBeforeAFrameStillSpendTheBudget is flaky on the release too (1 of 6 runs).
+Draft PR 822 into claude/release-v0; REDIAL-FILL-ONCE-REVIEW next.
+For the owner: when the reader steps while the connection is reopening, the old code sent the same request once for every step that waited, so the server sent some frames again. The fix sends it once. In our test this cut the extra data from about 29% to about 6%. That remaining 6% is frames the reader had already scrolled past. Today's viewer does not reach this path; PR 799 would have.
