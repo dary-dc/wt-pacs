@@ -949,6 +949,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PACE-IN-FOURS-REVIEW (appended by MESSAGES-LIST-OR-RANGES, 12-24) | 12-24 22:30 | PACE-IN-FOURS done | blind, §Reviews; not merged | 12-28 20:00 |
 | IOS-PAGE-THREADS-RUN (appended by IOS-PAGE-THREADS, 12-24: which iOS WebKit isolates the app's page, and whether a loopback page or socket keeps both) | 12-24 23:50 | IOS-PAGE-THREADS-REVIEW done | `claude/ios-page-threads-run` from `claude/ios-page-threads`, a dated section of `docs/native/evidence/ios-shell.md`, a draft PR into `claude/ios-page-threads` | 12-28 20:00 |
 | IOS-PAGE-THREADS-RUN-REVIEW (appended by IOS-PAGE-THREADS, 12-24) | 12-24 23:50 | IOS-PAGE-THREADS-RUN done | blind, §Reviews; not merged | 12-29 18:00 |
+| ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24: a series-server test fails at its boundary on `5ada02cb4` too) | 12-24 23:20 | — | `claude/ask-ahead-test-timing` from `claude/exact-own-file`, draft PR into it | 12-29 12:00 |
+| ASK-AHEAD-TEST-TIMING-REVIEW (appended by EXACT-OWN-FILE-DIAL-FIX, 12-24) | 12-24 23:20 | ASK-AHEAD-TEST-TIMING done | blind, §Reviews; not merged | 12-29 20:00 |
 
 ## The phone: one sitting
 
@@ -7398,3 +7400,20 @@ Blind, §Reviews. Refetch every quote.
 ### PACE-IN-FOURS-REVIEW
 
 Blind, §Reviews: the protocol pushed before the first counted row, the fours reproduced, each candidate's refutation read against the rows.
+
+### ASK-AHEAD-TEST-TIMING (appended by EXACT-OWN-FILE-DIAL-FIX, 2026-12-24)
+
+*Found* (measured, one 4-vCPU cloud container): `transport::server::tests::an_ask_finishes_ahead_of_the_fill_queued_before_it`
+failed in two of three full gate runs on `claude/exact-own-file-dial` and once in two full `cargo test -p series-server` runs on a
+clean `5ada02cb4`, at its boundary ("frame 63 first finished 32th of 65", where it must be under the 32nd), and passed alone
+every time; the log is `docs/queue/EXACT-OWN-FILE-DIAL-FIX/gate.log`'s first runs (overwritten; the line is quoted here).
+*Plan, simplest first.* (1) Read whether the claim (an ask is not queued behind the fill) failed or only its threshold did:
+run the test 30 times under the full suite, record `at` and `order.len()`; (2) if the ask lands in the first half by a wide
+margin except near the boundary, the threshold or the fixture's frame count is the test's, and the fix states the claim at a
+bound the stream shape gives (`docs/adr/stream-shape.md` §Asks first), mutated; (3) if the ask lands late in a real share of
+runs, it is a product defect: traced before any fix. *Checked by:* 30 full-suite runs green after the fix, the mutation red.
+Ends with the plain-prose explanation for the owner.
+
+### ASK-AHEAD-TEST-TIMING-REVIEW
+
+Blind, §Reviews.
