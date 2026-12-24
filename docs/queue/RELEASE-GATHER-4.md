@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-23 23:55 UTC
-heartbeat: 2026-12-24 00:10 UTC
+heartbeat: 2026-12-24 00:12 UTC
 by: mWbLG2hJ
-outputs: claude/release-gather-4 f220283cf; claude/release-gather-4-run
+outputs: claude/release-gather-4 b0faea90a; claude/release-gather-4-run 1f0408822
 
 ## Resume
 
+2026-12-24 00:12 UTC: CI gate red twice: line-doc size (trimmed f220283cf), then check_links on WIRE.md's 779 citations (commits named, b0faea90a); waiting on CI and the run branch; then PR
 2026-12-24 00:10 UTC: local: 774/switch mutants red 5/5, 779 test green and its mutant red; check run pushed: claude/release-gather-4-run (workflow release-gather-4-run.yml, both paths' vanished reader, 2 rounds); next: read CI on f220283cf and on the run branch, then PR
 2026-12-24 00:08 UTC: line docs trimmed f220283cf (CI's gate was red only on their size); CI rerunning on push; next: 779 test + mutant (cargo), 772 receiver, PR
 2026-12-24 00:05 UTC: node mutants of 774 and the switch fix all red (5 of 5); next: cargo test the server and 779's mutant, then 772's receiver, PR
