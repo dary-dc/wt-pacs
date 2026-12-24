@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # viewer_cells.py's dry run on one host: desktop Chromium over DevTools against server/dev-server.py, the web image's
 # static shape, serving a 20-frame synthetic pair (a monochrome AV1 view coded by ffmpeg's libaom, its exact series
-# by OpenJPH, its level series), as one series and as a host of several. Both hosts offer visit reports, and the run
-# fails if one arrives. It checks the driver and its rows, and times nothing. README.md §The viewer's cells.
+# by OpenJPH, its level series), as one series and as a host of several. Every server keeps visit reports and its
+# transport file names them, so the page offers them, and the run fails if one arrives. It checks the driver and its rows, and times nothing. README.md §The viewer's cells.
 #
 #   lab/phone/viewer_cells_dry.sh [out-dir] [viewer_cells.py args...]   OJPH_COMPRESS=path to OpenJPH's ojph_compress
 set -euo pipefail
@@ -90,18 +90,19 @@ openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$T/k
   -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
 HASH=$(openssl x509 -in "$T/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $2}')
 PORT=$((30000 + RANDOM % 5000))
+mkdir -p "$OUT/reports"
 for s in view dry dry-level; do
   target/release/series-server --port "$PORT" --bind 127.0.0.1 --series "$T/$s.sbnd" --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" \
-    --websocket > "$OUT/server-$s.log" 2>&1 &
+    --websocket --reports "$OUT/reports" > "$OUT/server-$s.log" 2>&1 &
   PIDS+=("$!")
-  echo "{\"wt_url\": \"https://127.0.0.1:$PORT/\", \"cert_sha256\": \"$HASH\"}" > "$T/$s-transport.json"
+  echo "{\"wt_url\": \"https://127.0.0.1:$PORT/\", \"cert_sha256\": \"$HASH\", \"reports_url\": \"https://127.0.0.1:$PORT/visit-report\"}" \
+    > "$T/$s-transport.json"
   PORT=$((PORT + 1))
 done
 HTTP=$((35000 + RANDOM % 5000)) SEVERAL=$((35000 + RANDOM % 5000)) DT=$((40000 + RANDOM % 5000))
 python3 server/dev-server.py --port "$HTTP" --metadata "$T/view.json" --transport "$T/view-transport.json" \
   --exact-metadata "$T/dry.json" --exact-transport "$T/dry-transport.json" \
-  --level-metadata "$T/dry-level.metadata.json" --level-transport "$T/dry-level-transport.json" \
-  --visit-reports "$OUT/visit-reports.jsonl" > "$OUT/http.log" 2>&1 &
+  --level-metadata "$T/dry-level.metadata.json" --level-transport "$T/dry-level-transport.json" > "$OUT/http.log" 2>&1 &
 PIDS+=("$!")
 # The same pair as series-root.sh lays out several series, as deploy's EVERY_SERIES serves them.
 for s in view dry dry-level; do
@@ -112,7 +113,7 @@ cp "$T/view.json" "$T/several/view/metadata.json"
 cp "$T/dry.json" "$T/several/dry/metadata.json"
 cp "$T/dry-level.metadata.json" "$T/several/dry-level/metadata.json"
 echo '["view"]' > "$T/several/index.json"
-python3 server/dev-server.py --port "$SEVERAL" --series-dir "$T/several" --visit-reports "$OUT/visit-reports.jsonl" > "$OUT/http-several.log" 2>&1 &
+python3 server/dev-server.py --port "$SEVERAL" --series-dir "$T/several" > "$OUT/http-several.log" 2>&1 &
 PIDS+=("$!")
 CHROME="${CHROME_PATH:-$(NODE_PATH="${NODE_PATH:-$(npm root -g)}" node -e "console.log(require('playwright').chromium.executablePath())")}"
 # The WebSocket arm cannot pin the certificate by hash, as a phone trusts the host's own.
@@ -136,5 +137,5 @@ fi
 grep -q "refused: .*--series" "$OUT/several-no-series.txt" || { cat "$OUT/several-no-series.txt" >&2; exit 1; }
 "${DRIVE[@]}" --origin "several=http://127.0.0.1:$SEVERAL" --series view --out "$OUT/rows-several.jsonl" "$@"
 "${DRIVE[@]}" --read "$OUT/rows-several.jsonl" | tee "$OUT/read-several.txt"
-[[ ! -e "$OUT/visit-reports.jsonl" ]] || { echo "FAIL: a visit report was sent: $OUT/visit-reports.jsonl" >&2; exit 1; }
+! compgen -G "$OUT/reports/visits-*.log" > /dev/null || { echo "FAIL: a visit report was sent: $OUT/reports" >&2; exit 1; }
 echo "no visit report sent, both hosts offering them"
