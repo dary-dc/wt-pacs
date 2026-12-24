@@ -242,3 +242,5 @@ lists for the gate (§4).
 leg made (a new branch has no push before, so all three parts), expect each leg and `gate-passed` `success`. (2) The
 `native` leg failed on purpose by a first step `exit 1`, then reverted: expect `gate (native)` `failure`, the other legs
 `success`, `gate-passed` `failure`. Either expectation missed refutes the job.
+
+<!-- review run A -->
