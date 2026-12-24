@@ -91,11 +91,11 @@ const centre = async (canvas) => {
   c.drawImage(await createImageBitmap(canvas), 0, 0);
   return c.getImageData(2, 1, 1, 1).data[0];
 };
-globalThis.tables = async () => {
+globalThis.tables = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const { tableShape, windowTable } = await import("./voi.js");
   const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {});
+  start(canvas, () => {}, undefined, handOff);
   const display = { photometric: "MONOCHROME2", voi: { center: 0, width: 1000, function: "LINEAR" }, view: { fit: true } };
   const frame = (bits, signed, value) => {
     const View = bits > 8 ? (signed ? Int16Array : Uint16Array) : signed ? Int8Array : Uint8Array;
@@ -121,10 +121,10 @@ globalThis.tables = async () => {
  * The claim: a frame wider or taller than the renderer can upload and window whole is refused by name, the canvas
  * cleared so the frame before it does not stand in for it; a frame at the limit paints.
  */
-globalThis.limits = async () => {
+globalThis.limits = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const canvas = new OffscreenCanvas(4, 4);
-  start(canvas, () => {});
+  start(canvas, () => {}, undefined, handOff);
   const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
   const largest = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), ...gl.getParameter(gl.MAX_VIEWPORT_DIMS));
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
@@ -155,12 +155,12 @@ globalThis.limits = async () => {
  * The claim: after a lost context is restored, the painter is told and paints again, the same frame uploaded anew; while
  * lost, it refuses by name.
  */
-globalThis.restore = async () => {
+globalThis.restore = async (handOff) => {
   const { start, paint } = await import("./paint-worker.js");
   const canvas = new OffscreenCanvas(4, 4);
   const lost = Promise.withResolvers();
   const restored = Promise.withResolvers();
-  start(canvas, () => lost.resolve(), () => restored.resolve(true));
+  start(canvas, () => lost.resolve(), () => restored.resolve(true), handOff);
   let gl = null;
   const display = { photometric: "MONOCHROME2", voi: { center: 128, width: 256, function: "LINEAR" }, view: { fit: true } };
   // 5 bytes a row: an upload under the default 4-byte row alignment fails.
@@ -185,6 +185,20 @@ globalThis.restore = async () => {
   context.restoreContext();
   const told = await Promise.race([restored.promise, new Promise((r) => setTimeout(() => r(false), 2000))]);
   return { before, whileLost, told, after: await outcome(true) };
+};
+/** The claim: WebKit's engine alone takes the hand-off: Safari on a Mac and an iPhone, Chrome on an iPhone; not Chrome, Edge, Firefox. */
+globalThis.engines = async () => {
+  const { holdsAtRead } = await import("./paint-worker.js");
+  const agents = {
+    "Safari on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15", true],
+    "Safari on an iPhone": ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1", true],
+    "Chrome on an iPhone": ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1", true],
+    "Chrome on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", false],
+    "Chrome on Android": ["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", false],
+    "Edge": ["Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", false],
+    "Firefox on a Mac": ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:146.0) Gecko/20100101 Firefox/146.0", false],
+  };
+  return Object.entries(agents).filter(([, [agent, want]]) => holdsAtRead(agent) !== want).map(([name]) => name);
 };
 globalThis.ready = true;
 </script>

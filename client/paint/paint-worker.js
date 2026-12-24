@@ -1,6 +1,6 @@
 /**
- * The painter's worker half, and the view worker's paint module: WebGL2 on a canvas of its own, each paint handed to the
- * page's transferred canvas as a bitmap (docs/client/evidence/bitmap-hand-off.md).
+ * The painter's worker half, and the view worker's paint module: WebGL2 on the page's transferred canvas, or in WebKit on a
+ * canvas of its own, each paint handed to the transferred one as a bitmap (docs/client/evidence/bitmap-hand-off.md).
  * Pass 1 windows the frame through the table into an RGBA8 texture at source size; pass 2 draws one quad
  * that samples it bilinearly. client/paint/README.md §How it paints
  */
@@ -201,12 +201,12 @@ function readback(width, height) {
   return rows;
 }
 
-/**
- * The drawing buffer goes to the screen as a bitmap, never read in place: Safari's read of it waits on a lost flush.
- * It leaves the buffer opaque black (HTML's transferToImageBitmap, `alpha: false`): what a null frame and a refusal show.
- */
+/** WebKit's engine, Safari's and every iOS browser's: its read of a transferred WebGL canvas holds the worker about 15 s. */
+export const holdsAtRead = (userAgent) => /AppleWebKit/.test(userAgent) && !/Chrome\//.test(userAgent);
+
+/** There, the drawing buffer goes to the screen as a bitmap; elsewhere the transferred canvas is drawn on: bitmap-hand-off.md §6. */
 function show() {
-  shown.transferFromImageBitmap(canvas.transferToImageBitmap());
+  shown?.transferFromImageBitmap(canvas.transferToImageBitmap());
 }
 
 /** Every object the context held is gone after a loss: the next paint makes them again. */
@@ -219,10 +219,10 @@ function prepare() {
 }
 
 /** The renderer's name, or a throw saying why nothing can be painted; `onLost` hears of a context lost later, `onRestored` of its return. */
-export function start(offscreen, onLost, onRestored = () => {}) {
+export function start(offscreen, onLost, onRestored = () => {}, handOff = holdsAtRead(navigator.userAgent)) {
   screen = offscreen;
-  shown = screen.getContext("bitmaprenderer");
-  canvas = new OffscreenCanvas(screen.width, screen.height);
+  shown = handOff ? screen.getContext("bitmaprenderer") : null;
+  canvas = handOff ? new OffscreenCanvas(screen.width, screen.height) : screen;
   canvas.addEventListener("webglcontextlost", (e) => {
     e.preventDefault();
     lost = "the WebGL2 context was lost";
@@ -259,11 +259,16 @@ export async function paint({ frame, same, display, width, height, dpr, read, se
     }
   }
   if (!frame) {
+    gl.viewport(0, 0, width, height);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     const pixels = read ? readback(width, height) : null;
     show();
     return { ms: performance.now() - t0, uploaded: false, pixels, drawn: now() };
   }
   if (frame.width > largest || frame.height > largest) {
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
     show();
     throw new Error(`a ${frame.width} × ${frame.height} frame is over this GPU's largest texture, ${largest} pixels a side`);
   }

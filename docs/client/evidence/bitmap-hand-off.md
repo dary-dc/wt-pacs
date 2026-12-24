@@ -42,7 +42,7 @@ started before this measures the code with the clears; nothing it reads depends 
 **B. For Safari only: two paths.** Form A's code plus today's path, chosen at `start`. Nothing in the page can detect the
 hold (it is a lost reply inside WebKit, §14 there), so the choice would be by the user agent, and every paint test would
 run twice. It earns its second path only by a cost A puts on another browser; so B is not built unless §4's Chrome bound is
-broken, and then built from A with the cost as its reason.
+broken, and then built from A with the cost as its reason. (*Built 2026-12-24*, §7: the bound broke in §5 and again in §6.)
 
 *Theory* for A's cost in Chrome: `transferToImageBitmap` on a WebGL canvas hands its drawing buffer over without a copy,
 and a `bitmaprenderer` shows the bitmap without one, so a paint costs about what it did. Not checked in Chromium's source here.
@@ -163,6 +163,35 @@ bound on the same pooled medians, and each round's median reported with its mode
 runners' modes, form A stands. **Broken** on either: the cost is A's, and form B is built from A with this run as its
 reason. Either way §5's counted numbers stand as measured.
 
-## 7. Verdict, with its scope
+**Result, run 51501814180** at `6661f596d` (this section's own commit, pushed before the run), 2026-12-24 03:40–03:44
+UTC, 20 rounds an image, no void; *measured*, rows [`lab/safari-draws/rows/handoff-cost/`](../../../lab/safari-draws/rows/handoff-cost/).
 
-*After §6's run.*
+| image | step `screen`, median of 200: before → after | cine paint, median: before → after | cine, each round's median, before / after |
+|---|---|---|---|
+| `macos-15` | 14.22 → 16.29 ms, **+2.07** | 21.29 (348) → 24.53 ms (396), **+3.24** | 16.6–29.6 / 18.0–33.5 |
+| `macos-26` | 11.72 → 13.71 ms, **+1.99** | 28.12 (346) → 31.26 ms (366), **+3.14** | 18.1–36.7 / 28.9–33.4 |
+
+**Broken again**, on both images: the cine bound by 2.1–2.2 ms and the step bound on `macos-15` by 0.07 ms
+(`macos-26`'s step, +1.99, holds by 0.01). With 10 rounds a tree the rise is about 3 ms a cine paint on both images
+as in §5, so it is the hand-off's, not the runners' modes: on these runners' Chrome, at a 1024-wide canvas, form A costs
+about 2 ms a step and 3 ms a cine paint (*measured*; which call costs it is not measured). By §1, form B.
+
+## 7. Form B, built and checked (pre-registered 2026-12-24, before its run, by the session that runs it)
+
+**Built** from A: `holdsAtRead(userAgent)` in `paint-worker.js`, WebKit's engine (`AppleWebKit` and no `Chrome/`: Safari,
+and every iOS browser, which must use WebKit), chooses the hand-off at `start`; every other engine draws on the
+transferred canvas as before, and the two clears §2 removed are back, since only the hand-off leaves the buffer black.
+`start` takes the choice as a fourth argument, defaulting to the engine's, so the paint check runs its limit, table and
+restore probes on both paths, and a new probe reads seven browsers' user agents. Mutants, run locally on Chromium:
+the canvas not cleared (caught on the transferred path), the cleared canvas not handed off and the paint not handed off
+(on the hand-off path), the hand-off for every engine and Chromium taken for WebKit (by the engine probe); all caught.
+
+*The run*: §3's rig and arms, all 18, the after tree's paint module form B's; 3 rounds an arm, seed 1226, both images.
+*Predictions* (theory): Safari's arms read as §5's after (B's Safari path is A's): checks pass, no point over 10 s, no
+loss, the stand-in paints; Chrome's cost arms within §4's bound of before (B's Chrome path is before's code); Chrome's
+check, reader and stand-in pass. **Refuted** by a Safari after round that holds (then the engine was misread in Safari's
+worker) or by Chrome's after cost over the bound (then Chrome took the hand-off).
+
+## 8. Verdict, with its scope
+
+*After §7's run.*
