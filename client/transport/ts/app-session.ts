@@ -46,6 +46,7 @@ export class TransportSession extends FrameSession {
       bytes: (b) => media.enqueue(b),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
+        session.markClosed(closed);
         media.close();
       },
     };
