@@ -97,7 +97,7 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
   is that commit with the patch alone. Both `--release --features telemetry`, traced the same way (a controller row per
   batch of acknowledgements, path samples every 50 ms), so the observer costs are the same in both.
 * **Rig** (`lab/fast-link/run.mjs` as the browser study ran it, its cells and arms added on the run branch
-  `claude/bbr-start-for-release-run`, workflow `bbr-start-for-release.yml`, readings `lab/bbr-start/read.py` there): a veth pair between two network namespaces on a GitHub `ubuntu-24.04` runner, netem
+  `claude/bbr-start-for-release-run`, workflow `bbr-start-for-release.yml`, readings `claude/bbr-start-for-release-run:lab/bbr-start/read.py`): a veth pair between two network namespaces on a GitHub `ubuntu-24.04` runner, netem
   for half the round trip each way under a tbf at the cell's rate with a tail-drop queue; the release's own client page and
   transport (`client/transport/ts`), Chrome headless as the runner installs it; the series `dbts_b1` frames 0–15 (plain
   fill) and frame 40 (jump); a fresh server and browser a visit; check 1's blasts first (the shaper carries the rate).
@@ -127,9 +127,53 @@ caller of `Bbr::new` in quinn-proto. Tests, both kept:
   * **Refuted by** any test failing, or REL not late in a cell.
 * **Not read here:** a competing flow, 10 s in, a phone, another browser, round trips other than 40 ms, a moved path.
 
-## 5 · Results
+## 5 · Results (measured, 2026-12-24)
 
-*Not yet run.*
+Counted run 51472440463 at `bda926f58` on `claude/bbr-start-for-release-run`, page `672cece23` (smoke 51470603967, 8 visits,
+not counted: every step present, both banners `congestion=bbr`, REL in ProbeRtt in 2 of 2, FIX in 0). GitHub
+`ubuntu-24.04`, Chrome 158.0.8127.88 headless; check 1 passed on UDP both ways in both cells; 80 visits, none void, none
+timed out, every frame exact; the busiest core at most 0.48 of a core, so the host did not saturate. Rows, traces and the
+reading: `claude/bbr-start-for-release-run:lab/bbr-start/rows/` (`read-run-1.md`, by `read.py`).
+
+| cell | arm | late (F0 ≥ 350 ms) | F0 median (range), ms | plain F median (range), ms | J median, ms | sent ÷ needed, median (range) | shaper drops, median | quinn lost packets, median | ProbeRtt | held |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1000-40-q10 | REL | 7 of 10 | 468 (191–534) | 816 (520–933) | 111 | 1.275× (1.140–1.567) | 285 | 5 600 | 20 of 20 | 0 |
+| 1000-40-q10 | FIX | 1 of 10 | 271 (266–452) | 636 (605–838) | 114 | **1.387×** (1.220–1.734) | 327 | 6 944 | 0 of 20 | 0 |
+| 300-40-l1 | REL | 9 of 10 | 517 (321–682) | 1 479 (1 217–1 617) | 362 | 1.369× (1.084–1.742) | 304 | 6 086 | 20 of 20 | 0 |
+| 300-40-l1 | FIX | 0 of 10 | 291 (270–320) | 1 184 (1 164–1 210) | 306 | **1.398×** (1.246–1.699) | 346 | 7 012 | 0 of 20 | 0 |
+
+**The six tests (§4), FIX against REL:**
+
+| test | 1000-40-q10 | 300-40-l1 |
+| --- | --- | --- |
+| (1) F0, interval wholly below 0 | −197 ms (−239 to **+48**): **fails** | −226 ms (−265 to −188): passes |
+| (2) fill within +10 % | 636 against 816 ms: passes | 1 184 against 1 479 ms: passes |
+| (3) bytes within +0.02× | 1.387× against 1.275×: **fails** | 1.398× against 1.369×: **fails** |
+| (4) drops within 25 % or 10 | 327 against 285: passes | 346 against 304: passes |
+| (5) none held | 0 of 20: passes | 0 of 20: passes |
+| (6) no ProbeRtt | 0 of 20: passes | 0 of 20: passes |
+
+**Reported, not judged** (measured, the same rows):
+
+* **Where the bytes go.** By kind, sent for each byte needed, REL against FIX: `1000-40-q10` plain 1.243× against 1.254×,
+  jump 1.564× against 1.652×; `300-40-l1` plain 1.246× against 1.334×, jump 1.516× against 1.470×. Both builds already
+  send a quarter to a half more than the reader needs on these cells: quinn's lost packets, 5 600–7 000 a visit, are sent
+  again. *Theory:* the patch starts Startup about 200 ms sooner and never pauses it, so its overshoot into the queue
+  comes with more in flight; quinn's BBR does not leave Startup on loss.
+* **Test (1)'s interval at `1000-40-q10`.** REL's three fast visits (191–224 ms) are faster than every FIX visit
+  (266–277 ms but one, 452 ms): with ten visits an arm the bootstrap reaches them. FIX's first image is about 50 ms behind
+  today's lucky start and about 200 ms ahead of today's typical one, as the browser study found.
+* **Against §4's predictions:** REL late in 7 and 9 of 10 (predicted 7 or more), FIX in 1 and 0 (predicted none: one
+  miss), FIX F0 medians 271 and 291 ms (in 260–300 and 270–320); bytes 1.28–1.40×, inside 1.00–1.15× at the shallow queue
+  for neither arm (**miss**) and inside 1.2–1.5× with loss, but not within 0.02 of each other (**miss**); the plain fill
+  20–22 % faster with FIX, where equal was predicted.
+
+**Verdict, scoped** (§6's fixtures, two cells at 40 ms, the first 2 s of a connection): **not recommended as is**, by §1's
+rule: test (3) fails in both cells, test (1) at the shallow queue. The patch gives the reader the first image about
+200 ms sooner and the fill 20 % sooner on both cells, and sends 0.03–0.11 more bytes for each byte needed than the release,
+which already sends 1.28–1.37. What would bring it back: a Startup that stops overshooting on loss, read with and without
+the patch on these two cells, so the bytes test compares two builds whose start differs in the clock alone; or the
+owner's word that a fifth of a second on every first image is worth those bytes.
 
 ## 6 · Fixtures and limits
 

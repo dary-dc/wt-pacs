@@ -62,5 +62,7 @@ of the time to the first useful bytes.
 
 ## What is not claimed
 
-The numbers are a lab rig's, not a real link's; the readings on a shallow queue and with random loss are in the evidence
-page's §5. Nothing here was measured past the first 2 s of a connection.
+The numbers are a lab rig's, not a real link's. On a shallow queue and with 1 % random loss (the evidence page's §5) the
+patched build also sent 0.03–0.11 more bytes for each byte needed than the unpatched one, its Startup's overshoot starting
+sooner; the issue's text does not claim the fix is free there. Nothing here was measured past the first 2 s of a
+connection.
