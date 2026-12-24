@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-24 13:20 UTC
-heartbeat: 2026-12-24 13:36 UTC
+heartbeat: 2026-12-24 13:55 UTC
 by: 2bKsTQtB
 outputs: (none yet)
 
@@ -19,6 +19,7 @@ Decided by the brief: a blind review of PR 817 (`claude/server-bound-address` 71
 
 ## Resume
 
+2026-12-24 13:55 UTC: gate run 51594217656 still: lab and product jobs running. Next: read them.
 2026-12-24 13:36 UTC: gate run 51594217656: deploy, parts, native green; lab and product running. Next: read them; green -> done ready to merge.
 2026-12-24 13:26 UTC: findings.md pushed, no blocker so far. Waiting on gate run 51594217656 (claude/release-server-bound-address at 7145fc00b): gh api repos/dary-dc/wt-pacs/actions/runs/51594217656. Green: done, ready to merge. Red: read the failing step.
 2026-12-24 13:24 UTC: tests rerun (169/17/25 pass), 3 mutants killed, banner at a fixed port identical to base (with and without --websocket), line doc 11543 B. No CI had run on 7145fc00b: pushed it as claude/release-server-bound-address per §Merges. Next: read that gate run (gh api actions/runs?head_sha=7145fc00b...), then done.
