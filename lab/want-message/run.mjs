@@ -93,9 +93,10 @@ const telemetry = (page) => page.evaluate(async () => {
   return v && JSON.parse(JSON.stringify({ arrivals: v.arrivals, sent: v.sent }));
 });
 
-/** The server's tally of each session that ended past `from` in its log, once one has; a session ends when its peer goes. */
+/** The server's tally of each session that ended past `from` in its log, once one has: up to 90 s, as a session whose browser
+ *  was killed ends at the idle timeout. */
 async function written(from) {
-  for (let k = 0; k < 300; k++) {
+  for (let k = 0; k < 900; k++) {
     const lines = readFileSync(SERVER_LOG, "utf8").slice(from).replace(/\x1b\[[0-9;]*m/g, "").split("\n").filter((l) => l.includes("session written"));
     const field = (l, key) => Number(l.match(new RegExp(` ${key}=(\\d+)`))?.[1]);
     if (lines.length) return lines.map((l) => ({ frames: field(l, "frames"), bytes: field(l, "bytes"), framesTwice: field(l, "frames_twice"), bytesTwice: field(l, "bytes_twice") }));
