@@ -3,12 +3,14 @@
 OUT holds <round>-<arm>/ as run.sh leaves them. docs/app/evidence/client-cost-emulated.md §Order and counting
 """
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
 
 ARMS = ("kept", "compose", "browser")
 MEASURES = ("peak_kb", "after_kb", "cpu_ticks")
+KILL = re.compile(r"\b(am_kill|killinfo)\s*: \[(.*)\]")
 
 
 def cost(samples: list) -> dict:
@@ -27,6 +29,24 @@ def cost(samples: list) -> dict:
         "samples": len(samples),
         "names": sorted({p["name"] for s in samples for p in s["procs"]}),
     }
+
+
+def kills(events: str, samples: list, result) -> list:
+    """The system's kills of the arm's processes, by pid or package, and the shell's lost renderer: §On a phone's kill rule."""
+    pids = {p["pid"] for s in samples for p in s["procs"]}
+    packages = {p["name"].partition(":")[0] for s in samples for p in s["procs"]}
+    found = []
+    for line in events.splitlines():
+        m = KILL.search(line)
+        f = m.group(2).split(",") if m else []
+        if m and m.group(1) == "killinfo" and f[0].isdigit() and int(f[0]) in pids:
+            found.append(line.strip())
+        elif m and m.group(1) == "am_kill" and len(f) >= 5 and f[1].isdigit() and (int(f[1]) in pids or f[2].partition(":")[0] in packages):
+            if "isolated not needed" not in ",".join(f[4:]):
+                found.append(line.strip())
+    native = (result.get("native") or {}) if isinstance(result, dict) else {}
+    found += [e for e in native.get("events", []) if "render process gone" in e]
+    return found
 
 
 def exact_page(result: dict) -> bool:
@@ -49,7 +69,9 @@ def rows(out: Path):
         samples = [json.loads(line) for line in (d / "samples.jsonl").read_text().splitlines() if line.startswith("{")]
         visit = json.loads((d / "visit.json").read_text())
         exact = verdicts.get(rnd, False) if arm == "compose" else exact_page(visit.get("result"))
-        yield {"round": int(rnd), "arm": arm, "exact": exact, **visit, **cost(samples)}
+        events = (d / "events.txt").read_text(errors="replace") if (d / "events.txt").exists() else ""
+        killed = kills(events, samples, visit.get("result"))
+        yield {"round": int(rnd), "arm": arm, "exact": exact and not killed, "killed": killed, **visit, **cost(samples)}
 
 
 def ratios(all_rows: list) -> dict:
@@ -70,7 +92,8 @@ def main(out: str) -> None:
     for r in all_rows:
         print(json.dumps(r))
     misses = [f"{r['round']}-{r['arm']}" for r in all_rows if not r["exact"]]
-    print(json.dumps({"misses": misses, "ratios": ratios(all_rows)}, indent=1), file=sys.stderr)
+    killed = [f"{r['round']}-{r['arm']}" for r in all_rows if r["killed"]]
+    print(json.dumps({"misses": misses, "killed": killed, "ratios": ratios(all_rows)}, indent=1), file=sys.stderr)
 
 
 if __name__ == "__main__":

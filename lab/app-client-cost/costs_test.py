@@ -1,6 +1,9 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from costs import cost, exact_page, ratios
+from costs import cost, exact_page, kills, ratios, rows
 from sample import processes, ticks
 
 
@@ -45,6 +48,41 @@ class Cost(unittest.TestCase):
         ]
         got = ratios(rows)["kept/compose peak_kb"]
         self.assertEqual((got["rounds"], got["median"]), (1, 2.0))
+
+
+class Kills(unittest.TestCase):
+    SAMPLES = [{"procs": [{"name": "net.app", "pid": 10, "pss_kb": 1}, {"name": "com.web.view:sandboxed_process0:x", "pid": 11, "pss_kb": 1}]}]
+
+    def test_a_low_memory_kill_of_an_arms_process_counts(self):
+        """lmkd's killinfo of a sampled pid, and the system's am_kill of an arm's package by any reason but a spare renderer, are kills."""
+        events = ("1766610000.100  1000   600 I killinfo: [11,99001,900,800,512000,3]\n"
+                  "1766610001.200  1000   700 I am_kill : [0,12,com.web.view:sandboxed_process1:y,906,empty #17]\n")
+        self.assertEqual(len(kills(events, self.SAMPLES, None)), 2)
+
+    def test_other_processes_and_spare_renderers_are_not_kills(self):
+        """A kill of another package's process, killinfo of an unsampled pid, or a spare renderer let go is no kill."""
+        events = ("1766610000.100  1000   600 I killinfo: [55,10011,900,800,512000,3]\n"
+                  "1766610001.200  1000   700 I am_kill : [0,56,com.other,906,empty #17]\n"
+                  "1766610002.300  1000   700 I am_kill : [0,11,com.web.view:sandboxed_process0:x,100,isolated not needed]\n")
+        self.assertEqual(kills(events, self.SAMPLES, None), [])
+
+    def test_the_shells_lost_renderer_counts(self):
+        """The shell's own note that its renderer went is a kill, whatever the events log holds."""
+        result = {"page": None, "native": {"events": ["1 load", "2 render process gone, crashed false"]}}
+        self.assertEqual(kills("", self.SAMPLES, result), ["2 render process gone, crashed false"])
+
+
+    def test_a_killed_visit_is_reported_and_never_counted(self):
+        """An exact visit with a kill in its events is not counted in the ratios and is named as killed."""
+        with tempfile.TemporaryDirectory() as out:
+            d = Path(out) / "1-kept"
+            d.mkdir()
+            (d / "samples.jsonl").write_text(json.dumps(self.SAMPLES[0]) + "\n")
+            page = {"n": 1, "received": 1, "exact": 1, "inexact": 0}
+            (d / "visit.json").write_text(json.dumps({"order": "kept", "visit_s": 1, "result": {"page": page}}))
+            (d / "events.txt").write_text("1766610000.100  1000   600 I killinfo: [11,99001,900,800,512000,3]\n")
+            [row] = rows(Path(out))
+        self.assertEqual((row["exact"], len(row["killed"])), (False, 1))
 
 
 if __name__ == "__main__":

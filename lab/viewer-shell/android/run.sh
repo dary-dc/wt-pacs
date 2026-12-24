@@ -22,8 +22,12 @@ LINK=$([[ $LINK == ws ]] && echo ws || echo port) serve "$SBND" "$METADATA" "$OU
 adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
 
 mkdir -p "$OUT/drive" && cp "$HERE/../drive.js" "$OUT/drive/"
-(cd "$HERE" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
-adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+# APK: the shell built already, on a phone CI's (docs/native/evidence/viewer-in-app-shell.md §On a phone).
+if [[ -z ${APK:-} ]]; then
+  (cd "$HERE" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
+  APK="$HERE/app/build/outputs/apk/debug/app-debug.apk"
+fi
+adb install -r "$APK" >/dev/null
 
 # Waits up to $2 seconds for the app's files/$1.json and prints it, or "timeout".
 wait_for() {
