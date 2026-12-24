@@ -37,7 +37,7 @@ class Read(unittest.TestCase):
 
     def verdicts(self, rows, d):
         visits = [read.visit(r, d) for r in rows]
-        return [ok for _, _, ok in read.tests({a: [v for v in visits if v["arm"] == a] for a in ("REL", "FIX")}, "s|c")]
+        return [ok for _, _, ok in read.tests(*([v for v in visits if v["arm"] == a] for a in ("FIX", "REL")), "s|c")]
 
     def test_a_faster_fix_without_probe_rtt_passes_every_test_and_its_bytes_are_sent_over_needed(self):
         """FIX earlier at every visit, no ProbeRtt, equal bytes and drops: all six pass; 1 100 sent for 1 000 needed reads 1.1×."""
@@ -51,6 +51,28 @@ class Read(unittest.TestCase):
         self.assertFalse(self.verdicts(*self.visits(["Startup", "ProbeBw"], fix_window=400_000))[4])
         self.assertFalse(self.verdicts(*self.visits(["Startup"], fix_dropped=31))[3])
         self.assertTrue(self.verdicts(*self.visits(["Startup"], fix_dropped=30))[3])
+
+    def test_under_the_bound_probe_rtt_and_held_are_read_from_the_window_and_every_pair_is_tested(self):
+        """A -B arm's trace has no mode: a window of 9 600 B reads ProbeRtt, 9 601 B does not; a final window under 1 MB reads
+        held whatever the mode; the report tests §4's pair, A (FIX-B against REL-B), B (FIX-B against REL) and REL-B against REL."""
+        d = Path(tempfile.mkdtemp())
+        probe = row("REL-B", "plain", 0, 480.0, 20)
+        trace(d, probe, [None, None], 1100, window=9_600)
+        clear = row("FIX-B", "plain", 0, 270.0, 20)
+        trace(d, clear, [None, None], 1100, window=9_601)
+        self.assertEqual((read.visit(probe, d)["probeRtt"], read.visit(clear, d)["probeRtt"]), (True, False))
+        self.assertEqual((read.visit(probe, d)["held"], read.visit(clear, d)["held"]), (True, True))
+        trace(d, clear, [None], 1100, window=1_000_000)
+        self.assertFalse(read.visit(clear, d)["held"])
+        rows, d = self.visits(["Startup"])
+        for r in list(rows):
+            b = {**r, "arm": r["arm"] + "-B"}
+            trace(d, b, [None], 1100, window=4_800 if r["arm"] == "REL" else 5_000_000)
+            rows.append(b)
+        out = read.report(rows, d)
+        for pair in ("§4: FIX against REL", "A: FIX-B against REL-B", "B: FIX-B against REL", "reported: REL-B against REL"):
+            self.assertIn(pair, out)
+        self.assertEqual(out.count("| no ProbeRtt in any visit of the first | 0 of 10 | pass |"), 3)
 
 
 if __name__ == "__main__":

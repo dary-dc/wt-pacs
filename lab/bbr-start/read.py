@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""docs/transport/evidence/bbr-clock-at-start.md §4's readings and tests, FIX against REL, per cell. lab/bbr-start/README.md
+"""docs/transport/evidence/bbr-clock-at-start.md §4's and §7's readings and tests, per cell and pair of arms. lab/bbr-start/README.md
 
     python3 lab/bbr-start/read.py ROWS.jsonl… [--trace DIR]   # markdown on stdout
 """
@@ -12,6 +12,9 @@ from pathlib import Path
 
 LATE_MS = 350
 HELD_WINDOW = 1_000_000
+# Under bbr-bound the trace has no mode (§7): ProbeRtt is read as a window of at most 8 packets of 1 200 B; held needs none.
+PROBE_RTT_WINDOW = 9_600
+PAIRS = [("FIX", "REL", "§4"), ("FIX-B", "REL-B", "A"), ("FIX-B", "REL", "B"), ("REL-B", "REL", "reported")]
 RESAMPLES = 10_000
 
 
@@ -23,12 +26,13 @@ def visit(row, trace):
     name = f"{row['cell']}-{row['run']}-r{row['round']}-{row['arm']}-{row['kind']}"
     cc, samples = jsonl_gz(trace / f"{name}.cc.jsonl.gz"), jsonl_gz(trace / f"{name}.path.jsonl.gz")
     last = samples[-1] if samples else {}
+    bound = row["arm"].endswith("-B")
     shaper = {q["qdisc"]: q for q in row["counters"]["server->client"]}
     return {
         "arm": row["arm"], "kind": row["kind"], "F0": row.get("F0"), "F": row.get("F"), "J": row.get("J"),
         "ratio": last["sent_bytes"] / row["deliveredBytes"] if last and row.get("deliveredBytes") else None,
         "drops": shaper["netem"]["dropped"], "queueDrops": shaper["tbf"]["dropped"], "lost": last.get("lost_packets"),
-        "probeRtt": any(r["mode"] == "ProbeRtt" for r in cc),
+        "probeRtt": any(r["window"] <= PROBE_RTT_WINDOW if bound else r["mode"] == "ProbeRtt" for r in cc),
         "held": bool(cc) and cc[-1]["mode"] != "Startup" and cc[-1]["window"] < HELD_WINDOW,
         "void": row.get("void"),
     }
@@ -45,26 +49,25 @@ def interval(fix, rel, seed):
     return diffs[int(0.025 * RESAMPLES)], diffs[int(0.975 * RESAMPLES) - 1]
 
 
-def tests(arms, seed):
-    rel, fix = arms["REL"], arms["FIX"]
+def tests(fix, rel, seed):
     of = lambda vs, k, kind=None: [v[k] for v in vs if v[k] is not None and (kind is None or v["kind"] == kind)]
     f0 = (of(fix, "F0", "plain"), of(rel, "F0", "plain"))
     lo, hi = interval(*f0, seed)
     drop_margin = max(0.25 * median(of(rel, "drops")), 10)
     return [
-        ("first image: FIX − REL median F0, 95 % interval wholly below 0",
+        ("first image: first − second median F0, 95 % interval wholly below 0",
          f"{median(f0[0]) - median(f0[1]):+.0f} ms ({lo:+.0f} to {hi:+.0f})", hi < 0),
-        ("fill: FIX's median F no more than 10 % above REL's",
+        ("fill: the first's median F no more than 10 % above the second's",
          f"{median(of(fix, 'F', 'plain')):.0f} against {median(of(rel, 'F', 'plain')):.0f} ms",
          median(of(fix, "F", "plain")) <= 1.10 * median(of(rel, "F", "plain"))),
-        ("bytes: FIX's median sent ÷ needed no more than 0.02 above REL's",
+        ("bytes: the first's median sent ÷ needed no more than 0.02 above the second's",
          f"{median(of(fix, 'ratio')):.3f}× against {median(of(rel, 'ratio')):.3f}×",
          median(of(fix, "ratio")) <= median(of(rel, "ratio")) + 0.02),
-        ("drops: FIX's median shaper drops within 25 % or 10 packets of REL's",
+        ("drops: the first's median shaper drops within 25 % or 10 packets of the second's",
          f"{median(of(fix, 'drops')):.0f} against {median(of(rel, 'drops')):.0f}",
          median(of(fix, "drops")) <= median(of(rel, "drops")) + drop_margin),
-        ("no FIX visit held", f"{sum(v['held'] for v in fix)} of {len(fix)}", not any(v["held"] for v in fix)),
-        ("no ProbeRtt in any FIX visit", f"{sum(v['probeRtt'] for v in fix)} of {len(fix)}", not any(v["probeRtt"] for v in fix)),
+        ("no visit of the first held", f"{sum(v['held'] for v in fix)} of {len(fix)}", not any(v["held"] for v in fix)),
+        ("no ProbeRtt in any visit of the first", f"{sum(v['probeRtt'] for v in fix)} of {len(fix)}", not any(v["probeRtt"] for v in fix)),
     ]
 
 
@@ -72,7 +75,7 @@ def report(rows, trace):
     out = []
     for cell in sorted({r["cell"] for r in rows}):
         visits = [visit(r, trace) for r in rows if r["cell"] == cell]
-        arms = {a: [v for v in visits if v["arm"] == a] for a in ("REL", "FIX")}
+        arms = {a: [v for v in visits if v["arm"] == a] for a in ("REL", "FIX", "REL-B", "FIX-B") if any(v["arm"] == a for v in visits)}
         out += [f"\n### {cell}\n", "| arm | visits | void | late (F0 ≥ 350 ms) | F0 median (range) | plain F median (range) | J median |"
                 " sent ÷ needed, median (range) | shaper drops, median (queue) | quinn lost packets, median | ProbeRtt | held |",
                 "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -85,8 +88,11 @@ def report(rows, trace):
                        f"{median(v['J'] for v in vs if v['kind'] == 'jump'):.0f} | {median(ratio):.3f}× ({min(ratio):.3f}–{max(ratio):.3f}) | "
                        f"{median(v['drops'] for v in vs):.0f} ({median(v['queueDrops'] for v in vs):.0f}) | "
                        f"{median(v['lost'] for v in vs)} | {sum(v['probeRtt'] for v in vs)} | {sum(v['held'] for v in vs)} |")
-        out += ["", "| test | reading | pass |", "| --- | --- | --- |"]
-        out += [f"| {t} | {reading} | {'pass' if ok else '**fail**'} |" for t, reading, ok in tests(arms, f"{rows[0]['seed']}|{cell}")]
+        for fix, rel, label in PAIRS:
+            if fix in arms and rel in arms:
+                out += ["", f"{label}: {fix} against {rel}", "", "| test | reading | pass |", "| --- | --- | --- |"]
+                out += [f"| {t} | {reading} | {'pass' if ok else '**fail**'} |"
+                        for t, reading, ok in tests(arms[fix], arms[rel], f"{rows[0]['seed']}|{cell}")]
     return "\n".join(out)
 
 

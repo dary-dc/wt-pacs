@@ -1,5 +1,5 @@
 # The release's server against it with BBR's min-RTT clock at the start: fast-link's rig, a shallow-queue cell and a lossy
-# cell, arms REL and FIX, traced. docs/transport/evidence/bbr-clock-at-start.md §4. What runs is lab/bbr-start/plan.json's mode.
+# cell, arms REL and FIX and the two under bbr-bound, traced. docs/transport/evidence/bbr-clock-at-start.md §4, §7. What runs is lab/bbr-start/plan.json's mode.
 name: bbr-start-for-release
 
 on:
@@ -140,7 +140,7 @@ jobs:
           NAME: ${{ matrix.name }}
         run: |
           # shellcheck disable=SC2086
-          NODE_PATH="$(npm root -g)" node lab/fast-link/run.mjs $ARGS --arms "REL,FIX" --chrome /opt/google/chrome/chrome \
+          NODE_PATH="$(npm root -g)" node lab/fast-link/run.mjs $ARGS --arms "REL,FIX,REL-B,FIX-B" --chrome /opt/google/chrome/chrome \
             --trace lab/bbr-start/rows/trace --server-rel target/release/series-server-REL \
             --server-fix target/release/series-server-FIX --out "lab/bbr-start/rows/${NAME// /-}.jsonl"
       - if: always()

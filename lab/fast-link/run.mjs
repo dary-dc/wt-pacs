@@ -7,8 +7,8 @@
  *     [--kinds plain,jump] [--limit-ms 30000] [--idle-ms 5000] [--series DIR] [--server PATH] [--chrome PATH]
  *     [--page COMMIT] [--out FILE] [--trace DIR] [--server-rel PATH] [--server-fix PATH]
  *   --trace: each visit's server controller and path traces, reduced into the row's `start` and kept gzipped under DIR;
- *   the servers must be built with `telemetry`. Arms REL and FIX: WT on the two builds of
- *   docs/transport/evidence/bbr-clock-at-start.md §4.
+ *   the servers must be built with `telemetry`. Arms REL and FIX, and REL-B and FIX-B under `--congestion bbr-bound`: WT on
+ *   the two builds of docs/transport/evidence/bbr-clock-at-start.md §4 and §7.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -54,8 +54,10 @@ const WT = { transport: "/client/transport/ts/dist/session.js", url: `https://${
 const ARMS = {
   WT,
   "WT'": WT,
-  REL: { ...WT, server: SERVER_REL },
-  FIX: { ...WT, server: SERVER_FIX },
+  REL: { ...WT, server: SERVER_REL, congestion: "bbr" },
+  FIX: { ...WT, server: SERVER_FIX, congestion: "bbr" },
+  "REL-B": { ...WT, server: SERVER_REL, congestion: "bbr-bound" },
+  "FIX-B": { ...WT, server: SERVER_FIX, congestion: "bbr-bound" },
   WS: { transport: "/client/transport/ts/dist/ws-session.js", url: WT.url, tcp: true, ws: true },
   H2: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(H2_PORT), tcp: true, proto: "h2", nginx: true },
   H3: { transport: "/lab/htj2k-transports/dist/fetch-session.js", url: fetchUrl(GET_PORT), quic: ["transport", "lab_get"], proto: "h3",
@@ -213,7 +215,7 @@ async function startServer(arm, netns) {
   const labGet = arm.quic?.includes("lab_get") ? ["--lab-get-port", String(GET_PORT), "--lab-get-file", path.join(SERIES, "series.bin")] : [];
   const k = start("nsenter", [`--net=${netns}`, "taskset", "-c", "0,1", arm.server ?? SERVER, "--series", path.join(SERIES, "series.sbnd"),
     "--cert-pem", `${T}/cert.pem`, "--key-pem", `${T}/key.pem`, "--port", String(WT_PORT), "--bind", SERVER_IP, "--websocket",
-    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, ...labGet],
+    "--allow-origin", `http://127.0.0.1:${PAGE_PORT}`, ...labGet, ...(arm.congestion ? ["--congestion", arm.congestion] : [])],
   `${T}/server.log`, TRACE ? { WTPACS_CC_TRACE: `${T}/cc.jsonl`, WTPACS_PATH_TELEMETRY: "1", WTPACS_PATH_TELEMETRY_MS: "50",
     WTPACS_PATH_TELEMETRY_PATH: `${T}/path.jsonl` } : {});
   await until(`${T}/server.log`, "telemetry=");
@@ -229,6 +231,7 @@ async function visit(link, round, name, kind, prev) {
   try {
     server = await startServer(arm, link.netns);
     row.banner = server.banner;
+    if (arm.congestion && !new RegExp(`\\bcongestion=${arm.congestion}(\\s|$)`, "m").test(row.banner)) throw new Error(`STOP: ${name}'s server banner does not read congestion=${arm.congestion}`);
     const switches = [`--ignore-certificate-errors-spki-list=${spki}`, "--enable-quic", ...(arm.switches ?? [])];
     browser = await chromium.launch({ headless: true, executablePath: CHROME, args: switches });
     browser.on("disconnected", () => closing || (row.crash ??= "the browser disconnected"));
