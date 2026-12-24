@@ -184,7 +184,9 @@ client is not changed. Before `49d5e43e4` and after `6eabff2de` in a seeded orde
 | whole suite: the kernel's UDP `RcvbufErrors` a run | 148 159–225 220 | 41 288–87 000 |
 
 The before arm is the relay mutated back: its drops came back in 10 of 10 runs. The one failure after is a change
-counted where there is none, with no relay drop to cause it, under the whole suite's load; its cause is not located. The drops
+counted where there is none, with no relay drop to cause it, under the whole suite's load; its cause is not located
+(*corrected 2026-12-24*: located, §7.5: under load the relay's socket from the server still drops, 1–84 a suite in 18
+of 129 loaded suites, and each of the 6 failures where they were read had some; the drops above were read with the test alone). The drops
 left in the suite are the client's socket: one whole suite at `6eabff2de` dropped 60 567 datagrams, all on unconnected
 sockets, and `none_leaves_the_connection_on_its_unbound_socket` alone 12 645 on the client's socket and 0 on the
 server's. The tests reading a server directly send 40 MB at loopback speed from a server on the client's own runtime
@@ -214,9 +216,10 @@ loopback):
 Before with after at once failed 0 of 18 here against §7.1's 9 of 18: the load that starves the relay varies between
 containers, and the longest wait is the steadier reading. Three mutants of the client's rule each fail the test 3 of 3
 (the silence armed while dialling, a new session not restarting it, a silence that dials nothing). Over all 88 suites
-after, `a_frame_slower_than_the_silence_is_no_change` failed 2 (§7.2's open cause) and
+after, `a_frame_slower_than_the_silence_is_no_change` failed 2 (§7.2's open cause, located in §7.5) and
 `the_native_reconnect_is_answered_what_it_owed` none, so its message is not caught (superseded: it failed later
-runs, §7.4); its assertions now print the run's rows. `cargo test -p switch-client` stays out of `scripts/gate.sh` while the slow-link test fails about 1 suite in 44.
+runs, §7.4); its assertions now print the run's rows. `cargo test -p switch-client` stays out of `scripts/gate.sh` while the slow-link test fails about 1 suite in 44
+(*corrected 2026-12-24*: 0 of 114 loaded suites since `496d2799b`, §7.5; the port race of §7.4 is still open).
 Raw rows: `docs/queue/SWITCH-CLIENT-LOADED-SILENCE/` on `claude/work-ledger` at `e46f405ec` (`twins-runs.tsv` rounds 9–10
 ran on a full disk and are not counted).
 
@@ -246,6 +249,34 @@ suites run three at once (1 242 servers), one port was probed by two suites in o
 is real but rare here, and a natural collision was not caught. The server cannot be bound on port 0 with its address
 read back, so the fix is the server's. Raw rows: `docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/` on `claude/work-ledger`
 at `15bc1da78`; the collision's, `docs/queue/SWITCH-CLIENT-PORT-RACE/` at `cc73b14d4`.
+
+### 7.5 The slow-link test under load (*measured*, 2026-12-24)
+
+`a_frame_slower_than_the_silence_is_no_change` (two frames of 1 MiB through the slow-link relay, one datagram a
+millisecond, the lab's 300 ms silence) counted a silence change in 9 of 210 suites run three at once. The cause is the
+fixture. Each failure has 302–310 ms with no read by the client, while the client's loop ran (its last 10 ms tick
+9–11 ms earlier) and no read was waiting to be handled. In the 7 where it was read, every datagram the relay had sent
+had arrived (sent equal to quinn's `udp_rx`, 17–348 still queued). In the 6 where they were read, the relay's socket
+from the server had dropped 1–15 datagrams (`/proc/net/udp`); some suites dropped and passed. *Theory:* the thread reading that
+socket is descheduled on a loaded host and the socket's 212 992-byte buffer overflows. The lost datagram is resent
+behind the relay's queue, so the stream waits with datagrams still arriving. The client is not changed. Its rule
+counts a silence of stream reads, not of datagrams, as the product's `native_client::redial` does with its read hook.
+
+`496d2799b` gives that socket a 4 MiB receive buffer (the kernel grants up to `net.core.rmem_max`: 4 194 304 here, so a
+host with the common 212 992 gets nothing from it). The test then no longer meets a loss on the slow path, which it
+never claimed to check. Interleaved, one cloud container (4 CPUs, debug build, loopback), before `a8119b19f`, after
+`496d2799b`. Protocol pre-registered at `dcea2d291`, the mechanism run added at `e3b62b310` before it ran:
+
+| three suites of one arm at once | before | after |
+| --- | --- | --- |
+| counted run, 18 rounds (seed 20261226): the slow-link test failed | 1 of 54 | 0 of 54 |
+| mechanism run, 20 rounds (seed 20261227): suites whose relay socket dropped; their drops | 11 of 60; 3–84 | 0 of 60 |
+| mechanism run: the slow-link test failed | 1 of 60, with 12 drops | 0 of 60 |
+
+The counted run alone shows nothing: 1 of 54 before was under the 2–5 predicted. At the cause runs' 4.3 %, 0 of 54 has a
+9 % chance even with no fix. The mechanism run shows the fix: no drop in 60 loaded suites after, against 11 of 60
+before. With the read hook's silence restart removed, the fixed test fails 3 of 3. No other test failed in either arm.
+Raw rows: `docs/queue/SWITCH-CLIENT-SLOW-LINK-LOADED/` on `claude/work-ledger`.
 
 ## For the owner, in plain words
 
