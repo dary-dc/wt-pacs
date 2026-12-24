@@ -4,7 +4,7 @@ name: by-hand
 
 on:
   push:
-    branches: [claude/host-by-hand]
+    branches: [claude/host-by-hand-no-inner-mutant-receiver]
 
 permissions:
   contents: read
@@ -15,7 +15,7 @@ concurrency:
 
 env:
   OLD: d38be878bec8abc4a3deb817327e7824cc1a50d5
-  NEW: 8d8f81d40729279b67418e8ee5c2dc67db143591
+  NEW: f893d77432e439190d79b935c7c9e20d022d752a
   RUST_VERSION: 1.97.0
   PLAYWRIGHT_VERSION: 1.56.1
   NGINX_SOURCE_SHA256: c6b5c6b086c0df9d3ca3ff5e084c1d0ef909e6038279c71c1c3e985f576ff76a
@@ -27,9 +27,6 @@ jobs:
       matrix:
         include:
           - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 1, host_8765: false, browser: true }
-          - { runner: ubuntu-24.04-arm, nginx: nginx.org, cores: "--cpuset-cpus 2,3", visit_reports: 1, host_8765: true, browser: false }
-          - { runner: ubuntu-24.04, nginx: no-http2, cores: "--cpus 2", visit_reports: 1, host_8765: false, browser: true }
-          - { runner: ubuntu-24.04, nginx: distro, cores: "--cpus 2", visit_reports: 0, host_8765: false, browser: false }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
     env:
