@@ -135,10 +135,11 @@ jobs:
           ls -d /Applications/Xcode*.app | tee out/xcodes.txt
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           { xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
-          pick() { xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-$1-[0-9-]*" | sort -V | tail -1 | sed 's/.*SimRuntime\.//'; }
-          R26=$(pick 26); R27=$(pick 27)
-          if [[ -z $R27 ]]; then xcodebuild -downloadPlatform iOS 2>&1 | tail -3 || true; R27=$(pick 27); fi
-          echo "RUNTIMES=$R26 $R27" | tee -a "$GITHUB_ENV" out/runtimes.txt
+          ios() { xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-$1-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V || true; }
+          R26="$(ios 26 | head -1) $(ios 26 | tail -1)"
+          R27=$(ios 27 | tail -1)
+          [[ -n $R27 ]] || echo "no iOS 27 runtime on this runner" | tee out/no-ios-27.txt
+          echo "RUNTIMES=$(echo $R26 $R27 | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
       - name: aioquic, the hosts entry
         run: |
           python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q aioquic==1.2.0
