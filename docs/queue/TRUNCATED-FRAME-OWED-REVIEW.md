@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-24 05:59 UTC
-heartbeat: 2026-12-24 06:03 UTC
+heartbeat: 2026-12-24 06:05 UTC
 by: WpXAVErv
-outputs: (none yet)
+outputs: docs/queue/TRUNCATED-FRAME-OWED-REVIEW/findings.md (B1, m1); TRUNCATED-FRAME-OWED-FIX and -FIX-REVIEW appended; PR 810 not ready to merge
 
 ## Plan
 
@@ -23,3 +23,14 @@ or fix rows with their reviews.
 2026-12-24 05:59 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: one blocker, not ready to merge. PR 810 (`claude/truncated-frame-owed` `915c790df`, on `claude/release-v0`'s tip `8d8f81d40`):
+- B1: the gate's link step fails. `scripts/check_links.py` cannot resolve `docs/CLIENTS.md:359` because the page it names is not on the release and no commit is named beside it. TRUNCATED-FRAME-OWED-FIX (name the commit, one line) and its review are appended.
+- m1 (a minor, wording only): the rerun's page on `claude/truncated-frame-owed-run` still says the frame "went whole into the dead link (1.000)". `88b308072` retracted that on `claude/app-change-frame-owed`, and the two merge without conflict.
+Rerun here: the downloader test passes, and each of its 3 mutants fails it. The clause passes on TS (87 clauses) and WebSocket (72): WebSocket's `markClosed` removed fails it, and a TS `markClosed` on a cut fails it. Type-check passes, and so do the TS tests, the comment budget and the line-doc sizes.
+Run 51518750435 recomputed: `verdict.py port` reproduces `verdict.jsonl` exactly. Slice 20 is painted exact, once, in 6 of 6 changes, at 1.97–2.00× the bytes (measured at the stand-in's bucket).
+The port's fix is the one line claimed. The native client dials once (`main.rs:127`), so the claim about it holds.
+The simpler form: the PR changes no product code (a clause, a test, docs); nothing simpler than option (b) was found.
+Not run: the WASM client (not built here), the browser rigs, the full gate (`--quick` stops at its prerequisites; log in this row's folder).
+Fixtures: Node 22 fakes in this container; for the run, `dbts_a1` (56 frames) on an Android 16 emulator, WebView 133, a TCP relay stand-in. Behaviour only.
+For the owner: the fix is right and well tested. A page that loses Wi-Fi mid-frame now asks the frame again and shows it intact. One docs line points at a page that is not on the release branch, so the release's checks would fail. A one-line fix row is queued; after its review, the PR is ready to merge.
