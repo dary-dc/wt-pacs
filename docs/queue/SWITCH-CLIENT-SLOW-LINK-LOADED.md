@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 13:07 UTC
-heartbeat: 2026-12-24 14:08 UTC
+heartbeat: 2026-12-24 14:19 UTC
 by: Qgif1q6V
 outputs: claude/native-shared-switch-parts 496d2799b, PR 788
 
 ## Resume
 
+2026-12-24 14:19 UTC: rounds 1-7 pushed; rounds 8-18 rerunning into the scratchpad's slow-runs.tsv from 14:20 (runs.py ... 8 3), ~25 min; then copy in, mutation, docs
 2026-12-24 14:08 UTC: slow-runs.tsv: 7-8 rounds of 18 pushed, no failure yet; runs.py still running
 2026-12-24 13:58 UTC: fix 496d2799b pushed (PR 788's branch); protocol dcea2d291; running runs.py lab/target/bins slow-runs.tsv 1 3 from ~14:05 (~25 min); resume: python3 -I /tmp/wt-ledger/docs/queue/SWITCH-CLIENT-RECONNECT-SILENCE/runs.py BIN OUT <next round> 3; then mutation, §7.5, §7.2 counts, line doc
 2026-12-24 13:56 UTC: cause: the relay's socket from the server drops under load (reader thread starved), the hole's retransmission waits behind the relay's queue: 9/210 failures, all with drops (NOTES.md); next: fix = that socket's SO_RCVBUF raised, pre-register, before/after runs.py 1 3
