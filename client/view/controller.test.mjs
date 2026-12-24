@@ -445,18 +445,20 @@ test("a frame checked true is stored and painted", async () => {
   assert.equal(events.filter(([t]) => t === "withheld").length, 0);
 });
 
-/** The ledger hands a lab harness the fill's time once every frame is here and none before, and each frame's reads and decode end. */
-test("the ledger carries the fill's time and each frame's media reads", async () => {
+/** The ledger hands a lab harness the fill's time once every frame is here and none before, each frame's decode end, and the downloader's reads and start stamps from its telemetry reply. */
+test("the ledger carries the fill's time and the downloader's media reads and start", async () => {
   const { c } = rig({ frames: 2 });
   c.client.stats = () => ({ resumedAt: [] });
+  c.client.telemetry = async () => ({ mediaReads: 21, boot: { dial: 3 } });
   c.issuedAt = performance.timeOrigin + performance.now() - 40;
-  const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, mediaReads: 7 + i, decodeEnd: 50 + i } } });
+  const take = (i) => c.take({ ...frame(i), info: { ...frame(i).info, stamps: { lastByte: 1, decodeEnd: 50 + i } } });
   take(0);
   assert.equal((await c.ledger()).fillMs, null);
   take(1);
-  const { fillMs, frames } = await c.ledger();
+  const { fillMs, frames, mediaReads, boot } = await c.ledger();
   assert.ok(fillMs >= 40 && fillMs < 1000, `fill ${fillMs} ms`);
-  assert.deepEqual(frames.map((f) => f.mediaReads), [7, 8]);
+  assert.equal(mediaReads, 21);
+  assert.deepEqual(boot, { dial: 3 });
   assert.deepEqual(frames.map((f) => f.decoded), [50, 51]);
 });
 
@@ -464,6 +466,7 @@ test("the ledger carries the fill's time and each frame's media reads", async ()
 test("the ledger's flip changes the digest, not the frame", async () => {
   const { c } = rig({ frames: 1, held: [0] });
   c.client.stats = () => ({ resumedAt: [] });
+  c.client.telemetry = async () => ({});
   const [plain] = (await c.ledger()).frames;
   const [flipped] = (await c.ledger({ flip: true })).frames;
   const [again] = (await c.ledger()).frames;

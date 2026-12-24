@@ -15,12 +15,12 @@ const finished = async (l, extra) => {
   await l.finished({ issuedAt: 1000, firstShownMs: 5, frames: [], errors: [], stats: { resumedAt: [], exact: {} }, ...extra });
   return posted.find((p) => p.url === "http://rig/result").body;
 };
-const frame = (i, page, mediaReads) => ({ i, page, lastByte: page - 1, mediaReads, exact: true, sha: `s${i}` });
+const frame = (i, page) => ({ i, page, lastByte: page - 1, exact: true, sha: `s${i}` });
 
-/** The result carries the controller's fill time and the session's reads at the last frame. */
+/** The result carries the controller's fill time and the session's reads as the ledger's telemetry gave them. */
 async function aFillCarriesItsTimeAndReads() {
-  const frames = [frame(0, 10, 4), frame(2, 20, 9), frame(1, 30, 15), frame(3, 40, 21)];
-  const empty = await finished(lab({ opts: "{}" }), { fillMs: 123.4, frames });
+  const frames = [frame(0, 10), frame(2, 20), frame(1, 30), frame(3, 40)];
+  const empty = await finished(lab({ opts: "{}" }), { fillMs: 123.4, frames, mediaReads: 21 });
   check(empty.fillMs === 123.4 && empty.mediaReads === 21 && empty.fillReads === 21, `an empty store: fill ${empty.fillMs} ms, reads ${empty.mediaReads}, the fill's ${empty.fillReads}`);
   check(empty.frames.length === 4 && empty.after.length === 0, `a fill reports its frames, no steps (${empty.frames.length}, ${empty.after.length})`);
 }
@@ -30,7 +30,7 @@ await aFillCarriesItsTimeAndReads();
 async function onDemandStepsAreTimed() {
   const l = lab({ opts: "{}", preset: "on-demand", after: "3" });
   check(l.steps.join() === "1,2,3", `the steps (${l.steps})`);
-  const frames = [frame(0, 10, 2), frame(1, 120, 4), frame(2, 260, 6), frame(3, 300, 8)];
+  const frames = [frame(0, 10), frame(1, 120), frame(2, 260), frame(3, 300)];
   const r = await finished(l, { fillMs: null, frames, stepped: [{ i: 1, at: 100 }, { i: 2, at: 200 }, { i: 3, at: 290 }] });
   check(r.after.map((a) => `${a.i}:${a.ms}`).join() === "1:20,2:60,3:10", `each step timed from its own step (${JSON.stringify(r.after)})`);
   check(r.frames.length === 0 && r.sha[3] === "s3", `no fill frames, every digest (${r.frames.length}, ${Object.keys(r.sha)})`);
