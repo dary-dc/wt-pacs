@@ -68,13 +68,22 @@ url_of() {
   esac
 }
 
+# Each origin's storage, the viewer's cached frames among it, removed before every load: each round asks the server.
+clear_storage() {
+  xcrun simctl terminate "$DEVICE" "$BUNDLE" 2>/dev/null || true
+  xcrun simctl terminate "$DEVICE" com.apple.mobilesafari 2>/dev/null || true
+  sleep 2
+  echo "$1 $(find "$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data" -type d -path '*/WebsiteData/*' \( -name Default -o -name Origins \) \
+    -prune -print -exec rm -rf {} + 2>/dev/null | tr '\n' ' ')" >>"$OUT/cleared.log"
+}
+
 LOADS=()
 for route in I-app I-net safari; do for arm in 500ms after-restore; do LOADS+=("$route:$arm"); done; done
 order=0
 for round in $(seq "$ROUNDS"); do
   for load in $(seeded_order $((SEED + round)) "${LOADS[@]}"); do
     route=${load%%:*} arm=${load#*:} token="$route-$arm-$round"
-    echo "load $token $(date -u +%T)" >>"$OUT/server.log"
+    clear_storage "$token"
     launch "$DEVICE" "$route" "$(url_of "$route")?preset=on-demand&telemetry=1&steps=$arm&order=$order&round=$round&route=$route&token=$token&report=$NET&frames=$FRAMES"
     echo "$token: $(ROWS=$ROWS WAIT_S=300 wait_row "$DEVICE" "$route" "$token" steps)"
     xcrun simctl io "$DEVICE" screenshot "$OUT/held-$order-$token.png" >/dev/null 2>&1 || true

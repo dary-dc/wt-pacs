@@ -509,3 +509,37 @@ each SHA-256 compared. **Rounds** three; in each, the twelve simulator × route 
 
 A load the tools fail (no row, a build fault, the trust store unreadable) is a setup fault, fixed and rerun, its rows
 kept raw and counted for nothing.
+
+## Results 4: run 51711966549 (`87f72df21`), 2026-12-25 02:51–03:16 UTC
+
+*Measured*, raw in [`probe/51711966549/`](probe/51711966549/) (`held.jsonl.gz`, the server's log; `beats.txt` and
+`summary.txt` as §13's readers print them, `steps.txt` a line a round by `steps_table.py`). Xcode 26.6, iOS 26.5
+(23F77), WebKit 8624.2.5.10.4, macOS 26.7.3 on the runner. 18 of 18 loads gave their row: counted, as pre-registered.
+
+| route | rounds (`500ms`, `after-restore`) | loss shown | steps painted | view worker's longest silence from the steps | the last step's frame |
+|---|---|---|---|---|---|
+| I-app | 3, 3 | none of 6 | 7/7 in 4 rounds, 5/7 in 2 (orders 2, 6) | 0.11–0.18 s; 0.61 s (order 6), **1.87 s** (order 2, from the first of the seven) | 0.02–0.85 s after the last step |
+| I-net | 3, 3 | none of 6 | 7/7 in all 6 | 0.11–0.15 s | 0.03–0.12 s after |
+| Safari (control) | 3, 3 | none of 6 | 7/7 in all 6 | 0.12–0.18 s | 0.02–0.09 s after |
+
+* **No hold of about 15 s on any route, 18 of 18 rounds**: no silence of the view worker reached 2 s, and no page
+  showed a lost context, so `after-restore`'s seven steps followed the first step's paint after 45 s, with no restore.
+* By the bound as pre-registered: **I-net passes**; **I-app is *Neither***: its rounds disagree, two of six leaving
+  two steps' frames unshown (the next step's frame shown instead, the view worker silent 1.87 s and 0.61 s, its slow
+  calls `gl.getUniformLocation` of 314–320 ms in order 6); **Fails on no route**. Safari on the simulator, the
+  control, holds no more than WKWebView, unlike Safari for macOS on the same runner image (§13).
+* **Found, a fixture flaw**: the server wrote asks only in each origin's first load (orders 0, 1, 4, and frame 8 of
+  orders 3 and 5); every later load's frames came from the viewer's own store of coded frames (OPFS,
+  `client/transport/cache.js`), kept between loads on the one simulator, where §13's WebDriver sessions began empty.
+  So I-app's `after-restore` steps were never fed from the network, and both of I-app's short silences fell in loads
+  fed from the store. The renderer string is "Apple GPU" on every route (WebKit's masked name: it does not tell the
+  simulator's paint from software).
+
+## Protocol 4, amended 2026-12-25 03:25 UTC, after run 51711966549 and before the next
+
+One change, the rest as written: before each load the app and Safari are terminated and every `WebsiteData/Default`
+and `WebsiteData/Origins` directory under the simulator's data is removed (`ios-paint-steps.sh`, logged in
+`cleared.log`), so each load asks the server for every frame, as §13's rounds did. A round with no ask written
+(`steps.txt`) is void. **Predicted** (*theory*, from Results 4): no hold of about 15 s on any route; whether I-app's
+short silences and unshown steps recur when the frames come from the network is not predicted. Read as before; this
+run is counted if every load gives its row, and its verdict joins Results 4's.
