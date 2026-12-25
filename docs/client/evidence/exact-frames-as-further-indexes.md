@@ -707,6 +707,9 @@ downloader re-asked it as any owed ask. Fixed: an exact ask lost with its sessio
 then 6 of 6 ([after](../../../lab/one-downloader-check/rows/pair-check-1225-after-fix.txt)). The timed run predates the
 fix, which changes only a lost session's path (theory: no reading moved).
 
+The demo's own check (`client/viewer/demo-check.mjs`, the pair through `scripts/demo-pair.sh`'s one server) passes, fill and
+on demand, the lossless frame painted; the gate passed at `cf557c05a` in this container (CI did not run).
+
 **Older pieces** (read): a dialling link from an older list carries no `exact` and is refused by the page's check, "open the
 series from the list again" (`dial-link.test.mjs`); the page and the server are released together, so neither older case
 reaches a reader of one release.
