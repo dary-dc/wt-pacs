@@ -36,7 +36,7 @@ a fill, `link-total-cost.md` §Results), decoded 1142 × 1785 × 2 = 4 076 940 B
 | 1 | kernel to the QUIC stack's user memory | the engine's QUIC (Chromium's `quic_framer.cc:1571`), WebKit's Network.framework (not read), or ours (quinn) | coded + overhead | the system | no |
 | 2 | decryption | into a separate buffer in quiche (`quic_framer.cc:1571`); quinn decrypts in place (*theory*, not read here) | coded | the QUIC stack | engine only |
 | 3 | reassembly | quiche `memcpy` into the stream's blocks (`quic_stream_sequencer_buffer.cc:242`) | coded | the QUIC stack | engine only |
-| 4 | the link to the page | the page's own WebTransport: 1 into the pipe + 1 into script on Android, 2–3 on iOS (`link-share-or-pass.md` §1); our shared memory: QUIC's read straight into its place, 0 more (`docs/native/evidence/shared-memory-one-copy.md` on `claude/link-ring-lean`, §The copies of a frame); the port 1–2 more (`link-share-or-pass.md` §2.1) | coded | engine, or the app | by us: the shared memory is the floor |
+| 4 | the link to the page | the page's own WebTransport: 1 into the pipe + 1 into script on Android, 2–3 on iOS (`link-share-or-pass.md` §1); our shared memory: QUIC's read straight into its place, 0 more (`claude/link-ring-lean:docs/native/evidence/shared-memory-one-copy.md` §The copies of a frame); the port 1–2 more (`link-share-or-pass.md` §2.1) | coded | engine, or the app | by us: the shared memory is the floor |
 | 5 | into our wire buffer | `client/transport/ts/frame-session.ts:389`, a BYOB read: the engine writes into our buffer (this is #4's "into script", not one more) | coded | the engine for us | no: the engine's last copy lands here |
 | 6 | the cache's own copy, a frame not yet kept | `client/transport/downloader.js:230` `rec.bytes.slice()` | coded, once a frame | us | by us: the store could take the wire buffer and give it back once written (*theory*) |
 | 7 | a level series' join of prefix and rest | `downloader.js:289` and `:306-307` | coded, a level series only | us | not on `dbts_a1`; out of scope |
@@ -132,7 +132,7 @@ memory-control proposal quotes it, `proposals/memory-control/mappable.md`, `WebA
 
 ## 4 · Removals that need no new engine
 
-* **The lean ring at one copy**: done by LINK-RING-LEAN, not repeated (`shared-memory-one-copy.md`, run 51828059484 at
+* **The lean ring at one copy**: done already, not repeated (`claude/link-ring-lean:docs/native/evidence/shared-memory-one-copy.md`, run 51828059484 at
   `a23144f35`: 56 of 56 frames exact, every check; one copy after our QUIC, D).
 * **Decoding straight from the view**: our decoder reads its input from its own memory (row 9 to 10); no build of
   ours can point it at a JavaScript buffer (§3). The bench's probe shows whether the engine lets the link write into
@@ -141,3 +141,95 @@ memory-control proposal quotes it, `proposals/memory-control/mappable.md`, `WebA
   store keeps decoded frames, within its budget, for scrolling back (`client/view/store.js` `FrameStore`), and the decoder's memory is overwritten
   by the next decode, so a kept frame still needs row 12. The saving applies only to a frame painted at once and never
   kept, and only if the paint ran in the decoder's worker (today it runs in the view worker or the page, row 15).
+
+## Results, run 51851180616 at `922998be9`, 2026-12-25 (*measured*, one runner, ratios between interleaved arms)
+
+The protocol at `8a67d1a43`, its mutant changed at `922998be9` (§2, setup run); the bench at `922998be9`. Rows, the
+mutants' rows and the runner: [`copies-socket-to-screen/run-51851180616-922998be9/`](copies-socket-to-screen/run-51851180616-922998be9/).
+One `ubuntu-24.04` runner (4 processors, Intel Xeon 6975P-C), Chromium 141.0.7390.37 (Playwright 1.56.1), WebGL on
+SwiftShader ("WebKit WebGL" as the context names itself), the product's OpenJPH build at SIMD level 1; `dbts_a1`, 56
+frames, 5 rounds: **280 of 280 frames exact** by their digest and by the decoder's pixels, and in round 0 both uploads
+read back equal to the frame, 56 of 56.
+
+| arm | s a GiB of its own bytes, median of 5 rounds (range) | × its side's plain copy | s a coded GiB delivered (*derived*, decoded × 3.37) | % of the decode |
+| --- | --- | --- | --- | --- |
+| `copy-coded`, the plain copy | 0.097 (0.085–0.118) | 1 | 0.097 | 1.1 |
+| `D` (row 9) | 0.096 (0.088–0.134) | **0.99** | 0.096 | **1.1** |
+| `slice-coded` (row 6, once a frame) | 0.425 (0.411–0.435) | **4.39** | 0.425 | **4.7** |
+| `decode` (rows 9–11) | 9.119 (9.109–9.289) | 94.2 | 9.119 | 100 |
+| `copy-kept`, the plain copy | 0.072 (0.071–0.101) | 1 | 0.242 | 2.7 |
+| `copy-out` (row 12) | 0.396 (0.386–0.410) | **5.47** | 1.333 | **14.6** |
+| `hash` (row 13, the check whole) | 0.516 (0.505–0.537) | 7.12 | 1.737 | 19.1 |
+| `hash-copies` (row 13's copies) | 0.038 (0.037–0.046) | 0.53 | 0.128 | **1.4** |
+| `clone` (what row 15's transfer saves) | 0.847 (0.839–0.874) | 11.70 | 2.852 | 31.3 |
+| `upload` (rows 16–18) | 0.085 (0.083–0.126) | 1.17 | 0.286 | 3.1 |
+| `upload-wasm` | 0.084 (0.084–0.114) | 1.16 | 0.283 | 3.1 |
+| `finish-only` | 0.003 (0.003–0.003) | — | — | — |
+
+**Probes**: a BYOB read into a view of the decoder's memory — "TypeError: Failed to execute 'read' on
+'ReadableStreamBYOBReader': Could not transfer ArrayBuffer"; its transfer — "ArrayBuffer at index 0 is not detachable
+and could not be transferred". **Mutants**: `copy-shifted` caught (56 of 56 frames off their digest), `upload-offset`
+caught (56 of 56 read-backs wrong, every digest right: only the read-back sees it).
+
+**What the upload's price holds.** 0.085 s a GiB is a plain copy's speed: SwiftShader cannot have written 4 MB into a
+texture and returned in that time. *Theory, from §1 row 17*: ANGLE stages the update and applies it at the texture's
+first use (`ApplyImageUpdate::Defer`, `vk_helpers.cpp:9169`), so `finish` after the upload alone timed row 16 and the
+staging, not the image's write. The texture's write is in the round-0 read-back, untimed. So the upload's row is a
+floor.
+
+## Predictions against the results
+
+* **P1 split**: `D` 0.99 × the plain copy, as predicted; `slice-coded` 4.39 × and `copy-out` 5.47 ×, over the 1.5–3 ×
+  band: **a fresh buffer costs four to five plain copies of itself** (zeroed and faulted in, *theory*).
+* **P2 holds**: the hash's copies 0.53 × a plain copy (16 KiB pieces, the destination kept in cache) and 7 % of the
+  hash.
+* **P3 refuted**, narrowly: `clone` 2.14 × `copy-out`.
+* **P4 holds**: `upload-wasm` 0.99 × `upload`.
+* **P5 split**: no copy as a copy shows (D 1.1 %, the plain copy out 2.7 %, the hash's copies 1.4 %, the upload's floor
+  3.1 %); **the fresh frame buffer of row 12 shows**: 1.09 s a coded GiB over the plain copy, 12 % of the decode.
+
+## Verdict (scope: one runner, one series, Chromium on SwiftShader; never a phone's time)
+
+**The copies themselves do not show.** Each copy of the coded frame costs what a plain copy does, about 1 % of the
+decode a GiB on this runner; D is one of them. Taking D away (zero copies past our QUIC) would save that 1 %, and needs
+an engine that does not exist yet (§3); the hunt for D is closed at the least count reached, one copy after our QUIC on
+Android's shared memory, demonstrated on `claude/link-ring-lean` (§4).
+
+**So the links' extra is in the hand-overs, not the copies.** `link-total-cost.md`'s port and shared memory cost 2.3 and
+4.6 s a GiB more than the page's own WebTransport on its runner; a copy here is 0.097 s a GiB, so those extras are 24
+and 47 copies' worth (*derived*, across two runners: an order of size, not a ratio). Where they go is the messages and
+the threads (the app's UI thread, the notices and credits), which the carrier's move off the UI thread, queued from that page, takes up.
+
+**What does show is an allocation, not a copy**: the decoder's copy out takes a fresh 4 MB buffer a frame, which costs
+4.5 plain copies more than the copy (12 % of the decode on this runner, *measured*). The copy itself cannot go for a
+frame the store keeps (§4); the fresh buffer can, by writing into one given back. The cache's `slice` (row 6) is the
+same kind, 4.7 %, just under the bar. Uploading straight from the decoder's memory is exact and costs the same as from
+the frame's own buffer: it saves only the copy out, for a frame painted at once and never kept.
+
+## Defects found, and their action
+
+* **A fresh frame buffer a decode** (row 12): 12 % of the decode here. The remedy is already designed and waits on the
+  owner: M5's ring of frame slots, which reuses decoded frames' memory ([`../../client/design.md`](../../client/design.md)
+  "Not built: M5's ring of frame slots, proposed for the owner";
+  [`../../client/evidence/frame-memory-ownership.md`](../../client/evidence/frame-memory-ownership.md), the ring
+  qualifying on memory on both engines). This row adds its processor price; no fix row of its own, since building a
+  second pool beside a proposal the owner has not closed would be one more mechanism, not a simpler one.
+* **The cache's copy of a frame** (row 6): under the bar (4.7 %), nothing to do.
+* **The frame check's hash** (row 13) is 19 % of the decode here, but its copies are 1.4 %: the cost is the hashing,
+  a deliberate check ([`../../adr/exactness-in-production.md`](../../adr/exactness-in-production.md)), not a waste this
+  row may remove.
+
+## Owed
+
+* The upload's own price, the texture's write included (a draw after the upload, timed to a fence), and on a real GPU.
+* The same arms on a phone, through the S23's browser or the app's web view: a phone's ratios.
+* Firefox and WebKit's own arms: not run.
+
+## In plain words, for the owner
+
+A frame is copied about ten times between the network and the screen. Each copy is cheap: on the test machine one copy
+of a frame costs about a hundredth of what decoding it does, so even removing every copy we control would hardly show.
+That is why the app's cheaper-looking links did not cost less: their extra work is in passing messages between parts of
+the app, not in copying bytes. The one thing that did show is that we take fresh memory for every decoded picture, which
+costs about an eighth of the decoding. Reusing that memory is the ring of frame slots already proposed to you; this run
+gives it a second reason, processor time on top of memory.
