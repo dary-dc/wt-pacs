@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 17:49 UTC
+heartbeat: 2026-12-25 18:09 UTC
 by: KHPpXCRq
 outputs: claude/iphone-cell-kit 90b29d995, PR 896
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 18:09 UTC: final-commit run 51823209339: sitting step
 2026-12-25 17:49 UTC: final-commit run 51823209339 at 90b29d995: series job; next cite it, ledger done
 2026-12-25 17:39 UTC: dry run 51814722911 rows committed, §Dry run + plain words written (all 3 faults reach their rows); final-commit run 51823209339 at 90b29d995 running: cite it in §Dry run when green, then ledger done
 2026-12-25 17:11 UTC: run 51814722911: whole sitting done, faults step running
