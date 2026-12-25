@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:31 UTC
-heartbeat: 2026-12-25 20:31 UTC
+heartbeat: 2026-12-25 20:34 UTC
 by: DoUWVbeD
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Merge onto the release's tip (f238db911) in a scratch tree: conflicts, the line-
 
 ## Resume
 
+2026-12-25 20:34 UTC: read all 11 commits of PR 905 against items 30,32,33,35-39; CI gate+image green read; mutants name-main-images and web-files redone (fail as claimed). Next: cargo builds (root product crates, lab workspace alone), merge onto release tip f238db911, findings.
 2026-12-25 20:31 UTC: claimed. Next: the brief.
 
 ## Result
