@@ -150,6 +150,10 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
 * **The idle radio and keep-alive:** by report a radio idles after 5–10.5 s and wakes in 0.19–1.9 s; neither the
   browser's ping nor the 20 s keep-alive prevents it. *Decides:* a device trace.
   [`transport-conclusions.md`](transport-conclusions.md) §3 *The idle radio*; [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md).
+* **The server's QUIC stack: stay on quinn, patch its pacer, move to the fork noq, or another stack.** The experimental
+  label is on quinn's BBR, not the stack: Cubic is its default; every 2026 advisory is fixed at our pin; its pacer ignores a
+  controller's rate, noq's does not. *Recommended (theory):* stay; decide the controller apart (T1). *Decides:* the
+  controller rows. *Evidence:* [`server-quic-stack.md`](server-quic-stack.md).
 * **Browsers beyond Chromium:** draft-02 and draft-07 negotiate in Chrome and Firefox; Safari 27.2 on macOS 15 and 26
   negotiates and delivers exact, but its session stalls, at about 7 MiB every time on macOS 15 and once in three at
   23 MiB on macOS 26 (**measured**, loopback, [`evidence/safari-session.md`](evidence/safari-session.md)); by report
