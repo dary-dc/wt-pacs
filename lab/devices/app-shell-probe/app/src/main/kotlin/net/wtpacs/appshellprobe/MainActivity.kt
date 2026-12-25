@@ -10,9 +10,11 @@ import android.os.Looper
 import android.os.Process
 import android.security.NetworkSecurityPolicy
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebView
 import android.widget.Button
 import android.widget.EditText
@@ -63,6 +65,16 @@ class MainActivity : Activity() {
             addView(url)
             addView(button("Page from this URL") { open(url.text.toString().trim(), "url") })
         })
+        intent.getStringExtra("url")?.let { open(it, "intent") }
+    }
+
+    /** The element Fullscreen API: WebView offers it only to a page whose app shows and hides the view it hands over. */
+    private inner class FullscreenClient : WebChromeClient() {
+        override fun onShowCustomView(view: View, callback: CustomViewCallback) = show(view)
+        override fun onHideCustomView() {
+            (webView.parent as? ViewGroup)?.removeView(webView)
+            show(webView)
+        }
     }
 
     /** Inside the system bars: from targetSdk 35 a window is drawn edge to edge, under them. */
@@ -78,6 +90,8 @@ class MainActivity : Activity() {
     private fun open(pageUrl: String, source: String, allowlisted: Boolean = true) {
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        if (intent.getBooleanExtra("fullscreen", false)) webView.webChromeClient = FullscreenClient()
         webView.keepScreenOn = true
         val origin = Uri.parse(pageUrl).let { "${it.scheme}://${it.authority}" }
         facts.put("source", source).put("pageUrl", pageUrl).put("echoUrl", echo.url).put("echoPort", echo.port)

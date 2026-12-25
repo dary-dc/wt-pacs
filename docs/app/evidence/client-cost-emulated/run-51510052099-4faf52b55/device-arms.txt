@@ -1,0 +1,5 @@
+webview=com.google.android.webview
+clk_tck=100
+MemTotal:        4014284 kB
+    versionName=133.0.6943.137
+    versionName=133.0.6943.137
