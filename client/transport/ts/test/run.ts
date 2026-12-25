@@ -182,7 +182,29 @@ async function aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands() {
   assert(delivered.length === 0, `want: frame 0, left out before its head, is dropped when it lands whole (${delivered})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant, aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands]) {
+/** Lab `want`: a stream the server resets after its frame's head arrived leaves that frame neither arriving nor owed
+ *  by the want, and names it not landed, so the next want asks it again; a stream reset before any head names none. */
+async function aFrameWhoseStreamIsResetAfterItsHeadIsNotLanded() {
+  StubTransport.link = { rttMs: 0, tfMs: 0, bytes: 64_000, chunk: 1000 };
+  const session = await TransportSession.connect("https://stub/", HASH);
+  const notLanded: number[] = [];
+  session.notLanded = (i) => notLanded.push(i);
+  const errors: number[] = [];
+  session.want([[5, 6]], () => {}, (i) => errors.push(i));
+  const head = new DataView(new ArrayBuffer(8));
+  head.setUint32(0, 4 + 100, false);
+  head.setUint32(4, 5, false);
+  const reset = (bytes: Uint8Array) =>
+    new ReadableStream<Uint8Array>({ pull: (c) => (bytes.length ? c.enqueue(bytes.slice()) : c.error(new Error("reset")), (bytes = new Uint8Array(0))) });
+  const pump = (s: ReadableStream<Uint8Array>) => (session as unknown as { pumpFramedStream(s: ReadableStream<Uint8Array>): Promise<void> }).pumpFramedStream(s);
+  await pump(reset(Uint8Array.from([...new Uint8Array(head.buffer), 1, 2, 3])));
+  await pump(reset(new Uint8Array(0)));
+  const pending = (session as unknown as { fill: { pending: Set<number> } }).fill.pending;
+  assert(notLanded.join() === "5" && !session.arriving.has(5) && !pending.has(5) && pending.has(6), `reset after its head: frame 5 not landed (${notLanded}), not arriving, not owed`);
+  assert(errors.length === 0, `reset: no frame failed (${errors})`);
+}
+
+for (const t of [aFrameWhoseStreamIsResetAfterItsHeadIsNotLanded, everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant, aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);

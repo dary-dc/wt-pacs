@@ -496,8 +496,9 @@ function serveWant() {
   if (cfg.wantOnWire) return void sendWant(wire);
   const [head] = wire;
   if (head === undefined) return void serveKeep();
-  const owed = owedAsks().length;
-  if (owed === 0) forgetEnded();
+  // Lab key `uncountPastAsks`: asks the want no longer names leave the depth to its own. docs/design/evidence/list-with-a-bound.md §5
+  const owed = cfg.uncountPastAsks ? owedAsks().filter((i) => order.has(i)).length : owedAsks().length;
+  if (owedAsks().length === 0) forgetEnded();
   if (wanted.size) {
     // The run's next frame is waited for: docs/client/evidence/ask-order-during-fill.md §Experiment 2.
     if (head === Math.min(...wanted)) return;
@@ -530,6 +531,7 @@ function sendWant(wire) {
   const owed = wantSent.frames.filter((i) => wanted.has(i));
   if (wantSent.session === session && owed.length === wire.length && owed.every((i, k) => i === wire[k])) return;
   const { order, onFrame, onError } = bookWant(wire, cfg.wantOnWire === "lessArriving" ? wire.filter((i) => !session.arriving.has(i)) : wire);
+  session.notLanded = (i) => wanted.has(i) && ((wantSent.frames = []), serveWant());
   session.want(order, onFrame, onError);
   watch();
 }

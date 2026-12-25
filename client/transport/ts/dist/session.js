@@ -59,6 +59,9 @@ var FrameSession = class {
   fill = null;
   /** Lab only: frames whose head is read and whose body is not. docs/transport/evidence/want-on-the-wire.md */
   arriving = /* @__PURE__ */ new Set();
+  /** Lab only: a frame whose stream the server reset after its head arrived: not landed, owed again by the next want. */
+  notLanded = () => {
+  };
   /** `performance.now()` of the last byte any stream delivered: what a dead path stops moving. */
   lastByteAt = 0;
   reads = 0;
@@ -140,7 +143,9 @@ var FrameSession = class {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
+    let headed = -1;
     const onHead = (index) => {
+      headed = index;
       this.arriving.add(index);
       try {
         this.waiters.get(index)?.onHead?.();
@@ -175,6 +180,10 @@ var FrameSession = class {
         break;
       }
     } catch {
+      if (this.arriving.delete(headed) && !this.waiters.has(headed)) {
+        this.fill?.pending.delete(headed);
+        this.notLanded(headed);
+      }
     }
     await cancel().catch(() => {
     });

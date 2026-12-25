@@ -39,6 +39,7 @@ export const LAB_KEYS = {
   pixels: '"shared"',
   perDecoder: "frames outstanding on one decoder",
   askDepth: "frames of a want asked at once",
+  uncountPastAsks: "true: asks of a want no longer wanted do not count against askDepth",
   wantOnWire: 'true: the want sent as one `want` message, not as asks and runs; "lessArriving": less the frames whose head has arrived',
 };
 
