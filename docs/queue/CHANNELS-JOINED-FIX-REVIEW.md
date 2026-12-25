@@ -4,6 +4,14 @@ heartbeat: 2026-12-25 06:52 UTC
 by: 8wkQDidV
 outputs: (none yet)
 
+## Plan
+
+Decided: whether PR 868 at `d7297b7b0` closes B1–B4 and M1–M5 of `docs/queue/CHANNELS-JOINED-REVIEW/findings.md`, and nothing else in the five pages changed. Not merged (the row's output).
+1. Diff `eaa5ac374..d7297b7b0`: every hunk mapped to one finding, else listed as outside the brief.
+2. Each finding's deciding source fetched again (Valdi native-customviews, skip-ui, JNA FAQ and UniFFI CHANGELOG, JavaScriptReplyProxy and Capacitor's MessageHandler, BrowserEngineKit, rust-skia ColorType, Godot 4.6 and its R16 doc, Metal feature-set table, the pins C3/C15/C17, jni-rs attach), its words checked against the corrected cell.
+3. Links and line-doc size on a scratch merge onto `claude/page-native-channels`.
+Ends "ready to merge: branch, commit", or a blocker appends its fix row and review.
+
 ## Resume
 
 2026-12-25 06:52 UTC: claimed. Next: the brief.
