@@ -317,6 +317,29 @@ silence had already moved the page (the minimize after the session's last byte: 
 own stall; 400 KB on macos-26, the relay's). Both images, 9 of 9 rounds each: 1 session, then the WebSocket, 40/40 exact. No arm is counted from it ([rows](../../../lab/fallback-switch-without-type/rows/)). The
 fix, before run 2: the network is read after the round, with a 2 s bound; arms, order and predictions unchanged.
 
+**Run 2, results** (*measured*, behaviour only; `51846967823` at `ee9333834`, 2026-12-25; Safari 27.2 on macOS 15.8.3 and
+26.7.3, the rows' `where.txt`; [rows](../../../lab/fallback-switch-without-type/rows/)). Every round armed and none void:
+every return was a real `hidden` then `visible` (minimized at 82–179 KB, before the session's silence), every page
+40/40 exact and ended on the WebSocket; `navigator.connection` undefined in the page, 18 of 18.
+
+| arm | `macos-15` | `macos-26` |
+| --- | --- | --- |
+| `quiet` | 3 of 3: 1 session (280 KB, Safari's stall), 1 re-dial, the WebSocket | 3 of 3: 1 session (400 KB, the relay's), 1 re-dial, the WebSocket |
+| `return` | 3 of 3: 2 sessions (280 KB each), 2 re-dials, the WebSocket | 3 of 3: 2 sessions (400 KB each), 2 re-dials, the WebSocket |
+| `return-release` | 3 of 3: 1 session, 1 re-dial, the WebSocket | 3 of 3: 1 session, 1 re-dial, the WebSocket |
+
+**Misses.** On `macos-26` one `quiet` and one `return-release` round show a second UDP client port at the relay, which
+the protocol's port count reads as a second session: it got 42 and 73 bytes back, and the page counted 1 re-dial. A QUIC
+handshake's first server flight alone is over 1 200 bytes, so no second session opened (*derived*); what Safari sent from
+that port is not read. The worker's `navigator.connection` was not read: the probe's blob worker never answered (the
+page's policy, *theory*), so only the page's realm is measured.
+
+**Verdict, with its scope.** Under WebKit the switch rule now does what the fakes showed: a return from away before a
+silence keeps the next session on WebTransport and the silence after it moves the page (6 of 6), where the release
+moved at the first silence (6 of 6). On `macos-15` that is the one more stall wait (b) predicts. Scope: two macOS
+runners, Safari 27.2, loopback, a relay's silence or Safari's own stall, a minimized window; not an iPhone, not a
+handover, not `online` (no fixture fires it), not a locked phone.
+
 ## Scope
 
 Reading of `claude/release-v0` `aa8e4958e`; measurements quoted from their pages with their fixtures: Safari on two
@@ -351,3 +374,11 @@ waking, a phone between networks) moved the reader to the backup for a whole day
 quietly tries the fast connection once; if it gets through, the server is forgotten and the next page uses the fast
 connection again. On our test machine that held in all 20 tries, and a network that really blocks UDP is still
 remembered. The same try also brings a reader back the day their network stops blocking UDP, not the day after.
+
+*Added 2026-12-25.* Safari, and every iPhone, never tells a page which network it is on. So the second rule could not
+tell a Wi-Fi to cellular handover from Safari's own stall, and a handover moved the page to the slower backup for the
+rest of the study. Now two things Safari does report count as a possible network change, a network coming back online
+and the reader returning to the page from another app or a locked screen: after them the viewer reconnects on
+WebTransport first, and only a second silence moves it. On Safari for macOS 15 that costs one more 3-second pause at
+most. A handover while the reader is looking at the page, with nothing reported, still moves it; whether an iPhone
+reports anything then is a question for a real iPhone.
