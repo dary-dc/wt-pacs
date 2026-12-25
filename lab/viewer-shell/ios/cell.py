@@ -55,7 +55,9 @@ def memory(path):
 
 def judged(visit, reports, out):
     """One visit's findings: which of the table's rows 1–4 it holds, and its figures."""
-    mine = [r for r in reports if r.get("token") == visit["token"]]
+    # A tab Safari restores later says hello again under an old token: only what arrived during the visit counts.
+    during = lambda r: "start" not in visit or visit["start"] * 1000 <= r.get("got", visit["start"] * 1000) <= visit["end"] * 1000 + 5000
+    mine = [r for r in reports if r.get("token") == visit["token"] and during(r)]
     kinds = defaultdict(list)
     for r in mine:
         kinds[r["kind"]].append(r)

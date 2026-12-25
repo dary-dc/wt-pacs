@@ -125,6 +125,15 @@ class Reader(unittest.TestCase):
         body = {"processes": [{"name": "com.apple.WebKit.WebContent", "reason": "per-process-limit"}, {"name": "Mail", "reason": "vm-pageshortage"}, {"name": "Shell"}]}
         (s.dir / "jetsam" / "JetsamEvent-2026-12-26.ips").write_text('{"bug_type":"298"}\n' + json.dumps(body))
         self.assertEqual(list(cell.jetsam(s.dir / "jetsam")), [("JetsamEvent-2026-12-26.ips", ["com.apple.WebKit.WebContent (per-process-limit)"])])
+    def test_a_hello_after_the_visit_is_not_a_kill(self):
+        """A restored tab's hello under an old token, after its visit ended, is not that visit's kill."""
+        s = Sitting(extra=[{"token": "dbts_a1-r1-app-fill", "kind": "hello", "got": 999_000}])
+        visits = [json.loads(l) for l in (s.dir / "visits.jsonl").read_text().splitlines()]
+        for v in visits:
+            v.update(start=100, end=200)
+        (s.dir / "visits.jsonl").write_text("".join(json.dumps(v) + "\n" for v in visits))
+        self.assertTrue(s.verdict().startswith("verdict: row 7,"))
+
 
 if __name__ == "__main__":
     unittest.main()
