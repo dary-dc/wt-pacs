@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 18:47 UTC
-heartbeat: 2026-12-25 18:48 UTC
+heartbeat: 2026-12-25 18:49 UTC
 by: rVWga87u
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review of RELEASE-GATHER-9-FIX (`claude/release-gather-9` 88f4a5dce, PR 89
 
 ## Resume
 
+2026-12-25 18:49 UTC: 19:05 Step 4 done: downloader+viewer telemetry green on 88f4a5dce; two mutants (827's owed in downloader, linkOwed in telemetry) red; tip holds none of 839's added code lines. Next: CI on PR 892, PR body, then result
 2026-12-25 18:48 UTC: 18:58 Steps 1-3: a tree rebuilt from a6947d411 + 827 + 877 without 839 equals 88f4a5dce outside docs/lines (downloader telemetry resolution identical); next: client.md text, tip 1e306505f grep, 827 mutant, CI, PR body
 2026-12-25 18:47 UTC: claimed. Next: the brief.
 
