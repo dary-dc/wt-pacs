@@ -6,6 +6,8 @@ The question: does the browser's `askDepth` set by the link, `D = ⌈U(1 + RTT/T
 
 ## Built (2026-12-24)
 
+*Replaced 2026-12-25 by §Rerun 2's estimator: the two estimates below overshot on large frames.*
+
 `client/transport/downloader.js` `askDepth()`, the default when the lab's `askDepth` key is unset:
 
 * **`Tf`**: the median of the last 8 gaps between frame arrivals, the ADR's. *Measured, calibration:* the first build took
@@ -177,3 +179,27 @@ two at a time; the second shortest gives 16 and fails it, the replaced estimator
 calibration. **Predictions (derived).** small r150 DOWN: the last 4 opening-run gaps ≈ 21.5 ms, D = ⌈0.95 × (1 + 152/21.5)⌉ = 8;
 L/A4 ≈ 0.75 (11 frames after the first 4 asks take 2 rounds at 6 or more), refuted over 0.80. big r150: mean of 4
 gaps 587–1 105 ms, D = 4 at every reading; every cell ties (0.90–1.10). `x taken` as in the rerun above.
+
+### Results (2026-12-25, counted): the fix stands
+
+32 visits at the rig `2ac73cea5`, A4 against L interleaved, 4 rounds, none failed; `VOID` 8 of 8 on small, 0 of 24 on
+big. Measures as in the rerun above.
+
+| fixture | cell | A4 | L | L/A4 | depth at L (before, end) | x taken A4, L |
+| --- | --- | --- | --- | --- | --- | --- |
+| small | DOWN | 679 | 509 | **0.750** (all VOID) | 4, 8 every visit | 1.000, 1.000 |
+| big | DOWN | 14 184 | 14 324 | 1.010 | 4, 4 every visit | 1.131, 1.131 |
+| big | SCROLL | 26 850 | 26 808 | 0.998 | 4, 4 every visit | 1.000, 1.000 |
+| big | SCROLL-JUMP | 4 172 | 3 986 | 0.956 | 4, 4 every visit | 1.170, 1.170 |
+
+Rows: `lab/want-message/rows/ask-depth-fix2-small.jsonl`, `ask-depth-fix2-big.jsonl` on `claude/ask-depth-by-link-metrics`
+(`186c61f19`, `50e771a93`). Every prediction held: depth 8 on small r150 and DOWN at 0.750 (refuted over 0.80); 4 at
+every reading on 2.1 MB frames; every big cell ties. The jump behind a scroll on 2.1 MB frames waits about 4 s on both
+arms: four owed frames and its own, as derived; that is the fixed 4's cost and this change does not add to it. The big
+DOWN's 1.13 bytes written for each byte taken is the same on both arms: frames written past an ask ending the fill.
+
+**Verdict, scope: this rig, 16×16 stand-in frames at 50 kB and at `dbts_b1`'s 2.08–2.20 MB, link r150 at 20 Mbit/s,
+headless Chromium in a container, the depth read twice a visit (not its peak).** The estimator — the round trip from an ask
+to its frame's head, `Tf` the mean of a run's last 4 gaps — keeps the small-frame gain (a jump's window refill at 0.75)
+and stays at the floor of 4 on large frames, where the replaced one reached 16. Not measured: r40 on this estimator
+(the formula gives 3, so 4), a real decode, a phone, a link whose rate changes within a session.
