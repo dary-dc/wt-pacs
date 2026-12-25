@@ -317,7 +317,7 @@ count read only check visits, so stock's serial arm ran its 30 with 3 stalls, th
 by it (`interleave.sh` now counts a return's too, not run). **Fixture limits:** the plain shell's return visit asked
 `?fill=0`, which this release refuses: its 20 returns loaded and refused at `viewer.js`'s start (so its module graph
 finished, which is what is counted here) and drove no step; its return page is now `?preset=on-demand` as Tauri's, not
-run. Scope: one emulator, two WebViews, one series, behaviour only; no time from it is a phone's.
+run (run 51739949789 at `f3c2659c7`, which those two fixes started, was cancelled at its start: not a counted run). Scope: one emulator, two WebViews, one series, behaviour only; no time from it is a phone's.
 
 ## Count (derived, by hand, 2026-12-24)
 
