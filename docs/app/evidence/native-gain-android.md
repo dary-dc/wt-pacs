@@ -155,7 +155,7 @@ native −2824 −2815 −72 −62 −88 −145 −13 −190, reconnect −2853 
 
 ## 7. The read rerun: one cut in every arm (pre-registered 2026-12-25, before its counted run)
 
-*Why* (the review of 2026-12-25, `docs/queue/NATIVE-GAIN-ANDROID-REVIEW/findings.md` B1 on `claude/work-ledger`): the
+*Why* (the review of 2026-12-25, `docs/queue/NATIVE-GAIN-ANDROID-REVIEW/findings.md` B1 at `50ec32014` on `claude/work-ledger`): the
 cut was not the same act in every arm. The client stamped `switch` and ran `cmd wifi` itself on the device; the page's
 driver stamped the page over DevTools and then ran `adb shell cmd wifi` from the runner. By its own stamps the page's
 cut came 906–974 ms after its frame 7's ask, the clients' 899–901 ms (*measured*, `read.jsonl` `loss_after_ask`), and
