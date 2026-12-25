@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-25 00:02 UTC
+heartbeat: 2026-12-25 00:22 UTC
 by: WwvXRR6Y
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:22 UTC: 00:22 UTC: big rows in part pushed on claude/ask-depth-by-link-metrics; run continues. Next: last rows, results.
 2026-12-25 00:02 UTC: 00:02 UTC: small rows 8cf590138 on claude/ask-depth-by-link-metrics: DOWN L/A4 0.744 (681 vs 507 ms), depth 8-9, all VOID. Big run in progress (OUT rows/ask-depth-fix-big.jsonl; resume missing rounds with FIRST=). Next: big rows, results section, ARCHITECTURE/ADR lines, tests run, PR 839 body.
 2026-12-24 23:57 UTC: 23:57 UTC: c208f90aa (Tf = 2nd shortest of 8 run gaps, after calibration: median gave depth 7), pre-registration final at fe4a3a54f; rig 1ca3f144c. Counted run started: worktree /home/user/wm, fixtures /tmp/claude-0/fx/{small,big} (series.mjs, SIZE=50000 COUNT=50 for small), RUNS=4 ARMS=A4,L LINKS=r150; small CELLS=DOWN OUT=lab/want-message/rows/ask-depth-fix-small.jsonl; big CELLS=DOWN,SCROLL,SCROLL-JUMP OUT=.../ask-depth-fix-big.jsonl. A resume reruns missing rounds with FIRST=.
 2026-12-24 23:49 UTC: 23:49 UTC: rerun pre-registered 20c294354 (date fixed in next commit) on claude/ask-depth-by-link; rig 42dd24cdb on claude/ask-depth-by-link-metrics (worktree /home/user/wm). Next: build fixtures, counted run: small r150 DOWN, then big r150 DOWN,SCROLL,SCROLL-JUMP, A4/L, 4 rounds, OUT rows/ask-depth-fix-{small,big}.jsonl.
