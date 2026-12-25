@@ -89,6 +89,67 @@ The exact digests on every run; CI's last step builds b with the broken kernel a
 `arm-decode.yml`'s artifacts, committed by the session. `python3 -I lab/arm-decode/summary.py lab/arm-decode/raw/*`
 recomputes every table below.
 
-## Results
+## Results (measured 2026-12-25, run `51795715302` at `a0162c351`)
 
-Not yet run.
+Both runners green; every decode of every run exact (7 536 of 7 536 on each); the broken kernel left variant b 0 of
+157 exact on each (`broken-exact.tsv`). ms a frame, median over 12 rounds; each ratio its median [range] over rounds.
+
+**`ubuntu-24.04-arm`**: Neoverse-N2, 4 CPUs, Ubuntu clang 18.1.3.
+
+| set | a1 | a2 | b | c | a1 ÷ b | c ÷ b | c ÷ a1 | a2 ÷ a1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MR 512² | 1.73 | 1.73 | 2.21 | 3.11 | 0.79 [0.78–0.79] | 1.41 [1.40–1.42] | 1.79 [1.79–1.81] | 1.00 [1.00–1.00] |
+| ultrasound 760×421 RGB | 4.80 | 4.82 | 4.71 | 6.87 | 1.02 [1.01–1.03] | 1.46 [1.45–1.47] | 1.43 [1.41–1.44] | 1.00 [0.98–1.01] |
+| tomosynthesis 614×1359 | 4.40 | 4.40 | 4.27 | 6.04 | 1.03 [1.03–1.04] | 1.42 [1.41–1.42] | 1.38 [1.37–1.38] | 1.00 [1.00–1.00] |
+
+**`macos-15`**: Apple M1 (virtual), 3 CPUs, Apple clang 17.0.0.
+
+| set | a1 | a2 | b | c | a1 ÷ b | c ÷ b | c ÷ a1 | a2 ÷ a1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| MR 512² | 1.95 | 1.95 | 1.64 | 2.10 | 1.17 [1.09–1.25] | 1.28 [1.15–1.48] | 1.09 [1.01–1.30] | 1.00 [0.95–1.18] |
+| ultrasound 760×421 RGB | 5.09 | 5.14 | 4.13 | 5.28 | 1.24 [1.17–1.34] | 1.28 [1.18–1.49] | 1.03 [1.00–1.19] | 1.00 [0.91–1.11] |
+| tomosynthesis 614×1359 | 4.96 | 4.97 | 3.59 | 4.60 | 1.37 [1.19–1.50] | 1.26 [1.11–1.46] | 0.91 [0.87–1.06] | 0.99 [0.92–1.17] |
+
+**Predictions.** a ÷ b of 1.3 to 2.0: refuted on every set on Neoverse-N2 (0.79–1.03) and on two of three on M1 (1.17,
+1.24; tomosynthesis 1.37 inside). c ÷ b of 1.1 to 1.5: held everywhere (1.26–1.46).
+
+**Not distinguished** from the A/A pair's spread: N2's ultrasound a ÷ b (1.01–1.03 against 0.98–1.01) and M1's MR
+a ÷ b (1.09–1.25 against 0.95–1.18).
+
+## Verdict, with its scope
+
+* **Neoverse-N2: no port.** a ÷ b is within 1.2 on every set, and b is slower on MR. The app's build today is
+  1.38–1.79 × *faster* than the product's WebAssembly in Node on the same cores.
+* **Apple M1: the port earns 1.24 on ultrasound and 1.37 on tomosynthesis, not MR** (1.17, not distinguished). b is at
+  or under c on every set. Without the port, the app's build is level with the WebAssembly (c ÷ a1 1.03–1.09) except on
+  tomosynthesis, where it is 0.91 [0.87–1.06], about 10 % slower.
+* **So "slower exact decoding" is overstated as a cost of the routes with no web page.** On neither host is the build the
+  app uses today slower than the WebAssembly by more than about 10 %, and on one it is 1.4–1.8 × faster. What stands is
+  a gain of up to 1.37 × that the port would buy on Apple's cores.
+* **Scope.** Two cloud runners, three sets, one thread, decode only. Not a phone (a phone's cores are narrower and
+  throttle); not Safari or Chrome (c is V8 in Node, not WebKit's engine, and times the copy out and the range pass,
+  which a and b skip). *Theory, not measured:* Neoverse-N2 is built from the Cortex-A710 core design, an Android phone's
+  big core of 2022, and Apple's phone cores share M1's family; so an Android phone may sit nearer N2's row and an iPhone
+  nearer M1's.
+* **Why b gains nothing on N2: not measured.** Two readings fit: clang already vectorises OpenJPH's plain wavelet and
+  colour loops for Arm at `-O3`, and SIMDe has no single NEON instruction for WebAssembly's `bitmask`, which the block
+  decoder uses. b on N2 could still be losing to its build (SIMDe's emulation), not to SIMD; a NEON port, as OpenHTJ2K
+  carries, is the re-check, and it is worth making only for the M1 row.
+* **If the port is taken**, it is built on OpenJPH 0.33.0, whose WebAssembly block decoder has the U-VLC mask fix that
+  0.31.0's lacks, and carried by the two builds the app trials already have: `lab/compose-app/core/decoders.sh` (and
+  `lab/rn-app`, `lab/flutter-app`'s copies) for Android, with `ANDROID_ABI=arm64-v8a` beside today's `x86_64`, and its
+  `ios-sim` case plus an `iphoneos` arm64 one for iOS, each adding this page's two defines, the shim and the four
+  kernel files. Named, not made.
+
+## For the owner, in plain words
+
+An app that decodes images itself, with no web page, uses OpenJPH compiled for the phone's processor. OpenJPH has
+hand-written fast paths (SIMD) for Intel chips and for WebAssembly, but none for Arm chips, which phones use; so the
+worry was that the app would decode more slowly than a browser on the same phone, which gets WebAssembly's fast
+paths. We measured it on two Arm machines GitHub rents out: a server chip related to Android phones' big cores, and
+Apple's M1, related to iPhones'. On the server chip the app's decoder as built today is already 1.4 to 1.8 times
+faster than the browser's decoder, and adding fast paths (we reused OpenJPH's WebAssembly ones through a translation
+library) changes nothing. On the M1 the app's decoder ties the browser's, about 10 % slower on tomosynthesis, and the
+fast paths would make it 1.24 to 1.37 times faster on two of the three image kinds. Every image decoded bit-for-bit
+exact. So "slower exact decoding" should come off the list of costs of the app routes; the fast paths are an
+optional gain on iPhone-class chips, not a gap to close. None of this ran on a phone.
