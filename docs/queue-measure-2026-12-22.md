@@ -1173,6 +1173,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-DRAG-REVIEW | 12-25 17:10 | RUST-APP-DRAG done | blind, §Reviews; merge rule as the newest Amendment allows | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:45 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| UNDER-PAGE-WHOLE-FIX (appended by UNDER-PAGE-WHOLE, 12-25: Wi-Fi off in a fill held the app's view 30 s, until the native session's idle timeout ended it) | 12-25 17:40 | UNDER-PAGE-WHOLE done | `claude/under-page-whole-fix` from `claude/under-page-whole`; its CI job's `change` visit; a draft PR into it | 12-30 20:00 |
+| UNDER-PAGE-WHOLE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE, 12-25) | 12-25 17:40 | UNDER-PAGE-WHOLE-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
@@ -9034,6 +9036,14 @@ As §Reviews; also rerun the drag from the review's own seed of start points and
 ### UNDER-PAGE-WHOLE-REVIEW
 
 As §Reviews; also list every control of the release's viewer and check that each is in the page's table.
+
+### UNDER-PAGE-WHOLE-FIX (appended by UNDER-PAGE-WHOLE, 2026-12-25)
+
+*Plan.* Decided: in UNDER-PAGE-WHOLE's setup runs (`docs/native/evidence/under-page-whole.md`, CI 51814056138) Wi-Fi turned off 1.7 s into the fill left the app's view session silent until quinn's idle timeout ended it 30 s later; `lab/app-painter/src/whole.rs` then dialled again and the fill ended whole. The reader waits those 30 s. The app hears the change long before. *Options, simplest first.* (1) The app passes the system's news of a new default network to the Rust (Android `ConnectivityManager.registerDefaultNetworkCallback`'s `onAvailable`; iOS `NWPathMonitor`), and the Rust ends its open sessions and dials again at once, asking again what is owed (the redial `whole.rs` already does at a session's end): it removes the wait on the idle timeout and adds no flag. (2) quinn's `Endpoint::rebind` to a new socket at the same news, a migration: `docs/native/evidence/native-migration.md` §4 derives that it ties a redial at best for frames over one datagram and costs a round trip more, so it is tried only if (1) fails. *Checked by:* the CI job's `change` visit, 3 rounds: the longest wait between frames after Wi-Fi goes off under 5 s on the emulator (behaviour, not a phone's time), the fill whole, nothing failed; mutant: the callback left unwired, which must bring the 30 s back. Names the simplest form and what it removes.
+
+### UNDER-PAGE-WHOLE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE, 2026-12-25)
+
+As §Reviews; also rerun the mutant.
 
 ### NATIVE-GAIN-ANDROID (the app-routes session, 2026-12-25)
 
