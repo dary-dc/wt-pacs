@@ -1195,6 +1195,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LINK-TOTAL-COST-REVIEW | 12-25 16:40 | LINK-TOTAL-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINK-CARRIER-OFF-MAIN (appended by LINK-TOTAL-COST, 12-25: the app's UI thread carries every message of the port and the ring) | 12-25 20:03 | — | `claude/link-total-cost`, a commit on PR 908; a CI run | 12-29 12:00 |
 | LINK-CARRIER-OFF-MAIN-REVIEW | 12-25 20:03 | LINK-CARRIER-OFF-MAIN done | blind, §Reviews; not merged | 12-29 20:00 |
+| LINK-TOTAL-COST-FIX (appended by LINK-TOTAL-COST-REVIEW, 12-25: B1 the UI thread's numbers are both main threads summed; M1 a window that starts before the app is sampled) | 12-25 21:00 | — | `claude/link-total-cost`, a commit on PR 908; no new run | 12-29 12:00 |
+| LINK-TOTAL-COST-FIX-REVIEW | 12-25 21:00 | LINK-TOTAL-COST-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | LINK-RING-LEAN (the app-routes session, 12-25: Android's shared memory with as few copies as can be) | 12-25 16:40 | — | `claude/link-ring-lean` from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in; a CI job on the emulator, one evidence page; a draft PR into it | 12-28 12:00 |
 | LINK-RING-LEAN-REVIEW | 12-25 16:40 | LINK-RING-LEAN done | blind, §Reviews; not merged | 12-29 12:00 |
 | LINK-RING-LEAN-FIX (appended by LINK-RING-LEAN-REVIEW, 12-25: B1 the server compiled in as 10.0.2.2; B2 a replaced decoder's shared places never given back) | 12-25 20:30 | — | `claude/link-ring-lean`, commits on PR 910; a setup run on the emulator | 12-29 12:00 |
@@ -9442,11 +9444,22 @@ As §Reviews; also recompute each arm's processor time from the raw rows, and ch
 
 ### LINK-CARRIER-OFF-MAIN (appended by LINK-TOTAL-COST, 2026-12-25)
 
+*Amended by LINK-TOTAL-COST-REVIEW, 12-25 (its B1):* the numbers quoted below as the UI thread's are the UI thread and the renderer's main thread summed; read apart, the UI thread is `port` 1.93–2.18 s a GiB, `shared` 2.48–2.63, `wt` 0.06–0.07. The decision reads the app's UI thread alone (as LINK-TOTAL-COST-FIX's `read.py` gives it, or read apart from the samples if that has not landed).
+
 *Plan.* *Decides:* | `WebMessagePortCompat.postMessage` may be called from the thread that read the bytes | the carrier posts from it and the app's UI thread leaves the path | ; | it may not | the UI thread's share is the port's and the ring's price on Android, said so in `docs/app/evidence/link-total-cost.md` and the line doc |. *Found:* `lab/viewer-shell/android` `Carrier.kt` posts every relay message, and for the ring every write's notice, through the main looper: 2.32–2.58 s a GiB of the app's UI thread for `port` and 2.88–3.06 for `shared`, against 0.46–0.49 for the page's own WebTransport, a sixth to a fifth of that thread while a fill runs (two runs on one emulator, `link-total-cost.md` §Results). (1) Read, in androidx.webkit's and Chromium's source at named tags, quoted, whether `WebMessagePortCompat.postMessage` (and the framework's `WebMessagePort.postMessage`) has a thread requirement and what happens off the UI thread. (2) If allowed, the simplest form: `Carrier.post` calls `port.postMessage` where it is, its `Handler` removed; nothing else changes. (3) Run `link-total-cost.yml` `[android]` as written, five rounds, interleaved; the main threads a GiB decide, the processor and memory reported beside. Behaviour and ratios only; nothing on a phone.
 
 ### LINK-CARRIER-OFF-MAIN-REVIEW
 
 As §Reviews; also check from the raw rows that the UI thread's ticks are the app's thread whose tid is its pid, and that no message was lost or reordered by posting off the UI thread (the contract's app-link clauses and the visits' exactness).
+
+### LINK-TOTAL-COST-FIX (appended by LINK-TOTAL-COST-REVIEW, 2026-12-25)
+
+*Plan.* *Decides:* nothing new; the page's claims made true to its rows (`docs/queue/LINK-TOTAL-COST-REVIEW/findings.md`). Simplest first, each tested and mutated:
+(1) B1: `lab/link-total-cost/read.py` reports the app's UI thread (its tid is its pid) and the renderers' `CrRendererMain` apart, in place of their sum, and the verdict gives each a GiB. (2) M1: a visit whose fills' window starts at a sample without the app's process is a miss by name (its start-up would be counted); if that would void the phone's first round on every sitting, an uncounted first visit in `android.sh` instead, and say which. (3) m2: the window's end test given two samples after the last frame. (4) `read.py` rerun on both runs' committed visits (no new run), rows and verdicts recommitted; `docs/app/evidence/link-total-cost.md` P3, Verdict, Defects and plain words, `docs/lines/app.md` and the LINK-CARRIER-OFF-MAIN brief's quoted numbers corrected in place from the rerun (the review read, decode off: the UI thread `port` 1.93–2.18 s a GiB, `shared` 2.48–2.63, `wt` and `ws` 0.06–0.07; the renderer's main thread 0.37–0.45 in every arm; about a seventh to a sixth of the UI thread during a fill). The kit's command and the phone's table keep their form. If LINK-CARRIER-OFF-MAIN has committed on the branch meanwhile, rebase on it and read its rows the same way.
+
+### LINK-TOTAL-COST-FIX-REVIEW
+
+As §Reviews; also recompute the UI thread and the renderer's main thread apart from the raw rows, and check that the one miss M1 adds is the only visit whose window starts without the app.
 
 ### LINK-RING-LEAN (the app-routes session, 2026-12-25)
 
