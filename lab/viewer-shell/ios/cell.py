@@ -75,7 +75,7 @@ def judged(visit, reports, out):
         reads = p.get("readbacks") or []
         n = p.get("n")
         # The page holds a window of decoded frames (iphone-cell.md §Fixtures): a read-back past it never arrived.
-        windowed = bool(n) and 0 < (p.get("received") or 0) < n
+        windowed = bool(n) and 0 < (p.get("received") or 0) < n and p.get("fillMs") is not None
         missing = lambda b: windowed and b.get("error") == "never arrived"
         bad = (p.get("inexact") or 0) > 0 or any((b.get("error") and not missing(b)) or (b.get("worst") or 0) > 0 for b in reads)
         whole = n and p.get("exact") == p.get("received") and (windowed or p.get("received") == n) and reads

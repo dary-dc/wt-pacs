@@ -115,7 +115,7 @@ fi
 sample_start() {
   local file=$1
   if [[ -n ${SIM:-} ]]; then
-    { while :; do ps -axo pid=,rss=,comm= | awk -v t="$(date +%s)" '/WebKit|Shell.app|MobileSafari/ {p = $1; b = $2 * 1024; $1 = $2 = ""; sub(/^ +/, ""); print t, p, b, $0}'; sleep 1; done; } >"$file.tsv" &
+    { while :; do ps -ww -axo pid=,rss=,comm= | awk -v t="$(date +%s)" '/WebKit|Shell.app|MobileSafari/ {p = $1; b = $2 * 1024; $1 = $2 = ""; sub(/^ +/, ""); print t, p, b, $0}'; sleep 1; done; } >"$file.tsv" &
   else
     # A background job of a script ignores SIGINT, which is how xctrace is stopped: given back before the exec.
     perl -e '$SIG{INT} = "DEFAULT"; exec @ARGV' xcrun xctrace record --device "$D" --template 'Activity Monitor' --all-processes \
@@ -149,7 +149,7 @@ wait_for() {
 fault() {
   local t=$1 pid
   if [[ $FAULT == stall ]]; then wait_for "$t" stepping 240 || true; sleep 1; else wait_for "$t" hello 120 || true; sleep 3; fi
-  pid=$(ps -axo pid=,rss=,comm= | awk '/WebKit.WebContent/ {print $2, $1}' | sort -n | tail -1 | cut -d' ' -f2)
+  pid=$(ps -ww -axo pid=,rss=,comm= | awk '/WebKit.WebContent/ {print $2, $1}' | sort -n | tail -1 | cut -d' ' -f2)
   [[ -n $pid ]] || { echo "fault: no web process" >&2; return; }
   case $FAULT in
     stall) kill -STOP "$pid"; sleep 25; kill -CONT "$pid" ;;

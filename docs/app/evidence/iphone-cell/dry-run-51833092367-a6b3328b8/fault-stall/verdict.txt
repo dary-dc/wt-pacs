@@ -1,0 +1,9 @@
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | – | 576 | 1023 | – | – |  |
+| dbts_a1 | 1 | app | steps | 2 | 281 | 759 | 26.0 | 25.13 |  |
+| dbts_a1 | 1 | safari | fill | – | 706 | 1533 | – | – |  |
+| dbts_a1 | 1 | safari | steps | 2 | 324 | 1278 | 23.3 | 25.20 |  |
+row 2 holds: 1 visit(s) of the app; Safari 1
+verdict: row 2, a freeze at steps or at the return: K refuted; U next

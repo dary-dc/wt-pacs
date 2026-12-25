@@ -1,0 +1,2 @@
+fault kill on pid 60374
+fault kill on pid 63554

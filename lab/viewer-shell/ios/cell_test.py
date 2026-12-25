@@ -98,9 +98,15 @@ class Reader(unittest.TestCase):
         page["readbacks"][1] = {"i": 28, "error": "never arrived"}
         self.assertTrue(Sitting(fill={"app": page}).verdict().startswith("verdict: row 4,"))
 
+    def test_a_fill_stopped_short_is_not_a_window(self):
+        """25 of 56 received, all exact, the fill never ended: painted ≠ decoded, not the page's window."""
+        page = {"n": 56, "received": 25, "exact": 25, "inexact": 0,
+                "readbacks": [{"i": 0, "worst": 0}, {"i": 28, "error": "never arrived"}, {"i": 55, "error": "never arrived"}]}
+        self.assertTrue(Sitting(fill={"app": page}).verdict().startswith("verdict: row 4,"))
+
     def test_a_window_short_of_the_series_is_exact(self):
         """A fill that holds 9 of 53 frames, each exact, its read-backs past the window never arrived: exact."""
-        page = {"n": 53, "received": 9, "exact": 9, "inexact": 0,
+        page = {"n": 53, "received": 9, "exact": 9, "inexact": 0, "fillMs": 4797,
                 "readbacks": [{"i": 0, "worst": 0}, {"i": 26, "error": "never arrived"}, {"i": 52, "error": "never arrived"}]}
         self.assertTrue(Sitting(fill={"app": page, "safari": page}).verdict().startswith("verdict: row 7,"))
 
