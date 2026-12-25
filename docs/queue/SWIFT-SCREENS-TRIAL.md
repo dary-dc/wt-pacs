@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 13:47 UTC
-heartbeat: 2026-12-25 13:50 UTC
+heartbeat: 2026-12-25 13:53 UTC
 by: FCQtZ5Dg
 outputs: claude/swift-screens-trial
 
 ## Resume
 
+2026-12-25 13:53 UTC: c7e4e3d60: lab/swift-app, swift-app.yml, protocol page pushed; CI run on push; next: read the run (gh api actions runs for branch), fix the build if red, then the side-by-side counts
 2026-12-25 13:50 UTC: Branch claude/swift-screens-trial from release-v0 2b7610d05, nothing yet; next: lab/swift-app (Rust C ABI crate over compose-app-core, SwiftUI app, build.sh), workflow swift-app.yml, evidence page docs/native/evidence/swift-app.md pushed before the counted run
 2026-12-25 13:47 UTC: claimed. Next: the brief.
 
