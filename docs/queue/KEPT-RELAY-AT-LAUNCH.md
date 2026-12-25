@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 17:38 UTC
-heartbeat: 2026-12-25 18:39 UTC
+heartbeat: 2026-12-25 18:40 UTC
 by: akLGaEyP
-outputs: claude/app-shell-phone-cell, 400bb0c6a, PR 844
+outputs: claude/app-shell-phone-cell, 273c00677, PR 844
 
 ## Plan
 
@@ -30,3 +30,11 @@ The brief's own plan, made concrete (simplest first):
 2026-12-25 17:38 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `claude/app-shell-phone-cell` 273c00677 (code faa0c1e09), draft PR 844 into `claude/release-v0`; not merged.
+* Fix: `lab/app-client-cost/kept-relay.patch` (5 lines against `63d2333c8`, the diff in full): `Carrier` dials the launch extra `relay`, default `Carrier.RELAY` (the emulator's address). CI applies it to the kept checkout and builds the kit's page kept with its default set to `ws://192.0.2.1:47100/` (serves nobody), so it works only through the extra. `run.sh` passes `ws://127.0.0.1:47100/` (its `adb reverse`; `KEPT_RELAY=` another) and stops at a page-kept visit whose relay saw no session. The shell's own tree takes the same extra (`lab/viewer-shell/android/run.sh` passes it).
+* Checked (*measured*, behaviour only, run 51823578306 at `faa0c1e09`, Android 16 x86_64 emulator, one round per series): every page-kept visit recorded `relay ws://127.0.0.1:47100/` and a relay session, 6 of 6 visits exact, no kill. Mutant (extra dropped): relay log empty, run.sh stopped at round 1's page-kept visit with "never reached its relay", no row, about 90 s. Rows, relay logs and sums in `docs/app/evidence/client-cost-emulated/relay-at-launch-51823578306-faa0c1e09/`.
+* Same kind in the kit: `Carrier.kt` l. 131 `ws://10.0.2.2:47100/` in both trees (the kept one fixed; the shell's kit APKs use the `ws` and fallback links, which never build a `Carrier`; its tree fixed anyway). Compose at `91cd4ac4e`: no hard-coded host (its server comes from `visit.json`, `ADDR`). No emulator- or runner-only path in any APK's sources or bundled site. Cleartext: the kept manifest's `usesCleartextTraffic="true"`.
+* Docs corrected in place: `client-cost-emulated.md` §On a phone items 1 and 3, its dry run section; `viewer-in-app-shell.md` the kit's run and sums (`kept-dbts_a1.apk` `e4794641…`, `kept-dbts_b_max.apk` `8acfb16a…`); plan page A3's Ready when.
+* Gate: CI's gate green on 400bb0c6a (run 51825044348); the local gate stops at its prerequisites (no wasm-pack here, nothing installed). Line docs within size merged onto `claude/release-v0`.
+For the owner, in plain words: the phone test of the app's memory could not run because the test app was hard-wired to an address that only exists inside the emulator. Now the address is handed to the app when it starts, and the script stops at once if the app cannot reach it, instead of quietly writing an empty result. On the emulator the fixed kit worked through the same cable route a phone uses. Sitting A's A3 can start again from round 1 with the new kit (run 51823578306) once KEPT-RELAY-AT-LAUNCH-REVIEW passes.
