@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 01:42 UTC
+heartbeat: 2026-12-25 02:03 UTC
 by: pe3iKSnZ
-outputs: claude/app-features-by-route, 1ac5d469f
+outputs: claude/app-features-by-route, cb0f0c507
 
 ## Resume
 
+2026-12-25 02:03 UTC: 02:05 results 2, 3 written (run 51702958574); listed-origin arm pre-registered and pushed; next: its run's artifact into probe/<run>/, a dated Results section, then §7/§3 cells, line doc, follow-up rows
 2026-12-25 01:42 UTC: 02:00 run 51702958574 in progress (1ac5d469f); waiting; then artifacts into docs/app/evidence/features-by-route/probe/51702958574/, §Results 2 and 3, follow-up row for items 11 and 13
 2026-12-25 01:37 UTC: 01:50 counted run 51702958574 (1ac5d469f, protocols 2, 3; earlier ones cancelled as superseded setup); app-features-probe 51701987892 (40623f45b) left running as the ios.sh refactor's check; next: artifacts, results
 2026-12-25 01:36 UTC: 01:47 setup run 51701988023 failed to build (TCP_USER_TIMEOUT on macOS), fixed 5f1cca602, amendment in probe.md; counted run 51702851164 (protocols 2, 3); next: its artifact into probe/51702851164/, results; follow-up row for items 11, 13
