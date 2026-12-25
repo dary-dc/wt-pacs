@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 15:38 UTC
-heartbeat: 2026-12-25 15:42 UTC
+heartbeat: 2026-12-25 15:43 UTC
 by: TLoqQZXd
-outputs: claude/release-gather-9 114d75d28
+outputs: claude/release-gather-9 d53dae568
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: each test red without its change, gate green at the tip.
 
 ## Resume
 
+2026-12-25 15:43 UTC: all five merged on claude/release-gather-9 d53dae568; 877 touches no client/server/common/deploy file. Next: without-change checks for 872, 858, 827; line docs over size (client, release, native); gate.
 2026-12-25 15:42 UTC: 872, 858, 839 (+72c082e7f) merged on claude/release-gather-9 114d75d28 from d6cd8154b; 839's 4 depth tests fail with its code reversed. Next: 827, 877 merges; 872/858/827 without-change checks; gate.
 2026-12-25 15:38 UTC: claimed. Next: the brief.
 
