@@ -154,6 +154,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-SHELL-WEBSOCKET-FALLBACK-REVIEW (appended by APP-SHELL-PHONE-CELL-FIX, 12-25) | 12-25 01:30 | APP-SHELL-WEBSOCKET-FALLBACK done; APP-SHELL-PHONE-CELL-FIX-REVIEW done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-SHELL-PHONE-CELL-FIX-2 (appended by APP-SHELL-PHONE-CELL-FIX-REVIEW, 12-25: B1 the plan's A3 lower bound 2.12 × against the page's 2.05 ×, M1 the `am_kill` by pid untested) | 12-25 02:45 | — | `claude/app-shell-phone-cell`, PR 844 updated; the plan on `claude/work-ledger` | 12-28 12:00 |
 | APP-SHELL-PHONE-CELL-FIX-2-REVIEW (appended by APP-SHELL-PHONE-CELL-FIX-REVIEW, 12-25) | 12-25 02:45 | APP-SHELL-PHONE-CELL-FIX-2 done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-SHELL-WEBSOCKET-FALLBACK-FIX (appended by APP-SHELL-WEBSOCKET-FALLBACK-REVIEW, 12-25: B1 the plan's A5 and the page's A5 commands still name the shell's `ws` form) | 12-25 05:45 | — | the plan on `claude/work-ledger`; `claude/app-shell-phone-cell`, PR 844 updated | 12-28 12:00 |
+| APP-SHELL-WEBSOCKET-FALLBACK-FIX-REVIEW (appended by APP-SHELL-WEBSOCKET-FALLBACK-REVIEW, 12-25) | 12-25 05:45 | APP-SHELL-WEBSOCKET-FALLBACK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 12-24: sitting N's reconnect arm is not the version that would ship) | 12-24 20:35 | — | `claude/native-first-version-phone-arm` from `claude/native-shared-switch-parts`: arm `F` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-shared-switch-parts` | 12-28 12:00 |
 | NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW (appended by PHONE-PLAN-NATIVE, 12-24) | 12-24 20:35 | NATIVE-FIRST-VERSION-PHONE-ARM done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-KEEP-ALIVE-ARM (appended by NATIVE-FIRST-VERSION-PHONE-ARM-REVIEW, 12-24: sitting N's keep-alive arm, and `F` is `D1`) | 12-24 21:20 | — | `claude/native-keep-alive-arm` from `claude/native-first-version-phone-arm`: arm `E-os-ka` in `phone.py`, the client for the phone from CI; draft PR into `claude/native-first-version-phone-arm` | 12-28 12:00 |
@@ -7316,6 +7318,26 @@ Ends with the plain-prose explanation.
 
 Blind, §Reviews: B1 and M1 closed against the findings; the plan's A3 and the page give one outcome for every result; the
 new test mutated; nothing else changed; ends "ready to merge: branch, commit" or fix rows.
+
+### APP-SHELL-WEBSOCKET-FALLBACK-FIX (appended by APP-SHELL-WEBSOCKET-FALLBACK-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/APP-SHELL-WEBSOCKET-FALLBACK-REVIEW/findings.md`): B1, the fallback row's step (4) undone: the plan's
+A5 (`docs/queue/PHONE-PLAN-NATIVE/page.md`) still reads "*Form:* the shell as in A1" and its *Not checked* asks whether
+the shell falls back at all; the viewer page's A5 command block (`docs/native/evidence/viewer-in-app-shell.md` §A network
+that drops UDP, first `bash` block) still runs the `ws` APK and `sessions.py` on the relay's log, which with
+`udp_dropped.sh`'s new default sits the failing form. m1 to m3 there, none blocks.
+*Plan, simplest first.* (1) The plan's A5 corrected in place, dated: *Form* the shell's fallback form
+(`viewer-in-app-shell.md` §The fallback form), its APK built at the sitting with `SERVER_HOST` the laptop's Wi-Fi address,
+the no-rule arm (`DROP=0`) then the rule, 5 visits each; *Not checked* replaced by the emulator's answer (run
+51725595071) with its scope; the minutes restated if the build adds any. (2) The page's first A5 block replaced by a
+pointer to §The fallback form's commands, or marked superseded in place with the date; nothing else moves. (3) m2 and
+m3 said in a clause each on the page, if the row judges them worth it. No code change.
+*Checked by:* the plan and the page give the same commands for A5; ends with the plain-prose explanation.
+
+### APP-SHELL-WEBSOCKET-FALLBACK-FIX-REVIEW
+
+Blind, §Reviews: B1 closed against the findings, the plan's and the page's A5 the same form and commands, nothing else
+changed; ends "ready to merge: branch, commit" or fix rows.
 
 ### NATIVE-FIRST-VERSION-PHONE-ARM (appended by PHONE-PLAN-NATIVE, 2026-12-24)
 
