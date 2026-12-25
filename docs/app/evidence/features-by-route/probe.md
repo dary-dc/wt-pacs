@@ -266,3 +266,57 @@ drops that one call, the WebSocket listener's TCP_USER_TIMEOUT, which no arm her
 Also before any counted run: `wt_server.py` names its ALPN line for what it is ("alpn chosen") and prints
 "handshake completed" when the client's Finished is verified, so a refused certificate (an ALPN line, no completion)
 is told from a refusal after TLS (a completion, then the client's SETTINGS or a close).
+
+## Results 2 and 3: run 51702958574 (`1ac5d469f`), 2026-12-25
+
+*Measured*, raw in [`probe/51702958574/`](probe/51702958574/) (rows, verdict lines, each server's log, the runtime's
+versions). Fixture: a GitHub `macos-26` runner (arm64), Xcode 26.6, the iOS 26.5 runtime (23F77; `WebKit.framework`
+8624.2.5.10.4, `Network.framework` 5812.122.1, Safari 26.5), device type iPhone 16; the four servers on the Mac at
+`probe-host.test`, the run's CA in the simulator's keychain; `series-server` built at `1ac5d469f` with the two
+substitutions above, a fixture of 32 frames of 1 MiB. Every load gave its row (27 of 27, 15 of 15); every cell agrees
+in **3 of 3** rounds (the refusals differ only in their milliseconds). **The pin**: no tag `WebKit-7624.2.5.10.4` is
+published; the quotes of §Protocol 2 re-read at the nearest, `WebKit-7624.2.5.10.5` (`7ec8e37dc577`), stand there
+word for word at 209, 217, 251 and 256 (they were 211, 219, 253, 258 at the newer tag), and the entitlement line at
+624; the "fall through to lockdownModeEnabledBySystem()" comment is the newer tag's only.
+
+| arm | I-app (`probe://`) | I-net (https) | Safari | against the protocol |
+| --- | --- | --- | --- | --- |
+| `aioquic` | refused, `WebTransportError` source `session`, by hashes and by trust | the same | the same | P1 holds |
+| `aioquic-sessions` | ready by hashes, **32 MiB exact**, `getStats` 11 keys | the same | the same | P3: ready, so -07's identifier is enough |
+| `series-server` | refused, by hashes and by trust | ready by hashes, **32 frames exact** | the same as I-net | P4 holds for I-net and Safari, **refuted for I-app** |
+
+**The client's SETTINGS** (P2), the same in each of the 27 connections the two aioquic servers logged but for one
+reserved identifier of random value: `0x1`, `0x7`, `0x33` (H3_DATAGRAM) = 1, **`0xc671706a` = 1** (-07 to -12's
+max-sessions), **`0x14e9cd29` = 1** (-13 and -14's), `0x2b61` = 8388608, `0x2b64` = 100, `0x2b65` = 100; no
+`0x2b603742` (draft -02) and no `0x2c7cf000` (-15). So iOS 26.5's Network.framework speaks both -07 and -13/-14 and
+accepts a server that sends -07's identifier.
+
+**Why `aioquic` is refused** (*measured*, its log): TLS completed in each of the 18 connections ("handshake completed,
+the client's Finished verified", 18 of 18), then the client reset its stream 0 with code 268 (0x10c,
+H3_REQUEST_CANCELLED in RFC 9114) and closed the connection with 0x100 (H3_NO_ERROR); no request reached the server.
+That is the drafts' "MUST NOT send a WebTransport request until it has received the setting" (*derived*: the setting
+missing is the only difference from `aioquic-sessions`, which was ready 9 of 9). The first run's "QUIC and TLS complete"
+now holds by the server's own completion line, for this run.
+
+**Why `series-server` refuses I-app** (*measured*, its log, each of the 3 rounds): "session refused: origin not
+allowed origin="probe://app" authority="probe-host.test:4433"". The product admits, with no `--allow-origin`, only a
+page whose host is the host it dials (`server/src/transport/origin.rs`, `Origins::SameHost`); WebKit sends the app
+scheme's origin, `probe://app`, as the CONNECT's `origin` (the aioquic log's requests, 3 of 3 I-app). A refusal the
+page cannot read: `WebTransportError` with an empty message.
+
+**Lockdown Mode** (§Protocol 3), every route, 3 of 3:
+
+| route | WebAssembly | the module run | WebGL2, canvas and offscreen | `WebTransport`, `VideoDecoder`, `indexedDB` |
+| --- | --- | --- | --- | --- |
+| I-app, I-net, Safari | `object` | 42 | true, true | present |
+| I-app-lockdown, I-net-lockdown | **`undefined`** | — | **false, false** | **all absent** |
+
+Every prediction holds, WebAssembly's included (it was *theory*). With the web view's Lockdown on, the page has no
+WebAssembly, no WebGL2, no WebTransport, no WebCodecs and no IndexedDB.
+
+## Protocol 2, amended 2026-12-25 02:03 UTC, before its run: the app's origin listed
+
+One arm added, the rest rerun as written (a replication): `series-server-listed`, the product's server started with
+`--allow-origin probe://app --allow-origin https://probe-host.test:8443` (udp 4434), the operator's documented way to
+admit a page not on the host it dials. **Predicted** (*theory*): ready and 32 frames exact from I-app, I-net and
+Safari, the origin being the only cause; refuted by a refusal from I-app.
