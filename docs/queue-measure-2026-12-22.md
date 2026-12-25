@@ -1223,6 +1223,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-TRANSPORT-ARMS-REVIEW | 12-25 16:40 | NATIVE-TRANSPORT-ARMS done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE (NATIVE-TRANSPORT-ARMS, 12-25: its step 3, appended as its brief allows) | 12-25 19:30 | — | `claude/native-transport-arms-change` from `claude/release-v0`; a section of `docs/transport/evidence/native-transport-arms.md` (on `claude/native-transport-arms`, PR 900), the protocol first; a draft PR | 12-29 20:00 |
 | NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW | 12-25 19:30 | NATIVE-TRANSPORT-ARMS-CHANGE done | blind, §Reviews; not merged | 12-29 23:00 |
+| SWITCH-CLIENT-KEEP-ON-LOST (appended by NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW, 12-25: B1 the reconnect keeps a frame on a lost Wi-Fi to the 30 s idle timeout) | 12-25 23:55 | — | `claude/switch-client-keep-on-lost` from `claude/release-v0`; a draft PR | 12-29 20:00 |
+| SWITCH-CLIENT-KEEP-ON-LOST-REVIEW (appended by NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW, 12-25) | 12-25 23:55 | SWITCH-CLIENT-KEEP-ON-LOST done | blind, §Reviews; not merged | 12-29 23:00 |
 | NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 12-25: B1 the deploy image, B2 the mutants shown on every arm) | 12-25 20:55 | — | `claude/native-transport-arms`, commits on PR 900 | 12-29 12:00 |
 | NATIVE-TRANSPORT-ARMS-FIX-REVIEW | 12-25 20:55 | NATIVE-TRANSPORT-ARMS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | WIRELESS-COMPUTER-QUIC (the app-routes session, 12-25: what a native QUIC gives a computer on Wi-Fi that a browser's does not) | 12-25 16:40 | — | `claude/wireless-computer-quic` from `claude/release-v0`; one evidence page, theory from what is on file; a draft PR into it | 12-27 20:00 |
@@ -9789,6 +9791,25 @@ where the arm says on must show the difference, or the page says the switch cann
 
 As §Reviews; also check that every platform client is set as its documentation advises for a change of network, and
 name the setting it lacks if it is not.
+
+### SWITCH-CLIENT-KEEP-ON-LOST (appended by NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW, 2026-12-25)
+
+*Plan, simplest first.* From `docs/queue/NATIVE-TRANSPORT-ARMS-CHANGE-REVIEW/findings.md` B1: on the Android emulator,
+Wi-Fi lost with cellular up, `lab/switch-client --mode reconnect --trigger os` made before it broke in 10 of 10 switches,
+kept frame 8 on the dead connection and got it only at quinn's 30 s idle timeout (`native-transport-arms.md` §12.6,
+`rows/counted/`). *Decided:* a change whose old network has lost its default route (the `--standby` case of the README)
+is a loss, not an arrival. Options, simplest first: (1) the trigger reads a loss when the old network's route goes,
+whatever its address list, and a loss breaks before it makes (no `keep`: every owed frame asked on the new
+connection); (2) keep as today but ask a kept frame again on the new connection once the old one is silent past a
+bound; ruled out unless (1) cannot tell a loss from an arrival on the rows on file. The fix removes the case, not adds a
+flag (§Rules of this file). *Checked by:* a lab test that fails at `claude/release-v0`'s tip (Wi-Fi lost with its
+address still listed keeps no frame on the old connection; the fill ends well inside the idle timeout), mutated; the
+existing arrival test (make-before-break while the old address stays) still passing; `native-transport-change.yml`'s
+NQR arm rerun on the row's branch if that workflow is there, else said so; `scripts/gate.sh` (CI did not run, §Rules).
+
+### SWITCH-CLIENT-KEEP-ON-LOST-REVIEW
+
+As §Reviews; the new test fails on the parent and on a mutant, an arrival still makes before it breaks.
 
 ### NATIVE-TRANSPORT-ARMS-FIX (appended by NATIVE-TRANSPORT-ARMS-REVIEW, 2026-12-25)
 
