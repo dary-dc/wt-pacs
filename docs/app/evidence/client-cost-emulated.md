@@ -185,7 +185,9 @@ Chrome is reported; Chrome killed where the page kept was not says the browser h
 
 **What is the arm's** (`costs.py` `arms_own`, *corrected 2026-12-25*): a process whose name starts with the arm's
 prefixes, less every pid already alive in the visit's `before.jsonl`, one sample taken after the force-stops and before
-the launch; a phone in use keeps other apps' web view processes under the same name. **The kill rule** (`costs.py`
+the launch; a phone in use keeps other apps' web view processes under the same name. *Limit* (*theory*, not seen on the
+emulator): another app's web view process started during the visit (a renderer woken by a notification or a widget) is
+not in `before.jsonl` and is counted as the arm's. **The kill rule** (`costs.py`
 `kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the arm, the system's `am_kill`
 of the arm's pid, or of its own package (its main process's name: the web view's processes by pid only), for any reason but a spare renderer let go (`isolated not
 needed`) or the run's own stop (`stop …`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never

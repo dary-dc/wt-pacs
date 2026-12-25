@@ -74,6 +74,11 @@ class Kills(unittest.TestCase):
                   "1766610001.200  1000   700 I am_kill : [0,12,net.app:service,906,empty #17]\n")
         self.assertEqual(len(kills(events, self.SAMPLES, None)), 2)
 
+    def test_an_am_kill_of_the_shells_sampled_web_view_counts(self):
+        """The system's am_kill of a sampled web view pid counts by its pid, though its package is no arm's own."""
+        events = "1766610001.200  1000   700 I am_kill : [0,11,com.web.view:sandboxed_process0:x,906,cached #9]\n"
+        self.assertEqual(len(kills(events, self.SAMPLES, None)), 1)
+
     def test_other_processes_and_spare_renderers_are_not_kills(self):
         """Another package's kill, killinfo of an unsampled pid, a spare renderer let go, or the run's own stop is no kill."""
         events = ("1766610000.100  1000   600 I killinfo: [55,10011,900,800,512000,3]\n"

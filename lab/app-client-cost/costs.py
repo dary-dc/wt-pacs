@@ -42,7 +42,7 @@ def kills(events: str, samples: list, result) -> list:
     A web view's processes are shared by every app, so they count by pid only: §On a phone's kill rule.
     """
     pids = {p["pid"] for s in samples for p in s["procs"]}
-    packages = {p["name"] for s in samples for p in s["procs"] if ":" not in p["name"]}
+    packages = {p["name"] for s in samples for p in s["procs"]}
     found = []
     for line in events.splitlines():
         m = KILL.search(line)
