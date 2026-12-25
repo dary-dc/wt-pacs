@@ -35,7 +35,7 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **Capacitor, Cordova** | — | JSON text, bytes as base64, both ways (*read*) | the page's | **yes**, base64 | **yes**, forced | *XP* §4–5 |
 | **Tauri 2** | none: our Rust is the command | iOS binary over `ipc://`; Android `invoke` JSON text (*read*) | the page's | **yes** | **yes**, forced | *XP* §6 |
 | **N-pl** Kotlin + Compose on Android, Swift on iOS | JNI or UniFFI over JNA's direct mapping (Android); Swift's C import, 0 copies, stable (iOS) | none | `ANativeWindow` in a `SurfaceView`; `CAMetalLayer` | **none** | **no** | *NC* §1–2, §4 |
-| **N-co** Compose Multiplatform | as Android's N-pl; on iOS cinterop (**Beta**) or Kotlin → Swift → UniFFI: two bindings | none | as N-pl; on iOS a second compositor above our layer | **none** | **no** | *NC* §1, *XP* §8 |
+| **N-co** Compose Multiplatform | as Android's N-pl; on iOS cinterop (**Beta**) or Kotlin → Swift → UniFFI, a Kotlin interface the Swift side implements (the trial, *read*; *XP* §8 gave cinterop only, corrected 2026-12-25): two bindings | none | as N-pl; on iOS a second compositor above our layer | **none** | **no** | *NC* §1, *XP* §8 |
 | **N-fl** Flutter | `dart:ffi`, a typed list over our memory; our thread posts | none | a `Texture`: on iOS BGRA8 or 8-bit YUV only (*read*) | **none** | **no**; the root isolate on the main thread | *XP* §2 |
 | **N-rn** React Native | JSI `ArrayBuffer` over our buffer; our thread only by posting to the JS thread | none | a native view our painter draws | **none** | **no**; the JS thread a hop | *XP* §1, *RC* N-rn |
 | **N-ma** .NET MAUI | P/Invoke, `Span<T>` over our memory | none | our own layer in a handler (*theory*) | **none** | **no** | *XP* §3 |

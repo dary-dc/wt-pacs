@@ -474,8 +474,10 @@ reached by cinterop on a C header, and Compose draws with Skia on its own Metal 
 * **(1) A frame with no copy: yes (*read* + *theory*).** The core paints its own surface under Compose: Android's
   `AndroidExternalSurface` (A3), iOS's `UIKitView` whose layer is a `CAMetalLayer`, placed by default "below the Metal
   drawing canvas, with a transparent cut-out" (I4, C13). Or Kotlin reads our buffer in place (A2, I2). Cons: cinterop is
-  Beta and opt-in (C7); on iOS UniFFI's generated Swift is not callable from Kotlin, so the binding is a C header plus
-  cinterop (*theory*). Needs: the native view under the canvas tried once on a simulator (*WA* §5.9: run, no change).
+  Beta and opt-in (C7); on iOS Kotlin does not call UniFFI's generated Swift itself, so the binding is either a C header
+  plus cinterop, or a Kotlin interface the Swift side implements over UniFFI's Swift, as the trial does (`interface Core`,
+  `lab/compose-app/app/src/commonMain/kotlin/net/wtpacs/composeapp/App.kt:17`; `final class SwiftCore: NSObject, Core`,
+  `lab/compose-app/ios/app/App.swift:8`; *read*). *Corrected 2026-12-25:* this gave the C header as the only binding. Needs: the native view under the canvas tried once on a simulator (*WA* §5.9: run, no change).
 * **(2) Our core calling from its own thread: yes (source/read).** Android: after `AttachCurrentThread` (C1). iOS: each
   C-to-Kotlin bridge initialises the runtime for the calling thread (C9, C10). Compose's drawing stays on the main
   thread (C12), so UI state hops there (*theory*).
