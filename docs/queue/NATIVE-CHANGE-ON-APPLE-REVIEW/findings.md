@@ -13,8 +13,8 @@ here from the committed rows), **derived**, **theory**.
   (downloaded and `diff -r`'d). 28 rounds a runner, 6 a cell an arm plus 2 checks an arm, in `drive.py`'s seed-1225 order.
 * **Numbers recomputed** (*measured*, from the per-round TSVs): controls 12/12 `done` 64/64, 1 connection,
   `sent_per_needed` 1.024 on both runners; every `loss` round and check `timeout`, 17/64 (macos-15 round 0: 18/64),
-  1.026, 1 connection; send errors 61, 65 or 92 a round; 0 monitor lines after the cut in 32 of 32 `loss` rounds per
-  the TSVs (the page's "0 of 48" counts the three monitors over 16 heard rounds: right).
+  1.026, 1 connection; send errors 61, 65 or 92 a round; no monitor line after the cut in any of the 24 `loss`
+  rounds that ran the monitor (12 a runner) nor, of course, the 8 checks. The page's "0 of 48" matches no count (m6).
 * **Code.** `cargo test` in `lab/switch-client/` on Linux: 28 passed. Mutant `first_held` taking the first source
   unchecked: killed by both new tests. Mutant dropping `on_os_word` from `Signal::Monitor`: **survives** (m1).
   The macOS-only parts (`monitor.swift`, the `cfg` split) are not buildable here; CI's job built them.
@@ -49,6 +49,8 @@ of 32 rounds; its 92.6–113.2 ms from the cut is the 100 ms pace, not the OS's 
 * **m3 (doc).** A second run of the job (51828979322 at `ba25409f9`, the results commit) is not named; it gives the
   same counts on every cell of both runners (*measured* here). One line under Results.
 * **m4 (result).** The row's Result says CI did not run beyond the row's job; `gate` ran green on `4c498a1b2`.
+* **m6 (doc).** Results' "(0 of 48 `loss` rounds)" is 24 rounds with the monitor, 72 monitor-rounds; the cells'
+  "0 of 6" are right. One word to correct.
 * **m5 (noted on the page already).** The check (monitor dropped) is vacuous when no monitor speaks; the amendment
   foresaw that the counted run would land on the third outcome once the void run showed the monitor blind to `feth`.
 
