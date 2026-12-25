@@ -145,9 +145,10 @@ task ever waits on the disk; queue row 258 (EXECGAP) is drafted to time both.
 ## Lab only
 
 Off in a deployment, and documented where they are measured: the `lab-frame-cache` feature
-(`LAB_FRAME_CACHE_BYTES`). Six flags exist only in a build with the `lab-levers` feature
+(`LAB_FRAME_CACHE_BYTES`). Seven flags exist only in a build with the `lab-levers` feature
 (`cargo build -p series-server --features lab-levers`, as every rig that passes one does), and a default build
-refuses them: `--force-pool-reads` (every read a miss), `--segmentation-offload false` (netem drops datagrams,
+refuses them: `--force-pool-reads` (every read a miss), `--hold-sessions` (a dial that never settles),
+`--segmentation-offload false` (netem drops datagrams,
 not GSO batches), `--send-window-follows-cwnd`,
 `--advise-tile-names` (an arm of `docs/adr/disk-access.md` §9, not adopted), and
 `--send-window-bytes` and `--initial-rtt-ms`, quinn's defaults in a deployment ([`docs/defaults.md`](../docs/defaults.md)). Their wiring is `transport/lab_levers.rs`;

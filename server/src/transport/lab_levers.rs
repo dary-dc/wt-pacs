@@ -25,9 +25,6 @@ pub struct LabLevers {
     /// Lab only: row 259's arm T1, one `WILLNEED` per tile name past the slots. docs/adr/disk-access.md §9
     #[arg(long, default_value_t = false)]
     pub advise_tile_names: bool,
-    /// Lab only: an ask during a fill is served next and the fill resumes behind it. docs/client/evidence/ask-during-a-fill.md
-    #[arg(long, default_value_t = false)]
-    pub fill_resumes_after_asks: bool,
     /// Lab only: the QUIC send window per connection, unacknowledged data held; quinn's own is 10 MB. docs/defaults.md
     #[arg(long, value_name = "BYTES")]
     pub send_window_bytes: Option<u64>,
@@ -44,7 +41,6 @@ impl Default for LabLevers {
             segmentation_offload: true,
             send_window_follows_cwnd: false,
             advise_tile_names: false,
-            fill_resumes_after_asks: false,
             send_window_bytes: None,
             initial_rtt_ms: None,
         }
@@ -65,7 +61,6 @@ impl LabLevers {
             sessions.lab.cwnd_follows = true;
         }
         sessions.lab.advise_tile_names = self.advise_tile_names;
-        sessions.lab.fill_resumes = self.fill_resumes_after_asks;
         sessions
     }
 
@@ -82,7 +77,6 @@ impl LabLevers {
 pub(crate) struct SessionLevers {
     pub(crate) advise_tile_names: bool,
     pub(crate) cwnd_follows: bool,
-    pub(crate) fill_resumes: bool,
 }
 
 impl SessionLevers {
@@ -122,9 +116,6 @@ pub(super) fn apply(mut config: ServeConfig) -> ServeConfig {
     }
     if lab.advise_tile_names {
         warn!("--advise-tile-names: tile names past the slots are advised; this is a lab flag, not a deployment one");
-    }
-    if lab.fill_resumes_after_asks {
-        warn!("--fill-resumes-after-asks: an ask no longer ends a fill; a lab flag, not a deployment one");
     }
     if let Some(bytes) = lab.send_window_bytes {
         warn!(bytes, "--send-window-bytes: a lab flag, not a deployment one");

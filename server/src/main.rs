@@ -126,7 +126,7 @@ mod tests {
         let flags = [
             &["--force-pool-reads"][..], &["--hold-sessions"], &["--segmentation-offload", "false"],
             &["--send-window-follows-cwnd"],
-            &["--advise-tile-names"], &["--fill-resumes-after-asks"],
+            &["--advise-tile-names"],
             &["--send-window-bytes", "1"], &["--initial-rtt-ms", "5"],
         ];
         for flag in flags {
@@ -153,7 +153,7 @@ mod tests {
         let flags = [
             "--force-pool-reads", "--hold-sessions", "--segmentation-offload", "false",
             "--send-window-follows-cwnd",
-            "--advise-tile-names", "--fill-resumes-after-asks",
+            "--advise-tile-names",
             "--send-window-bytes", "1", "--initial-rtt-ms", "5",
         ];
         let lab = LabLevers {
@@ -162,7 +162,6 @@ mod tests {
             segmentation_offload: false,
             send_window_follows_cwnd: true,
             advise_tile_names: true,
-            fill_resumes_after_asks: true,
             send_window_bytes: Some(1),
             initial_rtt_ms: Some(5),
         };
