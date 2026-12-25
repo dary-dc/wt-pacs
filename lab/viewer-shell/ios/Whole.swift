@@ -111,7 +111,7 @@ final class Whole: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     let layer = picture.layer as! CAMetalLayer
     var error: UnsafeMutablePointer<CChar>?
     painter = app_painter_open(Unmanaged.passUnretained(layer).toOpaque(), 1, 1, Double(picture.contentScaleFactor), "", "", "{}", &error)
-    opened = painter == nil ? ["error": text(error) ?? NSNull()] : ["scale": picture.contentScaleFactor]
+    opened = painter == nil ? ["error": text(error) ?? "no reason given"] : ["scale": picture.contentScaleFactor]
     note("painter \(painter == nil ? "failed" : "open")")
   }
 
