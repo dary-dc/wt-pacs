@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 22:35 UTC
-heartbeat: 2026-12-25 22:37 UTC
+heartbeat: 2026-12-25 22:42 UTC
 by: cHaWvAoV
-outputs: (none yet)
+outputs: claude/work-ledger docs/queue/IPHONE-CELL-KIT-FIX-REVIEW/findings.md; reviewed claude/iphone-cell-kit 1a3e83584, PR 896; ready to merge, not merged
 
 ## Plan
 
@@ -20,3 +20,12 @@ Blind review of IPHONE-CELL-KIT-FIX (PR 896, `claude/iphone-cell-kit` 1a3e83584 
 2026-12-25 22:35 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25, blind review of IPHONE-CELL-KIT-FIX (PR 896, `claude/iphone-cell-kit` 1a3e83584 against 388078c0f): no blocker. ready to merge: claude/iphone-cell-kit, 1a3e83584 (not merged here). Findings: `docs/queue/IPHONE-CELL-KIT-FIX-REVIEW/findings.md`.
+* B3 closed: a kill before the hello is row 1; 32 tests pass; this review's own 31 mutants, 24 killed, every survivor the first review named now killed (kill (c), the voids, the return's frame, the 20 s paint, the page's process, the ratio's series, the four bounds).
+* B1 closed: rows 5–8 not read on a non-phone row (mutated); every committed run re-read at the tip prints no row 5–8 and rows 1, 2, 4 still reached; no step needs a phone or a Mac at hand; no paid step; the free trial only on the owner's word.
+* B2 closed: made-up A (kill), B (1.7 ×), C (650 ms) reach rows 1, 6, 5, each "iOS goes to no page, or waits for WebKit", as decision.md §4 says; U only as a marked theory line; no bound moved.
+* CI run 51843741653 at the fix's code (500455b8e) green, faults step green; the later two commits are docs only. Lab gate OK on the scratch merge onto claude/app-shell-phone-cell (quick, no browser); CI's gate did not run (PR into a non-release branch). Nothing outside cell.py, cell_test.py and docs changed.
+* Minors m1–m4 for the gathering row: the 500 ms decode bound, a missing return and the B2 wording untested; a dead `or 1 in found` clause; a simulator's kill or freeze printed as "K refuted … for this phone"; two stale phone-and-Mac sentences (line doc, §Fixtures).
+In plain words: the fix does what the review asked. The reader now counts a kill however early it comes, says nothing about speed or memory when it runs on a simulator, and each outcome now points where the design decision says. Nothing in the kit needs a phone or a Mac in your hands.
+Owner: the open asks of the fix stand: whether to open a free cloud trial (your account), and whether to delete the untried phone path.
