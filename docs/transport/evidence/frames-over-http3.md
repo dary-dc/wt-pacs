@@ -377,3 +377,79 @@ to measure, on the phone, before anything is built into the product. That test i
 (§The phone cell): about an hour to an hour and a quarter and under 90 MB of mobile data, the phone's settings put back. Tried four times on the
 emulator, the tools ran every try; there the switch costs a reader almost nothing, so only the phone can say whether the
 new path beats the quick reconnect, and with 8 rounds only if it beats it by about half a second or more.
+
+## The phone cell in the app's web view (pre-registered 2026-12-25, before any run)
+
+*Written with its tools by the session that built them, which runs no phone; protocol only. The dry run at its end is
+the tools' check on the emulator, not a result.*
+
+**The decision.** The page's own HTTP/3 `fetch` (K-e) against its own WebTransport re-dialling at its best (K-f), in an
+app's web view with no link to a native part, on the S23 (`docs/app/evidence/routes-without-a-link.md` §6 on
+`claude/app-routes-without-link`, its holds and refuted as written there). The reading is §The phone cell's `trial`:
+
+| `trial`'s `verdict` | §6 reads | leads to (§6) |
+| --- | --- | --- |
+| `holds` | holds | "Android has a page with no link and no part that keeps a moved fill"; what the link and the native part still buy is read against `native-migration.md` §5.3's native arms in the same sitting |
+| `refuted: the fill died or fell back at most drops` | refuted | "the second door buys nothing; the no-link page route is K-f, re-dialling as the browser"; the choice is the page kept with its link against no web view |
+| `refuted: not shorter than the best WebTransport arm in most rounds` | refuted | the same |
+| `not decided at this n` | neither | no route chosen on this evidence: the gain at the drop is below what 8 rounds resolve (§The phone cell) |
+
+**What changes from §The phone cell, and nothing else.** Arms, the Williams square, switches, rounds, void tries and
+drops, the wait for cellular and the held stop, the server and its series, the mobile data and minutes, and `trial`'s
+reading are §The phone cell's, unchanged. Changed:
+
+* the page opens in the app shell probe's web view (`lab/devices/app-shell-probe`, `app-shell-options.md` §9.4's
+  probe, its `cleartextAllowed` debug build), in Chrome's place: one activity holding one `WebView`, JavaScript on,
+  a plain `WebViewClient`, its DevTools turned on by the app;
+* each try's URL reaches the app by a VIEW intent to that activity, and its end loads `about:blank`: the web view and
+  its network stack are kept across tries, as Chrome's process is kept across tabs;
+* the `GET` path's origin is handed to the web view by `Profile#preferQuicFor` (below) at the app's start, in place of
+  `--origin-to-force-quic-on`: on the phone no flags file and no debug app are written.
+
+**How the web view reaches the `GET` path over QUIC without a flag** (*read* 2026-12-25 in Chromium's `main` at
+`e6a4439fb6`, version 162.0.8238.0, its branch heads where named, and androidx.webkit 1.19.0-alpha04's sources):
+
+1. **A flag: not on a stock phone.** `android_webview/docs/commandline-flags.md`: "this guide only applies to
+   userdebug/eng devices and emulators. Most users and app developers **do not** have debuggable devices, and therefore
+   cannot follow this guide. If you need to toggle flags on production Android devices, you can use [WebView
+   DevTools](developer-ui.md)." That UI offers only `ProductionSupportedFlagList.java`'s entries, and none of its
+   command-line switches forces QUIC on an origin (its QUIC entries are features of the stack, such as port migration).
+2. **The door's `Alt-Svc`: not built.** It needs a TCP door at the origin; the lab path has none (§The phone cell's
+   fixtures).
+3. **`Profile#preferQuicFor`: on a stock phone whose web view is 143 or newer.** androidx.webkit's Javadoc: "Advises
+   that the given origins support the QUIC protocol and that WebView should use that to connect to them. [...] Calling
+   this API tells WebView to prefer HTTP3 connections for these origins." It needs the feature `ADD_QUIC_HINTS_V1`, is
+   marked `@ExperimentalAddQuicHints`, and was `addQuicHints` before (deprecated, "There is no difference in
+   functionality"). In the web view, `services/network/network_context.cc` `NetworkContext::AddQuicHints` gives the
+   origin a QUIC alternative service at its own port that never expires: "By passing in an empty host, the origin's
+   host will be used", `net::AlternativeService alternative_service(net::NextProto::kProtoQUIC, "", origin.port());`,
+   set with `base::Time::Max()`. With nothing on TCP at that port, the TCP attempt's failure is dropped while the QUIC
+   one runs (`net/http/http_stream_factory_job_controller.cc` `OnStreamFailed`: "Hey, we've got other jobs! Maybe one
+   of them will succeed, let's just ignore this failure."). Its kill switch, `kWebViewAddQuicHints`, is
+   `FEATURE_ENABLED_BY_DEFAULT` (`android_webview/common/aw_features.cc`). The web view lists `ADD_QUIC_HINTS_V1` among
+   its supported features from branch 7499 (M143) on and not at 7444 (M142)
+   (`support_lib_glue/SupportLibWebViewChromiumFactory.java` at each branch head).
+
+So the web view's first `GET` goes over QUIC with no flag and no door (*theory* until the reach check passes); its
+migration is the stack's own: `kMigrateSessionsOnNetworkChangeV2` is enabled by default on Android
+(`net/base/features.cc`), and the web view registers Chromium's network-change notifier while a web view lives
+(`AwNetworkChangeNotifierRegistrationPolicy.java`). The web view's own network settings read there: a QUIC idle timeout
+of 300 s and the platform's certificate verifier (Chrome Root Store off). A phone's field-trial seed may change any of
+this; it is not readable here.
+
+**Predictions** (*theory*). §The phone cell's, unchanged: the same stack, the same migration default. If the fill dies
+at most drops in the web view while it moved in Chrome on the emulator (§Results), the difference is the web view's
+configuration or its seed: a net log (WebView DevTools' `net-log` flag) would show which.
+
+**Fixtures.** §The phone cell's, with: the S23's web view provider, its package and version written to `browser.txt`
+with the app's facts (the hint's outcome among them); the probe built at the commit the review passes, where `adb`
+reaches the phone (`lab/devices/app-shell-probe/README.md` §Build). Chrome is not used.
+
+**Commands.** On the host, as §The phone cell. On the laptop, the probe installed:
+`APP=net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity CLOCK_CMD=<prints the host's clock in ms>
+lab/session-survival/fetch_fill_phone.sh <out> transport.json "$(cat get-origin.txt)"`. With `APP` it starts the app at
+`about:blank` with the origin as the hint, and stops before any round unless the app logs the hint `added`; then the
+reach check and the rounds as §The phone cell, and `handover.py trial` after.
+
+**Limits.** §The phone cell's, and: the probe's web view is a plain one, not the shell the product would ship; the hint
+API is an alpha's, experimental, and may change; one origin hinted.
