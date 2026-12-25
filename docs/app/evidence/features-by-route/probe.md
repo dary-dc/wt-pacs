@@ -625,3 +625,54 @@ two seconds, once. One press was ignored: the viewer did not yet listen to the k
 its own store, a fault of ours on every browser, now fixed in the viewer. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
 Safari on those cloud Macs, not about iPhones. This says how the app behaves, not how fast a real iPhone is: the check
 on a real phone that you already have planned (open the viewer, press the right arrow a few times) still decides it.
+
+## Protocol 6, the slice slider and the insets on WebView 120 (§6 item 13): pre-registered 2026-12-25 04:45 UTC, by the session that runs it
+
+*Decision*: whether the floor's two named costs show on a real WebView below 124 and below 135
+(`features-by-route.md` C8, C9, n36). If they show, the costs named in §In short stand as written, now *measured* on an
+emulator; if the slider drags on 120, C8's cost is withdrawn; if the inset is read below 135, C9's is.
+
+*Arms*, the product's viewer (A-net: `https://10.0.2.2:8443/client/viewer/index.html`, `serve.py`) in the app shell probe:
+
+* `wv120`: the `google_apis` `x86_64-VanillaIceCream_r01` image (Android 15 preview, §Item 13), its own WebView
+  (120.0.6099.193 by its APK; the provider's version read by `dumpsys webviewupdate` and the page's user agent first).
+* `wv133`: a stock `google_apis` API 36 image, its own WebView (133.0.6943.137 in run 51687240464; read again).
+* `wv162`: the same API 36 emulator with the Chromium snapshot 1779747's WebView made the provider (162.0.8232.0 in
+  that run; read again). *Differs from the brief*: the brief's control is "a stock API 36 image's WebView (135 or
+  later)"; the stock one is 133, which is a control for C8 (≥124) but not for C9 (<135), so the snapshot is the
+  control above 135 and the stock one is kept as a third arm, below 135 on a released Android.
+
+*Each load* (a fresh process, the app force-stopped): the page posts its state to `serve.py` at each change, read
+every 250 ms (`slider-probe.js`: the slider's box, `value`, `max`, its computed `writing-mode`,
+`env(safe-area-inset-bottom)` as a fixed element's height, the bar's box when shown, the last `pointerdown`'s place).
+One tap at the screen's centre maps CSS px to the screen's (and shows the bar). Then, by `adb shell input swipe`, 600 ms each:
+
+1. along the slider at its centre line, from 10 % to 90 % of its height: `v90`; then from 10 % to 30 %: `v30`;
+2. on the picture at 40 % of its width, from 35 % to 55 % of the view's height: `vp`;
+3. a second load in an edge-to-edge shell (the probe's `edge` extra: `setDecorFitsSystemWindows(false)`, the view not
+   inset), one tap at the centre: the inset and the bar's bottom against the view's height.
+
+A screenshot before 1, after 1, after 2 and after 3.
+
+*Cells, each decided per arm, all three rounds agreeing* (else **neither**, reported as it is):
+
+* **Slider drags along the series**: `|v90 − v30| ≥ 0.4 × max`. *Theory* (MDN: `writing-mode` turns a range upright
+  from 124): fails on `wv120`, passes on `wv133` and `wv162`. Refuted by a pass on `wv120` or a fail on a control.
+* **The picture steps the slices**: `|vp − v30| ≥ 5`. *Theory* (`touch.js`, 8 CSS px a slice): passes on all three.
+* **The inset is read edge to edge**: the inset > 0 in the edge shell. *Theory* (`viewport-fit` in WebView from 135):
+  0 on `wv120` and `wv133`, > 0 on `wv162`; with 0, the bar's bottom sits within 1 CSS px of the view's bottom, under the
+  system's navigation (the screenshot shows whether it is). Refuted by > 0 below 135 or 0 on `wv162`.
+* The screenshots after 1 are read for the slider's form (upright or horizontal); not a numbered cell.
+
+*The run*: workflow `old-webview-slider` (`lab/devices/slider-probe/`), two emulators booted together on one
+`ubuntu-24.04` runner (the preview and API 36); 3 rounds, each round's three arms in an order seeded 20261225 + round;
+the provider set before each `wv133` or `wv162` load. The first run in which every load gives its rows is counted;
+any before it is setup, reported, not counted. If the emulator refuses the preview image, the run stops with its log
+and this section says so.
+
+*Fixtures*: §Protocol 4's series (80 copies of the contract's 16-bit grey frame), `series-server` built for Linux with
+`--allow-origin https://10.0.2.2:8443`, the dial by the leaf's hash, the page's TLS taken by
+`--ignore-certificate-errors`; a Pixel 6 profile for both emulators. *Limits*: behaviour only (§Rules, *CI machines*);
+**a preview OS, not a released Android**: every result here says so; one image for 120, none for 121 to 123
+(122.0.6225.0 on `_r03` is not run); an emulator's touch is `input swipe`'s, not a finger's; swiftshader's paint, not a
+phone's GPU.
