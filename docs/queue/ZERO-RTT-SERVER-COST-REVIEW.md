@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 02:25 UTC
-heartbeat: 2026-12-25 02:25 UTC
+heartbeat: 2026-12-25 02:31 UTC
 by: BxHb9S8T
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Checked by: the server tests on the branch, the mutants, the recomputed table. E
 
 ## Resume
 
+2026-12-25 02:31 UTC: 2026-12-25 03:05 UTC: 5 tests rerun green at 3fc01819f; table recomputed (matches); protocol d75905378 before run; mutants pushed (B survives: only the first 0-RTT message gated). Next: findings.md, fix rows appended to docs/queue-measure-2026-12-22.md, done
 2026-12-25 02:25 UTC: claimed. Next: the brief.
 
 ## Result
