@@ -12,6 +12,8 @@ serve() {
   local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash fallback=()
   # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
   [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
+  # ORIGINS, more origins the server lets in, space-separated: the iPhone cell's (ios/cell.sh).
+  for o in ${ORIGINS:-}; do fallback+=(--allow-origin "$o"); done
   mkdir -p "$out"
   # CERT, a folder with cert.pem and key.pem: the certificate an APK built earlier names by its hash (LINK=fallback).
   if [[ -n ${CERT:-} ]]; then

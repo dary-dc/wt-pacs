@@ -1,5 +1,6 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
-// Launched with `--page <path?query> --visit check|return`; writes what the page reported to Documents/<visit>.json.
+// Launched with `--page <path?query> --visit check|return|cell`; writes what the page reported to Documents/<visit>.json.
+// `cell` (docs/app/evidence/iphone-cell.md): the page runs the visit; `--connect` adds to connect-src, `--report` gets the end of a web process.
 import UIKit
 import WebKit
 
@@ -7,13 +8,13 @@ let site = Bundle.main.resourceURL!.appendingPathComponent("site")
 let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
 /// The headers the product's host sends the viewer (server/dev-server.py), its connect-src naming the loopback relay.
-let headers = [
+let headers: [String: String] = [
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Embedder-Policy": "require-corp",
   "Cross-Origin-Resource-Policy": "same-origin",
   "Content-Security-Policy":
     "default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
-    + "connect-src 'self' ws://127.0.0.1:*; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+    + "connect-src 'self' ws://127.0.0.1:* \(launchArgument("connect") ?? ""); object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
 ]
 
 func launchArgument(_ name: String) -> String? {
@@ -174,7 +175,7 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     note("loaded")
-    if visit == "check" { poll() } else if before == nil { drive() }
+    if visit == "check" { poll() } else if visit == "return" && before == nil { drive() }
   }
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.
@@ -210,7 +211,16 @@ final class Shell: NSObject, WKNavigationDelegate {
     }
   }
 
-  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { note("content process terminated") }
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    note("content process terminated")
+    guard visit == "cell", let report = launchArgument("report").flatMap(URL.init(string:)) else { return }
+    let token = URLComponents(string: native["url"] as! String)?.queryItems?.first { $0.name == "token" }?.value ?? ""
+    var request = URLRequest(url: report)
+    request.httpMethod = "POST"
+    request.httpBody = try! JSONSerialization.data(withJSONObject: ["token": token, "kind": "terminated", "at": Int(Date().timeIntervalSince1970 * 1000)])
+    URLSession.shared.dataTask(with: request).resume()
+    webView.reload()
+  }
 
   func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
     note("navigation failed: \(error)")
