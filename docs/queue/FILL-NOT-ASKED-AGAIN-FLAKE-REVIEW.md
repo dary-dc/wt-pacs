@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 07:13 UTC
-heartbeat: 2026-12-25 07:13 UTC
+heartbeat: 2026-12-25 07:14 UTC
 by: 1hVNcgBu
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their reviews.
 
 ## Resume
 
+2026-12-25 07:14 UTC: 07:14 UTC: read diff, evidence, workflow; counts recomputed from raw rows (2600 old, 800 fixed, 0 red; max pauses 295/80/470 as stated); runs follow their protocol commits. Open: the fixed wait is 3 s total from the served ask, not 3 s of silence, and the fill's total time is in no row. Next: build locally, time the rest of the fill (scratch patch, not committed), redo mutants
 2026-12-25 07:13 UTC: claimed. Next: the brief.
 
 ## Result
