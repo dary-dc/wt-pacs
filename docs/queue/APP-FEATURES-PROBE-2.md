@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 01:18 UTC
-heartbeat: 2026-12-25 02:23 UTC
+heartbeat: 2026-12-25 02:24 UTC
 by: pe3iKSnZ
-outputs: claude/app-features-by-route, 80ced4531
+outputs: claude/app-features-by-route, 80ced4531, PR 838
 
 ## Resume
 
@@ -20,3 +20,12 @@ outputs: claude/app-features-by-route, 80ced4531
 2026-12-25 01:18 UTC: claimed. Next: the brief.
 
 ## Result
+
+WebTransport in WKWebView, iOS 26.5 simulator (runs 51702958574, 51706396155; protocol ebe144246, amended before each run): our series-server carries 32 frames of 1 MiB exactly, by serverCertificateHashes, from I-net, from I-app (probe://) and in Safari, 3 of 3, once the server lists the app scheme's origin; with no --allow-origin it refuses probe://app ("origin not allowed") and the page sees an empty WebTransportError.
+The first run's refusal was the stand-in's: aioquic 1.2.0 sends no max-sessions setting; Network.framework sends draft -07's 0xc671706a and -13's 0x14e9cd29, completes TLS, cancels its request (0x10c) and closes (0x100); aioquic with 0xc671706a added carries 32 MiB everywhere.
+Lockdown Mode (item 12), set on the web view: no WebAssembly, WebGL2, WebTransport, VideoDecoder or IndexedDB, both origins, 3 of 3; the viewer cannot run there on any route that keeps the page.
+WebKit quotes re-read at WebKit-7624.2.5.10.5 (the runtime's WebKit is 8624.2.5.10.4, no such tag published).
+Not run: item 11 (needs its own harness in the shell probe) and item 13 (no x86_64 WebView 120-123 in Chromium's snapshots): WKWEBVIEW-PAINT-STEPS and OLD-WEBVIEW-SLIDER appended with reviews; APP-ORIGIN-LISTED appended (the app origin's row in WIRE.md, no code change).
+Fixtures: macos-26 runner, Xcode 26.6, iOS 26.5 (23F77), iPhone 16, servers on the Mac; behaviour only, no iPhone time, no iOS 27.
+Gate: scripts/gate.sh stops at its prerequisites in this container (no wasm-pack, no wasm32 target: not installed, by the procedure); the line-doc size and comment budget pass on a scratch merge onto claude/app-options; CI's gate did not run. app-features-probe 51706396130 (the ios.sh refactor on the first protocol): Android green, iOS still running at the end, not read.
+Owner: whether an app build starts the server with its scheme's origin listed (the only way I-app works today), and whether readers in Lockdown Mode need a native viewer.
