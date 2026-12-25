@@ -44,7 +44,7 @@ The 10 % band and the saturation rule are cell 1's own (`lab/devices/README.md` 
   and workers: **HTJ2K ties**. The view decodes through WebCodecs in both: **ties**, held more weakly, since the web
   view's media path is not shown to be Chrome's.
 * **Isolated**: the WebView offers the allowlist from 153 ([`viewer-in-app-shell.md`](viewer-in-app-shell.md)
-  §Predictions); one S23 ran WebView 159 (`docs/app/decision.md` §4, on `claude/native-transport-decision`).
+  §Predictions); one S23 ran WebView 159 (`docs/app/decision.md` §4, on `claude/native-transport-decision` at `15ffc0496`).
 * Refuted by a gap or by not isolated.
 
 ## The commands
