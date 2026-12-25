@@ -26,13 +26,16 @@ adb install -r "$KIT/shell.apk" >/dev/null
 
 # By name: `pkill -f` on the folder would match its own shell's command line.
 STOP="pkill -x series-server; pkill -x loopback-relay; true"
-trap 'adb shell "$STOP"; adb shell svc power stayon false || true' EXIT
+HELD=()
+trap 'adb shell "$STOP"; kill "${HELD[@]}" 2>/dev/null || true; adb shell svc power stayon false || true' EXIT
 adb shell "$STOP; rm -rf $DIR && mkdir -p $DIR"
 adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
   "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
 adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
-adb shell "cd $DIR && nohup $DIR/series-server --port 4433 --series $(basename "$SBND") --raw-quic --cert-pem cert.pem --key-pem key.pem \
-  --allow-origin http://127.0.0.1:47200 >server.out 2>server.log </dev/null &"
+# Each held by an `adb shell` of its own on this host: a process left in the background holds the shell open anyway.
+adb shell "cd $DIR && exec $DIR/series-server --port 4433 --series $(basename "$SBND") --raw-quic --cert-pem cert.pem --key-pem key.pem \
+  --allow-origin http://127.0.0.1:47200 >server.out 2>server.log" </dev/null &
+HELD=($!)
 # Waits up to 60 s for the device's file $1 to hold the line starting $2, else shows $3 and fails.
 started() {
   for _ in $(seq 60); do adb shell cat "$1" 2>/dev/null | grep -q "^$2" && return; sleep 1; done
@@ -40,8 +43,9 @@ started() {
   return 1
 }
 started "$DIR/server.out" cert_sha256= "$DIR/server.log"
-adb shell "cd $DIR && nohup $DIR/loopback-relay --server https://127.0.0.1:4433/ --cert-sha256 $hash --listen 127.0.0.1:47100 \
-  >relay.out 2>relay.log </dev/null &"
+adb shell "cd $DIR && exec $DIR/loopback-relay --server https://127.0.0.1:4433/ --cert-sha256 $hash --listen 127.0.0.1:47100 \
+  >relay.out 2>relay.log" </dev/null &
+HELD+=($!)
 started "$DIR/relay.out" ws_url= "$DIR/relay.log"
 adb shell svc power stayon true
 
