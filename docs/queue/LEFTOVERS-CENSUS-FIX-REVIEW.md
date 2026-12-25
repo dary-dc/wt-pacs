@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 02:45 UTC
-heartbeat: 2026-12-25 02:45 UTC
+heartbeat: 2026-12-25 02:49 UTC
 by: 1Bt82xw2
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends "ready to merge: branch, commit" or fix rows appended (blockers only).
 
 ## Resume
 
+2026-12-25 02:49 UTC: 02:58 UTC: plan pushed; B1/B2/M1/m1 claims checked at 2b7610d05 (lines hold; dav1d.h quote holds at 1.5.1 and 1.5.4, the build pins 1.5.4); branch searches rerunning; next: findings.md in the ledger
 2026-12-25 02:45 UTC: claimed. Next: the brief.
 
 ## Result
