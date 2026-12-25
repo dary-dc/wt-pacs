@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:37 UTC
-heartbeat: 2026-12-25 19:39 UTC
+heartbeat: 2026-12-25 19:40 UTC
 by: EGsFQq9T
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or appends fix rows and their reviews.
 
 ## Resume
 
+2026-12-25 19:40 UTC: mutants redone: devtools 6/6 killed; bench_read 4/5 (faster at saturation survives); switches 2/2; viewer_cells Phone 0/4 (no test drives Phone with a package); next: decide fix rows, gate --parts lab, result
 2026-12-25 19:39 UTC: diff read; adb calls listed (features-probe/android.sh hardcodes com.android.chrome with no emulator check); 4 test files pass; next: mutants, simpler form, gate --parts lab, result
 2026-12-25 19:37 UTC: claimed. Next: the brief.
 
