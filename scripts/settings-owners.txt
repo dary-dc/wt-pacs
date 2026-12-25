@@ -1,0 +1,17 @@
+--max-sessions deploy/README.md
+--max-sessions-per-address deploy/README.md
+--max-idle-timeout-ms deploy/README.md
+--stall-after-bytes SIMPLIFY-NOW
+--opening-ask SIMPLIFY-NOW
+--fill-resumes-after-asks SIMPLIFY-NOW
+--hold-sessions SIMPLIFY-NOW
+--advise-tile-names SIMPLIFY-NOW
+threads SIMPLIFY-NOW
+--congestion LAB-FLAGS-OWNED
+--initial-rtt-ms LAB-FLAGS-OWNED
+--initial-window-bytes LAB-FLAGS-OWNED
+--keep-alive-interval-ms LAB-FLAGS-OWNED
+--segmentation-offload LAB-FLAGS-OWNED
+--send-window-bytes LAB-FLAGS-OWNED
+--send-window-follows-cwnd LAB-FLAGS-OWNED
+--raw-quic LAB-FLAGS-OWNED
