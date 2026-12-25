@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:53 UTC
-heartbeat: 2026-12-25 21:54 UTC
+heartbeat: 2026-12-25 21:57 UTC
 by: 1Asq5gwE
-outputs: (none yet)
+outputs: claude/ring-fewer-notices ed95de972
 
 ## Resume
 
+2026-12-25 21:57 UTC: Merged at ed95de972 (pushed): lean Carrier kept, posting from its own thread; contract app-shared 72/72, app-port 75/75 (wasm stubbed in a scratch way). Next: read lib.rs Places/at notices, design the wake-on-sleep journal, protocol page before any counted run.
 2026-12-25 21:54 UTC: Started: branch claude/ring-fewer-notices from app-docs-gather, merging link-ring-lean then link-total-cost (12 files conflict: Carrier.kt, MainActivity.kt, Shell.swift, serve.sh, app-session.ts, contract). Next: resolve, push, then the few-notices ring.
 2026-12-25 21:53 UTC: claimed. Next: the brief.
 
