@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 15:54 UTC
+heartbeat: 2026-12-25 16:21 UTC
 by: XnFJN1bM
-outputs: claude/native-gain-android bc98044c4, draft PR 890
+outputs: claude/native-gain-android f7ecadb3a, draft PR 890
 
 ## Plan
 
@@ -18,6 +18,7 @@ Checked: page pushed before the first counted run; dry run first; counted run 8 
 
 ## Resume
 
+2026-12-25 16:21 UTC: 16:21 UTC: counted run 51806019245 read and written up (10d75d6af); workflow homes fixed for the personal-path check (f7ecadb3a, its run 51813644922 cancelled: no rows from it). Next: the fix row and its review appended to the queue file, gate's lab part on the scratch merge, done.
 2026-12-25 15:54 UTC: 15:54 UTC: counted run 51806019245 (bc98044c4, 8 rounds), its cell step since 15:26, about 50 min. Next: on completion, artifact to docs/app/evidence/native-gain-android/counted-51806019245/ (logcat left out, runner home as ~/), native_gain.py read, results, mechanism, verdict, line doc, done. (Earlier Resume lines' clock times were wrong by about an hour; the heartbeats are right.)
 2026-12-25 15:32 UTC: 17:00 UTC: counted run 51806019245 (bc98044c4, 8 rounds) in its cell step. Next: on completion, artifact to docs/app/evidence/native-gain-android/counted-51806019245/ (logcat left out, runner home as ~/), native_gain.py read, results, mechanism, verdict, line doc, done.
 2026-12-25 15:19 UTC: 16:35 UTC: dry run 51803807421 read (rows dry-1/, 702b8c90f); tools fixed at bc98044c4; counted run (ROUNDS 8, page and predictions at 0af154c22) started on native-gain-android.yml. Next: when it ends, download its artifact into docs/app/evidence/native-gain-android/counted-<run>/, native_gain.py read, results, mechanism, verdict.
