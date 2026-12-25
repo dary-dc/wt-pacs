@@ -933,7 +933,7 @@ allows TCP 443. Not run on a host (*derived*: nginx dials an address with no res
 What the server takes (`server/src/transport/reports.rs`): a `POST` on any path of the WebSocket's listener, its body at most 16 KiB
 (a report without the reader's steps is about 1 KiB, a step about 15 bytes, and the page cuts its steps to fit), with no `Origin` or
 one of the page's own host (`--allow-origin` when listed), at most one each 30 s from one address after a burst of 5 (an IPv6 one by
-its /64), every request counted. It keeps a body only if it parses as a JSON object of `schema` 1 to 5 whose `from`, if any, is `user`
+its /64), every request counted. It keeps a body only if it parses as a JSON object of `schema` 1 to 6 whose `from`, if any, is `user`
 or `team`, and answers 204 either way (413 too large, 403 another site, 429 too fast, 503 past the day's cap or a full queue).
 **The worst case a day is the cap, 64 MiB a file**, past which a report is answered 503 and not kept: about 2 000 lines at the widest,
 32.8 kB (measured, `lab/visit-report/rows/check-1224-in-server.txt`). A flood spends the day's cap, and the reports after it are lost

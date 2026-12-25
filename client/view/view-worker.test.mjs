@@ -146,6 +146,29 @@ test("a restored context repaints the current frame, uploaded anew", async () =>
   assert.equal(paints.at(-1).same, false);
 });
 
+/**
+ * A series with an optimal-quality pair runs two sessions, the view's and the exact series': one drop ends both, and the
+ * page hears one break, the view's.
+ */
+test("a pair's two sessions ending on one drop give one break", async () => {
+  const dial = async (kind, extra) => {
+    const { port1, port2 } = new MessageChannel();
+    onmessage({ data: { kind, id: ++id, port: port1, url: "https://x.invalid/", certHash: "ab", opts: {}, ...extra } });
+    await settle(10);
+    port2.postMessage({ kind: "started" });
+    await settle(20);
+    return port2;
+  };
+  const view = await dial("connect", { issuedAt: now(), sent: [] });
+  const exact = await dial("connectExact", {});
+  const before = posted.filter((m) => m.type === "ended").length;
+  for (const port of [view, exact]) port.postMessage({ kind: "ended", cause: "closed", code: null });
+  await settle(20);
+  view.close();
+  exact.close();
+  assert.equal(posted.filter((m) => m.type === "ended").length - before, 1);
+});
+
 let failed = 0;
 for (const [name, fn] of tests) {
   try {

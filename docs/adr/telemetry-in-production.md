@@ -253,6 +253,9 @@ the reverse would need a migration of every deployment.
 * **Global Privacy Control:** proposed that a page with `navigator.globalPrivacyControl === true` is never sampled
   (failures included); the owner's call below.
 * The records are telemetry about the software, never evidence about a patient's care; a log line names no study.
+* **A report that holds more than the words named asks everyone again** (the owner, 2026-12-24, for the breaks of schema 6:
+  when the connection ended or changed, why as the page saw it, and its type): new words and a new key, a *Send* under the old words
+  asked again and sending nothing until answered, a *Don't send* standing (§8). Before it, the default was not to ask again.
 
 ## Open: the owner's
 
@@ -283,10 +286,12 @@ sending and leaves the panel alone (2026-12-18: before, the box showed ticked an
 
 **Without the address the user turns it on.** A host that keeps reports (unless `VISIT_REPORTS=0`; *corrected 2026-12-18*: was only at `VISIT_REPORTS=1`) answers `GET /visit-report` with 204; the
 page asks once, after the first picture, off the frame's path. Unchosen, a line at the foot asks *Send telemetry to this server when you
-leave a page, from this browser from now on? It holds times, counts, how you moved through the slices and the browser's kind: no picture,
-patient, study, name or address. The telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on
-this device, kept in `localStorage` (`wt-pacs.telemetry-steps`). A choice made under earlier words is read so (2026-12-18, when the steps
-joined the report): a *Send* kept under `wt-pacs.telemetry`, whose words named no steps, is asked again, and its *Don't send* stands; one
+leave a page, from this browser from now on? It holds times, counts, how you moved through the slices, when the connection broke or
+changed and whether it was Wi-Fi, mobile or another kind, and the browser's kind: no picture, patient, study, name or address. The
+telemetry box in the bar turns it off*, with *Send* and *Don't send*: one press settles it for good on this device, kept in
+`localStorage` (`wt-pacs.telemetry-breaks`). A choice made under earlier words is read so: a *Send* kept under `wt-pacs.telemetry-steps`
+(2026-12-18 to 2026-12-24), whose words named no breaks, or under `wt-pacs.telemetry`, whose words named no steps, is asked again and
+sends nothing until answered, and a *Don't send* under either stands (2026-12-24, §7; the steps' rule since 2026-12-18); one
 kept under the older key `wt-pacs.visit-report` is asked again, as it was since 2026-12-06. The bar's *telemetry* box
 is off one press away, and its press is kept. A host that answers anything else shows no question and no box. A browser that keeps no
 storage asks on each visit. A person's *Send* shows no panel: nobody is shown it unasked.
@@ -306,7 +311,7 @@ of the page's clock, `null` where not reached or not counted (never 0):
 
 | field | unit | the question it answers |
 | --- | --- | --- |
-| `schema` | integer | which table reads the line: 5; a line of 4 (to 2026-12-24) has no `memory`; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
+| `schema` | integer | which table reads the line: 6; a line of 5 (2026-12-24) has none of `breaks`, `breaksLeftOut`; a line of 4 (to 2026-12-24) has no `memory` either; a line of 3 (to 2026-12-18) has none of `from`, `steps`, `stepsLeftOut`, `view.decodedBehind`, `view.cacheQueuePeak`, `view.linkFrames`; a line of 2 (to 2026-12-06) has none of `by`, `series.fillFrames`, `allViewableMs`, `allExactMs`, and its `view.decodeMs` is one mean of every kind; a line of 1 (to 2026-12-04) also no `firstExactMs`, and its `firstPictureMs` is the first exact picture |
 | `from` | `user`/`team`/`automated` | who the visit is from: `automated` where a WebDriver drives the browser (`navigator.webdriver`), `team` on a device marked once by `?team=1` (kept in `localStorage` as `wt-pacs.team`, unmarked by `?team=0`), else `user`; second in the line, so the receiver reads it; an automated visit is not kept |
 | `visit` | random UUID, per page load, in memory | which lines are one visit; two visits never link |
 | `sent` | count | which send of the visit this is (0 in a download) |
@@ -344,8 +349,31 @@ of the page's clock, `null` where not reached or not counted (never 0):
 | `memory.discarded` | boolean | `document.wasDiscarded`: the browser discarded this tab before this load (Chromium only), null where not said |
 | `steps` | `[ms, frame, ms]` each | how the reader moved through the slices: each step by a key, the wheel, the slider or a finger, in order, as ms from the page's module running, the frame it went to, and ms until a picture of that frame was painted, `null` where none was (on any step but the last, the reader stepped on before it; on any step, the reader may have started cine before it); cine's own steps are left out, the view worker's and not the reader's; the opening's first frame is not a step |
 | `stepsLeftOut` | count | how many of the visit's steps the line does not hold: the first steps are kept until the next would take the line past 16 KiB (`MOST_BYTES`) |
+| `breaks` | `[ms, cause, detail, owed, ms]` each | each end of the visit's session and each change of network the page hears, in order: ms from the page's module running, its cause and detail (below), whether the reader's frame had no picture on screen (`owed`: none yet, or a step or the cine still waiting), and ms until the next picture painted after it, kept for an owed one only, `null` until painted. Before steps in the line, so never cut by them |
+| `breaksLeftOut` | count | breaks past the first 64 (`MOST_BREAKS`), counted, not kept |
 
-**Never in it**: pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
+**A break's cause**, as the page can know it (schema 6, 2026-12-24); the downloader sees a session's end, the page the rest:
+
+| cause | when | detail |
+| --- | --- | --- |
+| `closed` | the session was found closed under the page: at once with a frame owed, at the next ask when idle (its time is then the ask's) | the close's code, `null` where none reached the page; 0 where the browser's close carried none (`closedReasonOf` writes 0), so 0 is also "no code" |
+| `silent` | no byte for the stall's wait (3 s, doubled at each in a row) while a frame was owed, so the session was dropped and re-dialled; its time is the stall's end, so the reader's wait began earlier | `null` |
+| `offline`, `online` | the window's events | `null` |
+| `type` | the connection's type changed (`navigator.connection.type`, Chromium on Android; desktop Chromium, Firefox and Safari have none) | the new type, one of the API's words, else `other` |
+| `back` | the page visible again after hidden | ms hidden |
+
+**What a page cannot tell apart** (*theory*, from the code and `docs/WIRE.md` §Refusing a series): over WebTransport the server's close code
+never reaches the page (measured 2026-10-26, Chromium 153: "Connection lost.", no code), so a server's restart, the idle timeout and a
+path the browser saw fail are each `closed` with `null`; over the WebSocket the code is there (1006 for a socket that dropped, the
+refusals' 1 to 5). `silent` is any path gone dark: a change of network the browser announced nothing for, a NAT rebinding, a crashed
+server, Safari's stalled WebTransport. A `type`, `offline` or `back` just before a `closed` or `silent` names the likely cause; nothing
+proves it. A change of network with no event and no frame owed leaves no break until the next ask finds the session closed, or none at
+all if the session survived it. A re-dial the lab's `networkChange` asks for is not a break: the page heard the change.
+Only the view's session is recorded: an optimal-quality series' exact series has a session of its own on the same path, which a drop
+ends too, so recording both would count one drop twice; the exact session's end alone (its own idle timeout) is not recorded. Checked on
+emulated drops and the other causes: [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md) (18 of 18 rounds right).
+
+**Never in it**: an address or a network's name (a break holds a connection's type at most), pixels, any UID, the series' name or bundle, the page's or the transport's URL, the certificate's hash, the user
 agent string, the renderer's name, an error's text, the address (the host's line is `{"at", "report"}` and nothing else).
 
 **Of the view's counts, every one is in it** since schema 4: `decodedBehind`, the store's write queue's peak and the frames over the
@@ -623,7 +651,7 @@ and off. Built on `claude/reports-in-server-build`; nothing deployed. Marks as a
   other `POST` is a report under `--reports <dir>` (needs `--websocket`), else 404. The origin rule is the session's; one deadline,
   `HANDSHAKE`, bounds the TLS accept, the request's head (hyper's `header_read_timeout`) and a report's body; a report's answer carries
   `Connection: close`, so its admission place lasts its request. Under `--websocket-behind-proxy` a request's reader is the address
-  in `X-Real-IP` (none: 400): an upgrade takes its admission place there, and a report's rate counts it. `reports.rs`: the typed check (a JSON object, `schema` 1 to 5, `from`
+  in `X-Real-IP` (none: 400): an upgrade takes its admission place there, and a report's rate counts it. `reports.rs`: the typed check (a JSON object, `schema` 1 to 6 (6 from 2026-12-24, the breaks), `from`
   absent, `user` or `team`), the rate (one each 30 s after a burst of 5, by `client_of`, every request counted), the day's cap (64 MiB,
   counting what the file held at the start), a queue of 64 to one thread that appends to `visits-<UTC date>.log`. The line keeps the
   body whole, as sent, as `report`; `at` is the UTC second with `Z`.

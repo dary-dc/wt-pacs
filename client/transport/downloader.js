@@ -654,8 +654,19 @@ function lost(proved, { idle = false } = {}) {
   if (!proved && !session.stats().closed) return false;
   // A silent session the network did not move is what Safari's stalled WebTransport looks like: the page finishes on the WebSocket.
   if (proved && !idle && !networkMoved && cfg.fallback && !overWebSocket) toConsumer({ kind: "carrier", overWebSocket: (overWebSocket = true) });
+  if (!idle) sessionEnded(session);
   resuming ??= resume(idle).finally(() => { resuming = null; });
   return true;
+}
+
+/** The page's record of a session's end: closed, with its code where the close carried one, or silent. docs/adr/telemetry-in-production.md §8, `breaks` */
+let endedSession = null;
+function sessionEnded(s) {
+  if (s === endedSession) return;
+  endedSession = s;
+  const closedBy = s.stats().closed;
+  const code = /\(code (\d+)\)/.exec(closedBy)?.[1];
+  toConsumer({ kind: "ended", cause: closedBy ? "closed" : "silent", code: code === undefined ? null : Number(code) });
 }
 
 const owedAsks = () =>
@@ -1039,6 +1050,7 @@ async function firstDial() {
 async function live() {
   await resuming;
   if (session && !session.stats().closed) return session;
+  if (session) sessionEnded(session);
   try {
     await connect();
   } catch (e) {

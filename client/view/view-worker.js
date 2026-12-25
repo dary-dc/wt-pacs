@@ -90,6 +90,7 @@ async function connect({ port, issuedAt, sent }) {
     heldAcks: true,
     onFrame: (f) => controller.take(f),
     onError: ({ frameIndex, reason, lost }) => controller.refused(frameIndex, reason, lost),
+    onEnded: (e) => emit("ended", e),
   });
   // A task later, so the dial has been posted: connect posts it after a microtask.
   setTimeout(() => startPainter(gl.canvas));
@@ -97,7 +98,10 @@ async function connect({ port, issuedAt, sent }) {
   store.link(controller.client, sent);
 }
 
-/** An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it. */
+/**
+ * An optimal-quality series' exact series, on a downloader of its own: no fill, each frame asked when the reader asks it.
+ * Its ends go unreported, so one drop is one break: docs/adr/telemetry-in-production.md §8, `breaks`.
+ */
 async function connectExact({ port, url, certHash, opts }) {
   controller.exactClient = await DownloaderClient.connect(url, certHash, { ...opts, port });
 }

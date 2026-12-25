@@ -6,7 +6,7 @@ Last verified 2026-12-24 (the longer text `7d564d6a4:docs/lines/client.md`); rem
 
 ## Plan
 
-Not written: the owner's design session writes it from the open items below.
+Not written: the owner's design session writes it.
 
 ## Goal
 
@@ -24,13 +24,14 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 ## In flight
 
 Branches outside `claude/release-v0` wait on the owner: the two
-APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
+APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-24: #805, the downloader's reads and start stamps in its `telemetry` reply; #816 merged in.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
 12-24: the viewer and stacks checks expect the preset's window: `claude/check-windowed-series-fix`, draft #786 on #773.
+12-24: the report's breaks, schema 6, all asked again (owner, 12-24): PR 798, #795 in; [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
 
 **Known, not carried by a row:**
 
@@ -40,10 +41,9 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The safety report for exactness failures (the 2026-11-14 decision) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check renders `${ELEMENT}` and `${MEDIA_SRC}` empty (minor).
-* Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
-  2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
-  for their depth read alike).
+* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
+* Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
+  `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing only in depth read alike).
 * The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
 
 ## PRs
