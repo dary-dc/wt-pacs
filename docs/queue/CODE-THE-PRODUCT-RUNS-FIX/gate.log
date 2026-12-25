@@ -1,0 +1,18 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+== by hand, the steps this row touches (the gate stops at its prerequisites: no WASM client here), at 62bb787a5
+-- comment budget
+comment budget ok
+-- line docs
+line docs within 12 288 bytes
+-- settings guard
+guard green
+-- coverage preload test
+ok: a page's and a worker's run and unrun functions each reported as such, a function defined after an await too
+-- links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 524 files, 5349 links, 6606 backticked paths (441 named beside their commit or removal); 3 unresolved
