@@ -1,0 +1,13 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+comment budget ok
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+PATH docs/lab-only-in-the-product.md:80: `lab/dial-deadline/run.mjs`
+PATH docs/lab-only-in-the-product.md:92: `docs/app/decision.md`
+checked 523 files, 5347 links, 6558 backticked paths (441 named beside their commit or removal); 5 unresolved
+no personal path
+checked 523 files, 5347 links, 6557 backticked paths (442 named beside their commit or removal); 3 unresolved
+gate --quick stopped at prerequisites (no client/transport/wasm/pkg here); repo steps run by hand above: comment budget, line docs, links (3 unresolved, in files this branch does not touch), personal paths. CI did not run.
