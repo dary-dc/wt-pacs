@@ -45,6 +45,7 @@ async function main() {
   });
   const dialMs = Math.round(at() - dialAt);
   const fills = [];
+  const startedAt = Math.round(at());
   let bytes = 0;
   while (bytes < TARGET && failures.length === 0) {
     const t0 = at();
@@ -61,11 +62,12 @@ async function main() {
     fills.push({ ms: Math.round(at() - t0), bytes: fillBytes });
     status(`${ARM} decode ${DECODE}: ${fills.length} fills, ${bytes} B`);
   }
+  const endedAt = Math.round(at());
   const stats = client.stats();
   const telemetry = await client.telemetry();
   client.close();
   return {
-    arm: ARM, decode: DECODE, frames: n, bytes, fills, failures: failures.slice(0, 5), failed: failures.length,
+    arm: ARM, decode: DECODE, frames: n, bytes, startedAt, endedAt, fills, failures: failures.slice(0, 5), failed: failures.length,
     exact: stats.exact, overWebSocket: stats.overWebSocket, dialMs,
     link: telemetry.link, isolated: globalThis.crossOriginIsolated, userAgent: navigator.userAgent,
   };
