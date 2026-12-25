@@ -1,0 +1,12 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+
+== repo: comment budget
+comment budget ok
+   (0 s)
+
+== repo: every line doc in docs/lines/ is at most 12 288 bytes (docs/lines/README.md)
+docs/lines/release.md is 12676 bytes, over 12 288
+docs/lines/transport.md is 12674 bytes, over 12 288
+
+GATE FAILED: bash -c over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"
