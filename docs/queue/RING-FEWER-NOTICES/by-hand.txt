@@ -1,0 +1,19 @@
+# steps run by hand at ee48c6c97, the gate stopping at its prerequisites (no WASM client here; nothing installed)
+comment budget ok
+line docs within 12 288 bytes
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 560 files, 5552 links, 6847 backticked paths (442 named beside their commit or removal); 3 unresolved
+no personal path
+typed: transport-ts, contract
+OK
+OK
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+# contract, each app link and ts/ws, with an empty placeholder for the WASM client's file so run.mjs starts (transport-wasm itself not run)
+transport-app-journal 74 ran 0 failed
+transport-app-shared 72 ran 0 failed
+transport-app-port 75 ran 0 failed
+transport-app-scheme 75 ran 0 failed
+transport-ts 87 ran 0 failed
+transport-ws 72 ran 0 failed
