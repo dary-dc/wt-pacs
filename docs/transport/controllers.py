@@ -157,6 +157,13 @@ def main():
         for p in LOSSES:
             cells = [f"{r:.1f}" if r == r else "—" for r in (settled_rate(n, mbps, rtt, p) for n in names)]
             print(f"| {link} | {p:.2%} | " + " | ".join(cells) + " |")
+    print("\n## The opening fill under random loss, s (D)\n")
+    print("| link | loss | NewReno and CUBIC | BBRv1, BBRv3 under 2 %, Copa |")
+    print("| --- | --- | ---: | ---: |")
+    for link, mbps, rtt, _ in LINKS:
+        for p in LOSSES[:3]:
+            loss_based, model = (FILL * 8 / (settled_rate(n, mbps, rtt, p) * 1e6) for n in ("CUBIC", "BBRv3"))
+            print(f"| {link} | {p:.2%} | {loss_based:.1f} | {model:.1f} |")
     print("\n## BBRv3: chance a probe round's loss passes 2 % with iid loss alone (D)\n")
     print("| link | BDP packets | 0.1 % | 0.5 % | 1 % | 1.5 % |")
     print("| --- | ---: | ---: | ---: | ---: | ---: |")
