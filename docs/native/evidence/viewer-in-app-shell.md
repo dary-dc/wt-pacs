@@ -272,8 +272,9 @@ changes, each said:
    series it bundles are in the kit's `SHA256SUMS`; the laptop serves those same series files, so a visit's digests
    are checked against the bytes the APK was built for.
 2. **The host is the laptop** the phone is on by USB: the release's `series-server --raw-quic` and `lab/loopback-relay`
-   on its loopback, the phone reaching the relay through `adb reverse`, as the emulator did. No lab host (the native
-   phone plan gives sitting A none).
+   on its loopback, the phone reaching the relay through `adb reverse`, as the emulator did. No lab host: the native
+   phone plan's §A is corrected to this (2026-12-25, its reasons there): the relay must sit where `adb reverse` ends, and
+   the passes read the page's digests and paints, which the server's host does not enter (*theory*).
 3. **One web view**: the phone's own, labelled `phone`; the snapshot arm is not run (a user build does not take
    another provider).
 4. Each row carries its visit's `start` and `end` on the laptop's clock, the relay's log's clock, for the void rule.
@@ -310,3 +311,38 @@ hold; *fill* and *again* fail by the rule only on the read-backs' worst |Δ| 1, 
 (56 of 56 exact, *again* 56 of 56 from the cache). `sessions.py` places a relay session carrying frames in *first*
 (56 to the page) and *return* (8), none in *again*: the void rule reads as written. The run before it (51674105573 at
 `c34a2fc01`) found the return's `?fill=0` refused (item 5).
+
+## A network that drops UDP (the native phone plan's A5, 2026-12-25)
+
+*Decides* (the plan's A5, from the decision page §5): whether the page's WebSocket serves, inside the app, a reader whose
+network drops UDP. *Form, as the plan writes it:* the shell as in §On a phone, the series server's UDP port dropped by a
+firewall rule the commands add and remove (`android/udp_dropped.sh`, `iptables` on the laptop, which serves the frames:
+item 2), 5 first visits, behaviour only. *Void:* the cell, when the server's log shows a QUIC session (`session path`):
+the rule did not hold.
+
+```bash
+# as §On a phone, after its visits; sudo on the laptop (a Linux one: another system's firewall is not written here)
+APK=kit/viewer-shell-dbts_a1.apk OUT=phone/udp lab/viewer-shell/android/udp_dropped.sh kit/dbts_a1.sbnd kit/dbts_a1.metadata.json phone
+python3 lab/viewer-shell/sessions.py phone/udp/rows.jsonl phone/udp/host-phone-ws/relay.log
+```
+
+**Whether the shell lets the page fall back to its WebSocket** (*read* in the code at this branch): **it does not.**
+
+1. The shell's transport file (`serve.sh`) names `client ws` and, as `ws_url`, the loopback relay; the viewer hands the
+   WebSocket fallback to the `ts` client only (`client/viewer/head.js`: `fallback: client === "ts" ? CLIENTS.ws[0] :
+   undefined`).
+2. The page's one WebSocket ends at the relay, the stand-in for the native part, whose leg to the server is QUIC
+   (`lab/loopback-relay`, `quinn`'s `connect_with`). The drop cuts that leg; the page's WebSocket stays open to a relay
+   with nothing behind it.
+3. The shell's page may dial nothing else: its `Content-Security-Policy` is `connect-src 'self' ws://127.0.0.1:*`
+   (`MainActivity.kt` `HEADERS`), so neither WebTransport nor a `wss:` to the server is allowed; and `serve.sh`'s server
+   has no `--websocket`.
+
+So A5 as written answers "a visit that does not" by construction (*theory*): it tests the lab shell, not the claim that
+the page's own WebSocket reaches the server over TCP. That claim needs a shell whose page holds the product's `ts`
+client with its fallback and may reach the server (connect-src, a `--websocket` server): a change to the lab shell,
+put to its own row before A5 is sat.
+
+### Dry run on the emulator, UDP dropped
+
+PENDING

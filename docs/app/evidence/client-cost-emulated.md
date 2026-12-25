@@ -127,6 +127,22 @@ and the same three arms on a phone go to the owner's list.
 
 Nothing here is a defect to fix: the cost is the family's, and it is the choice §Open 5 puts to the owner.
 
+**Recomputed 2026-12-25, other apps' processes out** (*derived* from the rows above; the review of the phone's
+commands, its B2). K's samples took every process named `com.google.android.webview…`, and every app's web view bears
+that name: two of them (pids 3976 and 4085, the provider's `webview_service` and `webview_apk`) were alive before the
+shell started in all 7 rounds, 3.5–4.1 % of every K peak. `costs.py` now leaves out a pid alive before the launch (a
+visit's `before.jsonl`, sampled after the force-stops); these rows predate that sample, so each K visit's first sample
+stands in for it (it holds those two pids and none of the shell's in all 7 rounds; C's and B's samples name their own
+package only and do not move). The ratios that move:
+
+| | PSS at peak | PSS after the visit | processor time |
+| --- | --- | --- | --- |
+| K ÷ C, recomputed | **1.90 ×** (1.71–2.05) | **1.49 ×** (1.47–1.61) | 1.73 × (1.65–3.56), unchanged |
+| B ÷ K, recomputed | 1.10 × (0.97–1.22) | | |
+
+P1 still holds on the recomputed rows (every round above 1.5 × at peak, above 1.2 × after); P3's "Chrome costs what the
+page kept costs" holds at 1.10 × at peak. No kill in either reading. §On a phone's bounds are built from these.
+
 Raw rows: [`client-cost-emulated/run-51510052099-4faf52b55/`](client-cost-emulated/run-51510052099-4faf52b55/)
 (`rows.jsonl`, `verdict.json`, `compose-verdict.jsonl`, the devices, each visit's samples and result); screenshots and
 logs stay in the run's artifact.
@@ -134,27 +150,30 @@ logs stay in the run's artifact.
 ## On a phone: the decision table and the commands (pre-registered 2026-12-24, before any phone run)
 
 *Written by the row that builds the phone's commands, which runs nothing on a phone, from the native phone plan's A3
-and its review's B2.* The arms, the visit, what is read and the order above, **as written**, with a phone in place of
-the emulator; times are this phone's. **This section reads on the emulator's results above, which are not yet
-reviewed**: the bounds below lean on three of their numbers (the page kept ÷ Compose 1.98 × at peak, worst round 2.12;
-1.73 × processor, worst 3.56), and move with them if their review moves them.
+and its review's B2; the table corrected 2026-12-25 by its fix, before any phone run.* The arms, the visit, what is
+read and the order above, **as written**, with a phone in place of the emulator; times are this phone's. **This section
+reads on the emulator's results above, which are not yet reviewed**: its bounds lean on their recomputed peak ratio
+(1.90 ×, worst round 2.05), and move with it if their review moves it.
 
 **The fixtures.** `dbts_a1` as above, 7 rounds, so the phone's ratios stand beside the emulator's; and **`dbts_b_max`**,
 the largest demo series by decoded samples (53 × 3328 × 4096, 1.44 GB at two bytes a sample, *derived*), 3 rounds, so
 a study's peak is tried. *Limit:* one view of one study, not a study's views opened in turn.
 
-**The decision on the phone.** The bound is the ratio the decision page names ("the phone's memory ratio is far
-above the emulator's", `docs/app/decision.md` §4 on `claude/native-transport-decision`), made a number: **far above is
-1.5 × the emulator's median**, the margin P1 used for "heavy". A ratio between arms on one phone needs no threshold of
-the device maker's; the page kept's own PSS against the phone's memory is reported beside it, deciding nothing.
+**The decision on the phone** is the native phone plan's A3 table, its bound kept: **above 2.5 ×** is "far above the
+emulator's" (`docs/app/decision.md` §4 on `claude/native-transport-decision`), 0.45 above the recomputed worst round
+(2.05), so outside the emulator's spread (*derived*). The draft of 12-24 put it at 1.5 × the median, P1's margin for
+"heavy"; that margin judges an arm against Compose, not a phone against an emulator, so the plan's bound stands. One
+outcome per result, on `dbts_a1`, the page kept ÷ Compose PSS at peak, median of the counted rounds:
 
-| outcome on the phone | leads to |
+| on the phone | leads to |
 | --- | --- |
-| **a kill** of the page kept, on either series, in any visit (rule below) | **refuting**: the page kept does not hold that series on this phone; on Android the decision page weighs a native paint (§4's "kills … the page kept at a study's peak") |
-| no kill, and on `dbts_a1` the page kept ÷ Compose at peak ≥ **2.97 ×** (1.5 × 1.98) or processor ≥ **2.60 ×** (1.5 × 1.73), median of the counted rounds | **refuting**, the same |
-| no kill, and both medians at or below the emulator's worst round (2.12 ×, 3.56 ×) | **as emulated**: the route stands on memory on Android; the cost stays the family's, §Open 5's choice |
-| no kill, between the two | above the emulator's, not far above: stated with its rounds; the route stands |
-| within 1.2 × on both (§The decision) | memory and processor drop out of the family choice |
+| **a kill** of the page kept, on either series, in any visit (rule below) | **refutes**: §4's refutation holds on Android; the page-keeping route is weighed against a native paint there (counted, never void) |
+| no kill, above **2.5 ×** | **refutes** "as the emulator": the phone's ratio is far above it |
+| no kill, **2.05 ×** or under | the emulator's figure stands for this phone; the route stands on memory |
+| no kill, between | the phone's number replaces the emulator's in §4; nothing else moves |
+
+Processor, PSS after the visit and Chrome ÷ the page kept are reported beside it with **no bound**: no page acts on them
+yet. The page kept's own PSS against the phone's memory is reported too, deciding nothing.
 
 `dbts_b_max` decides through a kill only. *Amended 2026-12-24, after the emulator's dry run and before any phone run:*
 on it the arms do not do the same work. The page holds at most 256 MiB of decoded frames (`client/view/controller.js`
@@ -164,14 +183,17 @@ reported as each arm's own work, never as a cost compared; the page's visit is e
 matched and its status gives the fill's end (`costs.py` `exact_page`). A kill of Compose or of
 Chrome is reported; Chrome killed where the page kept was not says the browser holds less than the app.
 
-**The kill rule** (`costs.py` `kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the
-arm, the system's `am_kill` of the arm's pid or package for any reason but a spare renderer let go (`isolated not
+**What is the arm's** (`costs.py` `arms_own`, *corrected 2026-12-25*): a process whose name starts with the arm's
+prefixes, less every pid already alive in the visit's `before.jsonl`, one sample taken after the force-stops and before
+the launch; a phone in use keeps other apps' web view processes under the same name. **The kill rule** (`costs.py`
+`kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the arm, the system's `am_kill`
+of the arm's pid, or of its own package (its main process's name: the web view's processes by pid only), for any reason but a spare renderer let go (`isolated not
 needed`) or the run's own stop (`stop …`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never
 voided, and stays out of the ratios. *Void*, reported and not counted: a visit not exact by digest (as above, a miss).
 
 **Predictions** (*theory*, this row's, before any phone run): P4, no kill of any arm on `dbts_a1`; on `dbts_b_max`
 not predicted (whether the page holds every decoded frame at once is not checked here). P5, the page kept ÷ Compose
-on `dbts_a1` at or below the emulator's median on memory (the phone paints on its GPU, the emulator in software in the
+on `dbts_a1` at or below the emulator's recomputed median (1.90 ×) on memory (the phone paints on its GPU, the emulator in software in the
 renderer) and on processor; refuted if above the emulator's worst round.
 
 **What the phone changes**, each said:
