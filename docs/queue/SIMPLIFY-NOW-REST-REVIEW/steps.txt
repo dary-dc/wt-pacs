@@ -1,0 +1,135 @@
+ok   1 scripts/comment_budget.sh
+ok   2 bash -c 'over=0; for f in docs/lines/*.md; do n=$(wc -c <"$f"); if (( n > 12288 )); then echo "$f is $n bytes, over 12 288"; over=1; fi; done; (( over == 0 )) && echo "line docs within 12 288 bytes"'
+FAIL 3 python3 scripts/check_links.py
+ok   4 python3 scripts/check_links_test.py
+ok   5 python3 lab/visit-report/pauses_test.py
+ok   6 scripts/check_personal_paths.sh
+ok   7 scripts/patch_crate.sh quinn --check
+ok   8 bash scripts/patch_crate_test.sh
+ok   9 bash deploy/seccomp-uring.sh --check
+ok   10 "$PYTHON" deploy/server_notices.py --check
+FAIL 11 "$PYTHON" scripts/dep_audit.py
+ok   12 sh deploy/web-files_test.sh
+ok   13 sh deploy/entrypoint_test.sh
+ok   14 "$PYTHON" deploy/compose_test.py
+ok   15 "$PYTHON" deploy/visit_devices_test.py
+ok   16 bash scripts/demo-pair_test.sh
+ok   17 bash scripts/start-worker_test.sh
+ok   18 "$PYTHON" scripts/start-worker-ready_test.py
+ok   19 "$PYTHON" scripts/start-worker_guard_test.py
+ok   20 bash scripts/gate-parts_test.sh
+FAIL 21 env PYTHON="$PYTHON" bash scripts/demo-series_test.sh
+ok   22 bash client/transport/ts/build.sh
+ok   23 node client/transport/ts/test/run.mjs
+ok   24 bash client/transport/ts/product_test.sh
+ok   25 bash client/telemetry/build.sh
+ok   26 node client/telemetry/test/run.mjs
+ok   27 node client/telemetry/test/session.mjs
+ok   28 node client/decode/htj2k.test.mjs
+ok   29 node client/decode/decoder.test.mjs
+ok   30 node client/decode/wasm-glue.test.mjs
+ok   31 node client/decode/xxh3.test.mjs
+ok   32 node client/transport/downloader.test.mjs
+ok   33 node client/transport/consumer.test.mjs
+ok   34 node client/transport/cache.test.mjs
+ok   35 node client/decode/av1.test.mjs
+ok   36 python3 server/dev-server.test.py
+ok   37 bash server/scripts/gen_dev_cert_test.sh
+ok   38 node client/paint/voi.test.mjs
+ok   39 node client/paint/paint-worker.test.mjs
+ok   40 node client/view/controller.test.mjs
+ok   41 node client/view/window.test.mjs
+ok   42 node client/viewer/list.test.mjs
+ok   43 node client/viewer/dial-link.test.mjs
+ok   44 node client/viewer/pair.test.mjs
+ok   45 node client/viewer/pair-source.test.mjs
+ok   46 node client/viewer/fullscreen.test.mjs
+ok   47 node scripts/pair-check.test.mjs
+ok   48 node client/viewer/screen.test.mjs
+ok   49 node client/viewer/strip.test.mjs
+ok   50 node client/viewer/slider.test.mjs
+ok   51 node client/viewer/touch.test.mjs
+ok   52 node client/viewer/telemetry.test.mjs
+ok   53 node client/viewer/viewer-names.test.mjs
+ok   54 node client/viewer/one-port.test.mjs
+ok   55 node client/view/depth-cut.test.mjs
+ok   56 node client/view/view.test.mjs
+ok   57 node client/view/view-worker.test.mjs
+ok   58 node client/view/presets.test.mjs
+ok   59 node client/view/clock.test.mjs
+ok   60 node lab/frame-clock/measure.test.mjs
+ok   61 node lab/viewer/start-summary.test.mjs
+FAIL 62 bash client/scripts/check_worker_safe.sh
+ok   63 grep -F '<link rel="preload" href="/client/transport/ts/dist/session.js" as="script" crossorigin>' client/viewer/index.html
+FAIL 64 node client/contract/run.mjs
+ok   65 bash -c "cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../../client/telemetry/tsconfig.json && npx tsc -p ../../../client/telemetry/test/tsconfig.json && npx tsc -p ../../contract/tsconfig.json && echo typed"
+FAIL 66 "$PYTHON" lab/av1/tools/merge_test.py
+ok   67 python3 lab/net-client/scrub_test.py
+ok   68 python3 lab/host/runner_test.py
+ok   69 python3 deploy/agent_test.py
+ok   70 sh deploy/server_start_test.sh
+ok   71 sh deploy/renew_test.sh
+ok   72 sh deploy/push-image_test.sh
+ok   73 sh deploy/name-main-images_test.sh
+ok   74 sh deploy/deploy_test.sh
+ok   75 sh deploy/host-setup_test.sh
+FAIL 76 cargo test -p series-server --quiet -- --nocapture
+ok   77 cargo test -p series-server --features telemetry --quiet -- --nocapture
+ok   78 cargo check -p series-server --no-default-features --all-targets --quiet
+ok   79 cargo check -p series-server --features cert-compression --all-targets --quiet
+ok   80 cargo test -p carrier --quiet
+ok   81 cargo test -p sender --quiet
+ok   82 cargo test -p pacs-receiver --quiet -- --nocapture
+ok   83 node scripts/perf_counts.mjs
+FAIL 84 bash client/contract/run_wire.sh
+FAIL 85 bash deploy/check_equivalence.sh --local
+FAIL 86 bash client/scripts/check_telemetry_absent.sh
+ok   87 bash server/scripts/check_telemetry_absent.sh
+ok   88 bash scripts/check_lab_absent.sh
+ok   89 bash -c 'for p in lab/disk-access-bench/arms/*.patch; do git apply --check "$p" || exit 1; done; echo "arms apply"'
+ok   90 node lab/order.test.mjs
+ok   91 node lab/downloader-cost/row.test.mjs
+ok   92 node scripts/perf_campaign.test.mjs
+ok   93 node lab/viewer/levers.test.mjs
+ok   94 node lab/phone/beacon.test.mjs
+ok   95 sh lab/phone/read-path_test.sh
+ok   96 "$PYTHON" lab/phone/link_test.py
+ok   97 "$PYTHON" lab/phone/fill_test.py
+ok   98 "$PYTHON" lab/phone/viewer_cells_test.py
+ok   99 "$PYTHON" lab/phone/controllers_test.py
+ok   100 python3 lab/switch-client/emulated_rows_test.py
+ok   101 node lab/viewer/trace.test.mjs
+ok   102 python3 lab/net-client/assign_test.py
+ok   103 node lab/net-client/h3.test.mjs
+ok   104 node lab/net-client/h3-ask.test.mjs
+ok   105 python3 lab/net-client/h3_read_test.py
+ok   106 python3 lab/session-survival/handover_test.py
+ok   107 node lab/session-survival/fetch-range.test.mjs
+ok   108 python3 lab/host/arms_test.py
+ok   109 python3 lab/host/ceiling_test.py
+ok   110 python3 lab/host/h3_test.py
+ok   111 python3 lab/fast-link/floors_test.py
+FAIL 112 "${as[@]}" bash lab/host/egress-profile_test.sh
+ok   113 node lab/devices/plan.test.mjs
+ok   114 python3 lab/devices/collector_test.py
+ok   115 python3 lab/devices/phone_net_test.py
+ok   116 python3 lab/devices/callback_times_test.py
+ok   117 env NODE_PATH="$(npm root -g)" node lab/opfs-cache/browser.test.mjs
+ok   118 python3 lab/av1/provenance_test.py
+FAIL 119 "$PYTHON" lab/av1/fetch_data_test.py
+ok   120 python3 lab/scripts/exec_gap_summary_test.py
+ok   121 cargo test -p cc-classify -p server-telemetry --quiet
+ok   122 bash -c 'cd lab && cargo test --locked -p window-harness -p disk-access-bench -p telemetry-bench -p container-bench -p metadata-store --quiet'
+ok   123 bash -c "(cd lab/other-clients/go && go build -o /dev/null .) && (cd lab/page-open/h3-host && go build -o /dev/null .)"
+ok   124 cargo check --locked --quiet --manifest-path lab/other-clients/h3/Cargo.toml
+ok   125 cargo check -p series-server --features lab-frame-cache --all-targets --quiet
+ok   126 cargo test -p series-server --features lab-classify --quiet -- classify
+ok   127 cargo test -p series-server --features lab-levers --quiet
+ok   128 cargo test -p series-server --features "$(sed -n 's/.*SERVER_FEATURES="\([^"]*\)".*/\1/p' .github/workflows/image.yml)" --quiet -- lab_lever
+FAIL 129 cargo test -p native-client --features decode --quiet -- decode:: view::
+ok   130 cargo test -p native-client --quiet
+FAIL 131 env VK_ICD_FILENAMES="$lvp" cargo test -p native-client --features paint --lib --quiet paint::
+FAIL 132 env PYTHON="$PYTHON" VK_ICD_FILENAMES="$lvp" node client/paint/native.mjs --zoom1
+FAIL 133 env VK_ICD_FILENAMES="$lvp" node client/paint/window.mjs
+ok   134 bash -c 'cd client/transport/ts && sha256sum -c --quiet manifest.sha256 && echo pin-ok'
+DONE
