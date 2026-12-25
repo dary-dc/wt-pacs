@@ -144,11 +144,12 @@ wait_for() {
   return 1
 }
 
-# The faults made on purpose: the web process the visit opened, stopped 25 s once the steps begin, or killed in the fill.
+# The faults made on purpose: the page's web process (the largest, as cell.py's memory reads it), stopped 25 s once the
+# steps begin, or killed in the fill; the newest was a spare one of WebKit's in run 51823209339.
 fault() {
   local t=$1 pid
   if [[ $FAULT == stall ]]; then wait_for "$t" stepping 240 || true; sleep 1; else wait_for "$t" hello 120 || true; sleep 3; fi
-  pid=$(pgrep -n -f com.apple.WebKit.WebContent || true)
+  pid=$(ps -axo pid=,rss=,comm= | awk '/WebKit.WebContent/ {print $2, $1}' | sort -n | tail -1 | cut -d' ' -f2)
   [[ -n $pid ]] || { echo "fault: no web process" >&2; return; }
   case $FAULT in
     stall) kill -STOP "$pid"; sleep 25; kill -CONT "$pid" ;;
@@ -201,8 +202,8 @@ visit() {
   else
     if wait_for "$t" row 240; then
       front com.apple.Preferences
-      # The page is hidden a moment after the other app opens; 33 s here kept it hidden at least 30 s on the simulator.
-      sleep 33
+      # The page is hidden a while after the other app opens: 33 s here left Safari's 26.7 s hidden in run 51823209339.
+      sleep 40
       if [[ $arm == app ]]; then front "$BUNDLE"; else front com.apple.mobilesafari; fi
       wait_for "$t" return 120 || waited=no
     else waited=no; fi

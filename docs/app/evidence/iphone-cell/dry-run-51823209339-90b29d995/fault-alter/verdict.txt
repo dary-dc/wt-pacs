@@ -1,0 +1,14 @@
+frame 28's digest altered
+dbts_a1 r1 app fill: ok
+dbts_a1 r1 app steps: ok
+dbts_a1 r1 safari fill: ok
+dbts_a1 r1 safari steps: ok
+A simulator's run: behaviour only; no time or memory below is a phone's.
+| series | round | arm | visit | found | web content peak MB | arm's sum MB | decode ms (median) | longest silence s | void |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dbts_a1 | 1 | app | fill | 4 | 634 | 1010 | – | – |  |
+| dbts_a1 | 1 | app | steps | – | 273 | 722 | 18.0 | 0.35 |  |
+| dbts_a1 | 1 | safari | fill | 4 | 654 | 1404 | – | – |  |
+| dbts_a1 | 1 | safari | steps | – | 365 | 1277 | 25.8 | 0.21 | away 26.7 s, under 30 |
+row 4 holds: 1 visit(s) of the app; Safari 1
+verdict: row 4, painted ≠ decoded: K does not stand on this phone until its cause is named; a fix row
