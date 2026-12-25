@@ -46,7 +46,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   outcome A on both ([`paint-under-page.md`](../native/evidence/paint-under-page.md)). Owed: the Android row's blind
   review; a phone's feel (an S23 cell proposed); the product viewer carrying the mode; `Painter::paint` on a BGRA
   painter (found, not fixed: paused path).
-* **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR into
+* **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR 906 into
   `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
   51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)). Owed: its blind review;
   UNDER-PAGE-WHOLE-FIX (a network change held the fill 30 s).
