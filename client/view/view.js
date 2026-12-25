@@ -61,7 +61,7 @@ export class View {
    * The downloader is the page's worker, started and dialled here, `firstWant` riding the start; the view worker joins it
    * at `connect`. Before the view exists, so a dialling link dials before the metadata lands: viewer/dial-link.js.
    */
-  static dial(url, certHash, { firstWant, ...opts }) {
+  static dial(url, certHash, { firstWant, app, ...opts }) {
     const config = configOf(opts);
     const downloader = new Worker(new URL("../transport/downloader.js", import.meta.url), { type: "module" });
     const unstarted = Promise.withResolvers();
@@ -69,6 +69,7 @@ export class View {
     unstarted.promise.catch(() => {});
     const { port1, port2 } = new MessageChannel();
     downloader.postMessage({ kind: "link", port: port1 }, [port1]);
+    if (app) downloader.postMessage({ kind: "app", app }, [app.port]);
     startAndDial(downloader, url, certHash, { ...config, want: firstWant });
     return { downloader, port: port2, sent: firstWant ?? [], unstarted: unstarted.promise };
   }

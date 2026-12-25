@@ -11,6 +11,8 @@ export type WorkerFake = {
   pushTruncatedFrame(index: number, codestream: Uint8Array, sent: number): Promise<void>;
   serverClose(closeCode?: number, reason?: string, endStreams?: boolean): Promise<void>;
   controlMessages(): Promise<{ op: string }[]>;
+  /** Under `?places=`: the places given back that were not held. */
+  wrongGiveBacks(): Promise<number>;
   dialUrl(): Promise<string>;
   didClose(): Promise<boolean>;
   dials(): Promise<number>;
@@ -71,6 +73,7 @@ export function workerFake(name: string): WorkerFake {
     pushTruncatedFrame: (i, c, sent) => call("pushTruncatedFrame", i, c, sent) as Promise<void>,
     serverClose: (code, reason, endStreams) => call("serverClose", code, reason, endStreams) as Promise<void>,
     controlMessages: () => call("controlMessages") as Promise<{ op: string }[]>,
+    wrongGiveBacks: () => call("wrongGiveBacks") as Promise<number>,
     dialUrl: () => call("dialUrl") as Promise<string>,
     didClose: () => call("didClose") as Promise<boolean>,
     dials: () => call("dials") as Promise<number>,

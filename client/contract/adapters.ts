@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ConformantSession, ConnectOptions } from "./clauses.ts";
+import { type AppGift, type AppLinkKind, appOptions, doneWithEach, installAppScheme, type PlacedSession } from "./fake-app.ts";
 
 export type { ConformantFrame, ConformantSession } from "./clauses.ts";
 
@@ -39,6 +40,27 @@ export async function typescriptImpl(): Promise<Implementation> {
 
 export async function websocketImpl(): Promise<Implementation> {
   return { ...(await sessionImpl("transport-ws", "client/transport/ts/dist/ws-session.js")), overWebSocket: true };
+}
+
+/** The app shells' links, their native side fake-app.ts's: docs/native/evidence/viewer-without-socket.md. */
+export async function appImpl(kind: AppLinkKind): Promise<Implementation> {
+  const { TransportSession } = await load("client/transport/ts/dist/app-session.js");
+  if (kind === "scheme") installAppScheme();
+  return {
+    name: `transport-app-${kind}`,
+    overWebSocket: true,
+    connect: async (url, certHash, options) => {
+      const o = appOptions(kind, options);
+      const s = await TransportSession.connect(url, certHash, o);
+      return o.app ? doneWithEach(s, o.app.port) : s;
+    },
+  };
+}
+
+/** The `app` client with no wrapper, its frames left in shared memory for the shared memory's own clauses. */
+export async function appDial(): Promise<(app: AppGift) => Promise<PlacedSession>> {
+  const { TransportSession } = await load("client/transport/ts/dist/app-session.js");
+  return (app) => TransportSession.connect("https://contract.invalid/", "", { wsUrl: "port:", app });
 }
 
 async function sessionImpl(name: string, bundle: string): Promise<Implementation> {
