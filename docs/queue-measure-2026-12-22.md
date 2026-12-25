@@ -991,8 +991,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | LEFTOVERS-CENSUS-REVIEW | 12-25 00:45 | LEFTOVERS-CENSUS done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ROUTES-WITHOUT-LINK (the coordinating session, 12-25: the app routes that need no link inside the app, first in priority) | 12-25 00:45 | — | `claude/app-routes-without-link` from `claude/app-options` with `claude/native-transport-decision`, `claude/app-resources-theory` and `claude/app-features-by-route` merged in; `docs/app/evidence/routes-without-a-link.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-ROUTES-WITHOUT-LINK-REVIEW | 12-25 00:45 | APP-ROUTES-WITHOUT-LINK done | blind, §Reviews; not merged | 12-29 12:00 |
-| APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 12-25: B1 to B4, m1 to m3) | 12-25 01:30 | — | `claude/app-routes-without-link`, PR 848 updated | 12-27 12:00 |
-| APP-ROUTES-WITHOUT-LINK-FIX-REVIEW | 12-25 01:30 | APP-ROUTES-WITHOUT-LINK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 12-25: B1 to B4, m1 to m3) | 12-25 01:20 | — | `claude/app-routes-without-link`, PR 848 updated | 12-27 12:00 |
+| APP-ROUTES-WITHOUT-LINK-FIX-REVIEW | 12-25 01:20 | APP-ROUTES-WITHOUT-LINK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-SERVER-COST (the coordinating session, 12-25: the three server changes, built once on a branch, so the decision rests on their real size) | 12-25 00:45 | — | `claude/zero-rtt-server-cost` from `claude/release-v0`, never merged by itself; a draft PR into it | 12-27 12:00 |
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
