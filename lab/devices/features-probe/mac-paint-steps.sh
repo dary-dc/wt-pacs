@@ -37,7 +37,7 @@ json.dump({"frameCount": n, "codec": "htj2k", "photometric": "MONOCHROME2", "mod
            "digests": {"algorithm": "xxh3-64", "frames": [d] * n}}, open(out, "w"))
 PY
 "$REPO/target/release/pack-series" --metadata "$P/series/metadata" --frames "$BUILD/series/frames" --output "$BUILD/series/series.sbnd"
-echo "{\"wt_url\": \"https://probe-host.test:4433/\", \"cert_sha256\": \"$hash\", \"client\": \"ts\"}" >"$P/wt/dev-transport.json"
+echo "{\"wt_url\": \"https://probe-host.test:4433/\", \"ws_url\": \"wss://probe-host.test:4433/\", \"cert_sha256\": \"$hash\", \"client\": \"ts\"}" >"$P/wt/dev-transport.json"
 
 app="$BUILD/Probe.app/Contents"
 mkdir -p "$app/MacOS" "$app/Resources"
@@ -54,7 +54,7 @@ codesign --force --sign - "$BUILD/Probe.app"
 
 python3 -I "$HERE/serve.py" "$P" "$BUILD/certs/leaf.pem" "$BUILD/certs/leaf.key" 8443 "$ROWS" >"$OUT/serve.log" 2>&1 &
 PIDS=($!)
-RUST_LOG=series_server::transport::link=debug "$REPO/target/release/series-server" --port 4433 --bind 0.0.0.0 \
+RUST_LOG=series_server::transport::link=debug "$REPO/target/release/series-server" --port 4433 --bind 0.0.0.0 --websocket \
   --series "$BUILD/series/series.sbnd" --cert-pem "$BUILD/certs/leaf.pem" --key-pem "$BUILD/certs/leaf.key" \
   --allow-origin probe://app --allow-origin "$NET" >"$OUT/server.log" 2>&1 &
 PIDS+=($!)
@@ -62,6 +62,7 @@ sudo safaridriver --enable
 safaridriver --port 4444 >"$OUT/safaridriver.log" 2>&1 &
 PIDS+=($!)
 trap 'kill "${PIDS[@]}" 2>/dev/null || true; pkill -x Probe || true' EXIT
+for _ in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:4444/status && break; sleep 1; done
 for _ in $(seq 60); do curl -sf -o /dev/null --cacert "$BUILD/certs/ca.pem" "$NET/client/viewer/index.html" && break; sleep 1; done
 
 {
