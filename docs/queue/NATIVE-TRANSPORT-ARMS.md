@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 17:00 UTC
+heartbeat: 2026-12-25 17:04 UTC
 by: dKpJ7aNk
 outputs: claude/native-transport-arms
 
 ## Resume
 
+2026-12-25 17:04 UTC: Protocol pushed 209ff169a. Smoke run 51818801866 (e64de93b5) in progress. Next: read smoke; then native-plan.json mode mutants with page=<protocol commit>, then pilot, native-timeouts.json, counted.
 2026-12-25 17:00 UTC: 1d6a92a99: native arms in run.mjs + workflow native-transport-arms.yml; smoke run 51818468303 queued. Next: protocol page docs/transport/evidence/native-transport-arms.md pushed before counted; then mutants, pilot, counted via native-plan.json mode.
 2026-12-25 16:57 UTC: lab-get ported, lab/native-arms built and smoked on loopback (all four arms exact). Next: native arms in run.mjs, the protocol page, the workflow, pilot.
 2026-12-25 16:44 UTC: Branch claude/native-transport-arms at 851d5130c. Next: step (1) theory page docs/transport/evidence/native-transport-arms.md with protocol; then native client arms in lab/htj2k-transports/run.mjs (a Rust client binary) and a workflow.
