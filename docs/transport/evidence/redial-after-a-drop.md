@@ -231,6 +231,30 @@ the first ask on the new session in every cut round.
 * **Scope**: one GitHub-hosted macOS runner, loopback, an address removed from an interface that stays up; Chrome 159
   alone; three rounds a cell; behaviour, and times only between the two pages on the same runner. Safari is not read.
 
+## 5. The wait after a refused dial ends at a network's arrival (2026-12-25)
+
+**Found** (*measured*, behaviour, the emulator's): `frames-over-http3.md` §The phone cell in the app's web view, its fifth
+dry run (`claude/webview-fetch-fill-cell` `0b8ddfa6e`, rows `frames-over-http3/2026-12-25-webview-dry-5/`): in 24 of 24
+WebTransport tries the session closed 0.15–0.22 s after the drop, the re-dial at once failed with no network up, the page
+saw cellular 0.26–0.35 s after the drop, and the next dial came 1.000–1.002 s after the failure: `handover.py trial`'s
+`extra` at the first drop 1.12–1.14 s in every WebTransport arm, `built` as shipped included.
+
+**The change.** After a refused first dial or re-dial, the wait of §4 (`redialMs` less the dial's age) also ends at a
+connection `change` or `online` that reaches a network, the same test as `networkChanged()`'s for a moved network (a new
+type, not `none`; every event where the browser reports no type). Tries are counted as before; no option. §4's rule is
+kept: a refused dial waits out `redialMs` unless a network arrives, and a dial held past it is followed at once.
+Ruled out: a second dial while one is in flight (the browser's handshake throttle).
+
+**Checked** (`client/transport/downloader.test.mjs`, the fake transport, a stand-in `navigator.connection`): a dial
+refused, a `change` to `none` 20 ms later, one to `cellular` 100 ms later; the next dial follows the `cellular` within
+50 ms, for a first dial and a re-dial alike, with `redialMs` 2000. Four mutants fail it: the wake dropped, `none` counted
+as a network, the first dial's bare sleep, the re-dial's bare sleep.
+
+**Prediction for the dry run rerun** (*theory*, pushed before the run): with the change, the WebTransport arms' `extra`
+at the first drop falls from 1.12–1.14 s to under 0.4 s (the page's cellular 0.26–0.35 s after the drop less the close
+at 0.15–0.22 s, plus a dial), the second drop and the `fetch-fill` arm unchanged. Refuted if any WebTransport arm's
+first-drop `extra` stays at or above 1.0 s in most rounds.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
