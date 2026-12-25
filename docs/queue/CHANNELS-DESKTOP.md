@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:14 UTC
-heartbeat: 2026-12-25 13:14 UTC
+heartbeat: 2026-12-25 13:17 UTC
 by: foryrwQc
 outputs: (none yet)
 
@@ -22,6 +22,7 @@ Decides: which desktop shell lets one core serve phones and computers, and what 
 
 ## Resume
 
+2026-12-25 13:17 UTC: 13:45: sources fetched for Electron, WebView2, WKWebView macOS, CEF (scratch only). Next: Tauri desktop, Qt, Compose desktop, then write docs/app/evidence/channels-desktop.md on claude/channels-desktop from claude/page-native-channels.
 2026-12-25 13:14 UTC: claimed. Next: the brief.
 
 ## Result
