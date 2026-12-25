@@ -44,22 +44,33 @@ dumpsys_default() { adb shell dumpsys connectivity | grep -m1 -oE 'Active defaul
 rows_count() { rows | python3 -c "import json,sys; print(len(json.load(sys.stdin)['rows']))"; }
 scale() { rows | python3 -c "import json,sys; print(json.load(sys.stdin)['layout']['scale'])"; }
 
-# The drag's arms (docs/native/evidence/rust-app.md §Drag): each from 0, from the thumb's centre or from a quarter of the
-# track to three quarters, by `input swipe` over MS or by `input motionevent` (eight moves, PACE s apart); seeded order.
+# The drag's arms (docs/native/evidence/rust-app.md §The drag): each from 0, from the track's left end (the trial's
+# start), the thumb's centre or a quarter of the track, to three quarters; by `input swipe` over PACE ms or by `input
+# motionevent` (eight moves PACE s apart); under gesture or three-button navigation; in the order SEED gives.
+navigation() { adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1" </dev/null; sleep 4; }
 drags() {
-  local dir=$1/drags
+  local dir=$1/drags seed=$2
   mkdir -p "$dir"
   read -r x0 x1 y < <(slider)
-  local thumb=$((x0 + $(python3 -c "print(round(10 * $(scale)))")))
-  local quarter=$((x0 + (x1 - x0) / 4)) end=$((x0 + (x1 - x0) * 3 / 4))
-  python3 -c "import random; a=[f'{s} {f} {m}' for s in ('swipe',) for f in ('thumb','track') for m in (200,800,3000)]+[f'motion {f} {p}' for f in ('thumb','track') for p in (0,0.3)]; random.Random(1225).shuffle(a); print('\n'.join(a))" >"$dir/order.txt"
-  while read -r source from pace; do
+  local -A at=([edge]=$((x0 + 8)) [thumb]=$((x0 + $(python3 -c "print(round(10 * $(scale)))"))) [track]=$((x0 + (x1 - x0) / 4)))
+  local end=$((x0 + (x1 - x0) * 3 / 4)) now=""
+  python3 -c "
+import itertools, random
+a = [f'{n} {f} {s} {p}' for n, f, (s, p) in itertools.product(('gestural', 'threebutton'), ('edge', 'thumb', 'track'),
+     [('swipe', 200), ('swipe', 800), ('swipe', 3000), ('motion', 0), ('motion', 0.3)])]
+random.Random($seed).shuffle(a)
+print('\\n'.join(a))" >"$dir/order.txt"
+  mapfile -t arms <"$dir/order.txt"
+  adb shell dumpsys window </dev/null | grep -i -m4 "exclusion" >"$dir/window.txt" || true
+  for arm in "${arms[@]}"; do
+    read -r nav from source pace <<<"$arm"
+    [[ $nav == "$now" ]] || { navigation "$nav"; now=$nav; }
     calm
     adb shell input tap $((x0 + 1)) "$y"
     sleep 3
-    local start=$thumb n0
-    [[ $from == track ]] && start=$quarter
+    local start=${at[$from]} n0 mode
     n0=$(rows_count)
+    mode=$(adb shell settings get secure navigation_mode </dev/null | tr -d '\r')
     if [[ $source == swipe ]]; then
       adb shell input swipe "$start" "$y" "$end" "$y" "$pace"
     else
@@ -71,16 +82,17 @@ drags() {
       adb shell input motionevent UP "$end" "$y"
     fi
     sleep 4
-    printf '{"source":"%s","from":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
-      "$source" "$from" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
-  done <"$dir/order.txt"
+    printf '{"navigation":"%s","mode":"%s","from":"%s","source":"%s","pace":%s,"x":[%d,%d],"y":%d,"rows":[%d,%d]}\n' \
+      "$nav" "$mode" "$from" "$source" "$pace" "$start" "$end" "$y" "$n0" "$(rows_count)" >>"$dir/arms.jsonl"
+  done
+  navigation gestural
   keep "$1" drags
 }
 
 slider() { rows | python3 -c "import json,sys; s=json.load(sys.stdin)['layout']['slider']; print(int(s['x0']), int(s['x1']), int(s['y']))"; }
 
 visit() {
-  local name=$1 extra=$2 dir="$OUT/$1"
+  local name=$1 extra=$2 seed=${3:-} dir="$OUT/$1"
   mkdir -p "$dir"
   adb shell am force-stop "$PKG"
   adb shell pm clear "$PKG" >/dev/null
@@ -116,7 +128,7 @@ visit() {
   adb shell input tap $((x0 + (x1 - x0) * 3 / 4)) "$y"
   sleep 4
   keep "$dir" tap
-  [[ $name == plain ]] && drags "$dir"
+  [[ -z $seed ]] || drags "$dir" "$seed"
 
   adb shell input keyevent KEYCODE_HOME
   sleep 4
@@ -138,4 +150,5 @@ sleep 60
 calm
 visit alter '{"alter": true}'
 visit deaf '{"deaf": true}'
-visit plain '{}'
+visit open '{"open": true}' 1226
+visit plain '{}' 1225

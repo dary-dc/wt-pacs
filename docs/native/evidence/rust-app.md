@@ -151,7 +151,7 @@ with a finger on the Android emulator did not move it, though tapping it did. We
 so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
 to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
 
-## The drag on Android (protocol pushed 2026-12-25 20:01 UTC, before the counted run)
+## The drag on Android (protocol pushed 2026-12-25 20:01 UTC, revised after the try at 20:25, before the counted run)
 
 **Decides** whether an all-Rust app's screens are usable on Android. Outcomes: (a) the cause is ours (the window's
 30 ms tick, a paint on the UI thread, where the press lands): fixed in `lab/rust-app/`, the drag then checked as the
@@ -172,12 +172,37 @@ hold one pointer row per delivered move. Refuted by: (a) pointer rows during the
 logic, or our handler); (b) no pointer rows after the press while the system sent moves (the backend or the core); (c)
 `input swipe` fails and `input motionevent` passes (the emulator's injection).
 
-**Arms** (`lab/rust-app/android/run.sh` `drags`, in the plain visit only, after the trial's steps): each from a reset
-tap at the track's left end, to three quarters of the track, from the thumb's centre or from a quarter of the track;
-`input swipe` over 200, 800 or 3 000 ms, or `input motionevent` DOWN, eight MOVEs 0 or 0.3 s apart, UP; ten arms in
-the order `random.Random(1225)` gives. **Measured in each:** the pointer positions Slint gives the slider's parent (a
-`TouchArea` over the controls, rows only, `pointer`), the `moved` rows, the frame painted last. **Fixtures:** the
-trial's (`dbts_a1`, 56 frames; one API 36 x86_64 emulator, SwiftShader, on a GitHub Linux runner). Behaviour only.
+**The try (run 51840209917, 2026-12-25, measured, behaviour only; raw rows in
+[`rust-app/drag-try-51840209917/`](rust-app/drag-try-51840209917/android/)).** The trial's swipe, pressed at x = 50
+physical px (19 logical) and swept over 800 ms, gave the slider two moves (22 and 35 logical) and then the touch's end,
+about 110 ms after the press, at 35: the slider never saw the rest of the swipe. The one `input motionevent` arm that
+ran (from a quarter of the track, eight moves 0.3 s apart) gave the slider every move, frame 14 at the press to 43 at
+the end. (The other nine arms did not run: `adb shell` in the loop read the order's file as its input; fixed.)
+
+**The suspect, then (theory, S6).** Android's gesture navigation takes an inward swipe from the screen's left edge as
+"back": "The new system gesture for back is an inward swipe from either the left or the right edge of the screen. This
+might interfere with app navigation elements in those areas." The window then hears its touch end. The trial's swipe
+starts 50 px from the edge; the motion arm started at 291. An app keeps a control from that gesture with
+`View.setSystemGestureExclusionRects()`, and "The `DrawerLayout` and `SeekBar` components support automatic opt-out
+behavior out of the box" (S6). Slint 1.19.1's Android backend sets no exclusion (no such call in S4). **The fix** in
+`lab/rust-app/`: the app keeps the slider's rectangle (24 logical px above and below its centre) from the back gesture,
+as Android's own slider does: `android/Edges.java` (one call on the UI thread) from `keep_from_edges` in `lib.rs`.
+
+**Predictions, sharpened.** With gesture navigation and the slider left open (the trial's app), a swipe from the edge
+ends early and moves the slice little; from the thumb (68 px) or the track (291 px) it follows. With the slider kept,
+or with three-button navigation (no back gesture), every arm ends near index 42 (theory: 43 from the edge, 42 from the thumb, 43 from the track, by `slider-base.slint`'s arithmetic at 2.625 px per logical px). Refuted by: an edge arm that fails
+with the slider kept, or under three-button navigation (then the cause is elsewhere, and (b) or (c) is next); an
+open edge arm that passes under gesture navigation (then the gesture is not the cause).
+
+**Arms** (`lab/rust-app/android/run.sh` `drags`, after the trial's steps): two visits, `open` (the slider left to the
+back gesture, `{"open": true}`) and `plain` (kept); in each, every combination of start (the track's left end, 8 px in,
+as the trial pressed; the thumb's centre; a quarter of the track), input (`input swipe` over 200, 800 or 3 000 ms;
+`input motionevent` DOWN, eight MOVEs 0 or 0.3 s apart, UP) and navigation (gesture, three-button, switched by the
+system's overlay), 30 arms, from a reset tap at the track's left end, to three quarters of the track, in the order
+`random.Random(1226)` (open) and `random.Random(1225)` (plain) give. **Measured in each:** the pointer positions Slint
+gives the slider's parent (a `TouchArea` over the controls, rows only, `pointer`), the `moved` rows, the navigation mode
+the system reports. **Pass:** the last `moved` index 42 ± 3. **Fixtures:** the trial's (`dbts_a1`, 56 frames; one API 36
+x86_64 emulator, SwiftShader, on a GitHub Linux runner). Behaviour only; no time here is a phone's.
 
 ## Sources (fetched 2026-12-25 UTC)
 
@@ -188,3 +213,5 @@ trial's (`dbts_a1`, 56 frames; one API 36 x86_64 emulator, SwiftShader, on a Git
 * S4: `i-slint-backend-android-activity` 1.19.1 from crates.io: `androidwindowadapter.rs` (`process_inputs`, `MotionAction::Move`).
 * S5: `i-slint-core` 1.19.1 and `i-slint-compiler` 1.19.1 from crates.io: `input.rs` (`TouchState::process_moved`),
   `items/input_items.rs` (`TouchArea`), `widgets/common/slider-base.slint`, `typeloader.rs` (the default style, "fluent").
+* S6: Android Developers, "Gesture navigation" (developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav),
+  §Conflicts with back gestures, fetched 2026-12-25.

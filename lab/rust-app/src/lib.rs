@@ -37,6 +37,8 @@ struct Visit {
     /// Checks of the checks: one sample changed before the paint; the network's word not passed on.
     alter: bool,
     deaf: bool,
+    /// The slider left to the system's back gesture, as the trial built it.
+    open: bool,
     /// Seconds after the first paint before the app moves its own slider, when no touch came; absent, never.
     own_drag_after: Option<f64>,
 }
@@ -49,6 +51,7 @@ fn visit(files: &Path) -> Result<Visit> {
         metadata: v["metadata"].to_string(),
         alter: v["alter"].as_bool() == Some(true),
         deaf: v["deaf"].as_bool() == Some(true),
+        open: v["open"].as_bool() == Some(true),
         own_drag_after: v["ownDragAfter"].as_f64(),
     })
 }
@@ -61,6 +64,7 @@ struct State {
     first_paint: Option<Instant>,
     touched: bool,
     dirty: bool,
+    kept: Option<[i32; 4]>,
 }
 
 impl State {
@@ -90,7 +94,7 @@ pub fn run(files: PathBuf) -> Result<()> {
     let ui = Viewer::new()?;
     ui.set_last(core.shape.count.saturating_sub(1) as f32);
     ui.set_label("Waiting for the first frame".into());
-    let state = Rc::new(RefCell::new(State { files, visit, rows: vec![], painted: None, first_paint: None, touched: false, dirty: true }));
+    let state = Rc::new(RefCell::new(State { files, visit, rows: vec![], painted: None, first_paint: None, touched: false, dirty: true, kept: None }));
     state.borrow_mut().row(json!({ "renderer": painter.renderer }), core.ms());
 
     let (c, s) = (core.clone(), state.clone());
@@ -122,6 +126,7 @@ pub fn run(files: PathBuf) -> Result<()> {
             }
         }
         let layout = place(&ui);
+        keep_from_edges(&mut s, &layout, core.ms());
         if let Err(e) = repaint(&ui, &core, &painter, &mut s, &layout) {
             s.row(json!({ "error": format!("{e:#}") }), core.ms());
         }
@@ -186,6 +191,22 @@ fn repaint(ui: &Viewer, core: &viewer::Viewer, painter: &Painter, s: &mut State,
     s.first_paint.get_or_insert_with(Instant::now);
     s.row(json!({ "paint": index, "side": side, "ms": ms, "display": display_json, "layout": layout }), core.ms());
     Ok(())
+}
+
+/// The slider's rectangle, with a finger's room above and below, out of Android's back gesture, as its SeekBar is.
+fn keep_from_edges(s: &mut State, layout: &Value, at: f64) {
+    let px = |k: &str| layout["slider"][k].as_f64().unwrap_or(0.0) as i32;
+    let room = (24.0 * layout["scale"].as_f64().unwrap_or(1.0)) as i32;
+    let rect = [px("x0"), px("y") - room, px("x1"), px("y") + room];
+    if s.visit.open || s.kept == Some(rect) || px("x1") == 0 {
+        return;
+    }
+    s.kept = Some(rect);
+    #[cfg(target_os = "android")]
+    let kept = android::keep_from_edges(rect).map_err(|e| format!("{e}"));
+    #[cfg(not(target_os = "android"))]
+    let kept: Result<(), String> = Ok(());
+    s.row(json!({ "kept": rect, "ok": kept.is_ok(), "error": kept.err() }), at);
 }
 
 /// Where no touch can be sent from outside, a press on the slider at 60 %, as Slint's own events.
