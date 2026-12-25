@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 14:51 UTC
+heartbeat: 2026-12-25 14:54 UTC
 by: JZAi2tgs
-outputs: (none yet)
+outputs: claude/app-shell-phone-cell, 1e233139e, PR 844
 
 ## Resume
 
+2026-12-25 14:54 UTC: Code pushed 1e233139e on claude/app-shell-phone-cell (PR 844). gate.sh cannot run here: wasm-pack missing (not installed, per procedure); CI's gate on PR 844 is read instead. Next: read run of app-shell-phone-cell.yml at 1e233139e (gh api repos/dary-dc/wt-pacs/actions/workflows/app-shell-phone-cell.yml/runs), then evidence + plan page corrections.
 2026-12-25 14:51 UTC: Read: brief, procedure, lab/viewer-shell. Next: code on claude/app-shell-phone-cell (transport extra in MainActivity/AssetServer, run.sh passes it, TRANSPORT= knob, WT_PORT silent-port arm in udp_dropped.sh, tool check, CERT= removed, CI kit baked 192.0.2.1), push, read CI run.
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
