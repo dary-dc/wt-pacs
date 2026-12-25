@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:21 UTC
+heartbeat: 2026-12-25 22:22 UTC
 by: vYqAKJ8a
-outputs: claude/controllers-by-code, d49ac35b6
+outputs: claude/controllers-by-code, 64aea714d, PR 939
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: every cell carries a file:line at a named commit; the review re-read
 
 ## Resume
 
+2026-12-25 22:22 UTC: 23:55 PR 939 draft opened, line doc updated (64aea714d); next: scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/CONTROLLERS-BY-THEIR-CODE/gate.log, then done
 2026-12-25 22:21 UTC: 23:45 page complete at d49ac35b6; next: line doc, gate, draft PR, done
 2026-12-25 22:17 UTC: 23:20 page §0-§4 pushed on claude/controllers-by-code (d04444219); next: §2.4 BBRv3 impls and §2.5 other stacks from the subagents' scratchpad files, §5 use and production, owner's explanation, line doc, PR, gate
 2026-12-25 22:14 UTC: 23:00 quinn 0.11.19 read (BBR, Cubic, NewReno, pacer, migration); PR heads and their line counts; advisories; two subagents writing scratchpad/bbr3-impls.md and other-stacks.md; next: the page
