@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 22:08 UTC
 by: vYqAKJ8a
 outputs: (none yet)
 
+## Plan
+
+Decided by the brief: theory from source, no new measurement, no product change. Sources read at a pinned tag or commit, quoted verbatim.
+1. Fetch sources: quinn-proto 0.11.19 (crate, checksum as scripts/patch_crate.sh), quinn main, PR 2481's head, noq and its PR 936, QUICHE, Cloudflare quiche, picoquic, msquic, ngtcp2, s2n-quic, mvfst at their newest tags.
+2. Verify each "known" claim of the brief in quinn's BBR line by line; confirmed, corrected or refuted, each with file:line.
+3. Table (1): spec rules (RFC 9002 NewReno, RFC 9438 CUBIC, RFC 9406 HyStart++, BBRv1 draft, BBRv3 draft-ietf-ccwg-bbr) by implementation: followed / changed / missing, and the reader's cost. Ours: restart.rs, loss_bound.rs, the lab classifier.
+4. (2) derived consequences for released quinn BBR on jitter, deep queue, policer, network change; beside the PRs' own tables (by whom, on what).
+5. (3) smallest upstream patch set on 0.11.19, lines, reviewers. (4) each project's own word on use and production; releases, advisories, controller tests, open defects with age.
+6. Page docs/transport/controllers-in-code.md on claude/controllers-by-code, draft PR into claude/release-v0, gate, line doc, done.
+Checked by: every cell carries a file:line at a named commit; the review re-reads them.
+
 ## Resume
 
 2026-12-25 22:08 UTC: claimed. Next: the brief.
