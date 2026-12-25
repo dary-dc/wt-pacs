@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:37 UTC
-heartbeat: 2026-12-25 06:45 UTC
+heartbeat: 2026-12-25 06:50 UTC
 by: rBNgvbL4
-outputs: (none yet)
+outputs: review of claude/app-shell-tauri-arm 1b848dfc9 (PR 847): ready to merge, not merged; docs/queue/VIEWER-START-STALL-REVIEW/findings.md
 
 ## Plan
 
@@ -21,3 +21,16 @@ End: "ready to merge: branch, commit" or fix rows appended to the queue file.
 2026-12-25 06:37 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. No blocker. Ready to merge: claude/app-shell-tauri-arm, 1b848dfc9 (PR 847). Not merged, as the brief says.
+Protocol 5687b66b2 is the parent of the counted run's head c1926eb45 (run 51718621527), and c1926eb45 does not change it. The committed rows are byte-identical to the run's artifact.
+Recomputed from the rows (derived): serial 6 of 45 stalled, own 0 of 60, plain shell 0 of 60, interleaved at the same rounds.
+The step is named from the trace, not assumed: in each stall the pending files are the ones the plugin never logged. Each one's connection holds 723 to 729 unread bytes on the server's end.
+Host repro rerun here (measured, behaviour only, 4-core cloud container): 67 of 100 with 6 connections together, 0 of 30 with 4.
+The plugin's test was rerun with the Tauri parts left out: it passes, and both tiny_http mutants fail. The runner's run of it passed.
+The change is lab-only, as argued. The simpler fix, a Connection: close header through on_request, is ruled out: tiny_http 0.12 drops that header.
+No emulator time is quoted as a phone's.
+Gate on a scratch merge onto release-v0: the lab and native parts pass (--quick --no-browser). The product part stops at the WASM client's prerequisites, which this container lacks, and the branch changes no product file. Line docs are within size. CI did not run on 1b848dfc9.
+Minors m1 (no read timeout and any method answered as a GET in the 40-line server) and m2 (the test does not need concurrency) are in docs/queue/VIEWER-START-STALL-REVIEW/findings.md.
+Not done: docs/lines/native.md was not updated. Doing so would push to the reviewed branch and move it off 1b848dfc9; its "review owed" goes when it is merged.
+Owner: the Android stall is Tauri's built-in page server, not our page. Shipping Tauri on Android means owning a small server (adding m1's two checks) or getting the plugin fixed.
