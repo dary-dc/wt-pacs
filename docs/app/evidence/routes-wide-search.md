@@ -307,7 +307,7 @@ does not, item 1), a tree that never hands a touch to a native view (it does, th
 from its screens to a Rust library (there is one, item 3).
 
 1. **Life of a `<custom-view>`.** A `ViewFactory` creates it from our block or constructor
-   (`docs/docs/native-customviews.md`, "a `viewFactory` … **or** platform class names"). Layout is the platform's:
+   (`Valdi/docs/docs/native-customviews.md`, "a `viewFactory` … **or** platform class names"). Layout is the platform's:
    on iOS Valdi sets `center` and `bounds` (`valdi/src/valdi/ios/CPPBindings/SCValdiViewTransaction.mm:212–213`), on
    Android `measure` then `layout` (`valdi/src/java/com/snap/valdi/ViewRef.kt:103–104`), so a size change reaches
    `layoutSubviews` or `surfaceChanged` as anywhere (*theory*). **Reuse is opt-in on both phones**: iOS recycles only
@@ -315,7 +315,7 @@ from its screens to a Rust library (there is one, item 3).
    otherwise), Android only a `ValdiRecyclableView` (`ViewRef.kt:202`, `isRecyclable() … is ValdiRecyclableView`).
    Our painter's view, not opting in, is destroyed when its element leaves the tree, and its surface with it.
    **Scrolling:** `limitToViewport` is "set to `true` by default" and an element off screen is not inflated
-   (`docs/docs/performance-view-recycling.md:24–26`): a painter view scrolled out is destroyed and made again
+   (`Valdi/docs/docs/performance-view-recycling.md:24–26`): a painter view scrolled out is destroyed and made again
    (*derived*). The viewer's one full-screen view never scrolls; a list of GPU thumbnails would pay a surface per
    entry (*theory*). **A GPU surface in the tree exists in Valdi's own code:** on Android, Valdi's `AnimatedImageView`
    is a recyclable view holding a `TextureView` (default) or `SurfaceView` that Skia draws into
@@ -329,9 +329,9 @@ from its screens to a Rust library (there is one, item 3).
    special-cases either); its own default is `TextureView`. *Refuted if* the trial's surface is lost on a re-layout or
    draws black after a rotation.
 2. **Who draws, and the gestures.** Valdi's view work runs on the main thread; its TypeScript runs on one JavaScript
-   thread ("All TypeScript function calls are dispatched to the JavaScript thread", `docs/docs/native-bindings.md:539`).
+   thread ("All TypeScript function calls are dispatched to the JavaScript thread", `Valdi/docs/docs/native-bindings.md:539`).
    Valdi never draws into our view: our render thread presents to the surface as today (*theory*, the platforms'
-   rule). **iOS:** Valdi uses UIKit's own recognisers (`docs/docs/core-touches.md:6`) and its tree overrides no
+   rule). **iOS:** Valdi uses UIKit's own recognisers (`Valdi/docs/docs/core-touches.md:6`) and its tree overrides no
    `hitTest:` but in two text views (*read*, `git grep`): a touch reaches our `UIView` by UIKit's hit test, no hop
    into script. **Android:** Valdi's root takes every touch into its own dispatcher and does not call `super`
    (`views/ValdiRootView.kt:356–389`); a native view gets the `MotionEvent` only if it implements `ValdiTouchTarget`,
@@ -342,27 +342,27 @@ from its screens to a Rust library (there is one, item 3).
    call back to native: two thread hops a move (*derived*). *Refuted if* a pinch on the trial's view reaches Valdi's
    recognisers or a parent scroll first.
 3. **Rust.** Valdi generates Rust bindings itself: "Declare the module with `valdi_rust_module` to generate a safe
-   Rust API" (`docs/docs/native-polyglot.md:267`); bytes cross with no copy: "`Uint8Array` uses `BytesView` …
+   Rust API" (`Valdi/docs/docs/native-polyglot.md:267`); bytes cross with no copy: "`Uint8Array` uses `BytesView` …
    retaining, cloning, and returning it do not copy the byte buffer" (same page, l.333); "Rust mode is supported on
    Android, iOS, macOS, and Linux/desktop" (l.335); "Rust 1.87 with edition 2024". Calls from TypeScript run on the
-   JavaScript thread, or a worker with `@WorkerThread` (`docs/docs/native-annotations.md:262–276`). The binding is
+   JavaScript thread, or a worker with `@WorkerThread` (`Valdi/docs/docs/native-annotations.md:262–276`). The binding is
    **Bazel's** (`rules_rust`); our crate builds with Cargo. Two ways round it (*theory*): our Cargo library linked
-   into the app beside Valdi's exported framework (`docs/docs/workflow-external-build-system.md`, "build Valdi
+   into the app beside Valdi's exported framework (`Valdi/docs/docs/workflow-external-build-system.md`, "build Valdi
    modules into a shared iOS and Android framework"), the screens then reaching it through a Kotlin and a Swift
    module; or the crate under `rules_rust`. Pixels never cross to the screens on either (*derived*, as every no-web-view
    route, §1 of *routes-by-channel.md*).
-4. **The engine.** "QuickJS on Android/Desktop, JavaScriptCore on iOS" (`docs/docs/internals-runtime.md:7`), Hermes
+4. **The engine.** "QuickJS on Android/Desktop, JavaScriptCore on iOS" (`Valdi/docs/docs/internals-runtime.md:7`), Hermes
    selectable at build (`bzl/valdi/BUILD.bazel:251–286`, `js_engine`). TypeScript is compiled ahead to bytecode by
-   default, and "JS source and bytecode gets interpreted by a JS engine at runtime" (`docs/docs/faq.md:85`):
+   default, and "JS source and bytecode gets interpreted by a JS engine at runtime" (`Valdi/docs/docs/faq.md:85`):
    interpreted on the iPhone (*source*, and no JIT for an App Store app, *EW* S16). A third mode, "TS code compiled to
    C, then compiled to native with clang" (`faq.md:83`, `compilation_mode = native`), "integrates within the QuickJS
    engine": the planner native on the iPhone is plausible, not read for iOS. **Our planner does not load as it is:**
    Valdi's mobile build sets `"allowJs": false` (`bzl/valdi/tsconfig.json:7`), and `controller.js`, `store.js`,
    `clock.js` are JavaScript; they become TypeScript first, and the two dynamic `import()` of page modules
    (`client/view/controller.js:518`, `:532`) go, as on every no-web-view route (*read*). `setTimeout` and
-   `performance.now()` exist (`docs/docs/stdlib-http.md:183`; `valdi_core/src/utils/Stopwatch.ts:62`).
+   `performance.now()` exist (`Valdi/docs/docs/stdlib-http.md:183`; `valdi_core/src/utils/Stopwatch.ts:62`).
 5. **Size and memory, where its pages say it.** Release `helloworld`: "8.3 MB `.ipa`, 23 MB main binary" on iOS,
-   "11.4 MB `.apk` (arm64 only)" on Android, one JS engine (`docs/docs/build-and-size.md:13`). A first build "about
+   "11.4 MB `.apk` (arm64 only)" on Android, one JS engine (`Valdi/docs/docs/build-and-size.md:13`). A first build "about
    6 GB" of disk on iOS and "about 15 GB" on Android (l.11). **Memory: not stated** on any page of `docs/docs`.
 6. **Its state.** MIT (`LICENSE`, "Copyright (c) 2025 Snap Inc."). Public history from 2025-11-06; `1.0.0` on
    2026-11-30 after five betas from 2026-02-17 (`git tag`). In the 90 days to 2026-12-25, 361 commits from 58 author
