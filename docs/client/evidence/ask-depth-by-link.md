@@ -222,3 +222,60 @@ construction (nothing timed yet): one informative reading a visit, not the peak,
 The mean of 4 gaps was chosen from rerun 1's visits on the same fixtures and confirmed on them: in-sample; a fixture not used
 to choose it (r40, other frame sizes) is the out-of-sample check, not run. The trip and the gaps are kept across a network
 change (*theory*: a longer new trip gives too shallow a depth, never one over 16), not measured.
+
+## The floor below four (pre-registered 2026-12-25, by the floor's session, before its first counted run)
+
+*Found (derived from the code and the rows):* the list trial's A\* (`docs/design/evidence/list-without-a-hold.md` §2–§3 on
+`claude/list-unheld-trial`), `askDepth` fixed at D_min, 1 at r40 and 2 at r150 on 2.15 MB frames, waited 0.90 against
+1.73 s on r40's jump and 1.88 against 3.54 s on r150's; the depth above, clamped to [4, 16], is 4 on those frames at
+every reading. So the halved jump is not what this branch builds.
+
+**Decision.** The depth's floor once 4 gaps and one head are timed: 4 (as built), 2, or 1 (the formula unclamped). Before
+that the depth stays 4 in every arm. Outcomes:
+
+| outcome | leads to |
+| --- | --- |
+| F2 survives and its r150 SCROLL-JUMP is at most 0.90 of F4's | the floor is 2, one constant |
+| F1 survives too and its SCROLL-JUMP on both links is at most 0.90 of F2's | the floor is 1 |
+| no floor under 4 survives, or none is at most 0.90 of F4's on r150 SCROLL-JUMP | the floor stays 4; this branch closes, the reason here |
+
+A floor **is ruled out** when, in any cell: its slowest step at r40 is over 1.10 of F4's; its `x taken` (bytes the
+server wrote for each byte the downloader took) is over F4's by more than 0.01; or its wait is over 1.10 of F4's. A
+choice between F1 and F2 inside 0.90 goes to the higher floor, which moves the product less.
+
+**Rig.** `lab/want-message/` at `claude/ask-depth-below-four-metrics` `b07970606`: rerun 2's rig with this branch's
+downloader (the coarse clock's 1 ms floors) and a lab key `askFloor` that only the rig carries. Links r40 and r150 as
+above (20 Mbit/s each way, 170-packet queue, no loss). Fixture *big*: `dbts_b1`'s 50 sizes, 2.08–2.20 MB, 16×16 HTJ2K
+padded, decode trivial. A stand-in: no real decode, no real pixels, its waits the wire's and never a reader's on a phone.
+
+**Arms.** `F4`, `F2`, `F1`: `opts={"askFloor":4|2|1}`, interleaved by `lab/order.mjs`, 4 rounds.
+
+**Cells.** `JUMP` (500 ms after the opening's decode part, to the last frame), `RETURN` (up 30, one each 100 ms after
+shown, then back to frame 3), `SCROLL` (the series up), as the trial's; and `SCROLL-JUMP` (rerun 2's: up 16, then the
+far jump). *Derived, why the fourth:* `JUMP`'s asks are the visit's first, so no head is timed and every arm asks 4:
+the floor cannot reach it. `SCROLL-JUMP`'s jump comes once the scroll's asks have timed the link, which is the jump a
+floor changes. Measures: the jump (JUMP, SCROLL-JUMP), the sum of steps (RETURN, SCROLL), the slowest step, `x taken`;
+the depth read before the gesture and at the visit's end.
+
+**Predictions (derived).** The formula on these frames: `Tf` 587–1 105 ms (rerun 2's gaps), the head's trip 43 and
+153 ms, so r150 ⌈0.95 (1 + 153/Tf)⌉ = 2 and r40 ⌈0.95 (1 + 43/Tf)⌉ = 1 when `Tf` is over 0.86 s, 2 under it.
+
+* `JUMP`: **tie** on both links (0.90–1.10), depth 4 before it in every arm. Refuted by any ratio outside.
+* r150 `SCROLL-JUMP`: F4 about 4.2 s (rerun 2: 4.17, four owed frames and its own); F2 and F1 at depth 2, one owed and
+  its own, **F2/F4 0.45–0.65**, F1 ties F2. Refuted for the floor at F2/F4 over 0.90.
+* r40 `SCROLL-JUMP`: F2/F4 0.45–0.65 as on r150; F1 at 1 or 2, so at most F2's.
+* r40 `RETURN`, `SCROLL`: F2's slowest step within 1.10 of F4's; F1's over 1.10 when it reads depth 1, as A\* did
+  (1 452 and 1 512 against 990 and 853 ms). r150: the slowest step lower at 2 (A\*: 1 800 and 1 778 against 2 535 and
+  3 145); the sums within 1.10, A\* having given 1.08 on r150 SCROLL.
+* `x taken`: the same on every arm in each cell (rerun 2: 1.000 on SCROLL, 1.170 on SCROLL-JUMP).
+
+**Then.** The 50 kB r150 `DOWN` cell once (one round, F4 against `A4`) on the chosen floor: its depth at the end must be
+8, as rerun 2's.
+
+**Readings and misses.** Every visit reported; medians over all rows and over the non-`VOID` ones; a verdict that differs
+between the two is given as not decided. The host: 4 cores, the server, page host and browser on 3, the relay on the 4th;
+times between arms on this machine only. The relay at 20 Mbit/s overruns its queue on r150 (the trial's §3), the same for
+every arm.
+
+*Calibration (not counted):* one visit each of F2 and F1, r40 `SCROLL-JUMP`: both ran, depth 4 before and 2 at the end
+(F1's `Tf` under 0.86 s); the jump 2 580 and 3 317 ms. Rows not kept.
