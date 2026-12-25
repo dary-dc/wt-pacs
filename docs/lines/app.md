@@ -77,7 +77,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
 
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md),
-  twelve needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
+  thirteen needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
   no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; blind review 2026-12-25: every quote holds; corrected in place the same day (the shell's end-of-process note goes to its own file, so the cell kit owes a device-log line; the verdict cell for cell; the return after 30 s; what the cheapest way cannot answer), PR 881 updated, its fix review next.
 
 ## Owed
