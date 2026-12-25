@@ -316,7 +316,8 @@ now holds by the server's own completion line, for this run.
 
 **"By hashes" on iOS** (*added 2026-12-25*): the run's CA was in the simulator's keychain in every arm here and in
 run 51706396155, so a session ready on its hashes attempt may have been taken by trust; whether WKWebView takes
-`serverCertificateHashes`, the question §Protocol left **not known**, is still not answered.
+`serverCertificateHashes`, the question §Protocol left **not known**, is still not answered (*answered 2026-12-25*,
+§Verdict 5: by the hash alone, with no CA trusted).
 
 **Why `series-server` refuses I-app** (*measured*, its log, each of the 3 rounds): "session refused: origin not
 allowed origin="probe://app" authority="probe-host.test:4433"". The product admits, with no `--allow-origin`, only a
@@ -356,7 +357,7 @@ framework versions, `versions.txt`). 36 of 36 and 15 of 15 loads gave their row;
 
 * **n12 on iOS 26.5, answered**: WKWebView's own WebTransport carries a 32 MiB series exactly from our server, ~~by
   `serverCertificateHashes`,~~ on its hashes attempt with the run's CA trusted (*corrected 2026-12-25*: whether the hash
-  was taken is not answered, §Results 2 and 3), from an https page (I-net) and from the app's own scheme (I-app), as Safari does,
+  was taken is not answered, §Results 2 and 3; *answered* the same day, §Verdict 5: it was), from an https page (I-net) and from the app's own scheme (I-app), as Safari does,
   **provided the server lists the app scheme's origin** (`--allow-origin probe://app`): by default it refuses that
   origin, and the page sees only a `WebTransportError` with an empty message. The first run's refusal was the
   stand-in's: aioquic 1.2.0 sends no max-sessions setting, and Network.framework waits for one (it accepts -07's,
@@ -727,3 +728,57 @@ finger on the picture. We had expected it to lie flat and not drag at all; that 
 problem is real: in an app drawn to the screen's edge, engines 120 and 133 put our buttons under the phone's gesture bar,
 while 162 leaves room. Nothing changes in the product; the question for you is whether an upside-down slider on phones
 with an engine from early 2024 is acceptable, or whether the oldest supported engine should move to 124.
+
+## Results of Protocol 5: run 51720677422 (`579c26062`), 2026-12-25 04:23–04:40 UTC
+
+*Measured*, raw in [`probe/51720677422/`](probe/51720677422/) (rows, the app's native reports, the trust stores, the
+server's log, the runtime's versions); the protocol at `890228dbf`, amended at `b42f8d288`, both pushed before the run.
+Fixture: a GitHub `macos-26` runner (arm64), the iOS 26.5 runtime (`WebKit.framework` 8624.2.5.10.4, `Network.framework`
+5812.122.1, Safari 8624.2.5.10.4: the versions of §Results 2 and 3, so the source quoted above stands at its tag), two
+iPhone 16 simulators side by side, the product's server at `579c26062` with §Protocol 2's substitutions, 32 frames of
+1 MiB, a P-256 leaf of 10 days.
+
+**The trust stores** (`trust-store.txt`, after boot and again after the loads): `bare`'s `TrustStore.sqlite3` has
+**0 rows** in `tsettings` (schema `sha256, subj, tset, data, uuid`), the run's CA absent; `ca`'s has 1 row, the CA's,
+present. The check's control holds, so `bare` ran with no CA trusted.
+
+**Every load answered**, 36 of 36: 30 with the page's row (I-app on `bare` by the app's native report only: its POST to
+the https reporter fails there, as it should with no trust), and I-net on `bare` 6 of 6 `NSURLErrorDomain` -1202 before
+the page ran (named not run, §Protocol 5 amended). Every cell agrees in **3 of 3** rounds:
+
+| simulator | hash | I-app (`probe://app`) | I-net (https) | Safari (`http://localhost:8080`) | against the protocol |
+| --- | --- | --- | --- | --- | --- |
+| `bare` | right | ready, **32 frames exact** | not run (page not loaded) | ready, **32 frames exact** | H1 holds (I-net not run) |
+| `ca` | right | ready, 32 frames exact | ready, 32 frames exact | ready, 32 frames exact | H2 holds |
+| `bare`, `ca` | wrong | refused, `WebTransportError` source `session`, no frame | the same (`ca`) | the same | H3 holds |
+
+Every page reported `isSecureContext` true, Safari's from `http://localhost` included; no attempt by trust was made
+(`fallback=0`: no `byTrust` in any row). **The server's side** (its log, each event matched to its load by the job
+log's times, since the log's own load markers were overwritten by the server's writes to the same file): 15 TLS
+handshakes ended by the client's alert 46 ("the cryptographic handshake failed: error 46: TLS alert error",
+certificate_unknown in RFC 8446), one for each `wrong` load, and 16 sessions that read all 32 frames, one for each
+`right` load plus one: Safari's round-1 `bare` load opened twice (`simctl openurl` reported a failure, the script
+retried, both pages ran), two rows of that token, both 32 frames exact.
+
+## Verdict 5, with its scope
+
+* **n12 by hashes on iOS 26.5, answered yes**: with no certificate trusted by the system, WKWebView's page from the
+  app's own scheme and Safari's page dial our server by `serverCertificateHashes` alone and carry the 32 MiB series
+  exactly; a wrong hash is refused at TLS whether the CA is trusted or not, so the hash, not trust, decides, as WebKit's
+  source says (*measured* agrees with the *theory* above). The product's pinned dial (`session.ts`) needs no
+  system-trusted certificate on iOS; the leaf must last at most 14 days (the source; not varied here).
+* **Corrects** §Verdict 2 and 3's open clause: the sessions of runs 51702958574 and 51706396155 were taken by their
+  hashes as their rows said; the trusted CA was not needed.
+* **Scope**: one runtime (iOS 26.5), one device type, simulators on one Mac, one P-256 leaf of 10 days, three rounds per
+  cell; I-net with no trust not run (its https page does not load in this shell without the CA, though the app's own
+  evaluation of the bundled CA passes: a shell matter, not traced); nothing about an iPhone, its network, or iOS 27.
+
+## For the owner, in plain words (Protocol 5)
+
+Our viewer connects to a server by checking a fingerprint of the server's certificate, instead of needing a certificate
+signed by an authority the phone already trusts. We had seen that work on Apple's simulator, but our test had also told
+the simulator to trust our certificate, so we could not tell which of the two let the connection in. This time one
+simulator trusted nothing of ours. The app's built-in page and Safari both connected by fingerprint alone and fetched a
+whole 32-picture series, every byte right, three times out of three; a wrong fingerprint was turned away every time,
+trusted or not. So on iOS 26.5 an app does not need a publicly trusted certificate for our fast connection, only a
+short-lived one whose fingerprint the page knows. This is the simulator, not a phone, and says nothing about speed.

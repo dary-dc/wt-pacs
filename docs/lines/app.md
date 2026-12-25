@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (§13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -43,6 +43,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   simulator's Safari the same. Reviewed blind 2026-12-25: pre-registered, every round recomputes, the pass stands; one
   blocker, a key not taken on a picture shown from the store (the viewer's controls registered after the dial and the
   pairing, `client/viewer/viewer.js`); its correction here and the viewer's fix on its own branch next. The device check stays the owner's.
+* **WKWebView by `serverCertificateHashes` with no CA trusted** (2026-12-25): yes on the iOS 26.5 simulator, I-app and
+  Safari, 32 frames exact, a wrong hash refused (`probe.md` §Verdict 5, run 51720677422, workflow `wkwebview-hashes`);
+  I-net not run (its https page does not load untrusted in the shell); its blind review next.
 * **An emulator with WebView 120 to 123** (2026-12-25): the released images for API 33 to 35 ship 101 to 113 or 124; the
   unlisted Android 15 previews `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (found by the blind review,
   corrected in place in `probe.md` §Item 13). Run on `_r01` against API 36 (Verdict 6, 51723279595): the slider upright
@@ -50,6 +53,6 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 ## Owed
 
-* The page's own WebTransport from Android's loopback origin, on iOS 27, and in WKWebView by `serverCertificateHashes` with no CA trusted; a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
+* The page's own WebTransport from Android's loopback origin, on iOS 27; a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
   browser's viewer with frames held ahead; .NET MAUI and full Rust named, not planned; every way on a phone, timed; §5.2's iOS copies, version and stop cells from §9.5's scheme advocate.
 * The owner's choices: [`../app/README.md`](../app/README.md) §Open.
