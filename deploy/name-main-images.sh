@@ -5,7 +5,7 @@ set -eu
 main=$(git rev-parse "$1^{commit}")
 release=$2
 registry=${REGISTRY:-ghcr.io/dary-dc}
-names="wt-pacs-server: wt-pacs-server:-dev wt-pacs-server:-stats wt-pacs-web: wt-pacs-web:-dev"
+names="wt-pacs-server: wt-pacs-server:-dev wt-pacs-web: wt-pacs-web:-dev"
 ref() { echo "$registry/${2%%:*}:$1${2#*:}"; }
 
 missing() {

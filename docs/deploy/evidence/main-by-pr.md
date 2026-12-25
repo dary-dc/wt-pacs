@@ -193,7 +193,7 @@ ruleset is not changed (§4 is the owner's), and nothing ran against `main` or a
 
 **What was built.** `deploy/name-main-images.sh <main commit> <release ref>` walks the release ref's history for
 commits whose tree is `main`'s, takes the newest whose five images (`wt-pacs-server` at `<sha>`, `<sha>-dev`,
-`<sha>-stats`; `wt-pacs-web` at `<sha>`, `<sha>-dev`) all answer `docker buildx imagetools inspect`, and only then runs
+`<sha>-stats`; `wt-pacs-web` at `<sha>`, `<sha>-dev`; four since 2026-12-25, when `-stats` was removed at the owner's yes) all answer `docker buildx imagetools inspect`, and only then runs
 `docker buildx imagetools create -t <image>:<main><suffix> <image>:<release><suffix>` for each. No commit so: exit 1,
 naming each candidate's missing images, nothing named. `.github/workflows/main-images.yml` runs it on every push to
 `main` (`fetch-depth: 0`, so `origin/claude/release-v0` is there; `packages: write`). No image is rebuilt.

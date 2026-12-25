@@ -1,6 +1,6 @@
 #!/bin/sh
 # deploy/name-main-images.sh on a scratch repository with a stub docker whose registry is a file of refs: a merge whose
-# tree is a release commit's gets that commit's five images under its own name; a main with a change of its own, and a
+# tree is a release commit's gets that commit's four images under its own name; a main with a change of its own, and a
 # release commit short of one image, are refused with nothing named; among commits with the tree, the one whose images
 # exist lends them.
 set -eu
@@ -21,7 +21,7 @@ failed=0
 check() { if [ "$1" = "$2" ]; then echo "ok: $3"; else echo "FAIL: $3 (got '$1', want '$2')"; failed=1; fi; }
 g() { git -C "$T/repo" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
 commit() { echo "$1" > "$T/repo/a"; g add a; g commit -qm "$1"; g rev-parse HEAD; }
-publish() { for n in wt-pacs-server:$1 wt-pacs-server:$1-dev wt-pacs-server:$1-stats wt-pacs-web:$1 wt-pacs-web:$1-dev; do
+publish() { for n in wt-pacs-server:$1 wt-pacs-server:$1-dev wt-pacs-web:$1 wt-pacs-web:$1-dev; do
   echo "reg/$n" >> "$T/registry"; done; }
 name() {
   : > "$T/calls"; : > "$T/named"
@@ -38,9 +38,9 @@ g merge -q --no-ff -m release release; m1=$(g rev-parse HEAD)
 
 : > "$T/registry"; publish "$r1"
 name "$m1"
-check "$status $(grep -c ' <- ' "$T/named")" "0 5" "equal trees: five names made"
+check "$status $(grep -c ' <- ' "$T/named")" "0 4" "equal trees: four names made"
 check "$(sort "$T/named" | tr '\n' ';')" \
-  "reg/wt-pacs-server:$m1 <- reg/wt-pacs-server:$r1;reg/wt-pacs-server:$m1-dev <- reg/wt-pacs-server:$r1-dev;reg/wt-pacs-server:$m1-stats <- reg/wt-pacs-server:$r1-stats;reg/wt-pacs-web:$m1 <- reg/wt-pacs-web:$r1;reg/wt-pacs-web:$m1-dev <- reg/wt-pacs-web:$r1-dev;" \
+  "reg/wt-pacs-server:$m1 <- reg/wt-pacs-server:$r1;reg/wt-pacs-server:$m1-dev <- reg/wt-pacs-server:$r1-dev;reg/wt-pacs-web:$m1 <- reg/wt-pacs-web:$r1;reg/wt-pacs-web:$m1-dev <- reg/wt-pacs-web:$r1-dev;" \
   "each of main's names points at the release commit's image of the same kind"
 
 m2=$(commit "main's own")

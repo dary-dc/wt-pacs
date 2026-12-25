@@ -60,8 +60,7 @@ jobs:
             sh deploy/push-image.sh "$image" "ghcr.io/dary-dc/$image:$GITHUB_SHA-dev-$ARCH"
           done
 
-  # One tag per image for both platforms, under the names deploy.sh pulls. `-stats` names the dev server for a host
-  # whose deploy.sh predates `-dev`.
+  # One tag per image for both platforms, under the names deploy.sh pulls.
   manifest:
     needs: [image, server-tests-arm64]
     runs-on: ubuntu-24.04
@@ -83,7 +82,6 @@ jobs:
             join "$ref" "$ref"
             join "$ref-dev" "$ref-dev"
           done
-          join "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-stats" "ghcr.io/dary-dc/wt-pacs-server:$GITHUB_SHA-dev"
 
   # The server's own tests on the platform the demo runs on.
   server-tests-arm64:

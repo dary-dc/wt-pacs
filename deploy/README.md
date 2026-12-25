@@ -132,8 +132,8 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   build fetches binaryen for the builder's architecture, so the same `build` runs there. *Shown* 2026-12-16 (image run
   49826930906 at `6df8db262`): `.github/workflows/image.yml` builds both images on GitHub's hosted `ubuntu-24.04-arm`
   runner beside `ubuntu-24.04`, natively, not under emulation (the earlier emulated build of the web image was started and
-  not run to its end); the prod web image's lab-module check passed on both; `<commit>`, `<commit>-dev` and
-  `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
+  not run to its end); the prod web image's lab-module check passed on both; `<commit>` and
+  `<commit>-dev` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
   a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
   Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
   §A server compiled outside the image.
@@ -482,7 +482,7 @@ A dev server compiled this way is the same command with `--features "telemetry l
 One `Containerfile`, three build arguments, two pairs of images. `.github/workflows/image.yml` builds both on every push
 to `claude/release-v0` and pushes prod at `<commit>` and dev at `<commit>-dev`; `lab/host/deploy.sh <commit> … stats`
 runs the dev pair. They are built once, for the release commit: when `main` moves, `.github/workflows/main-images.yml`
-runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose five images
+runs `deploy/name-main-images.sh`, which finds the `claude/release-v0` commit with `main`'s tree whose four images
 exist and names them again under `main`'s commit, rebuilding nothing; no such commit, it fails, names what is missing,
 and names nothing (merge `main` into the release first). A merge into `main` before the release commit's own image run
 has ended fails so too; run the job again once it has.
@@ -501,8 +501,7 @@ worker decoders); `web-files.sh` refuses a name it has no file list for. Both im
 A prod page asked for a lab parameter refuses it by name, as before: `/lab/` answers 404 there. A dev page honours
 `?opts`, `?busy`, `?cine`, `?check`, `?deadline`, `?mutate`, `?trace`, and `?wt`, `?hash`, `?metadata`, `?post` only within
 the page's `connect-src` (its own origin and `WT_ORIGINS`). The dev server's lab code, compiled in and switched off, has
-**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did. The dev
-server is also pushed as `<commit>-stats`, the name a `deploy.sh` before `-dev` pulls.
+**not been timed** against prod's; a dev image's timings stand for prod's only as the older `-stats` rows did.
 
 The registry at times refuses a push with `unknown blob` and takes the same image later: of `image.yml`'s 53 runs from
 2026-12-16 02:55 to 12-22 17:19 UTC, 8 ended failed, every one at a push so (measured, from the Actions API and the runs'
