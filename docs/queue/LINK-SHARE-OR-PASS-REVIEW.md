@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 17:37 UTC
-heartbeat: 2026-12-25 17:37 UTC
+heartbeat: 2026-12-25 17:40 UTC
 by: 4cYEvzc2
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Decided: whether `docs/app/evidence/link-share-or-pass.md` (PR 899, `claude/link
 
 ## Resume
 
+2026-12-25 17:40 UTC: Blind count pushed (docs/queue/LINK-SHARE-OR-PASS-REVIEW/count.md): Android 3+D, iOS 3+D document / 4+D worker. Next: read PR 899's page against it and the brief; one unnamed way; findings.md.
 2026-12-25 17:37 UTC: claimed. Next: the brief.
 
 ## Result
