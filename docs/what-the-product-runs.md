@@ -54,9 +54,16 @@ hand.
 `lab/coverage/browser-coverage.cjs` starts V8's precise block coverage on every page before it navigates and on every
 worker before playwright resumes it, by a line put into playwright's worker attach at load (it fails by name if that
 line moves). A function counts as run when V8 counted it in any take; a line, when its first character lies in a range
-counted in any take. A file a check serves changed (`fallback-check.mjs` puts one line before `session.js`) is kept
-apart and its offsets moved back. `lab/coverage/browser-coverage.test.mjs`: a run and an unrun function on a page and in a
-worker each reported as such; two mutants (no worker coverage; a zero count taken as run) each fail it.
+counted in any take and in no function that no take ran. A take that falls while an async function waits on an `await`
+counts the continuation as one block over the nested functions that never ran, which V8 leaves out of that take: without
+the second condition their lines counted as run (*corrected 2026-12-25*: the first rows had them run). A script's rows are
+keyed by its length, the largest end any take reports, so a file a check serves changed (`fallback-check.mjs` puts one
+line before `session.js`) is kept apart and its offsets moved back (*corrected 2026-12-25*: keyed by each take's largest
+reported end, a take reporting fewer functions made a second, shorter key and that file's offsets were not moved).
+`lab/coverage/browser-coverage.test.mjs`: a run and an unrun function on a page and in a worker each reported as such, and
+a function defined after an `await` and never called reported unrun with its body; four mutants (no worker coverage; a
+zero count taken as run; the unrun functions' spans kept; a take's own length as the key) each fail it, and so does the
+preload as first committed.
 `lab/coverage/report.mjs` makes the page's rows; the server's are `llvm-cov report` and `export` on the merged profile.
 
 ## Results (2026-12-25, measured)
@@ -65,6 +72,15 @@ Raw rows: [`what-the-product-runs/`](what-the-product-runs/) (`page-*.json`, `pa
 `server-never.tsv`), *check* = visit 1, *visit* = visit 2, *both* = their union. Container: 4 cores, Linux, headless
 playwright 1.63's Chromium (SwiftShader GL), io_uring available, every read a page-cache hit.
 
+*Corrected 2026-12-25:* the page's rows (`page-*`, `check.log`, `visit.log`) are a rerun of both visits under the
+corrected tool (§Tools), in another container of the same form, with the synthetic set made again as §Pre-registered
+describes it. One difference: no WASM client was built there (`wasm-pack` absent), so visit 1 ran `run_check.sh`'s
+checks on the ts client alone, and `client/transport/wasm/session-adapter.js`'s 9 lines did not run. The same rerun under
+the tool as first committed (`page-*-old-tool.tsv`) gives 4 091 of the loaded lines on both visits, 3 364 on the reader's,
+3 612 on the check, against the first rows' 4 092, 3 354, 3 622: the container and the missing client move the totals by
+about 10 lines; the correction moves them by 31, 100 and 62. The server's rows are the first run's: the correction is the
+page's tool alone.
+
 **Checked by the tools on the product:** the server's `SeriesTree::open` (the deploy's `--root`) is run, `LossBound::new`
 (`--congestion bbr-bound`, set by nothing) is not; the page's `toggleCine` (space, both visits) is run,
 `controller.js`'s `valueAt` (called by nothing) is not.
@@ -72,7 +88,7 @@ playwright 1.63's Chromium (SwiftShader GL), io_uring available, every read a pa
 | part | code lines | run, both | run, the reader's visit alone |
 | --- | ---: | ---: | ---: |
 | `server/src` and `common/` as `series-server` builds them (default features) | 2 175 | 1 341 (62 %) | 1 185 (54 %) |
-| the page's files the viewer loads (`client/`, TypeScript counted in its bundle) | 4 820 | 4 092 (85 %) | 3 354 (70 %) |
+| the page's files the viewer loads (`client/`, TypeScript counted in its bundle) | 4 820 | 4 060 (84 %; *corrected*, was 4 092, 85 %) | 3 264 (68 %; *corrected*, was 3 354, 70 %) |
 | `client/telemetry/` (loaded only by `lab/harness/shell.js`) | 1 342 | 0 | 0 |
 | `client/` node tools and checks (`*.mjs`: paint cells and window, depth-cut, OPFS stand-in, crafted, one-port, dav1d's) | 815 | 0 | 0 |
 | `client/paint/painter.js` and its worker (the viewer paints with `paint-worker.js`) | 72 | 0 | 0 |
@@ -98,8 +114,12 @@ more is error handling and the product's paths no visit took (the cold read, the
 and nothing sets, under 1 % dead. The prediction (under half of `server/src` run) is refuted for the default build:
 the lab's bulk is already behind features.
 
-**The page** ran 85 % of what it loads. Its unrun functions (`page-both.json`, 181 of them): error and message-error
-handlers (most), the network-change and recycle answers of the downloader (`cfg.networkChange`, a lab arm), a frame asked
+**The page** ran 84 % of what it loads (*corrected 2026-12-25*: 85 %; `cache.js` was 91 of 91 lines with four functions
+never run, now 80; `viewer.js` 429 of 429, now 411). Its unrun functions (`page-both.json`, 180 of them; 181 in the first
+rows): error and message-error handlers (most), the network-change and recycle answers of the downloader
+(`cfg.networkChange`, a lab arm), the BYOB reader of a media stream (`readMin`: `byobReader`, `readEnvelopeInto`,
+`readInto` in `session.js` and `ws-session.js`, a second way of reading a stream, set only by the contract's rig and the
+telemetry tests; *added 2026-12-25*), a frame asked
 while it waits in the fill (`promote`), the list's dialling link and preset choice (the visits opened `?series=`, not the
 list), `valueAt` through `controller.js`, `view.js` and `view-worker.js` (dead: nothing calls it), `View.cine` (called by
 `lab/viewer/levers.js` alone, a lab arm), the decoder's `threads` (set by nothing). Two whole parts load in no product page:
@@ -156,8 +176,11 @@ to the owner on the decision page.
 ## Verdict, scope and fixes
 
 **Scope:** two visits on synthetic fixtures (§Pre-registered), one container, headless Chromium, every read a page-cache
-hit; no phone, no Safari or Firefox, no real study, no proxy in front of the WebSocket. **Verdict:** what the product ships
-is mostly one way of doing each thing (the server 62 % run, the page 85 % of what it loads); the second ways that remain
+hit; no phone, no Safari or Firefox, no real study; the server started as `deploy/compose.host.yml` starts it, so no proxy
+in front of the WebSocket and no visit reports, which the default deploy (`deploy/compose.yml`) has. The visit's "a series
+the host does not have" stopped at `dev-server.py`'s 404 for its transport file and reached no server: the server's
+refusal of a series (`SeriesRefusal`, `log_series_refusal`) was not exercised by it. **Verdict:** what the product ships
+is mostly one way of doing each thing (the server 62 % run, the page 84 % of what it loads); the second ways that remain
 sit behind flags and options nobody sets, and two whole client parts (`client/telemetry/`, `client/paint/painter.js`) load
 in no product page. The studies found these by search and were right about most of them; what failed was the hand-over.
 **Fixes, held for the owner's yes** (in the work ledger): each flag and option nobody sets removed, moved behind the lab

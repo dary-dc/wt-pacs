@@ -33,19 +33,19 @@ client/telemetry/session-telemetry.ts (no bundle built)	40	0	0%	0 never
 client/telemetry/tap.ts (no bundle built)	245	0	0%	0 never
 client/telemetry/types.ts (no bundle built)	156	0	0%	0 never
 client/telemetry/wrap-session.ts (no bundle built)	64	0	0%	0 never
-client/transport/cache.js	91	91	100%	11 never
+client/transport/cache.js	91	66	73%	11 never
 client/transport/consumer.js	214	164	77%	12 never
-client/transport/downloader.js	868	552	64%	47 never
+client/transport/downloader.js	868	552	64%	46 never
 client/transport/opfs-stand-in.mjs	54	0	0%	0 never
 client/transport/ts/frame-session.ts (in session.js)	294	191	65%	21 never
 client/transport/ts/frame-session.ts (in ws-session.js)	293	163	56%	21 never
-client/transport/ts/session.ts (in session.js)	77	56	73%	6 never
+client/transport/ts/session.ts (in session.js)	77	54	70%	6 never
 client/transport/ts/wire.ts (in session.js)	21	18	86%	1 never
 client/transport/ts/wire.ts (in ws-session.js)	3	3	100%	0 never
 client/transport/ts/ws-session.ts (in ws-session.js)	50	37	74%	6 never
 client/transport/wasm/session-adapter.js	9	0	0%	0 never
 client/view/clock.js	37	37	100%	0 never
-client/view/controller.js	425	309	73%	9 never
+client/view/controller.js	425	314	74%	9 never
 client/view/presets.js	29	23	79%	1 never
 client/view/store.js	95	74	78%	6 never
 client/view/view-worker.js	122	114	93%	16 never
@@ -62,5 +62,5 @@ client/viewer/slider.js	9	9	100%	0 never
 client/viewer/strip.js	88	0	0%	0 never
 client/viewer/telemetry.js	122	49	40%	12 never
 client/viewer/touch.js	81	36	44%	8 never
-client/viewer/viewer.js	429	407	95%	46 never
-total	7049	3354	48%
+client/viewer/viewer.js	429	339	79%	46 never
+total	7049	3264	46%

@@ -125,17 +125,17 @@
  },
  "client/transport/cache.js": {
   "code": 91,
-  "ran": 91,
+  "ran": 80,
   "never": [
    "full:9",
    "quiet:16",
    "(anonymous):24",
    "remember:31",
-   "(anonymous):52",
    "(anonymous):79",
    "drop:92",
    "room:101",
-   "onDisk:103"
+   "onDisk:103",
+   "(anonymous):52"
   ]
  },
  "client/transport/consumer.js": {
@@ -154,7 +154,7 @@
  },
  "client/transport/downloader.js": {
   "code": 868,
-  "ran": 651,
+  "ran": 656,
   "never": [
    "fail:112",
    "promote:124",
@@ -169,7 +169,7 @@
    "askable:377",
    "keepAhead:394",
    "unkeep:403",
-   "waitedOn:515",
+   "(anonymous):438",
    "recycle:678",
    "startRecycle:689",
    "networkChanged:701",
@@ -196,7 +196,7 @@
  },
  "client/transport/wasm/session-adapter.js": {
   "code": 9,
-  "ran": 9,
+  "ran": 0,
   "never": []
  },
  "client/view/clock.js": {
@@ -221,10 +221,8 @@
  },
  "client/view/presets.js": {
   "code": 29,
-  "ran": 25,
-  "never": [
-   "choosePreset:37"
-  ]
+  "ran": 27,
+  "never": []
  },
  "client/view/store.js": {
   "code": 95,
@@ -310,7 +308,6 @@
   "ran": 107,
   "never": [
    "(anonymous):105",
-   "extras.onchange:125",
    "(anonymous):135"
   ]
  },
@@ -348,12 +345,13 @@
  },
  "client/viewer/telemetry.js": {
   "code": 122,
-  "ran": 120,
+  "ran": 116,
   "never": [
+   "choose:25",
    "errorCode:73",
-   "(anonymous):157",
    "(anonymous):99",
-   "(anonymous):99"
+   "(anonymous):99",
+   "(anonymous):157"
   ]
  },
  "client/viewer/touch.js": {
@@ -365,13 +363,14 @@
  },
  "client/viewer/viewer.js": {
   "code": 429,
-  "ran": 429,
+  "ran": 376,
   "never": [
    "statusEl.onclick.qualityEl.onclick:30",
    "(anonymous):46",
    "(anonymous):63",
    "(anonymous):79",
    "(anonymous):97",
+   "(anonymous):106",
    "(anonymous):110",
    "losslessEl.onclick:121",
    "reset:149",
@@ -391,8 +390,7 @@
    "canvas.addEventListener.passive:176",
    "(anonymous):202",
    "(anonymous):210",
-   "(anonymous):242",
-   "(anonymous):243",
+   "document.getElementById.onclick:255",
    "document.getElementById.onclick:256",
    "sendEl.onchange:257",
    "shown:266",
@@ -403,6 +401,8 @@
    "waiting:424",
    "failed:425",
    "unshown:434",
+   "(anonymous):242",
+   "(anonymous):243",
    "(anonymous):262"
   ]
  },
@@ -439,13 +439,11 @@
  },
  "client/transport/ts/session.ts (in session.js)": {
   "code": 77,
-  "ran": 73,
+  "ran": 71,
   "never": [
    "(anonymous):347",
    "(anonymous):351",
-   "(anonymous):392",
-   "(anonymous):347",
-   "(anonymous):352"
+   "(anonymous):392"
   ]
  },
  "client/transport/ts/wire.ts (in ws-session.js)": {

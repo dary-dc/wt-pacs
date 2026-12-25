@@ -139,19 +139,19 @@
  },
  "client/transport/cache.js": {
   "code": 91,
-  "ran": 91,
+  "ran": 66,
   "never": [
    "full:9",
    "quiet:16",
    "(anonymous):24",
    "remember:31",
    "read:40",
+   "(anonymous):79",
    "drop:92",
    "room:101",
    "onDisk:103",
    "(anonymous):110",
-   "kept:110",
-   "(anonymous):79"
+   "kept:110"
   ]
  },
  "client/transport/consumer.js": {
@@ -179,15 +179,22 @@
    "sleep:109",
    "fail:112",
    "promote:124",
+   "(anonymous):170",
+   "(anonymous):174",
+   "(anonymous):211",
    "failQueued:238",
    "lose:245",
    "read:348",
+   "(anonymous):368",
+   "askable:377",
    "keepAhead:394",
    "unkeep:403",
+   "(anonymous):438",
    "groupNear:464",
    "begun:470",
    "unqueue:473",
    "waitedOn:515",
+   "onError:618",
    "lost:656",
    "reaskOwed:668",
    "retire:670",
@@ -195,34 +202,26 @@
    "startRecycle:689",
    "networkChanged:701",
    "resume:713",
+   "(anonymous):761",
    "replace:768",
    "again:780",
    "fromKeyframe:790",
    "bytesAgain:804",
    "toWire:813",
    "uncached:830",
+   "worker.onerror:852",
+   "worker.onmessageerror:856",
    "(anonymous):888",
    "followTransportFile:908",
+   "(anonymous):930",
+   "(anonymous):957",
    "probe:966",
+   "r.onerror:977",
+   "(anonymous):989",
    "remember:994",
    "DialError:1055",
    "(anonymous):1062",
-   "(anonymous):1098",
-   "(anonymous):170",
-   "(anonymous):174",
-   "(anonymous):211",
-   "(anonymous):368",
-   "(anonymous):438",
-   "onError:618",
-   "(anonymous):761",
-   "worker.onerror:852",
-   "worker.onmessageerror:856",
-   "(anonymous):930",
-   "(anonymous):957",
-   "r.onerror:977",
-   "(anonymous):989",
-   "askable:377",
-   "(anonymous):746"
+   "(anonymous):1098"
   ]
  },
  "client/transport/opfs-stand-in.mjs": {
@@ -242,7 +241,7 @@
  },
  "client/view/controller.js": {
   "code": 425,
-  "ran": 309,
+  "ran": 314,
   "never": [
    "samplesOf:20",
    "telemetry:333",
@@ -378,12 +377,12 @@
   "never": [
    "(anonymous):4",
    "overlayText:16",
+   "(anonymous):27",
    "askedAgain:28",
    "unfoldOnTap:45",
    "panelOn:48",
    "telemetryText:64",
-   "cacheText:80",
-   "(anonymous):27"
+   "cacheText:80"
   ]
  },
  "client/viewer/slider.js": {
@@ -430,7 +429,7 @@
  },
  "client/viewer/viewer.js": {
   "code": 429,
-  "ran": 407,
+  "ran": 339,
   "never": [
    "statusEl.onclick.qualityEl.onclick:30",
    "(anonymous):46",
@@ -457,6 +456,8 @@
    "report:214",
    "sendNow:222",
    "sending:227",
+   "(anonymous):242",
+   "(anonymous):243",
    "document.getElementById.onclick:255",
    "document.getElementById.onclick:256",
    "sendEl.onchange:257",
@@ -466,18 +467,16 @@
    "rendererName:267",
    "dialEarly:282",
    "(anonymous):318",
+   "(anonymous):395",
    "withheld:423",
    "waiting:424",
    "failed:425",
    "fail:428",
    "unshown:434",
+   "(anonymous):465",
    "(anonymous):482",
    "poll:485",
-   "polled:497",
-   "(anonymous):242",
-   "(anonymous):243",
-   "(anonymous):395",
-   "(anonymous):465"
+   "polled:497"
   ]
  },
  "client/transport/ts/wire.ts (in session.js)": {
@@ -516,7 +515,7 @@
  },
  "client/transport/ts/session.ts (in session.js)": {
   "code": 77,
-  "ran": 56,
+  "ran": 54,
   "never": [
    "(anonymous):347",
    "(anonymous):351",
