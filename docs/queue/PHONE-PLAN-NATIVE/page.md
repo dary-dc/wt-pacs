@@ -36,7 +36,7 @@ gives no verdict.
 
 | order | sitting | what it decides | minutes (*derived*) | mobile GB (*derived*, upper) | lab host | Android only? |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | **A. The page inside an app, Wi-Fi** | whether the page kept in an app shell carries frames, paints exactly, and at what memory and processor against Chrome and Compose; whether the phone kills it at a large series; which local link carries frames; the decoders' count and the hardware view, in Chrome and in the WebView; whether the page's WebSocket serves a reader whose network drops UDP | 230–270 | 0.05 | held for A1, A3, A5 | yes, all of it |
+| 1 | **A. The page inside an app, Wi-Fi** | whether the page kept in an app shell carries frames, paints exactly, and at what memory and processor against Chrome and Compose; whether the phone kills it at a large series; which local link carries frames; the decoders' count and the hardware view, in Chrome and in the WebView; whether the page's WebSocket serves a reader whose network drops UDP | 230–270 | 0.05 | none *(corrected 12-25)* | yes, all of it |
 | 2 | **B. The network change** | what a default reader pays when the network drops with frames still owed (the repaired cell), and how soon the browser recovers; how late an app hears of the change; the native first version against migration, plain and with a keep-alive | about 200 | 4.3 (5.5 with a 0-RTT arm) | held for N only | yes, all of it |
 | 3 | **C. The server's congestion controller** (unchanged, the 12-23 sheet §C) | which controller the server ships: it sits under every transport, the native one included | about 90 | 3.5 | held | the phone is; the answer is the server's |
 | 4 | **R. The release over mobile data** (browser) | whether the V0 release has a fault on a phone over mobile data | about 40 | 0.5 | no hold, the deploy up | yes |
@@ -44,8 +44,13 @@ gives no verdict.
 | | **all four** | | **about 9.3–10.0 h** | **8.3** | | |
 
 *(corrected 12-24, m2, m3, M3, M4, M5)* A's minutes were 150–210 where its parts summed to 170–210; they are now its parts
-with A3's second series and A5 (30 + 35 + 90 + 60–100 + 15). A holds the lab host: A1's frames come from its
-`series-server --raw-quic` (APP-SHELL-PHONE-CELL's brief), and so do A3's and A5's. B adds no arm to N
+with A3's second series and A5 (30 + 35 + 90 + 60–100 + 15). *(corrected 12-25 by
+APP-SHELL-PHONE-CELL-FIX, the review's M1)* A holds no lab host: A1's, A3's and A5's frames come from servers on the
+laptop the phone is on by USB. The reasons: the shell's relay must sit where `adb reverse` ends, the laptop; A1's passes
+and A3's ratios read the phone's processes and the page's digests, which the server's host does not enter (*theory*);
+from the lab host, A3's Chrome and Compose arms would cross a path no cell measures that the page kept's USB leg does
+not; and A5's rule drops the relay's leg to the server on the laptop as it would on the lab host. Was: "A holds the lab
+host: A1's frames come from its `series-server --raw-quic` (APP-SHELL-PHONE-CELL's brief), and so do A3's and A5's." B adds no arm to N
 (*corrected 12-24 by NATIVE-KEEP-ALIVE-ARM*: it added `F` beside `D1` as well, but `F` is `D1` at the build; *and by
 NATIVE-KEEP-ALIVE-ARM-FIX*: the keep-alive arm it added left, §B3). V is dropped (below). *(corrected 12-24 by PHONE-PLAN-NATIVE-FIX-2, the fix review's m2)* B's
 minutes were 245–275 where its parts give 245 (B1 55 + B3 190; B2 costs none of its own); the upper 30 was not derived.
@@ -70,7 +75,7 @@ against `network-change.md` §7 line by line: the review's to attack. **Folded:*
 a viewer) into A2 with P; its decode E and memory M into A3 and A4 (*not checked* against sitting 4's page: that they
 answer the same question is this page's reading).
 
-**Why this order.** A first: it is all Wi-Fi (0.05 GB), holds the lab host only for its own frames, most of it is ready now, and it answers the
+**Why this order.** A first: it is all Wi-Fi (0.05 GB), holds no lab host *(corrected 12-25)*, most of it is ready now, and it answers the
 question every page-keeping route rests on, the page's cost inside an app (*VS* §The decision: "Every route that keeps the
 page rests on the system's web view"). B second: it decides whether the native part's switch is worth what it costs, and
 two of its three parts need a build first. C third: the controller is under every transport, so the direction does not
@@ -89,7 +94,7 @@ arms at 3.6, and four at 4.8 before `F` was found to be `D1`) = 3.05. A, B, C: 0
 **6.6 GB**. One rerun each of A and B (C's driver reruns only what has no passing row, inside its `--most-mb`): +3.1,
 **9.7 GB**. With R: **10.2 GB, 14.3 GB under what is left** (*was* 12.6 and 11.9 with the keep-alive arm). A 0-RTT arm in N (B3, if built): +1.2 GB a run.
 
-## A. The page inside an app, Wi-Fi (230–270 min, 0.05 GB, the lab host held for A1, A3, A5)
+## A. The page inside an app, Wi-Fi (230–270 min, 0.05 GB, no lab host: corrected 12-25)
 
 The start and end as the short-sitting page §Every sitting: start and end, Wi-Fi on, mobile data off but for A2's probe.
 
@@ -146,7 +151,7 @@ Chromium, so a tie with Chrome is expected (APP-CLIENT-COST's 1.01–1.05 × is 
 (*theory*: not run in an app), so those readers are served with no native code". *Outcomes:* every visit opens the page's
 WebSocket and ends exact → the claim holds on Android, no native TCP path is built; a visit that does not → the native part
 needs its own TCP path, or those readers keep the browser: the decision page's. *Form:* the shell as in A1, the server's
-UDP port dropped at the lab host for the cell (a host firewall rule added and removed by the cell's commands, nothing
+UDP port dropped at the laptop for the cell (*corrected 12-25*, was "at the lab host"; a host firewall rule added and removed by the cell's commands, nothing
 else changed), 5 visits (behaviour, not time). *Void:* a visit whose server's session lines show a QUIC session (UDP not
 dropped). *Not checked:* whether the shell lets the page fall back at all, with its native part failing first; the build
 row says. *Ready when:* the line added to APP-SHELL-PHONE-CELL's brief (12-24) and its review. About 15 min (*theory*).
