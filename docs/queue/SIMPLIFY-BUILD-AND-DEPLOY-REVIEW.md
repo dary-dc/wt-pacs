@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 20:31 UTC
-heartbeat: 2026-12-25 20:34 UTC
+heartbeat: 2026-12-25 20:37 UTC
 by: DoUWVbeD
-outputs: (none yet)
+outputs: review of claude/simplify-build-and-deploy bbb16a357 (PR 905): ready to merge; findings docs/queue/SIMPLIFY-BUILD-AND-DEPLOY-REVIEW/findings.md
 
 ## Plan
 
@@ -20,3 +20,10 @@ Merge onto the release's tip (f238db911) in a scratch tree: conflicts, the line-
 2026-12-25 20:31 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done 2026-12-25, blind: PR 905 (`claude/simplify-build-and-deploy` `bbb16a357`) read commit by commit against items 30, 32, 33, 35-39 of `what-stays-list.md`: each removes what its item says, nothing outside the brief changed. No blocker.
+Ready to merge: claude/simplify-build-and-deploy, bbb16a357. Not merged.
+Checks (one cloud container, CI's runners read; nothing timed): no user left of any removed name in the tree or the app/native/deploy/release branches (only `claude/deploy-dry-run`, stale since 10-21, runs build-arm64.sh); root lock exact; series-server tests green default, lab-levers and the image's dev features; lab's workspace builds cc-classify, noise-ingest, http3-get alone, --locked; mutants redone (name-main-images, web-files: both fail as claimed); CI's gate and deploy green on bbb16a357, image workflow green on 1e9c55869.
+Merged onto the release's tip f238db911 in a scratch tree: one conflict, docs/lines/release.md only (m1); line docs, comment budget, links, gate-parts, web-files and image-name tests green there.
+Minors m1-m3 (the line-doc conflict, five stale sentences, two small simplifications) in `docs/queue/SIMPLIFY-BUILD-AND-DEPLOY-REVIEW/findings.md`, for the gathering row; no fix row.
+For the owner: the eight removals you said yes to are correct and complete, and nothing that runs today needed them. The tests and CI pass. Merging it into the release will hit one small clash in a line doc's text, and a few sentences in the docs still describe the old state. Neither blocks the merge, which waits for your word.
