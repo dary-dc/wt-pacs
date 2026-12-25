@@ -1,0 +1,9 @@
+1	phone round 1 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 56	to the page 56	asks 0	ended 3 s, the page closed
+2	phone round 1 again	ask none	from the server 0	to the page 0	asks 0	ended 2 s, the page closed
+3	phone round 1 return	ask {"op":"stream_frames","from":0,"to":0}	from the server 8	to the page 8	asks 7	ended 19 s, WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+4	phone round 2 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 56	to the page 56	asks 0	ended 3 s, the page closed
+5	phone round 2 again	ask none	from the server 0	to the page 0	asks 0	ended 1 s, the page closed
+6	phone round 2 return	ask {"op":"stream_frames","from":0,"to":0}	from the server 8	to the page 8	asks 7	ended 20 s, WebSocket protocol error: Connection reset without closing handshake: Connection reset without closing handshake
+7	phone round 3 first	ask {"op":"stream_frames","from":0,"to":55}	from the server 56	to the page 56	asks 0	ended 3 s, the page closed
+8	phone round 3 again	ask none	from the server 0	to the page 0	asks 0	ended 1 s, the page closed
+9	phone round 3 return	ask {"op":"stream_frames","from":0,"to":0}	from the server 8	to the page 8	asks 7	ended None

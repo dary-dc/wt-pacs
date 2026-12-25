@@ -1,0 +1,9 @@
+| pass | android phone ws |
+| --- | --- |
+| first frame | 3 of 3 |
+| fill, painted = decoded | 3 of 3 |
+| jump | 3 of 3 |
+| scroll | 3 of 3 |
+| second visit from the cache | 3 of 3 |
+| back from the background, a frame asked | 3 of 3 |
+| across a network change | 0 of 0 |

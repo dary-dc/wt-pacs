@@ -1,0 +1,5 @@
+2026-12-25T16:37:18Z start  level: 100 temperature: 323 
+2026-12-25T16:37:26Z a1-end  level: 100 temperature: 323 
+2026-12-25T16:40:50Z a1-end  level: 100 temperature: 341 
+2026-12-25T16:41:03Z a2-start  level: 100 temperature: 341 
+2026-12-25T16:43:04Z a2-links-start  level: 100 temperature: 346 
