@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 13:50 UTC
-heartbeat: 2026-12-25 13:50 UTC
+heartbeat: 2026-12-25 13:56 UTC
 by: 9saWmwBp
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended with their review.
 
 ## Resume
 
+2026-12-25 13:56 UTC: coverage rerun at 8fc21da34: per file identical to server-files-after.tsv (1944/2121) bar series-probe.rs (64 lines, 9 unrun) left out; skipping the 5 new tests unruns exactly read_path:210, series_tree:77, link:226, websocket:311. Next: 4 mutants (C1 E1 D1 P2) in /tmp/claude-0/mut.
 2026-12-25 13:50 UTC: plan pushed; diff read (tests only + docs, no product lever). Next: worktree of 8fc21da34, rerun server coverage, then 3 mutants.
 2026-12-25 13:50 UTC: claimed. Next: the brief.
 
