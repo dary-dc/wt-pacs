@@ -80,6 +80,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 
 ## In flight
 
+* **What the product runs** (12-25): `docs/what-the-product-runs.md`, PR 858, review owed; fixes held.
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
   them in the server: draft PR 818, run 51592451849 green.

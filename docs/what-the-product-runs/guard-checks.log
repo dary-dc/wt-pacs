@@ -1,0 +1,21 @@
+## as committed
+exit 0
+## --congestion owned by NO-SUCH-ROW-DONE
+--congestion: owner NO-SUCH-ROW-DONE is not a live row
+server flag --congestion: set by no product file, deploy file or owner
+exit 1
+## mutant: owners file not excluded, same dead owner
+exit 0
+## owners line WTPACS_READ_PATH removed
+server environment WTPACS_READ_PATH: set by no product file, deploy file or owner
+exit 1
+## owners line networkChange removed
+client option networkChange: read, set by no product file or owner
+exit 1
+## owners line readMin removed
+client option readMin: read, set by no product file or owner
+exit 1
+## mutant: x: undefined counted as set, readMin unowned
+exit 0
+## mutant: cfg.x without ?? not read, networkChange unowned
+exit 0
