@@ -190,5 +190,28 @@ async function aDropRacingAWriteWins() {
 }
 await aDropRacingAWriteWins();
 
-console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok");
+/**
+ * A frame dropped while its write is on disk, whose file the store then refuses to remove: the frame stays forgotten,
+ * the store stays on disk and keeps the next frame there. Mutant: a refused remove taking the store off disk.
+ */
+async function aRefusedRemoveKeepsTheStore() {
+  const root = standInRoot();
+  const gate = Promise.withResolvers();
+  const cache = await opened(root);
+  const dir = await (await root.getDirectoryHandle("coded")).getDirectoryHandle(encodeURIComponent(series.key));
+  const get = dir.getFileHandle.bind(dir);
+  dir.getFileHandle = async (name, options) => (name === "6" && options?.create && (await gate.promise), get(name, options));
+  dir.removeEntry = async () => { throw new DOMException("the stand-in refused", "NoModificationAllowedError"); };
+  const writing = cache.write(6, bytesOf(6));
+  await new Promise((r) => setTimeout(r, 0));
+  await cache.drop(6);
+  gate.resolve();
+  await writing;
+  check(!cache.has(6) && cache.onDisk(), `the dropped frame is forgotten and the store stays on disk (has ${cache.has(6)}, on disk ${cache.onDisk()})`);
+  await cache.write(7, bytesOf(7));
+  check(cache.kept().includes(7) && same(await cache.read(7), bytesOf(7)), "the next frame is kept on disk");
+}
+await aRefusedRemoveKeepsTheStore();
+
+console.log(failed ? `${failed} failed` : "the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write, a refused remove: ok");
 process.exit(failed ? 1 : 0);

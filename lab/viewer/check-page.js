@@ -19,6 +19,14 @@ async function stripShown(ready) {
 
 /** `check(phase, args)` runs a phase of client/view/check.js beside the controller; `seen`, the page's own messages, in the worker variant. */
 export async function run({ q, n, check, errors, report, rendererName, toggleCine, current, seen, close }) {
+  if (q.get("check") === "lost") {
+    const lost = await check("loseContext");
+    for (let t0 = performance.now(); performance.now() - t0 < 2000 && !errors.some((e) => e.includes("painter"));) await new Promise((r) => setTimeout(r, 20));
+    const status = document.getElementById("status").textContent;
+    const after = await check("readbacks", { n });
+    close();
+    return report({ lost, errors: [...errors], status, ...after });
+  }
   // Before the protocol asks anything of the downloader.
   const cache = await check("cache");
   const out = { n, cache, ...(await check("protocol", { n, onDemand: q.get("preset") === "on-demand" })), errors: [...errors], renderer: rendererName,
