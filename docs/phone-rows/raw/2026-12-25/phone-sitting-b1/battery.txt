@@ -1,0 +1,5 @@
+2026-12-25T21:31:12Z b1-trial-start  level: 99 temperature: 332 
+2026-12-25T21:33:14Z b1-trial-end  level: 99 temperature: 345 
+2026-12-25T21:33:27Z b1-counted-start  level: 99 temperature: 345 
+2026-12-25T21:58:06Z b1-counted-end  level: 99 temperature: 366 
+2026-12-25T21:58:35Z end  level: 99 temperature: 360 

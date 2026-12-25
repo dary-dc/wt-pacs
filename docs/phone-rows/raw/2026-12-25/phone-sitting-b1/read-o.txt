@@ -1,0 +1,55 @@
+28 opens, 0 failed
+O nearby on lab dbts_b1-q8-g8, 14 opens, delivered view
+  first picture, ms: median 893, 750 to 1561
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 9, 9 to 10
+  scroll: longest wait, ms: median 25, 14 to 120
+  scroll: steps over 100 ms: median 0, 0 to 1
+  scroll: frames passed by unpainted: median 0, 0 to 0
+  O: frames owed at the loss, at least: median 5.5, 3 to 13
+  O: frames owed at the poll before the loss: median 11, 6 to 15
+  O: frames arrived at the poll before the loss: median 5, 1 to 10
+  O: window at the loss: median 16, 16 to 16
+  O: frames decoded ahead at the loss: median 1, 0 to 1
+  O: the command's own time, ms: median 68.5, 37.2 to 92.4
+  O: Wi-Fi's address gone, after the command returned, ms: median 138, 102 to 186
+  O: the loss on the steps' clock, error, ms: median 68.2, 52.4 to 120
+  O: the loss, after the first picture, ms: median 251, 204 to 318
+  O: Wi-Fi off, after frame 8's ask, ms: median -6408, -6491 to -6298
+  O: no bytes after the loss, at least, ms: median -286, -395 to -228
+  O: bytes again after the loss, at most, ms: median 55.6, 4.93 to 90.3
+  O: longest wait before the switch, ms: median 9.5, 6 to 120
+  O: longest wait across it, ms: median 24, 14 to 31
+  O: steps across it over 100 ms: median 0, 0 to 0
+  O: steps across it passed by unpainted: median 0, 0 to 0
+  O: errors: median 0, 0 to 0
+O on-demand on lab dbts_b1-q8-g8, 10 opens, delivered view
+  first picture, ms: median 924, 742 to 2044
+  fill of the window, ms: none
+  goodput to the fill, Mbit/s: none
+  scroll: median wait, ms: median 10, 9 to 11
+  scroll: longest wait, ms: median 777, 678 to 897
+  scroll: steps over 100 ms: median 6, 6 to 7
+  scroll: frames passed by unpainted: median 0, 0 to 2
+  O: frames owed at the loss, at least: median 1, 1 to 5
+  O: frames owed at the poll before the loss: median 8, 8 to 8
+  O: frames arrived at the poll before the loss: median 8, 8 to 8
+  O: window at the loss: median 1, 1 to 1
+  O: frames decoded ahead at the loss: median 0, 0 to 0
+  O: the command's own time, ms: median 57.8, 46.1 to 74.4
+  O: Wi-Fi's address gone, after the command returned, ms: median 143, 110 to 171
+  O: the loss on the steps' clock, error, ms: median 77.5, 51.6 to 93
+  O: the loss, after the first picture, ms: median 6883, 6826 to 6916
+  O: Wi-Fi off, after frame 8's ask, ms: median 235, 206 to 248
+  O: no bytes after the loss, at least, ms: median -293, -335 to -232
+  O: bytes again after the loss, at most, ms: median 51.6, 13 to 84.6
+  O: longest wait before the switch, ms: median 172, 162 to 189
+  O: longest wait across it, ms: median 777, 678 to 897
+  O: steps across it over 100 ms: median 5, 5 to 6
+  O: steps across it passed by unpainted: median 0, 0 to 2
+  O: errors: median 0, 0 to 0
+O nearby: 14 valid; 0 failed after the loss; 0 void; 0 missed before it
+  no step over 100 ms or unpainted from Wi-Fi off, first 10 counted of 14: 10 of 10: rides out the loss
+O on-demand: 10 valid; 0 failed after the loss; 4 void: 4 no frame surely owed; 0 missed before it
+  longest wait across the loss 678 to 897 ms; a step unpainted in 3 of 10

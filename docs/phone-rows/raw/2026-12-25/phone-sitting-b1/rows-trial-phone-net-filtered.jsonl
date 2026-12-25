@@ -1,0 +1,1138 @@
+{"source": "clock", "phone_ms": 1798234272310.862, "host_before_ms": 1798234272318.7305, "host_after_ms": 1798234272392.7463, "host_ms": 1798234272392.7612}
+{"source": "logcat", "phone_ms": 1798234273244.0, "line": "         1798234273.244  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234273244,\"boot_ns\":3835283915761174}", "host_ms": 1798234273324.733}
+{"source": "logcat", "phone_ms": 1798234274245.0, "line": "         1798234274.245  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234274245,\"boot_ns\":3835284917221330}", "host_ms": 1798234274326.6785}
+{"source": "logcat", "phone_ms": 1798234275247.0, "line": "         1798234275.247  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234275247,\"boot_ns\":3835285918979558}", "host_ms": 1798234275328.5337}
+{"source": "logcat", "phone_ms": 1798234276249.0, "line": "         1798234276.249  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234276249,\"boot_ns\":3835286920938464}", "host_ms": 1798234276330.142}
+{"source": "logcat", "phone_ms": 1798234277251.0, "line": "         1798234277.251  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234277250,\"boot_ns\":3835287922567318}", "host_ms": 1798234277332.57}
+{"source": "logcat", "phone_ms": 1798234278252.0, "line": "         1798234278.252  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234278252,\"boot_ns\":3835288924283620}", "host_ms": 1798234278333.1553}
+{"source": "logcat", "phone_ms": 1798234279254.0, "line": "         1798234279.254  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234279254,\"boot_ns\":3835289926027213}", "host_ms": 1798234279337.02}
+{"source": "logcat", "phone_ms": 1798234280257.0, "line": "         1798234280.257  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234280256,\"boot_ns\":3835290928526015}", "host_ms": 1798234280340.5154}
+{"source": "logcat", "phone_ms": 1798234281260.0, "line": "         1798234281.260  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234281259,\"boot_ns\":3835291931361014}", "host_ms": 1798234281343.809}
+{"source": "logcat", "phone_ms": 1798234282262.0, "line": "         1798234282.262  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234282262,\"boot_ns\":3835292933611795}", "host_ms": 1798234282343.2695}
+{"source": "clock", "phone_ms": 1798234282349.3933, "host_before_ms": 1798234282394.7556, "host_after_ms": 1798234282432.6094, "host_ms": 1798234282432.6167}
+{"source": "logcat", "phone_ms": 1798234283264.0, "line": "         1798234283.264  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234283263,\"boot_ns\":3835293935564816}", "host_ms": 1798234283345.3625}
+{"source": "logcat", "phone_ms": 1798234284266.0, "line": "         1798234284.266  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234284265,\"boot_ns\":3835294937452159}", "host_ms": 1798234284346.6274}
+{"source": "logcat", "phone_ms": 1798234285266.0, "line": "         1798234285.266  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234285266,\"boot_ns\":3835295938353357}", "host_ms": 1798234285349.8445}
+{"source": "logcat", "phone_ms": 1798234286268.0, "line": "         1798234286.268  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234286268,\"boot_ns\":3835296939934450}", "host_ms": 1798234286349.7676}
+{"source": "logcat", "phone_ms": 1798234287270.0, "line": "         1798234287.270  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234287270,\"boot_ns\":3835297941811689}", "host_ms": 1798234287353.4553}
+{"source": "logcat", "phone_ms": 1798234288274.0, "line": "         1798234288.274  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234288273,\"boot_ns\":3835298944793147}", "host_ms": 1798234288356.3223}
+{"source": "logcat", "phone_ms": 1798234289277.0, "line": "         1798234289.277  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234289276,\"boot_ns\":3835299947814240}", "host_ms": 1798234289359.9722}
+{"source": "logcat", "phone_ms": 1798234290281.0, "line": "         1798234290.281  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234290280,\"boot_ns\":3835300952210751}", "host_ms": 1798234290363.3462}
+{"source": "logcat", "phone_ms": 1798234291283.0, "line": "         1798234291.283  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234291282,\"boot_ns\":3835301954526688}", "host_ms": 1798234291364.188}
+{"source": "logcat", "phone_ms": 1798234292285.0, "line": "         1798234292.285  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234292284,\"boot_ns\":3835302956576271}", "host_ms": 1798234292366.9333}
+{"source": "clock", "phone_ms": 1798234292414.6067, "host_before_ms": 1798234292433.6555, "host_after_ms": 1798234292497.4143, "host_ms": 1798234292497.4233}
+{"source": "logcat", "phone_ms": 1798234293286.0, "line": "         1798234293.286  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234293286,\"boot_ns\":3835303957844395}", "host_ms": 1798234293369.1904}
+{"source": "logcat", "phone_ms": 1798234294288.0, "line": "         1798234294.288  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234294288,\"boot_ns\":3835304959644134}", "host_ms": 1798234294369.4348}
+{"source": "logcat", "phone_ms": 1798234295290.0, "line": "         1798234295.290  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234295290,\"boot_ns\":3835305962031947}", "host_ms": 1798234295372.1965}
+{"source": "logcat", "phone_ms": 1798234296292.0, "line": "         1798234296.292  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234296292,\"boot_ns\":3835306964120071}", "host_ms": 1798234296374.0896}
+{"source": "logcat", "phone_ms": 1798234297294.0, "line": "         1798234297.294  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234297294,\"boot_ns\":3835307966085331}", "host_ms": 1798234297376.246}
+{"source": "logcat", "phone_ms": 1798234298297.0, "line": "         1798234298.297  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234298296,\"boot_ns\":3835308968118039}", "host_ms": 1798234298378.2166}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 827087 usec", "host_ms": 1798234298908.3477}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 833685 usec", "host_ms": 1798234298913.6257}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 853505 usec", "host_ms": 1798234298933.522}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915403 usec", "host_ms": 1798234298995.6094}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915493 usec", "host_ms": 1798234298995.7227}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915560 usec", "host_ms": 1798234298995.7397}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915567 usec", "host_ms": 1798234298995.7556}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915572 usec", "host_ms": 1798234298995.7734}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915577 usec", "host_ms": 1798234298995.789}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915585 usec", "host_ms": 1798234298995.8052}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915591 usec", "host_ms": 1798234298995.8208}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 915596 usec", "host_ms": 1798234298999.291}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916870 usec", "host_ms": 1798234298999.4204}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916880 usec", "host_ms": 1798234298999.4612}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916885 usec", "host_ms": 1798234298999.4998}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916891 usec", "host_ms": 1798234298999.536}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916901 usec", "host_ms": 1798234298999.6318}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:38 2026 916907 usec", "host_ms": 1798234298999.6853}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 47169 usec", "host_ms": 1798234299130.7876}
+{"source": "ip", "line": "Deleted 45: wlan0    inet removed", "host_ms": 1798234299130.8945}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 47325 usec", "host_ms": 1798234299130.9607}
+{"source": "logcat", "phone_ms": 1798234299071.0, "line": "         1798234299.071  6733  6887 I NetworkCallbacks: {\"event\":\"default.lost\",\"wall_ms\":1798234299071,\"boot_ns\":3835309742992101,\"net\":\"617\"}", "host_ms": 1798234299175.6692}
+{"source": "logcat", "phone_ms": 1798234299072.0, "line": "         1798234299.072  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.lost\",\"wall_ms\":1798234299072,\"boot_ns\":3835309743694393,\"net\":\"617\"}", "host_ms": 1798234299177.9421}
+{"source": "logcat", "phone_ms": 1798234299114.0, "line": "         1798234299.114  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{52}", "host_ms": 1798234299195.7102}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119267 usec", "host_ms": 1798234299201.4927}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119329 usec", "host_ms": 1798234299201.6462}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119336 usec", "host_ms": 1798234299201.6926}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119341 usec", "host_ms": 1798234299201.7363}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119346 usec", "host_ms": 1798234299201.777}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119350 usec", "host_ms": 1798234299201.82}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119354 usec", "host_ms": 1798234299201.8604}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119358 usec", "host_ms": 1798234299201.9006}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119361 usec", "host_ms": 1798234299201.9417}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119364 usec", "host_ms": 1798234299201.9824}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119368 usec", "host_ms": 1798234299202.0388}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119371 usec", "host_ms": 1798234299202.1318}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119375 usec", "host_ms": 1798234299202.1726}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119379 usec", "host_ms": 1798234299202.2134}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119383 usec", "host_ms": 1798234299202.2537}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119386 usec", "host_ms": 1798234299202.2935}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119390 usec", "host_ms": 1798234299202.3572}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119393 usec", "host_ms": 1798234299202.3977}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119397 usec", "host_ms": 1798234299202.4377}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119400 usec", "host_ms": 1798234299202.478}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119403 usec", "host_ms": 1798234299202.5208}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119407 usec", "host_ms": 1798234299202.561}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119410 usec", "host_ms": 1798234299202.6008}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119414 usec", "host_ms": 1798234299202.6406}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119417 usec", "host_ms": 1798234299202.6807}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119421 usec", "host_ms": 1798234299202.7205}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119424 usec", "host_ms": 1798234299202.76}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119427 usec", "host_ms": 1798234299202.7996}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119431 usec", "host_ms": 1798234299202.8398}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119434 usec", "host_ms": 1798234299202.8794}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119438 usec", "host_ms": 1798234299202.9187}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119441 usec", "host_ms": 1798234299202.9382}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119445 usec", "host_ms": 1798234299202.9539}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119448 usec", "host_ms": 1798234299202.9802}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119452 usec", "host_ms": 1798234299203.0032}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119455 usec", "host_ms": 1798234299203.0188}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119459 usec", "host_ms": 1798234299203.0344}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119462 usec", "host_ms": 1798234299203.0496}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119466 usec", "host_ms": 1798234299203.065}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119469 usec", "host_ms": 1798234299203.0803}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119472 usec", "host_ms": 1798234299203.0962}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 119476 usec", "host_ms": 1798234299203.111}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123282 usec", "host_ms": 1798234299203.396}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123329 usec", "host_ms": 1798234299203.45}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123335 usec", "host_ms": 1798234299203.4688}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123339 usec", "host_ms": 1798234299203.4854}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123343 usec", "host_ms": 1798234299203.5044}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 123346 usec", "host_ms": 1798234299203.5203}
+{"source": "logcat", "phone_ms": 1798234299122.0, "line": "         1798234299.122  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{52}", "host_ms": 1798234299205.74}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129663 usec", "host_ms": 1798234299210.064}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129699 usec", "host_ms": 1798234299210.1702}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129706 usec", "host_ms": 1798234299210.2166}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129711 usec", "host_ms": 1798234299210.265}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129715 usec", "host_ms": 1798234299210.305}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129719 usec", "host_ms": 1798234299210.345}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129723 usec", "host_ms": 1798234299210.384}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129727 usec", "host_ms": 1798234299210.423}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129730 usec", "host_ms": 1798234299210.462}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129734 usec", "host_ms": 1798234299210.5022}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129738 usec", "host_ms": 1798234299210.5562}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129741 usec", "host_ms": 1798234299210.6055}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129745 usec", "host_ms": 1798234299210.6465}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129749 usec", "host_ms": 1798234299210.686}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129752 usec", "host_ms": 1798234299210.7246}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129756 usec", "host_ms": 1798234299210.7668}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129760 usec", "host_ms": 1798234299210.8062}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129763 usec", "host_ms": 1798234299210.846}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129767 usec", "host_ms": 1798234299210.8843}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129770 usec", "host_ms": 1798234299210.923}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129774 usec", "host_ms": 1798234299210.963}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129777 usec", "host_ms": 1798234299211.025}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129781 usec", "host_ms": 1798234299211.1104}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129784 usec", "host_ms": 1798234299211.1692}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129788 usec", "host_ms": 1798234299211.2249}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129791 usec", "host_ms": 1798234299211.2788}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129795 usec", "host_ms": 1798234299211.3142}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129799 usec", "host_ms": 1798234299211.3413}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129802 usec", "host_ms": 1798234299211.3667}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129806 usec", "host_ms": 1798234299211.3914}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129810 usec", "host_ms": 1798234299211.416}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129813 usec", "host_ms": 1798234299211.441}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129817 usec", "host_ms": 1798234299211.4663}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129820 usec", "host_ms": 1798234299211.486}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129824 usec", "host_ms": 1798234299211.512}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129828 usec", "host_ms": 1798234299211.537}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129831 usec", "host_ms": 1798234299211.5625}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129835 usec", "host_ms": 1798234299211.5876}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129838 usec", "host_ms": 1798234299211.6082}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129842 usec", "host_ms": 1798234299211.6296}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129846 usec", "host_ms": 1798234299211.6501}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129849 usec", "host_ms": 1798234299211.675}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129853 usec", "host_ms": 1798234299211.7004}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129856 usec", "host_ms": 1798234299211.7273}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129860 usec", "host_ms": 1798234299211.7544}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129863 usec", "host_ms": 1798234299211.7808}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129867 usec", "host_ms": 1798234299211.8057}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129870 usec", "host_ms": 1798234299211.8308}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129874 usec", "host_ms": 1798234299211.856}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129877 usec", "host_ms": 1798234299211.8806}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129881 usec", "host_ms": 1798234299211.9053}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129884 usec", "host_ms": 1798234299211.93}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129888 usec", "host_ms": 1798234299211.9553}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129891 usec", "host_ms": 1798234299211.9802}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129895 usec", "host_ms": 1798234299212.0046}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129899 usec", "host_ms": 1798234299212.0251}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129903 usec", "host_ms": 1798234299212.0493}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129906 usec", "host_ms": 1798234299212.3232}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129910 usec", "host_ms": 1798234299212.3477}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129913 usec", "host_ms": 1798234299212.365}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129917 usec", "host_ms": 1798234299212.3806}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129920 usec", "host_ms": 1798234299212.4055}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 129924 usec", "host_ms": 1798234299212.4229}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 130485 usec", "host_ms": 1798234299212.4387}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 130508 usec", "host_ms": 1798234299212.4548}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 130514 usec", "host_ms": 1798234299212.4707}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131265 usec", "host_ms": 1798234299212.487}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131286 usec", "host_ms": 1798234299212.503}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131292 usec", "host_ms": 1798234299212.519}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131298 usec", "host_ms": 1798234299212.5352}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131302 usec", "host_ms": 1798234299212.5503}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131306 usec", "host_ms": 1798234299212.5657}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131309 usec", "host_ms": 1798234299212.5916}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 131313 usec", "host_ms": 1798234299212.607}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 220229 usec", "host_ms": 1798234299301.9832}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 220321 usec", "host_ms": 1798234299302.1643}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 220335 usec", "host_ms": 1798234299302.206}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225651 usec", "host_ms": 1798234299306.036}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225765 usec", "host_ms": 1798234299306.1711}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225814 usec", "host_ms": 1798234299306.2104}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225858 usec", "host_ms": 1798234299306.2485}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225904 usec", "host_ms": 1798234299306.2856}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225928 usec", "host_ms": 1798234299306.323}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225952 usec", "host_ms": 1798234299306.378}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225973 usec", "host_ms": 1798234299306.467}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 225993 usec", "host_ms": 1798234299306.505}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 226016 usec", "host_ms": 1798234299306.5422}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 226045 usec", "host_ms": 1798234299306.6003}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 228074 usec", "host_ms": 1798234299308.2935}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 228148 usec", "host_ms": 1798234299308.3625}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268823 usec", "host_ms": 1798234299348.9065}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268895 usec", "host_ms": 1798234299349.0303}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268917 usec", "host_ms": 1798234299349.0774}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268936 usec", "host_ms": 1798234299349.12}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268954 usec", "host_ms": 1798234299349.161}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268970 usec", "host_ms": 1798234299349.2007}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 268986 usec", "host_ms": 1798234299349.24}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 269002 usec", "host_ms": 1798234299349.279}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 269624 usec", "host_ms": 1798234299351.7742}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 276769 usec", "host_ms": 1798234299356.959}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 276840 usec", "host_ms": 1798234299357.0793}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 278057 usec", "host_ms": 1798234299358.1272}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 278108 usec", "host_ms": 1798234299358.2446}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 279089 usec", "host_ms": 1798234299359.464}
+{"source": "logcat", "phone_ms": 1798234299297.0, "line": "         1798234299.297  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234299297,\"boot_ns\":3835309969116997}", "host_ms": 1798234299378.252}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 309978 usec", "host_ms": 1798234299389.731}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 310018 usec", "host_ms": 1798234299389.9714}
+{"source": "logcat", "phone_ms": 1798234299309.0, "line": "         1798234299.309  2988  4220 D ConnectivityService: Switching to new default network (default request) using network{619}", "host_ms": 1798234299397.7446}
+{"source": "logcat", "phone_ms": 1798234299325.0, "line": "         1798234299.325  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{619}", "host_ms": 1798234299406.3022}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326108 usec", "host_ms": 1798234299406.602}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326170 usec", "host_ms": 1798234299406.7424}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326176 usec", "host_ms": 1798234299406.7878}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326180 usec", "host_ms": 1798234299406.8286}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326184 usec", "host_ms": 1798234299406.8674}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326188 usec", "host_ms": 1798234299406.9207}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326192 usec", "host_ms": 1798234299406.9453}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326196 usec", "host_ms": 1798234299406.9614}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326200 usec", "host_ms": 1798234299406.9773}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326204 usec", "host_ms": 1798234299407.0068}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326207 usec", "host_ms": 1798234299407.023}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326211 usec", "host_ms": 1798234299407.0383}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326215 usec", "host_ms": 1798234299407.055}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326219 usec", "host_ms": 1798234299407.07}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326223 usec", "host_ms": 1798234299407.0889}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326227 usec", "host_ms": 1798234299407.1052}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326230 usec", "host_ms": 1798234299407.1216}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326234 usec", "host_ms": 1798234299407.1401}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326237 usec", "host_ms": 1798234299407.1572}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326241 usec", "host_ms": 1798234299407.1726}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326245 usec", "host_ms": 1798234299407.1882}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326249 usec", "host_ms": 1798234299407.2036}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326252 usec", "host_ms": 1798234299407.2266}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326256 usec", "host_ms": 1798234299407.2422}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326260 usec", "host_ms": 1798234299407.2576}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326263 usec", "host_ms": 1798234299407.2732}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326267 usec", "host_ms": 1798234299407.2888}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326270 usec", "host_ms": 1798234299407.3047}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326274 usec", "host_ms": 1798234299407.32}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326278 usec", "host_ms": 1798234299407.3357}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326282 usec", "host_ms": 1798234299407.3516}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326285 usec", "host_ms": 1798234299407.367}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326289 usec", "host_ms": 1798234299407.3826}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326292 usec", "host_ms": 1798234299407.3984}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326295 usec", "host_ms": 1798234299407.4138}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326299 usec", "host_ms": 1798234299407.4302}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326302 usec", "host_ms": 1798234299407.4453}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326306 usec", "host_ms": 1798234299407.461}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326309 usec", "host_ms": 1798234299407.4758}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326313 usec", "host_ms": 1798234299407.4976}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326316 usec", "host_ms": 1798234299407.5132}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326319 usec", "host_ms": 1798234299407.5283}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326323 usec", "host_ms": 1798234299407.5437}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326326 usec", "host_ms": 1798234299407.559}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326329 usec", "host_ms": 1798234299407.5789}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326333 usec", "host_ms": 1798234299407.5942}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326336 usec", "host_ms": 1798234299407.6099}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326339 usec", "host_ms": 1798234299407.6282}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326343 usec", "host_ms": 1798234299407.649}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326346 usec", "host_ms": 1798234299407.664}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326350 usec", "host_ms": 1798234299407.6792}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326354 usec", "host_ms": 1798234299407.6943}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326357 usec", "host_ms": 1798234299407.7092}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326360 usec", "host_ms": 1798234299407.7244}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326364 usec", "host_ms": 1798234299407.7393}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326367 usec", "host_ms": 1798234299407.759}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326370 usec", "host_ms": 1798234299407.7756}
+{"source": "logcat", "phone_ms": 1798234299327.0, "line": "         1798234299.327  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{619}", "host_ms": 1798234299410.1267}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326901 usec", "host_ms": 1798234299410.247}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326927 usec", "host_ms": 1798234299410.2883}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326934 usec", "host_ms": 1798234299410.305}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326938 usec", "host_ms": 1798234299410.32}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326943 usec", "host_ms": 1798234299410.3333}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326947 usec", "host_ms": 1798234299410.3472}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326950 usec", "host_ms": 1798234299410.3618}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326954 usec", "host_ms": 1798234299410.3843}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326958 usec", "host_ms": 1798234299410.406}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326961 usec", "host_ms": 1798234299410.439}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326965 usec", "host_ms": 1798234299410.4653}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326968 usec", "host_ms": 1798234299410.4915}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326972 usec", "host_ms": 1798234299410.5188}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326976 usec", "host_ms": 1798234299410.5452}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326979 usec", "host_ms": 1798234299410.5715}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326983 usec", "host_ms": 1798234299410.5974}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326986 usec", "host_ms": 1798234299410.6245}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326989 usec", "host_ms": 1798234299410.6506}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326992 usec", "host_ms": 1798234299410.6768}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326995 usec", "host_ms": 1798234299410.7036}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 326998 usec", "host_ms": 1798234299410.7307}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327002 usec", "host_ms": 1798234299410.7566}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327005 usec", "host_ms": 1798234299410.783}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327008 usec", "host_ms": 1798234299410.8176}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327011 usec", "host_ms": 1798234299410.848}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327014 usec", "host_ms": 1798234299410.875}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327018 usec", "host_ms": 1798234299410.9016}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327021 usec", "host_ms": 1798234299410.9285}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327024 usec", "host_ms": 1798234299410.9546}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327027 usec", "host_ms": 1798234299410.981}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327030 usec", "host_ms": 1798234299411.0205}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327034 usec", "host_ms": 1798234299411.047}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327037 usec", "host_ms": 1798234299411.075}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327040 usec", "host_ms": 1798234299411.1016}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327043 usec", "host_ms": 1798234299411.1287}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327047 usec", "host_ms": 1798234299411.1548}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327050 usec", "host_ms": 1798234299411.171}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327053 usec", "host_ms": 1798234299411.1855}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327057 usec", "host_ms": 1798234299411.195}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327060 usec", "host_ms": 1798234299411.205}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327063 usec", "host_ms": 1798234299411.2195}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327507 usec", "host_ms": 1798234299411.2302}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327542 usec", "host_ms": 1798234299411.2402}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327557 usec", "host_ms": 1798234299411.2502}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327561 usec", "host_ms": 1798234299411.2605}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327565 usec", "host_ms": 1798234299411.2705}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327569 usec", "host_ms": 1798234299411.282}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327573 usec", "host_ms": 1798234299411.292}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327577 usec", "host_ms": 1798234299411.3018}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327751 usec", "host_ms": 1798234299411.3118}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327777 usec", "host_ms": 1798234299411.3215}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327782 usec", "host_ms": 1798234299411.3315}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327786 usec", "host_ms": 1798234299411.341}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327789 usec", "host_ms": 1798234299411.3508}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:39 2026 327793 usec", "host_ms": 1798234299411.3608}
+{"source": "logcat", "phone_ms": 1798234299332.0, "line": "         1798234299.332  6733  6887 I NetworkCallbacks: {\"event\":\"default.available\",\"wall_ms\":1798234299330,\"boot_ns\":3835310002248091,\"net\":\"619\",\"transports\":\"CELLULAR\"}", "host_ms": 1798234299414.0085}
+{"source": "logcat", "phone_ms": 1798234299332.0, "line": "         1798234299.332  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234299332,\"boot_ns\":3835310004275695,\"net\":\"619\",\"transports\":\"CELLULAR\",\"validated\":false}", "host_ms": 1798234299414.1038}
+{"source": "logcat", "phone_ms": 1798234300300.0, "line": "         1798234300.300  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234300299,\"boot_ns\":3835310971301997}", "host_ms": 1798234300382.2593}
+{"source": "logcat", "phone_ms": 1798234301302.0, "line": "         1798234301.302  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234301301,\"boot_ns\":3835311973368663}", "host_ms": 1798234301384.7605}
+{"source": "logcat", "phone_ms": 1798234302305.0, "line": "         1798234302.305  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234302303,\"boot_ns\":3835312975371788}", "host_ms": 1798234302386.7356}
+{"source": "clock", "phone_ms": 1798234302452.4492, "host_before_ms": 1798234302497.6296, "host_after_ms": 1798234302534.255, "host_ms": 1798234302534.2651}
+{"source": "logcat", "phone_ms": 1798234302674.0, "line": "         1798234302.674  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234302674,\"boot_ns\":3835313345889340,\"net\":\"619\",\"transports\":\"CELLULAR\",\"validated\":true}", "host_ms": 1798234302755.183}
+{"source": "logcat", "phone_ms": 1798234303307.0, "line": "         1798234303.307  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234303307,\"boot_ns\":3835313978660068}", "host_ms": 1798234303389.2812}
+{"source": "logcat", "phone_ms": 1798234304310.0, "line": "         1798234304.310  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234304309,\"boot_ns\":3835314981316318}", "host_ms": 1798234304391.666}
+{"source": "logcat", "phone_ms": 1798234305311.0, "line": "         1798234305.311  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234305311,\"boot_ns\":3835315982644234}", "host_ms": 1798234305393.3652}
+{"source": "logcat", "phone_ms": 1798234306312.0, "line": "         1798234306.312  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234306312,\"boot_ns\":3835316983739078}", "host_ms": 1798234306394.034}
+{"source": "logcat", "phone_ms": 1798234307314.0, "line": "         1798234307.314  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234307314,\"boot_ns\":3835317986162775}", "host_ms": 1798234307397.1052}
+{"source": "logcat", "phone_ms": 1798234308316.0, "line": "         1798234308.316  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234308315,\"boot_ns\":3835318987460067}", "host_ms": 1798234308398.646}
+{"source": "logcat", "phone_ms": 1798234309319.0, "line": "         1798234309.319  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234309318,\"boot_ns\":3835319989897514}", "host_ms": 1798234309400.403}
+{"source": "logcat", "phone_ms": 1798234310320.0, "line": "         1798234310.320  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234310319,\"boot_ns\":3835320991328347}", "host_ms": 1798234310401.326}
+{"source": "logcat", "phone_ms": 1798234311323.0, "line": "         1798234311.323  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234311322,\"boot_ns\":3835321994439024}", "host_ms": 1798234311406.367}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:52 2026 242343 usec", "host_ms": 1798234312323.2646}
+{"source": "logcat", "phone_ms": 1798234312325.0, "line": "         1798234312.325  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234312324,\"boot_ns\":3835322996116628}", "host_ms": 1798234312406.0574}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:52 2026 392886 usec", "host_ms": 1798234312472.9656}
+{"source": "clock", "phone_ms": 1798234312486.273, "host_before_ms": 1798234312534.6707, "host_after_ms": 1798234312567.8862, "host_ms": 1798234312567.896}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:52 2026 528429 usec", "host_ms": 1798234312609.9497}
+{"source": "logcat", "phone_ms": 1798234313327.0, "line": "         1798234313.327  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234313327,\"boot_ns\":3835323998704492}", "host_ms": 1798234313411.5483}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:53 2026 914969 usec", "host_ms": 1798234313998.4128}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 60745 usec", "host_ms": 1798234314143.6655}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 138150 usec", "host_ms": 1798234314219.244}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 219298 usec", "host_ms": 1798234314300.5732}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 219365 usec", "host_ms": 1798234314300.7222}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 220342 usec", "host_ms": 1798234314301.6418}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 220371 usec", "host_ms": 1798234314301.7515}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241236 usec", "host_ms": 1798234314321.7266}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241388 usec", "host_ms": 1798234314321.8381}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241420 usec", "host_ms": 1798234314321.8833}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241442 usec", "host_ms": 1798234314321.9238}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241460 usec", "host_ms": 1798234314321.9612}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241478 usec", "host_ms": 1798234314322.0283}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241494 usec", "host_ms": 1798234314322.082}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 241513 usec", "host_ms": 1798234314322.1194}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 243579 usec", "host_ms": 1798234314323.3096}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 246396 usec", "host_ms": 1798234314326.2842}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 246459 usec", "host_ms": 1798234314326.386}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 310538 usec", "host_ms": 1798234314391.1477}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 311083 usec", "host_ms": 1798234314393.113}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 311117 usec", "host_ms": 1798234314393.1958}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 311126 usec", "host_ms": 1798234314393.2146}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 326371 usec", "host_ms": 1798234314406.9385}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 326480 usec", "host_ms": 1798234314407.276}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 331038 usec", "host_ms": 1798234314411.266}
+{"source": "logcat", "phone_ms": 1798234314331.0, "line": "         1798234314.331  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234314330,\"boot_ns\":3835325001720429}", "host_ms": 1798234314411.9822}
+{"source": "logcat", "phone_ms": 1798234314382.0, "line": "         1798234314.382  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.available\",\"wall_ms\":1798234314380,\"boot_ns\":3835325052339231,\"net\":\"620\",\"transports\":\"WIFI\"}", "host_ms": 1798234314485.113}
+{"source": "logcat", "phone_ms": 1798234314383.0, "line": "         1798234314.383  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.capabilities\",\"wall_ms\":1798234314382,\"boot_ns\":3835325054534804,\"net\":\"620\",\"transports\":\"WIFI\",\"validated\":false}", "host_ms": 1798234314485.5688}
+{"source": "logcat", "phone_ms": 1798234314556.0, "line": "         1798234314.556  2988  4220 D ConnectivityService: Switching to new default network (default request) using network{620}", "host_ms": 1798234314640.7341}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 575454 usec", "host_ms": 1798234314655.562}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 575574 usec", "host_ms": 1798234314655.6882}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 575601 usec", "host_ms": 1798234314655.731}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 575619 usec", "host_ms": 1798234314655.7693}
+{"source": "logcat", "phone_ms": 1798234314603.0, "line": "         1798234314.603  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{620}", "host_ms": 1798234314684.4592}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604603 usec", "host_ms": 1798234314684.656}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604680 usec", "host_ms": 1798234314684.8076}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604704 usec", "host_ms": 1798234314684.8572}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604723 usec", "host_ms": 1798234314685.5007}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604913 usec", "host_ms": 1798234314685.606}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604941 usec", "host_ms": 1798234314685.6533}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604960 usec", "host_ms": 1798234314685.6963}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604977 usec", "host_ms": 1798234314685.7375}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 604994 usec", "host_ms": 1798234314685.789}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605011 usec", "host_ms": 1798234314685.8318}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605027 usec", "host_ms": 1798234314685.9004}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605043 usec", "host_ms": 1798234314685.9436}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605060 usec", "host_ms": 1798234314685.985}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605077 usec", "host_ms": 1798234314686.047}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605094 usec", "host_ms": 1798234314686.0886}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605110 usec", "host_ms": 1798234314686.13}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605127 usec", "host_ms": 1798234314686.1711}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605143 usec", "host_ms": 1798234314686.212}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605159 usec", "host_ms": 1798234314686.253}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605205 usec", "host_ms": 1798234314686.293}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605224 usec", "host_ms": 1798234314686.3335}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605383 usec", "host_ms": 1798234314686.3752}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605421 usec", "host_ms": 1798234314686.4165}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605441 usec", "host_ms": 1798234314686.458}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605458 usec", "host_ms": 1798234314686.4995}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605532 usec", "host_ms": 1798234314686.5405}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605704 usec", "host_ms": 1798234314686.5933}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605743 usec", "host_ms": 1798234314686.6396}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605815 usec", "host_ms": 1798234314686.6926}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 605845 usec", "host_ms": 1798234314686.7358}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606022 usec", "host_ms": 1798234314686.7766}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606187 usec", "host_ms": 1798234314686.818}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606228 usec", "host_ms": 1798234314686.8599}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606250 usec", "host_ms": 1798234314686.901}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606269 usec", "host_ms": 1798234314686.9414}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606287 usec", "host_ms": 1798234314686.983}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606304 usec", "host_ms": 1798234314687.038}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606321 usec", "host_ms": 1798234314687.2197}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606443 usec", "host_ms": 1798234314687.2834}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606469 usec", "host_ms": 1798234314687.3035}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606488 usec", "host_ms": 1798234314687.321}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606506 usec", "host_ms": 1798234314687.3398}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606523 usec", "host_ms": 1798234314687.3564}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606747 usec", "host_ms": 1798234314687.3796}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606785 usec", "host_ms": 1798234314687.4019}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606806 usec", "host_ms": 1798234314687.4177}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606823 usec", "host_ms": 1798234314687.436}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 606840 usec", "host_ms": 1798234314687.4521}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607072 usec", "host_ms": 1798234314687.4688}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607107 usec", "host_ms": 1798234314687.4868}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607135 usec", "host_ms": 1798234314687.503}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607160 usec", "host_ms": 1798234314687.519}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607184 usec", "host_ms": 1798234314687.5354}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607230 usec", "host_ms": 1798234314687.5537}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607275 usec", "host_ms": 1798234314688.253}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607824 usec", "host_ms": 1798234314688.3176}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607850 usec", "host_ms": 1798234314688.337}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607868 usec", "host_ms": 1798234314688.3582}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607885 usec", "host_ms": 1798234314688.3745}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607902 usec", "host_ms": 1798234314688.3945}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607919 usec", "host_ms": 1798234314688.4219}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607935 usec", "host_ms": 1798234314688.4438}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607952 usec", "host_ms": 1798234314688.461}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607968 usec", "host_ms": 1798234314688.477}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 607985 usec", "host_ms": 1798234314688.4927}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608001 usec", "host_ms": 1798234314688.509}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608018 usec", "host_ms": 1798234314688.5305}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608035 usec", "host_ms": 1798234314688.5464}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608052 usec", "host_ms": 1798234314688.5625}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608069 usec", "host_ms": 1798234314688.5786}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608086 usec", "host_ms": 1798234314688.594}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608102 usec", "host_ms": 1798234314688.6104}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608119 usec", "host_ms": 1798234314688.6265}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608136 usec", "host_ms": 1798234314688.6426}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608153 usec", "host_ms": 1798234314688.659}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608402 usec", "host_ms": 1798234314688.6748}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608441 usec", "host_ms": 1798234314688.6956}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608461 usec", "host_ms": 1798234314688.7139}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608478 usec", "host_ms": 1798234314688.7295}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608495 usec", "host_ms": 1798234314688.7456}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608513 usec", "host_ms": 1798234314688.7617}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 608530 usec", "host_ms": 1798234314688.7773}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609540 usec", "host_ms": 1798234314689.6567}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609669 usec", "host_ms": 1798234314689.6995}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609725 usec", "host_ms": 1798234314689.7188}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609788 usec", "host_ms": 1798234314689.7354}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609844 usec", "host_ms": 1798234314689.7515}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609853 usec", "host_ms": 1798234314689.7678}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609862 usec", "host_ms": 1798234314689.7852}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609868 usec", "host_ms": 1798234314689.8015}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609872 usec", "host_ms": 1798234314689.8245}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609879 usec", "host_ms": 1798234314689.8418}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609887 usec", "host_ms": 1798234314689.866}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609891 usec", "host_ms": 1798234314689.8855}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609895 usec", "host_ms": 1798234314689.9019}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609899 usec", "host_ms": 1798234314689.9185}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609904 usec", "host_ms": 1798234314689.9365}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609907 usec", "host_ms": 1798234314689.953}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609913 usec", "host_ms": 1798234314689.9685}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609918 usec", "host_ms": 1798234314689.9868}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609922 usec", "host_ms": 1798234314690.01}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609925 usec", "host_ms": 1798234314690.027}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609931 usec", "host_ms": 1798234314690.0452}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609934 usec", "host_ms": 1798234314690.061}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 609938 usec", "host_ms": 1798234314690.077}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610430 usec", "host_ms": 1798234314690.37}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610518 usec", "host_ms": 1798234314690.4124}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610548 usec", "host_ms": 1798234314690.4316}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610569 usec", "host_ms": 1798234314690.455}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610588 usec", "host_ms": 1798234314690.4756}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610605 usec", "host_ms": 1798234314690.4946}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 610623 usec", "host_ms": 1798234314690.5132}
+{"source": "logcat", "phone_ms": 1798234314611.0, "line": "         1798234314.611  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{620}", "host_ms": 1798234314691.234}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612130 usec", "host_ms": 1798234314691.7878}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612178 usec", "host_ms": 1798234314691.8447}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612202 usec", "host_ms": 1798234314691.8677}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612221 usec", "host_ms": 1798234314691.889}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612242 usec", "host_ms": 1798234314691.905}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612259 usec", "host_ms": 1798234314691.9236}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612277 usec", "host_ms": 1798234314691.9397}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612294 usec", "host_ms": 1798234314691.9583}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612673 usec", "host_ms": 1798234314692.3743}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612735 usec", "host_ms": 1798234314692.4163}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612763 usec", "host_ms": 1798234314692.4353}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612783 usec", "host_ms": 1798234314692.4524}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612801 usec", "host_ms": 1798234314692.4685}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612820 usec", "host_ms": 1798234314692.4849}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 612837 usec", "host_ms": 1798234314692.5015}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 613029 usec", "host_ms": 1798234314692.657}
+{"source": "logcat", "phone_ms": 1798234314620.0, "line": "         1798234314.620  6733  6887 I NetworkCallbacks: {\"event\":\"default.available\",\"wall_ms\":1798234314618,\"boot_ns\":3835325289916783,\"net\":\"620\",\"transports\":\"WIFI\"}", "host_ms": 1798234314701.3464}
+{"source": "logcat", "phone_ms": 1798234314621.0, "line": "         1798234314.621  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234314620,\"boot_ns\":3835325292557564,\"net\":\"620\",\"transports\":\"WIFI\",\"validated\":true}", "host_ms": 1798234314701.4473}
+{"source": "logcat", "phone_ms": 1798234314664.0, "line": "         1798234314.664  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.capabilities\",\"wall_ms\":1798234314664,\"boot_ns\":3835325336211679,\"net\":\"620\",\"transports\":\"WIFI\",\"validated\":true}", "host_ms": 1798234314749.3386}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:54 2026 989967 usec", "host_ms": 1798234315072.2258}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 108612 usec", "host_ms": 1798234315191.028}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 108898 usec", "host_ms": 1798234315191.2324}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 115838 usec", "host_ms": 1798234315197.3047}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 118747 usec", "host_ms": 1798234315200.8174}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 118867 usec", "host_ms": 1798234315201.0159}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 118902 usec", "host_ms": 1798234315201.0586}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 139479 usec", "host_ms": 1798234315219.4626}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 139548 usec", "host_ms": 1798234315219.5698}
+{"source": "logcat", "phone_ms": 1798234315333.0, "line": "         1798234315.333  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234315333,\"boot_ns\":3835326004720272}", "host_ms": 1798234315415.7307}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 885926 usec", "host_ms": 1798234315969.4324}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:55 2026 890664 usec", "host_ms": 1798234315970.3289}
+{"source": "logcat", "phone_ms": 1798234316336.0, "line": "         1798234316.336  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234316335,\"boot_ns\":3835327006972095}", "host_ms": 1798234316419.2524}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 585948 usec", "host_ms": 1798234316667.9834}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587787 usec", "host_ms": 1798234316668.1768}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587814 usec", "host_ms": 1798234316668.2188}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587821 usec", "host_ms": 1798234316668.2605}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587826 usec", "host_ms": 1798234316668.3025}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587835 usec", "host_ms": 1798234316668.3733}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587840 usec", "host_ms": 1798234316668.4104}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587845 usec", "host_ms": 1798234316668.4539}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587853 usec", "host_ms": 1798234316668.5312}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587857 usec", "host_ms": 1798234316668.5894}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587860 usec", "host_ms": 1798234316668.626}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587865 usec", "host_ms": 1798234316668.6697}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587868 usec", "host_ms": 1798234316668.7065}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587871 usec", "host_ms": 1798234316668.749}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587875 usec", "host_ms": 1798234316668.7856}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587878 usec", "host_ms": 1798234316668.842}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587883 usec", "host_ms": 1798234316668.8848}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587886 usec", "host_ms": 1798234316668.9216}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587889 usec", "host_ms": 1798234316668.959}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587892 usec", "host_ms": 1798234316669.0054}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587894 usec", "host_ms": 1798234316669.0422}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587897 usec", "host_ms": 1798234316669.0793}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:31:56 2026 587899 usec", "host_ms": 1798234316669.1152}
+{"source": "logcat", "phone_ms": 1798234317338.0, "line": "         1798234317.338  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234317338,\"boot_ns\":3835328009778396}", "host_ms": 1798234317419.79}
+{"source": "logcat", "phone_ms": 1798234318340.0, "line": "         1798234318.340  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234318340,\"boot_ns\":3835329011925115}", "host_ms": 1798234318422.2383}
+{"source": "logcat", "phone_ms": 1798234319342.0, "line": "         1798234319.342  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234319342,\"boot_ns\":3835330014197406}", "host_ms": 1798234319425.421}
+{"source": "logcat", "phone_ms": 1798234320345.0, "line": "         1798234320.345  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234320345,\"boot_ns\":3835331016633343}", "host_ms": 1798234320425.6223}
+{"source": "logcat", "phone_ms": 1798234321347.0, "line": "         1798234321.347  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234321346,\"boot_ns\":3835332018556364}", "host_ms": 1798234321429.0205}
+{"source": "logcat", "phone_ms": 1798234322349.0, "line": "         1798234322.349  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234322349,\"boot_ns\":3835333021171780}", "host_ms": 1798234322430.146}
+{"source": "clock", "phone_ms": 1798234322525.0, "host_before_ms": 1798234322568.139, "host_after_ms": 1798234322609.0227, "host_ms": 1798234322609.0288}
+{"source": "logcat", "phone_ms": 1798234323351.0, "line": "         1798234323.351  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234323351,\"boot_ns\":3835334023068394}", "host_ms": 1798234323433.4524}
+{"source": "logcat", "phone_ms": 1798234324353.0, "line": "         1798234324.353  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234324353,\"boot_ns\":3835335025290894}", "host_ms": 1798234324434.5793}
+{"source": "logcat", "phone_ms": 1798234325355.0, "line": "         1798234325.355  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234325355,\"boot_ns\":3835336027132664}", "host_ms": 1798234325437.8992}
+{"source": "logcat", "phone_ms": 1798234326358.0, "line": "         1798234326.358  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234326358,\"boot_ns\":3835337029691935}", "host_ms": 1798234326439.9468}
+{"source": "logcat", "phone_ms": 1798234327360.0, "line": "         1798234327.360  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234327360,\"boot_ns\":3835338031773393}", "host_ms": 1798234327441.2878}
+{"source": "logcat", "phone_ms": 1798234328362.0, "line": "         1798234328.362  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234328361,\"boot_ns\":3835339033453028}", "host_ms": 1798234328444.75}
+{"source": "logcat", "phone_ms": 1798234329364.0, "line": "         1798234329.364  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234329364,\"boot_ns\":3835340035763184}", "host_ms": 1798234329446.802}
+{"source": "logcat", "phone_ms": 1798234330368.0, "line": "         1798234330.368  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234330368,\"boot_ns\":3835341039632871}", "host_ms": 1798234330450.406}
+{"source": "logcat", "phone_ms": 1798234331370.0, "line": "         1798234331.370  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234331369,\"boot_ns\":3835342041434954}", "host_ms": 1798234331454.3823}
+{"source": "logcat", "phone_ms": 1798234332372.0, "line": "         1798234332.372  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234332371,\"boot_ns\":3835343043568391}", "host_ms": 1798234332455.3438}
+{"source": "clock", "phone_ms": 1798234332567.2563, "host_before_ms": 1798234332609.212, "host_after_ms": 1798234332649.715, "host_ms": 1798234332649.723}
+{"source": "logcat", "phone_ms": 1798234333375.0, "line": "         1798234333.375  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234333375,\"boot_ns\":3835344046810005}", "host_ms": 1798234333457.7485}
+{"source": "logcat", "phone_ms": 1798234334377.0, "line": "         1798234334.377  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234334377,\"boot_ns\":3835345048938755}", "host_ms": 1798234334459.3625}
+{"source": "logcat", "phone_ms": 1798234335380.0, "line": "         1798234335.380  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234335379,\"boot_ns\":3835346051525473}", "host_ms": 1798234335462.0703}
+{"source": "logcat", "phone_ms": 1798234336382.0, "line": "         1798234336.382  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234336382,\"boot_ns\":3835347053668702}", "host_ms": 1798234336463.975}
+{"source": "logcat", "phone_ms": 1798234337384.0, "line": "         1798234337.384  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234337384,\"boot_ns\":3835348055721514}", "host_ms": 1798234337465.4534}
+{"source": "logcat", "phone_ms": 1798234338386.0, "line": "         1798234338.386  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234338386,\"boot_ns\":3835349057616045}", "host_ms": 1798234338467.134}
+{"source": "logcat", "phone_ms": 1798234339388.0, "line": "         1798234339.388  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234339387,\"boot_ns\":3835350059599065}", "host_ms": 1798234339470.8704}
+{"source": "logcat", "phone_ms": 1798234340390.0, "line": "         1798234340.390  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234340389,\"boot_ns\":3835351061296304}", "host_ms": 1798234340471.8877}
+{"source": "logcat", "phone_ms": 1798234341392.0, "line": "         1798234341.392  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234341392,\"boot_ns\":3835352063830210}", "host_ms": 1798234341474.7852}
+{"source": "logcat", "phone_ms": 1798234342395.0, "line": "         1798234342.395  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234342394,\"boot_ns\":3835353066277866}", "host_ms": 1798234342477.858}
+{"source": "clock", "phone_ms": 1798234342593.266, "host_before_ms": 1798234342649.8643, "host_after_ms": 1798234342674.6863, "host_ms": 1798234342674.7063}
+{"source": "logcat", "phone_ms": 1798234343396.0, "line": "         1798234343.396  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234343396,\"boot_ns\":3835354068112866}", "host_ms": 1798234343477.8071}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 289113 usec", "host_ms": 1798234344370.476}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 293932 usec", "host_ms": 1798234344373.6726}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 300993 usec", "host_ms": 1798234344382.743}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354411 usec", "host_ms": 1798234344438.1025}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354500 usec", "host_ms": 1798234344438.297}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354545 usec", "host_ms": 1798234344438.3748}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354568 usec", "host_ms": 1798234344438.442}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354590 usec", "host_ms": 1798234344438.5103}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354610 usec", "host_ms": 1798234344438.5684}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354634 usec", "host_ms": 1798234344438.6292}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354654 usec", "host_ms": 1798234344438.692}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354674 usec", "host_ms": 1798234344438.7327}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354696 usec", "host_ms": 1798234344438.7844}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354717 usec", "host_ms": 1798234344438.8237}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354746 usec", "host_ms": 1798234344438.8643}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354767 usec", "host_ms": 1798234344438.9053}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354797 usec", "host_ms": 1798234344438.9858}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 354820 usec", "host_ms": 1798234344439.0771}
+{"source": "logcat", "phone_ms": 1798234344397.0, "line": "         1798234344.397  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234344397,\"boot_ns\":3835355069319740}", "host_ms": 1798234344478.0945}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 418241 usec", "host_ms": 1798234344499.4482}
+{"source": "ip", "line": "Deleted 45: wlan0    inet removed", "host_ms": 1798234344499.5076}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 418324 usec", "host_ms": 1798234344499.5408}
+{"source": "logcat", "phone_ms": 1798234344452.0, "line": "         1798234344.452  6733  6887 I NetworkCallbacks: {\"event\":\"default.lost\",\"wall_ms\":1798234344452,\"boot_ns\":3835355124398855,\"net\":\"620\"}", "host_ms": 1798234344560.7004}
+{"source": "logcat", "phone_ms": 1798234344453.0, "line": "         1798234344.453  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.lost\",\"wall_ms\":1798234344453,\"boot_ns\":3835355124999636,\"net\":\"620\"}", "host_ms": 1798234344561.1921}
+{"source": "logcat", "phone_ms": 1798234344458.0, "line": "         1798234344.458  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{52}", "host_ms": 1798234344570.808}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504649 usec", "host_ms": 1798234344584.7334}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504684 usec", "host_ms": 1798234344584.8523}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504690 usec", "host_ms": 1798234344584.8672}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504695 usec", "host_ms": 1798234344584.8818}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504700 usec", "host_ms": 1798234344584.8997}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504704 usec", "host_ms": 1798234344584.917}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504709 usec", "host_ms": 1798234344584.9353}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504713 usec", "host_ms": 1798234344584.9526}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504718 usec", "host_ms": 1798234344584.9702}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504722 usec", "host_ms": 1798234344584.9937}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504726 usec", "host_ms": 1798234344585.0112}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504731 usec", "host_ms": 1798234344585.0286}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504735 usec", "host_ms": 1798234344585.0464}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504738 usec", "host_ms": 1798234344585.0645}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504742 usec", "host_ms": 1798234344585.0825}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504745 usec", "host_ms": 1798234344585.0996}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504749 usec", "host_ms": 1798234344585.1296}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504752 usec", "host_ms": 1798234344585.1504}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504757 usec", "host_ms": 1798234344585.1665}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504761 usec", "host_ms": 1798234344585.183}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504765 usec", "host_ms": 1798234344585.2002}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504768 usec", "host_ms": 1798234344585.2175}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504772 usec", "host_ms": 1798234344585.2344}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504775 usec", "host_ms": 1798234344585.2522}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504779 usec", "host_ms": 1798234344585.2698}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504782 usec", "host_ms": 1798234344585.2874}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504786 usec", "host_ms": 1798234344585.3057}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504790 usec", "host_ms": 1798234344585.3232}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504794 usec", "host_ms": 1798234344585.3416}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504797 usec", "host_ms": 1798234344585.359}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504801 usec", "host_ms": 1798234344585.4355}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504805 usec", "host_ms": 1798234344585.4722}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504808 usec", "host_ms": 1798234344585.5005}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504811 usec", "host_ms": 1798234344585.5378}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504815 usec", "host_ms": 1798234344585.571}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504819 usec", "host_ms": 1798234344585.597}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504823 usec", "host_ms": 1798234344585.6218}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504826 usec", "host_ms": 1798234344585.6472}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504829 usec", "host_ms": 1798234344585.6714}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504833 usec", "host_ms": 1798234344585.6982}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504836 usec", "host_ms": 1798234344585.723}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 504840 usec", "host_ms": 1798234344585.7476}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505719 usec", "host_ms": 1798234344585.7832}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505743 usec", "host_ms": 1798234344585.815}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505749 usec", "host_ms": 1798234344585.8325}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505753 usec", "host_ms": 1798234344585.846}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505757 usec", "host_ms": 1798234344585.8594}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 505761 usec", "host_ms": 1798234344585.8784}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507469 usec", "host_ms": 1798234344587.7397}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507489 usec", "host_ms": 1798234344587.781}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507496 usec", "host_ms": 1798234344587.8025}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507501 usec", "host_ms": 1798234344587.823}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507506 usec", "host_ms": 1798234344587.8362}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507509 usec", "host_ms": 1798234344587.851}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507513 usec", "host_ms": 1798234344587.864}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507517 usec", "host_ms": 1798234344587.878}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507521 usec", "host_ms": 1798234344587.8901}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507525 usec", "host_ms": 1798234344587.9045}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507529 usec", "host_ms": 1798234344587.9167}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507533 usec", "host_ms": 1798234344587.9314}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507537 usec", "host_ms": 1798234344587.9438}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507541 usec", "host_ms": 1798234344587.9558}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507545 usec", "host_ms": 1798234344587.9697}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507548 usec", "host_ms": 1798234344587.9824}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507552 usec", "host_ms": 1798234344588.0015}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507556 usec", "host_ms": 1798234344588.014}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507559 usec", "host_ms": 1798234344588.0383}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507563 usec", "host_ms": 1798234344588.0525}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507566 usec", "host_ms": 1798234344588.0647}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507570 usec", "host_ms": 1798234344588.0808}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507574 usec", "host_ms": 1798234344588.099}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507578 usec", "host_ms": 1798234344588.1174}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507581 usec", "host_ms": 1798234344588.1326}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507585 usec", "host_ms": 1798234344588.1448}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507589 usec", "host_ms": 1798234344588.1572}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507592 usec", "host_ms": 1798234344588.1697}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507596 usec", "host_ms": 1798234344588.182}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507600 usec", "host_ms": 1798234344588.194}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507603 usec", "host_ms": 1798234344588.206}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507607 usec", "host_ms": 1798234344588.219}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507611 usec", "host_ms": 1798234344588.2307}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507614 usec", "host_ms": 1798234344588.2427}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507618 usec", "host_ms": 1798234344588.2588}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507622 usec", "host_ms": 1798234344588.273}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507625 usec", "host_ms": 1798234344588.286}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507629 usec", "host_ms": 1798234344588.298}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507633 usec", "host_ms": 1798234344588.3123}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507636 usec", "host_ms": 1798234344588.328}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507640 usec", "host_ms": 1798234344588.34}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507644 usec", "host_ms": 1798234344588.3518}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507647 usec", "host_ms": 1798234344588.365}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507651 usec", "host_ms": 1798234344588.3767}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507655 usec", "host_ms": 1798234344588.3887}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507658 usec", "host_ms": 1798234344588.4004}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507662 usec", "host_ms": 1798234344588.414}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507665 usec", "host_ms": 1798234344588.4253}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507669 usec", "host_ms": 1798234344588.439}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507672 usec", "host_ms": 1798234344588.451}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507676 usec", "host_ms": 1798234344588.4626}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507680 usec", "host_ms": 1798234344588.479}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507683 usec", "host_ms": 1798234344588.4905}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507687 usec", "host_ms": 1798234344588.504}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507691 usec", "host_ms": 1798234344588.5154}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507695 usec", "host_ms": 1798234344588.5286}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507698 usec", "host_ms": 1798234344588.5403}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507702 usec", "host_ms": 1798234344588.5525}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507706 usec", "host_ms": 1798234344588.5664}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507709 usec", "host_ms": 1798234344588.5776}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507713 usec", "host_ms": 1798234344588.5896}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507716 usec", "host_ms": 1798234344588.6094}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507720 usec", "host_ms": 1798234344588.6228}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507724 usec", "host_ms": 1798234344588.6355}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507727 usec", "host_ms": 1798234344588.6494}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 507731 usec", "host_ms": 1798234344588.6614}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509865 usec", "host_ms": 1798234344589.5596}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509894 usec", "host_ms": 1798234344589.5776}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509900 usec", "host_ms": 1798234344589.5908}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509905 usec", "host_ms": 1798234344589.6018}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509910 usec", "host_ms": 1798234344589.6238}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509914 usec", "host_ms": 1798234344589.6353}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509917 usec", "host_ms": 1798234344589.6462}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 509921 usec", "host_ms": 1798234344589.6592}
+{"source": "logcat", "phone_ms": 1798234344505.0, "line": "         1798234344.505  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{52}", "host_ms": 1798234344600.7817}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580727 usec", "host_ms": 1798234344662.382}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580778 usec", "host_ms": 1798234344662.4558}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580792 usec", "host_ms": 1798234344662.4744}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580799 usec", "host_ms": 1798234344662.4907}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580807 usec", "host_ms": 1798234344662.5166}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580813 usec", "host_ms": 1798234344662.5352}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580818 usec", "host_ms": 1798234344662.622}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580822 usec", "host_ms": 1798234344662.6472}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580827 usec", "host_ms": 1798234344662.674}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580834 usec", "host_ms": 1798234344662.7659}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 580840 usec", "host_ms": 1798234344662.7998}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 583460 usec", "host_ms": 1798234344663.8855}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 583498 usec", "host_ms": 1798234344663.921}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 583510 usec", "host_ms": 1798234344663.938}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 583516 usec", "host_ms": 1798234344663.9626}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 586210 usec", "host_ms": 1798234344665.8628}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606888 usec", "host_ms": 1798234344686.722}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606959 usec", "host_ms": 1798234344686.792}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606968 usec", "host_ms": 1798234344686.8184}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606973 usec", "host_ms": 1798234344686.8447}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606978 usec", "host_ms": 1798234344686.903}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606982 usec", "host_ms": 1798234344686.927}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606986 usec", "host_ms": 1798234344686.9624}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 606990 usec", "host_ms": 1798234344687.0}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 607384 usec", "host_ms": 1798234344687.0303}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 624246 usec", "host_ms": 1798234344704.0535}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 624299 usec", "host_ms": 1798234344704.0967}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 625993 usec", "host_ms": 1798234344705.6216}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 626027 usec", "host_ms": 1798234344705.6433}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 626536 usec", "host_ms": 1798234344706.0737}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 672250 usec", "host_ms": 1798234344753.2947}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 672288 usec", "host_ms": 1798234344753.3594}
+{"source": "logcat", "phone_ms": 1798234344671.0, "line": "         1798234344.671  2988  4220 D ConnectivityService: Switching to new default network (default request) using network{621}", "host_ms": 1798234344769.8186}
+{"source": "logcat", "phone_ms": 1798234344693.0, "line": "         1798234344.693  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{621}", "host_ms": 1798234344773.7683}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694459 usec", "host_ms": 1798234344774.4658}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694497 usec", "host_ms": 1798234344774.5154}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694503 usec", "host_ms": 1798234344774.535}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694508 usec", "host_ms": 1798234344774.5525}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694512 usec", "host_ms": 1798234344774.5693}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694516 usec", "host_ms": 1798234344774.5854}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694520 usec", "host_ms": 1798234344774.602}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694524 usec", "host_ms": 1798234344774.6194}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694528 usec", "host_ms": 1798234344774.6357}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694532 usec", "host_ms": 1798234344774.6526}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694535 usec", "host_ms": 1798234344774.6685}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694539 usec", "host_ms": 1798234344774.6843}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694544 usec", "host_ms": 1798234344774.7007}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694548 usec", "host_ms": 1798234344774.7163}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694551 usec", "host_ms": 1798234344774.7327}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694555 usec", "host_ms": 1798234344774.7495}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694559 usec", "host_ms": 1798234344774.7664}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694562 usec", "host_ms": 1798234344774.7913}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694566 usec", "host_ms": 1798234344774.8098}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694570 usec", "host_ms": 1798234344774.8262}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694573 usec", "host_ms": 1798234344774.842}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694577 usec", "host_ms": 1798234344774.8582}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694580 usec", "host_ms": 1798234344774.8743}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694584 usec", "host_ms": 1798234344774.89}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694587 usec", "host_ms": 1798234344774.9058}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694592 usec", "host_ms": 1798234344774.9214}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694595 usec", "host_ms": 1798234344774.9375}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694599 usec", "host_ms": 1798234344774.9531}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694603 usec", "host_ms": 1798234344774.969}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694606 usec", "host_ms": 1798234344774.9846}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694610 usec", "host_ms": 1798234344775.0088}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694613 usec", "host_ms": 1798234344775.0247}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694617 usec", "host_ms": 1798234344775.0405}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694621 usec", "host_ms": 1798234344775.0562}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694624 usec", "host_ms": 1798234344775.0784}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694628 usec", "host_ms": 1798234344775.094}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694632 usec", "host_ms": 1798234344775.11}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694635 usec", "host_ms": 1798234344775.1255}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694639 usec", "host_ms": 1798234344775.1414}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694642 usec", "host_ms": 1798234344775.157}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694646 usec", "host_ms": 1798234344775.1726}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694650 usec", "host_ms": 1798234344775.1887}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694653 usec", "host_ms": 1798234344775.2043}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694657 usec", "host_ms": 1798234344775.22}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694660 usec", "host_ms": 1798234344775.2356}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694664 usec", "host_ms": 1798234344775.2515}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694668 usec", "host_ms": 1798234344775.267}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694671 usec", "host_ms": 1798234344775.283}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694675 usec", "host_ms": 1798234344775.2986}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694679 usec", "host_ms": 1798234344775.3142}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694683 usec", "host_ms": 1798234344775.3298}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694686 usec", "host_ms": 1798234344775.3518}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694690 usec", "host_ms": 1798234344775.3677}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694693 usec", "host_ms": 1798234344775.383}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694697 usec", "host_ms": 1798234344775.399}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 694701 usec", "host_ms": 1798234344775.4146}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696543 usec", "host_ms": 1798234344776.3257}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696581 usec", "host_ms": 1798234344776.351}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696586 usec", "host_ms": 1798234344776.3696}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696591 usec", "host_ms": 1798234344776.386}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696595 usec", "host_ms": 1798234344776.404}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696598 usec", "host_ms": 1798234344776.4226}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696602 usec", "host_ms": 1798234344776.4412}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696606 usec", "host_ms": 1798234344776.4565}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696610 usec", "host_ms": 1798234344776.473}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696613 usec", "host_ms": 1798234344776.4907}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696617 usec", "host_ms": 1798234344776.5066}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696620 usec", "host_ms": 1798234344776.5283}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696624 usec", "host_ms": 1798234344776.5474}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696627 usec", "host_ms": 1798234344776.5632}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696631 usec", "host_ms": 1798234344776.5789}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696634 usec", "host_ms": 1798234344776.595}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696638 usec", "host_ms": 1798234344776.6106}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696641 usec", "host_ms": 1798234344776.6287}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696645 usec", "host_ms": 1798234344776.6448}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696648 usec", "host_ms": 1798234344776.6606}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696652 usec", "host_ms": 1798234344776.6768}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696655 usec", "host_ms": 1798234344776.6946}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696659 usec", "host_ms": 1798234344776.7104}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696662 usec", "host_ms": 1798234344776.7266}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696666 usec", "host_ms": 1798234344776.7441}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696669 usec", "host_ms": 1798234344776.76}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696673 usec", "host_ms": 1798234344776.778}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696676 usec", "host_ms": 1798234344776.7988}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696680 usec", "host_ms": 1798234344776.8162}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696683 usec", "host_ms": 1798234344776.832}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696687 usec", "host_ms": 1798234344776.85}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696691 usec", "host_ms": 1798234344776.8655}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696695 usec", "host_ms": 1798234344776.8833}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696698 usec", "host_ms": 1798234344776.8994}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696702 usec", "host_ms": 1798234344776.9155}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696705 usec", "host_ms": 1798234344776.933}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696709 usec", "host_ms": 1798234344776.9487}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696712 usec", "host_ms": 1798234344776.9668}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696715 usec", "host_ms": 1798234344776.9827}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696719 usec", "host_ms": 1798234344777.0042}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696722 usec", "host_ms": 1798234344777.0203}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 696726 usec", "host_ms": 1798234344777.036}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698768 usec", "host_ms": 1798234344778.388}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698805 usec", "host_ms": 1798234344778.4236}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698811 usec", "host_ms": 1798234344778.4521}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698815 usec", "host_ms": 1798234344778.4688}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698819 usec", "host_ms": 1798234344778.487}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698823 usec", "host_ms": 1798234344778.5066}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698827 usec", "host_ms": 1798234344778.5308}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 698831 usec", "host_ms": 1798234344778.5505}
+{"source": "logcat", "phone_ms": 1798234344698.0, "line": "         1798234344.698  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{621}", "host_ms": 1798234344778.9578}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699616 usec", "host_ms": 1798234344779.279}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699736 usec", "host_ms": 1798234344779.3025}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699747 usec", "host_ms": 1798234344779.319}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699754 usec", "host_ms": 1798234344779.3438}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699759 usec", "host_ms": 1798234344779.363}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:24 2026 699763 usec", "host_ms": 1798234344779.3784}
+{"source": "logcat", "phone_ms": 1798234344703.0, "line": "         1798234344.703  6733  6887 I NetworkCallbacks: {\"event\":\"default.available\",\"wall_ms\":1798234344702,\"boot_ns\":3835355374046459,\"net\":\"621\",\"transports\":\"CELLULAR\"}", "host_ms": 1798234344784.602}
+{"source": "logcat", "phone_ms": 1798234344703.0, "line": "         1798234344.703  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234344703,\"boot_ns\":3835355375298646,\"net\":\"621\",\"transports\":\"CELLULAR\",\"validated\":false}", "host_ms": 1798234344785.2373}
+{"source": "logcat", "phone_ms": 1798234345167.0, "line": "         1798234345.167  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234345166,\"boot_ns\":3835355837721302,\"net\":\"621\",\"transports\":\"CELLULAR\",\"validated\":true}", "host_ms": 1798234345251.8845}
+{"source": "logcat", "phone_ms": 1798234345399.0, "line": "         1798234345.399  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234345399,\"boot_ns\":3835356070925521}", "host_ms": 1798234345480.8877}
+{"source": "logcat", "phone_ms": 1798234346400.0, "line": "         1798234346.400  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234346400,\"boot_ns\":3835357072276354}", "host_ms": 1798234346481.12}
+{"source": "logcat", "phone_ms": 1798234347401.0, "line": "         1798234347.401  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234347401,\"boot_ns\":3835358073192708}", "host_ms": 1798234347482.3909}
+{"source": "logcat", "phone_ms": 1798234348404.0, "line": "         1798234348.404  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234348403,\"boot_ns\":3835359075364374}", "host_ms": 1798234348490.6033}
+{"source": "logcat", "phone_ms": 1798234349408.0, "line": "         1798234349.408  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234349408,\"boot_ns\":3835360079949686}", "host_ms": 1798234349493.935}
+{"source": "logcat", "phone_ms": 1798234350412.0, "line": "         1798234350.412  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234350411,\"boot_ns\":3835361083599686}", "host_ms": 1798234350495.2312}
+{"source": "logcat", "phone_ms": 1798234351414.0, "line": "         1798234351.414  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234351413,\"boot_ns\":3835362085258331}", "host_ms": 1798234351495.9214}
+{"source": "logcat", "phone_ms": 1798234352416.0, "line": "         1798234352.416  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234352415,\"boot_ns\":3835363087518123}", "host_ms": 1798234352499.5452}
+{"source": "clock", "phone_ms": 1798234352643.3694, "host_before_ms": 1798234352674.9531, "host_after_ms": 1798234352728.3635, "host_ms": 1798234352728.3704}
+{"source": "logcat", "phone_ms": 1798234353418.0, "line": "         1798234353.418  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234353418,\"boot_ns\":3835364089921299}", "host_ms": 1798234353501.5574}
+{"source": "logcat", "phone_ms": 1798234354422.0, "line": "         1798234354.422  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234354421,\"boot_ns\":3835365092806611}", "host_ms": 1798234354503.3833}
+{"source": "logcat", "phone_ms": 1798234355424.0, "line": "         1798234355.424  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234355424,\"boot_ns\":3835366095773434}", "host_ms": 1798234355506.9224}
+{"source": "logcat", "phone_ms": 1798234356426.0, "line": "         1798234356.426  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234356425,\"boot_ns\":3835367097377392}", "host_ms": 1798234356506.9766}
+{"source": "logcat", "phone_ms": 1798234357427.0, "line": "         1798234357.427  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234357427,\"boot_ns\":3835368098850517}", "host_ms": 1798234357509.476}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:37 2026 830818 usec", "host_ms": 1798234357911.5679}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:37 2026 905310 usec", "host_ms": 1798234357985.4858}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:38 2026 54038 usec", "host_ms": 1798234358134.8958}
+{"source": "logcat", "phone_ms": 1798234358430.0, "line": "         1798234358.430  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234358429,\"boot_ns\":3835369100630516}", "host_ms": 1798234358523.376}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 421495 usec", "host_ms": 1798234359504.3489}
+{"source": "logcat", "phone_ms": 1798234359432.0, "line": "         1798234359.432  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234359432,\"boot_ns\":3835370104021401}", "host_ms": 1798234359514.4563}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 571941 usec", "host_ms": 1798234359653.941}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 615442 usec", "host_ms": 1798234359696.336}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 679065 usec", "host_ms": 1798234359759.9094}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 679113 usec", "host_ms": 1798234359760.0696}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 680382 usec", "host_ms": 1798234359760.5667}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 680411 usec", "host_ms": 1798234359760.6113}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685939 usec", "host_ms": 1798234359767.8135}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685972 usec", "host_ms": 1798234359768.0474}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685977 usec", "host_ms": 1798234359768.1514}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685982 usec", "host_ms": 1798234359768.2202}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685986 usec", "host_ms": 1798234359768.2776}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685991 usec", "host_ms": 1798234359768.3286}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685995 usec", "host_ms": 1798234359768.3787}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 685998 usec", "host_ms": 1798234359768.429}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 687422 usec", "host_ms": 1798234359768.6538}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 688451 usec", "host_ms": 1798234359768.7312}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 688496 usec", "host_ms": 1798234359768.7666}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 763387 usec", "host_ms": 1798234359844.3523}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 765098 usec", "host_ms": 1798234359846.1677}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 765480 usec", "host_ms": 1798234359846.3855}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 765696 usec", "host_ms": 1798234359849.4539}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 766753 usec", "host_ms": 1798234359849.6177}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 766783 usec", "host_ms": 1798234359849.6594}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 767654 usec", "host_ms": 1798234359849.707}
+{"source": "logcat", "phone_ms": 1798234359810.0, "line": "         1798234359.810  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.available\",\"wall_ms\":1798234359805,\"boot_ns\":3835370476718224,\"net\":\"622\",\"transports\":\"WIFI\"}", "host_ms": 1798234359892.3894}
+{"source": "logcat", "phone_ms": 1798234359810.0, "line": "         1798234359.810  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.capabilities\",\"wall_ms\":1798234359810,\"boot_ns\":3835370482243745,\"net\":\"622\",\"transports\":\"WIFI\",\"validated\":false}", "host_ms": 1798234359892.4912}
+{"source": "logcat", "phone_ms": 1798234359972.0, "line": "         1798234359.972  2988  4220 D ConnectivityService: Switching to new default network (default request) using network{622}", "host_ms": 1798234360056.6992}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 978823 usec", "host_ms": 1798234360058.79}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 978936 usec", "host_ms": 1798234360058.916}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 978958 usec", "host_ms": 1798234360058.9636}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:39 2026 978976 usec", "host_ms": 1798234360059.0234}
+{"source": "logcat", "phone_ms": 1798234360006.0, "line": "         1798234360.006  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{622}", "host_ms": 1798234360087.6426}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7685 usec", "host_ms": 1798234360088.6145}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7752 usec", "host_ms": 1798234360088.7305}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7761 usec", "host_ms": 1798234360088.7788}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7765 usec", "host_ms": 1798234360088.8203}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7770 usec", "host_ms": 1798234360088.861}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7774 usec", "host_ms": 1798234360088.9011}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7778 usec", "host_ms": 1798234360088.943}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7783 usec", "host_ms": 1798234360088.9824}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7787 usec", "host_ms": 1798234360089.0508}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7791 usec", "host_ms": 1798234360089.1147}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7795 usec", "host_ms": 1798234360089.1562}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7799 usec", "host_ms": 1798234360089.236}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7803 usec", "host_ms": 1798234360089.2876}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7806 usec", "host_ms": 1798234360089.3374}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7810 usec", "host_ms": 1798234360089.3875}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7813 usec", "host_ms": 1798234360089.4373}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7817 usec", "host_ms": 1798234360089.4868}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7821 usec", "host_ms": 1798234360089.538}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7826 usec", "host_ms": 1798234360089.5876}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7829 usec", "host_ms": 1798234360089.6372}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7833 usec", "host_ms": 1798234360089.6868}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7836 usec", "host_ms": 1798234360089.7375}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7840 usec", "host_ms": 1798234360089.788}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7844 usec", "host_ms": 1798234360089.838}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7848 usec", "host_ms": 1798234360089.8884}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7851 usec", "host_ms": 1798234360089.9375}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7855 usec", "host_ms": 1798234360090.0166}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7859 usec", "host_ms": 1798234360090.0671}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7862 usec", "host_ms": 1798234360090.117}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7866 usec", "host_ms": 1798234360090.1665}
+{"source": "logcat", "phone_ms": 1798234360008.0, "line": "         1798234360.008  2988  4220 D ConnectivityService: Switching to new default network (other request) using network{622}", "host_ms": 1798234360090.1946}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7870 usec", "host_ms": 1798234360090.2734}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7874 usec", "host_ms": 1798234360090.2969}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7877 usec", "host_ms": 1798234360090.3132}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7881 usec", "host_ms": 1798234360090.329}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7884 usec", "host_ms": 1798234360090.345}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7888 usec", "host_ms": 1798234360090.3604}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7892 usec", "host_ms": 1798234360090.3792}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7911 usec", "host_ms": 1798234360090.3948}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7914 usec", "host_ms": 1798234360090.4106}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7918 usec", "host_ms": 1798234360090.427}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7921 usec", "host_ms": 1798234360090.445}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7925 usec", "host_ms": 1798234360090.4607}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7928 usec", "host_ms": 1798234360090.476}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7932 usec", "host_ms": 1798234360090.494}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7935 usec", "host_ms": 1798234360090.5098}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7939 usec", "host_ms": 1798234360090.5254}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7942 usec", "host_ms": 1798234360090.5405}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7947 usec", "host_ms": 1798234360090.5605}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7951 usec", "host_ms": 1798234360090.5776}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7955 usec", "host_ms": 1798234360090.593}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7958 usec", "host_ms": 1798234360090.6084}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7962 usec", "host_ms": 1798234360090.6262}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7965 usec", "host_ms": 1798234360090.6418}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7968 usec", "host_ms": 1798234360090.657}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7972 usec", "host_ms": 1798234360090.6726}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7975 usec", "host_ms": 1798234360090.688}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7979 usec", "host_ms": 1798234360090.7031}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7983 usec", "host_ms": 1798234360090.7192}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7986 usec", "host_ms": 1798234360090.735}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7990 usec", "host_ms": 1798234360090.7502}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7993 usec", "host_ms": 1798234360090.7656}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 7997 usec", "host_ms": 1798234360090.7815}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8001 usec", "host_ms": 1798234360090.799}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8004 usec", "host_ms": 1798234360090.8152}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8427 usec", "host_ms": 1798234360090.8413}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8447 usec", "host_ms": 1798234360090.8604}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8454 usec", "host_ms": 1798234360090.8762}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8459 usec", "host_ms": 1798234360090.8923}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8463 usec", "host_ms": 1798234360090.91}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8467 usec", "host_ms": 1798234360090.9255}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8470 usec", "host_ms": 1798234360090.9412}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8474 usec", "host_ms": 1798234360090.9573}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8478 usec", "host_ms": 1798234360090.9727}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8482 usec", "host_ms": 1798234360090.9944}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8486 usec", "host_ms": 1798234360091.0107}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8489 usec", "host_ms": 1798234360091.0261}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8493 usec", "host_ms": 1798234360091.0415}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8496 usec", "host_ms": 1798234360091.0571}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8500 usec", "host_ms": 1798234360091.0728}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8503 usec", "host_ms": 1798234360091.0918}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8507 usec", "host_ms": 1798234360091.112}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8510 usec", "host_ms": 1798234360091.1294}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8514 usec", "host_ms": 1798234360091.145}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8517 usec", "host_ms": 1798234360091.161}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8521 usec", "host_ms": 1798234360091.1765}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8525 usec", "host_ms": 1798234360091.1917}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8529 usec", "host_ms": 1798234360091.2075}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8532 usec", "host_ms": 1798234360091.2227}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8536 usec", "host_ms": 1798234360091.2407}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8539 usec", "host_ms": 1798234360091.2563}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8543 usec", "host_ms": 1798234360091.2717}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8546 usec", "host_ms": 1798234360091.287}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8550 usec", "host_ms": 1798234360091.303}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8553 usec", "host_ms": 1798234360091.3184}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8557 usec", "host_ms": 1798234360091.336}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8560 usec", "host_ms": 1798234360091.3513}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8564 usec", "host_ms": 1798234360091.367}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8568 usec", "host_ms": 1798234360091.3882}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8571 usec", "host_ms": 1798234360091.4038}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8574 usec", "host_ms": 1798234360091.4192}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8578 usec", "host_ms": 1798234360091.437}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8581 usec", "host_ms": 1798234360091.4524}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8585 usec", "host_ms": 1798234360091.4675}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8588 usec", "host_ms": 1798234360091.4854}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8592 usec", "host_ms": 1798234360091.5007}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8595 usec", "host_ms": 1798234360091.5168}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8599 usec", "host_ms": 1798234360091.532}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8602 usec", "host_ms": 1798234360091.5496}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8606 usec", "host_ms": 1798234360091.5652}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8609 usec", "host_ms": 1798234360091.5806}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8612 usec", "host_ms": 1798234360091.5967}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 8616 usec", "host_ms": 1798234360091.6143}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9000 usec", "host_ms": 1798234360091.6296}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9030 usec", "host_ms": 1798234360091.6514}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9036 usec", "host_ms": 1798234360091.6665}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9040 usec", "host_ms": 1798234360091.6821}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9044 usec", "host_ms": 1798234360091.6978}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9048 usec", "host_ms": 1798234360091.7156}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9052 usec", "host_ms": 1798234360091.7307}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9055 usec", "host_ms": 1798234360091.7466}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9305 usec", "host_ms": 1798234360091.762}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9331 usec", "host_ms": 1798234360091.7778}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9367 usec", "host_ms": 1798234360091.7937}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9372 usec", "host_ms": 1798234360091.8093}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9376 usec", "host_ms": 1798234360091.8245}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9379 usec", "host_ms": 1798234360091.8425}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9383 usec", "host_ms": 1798234360091.8628}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 9386 usec", "host_ms": 1798234360091.8796}
+{"source": "logcat", "phone_ms": 1798234360015.0, "line": "         1798234360.015  6733  6887 I NetworkCallbacks: {\"event\":\"default.available\",\"wall_ms\":1798234360013,\"boot_ns\":3835370685180984,\"net\":\"622\",\"transports\":\"WIFI\"}", "host_ms": 1798234360095.9626}
+{"source": "logcat", "phone_ms": 1798234360016.0, "line": "         1798234360.016  6733  6887 I NetworkCallbacks: {\"event\":\"default.capabilities\",\"wall_ms\":1798234360016,\"boot_ns\":3835370687630099,\"net\":\"622\",\"transports\":\"WIFI\",\"validated\":true}", "host_ms": 1798234360096.6604}
+{"source": "logcat", "phone_ms": 1798234360049.0, "line": "         1798234360.049  6733  6887 I NetworkCallbacks: {\"event\":\"wifi.capabilities\",\"wall_ms\":1798234360049,\"boot_ns\":3835370721329682,\"net\":\"622\",\"transports\":\"WIFI\",\"validated\":true}", "host_ms": 1798234360130.8428}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:40 2026 429996 usec", "host_ms": 1798234360513.032}
+{"source": "logcat", "phone_ms": 1798234360436.0, "line": "         1798234360.436  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234360435,\"boot_ns\":3835371107545411}", "host_ms": 1798234360519.9167}
+{"source": "logcat", "phone_ms": 1798234361438.0, "line": "         1798234361.438  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234361437,\"boot_ns\":3835372109445203}", "host_ms": 1798234361521.937}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985908 usec", "host_ms": 1798234362067.0464}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985950 usec", "host_ms": 1798234362067.1365}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985956 usec", "host_ms": 1798234362067.1555}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985962 usec", "host_ms": 1798234362067.1724}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985966 usec", "host_ms": 1798234362067.1887}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985970 usec", "host_ms": 1798234362067.2156}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985974 usec", "host_ms": 1798234362067.256}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985977 usec", "host_ms": 1798234362067.2961}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985981 usec", "host_ms": 1798234362067.3367}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985991 usec", "host_ms": 1798234362067.4148}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 985995 usec", "host_ms": 1798234362067.4553}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986001 usec", "host_ms": 1798234362067.4956}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986006 usec", "host_ms": 1798234362067.5364}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986010 usec", "host_ms": 1798234362067.5825}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986015 usec", "host_ms": 1798234362067.622}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986019 usec", "host_ms": 1798234362067.6619}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 986023 usec", "host_ms": 1798234362067.7024}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 992721 usec", "host_ms": 1798234362072.8086}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 992824 usec", "host_ms": 1798234362072.9417}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 992858 usec", "host_ms": 1798234362072.982}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 992881 usec", "host_ms": 1798234362073.0486}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 995051 usec", "host_ms": 1798234362074.9866}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 995108 usec", "host_ms": 1798234362075.0693}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 996886 usec", "host_ms": 1798234362077.3533}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 996957 usec", "host_ms": 1798234362077.4673}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 996988 usec", "host_ms": 1798234362077.4856}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:41 2026 997011 usec", "host_ms": 1798234362077.5022}
+{"source": "logcat", "phone_ms": 1798234362440.0, "line": "         1798234362.440  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234362439,\"boot_ns\":3835373111554213}", "host_ms": 1798234362522.2068}
+{"source": "clock", "phone_ms": 1798234362703.9155, "host_before_ms": 1798234362729.0667, "host_after_ms": 1798234362787.3381, "host_ms": 1798234362787.345}
+{"source": "logcat", "phone_ms": 1798234363445.0, "line": "         1798234363.445  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234363442,\"boot_ns\":3835374113637546}", "host_ms": 1798234363528.3164}
+{"source": "logcat", "phone_ms": 1798234364448.0, "line": "         1798234364.448  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234364447,\"boot_ns\":3835375119402024}", "host_ms": 1798234364531.2566}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 463567 usec", "host_ms": 1798234364548.3662}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 463847 usec", "host_ms": 1798234364548.5176}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 466632 usec", "host_ms": 1798234364548.5642}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 466728 usec", "host_ms": 1798234364548.6108}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 466797 usec", "host_ms": 1798234364548.6729}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 466836 usec", "host_ms": 1798234364548.7275}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 474776 usec", "host_ms": 1798234364555.487}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:44 2026 474949 usec", "host_ms": 1798234364555.617}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:45 2026 230298 usec", "host_ms": 1798234365311.6565}
+{"source": "ip", "line": "Timestamp: Fri Dec 25 21:32:45 2026 230594 usec", "host_ms": 1798234365311.8308}
+{"source": "logcat", "phone_ms": 1798234365450.0, "line": "         1798234365.450  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234365450,\"boot_ns\":3835376122051972}", "host_ms": 1798234365533.0518}
+{"source": "logcat", "phone_ms": 1798234366452.0, "line": "         1798234366.452  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234366452,\"boot_ns\":3835377124100305}", "host_ms": 1798234366534.2742}
+{"source": "logcat", "phone_ms": 1798234367454.0, "line": "         1798234367.454  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234367454,\"boot_ns\":3835378125885252}", "host_ms": 1798234367536.0205}
+{"source": "logcat", "phone_ms": 1798234368457.0, "line": "         1798234368.457  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234368457,\"boot_ns\":3835379129173689}", "host_ms": 1798234368538.9731}
+{"source": "logcat", "phone_ms": 1798234369460.0, "line": "         1798234369.460  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234369459,\"boot_ns\":3835380131216033}", "host_ms": 1798234369543.185}
+{"source": "logcat", "phone_ms": 1798234370462.0, "line": "         1798234370.462  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234370461,\"boot_ns\":3835381133353220}", "host_ms": 1798234370544.0652}
+{"source": "logcat", "phone_ms": 1798234371464.0, "line": "         1798234371.464  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234371463,\"boot_ns\":3835382135531449}", "host_ms": 1798234371545.3303}
+{"source": "logcat", "phone_ms": 1798234372466.0, "line": "         1798234372.466  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234372465,\"boot_ns\":3835383137514053}", "host_ms": 1798234372549.03}
+{"source": "clock", "phone_ms": 1798234372756.6304, "host_before_ms": 1798234372787.5342, "host_after_ms": 1798234372839.6946, "host_ms": 1798234372839.7043}
+{"source": "logcat", "phone_ms": 1798234373467.0, "line": "         1798234373.467  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234373467,\"boot_ns\":3835384139351135}", "host_ms": 1798234373549.621}
+{"source": "logcat", "phone_ms": 1798234374470.0, "line": "         1798234374.470  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234374469,\"boot_ns\":3835385141278270}", "host_ms": 1798234374553.556}
+{"source": "logcat", "phone_ms": 1798234375473.0, "line": "         1798234375.473  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234375472,\"boot_ns\":3835386144429781}", "host_ms": 1798234375555.5535}
+{"source": "logcat", "phone_ms": 1798234376476.0, "line": "         1798234376.476  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234376475,\"boot_ns\":3835387147373895}", "host_ms": 1798234376558.983}
+{"source": "logcat", "phone_ms": 1798234377478.0, "line": "         1798234377.478  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234377478,\"boot_ns\":3835388150058738}", "host_ms": 1798234377561.0864}
+{"source": "logcat", "phone_ms": 1798234378480.0, "line": "         1798234378.480  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234378479,\"boot_ns\":3835389151591238}", "host_ms": 1798234378563.2788}
+{"source": "logcat", "phone_ms": 1798234379482.0, "line": "         1798234379.482  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234379481,\"boot_ns\":3835390153589258}", "host_ms": 1798234379565.252}
+{"source": "logcat", "phone_ms": 1798234380485.0, "line": "         1798234380.485  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234380484,\"boot_ns\":3835391156043268}", "host_ms": 1798234380567.4568}
+{"source": "logcat", "phone_ms": 1798234381487.0, "line": "         1798234381.487  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234381487,\"boot_ns\":3835392158755976}", "host_ms": 1798234381570.4973}
+{"source": "logcat", "phone_ms": 1798234382490.0, "line": "         1798234382.490  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234382489,\"boot_ns\":3835393161206809}", "host_ms": 1798234382572.6267}
+{"source": "clock", "phone_ms": 1798234382805.67, "host_before_ms": 1798234382839.9167, "host_after_ms": 1798234382888.5283, "host_ms": 1798234382888.539}
+{"source": "logcat", "phone_ms": 1798234383492.0, "line": "         1798234383.492  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234383491,\"boot_ns\":3835394163377642}", "host_ms": 1798234383575.0305}
+{"source": "logcat", "phone_ms": 1798234384495.0, "line": "         1798234384.495  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234384494,\"boot_ns\":3835395166297850}", "host_ms": 1798234384577.386}
+{"source": "logcat", "phone_ms": 1798234385496.0, "line": "         1798234385.496  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234385495,\"boot_ns\":3835396167586964}", "host_ms": 1798234385579.943}
+{"source": "logcat", "phone_ms": 1798234386502.0, "line": "         1798234386.502  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234386501,\"boot_ns\":3835397173067745}", "host_ms": 1798234386584.8613}
+{"source": "logcat", "phone_ms": 1798234387504.0, "line": "         1798234387.504  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234387504,\"boot_ns\":3835398175988995}", "host_ms": 1798234387586.839}
+{"source": "logcat", "phone_ms": 1798234388507.0, "line": "         1798234388.507  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234388507,\"boot_ns\":3835399178926494}", "host_ms": 1798234388590.0833}
+{"source": "logcat", "phone_ms": 1798234389510.0, "line": "         1798234389.510  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234389509,\"boot_ns\":3835400181275921}", "host_ms": 1798234389591.3057}
+{"source": "logcat", "phone_ms": 1798234390512.0, "line": "         1798234390.512  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234390511,\"boot_ns\":3835401183339775}", "host_ms": 1798234390595.257}
+{"source": "logcat", "phone_ms": 1798234391514.0, "line": "         1798234391.514  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234391514,\"boot_ns\":3835402185987483}", "host_ms": 1798234391597.1614}
+{"source": "logcat", "phone_ms": 1798234392517.0, "line": "         1798234392.517  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234392516,\"boot_ns\":3835403188293107}", "host_ms": 1798234392600.8816}
+{"source": "clock", "phone_ms": 1798234392855.0654, "host_before_ms": 1798234392888.7378, "host_after_ms": 1798234392938.8005, "host_ms": 1798234392938.8071}
+{"source": "logcat", "phone_ms": 1798234393519.0, "line": "         1798234393.519  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234393518,\"boot_ns\":3835404190494253}", "host_ms": 1798234393602.8052}
+{"source": "logcat", "phone_ms": 1798234394521.0, "line": "         1798234394.521  6733  6733 I NetworkCallbacks: {\"event\":\"clock\",\"wall_ms\":1798234394521,\"boot_ns\":3835405192825294}", "host_ms": 1798234394604.0588}
+{"source": "clock", "phone_ms": 1798234394678.2712, "host_before_ms": 1798234394713.6787, "host_after_ms": 1798234394761.0283, "host_ms": 1798234394761.036}
