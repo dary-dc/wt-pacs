@@ -332,3 +332,28 @@ behind a scroll waits 0.62 (r40) and 0.86 (r150) of the fixed 4's, the server wr
 1.17 for each byte taken), and r150's scroll takes 8.7 % longer in sum with its slowest step halved. A floor of 1 sends
 more bytes for each byte taken on r40. Not measured: a real decode, a phone, a link whose rate changes, the opening's
 asks before the link is timed (4 in every arm), groups of 8.
+
+### Rerun: the two margins (pre-registered 2026-12-25, by the floor's fixing session, before its first counted row)
+
+*Why (measured, the four rounds above):* F2 is admitted on r150 SCROLL-JUMP at 0.857 (bar 0.90) and kept on r150 SCROLL at
+1.087 (bound 1.10), and four rounds settle neither: one round crosses each bar (0.916, 1.120), and the resampled interval
+below crosses each (0.641–0.931, 1.064–1.113). *Decides:* whether the floor is 2 or stays 4.
+
+**Rig and fixtures** as above, unchanged: `lab/want-message/` at `claude/ask-depth-below-four-metrics` `8b82f3c20` (the
+counted rig `b07970606` and `interval.py`, nothing else). Link r150 only; cells SCROLL-JUMP and SCROLL only; arms F4 and F2
+interleaved by `lab/order.mjs` (F1 stays out, ruled out on bytes); 8 new rounds, numbered 4–11, rows
+`lab/want-message/rows/ask-floor-rerun.jsonl`, pooled with the 4 counted rounds' r150 rows of those cells. Another
+container than the first four rounds (4 cores, the same split: server, page host and browser on 3, the relay on the 4th).
+
+**The rule, fixed before any row.** For each cell, the ratio is F2's median wait over F4's over the 12 pooled rounds (the
+jump on SCROLL-JUMP, the sum of steps on SCROLL). Its interval: the 2.5th and 97.5th percentiles of 20 000 draws, each the
+median of F2's waits resampled with replacement over the median of F4's resampled the same way, each arm resampled on its
+own, Python's `random.Random(1)` (`interval.py`). A cell is **settled F2's way** when the interval lies wholly under its bar
+(SCROLL-JUMP 0.90, SCROLL 1.10), **against F2** when wholly over, else **not settled**. F2 is kept only if both cells settle
+its way; settled against F2 or not settled after these 12 rounds, the floor stays 4: `ASK_FLOOR` is removed, PR 874 closed,
+the reason here. No round past 12. Every visit reported; a failed visit is left out and not replaced; the verdict on all
+rows and on the non-`VOID` ones (`--all`) must agree, else not settled. The 8 new rounds alone are reported, not deciding.
+
+**Predicted (derived, from the four rounds' spread):** with three times the rounds the interval narrows by about √3;
+SCROLL-JUMP's upper end near 0.88–0.90, so it may settle F2's way; SCROLL's interval near 1.07–1.10, its upper end at the
+bound, so likely not settled, which keeps the floor at 4.
