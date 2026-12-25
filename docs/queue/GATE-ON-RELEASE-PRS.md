@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 00:45 UTC
-heartbeat: 2026-12-25 01:08 UTC
+heartbeat: 2026-12-25 01:27 UTC
 by: kiTkkNao
-outputs: claude/gate-on-release-prs, 850e867ae, PR 849
+outputs: claude/gate-on-release-prs, 850e867ae, PR 849 (draft into claude/release-v0)
 
 ## Resume
 
@@ -13,3 +13,11 @@ outputs: claude/gate-on-release-prs, 850e867ae, PR 849
 2026-12-25 00:45 UTC: claimed. Next: the brief.
 
 ## Result
+
+Draft PR 849 (`claude/gate-on-release-prs` into `claude/release-v0`). `gate.yml` now runs on `pull_request` into, and on `push` to, `[claude/release-v0, main]`. The older branches are removed from both lists. Their last PRs: `av1-unified-mainbase` #379 and `core` #382 (11-12), `unified` #448 (11-24), `eval-release` #506 (12-06). PR 473, still a held draft into `eval-release`, gets no CI run from here on. Nothing else needs the `claude/release-*` push rule: `image.yml` pushes on `claude/release-v0` only, and `gate-parts.sh` reads no branch name. The `on:` block is the only change, so 793's `gate-passed` job applies as written, and 784's PRs into `main` stay gated.
+Shown, measured on GitHub, this PR. The PR's own runs started even though its base lacks the change, so the trigger list is read from the PR's merge commit. Docs, verbatim: "GITHUB_SHA: Last merge commit on the GITHUB_REF branch"; "Workflows will not run on pull_request activity if the pull request has a merge conflict" (now in README §5).
+Shown, measured: the second push cancelled run 51696467482. Its run 51696640317 changed only README.md, yet started all three legs, so the parts came from the PR's whole diff. On the PR's tip, `850e867ae`, run https://github.com/dary-dc/wt-pacs/actions/runs/51697083194 is green on attempt 2, with all five jobs passing. Attempt 1's product leg was red in `ask-during-fill` (downloader: 63 of 120 frames). That is the release's code, not this change. The fix row FILL-NOT-ASKED-AGAIN-FLAKE and its review are appended (ledger `6ea3defa1`).
+A stacked PR gets no run. Simplest: `scripts/gate.sh` and say CI did not run; once its base lands, retarget the PR onto the release and push. Retargeting alone does not fire a run, because `edited` is not a default type. The alternative, running on PRs into any branch, costs runner time and gates against the wrong tip.
+README.md §5 is corrected. The procedure's sentence is at ledger `84d9fbcb8`. The copies are in `copies.md`: the 88 `claude/release-*` refs are 87 copies plus the release itself. 53 are in the release, 17 in a living branch, and 17 in no other branch (most of these are merge previews, probes or mutants). Nothing is deleted.
+Container gate: it stops at the WASM client's prerequisite (`gate.log`). The comment budget is OK. The link check finds 3 unresolved links, and the base has the same 3. PR opened with `gh api`, because `gh pr` is refused here.
+For the owner: until now, a PR into the release got no automatic check, so sessions pushed a copy of their branch to start one. That copy tested the branch on its own, not combined with the release. Now opening the draft PR is enough: GitHub tests the PR merged onto the release's current tip, and a newer push replaces the older run. The 87 old copies are listed and nothing was deleted; deleting them is your call.
