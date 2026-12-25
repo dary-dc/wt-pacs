@@ -1257,8 +1257,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW | 12-25 18:30 | SERVER-WRITE-AHEAD-MODEL-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | JUMPS-THAT-WAIT (the coordinating session, 12-25: how often does a reader jump to an image not yet held; write-ahead.md §9 owes it) | 12-25 18:30 | — | `docs/queue/JUMPS-THAT-WAIT/page.md` on this branch; code only if the report lacks it, `claude/jumps-that-wait` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
 | JUMPS-THAT-WAIT-REVIEW | 12-25 18:30 | JUMPS-THAT-WAIT done | blind, §Reviews; not merged | 12-30 12:00 |
-| JUMPS-THAT-WAIT-FIX (appended by JUMPS-THAT-WAIT-REVIEW, 12-25: B1, m1) | 12-25 21:50 | — | `claude/jumps-that-wait`, PR 919 | 12-29 12:00 |
-| JUMPS-THAT-WAIT-FIX-REVIEW | 12-25 21:50 | JUMPS-THAT-WAIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 12:00 |
+| JUMPS-THAT-WAIT-FIX (appended by JUMPS-THAT-WAIT-REVIEW, 12-25: B1, m1) | 12-25 21:18 | — | `claude/jumps-that-wait`, PR 919 | 12-29 12:00 |
+| JUMPS-THAT-WAIT-FIX-REVIEW | 12-25 21:18 | JUMPS-THAT-WAIT-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-30 12:00 |
 | ADOPTED-GAIN-OR-TRADE-CLIENT (the coordinating session, 12-25: the owner: did we merge trade-offs as if they were gains, and does their evidence still hold) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-CLIENT/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-SERVER (the coordinating session, 12-25: the same, server, transport, deploy) | 12-25 16:15 | — | `docs/queue/ADOPTED-GAIN-OR-TRADE-SERVER/page.md` on this branch | 12-28 12:00 |
 | ADOPTED-GAIN-OR-TRADE-REVIEW | 12-25 16:15 | ADOPTED-GAIN-OR-TRADE-CLIENT done, ADOPTED-GAIN-OR-TRADE-SERVER done | blind, §Reviews, both pages | 12-29 12:00 |
