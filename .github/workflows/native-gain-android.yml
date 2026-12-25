@@ -31,7 +31,7 @@ env:
   APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
   CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
   CLIENT_COMMIT: 2448c66c77ec57258bff53f56495f4c3ea446184
-  ROUNDS: '1'
+  ROUNDS: '8'
   SEED: '20261225'
 
 jobs:
@@ -93,7 +93,7 @@ jobs:
           GRADLE
           "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleCleartextAllowedDebug
           cp app/build/outputs/apk/cleartextAllowed/debug/app-cleartextAllowed-debug.apk "$GITHUB_WORKSPACE/probe.apk"
-          sha256sum "$GITHUB_WORKSPACE/probe.apk" | tee "$GITHUB_WORKSPACE/probe.sha256"
+          cd "$GITHUB_WORKSPACE" && sha256sum probe.apk | tee probe.sha256
       - name: Rust
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-linux-android
@@ -108,7 +108,7 @@ jobs:
           CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$bin/x86_64-linux-android24-clang \
             cargo build -q --locked --release -p switch-client --target x86_64-linux-android
           cp ../target/x86_64-linux-android/release/switch-client "$GITHUB_WORKSPACE/switch-client"
-          sha256sum "$GITHUB_WORKSPACE/switch-client" | tee "$GITHUB_WORKSPACE/switch-client.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd "$GITHUB_WORKSPACE" && sha256sum switch-client | tee switch-client.sha256 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The server and its series, this branch's
         run: |
           cargo build -q --release -p series-server

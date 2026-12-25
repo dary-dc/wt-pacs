@@ -64,12 +64,25 @@ class Reading(unittest.TestCase):
         page = ng.moments(ng.from_page(row), "read")
         self.assertEqual(page, rust)
 
+    def test_the_page_sees_a_network_at_a_change_to_one_not_at_its_loss(self):
+        """The page's `change` to none is not a network seen; its `change` to cellular and its dial ready after the loss are."""
+        row = {"result": {"issuedAt": 0, "frames": [{"i": 0, "at": 50, "askedAt": 0}, {"i": 1, "at": 1400, "askedAt": 1000}],
+                          "resumedAt": [1300], "events": [{"kind": "dial-ready", "at": 10}, {"kind": "change", "at": 950, "link": {"type": "none"}},
+                                                          {"kind": "change", "at": 1200, "link": {"type": "cellular"}},
+                                                          {"kind": "dial-ready", "at": 1250}]},
+               "switches": [{"at": 900}, {"at": 5000}]}
+        m = ng.moments(ng.from_page(row), "fill")
+        self.assertEqual((m["seen"], m["ready"]), (300, 350))
+
     def test_a_fill_has_no_jump_and_reads_its_loss_alone(self):
-        """A fill's frames 20 ms apart, a 600 ms hole at the loss: the loss adds 580 ms."""
+        """A fill's frames 20 ms apart, a 600 ms hole at the loss, done before Wi-Fi is back: the loss adds 580 ms; the
+        network seen 310 ms and the new connection up 320 ms after it."""
         lines = [(0, "fill", 0, "")] + [(100 + 20 * i, "last_byte", i, "") for i in range(5)]
-        lines += [(190, "switch", None, "off"), (780, "last_byte", 5, ""), (800, "last_byte", 6, ""), (12_190, "switch", None, "on")]
+        lines += [(190, "switch", None, "off"), (500, "change", None, "os"), (510, "handshake", None, "conn=1 1rtt"),
+                  (780, "last_byte", 5, ""), (800, "last_byte", 6, "")]
         m = ng.moments(ng.from_rust(ng.rust_events_text(rust_rows(lines))), "fill")
-        self.assertEqual(m, {"loss_fill": 580, "usual": 20})
+        self.assertEqual(m, {"loss_fill": 580, "usual": 20, "seen": 310, "ready": 320})
+        self.assertIsNone(ng.moments(ng.from_rust(ng.rust_events_text(rust_rows(lines[:-3]))), "read"))
 
 
 class Verdict(unittest.TestCase):

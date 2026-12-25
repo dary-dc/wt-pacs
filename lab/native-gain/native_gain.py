@@ -140,7 +140,7 @@ def rust_events(path):
 
 def from_rust(events):
     """The client's rows as the page's result: when it first asked, each frame's arrival, ask and due, the switches."""
-    asked, due, frames, switches = {}, {}, [], []
+    asked, due, frames, switches, seen, ready = {}, {}, [], [], [], []
     issued = None
     for t, event, frame, note in events:
         if event in ("ask", "fill") and issued is None:
@@ -153,11 +153,16 @@ def from_rust(events):
             frames.append({"i": frame, "at": t})
         elif event == "switch":
             switches.append(t)
+        elif event == "change":
+            seen.append(t)
+        elif event in ("handshake", "answered"):
+            ready.append(t)
     for f in frames:
         f["askedAt"], f["due"] = asked.get(f["i"]), due.get(f["i"])
     redials = sum(e[1] == "dial" for e in events) - 1
     moves = sum(e[1] == "move" for e in events)
-    return {"issuedAt": issued, "frames": frames, "switches": switches, "redials": redials, "moves": moves}
+    return {"issuedAt": issued, "frames": frames, "switches": switches, "redials": redials, "moves": moves,
+            "seen": seen, "ready": ready}
 
 
 def from_page(row):
@@ -166,8 +171,11 @@ def from_page(row):
     for f in res["frames"]:
         asked = f.get("askedAt")
         frames.append({"i": f["i"], "at": f["at"], "askedAt": asked, "due": None if asked is None else asked + PACE_MS})
+    events = res.get("events") or []
+    seen = [e["at"] for e in events if e.get("kind") == "change" and (e.get("link") or {}).get("type") != "none"]
+    ready = [e["at"] for e in events if e.get("kind") == "dial-ready"]
     return {"issuedAt": res["issuedAt"], "frames": frames, "switches": [s["at"] for s in row["switches"]],
-            "redials": len(res["resumedAt"]), "moves": None}
+            "redials": len(res["resumedAt"]), "moves": None, "seen": seen, "ready": ready}
 
 
 def longest_gap(arrivals, start, end):
@@ -175,17 +183,24 @@ def longest_gap(arrivals, start, end):
     return max(gaps) if gaps else None
 
 
+def since(times, start, end):
+    """The first of `times` from `start` to `end`, in ms after `start`: when the client saw a network, or a new path was ready."""
+    after = [x for x in times if start <= x < end]
+    return round(min(after) - start) if after else None
+
+
 def moments(t, cycle):
     """The wait each moment adds (the longest gap between arrivals over it less the longest before the loss), the jump's
     wait from its ask, and the frames whole after their due time."""
-    if len(t["switches"]) < 2 or not t["frames"]:
+    if not t["switches"] or not t["frames"] or (cycle == "read" and len(t["switches"]) < 2):
         return None
-    loss, back = t["switches"][:2]
+    loss, back = (t["switches"] + [float("inf")])[:2]
     arrivals = sorted([t["issuedAt"]] + [f["at"] for f in t["frames"]])
     before = sorted(f["at"] for f in t["frames"] if f["at"] < loss)
     usual = longest_gap(before, -float("inf"), float("inf")) or 0
     gap = longest_gap(arrivals, loss, back)
-    out = {f"loss_{cycle}": None if gap is None else round(gap - usual), "usual": round(usual)}
+    out = {f"loss_{cycle}": None if gap is None else round(gap - usual), "usual": round(usual),
+           "seen": since(t["seen"], loss, back), "ready": since(t["ready"], loss, back)}
     if cycle == "read":
         after = longest_gap(arrivals, back, float("inf"))
         out["back"] = None if after is None else round(after - usual)
