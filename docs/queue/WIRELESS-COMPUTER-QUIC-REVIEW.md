@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:54 UTC
-heartbeat: 2026-12-25 20:54 UTC
+heartbeat: 2026-12-25 20:59 UTC
 by: BcJdHArM
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Simplest first: a finding only where a claim fails its source or its arithmetic;
 
 ## Resume
 
+2026-12-25 20:59 UTC: findings pushed (docs/queue/WIRELESS-COMPUTER-QUIC-REVIEW/findings.md): B1, M1, m1-m4; WIRELESS-COMPUTER-QUIC-FIX and its review appended. Next: ledger.py done --state done.
 2026-12-25 20:54 UTC: claimed. Next: the brief.
 
 ## Result
