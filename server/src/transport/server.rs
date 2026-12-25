@@ -3224,25 +3224,23 @@ mod tests {
         let page = "http://127.0.0.1:8765";
         let fx = Fixture::new(1);
         let dir = reports_dir(&fx);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }).await;
         against(server, async {
-            let own = post(fx.port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4,"from":"user"}"#).await;
+            let own = post(port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4,"from":"user"}"#).await;
             assert_eq!(own, 204, "a report to the server's own address");
-            let tunnelled = post(fx.port, &fx.cert_pem, "Connection: upgrade\r\n", br#"{"from":"team","schema":4}"#).await;
+            let tunnelled = post(port, &fx.cert_pem, "Connection: upgrade\r\n", br#"{"from":"team","schema":4}"#).await;
             assert_eq!(tunnelled, 204, "a report through nginx's tunnel");
             let lines = kept_lines(&dir, 2).await;
             let reports: Vec<String> = lines.iter().map(|l| serde_json::from_str::<serde_json::Value>(l).expect("JSON")["report"].as_str().expect("a string").to_owned()).collect();
             assert_eq!(reports, [r#"{"schema":4,"from":"user"}"#, r#"{"from":"team","schema":4}"#]);
-            assert_eq!(ws_status_from(fx.port, &fx.cert_pem, page).await, 101, "the WebSocket beside the reports");
+            assert_eq!(ws_status_from(port, &fx.cert_pem, page).await, 101, "the WebSocket beside the reports");
         })
         .await;
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, ..fx.config() }).await;
         against(server, async {
-            assert_eq!(post(fx.port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4}"#).await, 404);
-            assert_eq!(ws_status_from(fx.port, &fx.cert_pem, page).await, 101, "the WebSocket with no reports");
+            assert_eq!(post(port, &fx.cert_pem, &format!("Origin: {page}\r\n"), br#"{"schema":4}"#).await, 404);
+            assert_eq!(ws_status_from(port, &fx.cert_pem, page).await, 101, "the WebSocket with no reports");
         })
         .await;
     }
@@ -3253,19 +3251,18 @@ mod tests {
     async fn a_report_is_refused_from_another_site_past_its_size_and_past_its_rate() {
         let fx = Fixture::new(1);
         let dir = reports_dir(&fx);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, reports: Some(dir.clone()), ..fx.config() }).await;
         against(server, async {
-            let foreign = post(fx.port, &fx.cert_pem, "Origin: https://evil.example\r\n", br#"{"schema":4}"#).await;
+            let foreign = post(port, &fx.cert_pem, "Origin: https://evil.example\r\n", br#"{"schema":4}"#).await;
             assert_eq!(foreign, 403, "another site's report");
             let mut big = br#"{"schema":4,"pad":""#.to_vec();
             big.resize(16 * 1024 + 1 - 2, b'x');
             big.extend_from_slice(br#""}"#);
-            assert_eq!(post(fx.port, &fx.cert_pem, "", &big).await, 413, "a report over 16 KiB");
+            assert_eq!(post(port, &fx.cert_pem, "", &big).await, 413, "a report over 16 KiB");
             for body in [&br#"{"schema":4,"from":"automated"}"#[..], br#"{"schema":4,"n":1}"#, br#"{"schema":4,"n":2}"#, br#"{"schema":4,"n":3}"#] {
-                assert_eq!(post(fx.port, &fx.cert_pem, "", body).await, 204, "{}", String::from_utf8_lossy(body));
+                assert_eq!(post(port, &fx.cert_pem, "", body).await, 204, "{}", String::from_utf8_lossy(body));
             }
-            assert_eq!(post(fx.port, &fx.cert_pem, "", br#"{"schema":4,"n":4}"#).await, 429, "the sixth at once");
+            assert_eq!(post(port, &fx.cert_pem, "", br#"{"schema":4,"n":4}"#).await, 429, "the sixth at once");
             tokio::time::sleep(Duration::from_millis(200)).await;
             let lines = kept_lines(&dir, 3).await;
             assert_eq!(lines.len(), 3, "kept: {lines:?}");
@@ -3282,16 +3279,15 @@ mod tests {
         let fx = Fixture::new(1);
         let dir = reports_dir(&fx);
         let config = ServeConfig { websocket: true, websocket_behind_proxy: true, reports: Some(dir.clone()), ..fx.config() };
-        let server = tokio::spawn(run_server(config));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(config).await;
         against(server, async {
             let (first, second) = ("X-Real-IP: 192.0.2.1\r\n", "X-Real-IP: 198.51.100.1\r\n");
             for n in 0..5 {
-                assert_eq!(post(fx.port, &fx.cert_pem, first, format!(r#"{{"schema":4,"n":{n}}}"#).as_bytes()).await, 204, "report {n}");
+                assert_eq!(post(port, &fx.cert_pem, first, format!(r#"{{"schema":4,"n":{n}}}"#).as_bytes()).await, 204, "report {n}");
             }
-            assert_eq!(post(fx.port, &fx.cert_pem, first, br#"{"schema":4,"n":5}"#).await, 429, "one reader's sixth at once");
-            assert_eq!(post(fx.port, &fx.cert_pem, second, br#"{"schema":4,"other":1}"#).await, 204, "another reader's first");
-            assert_eq!(post(fx.port, &fx.cert_pem, "", br#"{"schema":4}"#).await, 400, "a report naming no reader");
+            assert_eq!(post(port, &fx.cert_pem, first, br#"{"schema":4,"n":5}"#).await, 429, "one reader's sixth at once");
+            assert_eq!(post(port, &fx.cert_pem, second, br#"{"schema":4,"other":1}"#).await, 204, "another reader's first");
+            assert_eq!(post(port, &fx.cert_pem, "", br#"{"schema":4}"#).await, 400, "a report naming no reader");
             let lines = kept_lines(&dir, 6).await;
             assert!(lines.iter().any(|l| l.contains("other")), "kept: {lines:?}");
         })
@@ -3312,12 +3308,11 @@ mod tests {
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn a_report_cut_short_is_let_go_at_the_handshake_deadline() {
         let fx = Fixture::new(1);
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(reports_dir(&fx)), ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, reports: Some(reports_dir(&fx)), ..fx.config() }).await;
         against(server, async {
-            let head = format!("POST /id/visit-report HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n", fx.port);
+            let head = format!("POST /id/visit-report HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n", port);
             let body = format!("{head}Content-Length: 100\r\n\r\n{{\"schema\":4");
-            let (head_cut, body_cut) = tokio::join!(let_go_after(fx.port, &fx.cert_pem, &head), let_go_after(fx.port, &fx.cert_pem, &body));
+            let (head_cut, body_cut) = tokio::join!(let_go_after(port, &fx.cert_pem, &head), let_go_after(port, &fx.cert_pem, &body));
             assert!(head_cut, "a head cut short was held past the deadline");
             assert!(body_cut, "a body cut short was held past the deadline");
         })
@@ -3332,10 +3327,9 @@ mod tests {
         let now = time::OffsetDateTime::now_utc();
         let today = dir.join(format!("visits-{:04}-{:02}-{:02}.log", now.year(), u8::from(now.month()), now.day()));
         std::fs::File::create(&today).and_then(|f| f.set_len(crate::transport::reports::DAY_CAP)).expect("a full day's file");
-        let server = tokio::spawn(run_server(ServeConfig { websocket: true, reports: Some(dir), ..fx.config() }));
-        until_bound(fx.port, Duration::from_secs(10)).await;
+        let (port, server) = serving(ServeConfig { websocket: true, reports: Some(dir), ..fx.config() }).await;
         against(server, async {
-            assert_eq!(post(fx.port, &fx.cert_pem, "", br#"{"schema":4}"#).await, 503);
+            assert_eq!(post(port, &fx.cert_pem, "", br#"{"schema":4}"#).await, 503);
         })
         .await;
         assert_eq!(std::fs::metadata(&today).expect("the day's file").len(), crate::transport::reports::DAY_CAP);
