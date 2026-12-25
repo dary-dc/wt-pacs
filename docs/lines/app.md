@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the smallest complete app of the page kept whole, `claude/page-kept-whole`; the app's pages gathered onto the release in one merge, `claude/app-docs-gather`; the iPhone's leanest link on `claude/link-iphone-lean`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -49,8 +49,23 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   read, theory, provisional; PRs 864 to 868. Owed: the same for computers (queued), Valdi's custom view read, the planner on one engine.
 * **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), the
   emulator and two simulators, behaviour only, workflow `port-to-worker`; PR 870.
+* **The leanest link on the iPhone** (2026-12-25): [`../app/evidence/leanest-link-on-the-iphone.md`](../app/evidence/leanest-link-on-the-iphone.md),
+  WebKit's source and three iOS 26 simulators, behaviour only, workflow `link-iphone-lean`; `claude/link-iphone-lean`
+  (from `claude/app-docs-gather`, `claude/app-trial-no-socket` merged in); PR 923. Owed: the viewer's scroll load (queued).
+* **The page kept whole, the smallest complete app** (2026-12-25): [`../app/evidence/page-kept-whole.md`](../app/evidence/page-kept-whole.md),
+  read and counted, nothing run; `claude/page-kept-whole` (from `claude/app-docs-gather`, PRs 899, 910, 923, 909 merged in), PR 933.
+  Reviewed; corrected 12-25 in place (Android's two loopback doors, a fixed page port and a per-launch token; counts from
+  named lines; noticing in the first version). Owed: the fix's review; the S23's kit for the loopback link.
+* **The page untouched, its bytes on our own connection** (2026-12-25): [`../app/evidence/page-through-our-proxy.md`](../app/evidence/page-through-our-proxy.md),
+  the web view's proxy to `lab/page-relay`, the emulator and the iOS 26.5 simulator, behaviour only, workflow
+  `page-through-our-proxy`; PR 909. Reviewed: the server end's address and safety lines corrected in place
+  (no client authenticated; which address the server saw); its fix's review owed.
 * **The viewer in a Tauri app** (2026-12-25): [`../native/evidence/viewer-in-tauri.md`](../native/evidence/viewer-in-tauri.md)
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
+* **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
+  [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
+  WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
+  more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: LINK-RING-LEAN, LINK-IPHONE-LEAN.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 

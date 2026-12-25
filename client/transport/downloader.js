@@ -22,6 +22,8 @@ let consumer = null;
 const toConsumer = (m, transfer = []) => (consumer ?? globalThis).postMessage(m, transfer);
 
 let session = null;
+/** The last session adopted: frames it read in place go back through it after a re-dial too. */
+let placer = null;
 /**
  * A third decoder helps on four cores, not on two: docs/ARCHITECTURE.md §Resources. `askDepth`, a want's D_min:
  * docs/adr/client-window-depth.md
@@ -35,6 +37,8 @@ const ATTEMPTS = 2;
 /** Past the longest hold a browser puts on a dial, 60 s at up to 1.5 times. docs/ARCHITECTURE.md §Re-dial and re-issue */
 const MAX_DIAL_MS = 120_000;
 let dial = null;
+/** The app shell's port and shared memory, for the `app` client's `port:` link: docs/native/evidence/viewer-without-socket.md. */
+let app = null;
 let dialling = null;
 /** Set once the page's own pair has been dialled: every later dial reads `cfg.transportFile` first. */
 let dialled = false;
@@ -69,7 +73,13 @@ const decoders = [];
 /** Lab flag `startOnNeed`: the decoder coming up. */
 let growing = null;
 /** index → { state, priority, stamps, bytes, decoder, attempts }. State: wire | reading | queued | decoding, the last until the page acknowledges it. */
-const records = new Map();
+const records = new (class Records extends Map {
+  /** A record that goes takes its frame's place in the app's shared memory back with it. */
+  delete(index) {
+    giveBack(this.get(index)?.bytes);
+    return super.delete(index);
+  }
+})();
 const queue = { ask: [], fill: [] };
 /** Fill frames the consumer wants and the wire has not delivered; never one an ask carries, which the ask settles. */
 const wanted = new Set();
@@ -227,10 +237,11 @@ function dispatch(d, index, rec) {
   d.outstanding += 1;
   if (d.outstanding === 1) arm(d);
   d.next = index + 1;
+  if (isShared(rec.bytes.buffer)) d.held.set(index, rec.bytes);
   if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
     { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
-    [rec.bytes.buffer],
+    isShared(rec.bytes.buffer) ? [] : [rec.bytes.buffer],
   );
   rec.bytes = null;
 }
@@ -283,9 +294,25 @@ function arrived(index, frame) {
   watch();
 }
 
+/** False where the page is not isolated, which has no `SharedArrayBuffer` to name. */
+const isShared = (buffer) => globalThis.SharedArrayBuffer !== undefined && buffer instanceof SharedArrayBuffer;
+
+/** A frame read in place, its shared memory back to the app: docs/native/evidence/shared-memory-one-copy.md */
+function giveBack(bytes) {
+  if (isShared(bytes?.buffer)) placer?.releaseWireBuffer(bytes.buffer, bytes.byteOffset);
+}
+
+/** Bytes kept past the decode path, copied out of shared memory so the app can write there again. */
+function owned(bytes) {
+  if (!isShared(bytes.buffer)) return bytes;
+  const copy = bytes.slice();
+  giveBack(bytes);
+  return copy;
+}
+
 function layered(index, frame, since) {
   const F = cfg.levels.frames;
-  if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, frame);
+  if (index >= F) return prefixes.has(index - F) ? landed(index, joined(index - F, frame), since) : void parked.set(index - F, { ...frame, bytes: owned(frame.bytes) });
   const prefix = frame.bytes.slice();
   landed(index, frame, since);
   prefixed(index, prefix, since);
@@ -305,7 +332,8 @@ function joined(i, rest) {
   const bytes = new Uint8Array(head.length + rest.bytes.length);
   bytes.set(head);
   bytes.set(rest.bytes, head.length);
-  session?.releaseWireBuffer(rest.bytes.buffer);
+  if (isShared(rest.bytes.buffer)) giveBack(rest.bytes);
+  else session?.releaseWireBuffer(rest.bytes.buffer);
   return { ...rest, bytes };
 }
 
@@ -313,8 +341,8 @@ function landed(index, frame, since) {
   const rec = records.get(index);
   // A late frame of an ended run, its record forgotten, is dropped but stays wanted: docs/client/evidence/ask-order-during-fill.md §Experiment 2, *Run*;
   // so is a second copy of a frame in hand, a head that crossed on the run and on its ask.
-  if (rec?.state !== "wire") return;
-  if (keptAhead(rec, index)) return void keepAhead(index, frame.bytes);
+  if (rec?.state !== "wire") return void giveBack(frame.bytes);
+  if (keptAhead(rec, index)) return void keepAhead(index, owned(frame.bytes));
   order.delete(index);
   if (rec.priority === "ask") forgetEnded();
   rec.stamps.lastByte = lastByteAt;
@@ -326,6 +354,7 @@ function landed(index, frame, since) {
 function inHand(index, rec, bytes) {
   if (!cfg.decode) {
     records.delete(index);
+    bytes = owned(bytes);
     toConsumer({ kind: "frame", index, pixels: bytes, wireBytes: bytes.length, stamps: rec.stamps }, [bytes.buffer]);
     return void serveWant();
   }
@@ -771,6 +800,8 @@ function replace(d, reason) {
   d.gone = true;
   clearTimeout(d.deadline);
   d.worker.terminate();
+  for (const bytes of d.held.values()) giveBack(bytes);
+  d.held.clear();
   const at = decoders.indexOf(d);
   if (at >= 0) decoders[at] = spawn();
   for (const [index, rec] of records) if (rec.decoder === d) again(index, rec, reason);
@@ -843,7 +874,8 @@ function uncached(index) {
 function spawn() {
   // The decoder is a seam like the transport: a test points it at a controllable stand-in.
   const worker = new Worker(cfg.decoderWorker ?? new URL("../decode/decoder.js", import.meta.url), { type: "module" });
-  const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null };
+  // `held`: index → the shared memory a frame dispatched to it is read in, given back by its answer or its replacement.
+  const d = { worker, outstanding: 0, next: null, id: spawned++, live: false, deadline: null, held: new Map() };
   d.up = new Promise((r) => { d.ready = r; });
   const ch = new MessageChannel();
   // Firefox drops frames in flight once this object is collected: ARCHITECTURE.md §The downloader.
@@ -855,7 +887,9 @@ function spawn() {
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
-    if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
+    if (isShared(e.data.buffer)) {
+      if (d.held.delete(e.data.index)) placer?.releaseWireBuffer(e.data.buffer, e.data.at);
+    } else if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
     if (e.data.kind === "done") {
       keep(e.data);
       const rec = records.get(e.data.index);
@@ -926,6 +960,7 @@ async function openSession(opening) {
   if (cfg.readMin) options.readMin = cfg.readMin;
   if (opening) options.fill = opening;
   if (dial.wsUrl) options.wsUrl = dial.wsUrl;
+  if (app) options.app = app;
   boot.dial ??= now();
   const next = await dialEither(options, first).catch((e) => {
     if (e?.name === "DialTimeoutError") dialMs = Math.min(2 * dialMs, MAX_DIAL_MS);
@@ -1002,6 +1037,7 @@ async function remember(host, failed) {
 
 function adopt(next) {
   session = next;
+  placer = next;
   dialMs = deadlines.dialMs;
   sessionBytes = 0;
   owedSince = performance.now();
@@ -1065,7 +1101,11 @@ addEventListener("offline", () => {
 });
 navigator.connection?.addEventListener?.("change", networkChanged);
 
-onmessage = (e) => (e.data.kind === "link" ? ((consumer = e.data.port).onmessage = command) : command(e));
+onmessage = (e) => {
+  if (e.data.kind === "link") (consumer = e.data.port).onmessage = command;
+  else if (e.data.kind === "app") app = e.data.app;
+  else return command(e);
+};
 
 async function command(e) {
   const m = e.data;
