@@ -102,6 +102,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 | #779, #781 | a vanished WebSocket reader's place back in 30 s; behind nginx, 12 s | drafts; in `claude/release-gather-4` |
 | #622, #650, #629, #641, #668, #631, #651, #655, #603, #633, #626, #628, #625, #673, #681 | the 12-22 fixes and studies | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #687, #750 | wire asks trimmed | in `claude/release-gather-5` |
+| #737 | the page's `dns-prefetch` (`claude/first-visit-port-hint-build`; measured: #733) | in `claude/release-gather-7` |
 
 ## Owed runs
 
@@ -135,6 +136,5 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 [`../adr/transport-idle-sessions.md`](../adr/transport-idle-sessions.md), [`../rig-limits.md`](../rig-limits.md),
 [`../design/lab-host.md`](../design/lab-host.md), `lab/host/`, `lab/scripts/link_impair.py`, `lab/session-survival/`,
 `claude/demo-network:scripts/demo-network.py`; the lab host's rows and reviews:
-`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting ran 2026-12-10 (the owner's phone on
-its SIM against the lab host; its card `claude/work-ledger:docs/phone-rows/run-card-2026-12.md` §The cellular sitting): its rows
-`claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
+`claude/work-ledger:docs/queue/HOST-*.md`, `LAB-HOST-*.md`, `EGRESS-*.md`. The cellular sitting, 2026-12-10: its card
+`claude/work-ledger:docs/phone-rows/run-card-2026-12.md`, its rows `claude/work-ledger:docs/phone-rows/raw/2026-12-10/sitting-cellular/`, its record `claude/work-ledger:docs/queue/PHONE-ROUND-SITTING-CELLULAR.md`.
