@@ -1,0 +1,25 @@
+name: ios-page-threads
+on:
+  push:
+    branches: [claude/ios-page-threads-run]
+permissions:
+  contents: read
+jobs:
+  runtimes:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [macos-15, macos-26]
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 15
+    steps:
+      - run: ls /Applications | grep -i xcode; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version
+      - run: |
+          xcrun simctl list runtimes -j | python3 -I -c '
+          import json, plistlib, sys
+          for r in json.load(sys.stdin)["runtimes"]:
+              if r["platform"] != "iOS": continue
+              p = r["runtimeRoot"] + "/System/Library/Frameworks/WebKit.framework/Info.plist"
+              try: v = plistlib.load(open(p, "rb")).get("CFBundleVersion")
+              except Exception as e: v = repr(e)
+              print(r["identifier"], r["version"], r["buildversion"], r["isAvailable"], "WebKit", v)'
