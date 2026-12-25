@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# The visits of docs/native/evidence/under-page-whole.md on the booted emulator: rows to OUT/rows.jsonl, the screen and
+# the painter's read-back at each mark to OUT/shots/, the verdict to OUT/verdict.json.
+#   lab/viewer-shell/android/whole.sh VIEW.sbnd VIEW.metadata.json EXACT.sbnd EXACT.metadata.json REV LABEL
+# adb on PATH; GRADLE= the gradle command; NDK= the Android NDK; BUILD= decode.sh's build; series-server built
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$HERE/../../.." && pwd)"
+VIEW=$1 VIEW_META=$2 EXACT=$3 EXACT_META=$4 REV=$5 LABEL=$6
+OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
+ROUNDS="${ROUNDS:-3}"
+PKG=net.wtpacs.viewershell
+# The emulator's alias for this host's loopback, where both servers listen.
+WT_HOST=10.0.2.2
+VIEW_PORT=4433 EXACT_PORT=4434
+mkdir -p "$OUT/shots" "$OUT/build/jni/x86_64" "$OUT/logs" "$OUT/host"
+: >"$OUT/rows.jsonl"
+
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$OUT/host/key.pem" -out "$OUT/host/cert.pem" -days 2 -nodes \
+  -subj '/CN=localhost' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
+HASH="$(openssl x509 -in "$OUT/host/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
+SERVED=()
+trap 'kill "${SERVED[@]}" 2>/dev/null || true' EXIT
+for s in "view $VIEW $VIEW_PORT" "exact $EXACT $EXACT_PORT"; do
+  read -r name sbnd port <<<"$s"
+  NO_COLOR=1 "$ROOT/target/release/series-server" --port "$port" --series "$sbnd" --raw-quic --cert-pem "$OUT/host/cert.pem" \
+    --key-pem "$OUT/host/key.pem" >"$OUT/host/$name.out" 2>"$OUT/host/$name.log" &
+  SERVED+=($!)
+  until grep -q '^cert_sha256=' "$OUT/host/$name.out"; do kill -0 "${SERVED[-1]}" || { cat "$OUT/host/$name.log"; exit 1; }; sleep 0.2; done
+done
+EXACT_ID="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["exactSeries"])' "$VIEW_META")"
+SITE="$OUT/site"
+"$HERE/../whole/site.sh" "$REV" "$SITE" "$VIEW_META" "$EXACT_ID" "$EXACT_META" "https://$WT_HOST:$VIEW_PORT/" "$HASH"
+
+BIN="${NDK:?}/toolchains/llvm/prebuilt/linux-x86_64/bin"
+rustup target add x86_64-linux-android >/dev/null
+(cd "$ROOT/lab" && INGEST_BUILD="${BUILD:?}" CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+  CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+  cargo rustc -q --release --target x86_64-linux-android -p app-painter --crate-type cdylib 2>"$OUT/build/rustc.txt") \
+  || { cat "$OUT/build/rustc.txt"; exit 1; }
+cp "$ROOT/target/x86_64-linux-android/release/libapp_painter.so" "$OUT/build/jni/x86_64/"
+(cd "$HERE" && SITE="$SITE" JNI="$OUT/build/jni" $GRADLE assembleDebug)
+adb install -r "$HERE/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell settings put global hide_error_dialogs 1
+
+file() { adb exec-out run-as "$PKG" cat "files/$1" 2>/dev/null || true; }
+# Waits up to $2 seconds for the app's files/$1.json and prints it, or "timeout" (or "ended" once the app is gone).
+wait_for() {
+  local got end=$(( $(date +%s) + $2 ))
+  while (( $(date +%s) < end )); do
+    got=$(file "$1.json")
+    if [[ $got == '{'* ]]; then echo "$got"; return; fi
+    [[ -n "$(adb shell pidof "$PKG" | tr -d '\r')" ]] || { echo '"ended"'; return; }
+    sleep "${3:-2}"
+  done
+  echo '"timeout"'
+}
+shoot() {
+  adb shell dumpsys window | grep -m1 mCurrentFocus | tr -d '\r' >"$OUT/shots/$1-$2.focus.txt" || true
+  adb exec-out screencap >"$OUT/shots/$1-$2.raw" || true
+  file "$2.rgba" >"$OUT/shots/$1-$2.rgba"
+  [[ -s "$OUT/shots/$1-$2.rgba" ]] || rm -f "$OUT/shots/$1-$2.rgba"
+}
+# A dialog already up (the emulator's "System UI isn't responding", shown before error dialogs were hidden) answered "Wait",
+# as paint-under-page.md's amended protocol does.
+clear_dialogs() {
+  local x y
+  for _ in 1 2 3 4 5; do
+    adb shell dumpsys window | grep -m1 mCurrentFocus | grep -q 'Not Responding' || return 0
+    adb shell uiautomator dump /data/local/tmp/ui.xml >/dev/null 2>&1 || true
+    read -r x y < <(adb exec-out cat /data/local/tmp/ui.xml | grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*' | sed 's/.*\[//; s/,/ /') || true
+    [[ -n ${x:-} ]] && adb shell input tap $((x + 10)) $((y + 10))
+    sleep 3
+  done
+}
+default_network() {
+  echo "$(adb shell dumpsys connectivity | grep -m1 -o 'Active default network: [0-9]*' | tr -d '\r'); $(adb shell ip route get 10.0.2.2 | head -1 | tr -d '\r')" || true
+}
+
+# One visit: the page's gestures, a shot, the app sent away to Settings and brought back, its return gesture, a shot.
+# `change`: Wi-Fi off once the first frame has landed, on again after the gestures.
+visit() {
+  local round=$1 name=$2 page=$3 before back change=null start=$(date +%s)
+  shift 3
+  local stem="$LABEL-$round-$name"
+  adb shell svc wifi enable
+  adb shell am force-stop "$PKG"
+  clear_dialogs
+  adb shell run-as "$PKG" sh -c "'rm -f files/*'" || true
+  adb logcat -c || true
+  adb shell "am start -W -n $PKG/.WholeActivity --es page '$page' --es wtExact https://$WT_HOST:$EXACT_PORT/ $*" >/dev/null
+  if [[ $name == change ]]; then
+    local filling off
+    filling=$(wait_for filling 240 0.2)
+    local was
+    was=$(default_network)
+    off=$(adb shell date +%s%3N | tr -d '\r')
+    adb shell svc wifi disable
+    sleep 3
+    change=$(printf '{"filling": %s, "wifiOffMs": %s, "before": "%s", "after": "%s"}' "$filling" "$off" "$was" "$(default_network)")
+  fi
+  before=$(wait_for before 420)
+  [[ $name != change ]] || adb shell svc wifi enable
+  sleep 1
+  shoot "$stem" before
+  if [[ $before == '"ended"' || $before == '"timeout"' ]]; then
+    adb logcat -d >"$OUT/logs/$stem.logcat" 2>&1 || true
+    printf '{"system": "android", "runtime": "%s", "round": %s, "visit": "%s", "args": "%s", "start": %s, "end": %s, "change": %s, "before": %s, "return": null}\n' \
+      "$LABEL" "$round" "$name" "$*" "$start" "$(date +%s)" "$change" "$before" >>"$OUT/rows.jsonl"
+    echo "$stem: $before"
+    return
+  fi
+  adb shell am start -W -a android.settings.SETTINGS >/dev/null
+  sleep 10
+  adb shell "am start -W -n $PKG/.WholeActivity" >/dev/null
+  back=$(wait_for return 60)
+  sleep 1
+  shoot "$stem" return
+  adb logcat -d >"$OUT/logs/$stem.logcat" 2>&1 || true
+  adb shell am force-stop "$PKG"
+  printf '{"system": "android", "runtime": "%s", "round": %s, "visit": "%s", "args": "%s", "start": %s, "end": %s, "change": %s, "before": %s, "return": %s}\n' \
+    "$LABEL" "$round" "$name" "$*" "$start" "$(date +%s)" "$change" "$before" "$back" >>"$OUT/rows.jsonl"
+  echo "$stem: $(head -c 160 <<<"$before")"
+}
+
+for round in $(seq "$ROUNDS"); do
+  visit "$round" whole ""
+  visit "$round" on-demand "&preset=on-demand"
+  visit "$round" change "&change=1"
+  if [[ $round == 1 ]]; then
+    visit "$round" opaque "" --ez opaque true
+    visit "$round" drop "" --ei drop 3
+  fi
+done
+cp "$SITE/index.diff" "$SITE.files" "$OUT/" 2>/dev/null || true
+status=0
+python3 -I "$HERE/../whole/verdict.py" "$OUT" || status=$?
+exit "$status"

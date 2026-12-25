@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 
 #[cfg(target_os = "android")]
 mod android;
+mod whole;
 
 #[derive(Default)]
 struct Loaded {
@@ -37,6 +38,7 @@ pub struct App {
     scale: f64,
     last: Vec<u8>,
     painted: u32,
+    whole: whole::Whole,
 }
 
 impl App {
@@ -53,8 +55,12 @@ impl App {
         let format = *caps.formats.iter().find(|f| unorm.contains(f)).context("the layer offers no 8-bit unorm format")?;
         let painter = Painter::on(&adapter, format)?;
         let reference = Painter::on(&adapter, wgpu::TextureFormat::Rgba8Unorm)?;
-        let mut app = Self { surface: None, instance, adapter, format, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0 };
+        let mut app = Self { surface: None, instance, adapter, format, painter, reference, metadata: serde_json::from_str(metadata)?, loaded: Default::default(), scale, last: Vec::new(), painted: 0, whole: whole::Whole::new() };
         app.configure(surface, width, height)?;
+        // No URL: the page's view connects it (whole.rs).
+        if url.is_empty() {
+            return Ok(app);
+        }
         let (url, cert, metadata, loaded) = (url.to_owned(), cert_hash(cert)?, metadata.to_owned(), app.loaded.clone());
         std::thread::spawn(move || {
             let ended = tokio::runtime::Builder::new_current_thread().enable_all().build().map_err(Into::into)
@@ -93,31 +99,39 @@ impl App {
 
     /// Paints frame `index` on the layer, read back and compared with the same frame painted off screen.
     fn show(&mut self, index: usize) -> Result<Value> {
-        let loaded = self.loaded.lock().unwrap();
+        let held = self.loaded.clone();
+        let loaded = held.lock().unwrap();
         let Some(Some(samples)) = loaded.frames.get(index) else {
             return Ok(json!({ "frame": index, "painted": false, "reason": "not loaded" }));
         };
         let frame = frame(&self.metadata, samples)?;
         let display = display(&self.metadata, &frame)?;
+        let mut r = self.draw(&frame, &display)?;
+        r["frame"] = index.into();
+        Ok(r)
+    }
+
+    /// Paints `frame` on the layer, read back and compared with the same frame painted off screen.
+    fn draw(&mut self, frame: &Frame, display: &Display) -> Result<Value> {
         let Some((surface, config)) = &self.surface else {
-            return Ok(json!({ "frame": index, "painted": false, "reason": "no surface" }));
+            return Ok(json!({ "painted": false, "reason": "no surface" }));
         };
         let (wgpu::CurrentSurfaceTexture::Success(texture) | wgpu::CurrentSurfaceTexture::Suboptimal(texture)) = surface.get_current_texture() else {
             surface.configure(&self.painter.device, config);
-            return Ok(json!({ "frame": index, "painted": false, "reason": "no drawable" }));
+            return Ok(json!({ "painted": false, "reason": "no drawable" }));
         };
-        self.painter.draw(&texture.texture, &frame, &display, self.scale)?;
+        self.painter.draw(&texture.texture, frame, display, self.scale)?;
         let mut seen = self.painter.read(&texture.texture)?;
         if config.format == wgpu::TextureFormat::Bgra8Unorm {
             seen.chunks_exact_mut(4).for_each(|p| p.swap(0, 2));
         }
         let (width, height) = (config.width, config.height);
-        let reference = self.reference.paint(&frame, &display, width, height, self.scale)?;
+        let reference = self.reference.paint(frame, display, width, height, self.scale)?;
         let differing = seen.iter().zip(&reference).filter(|(a, b)| a != b).count();
         self.painter.queue.present(texture);
         self.last = seen;
         self.painted += 1;
-        Ok(json!({ "frame": index, "painted": true, "differing": differing, "bytes": reference.len(), "width": width, "height": height }))
+        Ok(json!({ "painted": true, "differing": differing, "bytes": reference.len(), "width": width, "height": height }))
     }
 
     fn state(&self) -> Value {
@@ -280,4 +294,52 @@ pub unsafe extern "C" fn app_painter_save(app: *mut App, path: *const c_char) ->
 pub unsafe extern "C" fn app_painter_free(s: *mut c_char) {
     // SAFETY: the caller's contract.
     drop(unsafe { CString::from_raw(s) })
+}
+
+/// The page's message, JSON; what goes back to it, a JSON array (`whole.rs`).
+///
+/// # Safety
+/// `app` is from `app_painter_open`; `message` NUL-terminated.
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_message(app: *mut App, message: *const c_char) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    out(whole::answer(unsafe { &mut *app }, &text(message)))
+}
+
+/// # Safety
+/// `app` is from `app_painter_open`.
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_poll(app: *mut App) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    out(unsafe { &mut *app }.poll().into())
+}
+
+/// # Safety
+/// `app` is from `app_painter_open`.
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_active(app: *mut App, active: bool) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    out(whole::set_active(unsafe { &mut *app }, active))
+}
+
+/// # Safety
+/// `app` is from `app_painter_open`.
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_whole_state(app: *mut App) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    out(unsafe { &*app }.whole_state())
+}
+
+/// The layer again at a new size, once the view has moved to the page's picture: null, or why it cannot be painted on.
+///
+/// # Safety
+/// `app` is from `app_painter_open`; `layer` as `app_painter_open`'s.
+#[cfg(target_vendor = "apple")]
+#[no_mangle]
+pub unsafe extern "C" fn app_painter_attach(app: *mut App, layer: *mut std::ffi::c_void, width: u32, height: u32) -> *mut c_char {
+    // SAFETY: the caller's contract.
+    match unsafe { (*app).attach(wgpu::SurfaceTargetUnsafe::CoreAnimationLayer(layer), width, height) } {
+        Ok(()) => std::ptr::null_mut(),
+        Err(e) => out(json!(format!("{e:#}"))),
+    }
 }

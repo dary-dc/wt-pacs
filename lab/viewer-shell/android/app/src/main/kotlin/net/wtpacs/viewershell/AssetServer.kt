@@ -15,6 +15,8 @@ import kotlin.concurrent.thread
  */
 class AssetServer(private val assets: AssetManager, val port: Int, private val headers: Map<String, String>) {
     private val socket = ServerSocket(port, 50, InetAddress.getByName("127.0.0.1"))
+    /** Each request's status and path, in the order answered. */
+    val asked = java.util.concurrent.ConcurrentLinkedQueue<String>()
 
     fun start() = thread(isDaemon = true, name = "asset-server") {
         while (!socket.isClosed) {
@@ -32,6 +34,7 @@ class AssetServer(private val assets: AssetManager, val port: Int, private val h
         val path = target.substringBefore('?')
         val body = try { assets.open(path.removePrefix("/")).use { it.readBytes() } } catch (e: IOException) { null }
         val status = if (body == null) "404 Not Found" else "200 OK"
+        asked.add("${status.substringBefore(' ')} $path")
         val fields = headers + mapOf(
             "Content-Type" to (if (body == null) "text/plain" else MainActivity.mimeType(path)),
             "Content-Length" to "${body?.size ?: 0}",

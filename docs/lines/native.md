@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the release's viewer over the app's view; the paint under the page on Android), 2026-12-23 (the viewer in an app shell, with no socket, and the paint under the page), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -46,6 +46,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   outcome A on both ([`paint-under-page.md`](../native/evidence/paint-under-page.md)). Owed: the Android row's blind
   review; a phone's feel (an S23 cell proposed); the product viewer carrying the mode; `Painter::paint` on a BGRA
   painter (found, not fixed: paused path).
+* **The release's viewer over the app's view** (2026-12-25): `claude/under-page-whole` (draft PR 906 into
+  `claude/paint-under-page-android`): every control but telemetry and the strip, no frame or decoder in the page (CI
+  51821556002, [`under-page-whole.md`](../native/evidence/under-page-whole.md)). Owed: its blind review;
+  UNDER-PAGE-WHOLE-FIX (a network change held the fill 30 s).
 * **The app shell probe** (`lab/devices/app-shell-probe/`, #584 in #601): isolation, a streamed app response and every
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)): the echo now binds `127.0.0.1`; the first two
