@@ -220,7 +220,8 @@ exists (7.2, the last rows).
 
 Columns: **dir** ↓ app to page, ↑ page to app; **as** binary or text; **ev** events (messages) or calls; **th** the
 threads it runs on; **cp** a frame's copies on *LL* §2's basis; **from** the version. "Not found" means no vendor or
-engine line was found either way.
+engine line was found either way. (*Corrected 2026-12-25*: lacked WebTransport from our worker on loopback, the
+worker's and the service worker's requests, the packet tunnels and the text-only channels; none changes 7.3–7.5.)
 
 | channel | dir | as | ev | th | cp | from | source |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -232,15 +233,21 @@ engine line was found either way.
 | `addJavascriptInterface` | ↑ (sync return) | numbers, strings, typed arrays as Java arrays; "`ArrayBuffer`, `DataView` … evaluate to `null`"; "Array return values are not supported" (A1) | a synchronous call: "The JavaScript execution environment blocks until the method in your Android code returns" (A1) | "a background thread" (A1) | ≥ 2 (*theory*) | API 1 | A1: "We don't recommend using this method for modern applications" |
 | `evaluateJavascript`, `addDocumentStartJavaScript` | ↓ | script text | a call | the UI thread (*theory*) | a string, base64 for bytes | API 19; androidx 1.9.0 (A3) | A1, A3 |
 | `shouldInterceptRequest` (the app's scheme) | ↓ (the ask in the URL) | a stream | a request | a pool thread, 4096 B a JNI call (*LL* §2.1) | 4–5 (*LL*) | API 21 | A1: "For very large files (>10 MB), use the `shouldInterceptRequest` method to stream data" |
-| a loopback socket (WebSocket, HTTP) | ↓↑ | binary | events | the network service's IO thread, then the page's | 4–6 (*LL*) | any | *LL* §2.1 |
+| a loopback socket (WebSocket, WebTransport, HTTP) | ↓↑ | binary | events | the network service's IO thread, then the page's | 4–6 (*LL*) | any | *LL* §2.1; *WA* A8 |
+| — **WebTransport from our worker** to the part on loopback | ↓↑ | binary | events | the worker's, the page's main thread out of the path | as above | as the page's WebTransport | A9: `[Exposed=(Window,Worker), SecureContext] interface WebTransport`; a link of its own (*WA* a26 L), not run on loopback |
+| — **a dedicated worker's requests** | ↓ | a stream | a request | as above | as above | — | *derived*, not run: the worker's subresource loads carry its page's frame when `kUseAncestorRenderFrameForWorker` is on, "`FEATURE_ENABLED_BY_DEFAULT`" (A12), so they reach the page's `WebViewClient`; without it the frame is `nullptr` and WebView answers them as a service worker's: "A service worker and worker subresources set nullptr to \|frame\|" (A12). The version it turned on: **not read** |
+| `ServiceWorkerClient.shouldInterceptRequest` (a service worker's requests) | ↓ | a stream | a request | "called on a thread other than the UI thread" (A10) | as the scheme (*theory*) | API 24 (A10) | A10: "If the return value is null, the Service Worker will continue to load the resource as usual. Otherwise, the return response and data will be used." |
 | the web view pointed at a proxy the app runs (`ProxyController.setProxyOverride`) | — | the page's own requests | — | the proxy's | +2 (*theory*) | androidx 1.1.0 (A5) | A5: "Sets `ProxyConfig` which will be used by all WebViews in the app"; whether QUIC or WebTransport passes a proxy: **not found** |
+| a packet tunnel in the app (`VpnService`) | — | the page's own packets | — | the app's reading thread | +2 a packet (*theory*) | API 14 (A11) | A11: "Each read from the descriptor retrieves an outgoing packet which was routed to the interface. Each write to the descriptor injects an incoming packet just like it was received from the interface."; "User action is required the first time an application creates a VPN connection." |
 | **iOS** message handler with reply (`addScriptMessageHandlerWithReply`) | ↑ then ↓ | the six types: "NSNumber, NSString, NSDate, NSArray, NSDictionary, and NSNull" (O21): **no binary** | events | the app's main thread (*not read*); `window.webkit` is `Exposed=Window` (O133): **no worker** | base64, ≥ 2 | 14 (O103) | *WA* a9 |
 | `evaluateJavaScript`, `callAsyncJavaScript` | ↓ | script or the six types (O89) | a call | the app's main thread (*theory*) | base64 | 8; 14 | *WA* a10, a11 |
 | named buffers (`addBuffer(_:name:to:)`) | ↓ only | memory read as a string | a buffer, then a read | the page's main thread | 1–2 in the app (Swift's form 2) | **27** | O84; *WA* a13 |
 | `WKURLSchemeHandler` | ↓, the ask as a body ↑ | a stream | a request | "every task call runs through `callOnMainRunLoopAndWait`"; **a worker reaches it** (*WA* a1, *derived*) | 3–4 (*LL* §2.2) | 11 | O20; *WA* a1–a3 |
-| a loopback socket | ↓↑ | binary | events | the network process's, then the page's | 4–5 (*LL* §2.2) | from the app's scheme only (*LL*) | *WA* a26 |
+| a loopback socket (WebSocket, WebTransport, HTTP; WebTransport from our worker as on Android, A9) | ↓↑ | binary | events | the network process's, then the page's | 4–5 (*LL* §2.2) | from the app's scheme only (*LL*) | *WA* a26 |
 | a proxy the app names (`WKWebsiteDataStore.proxyConfigurations`) | — | the page's own requests | — | the proxy's | +2 (*theory*) | 17 | O121; *WA* a29 |
+| a packet tunnel (`NEPacketTunnelProvider`) | — | the page's own packets | — | the extension's process (*theory*) | +2 a packet (*theory*) | 9 (O122) | *WA* a34: "The principal class for a packet tunnel provider app extension" (O122) |
 | shared memory between app and page | — | — | — | — | — | **not found** | *WA* a37: none in 230 public headers (O133) |
+| **text only, or no bytes** (each in *WA* §9, out of a frame's path) | ↑ or ↓ | strings, or a reference | | | | | iOS: a navigation the app watches (`decidePolicyFor`, a19), `prompt()` answered (`runJavaScriptTextInputPanelWithPrompt`, a32, synchronous), the message handler without reply (a8, iOS 8, ↑ only), user scripts (`addUserScript`, a12, ↓ at load), `WKJSHandle` (a14, iOS 27, by reference, no bytes); Android: `shouldOverrideUrlLoading` (a navigation, no *WA* row), `onJsPrompt` (A13); a WebRTC data channel to a peer inside the app is binary but a link of its own, as the loopback socket (a27) |
 | **does not exist: a native function called inside the page's process** | — | — | — | — | — | Android: **not found**; the page runs in "the isolated process that WebView uses to render the web content" (A1), "sandboxed so it actually has even fewer permissions" (A7) | iOS: **not found** as public API; WebKit's private interfaces are out by "Apps may only use public APIs" (O130, *WA* a36) |
 | **does not exist: an extension of the engine in native code** | — | — | — | — | — | Android: **not found**; iOS: a web extension exists but is JavaScript with "JSON-serializable" messages (O103, *WA* a22), not native code in the engine | *WA* a22 |
 
@@ -323,6 +330,10 @@ transparent `WebView` on the emulator (behaviour only), then the S23 (a step's t
 * A6 https://html.spec.whatwg.org/multipage/web-messaging.html
 * A7 https://chromium.googlesource.com/chromium/src/+/HEAD/android_webview/docs/architecture.md
 * A8 https://developer.android.com/reference/android/view/SurfaceView
+* A9 https://github.com/w3c/webtransport/blob/main/index.bs (the WebTransport interface's IDL)
+* A10 https://developer.android.com/reference/android/webkit/ServiceWorkerClient
+* A11 https://developer.android.com/reference/android/net/VpnService
+* A12 Chromium at `817a0baad7f` (2026-12-25): `android_webview/browser/aw_content_browser_client.cc`, `content/browser/worker_host/dedicated_worker_host.cc`, `third_party/blink/common/features.cc`
 
 ## Fixtures and limits
 
