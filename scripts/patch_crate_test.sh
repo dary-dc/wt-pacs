@@ -9,8 +9,10 @@ REF="$(mktemp -d)"
 trap 'rm -rf "$T" "$REF"' EXIT
 mkdir -p "$T/root/scripts" "$T/root/patches"
 cp "$ROOT/scripts/patch_crate.sh" "$T/root/scripts/"
-patch=quinn-0.11.11-mtu-gso.patch
-{ echo "diff --git a/src/connection.rs b/src/connection.rs"; cat "$ROOT/patches/$patch"; } > "$T/root/patches/$patch"
+# quinn's patches touch connection.rs alone.
+for patch in "$ROOT"/patches/quinn-0.11.11-*.patch; do
+  { echo "diff --git a/src/connection.rs b/src/connection.rs"; cat "$patch"; } > "$T/root/patches/$(basename "$patch")"
+done
 
 bash "$ROOT/scripts/patch_crate.sh" quinn "$REF" >/dev/null
 bash "$T/root/scripts/patch_crate.sh" quinn "$T/out" >/dev/null
