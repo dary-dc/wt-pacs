@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 22:08 UTC
-heartbeat: 2026-12-25 22:19 UTC
+heartbeat: 2026-12-25 22:21 UTC
 by: 8zGrc7M9
-outputs: claude/order-claims-check 18e141cd9 PR 936; claude/order-claims-write-ahead f7602318a
+outputs: claude/order-claims-check 18e141cd9 PR 936; claude/order-claims-write-ahead f7602318a PR 937; page 201570440
 
 ## Plan
 
@@ -30,3 +30,12 @@ Decided: whether each of four claims holds in the code at `claude/release-v0` (f
 2026-12-25 22:08 UTC: claimed. Next: the brief.
 
 ## Result
+
+Page: `docs/queue/ORDER-CLAIMS-CHECK/page.md` (201570440). Code at `claude/release-v0` f238db911; one 120-frame reading, window 24, D_min 4; a tick is one frame, no round trip; real controller and store everywhere, real downloader for today's messages, server rules modelled; nothing timed.
+(1) Partly true: the page asks the nearest frame not yet asked, in the want's order (0 order differences); the newest ask is the farthest wanted only in the steady scroll (4/4), 6/24 in a fast scroll, 1/24 in a jump; farther than every owed ask in 48/52.
+(2) The owner's rule as stated, with today's one-frame asks: jump 2 ticks against 5, fast scroll's last stop 1 against 4, but the three nearest owed frames starve (sent 45 ticks late, holding 3 of 4 page places: one ask on the wire), and a dropped ask is never asked again (tested). With a want's number and owed asks named again, or with the list: the same gains, nothing starved or lost.
+(3) The server needs no jump signal, for order or dropping: the newest want's order and what it no longer names do both.
+(4) Right: `write-ahead.md` §1 lacked the read-not-handed place (P0r: 1+1 frames behind a fill, 3+1 behind asks; nobody overtakes it; letting go costs a disk read). Corrected, PR 937. Memory drops: only with paused frames, past one jump within a drain time, on frames above ~0.5 MB.
+Outputs: `claude/order-claims-check` 18e141cd9, draft PR 936 into `claude/release-v0` (`ask-order.test.mjs`, 3 tests, 4 mutants killed; `lab/ask-order/`; `docs/transport/evidence/ask-order.md`; line doc). `claude/order-claims-write-ahead` f7602318a, draft PR 937 into `claude/list-bounded`.
+Gate: local `gate.sh --quick` stops at prerequisites (no wasm-pack); node tests touched and the comment budget pass; CI did not run.
+No fix row appended: what ships is unchanged by this check; the repair (named asks or the list) is LIST-PROPOSAL's, which needs this row's review.
