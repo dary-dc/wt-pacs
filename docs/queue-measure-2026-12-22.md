@@ -1305,6 +1305,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | CALLBACK-APP-START-LINE-REVIEW | 12-25 21:45 | CALLBACK-APP-START-LINE done | blind, §Reviews; not merged | 12-30 20:00 |
 | FRAME-BUFFER-REUSE-THEORY (a fresh buffer for every decoded picture is 12 % of the decode on one runner; when would reusing one help a reader) | 12-25 22:00 | — | theory, `docs/client/evidence/frame-memory-ownership.md` extended on `claude/frame-buffer-reuse` from `claude/release-v0`, a draft PR into it; no product change | 12-30 12:00 |
 | FRAME-BUFFER-REUSE-THEORY-REVIEW | 12-25 22:00 | FRAME-BUFFER-REUSE-THEORY done | blind, §Reviews; not merged | 12-30 20:00 |
+| SITTING-B1-READING (the browser's recovery after a lost Wi-Fi: two definitions, 56 ms and 1.55 s; the app's notice counted from two OS lines) | 12-25 22:20 | — | `docs/queue/SITTING-B1-READING/page.md` on the ledger; the committed rows read again, nothing run | 12-28 12:00 |
+| SITTING-B1-READING-REVIEW | 12-25 22:20 | SITTING-B1-READING done | blind, §Reviews | 12-28 20:00 |
 | PAGE-FAILURES-SHOWN-FIX-2 (appended by PAGE-FAILURES-SHOWN-FIX-REVIEW, 12-25: CI's gate red on PR 903; the downloader test fails under load on its head) | 12-25 19:45 | — | `claude/page-failures-shown-fix`, PR 903, pushed on | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-2-REVIEW | 12-25 19:45 | PAGE-FAILURES-SHOWN-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 ## The phone: one sitting
@@ -9999,3 +10001,23 @@ Ends with the plain-prose explanation for the owner.
 ### FRAME-BUFFER-REUSE-THEORY-REVIEW
 
 As §Reviews, an advocate for reuse and one for leaving it as it is.
+
+### SITTING-B1-READING (appended 2026-12-25, from the sitting B1)
+
+*Given:* `docs/queue/PHONE-SITTING-B1-2026-12-25.md` §Result and its rows, `docs/phone-rows/raw/2026-12-25/phone-sitting-b1/`; one phone,
+one place, one evening, one series, Chrome Beta 161. *Nearby* rode out the loss, 10 of 10, by a rule fixed before the run: that stands and is not reopened.
+*Two readings are open, and both were seen before their definition was settled, so neither may be called pre-registered:*
+(1) **The recovery** set against the native first version's 0.32–0.74 s (`docs/queue/PHONE-PLAN-NATIVE/page.md`, B1). By its letter, the first rise of
+`view.bytes` after the loss, 56 ms at most; the next rise, 1552 ms (863–3662) in *nearby*, 1560 ms (1016–2782) on demand. Choose from what the
+number is for (when a new connection first delivers), not from the values: say from the client's code and the rows what can raise the counter inside 0.2 s
+of the loss, and whether a row shows the new connection itself (a dial, a session, a frame that was not owed). Give both numbers whatever is chosen.
+(2) **`D_os`**: 0.018 s (0.011–0.049) from the OS line registered, 0.152 s (0.118–0.227) from the "to 52" line 0.13 s earlier, which straddles the 0.19 s
+between one frame ahead and two. Say from Android's sources what "to 52" is and which line starts the wait a reader feels; if it cannot be told, give `k` for both.
+(3) **Where the 1.55 s goes**, as far as the rows and the client's code tell: the OS's notice, the page's notice, the wait before the dial, the dial, the first
+frame. Which part would a native transport not pay, and which would our page not pay with a change; each labelled *measured*, *derived* or *theory*.
+Poll steps are about 125 ms: state the error with every number. A part no row can tell stays *unknown*; name the one field that would tell it next time.
+Nothing is run, no product change. Ends with the plain-prose explanation for the owner.
+
+### SITTING-B1-READING-REVIEW
+
+As §Reviews: the medians recomputed from the committed rows, and an advocate for each definition.
