@@ -47,6 +47,7 @@ export class DownloaderClient {
   #closedReason = null;
   #onFrame;
   #onError;
+  #onEnded;
   #ready;
   #resolveReady;
   #rejectReady;
@@ -68,6 +69,7 @@ export class DownloaderClient {
   constructor(opts) {
     this.#onFrame = opts.onFrame ?? (() => {});
     this.#onError = opts.onError ?? (() => {});
+    this.#onEnded = opts.onEnded ?? (() => {});
     this.#heldAcks = Boolean(opts.heldAcks);
     // The downloader is the page's, linked here by a port; the page sees its script fail. docs/client/evidence/frame-store-owner.md §3, *Built*
     this.#worker = opts.port;
@@ -80,9 +82,9 @@ export class DownloaderClient {
 
   /** Every option but the page's own goes to the downloader, so must survive structured clone. */
   static async connect(url, certHash, opts) {
-    const { onFrame, onError, port, heldAcks, ...rest } = opts;
+    const { onFrame, onError, onEnded, port, heldAcks, ...rest } = opts;
     const config = configOf(rest);
-    return DownloaderClient.#open({ onFrame, onError, port, heldAcks }, () => startAndDial(port, url, certHash, config));
+    return DownloaderClient.#open({ onFrame, onError, onEnded, port, heldAcks }, () => startAndDial(port, url, certHash, config));
   }
 
   /** A downloader the page already started and dialled (`View.dial`): docs/client/evidence/frame-store-owner.md §3. */
@@ -120,6 +122,7 @@ export class DownloaderClient {
     if (m.kind === "kept") return void m.indices.forEach((i) => this.kept.add(i));
     if (m.kind === "uncached") return void this.kept.delete(m.index);
     if (m.kind === "telemetry") return void this.#telemetry.shift()?.({ ...m, cached: { ...this.#cached } });
+    if (m.kind === "ended") return void this.#onEnded({ cause: m.cause, code: m.code });
     if (m.kind === "carrier") return void (this.#overWebSocket = m.overWebSocket);
     if (m.kind === "failed") {
       // A failure before `started` is the start itself failing: connect must reject, not hang.
@@ -206,7 +209,7 @@ export class DownloaderClient {
     return { closed: this.#closedReason, inFlight: this.#waiters.size, overWebSocket: this.#overWebSocket, exact: structuredClone(this.#exact), cached: { ...this.#cached } };
   }
 
-  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `resumedAt` and `recycledAt` (epoch ms; null once closed), and `cached`. */
+  /** For the telemetry: the session's own counters (null where the browser keeps none), `arrivals`, `mediaReads`, `resumedAt` and `recycledAt` (epoch ms; null once closed), the downloader's start stamps `boot`, and `cached`. */
   telemetry() {
     if (this.#closedReason) return Promise.resolve(this.#ended());
     const answer = new Promise((r) => this.#telemetry.push(r));
@@ -215,7 +218,7 @@ export class DownloaderClient {
   }
 
   #ended() {
-    return { link: null, arrivals: null, resumedAt: null, recycledAt: null, cached: { ...this.#cached } };
+    return { link: null, arrivals: null, mediaReads: null, boot: null, resumedAt: null, recycledAt: null, cached: { ...this.#cached } };
   }
 
   close() {

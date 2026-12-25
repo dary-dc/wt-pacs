@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # The whole run on one macOS runner, Chrome and Safari interleaved (arguments go to $DRIVER, drive.py unless set). Writes run/.
+# PAIR=1: Chrome's page serves an optimal-quality pair, its view on 4433 and its exact series on 4434, the other pages left undriven (pair.py; drive.py --pair).
 # docs/transport/evidence/redial-after-a-drop.md §3; held_asks.py: docs/client/evidence/where-safari-holds-the-asks.md §3
 set -euo pipefail
 ADDR=10.77.0.1
@@ -31,6 +32,16 @@ json.dump({"frameCount": n, "codec": "htj2k", "photometric": "MONOCHROME2", "mod
            "digests": {"algorithm": "xxh3-64", "frames": [d] * n}}, open(out, "w"))
 PY
 "$BIN/pack-series" --metadata "$RUN/metadata.json" --frames "$RUN/frames" --output "$RUN/series.sbnd"
+SERVED="$RUN/series.sbnd"
+CHROME_METADATA="$RUN/metadata.json"
+CHROME_EXACT=()
+if [[ -n "${PAIR:-}" ]]; then
+  python3 "$HERE/pair.py" "$RUN" "$FRAMES" 160 160
+  "$BIN/pack-series" --metadata "$RUN/view.metadata.json" --frames "$RUN/view-frames" --output "$RUN/view.sbnd"
+  SERVED="$RUN/view.sbnd"
+  CHROME_METADATA="$RUN/view.metadata.json"
+  CHROME_EXACT=(--exact-metadata "$RUN/exact.metadata.json" --exact-transport "$RUN/transport-exact.json")
+fi
 
 # A local root trusted by the System keychain, and a leaf it signs that meets Apple's TLS rules: short-drops' own.
 "$OPENSSL" ecparam -name prime256v1 -genkey -noout | "$OPENSSL" pkcs8 -topk8 -nocrypt -out "$RUN/ca.key"
@@ -50,10 +61,16 @@ echo "{\"wt_url\": \"https://$ADDR:4433/\", \"client\": \"ts\"}" > "$RUN/transpo
 echo "{\"wt_url\": \"https://$ADDR:4433/\", \"ws_url\": \"wss://127.0.0.1:4433/\", \"client\": \"ws\"}" > "$RUN/transport-ws.json"
 # `ask written`: each ask the server serves, on its clock.
 RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4433 --bind 0.0.0.0 --websocket \
-  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --allow-origin http://127.0.0.1:8768 --allow-origin http://127.0.0.1:8769 --series "$RUN/series.sbnd" \
+  --allow-origin http://127.0.0.1:8765 --allow-origin http://127.0.0.1:8766 --allow-origin http://127.0.0.1:8767 --allow-origin http://127.0.0.1:8768 --allow-origin http://127.0.0.1:8769 --series "$SERVED" \
   --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server.log" 2>&1 &
 SERVER=$!
-python3 server/dev-server.py --port 8765 --metadata "$RUN/metadata.json" --transport "$RUN/transport-chrome.json" > "$RUN/page-chrome.log" 2>&1 &
+if [[ -n "${PAIR:-}" ]]; then
+  echo "{\"wt_url\": \"https://$ADDR:4434/\", \"cert_sha256\": \"$HASH\", \"client\": \"ts\"}" > "$RUN/transport-exact.json"
+  RUST_LOG=series_server::transport::link=debug "$BIN/series-server" --port 4434 --bind 0.0.0.0 --allow-origin http://127.0.0.1:8765 \
+    --series "$RUN/series.sbnd" --cert-pem "$RUN/leaf.pem" --key-pem "$RUN/leaf.key" > "$RUN/server-exact.log" 2>&1 &
+  SERVER="$SERVER $!"
+fi
+python3 server/dev-server.py --port 8765 --metadata "$CHROME_METADATA" --transport "$RUN/transport-chrome.json" ${CHROME_EXACT[@]+"${CHROME_EXACT[@]}"} > "$RUN/page-chrome.log" 2>&1 &
 CHROME_PAGE=$!
 python3 server/dev-server.py --port 8766 --metadata "$RUN/metadata.json" --transport "$RUN/transport-safari.json" > "$RUN/page-safari.log" 2>&1 &
 SAFARI_PAGE=$!

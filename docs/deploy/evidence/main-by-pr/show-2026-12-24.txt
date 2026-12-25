@@ -1,0 +1,136 @@
+buildx: github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+case equal: main 3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d release a1380a83d361269aa91085f68a82893ca69e7eec
+#1 [internal] pushing localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:0cbb3a8b69d796607de61181a619efcae72d7fd05c42499492c796e3ee024e82 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:a538404da3726aa948201eef461a5340e7ecced7c08ba7563f10170e2acb77d4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c7b92c0ca9e836ba1ef35cf627df6a7e098482146b43ce54b4786b17c8f56ca8 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:d61849a69f8765969a0ba964166b8f0d9dc3f01e59f67b42b0649a42988150c1 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c6601f81ed650fa70c3a3ab1f38c279873e8e01802c53b41370c9f0f579c3ad9 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:654ad50454db97ca4b5bba314365ecc6b83a91f27007b8f25080ce13022d7fa7 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aa0fa572d0630601cc88d8f42cd617c4703cef2448bef4a1dbfdcd7c64c39e8a from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:9ee23d715cf568c384d85b02c0f34103a74a21cb13f6f0c88244b76f191477fb from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c34739ad39128d475225bd0096c29ba4fffd1581aed4e786b53c623b6bd4b29e from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:e4676ae60a07288e93ed7a4d2569efe70db6de43eb61931c985d8e298afee651 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:bf80ce0cebec2864e2ed058b83473e4af5d11d9ec10a3627c32deeac6c7db2bd from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f4b187b51cbcab1ac878fd578dec50b4e740c0a5115e23261ec51a51c3c5a81b from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:61e35e80b6abdbb3fb7a13804ecf837ff20cce1b52191c81d1849011498c8448 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:20e13d74b8d3ac54115dde5f34ce4df01bf15b268c3fa24f60664f0abdc98688 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f22f4c7706f870887cdf33cafe9ee7cd30b80545d59c4a72b69f6d6cb7cc9176 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aee4f8b4be8533bdb33747f0c7c0568ebdd012655232ad9db2cf73310985400f from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-server
+#1 0.063 pushing sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 to localhost:5000/show/wt-pacs-server:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d
+#1 DONE 0.1s
+#1 [internal] pushing localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:654ad50454db97ca4b5bba314365ecc6b83a91f27007b8f25080ce13022d7fa7 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:0cbb3a8b69d796607de61181a619efcae72d7fd05c42499492c796e3ee024e82 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:e4676ae60a07288e93ed7a4d2569efe70db6de43eb61931c985d8e298afee651 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:bf80ce0cebec2864e2ed058b83473e4af5d11d9ec10a3627c32deeac6c7db2bd from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f4b187b51cbcab1ac878fd578dec50b4e740c0a5115e23261ec51a51c3c5a81b from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c34739ad39128d475225bd0096c29ba4fffd1581aed4e786b53c623b6bd4b29e from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:20e13d74b8d3ac54115dde5f34ce4df01bf15b268c3fa24f60664f0abdc98688 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:61e35e80b6abdbb3fb7a13804ecf837ff20cce1b52191c81d1849011498c8448 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:a538404da3726aa948201eef461a5340e7ecced7c08ba7563f10170e2acb77d4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f22f4c7706f870887cdf33cafe9ee7cd30b80545d59c4a72b69f6d6cb7cc9176 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:9ee23d715cf568c384d85b02c0f34103a74a21cb13f6f0c88244b76f191477fb from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:d61849a69f8765969a0ba964166b8f0d9dc3f01e59f67b42b0649a42988150c1 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c6601f81ed650fa70c3a3ab1f38c279873e8e01802c53b41370c9f0f579c3ad9 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aee4f8b4be8533bdb33747f0c7c0568ebdd012655232ad9db2cf73310985400f from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c7b92c0ca9e836ba1ef35cf627df6a7e098482146b43ce54b4786b17c8f56ca8 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aa0fa572d0630601cc88d8f42cd617c4703cef2448bef4a1dbfdcd7c64c39e8a from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-server
+#1 0.061 pushing sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 to localhost:5000/show/wt-pacs-server:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d-dev
+#1 DONE 0.1s
+#1 [internal] pushing localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:0cbb3a8b69d796607de61181a619efcae72d7fd05c42499492c796e3ee024e82 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:a538404da3726aa948201eef461a5340e7ecced7c08ba7563f10170e2acb77d4 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:e4676ae60a07288e93ed7a4d2569efe70db6de43eb61931c985d8e298afee651 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:bf80ce0cebec2864e2ed058b83473e4af5d11d9ec10a3627c32deeac6c7db2bd from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f4b187b51cbcab1ac878fd578dec50b4e740c0a5115e23261ec51a51c3c5a81b from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aee4f8b4be8533bdb33747f0c7c0568ebdd012655232ad9db2cf73310985400f from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:aa0fa572d0630601cc88d8f42cd617c4703cef2448bef4a1dbfdcd7c64c39e8a from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:654ad50454db97ca4b5bba314365ecc6b83a91f27007b8f25080ce13022d7fa7 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:9ee23d715cf568c384d85b02c0f34103a74a21cb13f6f0c88244b76f191477fb from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:d61849a69f8765969a0ba964166b8f0d9dc3f01e59f67b42b0649a42988150c1 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c7b92c0ca9e836ba1ef35cf627df6a7e098482146b43ce54b4786b17c8f56ca8 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c6601f81ed650fa70c3a3ab1f38c279873e8e01802c53b41370c9f0f579c3ad9 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:c34739ad39128d475225bd0096c29ba4fffd1581aed4e786b53c623b6bd4b29e from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:f22f4c7706f870887cdf33cafe9ee7cd30b80545d59c4a72b69f6d6cb7cc9176 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:61e35e80b6abdbb3fb7a13804ecf837ff20cce1b52191c81d1849011498c8448 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.000 copying sha256:20e13d74b8d3ac54115dde5f34ce4df01bf15b268c3fa24f60664f0abdc98688 from localhost:5000/show/wt-pacs-server:a1380a83d361269aa91085f68a82893ca69e7eec-stats to localhost:5000/show/wt-pacs-server
+#1 0.051 pushing sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 to localhost:5000/show/wt-pacs-server:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d-stats
+#1 DONE 0.1s
+#1 [internal] pushing localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:0cbb3a8b69d796607de61181a619efcae72d7fd05c42499492c796e3ee024e82 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:a538404da3726aa948201eef461a5340e7ecced7c08ba7563f10170e2acb77d4 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:e4676ae60a07288e93ed7a4d2569efe70db6de43eb61931c985d8e298afee651 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:bf80ce0cebec2864e2ed058b83473e4af5d11d9ec10a3627c32deeac6c7db2bd from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:f4b187b51cbcab1ac878fd578dec50b4e740c0a5115e23261ec51a51c3c5a81b from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c34739ad39128d475225bd0096c29ba4fffd1581aed4e786b53c623b6bd4b29e from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:20e13d74b8d3ac54115dde5f34ce4df01bf15b268c3fa24f60664f0abdc98688 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:61e35e80b6abdbb3fb7a13804ecf837ff20cce1b52191c81d1849011498c8448 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:f22f4c7706f870887cdf33cafe9ee7cd30b80545d59c4a72b69f6d6cb7cc9176 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:aee4f8b4be8533bdb33747f0c7c0568ebdd012655232ad9db2cf73310985400f from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:aa0fa572d0630601cc88d8f42cd617c4703cef2448bef4a1dbfdcd7c64c39e8a from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:654ad50454db97ca4b5bba314365ecc6b83a91f27007b8f25080ce13022d7fa7 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:9ee23d715cf568c384d85b02c0f34103a74a21cb13f6f0c88244b76f191477fb from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:d61849a69f8765969a0ba964166b8f0d9dc3f01e59f67b42b0649a42988150c1 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c7b92c0ca9e836ba1ef35cf627df6a7e098482146b43ce54b4786b17c8f56ca8 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c6601f81ed650fa70c3a3ab1f38c279873e8e01802c53b41370c9f0f579c3ad9 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec to localhost:5000/show/wt-pacs-web
+#1 0.051 pushing sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 to localhost:5000/show/wt-pacs-web:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d
+#1 DONE 0.1s
+#1 [internal] pushing localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:0cbb3a8b69d796607de61181a619efcae72d7fd05c42499492c796e3ee024e82 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:049bef498eca568213ceea298e0548f7c0fdf95aa5fd4e5e69688b8fc4b723a4 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c7b92c0ca9e836ba1ef35cf627df6a7e098482146b43ce54b4786b17c8f56ca8 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:d61849a69f8765969a0ba964166b8f0d9dc3f01e59f67b42b0649a42988150c1 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c6601f81ed650fa70c3a3ab1f38c279873e8e01802c53b41370c9f0f579c3ad9 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:f4b187b51cbcab1ac878fd578dec50b4e740c0a5115e23261ec51a51c3c5a81b from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:a538404da3726aa948201eef461a5340e7ecced7c08ba7563f10170e2acb77d4 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:e4676ae60a07288e93ed7a4d2569efe70db6de43eb61931c985d8e298afee651 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:bf80ce0cebec2864e2ed058b83473e4af5d11d9ec10a3627c32deeac6c7db2bd from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:61e35e80b6abdbb3fb7a13804ecf837ff20cce1b52191c81d1849011498c8448 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:c34739ad39128d475225bd0096c29ba4fffd1581aed4e786b53c623b6bd4b29e from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:20e13d74b8d3ac54115dde5f34ce4df01bf15b268c3fa24f60664f0abdc98688 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:f22f4c7706f870887cdf33cafe9ee7cd30b80545d59c4a72b69f6d6cb7cc9176 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:654ad50454db97ca4b5bba314365ecc6b83a91f27007b8f25080ce13022d7fa7 from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:aee4f8b4be8533bdb33747f0c7c0568ebdd012655232ad9db2cf73310985400f from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:aa0fa572d0630601cc88d8f42cd617c4703cef2448bef4a1dbfdcd7c64c39e8a from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.000 copying sha256:9ee23d715cf568c384d85b02c0f34103a74a21cb13f6f0c88244b76f191477fb from localhost:5000/show/wt-pacs-web:a1380a83d361269aa91085f68a82893ca69e7eec-dev to localhost:5000/show/wt-pacs-web
+#1 0.053 pushing sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 to localhost:5000/show/wt-pacs-web:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d-dev
+#1 DONE 0.1s
+3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d named with the images of a1380a83d361269aa91085f68a82893ca69e7eec
+exit 0
+digest wt-pacs-server: release sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 main sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+digest wt-pacs-server-dev: release sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 main sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+digest wt-pacs-server-stats: release sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 main sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+digest wt-pacs-web: release sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 main sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+digest wt-pacs-web-dev: release sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028 main sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028
+  Platform:    linux/amd64
+  Platform:    unknown/unknown
+  Platform:    linux/arm/v5
+  Platform:    unknown/unknown
+  Platform:    linux/arm/v6
+  Platform:    linux/arm/v7
+  Platform:    unknown/unknown
+  Platform:    linux/arm64/v8
+  Platform:    unknown/unknown
+  Platform:    linux/386
+  Platform:    unknown/unknown
+  Platform:    linux/ppc64le
+  Platform:    unknown/unknown
+  Platform:    linux/riscv64
+  Platform:    unknown/unknown
+  Platform:    linux/s390x
+  Platform:    unknown/unknown
+localhost:5000/show/wt-pacs-web:3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d
+pull exit 0
+case unequal: main 2b0403677034278b5c1cfb440fba4c6e7fbd3c66
+no commit of claude/release-v0 with 2b0403677034278b5c1cfb440fba4c6e7fbd3c66's tree has its images: nothing named; merge main into the release first
+exit 1
+case missing wt-pacs-web:6ed235b92e0d6914c7dd5d0ce4d3a2b9ae75002a-dev: main 560ba4e1ac106ccbd996f340e999504b28908c0c
+6ed235b92e0d6914c7dd5d0ce4d3a2b9ae75002a has 560ba4e1ac106ccbd996f340e999504b28908c0c's tree but lacks: localhost:5000/show/wt-pacs-web:6ed235b92e0d6914c7dd5d0ce4d3a2b9ae75002a-dev
+no commit of claude/release-v0 with 560ba4e1ac106ccbd996f340e999504b28908c0c's tree has its images: nothing named; merge main into the release first
+exit 1
+tags in the registry: {"name":"show/wt-pacs-web","tags":["6ed235b92e0d6914c7dd5d0ce4d3a2b9ae75002a","a1380a83d361269aa91085f68a82893ca69e7eec","a1380a83d361269aa91085f68a82893ca69e7eec-dev","3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d","3fd613a9420fd9d89ae0c9fa5d27e716b0e8980d-dev"]}

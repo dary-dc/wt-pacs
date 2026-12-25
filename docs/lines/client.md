@@ -6,7 +6,7 @@ Last verified 2026-12-25 (the longer text `7d564d6a4:docs/lines/client.md`); rem
 
 ## Plan
 
-Not written: the owner's design session writes it from the open items below.
+Not written: the owner's design session writes it.
 
 ## Goal
 
@@ -24,13 +24,14 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 ## In flight
 
 Branches outside `claude/release-v0` wait on the owner: the two
-APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
+APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-25: early controls, slice kept (#862, in #873).
-12-25: the page's failures tested and seven readings fixed (`claude/page-failures-shown-fix`, carrying `claude/page-failures-shown`); a refusal before the picture and a missing pair, unseen on a phone, owed a fix.
+12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`),
+#828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
+12-25: early controls, slice kept (#862, in #873); a test's timer leak (#893).
+12-25: page failures tested, 7 readings fixed: `claude/page-failures-shown-fix`; 2 unseen on a phone owed.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
-#684 (page messages trimmed, #751) in `claude/release-gather-5`.
 
 **Known, not carried by a row:**
 
@@ -40,10 +41,9 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * `claude/device-round-3:lab/devices/release-page.js` `losslessTwice` waits for a lossless button gone since LOSSLESS-STAYS.
 * The exactness failures' safety report (decided 2026-11-14) is not built.
 * `prefer-software` has no recorded reason ([`hardware.md`](../decode/hardware.md) §18).
-* The telemetry check leaves `${ELEMENT}`, `${MEDIA_SRC}` empty.
-* Minors open: SYSTEM-FLOW-FIX-REVIEW's three (PR 451 §Re-review); VIEW-MEMORY-BOUND's three (PR 435 §Re-review
-  2); WINDOW-REFETCH-DECODING-REVIEW's nits (its `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views alike but
-  for their depth read alike).
+* The telemetry check renders `${ELEMENT}`, `${MEDIA_SRC}` empty since the element's shelving (minor).
+* Minors open: PR 451 §Re-review's three; PR 435 §Re-review 2's three; WINDOW-REFETCH-DECODING-REVIEW's nits (its
+  `findings.md` in the ledger); LIST-ONE-ROW's N1 (two views differing only in depth read alike).
 * The documentation round's next fold and round 1's leftovers: `600b96832:docs/lines/client.md` lines 531–537 (#384).
 
 ## PRs
@@ -54,8 +54,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
-| #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
-| #502 | modules revalidated on every open: out of V0 (the owner, 12-15) |
+| #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
 | #370 | the load report, superseded by the visit's |
@@ -107,11 +106,11 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 
 ## Waits for the owner
 
-* Any merge, close or removal (the frame clock's: `git revert 24b80bcd`, [`release.md`](release.md) §Open 7); which
-  view is the target; the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
+* Any merge, close or removal (the frame clock's lab arms, PR 411: in the release 12-01, the clock kept); which
+  view is the target (answered 12-02, §One view); the fold's open contradictions ([the design](../client/design.md) §Open: the stride ADR
   against never skipping, the cache file's questions 3 and 4) and its settings awaiting a default; the coded-bytes
   digest; turning the cache or telemetry on, and telemetry's rate, sink and retention; a series without digests;
-  whether one re-ask of a lost ask is enough (#378); cell 3's guard form before the next phone round (#359); whether an
+  whether one re-ask of a lost ask is enough (#378); cell 3's guard form (#359; moot: one view since 12-02); whether an
   8-bit view at 1.14–1.86× the bytes is worth a checked hardware path (#389); anything structural.
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
@@ -125,7 +124,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   the old offsets never reaches the keep part; `MODES-ONE-WINDOW-FIX-REVIEW.md` in the ledger).
 * **The device round** (rounds to 2026-12-11: [`devices.md`](../devices.md), the ledger's PHONE-ROUND-* files; not
   re-read here): PHONE-LEVERS after RUNNER-AUTO-FIX-REVIEW's open blocker (amendment 17 of
-  `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard, before the
+  `claude/work-ledger:docs/queue-client-2026-11-14.md`). Cell 3's guard (moot, one view), before the
   round: the worker view worse only past a stated first-picture cost, or the first picture alone may reject it. The run
   commit's merges: PRs 376 and 378 (the 11-11 phone failures; without them their failure modes are excluded by name,
   `next-round.md` §1) and `claude/phone-round` into the unified client. `lab/phone/`: merge `claude/phone-rows` into the

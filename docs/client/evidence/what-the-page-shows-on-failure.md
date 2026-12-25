@@ -104,7 +104,7 @@ line lost. Under 8 busy loops on the 4 cores it failed 2 runs in 20, each time `
 world, `decoder 1 answered nothing in 10000 ms`. Two worlds (*start on need*, *a crash is recovered*) left hand-fed
 decoders owing frames; 10 s later their deadline posted into the shared message list about 0.4 s before `both down`
 read it, so load decides the order. The IndexedDB test's 3 s stand-in is not the cause: that test took 23–40 ms, loaded
-or not. Fixed in the test: both worlds answer what they owe before they end; no late deadline fires after it (read by a
+or not. Fixed in the test: both worlds answer what they owe before they end (the release branch fixed the same leak meanwhile, PR 893, whose form is kept); no late deadline fires after it (read by a
 line printed at each, three runs). Loaded again, one run in 11 failed a second way: *a silent session* found its world
 still on its first dial, the world's wait for a frame capped at 500 ms; the cap is now 5 s, which only a world that
 posts nothing waits out (none does: the longest waited 150 ms). With both, 20 of 20 loaded runs passed. Raising the
