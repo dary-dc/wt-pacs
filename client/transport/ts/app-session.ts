@@ -22,8 +22,11 @@ export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
 type Sink = {
   text(message: string): void;
   bytes(chunk: Uint8Array): void;
+  /** More of a frame's bytes landed in shared memory; its head the first time. */
+  landing(index: number, first: boolean): void;
   /** A whole frame in shared memory; false when the session wanted it no more. */
   placed(index: number, codestream: Uint8Array): boolean;
+  cut(index: number, reason: string): void;
   closed(code: number, reason: string): void;
 };
 
@@ -48,9 +51,13 @@ export class TransportSession extends FrameSession {
     const sink: Sink = {
       text: (m) => session.onControl(JSON.parse(m) as FodMsg),
       bytes: (b) => media.enqueue(b),
+      landing: (index, first) => session.landing(index, first),
       placed: (index, codestream) => session.deliverPlaced(index, codestream),
+      cut: (index, reason) => session.failWaiter(index, reason),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
+        // One link carries the session, so a frame its end cuts short is the session's loss.
+        session.markClosed(closed);
         media.close();
       },
     };
@@ -180,14 +187,24 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     port.onmessage = null;
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
+    cutShort();
   };
   // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
   const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+  /** Envelopes told of but not yet whole, by where they start: each frame's index. */
+  const landing = new Map<number, number>();
   const placed = (at: number, n: number) => {
     const head = new DataView(shared!.buffer, at, 8);
-    const len = head.getUint32(0, false);
-    if (n < 8 || len !== n - 4) return end(1002, `the app placed ${n} bytes for an envelope of ${len + 4}`);
-    if (!sink.placed(head.getUint32(4, false), shared!.subarray(at + 8, at + n))) giveBack(at);
+    const whole = 4 + head.getUint32(0, false), index = head.getUint32(4, false);
+    if (n < 8 || n > whole) return end(1002, `the app told of ${n} bytes of an envelope of ${whole}`);
+    sink.landing(index, !landing.has(at));
+    if (n < whole) return void landing.set(at, index);
+    landing.delete(at);
+    if (!sink.placed(index, shared!.subarray(at + 8, at + whole))) giveBack(at);
+  };
+  const cutShort = () => {
+    for (const [at, index] of landing) sink.cut(index, `truncated: the link ended inside frame ${index}`), giveBack(at);
+    landing.clear();
   };
   port.onmessage = ({ data }) => {
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));

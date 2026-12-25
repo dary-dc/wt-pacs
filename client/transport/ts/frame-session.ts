@@ -167,11 +167,15 @@ export abstract class FrameSession {
     }
   }
 
-  /** A whole frame a link placed where the page reads it in place, with no stream between; false when unwanted. */
-  protected deliverPlaced(index: number, codestream: Uint8Array): boolean {
+  /** A link that writes frames where the page reads them in place tells of each landing; the first is the head. */
+  protected landing(index: number, first: boolean) {
     this.lastByteAt = performance.now();
     this.reads += 1;
-    this.headRead(index);
+    if (first) this.headRead(index);
+  }
+
+  /** A whole frame read in place; false when no one wants it. */
+  protected deliverPlaced(index: number, codestream: Uint8Array): boolean {
     return this.deliver(index, codestream, this.lastByteAt);
   }
 

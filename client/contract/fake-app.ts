@@ -31,6 +31,7 @@ export class Places {
 
   /** Where `n` bytes go, or null until enough comes back; a place that would cross the end starts the next lap. */
   take(n: number): number | null {
+    if (this.used === 0) this.next = 0;
     const skip = this.next + n > this.size ? this.size - this.next : 0;
     if (this.used + skip + n > this.size) return null;
     const at = skip ? 0 : this.next;
@@ -61,7 +62,7 @@ export function appGift(shared: boolean): AppGift {
     const m = JSON.parse(data as string);
     if (m.link === "dial") bridge(ports[0], m.url, memory);
     if (m.link === "read" && memory) {
-      if (!memory.places.giveBack(m.at)) throw new Error(`the page gave back ${m.at}, which it did not hold`);
+      if (!memory.places.giveBack(m.at)) return void wrongGiveBacks.push(m.at);
       // Written over at once, so a page that read after giving back reads this instead.
       memory.bytes.fill(0xee, m.at, m.at + 8 + new DataView(ring!, m.at, 4).getUint32(0, false) - 4);
       memory.flush();
@@ -70,25 +71,35 @@ export function appGift(shared: boolean): AppGift {
   return { port: port1, ring };
 }
 
+/** Places the page gave back that it did not hold: twice, or never told of. */
+const wrongGiveBacks: number[] = [];
+
 type Memory = { bytes: Uint8Array; places: Places; flush: () => void };
 
+/** An envelope is placed whole at its head and told as its bytes land; one too large for the memory comes as messages. */
 function bridge(port: MessagePort, url: string, memory: Memory | null) {
   const ws = native.relay(url);
   const post = (o: object) => port.postMessage(JSON.stringify(o));
-  let stream = new Uint8Array(0);
-  const waiting: Uint8Array[] = [];
+  let unplaced = new Uint8Array(0);
+  let current: { at: number | null; whole: number; have: number } | null = null;
   const flush = () => {
-    while (memory && waiting.length) {
-      const envelope = waiting[0];
-      if (envelope.length > RING_BYTES) {
-        port.postMessage(envelope.slice().buffer, []);
-      } else {
-        const at = memory.places.take(envelope.length);
-        if (at === null) return;
-        memory.bytes.set(envelope, at);
-        post({ link: "at", at, n: envelope.length });
+    while (memory) {
+      if (!current) {
+        if (unplaced.length < 4) return;
+        const whole = 4 + new DataView(unplaced.buffer, unplaced.byteOffset, 4).getUint32(0, false);
+        const at = whole > RING_BYTES ? null : memory.places.take(whole);
+        if (at === null && whole <= RING_BYTES) return;
+        current = { at, whole, have: 0 };
       }
-      waiting.shift();
+      const n = Math.min(unplaced.length, current.whole - current.have);
+      if (n === 0) return;
+      const part = unplaced.subarray(0, n);
+      if (current.at === null) port.postMessage(part.slice().buffer);
+      else memory.bytes.set(part, current.at + current.have);
+      current.have += n;
+      unplaced = unplaced.slice(n);
+      if (current.at !== null && current.have >= 8) post({ link: "at", at: current.at, n: current.have });
+      if (current.have === current.whole) current = null;
     }
   };
   if (memory) memory.flush = flush;
@@ -96,20 +107,16 @@ function bridge(port: MessagePort, url: string, memory: Memory | null) {
   ws.onmessage = ({ data }) => {
     if (typeof data === "string") return void port.postMessage(data);
     if (!memory) return void port.postMessage(data, [data as ArrayBuffer]);
-    const joined = new Uint8Array(stream.length + (data as ArrayBuffer).byteLength);
-    joined.set(stream);
-    joined.set(new Uint8Array(data as ArrayBuffer), stream.length);
-    let i = 0;
-    while (joined.length - i >= 8) {
-      const n = 4 + new DataView(joined.buffer, i, 4).getUint32(0, false);
-      if (joined.length - i < n) break;
-      waiting.push(joined.slice(i, i + n));
-      i += n;
-    }
-    stream = joined.slice(i);
+    const joined = new Uint8Array(unplaced.length + (data as ArrayBuffer).byteLength);
+    joined.set(unplaced);
+    joined.set(new Uint8Array(data as ArrayBuffer), unplaced.length);
+    unplaced = joined;
     flush();
   };
   ws.onclose = ({ code, reason }) => {
+    // A place the page was never told of is the app's to take back; every other one the page gives back.
+    if (memory && current?.at != null && current.have < 8) memory.places.giveBack(current.at);
+    if (memory?.flush === flush) memory.flush = () => {};
     post({ link: "close", code, reason });
     port.close();
   };
@@ -177,7 +184,8 @@ export type AppLinkKind = "port" | "shared" | "scheme";
 export function appOptions(kind: AppLinkKind, options: ConnectOptions = {}): ConnectOptions & { wsUrl: string; app?: ReturnType<typeof appGift> } {
   if (kind === "scheme") return { ...options, wsUrl: "viewer://app/carrier" };
   const app = appGift(kind === "shared");
-  const fill = options.fill && { ...options.fill, onFrame: (f: Frame) => options.fill!.onFrame(copiedOut(app.port, f)) };
+  const { fill: opening } = options;
+  const fill = opening && { ...opening, onFrame: (f: Parameters<typeof opening.onFrame>[0]) => opening.onFrame(copiedOut(app.port, f)) };
   return { ...options, ...(fill && { fill }), wsUrl: "port:", app };
 }
 
@@ -314,6 +322,9 @@ export async function runSharedMemoryClauses(
     redialled &&= f !== null && same(f.bytes, body(16 + k, n));
     if (f) back(t, f);
   }
-  check(redialled, `${name}: a frame given back after a re-dial makes room for the new session's frames`);
+  check(redialled, `${name}: a frame given back after a re-dial makes room for the new session's frames (${old ? "held" : "never arrived"})`);
   t.close();
+
+  /** Every place the page gave back was one it held. */
+  check(wrongGiveBacks.length === 0, `${name}: each place given back once (${wrongGiveBacks.length} wrong)`);
 }

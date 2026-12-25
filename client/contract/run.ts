@@ -167,7 +167,8 @@ const fake = impl.overWebSocket ? overWebSocket : overWebTransport;
 const rig = nodeRig(impl, fake);
 await runClauses(rig, check);
 await runSessionClauses(rig, check);
-await runRing(impl, fake, check);
+if (only === "transport-app-shared") inapplicable.push("ring: the wire buffer ring — frames are read in place in the app's shared memory");
+else await runRing(impl, fake, check);
 if (only.startsWith("transport-app-")) {
   await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
 }

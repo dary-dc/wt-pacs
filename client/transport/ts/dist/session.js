@@ -117,11 +117,14 @@ var FrameSession = class {
       this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
     }
   }
-  /** A whole frame a link placed where the page reads it in place, with no stream between; false when unwanted. */
-  deliverPlaced(index, codestream) {
+  /** A link that writes frames where the page reads them in place tells of each landing; the first is the head. */
+  landing(index, first) {
     this.lastByteAt = performance.now();
     this.reads += 1;
-    this.headRead(index);
+    if (first) this.headRead(index);
+  }
+  /** A whole frame read in place; false when no one wants it. */
+  deliverPlaced(index, codestream) {
     return this.deliver(index, codestream, this.lastByteAt);
   }
   failWaiter(frameIndex, reason) {
