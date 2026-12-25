@@ -2,7 +2,7 @@
 // bytes on the wire are the fixture's and the decode is trivial. Its metadata states dbts_b1's size, so the view's
 // memory window is dbts_b1's. lab/want-message/README.md
 //
-//   [FRAME_BYTES=50000] node lab/want-message/series.mjs OUT_DIR && target/release/pack-series --metadata OUT_DIR/metadata.json \
+//   [FRAMES=600] [FRAME_BYTES=50000] node lab/want-message/series.mjs OUT_DIR && target/release/pack-series --metadata OUT_DIR/metadata.json \
 //     --frames OUT_DIR/frames --output OUT_DIR/series.sbnd
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -11,7 +11,8 @@ const root = path.resolve(import.meta.dirname, "../..");
 const out = process.argv[2];
 const exact = JSON.parse(readFileSync(path.join(root, "lab/transport-waste/sizes.json"))).exact;
 // FRAME_BYTES set: the small-frame fixture, every frame that size.
-const sizes = process.env.FRAME_BYTES ? exact.map(() => Number(process.env.FRAME_BYTES)) : exact;
+const count = Number(process.env.FRAMES || exact.length);
+const sizes = process.env.FRAME_BYTES ? Array.from({ length: count }, () => Number(process.env.FRAME_BYTES)) : exact;
 const grey = readFileSync(path.join(root, "client/contract/frames/grey-16.j2c"));
 const sot = grey.indexOf(Buffer.from([0xff, 0x90]));
 // The frame check hashes the decoded pixels, the same in every frame.
