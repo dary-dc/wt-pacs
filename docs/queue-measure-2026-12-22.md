@@ -12,9 +12,9 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 ## Rules of this file
 
 * **Mobile first (the owner, 2026-12-24).** Phones are the product's first platform, computers second; the iPhone may well be the most common one (*not confirmed*: READERS-DEVICES). A design is judged on a phone first. The direction
+  under study: the network part native, our page kept for everything else (its decoders and its paint); no product for a reader who has only a browser. The decision is open to change until the owner closes it.
 * **App routes with no link inside the app come first (the owner, 2026-12-25).** The link between the page and the native part stays a valid way; communication inside the app is avoided where it can be (complexity, efficiency, resources). APP-ROUTES-WITHOUT-LINK compares them. No question is posted to Apple or WebKit.
 * **No branch is copied to start the gate (the owner, 2026-12-25).** Open the draft PR; until GATE-ON-RELEASE-PRS lands, run `scripts/gate.sh` and say CI did not run.
-  under study: the network part native, our page kept for everything else (its decoders and its paint); no product for a reader who has only a browser. The decision is open to change until the owner closes it.
 * **Bytes are quoted as sent for each byte needed (1.06× and the like), the owner, 2026-12-23**; a saving in MB may follow it, never stand alone. A frame should be sent once.
 * **A fix leaves the code better by its design, not with one more flag (the owner, 2026-12-23).** A fix row names the simplest form that gives the behaviour and what it removes.
 * **A problem found gets its action the same day (the owner, 2026-12-22).** A row that measures or reads a defect or a waste the reader, the server or the network pays for appends its fix row and that row's review before it ends,
