@@ -1,6 +1,6 @@
-state: held
+state: running
 started: 2026-12-25 20:35 UTC
-heartbeat: 2026-12-25 20:50 UTC
+heartbeat: 2026-12-25 21:28 UTC
 by: a local run session (the owner's phone)
 outputs: this file
 
@@ -8,6 +8,7 @@ B1 with B2 beside it, and A2's W3 in the same visit (`docs/queue/PHONE-PLAN-NATI
 
 ## Resume
 
+2026-12-25 21:28 UTC: started; the host lock taken; next: the image, the settings, the uncounted pair.
 Prepared on the laptop, nothing run on the phone or the host. The images of `f238db911` are ready (the coordinator, 20:49 UTC). Waits only for the owner's time
 (asked by the coordinator). At the start: take `docs/queue/HOST-LOCK.md`; get Chrome Beta past its welcome screens; read the three log properties B2 asks for.
 
