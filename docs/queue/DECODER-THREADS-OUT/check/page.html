@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { threadedGlue } from "/lab/decode-threads/loader.js";
+const B = "/client/decode/wasm/built", V = "/client/decode/wasm/vendor/openjph";
+const dav1d = (glue) => ({ codec: "av1", glue, wasm: `${B}/dav1d/dav1d.wasm`, dir: `${B}/dav1d` });
+const ojph = (glue, w = `${B}/openjph/openjph.wasm`, dir = `${B}/openjph`) => ({ glue, wasm: w, dir });
+const arms = {
+  dav1dPlain: ["av1", dav1d(`${B}/dav1d/dav1d.js`)],
+  dav1dLoader1: ["av1", dav1d(threadedGlue({ glue: `${B}/dav1d/dav1d.js`, name: "Dav1dModule", threads: 1 }))],
+  dav1dLoader2: ["av1", dav1d(threadedGlue({ glue: `${B}/dav1d/dav1d.js`, name: "Dav1dModule", threads: 2 }))],
+  ojphPlain: ["htj2k", ojph(`${B}/openjph/openjph.js`)],
+  ojphLoader: ["htj2k", ojph(threadedGlue({ glue: `${B}/openjph/openjph.js`, name: "OpenJPHModule" }))],
+  vendor: ["htj2k", ojph(`${V}/openjphjs.js`, `${V}/openjphjs.wasm`, V)],
+  flipFirst: ["htj2k", ojph("/client/contract/flip-glue-first.js", `${V}/openjphjs.wasm`, V)],
+  flipAll: ["htj2k", ojph("/client/contract/flip-glue-all.js", `${V}/openjphjs.wasm`, V)],
+};
+const outer = new Worker("/lab/decode-threads/zzcheck/outer.js", { type: "module" });
+const out = {};
+for (const [name, [kind, d]] of Object.entries(arms)) {
+  out[name] = await new Promise((r) => { outer.onmessage = (e) => r(e.data); outer.postMessage({ kind, d }); });
+}
+window.result = { isolated: crossOriginIsolated, out };
+</script>

@@ -1,0 +1,98 @@
+comment budget ok
+PASS scripts/comment_budget.sh
+PASS bash -c for f in docs/lines/*.md; do n=$(wc -c <"$f"); (( n > 12288 )) && { echo "$f $n"; exit 1; }; done; true
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 539 files, 5426 links, 6632 backticked paths (439 named beside their commit or removal); 3 unresolved
+FAIL python3 scripts/check_links.py
+
+added 5 packages, and audited 6 packages in 649ms
+
+found 0 vulnerabilities
+
+  dist/session.js  14.2kb
+
+⚡ Done in 5ms
+
+  dist/ws-session.js  12.5kb
+
+⚡ Done in 3ms
+
+  ../../contract/run.mjs  44.5kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/fake-session.js  24.6kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/downloader-rig.js  21.1kb
+
+⚡ Done in 5ms
+
+  ../../contract/dist/dispatch-rig.js  98.0kb
+
+⚡ Done in 10ms
+
+  test/run.mjs  24.8kb
+
+⚡ Done in 4ms
+wrote dist/session.js dist/ws-session.js ../../contract/run.mjs ../../contract/dist/{fake-session,downloader-rig,dispatch-rig}.js test/run.mjs
+PASS bash client/transport/ts/build.sh
+PASS bash -c cd client/transport/ts && sha256sum -c --quiet manifest.sha256
+ok: 6 asks in flight, saw 6
+ok: all frames, in order
+ok: default reader: a read a piece, saw 195 for 3 frames
+ok: readMin whole: 2 reads a frame, saw 6 for 3 frames
+ok: readMin whole: every frame bit-exact
+ok: readMin 16 KB: a head and 4 body reads a frame, saw 15 for 3 frames
+ok: readMin 16 KB: every frame bit-exact
+ok: readMin, no BYOB reader: every frame delivered bit-exact
+ok: readMin, no BYOB reader: a read a piece, saw 195
+ok: readMin undefined: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 1073741824: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: a cut frame is named, saw "frame 0 unavailable: truncated: 5000 of 10000 bytes"
+ok: readMin 4096: one head at read 1, of 14
+ok: failed ask write: the ask rejects with the write's error, saw "the control stream was reset"
+ok: failed ask write: asking again is a fresh ask, saw "the control stream was reset"
+ok: failed ask write: no waiter is left armed (0)
+ok: failed ask write: no rejection goes unobserved (none)
+ok: reset WebSocket: the whole frame before the cut is delivered (0)
+ok: reset WebSocket: the cut frame is named with the session closed (1 truncated: 10 of 100 bytes closed=true)
+all tests passed
+PASS node client/transport/ts/test/run.mjs
+decoder range pass: ok
+PASS node client/decode/htj2k.test.mjs
+decoder frame buffer: ok
+PASS node client/decode/decoder.test.mjs
+decoder manifest check: ok
+PASS node client/decode/wasm-glue.test.mjs
+SKIPPED: the frame check's hasher — no /home/user/wt-pacs/client/decode/wasm/built/xxh3/xxh3.wasm or /home/user/wt-pacs/client/decode/wasm/vendor/hash-wasm/xxhash3.umd.min.js (client/decode/wasm/build/build.sh)
+PASS node client/decode/xxh3.test.mjs
+(node:14796) MaxListenersExceededWarning: Possible EventTarget memory leak detected. 11 change listeners added to EventTarget. MaxListeners is 10. Use events.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok
+PASS node client/transport/downloader.test.mjs
+consumer refusals, the configuration's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+PASS node client/transport/consumer.test.mjs
+av1 payload reader: 134 ok
+PASS node client/decode/av1.test.mjs
+missing client/transport/wasm/pkg/transport_wasm.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+FAIL bash client/scripts/check_worker_safe.sh
+PASS bash -c cd client/transport/ts && npx tsc -p tsconfig.check.json && npx tsc -p ../../contract/tsconfig.json
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+transport-wasm is not built — no client/transport/wasm/pkg/.
+  Build it once: bash client/transport/wasm/build.sh (needs wasm-pack).
+  README.md §Prerequisites.
+  FAIL: an implementation's process ended (code 2) without a result
+
+contract: -3/0 checks passed across 3 implementations; 0 not applicable
+FAIL node client/contract/run.mjs

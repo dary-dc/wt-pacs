@@ -1,0 +1,7 @@
+  FAIL: exact: a sample flipped in every decode is false after a second decode (true undefined)
+workers left running after every client closed: 0 (listed, running nothing: 0)
+dispatch
+  FAIL: exact: a sample flipped in every decode is false after a second decode (true undefined)
+
+dispatch over ts: 298/299 checks passed through the downloader
+
