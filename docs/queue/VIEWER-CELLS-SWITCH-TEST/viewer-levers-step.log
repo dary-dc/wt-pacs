@@ -1,0 +1,61 @@
+ok: an empty store: fill 123.4 ms, reads 21, the fill's 21
+ok: a fill reports its frames, no steps (4, 0)
+ok: the steps (1,2,3)
+ok: each step timed from its own step ([{"i":1,"ms":20,"screen":null},{"i":2,"ms":60,"screen":null},{"i":3,"ms":10,"screen":null}])
+ok: no fill frames, every digest (0, 0,1,2,3)
+ok: each step's hand-off, on the spans' clock ([{"i":2,"ms":60,"screen":5,"handoff":262}], )
+ok: a fill takes no steps, whatever --asks-after says
+ok: {"opts":"{\"waitAhead\":4}"}: refused: waitAhead — removed from the product; its last commit is 014822c5e
+ok: {"opts":"{\"refill\":\"ask\"}"}: refused: refill — removed from the product; its last commit is 014822c5e
+ok: {"opts":"{\"pageDials\":true}"}: refused: pageDials — the one start order now, no setting
+ok: {"opts":"{\"viewWorkerFirst\":false}"}: refused: viewWorkerFirst — the one start order now, no setting
+ok: {"opts":"{\"glAfterDial\":true}"}: refused: glAfterDial — the one start order now, no setting
+ok: {"opts":"{\"shortRuns\":true}"}: refused: shortRuns — the one start order now, no setting
+ok: {"opts":"{\"pixels\":\"transfer\"}"}: refused: pixels "transfer" — "shared", the lab's old arm; transferred frames are the default
+ok: pixels shared taken on an isolated page
+ok: pixels shared refused on a page not isolated: refused: pixels "shared" on a page not cross-origin isolated — its frames are SharedArrayBuffers
+ok: digests null: refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off
+ok: digests false: refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off
+ok: digests {}: refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off
+ok: digests "": refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off
+ok: digests []: refused: opts.digests — a list of the frames' digests; the frame check cannot be turned off
+ok: a list of digests taken
+ok: the rig's settle by default: /lab/paint-settle/fence.js
+ok: settle read: /lab/paint-settle/read.js
+ok: settle finish: refused: settle "finish" — fence or read
+ok: no rig, no settle
+ok: {"settle":"read"} without the rig: refused: ?settle without ?post — the rig's
+ok: {"preset":"on-demand","after":"3"} without the rig: refused: ?after without ?post — the rig's
+ok: held=8 is 8 frames; no held, none
+ok: held="0" refused: refused: held "0" — the memory window in frames, a whole number over 0
+ok: held="-4" refused: refused: held "-4" — the memory window in frames, a whole number over 0
+ok: held="2.5" refused: refused: held "2.5" — the memory window in frames, a whole number over 0
+ok: held="x" refused: refused: held "x" — the memory window in frames, a whole number over 0
+ok: held="" refused: refused: held "" — the memory window in frames, a whole number over 0
+levers: a fill's time and reads, steps on demand, the refusals, the settle, the window held: ok
+beacon: 8/8 passed
+ok: four servers that agree pass
+ok: one line per container
+ok: a container's path, its ring, its refusals and its sessions' rings
+ok: a refusal is counted
+ok: SELinux's mode is named
+ok: a server that read another way stops the run
+ok: and says so
+ok: named containers alone are read
+ok test_a_row_counts_as_sending_only_above_fifty_packets_and_its_rate_is_the_packets_over_the_rows_interval
+ok test_the_queue_at_a_loss_is_the_latest_round_trip_above_the_minimum
+ok test_the_minimum_round_trip_is_the_loss_traces_not_the_path_rows_smoothed_minimum
+ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
+ok test_the_decode_floor_is_the_frames_decode_time_over_three_decoders_and_a_frame_without_one_counts_zero
+ok test_the_wire_time_counts_the_rows_that_sent_from_the_sessions_start_including_the_first_row
+ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
+....................................................
+----------------------------------------------------------------------
+Ran 52 tests in 1.784s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.002s
+
+OK
