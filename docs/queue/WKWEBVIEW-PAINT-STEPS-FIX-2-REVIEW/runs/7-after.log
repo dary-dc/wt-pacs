@@ -1,0 +1,7 @@
+early-key-check: FAIL
+  default: the right arrow on the early picture "1 / 8" left the number at "1 / 8"
+  default: the early step was undone when the dial settled: "1 / 8"
+  default: slice 2 was not shown after the dial settled: "1 / 8"
+  ?preset=on-demand: the right arrow on the early picture "1 / 8" left the number at "1 / 8"
+  ?preset=on-demand: the early step was undone when the dial settled: "1 / 8"
+  ?preset=on-demand: slice 2 was not shown after the dial settled: "1 / 8"
