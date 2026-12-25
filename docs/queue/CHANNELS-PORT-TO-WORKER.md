@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 06:11 UTC
-heartbeat: 2026-12-25 06:11 UTC
+heartbeat: 2026-12-25 06:19 UTC
 by: guANViUM
-outputs: (none yet)
+outputs: claude/channels-port-to-worker, b819516cc
 
 ## Plan
 
@@ -22,6 +22,7 @@ Decided by the brief: a run in the existing shells (`lab/viewer-shell/android`, 
 
 ## Resume
 
+2026-12-25 06:19 UTC: 06:50 UTC: protocol 2e6d5cb9e pushed before any run; code b819516cc (channels visit in both shells, workflow port-to-worker.yml). Next: read the run (gh api repos/dary-dc/wt-pacs/actions/runs?branch=claude/channels-port-to-worker), commit its artifacts to lab/viewer-shell/channels/runs/, python3 read.py, write §Results.
 2026-12-25 06:11 UTC: claimed. Next: the brief.
 
 ## Result
