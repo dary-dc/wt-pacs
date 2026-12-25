@@ -88,7 +88,10 @@ polls and switches kept in its row: in *nearby* as not riding out, in *on demand
 failure. One whose failure came before it is a **miss**, listed by reason in its arm's line, and counted in neither.
 *What it does* (*derived*): a failure seen after the disable but caused before it counts against the arm, the safe side
 for *rides out*; the void rules no longer read a failed open, since its polls stop at the failure and a void reason
-would follow it.
+would follow it. A failure of the driver's own after the disable (the `enable` command raising, the phone's events
+unread) counts the same way, as the loss's outcome, listed by that failure: also the safe side. A `disable` command that
+raised leaves no `disable` in the row, so its open is a miss though Wi-Fi may have gone (amended 2026-12-25 02:30, before
+any counted run, at the fourth blind review's m2).
 
 A round is **void**, and left out of every measure and of the verdict, when:
 
@@ -136,23 +139,32 @@ second poll's start, 214–322 ms after the loss's latest in run 5 (*measured*, 
   of its frames are owed; the same holds.
 
 If either arm gives fewer than 10 counted rounds (valid, or failed after the loss) in 14 pairs, the result says so by reason and gives the valid ones as
-they are, without a verdict. The earlier form is in git at `f84ca683c`.
+they are, without a verdict unless 2 of *nearby*'s already did not ride out (§4). The earlier form is in git at `f84ca683c`.
 
 ## 4. The rule and the run
 
 *Amended 2026-12-25 00:45, before any counted run* (§3, *a failed open is not void*): an arm's opens **counted** are
 its valid ones and those failed after the loss.
 
-* ***nearby* rides out the loss** if, in at least 9 of 10 counted opens, no step from Wi-Fi off to the walk's end waited
-  over 100 ms or went unpainted (cell S's rule, re-stated with the void rule); an open failed after the loss rode out
-  nothing. Under 9 of 10: **pays the loss**, and the waits are the number.
+*Amended 2026-12-25 02:30, before any counted run, at the fourth blind review's B1* (the form it read is `670823ab1`).
+That form read *nearby* only from 10 counted, over every counted open (`rode ≥ 9n/10`, n up to 14), while the driver
+stops after 4 failed opens in a row in either arm: an outcome that breaks the page in both arms ended the run after two
+pairs reading no verdict, though 2 opens not riding out already put 9 of 10 out of reach, and the threshold moved with
+n. Now the verdict is read on the arm's **first 10 counted opens in run order**, a cut the driver fixes before any
+outcome is read, and **2 counted opens not riding out decide *pays the loss*** whenever they come.
+
+* ***nearby* rides out the loss** if, in at least 9 of its first 10 counted opens in run order, no step from Wi-Fi off
+  to the walk's end waited over 100 ms or went unpainted (cell S's rule, re-stated with the void rule); an open failed
+  after the loss rode out nothing. **Pays the loss** once 2 of them did not, at 10 counted or fewer, and the waits are
+  the number; counted opens past the first 10 are reported, not read.
 * ***on demand***: the longest wait across the loss (valid opens) and how many counted opens left a step unpainted, an
   open failed after the loss among them.
 * Opens run in pairs, the arms' order shuffled by seed `20261224-owed`, until **10 counted opens an arm or 14 pairs**
   (`--pairs 14`; the driver stops at a pair's start once each arm has 10 counted). Failures after the loss, voids and
   misses are reported by reason in each arm's line.
-* Fewer than 10 counted opens in an arm after 14 pairs: the result gives the voids by reason and the valid ones as they
-  are, without a verdict (§3, *what it does to the arms*).
+* Fewer than 10 counted opens in an arm when the run ends (14 pairs, or 4 failed opens in a row in either arm, which
+  stops it as a broken setup): *nearby* reads *pays the loss* if 2 of its counted did not ride out, else the result gives
+  the voids by reason and the valid ones as they are, without a verdict (§3, *what it does to the arms*).
 * Mobile data: at most 28 opens × 23.2 MB as if all on mobile, **0.65 GB** (*derived*; `--most-mb 650`).
 
 ```bash
@@ -165,7 +177,7 @@ python3 lab/phone/viewer_cells.py --read rows-o.jsonl
 
 * *nearby*: the first-version page predicts a switch of 0.32–0.74 s + the time an app hears of the change, *theory*. A
   reader one step every 937 ms with frames still owed waits if the window ahead runs out before the new path delivers:
-  **refuted** if fewer than 9 of 10 valid opens ride out the loss, which then reads *pays*.
+  **refuted** if fewer than 9 of the first 10 counted opens ride out the loss, which then reads *pays*.
 * *on demand*: the ask in flight waits for the dead path to be noticed, then the re-dial, then the group's bytes: longer
   than cell S's 1.36–1.79 s from an ask made after the switch (*theory*). **Refuted** if the longest wait across the loss
   is under 1.36 s in most valid opens.
@@ -301,6 +313,12 @@ run 4's 780, `openMs − view.at` falls short of each poll's own span by at leas
 after the loss is not shown on the emulator; the tests make one (an open whose step raises once Wi-Fi is off, and one
 whose failure comes while the poll before the disable is in flight, a miss). No time here is a phone's.
 
+*Runs 4 and 5 read again by §3–4 as amended 2026-12-25 02:30* (not rerun; run 4's losses recomputed as above;
+`raw/frames-owed-at-a-network-loss/emulator-4/read-first-ten-counted.txt` and `emulator-5/` beside it): the same counts
+and no verdict in each, *nearby*'s line now naming its first 2 counted of 2 (*measured*: 2 valid, none failed, under 2
+not riding out). The rule's early *pays* and its first-10 cut are not shown on the emulator; the tests make both, and an
+open failed at its end with no exception (the page found hidden), counted. No time here is a phone's.
+
 ## For the owner, in plain words
 
 The earlier phone test said the default reader does not notice losing Wi-Fi, but in nine of ten tries the whole series
@@ -314,6 +332,7 @@ An earlier form threw out every try in which anything arrived in that moment, wh
 recoveries the test looks for; it now counts what was still missing instead, and throws a try out if the phone's clock
 cannot be trusted around the moment Wi-Fi went. A try in which the viewer broke after Wi-Fi went (an error on screen,
 a step that never painted) now counts against "rides it out" instead of being replaced by another try, and a try whose
-page reused an old count instead of reading a fresh one is thrown out. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
+page reused an old count instead of reading a fresh one is thrown out. The verdict is read on the first ten tries that
+count, in the order they ran, and two tries that did not ride it out settle it as "pays" even if the run stops early. On the emulator this worked as meant: the phone's events were readable, each try found its moment, and tries with
 nothing owed were thrown out. It times nothing. The phone sitting runs it: about 55 minutes and at most 0.65 GB of
 mobile data; if the phone refuses to show its network events, every try is thrown out and the result says so.
