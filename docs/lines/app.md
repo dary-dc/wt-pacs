@@ -64,7 +64,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   Android trial (queued).
 * **A port to our worker** (2026-12-25): [`../app/evidence/port-to-worker.md`](../app/evidence/port-to-worker.md), run on
   the emulator and two simulators, behaviour only: on Android the port skips the page's main thread; on iOS the open
-  scheme response does not; `claude/channels-port-to-worker`, a draft into `claude/page-native-channels`; its blind review next.
+  scheme response does not; `claude/channels-port-to-worker`, PR 870, a draft into `claude/page-native-channels`; reviewed 12-25: Android's result
+  holds (a mutant keeping the port on the main thread was caught), the iOS loopback socket is owed: its fix row next.
 
 ## Owed
 
