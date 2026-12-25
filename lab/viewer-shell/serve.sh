@@ -1,6 +1,7 @@
 # The host's side of every visit, sourced by ios/run.sh and android/run.sh: the series' server under --raw-quic, the
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
+#   site METADATA.json OUT                  the page's tree alone (dev-server.py's), SITE=OUT; the caller writes wt/
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
 # docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server, SERVER_HOST:
 # docs/native/evidence/viewer-in-app-shell.md §The fallback form).
@@ -31,14 +32,7 @@ serve() {
   SERVED+=($!)
   until grep -q '^ws_url=' "$out/relay.out"; do kill -0 "${SERVED[1]}" || { cat "$out/relay.log"; return 1; }; sleep 0.2; done
 
-  # The page's files as the product's host serves them (server/dev-server.py), its series and its transport file.
-  SITE="$out/site"
-  rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
-  { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
-      | grep -vE '^client/(contract|native)/|\.test\.'
-    for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
-    | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
-  cp "$metadata" "$SITE/series/metadata"
+  site "$metadata" "$out/site"
   local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=127.0.0.1
   case "${LINK:-ws}" in
     scheme) client=app url=viewer://app/carrier ;;
@@ -47,6 +41,16 @@ serve() {
   esac
   printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
     "$wt_host" "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
+}
+
+site() {
+  SITE=$2
+  rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
+  { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock lab/link-total-cost | grep -E '\.(js|html|css|wasm|sha256)$' \
+      | grep -vE '^client/(contract|native)/|\.test\.'
+    for f in ws-session app-session; do [[ ! -f $ROOT/client/transport/ts/dist/$f.js ]] || echo "client/transport/ts/dist/$f.js"; done; } \
+    | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
+  cp "$1" "$SITE/series/metadata"
 }
 
 # The device's TCP sockets on the page's port 47200 (B860) as JSON: docs/native/evidence/viewer-in-tauri.md §Where the start stops.

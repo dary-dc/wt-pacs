@@ -1,5 +1,6 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
-// Launched with `--page <path?query> --visit check|return|channels` (Channels.swift); writes what the page reported to Documents/<visit>.json.
+// Launched with `--page <path?query> --visit check|return|cost|channels` (Channels.swift; cost: docs/app/evidence/link-total-cost.md);
+// writes what the page reported to Documents/<visit>.json.
 import UIKit
 import WebKit
 
@@ -154,7 +155,7 @@ final class Shell: NSObject, WKNavigationDelegate {
   }
 
   func start(in window: UIWindow) {
-    for v in ["check", "before", "return", "channels"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
+    for v in ["check", "before", "return", "channels", "cost"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
     webView = WKWebView(frame: window.bounds, configuration: config)
@@ -176,7 +177,8 @@ final class Shell: NSObject, WKNavigationDelegate {
 
   func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
     note("loaded")
-    if visit == "channels" { Channels(webView, note: note).start() } else if visit == "check" { poll() } else if before == nil { drive() }
+    if visit == "channels" { Channels(webView, note: note).start() } else if visit == "check" { poll() } else if visit == "cost" { pollCost() }
+    else if before == nil { drive() }
   }
 
   /// The check's result once the page has set it: lab/viewer/hooks.js.
@@ -192,6 +194,13 @@ final class Shell: NSObject, WKNavigationDelegate {
       self.native["crossOriginIsolated"] = read["isolated"]
       self.native["createWritable"] = read["createWritable"]
       write("check", ["page": result, "native": self.native])
+    }
+  }
+
+  func pollCost() {
+    webView.evaluateJavaScript("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { value, _ in
+      guard value is String else { return DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.pollCost() } }
+      write("cost", ["page": parsed(value), "native": self.native])
     }
   }
 

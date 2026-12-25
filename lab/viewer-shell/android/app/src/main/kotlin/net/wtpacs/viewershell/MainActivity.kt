@@ -25,8 +25,9 @@ import java.io.File
 
 /**
  * The product's viewer page in a plain WebView, its files the app's own, over [AssetServer]: docs/native/evidence/viewer-in-app-shell.md.
- * Started with extras `page` (a path and query), `visit` (check, return, change, or channels: [Channels]) and `link` (messages or shared, for
- * the `app` client: docs/native/evidence/viewer-without-socket.md); writes files/<visit>.json. A later start with
+ * Started with extras `page` (a path and query), `visit` (check, return, change, cost, or channels: [Channels]), `link` (messages or shared, for
+ * the `app` client: docs/native/evidence/viewer-without-socket.md) and `relay` (the carrier's, [Carrier.RELAY] by default); writes
+ * files/<visit>.json. `cost` is docs/app/evidence/link-total-cost.md's. A later start with
  * `step` (a slice, 1-based) while open asks it and writes files/step-<slice>.json.
  */
 class MainActivity : Activity() {
@@ -44,7 +45,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         visit = intent.getStringExtra("visit") ?: "check"
-        for (v in listOf("check", "before", "return", "progress", "channels")) File(filesDir, "$v.json").delete()
+        for (v in listOf("check", "before", "return", "progress", "channels", "cost")) File(filesDir, "$v.json").delete()
         WebView.setWebContentsDebuggingEnabled(true)
         server = AssetServer(assets, PORT, headers(serverOrigins())).also { it.start() }
         webView = WebView(this)
@@ -132,7 +133,7 @@ class MainActivity : Activity() {
                         return session.postMessage(WebMessageCompat(m.toString()))
                     }
                     current?.close()
-                    current = Carrier(session, m.getString("url"), ring, ::note)
+                    current = Carrier(session, m.getString("url"), ring, intent.getStringExtra("relay") ?: Carrier.RELAY, ::note)
                 }
             }
         })
@@ -206,6 +207,8 @@ class MainActivity : Activity() {
             if (visit == "change") {
                 webView.evaluateJavascript(assets.open("drive.js").bufferedReader().readText(), null)
                 run("first") { b -> write("change", JSONObject().put("page", b)) }
+            } else if (visit == "cost") {
+                poll("globalThis.__linkCost ? JSON.stringify(__linkCost) : null") { r -> write("cost", JSONObject().put("page", r)) }
             } else if (visit == "check") {
                 poll("globalThis.__viewerResult ? JSON.stringify({result: __viewerResult, userAgent: navigator.userAgent, isolated: crossOriginIsolated, createWritable: typeof globalThis.FileSystemFileHandle?.prototype.createWritable}) : null") { read ->
                     val r = read as JSONObject

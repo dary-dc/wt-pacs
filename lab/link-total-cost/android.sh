@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# The arms of docs/app/evidence/link-total-cost.md on the device adb reaches, ROUNDS rounds in a seeded order, decode
+# off then on, each visit's samples and result in OUT/<round>-<arm>-d<decode>/; the series' server and the relay run on
+# the device itself.
+#   lab/link-total-cost/android.sh KIT ABI   adb on PATH; KIT: kit.sh's, ABI: x86_64 or aarch64, the device's;
+#   ROUNDS= (5); BYTES= a visit's (1 GiB); ARMS=
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+KIT="$(realpath "$1")" ABI=$2
+SBND=$(ls "$KIT"/series/*.sbnd) BINS="$KIT/bin/$ABI" C="$KIT/cert"
+OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
+ROUNDS=${ROUNDS:-5} BYTES=${BYTES:-1073741824} ARMS=${ARMS:-wt ws port shared}
+PKG=net.wtpacs.viewershell DIR=/data/local/tmp/link-total-cost RELAY=ws://127.0.0.1:47100/ DEADLINE=900 SEED=20261225
+
+WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
+{
+  echo "webview=$WEBVIEW"
+  echo "clk_tck=$(adb shell getconf CLK_TCK | tr -d '\r')"
+  for p in ro.product.model ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done
+  adb shell cat /proc/meminfo | head -1
+  adb shell dumpsys package "$WEBVIEW" | grep -m1 versionName
+} | tee "$OUT/device-arms.txt"
+
+hash="$(openssl x509 -in "$C/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
+adb install -r "$KIT/shell.apk" >/dev/null
+
+trap 'adb shell "pkill -f $DIR/ || true"; adb shell svc power stayon false || true' EXIT
+adb shell "pkill -f $DIR/ || true; rm -rf $DIR && mkdir -p $DIR"
+adb push "$BINS/series-server" "$BINS/loopback-relay" "$SBND" \
+  "$C/cert.pem" "$C/key.pem" "$DIR/" >/dev/null
+adb shell "chmod 755 $DIR/series-server $DIR/loopback-relay"
+adb shell "cd $DIR && nohup $DIR/series-server --port 4433 --series $(basename "$SBND") --raw-quic --cert-pem cert.pem --key-pem key.pem \
+  --allow-origin http://127.0.0.1:47200 >server.out 2>server.log </dev/null &"
+# Waits up to 60 s for the device's file $1 to hold the line starting $2, else shows $3 and fails.
+started() {
+  for _ in $(seq 60); do adb shell cat "$1" 2>/dev/null | grep -q "^$2" && return; sleep 1; done
+  adb shell cat "$3" | tail -5
+  return 1
+}
+started "$DIR/server.out" cert_sha256= "$DIR/server.log"
+adb shell "cd $DIR && nohup $DIR/loopback-relay --server https://127.0.0.1:4433/ --cert-sha256 $hash --listen 127.0.0.1:47100 \
+  >relay.out 2>relay.log </dev/null &"
+started "$DIR/relay.out" ws_url= "$DIR/relay.log"
+adb shell svc power stayon true
+
+# Waits up to $1 s for the app's files/cost.json and prints it, else its last progress as a timeout.
+cost() {
+  local got
+  for _ in $(seq "$1"); do
+    got=$(adb exec-out run-as "$PKG" cat files/cost.json 2>/dev/null || true)
+    if [[ $got == '{'* ]]; then echo "$got"; return; fi
+    sleep 1
+  done
+  got=$(adb exec-out run-as "$PKG" cat files/progress.json 2>/dev/null || true)
+  echo "{\"timeout\": ${got:-null}}"
+}
+
+battery() { adb shell dumpsys battery | grep -E '^ *(level|temperature):' | tr -d '\r ' | paste -sd' '; }
+
+visit() {
+  local round=$1 arm=$2 decode=$3 dir="$OUT/$1-$2-d$3" link t0 got
+  mkdir -p "$dir"
+  link=$([[ $arm == shared ]] && echo shared || echo messages)
+  adb shell am force-stop "$PKG"
+  adb shell pm clear "$PKG" >/dev/null
+  # One sample before the launch: the relay's ticks so far are not this visit's (read.py `spent`).
+  touch "$dir/stop" && python3 -I "$HERE/sample_android.py" "$dir/before.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server
+  rm -f "$dir/stop"
+  python3 -I "$HERE/sample_android.py" "$dir/samples.jsonl" "$dir/stop" "$PKG" "$WEBVIEW" -- loopback-relay series-server &
+  local sampler=$! before_battery
+  before_battery=$(battery)
+  t0=$(date +%s.%N)
+  adb shell "am start -W -n $PKG/.MainActivity --es page '/lab/link-total-cost/index.html?arm=$arm&decode=$decode&bytes=$BYTES' \
+    --es visit cost --es link $link --es relay $RELAY" >/dev/null
+  got=$(cost "$DEADLINE")
+  local s
+  s=$(python3 -I -c 'import sys; print(round(float(sys.argv[2]) - float(sys.argv[1]), 1))' "$t0" "$(date +%s.%N)")
+  touch "$dir/stop" && wait "$sampler" || true
+  adb shell am force-stop "$PKG"
+  printf '{"order": "%s", "visit_s": %s, "battery": ["%s", "%s"], "result": %s}\n' "$ORDER" "$s" "$before_battery" "$(battery)" "$got" >"$dir/visit.json"
+  echo "round $round $arm decode $decode: $(head -c 260 "$dir/visit.json")"
+}
+
+for round in $(seq "$ROUNDS"); do
+  for decode in 0 1; do
+    # shellcheck disable=SC2086
+    ORDER=$(python3 -I -c "import random, sys; a = sys.argv[3:]; random.Random(int(sys.argv[1]) + 10 * int(sys.argv[2])).shuffle(a); print(' '.join(a))" \
+      "$((SEED + round))" "$decode" $ARMS)
+    for arm in $ORDER; do visit "$round" "$arm" "$decode"; done
+  done
+done
+adb shell cat "$DIR/server.log" | tail -20 >"$OUT/server.log" || true
+adb shell cat "$DIR/relay.log" | tail -20 >"$OUT/relay.log" || true
+python3 -I "$HERE/read.py" "$OUT" "$SBND" >"$OUT/rows.jsonl" 2>"$OUT/verdict.json" || true
+cat "$OUT/verdict.json"
