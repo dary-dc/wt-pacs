@@ -58,7 +58,7 @@ in our code; or a Java, Kotlin, Swift or Objective-C file this app must carry be
 
 The runner drives the app from outside and keeps, at each step, the app's rows, its last paint (RGBA and the samples it
 was painted from) and a screenshot (`android/run.sh`, `ios/run.sh`); `verdict.mjs` judges. Three visits on Android
-(the two checks of the checks, then plain), two on iOS. Before each step on Android the system's dialogs are closed
+(the two checks of the checks, then plain), two on iOS; since 2026-12-25 a *fit* visit after them on each, reported only. Before each step on Android the system's dialogs are closed
 (`CLOSE_SYSTEM_DIALOGS`; added before the counted run, see §Results).
 
 | step | what is done | holds when |
@@ -142,13 +142,35 @@ the app's own press (the second attempt's *alter* visit: first paint at 3.96 s, 
 frame 35), which there was caught anyway but on a plain visit would fail the first check for the runner's timing, not
 the app's.
 
+## Fit, 2026-12-25
+
+Added after the counted run by its fix (the blind review's M1), reported, not a pass condition. Run: GitHub Actions
+run 51843867629 on `4d2af95a2` (the app from `lab/rust-app`'s own lock), the same runners and series as the counted run;
+raw rows in [`rust-app/run-51843867629/`](rust-app/run-51843867629/). Frame 0 fitted to the square, against
+`reference.js`'s fitted paint (*measured*, codes off out of 255, over every RGBA byte):
+
+| system, square | the app's paint against the reference | the same frame and display, our painter on lavapipe (llvmpipe, Mesa 25.2.8), against the reference | the screenshot's square against the app's paint |
+| --- | --- | --- | --- |
+| Android emulator, SwiftShader, 1080 px | worst **2**, 51 378 bytes of 4 665 600 | worst 1, 393 bytes | equal |
+| the same, turned, 586 px | worst **4**, 37 350 of 1 373 584 | worst 1, 129 | equal |
+| iOS simulator, Metal, 1179 px | worst 1, 3 078 of 5 560 164 | worst 1, 318 | equal |
+
+The lavapipe arm (this fix's container, the samples and the display the app kept, `client/native`'s `paint-check`
+example; `lavapipe/compare.txt`) holds the 1-code bound at all three sizes, so the excess is **the emulator's GPU, not
+the painter** (*derived*: the same code, input and display; only the Vulkan device differs). The square on the screen
+is the app's paint byte for byte, so the reader on that emulator sees the 4 codes. The rest of the run as the counted
+run: every check of the plain visit on iOS holds; on Android the plain visit fails on the drag alone (slice 0 against
+28; 1 in *deaf*), now caught by the corrected check, and the tap lands on 41. Not shown: a phone's GPU.
+
 **Verdict, with its scope.** On one emulator and one simulator, behaviour only: a window in Rust alone paints the
-series exact on both, comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
+series exact on both, for the 1:1 crop it shows (57 % of the frame upright, 17 % turned; there is no fit, zoom or pan
+in this window), and fitted within the 1-code bound on iOS and on lavapipe but up to 4 codes off on the Android
+emulator, from the emulator's GPU (§Fit); it comes back exact after leaving, survives a rotation on Android, and re-dials on the system's word
 on Android with 14 lines of Java of ours. It takes a tap but **not a drag on Android**: the slider does not follow an
 `input swipe`, cause not found (between Android's motion events and Slint's touch handling: the backend turns each
 `MotionEvent` into its own touch events, S3 `androidwindowadapter.rs`); on iOS a drag through Slint's own events works,
 a system drag was not tried. So the first outcome stands, with that count, **except the drag**, which is open: until it
-is settled, "usable" is not shown on Android. Not shown anywhere: a phone's time, a screen reader, text entry, the
+is settled, "usable" is not shown on Android. Not shown anywhere: a phone's time or GPU, fit, zoom and pan in the window, a screen reader, text entry, the
 store's packaging and signing.
 
 **What follows** (the rule of the same day): the drag is the reader's problem in an all-Rust app, so its cause is a
@@ -161,12 +183,18 @@ phone's) is a cost of this build only: Slint's `unstable-wgpu-30` would share th
 
 We built the viewer as an app written in Rust alone: one Rust screen toolkit (Slint) for the slider and the label, our
 own Rust for the connection, the decoding, the check and the painting, and no web page. It ran on an Android emulator
-and an iPhone simulator. On both it showed every image of the test series exactly, pixel for pixel, and came back
+and an iPhone simulator. On both it showed every image of the test series exactly, pixel for pixel, but only the middle of each, life-size:
+upright the screen holds a little over half of the picture, turned sideways a sixth, and this window has no way to
+shrink, zoom or move it. Shrunk to fit, the picture stays within the one shade the rules allow on the iPhone
+simulator; on the Android emulator it is up to four shades off, and the same painting on another software graphics
+card is within one, so that is the emulator's graphics, not our code. It came back
 correctly after the app was left and reopened. On Android it also survived turning the phone sideways, and when Wi-Fi
 went off and on it heard the system and reconnected at once. The only code we had to write outside Rust is 14 lines of
 Java on Android (the system's network notice is only offered to Java); on the iPhone, none. The toolkit itself brings
 about 680 lines of Java on Android, written and maintained by its makers. One thing did not work: dragging the slider
-with a finger on the Android emulator did not move it, though tapping it did. We do not yet know whose fault that is,
+with a finger on the Android emulator did not move it (once it moved by one image of 56, which the first test wrongly
+took for a working drag; the test now asks that it lands near where the finger let go), though tapping it did. The
+slider's track past the handle is drawn black on black, so you cannot see where the series ends. We do not yet know whose fault that is,
 so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
 to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
 
