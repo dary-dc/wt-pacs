@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (every way the page and a native part talk: the review's fixes). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (every channel in the cross-platform frameworks). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -62,6 +62,11 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   what the web view does with no part, and messages only (K-h) placed in the order; read and theory;
   `claude/page-native-channels`, PR 853, a draft into `claude/app-routes-without-link`; its review's two blockers fixed (the iOS order, the missing channels), the fix's review next. Owed: K-h's
   Android trial (queued).
+
+* **Every channel in the cross-platform frameworks** (2026-12-25): [`../app/evidence/channels-cross-platform.md`](../app/evidence/channels-cross-platform.md),
+  React Native, Flutter, MAUI, Capacitor, Cordova, Tauri, NativeScript, Compose Multiplatform: each channel and the three
+  answers (a frame with no copy, our core from its own thread, a forced link); read and theory; `claude/channels-cross-platform`,
+  a draft PR into `claude/page-native-channels`; its input to the joined table (queued).
 
 ## Owed
 
