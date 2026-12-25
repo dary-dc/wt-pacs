@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 14:49 UTC
+heartbeat: 2026-12-25 14:51 UTC
 by: p7Jcq2tU
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ One evidence page `docs/app/evidence/features-native-routes.md` on `claude/featu
 
 ## Resume
 
+2026-12-25 14:51 UTC: 15:05 plan pushed; reading sources (release tip, client/native, plan-parity, app evidence on claude/app-docs-gather). Next: write docs/app/evidence/features-native-routes.md on claude/features-native-routes
 2026-12-25 14:49 UTC: claimed. Next: the brief.
 
 ## Result
