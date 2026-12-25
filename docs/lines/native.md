@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first; which phone first: §Waits for the owner), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -119,6 +119,9 @@ which the native planes rank first on phones (`claude/hw10-routes:docs/decode/ha
 Any merge, close or removal (the lab settings, the crate, #277, #278, #211); [`../native/README.md`](../native/README.md)
 §7's open decisions (the cache's policy, the intended use with a regulatory specialist, distribution); a toolkit or a
 transport choice; the crate's workspace membership.
+Which phone is tried first (2026-12-24): public sources put iOS at a quarter to three quarters of doctors' phones, by country
+more than profession; the deciding count is a deployment's visit reports, `deploy/visit_devices.py`
+([`../app/evidence/readers-devices.md`](../app/evidence/readers-devices.md)), not yet run on one.
 
 ## Pointers
 

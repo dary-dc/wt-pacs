@@ -134,6 +134,9 @@ if part product; then
     skip "the compose files' resolved check (docker compose)"
   fi
 
+  step "deploy: the kept visit reports counted by system and engine, each visit once, team visits left out"
+  run 1 "$PYTHON" deploy/visit_devices_test.py
+
   step "scripts: README §Demo's pair starter serves the pair whole and stops with it"
   run 1 bash scripts/demo-pair_test.sh
 

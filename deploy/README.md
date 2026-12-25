@@ -930,7 +930,10 @@ report and WebSocket count as nginx's one address: the per-address rate and boun
 
 ```bash
 docker compose exec server sh -c 'cat /reports/visits-*.log' | jq -r .report | jq .   # read
+docker compose exec server sh -c 'cat /reports/visits*.log' | python3 -I deploy/visit_devices.py   # readers' visits by system and engine
 ```
+
+The second counts visits, not readers (a report carries no reader's id): [`../docs/app/evidence/readers-devices.md`](../docs/app/evidence/readers-devices.md) §Our own readers says what it can and cannot tell.
 
 A day's file is closed at midnight UTC and never written again; nothing removes one. **`visits.log`**, nginx's before the change
 (lines of the same shape, `at` written `+00:00`), stays where it was, never opened by the server: read it with the day files.
