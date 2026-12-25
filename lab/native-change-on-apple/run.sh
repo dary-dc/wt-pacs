@@ -26,7 +26,7 @@ sudo ifconfig feth0 inet 10.78.0.2/24 up
 sudo ifconfig feth1 inet 10.78.1.2/24 up
 {
   sw_vers; uname -m
-  ifconfig lo0 feth0 feth1
+  for i in lo0 feth0 feth1; do ifconfig "$i"; done
   route -n get "$SERVER" | grep -E 'interface|destination'
   python3 -c "
 import socket
