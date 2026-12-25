@@ -55,7 +55,7 @@ against a stop). **Measured, on the way:** a first fix that forgot deliveries at
 on r150 BURST (frame 16, written again 76 ms after it landed: a want that crossed its acknowledgement, the one fast case
 of the last trial too, r150 round 2, 70 ms); one that read the open frames when the want came wrote none on either link
 but would pass over a frame the page stopped (rows [`rows/walk-crossing.jsonl`](../../../lab/want-message/rows/walk-crossing.jsonl),
-one visit each). At the fix: FIXED_RESULT (rows [`rows/walk-fixed.jsonl`](../../../lab/want-message/rows/walk-fixed.jsonl)).
+one visit each). At the fix: 0 frames written twice and no step failed in 8 visits, BURST and RETURN on r40 and r150, 2 rounds, arm I only (rows [`rows/walk-fixed.jsonl`](../../../lab/want-message/rows/walk-fixed.jsonl)).
 **Left, theory:** a page that drops a landed frame it no longer names and names it again more than a round trip later is
 served again (right); within one, it is owed a frame the server passes over: §6's re-send rule of `protocol-metrics.md`
 is its rescue, not built; the trial counts it as a frame owed and never landed.
