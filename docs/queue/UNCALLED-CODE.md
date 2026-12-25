@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:02 UTC
-heartbeat: 2026-12-25 16:05 UTC
+heartbeat: 2026-12-25 16:07 UTC
 by: EuNFYfr1
-outputs: claude/uncalled-code, 3343e0203
+outputs: claude/uncalled-code, 12dbeed1a
 
 ## Resume
 
+2026-12-25 16:07 UTC: steps 1-2 at 12dbeed1a on claude/uncalled-code (valueAt gone; the two Default impls cfg(test)); next step 3: client/paint/painter.js + painter-worker.js to lab/ with paint/check.html and lab/paint-reuse; then format.rs:104, gate, draft PR into claude/release-v0
 2026-12-25 16:05 UTC: step 1 (valueAt gone) at 3343e0203 on claude/uncalled-code; next step 2: TransportTuning/AdmissionLimits Default under cfg(test); then painter to lab/, format.rs:104, gate, draft PR into claude/release-v0
 2026-12-25 16:02 UTC: claimed. Next: the brief.
 
