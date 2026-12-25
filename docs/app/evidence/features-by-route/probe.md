@@ -151,3 +151,76 @@ use. Two things remain unknown: whether an iPhone app's web view can use our fas
 test server but then gave up, while Android and Chrome used the same server fine; the next step is to try it against
 our real server), and anything on iOS 27, which GitHub's machines do not have yet. Nothing here says how fast a phone
 is; that needs a real phone.
+
+## Protocol 2, WebTransport in WKWebView against the product's server: pre-registered 2026-12-25 02:00 UTC
+
+*By the session that builds and runs it, before any counted run; its commit is cited in the result. Behaviour only, as
+the first protocol: nothing from it is an iPhone's time.*
+
+**Decides** n12 on iOS (§6 item 3): whether the page's own WebTransport opens and carries a series in WKWebView on
+iOS 26.5, from I-app's scheme and from I-net, Safari as the control. If the product's server is refused there too, the
+error and the server's log are the result. Each outcome and what it leads to:
+
+* the product's server **ready** and carrying in I-app: n12 answered *yes* on iOS 26.5 for the product (with how many
+  frames arrive), and the first run's refusal belongs to the stand-in server;
+* the product's server **refused** as the stand-in was: n12 answered *no* on iOS 26.5 with wtransport 0.7.2, and a fix
+  row for what the client's SETTINGS (below) show the server lacks is appended with its review;
+* I-app and I-net **differ**: the app scheme's origin is the cause, and n12 is *yes* for I-net only.
+
+**Sources** (read 2026-12-25, quoted verbatim). WebKit, `Source/WebKit/NetworkProcess/webtransport/cocoa/
+NetworkTransportSessionCocoa.mm` at `WebKit-7624.5.3.10.4` (`0eba3b386945`), read before the run to find the code; the
+run records the 26.5 runtime's `WebKit.framework` version and the result re-quotes the tag that matches it. The
+session is a Network.framework group, `nw_parameters_create_webtransport_http(configureWebTransport, configureTLS,
+configureQUIC, configureTCP)` (258); WebKit sets the client's options only: "nw_webtransport_options_set_is_datagram(options,
+true);" (211), "nw_webtransport_options_add_connect_request_header(options, "wt-available-protocols",
+protocols.utf8().data());" (219), "nw_quic_set_max_datagram_frame_size(options,
+std::numeric_limits<uint16_t>::max());" (253). No SETTINGS identifier is in WebKit: what the client asks of the
+server's SETTINGS is decided in Network.framework, closed source (**not readable**).
+
+The drafts (IETF, `draft-ietf-webtrans-http3`). -07 (June 2023) §3.1: "both the client and the server MUST send a
+SETTINGS_WEBTRANSPORT_MAX_SESSIONS value greater than "0" in their SETTINGS frame." and "The client MUST NOT send a
+WebTransport request until it has received the setting indicating WebTransport support from the server."; its value
+"0xc671706a" (-07 to -12). -14 (October 2025): "Clients MUST NOT attempt to establish WebTransport sessions until they
+have received the setting indicating WebTransport support from the server.", SETTINGS_WT_MAX_SESSIONS "0x14e9cd29"
+(-13, -14). -15 (March 2026): "servers supporting WebTransport over HTTP/3 send: *  A SETTINGS_WT_ENABLED setting with
+a value greater than "0"", "0x2c7cf000". The `WT-Available-Protocols` header WebKit sends is named from -12 on (*source*:
+0 mentions in -02, -07, -09; 5 or more in -12 to -15).
+
+The servers. aioquic 1.2.0 (`h3/connection.py` 659–667) sends `ENABLE_CONNECT_PROTOCOL: 1` and, with WebTransport on,
+"settings[Setting.H3_DATAGRAM] = 1" and "settings[Setting.ENABLE_WEBTRANSPORT] = 1" (0x2B603742, draft -02): no
+max-sessions or enabled setting of any draft. wtransport 0.7.2 (`driver/streams/settings.rs` 27–30, the product's)
+sends ".enable_connect_protocol()", ".enable_webtransport()", ".enable_h3_datagrams()",
+".webtransport_max_sessions(VarInt::from_u32(1))", the last being "0xc671_706a" (`wtransport-proto` 0.7.2
+`settings.rs` 248): -07 to -12's identifier, not -13's or -15's.
+
+**Theory.** Network.framework, following the drafts' rule, waits for a setting aioquic never sends and refuses the
+session before its CONNECT, which is what run 51690580765 saw. wtransport sends -07's; Safari 27.2 for macOS opened
+the product's sessions (`docs/transport/evidence/safari-session.md` §Results, *measured*), which is consistent with
+-07's being enough, on macOS's Network.framework, not iOS 26.5's.
+
+**Arms**, three servers on the Mac at `probe-host.test`, each on its own port, one certificate (`certs.sh`):
+`aioquic` (`wt_server.py` as in run 51690580765, udp 8444); `aioquic-sessions` (the same, adding
+SETTINGS_WEBTRANSPORT_MAX_SESSIONS 0xc671706a = 1, so its SETTINGS carry wtransport's identifiers, udp 8445);
+`series-server` (the product, built as `safari-session.md` §The server on macOS, udp 4433, a fixture of 32 frames of
+1 MiB, 32 MiB as the first protocol's case). Both aioquic arms log each SETTINGS identifier the client sends (hex) and
+every close, with aioquic's own log at INFO.
+
+**Routes** I-app, I-net and Safari on the iOS 26.5 runtime (iPhone 16); no iOS 27 runtime on the runner (§Protocol,
+amended). **Rounds**: three; in each, the nine route × arm loads in a seeded order (seed 20261225 + round).
+
+**The case.** On the two aioquic arms, the probe's `webTransport` case as written (with hashes, then by trust if not
+ready). On `series-server`, the product's client (`client/transport/ts/dist/session.js`, built at the run's commit):
+`TransportSession.connect` with the hash, then by trust if the dial fails; frames 0 to 31 asked one at a time, each
+SHA-256 compared with the fixture's; the first error ends the load and is recorded with the frames before it.
+
+**Predictions** (*theory*; each says what refutes it):
+
+| | prediction | refuted by |
+| --- | --- | --- |
+| P1 | `aioquic`: refused before its CONNECT, every route, as run 51690580765 | a `ready` |
+| P2 | the client's SETTINGS carry one WebTransport identifier of -07, -13 or -15; which one names the draft Network.framework speaks (the answer, no prediction of which) | none sent |
+| P3 | `aioquic-sessions`: ready and 32 MiB exact if P2's identifier is -07's; refused if it is -13's or -15's | the other |
+| P4 | `series-server`: ready, I-app as I-net as Safari; whether all 32 frames arrive is not predicted (macOS 15's Safari stalled after 7 frames, macOS 26's once in 3 after 23) | a refusal |
+
+A load the tools fail (no row, a build fault) is a setup fault, fixed and rerun, its rows kept raw and counted for
+nothing, as the first protocol's setup run.
