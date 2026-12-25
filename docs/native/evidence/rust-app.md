@@ -284,15 +284,15 @@ system after its first moves: the slider hears the touch end at 67–160 px, eve
 the slider's rectangle from the gesture (`android/Edges.java`, 15 lines of Java, and `keep_from_edges` in `lib.rs`),
 or removing the gesture (three-button navigation), makes the same drags follow to the end. Android's own `SeekBar`
 does this unasked (S6); Slint 1.19.1's slider on Android does not (no exclusion call in S4), so **a Slint app on Android
-must keep its sliders (and any horizontal drag near an edge) from the back gesture itself**, through
+must keep its sliders (and any horizontal drag near an edge) from the back gesture itself**, within the system's limit (S7: "the system will put a limit of 200dp on the vertical extent of the exclusions it takes into account"; `dumpsys window` here: "system_gesture_exclusion_limit_dp=200"; the slider's region is 126 px, 48 dp, tall), through
 `View.setSystemGestureExclusionRects`, which only Java or JNI reaches. The trial's own drag (from the left end to the
 middle over 800 ms) now moves the slice in every visit, to 23, 24 and 23 (`alter`, `deaf`, `plain`), but its check as
 corrected on `claude/rust-app-trial` (within 3 of 28, where the finger let go) is not met: the residual below.
 
-**2. A residual, in every visit: a fast drag stops short.** Five failures outside `open` are the swipes of 200 ms (to 6–15)
+**2. A residual, in every visit: a fast drag stops short.** Eight failures outside `open` (`plain` 2, `plain-three` 3, `open-three` 3; corrected 2026-12-25 from five, the rows' count) are the swipes of 200 ms (to 6–15)
 and from the thumb over 800 ms (33–38); every slow swipe and every `motionevent` arm passes there. The rows show why
 (for example `plain`, from the thumb over 200 ms): moves to 120 and 180 px each paint a frame on the window's thread
-(140–143 ms on SwiftShader; 474 paints in the four visits, 109–292 ms, median 138), and the next thing the slider
+(140–143 ms on SwiftShader; 470 paints from each visit's first arm to its last, 109–292 ms, median 138 (corrected 2026-12-25 from 474, which the rows do not give)), and the next thing the slider
 hears is the release at 789 px; the moves between were not delivered to it, and Slint's slider takes no value from a
 release ("if (event.kind == PointerEventKind.up) { ... return; }", S5). So it is ours (the paint holds the window's
 thread for longer than a fast drag lasts) and the toolkit's (the release's position is dropped, where Android's
@@ -315,8 +315,24 @@ same fixtures. **The trial's checks:** the `plain` visit passes every one, its d
 (`plain-three`) pass, and every failure is a swipe of 200 or 800 ms (6–38): the residual, as before. Under
 three-button navigation with the slider open, 10 of 15, the same fast swipes. The `open` visit under gesture
 navigation is not read: its arms ran before the window was upright again after the rotation (pointers up to 1 779 px),
-so its starts are not the protocol's; the runner now waits for an upright layout before the arms. Its edge and thumb
+so its starts are not the protocol's. The runner then waited for an upright window before the arms; corrected 2026-12-25: that wait passed on a layout written with the window upright and the slider still landscape (the review's run 51859517656, `open` row 88: width 1080, slider x1 2358), so it did not prevent this. §The upright wait, fixed, below. Its edge and thumb
 arms still end at 67–281 px, as in the counted run.
+
+### The upright wait, fixed (2026-12-25)
+
+**What was wrong (found by the review's run 51859517656).** After the rotation back, the app writes one layout with the
+window upright and the slider still laid out for the turned window (`open` row 88: width 1080, slider x0 42, x1 2358).
+`drags` waited for `width < height`, passed on it, then read the slider again, so the arms of two of the review's four
+visits started up to 1 188 px and ended at 1 779 px, past the slider's end at 1 038.
+
+**The fix (`lab/rust-app/android/run.sh`).** One read gives both the test and the slider: `upright_slider` prints the
+slider of a layout whose window is upright and whose slider ends inside it, and `drags` polls it; the second read is
+gone. `verdict.mjs` now prints one `arms` row per visit with drags and fails it when any arm starts or ends off the
+slider of the layout the drags leave.
+
+**The start check, checked against kept rows (measured, offline).** On the review's rows it fails `open` and
+`open-three` (every arm off, ends at 1 779) and passes `plain` and `plain-three`; on run 51851709187 it fails `open`
+alone, the visit this page set aside; on the counted run 51847393685 it passes all four.
 
 ### The drag, for the owner in plain words
 
@@ -341,3 +357,5 @@ emulator is a phone's.
   `items/input_items.rs` (`TouchArea`), `widgets/common/slider-base.slint`, `typeloader.rs` (the default style, "fluent").
 * S6: Android Developers, "Gesture navigation" (developer.android.com/develop/ui/views/touch-and-input/gestures/gesturenav),
   §Conflicts with back gestures, fetched 2026-12-25.
+* S7: Android Developers, `View` reference (developer.android.com/reference/android/view/View),
+  `setSystemGestureExclusionRects`, fetched 2026-12-25.
