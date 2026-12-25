@@ -21,12 +21,23 @@ class LeanReadTest(unittest.TestCase):
 
     def test_a_missed_visit_is_reported_not_dropped(self):
         """A load visit that timed out or never painted is a row of its own, and the https rows keep their fields."""
-        https, load = read([
+        https, load, wt = read([
             {"runtime": "r", "round": 1, "visit": "load", "result": "timeout"},
-            {"runtime": "r", "round": 1, "visit": "https", "result": {"page": {"isolated": True, "page": {"status": 200}}, "probes": ["from=page"]}},
+            {"runtime": "r", "round": 1, "visit": "https-plain", "result": {"page": {"isolated": True, "page": {"status": 200}}, "probes": ["from=page"]}},
         ])
         self.assertEqual(load[0]["phase"], "none")
         self.assertEqual((https[0]["isolated"], https[0]["probes"]), (True, ["from=page"]))
+        self.assertEqual(wt, [])
+
+    def test_webtransport_asks_by_cell(self):
+        """Round trips gather per load and size across rounds; a failed ask counts as asked, not exact, and has no time."""
+        page = {"rows": [{"round": 0, "load": "held", "size": "frame", "asks": [[30.0, 9, True], [None, 0, False, "e"]]},
+                         {"round": 1, "load": "held", "size": "frame", "asks": [[10.0, 9, True]]},
+                         {"round": 0, "load": "idle", "size": "frame", "asks": [[2.0, 9, True]]}]}
+        _, _, wt = read([{"runtime": "r", "round": 1, "visit": "wt", "result": {"page": page}}])
+        held = next(w for w in wt if w["load"] == "held")
+        self.assertEqual((held["asks"], held["exact"], held["p50_ms"], held["p95_ms"]), (3, 2, 10.0, 30.0))
+        self.assertEqual(len(wt), 2)
 
 
 if __name__ == "__main__":

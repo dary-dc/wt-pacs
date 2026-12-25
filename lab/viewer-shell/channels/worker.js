@@ -45,7 +45,7 @@ const within = (ms, promise, late) => Promise.race([promise, new Promise((r) => 
 // A side worker's port: its `ready` settles the promise; its collected arrivals are moved onto this worker's clock.
 function side(port, via) {
   sides.push(port);
-  return within(5000, new Promise((resolve) => {
+  return within(15000, new Promise((resolve) => {
     port.onmessage = (m) => {
       if (m.data.ready) return resolve(m.data);
       const shift = m.data.timeOrigin - performance.timeOrigin;
@@ -53,7 +53,7 @@ function side(port, via) {
       errors.push(...m.data.errors);
       port.collected();
     };
-  }), { ready: via, error: 'no answer in 5 s' });
+  }), { ready: via, error: 'no answer in 15 s' });
 }
 
 function sideWorkers(shared) {

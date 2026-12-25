@@ -9,12 +9,24 @@ async function reach(from) {
   }
 }
 
-if (typeof document === 'undefined') {
+if ('onconnect' in self) {
+  self.onconnect = (e) => reach('shared').then((r) => e.ports[0].postMessage(r));
+} else if (typeof document === 'undefined') {
   reach('worker').then((r) => postMessage(r));
 } else {
   const worker = new Worker('https.js');
   const fromWorker = new Promise((resolve) => (worker.onmessage = (e) => resolve(e.data)));
-  Promise.all([reach('page'), fromWorker]).then(([page, inWorker]) => {
-    globalThis.__https = JSON.stringify({ isolated: globalThis.crossOriginIsolated, sharedArrayBuffer: typeof SharedArrayBuffer, page, worker: inWorker, userAgent: navigator.userAgent });
+  const fromShared = new Promise((resolve) => {
+    try {
+      const shared = new SharedWorker('https.js');
+      shared.onerror = (e) => resolve({ error: `error event: ${e.message ?? e.type}` });
+      shared.port.onmessage = (e) => resolve(e.data);
+    } catch (err) {
+      resolve({ error: String(err) });
+    }
+    setTimeout(() => resolve({ error: 'no answer in 10 s' }), 10000);
+  });
+  Promise.all([reach('page'), fromWorker, fromShared]).then(([page, inWorker, shared]) => {
+    globalThis.__https = JSON.stringify({ isolated: globalThis.crossOriginIsolated, sharedArrayBuffer: typeof SharedArrayBuffer, page, worker: inWorker, shared, userAgent: navigator.userAgent });
   });
 }

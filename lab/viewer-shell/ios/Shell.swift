@@ -1,5 +1,5 @@
 // The product's viewer page in a WKWebView, served from the app's own scheme: docs/native/evidence/viewer-in-app-shell.md.
-// Launched with `--page <path?query> --visit check|return|channels|load|https` (Channels.swift; load and https:
+// Launched with `--page <path?query> --visit check|return|channels|load|https|wt` (Channels.swift; load and https:
 // docs/app/evidence/leanest-link-on-the-iphone.md), or `--url` for a page not on the scheme; writes Documents/<visit>.json.
 import Security
 import UIKit
@@ -158,7 +158,7 @@ final class Shell: NSObject, WKNavigationDelegate {
   }
 
   func start(in window: UIWindow) {
-    for v in ["check", "before", "return", "channels", "load", "https"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
+    for v in ["check", "before", "return", "channels", "load", "https", "wt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(v + ".json")) }
     let config = WKWebViewConfiguration()
     config.setURLSchemeHandler(AppScheme(), forURLScheme: "viewer")
     webView = WKWebView(frame: window.bounds, configuration: config)
@@ -184,7 +184,7 @@ final class Shell: NSObject, WKNavigationDelegate {
     case "channels": Channels(webView, note: note).start()
     case "check": poll()
     case "load": load()
-    case "https": Channels.whenSet(webView, "__https") { page in write("https", ["page": page, "probes": Shell.probes, "native": self.native]) }
+    case "https", "wt": Channels.whenSet(webView, "__" + visit) { page in write(self.visit, ["page": page, "probes": Shell.probes, "native": self.native]) }
     default: if before == nil { drive() }
     }
   }

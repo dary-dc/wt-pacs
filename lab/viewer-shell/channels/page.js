@@ -65,10 +65,14 @@ globalThis.channelsLean = async () => {
   let shared = null;
   let sharedError = null;
   try {
-    shared = new SharedWorker('side.js').port;
+    const worker = new SharedWorker('side.js');
+    worker.onerror = (e) => (sharedError = `error event: ${e.message ?? e.type}`);
+    shared = worker.port;
   } catch (err) {
     sharedError = String(err);
   }
-  const lean = { serviceWorker: await serviceWorkerProbe(), sharedError, crossOriginIsolated: globalThis.crossOriginIsolated };
+  const serviceWorker = await serviceWorkerProbe();
+  await new Promise((r) => setTimeout(r, 2000));
+  const lean = { serviceWorker, sharedError, crossOriginIsolated: globalThis.crossOriginIsolated };
   worker.postMessage({ lean }, shared ? [shared] : []);
 };

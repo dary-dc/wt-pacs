@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# The visits of docs/app/evidence/leanest-link-on-the-iphone.md on each simulator runtime: the lean channels visit once,
-# then ROUNDS rounds of the https visit and the load visit; rows to OUT/rows.jsonl, the channels to OUT/ios-lean-<runtime>.json.
-#   lab/viewer-shell/ios/lean.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode; as run.sh needs, and HOST in
-#   /etc/hosts naming this machine's address
+# The visits of docs/app/evidence/leanest-link-on-the-iphone.md on each simulator runtime: the lean channels visit and the
+# WebTransport visit once, then ROUNDS rounds of the https visit and the load visit; rows to OUT/rows.jsonl, the channels
+# to OUT/ios-lean-<runtime>.json.
+#   lab/viewer-shell/ios/lean.sh SERIES.sbnd METADATA.json RUNTIME...   macOS with Xcode; as run.sh needs, HOST in
+#   /etc/hosts naming this machine's address, and PYTHON= a Python with aioquic 1.2.0; SETUP=1 leaves the channels visit out
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
@@ -13,6 +14,7 @@ OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-3}"
 HOST="${HOST:-probe-host.test}"
 HTTPS_PORT=8443
+WT_PORT=8444
 BUNDLE=net.wtpacs.viewershell
 export LINK=scheme
 : >"$OUT/rows.jsonl"
@@ -37,6 +39,8 @@ printf 'subjectAltName=DNS:%s\nextendedKeyUsage=serverAuth\nkeyUsage=critical,di
 "${OPENSSL:-openssl}" x509 -in "$BUILD/ca.pem" -outform der -out "$BUILD/ca.der"
 python3 -I "$ROOT/lab/devices/ios-shell-probe/serve.py" "$CHANNELS" "$BUILD/host.pem" "$BUILD/host.key" "$HTTPS_PORT" \
   >"$OUT/host/https.log" 2>&1 &
+SERVED+=($!)
+"${PYTHON:-python3}" "$ROOT/lab/devices/features-probe/wt_server.py" "$BUILD/host.pem" "$BUILD/host.key" "$WT_PORT" >"$OUT/host/wt.log" 2>&1 &
 SERVED+=($!)
 
 app="$BUILD/Shell.app"
@@ -89,15 +93,19 @@ row() {
 
 for k in "${!RUNTIMES[@]}"; do
   d=${DEVICES[$k]} r=${RUNTIMES[$k]}
-  visit "$d" channels channels 1800 --page /channels/index.html >"$OUT/ios-lean-$r.json"
-  echo "$r channels: $(wc -c <"$OUT/ios-lean-$r.json") B"
+  if [[ -z ${SETUP:-} ]]; then
+    visit "$d" channels channels 1800 --page /channels/index.html >"$OUT/ios-lean-$r.json"
+    echo "$r channels: $(wc -c <"$OUT/ios-lean-$r.json") B"
+  fi
+  row "$r" 1 wt - "$(visit "$d" wt wt 900 --url "https://$HOST:$HTTPS_PORT/wt.html?wt=https://$HOST:$WT_PORT/wt")"
 done
 
 for round in $(seq "$ROUNDS"); do
   for k in "${!RUNTIMES[@]}"; do
     d=${DEVICES[$k]} r=${RUNTIMES[$k]}
     order=$(python3 -I -c 'import random, sys; p = ["idle", "wheel", "slider"]; random.Random(20261225 + int(sys.argv[1])).shuffle(p); print(",".join(p))' "$round$k")
-    row "$r" "$round" https - "$(visit "$d" https https 60 --url "https://$HOST:$HTTPS_PORT/iso/https.html")"
+    row "$r" "$round" https-isolated - "$(visit "$d" https https 60 --url "https://$HOST:$HTTPS_PORT/iso/https.html")"
+    row "$r" "$round" https-plain - "$(visit "$d" https https 60 --url "https://$HOST:$HTTPS_PORT/https.html")"
     row "$r" "$round" load "$order" "$(visit "$d" load load 240 --page "/client/viewer/index.html?preset=on-demand" --order "$order")"
   done
 done

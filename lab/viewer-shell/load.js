@@ -34,6 +34,8 @@
   const round = (ms) => Math.round(ms * 100) / 100;
   // Every turn's count, and each gap over LONG_MS kept whole: the turns between are the loop's own, a few µs each.
   const LONG_MS = 4;
+  // Before each phase, so the last one's asks and paints have landed.
+  const SETTLE_MS = 4000;
 
   async function phase(name, act, ms) {
     const shown = new Set();
@@ -58,9 +60,11 @@
       wheel: (k) => wheel(Math.floor(k / n) % 2 ? 100 : -100),
       slider: (k) => slider(Math.floor(k / n) % 2 ? n - 1 - (k % n) : k % n),
     };
-    await sleep(3000);
     const phases = [];
-    for (const name of order) phases.push(await phase(name, acts[name], 5000));
+    for (const name of order) {
+      await sleep(SETTLE_MS);
+      phases.push(await phase(name, acts[name], 5000));
+    }
     return { painted: true, n, firstMs, phases, status: document.getElementById("status").textContent };
   };
 })();
