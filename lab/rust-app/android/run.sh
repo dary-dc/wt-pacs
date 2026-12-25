@@ -17,6 +17,8 @@ adb install -r "$APK" >/dev/null
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put system accelerometer_rotation 0
 
+# The emulator's own "System UI isn't responding" dialog took the first visit's swipe in the first run.
+calm() { adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true; }
 app_file() { adb exec-out run-as "$PKG" cat "files/$1" 2>/dev/null; }
 rows() { app_file rows.json; }
 # A Python test of the rows, polled until it holds or SECONDS pass.
@@ -31,6 +33,8 @@ until_rows() {
 keep() {
   local dir=$1/$2
   mkdir -p "$dir"
+  calm
+  sleep 1
   adb exec-out screencap -p >"$dir/screen.png"
   for f in rows.json last.rgba last.samples error.txt; do app_file "$f" >"$dir/$f" || rm -f "$dir/$f"; done
   [[ -s $dir/error.txt ]] || rm -f "$dir/error.txt"
@@ -59,6 +63,7 @@ visit() {
     echo "not every frame within 300 s" >>"$dir/timeout.txt"
   keep "$dir" fill
 
+  calm
   read -r x0 x1 y < <(slider)
   adb shell input swipe $((x0 + 8)) "$y" $(((x0 + x1) / 2)) "$y" 800
   sleep 4
@@ -87,6 +92,8 @@ visit() {
   echo "$name: $(head -c 200 "$dir/network/rows.json" 2>/dev/null || echo none)"
 }
 
-visit plain '{}'
+sleep 60
+calm
 visit alter '{"alter": true}'
 visit deaf '{"deaf": true}'
+visit plain '{}'

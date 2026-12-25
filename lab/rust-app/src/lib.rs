@@ -125,8 +125,13 @@ pub fn run(files: PathBuf) -> Result<()> {
         if let Err(e) = repaint(&ui, &core, &painter, &mut s, &layout) {
             s.row(json!({ "error": format!("{e:#}") }), core.ms());
         }
-        own_drag(&ui, &mut s, &layout, core.ms());
+        let press = own_drag(&mut s, &layout, core.ms());
         s.save(layout);
+        drop(s);
+        // Slint calls `moved` from inside dispatch_event, which borrows the state again.
+        for event in press {
+            ui.window().dispatch_event(event);
+        }
     });
     ui.run()?;
     Ok(())
@@ -152,6 +157,9 @@ fn place(ui: &Viewer) -> Value {
 /// The shown frame painted again when it, or the frame's side, changed and the store holds it.
 fn repaint(ui: &Viewer, core: &viewer::Viewer, painter: &Painter, s: &mut State, layout: &Value) -> Result<()> {
     let side = layout["side"].as_u64().unwrap_or(1) as u32;
+    if side < 2 {
+        return Ok(());
+    }
     let plan = core.plan.lock().unwrap();
     let index = plan.current;
     if s.painted == Some((index, side)) {
@@ -180,30 +188,31 @@ fn repaint(ui: &Viewer, core: &viewer::Viewer, painter: &Painter, s: &mut State,
     Ok(())
 }
 
-/// Where no touch can be sent from outside, the slider is pressed at 60 % through Slint's own events.
-fn own_drag(ui: &Viewer, s: &mut State, layout: &Value, at: f64) {
-    let (Some(after), Some(first)) = (s.visit.own_drag_after, s.first_paint) else { return };
+/// Where no touch can be sent from outside, a press on the slider at 60 %, as Slint's own events.
+fn own_drag(s: &mut State, layout: &Value, at: f64) -> Vec<slint::platform::WindowEvent> {
+    use slint::platform::WindowEvent::{PointerMoved, PointerPressed, PointerReleased};
+    let (Some(after), Some(first)) = (s.visit.own_drag_after, s.first_paint) else { return vec![] };
     if s.touched || first.elapsed().as_secs_f64() < after {
-        return;
+        return vec![];
     }
     s.touched = true;
     let slider = &layout["slider"];
     let scale = layout["scale"].as_f64().unwrap_or(1.0) as f32;
     let px = |k: &str| slider[k].as_f64().unwrap_or(0.0) as f32 / scale;
     let (x0, x1, y) = (px("x0"), px("x1"), px("y"));
-    let window = ui.window();
-    let button = slint::platform::PointerEventButton::Left;
-    use slint::platform::WindowEvent::{PointerMoved, PointerPressed, PointerReleased};
     let at_x = |f: f32| slint::LogicalPosition::new(x0 + (x1 - x0) * f, y);
-    window.dispatch_event(PointerMoved { position: at_x(0.1) });
-    window.dispatch_event(PointerPressed { position: at_x(0.1), button });
-    window.dispatch_event(PointerMoved { position: at_x(0.6) });
-    window.dispatch_event(PointerReleased { position: at_x(0.6), button });
+    let button = slint::platform::PointerEventButton::Left;
     s.row(json!({ "ownDrag": [x0, x1, y] }), at);
+    vec![
+        PointerMoved { position: at_x(0.1) },
+        PointerPressed { position: at_x(0.1), button },
+        PointerMoved { position: at_x(0.6) },
+        PointerReleased { position: at_x(0.6), button },
+    ]
 }
 
 /// `client/view/controller.js`'s `display` at full depth: the metadata's window, else the frame's decoded range;
-/// fitted to the square. As JSON for `client/paint/reference.js`, and as the painter takes it.
+/// 1:1 with the samples, centred in the square. As JSON for `client/paint/reference.js`, and as the painter takes it.
 fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) -> Result<(Value, Display)> {
     let rescale = meta.get("rescale").cloned().unwrap_or(json!({ "slope": 1, "intercept": 0 }));
     let (slope, intercept) = (rescale["slope"].as_f64().unwrap_or(1.0), rescale["intercept"].as_f64().unwrap_or(0.0));
@@ -223,7 +232,7 @@ fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) ->
     let json = json!({
         "photometric": photometric, "rescale": rescale, "invert": false,
         "voi": { "center": center, "width": width, "function": function },
-        "view": { "fit": true, "zoom": 1, "panX": 0, "panY": 0, "rotate": 0, "flipH": false, "flipV": false },
+        "view": { "fit": false, "zoom": 1, "panX": 0, "panY": 0, "rotate": 0, "flipH": false, "flipV": false },
     });
     let display = Display {
         photometric: match photometric.as_str() {
@@ -243,7 +252,7 @@ fn display_of(meta: &Value, shape: &viewer::Shape, range: Option<(i64, i64)>) ->
                 _ => Function::Linear,
             },
         }),
-        view: View { fit: true, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
+        view: View { fit: false, zoom: 1.0, pan_x: 0.0, pan_y: 0.0, rotate: 0, flip_h: false, flip_v: false },
     };
     Ok((json, display))
 }
