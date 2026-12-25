@@ -321,7 +321,7 @@ P1 is read by [`on_dial.py`](redial-after-a-drop/on_dial.py) from `tries.jsonl`;
 
 *The dry run* (run 51846442734 at `969e91bcf`, `ROUNDS: 1`, the tools' check, not counted; rows in
 [`redial-after-a-drop/2026-12-25-page-dials-dry-1/`](redial-after-a-drop/2026-12-25-page-dials-dry-1/), the 16 MB
-logcat left in the artifact): two tries, none void, both *on the dial*; the read re-dialled twice, once at the return.
+logcat and the emulator's log left in the artifact): two tries, none void, both *on the dial*; the read re-dialled twice, once at the return.
 §6 unchanged.
 
 ## For the owner, in plain words
