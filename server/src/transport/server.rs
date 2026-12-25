@@ -55,9 +55,6 @@ pub struct ServeConfig {
     pub tuning: TransportTuning,
     #[command(flatten)]
     pub admission: AdmissionLimits,
-    /// Honour `?ask=fill:A-B` in the session URL; `--opening-ask false` turns it off. docs/ARCHITECTURE.md
-    #[arg(long, default_value_t = true, num_args = 0..=1, default_missing_value = "true", action = clap::ArgAction::Set)]
-    pub opening_ask: bool,
     /// Also serve the same envelopes over a WebSocket, TCP on `--port`. docs/WIRE.md §The WebSocket mapping
     #[arg(long, default_value_t = false)]
     pub websocket: bool,
@@ -178,7 +175,6 @@ pub(super) struct Sessions {
     pub(super) series: Series,
     pub(super) admission: Admission,
     read_mode: ReadMode,
-    pub(super) opening_ask: bool,
     pub(super) origins: Origins,
     pub(super) reports: Option<Reports>,
     pub(super) websocket_behind_proxy: bool,
@@ -199,7 +195,6 @@ impl Sessions {
             series,
             admission: Admission::new(config.admission),
             read_mode,
-            opening_ask: config.opening_ask,
             origins: Origins::new(&config.allow_origins),
             reports: config.reports.clone().map(Reports::new),
             websocket_behind_proxy: config.websocket_behind_proxy,
@@ -392,7 +387,7 @@ async fn handle_incoming(incoming: quinn::Incoming, sessions: Sessions) -> Resul
     };
     // Read before the first frame: the whole point of an opening ask is to serve behind the accept
     // rather than behind the client's control stream. `docs/ARCHITECTURE.md`.
-    let opening = sessions.opening_ask.then(|| parse_opening_ask(&url, store.frame_count())).flatten();
+    let opening = parse_opening_ask(&url, store.frame_count());
 
     #[cfg(feature = "telemetry")]
     tokio::spawn(crate::record::path::run(connection.quic_connection().clone()));
@@ -625,7 +620,7 @@ mod tests {
             Self { dir, series, cert_pem, key_pem, cert_hash, port: free_port_for_both() }
         }
 
-        /// A server on loopback `port`: shared streams, every lab flag off, no opening ask.
+        /// A server on loopback `port`: shared streams, every lab flag off.
         fn config(&self) -> ServeConfig {
             ServeConfig {
                 wt_port: self.port,
@@ -636,7 +631,6 @@ mod tests {
                 bind: Some(IpAddr::V4(std::net::Ipv4Addr::LOCALHOST)),
                 tuning: TransportTuning::default(),
                 admission: AdmissionLimits::default(),
-                opening_ask: false,
                 websocket: false,
                 reports: None,
                 websocket_behind_proxy: false,
@@ -659,7 +653,7 @@ mod tests {
         }
 
         fn rooted(&self) -> ServeConfig {
-            ServeConfig { series_path: None, root: Some(self.root()), opening_ask: true, ..self.config() }
+            ServeConfig { series_path: None, root: Some(self.root()), ..self.config() }
         }
 
         /// Under `--root`, `TOMG/TOMG` this fixture's `n` view frames and `TOMG/EXAC` `m` exact ones, its entry `i`
@@ -863,13 +857,12 @@ mod tests {
         connection.open_bi().await.expect("open bi").await.expect("bi ready")
     }
 
-    /// Shared streams, no opening ask, nothing recorded.
+    /// Shared streams, nothing recorded.
     fn plain_sessions(series: &Path) -> Sessions {
         Sessions {
             series: Series::One(Arc::new(FrameStore::open(series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: false,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
@@ -1985,7 +1978,7 @@ mod tests {
     async fn an_opening_ask_is_served_behind_the_accept() {
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
-            let server = tokio::spawn(run_server(ServeConfig { opening_ask: true, ..fx.config() }));
+            let server = tokio::spawn(run_server(fx.config()));
             let connection = dial(fx.port, fx.cert_hash, query).await;
 
             // No control stream is opened: the frame must arrive on the URL ask alone.
@@ -2037,7 +2030,6 @@ mod tests {
         for (query, want) in [("?ask=fill:3-3", Some(3u32)), ("?ask=fill:99-99", None)] {
             let fx = Fixture::new(6);
             let server = tokio::spawn(run_server(ServeConfig {
-                opening_ask: true,
                 websocket: true,
                 ..fx.config()
             }));
@@ -2154,7 +2146,6 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: true,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,
@@ -2285,7 +2276,6 @@ mod tests {
             series: Series::One(Arc::new(FrameStore::open(&fx.series).expect("open store"))),
             admission: Admission::new(AdmissionLimits::default()),
             read_mode: ReadMode::Auto,
-            opening_ask: true,
             origins: Origins::SameHost,
             reports: None,
             websocket_behind_proxy: false,

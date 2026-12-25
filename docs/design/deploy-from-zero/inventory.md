@@ -294,7 +294,7 @@ unused (template:62).
   page comes from `server/dev-server.py` (199 lines), not the Rust server (README.md:3-5).
 
 Settings: CLI only, through clap (`ServeConfig`, server.rs:36-71): `--port` (4433), `--series` | `--root`, `--cert-pem`,
-`--key-pem` (defaults under server/dev-cert), `--bind`, tuning and admission groups, `--opening-ask`, `--websocket`,
+`--key-pem` (defaults under server/dev-cert), `--bind`, tuning and admission groups, `--websocket` (`--opening-ask` removed 2026-12-25),
 `--raw-quic`, `--allow-origin`. Environment: `RUST_LOG` through `EnvFilter` (main.rs:15), `WTPACS_READ_PATH`
 (server.rs:185); no `env =` on any flag. The container's environment (`SERIES`, `WT_URL`, `WS_URL`, `RESTART_AFTER`,
 `CLIENT`, `EVERY_SERIES`) is read by server-start.sh:6, which turns it into flags and the transport file. The certificate

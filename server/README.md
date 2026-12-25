@@ -18,7 +18,7 @@ run_server         load the TLS identity, print its SHA-256 for the client to pi
    │               --root:   SeriesTree::new — nothing opened until a session names a series
    │               banner::print (wt_url=, cert_sha256=, frames= or root=, read_fast_path=, transport=, …);
    │                 wt_url and ws_url name --bind's address when it is a specific one, else 127.0.0.1
-   │               Sessions::new { series, read_mode, mode, opening_ask, lab },
+   │               Sessions::new { series, read_mode, mode, lab },
    │                 warning for each lab lever that is on
    ├─▶ WebSocket accept loop (its own task)   one task per TCP connection
    └─▶ QUIC accept loop                       one task per session

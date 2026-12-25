@@ -91,14 +91,6 @@ mod tests {
         assert!(args(&["--root", "r", "--force-pool-reads"]).is_err(), "a per-series flag parsed under --root");
     }
 
-    /// The opening ask is on unless turned off, and the bare flag the lab scripts pass still parses.
-    #[test]
-    fn the_opening_ask_is_on_by_default_with_a_way_off() {
-        assert!(parse(&[]).opening_ask);
-        assert!(parse(&["--opening-ask"]).opening_ask);
-        assert!(!parse(&["--opening-ask", "false"]).opening_ask);
-    }
-
     /// `TransportTuning::default()` is what the server runs with when no transport flag is given.
     #[test]
     fn no_transport_flag_parses_to_the_default_tuning() {

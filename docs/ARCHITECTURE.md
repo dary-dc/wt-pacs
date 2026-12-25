@@ -1507,8 +1507,8 @@ refuse on and dropped it (`an_opening_ask_is_served_behind_the_accept`).
 rounds a variant at 40, 80 and 160 ms, interleaved, against a ±0.2 spread on milestones it does not touch:
 41 ms at 40, 178 at 160. Re-run 2026-10-02 (PUSH), 14 rounds Williams-ordered: −1.06 at 1×, **−1.52 at
 4×**, and −1.9 / −1.8 with the URL inlined ([`../lab/page-open/README.md`](../lab/page-open/README.md) §The push in a browser, at 4×). **On by default** since 2026-10-02 (a measured win with no cell against it):
-`--opening-ask false` on the server turns it off; the client always sends it (its `openingAsk: false` was removed
-2026-12-01), so a client gets no opening fill from a server run with the flag off. A dial that carries a fill
+the client always sends it (its `openingAsk: false` was removed 2026-12-01) and the server always reads it (*corrected
+2026-12-25*: `--opening-ask false`, which turned it off and which nothing passed, was removed). A dial that carries a fill
 arms the silence watch as it opens (fixed 2026-12-01: a re-dial carrying the remainder was never judged silent). The URL carries one contiguous run, and no
 host but this box's relay has served it. Both clients carry it, the WASM one since row 265
 (2026-10-16; until then its downloader adapter asked the opening fill on the control stream). Two clauses hold it (honoured and optional; a
@@ -1929,7 +1929,7 @@ The frame path, the store and the planner are untouched; the wire mapping is [`W
   (headless Chromium, debug and release server, 200 ms apart): with the round trip near zero the
   handshakes' work decides. On a link TCP + TLS + upgrade is three round trips against QUIC's 2.1, so
   QUIC should win by one — not measured.
-* **WSA, the opening ask on the upgrade** (2026-10-02): with `--opening-ask` the server reads `?ask=` from
+* **WSA, the opening ask on the upgrade** (2026-10-02): the server reads `?ask=` from
   the upgrade's URL and serves it right behind the 101; `ws-session.ts` puts an opening fill there.
   **−1.03 to −1.09 round trips to the first frame**, every paired round: −43.6 ms at 40 (7/7), −83.8
   at 80 (10/10), −164.3 at 160 (7/7), the fill's end the same. The opening ask taken from the upgrade, for

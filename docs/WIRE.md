@@ -243,7 +243,7 @@ host. Fixtures, saturation and every cell: [`client/evidence/ask-during-a-fill.m
 
 ## The opening ask
 
-On by default; `series-server --opening-ask false` turns it off. The session URL may carry
+Always read (`--opening-ask false`, which turned it off, removed 2026-12-25). The session URL may carry
 `?ask=fill:A-B`, which the server reads before accepting the session and serves
 at once, behind the accept rather than behind the control stream. A malformed or out-of-range
 value is ignored and the session proceeds as without it, so an opening ask is never refused (this
@@ -416,7 +416,7 @@ frame path, the store and the planner are the QUIC path's; one process serves bo
 | media | uni streams, one envelope per frame | binary messages whose bytes, joined, are the frames' envelopes in send order: the 8-byte head, then the codestream split every 64 KiB — the grain at which a browser, which hands a message over only whole, sees a frame's bytes move |
 | refusals | the control stream | a text message, through the same writer as the frames |
 | media streams | one uni a frame, asks ranked first | one ordered stream |
-| opening ask | `?ask=` with `--opening-ask` | the same `?ask=` on the upgrade's URL, with the same flag: served right behind the 101 |
+| opening ask | `?ask=` | the same `?ask=` on the upgrade's URL: served right behind the 101 |
 
 A binary message from the client, or any message or frame over 64 KiB (`MAX_FOD_LEN`), ends the
 session; an over-long frame ends it at its header, before its payload is buffered. *Corrected 2026-10-16:* this

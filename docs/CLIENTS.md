@@ -735,10 +735,10 @@ Each item below is the owner's to decide, and is tracked here.
 * **The WASM client as a product client** — the shape (selected by configuration, no fallback) and rows 3–4 of
   §Proposed: the WASM client as a second product client; and whether row 228's dav1d half moves.
 * **Known defects** — each found by reading the code (2026-10-16 review); *corrected 2026-10-18:*
-  * *Not a defect.* The WASM opening fill is armed on `?ask=fill:` in the URL alone, so against `--opening-ask false`
-    nothing is asked until the stall timer. The TypeScript client does exactly the same (`session.ts`, `ws-session.ts`:
+  * *Not a defect.* The WASM opening fill is armed on `?ask=fill:` in the URL alone, so against a server that ignored it
+    (`--opening-ask false`, removed 2026-12-25) nothing was asked until the stall timer. The TypeScript client does exactly the same (`session.ts`, `ws-session.ts`:
     the fill is armed, never sent), and `anOpeningFillRidesTheUrl` and the dispatch rig's *open ask* hold both clients
-    to it. A server run with `--opening-ask false` serves this client no opening fill (the consumer's `openingAsk: false`
+    to it. Since 2026-12-25 every server reads the URL's ask (the consumer's `openingAsk: false`
     was removed 2026-12-01), as [`client/README.md`](../client/README.md) says. Shown by reading and by those checks, not against a real server.
   * *Fixed 2026-10-18.* TS: an `onHead` that throws ended that media stream's reads silently at the bare `catch {}`,
     the asked frame waiting out its timeout and every frame behind it on the stream lost (over a WebSocket the whole
