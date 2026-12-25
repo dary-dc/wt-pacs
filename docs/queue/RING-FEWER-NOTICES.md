@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 21:53 UTC
-heartbeat: 2026-12-25 23:30 UTC
+heartbeat: 2026-12-25 23:34 UTC
 by: 1Asq5gwE
-outputs: claude/ring-fewer-notices ce0068619, PR 940
+outputs: claude/ring-fewer-notices ee48c6c97, PR 940, runs 51855478130 51858124745
 
 ## Resume
 
@@ -19,3 +19,14 @@ outputs: claude/ring-fewer-notices ce0068619, PR 940
 2026-12-25 21:53 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/native/evidence/ring-fewer-notices.md` on `claude/ring-fewer-notices` (draft PR 940 into `claude/app-docs-gather`, at ee48c6c97); link-ring-lean and link-total-cost merged in (ed95de972). Protocol pushed at f3acf9fd5 before the counted run 51858124745 at 93d36e816; setup run 51855478130; raw rows committed (ce0068619).
+Built: the at-notices as records in a second shared memory (the journal), a `wake` posted only when the page's reader has said it sleeps; the reader looks once more before sleeping; records carry the page's dial number, so an ended session's are given back. V8's source read: `Atomics.wait` cannot be woken from another process (futex-emulation.h at f9ea745002cc), so a message stays the waker.
+Tests: contract transport-app-journal 74/74 (the no-second-look mutant hangs its clause by name); Rust carrier 14/14; wakes.py 4/4; 10 mutants caught, one equivalent named.
+*Measured*, one ubuntu-24.04 runner, android-36 x86_64 emulator, WebView 162, dbts_a1, 1 GiB, 5 rounds, five arms interleaved, 50 visits, no miss; ratios only, runner saturation not known.
+Processor s a GiB × the local socket, decode off/on: journal 0.42/0.78, shared 0.47/0.78, port 0.60/0.87, wt 1.05/1.05. Journal posts 0.16–0.31 of shared's texts, its UI thread 0.41–1.00 of shared's.
+A frame asked alone, decode off: journal 67 ms, shared 71, port 55, ws 24, wt 20 (on: 58, 58, 65, 62, 39).
+Predictions: P1, P2 refuted; P3 held; P4 refuted decode off (the wait is the carrier's on every app link); P5 held.
+Verdict by the pre-registered rule: the second outcome, provisional: the journal replaces the per-write ring and costs under the socket, but a lone asked frame comes later through the app's carrier. CARRIER-ASK-WAIT and its review appended to find and remove that hop.
+Gate: --quick stops at prerequisites (no WASM client; nothing installed); the steps after it run by hand, green but for the 3 dead links app-docs-gather already has; CI's gate did not run (a PR not into the release). Line doc within size on a scratch merge.
+In plain words: the app now tells the page "wake up" only when the page is asleep instead of after every piece of a frame; that cut the messages to about a fifth, and the shared memory now spends well under the local socket's processor time. But a single frame asked on its own still takes about three times longer through the app's native part, on every app link; the next row hunts that delay. Until it is gone, the recommendation to use the shared memory on Android stays provisional.
