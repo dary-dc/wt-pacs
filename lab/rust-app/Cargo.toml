@@ -15,7 +15,8 @@ serde_json = { workspace = true }
 tokio = { workspace = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
-slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06", "renderer-femtovg"] }
+slint = { version = "=1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-android-activity-06"] }
+# Its Android backend draws with Skia only (i-slint-backend-android-activity's Cargo.toml), so no renderer is named.
 jni = "0.21"
 
 [target.'cfg(target_os = "ios")'.dependencies]
