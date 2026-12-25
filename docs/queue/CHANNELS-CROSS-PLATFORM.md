@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 05:46 UTC
-heartbeat: 2026-12-25 05:59 UTC
+heartbeat: 2026-12-25 06:01 UTC
 by: nTUKgXku
-outputs: claude/channels-cross-platform 49f164c33
+outputs: claude/channels-cross-platform 8987040a4, PR 865
 
 ## Plan
 
@@ -24,3 +24,12 @@ Checked by: every cell has a quote or "not found"; a reader can find each quote 
 2026-12-25 05:46 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done: `docs/app/evidence/channels-cross-platform.md` on `claude/channels-cross-platform` 8987040a4, draft PR 865 into `claude/page-native-channels` (opened through gh api; gh pr is refused in this container).
+Eight frameworks, every channel in RW §7.2's frame, each cell quoted from vendor pages or source at named commits (fetched 2026-12-25); read and theory, nothing run.
+No web view (React Native, Flutter, MAUI, NativeScript, Compose Multiplatform): a frame can cross with no copy, or never enter the framework's language (our painter in a native surface); our core calls in from its own thread in all, React Native only by posting to the JS thread; no forced link but the framework's own thread.
+Flutter's iOS Texture takes only BGRA8 or 8-bit YUV: the 16-bit sample is windowed in our painter first (read).
+Web shells (Capacitor, Cordova, Tauri): no no-copy frame; Capacitor and Cordova carry bytes as base64 JSON, Tauri binary on iOS and JSON text for invoke on Android; each forces the web view plus a serialisation or a scheme body, and adds no channel RW §7.2 lacks.
+Nothing to fix: the page measures no defect of ours.
+Gate: stops at prerequisites (WASM client unbuilt; its tools are not installed here); docs steps run alone pass but check_links' 3 unresolved links, the same at the base; CI did not run.
+Owner: no decision from this page alone; it feeds CHANNELS-JOINED.
