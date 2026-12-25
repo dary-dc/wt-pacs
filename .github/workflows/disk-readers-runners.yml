@@ -1,0 +1,50 @@
+# The asked-frame readers' forced regime on a standard x64 and arm64 runner, as written:
+# docs/disk-access/evidence/asked-frame-readers.md §Protocol. Rows leave as an artifact.
+name: disk-readers-runners
+
+on:
+  push:
+    branches: [claude/disk-readers-runners]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  forced:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    env:
+      OUT: ${{ github.workspace }}/.local/disk-readers/${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: toolchain
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+      - name: plan
+        run: |
+          mkdir -p "$OUT"
+          lab/disk-readers/run.sh --plan --out "$OUT" 2>&1 | tee "$OUT/plan.txt"
+      - name: forced misses
+        run: lab/disk-readers/run.sh --out "$OUT" 2>&1 | tee "$OUT/run.txt"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: disk-readers-${{ matrix.runner }}
+          path: |
+            ${{ env.OUT }}/*.txt
+            ${{ env.OUT }}/rows.tsv
+            ${{ env.OUT }}/logs/
+          if-no-files-found: warn
