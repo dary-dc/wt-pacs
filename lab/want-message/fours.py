@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The fours of RETURN's steps past the window, read against losses, flow control and fills.
+"""The fours of the steps past the window (frames 15 to 30), read against losses, flow control and fills.
 
-docs/transport/evidence/want-on-the-wire.md §Why today's messages land in fours: its terms and its tests.
+docs/transport/evidence/want-on-the-wire.md §Why today's messages land in fours and §Under `bbr-bound`: their terms and tests.
 
     python3 lab/want-message/fours.py lab/want-message/rows/fours.jsonl
 """
@@ -11,7 +11,7 @@ import sys
 from collections import defaultdict
 
 SLOW = 1500
-PAST = range(14, 30)  # RETURN's step k shows frame k + 1: frames 15 to 30
+PAST = range(14, 30)  # RETURN's and SCROLL's step k shows frame k + 1: frames 15 to 30
 
 
 def flights(row):
@@ -37,6 +37,14 @@ def flights(row):
     return out
 
 
+def lands_before(row, a, b):
+    first = {}
+    for f in row.get("landed") or []:
+        if f["lastByte"] and f["i"] not in first:
+            first[f["i"]] = f["lastByte"]
+    return a in first and b in first and first[a] < first[b]
+
+
 def share(n, d):
     return f"{n}/{d}" + (f" ({100 * n / d:.0f} %)" if d else "")
 
@@ -48,8 +56,8 @@ def main(path):
         if r.get("error") or not r.get("steps"):
             print(f"set aside: round {r['round']} {r['link']} {r['arm']}: {r.get('error')}")
             continue
-        groups[(r["link"], r["arm"])].append(r)
-    for (link, arm), visits in sorted(groups.items()):
+        groups[(r["link"], r.get("cell", "RETURN"), r["arm"])].append(r)
+    for (link, cell, arm), visits in sorted(groups.items()):
         slow, fours, after, gaps = [], 0, [], []
         free_overlap = free_overlap_fast = 0
         visits_with_four = 0
@@ -79,7 +87,7 @@ def main(path):
         known = [f for _, _, f in slow if f]
         asked = [f for f in known if not f["fill"]]
         with_drop = [f for f in asked if f["drops"] > 0]
-        print(f"\n{link} {arm}: {len(visits)} visits, steps past the window {16 * len(visits)}, slow {len(slow)}, "
+        print(f"\n{link} {cell} {arm}: {len(visits)} visits, steps past the window {16 * len(visits)}, slow {len(slow)}, "
               f"fours {fours} (in {visits_with_four} visits)")
         if after:
             print(f"  longest of the three after a four: median {statistics.median(after):.0f} ms; "
@@ -87,6 +95,9 @@ def main(path):
         print("  per visit: drops " + ", ".join(str(len(r["drops"])) for r in visits)
               + "; lost " + ", ".join(str((r.get("path") or {}).get("lost")) for r in visits)
               + "; congestion events " + ", ".join(str((r.get("path") or {}).get("congestion_events")) for r in visits))
+        print("  frame 15: step " + ", ".join(str(r["steps"][14]) for r in visits) + " ms; flight "
+              + ", ".join(str(flights(r).get(14, {}).get("ms")) for r in visits) + " ms; landed before 16 "
+              + ", ".join(str(lands_before(r, 15, 16)) for r in visits))
         print(f"  L: slow steps with a drop in flight {share(len(with_drop), len(asked))}")
         print(f"  F: slow steps in a drop-free flight {len(asked) - len(with_drop)}; drop-free flights with overlap >= 1 "
               f"under {SLOW} ms {share(free_overlap_fast, free_overlap)}")

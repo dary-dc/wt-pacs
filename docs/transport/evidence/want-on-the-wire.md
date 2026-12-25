@@ -383,3 +383,46 @@ the first image waits for its lost pieces to be resent, the link carries pieces 
 link, where nothing is thrown away, the images arrive one by one as intended. The test fell just short of the bar we
 set in advance for calling the pattern reproduced, so this is not yet a finding; the next run, with the server's
 gentler sending setting, would settle it.
+
+## Under `bbr-bound`: do the drops make the fours? (pre-registered 2026-12-25, by the session that runs it, before its runs)
+
+**The decision.** §Why left two causes standing for the fours on r150: **L**, the drops `bbr` makes at the relay's
+queue (then the server's controller is the cause, and `--congestion bbr-bound`, already built, removes them with no
+new code), and **F**, the browser's per-stream flow control at 150 ms (fours with no drop).
+
+* **L:** this section adds to the owner's open `bbr` against `bbr-bound` question ([`../design.md`](../design.md)
+  §Open) the fours `bbr` makes and `bbr-bound` does not; no further row (the default is the owner's).
+* **F:** a row is appended reading Chromium's per-stream receive window, and its fix row.
+
+**The arm added** (lab code only, `lab/want-message/run.mjs`): `A-bound`, today's messages unheld (A) served by a
+third `series-server`, the same binary, started with `--congestion bbr-bound` and no other flag. A and A+ as before.
+
+**Terms** as §Why's: frames 15–30's steps, a *slow step* at least 1.5 s, a *four* a slow step whose three next steps
+are each under 1.5 s, *drops* the relay's server→client drops a visit. SCROLL's steps 15–30 are read by the same terms
+(its path passes frames 15–30 one by one as RETURN's does). *The reader's frame lands first* in a visit when its step
+to frame 15 is under 1.5 s.
+
+**Gate: the fours reproduced on A under `bbr`**, by §Why's terms: a four on RETURN in at least 3 of A's 4 visits.
+The median of the longest of the three steps after a four is reported against 600 ms and does not gate. Not
+reproduced: no cause is named.
+
+**Predictions** (*theory*), on r150, each read per cell:
+
+| | `A-bound`'s drops a visit, median | `A-bound`'s fours | the reader's frame |
+| --- | --- | --- | --- |
+| **L** | under a tenth of A's | a four in at most 1 of 4 visits | lands first in at least 3 of 4 visits |
+| **F** | under a tenth of A's | a four in at least 3 of 4 visits | lands with the three after it |
+
+* **L is refuted** when `A-bound`'s drops are under a tenth of A's and it has a four in at least 3 of 4 RETURN visits.
+* **F is refuted** when `A-bound`'s drops are under a tenth of A's and it has a four in at most 1 of 4 RETURN visits.
+* **Neither is tested** when `A-bound`'s drops are not under a tenth of A's: the page says so and names no cause.
+  2 of 4 visits with a four: undecided. RETURN decides; SCROLL is reported beside it and decides nothing.
+
+**The run.** `claude/pace-in-fours-controller`, the trial's rig as written (20 Mbit/s each way, 170-packet tail-drop
+queue, no loss; the 50-frame `dbts_b1`-sized fixture; headless Chromium; `series-server` with `lab-levers`; one cloud
+container of 4 vCPUs, the servers on cores 0–2, the relay on 3). Arms A, `A-bound`, A+ interleaved by `lab/order.mjs`
+(three units: a Williams square with its mirrors, period 6, so 4 rounds are near balance, not at it), cells RETURN
+and SCROLL, link r150, 4 rounds, 24 visits: `ARMS=A,A-bound,A+ CELLS=RETURN,SCROLL LINKS=r150 RUNS=4
+OUT=lab/want-message/rows/bound.jsonl`. Read by `python3 lab/want-message/fours.py lab/want-message/rows/bound.jsonl`.
+Smoke visits are not counted. *What it lacks*, as the trial's: a trivial decode, one-frame groups, a cloud
+container's times, quoted only between interleaved arms.
