@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-24 (each way judged on cost, upkeep and exposure; the page's needs against every way). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -32,6 +32,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 * **The page's needs against every way** (2026-12-24): [`../app/evidence/features-by-route.md`](../app/evidence/features-by-route.md),
   33 needs from the code crossed with the web views by how the page is served, and each need's native counterpart; read,
   not run; `claude/app-features-by-route`, a draft PR into `claude/app-options`. Reviewed 2026-12-24: two blockers (the oldest WebView, the paint on WebKit); corrected in place 2026-12-24 (the floor 119, the paint on WebKit partly, software AV1, Lockdown Mode); re-reviewed 2026-12-24: one blocker (`URL.canParse` makes the floor 120); corrected again 2026-12-24 (the floor 120, six minors); its review 2026-12-24: one blocker (the slice slider's vertical form needs WebView 124; the page has no CSS need); corrected a third time 2026-12-24 (n36, the CSS; the floor 120 kept with the slider's cost on 120–123 named; `viewport-fit` 135 a cell per route); its fix review 2026-12-24: no blocker, three wording minors, not merged; the probe next.
+* **The needs, used on emulators and simulators** (2026-12-25): [`../app/evidence/features-by-route/probe.md`](../app/evidence/features-by-route/probe.md),
+  the probe `lab/devices/features-probe/` and its workflow `app-features-probe`, on `claude/app-features-by-route`;
+  pre-registered, setup runs, counted runs 51687240464 (Android) and 51690580765 (iOS, Android replicated); its blind
+  review next. Queued from it: WebTransport in WKWebView against the product's server, and §6's items 11 to 13.
 
 ## Owed
 
