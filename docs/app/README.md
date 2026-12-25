@@ -8,6 +8,8 @@ rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.m
 native, step by step with its pros and cons: [`decision.md`](decision.md) (open). The routes with no link inside the app, against the page kept with its link:
 [`evidence/routes-without-a-link.md`](evidence/routes-without-a-link.md). The routes no page had listed, searched wide:
 [`evidence/routes-wide-search.md`](evidence/routes-wide-search.md). The work in flight:
+rests on and exposes: [`evidence/routes-compared.md`](evidence/routes-compared.md). Which of the product's features each route with our own transport gives, and what
+each writes to equal today's viewer: [`evidence/features-native-routes.md`](evidence/features-native-routes.md) (read, 2026-12-25). The work in flight:
 [`../lines/app.md`](../lines/app.md).
 
 ## The goal

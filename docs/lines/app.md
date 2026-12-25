@@ -3,6 +3,7 @@
 Last verified 2026-12-25 (the app's pages gathered onto the release in one merge, `claude/app-docs-gather`). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 Last verified 2026-12-25 (every channel in each desktop shell). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 Last verified 2026-12-25 (every route by every channel, joined; Rust only, how far). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (the product's features by route; WKWebView dials by `serverCertificateHashes` with no CA trusted; §13's steps in WKWebView pass on a simulator; the slider reversed on WebView 120, an emulator's preview image; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -99,6 +100,11 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   iPhone, Android's callbacks need Java bytecode (a crate's or a toolkit's, no route needs ours, theory);
   `claude/rust-only-how-far` from `claude/channels-joined`, draft PR 889; reviewed blind, one blocker (the web view's
   client classes are not a must), corrected in place 2026-12-25; the fix's review next.
+
+* **The product's features by route, our Rust holding the connection** (2026-12-25): [`../app/evidence/features-native-routes.md`](../app/evidence/features-native-routes.md),
+  19 features of today's viewer and 10 wanted against A, B and six no-page routes; read, not run; `claude/features-native-routes`,
+  draft PR 888 into `claude/app-features-by-route`; reviewed blind (one blocker: a loss longer than one dial is owed only
+  where the core dials once, Cu and B), fixed at `ddbddd48a`; its review FEATURES-NATIVE-ROUTES-FIX-REVIEW next.
 
 ## Owed
 
