@@ -1,0 +1,8 @@
+
+== prerequisites: the committed builds are their pins; the WASM client newer than its sources; playwright, Chromium and the decoder vendor
+missing client/transport/wasm/pkg/transport_wasm_bg.wasm: client/transport/wasm/build.sh (README.md §Prerequisites)
+
+# Note (the worker, 2026-12-25): the gate stopped at its prerequisites in this container (no WASM client build: wasm-pack
+# is not installed, and a worker installs nothing). Run instead: cargo test --locked -p native-client (16 passed),
+# scripts/comment_budget.sh (ok), the line docs' size (docs/lines/native.md 11117 bytes), under_verdict.py recomputed
+# from the counted run's artifact (verdict byte-identical). CI's gate did not run (the PR is not into claude/release-v0).
