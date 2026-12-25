@@ -226,6 +226,7 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
       if (!ended) port.postMessage(JSON.stringify({ link: "close" }));
       end(1000, "closed by the page");
     },
-    release: (buffer, at) => buffer === app.ring && (giveBack(at - 8), true),
+    // Any shared memory is this one: a decoder's worker hands back its own object for it, not `app.ring`.
+    release: (buffer, at) => shared !== null && buffer instanceof SharedArrayBuffer && (giveBack(at - 8), true),
   };
 }

@@ -255,7 +255,8 @@ export async function runSharedMemoryClauses(
   const body = (i: number, n: number) => Uint8Array.from({ length: n }, (_, k) => (k * 7 + i * 13) & 255);
   const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((x, j) => x === b[j]);
   const within = <T>(p: Promise<T>, ms: number) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
-  const back = (s: PlacedSession, f: { bytes: Uint8Array }) => s.releaseWireBuffer(f.bytes.buffer, f.bytes.byteOffset);
+  // As a decoder's worker gives it back: its own object for the same memory, not the page's.
+  const back = (s: PlacedSession, f: { bytes: Uint8Array }) => s.releaseWireBuffer(structuredClone(f.bytes.buffer), f.bytes.byteOffset);
 
   /** A frame is read where the app wrote it: a view of the shared memory, no copy in the page. */
   const app = appGift(true);

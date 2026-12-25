@@ -240,7 +240,7 @@ function dispatch(d, index, rec) {
   if (cache && !cache.has(index)) copies.set(index, rec.bytes.slice());
   d.worker.postMessage(
     { kind: "decode", index, key: isKey(index), bytes: rec.bytes, stamps: rec.stamps },
-    rec.bytes.buffer instanceof SharedArrayBuffer ? [] : [rec.bytes.buffer],
+    isShared(rec.bytes.buffer) ? [] : [rec.bytes.buffer],
   );
   rec.bytes = null;
 }
@@ -293,14 +293,17 @@ function arrived(index, frame) {
   watch();
 }
 
+/** False where the page is not isolated, which has no `SharedArrayBuffer` to name. */
+const isShared = (buffer) => globalThis.SharedArrayBuffer !== undefined && buffer instanceof SharedArrayBuffer;
+
 /** A frame read in place, its shared memory back to the app: docs/native/evidence/shared-memory-one-copy.md */
 function giveBack(bytes) {
-  if (bytes?.buffer instanceof SharedArrayBuffer) placer?.releaseWireBuffer(bytes.buffer, bytes.byteOffset);
+  if (isShared(bytes?.buffer)) placer?.releaseWireBuffer(bytes.buffer, bytes.byteOffset);
 }
 
 /** Bytes kept past the decode path, copied out of shared memory so the app can write there again. */
 function owned(bytes) {
-  if (!(bytes.buffer instanceof SharedArrayBuffer)) return bytes;
+  if (!isShared(bytes.buffer)) return bytes;
   const copy = bytes.slice();
   giveBack(bytes);
   return copy;
@@ -328,7 +331,7 @@ function joined(i, rest) {
   const bytes = new Uint8Array(head.length + rest.bytes.length);
   bytes.set(head);
   bytes.set(rest.bytes, head.length);
-  if (rest.bytes.buffer instanceof SharedArrayBuffer) giveBack(rest.bytes);
+  if (isShared(rest.bytes.buffer)) giveBack(rest.bytes);
   else session?.releaseWireBuffer(rest.bytes.buffer);
   return { ...rest, bytes };
 }
@@ -880,7 +883,7 @@ function spawn() {
   };
   worker.onmessageerror = () => replace(d, `a message from decoder ${d.id} could not be read`);
   worker.onmessage = (e) => {
-    if (e.data.buffer instanceof SharedArrayBuffer) placer?.releaseWireBuffer(e.data.buffer, e.data.at);
+    if (isShared(e.data.buffer)) placer?.releaseWireBuffer(e.data.buffer, e.data.at);
     else if (e.data.buffer) session?.releaseWireBuffer(e.data.buffer);
     if (e.data.kind === "done") {
       keep(e.data);
