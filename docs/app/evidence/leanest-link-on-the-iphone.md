@@ -74,8 +74,8 @@ page's main thread in a worker on iOS as the scheme does.
 §5.3, O84–O87): no way past it either. No runner has had iOS 27 (`features-by-route/probe.md`); this run lists the
 runtimes again.
 
-**S5. A file the app writes and the worker reads** is taken only if LINK-SHARE-OR-PASS's reading finds it promised;
-not read here (§Not done).
+**S5. A file the app writes and the worker reads** is taken only if the reading of every way to share or pass a frame (queued) finds it
+promised; not read here (§Not done).
 
 *Derived from S1–S3:* on iOS every way a native part can hand bytes to our worker passes **two** main threads, the
 app's (S1, scheme only) and the page's web process's (S2, S3), whatever kind of worker reads them, unless a shared or
@@ -281,13 +281,13 @@ phone figure; the events scripted, not a finger; a stand-in WebTransport server;
   our viewer's own holds while scrolling (§3) are as long as the 50 ms trial's and longer.
 * A problem found (the owner's rule of 2026-12-22): our viewer holds its main thread for most of a scroll on the
   simulator, which a reader pays in paints and every iPhone link pays in frames. Its fix row and that row's review are
-  queued (VIEWER's scroll load: find what runs in the gaps beside an empty page, then remove it).
+  queued on the work ledger: find what runs in the gaps beside an empty page, then remove it.
 * The lab shell's `Carrier` (`lab/viewer-shell/ios/Shell.swift`, which `client/transport/ts/app-session.ts` reads) already
   hands each record in one `didReceive`; nothing to change there for §1's pieces.
 
 ## Not done
 
-* (5) the file the app writes and our worker reads: whether it is promised is LINK-SHARE-OR-PASS's reading; not tried.
+* (5) the file the app writes and our worker reads: whether it is promised is the sharing reading's (queued); not tried.
 * iOS 27's named buffer: no runtime on the runner (S4).
 * WebTransport from an https page to a QUIC listener inside the app (by `serverCertificateHashes`, which WKWebView
   dials, `features-by-route/probe.md`): not tried; by S6 it would wait for the main thread too.
