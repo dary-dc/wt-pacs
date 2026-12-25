@@ -15,7 +15,7 @@ final class Channels {
   var pingSent: [Int: Double] = [:]
   var ready: Any = NSNull()
 
-  init(_ webView: WKWebView, note: @escaping (String) -> Unit) {
+  init(_ webView: WKWebView, note: @escaping (String) -> Void) {
     self.webView = webView
     self.note = note
     let data = try! Data(contentsOf: site.appendingPathComponent("channels/schedule.json"))
