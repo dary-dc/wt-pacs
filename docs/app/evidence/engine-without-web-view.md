@@ -24,7 +24,8 @@ touches the page; 3 866 touch the page and are the network, decode, paint and sc
 
 * **One engine on both phones** exists three ways: Hermes, QuickJS, V8, each bundled in both apps. JavaScriptCore is
   the system's on iOS and bundled on Android, where its build was last published 2023-02-05 (S12).
-* **On iOS no engine compiles to machine code**: the only JIT entitlement Apple documents is macOS's (S1), JavaScriptCore
+* **On iOS no engine in an ordinary App Store app compiles to machine code**: Apple's iOS JIT entitlements are for a
+  browser engine's web content extension only (S16; *corrected 2026-12-25*: this said macOS's was the only one, S1), JavaScriptCore
   checks for it and for `dynamic-codesigning` (*WA* O92), and V8's own page names iOS among the platforms that
   "prohibit write access to executable memory for non-privileged applications" (S3). All run interpreted; the planner's
   time in an interpreter is **not timed** anywhere.
@@ -60,8 +61,12 @@ One column an engine. *WA* = [`ways-into-an-app.md`](ways-into-an-app.md) and it
 install, or execute code which introduces or changes features or functionality of the app" (S2, last updated October
 16, 2026): a planner bundled in the app meets it, one fetched later does not (*derived*). The JIT entitlement
 `com.apple.security.cs.allow-jit`: "A Boolean value that indicates whether the app may create writable and executable
-memory using the MAP_JIT flag", with macOS 10.7 its only platform (S1). No iOS counterpart was found on Apple's pages
-(**not found**); JavaScriptCore's own check is *WA* O92.
+memory using the MAP_JIT flag", with macOS 10.7 its only platform (S1). On iOS it appears only in BrowserEngineKit
+(iOS 17.4): "Add the following entitlements to your web content extension’s target", and "add both the
+`com.apple.security.cs.allow-jit` and `com.apple.security.cs.jit-write-allowlist` entitlements" (S16), for an app
+whose engine Apple admits under its browser-engine terms (*WS* §2), not for ours. For an ordinary App Store app no iOS
+JIT entitlement was found (*corrected 2026-12-25*: this said none was found on Apple's pages at all); JavaScriptCore's
+own check is *WA* O92.
 
 ## 2. The channel each engine gives, in §7's frame
 
@@ -158,6 +163,10 @@ Nothing here is a defect the reader, server or network pays for, so no fix row i
   been extracted from core react-native"; "This library only supports React Native 0.79 and above".
 * S15 `github.com/quickjs-ng/quickjs` README: "a _fork_ of the original QuickJS project by Fabrice Bellard and Charlie
   Gordon, after it went dormant".
+* S16 `developer.apple.com/documentation/browserenginekit/protecting-code-compiled-just-in-time` (through its JSON data,
+  fetched 2026-12-25; BrowserEngineKit: iOS 17.4): "Add the following entitlements to your web content extension’s
+  target, setting their values to `true`"; "add both the `com.apple.security.cs.allow-jit` and
+  `com.apple.security.cs.jit-write-allowlist` entitlements, each with the value `true`".
 
 GitHub's API for these repositories was not reachable from this session; their state is from the files and the
 package registries above.
@@ -178,7 +187,7 @@ there is no link inside the app. Android's own JavaScriptEngine is the exception
 every call is a message, which is the kind of link you asked to avoid.
 
 On an iPhone none of them can compile the script to machine code: Apple grants that only to its own processes, and
-documents the permission for Macs alone. So the planner would run in an interpreter there; how fast is not known.
+documents the permission on iPhones only for a browser's own engine, which ours is not. So the planner would run in an interpreter there; how fast is not known.
 
 Of our code, the planner runs as it is, given a timer and a clock the app supplies. The network, cache, decoders,
 painter and screens all use browser features, and in this route they are native anyway. The touch handling would be
