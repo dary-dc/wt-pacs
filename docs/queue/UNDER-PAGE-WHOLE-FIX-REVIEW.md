@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 23:24 UTC
-heartbeat: 2026-12-25 23:38 UTC
+heartbeat: 2026-12-25 23:56 UTC
 by: VgsE8rtU
-outputs: (none yet)
+outputs: docs/queue/UNDER-PAGE-WHOLE-FIX-REVIEW/findings.md (b0a993e01); CI 51840469224 attempt 2; no branch, no PR
 
 ## Plan
 Decided by the brief: blind review of PR 920 (`claude/under-page-whole-fix` ba2b8b87c into `claude/under-page-whole`), not merged.
@@ -19,3 +19,10 @@ Decided by the brief: blind review of PR 920 (`claude/under-page-whole-fix` ba2b
 2026-12-25 23:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, not merged (the brief). One blocker, B1: UNDER-PAGE-WHOLE-REVIEW's M1 (b) is not closed. Every ask and fill in whole.rs's serve keeps its `?`, so a write on a session that died without the system's news ends the app's view for the visit instead of dialling again (theory, from the code; no visit exercises it). Fix rows appended: UNDER-PAGE-WHOLE-FIX-2 and its review.
+M1 (a) closed (theory, from the code): the loop redials the view and the exact series at once while anything is pending, and asks it all again.
+Rerun (measured, behaviour only; CI 51840469224 android job, attempt 2 at 2d284cedd; one Android 36 emulator on a standard runner, loopback servers, a runner's times): every check passed; unwired killed at 30 003 ms; change 199 / 154 / 399 ms, fill whole. Recomputed from the committed rows: 224 / 178 / 459 ms and 30 005 ms as the page says; the base rows fail the tightened check (about 30 s). Protocol 3fd6ed061 is the parent of the measured commit.
+Minors m1 to m3 (the first attempt's red on-demand step is a driver start race, show 1 sent twice; Wi-Fi back closes healthy sessions; an exact redial has no pause) for the gathering row: docs/queue/UNDER-PAGE-WHOLE-FIX-REVIEW/findings.md.
+Gate not run (nothing merged); CI's gate did not run on PR 920. The line doc (docs/lines/native.md) lives on PR 920's branch, not pushed by a review; the fix row updates it.
+For the owner: the fix works. When Wi-Fi drops mid-load the app reconnects in well under a second on the emulator, and turning the fix off brings back the 30 s wait. One gap is left: if a connection dies without the phone announcing a network change, the app's view can still stop for good on the next request. A small fix row is queued for it.
