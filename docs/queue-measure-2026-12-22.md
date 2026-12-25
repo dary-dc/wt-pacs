@@ -1253,6 +1253,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-LIBS-16K-BRANCHES-REVIEW | 12-26 00:00 | NATIVE-LIBS-16K-BRANCHES done | blind, §Reviews; not merged | 12-29 18:00 |
 | NATIVE-CLIENT-LONG-READ (the app-routes session, 12-25: the native client's connection ends in a long read) | 12-25 21:20 | — | `claude/native-client-long-read` from `claude/release-v0`: the client's keep-alive, its test, the line in `docs/adr/transport-idle-sessions.md`; a draft PR into it | 12-28 20:00 |
 | NATIVE-CLIENT-LONG-READ-REVIEW | 12-25 21:20 | NATIVE-CLIENT-LONG-READ done | blind, §Reviews; not merged | 12-29 20:00 |
+| RECONNECT-KEEPS-DEAD-WIFI (the app-routes session, 12-25: our reconnect leaves a frame on the lost Wi-Fi for 30 s) | 12-25 23:35 | — | `claude/reconnect-keeps-dead-wifi` from `claude/native-first-version-phone-arm`: `lab/switch-client`'s rule, its test, a line in `native-first-version`'s page and in the phone plan's B3; a draft PR into it | 12-27 20:00 |
+| RECONNECT-KEEPS-DEAD-WIFI-REVIEW | 12-25 23:35 | RECONNECT-KEEPS-DEAD-WIFI done | blind, §Reviews; not merged | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:45 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:45 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | PAGE-DIALS-AT-CHANGE (NATIVE-GAIN-ANDROID, 12-25: the page waited 1-3 s on a session the web view kept after Wi-Fi went, though it had seen cellular) | 12-25 16:40 | — | `claude/page-dials-at-change` from `claude/release-v0`; a draft PR into it | 12-28 20:00 |
@@ -10270,5 +10272,13 @@ how many readers two cores hold at the common links, and what a reader sees past
 raised until the host itself saturates, which is named and nothing claimed past it. Answers: keep 2, raise it, or drop the quota for a weight. Ends with the plain-prose explanation for the owner.
 
 ### SERVER-CPUS-BY-LOAD-REVIEW
+
+As §Reviews.
+
+### RECONNECT-KEEPS-DEAD-WIFI (the app-routes session, 2026-12-25)
+
+*Found:* `docs/transport/evidence/native-transport-arms.md` §12.6 on `claude/native-transport-arms-change` (e18b94876), run 51855914214: at Wi-Fi lost with mobile data up, `lab/switch-client`'s reconnect heard of the change from the route while Wi-Fi's address was still listed, so it took the loss for Wi-Fi's appearing, opened the new connection first and left frame 8 on the old one (`keep conn=0 frames=[8]`), which gave it up only at quinn's 30 s idle timeout, 10 of 10; added wait 23.85 s. The phone sitting's arm `D1` (`docs/queue/PHONE-PLAN-NATIVE/page.md` B3) is the same make-before-break: **B3 does not run before this row and its review are done.** *Decides:* | after a loss the reconnect ends the fill within the time of a dial and the frames owed | B3 runs on that commit | ; | it does not | the line that stops it, and B3 without `D1` |. *Plan, simplest first.* Read why the emulated trials did not show it (which event came first there). The rule: a frame owed on the old connection is asked again on the new one as soon as the new one is ready, whatever the change was called, or the old one is given a short bound; choose the one with less code and say what it costs in bytes sent twice when Wi-Fi merely appears. A test that gives the loss in the order the emulator gave it, failing today; the mutant is the rule taken out. Then the cell of §12 for the reconnect alone, five rounds on the emulator, beside the migration. Say whether the native sessions of the app trials (`compose`, `rn`, `flutter`, the lean ring's carrier) hold the same rule, by reading. Emulator only: behaviour, no phone time.
+
+### RECONNECT-KEEPS-DEAD-WIFI-REVIEW
 
 As §Reviews.
