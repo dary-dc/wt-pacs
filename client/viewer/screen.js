@@ -5,12 +5,14 @@ export function withExtras(href, q) {
   return on ? `${href}${href.includes("?") ? "&" : "?"}${on}` : href;
 }
 
-/** The mark beside a frame `s` as the controller's `shown` or `withheld` event gives it, `{ className, text }`; a labelled frame unchecked has none, a failed check is never shown. */
+/** The mark beside a frame `s` as the controller's `shown` or `withheld` event gives it, `{ className, text }`; a labelled frame unchecked has none, a failed check is never shown; `withheldMark`, a slice withheld for good. */
 export const markOf = (s) =>
   s.level ? { className: "level", text: `resolution preview · level ${s.level}` }
   : s.exact === true || (s.quality && s.exact !== false) ? { className: "", text: "" }
-  : s.exact === false ? { className: "inexact", text: `NOT EXACT — ${s.reason ?? ""}, not shown` }
+  : s.exact === false ? { className: "inexact", text: `NOT EXACT, not shown — ${s.reason ?? ""}` }
   : { className: "unchecked", text: "no digest" };
+
+export const withheldMark = (w) => (w.exact === false ? markOf(w) : { className: "refused", text: `NOT SHOWN — ${w.reason}` });
 
 /** The overlay's line: the route, the wire bytes and the decode time of `about`, then, on its own frames, the optimal-quality series `lossy`'s parameters. */
 export function overlayText(about, quality, lossy) {
@@ -22,10 +24,11 @@ export function overlayText(about, quality, lossy) {
   return `${route} · ${kb} KB · decode ${ms} ms${series}`;
 }
 
-/** The status line's error while `shown` is painted: not a lossless check its frame passed, nor a lost ask its frame was shown after (`errorsWhenShown`: index → `errors.length`). */
-export const lastError = (errors, shown, errorsWhenShown = new Map()) =>
-  errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i}: lossless: `)) && !(k < errorsWhenShown.get(askedAgain(e))));
-const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]);
+/** The status line's error while `shown` is painted, but a lossless check its frame passed, a lost ask its frame was shown after or a painter's loss before its restore (each at an `errors.length`); errors count frames from 1. */
+export const lastError = (errors, shown, errorsWhenShown = new Map(), restoredAt = 0) =>
+  errors.findLast((e, k) => !(shown?.quality === "lossless" && e.startsWith(`frame ${shown.i + 1}: lossless: `)) && !(k < errorsWhenShown.get(askedAgain(e)))
+    && !(k < restoredAt && e.startsWith("worker: painter: ")));
+const askedAgain = (e) => Number(/^frame (\d+): (?!lossless: ).*; asked again$/.exec(e)?.[1]) - 1;
 
 const VIEW = "AV1 view";
 const LABELS = {
@@ -57,8 +60,8 @@ export function panelOn(panel, ms = 5000, { later = setTimeout, cancel = clearTi
   return () => set(!panel.classList.contains("shown"));
 }
 
-/** The slice's number over the picture, `48 / 96`, marked ` · …` while the slice under the hand, `current`, is not the one painted, `shown`. */
-export const numberOf = (current, n, shown) => `${current + 1} / ${n}${shown?.i === current ? "" : " · …"}`;
+/** The slice's number over the picture, `48 / 96`, marked ` · …` while the slice under the hand, `current`, is not `settled`: painted, or withheld for good. */
+export const numberOf = (current, n, settled) => `${current + 1} / ${n}${settled === current ? "" : " · …"}`;
 
 /** The telemetry panel's text from a poll of `view.telemetry()` and the one before it: bandwidth is the frames' coded bytes in between the two. */
 export function telemetryText(m, before) {

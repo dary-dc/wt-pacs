@@ -55,9 +55,14 @@ export function decodeFrame(bytes, unit, avoid) {
 function decodeWith(dec, bytes, level) {
   // Already a Uint8Array over the transferred buffer; wrapping it again is a copy. docs/decode/README.md §The range pass
   dec.getEncodedBuffer(bytes.length).set(bytes);
-  dec.readHeader();
-  if (level) dec.decodeLevel(level);
-  else dec.decode();
+  try {
+    dec.readHeader();
+    if (level) dec.decodeLevel(level);
+    else dec.decode();
+  } catch (e) {
+    // OpenJPH's C++ exception arrives as a pointer: a number, no reason.
+    throw e instanceof Error ? e : new Error("undecodable: the decoder refused the codestream");
+  }
   const info = dec.getFrameInfo();
   const out = dec.getDecodedBuffer();
   const wide = info.bitsPerSample > 8;

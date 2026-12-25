@@ -73,7 +73,7 @@ const failures = [];
 /** The page in `context`: its status line once the fill has ended and `parts` files are kept, and every mark it showed on the way. */
 async function load(context, parts, query = "") {
   const tab = await context.newPage();
-  tab.on("pageerror", (e) => /^refused:/.test(e.message) || failures.push(`page error: ${e.message}`));
+  tab.on("pageerror", (e) => failures.push(`page error: ${e.message}`));
   await tab.addInitScript(() => {
     globalThis.__marks = new Set();
     new MutationObserver(() => {

@@ -63,7 +63,7 @@ async function startPainter(canvas) {
   if (settling) await settling;
   try {
     const lost = (why) => emit("failed", { scope: "worker", reason: `painter: ${why}` });
-    const restored = () => ((lastPainted = null), controller.repaint());
+    const restored = () => ((lastPainted = null), controller.repaint(), emit("restored", {}));
     emit("renderer", { renderer: painter.start(canvas, lost, restored) });
   } catch (e) {
     emit("renderer", { error: e.message });
