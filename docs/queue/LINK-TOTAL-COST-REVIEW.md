@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 20:13 UTC
-heartbeat: 2026-12-25 20:15 UTC
+heartbeat: 2026-12-25 20:17 UTC
 by: mEaXmbhF
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ End: "ready to merge: branch, commit" or fix rows appended with their reviews. N
 
 ## Resume
 
+2026-12-25 20:17 UTC: 2026-12-25 20:17 UTC: every arm recomputed from visits.tar.gz by an own script: all match rows.jsonl; findings so far: B1 'UI thread' numbers are UI+CrRendererMain (UI alone port 1.93-2.18, wt 0.06-0.07); m1 run A 1-shared-d0 window starts before the app's first sample (start-up counted, ratio 1.54); m2 read_test misses end-sample mutant; next: gate --quick on the tip, findings, fix row
 2026-12-25 20:15 UTC: 2026-12-25 20:15 UTC: plan pushed; protocol before both counted runs (checked); kit: APK keeps ws://10.0.2.2 as fallback only, android.sh passes --es relay ws://127.0.0.1:47100/, CI reader threads read 0.0.1:47100 (checked); next: recompute every arm from visits.tar.gz with an independent script, process coverage, read_test mutant
 2026-12-25 20:13 UTC: claimed. Next: the brief.
 
