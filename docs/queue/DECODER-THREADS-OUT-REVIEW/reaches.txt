@@ -1,0 +1,6 @@
+## /tmp/wt-base 9c7399ff8
+downloader-cost lab:cb2: mainScriptUrlOrBlob = its glue
+memory openjph cb2: mainScriptUrlOrBlob = its glue
+## /home/user/wt-pacs 987df2b07
+downloader-cost lab:cb2: mainScriptUrlOrBlob missing (null)
+memory openjph cb2: mainScriptUrlOrBlob missing (null)

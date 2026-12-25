@@ -1,0 +1,47 @@
+{
+ "isolated": true,
+ "out": {
+  "dav1dPlain": {
+   "ok": true,
+   "pic": "90x70 8b"
+  },
+  "dav1dLoader1": {
+   "ok": true,
+   "pic": "90x70 8b"
+  },
+  "dav1dLoader2": {
+   "ok": false,
+   "error": "dav1d_open: -48"
+  },
+  "ojphPlain": {
+   "ok": true,
+   "size": "160x160",
+   "reused0": 30,
+   "fresh0": 30
+  },
+  "ojphLoader": {
+   "ok": true,
+   "size": "160x160",
+   "reused0": 30,
+   "fresh0": 30
+  },
+  "vendor": {
+   "ok": true,
+   "size": "160x160",
+   "reused0": 30,
+   "fresh0": 30
+  },
+  "flipFirst": {
+   "ok": true,
+   "size": "160x160",
+   "reused0": 31,
+   "fresh0": 30
+  },
+  "flipAll": {
+   "ok": true,
+   "size": "160x160",
+   "reused0": 31,
+   "fresh0": 31
+  }
+ }
+}

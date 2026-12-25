@@ -70,6 +70,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-NOW-REST-REVIEW | 12-25 17:00 | SIMPLIFY-NOW-REST done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | DECODER-THREADS-OUT (appended by SIMPLIFY-NOW, 12-25: its step 5, whose loader missed two lab pages) | 12-25 17:30 | SIMPLIFY-NOW-REVIEW done | `claude/decoder-threads-out` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | DECODER-THREADS-OUT-REVIEW | 12-25 17:30 | DECODER-THREADS-OUT done | blind, §Reviews; not merged | 12-31 20:00 |
+| DECODER-THREADS-OUT-FIX (appended by DECODER-THREADS-OUT-REVIEW, 12-25: B1 two threaded lab users left without the loader; m1, m2) | 12-25 19:40 | DECODER-THREADS-OUT-REVIEW done | `claude/decoder-threads-out`, PR 911 updated | 12-31 12:00 |
+| DECODER-THREADS-OUT-FIX-REVIEW | 12-25 19:40 | DECODER-THREADS-OUT-FIX done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
 | APP-FEATURES-BY-ROUTE-REVIEW | 12-24 22:30 | APP-FEATURES-BY-ROUTE done | blind, §Reviews; not merged | 12-27 12:00 |
 | APP-FEATURES-BY-ROUTE-FIX (appended by APP-FEATURES-BY-ROUTE-REVIEW, 12-24: B1 the oldest WebView is 119, not 109; B2 the paint on WebKit, a measured fault not weighed) | 12-24 23:00 | APP-FEATURES-BY-ROUTE-REVIEW done | `claude/app-features-by-route`, the page corrected in place, PR 838 updated | 12-26 20:00 |
@@ -7845,6 +7847,16 @@ Blind, §Reviews: nothing a client still sends removed; each mutation's failure 
 ### DECODER-THREADS-OUT-REVIEW
 
 Blind, §Reviews: no threaded lab variant left without its threads; the product's decoders carry no lab option.
+
+### DECODER-THREADS-OUT-FIX (appended by DECODER-THREADS-OUT-REVIEW, 2026-12-25)
+
+*Found* (`docs/queue/DECODER-THREADS-OUT-REVIEW/findings.md`): B1, `lab/downloader-cost/page.js`'s `lab:<variant>` (run as `lab:cb2`, `lab:cb2late` by `lab/decode-bench/helper-start/run.sh`) and `lab/av1/decode/memory/page.js`'s `openjph` variants (`cb2`, `cb4` by `lab/av1/decode/htj2k-threads/README.md`) hand a `-pthread` build to the product's decoder without `mainScriptUrlOrBlob` (shown by `reaches.mjs` there); m1, `instantiate`'s `options` has no caller; m2, the loader's start is paid by lab arms only.
+*Plan, simplest first.* On `claude/decoder-threads-out`: (1) B1: both pages build a lab build's `glue` with `threadedGlue({ glue, name: "OpenJPHModule" })`, as `total-time/run.mjs`'s `built(n)` does; `lab/decode-threads/README.md`'s Users list names them. (2) m1: `instantiate(d, name)` without `options`, if no caller needs it then. (3) m2: one clause in `lab/decode-threads/README.md` (the loader adds one module fetch and import to a decoder worker's start, in lab arms only) and the same in `lab/decode-bench/helper-start/README.md`, whose `built` arm does not pay it. (4) `docs/lines/client.md`. Ruled out: a static glue file per build (more files for the same import).
+*Checked by:* `reaches.mjs` (in the review's folder, extended to build each page's descriptor through the loader) shows `mainScriptUrlOrBlob` = the real glue on both; the review's Chromium check and the `dispatch` rig rerun; a mutant (either page back to the raw glue) caught; `scripts/gate.sh` as far as the container goes, the rest named.
+
+### DECODER-THREADS-OUT-FIX-REVIEW (appended by DECODER-THREADS-OUT-REVIEW, 2026-12-25)
+
+Blind, §Reviews: B1 closed on both pages (and no other threaded lab user found), m1 and m2 as the fix gives them, nothing else changed.
 
 
 ### ZERO-RTT-AT-OPEN (appended by ZERO-RTT-ARM-REVIEW, 2026-12-24)
