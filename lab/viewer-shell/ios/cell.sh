@@ -79,7 +79,10 @@ if [[ -n ${SIM:-} ]]; then
   install() { xcrun simctl uninstall "$D" "$BUNDLE" || true; xcrun simctl install "$D" "$1"; }
   launch() { local id=$1; shift; xcrun simctl launch --terminate-running-process "$D" "$id" "$@" >/dev/null; }
   front() { xcrun simctl launch "$D" "$1" >/dev/null || true; }
-  safari() { xcrun simctl terminate "$D" com.apple.mobilesafari 2>/dev/null || true; xcrun simctl openurl "$D" "$1"; }
+  safari() {
+    xcrun simctl terminate "$D" com.apple.mobilesafari 2>/dev/null || true
+    xcrun simctl openurl "$D" "$1" || { sleep 5; xcrun simctl openurl "$D" "$1"; } || echo "Safari did not open: the visit has no hello"
+  }
   stop() { xcrun simctl terminate "$D" "$1" 2>/dev/null || true; }
 else
   D=$DEVICE

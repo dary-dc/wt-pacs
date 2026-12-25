@@ -4,7 +4,7 @@ const q = new URLSearchParams(location.search);
 const visit = q.get("cell");
 const token = q.get("token");
 // ms: the steps' pace and how long a frame may take to paint (iphone-cell.md §The table, rows 2 and 5).
-const EVERY = 500, STEPS = 14, PAINT_WAIT = 20_000, FIRST_PAINT = 120_000, AWAY = 30_000, FILL_WAIT = 600_000;
+const EVERY = 500, STEPS = 14, PAINT_WAIT = 20_000, FIRST_PAINT = 120_000, AWAY = 30_000, FILL_WAIT = 600_000, SETTLE = 2_000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (id) => document.getElementById(id);
@@ -52,6 +52,8 @@ async function steps() {
   const w = watch();
   const first = await until(() => $("number").textContent === `1 / ${total()}`, FIRST_PAINT);
   if (!first) return post("row", { error: `frame 1 not painted in ${FIRST_PAINT / 1000} s`, status: $("status").textContent });
+  // The page takes keys only once its view is connected, a moment after frame 1 (iphone-cell.md, amended).
+  await sleep(SETTLE);
   const n = total(), t0 = Date.now(), stepped = [];
   post("stepping");
   // Each step's frame is the one the page says it asked, read at once, as paint-steps.js reads it.

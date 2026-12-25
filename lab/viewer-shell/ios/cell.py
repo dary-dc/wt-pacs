@@ -74,8 +74,12 @@ def judged(visit, reports, out):
         p = row.get("page") or {}
         reads = p.get("readbacks") or []
         n = p.get("n")
-        bad = (p.get("inexact") or 0) > 0 or any(b.get("error") or (b.get("worst") or 0) > 0 for b in reads)
-        if bad or (not p.get("error") and not (n and p.get("received") == n and p.get("exact") == n and len(reads) == 4)):
+        # The page holds a window of decoded frames (iphone-cell.md §Fixtures): a read-back past it never arrived.
+        windowed = bool(n) and 0 < (p.get("received") or 0) < n
+        missing = lambda b: windowed and b.get("error") == "never arrived"
+        bad = (p.get("inexact") or 0) > 0 or any((b.get("error") and not missing(b)) or (b.get("worst") or 0) > 0 for b in reads)
+        whole = n and p.get("exact") == p.get("received") and (windowed or p.get("received") == n) and reads
+        if bad or (not p.get("error") and not whole):
             out["found"].add(4)
         elif p.get("error"):
             out["found"].add(2)
@@ -84,7 +88,9 @@ def judged(visit, reports, out):
         out["found"].add(2)
         return out
     back = (kinds["return"] or [None])[0]
-    asks = [*row["steps"], row["jump"], *([back["asked"]] if back and back.get("asked") else [])]
+    # A step the next one overtook need not be painted; the frame owed when the steps stop must be.
+    asks = [row["steps"][-1], row["jump"], *([back["asked"]] if back and back.get("asked") else [])]
+    out["skipped"] = sum(s.get("paintedMs") is None for s in row["steps"][:-1])
     if back is None or any(a.get("paintedMs") is None or a["paintedMs"] > PAINT_MS for a in asks) or row["silenceMs"] >= FREEZE_MS:
         out["found"].add(2)
     elif row["silenceMs"] >= STALL_MS:
@@ -96,7 +102,7 @@ def judged(visit, reports, out):
     untaken = sum(not s.get("taken", True) for s in row["steps"])
     if untaken:
         out["void"] = f"{untaken} step(s) the page did not take"
-    out["decode"] = [a["decodeMs"] for a in asks if isinstance(a.get("decodeMs"), (int, float))]
+    out["decode"] = [a["decodeMs"] for a in [*row["steps"], *asks[1:]] if isinstance(a.get("decodeMs"), (int, float))]
     out["silenceMs"] = row["silenceMs"]
     return out
 
@@ -179,7 +185,7 @@ def report(out):
               f"| {mb(m.get('web'))} | {mb(m.get('sum'))} | {dec} | {sil} | {v.get('void', '')} |")
     for name, killed in jetsam(out / "jetsam"):
         print(f"jetsam report {name}: {', '.join(killed) or 'none of the arms named'}")
-    holds, first, ratio, _ = verdict([v for v in visits if "void" not in v or v["found"]])
+    holds, first, ratio, _ = verdict([v for v in visits if "void" not in v or 1 in v["found"]])
     for k in sorted(holds):
         print(f"row {k} holds: {holds[k]}")
     print(f"verdict: row {first}, {OUTCOMES[first]}" if first else "verdict: none reached (no row of the table holds on the counted visits)")

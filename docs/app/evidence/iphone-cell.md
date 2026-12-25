@@ -100,6 +100,15 @@ after the key*, as `paint-steps.js` reads it, and a key the page did not take vo
 an assumed frame and read every step 500 ms late; (3) *away is the page's own hidden time, at least 30 s*: the Mac's
 30 s gave the page 26–27 s hidden, so the Mac now waits 33 s and a shorter away voids the return.
 
+**Amended again 2026-12-25, after the second whole run (51806365930, behaviour only) and before any phone run.** Row 2's
+bound read on what the steps owe, as Protocol 4 reads it: *the frame owed when the steps stop* (the last step's), the
+jump's and the return's frame each painted within 20 s, and the silence; a step the next one overtook and never painted
+is counted as *skipped*, deciding nothing (on `dbts_b_max` the simulator painted 10 of 14 steps a frame of 27 MB, the
+others overtaken). Row 4 on `dbts_b_max` reads the page's window: every frame received exact, and a read-back past the
+window ("never arrived") is not a fault there (`client-cost-emulated.md` §On a phone's own amendment). The steps begin
+2 s after frame 1: a key 58 ms after frame 1 was not taken, the next 500 ms later was (both arms; §Dry run). A void
+visit (a key not taken, an away under 30 s, no hello) is reported and not counted; a kill is never void.
+
 ## Fixtures and limits (stated before any run)
 
 `dbts_a1` (56 frames of 1142 × 1785, 12-bit, HTJ2K with digests) and `dbts_b_max` (53 × 3328 × 4096), both from

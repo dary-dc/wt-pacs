@@ -81,10 +81,28 @@ class Reader(unittest.TestCase):
         self.assertTrue(s.verdict().startswith("verdict: row 2,"))
 
     def test_freeze_by_a_step_never_painted(self):
-        """A step's frame not painted within 20 s is a freeze."""
+        """The frame owed when the steps stop, not painted within 20 s, is a freeze."""
+        row = steps_row()
+        row["steps"][-1]["paintedMs"] = None
+        self.assertTrue(Sitting(steps={"app": row}).verdict().startswith("verdict: row 2,"))
+
+    def test_an_overtaken_step_is_skipped_not_frozen(self):
+        """A step the next one overtook, never painted, is counted as skipped and freezes nothing."""
         row = steps_row()
         row["steps"][3]["paintedMs"] = None
-        self.assertTrue(Sitting(steps={"app": row}).verdict().startswith("verdict: row 2,"))
+        self.assertTrue(Sitting(steps={"app": row}).verdict().startswith("verdict: row 7,"))
+
+    def test_a_read_back_missing_from_a_whole_fill(self):
+        """Every frame received, yet a read-back's frame never arrived: painted ≠ decoded, not a window."""
+        page = fill_page()
+        page["readbacks"][1] = {"i": 28, "error": "never arrived"}
+        self.assertTrue(Sitting(fill={"app": page}).verdict().startswith("verdict: row 4,"))
+
+    def test_a_window_short_of_the_series_is_exact(self):
+        """A fill that holds 9 of 53 frames, each exact, its read-backs past the window never arrived: exact."""
+        page = {"n": 53, "received": 9, "exact": 9, "inexact": 0,
+                "readbacks": [{"i": 0, "worst": 0}, {"i": 26, "error": "never arrived"}, {"i": 52, "error": "never arrived"}]}
+        self.assertTrue(Sitting(fill={"app": page, "safari": page}).verdict().startswith("verdict: row 7,"))
 
     def test_stall(self):
         """A silence of 2 to 10 s decides nothing: row 3."""
