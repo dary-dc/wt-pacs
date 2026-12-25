@@ -172,7 +172,7 @@ queue number.
 | decode paced to the wire; decoders started on need | 112, 142: fill holds, decoder CPU ×0.85–0.98, wake-ups ×0.18–0.47; rules missed on one cell each | path, row AUDITPATH | [`../ARCHITECTURE.md`](../ARCHITECTURE.md) §How many |
 | the bit split for HTJ2K | 36: 0.9–1.6 % fewer bytes only with the low bits deflated, at 1.02–1.69× its decode | evidence (a trade-off) | [`lab/av1/bytes/low-stream`](../../lab/av1/bytes/low-stream/README.md) |
 | histogram packing (a value map) for sparse series | 64: at L = 0 the 16-bit film is 0.576 of HTJ2K's bytes as for AV1; built for neither | **never** for HTJ2K | [`../av1/payload-format.md`](../av1/payload-format.md) §Proposed: a remapped plane |
-| OpenJPH SIMD on native ARM | 125: the ARM dispatch is empty; P-ARM run on two Arm runners 2026-12-25: no gain on Neoverse-N2, 1.24–1.37 on two of three sets on M1, native already level with or faster than WebAssembly | never (native only); optional on Apple's cores | [`decode`](../decode/README.md) §Not yet tried, P-ARM |
+| OpenJPH SIMD on native ARM | 125: the ARM dispatch is empty; P-ARM run on two Arm runners 2026-12-25, three runs: no gain on Neoverse-N2 through SIMDe, 1.23–1.39 on ultrasound and tomosynthesis on M1, not MR; native without it level with (M1) or faster than (N2) WebAssembly | never (native only); on Apple's cores part of the app routes' price as pre-registered, an optional gain by a labelled departure: the owner's (*corrected 2026-12-25*: this said "optional on Apple's cores") | [`decode`](../decode/README.md) §Not yet tried, P-ARM |
 
 ### AV1
 

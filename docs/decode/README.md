@@ -3069,8 +3069,11 @@ interleaved, n ≥ 10, `g512` and the five sound breast series):
 
   **P-ARM, run on Arm 2026-12-25** (two GitHub Arm runners, not the x86 first step; not a phone):
   [`evidence/arm-native-simd.md`](evidence/arm-native-simd.md). The app's build without Arm kernels is 1.38–1.79 × faster
-  than the WebAssembly in Node on Neoverse-N2, where the kernels through SIMDe gain nothing, and level with it on Apple M1
-  (0.91–1.09), where they gain 1.24–1.37 on two of three sets: no gap to close, an optional gain on Apple's cores.
+  than the WebAssembly in Node on Neoverse-N2, where the kernels through SIMDe gain nothing (no port, as pre-registered;
+  a NEON port not tried), and level with it on Apple M1 (c ÷ a1 0.91–1.19 over three runs, not distinguished from 1),
+  where they gain 1.23–1.39 on ultrasound and tomosynthesis, not MR. Pre-registered, that makes the port part of the
+  app routes' price on Apple's cores; the page's reading of it as an optional gain is a departure, labelled, and the
+  owner's to settle (*corrected 2026-12-25*: this said "no gap to close, an optional gain", and "0.91–1.09").
 * **P-COPY.** The wrapper writing samples into a buffer the page keeps (a `SharedArrayBuffer` view) and a shuffle
   interleave for RGB, against the delivered build, a frame at 1× and 4×. Predictions as row 4 of the table. *Rule:*
   adopt when ≤ ×0.95 on every set in ≥ 8 of 10 rounds and the page's peak memory is no higher.
