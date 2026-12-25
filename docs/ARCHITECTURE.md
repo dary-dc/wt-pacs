@@ -1442,7 +1442,7 @@ through the relay. "po §" is a section of [`../lab/page-open/README.md`](../lab
 | the page carrying the worker graph and the consumer (`page`) | a further −1.02 to the session, −1.14 to the first frame, on HTTP/2 | opt-in; a bundle or a blob alone moves nothing on HTTP/2 | po §The worker graph's boot |
 | HTTP/2 from the static host | the config's round trip: 2.15 → 0.9 cold | opt-in; the template serves HTTP/1.1 | po §The first frame on a real host |
 | an HTTPS DNS record with `alpn=h3` | −1.06 to every milestone | needs an HTTP/3 static host | §What production adds |
-| `dns-prefetch` naming the transport's origin and port | −1.0 off the dial, when the transport shares the page's host | opt-in | §What production adds |
+| `dns-prefetch` naming the transport's origin and port | −1.0 off the dial, when the transport shares the page's host | **on** in the image, from `WT_URL` (2026-12-23) | §What production adds |
 | an ECDSA certificate, not RSA-2048 | avoids +1 on every cold open and reconnect | deploy advice | §What production adds |
 | gzip; the order the page's files leave in; the worker graph un-gated from the config | 0 | gzip **on** in the template; the others not built | po §Compression and cache headers, §The order the page's files leave in, §The first byte on a fill |
 
@@ -1483,7 +1483,7 @@ round trip on the dial, 7/7 against an IP literal: Chromium's host cache is keye
 dial asks for `_port._https.host`. *Corrected in place:* S40 as identified said a port is free and
 only a second hostname pays; a second hostname costs the same as a port, a tie. **A `dns-prefetch`
 hint naming the transport's origin, port included, removes that lookup** — the dial ties the IP
-literal's, 7/7 against today's. Neither is adopted; the hint is one line in the page, the record is
+literal's, 7/7 against today's. The hint is in the image's page, rendered from `WT_URL` (2026-12-23); the record is
 a static host and a DNS change. **Re-run on the release's nginx 1.29.8** (2026-12-23,
 [`transport/evidence/first-visit-round-trips.md`](transport/evidence/first-visit-round-trips.md)): the record's round trip holds
 to the page, and the config lands 0.95 round trips after today's, the page's later modules waiting behind the decoder's WASM; the transport on the

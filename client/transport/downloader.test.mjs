@@ -5,7 +5,10 @@ import { decodedCount, wantOrder } from "../view/controller.js";
 globalThis.onmessage ??= null;
 globalThis.addEventListener ??= () => {};
 const posted = [];
-globalThis.postMessage = (m) => posted.push(m);
+// Every world posts here, its timers outliving its test; no test waits out the default 10 s decode deadline.
+const leaked = (m) => m.kind === "failed" && /answered nothing in 10000 ms/.test(m.reason);
+const record = (m) => (leaked(m) ? check(false, `a world left a decoder owing a frame: ${m.reason}`) : posted.push(m));
+globalThis.postMessage = record;
 /** The downloader's answer to `telemetry`, asked now. */
 async function telemetryReply() {
   await onmessage({ data: { kind: "telemetry" } });
@@ -72,6 +75,8 @@ async function aTimedOutAskIsResumed() {
   for (let n = 0; n < 50 && !posted.some((m) => m.kind === "frame"); n++) await new Promise((r) => setTimeout(r, 10));
   check(!posted.some((m) => m.kind === "failed"), `a timed-out ask is not failed (${posted.find((m) => m.kind === "failed")?.reason})`);
   check(dials === 2 && posted.some((m) => m.kind === "frame" && m.index === 0), `it is asked again on a new session (${dials} dials)`);
+  const ends = posted.filter((m) => m.kind === "ended");
+  check(JSON.stringify(ends) === '[{"kind":"ended","cause":"silent","code":null}]', `the page hears one silent end (${JSON.stringify(ends)})`);
   const { resumedAt } = await telemetryReply();
   check(resumedAt?.length === 1 && resumedAt[0] > performance.timeOrigin, `the telemetry reply stamps the resume, epoch ms (${resumedAt})`);
 }
@@ -198,10 +203,41 @@ async function aCommandsOwnRedialThatFailsIsLost() {
     await onmessage({ data: command });
     const fs = indices.map((i) => posted.find((m) => m.kind === "failed" && m.index === i));
     check(dials === 2, `${label}: a command after a closure re-dials (${dials} dials)`);
+    const ends = posted.filter((m) => m.kind === "ended");
+    check(JSON.stringify(ends) === '[{"kind":"ended","cause":"closed","code":null}]', `${label}: the page hears one close, with no code (${JSON.stringify(ends)})`);
     check(fs.every((f) => f?.lost === true), `${label}: its frames, failed by its own re-dial, are marked lost (${JSON.stringify(fs)})`);
   }
 }
 await aCommandsOwnRedialThatFailsIsLost();
+
+/** Two asks that find the same session closed re-dial once between them, and the page hears that session's end once. */
+async function aClosedSessionEndsOnce() {
+  let dials = 0;
+  const closed = { at: null };
+  globalThis.fakeTransport = {
+    connect: async () => {
+      const dial = ++dials;
+      await new Promise((r) => setTimeout(r, 5));
+      return {
+        requestFrame: (i) => Promise.resolve({ frameIndex: i, bytes: new Uint8Array(4), timing: {} }),
+        stats: () => ({ closed: dial === 1 ? closed.at : null, lastByteAt: performance.now() }),
+        fillFrames() {},
+        endStream: async () => {},
+        close() {},
+      };
+    },
+  };
+  const transport = `data:text/javascript,export const TransportSession = globalThis.fakeTransport; // closed-once`;
+  posted.length = 0;
+  await import("./downloader.js?closed-once");
+  await onmessage({ data: { kind: "start", config: { decode: false, decoders: 0, transport, survival: { stallMs: 60_000, redialMs: 1 } } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  closed.at = "session closed (code 7): server stopping";
+  await Promise.all([onmessage({ data: { kind: "ask", index: 1 } }), onmessage({ data: { kind: "ask", index: 2 } })]);
+  const ends = posted.filter((m) => m.kind === "ended");
+  check(JSON.stringify(ends) === '[{"kind":"ended","cause":"closed","code":7}]', `one end, its code and not its words (${JSON.stringify(ends)})`);
+}
+await aClosedSessionEndsOnce();
 
 /**
  * A browser holds a dial back after failed ones, longer each time: a deadline that ends each dial unchanged never lets one
@@ -399,6 +435,7 @@ async function startOnNeed() {
   for (const i of [10, 12, 13]) fed.fill(frame(i));
   await settle();
   check(made.length === 3 && busy().every((n) => n === 1), `idle decoders stay in the pool: three frames on three (${busy()})`);
+  for (const w of made) w.finish();
 }
 await startOnNeed();
 
@@ -441,6 +478,8 @@ async function aCrashIsRecovered() {
   await settle();
   check(made[1]?.decoding.map((m) => m.index).join() === "0,1", `the new decoder takes them (${made[1].decoding.map((m) => m.index)})`);
   check(failed().length === 0, `nothing fails (${failed().map((m) => m.reason)})`);
+  made[1].finish();
+  made[1].finish();
 }
 await aCrashIsRecovered();
 
@@ -719,7 +758,7 @@ async function aDeliveredFrameIsNotFailed() {
   check(got.join() === "0" && failures.length === 1 && failures[0].frameIndex === 1 && /crashed/.test(failures[0].reason),
     `frame 0 is delivered and not failed, frame 1 fails by name (delivered ${got}; failed ${failed})`);
   c.close();
-  globalThis.postMessage = (m) => posted.push(m);
+  globalThis.postMessage = record;
 }
 await aDeliveredFrameIsNotFailed();
 
@@ -1043,8 +1082,12 @@ async function aHeadThatCrossesTwiceIsDecodedOnce() {
 }
 await aHeadThatCrossesTwiceIsDecodedOnce();
 
-/** The first frame dispatched carries the start's stamps, each taken, in the order the start passed them; no later frame carries them. */
-async function theFirstFrameCarriesTheStart() {
+/**
+ * The lab's stamps leave the frames: no frame carries the start's stamps or the session's media reads, and the session's
+ * `mediaReads` is read only when the telemetry is asked; that reply carries both, the start's stamps each taken in order.
+ * Mutants: a frame stamped with `mediaReads` as it lands; the start's stamps carried on the first frame.
+ */
+async function theLabsStampsRideTheTelemetry() {
   const decoding = [];
   globalThis.Worker = class {
     postMessage(m) {
@@ -1053,18 +1096,32 @@ async function theFirstFrameCarriesTheStart() {
     }
     terminate() {}
   };
-  const w = await wantWorld("boot-stamps", { decoders: 1, perDecoder: 2, decoderWorker: "x" });
+  let readsAsked = 0;
+  const w = servedInOrder();
+  const connect = globalThis.fakeTransport.connect;
+  globalThis.fakeTransport.connect = async () => {
+    const s = await connect();
+    return { ...s, stats: () => ({ ...s.stats(), get mediaReads() { return (readsAsked += 1), 5; } }) };
+  };
+  const transport = "data:text/javascript,export const TransportSession = globalThis.fakeTransport; // lab-stamps";
+  await import("./downloader.js?lab-stamps");
+  await onmessage({ data: { kind: "start", config: { transport, survival: false, decoders: 1, perDecoder: 2, decoderWorker: "x" } } });
+  await onmessage({ data: { kind: "dial", url: "https://x.invalid/", certHash: "ab" } });
+  posted.length = 0;
   await onmessage({ data: { kind: "want", indices: [0, 1, 2, 3] } });
-  w.onFill(frame(0));
-  w.onFill(frame(1));
+  for (const i of [0, 1, 2]) w.onFill(frame(i));
   await settle();
-  const b = decoding[0]?.stamps.boot ?? {};
+  const stamped = decoding.filter((m) => "boot" in m.stamps || "mediaReads" in m.stamps).length;
+  check(decoding.length === 2 && stamped === 0 && readsAsked === 0, `no frame carries the lab's stamps, no read counted per frame (${decoding.length} dispatched, ${stamped} stamped, ${readsAsked} reads asked)`);
+  await onmessage({ data: { kind: "telemetry" } });
+  const t = posted.find((m) => m.kind === "telemetry");
+  const b = t?.boot ?? {};
   const order = ["downloaderEvaluated", "downloaderStart", "dialReceived", "dial", "sessionOpen", "firstIn"];
   const inOrder = order.every((k, j) => typeof b[k] === "number" && (j === 0 || b[order[j - 1]] <= b[k]));
-  check(inOrder && b.decodersReady >= b.downloaderStart, `the first frame's start stamps, in order (${JSON.stringify(b)})`);
-  check(decoding.length === 2 && decoding[1].stamps.boot === undefined, `the second frame carries none (${decoding.length} dispatched)`);
+  check(t?.mediaReads === 5 && readsAsked === 1, `the telemetry reads the session's media reads once (${t?.mediaReads}, ${readsAsked} asked)`);
+  check(inOrder && b.decodersReady >= b.downloaderStart, `the telemetry's start stamps, in order (${JSON.stringify(b)})`);
 }
-await theFirstFrameCarriesTheStart();
+await theLabsStampsRideTheTelemetry();
 
 /** The run the dial carries, if any, and the asks after it, for a want that rides `start`. */
 async function openingOf(name, config) {
@@ -1416,7 +1473,7 @@ function keepingDecoders() {
 /** A downloader with the cache on `root`; `start` is not awaited before the dial, as the page sends them. */
 async function cacheWorld(name, root, config = {}) {
   Object.defineProperty(globalThis, "navigator", { value: { hardwareConcurrency: 4, storage: { getDirectory: async () => root } }, configurable: true });
-  globalThis.postMessage = (m) => posted.push(m);
+  globalThis.postMessage = record;
   const w = servedInOrder();
   w.opening = null;
   const connect = globalThis.fakeTransport.connect;
@@ -2370,6 +2427,8 @@ async function aLostDecodeWhoseRedialFailsIsLost() {
   for (let k = 0; k < 5; k++) await settle();
   const zero = posted.find((m) => m.kind === "failed" && m.index === 0);
   check(zero?.lost === true, `frame 0, its re-dial failed, is failed as lost (${JSON.stringify(zero)})`);
+  const ends = posted.filter((m) => m.kind === "ended");
+  check(JSON.stringify(ends) === '[{"kind":"ended","cause":"closed","code":0}]', `the page hears the close's code (${JSON.stringify(ends)})`);
 }
 await aLostDecodeWhoseRedialFailsIsLost();
 
@@ -2435,6 +2494,7 @@ async function aChangeRedialsWhenNothingIsOwed() {
   await landed(1);
   check(w.dials.length === 2 && posted.some((m) => m.kind === "frame" && m.index === 1), `the next ask lands on the session the change dialled (${w.dials.length} dials)`);
   check(!posted.some((m) => m.kind === "carrier" && m.overWebSocket), "an idle change keeps the page off the WebSocket");
+  check(!posted.some((m) => m.kind === "ended"), "a re-dial the page's own change asked for is no end the page hears: it heard the change");
 }
 await aChangeRedialsWhenNothingIsOwed();
 
@@ -2865,5 +2925,5 @@ async function aLostExactAskIsAskedAgain() {
 }
 await aLostExactAskIsAskedAgain();
 
-console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the start's stamps on the first frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again: ok");
+console.log(failed ? `${failed} failed` : "downloader decoder count, timed-out ask, a dial held back past its deadline, only a timed-out dial lengthens the next up to its cap, a re-dial held past the wait followed at once, a run waiting on a dial issued once, start on need, lost decodes, refill points, ports held, a want's order and its replacement, held frames ending a run, the next run after its run's last owed frame, its first frame landing last, a frame not owed, a head past the run's next asked, a late frame of an ended run still wanted, the lab's stamps on the telemetry, none on a frame, a short want riding the dial, a head crossing twice decoded once, a jump into a group decoded from its keyframe, a frame asked during a fill decoded once, the cache: a kept frame, keyframe and want not asked, a restarted group's kept frames read, a lost copy, what is kept, writes after the fill, a second ask, a read in flight, the opening run, keep-ahead: runs, a group a run, a kept frame reached, written during the keep part, a failed first decode, a refused run, a frame the cache cannot keep, a failed write, a failed decode in a group, the link and the wire time, a rest joined to its prefix, a prefix read from the cache, what the consumer hears is kept, the scroll's backlog, a frame overtaken when its run ends decoded, a frame kept for its successor asked after a resume, an ended frame nothing waits on asked again, a network change: redialled, idle too, every idle change, a dead network's dials ending, sessions dying before a frame spending the budget, on online not offline, recycled, on online too, asking only what is owed, or nothing unless asked, only on a new network, a network's arrival ending the wait after a refused dial, the transport file read after a failed dial and not waited on, the first dial's WebSocket URL and a re-dial keeping exact=, a lost exact ask asked again, a lost decode whose re-dial fails, the WebSocket after an unreached dial and not after a refusal, a blip at open not remembered, both down, a remembered host and its two ways back, a re-dial's fallback not remembered, a silent session re-dialled over the WebSocket, a switch's silence kept on WebTransport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, an exact entry asked beside the fill, an exact frame kept and read again, a session's end heard once: ok");
 process.exit(failed ? 1 : 0);
