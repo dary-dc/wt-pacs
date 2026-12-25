@@ -76,6 +76,10 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   mapping, Capacitor's `@UiThread` reply), no reordering; the fix's review next.
   Owed: the same for computers (queued), the port to our worker (running), Valdi's custom view read.
 
+* **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md),
+  thirteen needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
+  no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; blind review 2026-12-25: every quote holds; corrected in place the same day (the shell's end-of-process note goes to its own file, so the cell kit owes a device-log line; the verdict cell for cell; the return after 30 s; what the cheapest way cannot answer), PR 881 updated; fix review 2026-12-25: B1 to B3 and M1 to M5 closed, the verdict matches §2 cell for cell, the 17 new quotes hold, no blocker; three minors go to the cell kit (the kill note reaches a file only at the visit's next write; the device-log line's privacy and length).
+
 ## Owed
 
 * The page's own WebTransport in each web view (queued); a change with a frame on the wire; any change on iOS, `.handover` on a `Network.framework` part among them; the
