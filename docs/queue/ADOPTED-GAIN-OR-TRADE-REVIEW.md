@@ -4,6 +4,17 @@ heartbeat: 2026-12-25 17:44 UTC
 by: Xa243Q7i
 outputs: (none yet)
 
+## Plan
+
+Blind review of both pages (§Reviews): this session wrote neither (by: p1rsME1o, MewBDEiZ). Read at `claude/release-v0` `9c7399ff8`, the tip both pages read.
+Decided: five verdicts recomputed from the raw rows their evidence pages cite, two of them the most in favour of a change:
+CLIENT 14 (one downloader, gain) and CLIENT 23 (dav1d on need, gain); then CLIENT 4 (re-dial spacing, bounded),
+CLIENT 12 (next run after its frames, gain) and SERVER T1 (`bbr`, trade). Swap one for another only if its raw rows are absent, and say so.
+For each: find the raw rows, recompute the quoted numbers (medians, counts, void), check void mixed in, compare the verdict.
+Also: both pages' scope (did a list leave out a behaviour change?), the appended rows' briefs against their findings, the in-place corrections on PR 902.
+Checked by a script per verdict in `docs/queue/ADOPTED-GAIN-OR-TRADE-REVIEW/`, outputs committed; findings in `page.md` there.
+Ends "ready to merge" is not asked (no branch here to merge but PR 902: say whether it is ready) or fix rows; plain words for the owner last.
+
 ## Resume
 
 2026-12-25 17:44 UTC: claimed. Next: the brief.
