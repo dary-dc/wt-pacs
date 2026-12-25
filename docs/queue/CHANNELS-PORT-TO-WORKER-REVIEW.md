@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:56 UTC
-heartbeat: 2026-12-25 07:02 UTC
+heartbeat: 2026-12-25 07:09 UTC
 by: AGVqRAJq
-outputs: claude/channels-port-to-worker-review, fd00306ba
+outputs: docs/queue/CHANNELS-PORT-TO-WORKER-REVIEW/findings.md, claude/channels-port-to-worker-review 995e2c9d3 (mutant, not for merging), fix rows appended
 
 ## Plan
 
@@ -22,3 +22,13 @@ Blind review of PR 870 (`claude/channels-port-to-worker` at 24426d1ea), §Review
 2026-12-25 06:56 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done, with one blocker: `docs/queue/CHANNELS-PORT-TO-WORKER-REVIEW/findings.md`. Blind review of PR 870 (`claude/channels-port-to-worker` at 24426d1ea); not merged.
+Holds: protocol 2e6d5cb9e before every run; committed rows byte-equal to runs 51739045098 and 51738658861; read.py and an independent script reproduce every figure on the page.
+The hold held: every held block of a main-thread arm has a message delayed 30 ms or more (Android 80/80, each iOS runtime 40/40).
+The handing-over broken on purpose (mutant fd00306ba on `claude/channels-port-to-worker-review`, run 51743640087, Android emulator, WebView 133): `port-worker` held − idle p50 +25.0 ms (11 B) and +26.3 ms (1 210 937 B), so the 10 ms refutation fires. read_test's 8 mutants killed.
+Merged tree: line docs in size, links as the base, `gate.sh --quick --parts lab` green; the full gate and CI's did not run.
+B1: the iOS half tried only the scheme response; the loopback WebSocket from our worker, named as owed, is what the brief's "whatever iOS offers" asks for. m1: a complete, unreported iOS 18.6 run (51739045098's artifact; agrees with I2). m2: the iOS stream reader copies each frame once per chunk. m3: iOS's why is unsourced.
+Appended CHANNELS-PORT-TO-WORKER-FIX and CHANNELS-PORT-TO-WORKER-FIX-REVIEW.
+Behaviour only: an emulator and simulators order the arms and give no phone figure.
+For the owner: the Android result is sound and the test catches a broken handover. The iPhone half still needs the local-socket way, which the fix row runs.
