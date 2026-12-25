@@ -70,7 +70,8 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   `stopped()`, a want when owed again, a skip re-sent; trial owed ([`../design/protocol-metrics.md`](../design/protocol-metrics.md); #826).
   §7: one form, ranges; today's frames land in fours on r150, cause owed.
 * **The list unheld** (12-25, draft #856 into `claude/messages-by-metrics`): `--want-skips-open` (lab), the list against
-  A at its best, pre-registered in [`../design/evidence/list-without-a-hold.md`](../design/evidence/list-without-a-hold.md); counted run under way.
+  A at its best ([`../design/evidence/list-without-a-hold.md`](../design/evidence/list-without-a-hold.md)): refuted in 6 of 8
+  cells, today's messages stay; the small-frame cell owed (VOID, and in hand before its gestures).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered

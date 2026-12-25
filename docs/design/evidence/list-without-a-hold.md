@@ -97,3 +97,76 @@ of the reader's newest frame ahead of what it started. On the small frames S is 
 the bytes started; the next step is a bound on started bytes (§1's one frame or a round trip), a row of its own, and
 today's messages stay meanwhile. (3) I refuted on x, a lost frame, a stall or messages: the list as built does not
 replace today's messages.
+
+## 3 · Results (2026-12-25)
+
+*Run notes.* The protocol was pushed at `d2094590d`; the counted rows began after it. The run was stopped once, mid round 0,
+to keep the relay's drops as bursts (a visit drops tens of thousands of datagrams; the rows had reached 78 MB); round 0's
+r150 BURST, cut at three arms, was left out and run again whole. Rows: [`lab/want-message/rows/unheld.jsonl`](../../../lab/want-message/rows/unheld.jsonl)
+(128 visits, `4b1367263`) and [`unheld-small.jsonl`](../../../lab/want-message/rows/unheld-small.jsonl) (32, `8f1bcc7f5`); the table is
+`summary.py`'s. One visit VOID (r40 RETURN I, the relay's own timing check); none failed.
+
+**Fixtures and where the rig saturates.** One 4-core cloud container, headless Chromium, `dbts_b1`'s sizes as padded
+HTJ2K, the userspace relay at 20 Mbit/s with a 170-packet queue and no loss of its own. The relay **drops on overflow**:
+every r150 visit, a median 66 000 server datagrams a visit (about three in five, as PACE-IN-FOURS measured under the
+server's default controller), and 25 of 64 r40 visits, the rest none. So r150 is a link overrun by every unheld arm, and
+r40's waits are bimodal by whether the visit dropped (r40 JUMP: I 0.90 s in the three visits without drops, 2.81 s in the
+one with). Nothing here is a phone's time; the arms are compared only with each other, interleaved.
+
+**Measured**, medians of 4 visits (r40 RETURN I: 3); wait is the jump (JUMP) or the sum of the steps, in ms:
+
+| link | cell | A | A\* | A\*+ | I | slowest step A · A\* · A\*+ · I | I's x | I refuted by |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| r40 | JUMP | 1 728 | 902 | 1 497 | 900 | — | 1.000 | nothing |
+| r40 | RETURN | 12 281 | 12 215 | 14 554 | 11 978 | 990 · 1 452 · 1 493 · 872 | 1.000 | messages up 27 against A's 20 |
+| r40 | SCROLL | 26 506 | 26 740 | 32 524 | 26 540 | 852 · 1 512 · 1 493 · 870 | 1.000 | nothing |
+| r40 | BURST | 13 966 | 11 644 | 12 103 | 15 264 | 4 570 · 5 442 · 4 025 · 5 264 | **1.084** | x; the sum 1.31 × A\*'s; slowest 1.31 × A\*+'s |
+| r150 | JUMP | 3 542 | 1 878 | 1 548 | **3 562** | — | 1.000 | the jump 1.90 × A\*'s, 2.30 × A\*+'s, over 3 s |
+| r150 | RETURN | 13 251 | 13 256 | 13 885 | 14 856 | 2 535 · 1 800 · 1 207 · 2 712 | 1.000 | the sum 1.12 × A\*'s; slowest 2.25 × A\*+'s; messages 27 against 20 |
+| r150 | SCROLL | 27 109 | 29 336 | 30 755 | 26 684 | 3 145 · 1 778 · 1 271 · 2 606 | 1.000 | slowest 2.05 × A\*+'s |
+| r150 | BURST | 14 128 | 12 535 | 9 846 | 15 764 | 4 006 · 3 715 · 3 098 · 5 210 | 1.027 | the sum 1.26 × A\*'s; slowest 1.68 × A\*+'s |
+
+Beside them (measured): I's want is about 35 B on the wire (938 B for 27 on RETURN, 1 225 B for 35 on SCROLL); the
+first picture is a tie but for the held arm (r150 JUMP: A\* 14.3 s, I 14.7 s, A\*+ 20.8 s); I names to the reader about
+6.4 MB a visit it never writes (`ahead_unwritten`, an upper bound on reads not sent; A and A\* 0); I passed over 14–101
+open frames a visit and no frame owed failed to land; x of A\* is 1.070 on r40 BURST, the jump during a list that
+`fill_ended` (not in this base) removes.
+
+**The small frames (50 kB, r150) say nothing:** 22 of 32 visits VOID by the relay's timing check, and by the cell's own
+design the whole 2.5 MB series is in hand 1.5 s into the visit, before the first gesture, so the steps are paint
+(136–144 ms for 31 steps in every arm). §4's link idle at four asks is not tested here; a cell that gestures while a
+long small-frame series is still arriving is owed. It cannot change the verdict below: I is refuted in other cells.
+
+**The prediction against the rows.** As predicted, I lost r150's JUMP by its started bytes: 3.56 s, inside §1's 4.8 s
+bound, about 1.7 s over A\* (two frames of 2.15 MB). Not predicted: on r40 without drops the jump ties A\* (0.90 s), since
+the server had nothing started when the jump came; and I's x went over 1.05 on r40 BURST (frames written twice, cause not
+separated by these rows: §3.1's frame acknowledged before the page read its head is the one candidate named).
+
+**Each loser re-checked once for losing to its build.** I's r150 waits are those of an unheld arm on a link the
+controller overruns (A unheld has steps over 3 s there too); its JUMP loss is the owner's rule itself, a started frame
+not overtaken (§1); its messages up are its send rule, one want a change of the window, and §7.3 derives no saving from
+the head rule on one-frame steps; its x on BURST is not explained. A\* lost r40's slowest steps to A (1 452–1 512 against
+852–990 ms): its D_min of 1 on 2.15 MB frames at 40 ms, by the ADR's formula, leaves one frame in flight, which the
+unloaded formula does not charge for; that loss is A\*'s build, so today's messages are judged against A as well as A\*.
+
+## 4 · Verdict (scope: this rig, 2.15 MB frames, r40 and r150, the server's default controller)
+
+**The list unheld does not replace today's messages** (outcome 3). Refuted in 6 of 8 cells: on bytes (x 1.084, r40
+BURST), on messages (RETURN, 27 against 20, both links), and on waits wherever the link was overrun or the reader jumped
+while frames were started (r150, every cell; r40 BURST). Not refuted on r40 JUMP and SCROLL, where it ties A and A\*.
+By the pre-registered rule today's messages are refuted on one measure, r40 SCROLL's slowest step (I 870 against A\*'s
+1 512 ms); A, today's at depth 4, has 852 there, so that loss is A\*'s build (above), not the messages'. On r40 JUMP I
+ties A\* (900 against 902 ms). The cost the owner's rule brings is measured: a jump waits behind what the server started,
+up to quinn's 10 MB, 1.9 × A\*'s jump at r150; a bound on started bytes would shorten it (§1, theory) but holds the
+server back, which this trial was built to avoid.
+
+*For the owner, in plain words.* We built your list the way you asked: the server keeps only the newest list, drops the
+images it has not begun, and always finishes one it has begun, with nothing held back. Then we raced it against today's
+messages on the same test links. It did not win anywhere and lost in most places. On the test link with the longer delay (150 ms), when the reader
+jumps, the image they want waits behind the images the server had already begun, about 3.6 s against 1.9 s for today's
+messages tuned to the link. It sends more messages up than today's, one each time the screen's set of images changes,
+and on quick bursts it sent some images twice. On the short-delay link (40 ms) it was as good as today's, not better.
+So today's messages stay. Two things this test showed beyond the question: setting today's ask depth from the link
+halves a jump's wait (0.9 s against 1.7 s at 40 ms, 1.9 against 3.5 at 150 ms), which the depth-by-link work
+already under way builds; and the test link drops most of the server's packets under its default sending, which the
+controller test already queued looks into. The small-image test did not work as designed and is owed if you still want it.
