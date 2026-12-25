@@ -1,0 +1,20 @@
+1	0	IDB-MS 39	
+2	0	IDB-MS 39	
+3	0	IDB-MS 39	
+4	0	IDB-MS 30	
+5	0	IDB-MS 39	
+6	0	IDB-MS 32	
+7	0	IDB-MS 34	
+8	0	IDB-MS 34	
+9	0	IDB-MS 40	
+10	0	IDB-MS 26	
+11	0	IDB-MS 35	
+12	0	IDB-MS 30	
+13	1	IDB-MS 39	FAIL both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered
+14	0	IDB-MS 39	
+15	0	IDB-MS 29	
+16	0	IDB-MS 28	
+17	0	IDB-MS 31	
+18	0	IDB-MS 27	
+19	0	IDB-MS 25	
+20	1	IDB-MS 36	FAIL both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered
