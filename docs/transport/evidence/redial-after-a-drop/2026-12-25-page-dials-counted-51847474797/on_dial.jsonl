@@ -1,0 +1,16 @@
+{"round": 0, "cycle": "fill", "change": 362, "dial": 249, "closed": 248, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 0, "cycle": "read", "change": 344, "dial": 185, "closed": 182, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 1, "cycle": "fill", "change": 367, "dial": 264, "closed": 261, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 1, "cycle": "read", "change": 347, "dial": 245, "closed": 242, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 2, "cycle": "fill", "change": 349, "dial": 290, "closed": 287, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 2, "cycle": "read", "change": 305, "dial": 235, "closed": 228, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 3, "cycle": "read", "change": 319, "dial": 232, "closed": 230, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 3, "cycle": "fill", "change": 390, "dial": 320, "closed": 315, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 4, "cycle": "fill", "change": 432, "dial": 282, "closed": 280, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 4, "cycle": "read", "change": 314, "dial": 262, "closed": 258, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 5, "cycle": "fill", "change": 410, "dial": 320, "closed": 316, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 5, "cycle": "read", "change": 316, "dial": 200, "closed": 198, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 6, "cycle": "fill", "change": 345, "dial": 306, "closed": 306, "dials_after_back": 0, "verdict": "on the dial"}
+{"round": 6, "cycle": "read", "change": 325, "dial": 245, "closed": 244, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 7, "cycle": "read", "change": 339, "dial": 199, "closed": 198, "dials_after_back": 1, "verdict": "on the dial"}
+{"round": 7, "cycle": "fill", "change": 433, "dial": 356, "closed": 352, "dials_after_back": 0, "verdict": "on the dial"}

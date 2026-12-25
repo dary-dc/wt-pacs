@@ -324,6 +324,33 @@ P1 is read by [`on_dial.py`](redial-after-a-drop/on_dial.py) from `tries.jsonl`;
 logcat and the emulator's log left in the artifact): two tries, none void, both *on the dial*; the read re-dialled twice, once at the return.
 §6 unchanged.
 
+**Results** (*measured*, behaviour; run 51847474797 at `5815f9051`, §6 as pushed at `969e91bcf`, `ROUNDS: 8`; rows in
+[`redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/`](redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/),
+`on_dial.jsonl` and `read.jsonl` read from them). 16 tries, none void, cellular down before every drop, every page
+started on Wi-Fi; the fixtures are that page's §6 but for the client.
+
+| | this run (the change) | the counted run (as shipped, another runner) |
+| --- | --- | --- |
+| losses *on the dial* / *kept* | 16 / 0 | 13 / 3 |
+| the web view closed the session before the `change` | **16 of 16** (closed 182–352 ms, `change` 305–433) | 13 of 16 |
+| loss, fill | 219–403 ms | 216–3084 |
+| loss, read | 1–371 ms | 30–981 |
+| jump | 13–309 ms | 13–429 |
+| back | **18–229 ms**, over 100 in 5 of 8 | −6–27 |
+| re-dials a read try | 2 (one at the return) in 8 of 8 | 1 in 8 of 8 |
+
+**Verdict, with its scope.** P1 and P2 hold, but **not by the change**: in this run the web view closed the session
+before the page saw cellular in all 16 losses, so the page re-dialled on the close as shipped and the new dial at a
+`change` with the session open never acted at the loss. Whether a kept session (3 of 16 before) is now dialled at the
+change rests on the unit test alone (behaviour, fake transport); why none was kept here is **not explained** (one run
+each; the chance of 0 of 16 at a rate of 3 of 16 is about 4 %, *derived*). P3 holds: the page now dials at Wi-Fi's
+return, and on this emulator, whose cellular never goes, that adds a gap of 115–229 ms in 5 of 8 reads where the page
+as shipped kept riding cellular. On a phone with mobile data not kept, the session on cellular ends when the OS tears
+cellular down after Wi-Fi returns, and the page as shipped dials then (*theory*, not run): the change moves that gap to
+the moment the page sees Wi-Fi rather than adding one; which is the shorter wait is a phone's question. Scope: one
+GitHub-hosted runner's Android 36 emulator, WebView 162, its NAT for both networks, 593 KiB random frames, no loss or
+shaping; behaviour and order, no time here is a phone's.
+
 ## For the owner, in plain words
 
 We cut the network under the real viewer for 3 s and for 20 s while a reader kept stepping, and timed how long after the
@@ -349,6 +376,16 @@ second later. Now a phone reporting a new network ends that wait, so the next tr
 the Android emulator in the app's web view this cut the extra wait at a Wi-Fi loss from about 1.1 s to about 0.2 s in
 all three WebTransport versions; the HTTP/3 fill still wins, by about 0.2 s instead of 1.1 s. Measured on an emulator,
 not a phone: it shows the order of events, not a phone's times.
+
+*The dial at a change (2026-12-25, §6).* Sometimes the app's web view kept a connection open after Wi-Fi went, and the
+page sat waiting 1 to 3 s although it already knew mobile data was up. Now every page starts a new connection as soon as
+the phone reports a different kind of network, without waiting for the old one to be declared dead; the lab-only switch
+that did this on request is gone. A test shows it happening within 50 ms. On the emulator rerun the web view never kept
+a dead connection this time (16 of 16 closed it promptly, against 13 of 16 before), so the run could not show the fix at
+work, only that nothing got worse at the loss. It did show its price: when Wi-Fi comes back the page now moves to it at
+once, and that cost 0.1–0.2 s of extra gap in 5 of 8 reads on an emulator that never turns mobile data off. On your
+phone mobile data goes away after Wi-Fi returns and the old page would have to reconnect then anyway (theory); whether
+moving early or late is better is for a phone run.
 
 ## Fixtures and limits
 
