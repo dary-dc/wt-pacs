@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 21:43 UTC
-heartbeat: 2026-12-25 21:45 UTC
+heartbeat: 2026-12-25 21:53 UTC
 by: KkxsYDvE
-outputs: claude/page-kept-whole b9af2ae54
+outputs: claude/page-kept-whole 95c8959a0, PR 933
 
 ## Plan
 
@@ -17,6 +17,7 @@ Checked by: every count recomputed by a command quoted on the page at the named 
 
 ## Resume
 
+2026-12-25 21:53 UTC: Page pushed (95c8959a0), draft PR 933 into claude/app-docs-gather; gate log in docs/queue/PAGE-KEPT-WHOLE/. Next: ledger.py done.
 2026-12-25 21:45 UTC: Branch claude/page-kept-whole at b9af2ae54: app-docs-gather + the four rows' branches merged (conflicts: ring-lean's client files, iphone-lean's Shell.swift, both workspace members). Next: read the evidence pages, write docs/app/evidence/page-kept-whole.md, push, draft PR into claude/app-docs-gather.
 2026-12-25 21:43 UTC: claimed. Next: the brief.
 
