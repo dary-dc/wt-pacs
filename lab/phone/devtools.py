@@ -137,9 +137,17 @@ class Page:
         return None
 
 
-def forward(adb: str, port: int) -> None:
-    subprocess.run([adb, "forward", f"tcp:{port}", "localabstract:chrome_devtools_remote"], check=True,
+def forward(adb: str, port: int, socket_name: str = "chrome_devtools_remote") -> None:
+    subprocess.run([adb, "forward", f"tcp:{port}", f"localabstract:{socket_name}"], check=True,
                    stdout=subprocess.DEVNULL)
+
+
+def webview_socket(adb: str, package: str) -> str:
+    """The DevTools socket of `package`'s web view, which names the app's process."""
+    pid = subprocess.run([adb, "shell", "pidof", package], check=True, capture_output=True, text=True).stdout.split()
+    if len(pid) != 1:
+        raise RuntimeError(f"not one process of {package}: {pid}")
+    return f"webview_devtools_remote_{pid[0]}"
 
 
 def tabs(port: int) -> list:
@@ -147,20 +155,22 @@ def tabs(port: int) -> list:
         return [t for t in json.load(r) if t.get("type") == "page"]
 
 
-def open_tab(port: int, url: str, adb: str | None = None) -> dict:
-    """With `adb`, a browser that refuses DevTools' new tab gets the URL by a VIEW intent instead."""
-    req = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?{urllib.parse.quote(url, safe='')}",
-                                 method="PUT")
-    try:
-        with urllib.request.urlopen(req, timeout=10) as r:
-            return json.load(r)
-    except urllib.error.HTTPError:
-        if adb is None:
-            raise
-    with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=10) as r:
-        package = json.load(r)["Android-Package"]
-    subprocess.run([adb, "shell", f"am start -a android.intent.action.VIEW -d '{url}' "
-                    f"-n {package}/com.google.android.apps.chrome.Main"], check=True, stdout=subprocess.DEVNULL)
+def open_tab(port: int, url: str, adb: str | None = None, component: str | None = None) -> dict:
+    """With `adb`, a browser that refuses DevTools' new tab gets the URL by a VIEW intent instead; with `component`
+    (`package/activity`, an app whose one web view takes the URL), the intent goes there and DevTools is not asked."""
+    if component is None:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?{urllib.parse.quote(url, safe='')}",
+                                     method="PUT")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return json.load(r)
+        except urllib.error.HTTPError:
+            if adb is None:
+                raise
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=10) as r:
+            component = f"{json.load(r)['Android-Package']}/com.google.android.apps.chrome.Main"
+    subprocess.run([adb, "shell", f"am start -a android.intent.action.VIEW -d '{url}' -n {component}"], check=True,
+                   stdout=subprocess.DEVNULL)
     until = time.monotonic() + 15
     while time.monotonic() < until:
         tab = next((t for t in tabs(port) if t["url"] == url), None)

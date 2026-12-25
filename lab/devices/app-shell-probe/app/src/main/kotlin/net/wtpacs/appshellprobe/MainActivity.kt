@@ -1,6 +1,7 @@
 package net.wtpacs.appshellprobe
 
 import android.app.Activity
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -8,15 +9,18 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.os.Looper
 import android.os.Process
+import android.util.Log
 import android.security.NetworkSecurityPolicy
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.Profile
 import androidx.webkit.SharedArrayBuffer
 import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebMessagePortCompat
@@ -46,6 +50,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent.data?.let { openCell(it.toString(), intent.getStringExtra(QUIC_ORIGIN)); return }
         val url = EditText(this).apply { hint = "https://… the probe page served by serve.py"; setSingleLine() }
         fun button(label: String, start: () -> Unit) = Button(this).apply { text = label; setOnClickListener { start() } }
         setContentView(LinearLayout(this).apply {
@@ -59,6 +64,35 @@ class MainActivity : Activity() {
             addView(url)
             addView(button("Page from this URL") { open(url.text.toString().trim(), "url") })
         })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.data?.let { if (::webView.isInitialized) webView.loadUrl(it.toString()) else openCell(it.toString(), null) }
+    }
+
+    /** A plain WebView at a URL from the launching intent, as a browser tab would hold it; frames-over-http3.md §The phone cell in the app's web view. */
+    private fun openCell(pageUrl: String, quicOrigin: String?) {
+        WebView.setWebContentsDebuggingEnabled(true)
+        webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.keepScreenOn = true
+        webView.webViewClient = WebViewClient()
+        facts.put("source", "intent").put("webView", WebViewCompat.getCurrentWebViewPackage(this)?.let { "${it.packageName} ${it.versionName}" })
+            .put("quicOrigin", quicOrigin).put("quicHint", quicOrigin?.let(::preferQuic) ?: "none asked")
+        Log.i(CELL_TAG, facts.toString())
+        setContentView(webView)
+        webView.loadUrl(pageUrl)
+    }
+
+    /** Without a flag or an `Alt-Svc`, the stock way to send the origin's first request over QUIC: `Profile#preferQuicFor`. */
+    @androidx.annotation.OptIn(markerClass = [Profile.ExperimentalAddQuicHints::class])
+    private fun preferQuic(origin: String): String {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE) ||
+            !WebViewFeature.isFeatureSupported(WebViewFeature.ADD_QUIC_HINTS_V1)
+        ) return "not supported"
+        return runCatching { WebViewCompat.getProfile(webView).preferQuicFor(setOf(origin)); "added" }
+            .getOrElse { "${it.javaClass.simpleName}: ${it.message}" }
     }
 
     override fun onDestroy() {
@@ -243,6 +277,8 @@ class MainActivity : Activity() {
 
     companion object {
         private const val APP_ORIGIN = "https://appassets.androidplatform.net"
+        private const val QUIC_ORIGIN = "quicOrigin"
+        private const val CELL_TAG = "appshellprobe-cell"
         private const val STREAM_CHUNK_BYTES = 64 shl 10
         private const val STREAM_CHUNKS = 16
         private const val STREAM_PAUSE_MS = 100L

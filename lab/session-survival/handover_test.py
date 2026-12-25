@@ -665,6 +665,35 @@ class Run(unittest.TestCase):
         self.assertEqual(err, "stopped before round 1 c: cellular up at 3 tries in a row")
 
 
+class InAnApp(unittest.TestCase):
+    def test_run_with_an_app_forwards_its_web_views_socket_and_hands_each_try_the_app(self):
+        """With --app, DevTools is reached through the app's web view socket, and every try opens in that app."""
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(handover.devtools, "webview_socket", return_value="webview_devtools_remote_42") as sock, \
+                mock.patch.object(handover.devtools, "forward") as forward, \
+                mock.patch.object(handover, "one_round", return_value={"network": "wifi", "switches": [], "result": {}}) as one, \
+                mock.patch.object(handover.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
+            handover.main(["--adb", "adb", "run", "--base", "http://x", "--out", os.path.join(d, "r.jsonl"),
+                           "--order", "a,b", "--app", "net.example.app/net.example.app.Main"])
+        sock.assert_called_once_with("adb", "net.example.app")
+        self.assertEqual(forward.call_args.args[2], "webview_devtools_remote_42")
+        self.assertEqual([c.args[-1] for c in one.call_args_list], ["net.example.app/net.example.app.Main"] * 2)
+
+    def test_a_try_in_an_app_leaves_its_page_for_a_blank_one_and_does_not_close_the_web_view(self):
+        """The app's one web view is kept between tries: its page goes to about:blank, Page.close is never sent."""
+        calls = []
+        page = mock.Mock()
+        page.call.side_effect = lambda method, **kw: calls.append((method, kw))
+        with mock.patch.object(handover.devtools, "open_tab", return_value={"webSocketDebuggerUrl": "ws://x"}) as tab, \
+                mock.patch.object(handover.devtools, "Page", return_value=page), \
+                mock.patch.object(handover.devtools, "evaluate", side_effect=[True, "wifi", 0, 0, True, {"frames": []}]), \
+                mock.patch.object(handover, "wifi"), mock.patch.object(handover.time, "sleep"):
+            handover.one_round("adb", 9222, "http://p", 0, 0, 60, "net.example.app/net.example.app.Main")
+        tab.assert_called_once_with(9222, "http://p", "adb", "net.example.app/net.example.app.Main")
+        self.assertEqual(calls, [("Page.navigate", {"url": "about:blank"})])
+        page.ws.sock.close.assert_called_once()
+
+
 class Ready(unittest.TestCase):
     def evaluate_raising(self, message):
         def evaluate(page, expression):

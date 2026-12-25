@@ -34,6 +34,15 @@ MainActivity ── WebView ── the test page (page/), from either
 | `serve.py` | `page/` at `/coop/` and `/dip/` with those headers and the same stream at `/stream/`, over https with `--cert`/`--key`; `--echo-port` adds a desktop echo |
 | `smoke.mjs` | the page in desktop Chromium through `serve.py`, the two message carriers answered by page-side echoes: see Run |
 
+## A page by intent
+
+`am start -n net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity -a android.intent.action.VIEW -d <url>
+[--es quicOrigin https://<name>:<port>]` opens `<url>` in a plain `WebView` (JavaScript on, its DevTools on, none of the
+probe's links), after handing the origin to `Profile#preferQuicFor` where the web view offers `ADD_QUIC_HINTS_V1`; the
+app logs its facts (the web view, the hint's outcome) under the tag `appshellprobe-cell`. A later intent loads its URL in
+the same web view (`singleTask`). It is how `lab/session-survival/fetch_fill_phone.sh` with `APP` holds the phone cell's
+page (`docs/transport/evidence/frames-over-http3.md` §The phone cell in the app's web view).
+
 ## Two builds
 
 | build | package | the manifest | for |
