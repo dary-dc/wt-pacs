@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 21:04 UTC
-heartbeat: 2026-12-25 21:05 UTC
+heartbeat: 2026-12-25 21:10 UTC
 by: yeZYJQET
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-25 21:10 UTC: Tests rerun green (node 23 of the two files, jumps_test, pauses_test); page §3/§4 arithmetic recomputed, matches. Mutants running (scratchpad mut.sh). Next: mutants' tally, cargo test reports, scratch-merge line-doc size, findings.
 2026-12-25 21:05 UTC: Diff read at 859156ada (15 files, inside the brief). Next: tests rerun, mutants, page arithmetic recomputed.
 2026-12-25 21:04 UTC: claimed. Next: the brief.
 
