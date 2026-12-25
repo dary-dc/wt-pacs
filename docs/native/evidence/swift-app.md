@@ -37,8 +37,12 @@ Rust core ahead of Compose Multiplatform for an iPhone with no web page. The Com
 On `dbts_a1` (56 HTJ2K frames, `scripts/demo-series.sh`), `series-server --raw-quic` on the runner, `127.0.0.1` from
 the simulator, two plain visits per runtime on a new iPhone 16:
 
-* **Leg 1**: `macos-15`, Xcode 16.4, the iOS 18.6 runtime: the Compose trial's machine, both apps built for their size.
+* **Leg 1**: `macos-15`, Xcode 16.4, the iOS 18.6 runtime: the Compose trial's machine.
 * **Leg 2**: `macos-26`, the newest Xcode, the first iOS 26 runtime and the newest iOS runtime installed.
+
+On each leg both apps are built for their size, the Compose app with its pins unchanged: on leg 2 that build is the
+toolkit-upgrade probe (a newer Xcode under the same Kotlin and Compose), its outcome recorded, not fatal. The generated
+bindings (UniFFI's Swift, the Kotlin framework's header) are counted from the build.
 
 Passes, per visit, as `verdict.mjs` reads them: first, jump and scroll paints equal to `paintReference` to the code
 (`worst` 0) with their samples' XXH3 equal to the bundle's digests; fill 56 exact, 0 inexact; the screenshot's view
