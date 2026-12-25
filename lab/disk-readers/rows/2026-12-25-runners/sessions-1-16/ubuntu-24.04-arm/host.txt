@@ -1,4 +1,4 @@
-host runnervm0bzw9 2026-12-25T22:44:57Z · commit 834a3c2
+host (runner name removed) 2026-12-25T22:44:57Z · commit 834a3c2
 kernel 7.0.0-1020-azure · aarch64 · cpus 4 · 
 mem 16324084 kB · fs ext4   /dev/sda1 rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
 device sda · scheduler [none] mq-deadline  · nr_requests 316 · rotational 1

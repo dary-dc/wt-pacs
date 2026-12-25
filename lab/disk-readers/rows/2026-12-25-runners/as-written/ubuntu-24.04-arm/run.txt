@@ -35,7 +35,7 @@ warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::w
 132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
     |                          ^^^^^^^^^^^^^
 
-host runnervm0bzw9 2026-12-25T20:34:30Z · commit 11d8766
+host (runner name removed) 2026-12-25T20:34:30Z · commit 11d8766
 kernel 7.0.0-1020-azure · aarch64 · cpus 4 · 
 mem 16324036 kB · fs ext4   /dev/sda1 rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
 device sda · scheduler [none] mq-deadline  · nr_requests 316 · rotational 1

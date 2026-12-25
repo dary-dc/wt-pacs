@@ -35,7 +35,7 @@ warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::w
 132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
     |                          ^^^^^^^^^^^^^
 
-host runnervmdxvd2 2026-12-25T20:34:22Z · commit 11d8766
+host (runner name removed) 2026-12-25T20:34:22Z · commit 11d8766
 kernel 7.0.0-1020-azure · x86_64 · cpus 4 ·  AMD EPYC 9V74 80-Core Processor
 mem 16367500 kB · fs ext4   /dev/nvme0n1p1 rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
 device nvme0n1 · scheduler [none] mq-deadline  · nr_requests 255 · rotational 0

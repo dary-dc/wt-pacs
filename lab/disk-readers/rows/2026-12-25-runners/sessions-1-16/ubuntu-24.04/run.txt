@@ -35,7 +35,7 @@ warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::w
 132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
     |                          ^^^^^^^^^^^^^
 
-host ip-10-0-130-180 2026-12-25T22:44:54Z · commit 834a3c2
+host (runner name removed) 2026-12-25T22:44:54Z · commit 834a3c2
 kernel 7.0.0-1018-aws · x86_64 · cpus 4 ·  Intel(R) Xeon(R) 6975P-C
 mem 16078392 kB · fs ext4   /dev/mapper/cow-root rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
 device  · scheduler ? · nr_requests ? · rotational ?
