@@ -119,7 +119,7 @@ async fn main() -> Result<()> {
 
     let owed: BTreeSet<u32> = (0..=FILL_TO).chain(jump.then_some(JUMP_TO)).collect();
     let (mut heads, mut last_byte, mut exact) = (BTreeSet::new(), BTreeMap::new(), BTreeMap::new());
-    let (mut protocols, mut ask_at, mut refilled, mut error) = (Vec::new(), None, false, None::<String>);
+    let (mut protocols, mut ask_at, mut asked, mut refilled, mut error) = (Vec::new(), None, false, false, None::<String>);
     let deadline = tokio::time::Instant::from_std(t0 + limit);
     let mut timed_out = false;
     while !owed.iter().all(|i| last_byte.contains_key(i)) {
@@ -140,7 +140,7 @@ async fn main() -> Result<()> {
             Seen::Head(i) => {
                 heads.insert(i);
                 // The downloader re-asks the fill's remainder on the asked frame's head: docs/WIRE.md §An ask during a fill.
-                if i == JUMP_TO && ask_at.is_some() && !refilled {
+                if i == JUMP_TO && asked && !refilled {
                     refilled = true;
                     let begun = |f: &u32| if finishes_begun { heads.contains(f) } else { last_byte.contains_key(f) };
                     if let Some(from) = (0..=FILL_TO).find(|f| !begun(f)) {
@@ -153,10 +153,13 @@ async fn main() -> Result<()> {
                 let (offset, length) = ranges[i as usize];
                 exact.insert(i, bytes == expected[offset as usize..(offset + length) as usize]);
                 last_byte.entry(i).or_insert(at(now));
-                let fill_done = (0..=FILL_TO).all(|f| last_byte.contains_key(&f));
-                let ready = if mutate == "ask-after-fill" { fill_done } else { i == JUMP_AT };
-                if jump && ask_at.is_none() && ready {
+                if jump && ask_at.is_none() && i == JUMP_AT {
                     ask_at = Some(at(now));
+                }
+                // The mutant holds the ask until the fill is whole, as check 4 must catch: native-transport-arms.md §8.
+                let held = mutate == "ask-after-fill" && !(0..=FILL_TO).all(|f| last_byte.contains_key(&f));
+                if ask_at.is_some() && !asked && !held {
+                    asked = true;
                     ask.send(Ask::Frame(JUMP_TO))?;
                 }
             }

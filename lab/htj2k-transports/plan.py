@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """plan.json as the workflow's matrix: `mode=` and `matrix=` lines for $GITHUB_OUTPUT, one job per form (and per run
-label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too. lab/htj2k-transports/README.md
+label when counted; per mutant, on the first form, under mutants), each with the plan's `args` too; a plan's `mutants`
+(a name, or `{mutate, args}` whose args come first, so its `--arms` wins) and `minutes` replace the defaults. lab/htj2k-transports/README.md
 
     python3 lab/htj2k-transports/plan.py [PLAN]
 """
@@ -21,7 +22,9 @@ def jobs(plan):
     if mode == "pilot":
         return [{"name": f"{f} pilot", "args": ["--form", f, "--pilot", *page]} for f in forms]
     if mode == "mutants":
-        return [{"name": f"{forms[0]} {m}", "args": ["--form", forms[0], "--mutate", m, "--rounds", "1", *page]} for m in MUTANTS]
+        return [{"name": f"{forms[0]} {m['mutate'] if isinstance(m, dict) else m}",
+                 "args": ["--form", forms[0], "--rounds", "1", *(["--mutate", m] if isinstance(m, str) else m["args"]), *page]}
+                for m in plan.get("mutants", MUTANTS)]
     if mode == "counted":
         return [{"name": f"{f} run {r}", "args": ["--form", f, "--run", r, "--timeouts", plan["timeouts"], *page]}
                 for f in forms for r in plan["runs"]]
@@ -30,7 +33,7 @@ def jobs(plan):
 
 def main(path):
     plan = json.loads(Path(path).read_text())
-    include = [{**j, "args": " ".join(j["args"]), "minutes": MINUTES[plan["mode"]]} for j in jobs(plan)]
+    include = [{**j, "args": " ".join(j["args"]), "minutes": plan.get("minutes", MINUTES)[plan["mode"]]} for j in jobs(plan)]
     print(f"mode={plan['mode']}")
     print("matrix=" + json.dumps({"include": include or [{"name": "none", "args": "", "minutes": 1}]}))
 

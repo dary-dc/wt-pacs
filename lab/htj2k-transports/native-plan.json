@@ -1,0 +1,10 @@
+{"mode": "smoke", "forms": ["b3-150", "r3-150", "b1-150", "r1-150", "c150", "b3-40", "r3-40", "b1-40", "r1-40", "c40"], "runs": ["1", "2"],
+ "page": "PROTOCOL", "timeouts": "lab/htj2k-transports/native-timeouts.json",
+ "args": ["--arms", "NQ,NQ',NH3,NH2,NWS,WT"],
+ "mutants": [
+  {"mutate": "cubic", "args": ["--mutate", "cubic", "--arms", "NH2,NWS"]},
+  {"mutate": "ge-r-100", "args": ["--mutate", "ge-r-100", "--arms", "NQ"]},
+  {"mutate": "one-direction-log", "args": ["--mutate", "one-direction-log", "--arms", "NQ"]},
+  {"mutate": "digest", "args": ["--mutate", "digest", "--arms", "NQ,NH3,NH2,NWS"]},
+  {"mutate": "ask-after-fill", "args": ["--mutate", "ask-after-fill", "--arms", "NH2,NH3"]}],
+ "minutes": {"smoke": 60, "pilot": 90, "mutants": 40, "counted": 300}}
