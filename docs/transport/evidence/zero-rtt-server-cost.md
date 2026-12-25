@@ -1,8 +1,10 @@
 # What do the three server changes for 0-RTT cost, and what does each earn alone?
 
 The three changes [`reconnect-0rtt.md`](reconnect-0rtt.md) §(d) designed, built on `claude/zero-rtt-server-cost`
-(from `claude/release-v0` at `2b7610d05`), each its own commit, on the native ALPN (`wt-pacs/1`) only: WebTransport
-and the WebSocket unchanged. Protocol written and pushed 2026-12-25 by the session that built the changes, before the
+(from `claude/release-v0` at `2b7610d05`), each its own commit, aimed at the native ALPN (`wt-pacs/1`). (*Corrected
+2026-12-25, after the blind review*: this said "on the native ALPN only: WebTransport and the WebSocket unchanged".
+Changes 1 and 3 reach every ALPN of the one QUIC endpoint, WebTransport's included; only change 2 is the native ALPN's
+alone. The WebSocket, over TCP, is unchanged. §Verdict says why that is safe and what it may give a browser.) Protocol written and pushed 2026-12-25 by the session that built the changes, before the
 first counted run (the row's rule; no separate pre-registering session, a limit named below).
 
 ## The decision
@@ -75,6 +77,7 @@ Tests, each mutated (the change taken out, the test seen to fail, 2026-12-25), a
 | `a_second_native_dial_has_its_early_data_accepted` | a reader's second dial sends its ask in 0-RTT and the server accepts it | change 1 removed | yes: no 0-RTT keys |
 | `an_ask_in_early_data_is_answered_before_the_handshake_completes` | behind a relay that lets no handshake finish, the frame's head arrives, and the server sends at most `3×` + one datagram | change 2 removed (`connecting.await`) | yes: no answer in 3 s |
 | `only_a_read_is_taken_from_early_data` | `end_stream` then an ask: a frame after the handshake, none in 0-RTT | the refusal removed | yes: a frame came |
+| `a_non_read_after_a_read_in_early_data_ends_the_session` | an ask, `end_stream`, an ask, all in 0-RTT behind that relay, with a token: one frame at most | the refusal removed; only the first early message gated | yes: two frames, both times |
 | `an_address_token_lifts_the_cap_on_an_early_answer` | a reader holding a token gets the whole 64 kB frame before the handshake completes | change 3 removed | yes: no whole frame |
 | `an_address_token_spares_a_crowded_servers_retry` | past half the per-address bound, a dial with a token meets no Retry, one without does | change 3 removed | yes: a Retry |
 
@@ -130,8 +133,16 @@ larger than the unvalidated budget may lose more than it gains from 0.5-RTT data
 ## Replay: what a replayed first flight costs the server
 
 * **What may arrive in early data:** `request_frame` and `stream_frames`, both reads. Any other message read before
-  the handshake completes ends the session (`only_a_read`, test `only_a_read_is_taken_from_early_data`); the
-  stream's end is a goodbye, as after the handshake. A WebTransport session cannot start in 0-RTT: wtransport awaits
+  the handshake completes ends the session (`only_a_read`, tests `only_a_read_is_taken_from_early_data` and
+  `a_non_read_after_a_read_in_early_data_ends_the_session`); the stream's end is a goodbye, as after the handshake.
+  The gate lifts only when the handshake has completed. quinn's handshake future gives whether 0-RTT was accepted,
+  `x.send(self.inner.accepted_0rtt())` on `Connected`, and also `false` when the connection ends first, `let _ =
+  x.send(false);` in `terminate` (`quinn/src/connection.rs:1120`, `:1225`, *source*); so the server lifts the gate on
+  the future's resolving with no close reason on the connection, and keeps it shut otherwise. (*Corrected 2026-12-25*:
+  the gate first lifted on either value, so a message still buffered when a replay's connection ended was read
+  ungated; nothing could be sent by then, but the rule did not hold on that path. Lifting on `true` alone also fails: a
+  completed dial whose 0-RTT was not accepted gives `false`, and the existing test caught it. The connection's end is
+  not reached by a test: nothing is observable once it has ended.) A WebTransport session cannot start in 0-RTT: wtransport awaits
   the handshake before it reads the CONNECT ([`reconnect-0rtt.md`](reconnect-0rtt.md) §(c), *source*); its tickets
   now allow early data too, which it reads only then (*theory*, not tested here).
 * **How often:** once per captured flight per server process. rustls takes a stateful ticket out of its store when it
@@ -153,19 +164,38 @@ larger than the unvalidated budget may lose more than it gains from 0.5-RTT data
 
 * **Size:** about 30 product lines in two places of `server.rs` and one feature in `server/Cargo.toml`; two new
   crates. **Risk:** bounded as above; the one rule that matters later, only a read taken from early data, is built
-  and tested now, so a message that changes state, or a credential, cannot ride 0-RTT unnoticed.
+  and tested now on every message before the handshake completes, and kept when the connection ends before it does
+  (§Replay), so a message that changes state, or a credential, cannot ride 0-RTT unnoticed.
+* **Reach beyond the native ALPN** (*corrected 2026-12-25*: this verdict said "no change to the WebTransport path" and
+  "none for a browser"). Changes 1 and 3 are set on the one endpoint every ALPN shares (`build_endpoint`; `Incoming`
+  learns the ALPN only after it is accepted), so WebTransport's tickets now allow early data and its dials receive
+  address tokens. Early data there is safe: wtransport reads the CONNECT only once the handshake has completed
+  (§Replay), and a restart empties the ticket store, so no 0-RTT outlives a change of the server's SETTINGS, which RFC
+  9114 §7.2.4.2 forbids: "If 0-RTT data is accepted by the server, its SETTINGS frame MUST NOT reduce any limits or
+  alter any values that might be violated by the client with its 0-RTT data." A browser that keeps tokens and sends
+  them back would be spared a crowded server's Retry, one round trip: *theory*, whether a browser does is *not
+  measured* and not read.
 * **Gain:** one round trip to the first byte of a reader's first frame when the reader dialled this server before
-  and kept its ticket; the whole frame one round trip sooner up to 12 kB only with the tokens too; two round trips on
-  a crowded server with the tokens, one with the tokens alone. No gain for a reader new to the server, and none for
-  a browser.
-* **What must be done now:** nothing. None of the three is costly to add later: no wire format, no stored state, no
-  change to the WebTransport path. What would be costly later sits in the client: keeping the ticket and tokens across
+  and its ticket is still in the server's store; the whole frame one round trip sooner up to 12 kB only with the tokens too; two round trips on
+  a crowded server with the tokens, one with the tokens alone. No gain for a reader new to the server; a browser's
+  gain from the tokens is not measured (above). **The store bounds it:** rustls's default store holds 256 tickets for
+  the whole server and every handshake, a resumed one too, puts two in it, so a reader's ticket is gone once about
+  128 other dials have come since its last (*derived* from the sources in §The three changes; *not measured*). A
+  reader returning after a busy hour gains nothing. The store's size is the lever: one line, some hundreds of bytes a
+  place (*not measured*).
+* **Owed before adoption:** the `early` arm's 262 144 B cell, the common phone case (tickets and early data with no
+  valid token is what `all` becomes for a reader whose address changed since its last visit). Its last byte read 4.95
+  used and 5.26 crowded against `base`'s 4.27 and 5.05, ranges overlapping, 5 rows each (§Results): not shown to be a
+  regression, not shown not to be.
+* **What must be done now:** nothing. None of the three is costly to add later: no wire format, no stored state.
+  What reaches WebTransport is above. What would be costly later sits in the client: keeping the ticket and tokens across
   the app's restarts (`ClientConfig::token_store` and rustls's `ClientSessionStore`, *theory*, not built), without
   which the gain exists only within one run of the app.
 * **Recommended:** later, with the native client's half; the tokens may come first if crowded servers matter
   sooner, since they earn their round trip alone and need no replay rule. *Provisional* on the two unmeasured
-  inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision`: how often a reader opens on an address it
-  used before, and what one round trip is of a phone's open.
+  inputs of `docs/app/decision.md` §3 on `claude/native-transport-decision`, how often a reader opens on an address it
+  used before and what one round trip is of a phone's open; on how many dials come between a reader's visits, against
+  the ticket store's 128 or so (its size the lever); and on the owed `early` 262 144 B cell.
 
 ## Fixtures and limits
 
@@ -184,9 +214,14 @@ larger than the unvalidated budget may lose more than it gains from 0.5-RTT data
 You said whether we take 0-RTT depends on the three server changes. They are built, each on its own, and they are
 small: about thirty lines and two small libraries. Measured on a test link, with the native client keeping what the
 server gave it last time, the first byte of the first picture arrives one round trip sooner when the reader has used
-this server before, and on a busy server the tokens save a round trip by themselves. Nothing changes for a reader
-who is new to the server, or for the browser. The safety rule, that only a request to read a frame may ride the
-early, replayable data, is built and tested, and a replay costs the server at most a few kilobytes on the wire, or
+this server before, and on a busy server the tokens save a round trip by themselves. That gain lasts only while the
+server still remembers the reader: it keeps room for about 128 recent visits by anyone, so a reader coming back
+after a busy hour gains nothing unless that room is made larger, which is one line. Nothing changes for a reader
+who is new to the server. Two of the changes also reach the browser's connection: it is safe, and a browser might
+gain the busy-server round trip too, which nobody has measured. One case is still owed before we adopt it: a large
+picture for a phone whose address changed since its last visit read a little slower, within the noise of five runs.
+The safety rule, that only a request to read a frame may ride the early, replayable data, is built and tested on
+every message, including when the connection dies before it is finished, and a replay costs the server at most a few kilobytes on the wire, or
 one window of data to the reader's own address. Nothing here needs doing now: each change is as easy to add later.
 The real work is in the app, which would have to keep its tickets and tokens between launches. My recommendation is
 to take it later, together with that app work, and the tokens first if busy servers become a problem; this branch
