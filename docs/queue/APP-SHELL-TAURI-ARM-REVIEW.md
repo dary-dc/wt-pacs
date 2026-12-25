@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 01:24 UTC
-heartbeat: 2026-12-25 01:27 UTC
+heartbeat: 2026-12-25 01:28 UTC
 by: TKUwYrAc
-outputs: (none yet)
+outputs: findings docs/queue/APP-SHELL-TAURI-ARM-REVIEW/findings.md (ledger d7ab10926); reviewed claude/app-shell-tauri-arm 7132991fe, PR 847
 
 ## Plan
 Reviewed: APP-SHELL-TAURI-ARM at `claude/app-shell-tauri-arm` `7132991fe` (PR 847); the later commits on that branch belong to APP-SHELL-TAURI-LOCALHOST-STALL and are not read as this row's work.
@@ -19,3 +19,12 @@ Nothing is run on a device; the checks are reading and recomputation.
 2026-12-25 01:24 UTC: claimed. Next: the brief.
 
 ## Result
+
+Blind review of APP-SHELL-TAURI-ARM at claude/app-shell-tauri-arm 7132991fe (draft PR 847). No blocker. Ready to merge: claude/app-shell-tauri-arm, 7132991fe (the row is marked not merged). The later commits on that branch belong to APP-SHELL-TAURI-LOCALHOST-STALL. Findings: docs/queue/APP-SHELL-TAURI-ARM-REVIEW/findings.md.
+Best effort: iOS on Tauri's scheme matches the plain shell cell for cell. Android on Tauri's scheme is not the best arm (the row's amendment). The source at the pins shows one way round on the best arm: tauri-plugin-localhost 2.4.0 answers every request from one thread. The row named this as derived and appended its fix row with a review before it ended, as its own outcome rule asks. The allowlist hook was checked in wry 0.58.2's source: it runs before the first load_url.
+Emulator time: none is quoted as a phone's (page, design.md, line doc, README, plain words).
+Recomputed: verdict.py on all three rows files gives the page's table. The protocol (05f506879) and the naming of the counted runs (87c12fb83) came before the rows. The two stalls are at the rows' lines 6 and 11. The workflow follows the CI rule. Merged onto claude/release-v0 in a scratch tree: line docs within size, comment budget ok. The full gate was not run here, and CI has no run on 7132991fe.
+Minors: m1, 2 of 18 against 0 of 9 cannot separate the shells on counts alone (p 0.44, derived), so Android's "plain shell leads" is provisional until the stall row runs. m2, §Count includes the driver's three lines (about half still holds). m3, serve.sh now drops a missing ws-session.js without a word. m4, the scheme arm's cause is still untraced.
+No output branch of this row, so no line doc was changed. native.md's "its blind review next" is for the branch's next writer.
+In plain words: the Tauri test was built fairly. On iPhone simulators it behaves exactly like the plain app. On the Android emulator the one weakness found, Tauri's small web server answering one request at a time, is already being tested in a follow-up. Until that runs, "the plain Android app is slightly ahead" is a provisional call: two stalls in 18 loads against none in 9 is too few to tell apart by count alone. No emulator time is presented as a phone's.
+Owner's decision: none new. quic.md §5 item 1 still decides most of the choice.
