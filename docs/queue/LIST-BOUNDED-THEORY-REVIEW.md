@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 15:31 UTC
-heartbeat: 2026-12-25 15:31 UTC
+heartbeat: 2026-12-25 15:35 UTC
 by: xM9VDkH3
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends with a findings file and, if no blocker, "ready to merge"; blockers append 
 
 ## Resume
 
+2026-12-25 15:35 UTC: 15:58 UTC: six points recomputed from unheld.jsonl (r40 JUMP 'halves' is A's drop visits: no-drop A 901/1038 vs I 899-901); bound's U=W-T drifts by cumulative header overhead (udp_tx counts whole QUIC packets); fix test + both mutants rerun, fail as claimed. Next: gate --quick on /tmp/wt-lb, findings at docs/queue/LIST-BOUNDED-THEORY-REVIEW/findings.md, fix rows.
 2026-12-25 15:31 UTC: claimed. Next: the brief.
 
 ## Result
