@@ -37,9 +37,10 @@ change?**
   as on demand (each slice asked when shown) against the rest (the whole series filled); `show` paints the slice if it
   is held, `display` repaints it with the page's window, invert and pose, `exact` asks the slice's exact frame, which
   is painted once its digest matches. Each paint is read back and compared with the same frame painted off screen.
-  A session that ends is dialled again at the next ask, or at once while the fill owes frames: the native client sends
-  no keep-alive, so a session idle 30 s is closed by its timeout (seen in the setup runs: the lossless frame, asked
-  after it, never came).
+  A session that ends, or whose network the system has replaced, is dialled again at once while it owes frames: the
+  native client sends no keep-alive, so a session idle 30 s is closed by its timeout (seen in the setup runs: the
+  lossless frame, asked after it, never came). The app passes the system's news of a new default network (Android's
+  `registerDefaultNetworkCallback`, iOS's `NWPathMonitor`) as the message `network` (§The network change, the fix).
   The native client's raw QUIC carries one series a session, so the optimal-quality view's exact series is on a second
   server and a second session (the page's own client asks both on one).
 * **The picture's rectangle** is the page's: the view sends it whenever it has moved (at each show and display, and on
@@ -206,3 +207,29 @@ each way and never a frame. What the page loses is its telemetry panel and the s
 the app's side. One real problem showed: when Wi-Fi went off in the middle of loading, the app's connection sat silent
 for 30 seconds before it gave up and reconnected; a fix is queued so the app reconnects as soon as the phone says the
 network changed. These are emulators and simulators, so nothing here says how fast it feels on a phone.
+
+## The network change, the fix (2026-12-25)
+
+**Decision.** Does ending the view's sessions at the system's news of a new default network, and dialling again at
+once, remove the 30 s wait the counted run measured (§Results, *The network change*)? Yes: the app's view keeps it, and
+the reader's wait at a network change is a dial, not an idle timeout. No: quinn's `Endpoint::rebind` at the same news
+is tried next (`native-migration.md` §4 derives it ties a redial at best and costs a round trip more).
+
+**The way** (`whole.rs`, `WholeActivity.kt`, `Whole.swift`). The app hears the default network change (Android:
+`ConnectivityManager.registerDefaultNetworkCallback`'s `onAvailable` for a network other than the first; iOS:
+`NWPathMonitor`'s first available interface other than the last) and sends the app's view `{"kind": "network"}`
+through the call that carries the page's messages. The view closes its open sessions; its loop dials again at once
+whatever is owed: the fill's missing frames, the on-demand slices asked and not landed, and now the lossless frames
+asked and not landed (before, those waited for the next lossless ask, which the page does not repeat). The `retry`
+flag goes: a slice asked and not landed is what says to dial.
+
+**Protocol** (pre-registered here, before the first counted run; CI `under-page-whole-fix.yml` on this branch, the same
+jobs, fixtures and visits as §Protocol). Check 8 tightened: the longest wait between frames from 2 s before Wi-Fi goes
+off to the fill's end **under 5 s** on the emulator (behaviour, not a phone's time), the fill whole, nothing failed;
+3 rounds. Mutant in round 1, `unwired`: the `change` visit with the callback not registered; *killed* when its longest
+wait is 5 s or more. **Prediction** (*theory*): the wait falls from 30 s to the dial over `eth0` plus the fill's own
+pace, under 2 s on the runner's loopback; `unwired` brings the 30 s back. Refuted if the wait stays 5 s or more, a
+frame fails, or the fill does not end. iOS: the simulator shares the Mac's network, which the job cannot change, so
+the iOS half is built and run through its visits but its network change is not exercised. Checked before the run: the
+counted run's three `change` rows at `de4753718` fail the tightened check 8 (waits 29 998–30 033 ms) and would kill
+`unwired`.
