@@ -20,11 +20,12 @@ def check(ok, what):
     failed |= not ok
 
 
-def run_rows(run, end, resumed):
+def run_rows(run, end, resumed, change=1300):
     run.mkdir(parents=True)
-    rows = [(1000, "netlink", "-", "-", "del_addr"), (1300, "netlink", "-", "-", "new_route"),
-            (1300, "change", "-", "-", "os src=10.1.0.2->10.2.0.2"), (900, "last_byte", "7", "1", "-")]
-    rows += [(1300 + 1_500_000, "last_byte", "8", "1", "-")] if resumed else []
+    rows = [(500, "netlink", "-", "-", "new_link"), (1000, "netlink", "-", "-", "del_addr"),
+            (2000, "netlink", "-", "-", "del_route"), (1300, "netlink", "-", "-", "new_route"),
+            (change, "change", "-", "-", "os src=10.1.0.2->10.2.0.2"), (900, "last_byte", "7", "1", "-")]
+    rows += [(change + 1_500_000, "last_byte", "8", "1", "-")] if resumed else []
     rows += [(2_000_000, "end", "-", "-", f"{end} twice=0 udp_rx=1 pings=5 conns=1")]
     (run / "rows.tsv").write_text("t_us\tevent\tframe\tbytes\tnote\n" + "".join(
         "\t".join(map(str, r)) + "\n" for r in rows))
@@ -45,8 +46,29 @@ def test_emulated_layout():
         run_rows(out / "00-C0-ka", "done", True)
         run_rows(out / "00-C0", "timeout", False)
         got = table(out)
-        check(got == [["0", "C0-ka", "done", "5", "0.0", "1500"], ["0", "C0", "timeout", "5", "0.0", "-"]],
+        check(got == [["0", "C0-ka", "done", "5", "0.0", "1500", "1500"], ["0", "C0", "timeout", "5", "0.0", "-", "-"]],
               f"emulated.py's layout, two runs in order: {got}")
+
+
+def test_resume_from_lost():
+    """Each arm's resume is also timed from one origin, the client's netlink del_addr (Wi-Fi lost), not a warm-up
+    netlink row before it: a change 90 ms after Wi-Fi lost resumes 90 ms later on that clock than on its own."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        (out / "order.tsv").write_text("# seed 1\n0\tE-err\t0\t0\n")
+        run_rows(out / "00-E-err", "done", True, change=91_000)
+        got = table(out)[0][5:]
+        check(got == ["1500", "1590"], f"resume from the change, then from Wi-Fi lost: {got}")
+
+
+def test_killed_run():
+    """A run killed by a signal (exit code -9) is still read as emulated.py's layout."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp)
+        (out / "order.tsv").write_text("# seed 1\n2\tC0\t0\t-9\n")
+        run_rows(out / "02-C0", "timeout", False)
+        got = [row[:3] for row in table(out)]
+        check(got == [["2", "C0", "timeout"]], f"a killed run in emulated.py's layout: {got}")
 
 
 def test_cell_layout():
@@ -62,4 +84,6 @@ def test_cell_layout():
 
 test_emulated_layout()
 test_cell_layout()
+test_resume_from_lost()
+test_killed_run()
 sys.exit(1 if failed else 0)
