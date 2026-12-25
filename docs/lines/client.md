@@ -19,7 +19,7 @@ The native 10-bit hardware route is paused; the web's mobile options first (the 
 
 ## One view
 
-The view worker is the one view (PR 466, 12-02); the page view's last: tag `view/page-last` (`23367a270`).
+The view worker is the one view (PR 466, 2026-12-02); the page view's last commit `23367a270`, tag `view/page-last`.
 
 ## In flight
 
@@ -117,7 +117,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 * **The two APIs**: `claude/api-v0-candidates` `3cd50677e` (its second review's B2, the name `first`); the probes
   `claude/api-v0-d2` `deb80c254` (D2's lab door) and `claude/single-series-probe` `30acb17c0` (the one-series host);
   [`api-v0.md`](../design/api-v0.md)'s owner decisions not yet taken.
-* **The evidence pages' calls**: [`integrity-model.md`](../client/evidence/integrity-model.md)
+* **The evidence pages' calls** (answers not re-checked): [`integrity-model.md`](../client/evidence/integrity-model.md)
   §9; [`non-cine-series.md`](../client/evidence/non-cine-series.md) §8; [`exact-unasked.md`](../client/evidence/exact-unasked.md)
   (the exact frame on a dwell, recommended yes; r-m1: the owner's line to carry *T*d > 0.54 s);
   [`ask-model.md`](../client/evidence/ask-model.md) §7 (a protocol row only on the owner's yes).
