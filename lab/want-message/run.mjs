@@ -5,6 +5,7 @@
 //     NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
 // A* is A at its best: `askDepth` the ADR's D_min for the link and the series' frames. I is the list unheld, on a server
 // that skips the frames still open. docs/design/evidence/list-without-a-hold.md
+// I-bound is I under `bbr-bound`. QUEUED=1 keeps the relay's bytes queued beside each frame begun (`begins`).
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -46,6 +47,7 @@ const ARMS = {
   "A*": (link) => [{ askDepth: dMin(link) }, ""],
   "A*+": (link) => [{ askDepth: dMin(link) }, link],
   I: () => [{ wantOnWire: "lessArriving" }, "open"],
+  "I-bound": () => [{ wantOnWire: "lessArriving" }, "open-bound"],
   "A-bound": () => [{}, "bound"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
@@ -81,11 +83,12 @@ const ready = (c, re) => new Promise((ok, no) => {
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
 // One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
-const SERVERS = { "": 4433, open: 4439, bound: 4440, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+const SERVERS = { "": 4433, open: 4439, bound: 4440, "open-bound": 4441, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
-  const lever = key === "open" ? ["--want-skips-open"] : key === "bound" ? ["--congestion", "bbr-bound"] : key ? ["--send-window-bytes", String(WINDOW[key])] : [];
+  const lever = { open: ["--want-skips-open"], bound: ["--congestion", "bbr-bound"], "open-bound": ["--want-skips-open", "--congestion", "bbr-bound"] }[key]
+    ?? (key ? ["--send-window-bytes", String(WINDOW[key])] : []);
   return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
     "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
 });
@@ -134,7 +137,8 @@ function serverSide(log, from) {
   const p = lines.find((l) => l.includes("session path"));
   const path = p && Object.fromEntries(["rtt_us", "cwnd", "sent", "lost", "congestion_events"].map((k) => [k, field(p, k)]));
   const skipped = lines.filter((l) => l.includes("want skipped an open frame")).map((l) => field(l, "frame"));
-  return { asks, path, skipped };
+  const begins = lines.filter((l) => l.includes("frame begun")).map((l) => [Date.parse(l.split(" ")[0]), field(l, "frame"), field(l, "unsent"), field(l, "cwnd")]);
+  return { asks, path, skipped, begins };
 }
 
 /** The relay's server->client drops as bursts `[first, last, count, bytes]` (epoch ms, from `CLOCK_MONOTONIC` ns by an
@@ -149,6 +153,17 @@ function drops(file, anchor) {
     else bursts.push([t, t, 1, Number(size)]);
   }
   return bursts;
+}
+
+/** Each begin `[t, frame, unsent, cwnd]` with the relay's server->client bytes queued at its last enqueue before `t`. */
+function queuedAt(file, anchor, begins) {
+  const at = readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => l.split(" "))
+    .map(([ns, bytes]) => [anchor.epoch + Number(BigInt(ns) - anchor.mono) / 1e6, Number(bytes)]);
+  let k = 0;
+  return begins.map((b) => {
+    while (k < at.length && at[k][0] <= b[0]) k++;
+    return [...b, k ? at[k - 1][1] : 0];
+  });
 }
 
 /** The downloader's frames taken and messages sent so far. */
@@ -178,9 +193,9 @@ async function visit(arm, link, cell) {
   const [armOpts, key] = ARMS[arm](link);
   const lab = { ...armOpts, ...c.page };
   const log = serverLog(key);
-  const dropLog = path.join(RUN, "drops.log");
+  const dropLog = path.join(RUN, "drops.log"), queueLog = path.join(RUN, "queue.log");
   const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
-    "--udp", `5433:${SERVERS[key]}`, "--tcp", "9700:8765", ...LINKS[link]], BASE);
+    ...(env.QUEUED ? ["--queue-log", queueLog] : []), "--udp", `5433:${SERVERS[key]}`, "--tcp", "9700:8765", ...LINKS[link]], BASE);
   let tally = "";
   relay.stdout.on("data", (d) => (tally += d));
   relay.stderr.on("data", (d) => (tally += d));
@@ -188,7 +203,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key === "open", congestion: key === "bound" ? "bbr-bound" : "bbr" };
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key.startsWith("open"), congestion: key.endsWith("bound") ? "bbr-bound" : "bbr" };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
@@ -253,6 +268,7 @@ async function visit(arm, link, cell) {
   await new Promise((done) => (relay.exitCode != null ? done() : (relay.once("exit", done), process.kill(-relay.pid, "SIGTERM"))));
   Object.assign(row, serverSide(log, logFrom));
   row.drops = drops(dropLog, anchor);
+  if (env.QUEUED) row.begins = queuedAt(queueLog, anchor, row.begins);
   row.void = /VOID/.test(tally);
   row.relayTally = tally.match(/udp :\d+ client->server[^\n]*/)?.[0];
   row.relay = tally.match(/self-timing[^\n]*/)?.[0];

@@ -102,6 +102,11 @@ impl Link {
                     debug!(frame = idx, cwnd = path.cwnd, rtt_us = path.rtt.as_micros() as u64, "ask written");
                 }
                 #[cfg(feature = "lab-levers")]
+                if tracing::enabled!(Level::DEBUG) {
+                    let quic = connection.quic();
+                    debug!(frame = idx, unsent = quic.unsent_stream_bytes(), cwnd = quic.stats().path.cwnd, "frame begun");
+                }
+                #[cfg(feature = "lab-levers")]
                 if let Some((head, body, whole)) = lab.before_send(connection.quic(), &head, &body) {
                     media.send(connection, idx, head, body, whole, ask).await?;
                     connection.quic().closed().await;
