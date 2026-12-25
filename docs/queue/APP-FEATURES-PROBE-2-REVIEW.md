@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 02:27 UTC
-heartbeat: 2026-12-25 02:27 UTC
+heartbeat: 2026-12-25 02:28 UTC
 by: XzX3ATzJ
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Blind review (§Reviews) of APP-FEATURES-PROBE-2 at claude/app-features-by-route
 
 ## Resume
 
+2026-12-25 02:28 UTC: 02:40 plan pushed; read probe.md Protocols 2-3, Results; pre-registration order checked against run times (ok; amendment text stamped 01:45, committed 01:35). Next: rows recomputed, quotes at pins, code/workflow, findings.md
 2026-12-25 02:27 UTC: claimed. Next: the brief.
 
 ## Result
