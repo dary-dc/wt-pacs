@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 16:45 UTC
-heartbeat: 2026-12-25 16:45 UTC
+heartbeat: 2026-12-25 16:46 UTC
 by: JjtjeL9d
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ patch_crate*.sh, run.mjs). Simpler form looked for. Server tests with/without la
 
 ## Resume
 
+2026-12-25 16:46 UTC: B1 recomputed (table, 13 832/4 519 hold); U rows rerun: zero at f15 after 508/1 775 drops and 32.1 MB, not 1 635/2 640 and 40 MB; later U min 6.61 MB not 7.0 (minors). Next: build list-bounded in /tmp/claude-0/lb, run unsent test, 3 mutants + own, server tests both features
 2026-12-25 16:45 UTC: claimed. Next: the brief.
 
 ## Result
