@@ -7,9 +7,9 @@ here is proposed for the product.
 | file | what |
 | --- | --- |
 | `series.mjs` | the fixture: `dbts_b1`'s 50 exact frame sizes as padded 16×16 HTJ2K codestreams, its metadata `dbts_b1`'s size |
-| `run.mjs` | the visits, arms interleaved by `lab/order.mjs`; one row a visit; an arm ending in `+` reaches a server with the addendum's send window |
+| `run.mjs` | the visits, arms interleaved by `lab/order.mjs`; one row a visit; an arm ending in `+` reaches a server with the addendum's send window, `A-bound` one under `--congestion bbr-bound` |
 | `forms.mjs` | the one want written three ways over `wantOrder`, and the messages a gesture sends under each send rule; `--check` traces the list's 27 on RETURN; nothing run on a link |
-| `fours.py` | RETURN's fours on each link and arm, against the relay's drops, the asks written and fills |
+| `fours.py` | the fours on each link, cell and arm, against the relay's drops, the asks written and fills |
 | `summary.py` | each link and cell, each arm: step waits, messages and bytes up, bytes sent for each byte needed |
 | `rows/` | the rows, committed as they land |
 
@@ -26,4 +26,7 @@ python3 lab/want-message/summary.py lab/want-message/rows/best.jsonl
 # why A lands in fours on r150: each visit also keeps landings, asks written, the path line and the relay's drops
 BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=A,A+ CELLS=RETURN LINKS=r150,r40 OUT=lab/want-message/rows/fours.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
 python3 lab/want-message/fours.py lab/want-message/rows/fours.jsonl
+# the fours under `bbr-bound`
+BASE=$PWD DIR=/tmp/wm RUNS=4 ARMS=A,A-bound,A+ CELLS=RETURN,SCROLL LINKS=r150 OUT=lab/want-message/rows/bound.jsonl NODE_PATH=$(npm root -g) node lab/want-message/run.mjs
+python3 lab/want-message/fours.py lab/want-message/rows/bound.jsonl
 ```

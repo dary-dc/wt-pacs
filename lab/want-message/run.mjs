@@ -23,7 +23,7 @@ const LINKS = {
 // The send window, in bytes, an arm with `+` is served with on each link: the addendum's.
 const WINDOW = JSON.parse(env.WINDOW || '{"r40": 162500, "r150": 1750000}');
 const opts = (o) => `&opts=${encodeURIComponent(JSON.stringify(o))}`;
-const ARMS = { A: "", C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "" };
+const ARMS = { A: "", C: opts({ wantOnWire: true }), "C+": opts({ wantOnWire: "lessArriving" }), "A+": "", "A-bound": "" };
 const UNITS = (env.ARMS || "A,C").split(",");
 const { order } = await import(path.join(BASE, "lab/order.mjs"));
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -59,12 +59,13 @@ const ready = (c, re) => new Promise((ok, no) => {
 // One static host for every arm.
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
-// One server for today's window and one a link for the arms with `+`, the same binary.
-const SERVERS = { "": 4433, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+// One server for today's window, one a link for the arms with `+`, one under `bbr-bound` for `A-bound`: the same binary.
+const SERVERS = { "": 4433, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])), bound: 4434 + LINKS_ASKED.length };
+const serverKey = (arm, link) => (arm.endsWith("+") ? link : arm === "A-bound" ? "bound" : "");
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
-  const lever = key ? ["--send-window-bytes", String(WINDOW[key])] : [];
+  const lever = key === "bound" ? ["--congestion", "bbr-bound"] : key ? ["--send-window-bytes", String(WINDOW[key])] : [];
   return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
     "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "series_server::transport::link=debug" });
 });
@@ -146,7 +147,7 @@ async function written(log, from) {
 }
 
 async function visit(arm, link, cell) {
-  const key = arm.endsWith("+") ? link : "";
+  const key = serverKey(arm, link);
   const log = serverLog(key);
   const dropLog = path.join(RUN, "drops.log");
   const relay = run("taskset", ["-c", RELAY_CPU, "python3", path.join(BASE, "lab/scripts/link_impair.py"), "--self-timing", "--drop-log", dropLog,
@@ -158,7 +159,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, sendWindow: WINDOW[key] ?? null };
+  const row = { arm, link, cell, sendWindow: WINDOW[key] ?? null, congestion: key === "bound" ? "bbr-bound" : "bbr" };
   const c = CELLS[cell];
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
