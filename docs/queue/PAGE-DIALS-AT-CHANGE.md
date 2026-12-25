@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:46 UTC
-heartbeat: 2026-12-25 21:10 UTC
+heartbeat: 2026-12-25 21:30 UTC
 by: dsaZwaYN
-outputs: claude/page-dials-at-change, 5e9890e96, PR 921
+outputs: claude/page-dials-at-change, a115ef76b, PR 921
 
 ## Resume
 
+2026-12-25 21:30 UTC: Counted run read and pushed at a115ef76b (§6 results, verdict, plain words). Next: CI gate on PR 921 at a115ef76b, then ledger done.
 2026-12-25 21:10 UTC: CI gate red on a runner path in the dry run's emulator.log: removed at 5e9890e96. Counted run 51847474797 in its cell step. Next: on its end, artifact, on_dial.py, rows into redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/ (no logcat, no emulator.log), §6 results; CI gate on PR 921 green.
 2026-12-25 21:02 UTC: Counted run 51847474797 at 5815f9051 running; line doc updated. Next: on its end, fetch the artifact, on_dial.py, rows into redial-after-a-drop/2026-12-25-page-dials-counted-51847474797/, §6 results; CI gate 51847476760 on PR 921.
 2026-12-25 21:02 UTC: Dry run 51846442734 read (2 tries on the dial), rows pushed at 8bcb99db4; ROUNDS 8 pushed at 5815f9051, the counted run started. Next: wait for it, fetch its artifact, python3 -I docs/transport/evidence/redial-after-a-drop/on_dial.py tries.jsonl, rows into redial-after-a-drop/2026-12-25-page-dials-counted-<run>/, results and verdict into §6; CI gate on PR 921.
