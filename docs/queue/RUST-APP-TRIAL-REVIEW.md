@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:52 UTC
-heartbeat: 2026-12-25 19:59 UTC
+heartbeat: 2026-12-25 20:11 UTC
 by: D8sD9rT9
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Findings in `docs/queue/RUST-APP-TRIAL-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-25 20:11 UTC: Gate --quick --no-browser --parts lab OK on a scratch merge onto release-v0 (log in RUST-APP-TRIAL-REVIEW/gate.log, not yet committed). Waiting on attempt 2 of run 51817083202; next: read its verdicts, append RUST-APP-TRIAL-FIX and its review, done.
 2026-12-25 19:59 UTC: findings.md pushed (B1: lab/Cargo.lock drift fails dep_audit; M1 crop and fitted bound; M2 amendment 7 s after counted run; m1-m5). Running: gate --quick --no-browser --parts lab on a scratch merge onto release-v0; attempt 2 of run 51817083202. Next: read attempt 2 (gh api repos/dary-dc/wt-pacs/actions/runs/51817083202/attempts/2/jobs), append fix rows, done.
 2026-12-25 19:55 UTC: Steps 1-3 done (protocol timeline read; run 51817083202's artifacts re-judged: verdict.mjs reproduces both verdict.jsonl exactly, sums and committed rows match; 7 data mutants caught). Attempt 2 of run 51817083202 started 20:1x UTC (same commit 61b7d89f9) as the claims' rerun; next: lines recount, Cargo.lock, screens, then read attempt 2: gh api repos/dary-dc/wt-pacs/actions/runs/51817083202/attempts/2
 2026-12-25 19:52 UTC: claimed. Next: the brief.
