@@ -1208,6 +1208,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-BUILD-AND-DEPLOY-REVIEW | 12-25 16:15 | SIMPLIFY-BUILD-AND-DEPLOY done | blind, §Reviews; not merged | 12-31 20:00 |
 | CHOICES-OWED-A-MEASUREMENT (the coordinating session, 12-25: the owner: what waits for a measurement gets its row) | 12-25 16:15 | — | `docs/queue/CHOICES-OWED-A-MEASUREMENT/page.md` on this branch, and the rows it appends | 12-28 12:00 |
 | CHOICES-OWED-A-MEASUREMENT-REVIEW | 12-25 16:15 | CHOICES-OWED-A-MEASUREMENT done | blind, §Reviews | 12-29 12:00 |
+| PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 12-25: a refusal before the picture and a missing exact series are not seen on a phone) | 12-25 18:30 | PAGE-FAILURES-SHOWN-FIX done | `claude/page-refusal-seen` from `claude/page-failures-shown-fix`, a draft PR into `claude/release-v0` | 12-31 12:00 |
+| PAGE-REFUSAL-SEEN-REVIEW | 12-25 18:30 | PAGE-REFUSAL-SEEN done | blind, §Reviews; not merged | 12-31 12:00 |
 
 ## The phone: one sitting
 
@@ -9206,3 +9208,21 @@ As RELEASE-GATHER-9, from `claude/release-v0`'s tip, or from `claude/release-gat
 ### RELEASE-GATHER-10-REVIEW
 
 As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree, `--hold-sessions` must.
+
+### PAGE-REFUSAL-SEEN (appended by PAGE-FAILURES-SHOWN-FIX, 2026-12-25)
+
+*Found (measured, Chromium, `failure-check.mjs`'s series, `claude/page-failures-shown-fix`):* at 412 px with touch, a page
+refused before its first picture (a dialling link to a series the host does not serve: `error: refused: …/metadata
+answered 404`) shows a black screen and nothing else, its reason on the status line, which a touch screen shows only on a
+tap; at 800 px it is seen. An AV1 view whose exact series is not found reads `AV1 view` at both widths, its reason on the
+status line only, hidden on the phone and past the cut at 800 px: the reader is not told no lossless copy is to come.
+Screenshots: `docs/queue/PAGE-FAILURES-SHOWN-FIX/`. *Plan, simplest first:* (1) `refuse()` writes its reason where a
+withheld slice's already shows, the mark over the picture (`#mark`, class `refused`), as well as the status line; nothing
+else changes. (2) The pair's refusal changes the quality label, as a failed check already does, to a text saying no
+lossless copy is to come (`labelOf`, one entry), not a new element. Name what each removes. *Checked by:*
+`failure-check.mjs`'s two arms asserting the visible text at 412 px (touch) and 800 px, each failing on
+`claude/page-failures-shown-fix`'s tip; a mutant per change. Ends with the plain-prose explanation for the owner.
+
+### PAGE-REFUSAL-SEEN-REVIEW
+
+As §Reviews; also read both on the page at 412 px with touch (a screenshot each) and say whether they read right to a reader.
