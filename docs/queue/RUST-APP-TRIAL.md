@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 14:49 UTC
-heartbeat: 2026-12-25 16:26 UTC
+heartbeat: 2026-12-25 16:48 UTC
 by: vdcPSJe9
-outputs: claude/rust-app-trial c58ad0940
+outputs: claude/rust-app-trial 61b7d89f9
 
 ## Resume
 
+2026-12-25 16:48 UTC: 61b7d89f9: run 51814362598: every paint and screen exact on both; iOS own drag fixed (borrow); Android network step moved before the session idles out; tap added. Next: this commit's run is the counted one.
 2026-12-25 16:26 UTC: c58ad0940: try 51810944632 ran both apps (Android: paint, rotate, return, network re-dial, both checks of checks caught; iOS: app died at its own drag = RefCell re-borrow, fixed). Paint now 1:1. Next: read the run on this commit.
 2026-12-25 16:19 UTC: Run 51810944632 (74c76601e): both apps built, both jobs in The visits. Next: read verdicts (artifacts rust-app-android, rust-app-ios).
 2026-12-25 15:59 UTC: 74c76601e: run 51807912300: Android library fails to load (Skia's prebuilt wants newer libc++ than NDK 27: __hash_memory) -> newest NDK; iOS link took the empty libdecode.so -> archive copied as .so. Next: read the run on this commit.
