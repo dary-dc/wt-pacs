@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 00:23 UTC
-heartbeat: 2026-12-25 00:23 UTC
+heartbeat: 2026-12-25 00:28 UTC
 by: gwZ78Kob
 outputs: (none yet)
 
@@ -13,6 +13,7 @@ Ends with blockers as fix rows, or none; not merged (the row's rule).
 
 ## Resume
 
+2026-12-25 00:28 UTC: read: page at d9b23a625 against B1/n1-n4, downloader.js events, summary.py and calibration recomputed, scratch merge clean; next: findings.md (no blocker so far), then done
 2026-12-25 00:23 UTC: claimed. Next: the brief.
 
 ## Result
