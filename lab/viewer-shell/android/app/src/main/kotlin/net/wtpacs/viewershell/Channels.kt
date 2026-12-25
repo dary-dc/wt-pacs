@@ -64,7 +64,10 @@ class Channels(private val webView: WebView, schedule: String, private val note:
     private fun millis() = System.nanoTime() / 1e6
 
     private fun ping(i: Int, next: () -> Unit) {
-        if (i == plan.getInt("pings")) return ui.postDelayed(next, 200)
+        if (i == plan.getInt("pings")) {
+            ui.postDelayed(next, 200)
+            return
+        }
         val seq = pingSent.size
         pingSent[seq] = millis()
         sync.postMessage(WebMessageCompat("ping $seq"))
@@ -78,7 +81,10 @@ class Channels(private val webView: WebView, schedule: String, private val note:
     }
 
     private fun send(b: JSONObject, seq: Int, next: () -> Unit) {
-        if (seq == plan.getInt("messages")) return ui.postDelayed(next, plan.getLong("tailMs"))
+        if (seq == plan.getInt("messages")) {
+            ui.postDelayed(next, plan.getLong("tailMs"))
+            return
+        }
         val bytes = message(b.getInt("block"), seq, b.getInt("bytes"))
         val sent = millis()
         when (b.getString("arm")) {
