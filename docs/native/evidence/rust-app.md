@@ -151,7 +151,7 @@ with a finger on the Android emulator did not move it, though tapping it did. We
 so a follow-up task will find out. Until it is settled, an all-Rust app is a real route, not a wish, but not yet shown
 to be usable for scrolling through a series on Android. Nothing here says how fast it is on a real phone.
 
-## The drag on Android (protocol pushed 2026-12-25 20:40 UTC, before the counted run)
+## The drag on Android (protocol pushed 2026-12-25 20:01 UTC, before the counted run)
 
 **Decides** whether an all-Rust app's screens are usable on Android. Outcomes: (a) the cause is ours (the window's
 30 ms tick, a paint on the UI thread, where the press lands): fixed in `lab/rust-app/`, the drag then checked as the
