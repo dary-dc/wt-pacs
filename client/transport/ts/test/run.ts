@@ -167,7 +167,22 @@ async function aFrameArrivingIsKeptOwedByTheNextWant() {
   assert(delivered.join() === "0", `want: the frame left out of the next want is still delivered to it (${delivered})`);
 }
 
-for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant]) {
+/** Lab `want`: a frame a newer want leaves out before its head is read is thrown away when it lands whole, though the
+ *  server, having started it, finishes it; neither want's callback is handed it. */
+async function aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands() {
+  (globalThis as { WebSocket?: unknown }).WebSocket = FakeWebSocket;
+  const session = await WebSocketSession.connect("https://stub/", HASH);
+  const delivered: number[] = [];
+  session.want([[0, 1]], (f) => delivered.push(f.frameIndex));
+  session.want([[1, 1]], (f) => delivered.push(f.frameIndex));
+  const whole = new DataView(new ArrayBuffer(8 + 8));
+  whole.setUint32(0, 4 + 8, false);
+  FakeWebSocket.last.onmessage!({ data: whole.buffer });
+  await new Promise((r) => setTimeout(r, 20));
+  assert(delivered.length === 0, `want: frame 0, left out before its head, is dropped when it lands whole (${delivered})`);
+}
+
+for (const t of [everyAskGoesOutAtOnce, readWholeTakesTwoReadsAFrame, readMinBoundsEachRead, readMinWithoutByobFallsBack, aCutFrameIsNamedWithItsBytes, onHeadRunsBeforeTheBodyUnderReadMin, aFailedAskWriteDisarmsItsWaiter, aResetWebSocketIsClosedWhenItsCutFrameIsNamed, aFrameArrivingIsKeptOwedByTheNextWant, aFrameLeftOutBeforeItsHeadIsDroppedWhenItLands]) {
   await t();
 }
 console.log(failed === 0 ? "all tests passed" : `${failed} failed`);
