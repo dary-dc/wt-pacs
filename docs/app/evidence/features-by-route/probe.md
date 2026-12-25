@@ -535,7 +535,7 @@ kept raw and counted for nothing.
   fed from the store. The renderer string is "Apple GPU" on every route (WebKit's masked name: it does not tell the
   simulator's paint from software).
 
-## Protocol 4, amended 2026-12-25 03:25 UTC, after run 51711966549 and before the next
+## Protocol 4, amended 2026-12-25 03:20 UTC, after run 51711966549 and before the next
 
 One change, the rest as written: before each load the app and Safari are terminated and every `WebsiteData/Default`
 and `WebsiteData/Origins` directory under the simulator's data is removed (`ios-paint-steps.sh`, logged in
