@@ -14,8 +14,8 @@ No blocker. **Ready to merge: `claude/simplify-build-and-deploy`, `bbb16a357`.**
 * Each commit removes what its item says and no more: 30 the script and its mentions; 32 the tag in `image.yml` and
   `name-main-images.sh` (+ its test); 33 `VIEWS` from `web-files.sh`, `Containerfile`, `compose.yml`; 35 the mode's two lines;
   36 the feature in `server/` and `window-harness`, both locks' five crates, the gate step, the script's `-z` arms; 37 the
-  feature, dependency, enum variant, three tests, the absence check's clause; 38 three members, six `COPY` lines, eight
-  ignore lines, the lab workspace's members; 39 the gate step. The other files are their documents, corrected in place.
+  feature, dependency, enum variant, three tests, the absence check's clause; 38 three members, six `COPY` lines, six
+  lines in each ignore file, the lab workspace's members; 39 the gate step. The other files are their documents, corrected in place.
 * No user left: `git grep` of the tree for every removed name outside `docs/`: only `lab/cc-classify/` itself (its run
   pinned to `9c7399ff8`, said) and the disk bench's arm patches, whose context now names the removed `lab-classify` lines
   (they apply at their result's commit: item 39's point). Every `claude/*` branch with `app`, `native`, `deploy` or
