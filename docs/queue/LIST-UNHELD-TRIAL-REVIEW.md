@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 04:40 UTC
-heartbeat: 2026-12-25 04:40 UTC
+heartbeat: 2026-12-25 04:43 UTC
 by: eJR8EHwy
 outputs: (none yet)
 
@@ -16,6 +16,7 @@ Ends: "ready to merge: branch, commit" (for the record; the row is not merged) o
 
 ## Resume
 
+2026-12-25 04:43 UTC: 05:05 protocol before rows checked (d2094590d, additions only after); order balanced; summary rerun matches the table; found: I's x on r40 BURST likely the page dropping a finished frame no newer want names (frame-session.ts deliver). Next: server tests + 2 mutants, then findings.
 2026-12-25 04:40 UTC: claimed. Next: the brief.
 
 ## Result
