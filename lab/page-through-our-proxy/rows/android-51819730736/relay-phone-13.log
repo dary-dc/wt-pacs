@@ -1,0 +1,10 @@
+1798220089.650 phone end on 127.0.0.1:8118, origins ["10.0.2.2:443"], server end 10.0.2.2:4434
+1798220093.951 connection to 10.0.2.2:4434 up
+1798220093.952 tunnel 1 to 10.0.2.2:443 open
+1798220094.540 mutant: flipped byte 100000 of a tunnel
+1798220094.604 tunnel 1 closed, 4804 B up, 192462 B down
+1798220095.157 tunnel 2 to 10.0.2.2:443 open
+1798220095.335 mutant: flipped byte 100000 of a tunnel
+1798220095.340 tunnel 2 closed, 3167 B up, 107919 B down
+1798220095.371 tunnel 3 to 10.0.2.2:443 open
+1798220160.415 tunnel 3 closed, 2544 B up, 6299 B down

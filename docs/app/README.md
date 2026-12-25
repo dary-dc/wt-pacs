@@ -32,6 +32,8 @@ alone (the owner, 2026-12-24): each way judged in [`evidence/app-on-computers.md
      e Android's web view, no native part (whether it moves: re-opened)
    page ── its own WebTransport ── server
      f the shipped client unchanged; re-dials as in the browser (Android: or a TWA)
+   page ── its own WebSocket ── the app's proxy ── our QUIC ── a relay end ── server
+     g the page untouched, the web view's proxy setting (iOS: the page told to take its WebSocket)
 ```
 
 Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what each way binds us to in language: *WA* §5.15. The trials show only that a way is possible
@@ -45,6 +47,7 @@ Each way's whole frame, Android and iOS apart, with its sources: *WA* §5; what 
 | kept, d shared memory | as c, 3 of 3 on WebView 162 | none found | all and the carrier; a ring | Android 16 emulator, WebView 162 only; an alpha library | when it leaves alpha |
 | kept, e WebView HTTP/3 | **moves**, 20 of 20 switches per WebView (*measured*), against its source's reading | re-dials: WebKit opts nothing in | all and a carrier; an HTTP/3 door at the server | Android 16 emulator, WebView 133 and 162 (the lab's door) | whether a phone's WebView moves |
 | kept, f its own WebTransport | re-dials as the browser (*theory*) | re-dials: WebKit handles no path event (**not found** in its source) | all; nothing added | Android 16 emulator, WebView 133 and 162, a change; iOS 26.4 and 26.5 simulators, absent on 26.2 (*measured*, behaviour; corrected 2026-12-25: said owed) | a phone's re-dial in a web view |
+| kept, g through our proxy | the page keeps one WebSocket while the relay's QUIC moves, 3 of 3 visits of four switches, every frame exact (*measured*, emulator) | not run (a simulator's network is the Mac's); WebTransport goes round the proxy, so the page must take its WebSocket (*measured*, iOS 26.5 simulator) | all; a relay of 370 lines of Rust (lab) in the app and an end beside the server | Android 16 emulator, WebView 133; iOS 26.5 simulator | the in-app relay and a change, timed, on a phone ([`evidence/page-through-our-proxy.md`](evidence/page-through-our-proxy.md)) |
 | React Native | the Rust session re-dials make-before-break (*measured*) or moves by a rebind | as Android (*theory*); a session on Network.framework would move by `.handover` (*source*, untried) | 752 lines of our JS untouched, `client/native`'s downloader, the Rust; ~1 000 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | a change with a frame on the wire; iOS's change |
 | Flutter | as React Native (*measured*) | as React Native (*theory*) | the Rust; ~1 100 written; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the paint off the main thread, where the trial put it |
 | Compose | as React Native (*measured*) | as React Native (*theory*) | the Rust and its simpler plan; ~1 200 written, bindings generated; every screen | Android 16 emulator, a change; iOS 18.6 simulator | the plan's parity with the browser's |
