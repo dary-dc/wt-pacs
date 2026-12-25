@@ -1142,6 +1142,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
 | ENGINE-FIXES-FOR-THE-APP-REVIEW | 12-25 14:05 | ENGINE-FIXES-FOR-THE-APP done | blind, §Reviews; not merged | 12-28 20:00 |
 | SHELL-SERVER-AT-LAUNCH (the app-routes session, 12-25: evening A's A5 cannot be built on the laptop) | 12-25 14:00 | — | `claude/app-shell-phone-cell`, PR 844: the fallback form's APK told its server when it starts; the kit rebuilt in CI, its dry run on the emulator | 12-28 12:00 |
+| BOTH-DOWN-FLAKE (appended by RELEASE-GATHER-7-ON-TIP, 12-25: the downloader's `both down` red once in CI on PR 854's code, green on the same code before) | 12-25 15:00 | — | `claude/both-down-flake` from `claude/release-v0`, a draft PR into it | 12-29 12:00 |
+| BOTH-DOWN-FLAKE-REVIEW (appended by RELEASE-GATHER-7-ON-TIP, 12-25) | 12-25 15:00 | BOTH-DOWN-FLAKE done | blind, §Reviews; not merged | 12-31 12:00 |
 | SHELL-SERVER-AT-LAUNCH-REVIEW | 12-25 14:00 | SHELL-SERVER-AT-LAUNCH done | blind, §Reviews; not merged | 12-28 20:00 |
 | PAGE-FAILURES-SHOWN-FIX (appended by PAGE-FAILURES-SHOWN, 12-25: five things a reader reads wrong when something fails) | 12-25 15:30 | PAGE-FAILURES-SHOWN done | `claude/page-failures-shown-fix` from `claude/page-failures-shown`, a draft PR into `claude/release-v0` carrying both | 12-31 12:00 |
 | PAGE-FAILURES-SHOWN-FIX-REVIEW | 12-25 15:30 | PAGE-FAILURES-SHOWN-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
@@ -8720,6 +8722,15 @@ As §Reviews; also argue for the route the page ranks last on each phone, and sa
 ### RELEASE-GATHER-7-ON-TIP-REVIEW
 
 As §Reviews; read the conflict resolutions against both parents, line by line.
+
+### BOTH-DOWN-FLAKE (appended by RELEASE-GATHER-7-ON-TIP, 2026-12-25)
+
+*Found:* PR 854's gate run 51802703472 on `d6cd8154b`, `gate (product)`: `node client/transport/downloader.test.mjs` failed `FAIL both down: quic,tcp,quic,tcp,quic,tcp, "decoder 1 answered nothing in 10000 ms (lost 2 times)", 0 remembered` (`client/transport/downloader.test.mjs` `bothDownRemembersNothing`). The code is `271730d14`'s (the commit after it changes one line doc), whose run 51800546157 was green; six local runs in a cloud container were green. The first `failed` the test reads was a decoder's 10 s timeout, not the handshake's error, and the dials repeated three times. *Decides:* whether a reader whose two carriers are down can be told a decoder failed instead of the server being unreachable (a product defect), or only the test can see it (its timing or a message left by an earlier world).
+*Plan, simplest first.* (1) Run `downloader.test.mjs` in a loop, 200 runs in CI on a workflow of the row's own branch (§CI machines), and count the red ones with the `posted` messages of each. (2) Red with the product's order of messages: fix it by its design and add a test that fails without the fix. (3) Red only from the test (a real 10 s timer, or `posted` shared with the world before): end the wait on an event or read only this world's messages, never a longer timer. *Checked by:* 200 runs green after the fix, and the mutation red. Ends with the plain-prose explanation for the owner.
+
+### BOTH-DOWN-FLAKE-REVIEW
+
+Blind, §Reviews.
 
 ### ZERO-RTT-GATED (the coordinating session, 2026-12-25)
 
