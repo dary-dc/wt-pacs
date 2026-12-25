@@ -1005,6 +1005,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-ROUTES-WITHOUT-LINK-REVIEW | 12-25 00:45 | APP-ROUTES-WITHOUT-LINK done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-ROUTES-WITHOUT-LINK-FIX (APP-ROUTES-WITHOUT-LINK-REVIEW, 12-25: B1 to B4, m1 to m3) | 12-25 01:20 | — | `claude/app-routes-without-link`, PR 848 updated | 12-27 12:00 |
 | APP-ROUTES-WITHOUT-LINK-FIX-REVIEW | 12-25 01:20 | APP-ROUTES-WITHOUT-LINK-FIX done | blind, §Reviews; not merged | 12-29 12:00 |
+| WEBVIEW-FETCH-FILL-CELL (appended by APP-ROUTES-WITHOUT-LINK-FIX, 12-25: B2, the sitting's HTTP/3 fetch cell re-specified on the product's lab HTTP/3 path in a WebView) | 12-25 02:45 | — | `claude/webview-fetch-fill-cell` from `claude/fetch-fill-phone-tools` with `claude/app-shell-probe` merged; the cell's section in `docs/transport/evidence/frames-over-http3.md`, one emulator dry run; a draft PR into `claude/fetch-fill-phone-tools` | 12-28 12:00 |
+| WEBVIEW-FETCH-FILL-CELL-REVIEW | 12-25 02:45 | WEBVIEW-FETCH-FILL-CELL done | blind, §Reviews; not merged | 12-29 12:00 |
 | ZERO-RTT-SERVER-COST (the coordinating session, 12-25: the three server changes, built once on a branch, so the decision rests on their real size) | 12-25 00:45 | — | `claude/zero-rtt-server-cost` from `claude/release-v0`, never merged by itself; a draft PR into it | 12-27 12:00 |
 | ZERO-RTT-SERVER-COST-REVIEW | 12-25 00:45 | ZERO-RTT-SERVER-COST done | blind, §Reviews; not merged | 12-29 12:00 |
 | LIST-UNHELD-TRIAL (the coordinating session, 12-25: the ordered list with nothing held back, against today's messages at their best) | 12-25 00:45 | — | `claude/list-unheld-trial` from `claude/messages-by-metrics`, lab code and rows, a draft PR into it | 12-28 12:00 |
@@ -7846,6 +7848,16 @@ Blind, §Reviews. Attack the preferred order from both sides: the strongest case
 ### APP-ROUTES-WITHOUT-LINK-FIX-REVIEW
 
 Blind, §Reviews: B1 to B4 and m1 to m3 closed as the findings ask, every changed number read at its source, nothing else changed; any appended row's plan read. Not merged.
+
+### WEBVIEW-FETCH-FILL-CELL (appended by APP-ROUTES-WITHOUT-LINK-FIX, 2026-12-25)
+
+*Found:* `docs/queue/APP-ROUTES-WITHOUT-LINK-REVIEW/findings.md` B2: §The phone: one sitting lists "HTTP/3 fetch across a switch" on stock nginx, "expected to read `died` at every switch"; the page's HTTP/3 `fetch` in a WebView has moved only on a quinn stand-in (`ways-into-an-app.md` §5.5), and on the product's lab HTTP/3 path only in Chromium (`frames-over-http3.md` §Verdict). *Decides:* the cell that keeps or refutes K-e against K-f on the S23 (`routes-without-a-link.md` §6 on `claude/app-routes-without-link`, its holds and refuted as written there).
+*Plan, simplest first.* (1) `frames-over-http3.md` §The phone cell (on `claude/fetch-fill-phone-tools`) unchanged, arms, Williams square, switches, rounds and `handover.py trial`'s reading, but the page opened in the app shell's WebView (`app-shell-options.md` §9.4's shell, `claude/app-shell-probe` `349dd3fed`) in Chrome's place, on `series-server --features lab-get`. (2) First, how that WebView reaches port 4443 over QUIC without Chrome's command-line flag (the door's `Alt-Svc`, or WebView's developer flags), quoted from its source; if no way holds on a stock phone, end `done` saying so and what it would take, nothing built. (3) Pre-register the cell as a section of that page (decision, outcomes, predictions) and push it before the dry run. (4) One dry run on an Android emulator runner (the file's §CI machines), the tools' check, not a result. (5) The sitting's line names this cell, ready when its review passes.
+*Checked by:* the dry run's rows read by `handover.py trial`; nothing on a phone or the lab host. Ends with the plain-prose explanation for the owner.
+
+### WEBVIEW-FETCH-FILL-CELL-REVIEW
+
+Blind, §Reviews: the cell is §The phone cell with the WebView in Chrome's place and nothing else changed; the QUIC reach sourced; the dry run's rows read again. Not merged.
 
 ### ZERO-RTT-SERVER-COST (the coordinating session, 2026-12-25)
 
