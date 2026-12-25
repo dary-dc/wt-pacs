@@ -1,0 +1,143 @@
+# The viewer's slice slider and bottom inset on WebView 120 (an Android 15 preview image) against 133 and 162 on API 36,
+# two emulators on one runner; behaviour only. docs/app/evidence/features-by-route/probe.md §Protocol 6
+name: old-webview-slider
+
+on:
+  push:
+    branches: [claude/app-features-by-route]
+    paths: [lab/devices/slider-probe/**, .github/workflows/old-webview-slider.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: old-webview-slider-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      API36: system-images;android-36;google_apis;x86_64
+      PREVIEW: https://dl.google.com/android/repository/sys-img/google_apis/x86_64-VanillaIceCream_r01.zip
+      GRADLE: gradle-8.14.3
+      SNAPSHOT: https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/1779747
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - name: KVM for the emulators
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+      - name: SDK, both images and their AVDs
+        run: |
+          mkdir -p out
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$API36" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n api36 -k "$API36" -d pixel_6
+          # Not in the SDK's XML: unpacked by hand where the AVD's sysdir names it (probe.md §Item 13).
+          D="$ANDROID_HOME/system-images/android-VanillaIceCream/google_apis"
+          mkdir -p "$D" && curl -sSfL "$PREVIEW" -o /tmp/preview.zip
+          sha256sum /tmp/preview.zip | tee out/preview-zip.sha256
+          unzip -q /tmp/preview.zip -d "$D" && rm /tmp/preview.zip
+          cat "$D/x86_64/source.properties" > out/preview-source.properties
+          mkdir -p "$ANDROID_AVD_HOME/preview.avd"
+          printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-VanillaIceCream\n' "$ANDROID_AVD_HOME/preview.avd" > "$ANDROID_AVD_HOME/preview.ini"
+          grep -E '^hw\.(lcd|initialOrientation|keyboard|mainKeys|sensors)|^skin|^showDeviceFrame' "$ANDROID_AVD_HOME/api36.avd/config.ini" > "$ANDROID_AVD_HOME/preview.avd/config.ini" || true
+          printf 'image.sysdir.1=system-images/android-VanillaIceCream/google_apis/x86_64/\nabi.type=x86_64\nhw.cpu.arch=x86_64\ntag.id=google_apis\nPlayStore.enabled=false\n' >> "$ANDROID_AVD_HOME/preview.avd/config.ini"
+          cp "$ANDROID_AVD_HOME/preview.avd/config.ini" out/preview-config.ini
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot both emulators
+        run: |
+          for a in api36:5554 preview:5556; do
+            nohup emulator -avd "${a%:*}" -port "${a#*:}" -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+              -partition-size 8192 -memory 3072 -cores 2 -camera-back none > "out/emulator-${a%:*}.log" 2>&1 &
+          done
+      - name: The server and the packer
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup default "$RUST_VERSION"
+          cargo build --release -p pack-series
+          cargo build --release --no-default-features -p series-server
+      - name: The page's transport
+        run: bash client/transport/ts/build.sh --product
+      - name: The app shell probe
+        working-directory: lab/devices/app-shell-probe
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleCleartextAllowedDebug
+          cp app/build/outputs/apk/cleartextAllowed/debug/*.apk /tmp/probe.apk
+          sha256sum /tmp/probe.apk | tee ../../../out/apk.sha256
+      - name: The snapshot's WebView
+        run: |
+          curl -sSL "$SNAPSHOT/chrome-android-desktop.zip" -o chromium.zip
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk -d /tmp
+          rm chromium.zip && sha256sum /tmp/SystemWebView.apk | tee out/webview-apk.sha256
+      - name: The page, the series and both servers
+        run: |
+          lab/devices/slider-probe/page.sh "$PWD" /tmp/probe && : > out/rows.jsonl
+          nohup python3 -I lab/devices/features-probe/serve.py /tmp/probe/page /tmp/probe/certs/leaf.pem /tmp/probe/certs/leaf.key 8443 out/rows.jsonl > out/serve.log 2>&1 &
+          nohup target/release/series-server --port 4433 --bind 0.0.0.0 --series /tmp/probe/series.sbnd \
+            --cert-pem /tmp/probe/certs/leaf.pem --key-pem /tmp/probe/certs/leaf.key --allow-origin https://10.0.2.2:8443 > out/server.log 2>&1 &
+          sleep 3
+      - name: Wait for both boots, the probe installed, each WebView read
+        run: |
+          for s in emulator-5554 emulator-5556; do
+            timeout 900 adb -s $s wait-for-device || { tail -40 out/emulator-*.log; exit 1; }
+            timeout 900 bash -c "until [[ \"\$(adb -s $s shell getprop sys.boot_completed | tr -d '\r')\" == 1 ]]; do sleep 2; done"
+            timeout 300 bash -c "until adb -s $s shell service check package | grep -q ': found' && adb -s $s shell pm path android | grep -q package:; do sleep 2; done"
+          done
+          sleep 20
+          for s in emulator-5554 emulator-5556; do
+            { echo "$s"; for p in ro.build.fingerprint ro.build.version.sdk ro.build.version.codename ro.debuggable; do echo "$p=$(adb -s $s shell getprop $p | tr -d '\r')"; done
+              adb -s $s shell dumpsys webviewupdate | grep -i "current webview package"; } | tee -a out/device.txt
+            adb -s $s install -r /tmp/probe.apk
+          done
+          adb -s emulator-5554 install -r /tmp/SystemWebView.apk
+      - name: Three rounds, three arms
+        run: python3 -I lab/devices/slider-probe/run.py out emulator-5556 emulator-5554
+      - if: always()
+        run: |
+          for s in emulator-5554 emulator-5556; do timeout 60 adb -s $s logcat -d > "out/logcat-$s.txt" 2>&1 || true; done
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: old-webview-slider
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.md
+            out/*.log
+            out/*.sha256
+            out/*.ini
+            out/*.properties
+            out/*.png

@@ -58,7 +58,8 @@ export async function protocol({ controller, port, n, onDemand }) {
   out.heldStep = await heldStep(controller, port);
   out.windowStep = await windowStep(controller, port);
   Object.assign(out, { received: controller.received, exact: controller.seen.exact, inexact: controller.seen.inexact,
-    unchecked: controller.seen.unchecked, routes: controller.seen.routes, fillMs: controller.fillMs, firstShownMs: controller.firstShownMs });
+    unchecked: controller.seen.unchecked, routes: controller.seen.routes, fillMs: controller.fillMs, firstShownMs: controller.firstShownMs,
+    overWebSocket: client.stats().overWebSocket });
   const step = async (name, fn) => {
     try {
       out[name] = await fn();
