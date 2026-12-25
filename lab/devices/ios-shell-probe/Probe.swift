@@ -1,5 +1,5 @@
 // The smallest WKWebView app for docs/native/evidence/ios-shell.md: launched with `--url <url>`, it reports what the page
-// measured to Documents/result.json. `{port}` in the URL becomes the loopback echo's port.
+// measured to Documents/result.json. `{port}` and `{wssport}` in the URL become the loopback echoes' ports.
 import Network
 import UIKit
 import WebKit
@@ -18,6 +18,19 @@ func launchArgument(_ name: String) -> String? {
 func mimeType(_ ext: String) -> String {
   ["html": "text/html", "js": "text/javascript", "mjs": "text/javascript", "wasm": "application/wasm"][ext]
     ?? "application/octet-stream"
+}
+
+/// The page's file for a request path, isolated under /iso/.
+func pageFile(_ path: String) -> (body: Data, headers: [String: String])? {
+  var path = path
+  var headers: [String: String] = [:]
+  if path.hasPrefix("/iso/") {
+    headers = isolation
+    path = String(path.dropFirst(4))
+  }
+  guard let body = try? Data(contentsOf: pageDir.appendingPathComponent(path)) else { return nil }
+  headers["Content-Type"] = mimeType((path as NSString).pathExtension)
+  return (body, headers)
 }
 
 final class Report {
@@ -49,20 +62,13 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
 
   func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
     let url = task.request.url!
-    var path = url.path
-    if path.hasSuffix("/stream") { return stream(task) }
-    var headers: [String: String] = [:]
-    if path.hasPrefix("/iso/") {
-      headers = isolation
-      path = String(path.dropFirst(4))
-    }
-    guard let body = try? Data(contentsOf: pageDir.appendingPathComponent(path)) else {
+    if url.path.hasSuffix("/stream") { return stream(task) }
+    guard let file = pageFile(url.path) else {
       task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!)
       return task.didFinish()
     }
-    headers["Content-Type"] = mimeType(url.pathExtension)
-    task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: headers)!)
-    task.didReceive(body)
+    task.didReceive(HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: file.headers)!)
+    task.didReceive(file.body)
     task.didFinish()
   }
 
@@ -90,15 +96,33 @@ final class AppScheme: NSObject, WKURLSchemeHandler {
   }
 }
 
-/// Echoes each binary WebSocket message back, on 127.0.0.1 only.
+/// The run's loopback certificate, signed by a CA only the app trusts, from the bundled loopback.p12.
+func loopbackIdentity() throws -> sec_identity_t {
+  let p12 = try Data(contentsOf: Bundle.main.url(forResource: "loopback", withExtension: "p12")!)
+  var items: CFArray?
+  let status = SecPKCS12Import(p12 as CFData, [kSecImportExportPassphrase as String: "probe"] as CFDictionary, &items)
+  guard status == errSecSuccess, let item = (items as? [[String: Any]])?.first?[kSecImportItemIdentity as String] else {
+    throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+  }
+  return sec_identity_create(item as! SecIdentity)!
+}
+
+/// Echoes each binary WebSocket message back, on 127.0.0.1 only; over TLS when given an identity.
 final class LoopbackEcho {
   let listener: NWListener
   private let queue = DispatchQueue(label: "echo")
 
-  init() throws {
+  init(tls identity: sec_identity_t? = nil) throws {
     let ws = NWProtocolWebSocket.Options()
     ws.maximumMessageSize = 8 << 20
-    let params = NWParameters.tcp
+    let params: NWParameters
+    if let identity {
+      let tls = NWProtocolTLS.Options()
+      sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity)
+      params = NWParameters(tls: tls)
+    } else {
+      params = NWParameters.tcp
+    }
     params.defaultProtocolStack.applicationProtocols.insert(ws, at: 0)
     params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
     listener = try NWListener(using: params)
@@ -129,11 +153,55 @@ final class LoopbackEcho {
   }
 }
 
+/// Serves `page/` over http on 127.0.0.1 at a fixed port, isolated under /iso/: one GET per connection.
+final class LoopbackPage {
+  static let port: UInt16 = 8765
+  let listener: NWListener
+  private let queue = DispatchQueue(label: "page")
+
+  init() throws {
+    let params = NWParameters.tcp
+    params.allowLocalEndpointReuse = true
+    params.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: NWEndpoint.Port(rawValue: Self.port)!)
+    listener = try NWListener(using: params)
+    listener.newConnectionHandler = { [queue] connection in
+      connection.start(queue: queue)
+      Self.serve(connection, Data())
+    }
+  }
+
+  func start(ready: @escaping (UInt16) -> Void) {
+    listener.stateUpdateHandler = { state in
+      if case .ready = state { DispatchQueue.main.async { ready(Self.port) } }
+    }
+    listener.start(queue: queue)
+  }
+
+  private static func serve(_ connection: NWConnection, _ request: Data) {
+    connection.receive(minimumIncompleteLength: 1, maximumLength: 1 << 16) { data, _, finished, error in
+      let request = request + (data ?? Data())
+      guard let end = request.range(of: Data("\r\n\r\n".utf8)) else {
+        return error == nil && !finished ? serve(connection, request) : connection.cancel()
+      }
+      let line = String(decoding: request[..<end.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")[0]
+      let target = line.split(separator: " ").dropFirst().first.map(String.init) ?? "/"
+      let file = pageFile(String(target.split(separator: "?")[0]))
+      var head = file == nil ? "HTTP/1.1 404 Not Found\r\n" : "HTTP/1.1 200 OK\r\n"
+      for (name, value) in file?.headers ?? [:] { head += "\(name): \(value)\r\n" }
+      head += "Content-Length: \(file?.body.count ?? 0)\r\nConnection: close\r\n\r\n"
+      connection.send(
+        content: Data(head.utf8) + (file?.body ?? Data()),
+        completion: .contentProcessed { _ in connection.cancel() })
+    }
+  }
+}
+
 final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
   let report = Report()
   lazy var scheme = AppScheme(report: report)
   var webView: WKWebView!
-  var echo: LoopbackEcho?
+  var servers: [String: Any] = [:]
+  var ports: [String: UInt16] = [:]
 
   func start(in window: UIWindow) {
     try? FileManager.default.removeItem(at: resultFile)
@@ -145,14 +213,29 @@ final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     webView.navigationDelegate = self
     if #available(iOS 16.4, *) { webView.isInspectable = true }
     window.rootViewController!.view.addSubview(webView)
-    let template = launchArgument("url") ?? "probe://app/probe.html"
-    do {
-      echo = try LoopbackEcho()
-      echo!.start { port in self.load(template.replacingOccurrences(of: "{port}", with: String(port))) }
-    } catch {
-      report.native["echoError"] = String(describing: error)
-      load(template)
+    let starts: [(String, () throws -> (Any, (@escaping (UInt16) -> Void) -> Void))] = [
+      ("port", { let s = try LoopbackEcho(); return (s, s.start) }),
+      ("wssport", { let s = try LoopbackEcho(tls: try loopbackIdentity()); return (s, s.start) }),
+      ("page", { let s = try LoopbackPage(); return (s, s.start) }),
+    ]
+    for (name, make) in starts {
+      do {
+        let (server, start) = try make()
+        servers[name] = server
+        start { port in self.ready(name, port, count: starts.count) }
+      } catch {
+        report.native["\(name)Error"] = String(describing: error)
+        ready(name, 0, count: starts.count)
+      }
     }
+  }
+
+  private func ready(_ name: String, _ port: UInt16, count: Int) {
+    ports[name] = port
+    guard ports.count == count else { return }
+    var url = launchArgument("url") ?? "probe://app/probe.html"
+    for (name, port) in ports { url = url.replacingOccurrences(of: "{\(name)}", with: String(port)) }
+    load(url)
   }
 
   private func load(_ url: String) {
@@ -166,19 +249,25 @@ final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
     report.write(page: page ?? ["unparsed": message.body])
   }
 
-  /// Trusts the run's throwaway CA, bundled as ca.der, for the https checks.
+  /// Trusts the run's two throwaway CAs, bundled as ca.der and loopback-ca.der, and records every challenge asked.
   func webView(
     _ webView: WKWebView, didReceive challenge: URLAuthenticationChallenge,
     completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void
   ) {
-    guard let trust = challenge.protectionSpace.serverTrust,
-      let der = try? Data(contentsOf: Bundle.main.url(forResource: "ca", withExtension: "der")!),
-      let ca = SecCertificateCreateWithData(nil, der as CFData)
-    else { return completionHandler(.performDefaultHandling, nil) }
-    SecTrustSetAnchorCertificates(trust, [ca] as CFArray)
+    let space = challenge.protectionSpace
+    var asked = report.native["challenges"] as? [String] ?? []
+    asked.append("\(space.host):\(space.port) \(space.authenticationMethod)")
+    report.native["challenges"] = asked
+    let cas = ["ca", "loopback-ca"].compactMap { name in
+      (try? Data(contentsOf: Bundle.main.url(forResource: name, withExtension: "der")!))
+        .flatMap { SecCertificateCreateWithData(nil, $0 as CFData) }
+    }
+    guard let trust = space.serverTrust, cas.count == 2 else { return completionHandler(.performDefaultHandling, nil) }
+    SecTrustSetAnchorCertificates(trust, cas as CFArray)
     var error: CFError?
     let trusted = SecTrustEvaluateWithError(trust, &error)
-    report.native["trustEvaluated"] = trusted ? "ok" : String(describing: error)
+    report.native[space.host == "127.0.0.1" ? "loopbackTrustEvaluated" : "trustEvaluated"] =
+      trusted ? "ok" : String(describing: error)
     completionHandler(trusted ? .useCredential : .performDefaultHandling, trusted ? URLCredential(trust: trust) : nil)
   }
 
