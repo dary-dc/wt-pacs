@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 03:24 UTC
-heartbeat: 2026-12-25 03:31 UTC
+heartbeat: 2026-12-25 03:40 UTC
 by: La27Qq1Q
-outputs: (none yet)
+outputs: claude/app-shell-tauri-arm c1926eb45
 
 ## Resume
 
+2026-12-25 03:40 UTC: 04:35 protocol 5687b66b2 (§Where the start stops), run code c1926eb45 pushed; counted run 51718621527 (android, 3 arms) running ~4h. Next: gh api runs/51718621527/jobs until done, download artifact viewer-tauri-android, commit rows to docs/native/evidence/viewer-in-tauri/start-51718621527-c1926eb45/, results in §Where the start stops, then gate, PR into claude/release-v0
 2026-12-25 03:31 UTC: 03:55 claimed; re-read of run 51701275023's trace: every stalled visit lacks 1-2 of the page's own preloaded modules, never reaching the plugin (theory: tiny_http 0.12 TaskPool lost wakeup); testing it on the host, then the protocol on claude/app-shell-tauri-arm
 2026-12-25 03:24 UTC: claimed. Next: the brief.
 
