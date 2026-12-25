@@ -71,7 +71,7 @@ wrote none of it. The three added gesture lists ride on `claude/plan-parity-rust
   16 cases' lists (mutant above), all with a direction set. "Alone" is right; say it moves the directional cases.
 * **m4.** The browser counts a jump as a step of its sign (two jumps the same way set a direction, R3), and a wrap past
   the last frame as a step of −(n−1). T6's "the same from rest" holds for one jump. Reader-visible here: nothing.
-* **Gate** on `claude/plan-parity-rust-review`: see `gate.log` beside this file (`--quick --parts lab,native`; the product
-  part needs `wasm-pack`, absent here). CI did not run.
+* **Gate** on `claude/plan-parity-rust-review`: green at `a4bc1cbdb`, `gate.log` beside this file (`--quick --parts lab,native`;
+  the product part needs `wasm-pack`, absent here; four lab checks skipped by name for missing tools). CI did not run.
 
 Not ready to merge: B1 first (PLAN-PARITY-RUST-FIX, then its review).

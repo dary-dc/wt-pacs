@@ -5,7 +5,7 @@ arms apply
 
 == lab: the variant order and its predecessor split
 order: all passed
-   (0 s)
+   (1 s)
 
 == lab: the downloader-cost row counts each resume, a result without them refused
 row: ok
@@ -21,7 +21,7 @@ levers: a fill's time and reads, steps on demand, the refusals, the settle, the 
 beacon: 8/8 passed
    (0 s)
 ok: named containers alone are read
-   (1 s)
+   (0 s)
 ok test_a_link_with_no_congestion_event_reports_no_minimum_and_no_queue_rather_than_zero
    (0 s)
 ok test_a_load_without_a_fill_has_no_share_and_no_rest_and_is_left_out_of_the_medians
@@ -43,7 +43,7 @@ h3 cells and net log: every claim holds
 h3 ask during a fill and the fill's levers: every claim holds
    (0 s)
 ok test_levers_floor_from_c3
-   (9 s)
+   (5 s)
 
 == lab: the handover cell's outcome a switch, W's from path rows and S's from nginx's logs; the fetch arm's ranged retry
 OK
@@ -53,7 +53,7 @@ fetch-range: ok
 
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
-   (8 s)
+   (7 s)
 ok test_delta_counts_what_rose
    (28 s)
 ok test_phone_logs_written_labelled
@@ -71,3 +71,60 @@ all tests passed
    (0 s)
 all tests passed
    (0 s)
+ok: a hung adb: both clock checks are rows ([{'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppz_btva_/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798208104613.8743, 'host_after_ms': 1798208104815.1638, 'host_ms': 1798208104815.1733}, {'source': 'clock', 'refused': "TimeoutExpired: Command '['/tmp/tmppz_btva_/adb', 'shell', 'date', '+%s.%N']' timed out after 0.2 seconds", 'host_before_ms': 1798208104815.9973, 'host_after_ms': 1798208105018.49, 'host_ms': 1798208105018.5146}])
+   (2 s)
+
+== lab: the rigs' Firefox driver reads Marionette's framing; with FIREFOX_PATH, a worker starts 300 workers under it
+skipped: nested workers under the driver — no FIREFOX_PATH
+   (0 s)
+
+== lab: the AV1 fetch refuses a lossy source its set does not mark
+provenance: 17/17 cases
+   (0 s)
+
+== lab: the AV1 fetch writes the frame rate its source states
+SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+
+== lab: row 258's verdict rule
+ok test_an_effect_fewer_than_eight_rounds_in_ten_agree_on_is_a_tie
+   (0 s)
+
+== lab: the lab crates' tests, the root's two and lab/'s workspace (their variants are part of the API)
+
+   (1 s)
+
+   (0 s)
+
+== lab: the Go and h3 clients compile
+   (2 s)
+   (0 s)
+
+== lab: the server's lab features — the frame cache compiles, cubic-classify's wiring holds, the lab levers' tests pass
+
+   (0 s)
+
+   (0 s)
+
+   (20 s)
+
+   (1 s)
+
+== client: the native core's decode — every committed frame digest of the product's forms, through ingest/tools.sh's dav1d and OpenJPH, lossless AV1 refused by name — and its view module's want, store, credits and hand-over
+
+   (2 s)
+
+== client: the native core over raw QUIC, against the server and a WebTransport client
+
+   (2 s)
+
+== client: the native painter's tests, and its 1:1 cells against the browser suite's CPU reference (wgpu on Mesa lavapipe)
+SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+
+== client: the native window under Xvfb with every paint thread, each paint read back from its surface against the CPU reference
+SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
+
+GATE OK in 73 s, parts lab,native; skipped:
+  SKIPPED: the fetch's rate test needs pydicom, numpy (PYTHON=... with lab/av1/requirements.txt) and FFmpeg
+  SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+  SKIPPED: the native painter check needs numpy (PYTHON=...) and Mesa lavapipe (mesa-vulkan-drivers)
+  SKIPPED: the native window check needs Mesa lavapipe, ingest/tools.sh's build, Xvfb and xdotool
