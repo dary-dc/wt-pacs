@@ -216,6 +216,17 @@ past it the tail costs up to about 1 `R` (4.96 against 4.05), 2 rows of 10 up to
 1 `R` sooner. The fix is the controller's, for every connection, `base` included (3 of its 10 rows lose 0.2–0.3 `R`, likely the
 same way, not traced): proposed in its own row, not made here, as it changes every connection's start.
 
+### On the clock patch, protocol 2026-12-25 (pushed before its run)
+
+The ProbeRtt at a connection's start is what `claude/bbr-start-for-release`'s `bbr-clock-at-start` patch (draft PR 785,
+at `6cf1d9535`, [`bbr-clock-at-start.md`](https://github.com/dary-dc/wt-pacs/blob/6cf1d9535/docs/transport/evidence/bbr-clock-at-start.md)
+there) removes; its adoption is the owner's, pending. **The decision it feeds:** whether that patch also removes this
+cell's cost, so the 0-RTT verdict can say so. **Arms:** `base`, `early` as above and each merged with that branch
+(`base-clock`, `early-clock`), BBR. **Cell, order, read:** as the protocol above, 10 rounds, seed 20261225, `CELLS=used:2`.
+**Predicted (*theory*, from the reading above):** both clock arms at about 4.0 `R` with no row over 4.5; `early-clock`
+not later than `base-clock`, its first byte at 1 `R`. **Refuted if** `early-clock`'s median is 0.5 `R` or more above
+`base-clock`'s, or either clock arm's above its unpatched arm's.
+
 ## Replay: what a replayed first flight costs the server
 
 * **What may arrive in early data:** `request_frame` and `stream_frames`, both reads. Any other message read before
