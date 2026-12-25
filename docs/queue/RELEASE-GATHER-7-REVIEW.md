@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 02:46 UTC
+heartbeat: 2026-12-25 02:49 UTC
 by: dPiT1FSz
-outputs: (none yet)
+outputs: review of claude/release-gather-7 7a6c9b467 (PR 854): B1; findings docs/queue/RELEASE-GATHER-7-REVIEW/findings.md; RELEASE-GATHER-7-FIX appended
 
 ## Plan
 
@@ -21,3 +21,14 @@ Ends "ready to merge: branch, commit" (the owner merges; this row does not) or f
 2026-12-25 02:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done with one blocker. Not ready to merge: PR 854, `claude/release-gather-7` at `7a6c9b467`. Findings: `docs/queue/RELEASE-GATHER-7-REVIEW/findings.md`.
+Fifteen of the sixteen parts match the commit their own review passed. 849's review passed `850e867ae` after the gather.
+Each merge holds git's own merge except in the files git put in conflict. Those are summary lines, line docs and 737's port. No file is changed outside the parts and the five commits after them (*measured*: 125 files).
+B1: 798 is merged at `59ecae3d8`, which no review has passed. Its last review passed `58bc4e0bd`. REPORT-ASKS-AGAIN then added a merge with the release (`reports.rs`, `telemetry.js`, the nginx and dev-server receivers) and the new question. That row is blocked, and its review has not run.
+RELEASE-GATHER-7-FIX and its review are appended to the queue; they need REPORT-ASKS-AGAIN-REVIEW done.
+Rerun here: native-client 17 passed and series-server 193 passed (*measured*). The Drop fix `045ed37c2` was mutated, and `a_dropped_session_closes_its_connection` failed. Two mutants of 737's port were caught by `entrypoint_test.sh`. The 786 revert is exact. CI run 51704977780 is green.
+Fixtures and limits: this container and CI's runners. The full gate was not run here, and no image was built.
+Minors m1 to m3 (PR body and line docs) are left to the fix row.
+For the owner, in plain words: the branch is sound, but one change in it, the new visit-report question (798), changed after its last review and has not been looked at again. Once that review runs and says yes, the branch needs no change and one yes merges it all. If it says no, 798 comes out.
+REPORT-ASKS-AGAIN-REVIEW waits on a blocked row. It starts by itself at 12-28 12:00, or sooner if the coordinator closes REPORT-ASKS-AGAIN with run 51704977780 as its gate.
