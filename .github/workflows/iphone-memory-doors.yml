@@ -1,0 +1,51 @@
+# Every door by which the app's memory reaches our page's code on iOS, on the simulators; behaviour, and times only between
+# arms interleaved on one runner. docs/app/evidence/iphone-memory-doors.md
+name: iphone-memory-doors
+
+on:
+  push:
+    branches: [claude/iphone-memory-doors]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-memory-doors-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  doors:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, major: '26' }
+          - { runner: xcode-27, major: '27' }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The newest Xcode; the oldest and newest runtime of the major
+        run: |
+          mkdir -p out
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          { sw_vers; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
+          all=$(xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.major }}-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V)
+          echo "RUNTIMES=$(echo $(echo "$all" | head -1) $(echo "$all" | tail -1) | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
+      - name: The doors
+        run: OUT="$PWD/out" lab/devices/memory-doors/run.sh $RUNTIMES
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: memory-doors-${{ matrix.major }}
+          path: |
+            out/*.jsonl
+            out/*.txt
+            out/*.png
