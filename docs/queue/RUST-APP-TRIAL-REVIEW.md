@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 19:52 UTC
-heartbeat: 2026-12-25 19:52 UTC
+heartbeat: 2026-12-25 19:55 UTC
 by: D8sD9rT9
 outputs: (none yet)
 
@@ -20,6 +20,7 @@ Findings in `docs/queue/RUST-APP-TRIAL-REVIEW/findings.md`.
 
 ## Resume
 
+2026-12-25 19:55 UTC: Steps 1-3 done (protocol timeline read; run 51817083202's artifacts re-judged: verdict.mjs reproduces both verdict.jsonl exactly, sums and committed rows match; 7 data mutants caught). Attempt 2 of run 51817083202 started 20:1x UTC (same commit 61b7d89f9) as the claims' rerun; next: lines recount, Cargo.lock, screens, then read attempt 2: gh api repos/dary-dc/wt-pacs/actions/runs/51817083202/attempts/2
 2026-12-25 19:52 UTC: claimed. Next: the brief.
 
 ## Result
