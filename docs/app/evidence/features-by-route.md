@@ -306,6 +306,8 @@ device whatever the probe shows:
     It passes on §13's bound: "all 7 steps after the restore paint, and the view worker's longest silence from the first
     of them is under 2 s"; a silence of about 15 s fails. Safari on the device answers WebKit on an Apple GPU; a
     WKWebView shell (VS's) answers I-app's own cell; that the two agree is *theory* (*added 2026-12-24*, C7d).
+    *Run 2026-12-25 on the iOS 26.5 simulator*: passes for I-app and I-net, no context lost, no view-worker silence of
+    2 s in 24 rounds, the simulator's Safari the same ([`probe.md`](features-by-route/probe.md) Verdict 4); the device check stands.
 12. Lockdown Mode (C4): whether WebAssembly and WebGL2 run in WKWebView with it on, on a simulator if it can be set
     there, else — *device*.
 13. n36 (*added 2026-12-24*, C8, C9): on an emulator whose WebView is 120 to 123, whether the slice slider is drawn

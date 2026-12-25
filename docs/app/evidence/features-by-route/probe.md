@@ -369,7 +369,7 @@ framework versions, `versions.txt`). 36 of 36 and 15 of 15 loads gave their row;
 * **Scope**: one simulator runtime (iOS 26.5), one device type, loopback-like paths between the simulator and its Mac,
   32 frames asked one at a time, three rounds per cell; nothing about an iPhone's network, speed or memory, nor iOS 27
   (no runtime). The stall Safari for macOS shows after 7 or 23 frames (`safari-session.md`) did not appear within 32
-  frames here; a longer series is not run. **Not run**: §6 items 11 and 13 (§Protocol 3's last paragraph), queued.
+  frames here; a longer series is not run. **Not run**: §6 items 11 and 13 (§Protocol 3's last paragraph), queued. (*Item 11 run 2026-12-25*: Verdict 4.)
 
 ## For the owner, in plain words (2026-12-25)
 
@@ -543,3 +543,47 @@ and `WebsiteData/Origins` directory under the simulator's data is removed (`ios-
 (`steps.txt`) is void. **Predicted** (*theory*, from Results 4): no hold of about 15 s on any route; whether I-app's
 short silences and unshown steps recur when the frames come from the network is not predicted. Read as before; this
 run is counted if every load gives its row, and its verdict joins Results 4's.
+
+## Results 5: run 51716190582 (`1124b0f6c`), 2026-12-25 03:25–03:45 UTC, each origin's storage cleared
+
+*Measured*, raw in [`probe/51716190582/`](probe/51716190582/) (as Results 4's, and `cleared.log`: Safari's and the
+app's `WebsiteData/Default` removed before each load). The same Xcode, runtime and WebKit as Results 4. 18 of 18 loads
+gave their row and every round asked the server for each of its frames (7 or 8 asks written, 8 or 9 frames received
+exact): counted, none void.
+
+| route | loss shown | steps painted | view worker's longest silence from the steps | the last step's frame |
+|---|---|---|---|---|
+| I-app | none of 6 | 7/7 in all 6 | 0.12–0.45 s | 0.01–0.03 s after the last step |
+| I-net | none of 6 | 7/7 in all 6 | 0.11–0.21 s | 0.01–0.02 s after |
+| Safari (control) | none of 6 | 7/7 in 5, 6/7 in order 0 (the first step's ask written 0.52 s after it, the next step's frame shown instead) | 0.11–0.39 s | 0.01–0.05 s after |
+
+**I-app passes and I-net passes**, every round; Fails on no route. Results 4's unshown steps on I-app did not recur
+with the frames from the network.
+
+## Verdict 4, with its scope
+
+* **§6 item 11 on the iOS 26.5 simulator: passes, for I-app and I-net.** In 24 WKWebView rounds over two runs (and 12 of
+  Safari), no view-worker silence reached 2 s (longest 1.87 s, once) and none came near the 15 s Safari for macOS shows on GitHub's runners;
+  no page lost its WebGL2 context, so there was never a restore to repeat it. With every frame from the network (run
+  51716190582) every step of every WKWebView round was painted, its last frame within 0.03 s of the step. §13's rule
+  does not extend to WKWebView here: on this simulator §11's bitmap hand-off is not owed for the app.
+* Safari on the same simulator behaves as WKWebView does, so the hold of §13 is Safari for macOS's on these runners,
+  not WebKit's on every Apple platform (*derived*, from this control and §13, on one runner image).
+* **Found and why nothing is to be done**: in Results 4 two of I-app's five loads fed from the viewer's store left two
+  steps' frames unshown, with view-worker silences of 0.61 and 1.87 s, under the bound; not seen with network-fed
+  frames, nor on I-net or Safari. A simulator's times are not a phone's (the file's rules), so this is not chased here;
+  item 11's device check (the owner's, §6) is where a pause a reader would notice would show.
+* **Scope**: behaviour on one iPhone 16 simulator, iOS 26.5 (WebKit 8624.2.5.10.4), on `macos-26` runners; §13's
+  80-frame grey series on the runner's own network; no Content-Security-Policy and no cross-origin isolation on either
+  route; the dial by hash with the CA trusted. Nothing about an iPhone's GPU or its times: item 11's device cell stays
+  *device*. Not run: iOS 27 (no runtime), Lockdown Mode (the viewer does not run there, Verdict 2 and 3).
+
+## For the owner, in plain words (item 11, 2026-12-25)
+
+On a Mac in the cloud, Safari freezes our viewer for about 15 seconds after a picture is drawn, and we wanted to know
+whether an iPhone app's built-in browser does the same. On Apple's iPhone simulator it does not: we stepped through a
+series 24 times in the app's built-in browser, from the app itself and from our website, and 12 times in the
+simulator's own Safari for comparison, and every step showed its picture within a fraction of a second; the longest pause was under
+two seconds, once. The simulator's Safari did not freeze either, so the 15-second freeze looks like something about
+Safari on those cloud Macs, not about iPhones. This says how the app behaves, not how fast a real iPhone is: the check
+on a real phone that you already have planned (open the viewer, press the right arrow a few times) still decides it.
