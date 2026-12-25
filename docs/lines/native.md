@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall); 12-24 (Tauri built; reconnect-only cases, the memory rule, phones first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gathers; threads on one frame; the Tauri stall; receive cost); 12-24, 12-23, 12-22, 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -20,6 +20,7 @@ measurement.
 ## In flight
 
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
+* **A computer's receive cost** (12-25, draft PR 922, [evidence](../native/evidence/computer-receive-cost.md)): review owed.
 * **What the app routes need not carry** (12-25, [`../lab-only-in-the-product.md`](../lab-only-in-the-product.md)): no product frame
   decodes on several threads; the iOS page's threads work recommended dropped; draft PR into the release, review owed.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
@@ -107,7 +108,7 @@ All paused with the line; the order to resume them is [`../native/README.md`](..
 * **The painter's proof and the fill on a GPU desktop** (the owner's machine): the first numbers that are not software
   rendering.
 * **Transport** ([`../native/quic.md`](../native/quic.md) §6): which native clients reach the server; the macOS receive
-  path (no Apple hardware here).
+  path (12-25, CI: weak, rerun owed).
 
 ## Waits for the owner
 
