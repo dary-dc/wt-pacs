@@ -97,7 +97,7 @@ filesystem, a race). On the page the gap is larger and of one kind: what the rea
 in no test.
 
 **Actions.** Fix row PAGE-FAILURES-SHOWN (in the work ledger) drives the 16 page blocks, eleven through the viewer's check and five through the downloader's node test; the
-seven server lines and the dead header check are lines in `docs/queue/what-stays-list.md` §G.
+seven server lines and the dead header check are lines in §G of the what-stays list on `claude/work-ledger`.
 
 **For the owner, plainly.** The earlier study found that about 400 lines of the server and about 180 functions of the
 page never ran when we used the viewer like a reader. We ran the existing tests the same way. For the server, they
