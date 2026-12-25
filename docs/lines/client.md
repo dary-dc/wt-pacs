@@ -27,6 +27,7 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 APIs' (§Waits), §PRs' drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
 12-25: early controls, slice kept (#862, in #873).
+12-25: uncalled code out: #894.
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
@@ -56,7 +57,7 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | gathered into draft #679 (`claude/release-gather-fixes`) |
 | #502 | modules revalidated on every open: out of V0 (the owner, 12-15) |
 | #382 | unified branch's review record |
-| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
+| #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), no blocker (11-15) |
 | #370 | the load report, superseded by the visit's |
 | #368 | the label's integrity and coding-error check ([`codecs.md`](codecs.md#optimal-quality)) |
 | #369 | a proposal kept out of the unified branch |
