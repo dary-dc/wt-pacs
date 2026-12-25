@@ -22,19 +22,20 @@ So step (2) of the plan, a script over today's reports, cannot give the answer. 
   fill ran (`fillMs` still null), 2 if none was after it, and `null` until the view tells it. `Controller.whereOf(i)` reads
   `#paintable(i)` and `fillMs` at the reader's show, in the view worker, and a `step` event carries it to the page in the
   steps' order. The opening's own show is no step, and its tell is dropped. No new timer.
-* **Cost** (derived): about 2 bytes a step. A report without steps leaves room for about 880 steps in 16 KiB, against
+* **Cost** (derived): about 2 bytes a step. A report without steps leaves room for about 900 steps in 16 KiB, against
   about 1 000 before. Later steps are counted in `stepsLeftOut`, as before.
 * **Consent:** no word changes. "how you moved through the slices" already names the steps, and whether a picture was
   there yet is about the page's loading, not about the reader. Whether this needs new words and a new choice key is the
   owner's call (`telemetry-in-production.md` §7, the rule of 2026-12-24).
 * **Reader**: `lab/visit-report/jumps.py visits-*.log`. It prints one TSV row per visit and a summary. For steps and for
-  jumps (a step of more than one frame from the step before), it gives the share not held, split into in the opening
+  jumps (any step of more than one frame from the step before, a fast wheel or slider step and a wrap from last to first
+  included), it gives the share not held, split into in the opening
   fill and after it, and the median wait of those painted. Tried on synthetic lines (`jumps_test.py`, each claim mutated).
   `pauses.py` now reads steps of four (its test fails on the old reader).
 * **Checks run**: the client's node tests, the visit-report tests, `cargo test -p series-server reports`, the comment
   budget and the line-doc size. `scripts/gate.sh` stopped at its prerequisites (`gate.log` here): the WASM client is not
-  built in this container, and building it needs a toolchain target and a download. The browser steps did not run, and
-  CI did not run.
+  built in this container, and building it needs a toolchain target and a download. The browser steps did not run here;
+  CI ran green on `859156ada` (gate, parts, deploy, read 2026-12-25 by the review).
 
 ## 3 · How long a jump can wait at all: the opening fill (theory)
 
