@@ -145,3 +145,35 @@ read the gaps).
 **Readings and misses.** The depth from the telemetry before the gesture and at the visit's end (two readings, not its
 peak). Every visit reported; medians over all rows and over the non-`VOID` ones; a verdict that differs between the two
 is given as not decided.
+
+### Results (2026-12-25, counted): ruled out
+
+32 visits at the rig `1ca3f144c`, A4 against L interleaved, 4 rounds, none failed; `VOID` 8 of 8 on small, 1 of 24 on
+big. Container as above; times between arms only. Wait = sum of steps (SCROLL-JUMP: the jump), ms, median of 4; `x taken`
+= bytes the server wrote for each byte the downloader took, median.
+
+| fixture | cell | A4 | L | L/A4 (all) | L/A4 (non-VOID) | depth at L (end) | x taken A4, L |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| small | DOWN | 681 | 507 | **0.744** | — (all VOID) | 8, 9, 8, 9 | 1.000, 1.000 |
+| big | DOWN | 14 701 | 14 376 | 0.978 | 0.970 | 4, 5, 4, 4 | 1.131, 1.133 |
+| big | SCROLL | 26 868 | 26 756 | 0.996 | 0.996 | 4, 6, 5, 4 | 1.000, 1.000 |
+| big | SCROLL-JUMP | 4 760 | 4 448 | 0.934 | 0.934 | 4, 7, 4, 4 | 1.163, 1.170 |
+
+Rows: `lab/want-message/rows/ask-depth-fix-small.jsonl`, `ask-depth-fix-big.jsonl` on `claude/ask-depth-by-link-metrics`
+(`8cf590138`, `25135d1da`). **Verdict by the pre-registered rule: ruled out**, big's depth read 6 and 7 (over 5),
+though no wait moved: every big cell ties, the jump behind a scroll included. *Measured, a debug build, 4 visits at L:*
+the shortest ask-to-head wait was 153 ms on every visit (the round trip, as built for), but a run's gaps on 2.1 MB frames
+ran 3–2 308 ms: a run's frames also go out on several streams at once and end close together, so a short gap reached the
+second shortest. The mean of any 4 consecutive gaps in those visits was 587–1 105 ms (depth 4).
+
+## Rerun 2: `Tf` as the mean of a run's last 4 gaps (pre-registered 2026-12-25, by the fixing session, before its first counted run)
+
+**The change.** `Tf` is the mean of the last 4 gaps between frames of one run: frames that end together give one short
+gap and one long, and the mean keeps their sum; 4, not 8, so the opening run's last gaps (still ramping on small r150:
+19.7–29.3 ms over its last 8) weigh as the link now is. Test: `bigFramesSharingTheLinkKeepFour`'s run now ends its frames
+two at a time; the second shortest gives 16 and fails it, the replaced estimator too. RTT is unchanged.
+
+**Decision, rig, arms, cells, readings, misses:** as in the rerun above, at the rig commit this section's push names
+next. **Predictions (derived).** small r150 DOWN: the last 4 opening-run gaps ≈ 21.5 ms, D = ⌈0.95 × (1 + 152/21.5)⌉ = 8;
+L/A4 ≈ 0.75 (11 frames after the first 4 asks take 2 rounds at 6 or more), refuted over 0.80. big r150: mean of 4
+gaps 587–1 105 ms, D = 4 at every reading; every cell ties (0.90–1.10). `x taken` as in the rerun above.

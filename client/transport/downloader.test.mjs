@@ -2729,7 +2729,7 @@ async function anEstimateLeavesTheSilenceRule() {
 }
 await anEstimateLeavesTheSilenceRule();
 
-/** A served link, half of `rttMs` each way, `frameMs` a frame: a run's frames one after another; asks one at a time, or with `shared` the asks of one turn on the link together, each head at once and every frame ending with the last, as several streams do. */
+/** A served link, half of `rttMs` each way, `frameMs` a frame: a run's frames and asks one at a time; with `shared`, as several streams do, a run's frames ending two at a time and the asks of one turn on the link together, each head at once and every frame ending with the last. */
 function servedLink({ rttMs = 150, frameMs = 20, bytes = 50_000, shared = false } = {}) {
   const halfMs = rttMs / 2;
   const link = { free: 0, owed: 0, peak: 0, turn: null };
@@ -2767,7 +2767,10 @@ function servedLink({ rttMs = 150, frameMs = 20, bytes = 50_000, shared = false 
       stats: () => ({ closed: null, lastByteAt: performance.now() }),
       fillFrames: (from, to, onFrame) => {
         const start = performance.now() + halfMs;
-        for (let i = from; i <= to; i++) at(sent(start)).then(() => onFrame(frame(i)));
+        for (let i = from; i <= to; i++) {
+          const end = sent(start);
+          at(shared ? end + (i % 2 ? 0 : frameMs) : end).then(() => onFrame(frame(i)));
+        }
       },
       endStream: async () => {},
       close() {},
@@ -2802,7 +2805,7 @@ async function theAskDepthFollowsTheLink() {
 }
 await theAskDepthFollowsTheLink();
 
-/** 2 MB frames at 200 Mbit/s, 80 ms each on a 15 ms round trip: the formula gives 0.95 × (1 + 15/80), so the floor 4, though asks sharing the link end together and their first trip holds four frames. Mutant: `Tf` from every arrival's gap and the trip of the first ask sent with nothing owed, the estimator this replaces (16). */
+/** 2 MB frames at 200 Mbit/s, 80 ms each on a 15 ms round trip: the formula gives 0.95 × (1 + 15/80), so the floor 4, though the run's frames end two at a time and asks sharing the link end together, their first trip holding four frames. Mutants: `Tf` from every arrival's gap and the trip of the first ask sent with nothing owed, the estimator this replaces (16); `Tf` the second shortest of the run's gaps. */
 async function bigFramesSharingTheLinkKeepFour() {
   const { frames, askDepth, peak } = await depthOn("depth-big", servedLink({ rttMs: 15, frameMs: 80, bytes: 2_000_000, shared: true }), 10, 16);
   check(frames === 26, `every frame of both wants lands (${frames} of 26)`);
