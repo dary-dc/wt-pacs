@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:46 UTC
-heartbeat: 2026-12-25 20:52 UTC
+heartbeat: 2026-12-25 20:56 UTC
 by: dsaZwaYN
-outputs: claude/page-dials-at-change, 969e91bcf
+outputs: claude/page-dials-at-change, 7b70c66d6, PR 921
 
 ## Resume
 
+2026-12-25 20:56 UTC: PR 921 (draft into claude/release-v0) at 7b70c66d6. Local gate stopped at its prerequisite (WASM not built); unit tests pass. Dry run 51846442734 (ROUNDS 1) running. Next: read it; set ROUNDS 8 in page-dials-at-change.yml, push; read counted rows (P1: first dial after the drop vs the first change not none + 100 ms) into §6; CI gate on PR 921.
 2026-12-25 20:52 UTC: 969e91bcf on claude/page-dials-at-change: the fix, tests (3 mutants fail), docs, §6 pre-registered, workflow page-dials-at-change.yml ROUNDS 1 (dry). Next: read the dry run (gh api actions/runs?branch=claude/page-dials-at-change), set ROUNDS 8, push, read counted rows into §6; gate; draft PR into claude/release-v0.
 2026-12-25 20:46 UTC: claimed. Next: the brief.
 
