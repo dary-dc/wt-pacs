@@ -1,0 +1,32 @@
+killed   kill before hello: terminated check removed
+killed   kill before hello: hello checked first again
+killed   kill (c) row is None removed
+killed   second hello removed
+killed   void: untaken removed
+killed   void: away under 30 s removed
+killed   void: return error removed
+killed   void visits counted
+SURVIVED void kill dropped
+killed   return's frame owed removed
+SURVIVED back None not a freeze
+killed   paint bound x10
+killed   paint bound >=
+killed   freeze >
+killed   stall >
+killed   far above >=
+killed   as emulator <
+SURVIVED decode >=
+killed   ratio any series
+killed   page = newest web
+killed   memory counts old pids
+killed   not a phone reads 5-8
+SURVIVED phone = any
+killed   phone always
+killed   verdict not passed phone
+SURVIVED row 1 leads to U
+SURVIVED row 6 leads to U
+SURVIVED row 5 leads to U
+killed   fill altered not row 4
+killed   during window ignored
+killed   skip overtaken: all steps owed
+SURVIVED decode bound > as >= (DECODE_MS 500); and DECODE_MS 500 -> 600 or 640: only 650 ms is tested

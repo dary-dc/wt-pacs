@@ -1,0 +1,5 @@
+A kill -> verdict: row 1, a kill of the page kept: K refuted on iOS for this phone; iOS goes to no page, or waits for WebKit
+B 1.7x -> verdict: row 6, memory far above the emulator's: K refuted; iOS goes to no page, or waits for WebKit
+C 650 ms -> verdict: row 5, too slow on one thread: K refuted; iOS goes to no page, or waits for WebKit (an isolated page)
+A on a simulator -> verdict: row 1, a kill of the page kept: K refuted on iOS for this phone; iOS goes to no page, or waits for WebKit
+C on a simulator -> verdict: none of rows 1–4 reached
