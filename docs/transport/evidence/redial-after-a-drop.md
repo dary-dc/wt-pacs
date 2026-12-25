@@ -284,8 +284,8 @@ only, no time here is a phone's.
 
 *Pre-registered 2026-12-25 before the first counted run, by the row that made the change. Labels as above.*
 
-**Found** (*measured*, behaviour, the emulator's): [`native-gain-android.md`](../../app/evidence/native-gain-android.md)
-§Results on `claude/native-gain-android`, run 51806019245, the page as shipped in the app shell probe's web view: in 3 of
+**Found** (*measured*, behaviour, the emulator's): `docs/app/evidence/native-gain-android.md` at `1f6ab321c`
+(`claude/native-gain-android`) §Results, run 51806019245, the page as shipped in the app shell probe's web view: in 3 of
 16 Wi-Fi losses the web view did not close the session; the page saw `change` to cellular 310–358 ms after the drop,
 dialled nothing, and waited for its own 3 s silence (fills, closed at 3101 and 3129 ms) or the web view's close at 1059 ms
 (the read). Its loss there: 216–3084 ms in a fill and 30–981 in a read, against 108–260 for every Rust arm.
@@ -300,7 +300,7 @@ reports no type (desktop Chromium) a `change` dials nothing, as shipped: it fire
 and silent, a `change` to cellular, the next dial within 50 ms and the owed ask landing on it; it fails on the dial
 dropped and on a dial only once the session is closed; the desktop case fails on an unknown type counted as a network.
 
-**Protocol.** `native-gain-android.md` §2–§6 as written, the **page arm alone** (its `native_gain.py` at
+**Protocol.** That page's §2–§6 as written, the **page arm alone** (its `native_gain.py` at
 `claude/native-gain-android` `1f6ab321c`, pinned, its `ARMS` set to the page's): eight rounds of the read and the fill in
 `orders(8, 20261225)`'s order, the same emulator image, WebView snapshot, probe, server flags and series; the page,
 client and server this branch's (`claude/release-v0` `f238db911` and this change; the counted run's were `851d5130c`).
