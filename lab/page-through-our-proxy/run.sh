@@ -25,16 +25,6 @@ adb shell chmod 755 /data/local/tmp/page-relay
 adb install -r "$APK" > /dev/null
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName | tr -d ' ' > "$OUT/webview.txt" || true
 
-counts() {
-  local ws wt tunnels moves
-  ws=$(docker logs $P-web-1 2>&1 | grep -cE '"GET /id/[^ ]* HTTP/1.1" 101' || true)
-  wt=$(docker logs $P-server-1 2>&1 | grep -c 'session path' || true)
-  tunnels=$(grep -cE 'stream (closed|ended)' "$OUT/relay-server.log" || true)
-  moves=$(grep -c 'peer moved' "$OUT/relay-server.log" || true)
-  printf '{"websocket": %d, "webtransport": %d, "tunnels": %d, "moves": %d}\n' "$ws" "$wt" "$tunnels" "$moves"
-}
-export -f counts
-export P OUT
 
 phone_end() {
   adb shell 'pkill -f /data/local/tmp/page-relay' > /dev/null 2>&1 || true
@@ -60,7 +50,7 @@ while read -r -u 3 unit; do
   adb forward --remove-all; adb forward tcp:$DEVTOOLS "localabstract:webview_devtools_remote_$pid" > /dev/null
   echo "unit $k: $unit"
   timeout 900 python3 "$HERE/visit.py" unit --port $DEVTOOLS --url "https://10.0.2.2/?preset=nearby" --unit "$unit" \
-    --out "$OUT/rows.jsonl" --adb "$(command -v adb)" --counts 'bash -c counts' || echo "unit $k: driver exited $?"
+    --out "$OUT/rows.jsonl" --adb "$(command -v adb)" --counts "$HERE/counts.sh $P $OUT" || echo "unit $k: driver exited $?"
   adb shell svc wifi enable
   adb shell cat /data/local/tmp/relay-phone.log > "$OUT/relay-phone-$k.log" 2>/dev/null || true
   adb logcat -d -s proxied-page chromium > "$OUT/logcat-$k.txt" 2>/dev/null || true
