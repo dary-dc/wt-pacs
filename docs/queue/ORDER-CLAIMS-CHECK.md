@@ -2,7 +2,7 @@ state: started
 started: 2026-12-25 22:08 UTC
 heartbeat: 2026-12-25 22:19 UTC
 by: 8zGrc7M9
-outputs: claude/order-claims-check 805e20c4c; claude/order-claims-write-ahead f7602318a
+outputs: claude/order-claims-check 18e141cd9 PR 936; claude/order-claims-write-ahead f7602318a
 
 ## Plan
 
@@ -21,6 +21,7 @@ Decided: whether each of four claims holds in the code at `claude/release-v0` (f
 
 ## Resume
 
+2026-12-25 22:19 UTC: 23:45 draft PR 936 (claude/order-claims-check 18e141cd9 into release-v0), draft PR for write-ahead §1. Next: docs/queue/ORDER-CLAIMS-CHECK/page.md on the ledger, then done.
 2026-12-25 22:19 UTC: 23:35 claude/order-claims-write-ahead f7602318a (write-ahead.md §1 corrected, from claude/list-bounded). Local gate cannot run (no wasm-pack: transport_wasm_bg.wasm missing); node tests green. Next: ledger page, line doc, draft PRs, done.
 2026-12-25 22:17 UTC: 23:25 805e20c4c: ask-order.test.mjs (3 tests, 4 mutants killed), docs/transport/evidence/ask-order.md, rows. Next: gate --quick in background; write-ahead.md §1 correction on claude/order-claims-write-ahead from claude/list-bounded; the ledger page.
 2026-12-25 22:14 UTC: 23:05 lab/ask-order/trace.mjs pushed on claude/order-claims-check (bbecaeb9e): ships/newest/named/list x written 4,2,1. Next: client/transport/ask-order.test.mjs (real page claims, mutated), then the page.
