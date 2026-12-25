@@ -1,0 +1,192 @@
+# The platform's clients and our raw QUIC at a Wi-Fi loss on an Android emulator: docs/transport/evidence/native-transport-arms.md §12.
+# What runs is lab/native-transport-change/plan.json's mode: off, pilot, mutant or counted. No time from it is a phone's.
+name: native-transport-change
+
+on:
+  push:
+    branches: [claude/native-transport-arms-change]
+    paths-ignore: ['docs/**', 'lab/native-transport-change/rows/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-transport-change-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  IMAGE: system-images;android-36;google_apis;x86_64
+  GRADLE: gradle-8.14.3
+
+jobs:
+  change:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      SERIES: ${{ github.workspace }}/lab/htj2k-transports/.series
+      D: lab/native-transport-change
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: plan
+        run: echo "mode=$(python3 -c 'import json;print(json.load(open("lab/native-transport-change/plan.json"))["mode"])')" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.mode != 'off'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - if: steps.plan.outputs.mode != 'off'
+        name: KVM for the emulator, the Android user home from $HOME
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - if: steps.plan.outputs.mode != 'off'
+        name: SDK, image and AVD, booted
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 tcpdump > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n change -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd change -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -memory 4096 -camera-back none > emulator.log 2>&1 &
+      - if: steps.plan.outputs.mode != 'off'
+        id: series
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.series
+          key: htj2k-series-${{ hashFiles('lab/htj2k-transports/fixture.sh', 'lab/htj2k-transports/series_bin.py', 'lab/av1/data.json', 'lab/av1/*.py', 'lab/av1/fetch_data.sh', 'lab/av1/tools/ingest_coded.py', 'ingest/requirements.txt', 'ingest/tools.sh', 'ingest/coded-frames/**', 'tools/pack-series/**', 'common/series-bundle/**') }}
+      - if: steps.plan.outputs.mode != 'off' && steps.series.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ingest/.build/aom-3.15.1
+            ingest/.build/dav1d
+            ingest/.build/openjph
+          key: coders-${{ hashFiles('ingest/tools.sh') }}
+      - if: steps.plan.outputs.mode != 'off'
+        name: Rust, with the emulator's Android target
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-linux-android
+          rustup default "$RUST_VERSION"
+      - if: steps.plan.outputs.mode != 'off' && steps.series.outputs.cache-hit != 'true'
+        name: The series, coded through the ingest
+        run: |
+          sudo apt-get install -y -q nasm meson > /dev/null
+          lab/htj2k-transports/fixture.sh "$SERIES"
+      - if: steps.plan.outputs.mode != 'off'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: lab/htj2k-transports/.nginx
+          key: htj2k-nginx-${{ hashFiles('lab/htj2k-transports/nginx.sh') }}
+      - if: steps.plan.outputs.mode != 'off'
+        run: lab/htj2k-transports/runner-setup.sh "$SERIES"
+      - if: steps.plan.outputs.mode != 'off'
+        name: The server with the GET path, and the switch client for the emulator
+        run: |
+          cargo build -q --release -p series-server --features lab-get
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/27.* | sort -V | tail -1)
+          bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+          cd lab
+          CC_x86_64_linux_android=$bin/x86_64-linux-android24-clang AR_x86_64_linux_android=$bin/llvm-ar \
+          CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$bin/x86_64-linux-android24-clang \
+            cargo build -q --locked --release -p switch-client --target x86_64-linux-android
+      - if: steps.plan.outputs.mode != 'off'
+        name: Build the APK
+        working-directory: lab/native-transport-change/app
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleDebug
+          mkdir -p "$GITHUB_WORKSPACE/out" && cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/"
+      - if: steps.plan.outputs.mode != 'off'
+        name: The readers' tests
+        run: cd "$D" && python3 wire_test.py && python3 summary_test.py
+      - if: steps.plan.outputs.mode != 'off'
+        name: A test CA, the servers on the runner's loopback
+        run: |
+          mkdir -p out && T="$RUNNER_TEMP/tls" && mkdir -p "$T" && cd "$T"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout ca.key -out ca.pem -days 3 -nodes -subj /CN=ntc-ca 2> /dev/null
+          openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout key.pem -out leaf.csr -nodes -subj /CN=10.0.2.2 2> /dev/null
+          printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1\nbasicConstraints=CA:FALSE\nextendedKeyUsage=serverAuth\n' > ext
+          openssl x509 -req -in leaf.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 3 -extfile ext -out cert.pem 2> /dev/null
+          sudo sysctl -q -w net.ipv4.tcp_congestion_control=bbr net.ipv4.tcp_notsent_lowat=16384
+          cd "$GITHUB_WORKSPACE"
+          nohup target/release/series-server --series "$SERIES/series.sbnd" --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" \
+            --port 4433 --bind 127.0.0.1 --websocket --raw-quic --lab-get-port 4434 --lab-get-file "$SERIES/series.bin" \
+            > out/server.log 2>&1 &
+          mkdir -p "$RUNNER_TEMP/nginx"
+          PORT=8443 CERT="$T/cert.pem" KEY="$T/key.pem" SERIES="$SERIES" RUN="$RUNNER_TEMP/nginx" \
+            nohup bash lab/htj2k-transports/nginx.sh run > out/nginx.log 2>&1 &
+          timeout 60 bash -c 'until grep -q "^cert_sha256=" out/server.log; do sleep 1; done'
+          for _ in $(seq 50); do curl -s --cacert "$T/ca.pem" -o /dev/null https://127.0.0.1:8443/ && break; sleep 0.2; done
+          curl -s --http2 --cacert "$T/ca.pem" -r 0-99 -o /dev/null -w "nginx %{http_code} HTTP/%{http_version}\n" https://127.0.0.1:8443/series.bin
+          grep -E "^[a-z_]+=" out/server.log | tee out/banner.txt
+      - if: steps.plan.outputs.mode != 'off'
+        name: Wait for boot; mobile data kept; the CA, the app and the client on the device
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+          sleep 20
+          adb shell svc power stayon true && adb shell input keyevent 82
+          adb shell settings put global mobile_data_always_on 1
+          echo "mobile_data_always_on=$(adb shell settings get global mobile_data_always_on | tr -d '\r')" | tee out/device.txt
+          { for p in ro.build.fingerprint ro.build.version.sdk; do echo "$p=$(adb shell getprop $p | tr -d '\r')"; done; } >> out/device.txt
+          adb shell pm list packages --show-versioncode com.google.android.tethering com.android.tethering >> out/device.txt || true
+          bash "$D/system_ca.sh" "$RUNNER_TEMP/tls/ca.pem" | tee -a out/device.txt
+          adb install -r out/app-debug.apk
+          adb push target/x86_64-linux-android/release/switch-client /data/local/tmp/switch-client
+          adb shell chmod 755 /data/local/tmp/switch-client
+          python3 lab/session-survival/emulator_networks.py --adb adb networks | tee out/networks.json
+      - if: steps.plan.outputs.mode != 'off'
+        name: The visits
+        env:
+          MODE: ${{ steps.plan.outputs.mode }}
+        run: |
+          sudo bash "$D/shape.sh"
+          H=$(sed -n 's/^cert_sha256=//p' out/banner.txt)
+          END=$(python3 -c "import json,sys;r=json.load(open(sys.argv[1]))['ranges'][15];print(r[0]+r[1])" "$SERIES/series.index.json")
+          run() { python3 "$D/run.py" --out "out/visits-$MODE.jsonl" --end "$END" --cert-sha256 "$H" --pcaps out/pcaps "$@"; }
+          case "$MODE" in
+            pilot) run --label pilot --rounds 1 ;;
+            mutant)
+              run --label mutant --arms HE3 --kinds switch --rounds 3 --mutate migration-off
+              run --label mutant-control --arms HE3 --kinds switch --rounds 3 ;;
+            counted) run --label counted --rounds 10 ;;
+          esac
+          sudo bash "$D/shape.sh" off
+          python3 "$D/summary.py" "$SERIES" "out/visits-$MODE.jsonl" --visits "out/read-$MODE.jsonl" | tee out/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always() && steps.plan.outputs.mode != 'off'
+        run: |
+          mkdir -p out && cp emulator.log out/ 2> /dev/null || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d -b main > out/logcat-main.txt 2>&1 || true
+          tar czf pcaps.tgz -C out pcaps 2> /dev/null && rm -rf out/pcaps || true
+      - if: always() && steps.plan.outputs.mode != 'off'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-transport-change
+          path: |
+            out/
+            pcaps.tgz
