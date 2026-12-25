@@ -281,17 +281,19 @@ final class Probe: NSObject, WKScriptMessageHandler, WKNavigationDelegate {
 }
 
 @main
-final class AppDelegate: UIResponder, UIApplicationDelegate {
+final class AppDelegate: UIResponder, UIApplicationDelegate {}
+
+/// The scene life cycle: an app built with the iOS 27 SDK without it does not launch (Apple TN3187).
+@objc(SceneDelegate)
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
   let probe = Probe()
 
-  func application(
-    _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
-  ) -> Bool {
-    window = UIWindow(frame: UIScreen.main.bounds)
-    window!.rootViewController = UIViewController()
-    window!.makeKeyAndVisible()
-    probe.start(in: window!)
-    return true
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+    let window = UIWindow(windowScene: scene as! UIWindowScene)
+    window.rootViewController = UIViewController()
+    window.makeKeyAndVisible()
+    self.window = window
+    probe.start(in: window)
   }
 }
