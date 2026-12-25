@@ -1,0 +1,12 @@
+1 base exit=1 depth=9/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=NaN/4/20  FAIL every frame of both wants lands on a 4 ms clock (20 of 48) FAIL the depth is the floor 4, a whole number (depth NaN) 2 failed 
+1 fix exit=0 depth=9/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/4/48  
+1 onlyF exit=0 depth=9/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/5/48  
+1 onlyH exit=1 depth=8/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=16/16/48  FAIL the depth is the floor 4, a whole number (depth 16) 1 failed 
+2 onlyF exit=0 depth=8/8/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/4/48  
+2 base exit=0 depth=8/8/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/5/48  
+2 fix exit=0 depth=8/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/4/48  
+2 onlyH exit=1 depth=8/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=16/16/48  FAIL the depth is the floor 4, a whole number (depth 16) 1 failed 
+3 onlyH exit=1 depth=9/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=16/16/48  FAIL the depth is the floor 4, a whole number (depth 16) 1 failed 
+3 base exit=1 depth=8/8/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=NaN/4/20  FAIL every frame of both wants lands on a 4 ms clock (20 of 48) FAIL the depth is the floor 4, a whole number (depth NaN) 2 failed 
+3 onlyF exit=0 depth=9/9/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/5/48  
+3 fix exit=0 depth=8/8/48 depth-big=4/4/26 depth-bound=16/16/56 depth-coarse=4/4/48  

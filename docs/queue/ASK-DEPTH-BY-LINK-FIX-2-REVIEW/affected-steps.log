@@ -1,0 +1,15 @@
+affected steps on 6912a5d30 (claude/release-v0 + claude/ask-depth-by-link db6ba13f3, --no-ff, scratch); the gate stops at prerequisites: wasm pkg missing
+comment budget ok
+line docs within 12 288 bytes
+== client/transport/downloader.test.mjs
+sport, during the dial and the re-dial too, an estimate's not, a write woken by a failed run, the ask depth by the link, on large frames sharing the link, at the server's bound, on a coarse clock: ok
+ exit=0
+== client/transport/consumer.test.mjs
+tion's keys, acks, unreadable deliveries, a delivered frame not failed, bytes over either buffer, telemetry answered, kept follows the cache, closed is the consumer's reason, a join posts nothing: ok
+ exit=0
+== client/transport/cache.test.mjs
+the downloader's cache: a reopen, two series of one host, the file's format without a copy, a flipped byte, a full store, no store, a write in flight, its room, a drop, a drop racing a write: ok
+ exit=0
+== client/view/controller.test.mjs
+controller: 83/83 passed
+ exit=0
