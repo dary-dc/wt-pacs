@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 00:08 UTC
-heartbeat: 2026-12-25 00:08 UTC
+heartbeat: 2026-12-25 00:10 UTC
 by: 5zi84cWp
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows by the review fix loop.
 
 ## Resume
 
+2026-12-25 00:10 UTC: 00:20 UTC: choice, page timing, order, runs.tsv recomputed, CPU checked. Found: E-err's resume measured from its own change row (send error, 67-96 ms after Wi-Fi lost); from Wi-Fi lost the arms tie; first-from-cell times are at the router, after the 40 ms cell delay. Next: mutants, then findings + fix rows
 2026-12-25 00:08 UTC: claimed. Next: the brief.
 
 ## Result
