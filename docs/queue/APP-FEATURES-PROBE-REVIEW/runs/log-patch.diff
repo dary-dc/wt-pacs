@@ -1,0 +1,10 @@
+--- a/lab/devices/features-probe/wt_server.py   (8886a7380)
++++ b/lab/devices/features-probe/wt_server.py   (the review's runs log-base and log-wronghash only)
+-from aioquic.quic.events import ProtocolNegotiated
++from aioquic.quic.events import ConnectionTerminated, HandshakeCompleted, ProtocolNegotiated
+@@ quic_event_received
++        if isinstance(event, HandshakeCompleted):
++            print('client finished', flush=True)
++        if isinstance(event, ConnectionTerminated):
++            print('closed', hex(event.error_code), event.reason_phrase, flush=True)
+         if isinstance(event, ProtocolNegotiated):

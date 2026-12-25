@@ -1,0 +1,5 @@
+webtransport on udp 8444
+handshake done, alpn h3
+handshake done, alpn h3
+closed 0x12e 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED
+closed 0x12e 199:TLS handshake failure (ENCRYPTION_HANDSHAKE) 46: certificate unknown. SSLErrorStack:[handshake.cc:319] error:1000007d:SSL routines:OPENSSL_internal:CERTIFICATE_VERIFY_FAILED

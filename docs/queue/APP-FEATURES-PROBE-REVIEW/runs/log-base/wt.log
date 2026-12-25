@@ -1,0 +1,4 @@
+webtransport on udp 8444
+handshake done, alpn h3
+client finished
+request {':scheme': 'https', ':method': 'CONNECT', ':authority': '127.0.0.1:8444', ':path': '/wt', ':protocol': 'webtransport', 'sec-webtransport-http3-draft02': '1', 'origin': 'https://127.0.0.1:8443'}

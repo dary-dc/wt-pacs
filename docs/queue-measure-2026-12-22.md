@@ -78,6 +78,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-FEATURES-PROBE-REVIEW | 12-24 22:30 | APP-FEATURES-PROBE done | blind, §Reviews; not merged | 12-29 12:00 |
 | APP-FEATURES-PROBE-2 (appended by APP-FEATURES-PROBE, 12-25: WebTransport in WKWebView refused by the stand-in server; §6 items 11 to 13 added after the protocol) | 12-25 00:50 | APP-FEATURES-PROBE done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | APP-FEATURES-PROBE-2-REVIEW | 12-25 00:50 | APP-FEATURES-PROBE-2 done | blind, §Reviews; not merged | 12-29 20:00 |
+| APP-FEATURES-PROBE-FIX (appended by APP-FEATURES-PROBE-REVIEW, 12-25: the stand-in's log cannot tell a refused certificate from a later refusal) | 12-25 02:10 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/wt_server.py`, `features-by-route/probe.md` and §7 corrected in place | 12-29 12:00 |
+| APP-FEATURES-PROBE-FIX-REVIEW | 12-25 02:10 | APP-FEATURES-PROBE-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | IOS-PAGE-THREADS (the coordinating session, 12-24: why a page inside an iPhone app cannot share memory between threads, and whether it can) | 12-24 22:30 | — | `claude/ios-page-threads` from `claude/release-v0`; a section of `docs/native/evidence/ios-shell.md`, a draft PR into it | 12-26 20:00 |
 | IOS-PAGE-THREADS-REVIEW | 12-24 22:30 | IOS-PAGE-THREADS done | blind, §Reviews; not merged | 12-27 12:00 |
 | MIGRATION-WHOLE-ACCOUNT (the coordinating session, 12-24: the owner: a reconnect loses the state on the server and on the wire, and the decision page undersells it) | 12-24 22:30 | — | `claude/native-transport-decision`, `docs/app/decision.md` §1 corrected in place, PR 823 updated | 12-26 12:00 |
@@ -7590,9 +7592,20 @@ Blind, §Reviews.
 *Plan, simplest first.* (1) Read what WebKit asks of a server's SETTINGS before its CONNECT (WebKit's source at the 26.5 tag, quoted) against what aioquic sends; then the probe's `webTransport` case on iOS 26.5 against the product's `series-server` (wtransport 0.7, `cargo build -p series-server` on the Mac), the same three routes, three rounds; if refused there too, the error and the server's log are the result. (2) Items 11 to 13 each as §6 words them, with the harness their source pages name (`where-safari-holds-the-asks.md` §13; Lockdown Mode where a simulator can set it, else *device*; a WebView 120 to 123 build on the emulator), each pre-registered before its run. Behaviour only, as the probe's.
 *Checked by:* the review re-reading the WebKit quote at its pin and each row against its protocol line. Ends with the plain-prose explanation for the owner.
 
+*Note (APP-FEATURES-PROBE-REVIEW, 2026-12-25 02:05):* `docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` B1: the 18 "handshake done" lines are aioquic's `ProtocolNegotiated` (the ALPN chosen, before the client checks the certificate); a client refusing the certificate logs the same (*measured*, wrong hash on desktop Chrome). Before reading SETTINGS, tell the certificate apart: the server logs the client's Finished and its close (`HandshakeCompleted`, `ConnectionTerminated`, the form in that page's `runs/log-patch.diff`), and the hashes arm runs once without the run's CA in the keychain (m1).
+
 ### APP-FEATURES-PROBE-2-REVIEW
 
 Blind, §Reviews: the quotes at their pins, each cell against its pre-registered line, the server named in every iOS row.
+### APP-FEATURES-PROBE-FIX (appended by APP-FEATURES-PROBE-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` B1: `probe.md`'s "QUIC and TLS complete ... refused before its CONNECT" and "18 completed handshakes" (and §7's "after the handshake") rest on a log line printed when the server picks the ALPN; a refused certificate leaves the same log (*measured*). *Decides:* whether iOS 26.5's WKWebView and Safari refuse the stand-in's certificate or something after it.
+*Plan, simplest first.* (1) If APP-FEATURES-PROBE-2 has already logged the client's Finished and its close on iOS 26.5 and corrected the sentence, check that against its rows and correct only what is left. (2) Else: `wt_server.py` prints on `HandshakeCompleted` and `ConnectionTerminated` (its error code and reason) besides today's line, which is renamed for what it is (the form in `runs/log-patch.diff`; nothing else changes); the iOS job run once, three rounds, as the protocol; `probe.md` §Results iOS, the verdict and §7 corrected in place, dated, the old words kept struck as `disk-access.md` §2 does. (3) The minors m1 to m3 of the same page, in the same edit. Behaviour only.
+*Checked by:* the review reading each iOS row's log for a Finished or a close, and one mutant (a wrong hash) showing the close. Ends with the plain-prose explanation for the owner.
+
+### APP-FEATURES-PROBE-FIX-REVIEW
+
+Blind, §Reviews: each corrected sentence against the new log lines, the mutant redone, nothing else in `wt_server.py` changed.
 ### IOS-PAGE-THREADS (the coordinating session, 2026-12-24)
 
 *The owner:* find out why, and whether it is possible at all. *Found* (measured, iOS 18.6 and 26.2 simulators, `ios-shell.md`): a page the app serves on its own scheme is never cross-origin isolated, and a shared WebAssembly memory cannot be posted to a worker; a page from an https server is isolated, but cannot open the loopback WebSocket. The cause was "not traced". *State the scope first:* the product today decodes with up to three workers of one thread each, which needs none of this; what is lost is one frame decoded by several threads. *Decides:* whether that is lost for good on iPhones, and which way of serving the page keeps both.
