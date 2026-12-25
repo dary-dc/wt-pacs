@@ -1804,13 +1804,52 @@ mod tests {
         .await;
     }
 
+    /// **One address is bounded only once half of the bound in all is taken, on either carrier**: left
+    /// to its defaults a server opens 17 sessions from one address; with 32 places in all, 16 from one
+    /// address take half of them and the 17th is refused.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn one_address_is_bounded_only_once_half_of_the_bound_in_all_is_taken() {
+        use tokio::io::AsyncReadExt;
+        let fx = Fixture::new(1);
+        let half_taken_at_16 = AdmissionLimits { max_sessions: 32, ..AdmissionLimits::default() };
+        for (limits, admitted) in [(AdmissionLimits::default(), true), (half_taken_at_16, false)] {
+            let (port, server) = serving(ServeConfig { admission: limits, ..fx.config() }).await;
+            against(server, async {
+                let mut held = Vec::new();
+                for _ in 0..16 {
+                    held.push(dial(port, fx.cert_hash, "").await);
+                }
+                let endpoint = client(pinned(fx.cert_hash));
+                let seventeenth = endpoint.connect(format!("https://127.0.0.1:{port}/"));
+                let seventeenth = tokio::time::timeout(Duration::from_secs(5), seventeenth).await.expect("no answer");
+                assert_eq!(seventeenth.is_ok(), admitted, "a 17th WebTransport session under {} places in all", limits.max_sessions);
+            })
+            .await;
+            let (port, server) = serving(ServeConfig { admission: limits, websocket: true, ..fx.config() }).await;
+            against(server, async {
+                let mut held = Vec::new();
+                for _ in 0..16 {
+                    held.push(ws_dial(port, &fx.cert_pem, "").await);
+                }
+                if admitted {
+                    held.push(ws_dial(port, &fx.cert_pem, "").await);
+                } else {
+                    let mut tcp = connect_tcp(port).await;
+                    let read = tokio::time::timeout(Duration::from_secs(5), tcp.read(&mut [0; 1])).await.expect("the TCP connection stayed open");
+                    assert!(matches!(read, Ok(0) | Err(_)), "a 17th WebSocket with half of 32 places taken read {read:?}");
+                }
+            })
+            .await;
+        }
+    }
+
     /// **Behind a proxy each reader it names is bounded by its own address**: every dial comes from the
-    /// proxy's one address, yet with two places a reader a third from one named reader is refused (503)
+    /// proxy's one address, yet with four places in all and two a reader, a third from one named reader is refused (503)
     /// while another named reader is admitted, and a dial naming no reader is refused (400).
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn behind_a_proxy_each_named_reader_is_bounded_by_its_own_address() {
         let fx = Fixture::new(1);
-        let two = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 2 };
+        let two = AdmissionLimits { max_sessions: 4, max_sessions_per_address: 2 };
         let config = ServeConfig { admission: two, websocket: true, websocket_behind_proxy: true, ..fx.config() };
         let (port, server) = serving(config).await;
         against(server, async {
@@ -1830,7 +1869,7 @@ mod tests {
     async fn a_named_reader_is_ignored_unless_behind_a_proxy() {
         use tokio::io::AsyncReadExt;
         let fx = Fixture::new(1);
-        let one = AdmissionLimits { max_sessions: 10, max_sessions_per_address: 1 };
+        let one = AdmissionLimits { max_sessions: 2, max_sessions_per_address: 1 };
         let (port, server) = serving(ServeConfig { admission: one, websocket: true, ..fx.config() }).await;
         against(server, async {
             let _held = ws_naming(port, &fx.cert_pem, Some("192.0.2.1")).await.expect("under the bound");

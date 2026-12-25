@@ -1,5 +1,5 @@
-//! A bound on the sessions open at once, in all and per client address, taken before the
-//! handshake costs anything. docs/WIRE.md §How many sessions a server admits
+//! A bound on the sessions open at once, in all and, once half of that is taken, per client address,
+//! taken before the handshake costs anything. docs/WIRE.md §How many sessions a server admits
 
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv6Addr};
@@ -13,7 +13,7 @@ pub struct AdmissionLimits {
     /// Sessions open at once over every carrier; one past it is refused before its handshake. docs/defaults.md
     #[arg(long, value_name = "N", default_value_t = MAX_SESSIONS)]
     pub max_sessions: usize,
-    /// The same from one client address, an IPv6 one counted by its /64. docs/defaults.md
+    /// The same from one client address once half of `max_sessions` is open, an IPv6 one counted by its /64. docs/defaults.md
     #[arg(long, value_name = "N", default_value_t = MAX_SESSIONS_PER_ADDRESS)]
     pub max_sessions_per_address: usize,
 }
@@ -57,12 +57,15 @@ impl Admission {
         open.in_all >= self.0.limits.max_sessions / 2 || from_client >= self.0.limits.max_sessions_per_address / 2
     }
 
-    /// A place for a session from `peer`, or `None` when either bound is reached.
+    /// A place for a session from `peer`, or `None` when the bound in all is reached, or the
+    /// client's own once half of the bound in all is taken.
     pub(super) fn admit(&self, peer: IpAddr) -> Option<Admitted> {
         let client = client_of(peer);
         let mut open = self.0.open.lock().expect("admission lock");
         let from_client = open.by_client.get(&client).copied().unwrap_or(0);
-        if open.in_all >= self.0.limits.max_sessions || from_client >= self.0.limits.max_sessions_per_address {
+        let limits = self.0.limits;
+        let crowded = open.in_all >= limits.max_sessions / 2;
+        if open.in_all >= limits.max_sessions || crowded && from_client >= limits.max_sessions_per_address {
             return None;
         }
         open.in_all += 1;
@@ -104,10 +107,11 @@ mod tests {
         s.parse().expect("address")
     }
 
-    /// **A server left to its defaults admits 16 sessions from one address and 256 in all**, and
-    /// refuses the next of each, whether the limits come from unset flags or from `Default`.
+    /// **A server left to its defaults admits 128 sessions from one address and 256 in all**: with
+    /// half of the bound in all taken that address is refused, other addresses are admitted up to
+    /// 256, whether the limits come from unset flags or from `Default`.
     #[test]
-    fn the_defaults_admit_16_from_one_address_and_256_in_all() {
+    fn the_defaults_admit_128_from_one_address_and_256_in_all() {
         #[derive(clap::Parser)]
         struct Flags {
             #[command(flatten)]
@@ -116,20 +120,30 @@ mod tests {
         let unset = <Flags as clap::Parser>::try_parse_from(["series-server"]).expect("no flags").limits;
         for limits in [unset, AdmissionLimits::default()] {
             let gate = Admission::new(limits);
-            let one: Vec<_> = (0..16).map(|_| gate.admit(ip("192.0.2.1"))).collect();
-            assert!(one.iter().all(Option::is_some), "a default refused one of 16 sessions from one address");
-            assert!(gate.admit(ip("192.0.2.1")).is_none(), "a default admitted a 17th session from one address");
-            let others: Vec<_> = (0..240u16).map(|i| gate.admit(IpAddr::from([10, 0, (i >> 8) as u8, i as u8]))).collect();
+            let one: Vec<_> = (0..128).map(|_| gate.admit(ip("192.0.2.1"))).collect();
+            assert!(one.iter().all(Option::is_some), "a default refused one of 128 sessions from one address");
+            assert!(gate.admit(ip("192.0.2.1")).is_none(), "a default admitted a 129th session from one address");
+            let others: Vec<_> = (0..128u16).map(|i| gate.admit(IpAddr::from([10, 0, (i >> 8) as u8, i as u8]))).collect();
             assert!(others.iter().all(Option::is_some), "a default refused one of 256 sessions in all");
             assert!(gate.admit(ip("198.51.100.1")).is_none(), "a default admitted a 257th session in all");
         }
     }
 
-    /// **One address is refused past its bound while another is still admitted**, and a place
-    /// given back is taken again.
+    /// **Under half of the bound in all, one address is not bounded by its own**: with ten places
+    /// and two an address, one address takes five; the sixth, with half taken, is refused.
+    #[test]
+    fn under_half_of_the_bound_in_all_one_address_is_not_bounded() {
+        let gate = admission(10, 2);
+        let held: Vec<_> = (0..5).map(|_| gate.admit(ip("192.0.2.1"))).collect();
+        assert!(held.iter().all(Option::is_some), "an uncrowded server refused one address past its own bound");
+        assert!(gate.admit(ip("192.0.2.1")).is_none(), "a crowded server admitted one address past its own bound");
+    }
+
+    /// **Once half of the bound in all is taken, one address past its bound is refused while
+    /// another is still admitted**, and a place given back is taken again.
     #[test]
     fn one_address_past_its_bound_is_refused_and_another_is_not() {
-        let gate = admission(10, 2);
+        let gate = admission(4, 2);
         let held = [gate.admit(ip("192.0.2.1")), gate.admit(ip("192.0.2.1"))];
         assert!(held.iter().all(Option::is_some), "the bound refused a session under it");
         assert!(gate.admit(ip("192.0.2.1")).is_none(), "a third session from one address was admitted");
@@ -170,10 +184,11 @@ mod tests {
     /// socket is the same client as itself.
     #[test]
     fn a_host_is_one_client_however_its_address_reaches_the_socket() {
-        let gate = admission(10, 1);
+        let gate = admission(2, 1);
         let _v6 = gate.admit(ip("2001:db8:1:2::1")).expect("first");
         assert!(gate.admit(ip("2001:db8:1:2:ffff::9")).is_none(), "a second address in one /64 was a new client");
         assert!(gate.admit(ip("2001:db8:1:3::1")).is_some(), "the next /64 was counted as the first");
+        let gate = admission(2, 1);
         let _v4 = gate.admit(ip("192.0.2.1")).expect("first");
         assert!(gate.admit(ip("::ffff:192.0.2.1")).is_none(), "the mapped address was a new client");
     }
