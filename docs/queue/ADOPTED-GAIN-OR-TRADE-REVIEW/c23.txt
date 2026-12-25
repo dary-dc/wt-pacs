@@ -1,0 +1,18 @@
+loads 162 missing first picture 0
+accepted dbts_a1-q8-g8-cut firstPictureMs c-a n 9 median -263 range -296 -249 | aa-a median 2
+accepted dbts_a1-q8-g8-cut fillMs c-a n 9 median -272 range -315 -246 | aa-a median -12
+   c dav1dBytes {0: 9}
+accepted dbts_b1-q8-g8 firstPictureMs c-a n 9 median -253 range -274 -194 | aa-a median 20
+accepted dbts_b1-q8-g8 fillMs c-a n 9 median -223 range -327 -144 | aa-a median 27
+   c dav1dBytes {0: 9}
+refused dbts_a1-q8-g8-cut firstPictureMs c-a n 9 median -67 range -80 -30 | aa-a median 10
+refused dbts_a1-q8-g8-cut fillMs c-a n 9 median -257 range -397 -9 | aa-a median -43
+   c dav1dBytes {636450: 9}
+refused dbts_b1-q8-g8 firstPictureMs c-a n 9 median -195 range -316 -135 | aa-a median 10
+refused dbts_b1-q8-g8 fillMs c-a n 9 median -202 range -722 347 | aa-a median 73
+   c dav1dBytes {636450: 9}
+failed dbts_a1-q8-g8-cut firstPictureMs c-a n 9 median -954 range -1003 -910 | aa-a median -19
+   c dav1dBytes {636450: 9}
+failed dbts_b1-q8-g8 firstPictureMs c-a n 9 median -903 range -966 -769 | aa-a median -10
+   c dav1dBytes {636450: 9}
+keys in a failed row: ['dav1dBytes', 'dav1dRequests', 'fillMs', 'filled', 'firstPictureMs', 'firstRoute', 'id', 'link', 'relay', 'requests', 'root', 'route', 'status', 'unshown']

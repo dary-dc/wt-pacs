@@ -1,0 +1,14 @@
+final visits 96 by (form, arm, void, error): {('LOSS', 'OD', False, False): 12, ('LOSS', 'OD', True, False): 12, ('LOSS', 'REL', False, False): 15, ('LOSS', 'REL', True, False): 9, ('LTE', 'OD', False, False): 22, ('LTE', 'OD', True, False): 2, ('LTE', 'REL', False, False): 22, ('LTE', 'REL', True, False): 2}
+step visits 48 by (form, arm, void, error): {('LOSS', 'OD', False, False): 12, ('LOSS', 'REL', False, False): 12, ('LTE', 'OD', False, False): 12, ('LTE', 'REL', False, False): 12}
+LTE firstShown clean n,med (22, -3.5) void kept n,med (24, -5.5)
+LTE stepMs clean n,med (11, 6.629999999888241) void kept n,med (12, 9.772499999962747)
+LTE xMs clean n,med (11, -67.73000000044703) void kept n,med (12, -79.00500000012107)
+LTE jumpMs clean n,med (11, -21.680000000167638) void kept n,med (12, -30.797500000102445)
+LTE REL sentPerNeeded every X visit with fill done: 12 [1.02, 1.0202, 1.0202, 1.0203, 1.0204, 1.0204, 1.0205, 1.0205, 1.0205, 1.0206, 1.0206, 1.0207]
+LTE OD sentPerNeeded every X visit with fill done: 12 [1.0195, 1.0196, 1.0197, 1.0198, 1.0198, 1.0198, 1.0198, 1.0198, 1.0199, 1.0199, 1.02, 1.02]
+LOSS firstShown clean n,med (10, -14.0) void kept n,med (24, -13.0)
+LOSS stepMs clean n,med (5, -11.96500000031665) void kept n,med (12, -5.52500000083819)
+LOSS xMs clean n,med (5, -1445.7250000000931) void kept n,med (12, -1434.8174999998882)
+LOSS jumpMs clean n,med (5, -681.4750000000931) void kept n,med (12, -582.2874999996275)
+LOSS REL sentPerNeeded every X visit with fill done: 12 [1.4531, 1.5233, 1.5307, 1.5509, 1.5568, 1.5571, 1.5776, 1.5877, 1.6282, 1.689, 1.7948, 1.801]
+LOSS OD sentPerNeeded every X visit with fill done: 12 [1.0278, 1.0282, 1.0286, 1.0287, 1.0289, 1.0292, 1.0296, 1.0308, 1.0356, 1.0408, 1.9382, 2.0036]
