@@ -36,7 +36,9 @@ here: no claim for an iPhone from any outcome.
 **The server on macOS.** `server/` reads with Linux's `preadv2(RWF_NOWAIT)` and advises with `posix_fadvise`, neither of
 which macOS has. The job replaces those two function bodies before building (`lab/safari-session/macos_build.py`):
 the non-blocking read answers "not resident", so every read takes the blocking pool path the server already has, and
-the advice is dropped. Nothing in `server/src/transport/` changes. The substitution is in the job, never committed to
+the advice is dropped. *(Corrected 2026-12-25: this said "Nothing in `server/src/transport/` changes"; since the
+WebSocket listener's `TCP_USER_TIMEOUT` (Linux-only in `socket2`), the job also drops that one call, so on macOS the
+WebSocket keeps the OS's own give-up; the WebTransport and raw QUIC paths are untouched.)* The substitution is in the job, never committed to
 `server/`.
 
 **Certificate**: a P-256 root made on the runner, trusted as above; a leaf it signs, SAN `IP:127.0.0.1` and
