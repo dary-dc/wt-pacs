@@ -66,6 +66,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | SIMPLIFY-AT-NATIVE-FIX-REVIEW | 12-24 22:35 | SIMPLIFY-AT-NATIVE-FIX done | blind, §Reviews; not merged | 12-28 12:00 |
 | SIMPLIFY-NOW (the owner's yes, 12-25; appended by SIMPLIFY-AT-NATIVE, 12-24, step 4 by LEFTOVERS-CENSUS, 12-25: what no client uses, removed before native) | 12-24 22:30 | SIMPLIFY-AT-NATIVE-FIX-REVIEW done | a new branch from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | SIMPLIFY-NOW-REVIEW | 12-24 22:30 | SIMPLIFY-NOW done | blind, §Reviews; not merged | 12-31 20:00 |
+| SIMPLIFY-NOW-REST (the coordinating session, 12-25: the owner's changes to the brief that SIMPLIFY-NOW's worker did not have) | 12-25 17:00 | SIMPLIFY-NOW-REVIEW done | `claude/simplify-now`, PR 895 updated | 12-30 12:00 |
+| SIMPLIFY-NOW-REST-REVIEW | 12-25 17:00 | SIMPLIFY-NOW-REST done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | DECODER-THREADS-OUT (appended by SIMPLIFY-NOW, 12-25: its step 5, whose loader missed two lab pages) | 12-25 17:30 | SIMPLIFY-NOW-REVIEW done | `claude/decoder-threads-out` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | DECODER-THREADS-OUT-REVIEW | 12-25 17:30 | DECODER-THREADS-OUT done | blind, §Reviews; not merged | 12-31 20:00 |
 | APP-FEATURES-BY-ROUTE (the coordinating session, 12-24: the owner: everything our web app needs, against every app route; it decides the route) | 12-24 22:30 | — | `claude/app-features-by-route` from `claude/release-v0` with `claude/app-options` merged in; `docs/app/evidence/features-by-route.md`, a draft PR into `claude/app-options` | 12-26 20:00 |
@@ -9143,3 +9145,11 @@ As §Reviews.
 ### PAGE-KEPT-WHOLE-REVIEW
 
 As §Reviews; also name what a reader would miss first in the version proposed.
+
+### SIMPLIFY-NOW-REST (the coordinating session, 2026-12-25)
+
+SIMPLIFY-NOW's result follows the brief as it was before the owner's answers. *Plan, simplest first.* (1) `--hold-sessions` comes back as it was: the owner's yes was to `--fill-resumes-after-asks` alone, and the browser's phone arm still needs a dial that never settles. (2) Steps 6, 7 and 8 of the paragraph under SIMPLIFY-NOW that begins "*The owner, 12-25, to SIMPLIFY-NOW*". (3) `claude/uncalled-code` (PR 894, reviewed) touches `controller.js` and `view.js` too: merge it in first if the two conflict. (4) SIMPLIFY-NOW's own survivor: a test that claims `arrived`'s `wanted.delete`, or the line gone if the want's `clear` always covers it. Each step its own commit, each test mutated; before each removal, search for a user the list does not name. CI's gate on the PR's tip read, or named as not run.
+
+### SIMPLIFY-NOW-REST-REVIEW
+
+As §Reviews; `--hold-sessions` must be in the tree and its test must run.
