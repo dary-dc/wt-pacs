@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-24 23:42 UTC
-heartbeat: 2026-12-25 00:54 UTC
+heartbeat: 2026-12-25 01:03 UTC
 by: WwvXRR6Y
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 01:03 UTC: 01:03 UTC: rerun 2 big rows 15 of 24 pushed; running.
 2026-12-25 00:54 UTC: 00:54 UTC: rerun 2 big rows in part pushed (8 of 24); running.
 2026-12-25 00:44 UTC: 00:44 UTC: rerun 2 small rows pushed (DOWN 679 vs 509 ms, depth 8). Big running (OUT rows/ask-depth-fix2-big.jsonl, resume FIRST=). Next: big rows, results, docs, tests, PR 839 body.
 2026-12-25 00:39 UTC: 00:39 UTC: rerun 1 ruled out (big depth 6,7) in evidence 0c98c4d7e; Tf = mean of a run's last 4 gaps; rerun 2 pre-registered 760796a03, rig 2ac73cea5 (/home/user/wm). Running: same commands as rerun 1, OUT rows/ask-depth-fix2-{small,big}.jsonl.
