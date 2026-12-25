@@ -116,8 +116,8 @@ Beta 161.0.8219.7; the web view is 159.0.8154.107.** So a tie answers the cell; 
 `bench_read.py` prints **gap** (`read.txt`): the web view over the mean of the two Chrome loads is 0.72, 0.92, 0.98, 1.01 for HTJ2K and 1.39, 1.12,
 1.08, 1.14 for the view, at 1 to 4 decoders. Three things beside it, before anyone reads that word:
 
-* **The two Chrome loads drift far beyond the 10 % band**: load 3 over load 1 is 1.33 to 1.58 for HTJ2K and 1.28 to 1.43 for the view, more than
-  any difference the web view shows but one. Load 1 started 3.2 °C cooler, and its own drift arms read thermal (1.25 to 1.55); loads 2 and 3
+* **The two Chrome loads drift far beyond the 10 % band**: load 3 over load 1 is 1.33 to 1.58 for HTJ2K and 1.28 to 1.43 for the view, as
+  large as the largest difference the web view shows from their mean (1.39, and 0.72 the other way). Load 1 started 3.2 °C cooler, and its own drift arms read thermal (1.25 to 1.55); loads 2 and 3
   read no more than 1.13. So the mean is of two unlike loads.
 * **Reader and page differ.** The page's *gap* is "more than 10 % slower at its saturation count, or saturating at another count": the view saturates
   at 3 in every load and is 1.08 there, and HTJ2K has no saturation count up to 4 in any. The reader calls a gap at any count, faster or slower.
