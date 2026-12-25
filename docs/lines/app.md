@@ -53,8 +53,8 @@ Each page below was reviewed blind to no blocker and is gathered on `claude/app-
   §Where the start stops, workflow `app-shell-tauri-arm`; PR 847.
 * **Every way to share or pass a frame, against the page's own transports** (2026-12-25):
   [`../app/evidence/link-share-or-pass.md`](../app/evidence/link-share-or-pass.md); read at Chromium 162.0.8239.0 and
-  WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D), its shared memory beats it
-  (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: LINK-RING-LEAN, LINK-IPHONE-LEAN.
+  WebKit-7626.1.17.10.8, nothing run; Android's port ties the page's WebTransport (3 + D) above 64 KiB and costs one
+  more at or below (4 + D, a floor; corrected 12-25), its shared memory beats it (1 + D); on iOS the scheme ties it and both pass the page's main thread. Owed: LINK-RING-LEAN, LINK-IPHONE-LEAN.
 * **Not gathered:** `claude/paint-under-page-android` and `claude/webview-fetch-fill-cell` (their pages rest on client and
   server code of their own, on a base 980 commits behind the release).
 
