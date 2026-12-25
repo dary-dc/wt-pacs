@@ -29,7 +29,7 @@ env:
   APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
   CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
   CLIENT_COMMIT: 2448c66c77ec57258bff53f56495f4c3ea446184
-  ROUNDS: '1'
+  ROUNDS: '8'
   SEED: '20261226'
   CYCLES: read
 

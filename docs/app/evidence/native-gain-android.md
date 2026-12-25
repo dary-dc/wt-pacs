@@ -184,6 +184,12 @@ act on one clock, placed alike, which is the residual §Results' rows called abo
 §1's rule, §4's measures and §6's fixtures hold. PAGE-DIALS-AT-CHANGE's page is not done at this push, so there is no
 fifth arm.
 
+**The dry run** (run 51847198336 at `dd85ef535`, `ROUNDS: 1`, the tools' check, not counted; rows in
+[`native-gain-android/dry-rerun-51847198336/`](native-gain-android/dry-rerun-51847198336/)): four tries, none void,
+eight cuts, each exiting 0, `cmd wifi` 7–9 ms between the stamps. The page's loss was placed 900 ms after its frame 7's
+ask and the clients' 910–911 ms (the cutter's exec under the client's `sh -c`): 10 ms against the clients, inside the
+50 ms rule. The tools stand as pushed; the counted run is `ROUNDS: 8` at the next commit.
+
 **Predictions** (*theory*): the page's cut moves 6–74 ms earlier after its ask, plus the adb delay it no longer
 pays after its stamp; the clients' a few ms later (the cutter's exec). The page's loss in a read falls by about
 that much, and every Rust arm against it is **a tie** in at least 6 of 8 rounds, the web view's kept dead session (1 of
