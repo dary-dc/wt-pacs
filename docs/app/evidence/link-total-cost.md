@@ -287,6 +287,43 @@ is quoted as a phone's.
   same arms again.
 * **Android's scheme carrier is not built**: not a defect; named as not run (§The arms).
 
+## Posting from the relay's thread (pre-registered 2026-12-25, before its counted run)
+
+*Decides:* whether the Android carrier may hand each relay message, and each ring notice, to the port from the thread
+that read it, and whether the app's UI thread then leaves the path. *Allowed and the UI thread leaves it:* the carrier
+posts from the reader and the port's and the ring's UI-thread cost goes. *Not allowed, or the UI thread stays:* that
+share is the port's and the ring's price on Android, said so here and in the line doc.
+
+*Sources (read 2026-12-25, quoted verbatim).* androidx.webkit, branch `androidx-webkit-release` at `0e29e75f6`
+(`WEBKIT = "1.19.0-rc01"`; the shell uses 1.19.0-alpha04), `WebMessagePortCompat.java`: the class is annotated
+`@AnyThread`, and of the callback "the application should be extra careful for thread safety since WebMessagePort
+methods should be called on main thread"; `postMessage` names no thread. Chromium tag `162.0.8239.1` (the runner's
+WebView is the 162 snapshot), `content/public/android/java/src/org/chromium/content/browser/AppWebMessagePort.java`:
+"This object is not thread safe but public methods may be called from any thread.", and `postMessage` ends
+`PostTask.runOrPostTask(TaskTraits.UI_DEFAULT, () -> { ... AppWebMessagePortJni.get().postMessage(mNativeAppWebMessagePort, messagePayload, sentPorts); });`.
+The same `runOrPostTask` is there at `120.0.6099.338`, the floor. `content/browser/android/app_web_message_port.cc`
+`AppWebMessagePort::PostMessage` starts `CHECK(runner_->BelongsToCurrentThread(), ...)` and does the payload's
+`blink::EncodeWebMessagePayload`, the mojo serialization and `connector_->Accept` there. The framework's
+`WebMessagePort.postMessage` reaches the same port (`android_webview/glue/.../WebMessagePortAdapter.java`:
+`mPort.postMessage(new MessagePayload(message.getData()), ...)`).
+
+*Reading (theory).* Posting from the reader is allowed: the conversion to a payload object and the port's checks move
+off the UI thread, but the encoding, the copy into the mojo message and the send are a task on the UI thread whichever
+thread posts, one task a message as before. Order holds: tasks posted from one thread to `UI_DEFAULT` run in the order
+posted, and OkHttp calls a socket's `onOpen` and `onMessage` from its one reader thread. One behaviour moves: a message
+read before the close and not yet on the UI thread was dropped by the old check at delivery, and is now sent.
+
+*Change.* `Carrier.post` calls `port.postMessage` where it is, its `Handler` removed; nothing else changes.
+
+*Predictions (theory), against the review's reading of runs 51829363867 and 51834925817 (UI thread alone, decode
+off: `port` 1.93–2.18 s a GiB, `shared` 2.48–2.63, `wt` 0.06–0.07).* P-off-1: the UI thread a GiB of `port` and of
+`shared` stays above 1.5 s, at least three quarters of before; refuted if either falls under 1.0, which would mean the
+hop, not the send, was the cost. P-off-2: no visit loses or reorders a frame (`visit.json`'s exactness, every round).
+P-off-3: `wt`'s and `ws`'s UI thread stay under 0.1 s a GiB. The run: `link-total-cost.yml` `[android]` as written,
+five rounds in its seeded order, 1 GiB a visit; the main threads a GiB decide, processor time and peak memory beside.
+Fixtures: one GitHub `ubuntu-24.04` runner's `android-36` emulator, as §Fixtures and limits; ratios between arms of
+one run, and between runs only as ratios, never a phone's time.
+
 ## Owed
 
 * The kit on the S23 (§On a phone), from a run at or after `3ab256512` (the kit of run 51829363867 carries the ring's
