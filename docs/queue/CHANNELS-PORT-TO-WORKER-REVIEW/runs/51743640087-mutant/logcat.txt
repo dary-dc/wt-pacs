@@ -1,0 +1,25 @@
+--------- beginning of main
+12-25 07:01:16.351  1557  2173 W chromium: [1225/070116.351303:WARNING:net/dns/dns_config_service_android.cc:69] Failed to read DnsConfig.
+12-25 07:01:52.576  1764  3109 W chromium: [1225/070152.576528:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 07:01:52.576  1764  3109 W chromium: 
+12-25 07:02:23.602  3991  4046 I chromium: [1225/070223.591549:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 07:02:23.603  3991  4046 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 07:02:24.588  4062  4072 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 07:02:24.589  4062  4072 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 07:02:24.590  4062  4072 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 07:02:24.713  3991  4118 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 07:02:26.220  3991  4146 W chromium: [1225/070226.220722:WARNING:components/cronet/url_request_context_config.cc:769] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-25 07:02:26.220  3991  4146 W chromium: 
+12-25 07:02:33.484  4232  4232 E chromium: [1225/070233.484289:ERROR:aw_component_update_service.cc(285)] No directory found for component llkgjffcdpffmhiakmfcdcblohccpfmo
+12-25 07:02:43.783  1764  4349 W chromium: [1225/070243.783885:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 07:02:43.783  1764  4349 W chromium: 
+12-25 07:02:51.073  4464  4500 I chromium: [1225/070251.073528:INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 07:02:51.077  4464  4500 I chromium: [INFO:variations_seed_loader.cc(67)] Failed to open file for reading.: No such file or directory (2)
+12-25 07:02:51.368  4464  4524 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-25 07:02:51.369  4464  4509 E chromium: [ERROR:simple_version_upgrade.cc(151)] Failed to write a new fake index.
+12-25 07:02:51.865  4507  4534 W chromium: [WARNING:runtime_features.cc(560)] Fenced frames cannot be enabled in this configuration. Use --enable-features=FencedFrames instead.
+12-25 07:02:51.865  4507  4534 W chromium: [WARNING:runtime_features.cc(585)] Topics cannot be enabled in this configuration. Use --enable-features=BrowsingTopics in addition.
+12-25 07:02:51.865  4507  4534 W chromium: [WARNING:runtime_features.cc(606)] SharedStorage cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI in addition.
+12-25 07:02:51.878  4464  4549 W chromium: [WARNING:viz_main_impl.cc(85)] VizNullHypothesis is disabled (not a warning)
+12-25 07:03:28.972  4837  4924 W chromium: [1225/070328.969403:WARNING:url_request_context_config.cc(715)] Unrecognized Cronet experimental option "enable_telemetry" with params "true
+12-25 07:03:28.972  4837  4924 W chromium: 

@@ -1075,6 +1075,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-ROUTES-WIDE-SEARCH (the coordinating session, 12-25: the app routes nobody here has listed yet) | 12-25 02:50 | — | `claude/app-routes-wide-search` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-27 12:00 |
 | CHANNELS-PORT-TO-WORKER (the coordinating session, 12-25: does a native part reach our worker without the page's main thread; a run on the emulator and the simulators) | 12-25 02:50 | PAGE-NATIVE-CHANNELS done | `claude/channels-port-to-worker` from `claude/page-native-channels`; a CI job and one evidence page, a draft PR into it | 12-28 12:00 |
 | CHANNELS-PORT-TO-WORKER-REVIEW | 12-25 02:50 | CHANNELS-PORT-TO-WORKER done | blind, §Reviews; not merged | 12-30 12:00 |
+| CHANNELS-PORT-TO-WORKER-FIX (appended by CHANNELS-PORT-TO-WORKER-REVIEW, 12-25: the iOS way left untried, a loopback WebSocket from our worker; an unreported iOS run) | 12-25 07:40 | — | `claude/channels-port-to-worker`, PR 870; a CI run and the page's iOS half | 12-29 20:00 |
+| CHANNELS-PORT-TO-WORKER-FIX-REVIEW (appended by CHANNELS-PORT-TO-WORKER-REVIEW, 12-25) | 12-25 07:40 | CHANNELS-PORT-TO-WORKER-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | CHANNELS-DESKTOP (the coordinating session, 12-25: the same question for computers) | 12-25 06:20 | WEEK-RESET done | `claude/channels-desktop` from `claude/page-native-channels`; one evidence page, a draft PR into it | 12-31 12:00 |
 | CHANNELS-JOINED (the coordinating session, 12-25: one table, every route by every channel, and what it changes in the order of the routes) | 12-25 02:50 | CHANNELS-NATIVE-CODE done, CHANNELS-CROSS-PLATFORM done, CHANNELS-ENGINE-WITHOUT-WEB done, APP-ROUTES-WIDE-SEARCH done | `claude/channels-joined` from `claude/page-native-channels`, the four branches merged in; a draft PR into it | 12-31 12:00 |
 | CHANNELS-JOINED-REVIEW | 12-25 02:50 | CHANNELS-JOINED done | blind, §Reviews; it also opens the sources of the four pages, which have no review of their own; not merged | 12-31 12:00 |
@@ -8378,6 +8380,14 @@ sources quoted in the findings; nothing outside the four items changed.
 ### CHANNELS-PORT-TO-WORKER-REVIEW
 
 As §Reviews; also break the handing-over on purpose and see the test fail, and check that the held main thread was really held.
+
+### CHANNELS-PORT-TO-WORKER-FIX (appended by CHANNELS-PORT-TO-WORKER-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/CHANNELS-PORT-TO-WORKER-REVIEW/findings.md` B1, m1, m2. *Decides:* whether any way iOS offers reaches our worker past the page's main thread (I1 or I2 of `port-to-worker.md`); Android's A1 is not rerun. *Plan, simplest first.* (1) A third iOS arm, `socket-worker`: our worker opens a `WebSocket` to `127.0.0.1` on a port the shell's `NWListener` (Network.framework, `NWProtocolWebSocket`) took, binary messages in the page's existing framing; the pings and pongs go over the same socket. Added to the existing shell (`Channels.swift`, `worker.js`, `schedule.py`'s iOS arms), no new shell. WebTransport from the worker: record only whether `typeof WebTransport` is a function in the worker on each runtime; it is not run (no HTTP/3 listener in the shell). (2) m2: the stream reader fills one buffer of the frame's length once the length is read, so `scheme-worker` is at its best. (3) The page's §Predictions gains `socket-worker`'s, with its refutation, **pushed before the run**; then one run of the existing workflow's iOS job, the three arms interleaved by the seeded schedule, 20 rounds, both runtimes. (4) m1: run 51739045098's iOS 18.6 rows (`docs/queue/CHANNELS-PORT-TO-WORKER-REVIEW/runs/51739045098-ios/`) committed under `runs/` and named on the page as a run of the earlier code. *Ruled out if* the worker cannot open the loopback socket on the simulator (an ATS, local-network or WebKit refusal): the refusal quoted is the result, and I2 then stands with that line. *Checked by:* `read.py` on the new rows; the hold shown held as the review did (every held block of `eval-main` with a message delayed 30 ms or more); the iOS verdict and §7.2's socket row rewritten from the rows; the owner's paragraph rewritten. Emulator rule: these order the arms and give no phone figure.
+
+### CHANNELS-PORT-TO-WORKER-FIX-REVIEW
+
+Blind, §Reviews: the predictions pushed before the run; the rows the run's artifact; the hold held; `socket-worker` broken on purpose (its messages passed through the main thread) and seen to move, as the review did for Android; nothing in the Android half changed.
 
 ### CHANNELS-DESKTOP (the coordinating session, 2026-12-25)
 
