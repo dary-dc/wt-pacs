@@ -80,9 +80,9 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
   count; cells: [`device-model.md`](../decode/mobile/device-model.md)'s prediction, G-scroll (cache-plan.md §11.16),
   memory churn's M2 and the phone's ~1.5 GiB growth ([`navigation-memory.md`](../client/evidence/navigation-memory.md) §7).
 * **A hand on a device**: the screen on an iPhone, a tablet, Firefox on a phone; full screen on a phone and an iPad ([`full-screen.md`](../client/evidence/full-screen.md)); a finger's scroll
-  ([`finger-scroll.md`](../client/evidence/finger-scroll.md)); the window strip; the three deliveries on a phone and a
+  ([`finger-scroll.md`](../client/evidence/finger-scroll.md); cell §6); the window strip; the three deliveries on a phone and a
   real link; the visit report on a phone; `recycleAtBytes` (until an Apple device is checked,
-  [`api-v0.md`](../design/api-v0.md)); the texture refusal on a GPU and a phone.
+  [`api-v0.md`](../design/api-v0.md)); the texture refusal on a GPU, a phone.
 * **Cloud cells**: the opening's timed open ([`opening-order.md`](../client/evidence/opening-order.md)); the
   lossless-back-together probe on `dbts_b1`; a lossless slice in a browser with the exact server stopped; in a browser, a lost exact ask
   re-asked and a group probed once; memory churn's Firefox cell; the cache's cells on the three
