@@ -1149,6 +1149,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RUST-APP-TRIAL-REVIEW | 12-25 14:50 | RUST-APP-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE (the app-routes session, 12-25: the whole route where our page keeps only its controls) | 12-25 14:50 | — | `claude/under-page-whole` from `claude/paint-under-page-android`; a CI job on the emulator and the simulator, one evidence page; a draft PR into it | 12-28 20:00 |
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:50 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
+| UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-25 14:52 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
+| UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:52 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | NATIVE-GAIN-ANDROID (the app-routes session, 12-25: what our own transport still gains on Android over today's page) | 12-25 14:50 | — | `claude/native-gain-android` from `claude/release-v0`; an emulator cell and one evidence page; a draft PR into it | 12-28 20:00 |
 | NATIVE-GAIN-ANDROID-REVIEW | 12-25 14:50 | NATIVE-GAIN-ANDROID done | blind, §Reviews; not merged | 12-29 20:00 |
 | NATIVE-CHANGE-ON-APPLE (the app-routes session, 12-25: our own transport across a network change on Apple's system, never run) | 12-25 14:50 | — | `claude/native-change-on-apple` from `claude/release-v0`; a CI job on the macOS runners and one evidence page; a draft PR into it | 12-28 20:00 |
@@ -8872,3 +8874,11 @@ As §Reviews; also open twenty cells of "our Rust has it" in `client/native`, an
 ### VALDI-TRIAL-REVIEW
 
 As §Reviews; also look for the picture drawn by a copy rather than by our surface.
+
+### UNDER-PAGE-PHONE-KIT (the app-routes session, 2026-12-25)
+
+The trial of the paint under our page (`docs/native/evidence/paint-under-page.md`) builds for the x86_64 emulator only and proposes a phone run it cannot give. *Decides, on the phone:* | a step under the page, from the finger to the picture on the screen, stays within a refresh of the page's own paint | one small message a step costs the reader nothing seen, and form B stands on that point | ; | it is a refresh or more later | that delay is form B's price, stated beside form C |. *Build:* (1) an arm64-v8a APK in a CI artifact with `SHA256SUMS`, both arms in it (the app's paint under the page; the page's own paint). (2) Phone commands that build nothing on the machine that drives the phone (adb and the repository's Python only), rehearsed on the emulator. (3) How the time from gesture to present is read **in both arms, on one clock**, and what that reading leaves out; if the two arms cannot be read alike, say so and give the nearest pair that can. (4) **No server host:** the frames travel in the APK or are pushed by adb, for the question is the step and not the network. (5) The table, the counts, the interleaving and the void rule, pushed before the first counted row; a sitting's part of 15 minutes at most. *Checked by:* one rehearsal on the emulator with every command as written, and the trial's mutants still caught. Runs nothing on a phone. Fixtures: public ones only, named with their limits.
+
+### UNDER-PAGE-PHONE-KIT-REVIEW
+
+As §Reviews; also follow the phone commands word by word from an empty folder, and check that the two arms' times start and stop at the same events.
