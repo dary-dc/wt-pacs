@@ -1,0 +1,5 @@
+a_stream_ranked_after_its_header_is_queued_is_sent_at_its_rank, fill streams with a byte when the ask ended (of 48), run alone:
+patched (requeue-on-priority in WHAT): 3 1 1 1 1  (pass)
+mutant, requeue-on-priority left out of scripts/patch_crate.sh's WHAT: 40 38 39  (each panicked at the assert)
+after-old-test-alone.txt: the old test (an_ask_finishes_ahead_of_the_fill_queued_before_it) on the patched build, wtransport client: at 59-60 of 65.
+after-full-suite.txt: 30 full-suite runs of the new test on the patched build; run 28's suite failed on a_goodbye_right_after_the_asks_still_gets_every_frame (known, fixed by 574c88dc9 elsewhere).
