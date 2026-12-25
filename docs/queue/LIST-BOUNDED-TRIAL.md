@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 18:45 UTC
-heartbeat: 2026-12-25 21:29 UTC
+heartbeat: 2026-12-25 21:48 UTC
 by: Ag7UMMBv
-outputs: claude/list-bounded 117b35695
+outputs: claude/list-bounded ecc8821bb
 
 ## Plan
 
@@ -21,6 +21,7 @@ If step 4's fix has not landed when 1-3 are pushed, the row ends blocked on it, 
 
 ## Resume
 
+2026-12-25 21:48 UTC: 21:48 RETURN,SCROLL counted done (120 visits, b65f38fc4): ties but r40 SCROLL L slowest 1.18 (1.06-1.22), from 2 re-dials explained: the bound's timer overslept after a loss (fixed, 1 ms re-read, 34b8f36e7 local). bbr leg running -> rows/bounded-bbr.jsonl.
 2026-12-25 21:29 UTC: 21:29 counted RETURN,SCROLL running, 108 of 120 visits pushed (117b35695); merge 18379b551 held locally until the run ends.
 2026-12-25 21:05 UTC: 21:05 counted RETURN,SCROLL running, 87 of 120 visits pushed (7391cbb8e). Merge of claude/server-write-ahead (release tip, requeue patch, R/LR amendment) done locally in a scratch worktree at 18379b551 (one test hunk resolved), pushed after the run ends.
 2026-12-25 21:03 UTC: 21:03 counted RETURN,SCROLL running, 86 of 120 visits pushed (3bbd4736b).
