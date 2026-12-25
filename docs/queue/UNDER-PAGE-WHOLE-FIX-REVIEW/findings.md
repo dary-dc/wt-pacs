@@ -16,7 +16,7 @@ Brief: as §Reviews; rerun the mutant; check UNDER-PAGE-WHOLE-REVIEW's M1 closed
   commit (one Android 36 emulator on a standard Linux runner, loopback servers, the same series; a runner's times, not a
   phone's). Every check passed, the picture checks included; `unwired` killed at **30 003 ms**; `change` 199 / 154 /
   399 ms, fill whole at 2.5 / 2.9 / 2.7 s; `opaque` and `drop` killed; `on-demand` passed in all 3 rounds. Rows:
-  [`android-rerun-51840469224-attempt2/`](UNDER-PAGE-WHOLE-FIX-REVIEW/android-rerun-51840469224-attempt2/), recomputed
+  [`android-rerun-51840469224-attempt2/`](android-rerun-51840469224-attempt2/), recomputed
   from them with the shots: the same verdict. The iOS job was not rerun (its network change is not exercised).
 * **Nothing outside the brief.** The diff is `whole.rs`, the Android and iOS callers, the visit script, `verdict.py`,
   one new workflow and the docs. The `retry` flag goes; a refused frame now leaves `pending` (without it a refused ask

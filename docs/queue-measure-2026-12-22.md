@@ -1193,6 +1193,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | UNDER-PAGE-WHOLE-REVIEW | 12-25 14:45 | UNDER-PAGE-WHOLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | UNDER-PAGE-WHOLE-FIX (appended by UNDER-PAGE-WHOLE, 12-25: Wi-Fi off in a fill held the app's view 30 s, until the native session's idle timeout ended it) | 12-25 17:40 | UNDER-PAGE-WHOLE done | `claude/under-page-whole-fix` from `claude/under-page-whole`; its CI job's `change` visit; a draft PR into it | 12-30 20:00 |
 | UNDER-PAGE-WHOLE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE, 12-25) | 12-25 17:40 | UNDER-PAGE-WHOLE-FIX done | blind, §Reviews; not merged | 12-31 12:00 |
+| UNDER-PAGE-WHOLE-FIX-2 (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25: an ask on a dead session still ends the app's view) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-REVIEW done | `claude/under-page-whole-fix-2` from `claude/under-page-whole-fix`; a draft PR into it | 12-30 20:00 |
+| UNDER-PAGE-WHOLE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 12-25) | 12-25 23:55 | UNDER-PAGE-WHOLE-FIX-2 done | blind, §Reviews; not merged | 12-31 12:00 |
 | UNDER-PAGE-PHONE-KIT (the app-routes session, 12-25: the paint under our page, made ready for the S23) | 12-26 02:00 | — | `claude/under-page-phone-kit` from `claude/paint-under-page-android`; a CI kit, the page's phone plan; a draft PR into it | 12-27 20:00 |
 | UNDER-PAGE-PHONE-KIT-REVIEW | 12-25 14:45 | UNDER-PAGE-PHONE-KIT done | blind, §Reviews; not merged | 12-28 12:00 |
 | LINK-SHARE-OR-PASS (the app-routes session, 12-25: every way to share or pass a frame between a native transport and our page) | 12-25 16:40 | — | `claude/link-share-or-pass` from `claude/app-docs-gather`; one evidence page, reading only; a draft PR into it | 12-27 12:00 |
@@ -9318,6 +9320,14 @@ As §Reviews; also list every control of the release's viewer and check that eac
 ### UNDER-PAGE-WHOLE-FIX-REVIEW (appended by UNDER-PAGE-WHOLE, 2026-12-25)
 
 As §Reviews; also rerun the mutant, and check UNDER-PAGE-WHOLE-REVIEW's M1 closed (added by that review).
+
+### UNDER-PAGE-WHOLE-FIX-2 (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 2026-12-25)
+
+*Plan.* Decided: UNDER-PAGE-WHOLE-FIX-REVIEW's B1 (`docs/queue/UNDER-PAGE-WHOLE-FIX-REVIEW/findings.md`): every `ask` and `fill` in `lab/app-painter/src/whole.rs`'s `serve` keeps its `?` (327, 330, 334, 351, 374, 384 at `ba2b8b87c`), so a write on a session that died without the system's news ends the app's view for the visit instead of dialling again. *Options, simplest first.* (1) A failed `ask` or `fill` drops that session (`vs = None`; `es` with its decoder kept in `exact_decoder`) and leaves the frame in its pending set, so the loop's head dials again; no flag; removes the six early returns. (2) A helper that asks a set and reports the session dead, if (1) repeats the same three lines more than twice. *Checked by:* a mutant-killing check in the CI job: a visit that asks into a session the server has just closed (the series' server ended under the app's view, then a step) shows the slice and nothing failed; mutant: the `?` put back, which must end the view (`ended` not null). The `change` visit's check 8 and `unwired` as before, 3 rounds. Names the simplest form and what it removes. m1 (the driver's start race on demand: a step before the page's start-up `show`) may be closed here if the new visit needs the same settle rule; otherwise it stays for the gathering row.
+
+### UNDER-PAGE-WHOLE-FIX-2-REVIEW (appended by UNDER-PAGE-WHOLE-FIX-REVIEW, 2026-12-25)
+
+As §Reviews; also rerun both mutants, and check B1 closed on every `ask` and `fill` of `serve`.
 
 ### NATIVE-GAIN-ANDROID (the app-routes session, 2026-12-25)
 
