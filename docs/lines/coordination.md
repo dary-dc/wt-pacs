@@ -84,6 +84,17 @@ enabled", was wrong), and nothing enabled them again. Found 12-08 13:30. Since 1
 enough for what is left. The order until 12-09 23:59 is Amendment 27 of `docs/queue-2026-11-30.md`. The second account's
 *wt-pacs transport worker* finished Amendment 26's rows (LAB-HOST-BUILD-REVIEW, 12-08 03:20) and is off.
 
+## Resume 2026-12-25, 17:20 UTC (PR 854 merged; the order in which the server sends, theory first)
+
+* **Release:** `claude/release-v0` = `9c7399ff8` (PRs 873 and 854, the second with 893). `main` not moved.
+* **Next batch:** PR 892 (`claude/release-gather-9`: 858, 872, 827, 877; **839 is out, the owner's word, not adopted**). Red only at 858's own guard: SETTINGS-OWNERS-ENDED, then its review, then one yes from the owner. After it RELEASE-GATHER-10: 887, 894, 895.
+* **Once 892 is merged:** name its commit to the phone session for cell B1 (needs PR 827's `linkOwed`; the lab host's hold is free, `HOST-LOCK.md`).
+* **The ordered list (PR 891):** the 40 ms "halving" was the relay's drops, a tie. SERVER-WRITE-AHEAD-MODEL is due (theory: bound, re-rank by the newest want, both); the trial waits for its review.
+* **The owner's rule, 12-25:** good for the common case and safe for the rest; no trade-off adopted that may not pay off; theory covers the whole space. ADOPTED-GAIN-OR-TRADE-CLIENT and -SERVER judge what is already merged.
+* **0-RTT (PR 857, `e94c4dd4e`):** reviewed and green; serves native clients only, taken when the app needs it.
+* **Asked of the owner, open:** may a started frame pause while the newly wanted one goes first (it finishes later, nothing re-sent); keep the isolation headers (item 4, the report's tab memory needs them); items 29 and 34.
+* Everything native is the app-routes session's; the phone is the phone session's.
+
 ## Resume 2026-12-24, 20:30 UTC (phones first; the native decision and the messages written out, theory first)
 
 **Start here; it replaces the sections below where they differ.**

@@ -1147,6 +1147,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-9-FIX-REVIEW | 12-25 16:40 | RELEASE-GATHER-9-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
 | SETTINGS-OWNERS-ENDED (appended by RELEASE-GATHER-9-FIX, 12-25: PR 892's CI red at #858's settings guard) | 12-25 16:53 | — | `claude/release-gather-9`, PR 892 updated | 12-28 12:00 |
 | SETTINGS-OWNERS-ENDED-REVIEW | 12-25 16:53 | SETTINGS-OWNERS-ENDED done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 12:00 |
+| RELEASE-GATHER-10 (the coordinating session, 12-25: the batch after: PRs 887, 894, 895) | 12-25 17:30 | SIMPLIFY-NOW-REST-REVIEW done, SETTINGS-OWNERS-ENDED-REVIEW done | `claude/release-gather-10`, a draft PR into `claude/release-v0` | 12-30 12:00 |
+| RELEASE-GATHER-10-REVIEW | 12-25 17:30 | RELEASE-GATHER-10 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
@@ -8883,6 +8885,8 @@ As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
 
 *Found:* CI on `claude/release-gather-9` `9ac4bb5df` (run 51816956596) is red at `scripts/unset_settings.sh` (#858's guard): the 14 settings `scripts/settings-owners.txt` gives to SIMPLIFY-NOW (6) and UNCALLED-CODE (8) have no live owner, since those rows ended at 16:25 and 16:16 before the PRs that remove the settings landed (894 for UNCALLED-CODE's; `claude/simplify-now` for SIMPLIFY-NOW's, which SIMPLIFY-NOW-REST continues). The same tree is red on `73eb0c83f` today, green at its own CI: the guard turns red whenever an owner's row ends first. *Plan, simplest first.* (1) Each setting's owner becomes the row that now carries its removal: SIMPLIFY-NOW's six to SIMPLIFY-NOW-REST (live); UNCALLED-CODE's eight to the row that takes PR 894 into the release, if the coordinator has written one by then. (2) If no live row carries UNCALLED-CODE's eight, the guard's rule changes once, in `docs/what-the-product-runs.md` §Guard and the script together, not with a flag: the simplest rule that stays red for a setting nobody will remove, chosen and said in the PR body. Ruled out: an owner list kept green by hand after every row's end. *Checked by:* `scripts/unset_settings.sh` green on the branch and red with one owner set to a done row (mutated); `scripts/gate.sh` or its steps by hand; CI on PR 892 read. Nothing merged into the release.
 
+*The coordinating session, 12-25 17:20.* UNCALLED-CODE's eight go to RELEASE-GATHER-10, written for it. That alone is not enough: **a commit that passed must not turn red by itself**, and today the guard reads the state of a queue that moves without the code. So step (2) is done in any case: the simplest rule that depends on the tree alone, or the guard out of CI's gate if there is none. And first: PR 854 is merged, the release's tip is `9c7399ff8` (it also holds PR 893); merge that tip into `claude/release-gather-9`, so that PR 892's CI reads what would be merged.
+
 ### SETTINGS-OWNERS-ENDED-REVIEW
 
 As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree.
@@ -9194,3 +9198,11 @@ SIMPLIFY-NOW's result follows the brief as it was before the owner's answers. *P
 ### SIMPLIFY-NOW-REST-REVIEW
 
 As §Reviews; `--hold-sessions` must be in the tree and its test must run; SIMPLIFY-NOW-REVIEW's B2, m1 and m2 closed, each mutant's failure seen.
+
+### RELEASE-GATHER-10 (the coordinating session, 2026-12-25)
+
+As RELEASE-GATHER-9, from `claude/release-v0`'s tip, or from `claude/release-gather-9`'s if PR 892 is not merged yet. PR 887 at `334b563c9` (the notice that recommends Chromium), 894 at `1fd30a51b` (code nothing calls), 895 at the commit SIMPLIFY-NOW-REST-REVIEW names (its removals approved by the owner, 12-25; `--hold-sessions` stays). 887's minor m1: the notice must not show inside the app's own web view, since the app chooses its engine; the simplest test for that, mutated. The rows of `scripts/settings-owners.txt` for settings these PRs remove go with them. CI's gate green on the PR's tip, read by its number. The PR body's first lines say what a reader sees change.
+
+### RELEASE-GATHER-10-REVIEW
+
+As RELEASE-GATHER-8-REVIEW; PR 839 must not be in the tree, `--hold-sessions` must.
