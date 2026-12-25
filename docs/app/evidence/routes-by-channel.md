@@ -40,13 +40,13 @@ serialising bridge inside the app on a frame's or a gesture's path.
 | **N-rn** React Native | JSI `ArrayBuffer` over our buffer; our thread only by posting to the JS thread | none | a native view our painter draws | **none** | **no**; the JS thread a hop | *XP* §1, *RC* N-rn |
 | **N-ma** .NET MAUI | P/Invoke, `Span<T>` over our memory | none | our own layer in a handler (*theory*) | **none** | **no** | *XP* §3 |
 | **NativeScript** | an `ArrayBuffer` over `NSData` or a direct `ByteBuffer` (*read*) | none | a native view | **none** | **no**; JavaScript on the UI thread | *XP* §7 |
-| **N-ru** full Rust (Slint, egui; Skia, SDL3 below wgpu) | none | none | wgpu on winit's window | **none** | **no** | *NC* §4, *WS* §3 |
+| **N-ru** full Rust (Slint, egui; Skia, SDL3 below wgpu: no gain over it, though Skia has a 16-bit red format) | none | none | wgpu on winit's window | **none** | **no** | *NC* §4, *WS* §3 |
 | **N-js in one process** (JavaScriptCore on iOS; Hermes, V8, QuickJS on both) | the engine's C or C++ API, no-copy `ArrayBuffer`s; interpreted on iOS | none | as N-pl | **none**; only indexes and gestures enter the engine | **no** | *EW* §1–2 |
 | **N-js on Android's JavaScriptEngine** | Kotlin ports to a sandbox process, ≥ 2 copies for bytes | none | as N-pl | **none** | **yes**, every call a message | *EW* §1–2 |
 | **Valdi** | C++, Swift or Kotlin bindings | none | our view as a `<custom-view>`, which takes a `UIView` or `View` (*source*); a GPU surface in it unread | **none** (*theory*) | **no** | *WS* §3, §6 |
 | **Skip**, SwiftUI on both | Swift's C import | none | on Android our view in a `ComposeView` (*source*); a wgpu surface in it not shown | **none** (*theory*) | **no**; +60 MB on Android | *WS* §3, §6 |
 | **Lynx** | native modules, `ArrayBuffer` → `byte[]` (copies, *theory*) | none | a custom element | **none** | **no** | *WS* §5 |
-| **Qt Quick, Godot** | C ABI, GDExtension | none | `R16` with native import; Godot converts it to float on mobile | **none** | **no** | *WS* §5 |
+| **Qt Quick, Godot** | C ABI, GDExtension | none | `R16` with native import; Godot's `R16` "may be unsupported on mobile", then converted to float | **none** | **no** | *WS* §5 |
 
 **Fall, each by a fact quoted in its page:** another engine on iOS (BrowserEngineKit's terms), an embedded Chromium
 on Android (none maintained), Unity as a library (full screen only, 80–180 MB retained), Servo with our page (no

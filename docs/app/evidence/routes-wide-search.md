@@ -140,9 +140,12 @@ the page's screens and, for some, its paint.
 
 **Skia, called directly** (rust-skia, MIT): "Cross compilation to Android is supported for targeting 64 bit ARM and
 Intel x86 architectures"; iOS "targeting the iOS simulator" and arm64 devices ([repo](https://github.com/rust-skia/rust-skia)).
-Its 16-bit single channel is alpha only: `A16UNorm` "Single channel data (16 bits) interpreted as alpha. RGB are 0"
-([docs](https://rust-skia.github.io/doc/skia_safe/enum.ColorType.html)): our gray frame would need its own shader. A
-drawing library, no widgets, no accessibility: every screen ours. Not better than wgpu, which N-ru already paints with.
+Its 16-bit single channels include red, not only alpha: rust-skia's `ColorType` lists `A16UNorm`, `R16UNorm` and
+`R16Float`, "Single channel data (16 bits half-float) interpreted as red" ([docs](https://rust-skia.github.io/doc/skia_safe/enum.ColorType.html)),
+and Skia's `kR16_unorm_SkColorType` is "Single channel data (16 bits) interpreted as red. G and B are forced to 0,
+alpha is forced to opaque" (google/skia `include/core/SkColorType.h`, main, fetched 2026-12-25). *Corrected
+2026-12-25:* this said alpha only. Our gray frame would still need its own shader for the window (*theory*). A drawing
+library, no widgets, no accessibility: every screen ours. Not better than wgpu, which N-ru already paints with.
 
 **wgpu** (already N-ru's and K-h's painter; the facts that bound it): Vulkan on Android, Metal on iOS
 ([repo](https://github.com/gfx-rs/wgpu)); our `R16Uint` is a core format (*read*, `paint.rs:193`); filterable 16-bit
@@ -164,7 +167,10 @@ through a C ABI (*theory*). Screens in QML, a second UI language.
 **Godot.** A game engine; `FORMAT_R16` "may be unsupported on mobile or web, and will consequently be converted to
 FORMAT_RF" ([Image](https://docs.godotengine.org/en/stable/classes/class_image.html)); Rust through GDExtension
 on iOS ([godot-rust](https://godot-rust.github.io/book/toolchain/export-mac-and-ios.html)). Screens in its own editor's
-scenes; text input and accessibility as a game's (**not found**). Embedding it in a native app: **not found**.
+scenes; text input and accessibility as a game's (**not found**). Embedding it in a native app: LibGodot does it, "you
+can now embed the engine directly into your own applications", but "The initial release supports Linux, Windows, and
+macOS" ([4.6](https://godotengine.org/releases/4.6/), fetched 2026-12-25): not on a phone. *Corrected 2026-12-25:*
+this said **not found**.
 
 **Unity.** `R16` "Single channel (R) texture format, 16-bits unsigned integer"
 ([TextureFormat](https://docs.unity.com/en-us/engine/current/script-reference/unityengine/textureformat)); our Metal
@@ -240,9 +246,9 @@ exact as today"), named here so it is not searched again.
 | BrowserEngineKit, iOS | another engine | — | — | — | **falls** (§6) | — |
 | Trusted Web Activity (K-f2) | the page in Chrome | `postMessage`, strings | Chrome's WebTransport, re-dials | Chrome's | stable, Google | all; no native part |
 | Home Screen web app, iOS | the page in WebKit, installed | none | Safari's WebTransport (26.4), re-dials | WebKit's | stable, Apple | all; no native part |
-| Skia + our core | Rust draws with Skia | none (one language) | yes (*theory*) | our decoder; 16-bit only as alpha | stable, Google | the core; every screen |
+| Skia + our core | Rust draws with Skia | none (one language) | yes (*theory*) | our decoder; 16-bit red (`R16UNorm`, `R16Float`) | stable, Google | the core; every screen |
 | Qt Quick + our core | QML screens, C ABI | none | yes (*theory*) | our decoder; `R16`, native texture import | stable; RHI items unguaranteed | the core; screens in QML |
-| Godot + our core | game engine, GDExtension | none | yes (*theory*) | `R16` converted to float on mobile | stable, Godot Foundation | the core; screens as scenes |
+| Godot + our core | game engine, GDExtension | none | yes (*theory*) | `R16` "may be unsupported on mobile", then converted to float | stable, Godot Foundation | the core; screens as scenes |
 | Unity + our core | game engine | none | yes (*theory*) | `R16`, external Metal/Vulkan texture | stable; full-screen only as a library | the core; screens in C# |
 | SDL3 GPU + our core | GPU layer, no widgets | none | yes (*theory*) | `R16_UNORM` not universal | stable, SDL | the core; every screen |
 | Swift on Android | Swift beside Kotlin | Swift Java | yes, our Rust (*theory*) | as N-co | official since Swift 6.3 | the core; Kotlin screens |
@@ -281,7 +287,7 @@ exact as today"), named here so it is not searched again.
 * **Drawing on the server**: frames not exact, against the goal (§4).
 
 Not falling, but no gain found over a present route: GeckoView (Android only, JSON channel, self-signed WebTransport
-refused), WPE (a prototype), Skia and SDL3 (below wgpu), Slint (8-bit images), Godot (`R16` to float on mobile), Qt
+refused), WPE (a prototype), Skia and SDL3 (below wgpu), Slint (8-bit images), Godot (`R16` may be converted to float on mobile; no embedding on phones), Qt
 (unguaranteed render items, a second UI language), Lynx (copies its buffers, *theory*; Valdi does the same job with stable
 bindings), Kotlin/Native (N-co). TWA and the Home Screen web app are the browser product installed: they add nothing
 to the reader's wait and keep the browser's re-dial.
