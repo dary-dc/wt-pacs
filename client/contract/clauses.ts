@@ -586,6 +586,8 @@ async function aDialThatNeverSettlesIsClosedAtItsDeadline(rig: SessionRig, check
     outcome?.startsWith("DialTimeoutError: the dial did not settle in 100 ms") === true,
     `${rig.name}: a dial that never settles is rejected at dialMs, by name (${outcome ?? "still pending at 2 s"}, ${ms} ms)`,
   );
+  // A carrier to an app closes the dial one message later: docs/native/evidence/viewer-without-socket.md.
+  await settle();
   check(await rig.fake().didClose(), `${rig.name}: and the dial it abandoned is closed, not left open`);
 }
 
