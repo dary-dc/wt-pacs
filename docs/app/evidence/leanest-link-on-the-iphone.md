@@ -182,7 +182,129 @@ on the Mac's processor, so a phone's main thread may be held longer by the same 
   the WebTransport visit ran on 26.4 and 26.5, every ask exact; the load visit failed on 26.2 because the page chose
   the `ws` client (no WebTransport on the page there), fixed by naming the client. Not counted.
 
+## Results (*measured*, 2026-12-25, behaviour only)
+
+Protocol pushed at `ff71f3559`, amended at `a507aea68`, `b6ecf9e51` and `5e6cabfa5`, all before the counted run: run
+`51834414809` at `d16cf92cb`, `macos-26`, Xcode 26.6 (iOS SDK 26.5), iPhone 16 simulators on **iOS 26.2, 26.4 and
+26.5**; no iOS 27 runtime on the runner. Raw rows: [`lab/viewer-shell/channels/runs/51834414809/`](../../../lab/viewer-shell/channels/runs/51834414809/),
+read by `read.py` (channels) and `lean_read.py` (the rest). The `frames_test.mjs` mutants were each caught.
+
+**1. The lean channels visit.** Every message of the six arms that started arrived, exact, in order: 4 800 of 4 800
+on each runtime (200 a cell). Least round trip of the clocks' join 0.71, 0.87 and 1.11 ms; drift 0.74, 0.42 and
+2.02 ms. The shared worker never started on the app's scheme (its `error` event: "Error: Script error."), so its 800
+messages a runtime reached nothing; `navigator.serviceWorker` is undefined on all three; the page is not isolated.
+Latency p50 in ms, idle → held (held − idle):
+
+| arm, gesture (11 B) | iOS 26.2 | iOS 26.4 | iOS 26.5 |
+| --- | --- | --- | --- |
+| `scheme-worker` | 1.1 → 19.7 (+18.6) | 1.2 → 25.6 (+24.4) | 1.0 → 25.9 (+24.9) |
+| `scheme-pieces` | 1.1 → 20.3 (+19.2) | 1.2 → 30.1 (+28.9) | 0.9 → 28.6 (+27.6) |
+| `scheme-offmain` | 1.2 → 21.9 (+20.7) | 1.3 → 30.3 (+29.0) | 0.9 → 27.6 (+26.7) |
+| `scheme-each` | 1.7 → 36.5 (+34.8) | 1.8 → 30.3 (+28.5) | 1.5 → 29.1 (+27.6) |
+| `nested-worker` | 1.4 → 20.7 (+19.3) | 1.7 → 29.3 (+27.6) | 1.0 → 27.9 (+26.8) |
+| `eval-main` | 1.5 → 25.0 (+23.6) | 1.8 → 28.2 (+26.5) | 1.2 → 26.8 (+25.6) |
+
+| arm, frame (1 210 937 B) | iOS 26.2 | iOS 26.4 | iOS 26.5 |
+| --- | --- | --- | --- |
+| `scheme-worker` | 8.1 → 37.3 (+29.2) | 8.7 → 36.7 (+28.0) | 7.7 → 34.8 (+27.2) |
+| `scheme-pieces` | 8.5 → 39.5 (+31.0) | **82.1** → 112.0 (+29.9) | **81.8** → 110.9 (+29.1) |
+| `scheme-offmain` | 9.5 → 35.4 (+25.9) | 9.0 → 35.0 (+26.0) | 8.5 → 32.2 (+23.7) |
+| `scheme-each` | **2.4** → 42.7 (+40.2) | **2.9** → 37.6 (+34.7) | **2.4** → 35.9 (+33.5) |
+| `nested-worker` | 8.0 → 37.2 (+29.2) | 9.9 → 38.1 (+28.1) | 9.7 → 33.4 (+23.7) |
+| `eval-main` | 7.8 → 38.3 (+30.4) | 7.7 → 37.0 (+29.3) | 7.6 → 33.9 (+26.3) |
+
+The 64 KiB pieces' p95 at the frame on 26.4 and 26.5 is 4.8 to 6.8 s (8.5 ms p50 and 20 ms p95 on 26.2): cut into
+pieces, a frame stalls there. One response a frame delivers it in a third of the long response's time at idle
+(2.4–2.9 against 7.7–8.7 ms p50), and waits longer than it under a held page.
+
+**2. The https visit**, 3 rounds × 2 pages × 3 runtimes, 18 visits, the certificate trusted in each: the isolated page
+is `crossOriginIsolated` and the plain one not; on both, the page's, our worker's and a shared worker's fetch of
+`viewer://app/channels/probe` failed ("TypeError: Load failed") and **no request reached the app** in any visit. The
+shared worker started on the https page (its fetch reported the error), unlike on the app's scheme.
+
+**2b. The WebTransport visit.** 26.2: no `WebTransport` in the worker ("Can't find variable"). 26.4 and 26.5: our
+worker's session opened; 26.5 answered all 800 asks exact; on 26.4 the session failed in round 11
+(`WebTransportError`, then "InvalidStateError" for every later ask; 428 of 800 exact, the times from those). Round trip
+p50 / p95, ms, on our worker's clock:
+
+| | gesture idle | gesture held | held − idle p50 | frame idle | frame held | held − idle p50 |
+| --- | --- | --- | --- | --- | --- | --- |
+| iOS 26.4 | 10 / 329 | 82 / 264 | +72 | 416 / 8 365 | 752 / 9 980 | +336 |
+| iOS 26.5 | 10 / 90 | 90 / 240 | +80 | 533 / 6 296 | 849 / 10 211 | +316 |
+
+The frame's round trip is the stand-in server's (aioquic in Python on the runner), so only its held − idle speaks.
+
+**3. Our viewer's own load** while a reader scrolls, 3 rounds a runtime, every visit painted (`client app`, the scheme;
+every frame received exact, none not exact). Per phase of 5 s, one value a round:
+
+| runtime | phase | mean wait of a posted task, ms | share of time held | gaps over 50 ms | longest gap, ms | rAF p95, ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| iOS 26.2 | idle | 20.7, 8.5, 8.4 | 0.38, 0.19, 0.19 | 11, 3, 2 | 267 | 23, 20, 19 |
+| iOS 26.2 | wheel | 28.3, 38.8, 34.9 | 0.82, 0.95, 0.99 | 16, 20, 24 | 310 | 67, 80, 73 |
+| iOS 26.2 | slider | 34.6, 18.6, 21.3 | 0.85, 0.86, 0.87 | 16, 14, 15 | 298 | 75, 63, 56 |
+| iOS 26.4 | idle | 32.8, 21.1, 5.9 | 0.32, 0.34, 0.56 | 5, 5, 4 | 366 | 20, 25, 31 |
+| iOS 26.4 | wheel | 13.3, 29.2, 39.2 | 0.72, 0.85, 0.98 | 15, 20, 34 | 266 | 42, 66, 105 |
+| iOS 26.4 | slider | 32.2, 15.2, 21.1 | 0.84, 0.71, 0.92 | 15, 15, 14 | 383 | 66, 49, 53 |
+| iOS 26.5 | idle | 9.2, 6.6, 31.3 | 0.68, 0.62, 0.35 | 3, 3, 5 | 382 | 39, 33, 20 |
+| iOS 26.5 | wheel | 18.7, 28.6, 12.9 | 0.85, 0.97, 0.77 | 14, 23, 11 | 239 | 53, 70, 47 |
+| iOS 26.5 | slider | 33.8, 15.0, 14.1 | 0.73, 0.72, 0.74 | 7, 16, 17 | 476 | 35, 53, 53 |
+
+The idle phase is no clean control: it holds the main thread too (0.19–0.68 of its time) with nothing scrolled and
+nothing received (its status line's count unchanged), and no empty page was run beside it; what holds it is not
+found.
+
+**The predictions.** P1 held for all three shapes (+18.6 to +40.2 ms). P2 held (+19.3 to +29.2). P3 **refuted**: the
+shared worker does not start on the app's scheme; on the https page it starts but cannot reach the scheme. P4 held in
+a stronger form: no `navigator.serviceWorker` at all. P5 held (no exception, every message exact). P6 **refuted**:
+one response a frame is the quickest at idle for the frame. P7 held (isolated; the scheme refused, no request seen).
+P9 held (+72 and +80 ms at the gesture). P8 **refuted**: our viewer holds its main thread over 50 ms 7 to 34 times in
+5 s of scrolling, up to 476 ms.
+
+**Verdict: L2, on these simulators.** No way tried reaches our worker without the page's main thread: three scheme
+shapes, the app's `didReceive` off its main thread, a nested worker; a shared worker does not run on the scheme and a
+service worker is not offered; an https page, isolated or not, cannot reach the app's scheme at all. None has fewer
+copies than the scheme (S1–S3: the same path, with a hop more for `eval-main`'s base64). The bar itself waits:
+our worker's own WebTransport is held by the page's main thread as the scheme is (P9, S6), so on iOS the scheme is not
+behind the browser's own transport on this count. **The scheme leads** (with the loopback WebSocket level with it,
+`port-to-worker.md`), one `didReceive` a frame and never in small pieces, and one response a frame worth its trial in
+the product's carrier, where it was quickest at idle. **Its delay under our viewer's own load**, *derived* from §3: a
+frame's hop through the page's main thread waits on average 13 to 39 ms while a reader scrolls (the mean wait of the
+wheel and slider phases), with holds up to about half a second, on a simulator whose processor is a Mac's.
+
+**Scope.** One counted run; three iOS 26 runtimes on one runner; the simulator's times order the arms and give no
+phone figure; the events scripted, not a finger; a stand-in WebTransport server; no iPhone, no iOS 27.
+
+## What it changes
+
+* The iPhone has no lean link to find among the ways tried: every one costs the page's main thread, and so does the
+  page's own WebTransport in a worker. What decides the iPhone's link is then the main thread's load, not the link:
+  our viewer's own holds while scrolling (§3) are as long as the 50 ms trial's and longer.
+* A problem found (the owner's rule of 2026-12-22): our viewer holds its main thread for most of a scroll on the
+  simulator, which a reader pays in paints and every iPhone link pays in frames. Its fix row and that row's review are
+  queued (VIEWER's scroll load: find what runs in the gaps beside an empty page, then remove it).
+* The lab shell's `Carrier` (`lab/viewer-shell/ios/Shell.swift`, which `client/transport/ts/app-session.ts` reads) already
+  hands each record in one `didReceive`; nothing to change there for §1's pieces.
+
 ## Not done
 
-* (5) the file the app writes and our worker reads: LINK-SHARE-OR-PASS's reading decides whether it is promised; it
-  is not tried here.
+* (5) the file the app writes and our worker reads: whether it is promised is LINK-SHARE-OR-PASS's reading; not tried.
+* iOS 27's named buffer: no runtime on the runner (S4).
+* WebTransport from an https page to a QUIC listener inside the app (by `serverCertificateHashes`, which WKWebView
+  dials, `features-by-route/probe.md`): not tried; by S6 it would wait for the main thread too.
+
+## For the owner, in plain words
+
+We looked for a way on the iPhone to hand video frames from the app's own network code to the page's background
+worker without going through the page's busy main thread. We read WebKit's code first: every way an app can hand
+bytes to a page's worker on iOS (the app answering a request, a local socket, a nested or shared background worker),
+and also the page's own WebTransport when a worker uses it, delivers each piece through the page's main thread. Then
+we tried each on three iOS 26 simulators, with the main thread kept busy 50 ms at a time: every way delivered every
+frame intact and in order, and every way was held up by about 20 to 40 ms when the main thread was busy, including
+WebTransport. A shared worker does not even start on the app's own address, service workers are not offered, and a
+page loaded from a real https address cannot reach the app's address at all. So on the iPhone the link we already
+have (the app answering the worker's request) is as good as any, and as good as the browser's own transport on this
+count; it should hand each frame in one piece, and one request per frame was quickest when the page was calm. What
+really decides how fast frames reach the worker on iPhone is how busy our own viewer keeps its main thread: while
+scrolling on the simulator it was busy most of the time, with pauses up to half a second, which would delay frames by
+13 to 39 ms on average. That is a problem in our viewer, and a row to find and remove its cause is queued. These are
+simulator results: they compare the ways, they do not say how fast an iPhone is.
