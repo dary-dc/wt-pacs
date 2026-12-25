@@ -169,7 +169,7 @@ async function dataChannelDoor() {
 const commands = ["ping", "fetch", ...(file ? ["read-file"] : []), ...((await dataChannelDoor()) ? ["rtc-send"] : [])];
 for (let round = 1; round <= rounds; round++)
   for (const cmd of shuffled(commands, seed + round))
-    post({ door: "off-main", round, cmd, ...(await underHeldMain({ cmd, file })) });
+    post({ door: "off-main", round, cmd, ...(await underHeldMain({ cmd, file, swap })) });
 
 if (file) {
   await ask("rewrite-file");

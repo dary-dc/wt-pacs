@@ -10,6 +10,9 @@ BUNDLE=net.wtpacs.memorydoors
 APP="$OUT/build/Doors.app"
 mkdir -p "$APP"
 : >"$OUT/rows.jsonl"
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
+say() { echo "$(date -u +%T) $*" | tee -a "$OUT/progress.txt"; }
+say build
 
 python3 -I - "$APP/Info.plist" "$BUNDLE" <<'PY'
 import plistlib, sys
@@ -19,21 +22,20 @@ plistlib.dump({"CFBundleIdentifier": bundle, "CFBundleExecutable": "Doors", "CFB
                "CFBundleSupportedPlatforms": ["iPhoneSimulator"], "MinimumOSVersion": "18.4", "UIDeviceFamily": [1],
                "LSRequiresIPhoneOS": True, "UILaunchScreen": {}}, open(path, "wb"))
 PY
-xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios18.4-simulator" \
+limit 900 xcrun --sdk iphonesimulator swiftc -O -parse-as-library -target "$(uname -m)-apple-ios18.4-simulator" \
   "$HERE/Doors.swift" -o "$APP/Doors"
 cp -R "$HERE/page" "$APP/page"
 python3 -I "$HERE/strings_wasm.py" "$APP/page/strings.wasm"
 codesign --force --sign - "$APP"
 
-limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 DEVICES=()
-trap 'for d in "${DEVICES[@]:-}"; do xcrun simctl delete "$d" || true; done' EXIT
+trap 'for d in "${DEVICES[@]:-}"; do limit 60 xcrun simctl delete "$d" || true; done' EXIT
 
 visit() {
   local device=$1 runtime=$2 mutant=$3 rounds=$4 data
-  data="$(xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
+  data="$(limit 60 xcrun simctl get_app_container "$device" "$BUNDLE" data)/Documents"
   rm -f "$data/done" "$data/rows.jsonl"
-  echo "$(date -u +%T) $runtime ${mutant:-counted}: launch"
+  say "$runtime ${mutant:-counted}: launch"
   limit 120 xcrun simctl launch --terminate-running-process "$device" "$BUNDLE" \
     --runtime "$runtime" --rounds "$rounds" --seed "$SEED" --mutant "$mutant" >/dev/null
   for _ in $(seq "${WAIT_S:-300}"); do [[ -e $data/done ]] && break; sleep 1; done
@@ -42,12 +44,12 @@ visit() {
     xcrun simctl io "$device" screenshot "$OUT/$runtime-$mutant-timeout.png" >/dev/null 2>&1 || true
   }
   cat "$data/rows.jsonl" >>"$OUT/rows.jsonl" 2>/dev/null || true
-  echo "$runtime ${mutant:-counted}: $(wc -l <"$data/rows.jsonl" 2>/dev/null || echo 0) rows"
+  say "$runtime ${mutant:-counted}: $(wc -l <"$data/rows.jsonl" 2>/dev/null || echo 0) rows"
 }
 
 for runtime in "$@"; do
-  echo "$(date -u +%T) $runtime: create, boot, install"
-  d=$(xcrun simctl create "doors-$runtime" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.$runtime")
+  say "$runtime: create, boot, install"
+  d=$(limit 120 xcrun simctl create "doors-$runtime" "iPhone 17" "com.apple.CoreSimulator.SimRuntime.$runtime")
   DEVICES+=("$d")
   { limit 600 xcrun simctl boot "$d"; limit 600 xcrun simctl bootstatus "$d" -b >/dev/null; limit 120 xcrun simctl install "$d" "$APP"; } >&2
   visit "$d" "$runtime" "" "$ROUNDS"

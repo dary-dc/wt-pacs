@@ -9,8 +9,9 @@ function opened(channel) {
   return channel.readyState === "open" ? true : within(new Promise((resolve) => (channel.onopen = () => resolve(true))), 10000);
 }
 
-async function sendOverChannel() {
+async function sendOverChannel(spoil) {
   const sent = pattern(MIB, 0), got = new Uint8Array(MIB);
+  if (spoil) sent[1000] ^= 0xff;
   let at = 0;
   rtc.receive.binaryType = "arraybuffer";
   const all = new Promise((resolve) => {
@@ -25,7 +26,7 @@ async function sendOverChannel() {
   return { which: at === MIB ? which(got, MIB) : `got ${at}` };
 }
 
-async function answer({ cmd, s, file }) {
+async function answer({ cmd, s, file, swap }) {
   if (cmd === "probe")
     return { webkit: typeof self.webkit, buffers: typeof self.webkit?.buffers, fileReaderSync: typeof FileReaderSync };
   if (cmd === "convert") return { units: s.length, which: which(loop16(s), MIB) };
@@ -35,7 +36,7 @@ async function answer({ cmd, s, file }) {
     return { which: sync, asyncWhich: which(new Uint8Array(await file.arrayBuffer()), MIB) };
   }
   if (cmd === "rtc-ready") return { send: await opened(rtc.send), receive: await opened(rtc.receive) };
-  if (cmd === "rtc-send") return sendOverChannel();
+  if (cmd === "rtc-send") return sendOverChannel(swap);
   if (cmd === "fetch") return { which: which(new Uint8Array(await (await fetch("frame.bin")).arrayBuffer()), MIB) };
 }
 

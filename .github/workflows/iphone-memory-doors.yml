@@ -32,10 +32,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: The newest Xcode; the oldest and newest runtime of the major
+      - name: The image's default Xcode; the oldest and newest runtime of the major
         run: |
           mkdir -p out
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           { sw_vers; xcodebuild -version; xcrun --sdk iphonesimulator --show-sdk-version; xcrun simctl list runtimes; } | tee out/toolchain.txt
           all=$(xcrun simctl list runtimes | grep -o "com.apple.CoreSimulator.SimRuntime.iOS-${{ matrix.major }}-[0-9-]*" | sed 's/.*SimRuntime\.//' | sort -V)
           echo "RUNTIMES=$(echo $(echo "$all" | head -1) $(echo "$all" | tail -1) | tr ' ' '\n' | sort -uV | xargs)" | tee -a "$GITHUB_ENV" out/runtimes.txt
