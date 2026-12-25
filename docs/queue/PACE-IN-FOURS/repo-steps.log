@@ -1,0 +1,11 @@
+== comment budget
+comment budget ok
+== line docs
+line docs checked
+== links
+LINK docs/av1/queue.md:180: ../../lab/server-load/README.md -> missing lab/server-load/README.md
+LINK docs/cloud-queue.md:9: handoff-2026-10-04.md -> missing docs/handoff-2026-10-04.md
+LINK docs/cloud-queue.md:230: server-design-proposal.md -> missing docs/server-design-proposal.md
+checked 523 files, 5339 links, 6532 backticked paths (440 named beside their commit or removal); 3 unresolved
+== node syntax
+run.mjs parses
