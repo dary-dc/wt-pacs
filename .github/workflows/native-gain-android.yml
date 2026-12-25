@@ -1,0 +1,172 @@
+# The shipped page in an app's web view against our own Rust transport at a network change, on one Android emulator:
+# behaviour and order only, no time from it is a phone's. The web view cell's tools and the switch client come from
+# their branches at pinned commits; the page, its client and the server are this branch's.
+# docs/app/evidence/native-gain-android.md
+name: native-gain-android
+
+on:
+  push:
+    branches: [claude/native-gain-android]
+    paths-ignore: ['docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-gain-android-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  IMAGE: system-images;android-36;google_apis;x86_64
+  ANDROID_USER_HOME: /home/runner/.android
+  ANDROID_AVD_HOME: /home/runner/.android/avd
+  CHROMIUM_REVISION: '1779747'
+  GRADLE: gradle-8.14.3
+  APP: net.wtpacs.appshellprobe/net.wtpacs.appshellprobe.MainActivity
+  CELL_COMMIT: 87936ec45a6c3cc2b6b02b7a06db76c498e91e02
+  CLIENT_COMMIT: 2448c66c77ec57258bff53f56495f4c3ea446184
+  ROUNDS: '1'
+  SEED: '20261225'
+
+jobs:
+  cell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.CELL_COMMIT }}
+          path: cell
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.CLIENT_COMMIT }}
+          path: native
+      - name: KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n switch -k "$IMAGE" -d pixel_6
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Boot the emulator
+        run: |
+          nohup emulator -avd switch -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect \
+            -partition-size 8192 -memory 4096 -camera-back none > emulator.log 2>&1 &
+          emulator -accel-check | tail -2
+      - name: The snapshot's WebView
+        run: |
+          curl -sfL -o chromium.zip \
+            "https://storage.googleapis.com/chromium-browser-snapshots/AndroidDesktop_x64/$CHROMIUM_REVISION/chrome-android-desktop.zip"
+          sha256sum chromium.zip | tee chromium.sha256
+          unzip -q -j chromium.zip chrome-android-desktop/apks/SystemWebView.apk && rm chromium.zip
+      - name: The app shell probe, the web view cell's
+        working-directory: cell/lab/devices/app-shell-probe
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE-bin.zip.sha256")  $GRADLE-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE-bin.zip" -d /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          "/tmp/$GRADLE/bin/gradle" -q --init-script /tmp/mirror.gradle assembleCleartextAllowedDebug
+          cp app/build/outputs/apk/cleartextAllowed/debug/app-cleartextAllowed-debug.apk "$GITHUB_WORKSPACE/probe.apk"
+          sha256sum "$GITHUB_WORKSPACE/probe.apk" | tee "$GITHUB_WORKSPACE/probe.sha256"
+      - name: Rust
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --target x86_64-linux-android
+          rustup default "$RUST_VERSION"
+      - name: The switch client for the emulator
+        working-directory: native/lab
+        run: |
+          ndk=$(ls -d "$ANDROID_HOME"/ndk/27.* | sort -V | tail -1)
+          echo "NDK $(grep Pkg.Revision "$ndk/source.properties")" | tee -a "$GITHUB_STEP_SUMMARY"
+          bin=$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin
+          CC_x86_64_linux_android=$bin/x86_64-linux-android24-clang AR_x86_64_linux_android=$bin/llvm-ar \
+          CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER=$bin/x86_64-linux-android24-clang \
+            cargo build -q --locked --release -p switch-client --target x86_64-linux-android
+          cp ../target/x86_64-linux-android/release/switch-client "$GITHUB_WORKSPACE/switch-client"
+          sha256sum "$GITHUB_WORKSPACE/switch-client" | tee "$GITHUB_WORKSPACE/switch-client.sha256" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The server and its series, this branch's
+        run: |
+          cargo build -q --release -p series-server
+          cargo build -q -p pack-series
+          mkdir -p out srv/frames
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout srv/key.pem -out srv/cert.pem -days 2 -nodes \
+            -subj '/CN=localhost' 2>/dev/null
+          openssl x509 -in srv/cert.pem -outform DER | openssl dgst -sha256 | awk '{print $2}' > srv/cert.sha256
+          for i in $(seq 0 59); do head -c 607232 /dev/urandom > "srv/frames/$(printf '%03d' "$i").htj2k"; done
+          echo '{"frameCount": 60}' > srv/m.json
+          target/debug/pack-series --metadata srv/m.json --frames srv/frames --output srv/cell.sbnd > /dev/null
+          sha256sum srv/cell.sbnd | tee out/series.sha256
+          echo "{\"wt_url\": \"https://10.0.2.2:4434/\", \"cert_sha256\": \"$(cat srv/cert.sha256)\"}" > out/transport.json
+          nohup target/release/series-server --port 4434 --bind 127.0.0.1 --raw-quic --allow-origin http://localhost:8792 \
+            --series srv/cell.sbnd --cert-pem srv/cert.pem --key-pem srv/key.pem > out/server.log 2>&1 &
+          nohup python3 server/dev-server.py --port 8792 --transport out/transport.json > out/dev-server.log 2>&1 &
+          sleep 5 && tail -3 out/server.log && pgrep -f series-server
+          git log -1 --format='page, client and server at %H' | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The emulator's networks as the phone's
+        run: |
+          N=cell/lab/session-survival/emulator_networks.py
+          adb install -r SystemWebView.apk
+          adb shell cmd webviewupdate set-webview-implementation com.android.webview
+          adb shell dumpsys webviewupdate | grep -i "current webview package" | tee out/webview.txt
+          grep -q "(com.android.webview" out/webview.txt || { echo "the snapshot is not the provider"; exit 1; }
+          adb install -r probe.apk
+          adb push switch-client /data/local/tmp/switch-client && adb shell chmod 755 /data/local/tmp/switch-client
+          adb shell getprop ro.build.fingerprint | tee out/emulator.txt
+          python3 $N networks | tee out/networks.json
+          adb shell settings put global mobile_data_always_on 0
+          for pkg in com.google.android.googlequicksearchbox $(python3 $N holders); do
+            echo "$pkg: $(adb shell pm disable-user --user 0 "$pkg" 2>&1 | tr -d '\r')" | tee -a out/cellular-holders.txt
+          done
+          python3 $N switch --cycles 3 | tee out/default-switch.jsonl
+          adb reverse tcp:8792 tcp:8792
+          adb shell am start -W -n "$APP" -a android.intent.action.VIEW -d about:blank > /dev/null
+          for _ in $(seq 30); do adb shell pidof "${APP%%/*}" > /dev/null && break; sleep 1; done
+      - name: The cell
+        run: |
+          N=cell/lab/session-survival/emulator_networks.py
+          nohup python3 $N watch > out/watch.jsonl 2>&1 &
+          python3 lab/native-gain/native_gain.py run --cell cell --out out --app "$APP" --base http://localhost:8792 \
+            --url https://10.0.2.2:4434/ --cert-sha256 "$(cat srv/cert.sha256)" --rounds "$ROUNDS" --seed "$SEED"
+          python3 lab/native-gain/native_gain.py read out | tee out/read.jsonl
+      - if: always()
+        run: |
+          pkill -f series-server || true
+          adb shell cmd wifi set-wifi-enabled enabled || true
+          timeout 60 adb logcat -d -b crash > out/logcat-crash.txt 2>&1 || true
+          timeout 60 adb logcat -d > out/logcat.txt 2>&1 || true
+          cp emulator.log chromium.sha256 probe.sha256 switch-client.sha256 out/ 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-gain-android
+          path: out/
