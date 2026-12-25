@@ -1,0 +1,3 @@
+cargo test --release -p series-server (product): ok, lib 181 passed
+cargo test --release -p series-server --features series-server/lab-levers: ok, lib 209 passed, bin 8, all suites ok
+at claude/list-unheld-trial ce02abf54, 2026-12-25
