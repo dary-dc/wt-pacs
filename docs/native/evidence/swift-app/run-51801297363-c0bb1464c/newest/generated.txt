@@ -1,0 +1,5 @@
+  812 /tmp/compose/uniffi/compose_app_core.swift
+  615 /tmp/compose/uniffi/compose_app_coreFFI.h
+    6 /tmp/compose/uniffi/compose_app_coreFFI.modulemap
+  331 lab/compose-app/app/build/bin/iosSimulatorArm64/releaseFramework/ComposeApp.framework/Headers/ComposeApp.h
+ 1764 total

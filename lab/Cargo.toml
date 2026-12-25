@@ -12,6 +12,7 @@ members = [
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
+    "swift-app/core",
     "flutter-app/core",
     "plan-parity",
 ]
