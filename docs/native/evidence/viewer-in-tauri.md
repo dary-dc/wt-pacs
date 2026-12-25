@@ -295,6 +295,30 @@ product's page needs no change, and Tauri's Android arm is level with the plain 
 of its own (§Which shell leads). If the page stalls under either other arm, the fix is the product's, named from
 `pending`. **Limits:** §Limits; behaviour only, no time from the emulator quoted; one series.
 
+**Results, 2026-12-25** (*measured*, behaviour only; run 51718621527 at `c1926eb45`, the protocol at `5687b66b2`; rows
+and the trace in [`viewer-in-tauri/start-51718621527-c1926eb45/`](viewer-in-tauri/start-51718621527-c1926eb45/); the
+same emulator, stock 133.0.6943.137 and snapshot 1779747). **As predicted, every part.**
+
+| arm | stock 133 | snapshot | stalls |
+| --- | --- | --- | --- |
+| localhost-serial (tiny_http, 2.4.0's loop) | 30 visits: round 4's return, round 7's first and second | 15 visits, then stopped: rounds 3, 4 and 5's first | 6 of 45 |
+| localhost-own (a thread per connection) | 30 visits | 30 visits | 0 of 60 |
+| the plain shell | 30 visits | 30 visits | 0 of 60 |
+
+In each of the 6 stalls, `pending` names 1 or 2 of the page's own modules (`dial-link.js` with or without
+`screen.js` 4 times, `telemetry.js` once, `consumer.js` once on a return: 9 files), the plugin never logged them
+`asked` (each of the 99 other Tauri processes asked all of them and then `view-worker.js`), and the device held, for
+each of the 9, one connection whose server end had 723 to 729 bytes unread in its receive queue (a GET's size) and
+nothing unread on the WebView's end. So the WebView sent each request and tiny_http never read it: the stall is
+tiny_http's pool, inside Tauri's localhost plugin, and not the page. Every visit that loaded passed what the
+serial arm's loaded visits pass (`verdict.py` on the rows: first frame, jump, scroll and the return's frame for both
+Tauri arms). The plugin's test passed on the runner (the job's step *The localhost plugin's own test*). The stop rule's
+count read only check visits, so stock's serial arm ran its 30 with 3 stalls, the third a return's; no visit was dropped
+by it (`interleave.sh` now counts a return's too, not run). **Fixture limits:** the plain shell's return visit asked
+`?fill=0`, which this release refuses: its 20 returns loaded and refused at `viewer.js`'s start (so its module graph
+finished, which is what is counted here) and drove no step; its return page is now `?preset=on-demand` as Tauri's, not
+run. Scope: one emulator, two WebViews, one series, behaviour only; no time from it is a phone's.
+
 ## Count (derived, by hand, 2026-12-24)
 
 Non-blank lines that are not comments, beside the shared page, relay and driver.
@@ -313,33 +337,37 @@ chain more (Rust's mobile targets, the Tauri command, Gradle 9 or xcodegen).
 ## Which shell leads (derived, 2026-12-25)
 
 **iOS: level.** Tauri's scheme and the plain WKWebView shell give the same cells; Tauri's app code there is its shared
-Rust and configuration, the plain shell's about 50 lines of Swift. **Android: open, on behaviour.**
-Tauri needs its localhost plugin (its own protocol does not start the decoders, as predicted), and with it 10 of 97
-visits never loaded across three runs, on both WebViews; the plain shell's server: none of its 9 on each. The plugin's
-writes are cleared (§The plugin answering each request on its own thread): the page stops asking, so the plain shell may
-not be free of it at a count its 9 visits cannot show. The row appended for the page's start decides it. On app code Tauri needs about
-half. If the stall is the page's, the two are level on Android too, and what separates them is the QUIC part's
-language, `quic.md` §5 item 1, the owner's open decision: the Rust core on both phones would sit in Tauri's own process
-with no binding, while the plain shells need one binding per system (UniFFI or JNI and Swift); a native part in each
-system's own language favours the plain shells, which then need no Rust at all. Scope: §Results', §Rerun's and the threaded plugin's run.
+Rust and configuration, the plain shell's about 50 lines of Swift. **Android: level on behaviour, once Tauri's page
+server is replaced.** Tauri needs a local server for the page (its own protocol does not start the decoders, as
+predicted); its localhost plugin's server, tiny_http 0.12, leaves a connection unread when the WebView opens more at once
+than its pool has idle threads, so about 1 load in 8 never finished (16 of 142 across four runs). With the plugin's
+copy serving a thread per connection instead, 0 of 60, as the plain shell's 0 of 60 (§Where the start stops). The page
+needs no change. That copy is lab code: shipping Tauri on Android means owning that server (about 40 lines of Rust
+here) or getting the fix into the plugin. On app code Tauri needs about half. What separates them is then the QUIC
+part's language, `quic.md` §5 item 1, the owner's open decision: the Rust core on both phones would sit in Tauri's own
+process with no binding, while the plain shells need one binding per system (UniFFI or JNI and Swift); a native part in
+each system's own language favours the plain shells, which then need no Rust at all. Scope: the four Android runs here.
 
 ## In plain words, for the owner
 
 We built the viewer into a Tauri app, the cross-platform framework, and ran it through exactly the tests the two plain
 apps passed. On iPhones (simulated) it behaves exactly like the plain app. On Android (emulated), Tauri's normal way of
-loading pages breaks our decoders, as we expected, so the page has to come from Tauri's small built-in web server. That
-works too, isolated where the phone's web view allows it, except that about one load in ten never finished. We
-suspected Tauri's little server, which answers one request at a time, and tried a version that answers each request on
-its own: it stalled just as often, and a trace of every answer shows the server sent everything the page asked for. The
-page itself stops asking, right after it has fetched the image decoders and before it starts drawing. So the fault is
-most likely in our page's start on Android's web view, not in Tauri, and it may hit the plain Android app too; it ran
-too few loads to show it. A new row finds where the page stops and fixes it. Tauri needs about half the app code of the two
-plain apps, in Rust instead of Swift and Kotlin. Which one to pick mostly depends on your choice of language for the
-network part on phones: Rust favours Tauri, and each system's own language favours the plain apps. Nothing here ran on
-a real phone, and no time from it is a phone's.
+loading pages breaks our decoders, as we expected, so the page has to come from a small web server inside the app.
+Tauri's ready-made one has a fault: when the web view opens several connections at the same moment, as it does at the
+page's start, it can leave one of them unanswered forever, so about one load in eight froze. We found this by checking,
+at each frozen load, which files the page was still waiting for and what the phone's network layer was holding: the
+requests had arrived and the server never read them. A replacement server, about 40 lines that give each connection its
+own thread as our plain Android app does, never froze in 60 loads, and neither did the plain app in 60. So our page is
+fine and needs no change; Tauri works on Android if we own that small server or the plugin is fixed. Tauri needs about
+half the app code of the two plain apps, in Rust instead of Swift and Kotlin. Which one to pick mostly depends on your
+choice of language for the network part on phones: Rust favours Tauri, and each system's own language favours the plain
+apps. Nothing here ran on a real phone, and no time from it is a phone's.
 
 ## Sources
 
 * **P1, P2, P4, Q1**: as the survey's page names them (ledger `9dddac821`, `docs/queue/APP-SHELL-PHONE-FIRST/page.md` §Sources).
 * wry `0.58.2`, `src/android/kotlin/WryActivity.kt`: `open fun onWebViewCreate(webView: WebView) { }`, called at the end
   of `setWebView`; `src/android/main_pipe.rs`: `"setWebView"` called before `load_url(&mut self.env, &webview, &url, headers, true)`.
+* tiny_http `0.12.0` (crates.io, the version `lab/viewer-tauri/Cargo.lock` pins; read 2026-12-25 by this session),
+  `src/util/task_pool.rs` `TaskPool::spawn`, quoted in §Where the start stops; `MIN_THREADS`: `static MIN_THREADS: usize = 4;`;
+  `src/lib.rs`, the accept loop: `tasks_pool.spawn(Box::new(move || { ... for rq in client { messages.push(rq.into()); } ...`.

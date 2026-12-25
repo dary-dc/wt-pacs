@@ -14,7 +14,8 @@ stalls() {
   [[ -f $OUT/rows.jsonl ]] || { echo 0; return; }
   python3 -I -c 'import json, sys
 rows = [json.loads(l) for l in open(sys.argv[1])]
-print(sum(r["runtime"] == sys.argv[2] and isinstance(r["result"], dict) and "timeout" in r["result"] for r in rows))' "$OUT/rows.jsonl" "$1"
+timed_out = lambda x: isinstance(x, dict) and ("timeout" in x or timed_out(x.get("before")))
+print(sum(r["runtime"] == sys.argv[2] and timed_out(r["result"]) for r in rows))' "$OUT/rows.jsonl" "$1"
 }
 runtime() { [[ $1 == shell ]] && echo "$LABEL" || echo "$LABEL tauri-$1"; }
 order() { python3 -I -c 'import random, sys; r = random.Random(f"{sys.argv[1]}-{sys.argv[2]}-{sys.argv[3]}"); a = sys.argv[4:]; r.shuffle(a); print(*a)' "${SEED:-1225}" "$LABEL" "$@"; }

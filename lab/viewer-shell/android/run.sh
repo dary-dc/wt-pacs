@@ -101,6 +101,6 @@ for round in ${ROUND:-$(seq "$ROUNDS")}; do
   visit "$round" first check "$CHECK"
   visit "$round" again check "$CHECK"
   adb shell pm clear "$PKG" >/dev/null
-  visit "$round" return return "/client/viewer/index.html?fill=0"
+  visit "$round" return return "/client/viewer/index.html?preset=on-demand"
   [[ $LINK == ws ]] || change "$round"
 done
