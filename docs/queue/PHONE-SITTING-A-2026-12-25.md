@@ -9,6 +9,10 @@ kit. Data only: nothing decided here, no other row's state changed. No host name
 
 ## Resume
 
+2026-12-25 20:33 UTC: next visit is B1 + B2 + W3 on the server image of `f238db911` (named by the coordinator, its jobs still running; the owner's time is
+asked by the coordinator). Read before it, nothing run: `lab/phone/viewer_cells.py` at `f238db911` names `com.android.chrome` (l. 39) and forwards
+the plain DevTools socket, so on this phone it would drive the owner's everyday Chrome; `claude/phone-chrome-by-package-fix` `0863c6284` (reviewed, no
+blocker) takes the browser by name and is not in `f238db911`. Open, asked of the coordinator: the driver's commit, the browser, B2's app kit.
 2026-12-25 20:30 UTC: A3 done with the rebuilt kit (§A3, the second visit): sitting A is finished but for W3, which goes with B1's visit. The phone
 is given back, its lab apps out and its settings restored; Chrome Beta stays on it.
 2026-12-25 19:14 UTC: A4's rerun done (§A4, the rerun); the phone given back, its lab apps out and its settings restored. Left of sitting A: A3, from round 1,
