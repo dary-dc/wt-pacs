@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 00:02 UTC
-heartbeat: 2026-12-25 00:11 UTC
+heartbeat: 2026-12-25 00:12 UTC
 by: PA7m4rfu
 outputs: (none yet)
 
 ## Resume
 
+2026-12-25 00:12 UTC: waiting on run 51691446433 (series job) and gate 51691853896; nothing new pushed
 2026-12-25 00:11 UTC: 9ae5ad959 line doc; a63cd5f80 (this branch merged onto release-v0) pushed to claude/release-app-shell-phone-cell for CI's gate; APP-SHELL-WEBSOCKET-FALLBACK + review appended (ledger ce9d8b665). Waiting on run 51691446433 and the gate; then fill dry-run sections, result, done
 2026-12-25 00:09 UTC: a4fd4032a: B2 recompute (K÷C 1.90 × 1.71–2.05), M2 table (plan's 2.5 ×), A5 section (code: shell has no fallback); ledger 638cc5323: plan §A corrected to the laptop (M1). Waiting on run 51691446433 (dry run rerun + A5 on emulator); then fill PENDING in viewer-in-app-shell.md, dry-run sections, append fallback-shell row, line doc, done
 2026-12-25 00:07 UTC: 491c1ff2a: A5 commands (udp_dropped.sh, run.sh VISITS=first) + A5 dry run step in app-shell-phone-cell.yml; CI run on it pending. Next: M2 table, M1 plan correction, B2 recompute on page; then read the run's dry-run artifact
