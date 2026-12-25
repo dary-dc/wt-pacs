@@ -132,6 +132,7 @@ they start with `../`.
 | Once two steps agree, the memory window runs three ahead of the reader for each one behind, kept through a stop and a one-step turn, the held groups first after a one-step turn, a jump asked around the new frame at once (*built*; *measured*: a tie or better on every leg it changes, up to 8 % less wait back over the frames kept and 10–15 % fewer bytes at G 1; one forward leg at G 8, where both builds ask the same frames, past its rule by 0.3 %, decided a tie: both builds ask the same frames there; one DBT volume, one emulated link, software decode). Under windows of 4 to 32 frames *nearby* holds the order's frames at every gesture and sends each frame once, the exact series over a link slower than the steps included; a want held by a re-dial is set before it, in its place among the acks (*measured* 2026-12-24, one 64-frame cine, G 8 and G 1, loopback and one emulated link, headless Chromium; the re-dial in the Node harness only; [`evidence/nearby-small-window.md`](evidence/nearby-small-window.md)) | 2026-12-18, the owner | [`evidence/ask-model.md`](evidence/ask-model.md) §15 |
 | On Apple devices the two latest major versions are assumed: iOS and iPadOS 26 and 27 now; 26.0 to 26.3 lack WebTransport and get the WebSocket client unless the link names another (Chromium, not Safari); macOS's reading open | 2026-12-23 | [`../CLIENTS.md`](../CLIENTS.md) §Apple versions the product assumes |
 | A fill's next run is issued when the run's last owed frame lands, not its frame `to`: a run's frames land in any order, and a run from a frame in flight sends it twice (*built*, draft PR 774; *the rule*, the fix alone on the trial's downloader, measured on an LTE stand-in: a frame written twice in 0 of 12 visits against 10 of 12, the refill end −143 ms [−220, −100], bytes 1.002× sent for each byte needed against 1.050×) | 2026-12-23 | [`next-run-after-its-frames.md`](evidence/next-run-after-its-frames.md) |
+| A dial issues the run wanted during it once, not once for each command that waited on it (*built*, draft PR 822; measured, the downloader driven after an ask, 20 Mbit/s and 60 ms: a frame read twice in 0 of 4 tries against 4 of 4, bytes 1.06× read for each byte needed against 1.29×, the rest frames of a run the reader left) | 2026-12-24 | [`a-run-waiting-on-a-dial.md`](evidence/a-run-waiting-on-a-dial.md) |
 
 ## Known limits
 
@@ -179,6 +180,8 @@ warning in any browser (*sources*); *measured* in one container on `dbts_b_max` 
 the window, a cine 130–330 more, and a tab short of memory is killed with nothing seen first (33 of 33); a window past 9 frames
 bought only near returns. *Recommended, provisional:* keep the constant, add the report's memory fields, decide the class on
 the phone check ([`memory-window-by-device.md`](evidence/memory-window-by-device.md) §6, §7).
+In an app shell, the page could take its window's bytes from its host, which reads the device: Android and the desktops, not
+iOS (*theory*, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md) §4).
 
 **One downloader or two** (the owner, 2026-12-22). Today an optimal-quality series and its exact series each have a
 downloader and a session, because the wire names one series a session. Options: one worker holding both sessions, one
