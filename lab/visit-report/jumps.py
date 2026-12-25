@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """lab/visit-report/jumps.py visits-*.log ...: of each visit's steps (schema 7 on), how many found their frame not held, in
-the opening fill or after it, and the same of its jumps, one TSV row a visit and a summary.
+the opening fill or after it, and the same of its jumps (any step of more than one frame, a fast wheel or slider step and a
+wrap from last to first included), one TSV row a visit and a summary.
 docs/adr/telemetry-in-production.md §8, `steps`"""
 import statistics
 import sys
