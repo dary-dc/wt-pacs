@@ -5,7 +5,7 @@ name: page-through-our-proxy
 on:
   push:
     branches: [claude/page-through-our-proxy]
-    paths: [lab/page-relay/**, lab/page-through-our-proxy/**, .github/workflows/page-through-our-proxy.yml]
+    paths: [lab/page-relay/**, lab/page-through-our-proxy/**, '!lab/page-through-our-proxy/rows/**', .github/workflows/page-through-our-proxy.yml]
 
 permissions:
   contents: read

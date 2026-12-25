@@ -83,19 +83,33 @@ counts() {
     "$(grep -c 'session path' "$OUT/series-server.log" || true)"
 }
 
-python3 "$HERE/visit.py" plan --seed "$SEED" --rounds "${ROUNDS:-3}" | grep '"visit": "open"' > "$OUT/plan.jsonl"
+root=$(xcrun simctl list runtimes -j | python3 -I -c 'import json, sys; r = sys.argv[1]
+print(next(x["runtimeRoot"] for x in json.load(sys.stdin)["runtimes"] if x["identifier"].endswith(r)))' "$RUNTIME")
+echo "WebKit $(plutil -extract CFBundleVersion raw "$root/System/Library/Frameworks/WebKit.framework/Info.plist")" | tee "$OUT/versions.txt"
+# proxied-ws: the page told to take its WebSocket (`?client=ws`), since iOS's WebTransport may go round the proxy (§Results).
+python3 -I - "$SEED" "${ROUNDS:-3}" > "$OUT/plan.jsonl" <<'PY'
+import json, random, sys
+seed, rounds = sys.argv[1], int(sys.argv[2])
+for r in range(rounds):
+    units = [{"round": r, "arm": a, "visit": "open", "mutant": None} for a in ("direct", "proxied", "proxied-ws")]
+    random.Random(f"{seed}:{r}").shuffle(units)
+    print(*map(json.dumps, units), sep="\n")
+for m in ("alter", "unused"):
+    print(json.dumps({"round": rounds, "arm": "proxied-ws", "visit": "open", "mutant": m}))
+PY
 k=0
 while read -r -u 3 unit; do
   k=$((k + 1))
   read -r arm mutant < <(python3 -c 'import json,sys; u=json.loads(sys.argv[1]); print(u["arm"], u["mutant"] or "-")' "$unit")
   phone_end $([[ $mutant == alter ]] && echo "--alter-byte 100000")
   proxy=()
-  [[ $arm == proxied && $mutant != unused ]] && proxy=(--proxy 127.0.0.1:8118)
+  [[ $arm == proxied* && $mutant != unused ]] && proxy=(--proxy 127.0.0.1:8118)
+  query=preset=nearby$([[ $arm == proxied-ws ]] && echo "&client=ws")
   before=$(counts)
   result="$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)/Documents/result.json"
   rm -f "$result"
   echo "unit $k: $unit"
-  xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" --url "https://$HOST:8443/?preset=nearby" \
+  xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" --url "https://$HOST:8443/?$query" \
     --token "$k" --seconds 240 ${proxy[@]+"${proxy[@]}"} > /dev/null
   for _ in $(seq 300); do [[ -s $result ]] && break; sleep 1; done
   sleep 5
@@ -116,7 +130,7 @@ row = {**unit, "system": "ios", "native": native, "server": server, "checks": {
     "first_picture": bool(re.match(r"^1 / \d+$", (native.get("page") or {}).get("number") or "")) or r > 0,
     "exact_all": r > 0 and e == r and ne == 0 and nd == 0, "no_error": "error: " not in status and "loadError" not in native,
     "fill_ended": bool(re.search(r"· fill \d+ ms", status)),
-    "through_relay": through if unit["arm"] == "proxied" else not through}}
+    "through_relay": through if unit["arm"].startswith("proxied") else not through}}
 print(json.dumps(row))
 PY
   tail -1 "$OUT/rows.jsonl" | cut -c1-400
