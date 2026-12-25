@@ -34,7 +34,7 @@ echo "{\"frameCount\": $i}" > "$T/meta.json"
 SRV=$((36000 + RANDOM % 2000)) IN=$((34000 + RANDOM % 2000))
 ARMS=$(cd "$ARMS_DIR" && ls series-server-* | sed 's/^series-server-//')
 for round in $(seq 1 "$ROUNDS"); do
-  for arm in $(python3 -c "import random,sys; a=sys.argv[2:]; random.Random(int(sys.argv[1])).shuffle(a); print(*a)" "$SEED$round" $ARMS); do
+  for arm in $(python3 -c "import random,sys; a=sys.argv[2:]; random.Random(sys.argv[1]).shuffle(a); print(*a)" "$SEED$round" $ARMS); do
     : > "$T/server.log"
     "$ARMS_DIR/series-server-$arm" --port "$SRV" --series "$T/series.sbnd" --raw-quic \
       --cert-pem "$T/cert.pem" --key-pem "$T/key.pem" > "$T/server.log" 2>&1 &
@@ -45,7 +45,7 @@ for round in $(seq 1 "$ROUNDS"); do
     RELAY_PID=$!
     for _ in $(seq 50); do grep -q READY "$T/relay.log" && break; sleep 0.1; done
     CELLS=$(for c in new used crowded; do for f in 0 1 2; do echo "$c:$f"; done; done)
-    for cf in $(python3 -c "import random,sys; a=sys.argv[2:]; random.Random(int(sys.argv[1])).shuffle(a); print(*a)" "$SEED$round$arm" $CELLS); do
+    for cf in $(python3 -c "import random,sys; a=sys.argv[2:]; random.Random(sys.argv[1]).shuffle(a); print(*a)" "$SEED$round$arm" $CELLS); do
       line=$("$PROBE" --url "https://127.0.0.1:$IN/" --cert-sha256 "$HASH" --rtt-ms "$RTT" \
         --cell "${cf%%:*}" --frame "${cf#*:}" 2>&1) || line="{\"failed\": $(python3 -c 'import json,sys; print(json.dumps(sys.argv[1][:300]))' "$line"), \"cell\": \"${cf%%:*}\", \"frame\": ${cf#*:}}"
       python3 -c "import json,sys; r=json.loads(sys.argv[1]); r.update(arm=sys.argv[2], round=int(sys.argv[3])); print(json.dumps(r))" \
