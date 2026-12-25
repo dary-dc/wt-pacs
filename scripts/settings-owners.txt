@@ -15,3 +15,13 @@ threads SIMPLIFY-NOW
 --send-window-bytes LAB-FLAGS-OWNED
 --send-window-follows-cwnd LAB-FLAGS-OWNED
 --raw-quic LAB-FLAGS-OWNED
+--force-pool-reads LAB-FLAGS-OWNED
+WTPACS_READ_PATH LAB-FLAGS-OWNED
+decodeFirst UNCALLED-CODE
+decoderWorker UNCALLED-CODE
+networkChange UNCALLED-CODE
+readMin UNCALLED-CODE
+recycleAtBytes UNCALLED-CODE
+refuseWebCodecs UNCALLED-CODE
+startOnNeed UNCALLED-CODE
+transportFileOnFailure UNCALLED-CODE

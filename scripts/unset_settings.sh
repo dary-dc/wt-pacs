@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Every server flag, and every client option read with a fallback, is set by the product or the deploy, or is owned in
-# scripts/settings-owners.txt by an operator page or a live queue row; anything else is reachable and set by nobody.
+# Every server flag and environment setting, and every client option read, is set by the product or the deploy, or is
+# owned in scripts/settings-owners.txt by an operator page or a live queue row; anything else is reachable and set by nobody.
 # docs/what-the-product-runs.md §Guard
 #   scripts/unset_settings.sh    exit 1 naming each setting nobody sets
 set -euo pipefail
@@ -11,7 +11,8 @@ LEDGER=${LEDGER:-origin/claude/work-ledger}
 product_files() {
   git ls-files client deploy scripts server/scripts server/dev-server.py \
     | grep -v -e '\.md$' -e '^client/native/' -e '^client/contract/' -e '/test/' -e '\.test\.mjs$' -e '_test\.\(py\|sh\)$' \
-      -e 'check' -e "^scripts/unset_settings" -e '/built/' -e '^client/.*\.mjs$'
+      -e 'check' -e '^scripts/unset_settings' -e '^scripts/settings-owners' -e '/built/' -e '^client/.*\.mjs$' \
+      -e '^scripts/\(perf_\|pgo_build\|wtcompat\|quic_peek\|stacks_end_to_end\)'
 }
 flags() {
   git ls-files server/src | grep '\.rs$' | xargs awk '
@@ -21,8 +22,14 @@ flags() {
     want && !/^[[:space:]]*(\/\/|#)/ { want = 0 }' | sort -u
 }
 options() {
-  product_files | grep -E '^client/.*\.(js|mjs|ts)$' | xargs grep -ohE '\b(d|opts|o|cfg|options)\.[a-zA-Z]+ \?\?' \
+  product_files | grep -E '^client/.*\.(js|mjs|ts)$' | xargs grep -ohE '\b(d|opts|o|cfg|options)\.[a-zA-Z]+ \?\?|\bcfg\.[a-zA-Z]+' \
     | sed -E 's/^[a-z]+\.//; s/ \?\?$//' | sort -u
+}
+envs() {  # read in the default build: a file under #[cfg(feature …)] left out
+  local gated
+  gated=$(git grep -h -A1 '#\[cfg(feature' -- server/src | grep -oE 'mod [a-z_]+;' | sed -E 's/mod |;//g' | paste -sd'|')
+  git ls-files server/src | grep '\.rs$' | grep -vE "/(${gated:-^})\.rs$" | xargs grep -ohE 'env::var\("[A-Z_]+"\)' \
+    | grep -oE '"[A-Z_]+"' | tr -d '"' | sort -u
 }
 live_row() {
   git rev-parse -q --verify "$LEDGER" >/dev/null || return 0
@@ -38,14 +45,20 @@ owned() {
 }
 
 files=$(product_files)
+# A table of keys (consumer.js's PRODUCT_KEYS, LAB_KEYS) names an option and sets none.
+sets() { awk '/^export const [A-Z_]+_KEYS = \{/ { skip = 1 } !skip { print } skip && /^\};/ { skip = 0 }' $files; }
 bad=0
 for f in $(flags); do
   # shellcheck disable=SC2086
   grep -qe "--$f\b" $files || owned "--$f" || { echo "server flag --$f: set by no product file, deploy file or owner"; bad=1; }
 done
+for v in $(envs); do
+  # shellcheck disable=SC2086
+  grep -qE "\b$v(=|:)" $files || owned "$v" || { echo "server environment $v: set by no product file, deploy file or owner"; bad=1; }
+done
 for o in $(options); do
   # shellcheck disable=SC2086
-  grep -hE "\b$o *:" $files | grep -vqE "\b(d|opts|o|cfg|options)\.$o \?\?" || owned "$o" \
-    || { echo "client option $o: read with a fallback, set by no product file or owner"; bad=1; }
+  sets | grep -E "\b$o *:" | grep -vE "\b$o *: *undefined|(readonly|private|public) +$o *:" | grep -vqE "\b(d|opts|o|cfg|options)\.$o \?\?" || owned "$o" \
+    || { echo "client option $o: read, set by no product file or owner"; bad=1; }
 done
 exit $bad
