@@ -1092,6 +1092,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | OPEN-PRS-NOTHING-LOST-3 (the coordinating session, 12-25: the same, PRs below 400) | 12-25 06:20 | WEEK-RESET done | `docs/queue/OPEN-PRS-NOTHING-LOST-3/table.md` on this branch | 12-31 12:00 |
 | CODE-NOT-RUN-IS-TESTED (the coordinating session, 12-25: the product lines no reader's run reached: does a test reach each) | 12-25 06:20 | WEEK-RESET done, CODE-THE-PRODUCT-RUNS-REVIEW done, CODE-THE-PRODUCT-RUNS-FIX done (added by CODE-THE-PRODUCT-RUNS-REVIEW, 12-25: B1) | `claude/code-not-run-is-tested` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
 | CODE-NOT-RUN-IS-TESTED-REVIEW | 12-25 06:20 | CODE-NOT-RUN-IS-TESTED done | blind, §Reviews; not merged | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN (appended by CODE-NOT-RUN-IS-TESTED, 12-25: what the page shows when something fails is in no test) | 12-25 16:20 | — | `claude/page-failures-shown` from `claude/release-v0`, a draft PR into it | 12-31 12:00 |
+| PAGE-FAILURES-SHOWN-REVIEW | 12-25 16:20 | PAGE-FAILURES-SHOWN done | blind, §Reviews; not merged | 12-31 12:00 |
 | APP-DOCS-GATHER (the app-routes session, 12-25: the app's pages have never reached the release) | 12-25 13:30 | — | `claude/app-docs-gather` from `claude/release-v0`: the reviewed app branches in one; a draft PR into it | 12-28 12:00 |
 | APP-DOCS-GATHER-REVIEW | 12-25 13:30 | APP-DOCS-GATHER done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-28 20:00 |
 | ARM-DECODE-SIMD (the app-routes session, 12-25: exact decoding in an app with no web page, on Arm) | 12-25 13:30 | — | `claude/arm-decode-simd` from `claude/release-v0`; a CI job on Arm Linux and Apple silicon and one evidence page; a draft PR into it | 12-28 20:00 |
@@ -8478,6 +8480,23 @@ As OPEN-PRS-NOTHING-LOST-1, for the open PRs below 400; most were absorbed by th
 ### CODE-NOT-RUN-IS-TESTED-REVIEW
 
 As §Reviews; also rerun the coverage and mutate three of the tests.
+
+### PAGE-FAILURES-SHOWN (appended by CODE-NOT-RUN-IS-TESTED, 2026-12-25)
+
+*Plan, simplest first.* `docs/what-the-tests-reach.md` (PR 876) §Results, *Page*: 16 functions a reader meets when
+something fails are run by no test and no visit (`docs/what-the-tests-reach/page-reached-by-nothing.tsv`, the rows marked
+*reader-met, owed*). (1) The five in the downloader and `cache.js` (`downloader.js:888` and `r.onerror`, the cache or
+IndexedDB refused; `unkeep`, `uncached` under *wider*; `cache.js:79`) by `downloader.test.mjs`'s existing fakes, one test
+each, as `decodersThatNeverComeUpFailTheStart` does. (2) The eleven in the page and its workers (`viewer.js` `failed`,
+`withheld`, `waiting`, `unshown`, `:63`, `:110`; `paint-worker.js:215`; `view-worker.js` `lost`, `onError`; `head.js:39–40`)
+by the viewer's browser check, made to fail through what `run_check.sh` already serves: an unknown series, a crafted
+frame the server serves and the decoder refuses, `WEBGL_lose_context` from the check, a transport file that fails to load.
+A block that takes a new lever in the product is not tested: it gets its reason and a what-stays line instead. Checked by
+PR 858's V8 tool on the check (each block now run) and a mutant per test. No new test lever in the product.
+
+### PAGE-FAILURES-SHOWN-REVIEW
+
+As §Reviews; also mutate three of the tests and say whether each failure the page shows reads right to a reader.
 
 ### RELEASE-GATHER-8 (appended by OPEN-PRS-NOTHING-LOST-1, 2026-12-25)
 

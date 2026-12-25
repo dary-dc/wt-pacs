@@ -308,6 +308,27 @@ and in the future keep experimenting with it" (you, 11-15). The new native part 
 **44. Two ingests: the Python one and the Rust one** (`ingest/`). **Already decided** for now: "the **Rust** ingest is to be
 the product's one, later (item 1: nothing removed now, ingest is not a priority)" (you, 12-22).
 
+## G. Failures no test reaches and no lever can (CODE-NOT-RUN-IS-TESTED, 2026-12-25)
+
+Each a block a reader can meet that neither a visit nor a test runs, and that the store's or the transport's test levers
+cannot reach (`docs/what-the-tests-reach.md`, PR 876). Nothing here is a second way: the choice is between a new test
+lever in the product, a lab run on a real disk, or leaving it proved by reading.
+
+**45. A slow disk's real miss** (`frame_store.rs:108`, `:196`: RWF_NOWAIT answering EAGAIN part-way and at the probe).
+Only a real page-cache miss makes it; eviction is not a lever (CLAUDE.md); `force_short_reads` stands in and is tested.
+*Recommended:* leave it so, covered by the stand-in. **Yours to decide.**
+
+**46. A failing device's own error** (`frame_store.rs:149`, a real read error's message; `uring_reader.rs:74`, an io_uring
+completion carrying an errno; `read_path.rs:384`, a failed read still owned by the slot it must reuse, *not settled*).
+*Options:* a fault lever on the ring (a new lever in the product), or a lab run on a failing block device (dm-error).
+*Recommended:* the lab run, once, for `read_path.rs:384` alone. **Yours to decide.**
+
+**47. A WebSocket Close read while a socket write fails** (`websocket.rs:293–294`, a lost link). Nothing orders the two in
+a test. *Recommended:* leave it proved by reading; the close-mid-fill test takes the other branch. **Yours to decide.**
+
+**48. A dead check in the bundle reader** (`format.rs:104`: `prefix_len` is handed a whole header always, so "bundle too
+small" never fires; a short file fails at its read, now tested). *Recommended:* remove the check. **Yours to decide.**
+
 ## Not listed, and why
 
 Removed already (21 of the census's 54, each with its commit there); the census's *keep by function* rows that are one path
