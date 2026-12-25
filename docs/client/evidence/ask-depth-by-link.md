@@ -282,7 +282,7 @@ every arm.
 *Calibration (not counted):* one visit each of F2 and F1, r40 `SCROLL-JUMP`: both ran, depth 4 before and 2 at the end
 (F1's `Tf` under 0.86 s); the jump 2 580 and 3 317 ms. Rows not kept.
 
-### Results (2026-12-25, counted): the floor is 2
+### Results (2026-12-25, counted): ~~the floor is 2~~ not settled, the floor stays 4 (corrected below, §Rerun: the two margins)
 
 96 visits at the rig `b07970606` (rows from `5905eb1c2`), F4, F2, F1 interleaved, 4 rounds, two links, four cells; none
 failed, none `VOID`, so the medians over all rows and over the non-`VOID` ones are the same. Host as above; times between
@@ -303,7 +303,8 @@ arms on this machine only. Wait: JUMP and SCROLL-JUMP the jump, RETURN and SCROL
 Rows: `lab/want-message/rows/ask-floor.jsonl` on `claude/ask-depth-below-four-metrics`; `summary.py` prints the table's
 medians. The depth before every gesture read 4 in every arm.
 
-**By the pre-registered rule: the floor is 2.** F2 survives every rule-out: no slowest step at r40 over F4's, no `x taken`
+~~**By the pre-registered rule: the floor is 2.**~~ *Corrected 2026-12-25 (its review's B1; the rerun below):* the rule's two
+margins for F2 rest on four rounds that settle neither, and twelve do not settle them either: the floor stays 4. F2 survives every rule-out: no slowest step at r40 over F4's, no `x taken`
 over F4's, no wait over 1.10 of F4's (the closest r150 SCROLL, 1.087); and its r150 SCROLL-JUMP is 0.857 of F4's. F1 is
 ruled out twice: r40 JUMP at 1.113 of F4's (wait and slowest step), and r40 SCROLL-JUMP's `x taken` at 1.266 against 1.170.
 *How settled (measured, per visit):* r150 SCROLL-JUMP F2 3 360–3 778 ms against F4 3 911–5 526, no overlap, but the
@@ -327,7 +328,7 @@ gave 1.08 there too.
 F2, as rerun 2's: the floor does not reach small frames, where the formula is over 4. F2's visit is the only non-`VOID`
 one.
 
-**Verdict, scope: this rig, 16×16 stand-in frames at `dbts_b1`'s 2.08–2.20 MB, links r40 and r150 at 20 Mbit/s with a
+*Withdrawn 2026-12-25 for the rerun's verdict below; kept as written:* **Verdict, scope: this rig, 16×16 stand-in frames at `dbts_b1`'s 2.08–2.20 MB, links r40 and r150 at 20 Mbit/s with a
 170-packet queue and no loss, headless Chromium on a 4-core container, the relay overrunning its queue on r150 for every
 arm.** With its floor at 2 once the link is timed, the depth by the link takes 2 on large frames on both links: a jump
 behind a scroll waits 0.62 (r40) and 0.86 (r150) of the fixed 4's, the server writes fewer bytes past it (1.09 against
@@ -359,3 +360,39 @@ rows and on the non-`VOID` ones (`--all`) must agree, else not settled. The 8 ne
 **Predicted (derived, from the four rounds' spread):** with three times the rounds the interval narrows by about √3;
 SCROLL-JUMP's upper end near 0.88–0.90, so it may settle F2's way; SCROLL's interval near 1.07–1.10, its upper end at the
 bound, so likely not settled, which keeps the floor at 4.
+
+#### Results (2026-12-25, counted): not settled, the floor stays 4
+
+32 new visits, rounds 4–11, F4 and F2 interleaved (rows `ask-floor-rerun.jsonl`, all at `5cd51786c` on
+`claude/ask-depth-below-four-metrics`), pooled with the 16 r150 rows of these cells from the four counted rounds; none
+failed, none `VOID`, so all rows and the non-`VOID` ones give the same. The depth read 4 before every gesture, and at the
+end 4 on F4 and 2 on F2 in every visit. `python3 lab/want-message/interval.py rows/ask-floor.jsonl rows/ask-floor-rerun.jsonl`
+prints the table (measured; the interval derived as pre-registered):
+
+| r150 cell | bar | F2/F4, 12 rounds | 95 % interval | per round 4–11 | the 8 new alone | settled? |
+| --- | --- | --- | --- | --- | --- | --- |
+| SCROLL-JUMP (the jump) | 0.90 | 0.861 | 0.742–**0.936** | 0.819 · 0.688 · 0.776 · 0.883 · **1.042** · 0.711 · **0.950** · **0.991** | 0.846 (0.713–0.985) | no |
+| SCROLL (the sum) | 1.10 | 1.079 | 1.075–**1.102** | 1.074 · 1.096 · 1.064 · **1.115** · 1.096 · 1.088 · 1.075 · 1.091 | 1.079 (1.076–1.102) | no |
+
+Per visit, rounds 4–11 (measured, ms): SCROLL-JUMP F2 3 520–3 600, F4 3 444–5 129; SCROLL F2 28 891–29 659, F4
+26 588–27 274. F2's jump is steady at about 3.56 s; F4's spreads from 3.4 to 5.1 s, so the ratio is set by F4's spread,
+and three of the eight new rounds have F2 within 0.10 of F4 or over it.
+
+**By the pre-registered rule: not settled on either cell, so the floor stays 4.** `ASK_FLOOR` is removed (the downloader
+and its tests are PR 839's again) and PR 874 closed. What does hold, measured on every visit: F2 makes r150's scroll
+slower in sum (every F2 visit 28.9–29.7 s against F4's 26.6–27.3 s) while halving its slowest step (1.8 against 3.2 s), and
+its jump behind the scroll is steadier, not reliably shorter. *Against the prediction:* SCROLL-JUMP did not settle F2's way
+(its interval's upper end 0.936, not 0.88–0.90); SCROLL was not settled, as predicted.
+
+*A limit of these rows (measured):* the m1 test below ran three times, about 08:07–08:09 UTC, on the same 4 cores during
+round 4's SCROLL pair. Without round 4: SCROLL-JUMP 0.883 (0.708–0.958), SCROLL 1.080 (1.076–1.106), the same verdict.
+
+*m1, the floor's own test (2026-12-25, `65d60f13e`, removed with the floor):* a 15 ms trip with 400 ms frames, where the
+formula gives ⌈0.95 × (1 + 15/400)⌉ = 1, held the depth at 2; `ASK_FLOOR = 1` failed it (depth 1), `ASK_FLOOR = 4` failed it
+and the two other floor tests (depth 4); unmutated, `downloader.test.mjs` exit 0.
+
+**Verdict, scope: this rig, 16×16 stand-in frames at `dbts_b1`'s 2.08–2.20 MB, link r150 at 20 Mbit/s with a 170-packet
+queue and no loss, headless Chromium on two 4-core containers (rounds 0–3 and 4–11), the relay overrunning its queue on
+r150 for every arm.** A floor of 2 under the depth by the link is not shown to shorten the jump behind a scroll by a tenth,
+and it lengthens the scroll's sum by about 8 %, near the 10 % bound: twelve rounds settle neither, so the depth keeps PR 839's
+floor of 4. Not measured: r40 past the four rounds, a real decode, a phone, a link whose rate changes.

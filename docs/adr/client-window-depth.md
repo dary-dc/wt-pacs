@@ -186,7 +186,7 @@ with `smoothedRtt` and `minRtt` ([`../decode/engines.md`](../decode/engines.md) 
 ## Which depth ships — open
 
 *Measured in the browser, 2026-12-24:* the formula as the downloader's default, RTT from an ask to its frame's head, `Tf` the mean of a
-run's last 4 gaps: 0.75 of the fixed 4's wait on a jump's refill at 50 kB, r150; tied elsewhere; 4 until the link is timed, then within [2, 16]: on 2.15 MB frames 2, the jump behind a scroll 0.86 of 4's at r150, 0.62 at r40: [`../client/evidence/ask-depth-by-link.md`](../client/evidence/ask-depth-by-link.md).
+run's last 4 gaps: 0.75 of the fixed 4's wait on a jump's refill at 50 kB, r150; tied elsewhere; 4 on 2 MB frames, a floor of 2 not settled in twelve rounds: [`../client/evidence/ask-depth-by-link.md`](../client/evidence/ask-depth-by-link.md).
 
 Whether `auto` earns its estimator over a fixed constant was never measured. The rule, fixed
 before any run (T1):

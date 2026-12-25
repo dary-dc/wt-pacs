@@ -104,19 +104,16 @@ let goodput = 0;
 const arrivals = { bytes: 0, frames: 0 };
 /** ms: the last 4 gaps between frames of one run; and the shortest wait from an ask to its frame's head. */
 const runGaps = [];
-/** frames: docs/client/evidence/ask-depth-by-link.md §The floor below four. */
-const ASK_FLOOR = 2;
 let headMs = Infinity;
 
-/** A want's D_min, frames: the lab's `askDepth`, else 4 until the link is timed, then docs/adr/client-window-depth.md's by the link,
- * within [ASK_FLOOR, the server's 16 commands]. */
+/** A want's D_min, frames: the lab's `askDepth`, else docs/adr/client-window-depth.md's by the link, within [4, the server's 16 commands]. */
 function askDepth() {
   if (cfg.askDepth) return cfg.askDepth;
   if (runGaps.length < 4 || headMs === Infinity) return 4;
   // Their mean: a run's frames share the link and end close together. Each time at least 1 ms, as a clock coarser than both reads 0
   // (0/0). docs/client/evidence/ask-depth-by-link.md
   const frameMs = Math.max(1, runGaps.reduce((a, b) => a + b) / 4);
-  return Math.min(16, Math.max(ASK_FLOOR, Math.ceil(0.95 * (1 + Math.max(1, headMs) / frameMs))));
+  return Math.min(16, Math.max(4, Math.ceil(0.95 * (1 + Math.max(1, headMs) / frameMs))));
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
