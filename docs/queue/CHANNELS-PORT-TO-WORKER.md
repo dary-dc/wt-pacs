@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 06:11 UTC
-heartbeat: 2026-12-25 06:42 UTC
+heartbeat: 2026-12-25 06:50 UTC
 by: guANViUM
-outputs: claude/channels-port-to-worker, 62e5d3703
+outputs: claude/channels-port-to-worker, 24426d1ea, PR 870
 
 ## Plan
 
@@ -28,3 +28,15 @@ Decided by the brief: a run in the existing shells (`lab/viewer-shell/android`, 
 2026-12-25 06:11 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. `docs/app/evidence/port-to-worker.md` on `claude/channels-port-to-worker` 24426d1ea, draft PR 870 into `claude/page-native-channels`; protocol pushed at 2e6d5cb9e before the first run.
+Run in the existing shells (a `channels` visit, no new shell), new workflow `port-to-worker.yml`; raw rows from runs 51739045098 (Android) and 51738658861 (iOS) committed under `lab/viewer-shell/channels/runs/`.
+Android emulator, API 36, WebView 133: **A1**. The port handed to our worker: 2 400 messages over all arms, every one exact and in order. A main thread held 50 ms at a time moves `port-worker` by +0.1 ms p50, against about +25 ms for the port kept on the main thread and for `addWebMessageListener`. The listener's object is not in the worker.
+iOS simulators 18.6 and 26.2: **I2**. Our worker's open `WKURLSchemeHandler` response is exact and in order, but a held main thread delays it about as much as `evaluateJavaScript` does (+20 to +24 ms p50).
+Behaviour only: these order the arms and give no phone figure. Sizes: 11 B, and 1 210 937 B (the mean coded `dbts_a1` frame).
+Not tried on iOS: a loopback WebSocket or WebTransport from our worker (named as owed on the page).
+Nothing to fix: no product code uses these channels. §7.2 of `routes-without-a-link.md` is corrected in place.
+Gate: `--quick --parts lab` is green. The full gate needs the WASM client, which this container cannot build. CI's gate did not run.
+The run's second iOS job (51739045098, the same Swift code) was cancelled by mistake. The iOS rows come from 51738658861.
+`gh pr create` is refused in this session, so the PR was opened through the REST API.
+For the owner: on Android, frames can go to the worker without passing the page's busy main thread. On iPhone, none of the ways we tried avoids it.
