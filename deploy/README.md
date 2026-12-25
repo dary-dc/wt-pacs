@@ -637,7 +637,7 @@ the viewer's workers and run inline scripts, carry none. The page's lab paramete
 `frame-ancestors 'none'` lets no page embed this one, so another site reaches the deployment by a plain link to it,
 never a frame; nothing in the deployment changes for that (the owner, 2026-12-15).
 
-**The transport's hint.** At each start the entrypoint writes `<link rel="dns-prefetch" href="…">` after the viewer's
+**The transport's hint.** At each start the entrypoint writes `<link rel="dns-prefetch" href="https://…">` after the viewer's
 `<title>`, naming `WT_URL`'s origin, port included; a restart replaces
 it, and a `WT_URL` with no `https://` host and port stops the container. A cold dial then finds the transport's
 `_4433._https` lookup already asked ([`../docs/transport/design.md`](../docs/transport/design.md) §Decided). The policy above does not govern it: the hint
