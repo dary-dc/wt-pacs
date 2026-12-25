@@ -4,7 +4,7 @@ name: rust-app
 
 on:
   push:
-    branches: [claude/rust-app-trial, claude/rust-app-drag]
+    branches: [claude/rust-app-trial, claude/rust-app-drag, claude/rust-app-flick]
     paths-ignore: ['docs/**']
 
 permissions:
@@ -177,6 +177,7 @@ jobs:
       - if: always()
         run: |
           node lab/rust-app/verdict.mjs out android | tee out/verdict.jsonl || true
+          python3 lab/rust-app/arms.py out > out/arms.txt || true
           sha256sum out/*/*/last.* > out/sums.txt || true
           emulator -version 2> /dev/null | head -1 >> out/device.txt || true
           cp emulator.log out/ 2> /dev/null || true

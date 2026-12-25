@@ -161,6 +161,9 @@ visit open '{"open": true}' 1226
 visit plain-three '{}' 1227 threebutton
 visit plain '{}' 1225
 visit open-three '{"open": true}' 1228 threebutton
+# The flick's fix undone, and that with the paint off the window's thread (docs/native/evidence/rust-app.md §The flick).
+visit undone '{"slintSlider": true}' 1229
+visit aside '{"slintSlider": true, "aside": true}' 1230
 navigation gestural
 
 # Reported, not a check: the frame fitted to the square, upright and turned.

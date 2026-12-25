@@ -15,12 +15,23 @@ export component Viewer inherits Window {
     in property <string> label;
     in property <float> last;
     in-out property <float> slice;
+    // Off, Slint's slider takes the touch itself, as the drag's runs built it.
+    in property <bool> own-touch: true;
     out property <length> top: self.safe-area-insets.top;
     out property <length> bottom: self.safe-area-insets.bottom;
     out property <Span> slider-at: { x: slider.absolute-position.x, y: slider.absolute-position.y + slider.height / 2, width: slider.width };
     callback moved(float);
     callback pointer(length, length, bool);
     background: black;
+
+    // The thumb's centre under the finger; 20 px is the fluent style's thumb.
+    function follow(x: length) {
+        let v = round(clamp((x - 10px) / (slider.width - 20px), 0, 1) * root.last);
+        if v != root.slice {
+            root.slice = v;
+            root.moved(v);
+        }
+    }
 
     Image {
         x: 0;
@@ -57,6 +68,21 @@ export component Viewer inherits Window {
                 value <=> root.slice;
                 changed(v) => { root.moved(v); }
             }
+        }
+
+        // Over Slint's slider, which takes no value from a release: the thumb goes to where the finger is let go.
+        TouchArea {
+            x: slider.absolute-position.x;
+            y: slider.absolute-position.y;
+            width: slider.width;
+            height: slider.height;
+            enabled: root.own-touch;
+            pointer-event(event) => {
+                if event.kind == PointerEventKind.down || event.kind == PointerEventKind.up {
+                    root.follow(self.mouse-x);
+                }
+            }
+            moved => { root.follow(self.mouse-x); }
         }
     }
 }

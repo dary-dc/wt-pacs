@@ -12,6 +12,7 @@ use std::sync::{mpsc as std_mpsc, Arc, Mutex};
 use std::time::Instant;
 use tokio::sync::{mpsc, watch};
 
+#[derive(Clone)]
 pub struct Shape {
     pub width: u32,
     pub height: u32,
