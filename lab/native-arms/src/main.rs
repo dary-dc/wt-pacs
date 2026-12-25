@@ -172,5 +172,7 @@ async fn main() -> Result<()> {
         "failures": [], "error": error, "exact": exact, "protocols": protocols, "cpuMs": cpu_ms() - cpu0,
     });
     println!("{row}");
+    // The connection stays open until stdin closes, so the driver reads the server's sockets as a browser's visit leaves them.
+    let _ = tokio::io::copy(&mut tokio::io::stdin(), &mut tokio::io::sink()).await;
     std::process::exit(0);
 }

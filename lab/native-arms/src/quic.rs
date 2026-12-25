@@ -30,25 +30,31 @@ pub fn alpn_of(connection: &quinn::Connection) -> String {
     data.and_then(|d| d.protocol).map(|p| String::from_utf8_lossy(&p).into_owned()).unwrap_or_default()
 }
 
-/// `stop_fill`: an ask first stops every media stream then open, so what the fill had written is not sent (`quic-stop`).
+/// `stop_fill` (`quic-stop`): an ask stops every media stream open before it, and any but the asked frame's opened until
+/// the next fill, so what the fill had written is not sent.
 pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSender<Seen>, stop_fill: bool) -> Result<()> {
     let (_endpoint, connection) = connect(&dial, b"wt-pacs/1").await?;
     let readers: Arc<Mutex<Vec<JoinHandle<()>>>> = Arc::default();
+    let stopping: Arc<Mutex<Option<u32>>> = Arc::default();
     seen.send(Seen::Spoke(alpn_of(&connection)))?;
     let (mut control, mut refusals) = connection.open_bi().await?;
     tokio::spawn({
         let seen = seen.clone();
         let connection = connection.clone();
         let readers = readers.clone();
+        let stopping = stopping.clone();
         async move {
             while let Ok(mut uni) = connection.accept_uni().await {
-                let seen = seen.clone();
+                let (seen, stopping) = (seen.clone(), stopping.clone());
                 let mut readers = readers.lock().unwrap();
                 readers.retain(|r| !r.is_finished());
                 readers.push(tokio::spawn(async move {
                     let mut head = [0u8; 8];
                     while uni.read_exact(&mut head).await.is_ok() {
                         let index = u32::from_be_bytes(head[4..].try_into().unwrap());
+                        if stopping.lock().unwrap().is_some_and(|asked| asked != index) {
+                            return;
+                        }
                         let _ = seen.send(Seen::Head(index));
                         let mut envelope = head.to_vec();
                         envelope.resize(4 + u32::from_be_bytes(head[..4].try_into().unwrap()) as usize, 0);
@@ -70,11 +76,16 @@ pub async fn run(dial: Dial, mut asks: UnboundedReceiver<Ask>, seen: UnboundedSe
                     Ask::Fill { from, to } => FodMsg::StreamFrames { from, to },
                     Ask::Frame(frame) => FodMsg::RequestFrame { frame },
                 };
-                let stopped = if stop_fill && matches!(msg, FodMsg::RequestFrame { .. }) {
-                    std::mem::take(&mut *readers.lock().unwrap())
-                } else {
-                    Vec::new()
-                };
+                let mut stopped = Vec::new();
+                if stop_fill {
+                    *stopping.lock().unwrap() = match msg {
+                        FodMsg::RequestFrame { frame } => {
+                            stopped = std::mem::take(&mut *readers.lock().unwrap());
+                            Some(frame)
+                        }
+                        _ => None,
+                    };
+                }
                 control.write_all(&encode_fod_msg(&msg)?).await?;
                 // A reader dropped mid-stream drops its quinn RecvStream, which sends STOP_SENDING.
                 stopped.iter().for_each(JoinHandle::abort);

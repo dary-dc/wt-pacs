@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { order } from "../order.mjs";
 import { FILL, FORMS, JUMP_TO, busiest, dropRuns, failedVisit, judge, metrics, pooledLoss, relayArgs, seedOf, sentBytes, tally } from "./checks.mjs";
@@ -166,12 +166,21 @@ async function startServer(arm, netns) {
   return { k, banner: fs.readFileSync(`${T}/server.log`, "utf8").split("\n").filter((l) => /^[a-z_]+=/.test(l)).join("\n") };
 }
 
-/** The page's `visit` and `check` in one, from a native client: lab/native-arms. */
+/** The page's `visit` and `check` in one, from a native client (lab/native-arms), which holds its connection until `client.stdin` ends. */
 function nativeVisit(arm, kind, limitMs) {
   const args = ["--arm", arm.native, "--url", arm.url, "--cert-sha256", certHash, "--series", SERIES, "--kind", kind, "--limit-ms", String(limitMs)];
   if (MUTATE === "digest" || MUTATE === "ask-after-fill") args.push("--mutate", MUTATE);
-  return new Promise((resolve, reject) => execFile(NATIVE, args, { cwd: ROOT, maxBuffer: 1 << 20 }, (e, out, err) =>
-    e ? reject(new Error(`native-arms: ${e.message} ${err.slice(-400)}`)) : resolve(JSON.parse(out.trim().split("\n").at(-1)))));
+  const client = spawn(NATIVE, args, { cwd: ROOT, stdio: ["pipe", "pipe", "pipe"] });
+  kids.add(client);
+  let out = "", err = "";
+  client.stderr.on("data", (d) => (err = (err + d).slice(-400)));
+  return new Promise((resolve, reject) => {
+    client.stdout.on("data", (d) => {
+      out += d;
+      if (out.includes("\n")) resolve({ ...JSON.parse(out.split("\n")[0]), client });
+    });
+    client.once("exit", (code) => reject(new Error(`native-arms exited ${code} before its row: ${err}`)));
+  });
 }
 
 async function visit(round, name, kind, prev) {
@@ -241,6 +250,7 @@ async function visit(round, name, kind, prev) {
   } finally {
     closing = true;
     await browser?.close().catch(() => {});
+    for (const k of [...kids].filter((k) => k.spawnfile === NATIVE)) (k.stdin.end(), await stop(k));
     if (server) {
       if (arm.quic) await until(`${T}/path.jsonl`, '"closed":true', 5_000).catch(() => (row.server = { noClosingRow: true }));
       row.server = { ...row.server, cpuMs: serverCpuMs(server.k.pid) };
