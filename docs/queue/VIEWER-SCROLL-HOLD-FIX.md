@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:29 UTC
-heartbeat: 2026-12-25 23:26 UTC
+heartbeat: 2026-12-25 23:45 UTC
 by: oyBuPX3t
 outputs: claude/viewer-scroll-hold-fix, 351fe722f, PR 928
 
 ## Resume
 
+2026-12-25 23:45 UTC: Counted run 51860602448 still in visits (~45 min in). Next as before.
 2026-12-25 23:26 UTC: Counted run 51860602448 still in visits. Next as before.
 2026-12-25 23:06 UTC: Counted run 51860602448 at 4f6626fe5 in its visits (PR 928). Next: rows to lab/viewer-shell/runs/<run>/, Results + verdict, LINK-IPHONE-LEAN-FIX row appended (product_test + §Results 3 correction), line doc, done.
 2026-12-25 22:56 UTC: 4f6626fe5: counted run 51860602448 in flight (3 rounds, empty/viewer x channel/window; protocol at f1331fda4, amended 351fe722f). Setup 2: window probe holds 0.01-0.10, channel probe 0.10-0.81 even on the empty page. Next: copy artifact to lab/viewer-shell/runs/51860602448/, Results + verdict, correct leanest-link page via fix row, line doc, done.
