@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 07:05 UTC
-heartbeat: 2026-12-25 07:05 UTC
+heartbeat: 2026-12-25 07:09 UTC
 by: 3RryS5kR
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows appended to the queue file.
 
 ## Resume
 
+2026-12-25 07:09 UTC: 2026-12-25 07:30 UTC: plan steps 1-4 done: protocol f91db8335 ancestor of every counted run; all three counted runs' rows and verdicts equal their artifacts; verdict recomputed (script and own PIL check) identical; dialog confirmed on run 1's screen; SurfaceView reference read. Next: counts, simpler form, gate --quick on 3b24e66a2, findings into docs/queue/PAINT-UNDER-PAGE-ANDROID-REVIEW/findings.md
 2026-12-25 07:05 UTC: claimed. Next: the brief.
 
 ## Result
