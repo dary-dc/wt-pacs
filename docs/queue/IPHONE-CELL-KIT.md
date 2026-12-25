@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 16:31 UTC
+heartbeat: 2026-12-25 16:51 UTC
 by: KHPpXCRq
 outputs: claude/iphone-cell-kit 5d2278984, PR 896
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 16:51 UTC: run 51814722911: sitting step running on the iOS 26.5 leg
 2026-12-25 16:31 UTC: draft PR 896 into claude/app-shell-phone-cell; waiting on run 51814722911 at 5d2278984; then §Dry run + rows + Result
 2026-12-25 16:30 UTC: pushed 5d2278984 (owed-frame freeze rule, window on b_max, 2 s settle, void visits; setup rows of 51806365930). Appended FIRST-KEY-AFTER-PICTURE-FIX + review (ledger 732460044). Waiting on the third run, then §Dry run, PR
 2026-12-25 16:06 UTC: run 51806365930: the whole sitting step passed on iOS 26 leg; faults step running
