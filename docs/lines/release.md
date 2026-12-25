@@ -1,6 +1,6 @@
 # Release
 
-Last verified 2026-12-24 (§In flight, the 12-24 second gather; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
+Last verified 2026-12-25 (§In flight, the gather; the longer text `git show 7d564d6a4:docs/lines/release.md`); 2026-12-17 against `claude/release-v0` `b5c093c3f`; PR states by `gh api` 12-17 00:50 UTC; PR 509's merge
 and the demo deploy's state 2026-12-18 18:10 UTC. Finished entries
 go to git: to `71550b59b` by LINE-DOCS-RELEASE, each a line of
 `claude/work-ledger:docs/queue/LINE-DOCS-RELEASE/map.md`; since by LINE-DOCS-RELEASE-FIX-2 (its `map.md`);
@@ -83,17 +83,13 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
   them in the server: draft PR 818, run 51592451849 green.
-* **The gate on PRs into the release** (12-25): draft PR 849; no branch copied (README.md §5).
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
-  one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
-  (Safari 26.0–26.3 on `ws`) gathered for the deploy: `claude/release-gather-3`. Over it, `claude/release-gather-4`
-  (2026-12-24, PR 782): 772, 774, 779, 781 merged, its review next; 773 out (its check's read in `stacks_end_to_end.sh`);
-  Over that, `claude/release-gather-5` (12-24): 750, 751, 752, 760, 758, 769;
-  over it, `claude/release-gather-6` (12-24): 790, 791, 810, 800 (797), 807, 804, 792, 808, 811, 813, 787, 801, 814, 815, 802;
-  out, each a conflict to rebase: 805, 798, 795, 799 (`claude/work-ledger:docs/queue/RELEASE-GATHER-6.md`).
-
-* **Four decisions given an ADR**, the lines against a home corrected (12-23, draft PR 756); the sweep: the ledger's `DECISIONS-WITH-A-HOME/page.md`.
+  one fault, Wi-Fi's loss moving the page to the WebSocket; its fixes 759, 766 and 746 (`claude/release-gather-3`), then gathers 4 to 6
+  (PRs 782, 789, 816), in the release; 773 out (its check's read in `stacks_end_to_end.sh`).
+* **The reviewed changes gathered** (12-25, `claude/release-gather-7`, draft PR; the ledger's `RELEASE-GATHER-7.md`): 849 (the gate
+  on PRs into the release), 825, 805, 817+819, 786, 803, 765, 737, 756 (four ADRs), 784+793 (`main` by a PR, [evidence](../deploy/evidence/main-by-pr.md);
+  owed: the ruleset, the owner's), 828, 830+835, 843, 798; 736 out, its fix already in the release.
 
 * **The demo deploy** of `main` `52b4bf95c`: live since 12-18 17:56 UTC, outside checks passed; owed: a phone over
   cellular, the deploy agent.
@@ -104,7 +100,6 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **SELinux's absent hunks**: other hunks of B2's merge's rule, listed in PR 433's body, unjudged.
 * **The pair's contract T3**: the Rust ingest is the pair's writer (`ingest-optimal-quality` 1), so T3 against
   `ingest.py` may never run; whether T3 moves to the Rust writer is open (RELEASE-FIX-CI, 2026-12-01).
-* **`main` by a PR**: built 12-24 ((b)), [evidence §8, §9](../deploy/evidence/main-by-pr.md); the gate's one required check, `gate-passed`. Owed: the ruleset, the owner's.
 
 ## PRs
 

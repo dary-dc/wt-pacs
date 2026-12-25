@@ -1,6 +1,6 @@
 # Native
 
-Last verified 2026-12-24 (the reconnect-only cases, the memory rule's design, phones first; which phone first: §Waits for the owner; the visit count of Apple devices; when an app hears a network change), 2026-12-23 (the probe's loopback fix onto the release), 2026-12-22 (the studies gathered on `claude/release-gather-studies`, draft PR #624; the phone harness's make-before-break, #615), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
+Last verified 2026-12-25 (the gather, §In flight); 2026-12-24 (reconnect-only cases, the memory rule, phones first, which phone first, Apple devices counted, an app's callbacks), 12-23 (the probe's loopback fix), 12-22 (#615's make-before-break), 2026-12-05 against `claude/native-off` (§In flight), 2026-11-15 otherwise. **Work state: paused** (the owner, 2026-11-15:
 "for now, we are pausing the native path. we will merge it, and in the future keep experimenting with it"). No row
 builds or measures it; the crate rides the merges, off the served path. What was found and how to resume:
 [`../native/README.md`](../native/README.md) §Status.
@@ -23,22 +23,11 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
-* **When an app hears a network change** (2026-12-24, `claude/app-network-callback-times`, draft PR into
-  `claude/release-v0`): a logging app, `D_os`'s reader and the page, pre-registered before the emulator's behaviour
-  run: [`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md). The review's fix
-  (`claude/app-network-callback-times-fix`, draft PR into it, 12-24): a move to no network heard by an `onLost` before
-  the line, the log's clock checked. Owed: its review; the phone's run, beside the planned network-change sitting's switches.
 * **The phone harness** (#615, `claude/native-switch-harness` `8cf66ed85`): a `close` row when the old connection
   closes after the new one is up; the aarch64 client built in CI with its sha256 (`.github/workflows/switch-client-android.yml`).
-* **`native-fill` closes on every exit** (2026-12-23, `claude/native-fill-close`, draft PR into `claude/release-v0`): it
-  returned before its CONNECTION_CLOSE left about three exits in four, so the server held the place to its idle timeout;
-  `Session::close` now awaits the endpoint's idle, at most 1 s. Test `client/native/tests/exit.rs`. The lab's `cold_fill` awaits that close too (2026-12-23;
-  unawaited, the now-async close never ran); its review is owed.
-
-* **The server bound before it serves** (2026-12-24, `claude/server-bound-address`, draft PR into `claude/release-v0`):
-  `BoundServer::bind` then `serve`; `--port 0` read back, so the native client's and the switch-client's test servers no
-  longer probe a port; `series-probe`'s test reads the port from the banner. The server's own tests bind port 0 and dial the port read
-  back (2026-12-24, `claude/server-test-ports` on top of it, draft PR into `claude/server-bound-address`).
+* **In `claude/release-gather-7`** (2026-12-25, draft PR into `claude/release-v0`): #830 with its fix #835, when an app hears a network
+  change ([`../native/evidence/network-callback-times.md`](../native/evidence/network-callback-times.md); owed: the phone's run);
+  #765, `native-fill` closes on every exit (`client/native/tests/exit.rs`); #817 with #819, the server bound before it serves.
 
 * **A frame cut by the app link's loss** (2026-12-24, `claude/truncated-frame-owed`, draft PR into `claude/release-v0`):
   the contract's `aCutIsTheSessionsLossOnlyAtItsEnd` and a downloader test; the trial's app carrier fixed on
@@ -47,12 +36,10 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
 
 * **A Compose Multiplatform app, tried** (2026-12-23, `claude/app-trial-compose`, `lab/compose-app/`): the core over
   UniFFI painting into the platform's view, on an Android emulator and the iOS simulator
-  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; with PRs 720 and 738
-  in `claude/release-gather-2` (2026-12-23), the lab lock resolved again and `lab_lock_follows_root` empty. Owed: one copy
+  ([`../native/evidence/compose-app.md`](../native/evidence/compose-app.md)), PR 734, reviewed; gathered with PRs 720 and 738
+  (`claude/release-gather-2`, 12-23). Owed: one copy
   of `display.rs` and `decoders.sh`, now in both `lab/rn-app/core/` and `lab/compose-app/core/`.
 
-* **The studies gathered** (2026-12-22): `claude/release-gather-studies`, over #623, holds each one below at its reviewed
-  commit (#601 with #585 and #584, #615, #597, #611, #613, #616, #618, #600); draft PR #624, its blind review next.
 * **Where the page's boundary with a native part sits** (2026-12-22, survey, nothing run): six options by boundary;
   the wire (a), one Rust source (d) and, on Android only, shared memory (b) worth a trial, each named on an emulator;
   a shipped engine and a helper app ruled out on iOS by sourced constraints
@@ -67,7 +54,7 @@ Finished entries leave this file; the longer 12-22 text: `git show f09556301:doc
   local link timed against the local link study's §5 checks. On an Android 16 emulator in CI, behaviour only (#618,
   [`app-shell-emulator.md`](../native/evidence/app-shell-emulator.md)). Since 2026-12-23 (#717 onto the release,
   `claude/release-probe-loopback`, its review owed): the echo binds `127.0.0.1` and hands the page its URL, a test dials
-  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 (below the floor, `CLIENTS.md` §Apple versions the product assumes) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
+  it, no action bar covers the buttons, the driver taps each at its place; both faults' mutants caught on the release's tree (run 51365349956). On iOS 18.6 (below the floor) and 26.2 simulators (#616, [`ios-shell.md`](../native/evidence/ios-shell.md)); owed: a device, and
   the owner's word on relaxing the client's isolation guard inside an iOS app.
 * **`lab/switch-client/`** (#585 in #601): native reconnect against migration and the do-nothing control, rtnetlink or
   stall trigger, paced or fill asks; its phone harness (#615: `phone.py`, binding by `android_setsocknetwork`, a `cpu`

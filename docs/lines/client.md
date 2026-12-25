@@ -26,12 +26,11 @@ The view worker is the one view (PR 466, 2026-12-02); the page view's last commi
 Branches outside `claude/release-v0` wait on the owner: the two
 APIs' (§Waits), §PRs' open drafts, `claude/device-round-3`, `claude/phone-run`.
 12-24: the report's `memory` (schema 5): `claude/view-memory-report`.
-12-24: #805, the downloader's reads and start stamps in its `telemetry` reply; #816 merged in.
+12-25, in `claude/release-gather-7`: #805 (the lab's stamps in `telemetry`), #786 (checks on the preset's window),
+#828 (Apple devices counted), #798 (schema 6, [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md)).
 
 Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 #684 (page messages trimmed, #751) in `claude/release-gather-5`.
-12-24: the viewer and stacks checks expect the preset's window: `claude/check-windowed-series-fix`, draft #786 on #773.
-12-24: the report's breaks, schema 6, all asked again (owner, 12-24): PR 798, #795 in; [`breaks-by-cause.md`](../client/evidence/breaks-by-cause.md).
 
 **Known, not carried by a row:**
 
@@ -54,7 +53,6 @@ Apple floor: `CLIENTS.md` §Apple versions; 26.0–26.3 over `ws` (PR 746).
 | #808 | cine's paints kept only for a lab; review owed |
 | #774 | the next run once a run's frames land; rerun 12-23, review owed |
 | #367 | demo tip into `claude/core` |
-| #645, #640, #642, #666, #670, #638, #649, #659, #634, #662, #660, #652, #650, #665, #637, #663 | in `claude/release-v0` by #679 |
 | #502 | modules revalidated on every open: out of V0 (the owner, 12-15), open |
 | #382 | unified branch's review record |
 | #401 | merge queue stage A: 62 branches (`claude/merge-a-client`), reviewed 11-15, no blocker |
