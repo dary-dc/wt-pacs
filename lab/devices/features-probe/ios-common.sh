@@ -20,14 +20,14 @@ PY
   codesign --force --sign - "$app"
 }
 
-# Prints the booted device's id, the run's CA trusted and the app installed.
+# Prints the booted device's id, the app installed and, unless TRUST is bare, the run's CA trusted.
 boot_device() {
-  local runtime=$1 d
-  d=$(xcrun simctl create "features-$runtime" "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$runtime")
+  local runtime=$1 trust=${2:-ca} d
+  d=$(xcrun simctl create "features-$runtime-$trust" "iPhone 16" "com.apple.CoreSimulator.SimRuntime.$runtime")
   {
     xcrun simctl boot "$d"
     xcrun simctl bootstatus "$d" -b >/dev/null
-    xcrun simctl keychain "$d" add-root-cert "$BUILD/certs/ca.pem"
+    [[ $trust == bare ]] || xcrun simctl keychain "$d" add-root-cert "$BUILD/certs/ca.pem"
     xcrun simctl install "$d" "$BUILD/Probe.app"
   } >&2
   echo "$d"

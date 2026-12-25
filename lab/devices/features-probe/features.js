@@ -96,7 +96,7 @@ async function series() {
   if (typeof WebTransport !== "function") return { constructor: "absent" };
   const hex = [...atob(q.get("hash") ?? "")].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
   const out = { withHashes: await timeout(600_000, settle(seriesFrames(url, hex))) };
-  if (!out.withHashes?.ready) out.byTrust = await timeout(600_000, settle(seriesFrames(url, "")));
+  if (!out.withHashes?.ready && q.get("fallback") !== "0") out.byTrust = await timeout(600_000, settle(seriesFrames(url, "")));
   return out;
 }
 
