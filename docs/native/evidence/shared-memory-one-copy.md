@@ -103,6 +103,15 @@ server (`viewer-without-socket.md` §The page and the fixture). The server is on
 emulator's network (`10.0.2.2`), not a real network. The downloader's give-back is exercised by the run, not by a unit
 test of its own (the contract drives the session, not the downloader).
 
+*Corrected 2026-12-25, after the blind review* (*derived* from the code at `4accf0e18`, not from the run, which hit
+neither): the shell dialled `10.0.2.2` compiled in, keeping only the port of the transport file's `wt_url`, so it
+reached no server off the emulator; it now dials `wt_url` as written, the workflow writing `10.0.2.2` there. A decoder
+replaced (crashed, silent past `decodeMs`, or failing a delta frame) never gave back the places of the frames it held,
+and since places come back in order the memory stopped at its next lap; it now gives them back, and the dispatch rig's
+`aCrashedDecodersPlacesComeBack` and `aHungDecodersPlacesComeBack` (a 64-byte memory lapped four times) fail without
+it. The activity's end now closes its session, and each ring's mapping is held for the process. The verdict below does
+not move: the counted run replaced no decoder and ran on the emulator.
+
 ## Setup runs (before the counted run)
 
 1. Run 51820238125 at `6806285f3`: the shell's Rust part did not build (`ring`'s C code found no compiler for
