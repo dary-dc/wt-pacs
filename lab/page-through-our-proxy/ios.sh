@@ -15,7 +15,8 @@ command -v brew > /dev/null && [[ -x "$(brew --prefix openssl@3 2>/dev/null)/bin
 B="$OUT/build" && mkdir -p "$B/frames"
 : > "$OUT/rows.jsonl"
 
-grep -q " $HOST\$" /etc/hosts || echo "$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}') $HOST" | sudo tee -a /etc/hosts
+ADDR=$(ifconfig | awk '/inet / && $2 != "127.0.0.1" {print $2; exit}')
+grep -q " $HOST\$" /etc/hosts || echo "$ADDR $HOST" | sudo tee -a /etc/hosts
 FRAME="$REPO/client/contract/frames/grey-16"
 for i in $(seq -f %03g 0 $((FRAMES - 1))); do cp "$FRAME.j2c" "$B/frames/$i.htj2k"; done
 python3 - "$B/metadata.json" "$FRAMES" "$(cat "$FRAME.xxh3")" <<'PY'
@@ -40,11 +41,13 @@ echo "{\"wt_url\": \"https://$HOST:4433/\", \"ws_url\": \"wss://$HOST:4433/\"}" 
 "$BIN/series-server" --port 4433 --bind 0.0.0.0 --websocket --allow-origin "https://$HOST:8443" --series "$B/series.sbnd" \
   --cert-pem "$B/chain.pem" --key-pem "$B/leaf.key" > "$OUT/series-server.log" 2>&1 &
 PIDS=($!)
-python3 "$REPO/server/dev-server.py" --port 8443 --bind 0.0.0.0 --metadata "$B/metadata.json" --transport "$B/transport.json" \
+python3 "$REPO/server/dev-server.py" --port 8443 --bind "$ADDR" --metadata "$B/metadata.json" --transport "$B/transport.json" \
   --cert "$B/chain.pem" --key "$B/leaf.key" > "$OUT/page.log" 2>&1 &
 PIDS+=($!)
-"$BIN/page-relay" server --listen 0.0.0.0:4434 --target 127.0.0.1:8443 --target 127.0.0.1:4433 > "$OUT/relay-server.out" 2> "$OUT/relay-server.log" &
+"$BIN/page-relay" server --listen 0.0.0.0:4434 --target "$ADDR:8443" --target 127.0.0.1:4433 > "$OUT/relay-server.out" 2> "$OUT/relay-server.log" &
 PIDS+=($!)
+for _ in $(seq 60); do curl -sf --cacert "$B/ca.pem" -o /dev/null "https://$HOST:8443/" && break; sleep 1; done
+curl -sf --cacert "$B/ca.pem" -o /dev/null "https://$HOST:8443/" || { echo "the page is not served"; cat "$OUT/page.log"; exit 1; }
 DEVICE=
 trap 'kill "${PIDS[@]}" 2>/dev/null || true; [[ -z $DEVICE ]] || xcrun simctl delete "$DEVICE" || true' EXIT
 for _ in $(seq 40); do grep -q cert_sha256= "$OUT/relay-server.out" && break; sleep 0.5; done
@@ -75,7 +78,7 @@ phone_end() {
 }
 counts() {
   printf '{"page_tunnels": %d, "socket_tunnels": %d, "webtransport": %d}\n' \
-    "$(grep -c 'stream to 127.0.0.1:8443 open' "$OUT/relay-server.log" || true)" \
+    "$(grep -c "stream to $ADDR:8443 open" "$OUT/relay-server.log" || true)" \
     "$(grep -c 'stream to 127.0.0.1:4433 open' "$OUT/relay-server.log" || true)" \
     "$(grep -c 'session path' "$OUT/series-server.log" || true)"
 }
@@ -93,7 +96,7 @@ while read -r -u 3 unit; do
   rm -f "$result"
   echo "unit $k: $unit"
   xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" --url "https://$HOST:8443/?preset=nearby" \
-    --token "$k" --seconds 240 "${proxy[@]}" > /dev/null
+    --token "$k" --seconds 240 ${proxy[@]+"${proxy[@]}"} > /dev/null
   for _ in $(seq 300); do [[ -s $result ]] && break; sleep 1; done
   sleep 5
   [[ -s $result ]] || xcrun simctl io "$DEVICE" screenshot "$OUT/unit-$k-timeout.png" > /dev/null 2>&1 || true
