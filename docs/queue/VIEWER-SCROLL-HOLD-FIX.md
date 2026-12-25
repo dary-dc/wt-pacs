@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:29 UTC
-heartbeat: 2026-12-25 22:45 UTC
+heartbeat: 2026-12-25 22:56 UTC
 by: oyBuPX3t
 outputs: claude/viewer-scroll-hold-fix, 351fe722f, PR 928
 
 ## Resume
 
+2026-12-25 22:56 UTC: 4f6626fe5: counted run 51860602448 in flight (3 rounds, empty/viewer x channel/window; protocol at f1331fda4, amended 351fe722f). Setup 2: window probe holds 0.01-0.10, channel probe 0.10-0.81 even on the empty page. Next: copy artifact to lab/viewer-shell/runs/51860602448/, Results + verdict, correct leanest-link page via fix row, line doc, done.
 2026-12-25 22:45 UTC: Second setup run 51855938851 still in its visits. Next: read it, then counted run.
 2026-12-25 22:25 UTC: 351fe722f: second setup run 51855938851 in flight (4 arms: empty/viewer x channel/window). CI gate on PR 928 fails on product_test.sh (app-session.js in --product, from PR 923, not this row): fix row to append at the end. Next: read setup 2, counted run.
 2026-12-25 22:14 UTC: 351fe722f: protocol amended after setup run 51851448809 (empty page holds 0.13-0.60; viewer JS 0.7-2.1%; window probe added). Second setup run in flight. Next: read it, then the counted run (push without [setup]).
