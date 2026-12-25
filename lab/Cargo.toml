@@ -12,6 +12,7 @@ members = [
     "rn-app/core",
     "compose-app/core",
     "compose-app/bindgen",
+    "swift-app/core",
     "flutter-app/core",
 ]
 # Members of the root workspace (series-server's lab features name the first two), not of this one.
