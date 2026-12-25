@@ -12,6 +12,8 @@ type Link = {
   opened: Promise<void>;
   send(text: string): void;
   close(): void;
+  /** A frame read in place, its shared memory given back to the app. */
+  release?(buffer: ArrayBufferLike, at: number): boolean;
 };
 
 /** Android's shared memory reaches only the page's window (androidx.webkit's postWebMessage), so it comes beside the port. */
@@ -20,6 +22,8 @@ export type AppGift = { port: MessagePort; ring: SharedArrayBuffer | null };
 type Sink = {
   text(message: string): void;
   bytes(chunk: Uint8Array): void;
+  /** A whole frame in shared memory; false when the session wanted it no more. */
+  placed(index: number, codestream: Uint8Array): boolean;
   closed(code: number, reason: string): void;
 };
 
@@ -44,6 +48,7 @@ export class TransportSession extends FrameSession {
     const sink: Sink = {
       text: (m) => session.onControl(JSON.parse(m) as FodMsg),
       bytes: (b) => media.enqueue(b),
+      placed: (index, codestream) => session.deliverPlaced(index, codestream),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
         media.close();
@@ -70,6 +75,10 @@ export class TransportSession extends FrameSession {
 
   close() {
     this.link.close();
+  }
+
+  releaseWireBuffer(buffer: ArrayBufferLike, at?: number) {
+    if (!(at !== undefined && this.link.release?.(buffer, at))) super.releaseWireBuffer(buffer);
   }
 }
 
@@ -153,15 +162,17 @@ function join(parts: Uint8Array[]): Uint8Array {
 }
 
 /**
- * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close` and `at` (a write of
- * `n` bytes at `at` in the shared memory). docs/native/evidence/viewer-without-socket.md
+ * Text on a dial's port is a FoD message, or the link's own when it carries `link`: `open`, `close` and `at` (a frame's
+ * whole envelope, `n` bytes at `at` in the shared memory, read in place until given back by `read`). An `ArrayBuffer`
+ * message is media stream bytes: the messages link, or an envelope too large for the shared memory.
+ * docs/native/evidence/shared-memory-one-copy.md
  */
 function portLink(app: AppGift, target: string, sink: Sink): Link {
   // Each dial gets its own channel, so a re-dial's session never reads the last one's messages.
   const { port1: port, port2 } = new MessageChannel();
   let resolve!: () => void, reject!: (e: Error) => void;
   const opened = { promise: new Promise<void>((y, n) => ((resolve = y), (reject = n))), resolve: () => resolve(), reject: (e: Error) => reject(e) };
-  const ring = app.ring && new Uint8Array(app.ring);
+  const shared = app.ring && new Uint8Array(app.ring);
   let ended = false;
   const end = (code: number, reason: string) => {
     if (ended) return;
@@ -170,16 +181,21 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
     opened.reject(new Error(`the app's link closed (${code} ${reason})`));
     sink.closed(code, reason);
   };
+  // The app's part outlives this session's port, so frames read after a re-dial still go back: viewer-shell's Ring.
+  const giveBack = (at: number) => app.port.postMessage(JSON.stringify({ link: "read", at }));
+  const placed = (at: number, n: number) => {
+    const head = new DataView(shared!.buffer, at, 8);
+    const len = head.getUint32(0, false);
+    if (n < 8 || len !== n - 4) return end(1002, `the app placed ${n} bytes for an envelope of ${len + 4}`);
+    if (!sink.placed(head.getUint32(4, false), shared!.subarray(at + 8, at + n))) giveBack(at);
+  };
   port.onmessage = ({ data }) => {
     if (typeof data !== "string") return void sink.bytes(new Uint8Array(data as ArrayBuffer));
     if (!data.startsWith('{"link"')) return void sink.text(data);
     const m = JSON.parse(data) as { link: string; at?: number; n?: number; code?: number; reason?: string };
     if (m.link === "open") opened.resolve();
-    else if (m.link === "at" && ring) {
-      // Copied out before the credit goes back, after which the app may write over it.
-      sink.bytes(ring.slice(m.at!, m.at! + m.n!));
-      port.postMessage(JSON.stringify({ link: "read", n: m.n }));
-    } else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
+    else if (m.link === "at" && shared) placed(m.at!, m.n!);
+    else if (m.link === "close") end(m.code ?? 1006, m.reason ?? "");
   };
   port.onmessageerror = () => end(1011, "the app's message could not be read here");
   app.port.postMessage(JSON.stringify({ link: "dial", url: target }), [port2]);
@@ -191,5 +207,6 @@ function portLink(app: AppGift, target: string, sink: Sink): Link {
       if (!ended) port.postMessage(JSON.stringify({ link: "close" }));
       end(1000, "closed by the page");
     },
+    release: (buffer, at) => buffer === app.ring && (giveBack(at - 8), true),
   };
 }

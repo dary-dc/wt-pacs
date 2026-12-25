@@ -101,15 +101,28 @@ var FrameSession = class {
       this.waiters.set(frameIndex, w);
     });
   }
-  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback. */
+  /** An asked frame settles its waiter; a fill frame goes straight to the fill's callback; false when neither wants it. */
   deliver(frameIndex, bytes, receivedMs) {
     const fill = this.fill;
     const owed = fill?.pending.delete(frameIndex) ?? false;
     const w = this.takeWaiter(frameIndex);
-    if (w) return void w.resolve({ bytes, receivedMs });
-    if (fill && owed) {
-      fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
+    if (w) return w.resolve({ bytes, receivedMs }), true;
+    if (fill && owed) fill.onFrame(toResult(frameIndex, fill.askMs, bytes, receivedMs));
+    return fill !== null && owed;
+  }
+  headRead(index) {
+    try {
+      this.waiters.get(index)?.onHead?.();
+    } catch (e) {
+      this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
     }
+  }
+  /** A whole frame a link placed where the page reads it in place, with no stream between; false when unwanted. */
+  deliverPlaced(index, codestream) {
+    this.lastByteAt = performance.now();
+    this.reads += 1;
+    this.headRead(index);
+    return this.deliver(index, codestream, this.lastByteAt);
   }
   failWaiter(frameIndex, reason) {
     const w = this.takeWaiter(frameIndex);
@@ -137,13 +150,7 @@ var FrameSession = class {
       this.lastByteAt = performance.now();
       this.reads += 1;
     };
-    const onHead = (index) => {
-      try {
-        this.waiters.get(index)?.onHead?.();
-      } catch (e) {
-        this.failWaiter(index, `onHead threw: ${e?.message ?? e}`);
-      }
-    };
+    const onHead = (index) => this.headRead(index);
     let next = null;
     let cancel = () => Promise.resolve();
     if (this.readMin) {
@@ -223,9 +230,9 @@ var FrameSession = class {
       mediaReads: this.reads
     };
   }
-  /** A wire buffer the consumer has finished with, back into the ring. */
-  releaseWireBuffer(buffer) {
-    this.wire.release(buffer);
+  /** A wire buffer the consumer has finished with, back into the ring; `at` is a frame's offset in shared memory. */
+  releaseWireBuffer(buffer, _at) {
+    if (buffer instanceof ArrayBuffer) this.wire.release(buffer);
   }
 };
 function toResult(frameIndex, askMs, bytes, receivedMs) {

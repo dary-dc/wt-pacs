@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { FakeTransport, installFakeTransport } from "./fake-transport.ts";
 import { FakeWebSocket, installFakeWebSocket } from "./fake-websocket.ts";
 import {
+  appDial,
   appImpl,
   type Implementation,
   typescriptImpl,
@@ -18,7 +19,7 @@ import {
   wasmImpl,
   websocketImpl,
 } from "./adapters.ts";
-import { runAppLinkClauses } from "./fake-app.ts";
+import { runAppLinkClauses, runSharedMemoryClauses } from "./fake-app.ts";
 import { runClauses, runSessionClauses, type SessionRig } from "./clauses.ts";
 import { type RingFake, runRing } from "./ring.ts";
 
@@ -169,6 +170,10 @@ await runSessionClauses(rig, check);
 await runRing(impl, fake, check);
 if (only.startsWith("transport-app-")) {
   await runAppLinkClauses(impl.name, () => rig.open(), () => FakeWebSocket.last, check);
+}
+if (only === "transport-app-shared") {
+  overWebSocket.install();
+  await runSharedMemoryClauses(await appDial(), () => FakeWebSocket.last, check);
 }
 console.log(`RESULT ${JSON.stringify({ ran, failed, inapplicable, strays: strays.length })}`);
 // A cancelled fill leaves its waiters armed until FRAME_TIMEOUT_MS; exit rather than wait them out.
