@@ -6,9 +6,10 @@ const path = require("node:path");
 
 const OUT = process.env.JS_COVERAGE_DIR;
 const POLL_MS = 200;
-// pathname@length (one check serves a file changed) → { run: [start, end][] where the innermost range counted in some take, fns: "start:end" → [name, ran] }.
+// "<session>:<scriptId>" → { url, length, run: [start, end][] where the innermost range counted in some take, fns: "start:end" → [name, ran] }.
 const scripts = new Map();
 const sessions = new Set();
+let opened = 0;
 
 function merged(spans) {
   const out = [];
@@ -36,12 +37,21 @@ function innermostRun(ranges) {
   return out;
 }
 
-function add(result) {
+/** Spans less every hole in them. */
+function without(spans, holes) {
+  let out = spans;
+  for (const [h0, h1] of holes) out = out.flatMap(([a, b]) => (b <= h0 || h1 <= a ? [[a, b]] : [[a, h0], [h1, b]].filter(([x, y]) => x < y)));
+  return out;
+}
+
+function add(session, result) {
   for (const s of result) {
     if (!s.url.startsWith("http")) continue;
-    const key = `${new URL(s.url).pathname}@${Math.max(...s.functions.map((f) => f.ranges[0].endOffset))}`;
-    const seen = scripts.get(key) ?? { run: [], fns: new Map() };
-    scripts.set(key, seen);
+    const id = `${session}:${s.scriptId}`;
+    const seen = scripts.get(id) ?? { url: new URL(s.url).pathname, length: 0, run: [], fns: new Map() };
+    scripts.set(id, seen);
+    // A take reports only what ran since the last: the script's length is the largest end any take reports.
+    seen.length = Math.max(seen.length, ...s.functions.map((f) => f.ranges[0].endOffset));
     for (const f of s.functions) {
       const k = `${f.ranges[0].startOffset}:${f.ranges[0].endOffset}`;
       seen.fns.set(k, [f.functionName, (seen.fns.get(k)?.[1] ?? false) || f.ranges[0].count > 0]);
@@ -54,9 +64,10 @@ function add(result) {
 /** Starts coverage on a CDP session; its sends are ordered, so a resume sent after them runs the target covered. */
 function cover(send) {
   const target = {};
+  const session = opened++;
   const started = Promise.all([send("Profiler.enable"), send("Profiler.startPreciseCoverage", { callCount: true, detailed: true })]);
   target.take = async () => {
-    try { await started; add((await send("Profiler.takePreciseCoverage")).result); } catch { sessions.delete(target); }
+    try { await started; add(session, (await send("Profiler.takePreciseCoverage")).result); } catch { sessions.delete(target); }
   };
   sessions.add(target);
   return started;
@@ -106,7 +117,20 @@ chromium.launch = async (...a) => wrapBrowser(await launch(...a));
 
 process.on("exit", () => {
   if (!OUT || !scripts.size) return;
+  const byFile = new Map();
+  for (const s of scripts.values()) {
+    const key = `${s.url}@${s.length}`;
+    const f = byFile.get(key) ?? { run: [], fns: new Map() };
+    byFile.set(key, f);
+    for (const [k, [name, ran]] of s.fns) f.fns.set(k, [name, (f.fns.get(k)?.[1] ?? false) || ran]);
+    f.run = merged([...f.run, ...s.run]);
+  }
   const rows = {};
-  for (const [url, s] of scripts) rows[url] = { run: s.run, fns: [...s.fns] };
+  // A take that falls while an async function awaits counts its continuation as one block, over the functions it
+  // holds that never ran (V8 leaves them out of that take): a function no take ran ran none of its lines.
+  for (const [key, f] of byFile) {
+    const never = [...f.fns].filter(([, [, ran]]) => !ran).map(([k]) => k.split(":").map(Number));
+    rows[key] = { run: without(f.run, never), fns: [...f.fns] };
+  }
   writeFileSync(path.join(OUT, `${process.pid}.json`), JSON.stringify(rows));
 });
