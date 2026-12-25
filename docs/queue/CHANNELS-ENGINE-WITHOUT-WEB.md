@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 06:02 UTC
-heartbeat: 2026-12-25 06:03 UTC
+heartbeat: 2026-12-25 06:05 UTC
 by: TpgNUaMU
-outputs: (none yet)
+outputs: claude/channels-engine-without-web 9e62eadd5
 
 ## Plan
 
@@ -16,6 +16,7 @@ One page `docs/app/evidence/engine-without-web-view.md` on `claude/channels-engi
 
 ## Resume
 
+2026-12-25 06:05 UTC: 06:35 scan.py and by-file.md pushed (9e62eadd5); sources fetched to scratch. Next: write docs/app/evidence/engine-without-web-view.md, line doc, gate, draft PR into claude/page-native-channels
 2026-12-25 06:03 UTC: 06:10 plan pushed; branch claude/channels-engine-without-web made from page-native-channels 230602b40, nothing pushed yet. Next: fetch sources (Apple 2.5.2, V8 jitless, QuickJS, Hermes, jsc-android), the by-file grep of client/, the page docs/app/evidence/engine-without-web-view.md
 2026-12-25 06:02 UTC: claimed. Next: the brief.
 
