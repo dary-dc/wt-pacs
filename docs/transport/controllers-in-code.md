@@ -151,7 +151,7 @@ burst under about 8 BDP ends app-limited before Startup's three plateau rounds, 
 (about 1 BDP of queue, 50 ms, at the head of each); ProbeRTT never runs (each restart from idle refreshes the min RTT).
 noq `main` alone: Startup effectively unpaced, so on a policer most of a 2 × BDP flight past the bucket per image; with
 no precautionary probe, one loss episode per image on a policer. PR 2481 alone: one more Startup round past a policer
-(row 8), once a connection.
+(the Startup loss-exit row), once a connection.
 
 ### 2.5 The other stacks, shortly
 
@@ -238,8 +238,8 @@ ProbeRTT, not v3's. Making the pacer read `pacing_rate` is not in any PR on 0.11
 *Who reviews it upstream.* Three code owners are requested on every BBR PR; on the old BBR their stated position is to
 move to PR 2481 ("Better to try the new BBR implementation. If it doesn't work well, please add feedback in that PR.",
 a maintainer on issue 3017). On 2026-12-25, 3101 and 3102 had no review after 17 days. If carried, we would carry them
-alone through `patches/` as we carry three quinn-proto patches today (64 lines together); that would multiply what we
-carry by about seven.
+alone through `patches/` as we carry three quinn-proto patches today (64 lines of patch files together); that would multiply what we
+carry by about six.
 
 ## 5 · How each project says its BBR may be used, and who runs it
 
