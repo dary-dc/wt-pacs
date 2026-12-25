@@ -1197,6 +1197,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | NATIVE-CHANGE-ON-APPLE-REVIEW | 12-25 14:45 | NATIVE-CHANGE-ON-APPLE done | blind, §Reviews; not merged | 12-29 20:00 |
 | FEATURES-NATIVE-ROUTES (the app-routes session, 12-25: every feature we have or want, in every route with our own transport) | 12-25 14:45 | — | `claude/features-native-routes` from `claude/app-features-by-route`; one evidence page; a draft PR into it | 12-28 12:00 |
 | FEATURES-NATIVE-ROUTES-REVIEW | 12-25 14:45 | FEATURES-NATIVE-ROUTES done | blind, §Reviews; not merged | 12-29 20:00 |
+| FEATURES-NATIVE-ROUTES-FIX (appended by FEATURES-NATIVE-ROUTES-REVIEW, 12-25: B1 the loss longer than one dial is owed only where the core dials once) | 12-25 18:00 | — | `claude/features-native-routes`, a commit on PR 888 | 12-28 20:00 |
+| FEATURES-NATIVE-ROUTES-FIX-REVIEW | 12-25 18:00 | FEATURES-NATIVE-ROUTES-FIX done | blind, §Reviews; PR 888, not merged | 12-29 20:00 |
 | VALDI-TRIAL (the app-routes session, 12-25: our painter in a Valdi screen, behaviour only) | 12-27 02:00 | VALDI-OUR-VIEW-FIX-REVIEW done | `claude/valdi-trial` from `claude/valdi-our-view`; `lab/valdi-app/`, a CI job, one evidence page; a draft PR into it | 12-29 12:00 |
 | VALDI-TRIAL-REVIEW | 12-25 14:45 | VALDI-TRIAL done | blind, §Reviews; not merged | 12-29 20:00 |
 | SERVER-WRITE-AHEAD-MODEL (the coordinating session, 12-25: the owner: how much the server should have written ahead, on any link, so that the link is full and a new ask waits for as little as possible; theory only) | 12-25 16:15 | LIST-BOUNDED-THEORY-FIX-REVIEW done | `claude/server-write-ahead` from `claude/list-bounded`, a draft PR into it | 12-28 12:00 |
@@ -9235,3 +9237,11 @@ lossless copy is to come (`labelOf`, one entry), not a new element. Name what ea
 ### PAGE-REFUSAL-SEEN-REVIEW
 
 As §Reviews; also read both on the page at 412 px with touch (a screenshot each) and say whether they read right to a reader.
+
+### FEATURES-NATIVE-ROUTES-FIX (appended by FEATURES-NATIVE-ROUTES-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/FEATURES-NATIVE-ROUTES-REVIEW/findings.md` B1 (m1 to m3 go to the row that gathers minors). *Decides:* only the page's wording; no source is read but those the finding quotes. *Plan,* on `claude/features-native-routes`, one commit on PR 888: §What every route shares moves "a loss longer than one dial" out of the pieces every route owes, to the columns whose core dials once (Cu's window `redialling`, B's painter), citing `view.rs` `sessions` (retries every 500 ms while frames are wanted) as what the C trials' cores already run; the closing table's sums and §Nothing to fix follow; §For the owner says so in one sentence. Checked by: each changed sentence quotes the code at `851d5130c` or the trial commit it names; `check_links.py` no worse than the base.
+
+### FEATURES-NATIVE-ROUTES-FIX-REVIEW
+
+Blind, §Reviews: B1 closed at its source, nothing else changed, `check_links.py` no worse than the base.
