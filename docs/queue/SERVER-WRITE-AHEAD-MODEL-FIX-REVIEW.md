@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 21:00 UTC
-heartbeat: 2026-12-25 21:03 UTC
+heartbeat: 2026-12-25 21:04 UTC
 by: 21KEeg16
 outputs: (none yet)
 
@@ -17,6 +17,7 @@ Ends "ready to merge: branch, commit" or fix rows, with the owner's plain prose.
 
 ## Resume
 
+2026-12-25 21:04 UTC: Done: tests+mutants (tests.md); page diff 6c77ebed0 read: B1 closed, figures recomputed (A 1118->1058, L +16%), m1-m4 in page, m5 not in the earlier Result; merge onto list-bounded 3bbd4736b conflicts in downloader.test.mjs only, line docs within size. Next: server tests on 835ac5347 (running, scratchpad st-*.log), findings, done.
 2026-12-25 21:03 UTC: Done: tests rerun + 3 mutants (docs/queue/SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW/tests.md); upstream requeue_stream_priority fails under the release's patch (minor). Next: read page diff 6c77ebed0 vs B1/m1-m5, nothing else changed, server tests, findings.
 2026-12-25 21:00 UTC: claimed. Next: the brief.
 
