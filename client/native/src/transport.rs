@@ -394,6 +394,23 @@ pub(crate) mod tests {
         assert!(new.connection.close_reason().is_none(), "the new connection was closed too");
     }
 
+    /// **A session outlives a read longer than both idle timeouts, the server unchanged.** Dialled on
+    /// the server's defaults, asked nothing for 35 s (past quinn's 30 s on both ends), then asked a
+    /// frame: the frame comes on the same connection. `docs/adr/transport-idle-sessions.md` §The native client.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn a_quiet_session_outlives_the_idle_timeout() {
+        let dir = temp_dir("quiet");
+        let (url, hash) = serve(&dir, Path::new(FIXTURE)).await;
+        let windows = Windows::default();
+        let mut session = until_up(|| dial(&url, hash, &windows)).await;
+        tokio::time::sleep(Duration::from_secs(35)).await;
+        let lost = session.connection.close_reason();
+        let asked = session.ask(1).await;
+        let frame = if lost.is_none() && asked.is_ok() { Some(next_frame(&mut session).await.0) } else { None };
+        std::fs::remove_dir_all(&dir).ok();
+        assert_eq!(frame, Some(1), "the quiet session was lost: {lost:?}, {asked:?}");
+    }
+
     /// A client offering an ALPN the server does not is refused in the handshake with
     /// `no_application_protocol`, 0x178 (RFC 9001 §8.1). `docs/WIRE.md` §The raw QUIC mapping.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
