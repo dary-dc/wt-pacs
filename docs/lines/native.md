@@ -22,7 +22,7 @@ measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **The plan's parity with the browser's** (2026-12-25, `claude/plan-parity-rust`, draft PR into `claude/release-v0`):
   `lab/plan-parity/` runs one gesture list through both planners and one want list through both downloaders' records
-  ([`../native/evidence/plan-parity.md`](../native/evidence/plan-parity.md)); its blind review 2026-12-25 added three cases (§6, `claude/plan-parity-rust-review`) and found T8 and the lost link's verdict wrong (*read*: a loss longer than one dial); owed: that correction, and a rerun once PR 861 lands.
+  ([`../native/evidence/plan-parity.md`](../native/evidence/plan-parity.md)); its blind review 2026-12-25 added three cases (§6, `claude/plan-parity-rust-review`) and found T8 and the lost link's verdict wrong (*read*: a loss longer than one dial), corrected in place 2026-12-25 with its row in §4's price (PR 882); owed: a rerun once PR 861 lands.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).

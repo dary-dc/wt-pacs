@@ -41,9 +41,9 @@ preset *nearby*, one frame a group, no level pictures):
 | T3 | steady scroll forward, B < n | **differs from the second step**: the browser's window is three ahead to one behind, the Rust window is symmetric, so the browser asks further ahead and the Rust asks frames behind that the browser leaves out | the same while each frame shown is already held. Where the reader outruns the arrivals, the browser shows more frames ahead on time |
 | T4 | fast scroll (steps faster than arrivals) | as T3, and both re-plan on every step | the same frames painted on arrival when current. Which frames are already held when reached differs as in T3 |
 | T5 | reverse after a scroll | **differs**: on the turn the browser keeps the held frames first and its old direction for one step, then takes the new direction. The Rust is symmetric throughout | the same while held |
-| T6 | a jump (from rest or mid-scroll) | the same from rest. Mid-scroll the browser's direction stays set, so its order after the jump is the directional one: **differs** | the same |
+| T6 | a jump (from rest or mid-scroll) | the same from rest (*corrected 2026-12-25, by the review*: true for one jump only. The browser counts a jump as a step of its sign, so two jumps the same way set a direction, and a wrap past the last frame as a step of −(n−1); measured in §6's two slices compared). Mid-scroll the browser's direction stays set, so its order after the jump is the directional one: **differs** | the same |
 | T7 | a step past either end | **differs**: the browser wraps to the other end and plans there, the Rust stays at the end | **differs**: the browser shows frame 0 after n−1 |
-| T8 | a lost link and its return | the planners do not see the link: the same as without it, with the arrivals moved later. The re-ask is each downloader's (§2) | the same |
+| T8 | a lost link and its return | *Corrected 2026-12-25, by the review*: this said "the planners do not see the link: the same as without it". That holds for a loss one dial mends, the rig's case: the arrivals move later and the re-ask is each downloader's (§2). A loss longer than one dial the browser's controller sees and the Rust window does not survive (§4, *read*) | the same for a loss one dial mends |
 | T9 | little memory (B of a few frames) | as T3 to T6. Eviction differs when a direction is set: the browser drops what is outside its asymmetric want first | follows from the asked |
 | T10 | B ≥ n (the series fits) | both want the whole series. The order differs in direction as T3 until the fill ends, then nothing is asked | the same once filled |
 
@@ -90,7 +90,10 @@ defaults differ: the Rust window's 64 MiB against the browser's 256 MiB, and 8 a
 the clock is virtual, so a "ms" is a step of the stand-in, never a reader's wait. The stand-in downloader has no cache and
 no keep part, so the *wider* preset's asked count (184) is the stand-in asking again what the browser would keep coded:
 it is not the browser's. The Rust's view loop is re-stated in `plan-probe`, so a change to `window.rs` alone does not turn the rig red;
-`view.rs` is run as built. No decoder, paint or real link. The browser side does not hold the one downloader (PR 861).
+`view.rs` is run as built. No decoder, paint or real link: the stand-in loses and restores the link itself, so neither
+side's re-dial runs, and a loss longer than one dial is *read* only (§4). The brief's gesture list named a preset
+change; the rig runs two presets from the open and changes none mid-session. The Rust has no preset, so such a case
+could part no further than *on demand* and *wider* do. The browser side does not hold the one downloader (PR 861).
 
 ## 3. Results (2026-12-25, *measured* on the rig, at `2b7610d05`)
 
@@ -108,7 +111,7 @@ it is not the browser's. The Rust's view loop is re-stated in `plan-probe`, so a
 | jump mid-scroll | 33 / 32 | at 16 | same | T6 held |
 | past the last frame | 48 / 32 | at 32: the browser wraps to 0 and asks around it | **browser shows 0, 1; the Rust stays on 59** | T7 held |
 | before the first frame | 32 / 16 | at 16: the browser wraps to 59 | **browser shows 59; the Rust stays on 0** | T7 held |
-| lost link and return | 33 / 29 | at 17: the browser asks 16 again, which was in flight at the loss | same | T8: same as T3, the loss adds nothing of its own |
+| lost link and return | 33 / 29 | at 17: the browser asks 16 again, which was in flight at the loss | same | T8 held for a loss one dial mends (*corrected 2026-12-25*: this said "the loss adds nothing of its own", which a loss longer than one dial refutes, §4) |
 | 3 frames of memory | 21 / 21 | none | same frames; **the browser shows 8 one arrival later** (the turn keeps 9–11 first, so 8 is not asked until the next step) | T9: not predicted for this case |
 | 8 frames of memory | 24 / 22 | at 15 | same | T9 held |
 | 20 frames, window 32, scrolled during the fill | 20 / 20 | none | same | **T10 missed**: the order from frame 0 has one side, and the frames behind are held, so the direction changes nothing |
@@ -135,10 +138,11 @@ guide to the Rust; nothing written):
 
 | difference a reader meets | found by | the Rust it would take |
 | --- | --- | --- |
-| no reading direction: a symmetric window, so a fast reader outruns it sooner (4 of 24 frames in the fast scroll) and a turn asks again | rig, fast scroll, reverse | `wantOrder`'s direction and turn rule, 23 lines of JavaScript, and 8 in `show`: about 30 lines in `Store::want` and the view loop |
+| no reading direction: a symmetric window, so a fast reader outruns it sooner (in the fast scroll, 23 of the 39 frames passed painted by the browser, 19 by the Rust; *corrected 2026-12-25*: this said "4 of 24 frames") and a turn asks again | rig, fast scroll, reverse | `wantOrder`'s direction and turn rule, 23 lines of JavaScript, and 8 in `show`: about 30 lines in `Store::want` and the view loop |
 | the ends clamp where the browser wraps | rig, both end cases | one line in `Look::apply`, if wrapping is wanted on a phone. That is a choice for the screens, not a defect |
-| eviction ignores the want | read (`#farthest`); no case parts on it alone | about 6 lines: `Store::put` given the want |
+| eviction ignores the want | read (`#farthest`); no case parts on it alone, but it shapes the asked lists of 5 of the 16 cases, each with a direction set (the review's mutant, `#farthest` ignoring the want) | about 6 lines: `Store::put` given the want |
 | a fill only for a want ascending all through | wire, two cases | about 5 lines in `Asking::next`; without a direction it is not reached |
+| a loss longer than one dial: the browser re-dials six times, a second apart, then fails the frames as lost and its controller asks them again a second later for as long as it wants them. The Rust window dials once; a failed dial ends its downloader with an error, and that ends the process: the app closes on a reader in a lift | read at `2b7610d05` (`downloader.js` `resume` and `live`, `controller.js` `refused`, `view.rs` `redialling`, `window.rs` `on_thread`); the rig's stand-in runs neither | the browser's: `resume` (25 lines), `live` and `DialError` (15), `refused`'s lost branch (6). The Rust: about 8 lines in `redialling`, the dial tried again a second apart while the want is not empty. Its want lives on in its `watch`, so no re-want path is needed (*theory*). Not read: how long a dial on a dark path takes to fail there |
 | defaults: 64 MiB and 8 asks against 256 MiB and 4 | read (`window.rs` arguments, `controller.js`, `downloader.js`) | two constants, or the memory rule (`design.md` Open 6) |
 
 What it lacks whole (*read*, no case can run them): the **presets** (*on demand* in about 5 lines; the keep part of
@@ -150,17 +154,18 @@ check is asked again by the Rust's next want, and its last picture stays where t
 **one downloader** (PR 861) is not in either side compared.
 
 *How it serves the value statement:* it puts a number of lines on keeping the reader's frames coming in a no-web-page app:
-about 50 for the reader-facing differences and a few hundred for the whole behaviours, against carrying a script engine.
+about 60 for the reader-facing differences (*corrected 2026-12-25*: about 50 before the loss's row) and a few hundred for the whole behaviours, against carrying a script engine.
 
 ## 5. For the owner, in plain words
 
 We ran the same scroll, jump, turn, lost link and small-memory cases through the browser's planner and through the Rust
 client's, over one fake network. The part that turns a list of wanted frames into network messages is a near copy. It
 agrees in six of eight cases and delivers the same frames in all eight. The planner itself is not a copy. It has no sense of
-reading direction, so a fast reader gets ahead of it sooner (4 frames of 24 in our fast scroll were not ready in the Rust,
-and were ready in the browser). It stops at the first and last frame where the browser wraps around. It has none of the
+reading direction, so a fast reader gets ahead of it sooner (of the 39 frames our fast scroll passed, the browser had 23
+ready and the Rust 19). When the network is gone for longer than one reconnect, as in a lift, the browser keeps trying and
+the Rust app closes. It stops at the first and last frame where the browser wraps around. It has none of the
 data presets, grouped series, preview levels or "show this slice lossless". So it is not true today that a no-web-page app
-gets the browser's behaviour for free. The reader-facing differences are small to close (about 50 lines of Rust by our
+gets the browser's behaviour for free. The reader-facing differences are small to close (about 60 lines of Rust by our
 estimate). The missing behaviours are larger (a few hundred lines). That is the price to set against putting a script
 engine in the app. Nothing here measures speed on a phone. Your decision is only whether that price is worth paying instead
 of an engine, when the app routes are ordered again.
@@ -181,4 +186,4 @@ Not run by the rig, *read*: a loss longer than one dial. The browser's downloade
 apart, then tells the controller the frames are lost, and the controller asks them again a second later for as long as it
 wants them (`controller.js` `refused`). The Rust window dials once when a session ends; a failed dial ends its downloader
 with an error, which ends the process (`view.rs` `redialling`, `window.rs` `on_thread`). §1's T8 ("the planners do not
-see the link") does not hold for the browser's.
+see the link") does not hold for the browser's: corrected in place, and the difference is in §4's table.
