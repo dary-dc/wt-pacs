@@ -1153,6 +1153,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | RELEASE-GATHER-10-REVIEW | 12-25 17:30 | RELEASE-GATHER-10 done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
 | PHONE-CHROME-BY-PACKAGE (the coordinating session, 12-25: the phone session's finding in A3) | 12-25 17:35 | SETTINGS-OWNERS-ENDED-REVIEW done, KEPT-RELAY-AT-LAUNCH-REVIEW done | `claude/phone-chrome-by-package` from `claude/release-gather-9`, or from `claude/release-v0` once PR 892 is in it; a draft PR into `claude/release-v0` | 12-30 12:00 |
 | PHONE-CHROME-BY-PACKAGE-REVIEW | 12-25 17:35 | PHONE-CHROME-BY-PACKAGE done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-31 12:00 |
+| PHONE-CHROME-BY-PACKAGE-FIX (appended by PHONE-CHROME-BY-PACKAGE-REVIEW, 12-25) | 12-25 20:05 | PHONE-CHROME-BY-PACKAGE-REVIEW done | `claude/phone-chrome-by-package-fix` from `claude/phone-chrome-by-package` `a81df4d24`, or from `claude/release-v0` once PR 913 is in it; a draft PR into `claude/release-v0` | 12-29 20:00 |
+| PHONE-CHROME-BY-PACKAGE-FIX-REVIEW | 12-25 20:05 | PHONE-CHROME-BY-PACKAGE-FIX done | blind, §Reviews; ends "ready to merge: branch, commit"; not merged | 12-29 23:00 |
 | BROWSER-NOTICE (the coordinating session, 12-25: the owner: say on the page that Chromium browsers are the recommended ones) | 12-25 14:05 | — | `claude/browser-notice` from `claude/release-v0`, a draft PR into it | 12-27 12:00 |
 | BROWSER-NOTICE-REVIEW | 12-25 14:05 | BROWSER-NOTICE done | blind, §Reviews; not merged | 12-28 12:00 |
 | ENGINE-FIXES-FOR-THE-APP (the coordinating session, 12-25: which Safari and WebKit fixes an app on iOS or macOS would need, and which only a browser reader would) | 12-25 14:05 | — | `docs/queue/ENGINE-FIXES-FOR-THE-APP/page.md` on this branch; the one run, if needed, on `claude/engine-fixes-for-the-app` | 12-27 20:00 |
@@ -9570,6 +9572,14 @@ As §Reviews; also follow the phone commands word by word from an empty folder w
 ### PHONE-CHROME-BY-PACKAGE-REVIEW
 
 As §Reviews; list every `adb` call in `lab/` that names a browser's package and say which a person's own browser could still receive.
+
+### PHONE-CHROME-BY-PACKAGE-FIX (appended by PHONE-CHROME-BY-PACKAGE-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/PHONE-CHROME-BY-PACKAGE-REVIEW/findings.md` F1, m1, m2. Two emulator scripts default to `com.android.chrome` without checking they are on an emulator and act on it before any check: `lab/session-survival/emulator_switch.sh` (`BROWSER` default; force-stop, debug app, grant) and `lab/devices/features-probe/android.sh` (fixed name; force-stop, intent); `docs/phone-rows/next-round.md` R3 force-stops `com.android.chrome` on a phone. *Plan, simplest first.* (1) Both scripts take the package from `python3 -I lab/phone/devtools.py --adb adb [--package P] package` (the emulator's Chrome, or a stop on a phone), before any `adb` call that names it; the fixed default and the fixed name go. (2) R3's command names the channel under test. (3) Tests for m1 (faster past the band at the saturation count is not a gap, `bench_read_test.py`) and m2 (`viewer_cells.Phone` and `handover.run` against `devtools_test.py`'s fake `adb`: the intent, the version, the renderers' memory and the forward go to the named package only), each mutated: the review's five surviving mutants must fail. Behaviour of (1) on an emulator by `app-features-probe.yml` if it runs on the branch, else said. What it removes: two fixed package names.
+
+### PHONE-CHROME-BY-PACKAGE-FIX-REVIEW
+
+As §Reviews; redo the five mutants that survived in PHONE-CHROME-BY-PACKAGE-REVIEW and run each script's first lines with a fake `adb` answering as a phone: nothing named before the stop.
 
 ### FALLBACK-SWITCH-WITHOUT-TYPE (appended by ADOPTED-GAIN-OR-TRADE-CLIENT, 2026-12-25)
 
