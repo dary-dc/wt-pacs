@@ -22,8 +22,7 @@ measurement.
 Finished entries leave this file; the longer 12-22 text: `git show f09556301:docs/lines/native.md`.
 * **0-RTT's three server changes** (2026-12-25, `claude/zero-rtt-server-cost`, draft PR into `claude/release-v0`, not to be
   merged by itself): built, tested, counted ([`../transport/evidence/zero-rtt-server-cost.md`](../transport/evidence/zero-rtt-server-cost.md)).
-  Reviewed blind 2026-12-25; its fixes (the early-data gate kept shut when a connection ends uncompleted, the page's
-  reach, the ticket store's bound, the owed large-frame cell) in PR 857. Owed: the fixes' review; the owner's decision.
+  Reviewed blind 12-25; its fixes in PR 857. Owed: the fixes' review; the owner's decision.
 * **Merged 2026-12-24:** the cases only a reconnect serves (#821, [`../native/evidence/reconnect-only-cases.md`](../native/evidence/reconnect-only-cases.md);
   owed: the owner's run of `lab/visit-report/pauses.py` on the deployment's reports); the memory rule that follows the device, a
   design (#820, [`../native/evidence/memory-that-follows-the-device.md`](../native/evidence/memory-that-follows-the-device.md); owed: peak resident memory by part, the phone test of its §5); phones first in the pages (#824).
