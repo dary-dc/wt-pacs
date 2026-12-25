@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 03:19 UTC
-heartbeat: 2026-12-25 05:29 UTC
+heartbeat: 2026-12-25 05:32 UTC
 by: BcBfMxG5
-outputs: claude/webview-fetch-fill-cell 146f4ae8c
+outputs: claude/webview-fetch-fill-cell 87936ec45, PR 863
 
 ## Resume
 
@@ -20,3 +20,12 @@ outputs: claude/webview-fetch-fill-cell 146f4ae8c
 2026-12-25 03:19 UTC: claimed. Next: the brief.
 
 ## Result
+
+done. The QUIC reach without a flag, read in source: `Profile#preferQuicFor` (androidx.webkit `ADD_QUIC_HINTS_V1`, provider from M143) gives the origin a QUIC alternative service; WebView's flags file is userdebug-only and no `Alt-Svc` door exists. Two conditions found by the dry runs and read in source: the app needs `ACCESS_NETWORK_STATE`, and the certificate must chain to a known root (an app anchor fails both wires).
+Pre-registered at `2cc08bda6` (§The phone cell in the app's web view, `frames-over-http3.md`) before any dry run; tools at `3aa7000a8`, fixes `dd30c00c8`, `d22411f9e`.
+Dry runs (behaviour only; one ubuntu-24.04 runner, android-36 emulator, the snapshot's WebView 162.0.8232.0, 8 rounds): runs 1–4 failed and each fixed a tool (above); run 5 (51725834156): 32 of 32 tries, fill moved 16 of 16, `trial` 8 paired rounds, `holds` on the emulator's switch. Stand-in: on the emulator only, Chrome's two certificate flags in the web view's flags file; the hint still asked and `added`.
+Found: every WebTransport arm added ~1.1 s at the drop: `downloader.js` `resume()` sleeps `redialMs` after a failed dial, deaf to the network's return. Fix row REDIAL-ON-NETWORK-RETURN and its review appended (`17052872d`); the sitting runs this cell after both.
+Tests: 2 new (devtools_test, handover_test InAnApp), 6 mutants killed; probe built locally and on CI. Gate --quick stops at the line-doc step on docs/lines/release.md, over at the base (12 676); later steps not run; CI's gate did not run.
+Fixtures and limits: the emulator's switch, no time a phone's; one plain web view, an alpha API; the phone needs WebView ≥143 and the host's public certificate.
+Outputs: `claude/webview-fetch-fill-cell` 87936ec45, draft PR 863 into `claude/fetch-fill-phone-tools`; line doc `docs/lines/transport.md`.
+Owner: the app can now tell the phone's web engine to use our HTTP/3 door directly, no hidden setting. On the emulator the background download kept going through every Wi-Fi loss, 16 of 16. The app needs one standard permission and our server a public certificate. The emulator also showed our client waiting a needless second after a failed reconnect; that fix comes before the phone test so the comparison is fair. No decision is asked of you now.
