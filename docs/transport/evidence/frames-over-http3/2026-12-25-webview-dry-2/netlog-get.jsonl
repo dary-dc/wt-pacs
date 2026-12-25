@@ -1,0 +1,58 @@
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_JOB_CONTROLLER", "params": {"allowed_bad_certs": [], "is_preconnect": false, "privacy_mode": "enabled", "url": "https://10.0.2.2:4443/h3/data/cell/manifest.json?tag=r0-1798172066813&g=0"}}
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_JOB_CONTROLLER_BOUND", "params": {"source_dependency": {"id": 130, "type": 1}}}
+{"t": "312102", "source": 131, "type": "PROXY_RESOLUTION_SERVICE", "params": null}
+{"t": "312102", "source": 131, "type": "PROXY_RESOLUTION_SERVICE_RESOLVED_PROXY_LIST", "params": {"proxy_info": "DIRECT"}}
+{"t": "312102", "source": 131, "type": "PROXY_RESOLUTION_SERVICE", "params": null}
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_JOB_CONTROLLER_PROXY_SERVER_RESOLVED", "params": {"proxy_chain": "[direct://]"}}
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_JOB_CONTROLLER_ALT_SVC_FOUND", "params": {"alt_svc": "quic 10.0.2.2:4443, expires 293878-01-10 04:00:54", "is_broken": false}}
+{"t": "312102", "source": 133, "type": "HTTP_STREAM_JOB", "params": {"destination": "https://10.0.2.2:4443", "expect_spdy": false, "logical_destination": "https://10.0.2.2:4443", "priority": "MEDIUM", "source_dependency": {"id": 131, "type": 32}, "type": "alternative", "using_quic": true}}
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_REQUEST_STARTED_JOB", "params": {"source_dependency": {"id": 133, "type": 17}}}
+{"t": "312102", "source": 133, "type": "HTTP_STREAM_JOB_WAITING", "params": {"should_wait": false}}
+{"t": "312102", "source": 133, "type": "HTTP_STREAM_JOB_WAITING", "params": null}
+{"t": "312102", "source": 133, "type": "HTTP_STREAM_JOB_INIT_CONNECTION", "params": null}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_JOB", "params": {"host": "10.0.2.2", "network_anonymization_key": "null", "port": 4443, "privacy_mode": "enabled", "proxy_chain": "[direct://]"}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_JOB_BOUND_TO", "params": {"source_dependency": {"id": 133, "type": 17}}}
+{"t": "312102", "source": 133, "type": "BOUND_TO_QUIC_SESSION_POOL_JOB", "params": {"source_dependency": {"id": 135, "type": 34}}}
+{"t": "312102", "source": 135, "type": "HOST_RESOLVER_MANAGER_IPV6_REACHABILITY_CHECK", "params": {"cached": true, "ipv6_available": true}}
+{"t": "312102", "source": 135, "type": "HOST_RESOLVER_MANAGER_TASK_SEQUENCE_CREATED", "params": {"tasks": [4, 9, 10]}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_ASYNC_DNS_JOB_SERVICE_ENDPOINT_REQUEST_FINISHED", "params": {"ignored_late_error": false, "net_error": 0}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_ASYNC_DNS_JOB_ATTEMPT_STARTED", "params": {"address_family": "IPv4", "attempt_id": 1, "connector": "first", "ip_endpoint": "10.0.2.2:4443", "is_stale": false, "metadata": {"ech_config_list": "", "supported_protocol_alpns": []}, "quic_version": "RFCv1", "resolution_in_flight": false, "slot": "primary"}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_JOB_CONNECT", "params": {"require_confirmation": false}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_JOB_CONNECT", "params": {"net_error": -106}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_ASYNC_DNS_JOB_ATTEMPT_FAILED", "params": {"attempt_id": 1, "connector": "first", "ip_endpoint": "10.0.2.2:4443", "net_error": -106, "slot": "primary"}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_ASYNC_DNS_JOB_COMPLETE", "params": {"attempt_count": 1, "completion_reason": "failed", "net_error": -106}}
+{"t": "312102", "source": 135, "type": "QUIC_SESSION_POOL_JOB", "params": null}
+{"t": "312102", "source": 133, "type": "HTTP_STREAM_JOB_INIT_CONNECTION", "params": null}
+{"t": "312102", "source": 132, "type": "HTTP_STREAM_JOB", "params": {"destination": "https://10.0.2.2:4443", "expect_spdy": false, "logical_destination": "https://10.0.2.2:4443", "priority": "MEDIUM", "source_dependency": {"id": 131, "type": 32}, "type": "main", "using_quic": false}}
+{"t": "312102", "source": 131, "type": "HTTP_STREAM_REQUEST_STARTED_JOB", "params": {"source_dependency": {"id": 132, "type": 17}}}
+{"t": "312102", "source": 132, "type": "HTTP_STREAM_JOB_WAITING", "params": {"should_wait": false}}
+{"t": "312102", "source": 132, "type": "HTTP_STREAM_JOB_WAITING", "params": null}
+{"t": "312102", "source": 132, "type": "HTTP_STREAM_JOB_INIT_CONNECTION", "params": null}
+{"t": "312102", "source": 132, "type": "TCP_CLIENT_SOCKET_POOL_REQUESTED_SOCKET", "params": {"group_id": "pm/https://10.0.2.2:4443"}}
+{"t": "312102", "source": 132, "type": "SOCKET_POOL", "params": null}
+{"t": "312102", "source": 138, "type": "CONNECT_JOB", "params": null}
+{"t": "312102", "source": 138, "type": "SOCKET_POOL_CONNECT_JOB_CREATED", "params": {"backup_job": false, "group_id": "pm/https://10.0.2.2:4443"}}
+{"t": "312102", "source": 138, "type": "SSL_CONNECT_JOB_CONNECT", "params": null}
+{"t": "312102", "source": 138, "type": "TCP_CONNECT_JOB_CONNECT", "params": null}
+{"t": "312102", "source": 138, "type": "HOST_RESOLVER_MANAGER_IPV6_REACHABILITY_CHECK", "params": {"cached": true, "ipv6_available": true}}
+{"t": "312103", "source": 138, "type": "HOST_RESOLVER_MANAGER_TASK_SEQUENCE_CREATED", "params": {"tasks": [4, 9, 10]}}
+{"t": "312103", "source": 139, "type": "SOCKET_ALIVE", "params": {"source_dependency": {"id": 138, "type": 5}}}
+{"t": "312103", "source": 138, "type": "TCP_CONNECT_JOB_CONNECTOR_CONNECT_START", "params": {"address": "10.0.2.2:4443", "connector": "first", "source_dependency": {"id": 139, "type": 10}}}
+{"t": "312103", "source": 139, "type": "TCP_CONNECT", "params": {"address_list": ["10.0.2.2:4443"], "aliases": []}}
+{"t": "312103", "source": 139, "type": "TCP_CONNECT_ATTEMPT", "params": {"address": "10.0.2.2:4443"}}
+{"t": "312105", "source": 133, "type": "HTTP_STREAM_JOB", "params": null}
+{"t": "312108", "source": 139, "type": "TCP_CONNECT_ATTEMPT", "params": {"os_error": 111}}
+{"t": "312108", "source": 139, "type": "TCP_CONNECT", "params": {"net_error": -102}}
+{"t": "312108", "source": 138, "type": "TCP_CONNECT_JOB_CONNECTOR_CONNECT_COMPLETE", "params": {"connector": "first", "net_error": -102}}
+{"t": "312108", "source": 139, "type": "SOCKET_ALIVE", "params": null}
+{"t": "312108", "source": 138, "type": "TCP_CONNECT_JOB_CONNECTOR_DONE", "params": {"connector": "first", "net_error": -105}}
+{"t": "312108", "source": 138, "type": "TCP_CONNECT_JOB_CONNECT", "params": {"net_error": -102}}
+{"t": "312108", "source": 138, "type": "SSL_CONNECT_JOB_CONNECT", "params": {"net_error": -102}}
+{"t": "312108", "source": 132, "type": "SOCKET_POOL_BOUND_TO_CONNECT_JOB", "params": {"source_dependency": {"id": 138, "type": 5}}}
+{"t": "312108", "source": 132, "type": "SOCKET_POOL", "params": {"net_error": -102}}
+{"t": "312108", "source": 138, "type": "CONNECT_JOB", "params": null}
+{"t": "312108", "source": 132, "type": "HTTP_STREAM_JOB_INIT_CONNECTION", "params": null}
+{"t": "312108", "source": 132, "type": "HTTP_STREAM_JOB_BOUND_TO_REQUEST", "params": {"source_dependency": {"id": 130, "type": 1}}}
+{"t": "312108", "source": 131, "type": "HTTP_STREAM_JOB_BOUND_TO_REQUEST", "params": {"source_dependency": {"id": 130, "type": 1}}}
+{"t": "312108", "source": 132, "type": "HTTP_STREAM_JOB", "params": null}
+{"t": "312108", "source": 131, "type": "HTTP_STREAM_JOB_CONTROLLER", "params": null}

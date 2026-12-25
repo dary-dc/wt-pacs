@@ -40,7 +40,10 @@ MainActivity ── WebView ── the test page (page/), from either
 [--es quicOrigin https://<name>:<port>]` opens `<url>` in a plain `WebView` (JavaScript on, its DevTools on, none of the
 probe's links), after handing the origin to `Profile#preferQuicFor` where the web view offers `ADD_QUIC_HINTS_V1`; the
 app logs its facts (the web view, the hint's outcome) under the tag `appshellprobe-cell`. A later intent loads its URL in
-the same web view (`singleTask`). It is how `lab/session-survival/fetch_fill_phone.sh` with `APP` holds the phone cell's
+the same web view (`singleTask`). The app holds `ACCESS_NETWORK_STATE`: without it Chromium's network-change notifier
+reads nothing ("use of this class requires that the app have the platform ACCESS_NETWORK_STATE permission",
+`NetworkChangeNotifierAutoDetect.java`), the page's `navigator.connection.type` reads `unknown`, and the web view's QUIC
+attempt failed at once with `ERR_INTERNET_DISCONNECTED` on the emulator (2026-12-25, the cell's second dry run). It is how `lab/session-survival/fetch_fill_phone.sh` with `APP` holds the phone cell's
 page (`docs/transport/evidence/frames-over-http3.md` §The phone cell in the app's web view).
 
 ## Two builds
