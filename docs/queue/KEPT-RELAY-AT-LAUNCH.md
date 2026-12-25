@@ -4,6 +4,21 @@ heartbeat: 2026-12-25 17:38 UTC
 by: akLGaEyP
 outputs: (none yet)
 
+## Plan
+
+The brief's own plan, made concrete (simplest first):
+1. A patch against `63d2333c8`, `lab/app-client-cost/kept-relay.patch` on the output branch: `Carrier` takes the relay's URL,
+   `MainActivity` reads the optional launch extra `relay` (default `Carrier.RELAY`, the emulator's address) and records it in `native`.
+   A patch rather than a commit on the kept branch: this row pushes only its own branch, and the patch is the diff the brief asks shown.
+2. The workflow applies it to the `kept` checkout; the kit's kept APKs are built with the default replaced by `ws://192.0.2.1:47100/`
+   (RFC 5737, serves nobody), as the fallback form's server was: the kit works only through the extra, on the emulator and the phone alike.
+3. `lab/app-client-cost/run.sh` always passes `--es relay ws://127.0.0.1:$RELAY_PORT/` (its `adb reverse` already serves both), and
+   stops loudly after the first page-kept visit whose relay saw no session (`relay.log`).
+4. Checked by: the CI dry run (both series reach the relay at 127.0.0.1, the default unreachable) and a mutant step (the extra dropped:
+   run.sh must exit non-zero at round 1's page-kept visit with its message). Every APK of the kit searched for `10.0.2.2` and
+   emulator- or runner-only paths. Cleartext: the kept manifest's `usesCleartextTraffic="true"` covers 127.0.0.1.
+5. Docs: `client-cost-emulated.md` §On a phone item 3 and the commands corrected in place, new SHA-256; plan page A3 noted.
+
 ## Resume
 
 2026-12-25 17:38 UTC: claimed. Next: the brief.
