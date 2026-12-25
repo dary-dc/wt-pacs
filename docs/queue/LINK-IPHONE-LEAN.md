@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 16:43 UTC
-heartbeat: 2026-12-25 20:58 UTC
+heartbeat: 2026-12-25 21:00 UTC
 by: ThrpEpmk
 outputs: claude/link-iphone-lean d16cf92cb
 
 ## Resume
 
+2026-12-25 21:00 UTC: Counted run 51834414809 read, rows pushed in lab/viewer-shell/channels/runs/51834414809. Next: results and verdict (L2) in the page, the plain-prose part, a fix row for the viewer's main-thread holds while scrolling, PR
 2026-12-25 20:58 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
 2026-12-25 20:39 UTC: Counted run 51834414809 at d16cf92cb running. Then: rows, results, verdict, PR
 2026-12-25 20:19 UTC: Counted run 51834414809 at d16cf92cb running (its https and load rounds). Then: rows, results, verdict, PR
