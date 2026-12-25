@@ -1104,8 +1104,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
 | VALDI-OUR-VIEW (the app-routes session, 12-25: can a view our GPU painter draws sit in a Valdi screen, and in a Skip one) | 12-25 13:30 | — | `claude/valdi-our-view` from `claude/channels-joined`; a section of `routes-wide-search.md`; a draft PR into it | 12-28 12:00 |
 | VALDI-OUR-VIEW-REVIEW | 12-25 13:30 | VALDI-OUR-VIEW done | blind, §Reviews; not merged | 12-28 20:00 |
-| VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:50 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
-| VALDI-OUR-VIEW-FIX-REVIEW | 12-25 14:50 | VALDI-OUR-VIEW-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
+| VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:05 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
+| VALDI-OUR-VIEW-FIX-REVIEW | 12-25 14:05 | VALDI-OUR-VIEW-FIX done | blind, §Reviews; not merged | 12-28 20:00 |
 | IPHONE-BY-THE-MINUTE (the app-routes session, 12-25: a real iPhone without owning one) | 12-25 13:30 | — | `claude/iphone-by-the-minute` from `claude/channels-joined`; one evidence page; a draft PR into it | 12-27 20:00 |
 | IPHONE-BY-THE-MINUTE-REVIEW | 12-25 13:30 | IPHONE-BY-THE-MINUTE done | blind, §Reviews; not merged | 12-28 12:00 |
 | IPHONE-CELL-KIT (the app-routes session, 12-25: the iPhone cell, ready to run on any iPhone) | 12-25 13:30 | IPHONE-BY-THE-MINUTE-REVIEW done | `claude/iphone-cell-kit` from `claude/app-shell-phone-cell`; the protocol, the app and its reader, run on the simulator; a draft PR into it | 12-29 12:00 |
