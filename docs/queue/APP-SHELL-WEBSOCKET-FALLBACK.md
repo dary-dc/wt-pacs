@@ -1,8 +1,8 @@
-state: started
+state: done
 started: 2026-12-25 02:43 UTC
-heartbeat: 2026-12-25 05:07 UTC
+heartbeat: 2026-12-25 05:35 UTC
 by: qFyHmAjT
-outputs: claude/app-shell-phone-cell 1c68c3048, PR 844
+outputs: claude/app-shell-phone-cell c64f148ca, PR 844
 
 ## Resume
 
@@ -19,3 +19,13 @@ outputs: claude/app-shell-phone-cell 1c68c3048, PR 844
 2026-12-25 02:43 UTC: claimed. Next: the brief.
 
 ## Result
+
+Done. The fallback form `LINK=fallback` is on `claude/app-shell-phone-cell` (PR 844, draft): `serve.sh` gives the page the product's `ts` client with `wt_url` and `ws_url` pointing at the server itself, and starts the server with `--websocket` and the shell's origin. The shell adds those two origins to its `connect-src` for that form only. `udp_dropped.sh` runs the form with the rule (`DROP=1`) and without it (`DROP=0`). The check's result now carries `overWebSocket`.
+Read in Chromium's source at main (164ed35e6dc1): a `wss:` certificate error reaches WebView's `onReceivedSslError`, the same as a page load does. The emulator confirms it: SslError 3 was accepted on every visit.
+Measured, behaviour only: run 51725595071 at 1c68c3048, the emulator with WebView 133, series dbts_a1 (56 frames), 5 first visits per arm. No rule: WebTransport 5 of 5, 5 QUIC sessions. UDP 4433 dropped: the WebSocket 5 of 5, 0 QUIC sessions (not void). All 56 frames exact in every visit.
+Two lab defects were found and fixed on the way:
+- The void rule read `server.log`, which is always empty because the server logs to stdout. The 12-25 dry run's "not void" is corrected in place.
+- The kit's APK named the hash of a certificate made at kit build, so WebTransport was refused. The kit now carries that certificate (`CERT=`).
+Verdict: A5 can be sat as a test of the decision page's §5 claim in this form. On a phone, the APK must be built at the sitting with `SERVER_HOST` set to the laptop's Wi-Fi address.
+Gate not run here: wasm-pack is absent, so the WASM client is unbuilt. No CI gate ran on PR 844.
+In plain words: inside the app, the viewer now uses WebTransport when the network allows UDP and switches to its own WebSocket when it doesn't. Every image arrived intact both ways on the emulator. The phone test can now go ahead.
