@@ -136,7 +136,7 @@ APP-CLIENT-COST-EMULATED's page (pushed at `e1ca95c94`) run as written on its se
 the emulator, so the ratio compares; then the same three arms on **the largest series `scripts/demo-series.sh` builds**,
 named with its frames and bytes by APP-SHELL-PHONE-CELL, for the kill and the peak (limit: a demo series, not a reader's
 study; *not checked* that it is a study's size). Times quotable as this phone's. *Void:* a visit not exact by digest;
-**a kill is not a void.** *Ready when:* APP-SHELL-PHONE-CELL and its review. About 90 min (*theory*: 7 rounds × 3 arms on
+**a kill is not a void.** *Ready when:* APP-SHELL-PHONE-CELL and its review. *(12-25, KEPT-RELAY-AT-LAUNCH)* And the kit of run 51823578306 at `faa0c1e09`: the earlier kits' page kept dialled the emulator's `10.0.2.2` for its relay, so sitting A's first try reached none; `run.sh` now tells it `ws://127.0.0.1:47100/` over `adb reverse` and stops at a page-kept visit whose relay saw no session (`client-cost-emulated.md` §On a phone, item 3); then that row's review. About 90 min (*theory*: 7 rounds × 3 arms on
 each series).
 
 **A4. D, decode on Wi-Fi** (the 12-23 sheet §D, unchanged), **plus the decoders inside a web view**: cell 1's static form
