@@ -1,0 +1,3 @@
+dbts_b1-q8-g1 (fill): first picture 392 ms, 15 frames by 1109 ms, 22928 KB over 50 frames painted, jump 496 ms, lossless 120 ms
+dbts_b1-q8-g1&preset=on-demand: first picture 336 ms, 15 frames by 3925 ms, 6857 KB over 15 frames painted, jump 206 ms, lossless 151 ms
+demo check: dbts_b1-q8-g1 passed
