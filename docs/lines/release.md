@@ -83,7 +83,7 @@ tested on `claude/list-connect-worker` (2026-12-22, draft PR 634, reviewed: no b
 * **Visit reports kept by the server** (ADR telemetry §10.7): draft PR 795; `claude/release-gather-6` merged in
   12-24 (behind nginx a report counts the reader it names; schema 5 kept); review and host run owed; `BY-HAND.md` keeps
   them in the server: draft PR 818, run 51592451849 green.
-* **The 12-23 gather** (`claude/release-gather-2`) is in the release.
+* **The gate on PRs into the release** (12-25): draft PR 849; no branch copied (README.md §5).
 
 * **The release on an Android emulator** (2026-12-23, [evidence](../client/evidence/release-on-an-android-emulator.md)):
   one fault, Wi-Fi's loss moving the page to the WebSocket; fixes 759, 766; with 746
