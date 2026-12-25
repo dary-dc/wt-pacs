@@ -1,6 +1,6 @@
 state: started
 started: 2026-12-25 18:57 UTC
-heartbeat: 2026-12-25 18:57 UTC
+heartbeat: 2026-12-25 18:59 UTC
 by: uXfMTYrk
 outputs: (none yet)
 
@@ -15,6 +15,7 @@ Ends with findings and fix rows if blockers, else "ready to merge: branch, commi
 
 ## Resume
 
+2026-12-25 18:59 UTC: 2026-12-25 19:10 UTC: reading done at 987df2b07; found by reading two threaded lab users not moved to the loader (lab/downloader-cost/page.js lab:cb2 via builds.mjs/helper-start; lab/av1/decode/memory/page.js openjph cb2/cb4); next: a Node check showing each reaches htj2k.js without mainScriptUrlOrBlob, base vs branch; then the claims rerun
 2026-12-25 18:57 UTC: claimed. Next: the brief.
 
 ## Result
