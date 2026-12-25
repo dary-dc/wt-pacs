@@ -78,7 +78,7 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
 
 * **One real iPhone without owning one** (2026-12-25): [`../app/evidence/iphone-by-the-minute.md`](../app/evidence/iphone-by-the-minute.md),
   twelve needs against five services and a phone of one's own; read, nothing opened; a borrowed iPhone and a Mac meet every need at $0,
-  no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; its blind review next.
+  no let phone reads the web process's memory; `claude/iphone-by-the-minute`, a draft PR into `claude/channels-joined`; blind review 2026-12-25: every quote holds, three corrections owed (the shell's end-of-process note, the verdict's not-found cells, the return after 30 s), the fix next.
 
 ## Owed
 
