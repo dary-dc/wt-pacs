@@ -8,7 +8,7 @@
 // I-bound is I under `bbr-bound`. QUEUED=1 keeps the relay's bytes queued beside each frame begun (`begins`).
 // The bounded list's trial (docs/design/evidence/list-with-a-bound.md §5), each under `bbr-bound`: A4 today's asks at
 // depth 4, A839 at the depth by the link, L the list on a server skipping open frames that begins a frame only under cwnd,
-// B A839 on a server with that bound; A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000.
+// B A839 on a server with that bound; A839-bbr and L-bbr the same under `bbr`. SMALL wants FRAMES=600 FRAME_BYTES=50000 SIDE=400.
 import { spawn } from "node:child_process";
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -230,11 +230,13 @@ async function visit(arm, link, cell) {
       const e = globalThis.__events ?? [];
       const bad = e.find((x) => x.type === "failed");
       if (bad) return { error: `${bad.scope}: ${bad.reason}` };
-      const s = fromFirst ? e.find((x) => x.type === "shown") : e.find((x) => x.type === "progress" && x.fillMs != null);
-      return s && { t: s.t, fillMs: s.fillMs ?? null };
+      const first = e.find((x) => x.type === "shown");
+      const s = fromFirst ? first : e.find((x) => x.type === "progress" && x.fillMs != null);
+      return s && { t: s.t, fillMs: s.fillMs ?? null, firstPicture: first.t };
     }, c.fromFirst ?? false, { timeout: 180000, polling: 20 }).then((h) => h.jsonValue());
     if (started.error) throw new Error(started.error);
     row.fillMs = started.fillMs;
+    row.firstPicture = Math.round(started.firstPicture);
     await page.evaluate(({ start, afterMs }) => new Promise((ok) => setTimeout(ok, start + afterMs - performance.now())), { start: started.t, afterMs: c.afterMs });
     row.before = await telemetry(page);
     const r = await page.evaluate(async ({ path, dwell, gap }) => {

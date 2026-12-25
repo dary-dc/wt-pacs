@@ -29,7 +29,8 @@ def measures(r):
     twice = sum(w["bytesTwice"] for w in r["written"])
     frames = {f["i"] for f in r["landed"]}
     named = {i for s in r["gestures"] for i in ([s] if isinstance(s, int) else s)}
-    m = {"slowest": max(steps), "sum": sum(steps), "first": r["fillMs"], "x": written / (written - twice),
+    m = {"slowest": max(steps), "sum": sum(steps), "first": r.get("firstPicture") or float("nan"),
+         "opening": r["fillMs"] or float("nan"), "x": written / (written - twice),
          "taken": written / r["telemetry"]["arrivals"]["bytes"], "owed": len(named - frames),
          "drops k": sum(b[2] for b in r.get("drops") or []) / 1e3, "held": sum(held(r, k) for k in range(len(steps)))}
     if r["cell"] in ("JUMP", "SMALL"):
@@ -57,11 +58,12 @@ for r in rows:
     cells[(r["link"], r["cell"])][r["arm"]].append(r)
 
 print("ms, medians over visits; slowest: the cell's slowest step (JUMP's is its jump); held: steps whose frame had landed before")
+print("first: the first picture, ms from the page's start; opening: the first window's fill, from its ask")
 print("owed: frames the path named and never landed; x: written over distinct; taken: written over the bytes the page took")
 for (link, cell), arms in sorted(cells.items()):
     ms = {a: [measures(r) for r in rs] for a, rs in arms.items()}
     for arm, vs in sorted(ms.items()):
-        med = {k: statistics.median([v[k] for v in vs]) for k in vs[0]}
+        med = {k: statistics.median([v[k] for v in vs]) for k in vs[0] if all(v[k] == v[k] for v in vs)}
         print(f"{link:5} {cell:6} {arm:9} n {len(vs):2} (left out {left[(link, cell, arm)]}) "
               + " ".join(f"{k} {v:.3f}" if isinstance(v, float) and v < 10 else f"{k} {v:.0f}" for k, v in med.items()))
     key = {"JUMP": "jump", "SMALL": "refill"}.get(cell, "slowest")

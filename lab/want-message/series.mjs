@@ -2,7 +2,7 @@
 // bytes on the wire are the fixture's and the decode is trivial. Its metadata states dbts_b1's size, so the view's
 // memory window is dbts_b1's. lab/want-message/README.md
 //
-//   [FRAMES=600] [FRAME_BYTES=50000] node lab/want-message/series.mjs OUT_DIR && target/release/pack-series --metadata OUT_DIR/metadata.json \
+//   [FRAMES=600] [FRAME_BYTES=50000] [SIDE=400] node lab/want-message/series.mjs OUT_DIR && target/release/pack-series --metadata OUT_DIR/metadata.json \
 //     --frames OUT_DIR/frames --output OUT_DIR/series.sbnd
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -10,7 +10,8 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "../..");
 const out = process.argv[2];
 const exact = JSON.parse(readFileSync(path.join(root, "lab/transport-waste/sizes.json"))).exact;
-// FRAME_BYTES set: the small-frame fixture, every frame that size.
+// FRAME_BYTES set: the small-frame fixture, every frame that size; SIDE its stated width and height, so the view's
+// memory window (256 MiB decoded) can hold the series whole.
 const count = Number(process.env.FRAMES || exact.length);
 const sizes = process.env.FRAME_BYTES ? Array.from({ length: count }, () => Number(process.env.FRAME_BYTES)) : exact;
 const grey = readFileSync(path.join(root, "client/contract/frames/grey-16.j2c"));
@@ -38,6 +39,6 @@ function padded(size, seed) {
 mkdirSync(path.join(out, "frames"), { recursive: true });
 sizes.forEach((size, i) => writeFileSync(path.join(out, "frames", `${String(i).padStart(3, "0")}.htj2k`), padded(size, i)));
 writeFileSync(path.join(out, "metadata.json"), JSON.stringify({
-  frameCount: sizes.length, codec: "htj2k", photometric: "MONOCHROME2", modality: "OT", width: 2560, height: 3328, bitsStored: 10,
+  frameCount: sizes.length, codec: "htj2k", photometric: "MONOCHROME2", modality: "OT", width: Number(process.env.SIDE || 2560), height: Number(process.env.SIDE || 3328), bitsStored: 10,
   window: { center: [30000], width: [60000], function: "LINEAR" }, digests: { algorithm: "xxh3-64", frames: sizes.map(() => digest) },
 }));
