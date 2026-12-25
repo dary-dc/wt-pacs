@@ -1,6 +1,6 @@
 # App
 
-Last verified 2026-12-25 (§13's steps in WKWebView pass on a simulator; no emulator image with WebView 120 to 123; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
+Last verified 2026-12-25 (§13's steps in WKWebView pass on a simulator; an emulator image with WebView 120, a preview's; WebTransport in WKWebView and Lockdown Mode run on a simulator; each way judged on cost, upkeep and exposure; the page's needs against every way, and run on emulators and simulators). **Work state: documents, and lab trials on emulators and simulators.** The design and its evidence:
 [`../app/README.md`](../app/README.md).
 
 ## Goal
@@ -43,9 +43,9 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   simulator's Safari the same. Reviewed blind 2026-12-25: pre-registered, every round recomputes, the pass stands; one
   blocker, a key not taken on a picture shown from the store (the viewer's controls registered after the dial and the
   pairing, `client/viewer/viewer.js`); its correction here and the viewer's fix on its own branch next. The device check stays the owner's.
-* **An emulator with WebView 120 to 123** (2026-12-25): none; the 57 x86_64 images for API 33 to 35 ship 101 to 113 or
-  124 (`probe.md` §Item 13, `lab/devices/features-probe/image-webview.sh`); the slider's cell stays *theory* until a device. Reviewed blind 2026-12-25: one blocker, the unlisted Android 15 preview
-  images `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (`docs/queue/OLD-WEBVIEW-SLIDER-REVIEW/findings.md` on the work ledger); its correction and run next.
+* **An emulator with WebView 120 to 123** (2026-12-25): the released images for API 33 to 35 ship 101 to 113 or 124; the
+  unlisted Android 15 previews `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (found by the blind review,
+  corrected in place in `probe.md` §Item 13). The slider and the insets on `_r01` against API 36: `probe.md` §Protocol 6.
 
 ## Owed
 

@@ -41,7 +41,7 @@ the one need that differed most between web views.
 * **The slice slider on Android WebView 120 to 123** (*added 2026-12-24*, C8). The slider is turned upright by
   `writing-mode: vertical-lr` on a range input (`client/viewer/index.html:64`), which WebView takes for a range slider
   from 124 (*source*: MDN); below it the slider stays horizontal inside its 2 em column at the right edge, a control a
-  finger cannot drag along the series (*theory*, not run: no emulator image ships 120 to 123, `features-by-route/probe.md` §Item 13). The reader still steps through every slice: one finger on the
+  finger cannot drag along the series (*theory*, not run: ~~no emulator image ships 120 to 123~~, *corrected 2026-12-25*: the Android 15 preview images `VanillaIceCream_r01` to `_r03` ship 120 and 122, run in `features-by-route/probe.md` §Protocol 6). The reader still steps through every slice: one finger on the
   picture scrolls the slices by default (`client/viewer/touch.js`, "finger: slices"), and the slice's number is shown
   on a touch screen; what is lost is the jump to a far slice and the slider's position. That is a cost we can name, so
   the floor stays 120 (the rule of this section: met, or done without at a cost we can name), not 124.

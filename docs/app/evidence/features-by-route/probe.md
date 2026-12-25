@@ -419,7 +419,7 @@ no Content-Security-Policy and no cross-origin isolation on either route (the sh
 simulator's paint is not an iPhone's GPU's, so a pass says nothing of a device (item 11's device check stands); one
 runner, one device type, nothing on iOS 27.
 
-## Item 13, an emulator image with WebView 120 to 123: searched 2026-12-25, none
+## Item 13, an emulator image with WebView 120 to 123: searched 2026-12-25, ~~none~~ two (*corrected 2026-12-25*: the Android 15 preview images)
 
 *Decides* whether the floor's two named costs, the slider not turned upright below 124 (C8) and the bar's place under
 the system bars below 135 (C9), show on a real WebView 120 to 123 (`features-by-route.md` §6 item 13, n36). The plan
@@ -429,6 +429,11 @@ was to look for an image first and build the swipe-and-screenshot protocol only 
 `google_apis` and `google_apis_playstore`, every x86_64 package for API 33 to 35, plus a HEAD of `x86_64-<api>_r01`
 to `_r20.zip` under each tag for revisions no longer listed but still served: 57 images, in
 [`probe/old-webview/listing.txt`](probe/old-webview/listing.txt) and the `-ext` and `ps16k` packages of the XML.
+*Corrected 2026-12-25* (its review, *measured* 03:15–03:45 UTC): the listing tried API levels only, not the preview
+codenames, which no XML lists but the repository still serves: `google_apis` and `google_apis_playstore`
+`x86_64-UpsideDownCake_r01` to `_r05` and `x86_64-VanillaIceCream_r01` to `_r05`, in
+[`probe/old-webview/previews.txt`](probe/old-webview/previews.txt); ten more tags (`google_atd`, `aosp_atd`, the tablet and
+desktop images), read by the same script, in [`probe/old-webview/review-versions.txt`](probe/old-webview/review-versions.txt).
 
 *Versions* (*measured*, each image downloaded, its `system.img` cut by GPT and the super partition's metadata, the
 WebView APK taken from the `product` partition without booting and read by `aapt dump badging`, build-tools r34;
@@ -439,12 +444,22 @@ WebView APK taken from the `product` partition without booting and read by `aapt
 | 33 | `google_apis` r05 to r13, r15 to r17, `google_apis_playstore` r01, r05 to r07, r09 and ext5, `default` r01, r02 | 2022-06 to 2024-10 | 101.0.4951.61 / .74, 103.0.5060.71, 109.0.5414.123 |
 | 34 | `google_apis` r06, r07, r09 to r14, `google_apis_playstore` r06, r07, r09 to r14 and ext8 to ext12, `default` r01 to r04 | 2023-07 to 2024-07 | 113.0.5672.119 / .136 |
 | 35 | `google_apis` r06 to r09, ext15, ps16k r05, `google_apis_playstore` r06 to r09, ext14, ext15, ps16k r05, `default` r02 | 2024-06 to 2025-02 | 124.0.6367.219 |
+| 15 preview (*added 2026-12-25*) | `google_apis` `VanillaIceCream_r01`, `_r02` | 2024-02-09, 2024-02-20 | **120.0.6099.193** |
+| 15 preview (*added 2026-12-25*) | `google_apis` `VanillaIceCream_r03` | 2024-03-12 | **122.0.6225.0** |
+| 15 preview (*added 2026-12-25*) | `google_apis` `VanillaIceCream_r04`, `_r05`, `google_apis_playstore` `_r05` | 2024-04-10, 2024-05-13 | 124.0.6355.0, 124.0.6367.82 |
+| other tags 33 to 35 (*added 2026-12-25*) | `google_atd`, `aosp_atd`, `google_apis_tablet`, `aosp_tablet`, `google_playstore_tablet`, `android-desktop` | 2022 to 2024 | 101, 103, 113 or 124 |
 
-**No image ships WebView 120 to 123**: API 34 stays on 113 through its last revision (built 2024-07), API 35 starts at
-124. With Chromium's public x86_64 snapshots starting inside 129 (§Protocol 3's last paragraph), no emulator route
-is left; the brief's part (2) was not built. **C8 stays *theory* until a device** with WebView 120 to 123.
+~~**No image ships WebView 120 to 123**~~: API 34 stays on 113 through its last revision (built 2024-07), API 35 starts at
+124~~. With Chromium's public x86_64 snapshots starting inside 129 (§Protocol 3's last paragraph), no emulator route
+is left; the brief's part (2) was not built. **C8 stays *theory* until a device** with WebView 120 to 123.~~
+(*Corrected 2026-12-25*: the released levels hold none, but the Android 15 preview images do: `VanillaIceCream_r01` and
+`_r02` ship 120.0.6099.193, `_r03` 122.0.6225.0. An emulator route exists; §Protocol 6 runs the slider and the insets on
+`_r01`. 120.0.6099.193 has a stable release's number and 122.0.6225.0 a development build's, *theory* from Chromium's
+version scheme, not checked against a release list. A preview OS, not a released Android.)
 
-*Scope and limits*: x86_64 images only (an arm64 image needs an arm64 host), API 33 to 35 only, the image's own WebView
+*Scope and limits*: x86_64 images only (an arm64 image needs an arm64 host), API 33 to 35 only (*corrected
+2026-12-25*: and the 13, 14 and 15 previews by codename), the tags `android` (`default`), `google_apis` and
+`google_apis_playstore` (*added 2026-12-25*; ten other tags read by the review; Wear, TV, automotive and XR not read), the image's own WebView
 (one updated later through the Play Store is not an image's and was not looked for); a version read from the APK's
 manifest, not from a running page's user agent. Theory, not run: API 35's 124 sits below 135, so a stock API 35 image
 is a real WebView for C9's half (the insets below 135) but not for C8's (the slider turns upright from 124).
@@ -454,9 +469,12 @@ is a real WebView for C9's half (the insets below 135) but not for C8's (the sli
 We wanted to see, on a phone emulator, what our viewer's slice slider looks like on the oldest Android web engine we
 still support (versions 120 to 123). We opened every Android emulator image Google still serves for Android 13, 14
 and 15, 57 of them, and read which web engine each one carries. Android 14's images carry version 113 and Android
-15's carry 124; none carries 120 to 123, and Google's archive of test builds does not reach back that far either. So
+15's carry 124; ~~none carries 120 to 123, and Google's archive of test builds does not reach back that far either. So
 this cannot be seen on an emulator: the claim that the slider lies flat on those versions stays a reading of the
-documentation until someone checks it on a real phone with such a version. Nothing in the product changes.
+documentation until someone checks it on a real phone with such a version.~~ *Corrected 2026-12-25*: we missed Google's
+early test builds of Android 15 from February and March 2024, still downloadable under their code name: they carry
+versions 120 and 122, so the slider can be checked on an emulator after all, and §Protocol 6 does it on the 120 one.
+Nothing in the product changes.
 
 ## Protocol 5, `serverCertificateHashes` without trust (n12 by hashes): pre-registered 2026-12-25 03:25 UTC
 
