@@ -137,8 +137,8 @@ impl Link {
 }
 
 impl Media {
-    /// The stream's priority. Its header is already queued at quinn's default, 0, which only view asks outrank.
-    /// `docs/client/evidence/exact-frames-as-further-indexes.md` §J1 traced.
+    /// The stream's priority; quinn moves its header, already queued at 0, to it.
+    /// `docs/transport/evidence/ask-behind-fill-headers.md`.
     fn rank(&mut self, idx: u32, ask: bool) -> i32 {
         match (ask, self.exact_from) {
             (true, Some(n)) if idx >= n => take_exact_priority(&mut self.exacts),

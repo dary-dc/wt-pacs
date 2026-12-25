@@ -210,7 +210,8 @@ arrives at +126 to +178 ms: J1 718-817 ms. The wait is the server's send order, 
 `set_priority`, so the header is queued at quinn's default priority, 0. quinn sends from the highest priority with data queued,
 and reads a stream's new priority only when it requeues it after sending from it. E's exact band (`i32::MAX / 2` down) is
 above 0: a view ask's stream opened while the exact frame is queued keeps its header, and so all its bytes, behind the exact
-frame's last byte. The release has no band between 0 and the view asks', so it is not affected; PR's exact frame is on another
+frame's last byte. ~~The release has no band between 0 and the view asks', so it is not affected~~ *(corrected 2026-12-25: the
+release's asks wait behind every fill stream's header still queued at 0, [`../../transport/evidence/ask-behind-fill-headers.md`](../../transport/evidence/ask-behind-fill-headers.md))*; PR's exact frame is on another
 connection. **E lost J1 to its build.**
 
 **The fix** (`e13999f2f`, under `--exact-from` only): the exact band moves under 0 (`-1` down) and the fill under it
