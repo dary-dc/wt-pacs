@@ -38,7 +38,8 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   2026-12-25: rows and verdicts recompute; one blocker, the iOS "handshake complete" not shown by the server's log
   (`docs/queue/APP-FEATURES-PROBE-REVIEW/findings.md` on the work ledger), corrected in place 2026-12-25: TLS's end is shown by the later runs' log, "by hashes" on iOS is not answered (the run's CA trusted), the review's three minors closed; the correction reviewed blind 2026-12-25, no blocker (`docs/queue/APP-FEATURES-PROBE-FIX-REVIEW/findings.md`). WebTransport in WKWebView and Lockdown Mode run 2026-12-25 (workflow `wkwebview-webtransport`, runs 51702958574 and 51706396155, `probe.md` §Results 2 and 3), reviewed blind 2026-12-25: rows, pins and pre-registration hold, no blocker, five minors for the gathering row (`docs/queue/APP-FEATURES-PROBE-2-REVIEW/findings.md`); §6 items 11 and 13 queued. The app's origin listed: `docs/WIRE.md` §Which pages may dial and `deploy/README.md` §Run it (2026-12-25, PR 838); reviewed blind 2026-12-25, one blocker (an app page on `localhost` dialling `localhost` is admitted by default), corrected in place 2026-12-25 with two `origin.rs` test cases, its blind review next.
 * **An emulator with WebView 120 to 123** (2026-12-25): none; the 57 x86_64 images for API 33 to 35 ship 101 to 113 or
-  124 (`probe.md` §Item 13, `lab/devices/features-probe/image-webview.sh`); the slider's cell stays *theory* until a device.
+  124 (`probe.md` §Item 13, `lab/devices/features-probe/image-webview.sh`); the slider's cell stays *theory* until a device. Reviewed blind 2026-12-25: one blocker, the unlisted Android 15 preview
+  images `x86_64-VanillaIceCream_r01` to `_r03` ship 120 and 122 (`docs/queue/OLD-WEBVIEW-SLIDER-REVIEW/findings.md` on the work ledger); its correction and run next.
 
 ## Owed
 
