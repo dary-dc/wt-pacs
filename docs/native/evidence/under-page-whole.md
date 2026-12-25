@@ -36,8 +36,13 @@ change?**
   as on demand (each slice asked when shown) against the rest (the whole series filled); `show` paints the slice if it
   is held, `display` repaints it with the page's window, invert and pose, `exact` asks the slice's exact frame, which
   is painted once its digest matches. Each paint is read back and compared with the same frame painted off screen.
+  A session that ends is dialled again at the next ask, or at once while the fill owes frames: the native client sends
+  no keep-alive, so a session idle 30 s is closed by its timeout (seen in the setup runs: the lossless frame, asked
+  after it, never came).
   The native client's raw QUIC carries one series a session, so the optimal-quality view's exact series is on a second
   server and a second session (the page's own client asks both on one).
+* **The picture's rectangle** is the page's: the view sends it whenever it has moved (at each show and display, and on
+  a resize of the picture), and the app moves its own view there.
 * **Android** (`WholeActivity.kt`): a `SurfaceView` moved to the page's picture rectangle, under a transparent
   `WebView`; the page's messages by `addWebMessageListener`, the app's by the listener's reply proxy, polled every
   100 ms for news (frames landed, progress). **iOS** (`Whole.swift`): a `CAMetalLayer` view at the same rectangle under
@@ -95,6 +100,12 @@ round 1: `opaque` (the web view left opaque) and `drop` (every third show answer
    to the mobile network by itself and the fill ends; refuted if the session ends or a frame fails.
 
 Mutants are *killed* when `opaque` fails check 3 and `drop` fails check 5.
+
+A gesture is *settled*, and the next begins, once the slice's number has no "· …", a `shown` has come back for each show
+and display it sent (or 3 s pass with none) and no message has passed either way for 500 ms; at most 30 s. On Android
+the emulator's "System UI isn't responding" dialog, when up before a visit, is answered "Wait" (as
+[`paint-under-page.md`](paint-under-page.md)'s amended protocol does); both were set in the setup runs, before the
+first counted run.
 
 **Counted for the result**: per gesture, the messages each way and their bytes (JSON characters, all ASCII but the
 label text); what the page loads and does not; the Kotlin, Swift and Rust added.
