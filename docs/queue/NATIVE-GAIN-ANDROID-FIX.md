@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 20:53 UTC
-heartbeat: 2026-12-25 21:53 UTC
+heartbeat: 2026-12-25 22:00 UTC
 by: axoaWNuD
-outputs: claude/native-gain-android, f757e515e, PR 890
+outputs: claude/native-gain-android, f30e29eaf, PR 890
 
 ## Resume
 
+2026-12-25 22:00 UTC: f30e29eaf: link-check fix after gate 51853407950 failed on it; gate 51854204368 running. Next: ledger.py done.
 2026-12-25 21:53 UTC: f757e515e: rerun 51848643402 read in (§8), Verdict/Results/plain words corrected, release merged in, line doc 12285 B, PR 890 body updated; the extra native-gain run 51853404498 from the merge push cancelled. Waiting on CI gate 51853407950, then ledger.py done.
 2026-12-25 21:42 UTC: 433f3b12b; counted read rerun 51848643402 still running at 30 min; waiting again. Next as before.
 2026-12-25 21:12 UTC: 433f3b12b: dry run 51847198336 good (page cut at ask+900, clients +910). Counted read rerun 51848643402 running (8 rounds x 4 arms, seed 20261226). Next: when done, artifact into docs/app/evidence/native-gain-android/counted-rerun-51848643402/, read, results+verdict+plain words corrected in place, line doc, PR 890 body.
