@@ -157,5 +157,9 @@ export async function runAppLinkClauses(
     return f.bytes.length === want.length && f.bytes.every((b, j) => b === want[j]);
   });
   check(exact === true, `${name}: frames larger than the ring arrive exact (${got ? "compared" : "not all arrived"})`);
+
+  /** The downloader's telemetry calls `session.link?.()`: a carrier's own field of that name would throw there. */
+  const link = (s as { link?: unknown }).link;
+  check(link === undefined || typeof link === "function", `${name}: \`link\` is the telemetry's method or absent (${typeof link})`);
   s.close();
 }

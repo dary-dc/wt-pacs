@@ -24,7 +24,7 @@ type Sink = {
 };
 
 export class TransportSession extends FrameSession {
-  private link!: Link;
+  private carrier!: Link;
 
   private constructor(options: ConnectOptions) {
     super({ ...options, readMin: undefined });
@@ -46,15 +46,17 @@ export class TransportSession extends FrameSession {
       bytes: (b) => media.enqueue(b),
       closed: (code, reason) => {
         closed = closedReasonOf({ closeCode: code > 4000 && code < 5000 ? code - 4000 : code, reason });
+        // Before the bytes already here are read, as ws-session.ts: a frame the close cut short is the session's loss.
+        session.markClosed(closed);
         media.close();
       },
     };
     const stream = new ReadableStream<Uint8Array>({ start: (c) => void (media = c) });
     if (at.startsWith("port:")) {
       if (!options.app) throw new Error("the app gave the page no port");
-      session.link = portLink(options.app, target, sink);
-    } else session.link = schemeLink(target, sink);
-    await settleWithin(session.link.opened, () => session.link.close(), options.dialMs);
+      session.carrier = portLink(options.app, target, sink);
+    } else session.carrier = schemeLink(target, sink);
+    await settleWithin(session.carrier.opened, () => session.carrier.close(), options.dialMs);
     void session.pumpFramedStream(stream).then(() => {
       session.failAll(closed);
       session.close();
@@ -65,11 +67,11 @@ export class TransportSession extends FrameSession {
   }
 
   protected async sendFod(msg: FodMsg) {
-    this.link.send(JSON.stringify(msg));
+    this.carrier.send(JSON.stringify(msg));
   }
 
   close() {
-    this.link.close();
+    this.carrier.close();
   }
 }
 

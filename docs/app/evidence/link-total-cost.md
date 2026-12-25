@@ -153,8 +153,16 @@ One round of 256 MiB a visit (`[setup]`), not counted:
 * run 51825997931 (`26c3b63b9`): Android, all eight visits exact, 4 fills each. The visit window held the app's
   start-up (4.2–4.5 s of the app's process in every arm against 0.6–1.1 s of the renderer's at decode off), larger than
   the fills' own share at 256 MiB, and the sampler's 2 s period was half a fill; hence the fills' window bracketed by
-  idle (§What is read), made the decision's window before any counted run. The session's telemetry, asked after the
-  fills, did not answer on the app's link in 5 s; it is not read.
+  idle (§What is read), made the decision's window before any counted run. iOS: both arms exact both ways, `scheme`
+  included (4 fills; decode on, 224 of 224 matched).
+* **The first run's iOS stall was not the scheme's**: the page asked the session's telemetry after its fills, and the
+  `app` client never answered it. Its carrier kept its link in a field named `link`, which hides the method the
+  downloader's telemetry calls (`session.link?.()`, `client/transport/downloader.js`): the call threw and the answer
+  never came, on every `app` link. Fixed on this branch (the field renamed `carrier`), with a clause in
+  `client/contract/fake-app.ts` that fails before the fix on all three `app` links. The same contract run found the
+  `app` client short of one clause the release added after the trial branched (a frame cut by the link's close is the
+  session's loss, `ws-session.ts`'s `markClosed`): fixed the same way, the clause passing on all three. The page reads no
+  telemetry.
 
 ## Results
 
