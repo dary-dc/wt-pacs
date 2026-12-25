@@ -2,19 +2,23 @@
 # loopback relay before it on RELAY_PORT, and SITE, the tree the shell serves on its own scheme.
 #   serve SERIES.sbnd METADATA.json OUT     sets SITE and SERVED (pids); needs series-server and loopback-relay built
 # LINK names the page's link to the frames: ws (the loopback WebSocket), scheme or port (the `app` client, no socket:
-# docs/native/evidence/viewer-without-socket.md).
+# docs/native/evidence/viewer-without-socket.md), or fallback (the product's `ts` client to the server itself, its
+# WebSocket fallback served; SERVER_HOST the server as the page dials it: docs/native/evidence/viewer-in-app-shell.md
+# §The fallback form); WT_PORT, the port its wt_url names, the server's unless set.
 RELAY_PORT=47100
 SERVER_PORT=4433
 
 serve() {
-  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash
+  local sbnd=$1 metadata=$2 out=$3 bin="${CARGO_TARGET_DIR:-$ROOT/target}/release" hash fallback=()
+  # The page's origin is the Android shell's (MainActivity.ORIGIN), not the host it dials.
+  [[ ${LINK:-ws} == fallback ]] && fallback=(--websocket --allow-origin http://127.0.0.1:47200)
   mkdir -p "$out"
   "${OPENSSL:-openssl}" req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$out/key.pem" -out "$out/cert.pem" \
     -days 2 -nodes -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' \
     -addext 'keyUsage=critical,digitalSignature' -addext 'extendedKeyUsage=serverAuth' \
     -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1' 2>/dev/null
   hash="$("${OPENSSL:-openssl}" x509 -in "$out/cert.pem" -outform DER | "${OPENSSL:-openssl}" dgst -sha256 | awk '{print $NF}')"
-  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" \
+  NO_COLOR=1 "$bin/series-server" --port "$SERVER_PORT" --series "$sbnd" --raw-quic --cert-pem "$out/cert.pem" --key-pem "$out/key.pem" ${fallback[@]+"${fallback[@]}"} \
     >"$out/server.out" 2>"$out/server.log" &
   SERVED=($!)
   until grep -q '^cert_sha256=' "$out/server.out"; do kill -0 "${SERVED[0]}" || { cat "$out/server.log"; return 1; }; sleep 0.2; done
@@ -28,14 +32,15 @@ serve() {
   rm -rf "$SITE" && mkdir -p "$SITE/series" "$SITE/wt"
   { git -C "$ROOT" ls-files client lab/viewer lab/frame-clock | grep -E '\.(js|html|css|wasm|sha256)$' \
       | grep -vE '^client/(contract|native)/|\.test\.' && echo client/transport/ts/dist/ws-session.js \
-      && echo client/transport/ts/dist/app-session.js; } \
+      && { [[ ! -f $ROOT/client/transport/ts/dist/app-session.js ]] || echo client/transport/ts/dist/app-session.js; }; } \
     | tar -C "$ROOT" -cf - -T - | tar -C "$SITE" -xf -
   cp "$metadata" "$SITE/series/metadata"
-  local client=ws url="ws://127.0.0.1:$RELAY_PORT/"
+  local client=ws url="ws://127.0.0.1:$RELAY_PORT/" wt_host=127.0.0.1
   case "${LINK:-ws}" in
     scheme) client=app url=viewer://app/carrier ;;
     port) client=app url=port: ;;
+    fallback) wt_host=${SERVER_HOST:-127.0.0.1} client=ts url="wss://${SERVER_HOST:-127.0.0.1}:$SERVER_PORT/" ;;
   esac
-  printf '{"wt_url": "https://127.0.0.1:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
-    "$SERVER_PORT" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
+  printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "%s", "ws_url": "%s"}\n' \
+    "$wt_host" "${WT_PORT:-$SERVER_PORT}" "$hash" "$client" "$url" >"$SITE/wt/dev-transport.json"
 }
