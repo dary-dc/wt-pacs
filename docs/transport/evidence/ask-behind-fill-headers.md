@@ -64,7 +64,11 @@ are dropped; when the ask has ended, how many fill streams hold a byte.
 | --- | --- | --- |
 | the patch left out (the mutation) | 38 to 40, the test red | 3, alone |
 | the fix, alone | 1 to 3 | 5 |
-| the fix, in the full suite | see the rerun below | 30 |
+| the fix, in the full `cargo test -p series-server` | 1 in 29, 2 in 1 | 30 |
+
+In one of those 30 runs another test failed, `a_goodbye_right_after_the_asks_still_gets_every_frame`: a known one
+(wtransport's client drops streams it has not handed on when the session closes), fixed by `574c88dc9` on another branch,
+not in this one's base.
 
 **Not measured:** the ask's wait on the product's viewer (Chromium's client accepts streams its own way: not read here),
 and the fill's time under strict rank order. The raw rows: `claude/work-ledger:docs/queue/ASK-AHEAD-TEST-TIMING/`.
