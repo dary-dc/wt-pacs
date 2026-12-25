@@ -20,10 +20,10 @@ reader; **N** nobody, when the app paints and carries frames natively.
 
 | # | item | where it stands | who meets it, by what evidence | verdict |
 | --- | --- | --- | --- | --- |
-| 1 | The bitmap hand-off in WebKit (PR 796, `claude/safari-bitmap-handoff` `4836f5ec9`, open into `claude/release-v0`) | built, measured, review done; owner's choice form A or B | **S** on macOS: the 13–17 s hold, 28 and 30 of 72 reader points, cured 12 of 12 (*measured*, GitHub macOS runners, `bitmap-hand-off.md`). **I**: no hold on the iOS 26.5 simulator, 24 WKWebView rounds and 12 of its Safari, longest silence 1.87 s (*measured*, `features-by-route/probe.md` Verdict 4). **M**: never tried. **A**, **F**: not met (Chromium; Firefox not run). | **turns on M**: the run below. M holds: goes on (a Mac app with our page needs it). M does not: waits (Safari for macOS only). |
+| 1 | The bitmap hand-off in WebKit (PR 796, `claude/safari-bitmap-handoff` `4836f5ec9`, open into `claude/release-v0`) | built, measured, review done; owner's choice form A or B | **S** on macOS: the 13–17 s hold, 28 and 30 of 72 reader points, cured 12 of 12 (*measured*, GitHub macOS runners, `bitmap-hand-off.md`). **I**: no hold on the iOS 26.5 simulator, 24 WKWebView rounds and 12 of its Safari, longest silence 1.87 s (*measured*, `features-by-route/probe.md` Verdict 4). **M**: never tried. **A**, **F**: not met (Chromium; Firefox not run). | **waits** (*decided 2026-12-25 by the run below*): M does not hold on macOS 15 or 26, 24 of 24 rounds, while Safari holds 12 of 12 on the same runners. Its open question moves to the iOS 27 simulator (the hold follows Safari 27.2's WebKit, which an app gets only with the next OS): IOS-27-PAINT-STEPS. That run holds: PR 796 goes on for the app. |
 | 2 | Repaint after a restored WebGL context (`client/paint/paint-worker.js:220`, in the release; PRs 726, 731, 742 are its evidence chain, open) | in the release | Found through S's hold, but any engine whose GPU process restarts loses a context (*theory*; not measured outside S). PR 796 §Restore: no round reached it once the hand-off was in. | **goes on as it is**: kept, nothing more built. The open docs PRs 726, 731, 742 merge as reviewed; no further Safari run. |
 | 3 | The start of the paint when the context is already lost (PR 797, merged) | in the release | Any engine (an error message, `isContextLost()`). | nothing to do |
-| 4 | The session's stall after some frames, T9 (`docs/transport/design.md`; PR 607 merged) and `recycleAtBytes` (in `downloader.js`, off by default) | measured; the owner's question open (macOS 15: recycle under 7 frames, or the WebSocket) | **S** on macOS 15: 7 frames a session whatever their size, 3 of 3 (*measured*, `safari-session.md`); macOS 26: none in 40 frames, once at 23 MiB in 1 of 3. **I**: WKWebView on the iOS 26.5 simulator carried 32 frames of 1 MiB on one session, exact, 3 of 3 (*measured*, probe.md Results 2), so the 16 MB stall that `recycleAtBytes` was built for (WebKit bug 319818, "by report") was not seen there. **M** on macOS 15: *theory* only (WKWebView shares the system's network process with Safari); met only if a Mac app's page carries its own WebTransport. **N** when the network part is native. | **waits.** No recycle by frame count is built. `recycleAtBytes` stays off; the iPhone sitting's session (a whole series on one session) decides whether it is dropped. |
+| 4 | The session's stall after some frames, T9 (`docs/transport/design.md`; PR 607 merged) and `recycleAtBytes` (in `downloader.js`, off by default) | measured; the owner's question open (macOS 15: recycle under 7 frames, or the WebSocket) | **S** on macOS 15: 7 frames a session whatever their size, 3 of 3 (*measured*, `safari-session.md`); macOS 26: none in 40 frames, once at 23 MiB in 1 of 3. **I**: WKWebView on the iOS 26.5 simulator carried 32 frames of 1 MiB on one session, exact, 3 of 3 (*measured*, probe.md Results 2), so the 16 MB stall that `recycleAtBytes` was built for (WebKit bug 319818, "by report") was not seen there. **M** on macOS 15: not met, its WKWebView (system WebKit `20621.3.11.11.3`) dialled no WebTransport and ran the page's WebSocket client, 12 of 12 (*measured*, run below); on macOS 26 (WebKit `21624.5.1.11.3`) it dials WebTransport, never past 9 frames here. **N** when the network part is native. | **waits.** No recycle by frame count is built. `recycleAtBytes` stays off; the iPhone sitting's session (a whole series on one session) decides whether it is dropped. |
 | 5 | A first dial lost before its open is dialled again (PR 736, `claude/start-loss-redial` `3fbc435f5`, ready to merge) | review done, ready to merge; owner's decision on the 4 s | Found in the **app** on the Android emulator (a network change 0.6 s after the first dial); not engine-specific: Chromium's 1006 and refusal look the same (*read*, START-LOSS-REDIAL's Result). | **goes on** (A, I, M and every browser) |
 | 6 | The dial deadline (`DialTimeoutError`, WebKit bug 319879) | in the release | Not WebKit's alone: Chromium stays pending too on a CONNECT never answered (*measured*, ARCHITECTURE §A dial that never settles). | nothing to do |
 | 7 | Controls registered before the dial settles (PR 862, merged) | in the release | Found in I; a fault of the viewer on every engine. | nothing to do |
@@ -94,3 +94,56 @@ Changed before the next run, nothing else: the driver waits for `safaridriver`'s
 server also serves the WebSocket (`--websocket`) and the transport file names `ws_url` on the same host and port, so a
 route with no WebTransport runs over the page's WebSocket client (where WebTransport is defined the page dials it, as
 before). Bound, arms, order, routes and images unchanged. A route that runs over the WebSocket is named so in its result.
+
+## Results: run 51813380560 (`c6e40c2bc`), 2026-12-25 16:28–16:40 UTC, counted
+
+Every one of the 36 loads gave its row (18 an image); every frame received was exact on every route. Rows:
+`lab/devices/features-probe/rows/mac-51813380560/` on `claude/engine-fixes-for-the-app`; the line a round is each
+image's `steps.txt`. *Measured*:
+
+| image | the system's WebKit (the app's) / Safari's build | route | transport | rounds | view worker's longest silence | loss shown | outcome |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| macOS 15.8.3 | `20621.3.11.11.3` / `20625.2.8.18.4` | M-app | WebSocket | 6 | 0.12–0.48 s | 0 of 6 | **Passes** |
+| | | M-net | WebSocket | 6 | 0.12–0.38 s | 0 of 6 | **Passes** |
+| | | Safari | WebTransport | 6 | 15.04–15.40 s | 6 of 6 | **Fails** |
+| macOS 26.7.3 | `21624.5.1.11.3` / `21625.2.8.18.4` | M-app | WebTransport | 6 | 0.12–0.74 s | 0 of 6 | **Passes** |
+| | | M-net | WebTransport | 6 | 0.12–0.23 s | 0 of 6 | **Passes** |
+| | | Safari | WebTransport | 6 | 15.03–15.54 s | 6 of 6 | **Fails** |
+
+Every `after-restore` round of M-app and M-net painted its 7 steps, the last frame within 0.02 s of the last step (no
+loss shown, so the 7 steps followed the first step's paint). Two `500ms` rounds of M-app on macOS 26 showed 6 of 7 steps,
+a later frame shown in place of one, as on the iOS simulator (probe.md Verdict 4); the `500ms` bound is the silence
+alone. Safari painted 2 of 7 steps in every round, its last frame 12.35–16.56 s after the last step.
+
+## Verdict, with its scope
+
+* **WKWebView in a macOS app does not hold, on macOS 15.8.3 or 26.7.3: item 1 waits.** The hold is Safari's on these
+  runners, 12 of 12, not our page's in an app's web view, 24 of 24. PR 796 stays as built, unmerged, for a Safari reader.
+* **Why they differ.** *Measured* (each load's process list, `rows/mac-51813380560/*/procs/`): Safari's GPU process runs
+  from `/System/Volumes/Preboot/Cryptexes/App/System/Library/StagedFrameworks/Safari/WebKit.framework`, the app's from
+  `/System/Library/Frameworks/WebKit.framework`, on both images. So Safari 27.2 brings its own WebKit (`7625.2.8.18`,
+  read from its GPU process in `where-safari-holds-the-asks.md` §14), and an app's WKWebView gets the system's (`621.3`
+  on macOS 15, `624.5` on macOS 26, `versions.txt`). *Derived* from these: every route that held runs WebKit 625; every
+  route that did not runs 621 or 624, the iOS 26.5 simulator's `8624.2.5.10.4` included. That fits a hold that came
+  with WebKit 625, not one of macOS; it does not separate WebKit 625 from the rest of Safari 27.2. An app gets 625 with the next OS (iOS 27 carries `8625.2.8.10.7`,
+  `docs/native/evidence/ios-shell.md`), so the app may meet the hold there (*theory*). Appended: **IOS-27-PAINT-STEPS**
+  (Protocol 4 on the iOS 27.2 simulator) and its review; until it runs, item 1's "waits" holds only for iOS 26 and macOS
+  15 and 26.
+* **Found**: on macOS 15 an app's web view has no WebTransport at all and the page ran on its WebSocket fallback, exact
+  in 12 of 12. A Mac app on macOS 15 that keeps our network in the page rides the WebSocket. That is what the page is
+  built to do, so nothing is to fix. It removes item 4's macOS 15 case from the app.
+* **Scope**: GitHub's macOS arm64 runners (virtual machines, virtual GPUs), one Safari (27.2) and one system WebKit an
+  image, §13's 80-frame grey series on loopback, the transport by hash with the run's CA trusted; behaviour only, no
+  time quoted as a reader's; nothing of a real Mac's GPU, nothing of macOS 27.
+
+## For the owner, in plain words
+
+You asked which of our fixes for other browsers can wait and which an app needs. Most of them either already help
+every browser (retrying a lost first connection, repainting after the graphics are reset) or matter only to Safari,
+Firefox or the Android web view, as the table says. The open question was the big Safari freeze: on GitHub's test Macs,
+Safari stops our viewer for about 15 seconds after a picture. We put the same viewer in a small Mac app's built-in web
+view, on the same machines, beside Safari. Safari froze every time (12 of 12). The app never did (24 of 24): every step
+showed its picture within a fraction of a second. The difference is that Safari 27.2 ships its own newer WebKit, while
+an app uses the one built into the system, which is a version older. So the Safari-only fix (PR 796) can wait. One
+catch: the next iPhone and Mac systems will give apps that newer WebKit, so we will test the iPhone 27 simulator next.
+If the freeze shows there, the fix is needed for the app after all.
