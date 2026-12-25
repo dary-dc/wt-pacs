@@ -34,7 +34,8 @@ globalThis.deliver = (text) => {
 addEventListener('message', (e) => {
   if (e.data !== 'channels') return;
   e.ports[0].onmessage = passOn('port-main');
-  worker.postMessage('ports', [e.ports[1], e.ports[2]]);
+  e.ports[1].onmessage = passOn('port-worker'); // MUTANT: the worker's port kept on the main thread
+  worker.postMessage('ports', [new MessageChannel().port1, e.ports[2]]);
 });
 
 if (globalThis.nativeListener) {
