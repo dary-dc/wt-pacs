@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 15:38 UTC
-heartbeat: 2026-12-25 15:43 UTC
+heartbeat: 2026-12-25 15:46 UTC
 by: TLoqQZXd
-outputs: claude/release-gather-9 d53dae568
+outputs: claude/release-gather-9 71aef7206
 
 ## Plan
 
@@ -19,6 +19,7 @@ Checked by: each test red without its change, gate green at the tip.
 
 ## Resume
 
+2026-12-25 15:46 UTC: line docs within size at 71aef7206; without-change checks done: 839 4 red, 827 23 py + 1 downloader + 2 telemetry red, 858 guard red w/o owners + coverage test red on pre-fix preload. Next: gate (scripts/gate.sh --brief --log /tmp/wt-ledger/docs/queue/RELEASE-GATHER-9/gate.log), 872 check, PR.
 2026-12-25 15:43 UTC: all five merged on claude/release-gather-9 d53dae568; 877 touches no client/server/common/deploy file. Next: without-change checks for 872, 858, 827; line docs over size (client, release, native); gate.
 2026-12-25 15:42 UTC: 872, 858, 839 (+72c082e7f) merged on claude/release-gather-9 114d75d28 from d6cd8154b; 839's 4 depth tests fail with its code reversed. Next: 827, 877 merges; 872/858/827 without-change checks; gate.
 2026-12-25 15:38 UTC: claimed. Next: the brief.
