@@ -110,8 +110,9 @@ without a GPU, headless Chromium, the userspace relay `lab/scripts/link_impair.p
   (Decided, 2026-12-22): sent-bytes ratio 2.1 through the relay and 2.05 through a kernel qdisc, the kernel's `bbr`
   1.07. *Options:* keep `bbr` (twice the bytes and 2.4–3.4 × the server's CPU at 150 ms; at 40 ms 4–6 of 20 QUIC visits
   an arm send up to 2.1 × what crosses, none of the TCP arms', [`evidence/exact-frames-under-loss.md`](evidence/exact-frames-under-loss.md)
-  §11's clean `c40` rows); `bbr-bound`
-  (ratio 1.13, F, G, J better through the relay; through the kernel link F +1.5–1.8 %, G and J better); a fix of quinn's
+  §11's clean `c40` rows; on r150 the reader's asked frame 2–3 s late in every visit, landing with the three asked after it,
+  [`evidence/want-on-the-wire.md`](evidence/want-on-the-wire.md) §Under `bbr-bound`); `bbr-bound`
+  (ratio 1.13, F, G, J better through the relay; on r150 the asked frame first in every visit, a thirtieth of the drops; through the kernel link F +1.5–1.8 %, G and J better); a fix of quinn's
   bandwidth sampler or recovery window (theory, not built). *Decides:* the owner, on the rule's miss of F on one link;
   then the same on a phone. *Evidence:* [`evidence/sent-bytes.md`](evidence/sent-bytes.md) §9 (measured, runners,
   20 Mbit/s, 150 ms, tail drop, no random loss). On a kernel netem + tbf shaper at 300 Mbit/s and 40 ms, the QUIC arms still drop at the 100 ms queue (WT a median 364 send batches a fill, each up to 40 datagrams, H3 69) and no TCP visit does ([`evidence/fast-link.md`](evidence/fast-link.md) §7, measured, runners).

@@ -37,7 +37,7 @@ const RTT_MS = Object.fromEntries(Object.entries(LINKS).map(([l, a]) => [l, 2 * 
 const RATE_BPS = Object.fromEntries(Object.entries(LINKS).map(([l, a]) => [l, 1000 * Number(a[a.indexOf("--rate-kbit") + 1])]));
 /** docs/adr/client-window-depth.md: D = ⌈U(1 + RTT/Tf)⌉, U 0.95, Tf the median frame's time on the link. */
 const dMin = (link) => Math.ceil(0.95 * (1 + RTT_MS[link] / ((FRAME * 8 * 1000) / RATE_BPS[link])));
-/** The page's lab options and the server an arm is served by: "" today's window, a link's name its held window, "open" the skipping server. */
+/** The page's lab options and the server an arm is served by: "" today's window, a link's name its held window, "open" the skipping server, "bound" `bbr-bound`. */
 const ARMS = {
   A: () => [{}, ""],
   C: () => [{ wantOnWire: true }, ""],
@@ -46,6 +46,7 @@ const ARMS = {
   "A*": (link) => [{ askDepth: dMin(link) }, ""],
   "A*+": (link) => [{ askDepth: dMin(link) }, link],
   I: () => [{ wantOnWire: "lessArriving" }, "open"],
+  "A-bound": () => [{}, "bound"],
 };
 const up = (from, to) => Array.from({ length: to - from }, (_, k) => from + 1 + k);
 // `afterMs` after the decode part is held; one step each `dwell` ms after its frame is shown. A step that is a list is a
@@ -79,12 +80,12 @@ const ready = (c, re) => new Promise((ok, no) => {
 // One static host for every arm.
 const cert = JSON.parse(readFileSync(path.join(BASE, "client/dev-transport.json"))).cert_sha256;
 writeFileSync(path.join(RUN, "transport.json"), JSON.stringify({ wt_url: "https://127.0.0.1:5433/", cert_sha256: cert }));
-// One server for today's window, one a link for the arms with `+`, one that skips open frames: the same binary.
-const SERVERS = { "": 4433, open: 4439, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
+// One server for today's window, one a link for the arms with `+`, one that skips open frames, one under `bbr-bound`: the same binary.
+const SERVERS = { "": 4433, open: 4439, bound: 4440, ...Object.fromEntries(LINKS_ASKED.map((l, k) => [l, 4434 + k])) };
 const serverLog = (key) => path.join(RUN, `server${key && "-" + key}.log`);
 const servers = Object.entries(SERVERS).map(([key, port]) => {
   writeFileSync(serverLog(key), "");
-  const lever = key === "open" ? ["--want-skips-open"] : key ? ["--send-window-bytes", String(WINDOW[key])] : [];
+  const lever = key === "open" ? ["--want-skips-open"] : key === "bound" ? ["--congestion", "bbr-bound"] : key ? ["--send-window-bytes", String(WINDOW[key])] : [];
   return run("taskset", ["-c", CPU, path.join(BASE, "target/release/series-server"), "--port", String(port), "--series", path.join(DIR, "series.sbnd"),
     "--cert-pem", path.join(BASE, "server/dev-cert/cert.pem"), "--key-pem", path.join(BASE, "server/dev-cert/key.pem"), ...lever], BASE, serverLog(key), { RUST_LOG: "info,series_server::transport::link=debug" });
 });
@@ -187,7 +188,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key === "open" };
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key === "open", congestion: key === "bound" ? "bbr-bound" : "bbr" };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);

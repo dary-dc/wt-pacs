@@ -1,6 +1,6 @@
 # Transport
 
-Last verified 2026-12-25 (#826, #856); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
+Last verified 2026-12-25 (#826, #850, #856, #859); 12-24 (#750, #763, #812); 12-23 (#779, #781); 12-22 (#668; #624 over #623; #627; the WebSocket fallback; #673, #681); the rest
 2026-12-16 against `claude/release-v0` `71550b59b`. Finished entries leave this file; git keeps them (`71550b59b`, `f09556301`, `7d564d6a4`; T7, decided: `9b067f95b`). The design is
 [`../transport/design.md`](../transport/design.md) (§Decided, §Open, §The questions by number, which
 T1–T11 rest on) and [`../design/wire.md`](../design/wire.md); the bytes, [`../WIRE.md`](../WIRE.md). Labels:
@@ -63,11 +63,12 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
 * **A vanished WebSocket reader** (#779, #781): back in 31 s with `TCP_USER_TIMEOUT` 30 s (**measured**,
   `claude/ws-dead-reader-run` §7.1); 12 s behind nginx.
 * **T7** host networking in the deploy: decided 2026-12-22 by a CI runner's check (#608, gathered in #624;
-  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if ever wanted: the
-  rate between 218 Mbit/s and 0.8 Gbit/s where tap drops begin.
+  [`../transport/evidence/rootless-publish.md`](../transport/evidence/rootless-publish.md)). Owed if wanted: where tap
+  drops begin, 218 Mbit/s–0.8 Gbit/s.
 * **The messages** (12-24): a frame asked again is sent again; `end_session` out, `fill_ended` in (#763, #667); judged
   by our metrics ([`../design/protocol-metrics.md`](../design/protocol-metrics.md), #826). The list unheld, tried
   12-25 (#856, [`evidence`](../design/evidence/list-without-a-hold.md)): refuted in 6 of 8 cells, none on bytes, today's stay; small frames owed.
+  §7: one form, ranges; r150's fours are `bbr`'s drops, gone under `bbr-bound` (#850, #859).
 * **Fill cut cost** (#612): re-asking a cut frame whole against resuming it by offset; over 100 ms on 262 kB–1 MB frames
   at 10 Mbit/s or 80 ms, so open for a design ([`../transport/evidence/fill-cut-cost.md`](../transport/evidence/fill-cut-cost.md); `lab/fill-cut/`).
 * **T8** survival on a device (handover, screen lock, the idle radio, a long outage): a device trace by a pre-registered
@@ -91,7 +92,7 @@ their rows: `claude/work-ledger:docs/queue/V0-INVENTORY.md` §1):
   ([`short-transfers-against-http3.md`](../transport/evidence/short-transfers-against-http3.md)). Next: the owner's T2 and pacing call.
 * **The want on the wire** (#812, lab key): +50/−142 client, +41/−117 server; at its best 1.00–1.01 × bytes in A+'s time
   (**measured**, [`want-on-the-wire.md`](../transport/evidence/want-on-the-wire.md)).
-* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (nothing run on it).
+* **Not read**: the lab host's `-stats` path rows; `lab/host/arms.sh` (none run).
 
 * **The stall at a reading pace** (#668, reviewed, gathered in #679): [`../transport/evidence/stall-at-a-reading-pace.md`](../transport/evidence/stall-at-a-reading-pace.md).
   Owed separately: why a viewer started under blackouts hangs silently (5 of 13 `release` starts).
