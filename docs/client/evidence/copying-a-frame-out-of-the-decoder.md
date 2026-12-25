@@ -257,7 +257,7 @@ The same rig drives the phone's Chrome over CDP, a tab a load (no fresh browser,
 
 ```bash
 scripts/demo-series.sh /tmp/series dbts_b1 dbts_a1 usb_cine && cargo build --release -p series-server
-adb forward tcp:9222 localabstract:chrome_devtools_remote && adb reverse tcp:8765 tcp:8765 && adb reverse tcp:8790 tcp:8790   # Chrome open, USB debugging on
+python3 lab/phone/devtools.py --adb adb --package <the browser under test> forward && adb reverse tcp:8765 tcp:8765 && adb reverse tcp:8790 tcp:8790   # Chrome open, USB debugging on
 CDP=http://127.0.0.1:9222 DIAL=<the laptop's Wi-Fi address> NODE_PATH=$(npm root -g) node lab/viewer/frame-copy.mjs /tmp/series 3 90 \
   dbts_b1-q8-g1,dbts_a1-q8-g1-cut,usb_cine-q8-g8 'A@{"pack":"loop"}' 'A2@{"pack":"loop"}' D 'C@{"copyBuffer":"kept"}' \
   >> lab/viewer/rows/frame-copy-phone.jsonl

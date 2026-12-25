@@ -137,7 +137,8 @@ next round still runs, so the interleave holds).
 ```bash
 python3 server/dev-server.py --port 8792 --transport ~/cell/transport.json &   # a file outside client/
 adb reverse tcp:8792 tcp:8792
-python3 lab/session-survival/switches.py --base http://localhost:8792 --transport ~/cell/transport.json \
+# $BROWSER, the browser under test: ../phone/README.md §Which browser DevTools reaches
+python3 lab/session-survival/switches.py --package $BROWSER --base http://localhost:8792 --transport ~/cell/transport.json \
   --out rows.jsonl --net-log phone-net.jsonl --mobile-data-always-on 0 --arm off= --arm redial=change=redial \
   --arm 'failure=change=redial&follow=failure' --rounds 8 --fill 64 --pace 937 \
   --switch wifi-off@8 --switch wifi-on@20
