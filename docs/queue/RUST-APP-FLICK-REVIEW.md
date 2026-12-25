@@ -4,6 +4,19 @@ heartbeat: 2026-12-25 23:56 UTC
 by: Li53GrCi
 outputs: (none yet)
 
+## Plan
+
+Blind review of PR 943 (`claude/rust-app-flick` 79e6138cf into `claude/rust-app-drag`), by §Reviews.
+1. Protocol before the counted run: 9d22b372b's push time against run 51860913110's start (gh api).
+2. Rows: recompute every visit's 15 arms from the committed raw rows (arms.py and by hand); every start inside the
+   upright slider (the DRAG-REVIEW B1 failure mode); the `open` visit's exclusion checked against its rows.
+3. Code: the TouchArea's geometry and the 20 px thumb against Slint 1.19.1's fluent slider source; the mutant
+   (`undone`) read; nothing outside the brief changed; the simpler form looked for (the `aside` lever's cost).
+4. Rerun: `claude/rust-app-flick-review` from 79e6138cf, the workflow's visits with REVIEW_SEED: every arm a 200 ms
+   swipe from a seeded start in the slider's left half; read arms.py per visit; `undone` should miss some.
+5. Merge rule: no blocker and the gate green on the merged tree -> `--no-ff` into `claude/rust-app-drag`; else
+   "ready to merge" or fix rows.
+
 ## Resume
 
 2026-12-25 23:56 UTC: claimed. Next: the brief.
