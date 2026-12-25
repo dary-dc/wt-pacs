@@ -1096,6 +1096,7 @@ The phone is not used piecemeal: every cell that needs one waits for a single co
 | the app-shell probe and the local links (`app-shell-options.md` §9.4 and the restated protocol) | ready at `claude/app-shell-probe` `349dd3fed` |
 | the viewer cells on both hosts | ready at `claude/phone-viewer-driver` `a684cfa5a` |
 | HTTP/3 fetch across a switch | the owner's decision, after EMULATOR-SWITCH-ORDER: with stock nginx it is expected to read `died` at every switch |
+| the fill by HTTP/3 `GET` in the app's web view, K-e against K-f (`frames-over-http3.md` §The phone cell in the app's web view) | reviewed at `claude/webview-fetch-fill-cell` `87936ec45` (WEBVIEW-FETCH-FILL-CELL-REVIEW, 12-25); runs after REDIAL-ON-NETWORK-RETURN-REVIEW done, on its build; needs the host's certificate chaining to a public root |
 | the loss mix on a radio (T1), HTJ2K decode per frame, frame memory shared against transferred | PHONE-DECODE-MEMORY-PROTOCOL-FIX-REVIEW done (its review's B1, 12-22); the loss mix rides on the server's rows of the cells above |
 
 *Derived from the protocols, nothing run:* measurements 1 to 3 at least 75 min, the fill about 20, the native arms about 3 h, the local links about 25
