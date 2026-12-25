@@ -1,0 +1,44 @@
+disk-readers forced misses · out /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04
+rounds 6 · sessions 1 16 64 256 · asks a session 256 32 32 32 at depth 8 · frames of 164000 B, step 1
+series 2048 frames, 320 MiB
+disk: the series, ~3 GiB of build under target/, rows under /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04 · reads ~92550 MiB over the run
+time: ~20 min (two release builds ~5 min the first time, then ~2 s a cell and the bytes at 200 MiB/s: a guess; timing.txt has the real one)
+server on cpus 0-0, client on 1-1, both at nice 10; nothing runs as root
+Live-cell fixture: /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd (2048 frames × 164000 B)
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+  --> /home/runner/work/wt-pacs/wt-pacs/server/src/media/uring_reader.rs:41:31
+   |
+41 |             ring_fd: AsyncFd::with_interest(ring.as_raw_fd(), Interest::READABLE)
+   |                               ^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::new`: unsound due to lack of I/O safety; use `AsyncFd::register` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+   --> disk-access-bench/src/uring_access.rs:127:42
+    |
+127 |                 Parker::Eventfd(AsyncFd::new(owned).context("AsyncFd(eventfd)")?)
+    |                                          ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `tokio::io::unix::AsyncFd::<T>::with_interest`: unsound due to lack of I/O safety; use `AsyncFd::register_with_interest` instead (see https://github.com/tokio-rs/tokio/pull/8587)
+   --> disk-access-bench/src/uring_access.rs:132:26
+    |
+132 |                 AsyncFd::with_interest(RingFd(ring.as_raw_fd()), Interest::READABLE)
+    |                          ^^^^^^^^^^^^^
+
+host runnervmdxvd2 2026-12-25T20:34:22Z · commit 11d8766
+kernel 7.0.0-1020-azure · x86_64 · cpus 4 ·  AMD EPYC 9V74 80-Core Processor
+mem 16367500 kB · fs ext4   /dev/nvme0n1p1 rw,relatime,discard,journal_async_commit,nobarrier,errors=remount-ro,commit=30,data=writeback
+device nvme0n1 · scheduler [none] mq-deadline  · nr_requests 255 · rotational 0
+read_ahead_kb ?
+ulimit -l 8192 -n 65536 · io_uring_disabled 0 · load 2.12 0.92 0.35
+series /home/runner/work/wt-pacs/wt-pacs/.local/disk-readers/ubuntu-24.04/series/asked_readers/asked_readers.sbnd: 2048 frames, 321M
