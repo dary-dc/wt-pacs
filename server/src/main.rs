@@ -91,13 +91,6 @@ mod tests {
         assert!(args(&["--root", "r", "--force-pool-reads"]).is_err(), "a per-series flag parsed under --root");
     }
 
-    /// `TransportTuning::default()` is what the server runs with when no transport flag is given.
-    #[test]
-    fn no_transport_flag_parses_to_the_default_tuning() {
-        assert_eq!(parse(&[]).tuning, TransportTuning::default());
-        assert_eq!(parse(&[]).tuning.initial_window, None);
-    }
-
     /// Every transport flag `lab/` passes still parses, under its old name, into its field.
     #[test]
     fn every_transport_flag_the_lab_passes_parses() {

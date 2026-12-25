@@ -39,7 +39,7 @@ async function arm(name, worker) {
   await page.goto(`http://127.0.0.1:${port}/client/paint/check.html`);
   await page.waitForFunction(() => globalThis.ready);
   await page.evaluate(async (shapes) => {
-    const { Painter } = await import(new URL("./painter.js", location.href));
+    const { Painter } = await import(new URL("/lab/painter/painter.js", location.href));
     const canvas = document.createElement("canvas");
     canvas.style.width = "1024px";
     canvas.style.height = "768px";
