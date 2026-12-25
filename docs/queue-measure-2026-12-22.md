@@ -86,6 +86,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | APP-ORIGIN-LISTED-FIX-REVIEW | 12-25 02:55 | APP-ORIGIN-LISTED-FIX done | blind, §Reviews; not merged | 12-29 23:00 |
 | WKWEBVIEW-PAINT-STEPS (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 11 needs its own harness) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | WKWEBVIEW-PAINT-STEPS-REVIEW | 12-25 02:20 | WKWEBVIEW-PAINT-STEPS done | blind, §Reviews; not merged | 12-29 20:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX (appended by WKWEBVIEW-PAINT-STEPS-REVIEW, 12-25: B1, the reader's controls wait on the dial) | 12-25 04:40 | — | `claude/app-features-by-route` (the correction); a new branch from `claude/release-v0` (the viewer) | 12-29 12:00 |
+| WKWEBVIEW-PAINT-STEPS-FIX-REVIEW | 12-25 04:40 | WKWEBVIEW-PAINT-STEPS-FIX done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 12-25: §6 item 13, no x86_64 WebView 120 to 123 in Chromium's snapshots) | 12-25 02:20 | APP-FEATURES-PROBE-2 done | `claude/app-features-by-route`, `lab/devices/features-probe/`, a dated section of `features-by-route/probe.md` | 12-29 12:00 |
 | OLD-WEBVIEW-SLIDER-REVIEW | 12-25 02:20 | OLD-WEBVIEW-SLIDER done | blind, §Reviews; not merged | 12-29 20:00 |
 | OLD-WEBVIEW-SLIDER-FIX (appended by OLD-WEBVIEW-SLIDER-REVIEW, 12-25: B1, the Android 15 preview images ship WebView 120 and 122) | 12-25 03:50 | — | `claude/app-features-by-route`, commits on PR 838 | 12-29 12:00 |
@@ -7747,6 +7749,14 @@ Blind, §Reviews: B1 and m1 closed against `origin.rs`; nothing else in WIRE.md 
 ### WKWEBVIEW-PAINT-STEPS-REVIEW
 
 Blind, §Reviews: each round's beats and silences recomputed from the raw rows against §13's bound.
+
+### WKWEBVIEW-PAINT-STEPS-FIX (appended by WKWEBVIEW-PAINT-STEPS-REVIEW, 2026-12-25)
+
+*Found:* `docs/queue/WKWEBVIEW-PAINT-STEPS-REVIEW/findings.md` B1: in run 51711966549 order 6 (frames from the store, first picture 454 ms) the first key moved nothing (seven keys, six slices, `owed` `7 / 80`; *measured*); `client/viewer/viewer.js` registers every reader control (keys :168, wheel and drags :176–:210, resize :211) after `await connectView()` (:108) and `await pairing` (:110), so a picture painted before they resolve ignores the reader (*derived*, the same on `claude/release-v0`). Results 4 calls both of order 6's unshown steps superseded frames, and Verdict 4 says nothing is to be done. *Decides:* whether a first picture shown early can be stepped at once. *Plan, simplest first.* (1) Correct in place (the model: `docs/adr/disk-access.md` §2): Results 4's order 6 line, Verdict 4's *Found* bullet, the review's minor m1 (Results 5's `cleared.log` sentence), on `claude/app-features-by-route`. (2) On a new branch from `claude/release-v0`: the controls' block moved above `await connectView()`, where `view` already exists, nothing added (no flag, no queue of early keys); what it removes is the window in which a painted picture ignores the reader. Ruled out if a handler needs what the awaits give (the pair, the exact series): then that handler alone stays after them, named. A browser test that a key pressed while the dial is held moves the view, mutated (the block put back after the awaits: it fails). `scripts/gate.sh`, the draft PR into `claude/release-v0`; CI's run read. *Checked by:* the review rerunning the test and its mutant, and reading the diff for anything moved that needed the awaits.
+
+### WKWEBVIEW-PAINT-STEPS-FIX-REVIEW
+
+Blind, §Reviews: the correction in place against the rows, the test and its mutant rerun, the moved block read handler by handler. Ends "ready to merge: branch, commit" (each branch) or fix rows.
 
 ### OLD-WEBVIEW-SLIDER (appended by APP-FEATURES-PROBE-2, 2026-12-25)
 
