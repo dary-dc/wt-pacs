@@ -1,8 +1,8 @@
 state: started
 started: 2026-12-25 14:15 UTC
-heartbeat: 2026-12-25 17:11 UTC
+heartbeat: 2026-12-25 17:39 UTC
 by: KHPpXCRq
-outputs: claude/iphone-cell-kit 5d2278984, PR 896
+outputs: claude/iphone-cell-kit 90b29d995, PR 896
 
 ## Plan
 
@@ -22,6 +22,7 @@ that reads the web process's memory, so the kit is for a borrowed iPhone and a M
 
 ## Resume
 
+2026-12-25 17:39 UTC: dry run 51814722911 rows committed, §Dry run + plain words written (all 3 faults reach their rows); final-commit run 51823209339 at 90b29d995 running: cite it in §Dry run when green, then ledger done
 2026-12-25 17:11 UTC: run 51814722911: whole sitting done, faults step running
 2026-12-25 16:51 UTC: run 51814722911: sitting step running on the iOS 26.5 leg
 2026-12-25 16:31 UTC: draft PR 896 into claude/app-shell-phone-cell; waiting on run 51814722911 at 5d2278984; then §Dry run + rows + Result
