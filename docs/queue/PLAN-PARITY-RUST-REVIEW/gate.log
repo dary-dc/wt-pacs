@@ -54,3 +54,20 @@ fetch-range: ok
 == lab: the lab host's arms, its ceiling test and its HTTP/3 job
 ok test_the_runner_s_timeout_still_puts_the_deploy_back
    (8 s)
+ok test_delta_counts_what_rose
+   (28 s)
+ok test_phone_logs_written_labelled
+   (0 s)
+
+== lab: the fast link's floors meet the 20 Mbit/s rows they are checked against
+ok test_a_measured_receive_cost_replaces_the_range
+   (0 s)
+
+== lab: the lab host's link profile shapes the product's ports alone, and is removed by clear, its deadline and the job's end or SIGTERM
+SKIPPED: the link profile's namespace test (root or sudo -n, and the kernel's netem, prio and u32)
+
+== lab: the device kit's plan, bundle reader, collector and the phone's network log
+all tests passed
+   (0 s)
+all tests passed
+   (0 s)

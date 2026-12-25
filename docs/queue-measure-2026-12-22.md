@@ -1102,6 +1102,8 @@ Starter woken: 2026-12-24 22:35 UTC (a push that changes this line starts the re
 | ARM-DECODE-SIMD-REVIEW | 12-25 13:30 | ARM-DECODE-SIMD done | blind, §Reviews; not merged | 12-29 12:00 |
 | PLAN-PARITY-RUST (the app-routes session, 12-25: does the Rust client's plan ask and show what the browser's does) | 12-25 13:30 | — | `claude/plan-parity-rust` from `claude/release-v0`; a test rig over both plans and one evidence page; a draft PR into it | 12-28 20:00 |
 | PLAN-PARITY-RUST-REVIEW | 12-25 13:30 | PLAN-PARITY-RUST done | blind, §Reviews; not merged | 12-29 12:00 |
+| PLAN-PARITY-RUST-FIX (appended by PLAN-PARITY-RUST-REVIEW, 12-25: B1 a loss longer than one dial, T8 wrong; m1 to m4) | 12-25 14:15 | — | `claude/plan-parity-rust-review`, a commit on its draft PR into `claude/plan-parity-rust` | 12-28 20:00 |
+| PLAN-PARITY-RUST-FIX-REVIEW | 12-25 14:15 | PLAN-PARITY-RUST-FIX done | blind, §Reviews; ends "ready to merge: branch, commit" | 12-29 12:00 |
 | VALDI-OUR-VIEW (the app-routes session, 12-25: can a view our GPU painter draws sit in a Valdi screen, and in a Skip one) | 12-25 13:30 | — | `claude/valdi-our-view` from `claude/channels-joined`; a section of `routes-wide-search.md`; a draft PR into it | 12-28 12:00 |
 | VALDI-OUR-VIEW-REVIEW | 12-25 13:30 | VALDI-OUR-VIEW done | blind, §Reviews; not merged | 12-28 20:00 |
 | VALDI-OUR-VIEW-FIX (appended by VALDI-OUR-VIEW-REVIEW, 12-25: B1, M1, M2) | 12-25 14:05 | — | `claude/valdi-our-view`; PR 878 updated | 12-28 12:00 |
@@ -8558,6 +8560,24 @@ As §Reviews; also rerun the job once and recompute the ratios from its rows; ch
 ### PLAN-PARITY-RUST-REVIEW
 
 As §Reviews; also add three gesture lists of your own, one with a jump during a lost link, and say whether the differences found cover them.
+
+### PLAN-PARITY-RUST-FIX (appended by PLAN-PARITY-RUST-REVIEW, 2026-12-25)
+
+*Plan.* From `docs/queue/PLAN-PARITY-RUST-REVIEW/findings.md` B1, m1 to m4. *Decided:* `docs/native/evidence/plan-parity.md`
+says what each client does on a loss longer than one dial, and its price list holds it. *Simplest first:* (a) T8 and §3's
+lost-link row corrected in place (§2 of `docs/adr/disk-access.md` the model), the difference added to §4's table with the
+Rust it would take (*estimate*, from the browser's lines that do it: `downloader.js`'s re-dial loop, `controller.js`
+`refused`'s lost branch), labelled *read*; the verdict's outcome and §5 changed only if this moves them; m1 to m4 in the
+same pass. (b) Only if (a) leaves a claim the page makes about the loss untested: a rig case where the stand-in, past the
+re-dial bound, calls the browser's `refused(i, reason, true)` and the probe ends as `redialling` does. *Ruled out:* (b)
+when (a) labels every loss claim *read*. No plan is changed. *Checked by:* (b)'s case red with `refused`'s lost branch
+removed; the rig and wire `--expect` green; the gate as run by the review.
+
+### PLAN-PARITY-RUST-FIX-REVIEW
+
+As §Reviews: B1 and m1 to m4 closed as `findings.md` states them, the cited lines reread at `2b7610d05`, nothing else
+changed. Merges `claude/plan-parity-rust-review` into `claude/plan-parity-rust` `--no-ff` only as the newest Amendment's
+merge rule allows; ends "ready to merge: branch, commit" for PR 880.
 
 ### VALDI-OUR-VIEW (the app-routes session, 2026-12-25)
 

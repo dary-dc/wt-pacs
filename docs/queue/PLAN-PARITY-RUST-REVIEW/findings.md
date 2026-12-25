@@ -60,8 +60,8 @@ wrote none of it. The three added gesture lists ride on `claude/plan-parity-rust
 * **B1 (blocker for the page's verdict list).** §1 T8 says "the planners do not see the link", and §3's lost-link row
   concludes "the loss adds nothing of its own". *Read* at `2b7610d05`: the browser's controller sees a loss its
   downloader could not mend: after six re-dials a second apart (`downloader.js` `deadlines`), `refused(i, reason, true)`
-  asks the frames again a second later for as long as they are wanted (`controller.js` l. 471–479). The Rust window
-  dials once when a session ends; a failed dial returns an error from `redialling` (`view.rs` l. 199), which ends the
+  asks the frames again a second later for as long as they are wanted (`controller.js` l. 471–484). The Rust window
+  dials once when a session ends; a failed dial returns an error from `redialling` (`view.rs` l. 201), which ends the
   process (`window.rs` `on_thread`). A reader in a lift meets it. The rig's stand-in loses and restores the link itself,
   so neither path runs, and §4's price list lacks it. Fix: PLAN-PARITY-RUST-FIX.
 * **m1.** The brief's gesture list names "a preset change"; the rig runs two presets from the open, no change mid-session.
