@@ -95,7 +95,8 @@ impl Link {
     #[cfg(feature = "lab-levers")]
     pub(crate) fn begin_after(&self) -> Option<std::time::Duration> {
         match self {
-            Self::Quic { connection, lab, .. } if lab.under_cwnd => {
+            // A closed connection never sends its unsent bytes: the loop goes on to read its end.
+            Self::Quic { connection, lab, .. } if lab.under_cwnd && connection.quic().close_reason().is_none() => {
                 let quic = connection.quic();
                 crate::transport::lab_levers::begin_after(quic.unsent_stream_bytes(), quic.stats().path.cwnd, quic.rtt())
             }

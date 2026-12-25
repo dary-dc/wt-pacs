@@ -3370,6 +3370,36 @@ mod tests {
         server.abort();
     }
 
+    /// With `--begin-under-cwnd`, on a link that delivers nothing the server stops beginning frames once its unsent
+    /// bytes reach cwnd, far short of quinn's 10 MB window. And a session whose client closes while the bound holds
+    /// still ends, freeing its place.
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn under_cwnd_a_dark_link_stops_the_begins_and_a_closed_session_still_ends() {
+        let fx = Fixture::new(40);
+        let lab = LabLevers { begin_under_cwnd: true, ..LabLevers::default() };
+        let one = AdmissionLimits { max_sessions: 1, max_sessions_per_address: 1 };
+        let server = tokio::spawn(run_server(ServeConfig { lab, admission: one, raw_quic: true, ..fx.config() }));
+        until_bound(fx.port, Duration::from_secs(5)).await;
+        let (relay, mut written, lit) = dimmable_relay(fx.port).await;
+        let endpoint = quinn::Endpoint::client("127.0.0.1:0".parse().unwrap()).expect("client");
+        let connection = dial_raw_from(&endpoint, &fx, relay).await.expect("raw QUIC");
+        let (mut control, _recv) = connection.open_bi().await.expect("control");
+        lit.send(false).expect("dark");
+        let want = fod::encode_fod_msg(&FodMsg::Want { order: vec![[0, 39]] }).unwrap();
+        control.write_all(&want).await.expect("want");
+        tokio::time::timeout(Duration::from_secs(5), written.recv()).await.expect("nothing written").expect("watched");
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let begun = 1 + std::iter::from_fn(|| written.try_recv().ok()).count();
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        assert!(written.try_recv().is_err(), "a frame was begun on a dark link after the begins had stopped");
+        assert!(begun < 20, "{begun} of 40 frames (64 KiB and up) begun on a dark link: no bound under quinn's window");
+        connection.close(quinn::VarInt::from_u32(0), b"");
+        tokio::time::sleep(Duration::from_millis(300)).await;
+        let again = tokio::time::timeout(Duration::from_secs(5), dial_raw_from(&endpoint, &fx, ([127, 0, 0, 1], fx.port).into())).await;
+        assert!(matches!(again, Ok(Ok(_))), "the closed session kept its place: {again:?}");
+        server.abort();
+    }
+
     /// With `--want-skips-open`, a frame acknowledged whole is closed: a want that names it again has it written again.
     #[cfg(feature = "lab-levers")]
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
