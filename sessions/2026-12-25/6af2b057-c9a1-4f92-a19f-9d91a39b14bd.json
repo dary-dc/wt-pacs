@@ -1,10 +1,10 @@
 {
- "input": 302,
- "read": 25491677,
+ "input": 304,
+ "read": 25728580,
  "w5m": 0,
- "w1h": 1195374,
- "out": 152051,
- "requests": 136,
+ "w1h": 1196715,
+ "out": 152991,
+ "requests": 137,
  "side_requests": 3,
  "start_load": 42402,
  "peak_context": 360240,
@@ -18,21 +18,21 @@
    "cause": "idle>1h"
   }
  ],
- "usd_list": 28.0449,
+ "usd_list": 28.2003,
  "unpriced_requests": 0,
  "models": [
   "claude-haiku-5-5",
   "claude-opus-5-6"
  ],
  "first": "2026-12-25T13:07:24.747Z",
- "through": "2026-12-25T21:22:36.559Z",
+ "through": "2026-12-25T21:22:47.252Z",
  "session_id": "6af2b057-c9a1-4f92-a19f-9d91a39b14bd",
- "line": "usage: 136 requests (3 subagent), read 25492k, write 0 5m + 1195k 1h, input 302, output 152k, start load 42k, peak context 360k, 1 misses (296k rewritten), 13 waits over 5 min, 2 compactions, ~$28.04 at list price, claude-haiku-5-5+claude-opus-5-6, through 2026-12-25 21:22 UTC",
+ "line": "usage: 137 requests (3 subagent), read 25729k, write 0 5m + 1197k 1h, input 304, output 153k, start load 42k, peak context 360k, 1 misses (296k rewritten), 13 waits over 5 min, 2 compactions, ~$28.20 at list price, claude-haiku-5-5+claude-opus-5-6, through 2026-12-25 21:22 UTC",
  "branch": "claude/work-ledger",
  "remote_session": "",
  "account": "",
  "allowance": {
-  "utc": "2026-12-25T21:22:48Z",
+  "utc": "2026-12-25T21:23:28Z",
   "seven_day_pct": 27,
   "seven_day_resets_at": 1798516800,
   "five_hour_pct": 64,
@@ -42,12 +42,12 @@
   "warm": true,
   "caching_observed": true,
   "ttl": "1h",
-  "expires_at": 1798237360,
-  "requests": 134,
+  "expires_at": 1798237407,
+  "requests": 135,
   "misses": 1,
   "expected_rebuilds": 2,
-  "hit_ratio": 0.95685557630464,
-  "cache_write_tokens": 1156786,
+  "hit_ratio": 0.9571771729554651,
+  "cache_write_tokens": 1158430,
   "miss_recache_tokens": 295682,
   "last_miss_at": 1798230435,
   "last_miss_cause": {
@@ -58,6 +58,6 @@
   "miss_causes": {
    "ttl_expired_1h": 1
   },
-  "recache_tokens_if_cold": 238246
+  "recache_tokens_if_cold": 239892
  }
 }
