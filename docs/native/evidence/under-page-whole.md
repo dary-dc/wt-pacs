@@ -115,21 +115,28 @@ label text); what the page loads and does not; the Kotlin, Swift and Rust added.
 
 **Counted run**, CI 51821556002 at `de4753718`, 3 rounds; protocol pushed at `6a2a73422`, its settle rule and dialog
 answer at `b5dbbfdf3`, both before it. *Measured*, behaviour only. Rows:
-[`under-page-whole/android-run-51821556002-de4753718/`](under-page-whole/android-run-51821556002-de4753718/)IOS_ROWS.
+[`under-page-whole/android-run-51821556002-de4753718/`](under-page-whole/android-run-51821556002-de4753718/) and
+[`under-page-whole/ios-run-51821556002-de4753718/`](under-page-whole/ios-run-51821556002-de4753718/).
 
 **Fixtures and their limits.** `dbts_a1-q8-g1-cut` (56 frames of 1142 × 1785, 12 bits stored, an AV1 view at Q 8, G 1, a
 depth cut to 10 bits, 4 657 899 bytes) and `dbts_a1` (its exact HTJ2K series, 67 815 143 bytes), each on its own
 `series-server --raw-quic` on the runner, over the host's loopback (the emulator's NAT, the simulator's shared stack):
 no real network's loss or delay. Android: one x86_64 emulator, Android 16 (API 36), `pixel_6` (1080 × 2400, 420 dpi),
-WebView 133.0.6943.137, the painter on SwiftShader (Vulkan). IOS_FIXTURE The page is the release's at `851d5130c`.
+WebView 133.0.6943.137, the painter on SwiftShader (Vulkan). iOS: iPhone 16 simulators (1179 × 2556) on iOS 18.6 and
+26.2, GitHub's `macos-15`, the painter on the simulator's Metal. The page is the release's at `851d5130c`.
 The page's gestures are DOM events it dispatches on itself: the systems' touch delivery and hit testing are not
 exercised (a driven pointer has no capture: `drive.js` lets `setPointerCapture` fail, nothing else). The screens and
 read-backs are compared at one mark before and one after the return, not at each gesture.
 
-**Verdict: outcome A on Android**IOS_VERDICT. Every check of every visit passed, in every round; both mutants killed in
-round 1 (`opaque` by the picture through, `drop` by every show painted).
+**Verdict: outcome A on both systems.** Android: every check of every visit passed, in every round. iOS: every check of
+23 of the 24 trial visits passed; in one (iOS 26.2, round 1, `whole`) the scroll's count failed, **25 `shown` for 24
+shows**: the rows show the extra one is slice 1 repainted 1.3 s after the step, because the picture's rectangle had
+moved once (the step sent a `size`) and the app repaints at a move; it came in the scroll's window. No frame was lost,
+doubled for a show, or painted wrong (0 bytes differing throughout); the check's accounting, not the route, is what
+failed, and it is kept as failed. Both mutants were killed on every runtime (`opaque` by the picture through, `drop` by
+every show painted).
 
-| gesture (Android, each round alike) | page → app: messages, bytes | app → page: `shown`, bytes | frames painted, bytes differing | what the reader sees |
+| gesture (Android, each round alike; iOS the same counts, cine 16–18 shows) | page → app: messages, bytes | app → page: `shown`, bytes | frames painted, bytes differing | what the reader sees |
 | --- | --- | --- | --- | --- |
 | step (ArrowDown) | 1 `show`, 21 | 1, 208 | 1, 0 | the next slice, "AV1 view" |
 | scroll, 12 × 16 px | 24 `show`, 520 | 24, 5 008 | 24, 0 | 24 slices on, one a refresh |
