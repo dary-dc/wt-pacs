@@ -9317,6 +9317,8 @@ chosen form, and mutated (the order put back the other way, the test must show t
 drawing, §9's verdict if it moves, `docs/transport/design.md`'s Open line, and `list-with-a-bound.md` §5's *Build needed* and the arms R and LR. Gather
 the review's minors m1 to m5 there in the same commit. Ends with the plain-prose explanation for the owner, amended.
 
+*The coordinating session, 12-25 20:35: the release already holds a third option, and it goes first.* `4e83253ee1` (PR 852's patch, in `claude/release-v0` since PR 854) makes quinn-proto's `set_priority` move a stream already queued to its new rank (`patches/quinn-proto-0.11.19-requeue-on-priority.patch`); this branch and `claude/list-bounded` do not have it. So: (0) merge `claude/release-v0`'s tip in; rerun `header_before_priority.rs` and the release's own test on it. If the new stream then goes first, B1 is closed by it, and so is the page's §1 limit ("a raise only takes effect once the stream is next sent"): correct §§1, 9 and 11 (RETURN to a paused frame may be raised), and the line *Ruled out* above falls. Options (1) and (2) only if it does not. Say in *Build needed* that LIST-BOUNDED-TRIAL merges the same tip in before it builds R and LR; its rows counted before that stay valid only among themselves: name the commit of each set.
+
 ### SERVER-WRITE-AHEAD-MODEL-FIX-REVIEW
 
 Blind, §Reviews: B1 closed in the page and in the trial's amendment, the unit test rerun and its mutant redone, m1 to m5 handled, nothing else changed.
