@@ -4,7 +4,7 @@
 # every arm in a seeded order, each arm's cells in a seeded order, each arm on a fresh server process.
 # The protocol and the reading: docs/transport/evidence/zero-rtt-server-cost.md.
 #
-# usage: lab/scripts/zero_rtt_cells.sh ARMS_DIR OUT_DIR [ROUNDS] [RTT_MS]
+# usage: lab/scripts/zero_rtt_cells.sh ARMS_DIR OUT_DIR [ROUNDS] [RTT_MS]   CELLS="used:2 ..." picks cells; LOGS=1 keeps the server logs
 #   ARMS_DIR holds series-server-<arm> binaries and pack-series.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -44,7 +44,7 @@ for round in $(seq 1 "$ROUNDS"); do
     python3 lab/scripts/link_impair.py --udp "$IN:$SRV" --delay-ms "$((RTT / 2))" --queue-pkts 100000 > "$T/relay.log" 2>&1 &
     RELAY_PID=$!
     for _ in $(seq 50); do grep -q READY "$T/relay.log" && break; sleep 0.1; done
-    CELLS=$(for c in new used crowded; do for f in 0 1 2; do echo "$c:$f"; done; done)
+    CELLS="${CELLS:-$(for c in new used crowded; do for f in 0 1 2; do echo "$c:$f"; done; done)}"
     for cf in $(python3 -c "import random,sys; a=sys.argv[2:]; random.Random(sys.argv[1]).shuffle(a); print(*a)" "$SEED$round$arm" $CELLS); do
       line=$("$PROBE" --url "https://127.0.0.1:$IN/" --cert-sha256 "$HASH" --rtt-ms "$RTT" \
         --cell "${cf%%:*}" --frame "${cf#*:}" 2>&1) || line="{\"failed\": $(python3 -c 'import json,sys; print(json.dumps(sys.argv[1][:300]))' "$line"), \"cell\": \"${cf%%:*}\", \"frame\": ${cf#*:}}"
@@ -53,6 +53,7 @@ for round in $(seq 1 "$ROUNDS"); do
       sleep 1
     done
     stop
+    if [[ -n "${LOGS:-}" ]]; then cp "$T/server.log" "$OUT/server-$round-$arm.log"; fi
   done
 done
 echo "rows: $OUT/rows.jsonl"

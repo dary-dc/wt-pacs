@@ -130,6 +130,39 @@ larger than the unvalidated budget may lose more than it gains from 0.5-RTT data
   1.15 against 2.03 (uncrowded) and 3.04 (crowded); the 262 144 B frame about half an `R` sooner (3.82 against 4.27;
   4.42 against 5.05).
 
+## Why the early 262 144 B cell is slower: protocol, 2026-12-25 (pushed before its first run)
+
+Written by the session that finishes the branch (not its builder), before any of the runs below.
+
+**The decision.** Whether the `early` arm's large-frame cell (§Results: last byte 4.95 `R` used before against `base`'s
+4.27; a returning reader whose address changed holds a ticket and no valid token) is a cost of ours to fix before
+0-RTT is taken, or a bound to name. Outcomes: *ours* (our server's choice or our patch of quinn makes it): fix it, rerun
+this protocol on the fix; *the dependency's, outside our choices*: name the bound on this page and in the Verdict; *not
+reproduced* (the medians within 0.5 `R` over 10 rows each): say the 5-row reading was the spread, and close the owed cell.
+
+**Candidates (*theory*, from the sources):**
+
+* **C1, the congestion controller reads the amplification-limited flight as the path's rate.** Before the address is
+  proved the server sends at most `3×` what it received (`connection/mod.rs:590–598`); a send loop stopped there is
+  not marked application-limited (`self.app_limited = buf.is_empty() && !congestion_blocked`, `:947`), so BBR's
+  bandwidth samples from the 0.5-RTT flight count, and its startup ends after three rounds without 25% growth
+  (`check_if_full_bw_reached`, `congestion/bbr/mod.rs:372–392`). *Predicts:* `early` slower than `base` under BBR,
+  no slower under Cubic; no loss.
+* **C2, a loss or a probe timeout.** *Predicts:* `lost` or `congestion_events` above 0 in the server's session line
+  of the slow rows, under either controller.
+* **C3, neither: the relay's timing or the five rows' spread.** *Predicts:* `early` within 0.5 `R` of `base` under
+  both controllers, or as slow under both with no loss.
+
+**Arms:** four, two server builds by two controllers, interleaved: `base` (`claude/release-v0` at `851d5130c`, no
+0-RTT change) and `early` (this branch after the release's merge, `303c645f0`, with `server/Cargo.toml`'s `bloom`
+feature taken out: tickets and early data, no tokens), each with the default `--congestion bbr` and with
+`--congestion cubic`. **Cell:** *used* only, the 262 144 B frame (frame 2). **Order:** `lab/scripts/zero_rtt_cells.sh`
+as in §Protocol, 10 rounds, seed 20261225, `CELLS=used:2`, the server's log kept per round and arm (`LOGS=1`); the
+same relay at 100 ms. **Read:** the median and range of the last byte in `R` per arm; each row's server
+`session path` line (`cwnd`, `lost`, `congestion_events`, `sent`). Then, uncounted, one row per BBR arm with
+`RUST_LOG=quinn_proto=trace` on the server, to read the send timeline the counted rows point to.
+**Limits:** the cloud container and the userspace relay of §Protocol; a count of round trips, not a phone's time.
+
 ## Replay: what a replayed first flight costs the server
 
 * **What may arrive in early data:** `request_frame` and `stream_frames`, both reads. Any other message read before
