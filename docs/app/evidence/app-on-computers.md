@@ -22,8 +22,9 @@ Of the ways that put our page in an app, two carry it unchanged on every system:
 Chromium, the engine our page is measured in, and whose page already dials WebTransport and the WebSocket by itself, so
 it needs no native part at all; and **Tauri 2**, whose page runs in the system's web view and whose own code is Rust,
 the language of the native client we already have. Tauri is small, but on a Mac its web view is Safari's engine, whose
-paint stalled 13 to 17 seconds on test Macs, and on Linux its web view leaves our shared memory off, so our page does
-not run there as shipped (both *measured* on test machines, not readers'). Electron is large and we ship its Chromium's
+paint stalled 13 to 17 seconds on test Macs (*measured* on test machines, not readers'), and on Linux its web view has
+no WebTransport, so our page would take its WebSocket there (*theory*; *corrected 2026-12-25, [`computer-native-reasons.md`](computer-native-reasons.md) §6*: it read that the page does not run
+on Linux as shipped, but the page has not needed shared memory since `ad333f40f`). Electron is large and we ship its Chromium's
 security updates ourselves.
 
 The phone's app on a Mac (an iPad app on Apple silicon) is free if the iPhone app exists, but brings Safari's engine;
@@ -42,7 +43,7 @@ the phone's network part is written in Rust and size or the shipped Chromium mat
   WebAssembly with SIMD, a cross-origin isolated page for `SharedArrayBuffer`, WebGL2 on an `OffscreenCanvas`, and
   WebTransport or the WebSocket. Chromium has every row measured (*measured*, engines.md §So); Safari on macOS none,
   and its runs since show the paint hold below; WebKitGTK leaves `SharedArrayBuffer` off as shipped (*measured* twice,
-  engines.md note 5).
+  engines.md note 5), which the page no longer needs (`ad333f40f`, 2026-12-22; *corrected 2026-12-25, [`computer-native-reasons.md`](computer-native-reasons.md) §6*).
 * **Network change on a computer** (*theory*, no source counts it): a wired workstation does not change network while a
   reader reads; a laptop at sleep and wake, a dock, a move out of one network's reach. Roaming between
   access points of one hospital network keeps the address in the common case (*theory*, no source fetched). The page's
@@ -96,7 +97,8 @@ the phone's network part is written in Rust and size or the shipped Chromium mat
   versions by distribution (*source*, S8). So Windows is Chromium; a Mac is Safari's engine, where Safari 27.2 on two
   macOS runner images held the view worker about 15 s after a paint and lost the WebGL2 context (*measured*, virtual
   GPUs, [`../../client/design.md`](../../client/design.md) §Open, Safari holds the view worker); Linux's WebKitGTK leaves
-  `SharedArrayBuffer` off (*measured*, §1), so the page does not run there as shipped.
+  `SharedArrayBuffer` off (*measured*, §1), which the page no longer needs, and compiles no WebTransport, so the page
+  would take its WebSocket there (*theory*, not run; *corrected 2026-12-25, [`computer-native-reasons.md`](computer-native-reasons.md) §6*: it read "so the page does not run there as shipped").
 * **Network part.** Rust in the app's own process: if the phone's part is Rust (quinn, as `client/native` already
   holds a session), it carries over unchanged; if it is Kotlin or Swift, it does not (*theory*). Not needed for the
   network (§1).
@@ -107,7 +109,7 @@ the phone's network part is written in Rust and size or the shipped Chromium mat
 * **Signing, managed computers.** MSI by WiX or an NSIS setup, NSIS per-user by default "instead of `C:/Program
   Files`", or per-machine (*source*, S10); MSI is a kind the device manager deploys (S9).
 * **Pros:** small; Rust, our language; the same shell names phones and computers (app-shell-options §The answer).
-  **Cons:** three engines; Safari's paint hold on a Mac; Linux out as shipped. **Refuted if** the page holds on a real
+  **Cons:** three engines; Safari's paint hold on a Mac; on Linux the WebSocket only (corrected 2026-12-25: it read "Linux out as shipped"). **Refuted if** the page holds on a real
   Mac's WKWebView as on the runners, with no workaround the page can take.
 
 ### 2.3 The system's web view held directly (WebView2, WKWebView)
@@ -173,7 +175,7 @@ the phone's network part is written in Rust and size or the shipped Chromium mat
 | way | Windows | macOS | Linux | engine | network part | ours added | installs as |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Electron | yes | yes | yes, no updater | own Chromium (measured engine) | none needed | a shell, its Chromium's updates | installer we build (S3, S5) |
-| Tauri 2 | WebView2 (Chromium) | WKWebView (Safari's hold, *measured*) | **page off** (no shared memory, *measured*) | the system's | Rust: the phone's if Rust | a Rust shell | MSI or NSIS (S10) |
+| Tauri 2 | WebView2 (Chromium) | WKWebView (Safari's hold, *measured*) | WebKitGTK, the WebSocket only (*theory*; corrected 2026-12-25: it read "page off") | the system's | Rust: the phone's if Rust | a Rust shell | MSI or NSIS (S10) |
 | system web view direct | WebView2 | WKWebView | — | the system's | host's language | a project per system | ours |
 | browser + local program | yes | yes | yes | the reader's browser | needed, unneeded (§1) | a program, a prompt (S13) | a program |
 | phone's app on the computer | **no** (S15) | Apple silicon (S14) | no | WKWebView | the iPhone's | nothing | Mac App Store |
