@@ -1,0 +1,10 @@
+12-25 04:22:42.372  6008  6056 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:23:07.904  6236  6284 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:23:33.811  6460  6505 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:23:59.880  6688  6732 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:24:26.316  6914  6959 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:25:00.501  7188  7233 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:25:31.314  7438  7493 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:26:02.082  7682  7726 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:26:32.027  7925  7971 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202
+12-25 04:27:02.528  8169  8212 E chromium: [ERROR:ssl_client_socket_impl.cc(877)] handshake failed; returned -1, SSL error code 1, net_error -202

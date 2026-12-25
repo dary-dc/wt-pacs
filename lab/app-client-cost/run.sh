@@ -4,17 +4,19 @@
 #   lab/app-client-cost/run.sh KEPT_ROOT COMPOSE_ROOT SERIES.sbnd METADATA.json COMPOSE_APK
 #   KEPT_ROOT: claude/app-trial-no-socket, its series-server, loopback-relay and page transports built; COMPOSE_ROOT:
 #   claude/app-trial-compose, its series-server built; GRADLE= the gradle command; adb on PATH
+#   KEPT_APK= the page kept's APK built already (else built here); ADDR= where the device reaches this host's UDP (the
+#   emulator's 10.0.2.2, a phone's laptop on its Wi-Fi); CHROME= the browser's package, cleared every visit:
+#   docs/app/evidence/client-cost-emulated.md §On a phone
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 KEPT_ROOT="$(cd "$1" && pwd)" COMPOSE_ROOT="$(cd "$2" && pwd)" SBND="$(realpath "$3")" METADATA="$(realpath "$4")"
 COMPOSE_APK="$(realpath "$5")"
 OUT="$(mkdir -p "${OUT:-$HERE/out}" && cd "${OUT:-$HERE/out}" && pwd)"
 ROUNDS="${ROUNDS:-7}"
-KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp CHROME=com.android.chrome
+KEPT=net.wtpacs.viewershell COMPOSE=net.wtpacs.composeapp CHROME=${CHROME:-com.android.chrome} ADDR=${ADDR:-10.0.2.2}
 LINGER=15 DEADLINE=420 PAGE_PORT=8765 BROWSER_WT_PORT=4434 COMPOSE_PORT=4435
 PAGE="/client/viewer/index.html?check=1&deadline=300"
 
-adb root >/dev/null && adb wait-for-device
 adb shell settings put global hide_error_dialogs 1
 WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package' | grep -oE '\([a-z][a-z0-9_]*(\.[a-z0-9_]+)+' | head -1 | tr -d '(')
 {
@@ -26,7 +28,8 @@ WEBVIEW=$(adb shell dumpsys webviewupdate | grep -m1 -i 'current webview package
 } | tee "$OUT/device-arms.txt"
 
 PIDS=()
-trap 'kill "${PIDS[@]}" 2>/dev/null || true; adb reverse --remove-all || true' EXIT
+trap 'kill "${PIDS[@]}" 2>/dev/null || true; adb reverse --remove-all || true; adb shell am clear-debug-app || true
+  adb shell settings delete global hide_error_dialogs || true' EXIT
 
 # K: the shell's host and app as lab/viewer-shell/android/run.sh makes them, LINK=messages.
 ROOT=$KEPT_ROOT
@@ -35,23 +38,26 @@ LINK=port serve "$SBND" "$METADATA" "$OUT/host-kept"
 PIDS+=("${SERVED[@]}")
 adb reverse "tcp:$RELAY_PORT" "tcp:$RELAY_PORT"
 mkdir -p "$OUT/drive" && cp "$KEPT_ROOT/lab/viewer-shell/drive.js" "$OUT/drive/"
-(cd "$KEPT_ROOT/lab/viewer-shell/android" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
-adb install -r "$KEPT_ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk" >/dev/null
+if [[ -z ${KEPT_APK:-} ]]; then
+  (cd "$KEPT_ROOT/lab/viewer-shell/android" && SITE="$SITE" DRIVE="$OUT/drive" $GRADLE assembleDebug)
+  KEPT_APK="$KEPT_ROOT/lab/viewer-shell/android/app/build/outputs/apk/debug/app-debug.apk"
+fi
+adb install -r "$KEPT_APK" >/dev/null
 
 # B: the same page tree in Chrome from localhost (a secure context), its frames by WebTransport to a server of its own that
 # admits that origin.
 B="$OUT/host-browser" && mkdir -p "$B"
 openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -keyout "$B/key.pem" -out "$B/cert.pem" -days 2 -nodes \
   -subj '/CN=localhost' -addext 'basicConstraints=critical,CA:FALSE' -addext 'keyUsage=critical,digitalSignature' \
-  -addext 'extendedKeyUsage=serverAuth' -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1,IP:10.0.2.2' 2>/dev/null
+  -addext 'extendedKeyUsage=serverAuth' -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$ADDR" 2>/dev/null
 hash="$(openssl x509 -in "$B/cert.pem" -outform DER | openssl dgst -sha256 | awk '{print $NF}')"
 "$KEPT_ROOT/target/release/series-server" --port "$BROWSER_WT_PORT" --series "$SBND" --cert-pem "$B/cert.pem" --key-pem "$B/key.pem" \
   --allow-origin "http://localhost:$PAGE_PORT" \
   >"$B/server.out" 2>"$B/server.log" &
 PIDS+=($!)
 until grep -q '^cert_sha256=' "$B/server.out"; do kill -0 "${PIDS[-1]}" || { cat "$B/server.log"; exit 1; }; sleep 0.2; done
-printf '{"wt_url": "https://10.0.2.2:%s/", "cert_sha256": "%s", "client": "ts"}\n' "$BROWSER_WT_PORT" "$hash" >"$B/transport.json"
-python3 -I "$HERE/page_host.py" "$KEPT_ROOT" 10.0.2.2 --port "$PAGE_PORT" --metadata "$METADATA" --transport "$B/transport.json" \
+printf '{"wt_url": "https://%s:%s/", "cert_sha256": "%s", "client": "ts"}\n' "$ADDR" "$BROWSER_WT_PORT" "$hash" >"$B/transport.json"
+python3 -I "$HERE/page_host.py" "$KEPT_ROOT" "$ADDR" --port "$PAGE_PORT" --metadata "$METADATA" --transport "$B/transport.json" \
   >"$B/page.out" 2>"$B/page.log" &
 PIDS+=($!)
 until grep -q '^port=' "$B/page.out"; do kill -0 "${PIDS[-1]}" || { cat "$B/page.log"; exit 1; }; sleep 0.2; done
@@ -64,7 +70,7 @@ ROOT=$COMPOSE_ROOT
 source "$COMPOSE_ROOT/lab/compose-app/serve.sh"
 SERVER_PORT=$COMPOSE_PORT
 mkdir -p "$OUT/compose"
-serve "$SBND" "$METADATA" "$OUT/compose" 10.0.2.2
+serve "$SBND" "$METADATA" "$OUT/compose" "$ADDR"
 PIDS+=("$SERVED")
 adb install -r "$COMPOSE_APK" >/dev/null
 
@@ -118,7 +124,11 @@ visit() {
     adb shell "run-as $COMPOSE mkdir -p files"
     adb shell "run-as $COMPOSE sh -c 'cat > files/visit.json'" <"$OUT/compose/visit.json"
   fi
+  # One sample with the stop already there: what is alive before the launch is not the arm's (costs.py `arms_own`).
+  # shellcheck disable=SC2086
+  touch "$dir/stop" && python3 -I "$HERE/sample.py" "$dir/before.jsonl" "$dir/stop" $prefixes
   rm -f "$dir/stop"
+  since=$(adb shell date +%s | tr -d '\r')
   # shellcheck disable=SC2086
   python3 -I "$HERE/sample.py" "$dir/samples.jsonl" "$dir/stop" $prefixes &
   local sampler=$!
@@ -130,6 +140,8 @@ visit() {
   sleep "$LINGER"
   if [[ $arm == kept ]]; then got=$(app_file "$KEPT" check.json 1); fi
   touch "$dir/stop" && wait "$sampler" || true
+  # The system's kills and the processes' deaths before the arm is stopped: costs.py `kills`.
+  adb logcat -d -b events -v epoch -T "$since.000" >"$dir/events.txt" 2>&1 || true
   adb exec-out screencap -p >"$dir/screen.png" || true
   if [[ $arm == compose ]]; then keep_compose "$round" && cp "$dir/screen.png" "$OUT/compose/$round-plain/"; fi
   adb shell dumpsys meminfo -c >"$dir/meminfo-last.txt" || true

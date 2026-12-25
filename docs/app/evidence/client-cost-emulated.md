@@ -127,9 +127,129 @@ and the same three arms on a phone go to the owner's list.
 
 Nothing here is a defect to fix: the cost is the family's, and it is the choice §Open 5 puts to the owner.
 
+**Recomputed 2026-12-25, other apps' processes out** (*derived* from the rows above; the review of the phone's
+commands, its B2). K's samples took every process named `com.google.android.webview…`, and every app's web view bears
+that name: two of them (pids 3976 and 4085, the provider's `webview_service` and `webview_apk`) were alive before the
+shell started in all 7 rounds, 3.5–4.1 % of every K peak. `costs.py` now leaves out a pid alive before the launch (a
+visit's `before.jsonl`, sampled after the force-stops); these rows predate that sample, so each K visit's first sample
+stands in for it (it holds those two pids and none of the shell's in all 7 rounds; C's and B's samples name their own
+package only and do not move). The ratios that move:
+
+| | PSS at peak | PSS after the visit | processor time |
+| --- | --- | --- | --- |
+| K ÷ C, recomputed | **1.90 ×** (1.71–2.05) | **1.49 ×** (1.47–1.61) | 1.73 × (1.65–3.56), unchanged |
+| B ÷ K, recomputed | 1.10 × (0.97–1.22) | | |
+
+P1 still holds on the recomputed rows (every round above 1.5 × at peak, above 1.2 × after); P3's "Chrome costs what the
+page kept costs" holds at 1.10 × at peak. No kill in either reading. §On a phone's bounds are built from these.
+
 Raw rows: [`client-cost-emulated/run-51510052099-4faf52b55/`](client-cost-emulated/run-51510052099-4faf52b55/)
 (`rows.jsonl`, `verdict.json`, `compose-verdict.jsonl`, the devices, each visit's samples and result); screenshots and
 logs stay in the run's artifact.
+
+## On a phone: the decision table and the commands (pre-registered 2026-12-24, before any phone run)
+
+*Written by the row that builds the phone's commands, which runs nothing on a phone, from the native phone plan's A3
+and its review's B2; the table corrected 2026-12-25 by its fix, before any phone run.* The arms, the visit, what is
+read and the order above, **as written**, with a phone in place of the emulator; times are this phone's. **This section
+reads on the emulator's results above, which are not yet reviewed**: its bounds lean on their recomputed peak ratio
+(1.90 ×, worst round 2.05), and move with it if their review moves it.
+
+**The fixtures.** `dbts_a1` as above, 7 rounds, so the phone's ratios stand beside the emulator's; and **`dbts_b_max`**,
+the largest demo series by decoded samples (53 × 3328 × 4096, 1.44 GB at two bytes a sample, *derived*), 3 rounds, so
+a study's peak is tried. *Limit:* one view of one study, not a study's views opened in turn.
+
+**The decision on the phone** is the native phone plan's A3 table, its bound kept: **above 2.5 ×** is "far above the
+emulator's" (`docs/app/decision.md` §4 on `claude/native-transport-decision` at `15ffc0496`), 0.45 above the recomputed worst round
+(2.05), so outside the emulator's spread (*derived*). The draft of 12-24 put it at 1.5 × the median, P1's margin for
+"heavy"; that margin judges an arm against Compose, not a phone against an emulator, so the plan's bound stands. One
+outcome per result, on `dbts_a1`, the page kept ÷ Compose PSS at peak, median of the counted rounds:
+
+| on the phone | leads to |
+| --- | --- |
+| **a kill** of the page kept, on either series, in any visit (rule below) | **refutes**: §4's refutation holds on Android; the page-keeping route is weighed against a native paint there (counted, never void) |
+| no kill, above **2.5 ×** | **refutes** "as the emulator": the phone's ratio is far above it |
+| no kill, **2.05 ×** or under | the emulator's figure stands for this phone; the route stands on memory |
+| no kill, between | the phone's number replaces the emulator's in §4; nothing else moves |
+
+Processor, PSS after the visit and Chrome ÷ the page kept are reported beside it with **no bound**: no page acts on them
+yet. The page kept's own PSS against the phone's memory is reported too, deciding nothing.
+
+`dbts_b_max` decides through a kill only. *Amended 2026-12-24, after the emulator's dry run and before any phone run:*
+on it the arms do not do the same work. The page holds at most 256 MiB of decoded frames (`client/view/controller.js`
+`VIEW_MEMORY`), 9 of `dbts_b_max`'s 53 at 27.3 MB a frame (*derived*), and its check ends its fill there; Compose holds
+all 53 (PSS 1.55 GB at peak on the emulator against the page kept's 0.70 GB, *measured*, one round). So its ratios are
+reported as each arm's own work, never as a cost compared; the page's visit is exact when every frame of its window
+matched and its status gives the fill's end (`costs.py` `exact_page`). A kill of Compose or of
+Chrome is reported; Chrome killed where the page kept was not says the browser holds less than the app.
+
+**What is the arm's** (`costs.py` `arms_own`, *corrected 2026-12-25*): a process whose name starts with the arm's
+prefixes, less every pid already alive in the visit's `before.jsonl`, one sample taken after the force-stops and before
+the launch; a phone in use keeps other apps' web view processes under the same name. *Limit* (*theory*, not seen on the
+emulator): another app's web view process started during the visit (a renderer woken by a notification or a widget) is
+not in `before.jsonl` and is counted as the arm's. **The kill rule** (`costs.py`
+`kills`): from the launch to the arm's stop, lmkd's `killinfo` naming a sampled pid of the arm, the system's `am_kill`
+of the arm's pid, or of its own package (its main process's name: the web view's processes by pid only), for any reason but a spare renderer let go (`isolated not
+needed`) or the run's own stop (`stop …`), or the shell's own note that its renderer went. A killed visit is **counted as the refuting outcome**, never
+voided, and stays out of the ratios. *Void*, reported and not counted: a visit not exact by digest (as above, a miss).
+
+**Predictions** (*theory*, this row's, before any phone run): P4, no kill of any arm on `dbts_a1`; on `dbts_b_max`
+not predicted (whether the page holds every decoded frame at once is not checked here). P5, the page kept ÷ Compose
+on `dbts_a1` at or below the emulator's recomputed median (1.90 ×) on memory (the phone paints on its GPU, the emulator in software in the
+renderer) and on processor; refuted if above the emulator's worst round.
+
+**What the phone changes**, each said:
+
+1. **The page kept is the kit's** `kept-dbts_a1.apk` and `kept-dbts_b_max.apk` (`KEPT_APK=`), built in CI by the steps
+   `run.sh` runs at `63d2333c8`; Compose's is the kit's `compose.apk`, built at `91cd4ac4e` for **arm64-v8a** (and
+   x86_64, for the dry run) by its own `decoders.sh` with its four x86_64 target names replaced; SHA-256 in the kit.
+2. **No `adb root`**: a phone's build refuses it; every read here is the shell user's (`dumpsys meminfo`, `/proc/<pid>/stat`,
+   `run-as` of the two debuggable apps), which the emulator's dry run checks unrooted.
+3. **Where the frames go.** The page kept's frames come through the relay over `adb reverse` (USB), as on the emulator;
+   Chrome's and Compose's QUIC cannot cross `adb reverse` (TCP only), so they reach the laptop on the Wi-Fi at `ADDR`,
+   the address both servers' certificates name, where the emulator used `10.0.2.2`. The network's work falls in the
+   same processes as on the emulator (*theory*); the visit's wall time differs between arms and is not compared.
+4. **Chrome is cleared every visit** (`pm clear`, as written): `CHROME=` names the package, and on a phone whose Chrome
+   holds anything to keep it is a channel installed for the sitting (`com.chrome.beta`), its version recorded beside
+   the WebView's; a version apart from the WebView's is said with B ÷ K.
+5. The run sets `hide_error_dialogs` and Chrome's debug app, and clears both at its end.
+
+```bash
+# the laptop, this branch at the cell's commit, the kit downloaded and checked (viewer-in-app-shell.md §On a phone)
+git worktree add ../kept 63d2333c882059522e7ead0a3fce6481aa0ff9ab
+(cd ../kept && cargo build --release -p series-server && (cd lab && cargo build --release -p loopback-relay) \
+  && bash client/transport/ts/build.sh --product)
+git worktree add ../compose 91cd4ac4ea234e13096a524af6762fb366209ed3
+(cd ../compose && cargo build --release -p series-server)
+export ADDR=<the laptop on the phone's Wi-Fi> CHROME=com.chrome.beta   # UDP 4434 and 4435 open to the phone
+for s in dbts_a1:7 dbts_b_max:3; do
+  KEPT_APK=kit/kept-${s%:*}.apk ROUNDS=${s#*:} OUT=phone/cost-${s%:*} \
+    lab/app-client-cost/run.sh ../kept ../compose kit/${s%:*}.sbnd kit/${s%:*}.metadata.json kit/compose.apk
+  (cd ../compose && node lab/compose-app/verdict.mjs "$OLDPWD/phone/cost-${s%:*}/compose" android) > phone/cost-${s%:*}/compose-verdict.jsonl
+  python3 -I lab/app-client-cost/costs.py phone/cost-${s%:*} > phone/cost-${s%:*}/rows.jsonl 2> phone/cost-${s%:*}/verdict.json
+done
+```
+
+About 70–90 minutes (*theory*: 21 visits of about 2 minutes, 9 of about 4). The emulator's dry run: below.
+
+### Dry run on the emulator
+
+*Measured, behaviour only, no time a phone's*: run 51681425642 at `50d3fc189`, one round of each series on the
+emulator of §The arms, the kit's APKs, unrooted; rows in [`client-cost-emulated/dry-run-51681425642-50d3fc189/`](client-cost-emulated/dry-run-51681425642-50d3fc189/)
+(the kit's sums there too). Every arm's visit ran and read: on `dbts_a1` 3 of 3 exact, the page kept ÷ Compose
+1.96 × at peak, 1.66 × after, 1.52 × processor (one round, inside §Results' ranges but for processor's 1.52, below
+its 1.65); on `dbts_b_max` 3 of 3 exact by the window rule, the page kept 9 of 53 frames, Compose 53, the page kept
+÷ Compose 0.46 × at peak. No kill: the events logs held `am_kill` of Chrome's spare renderers (`isolated not
+needed`) and one of Chrome by the run's own stop, neither counted, which the kill rule's two exclusions come from.
+The run before it (51674105573) stopped `costs.py` on a Compose result whose `native` is a list, fixed.
+
+*Rerun 2026-12-25* (run 51691446433 at `78eec708a`, the same emulator image, kit rebuilt, one round each, with each
+visit's `before.jsonl` and the corrected `costs.py`; rows in
+[`client-cost-emulated/dry-run-51691446433-78eec708a/`](client-cost-emulated/dry-run-51691446433-78eec708a/)): 6 of 6
+exact, no kill. The page kept's processes are now its own and one renderer only (`net.wtpacs.viewershell` and its
+`sandboxed_process0`; the provider's `webview_service` and `webview_apk` and the earlier renderer, alive before the
+launch, out). On `dbts_a1` the page kept ÷ Compose 2.03 × at peak, 1.53 × after, 2.39 × processor; on `dbts_b_max`
+0.45 × at peak. One round each, behaviour: no ratio here is counted.
 
 ## For the owner, in plain words
 

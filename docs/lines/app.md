@@ -53,7 +53,15 @@ slower than the browser's viewer, the least new code to keep, the browser a way 
   the page kept, Compose and the viewer in Chrome on one emulator, PSS and processor per visit, ratios only;
   `claude/app-client-cost` from `claude/app-options`, job `app-client-cost.yml`; protocol pushed before any run;
   measured: 21 of 21 visits exact, the page kept 1.98 × Compose's memory at peak, 1.73 × its processor, Chrome the same;
-  its blind review next.
+  reviewed with the phone's kit below, the peak ratio recomputed at 1.90 × (other apps' web view processes out).
+* **The page inside an app, on a phone: the kit and the commands** (2026-12-24): `claude/app-shell-phone-cell`, job
+  `app-shell-phone-cell.yml`: the shells' and Compose's APKs with the series they bundle and their SHA-256, the commands for
+  [`viewer-in-app-shell.md`](../native/evidence/viewer-in-app-shell.md) §On a phone,
+  [`client-cost-emulated.md`](../app/evidence/client-cost-emulated.md) §On a phone (pre-registered) and
+  [`decoders-in-app-shell.md`](../native/evidence/decoders-in-app-shell.md) (pre-registered), each run once on an
+  emulator (run 51681425642); draft PR 844; nothing on a phone. The fallback form (12-25): `LINK=fallback`, A5 run with
+  UDP passing and dropped on the emulator (run 51725595071: WebTransport 5 of 5, dropped the WebSocket 5 of 5, all
+  exact). Its reviews' fixes reviewed blind, no blocker at `1a046b39a`; the gate owed there (no WASM toolchain).
 * **Where the resources go, by route** (2026-12-24): [`../app/evidence/resources-by-route.md`](../app/evidence/resources-by-route.md),
   theory on the run's per-process rows and the code: the gap is the second engine, not the decoders; three defects of the
   run (ticks, the relay's QUIC, the trial's unbounded store) to their fix row; on `claude/app-resources-theory`, PR 832. Reviewed blind, one blocker (R1's rule-out bound) and the coded size, corrected in place 2026-12-24 (its §Corrected); the fix's own blind review next.
