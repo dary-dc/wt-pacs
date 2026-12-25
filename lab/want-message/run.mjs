@@ -220,7 +220,7 @@ async function visit(arm, link, cell) {
   const anchor = { mono: process.hrtime.bigint(), epoch: Date.now() };
   const logFrom = readFileSync(log, "utf8").length;
   const browser = await chromium.launch();
-  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key.startsWith("open"), congestion: key.includes("bound") ? "bbr-bound" : "bbr", underCwnd: key.endsWith("cwnd") };
+  const row = { arm, link, cell, fixture: env.FIXTURE || "dbts_b1", frames: N, opts: lab, sendWindow: WINDOW[key] ?? null, skipsOpen: key.startsWith("open"), congestion: key.includes("bound") ? "bbr-bound" : "bbr", underCwnd: key.endsWith("cwnd"), gestures: c.path };
   try {
     const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     await page.addInitScript(watch);
