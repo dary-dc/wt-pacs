@@ -1,0 +1,6 @@
+RC=2 client/scripts/check_worker_safe.sh
+missing client/transport/wasm/pkg/transport_wasm.js — build both clients first: client/transport/ts/build.sh and client/transport/wasm/build.sh (README.md §Prerequisites)
+RC=1 client/contract/run.mjs
+  FAIL: an implementation's process ended (code 2) without a result
+  FAIL: an implementation's process ended (code 2) without a result
+  FAIL: an implementation's process ended (code 2) without a result
