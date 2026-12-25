@@ -68,8 +68,7 @@ pub struct TransportTuning {
     pub keep_alive_interval_ms: Option<u64>,
     #[arg(long, value_enum, default_value_t)]
     pub congestion: Congestion,
-    /// Bytes the controller may send before the first ACK; quinn's own is 12 000. 38 400 is proposed,
-    /// opt-in: docs/transport/link-conditions.md §Re-measured, proposed, the window behind deep buffers.
+    /// Bytes the controller may send before the first ACK; unset, each controller's own: docs/defaults.md.
     #[arg(long = "initial-window-bytes")]
     pub initial_window: Option<u64>,
     /// Lab only: set by `--initial-rtt-ms`, a flag of the `lab-levers` build.
