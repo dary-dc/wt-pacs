@@ -1,0 +1,134 @@
+# The release's page in a WebView whose proxy is our relay, on the Android emulator; behaviour only, no time from it is
+# a phone's. docs/app/evidence/page-through-our-proxy.md §2
+name: page-through-our-proxy
+
+on:
+  push:
+    branches: [claude/page-through-our-proxy]
+    paths: [lab/page-relay/**, lab/page-through-our-proxy/**, .github/workflows/page-through-our-proxy.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: page-through-our-proxy-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  RUST_VERSION: 1.97.0
+  CARGO_TERM_COLOR: never
+  COMPOSE_BAKE: "false"
+  IMAGE: system-images;android-36;google_apis;x86_64
+  GRADLE_DIST: gradle-8.14.3
+  SEED: '20261225'
+  ROUNDS: '3'
+  OJPH_TAG: 0.31.0
+  OJPH_COMMIT: c68064d0e4cad8e96bab9a068f6cc4e7799744fc
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22.22.0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: 3.11.17
+      - name: KVM for the emulator, the Android user home from $HOME
+        run: |
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV" && echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Emulator, image and AVD, booted
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q libpulse0 > /dev/null
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "platforms;android-37.0" "build-tools;35.0.0" "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$SDK/avdmanager" create avd -n visits -k "$IMAGE" -d pixel_6
+          sed -i 's/^hw.ramSize=.*//' "$ANDROID_AVD_HOME/visits.avd/config.ini" && echo hw.ramSize=4096 >> "$ANDROID_AVD_HOME/visits.avd/config.ini"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd visits -no-window -no-snapshot -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -camera-back none > emulator.log 2>&1 &
+      - name: The relay, for the runner and for the emulator
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+          rustup target add x86_64-linux-android
+          BIN="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          (cd lab && cargo build -q --release -p page-relay)
+          (cd lab && CC_x86_64_linux_android="$BIN/x86_64-linux-android26-clang" AR_x86_64_linux_android="$BIN/llvm-ar" \
+            CARGO_TARGET_X86_64_LINUX_ANDROID_LINKER="$BIN/x86_64-linux-android26-clang" \
+            cargo build -q --release -p page-relay --target x86_64-linux-android)
+          echo "RELAY=$PWD/target/release/page-relay" >> "$GITHUB_ENV"
+          echo "RELAY_PHONE=$PWD/target/x86_64-linux-android/release/page-relay" >> "$GITHUB_ENV"
+      - name: The series, 160 distinct frames coded lossless with their digests
+        run: |
+          pip install -q --require-hashes -r ingest/requirements.txt
+          git -c advice.detachedHead=false clone -q --depth 1 --branch "$OJPH_TAG" https://github.com/aous72/OpenJPH.git "$RUNNER_TEMP/ojph-src"
+          [ "$(git -C "$RUNNER_TEMP/ojph-src" rev-parse HEAD)" = "$OJPH_COMMIT" ]
+          cmake -S "$RUNNER_TEMP/ojph-src" -B "$RUNNER_TEMP/ojph-b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/ojph" \
+            -DCMAKE_INSTALL_LIBDIR=lib -DOJPH_ENABLE_TIFF_SUPPORT=OFF > /dev/null
+          cmake --build "$RUNNER_TEMP/ojph-b" -j"$(nproc)" > /dev/null && cmake --install "$RUNNER_TEMP/ojph-b" > /dev/null
+          cargo build -q --release -p pack-series
+          S="$RUNNER_TEMP/studies" && mkdir -p "$S"
+          python3 lab/release-on-android/series.py --ojph "$RUNNER_TEMP/ojph" --out "$RUNNER_TEMP/series" --frames 160 --size 1024
+          cp "$RUNNER_TEMP/series/metadata.json" "$S/ramp.metadata.json"
+          target/release/pack-series --metadata "$S/ramp.metadata.json" --frames "$RUNNER_TEMP/series/frames" --output "$S/ramp.sbnd" > /dev/null
+          echo "STUDIES=$S" >> "$GITHUB_ENV" && echo "SERIES=ramp" >> "$GITHUB_ENV"
+      - name: This commit's images, as image.yml builds them
+        run: |
+          bash client/decode/wasm/fetch_xxh3.sh > /dev/null && docker compose -f deploy/compose.yml build -q
+          echo "RELEASE_DIR=$PWD" >> "$GITHUB_ENV"
+      - name: The page's certificate, a CA's leaf naming the emulator's host
+        run: |
+          T="$RUNNER_TEMP/tls" && mkdir -p "$T" "$RUNNER_TEMP/no-tls"
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 2 -subj /CN=visits-ca \
+            -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign -keyout "$T/ca-key.pem" -out "$T/ca.pem" 2>/dev/null
+          openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -subj /CN=10.0.2.2 -keyout "$T/key.pem" -out "$T/leaf.csr" 2>/dev/null
+          printf 'subjectAltName=IP:10.0.2.2,IP:127.0.0.1,DNS:localhost\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n' > "$T/ext"
+          openssl x509 -req -in "$T/leaf.csr" -CA "$T/ca.pem" -CAkey "$T/ca-key.pem" -CAcreateserial -days 2 -extfile "$T/ext" -out "$T/leaf.pem" 2>/dev/null
+          cat "$T/leaf.pem" "$T/ca.pem" > "$T/cert.pem" && chmod 0644 "$T/key.pem"
+          echo "TLS_DIR=$T" >> "$GITHUB_ENV" && echo "NO_TLS=$RUNNER_TEMP/no-tls" >> "$GITHUB_ENV"
+      - name: The app, the run's CA its trust anchor
+        run: |
+          curl -sSLO "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip"
+          echo "$(curl -sSL "https://services.gradle.org/distributions/$GRADLE_DIST-bin.zip.sha256")  $GRADLE_DIST-bin.zip" | sha256sum -c
+          unzip -q "$GRADLE_DIST-bin.zip" -d /tmp
+          cat > /tmp/mirror.gradle <<'GRADLE'
+          def mirror = { it.maven { url = "https://maven-central.storage-download.googleapis.com/maven2/" } }
+          beforeSettings { s ->
+              s.pluginManagement.repositories { mirror(delegate) }
+              s.dependencyResolutionManagement.repositories { mirror(delegate) }
+          }
+          GRADLE
+          A=lab/page-through-our-proxy/android
+          mkdir -p $A/app/src/main/res/raw && cp "$TLS_DIR/ca.pem" $A/app/src/main/res/raw/lab_ca.pem
+          (cd $A && env JAVA_HOME=$JAVA_HOME_17_X64 /tmp/$GRADLE_DIST/bin/gradle -q --init-script /tmp/mirror.gradle assembleDebug)
+          echo "APK=$PWD/$A/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+      - name: Wait for boot
+        run: |
+          timeout 600 adb wait-for-device || { tail -40 emulator.log; exit 1; }
+          timeout 600 bash -c 'until [[ "$(adb shell getprop sys.boot_completed | tr -d "\r")" == 1 ]]; do sleep 2; done'
+          timeout 300 bash -c 'until adb shell service check wifi | grep -q ": found" && adb shell service check connectivity | grep -q ": found"; do sleep 2; done'
+      - name: The visits
+        run: |
+          echo "commit $(git rev-parse HEAD)" > /tmp/commit.txt
+          lab/page-through-our-proxy/run.sh out
+      - if: always()
+        run: mkdir -p out && cp emulator.log /tmp/commit.txt out/ 2>/dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: page-through-our-proxy-android
+          path: out/

@@ -1,0 +1,14 @@
+[package]
+name = "page-relay"
+version = "0.1.0"
+edition = "2021"
+description = "Lab only: the web view's proxy inside the phone, each tunnel one QUIC stream to an end at the server; docs/app/evidence/page-through-our-proxy.md"
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { version = "4", features = ["derive"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rcgen = "0.13"
+ring = "0.17"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+tokio = { workspace = true }

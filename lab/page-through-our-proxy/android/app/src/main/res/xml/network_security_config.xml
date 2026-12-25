@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/raw/lab_ca.pem is the run's own CA, written by run.sh before the build. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/lab_ca" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
