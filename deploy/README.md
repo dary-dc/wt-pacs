@@ -136,7 +136,7 @@ $D down                              # stop; `restart: unless-stopped` brings bo
   `<commit>-stats` each name one manifest list, `linux/amd64` and `linux/arm64` (`docker buildx imagetools inspect`), so
   a host pulls its own platform under the same tag; `cargo test -p series-server` passed on the ARM64 runner, 180 of 180.
   Not shown: the images run on an ARM64 host other than the runner. A server compiled off the host:
-  §A server compiled outside the image, and `build-arm64.sh`.
+  §A server compiled outside the image.
 
 ## Deploying from a session
 
@@ -475,8 +475,7 @@ docker build -f deploy/Containerfile.prebuilt -t wt-pacs-server "$STAGE"   # the
 
 A flag on `Containerfile` to skip its compile stage would not do: only BuildKit skips an unused stage, and a daemon on
 the legacy builder would compile anyway, unpinned. The binary links glibc, so it must come from that bookworm image.
-A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`;
-`build-arm64.sh` passes `SERVER_FEATURES` to its `cargo build`.
+A dev server compiled this way is the same command with `--features "telemetry lab-levers lab-classify lab-frame-cache"`.
 
 ## Dev and prod images
 
