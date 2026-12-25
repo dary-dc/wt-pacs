@@ -1,11 +1,12 @@
 state: started
 started: 2026-12-25 21:29 UTC
-heartbeat: 2026-12-25 22:03 UTC
+heartbeat: 2026-12-25 22:14 UTC
 by: oyBuPX3t
-outputs: claude/viewer-scroll-hold-fix, f1331fda4, PR 928
+outputs: claude/viewer-scroll-hold-fix, 351fe722f, PR 928
 
 ## Resume
 
+2026-12-25 22:14 UTC: 351fe722f: protocol amended after setup run 51851448809 (empty page holds 0.13-0.60; viewer JS 0.7-2.1%; window probe added). Second setup run in flight. Next: read it, then the counted run (push without [setup]).
 2026-12-25 22:03 UTC: Setup run 51851448809 still in its visits step (PR 928). Next: read artifact viewer-scroll-hold; fix tools if visits timed out; then counted run.
 2026-12-25 21:38 UTC: Draft PR 928 into claude/release-v0. Gate stops at prerequisites (no wasm-pack in container; not installed); comment budget and hold_read_test pass. Setup run 51851448809 in flight. Next: read its artifact; then counted run.
 2026-12-25 21:36 UTC: f1331fda4: protocol docs/app/evidence/viewer-scroll-hold.md + tools pushed; setup run of viewer-scroll-hold.yml in flight. Next: read its artifact (gh api runs?branch=claude/viewer-scroll-hold-fix), fix, then the counted run (push without [setup]), commit rows to lab/viewer-shell/runs/<run>/.
